@@ -95,7 +95,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b);
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
@@ -299,7 +299,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
             mSlots[slot].mXY.y += -3.0f;
         }
     } else if (mode == 2) {
-        mSlots[slot].mXY.x += fn_8006EF48(lbl_8087EEC8, fontSize, lbl_8087DBD8, 0.0f, 1, 1);
+        mSlots[slot].mXY.x += fn_8006EF48(lbl_8087EEC8, fontSize, lbl_8087DBD8, 1, 1, 0.0f);
     }
     if (m11C != slot) {
         lbl_8087F008->fn_800DAA3C(0);
@@ -330,7 +330,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
     param.m3C = f2;
     param.m40 = offset;
     lbl_8087F008->fn_800DAB68((atn::TextAnimEntry_unk*)&param); // inferred: DialogText_unk is the entry without m44
-    mSlots[slot].mXY.x += fn_8006EF48(lbl_8087EEC8, fontSize, text, 0.0f, 1, 1);
+    mSlots[slot].mXY.x += fn_8006EF48(lbl_8087EEC8, fontSize, text, 1, 1, 0.0f);
 }
 
 // inferred: actor taking part in the conversation

@@ -197,7 +197,7 @@ extern "C" double floor(double x);
 extern "C" double fmod(double x, double y);
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
+extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
@@ -1967,7 +1967,7 @@ inline bool IsTableBusy_unk(const GameTaskTable_unk& table) {
 }
 
 static inline void DrawDebugLine_unk(const wchar_t* text, float y, float size, float z) {
-    float width = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
+    float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
     lbl_8087EEB0->fn_80061824(590.0f - width, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0xFFFFFFFF, 1, 1, 0, 0,
                               0xFF000000);
 }

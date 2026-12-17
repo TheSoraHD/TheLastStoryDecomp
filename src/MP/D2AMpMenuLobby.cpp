@@ -1388,7 +1388,7 @@ void D2AMpMenuLobby::fn_804C1634() {
         const wchar_t* name = (const wchar_t*)&mPlayers[i].m2C;
         lbl_8087EEB0->fn_80061AE4(name, -1, 1, 1, 0, 1, 0xFF000000, pos.x - scroll, pos.y, -10.0f, 14.0f, 12.0f,
                                   0.0f, 1.0f, 1.0f, pos.x - width * scale, width, scale);
-        if (scroll > fn_8006EF48(lbl_8087EEC8, 17.0f, name, 0.0f, 1, 1)) {
+        if (scroll > fn_8006EF48(lbl_8087EEC8, 17.0f, name, 1, 1, 0.0f)) {
             mPlayers[i].m24 = 0;
         }
     }

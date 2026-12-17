@@ -296,7 +296,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                    // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b); // inferred: text of a pane
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -348,7 +348,7 @@ void PopupTask::vf14() {
             // inferred: kept inside the screen
             atn::Vector3 center(0.5f * (float)lbl_8087EEE0->mWidth, 0.5f * (float)lbl_8087EEE0->mHeight, 0.0f);
             float radius = 0.5f * (0.9f * (float)lbl_8087EEE0->mWidth);
-            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 1, 1, 0.0f);
             atn::Vector3 d = screen - center;
             if (d.Length_unk() > radius) {
                 d.Normalize_unk();
@@ -381,7 +381,7 @@ void PopupTask::vf14() {
             float fade = PopupFade_unk(e, 10.0f);
             float rise = 20.0f * PopupRate_unk(e);
             alpha = (unsigned int)(160.0f * fade) << 24;
-            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 1, 1, 0.0f);
             y -= rise;
             x = screen.x - 0.5f * width;
             unsigned int color = 0x33CC00;
@@ -395,7 +395,7 @@ void PopupTask::vf14() {
             break;
         }
         case 4: {
-            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 1, 1, 0.0f);
             y -= 1.2f * size;
             x = screen.x - 0.5f * width;
             lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, alpha, 1, 4,
@@ -414,7 +414,7 @@ void PopupTask::vf14() {
             float fade = PopupFade_unk(e, 6.0f);
             float rise = 15.0f * (1.0f < (float)e->m00 / 6.0f ? 1.0f : (float)e->m00 / 6.0f);
             alpha = (unsigned int)(160.0f * fade) << 24;
-            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 1, 1, 0.0f);
             y -= rise;
             x = screen.x - 0.5f * width;
             unsigned int color = e->m78 & 0xFFFFFF;
@@ -430,7 +430,7 @@ void PopupTask::vf14() {
             float rise = 30.0f * PopupRate_unk(e);
             alpha = (unsigned int)(240.0f * fade) << 24;
             size *= 3.0f;
-            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 1, 1, 0.0f);
             x = screen.x - 0.5f * width;
             if (value > 0) {
                 y -= rise;
@@ -470,7 +470,7 @@ void PopupTask::vf14() {
             e->mA0->mTask->mFrame = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::mA0, screen.x, y, mul, mul, z);
             SetPaneText_unk(&e->mA0->mTask->mData.m10, "damage", e->m20.mStr);
-            float width = fn_8006EF48(lbl_8087EEC8, 20.0f, e->m20.mStr, 0.0f, 1, 4);
+            float width = fn_8006EF48(lbl_8087EEC8, 20.0f, e->m20.mStr, 1, 4, 0.0f);
             SetPaneFloat_unk(&e->mA0->mTask->mData.m10, "ofs", width);
             e->mA0->mTask->fn_801F4484();
             e->mA0->mTask->fn_801F465C(1);
@@ -481,7 +481,7 @@ void PopupTask::vf14() {
             unsigned int color = e->m18 > 0 ? 0x7FFF7F : 0xFF0000;
             color |= alpha;
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x69));
-            float width = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             y -= 1.2f * size;
             x = screen.x - 0.5f * width;
             lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
@@ -578,9 +578,7 @@ void PopupTask::vf14() {
             SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 0, screen.x);
             SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 1, y);
             SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 4, z);
-            float w = fn_8006EF48(lbl_8087EEC8, 16.0f,
-                                  fn_800A4450(e->m98->mTask->mData.m10.fn_801FEC74("string0007"), 0, 0).c_str(), 0.0f,
-                                  1, 1);
+            float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(e->m98->mTask->mData.m10.fn_801FEC74("string0007"), 0, 0).c_str(), 1, 1, 0.0f);
             w /= 72.0f;
             SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 2, 1.5f * w);
             SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0007", 2, 11.0f / w);
@@ -611,7 +609,7 @@ void PopupTask::vf14() {
         if (((unsigned int)e->m14 & 0x400) == 0x400) {
             wcscpy(text, lbl_8087F1E4->Get_unk(0x6B));
             float s = 0.6f * size;
-            float width = fn_8006EF48(lbl_8087EEC8, s, text, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
             y -= 1.2f * s;
             x = screen.x - 0.5f * width;
             lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
@@ -630,7 +628,7 @@ void PopupTask::vf14() {
                 wcscpy(text, lbl_8087F1E4->Get_unk(0x6F));
             }
             float s = 0.8f * size;
-            float width = fn_8006EF48(lbl_8087EEC8, s, text, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
             y -= 1.2f * s;
             x = screen.x - 0.5f * width;
             lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
@@ -646,7 +644,7 @@ void PopupTask::vf14() {
         if (((unsigned int)e->m14 & 0x4000) == 0x4000) {
             wcscpy(text, lbl_8087F1E4->Get_unk(0x75));
             float s = 0.6f * size;
-            float width = fn_8006EF48(lbl_8087EEC8, s, text, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
             y -= 1.2f * s;
             x = screen.x - 0.5f * width;
             lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, s, s, 0.0f, 0.0f, 0.0f, text, 0, 1, 4, 0, 0, 0xFF000000);
@@ -654,7 +652,7 @@ void PopupTask::vf14() {
         }
         if (((unsigned int)e->m14 & 0x200000) == 0x200000) {
             wcscpy(text, lbl_8087F1E4->Get_unk(0x77));
-            float width = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             y -= 1.2f * size;
             x = screen.x - 0.5f * width;
             lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,

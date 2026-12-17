@@ -36,7 +36,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float spacing, int a, int b); // inferred: text width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float spacing); // inferred: text width
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 
@@ -642,7 +642,7 @@ TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
 
 // inferred: width of a message with the size of the popup (name invented)
 inline float TextWidth_unk(void* font, int id) {
-    return fn_8006EF48(font, 15.0f, fn_80116FC0(0, id), 0.0f, 1, 1);
+    return fn_8006EF48(font, 15.0f, fn_80116FC0(0, id), 1, 1, 0.0f);
 }
 
 int TutorialPopup::vf0C() {

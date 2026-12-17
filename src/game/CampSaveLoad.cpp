@@ -177,20 +177,33 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
-// NONMATCHING: 92.83% - one more saved register (the string pool of the unit is not complete yet: the original
-// keeps "" at @stringBase0 + 0x3D off the same base register)
+// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
+// inferred: sets a float value of the pane `name` of a layout (name invented)
+inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
+}
+
+// inferred: save of the slot `i`; name invented
+static inline GameSaveSlot_unk* SaveSlotOf_unk(CampSaveLoad* self, int i) {
+    return (GameSaveSlot_unk*)&self->GetData_unk()->mSlots[i];
+}
 int CampSaveLoad::vf0C() {
     if (m54 == 0) {
         m54 = 1;
     } else if (m54 == 1) {
         if (m50 == 0 || (m50->mFlags & 2) != 2 || m50->fn_803B87A8() == 0) {
             for (int i = 0; i < 17; i++) {
-                GameSaveSlot_unk* slot = (GameSaveSlot_unk*)&GetData_unk()->mSlots[i];
+                GameSaveSlot_unk* slot = SaveSlotOf_unk(this, i);
                 if (slot->fn_803BEAB4() != 0) {
                     MapId_unk* map = fn_8021771C(slot->m30, slot->m32, slot->m31);
                     if (map != 0 && strcmp(map->m70, "\0") != 0) {
-                        const char* dir = "data/texture/";
-                        std::string path(dir);
+                        std::string path("data/texture/");
                         path += map->m70;
                         path += ".texture";
                         mTextures[i].fn_800D5908(path.c_str());
@@ -200,12 +213,11 @@ int CampSaveLoad::vf0C() {
             m54 = 2;
         }
     } else if (fn_800D3FA4() != 0 && m4B8.fn_80473F50() == 0) {
-        int length = (unsigned int)m4B8.fn_8047059C() >> 1;
-        fn_8011B8D4((const wchar_t*)m4B8.fn_80470580(), length);
+        fn_8011B8D4((const wchar_t*)m4B8.fn_80470580(), (unsigned int)m4B8.fn_8047059C() >> 1);
         fn_804A3AF0(m70, 1, 0, 0.0f, 1.0f);
-        SetPane_unk(m70, "arrowR", 0.0f);
-        SetPane_unk(m70, "arrowL", 0.0f);
-        SetPane_unk(m70, "frameOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m70), "arrowR", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m70), "arrowL", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m70), "frameOn", 0.0f);
         for (int i = 0; i < 2; i++) {
             fn_804A3AF0(mArrows[i].mTask, 1, 0, 0.0f, 1.0f);
         }
@@ -214,8 +226,8 @@ int CampSaveLoad::vf0C() {
         fn_804A3AF0(m60, 1, 0, 0.0f, -2.0f);
         fn_804A3AF0(m64, 1, 0, 0.0f, -2.0f);
         fn_804A3AF0(m68, 1, 0, 0.0f, -2.0f);
-        SetPane_unk(m64, "frameOn", 0.0f);
-        SetPane_unk(m68, "frameOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "frameOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m68), "frameOn", 0.0f);
         fn_804A3AF0(m6C, 1, 1, 0.0f, 1.0f);
         for (int i = 0; i < 8; i++) {
             fn_804A3AF0(m94[i], 1, 0, 0.0f, 0.0f);
@@ -235,9 +247,8 @@ int CampSaveLoad::vf0C() {
             m130 = 0;
         } else {
             m134 = m128 / 8;
-            int pos = m128 % 8;
-            m12C = pos % 4;
-            m130 = pos / 4;
+            m12C = m128 % 8 % 4;
+            m130 = m128 % 8 / 4;
         }
         for (int i = 1; i < 9; i++) {
             int slot = i + m134 * 8;
@@ -258,6 +269,7 @@ inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_
     anime->mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
+
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
@@ -371,7 +383,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font manager
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // text width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // text width
 
 // inferred: extra draw parameters of a pane (the color at 0x08; names invented)
 struct CampDrawWork_unk {
@@ -380,8 +392,37 @@ struct CampDrawWork_unk {
     atn::Color mColor;
 };
 
-// NONMATCHING: 98.83% - registers of the entry loop and of the two colors (ToU32 ORs in another order) and the
-// string pool
+// inferred: text of the story for the act and chapter of a save; name invented
+static inline const wchar_t* FindStory_unk(CampSaveLoad* self, GameSaveSlot_unk* save) {
+    int act = save->m74;
+    int chapter = save->m7C;
+    const wchar_t* text = 0;
+    for (unsigned int i = 0; i < self->mEntries.size(); i++) {
+        CampSaveLoadEntry_unk& entry = self->mEntries[i];
+        if (entry.m00 <= act && act < entry.m04) {
+            if (entry.m08 <= 0 && text == 0) {
+                text = entry.m0C.c_str();
+            } else if (entry.m08 == chapter) {
+                text = entry.m0C.c_str();
+            }
+        }
+    }
+    return text;
+}
+// inferred: draw parameters of the "StoryLog" pane; name invented
+static inline void GetLogParams_unk(atn::D2A_Task* bar, atn::D2A_DrawRect* rect, atn::Color* color, atn::D2A_DrawExtra* extra,
+                                    CampDrawWork_unk* work) {
+    bar->GetDrawParams_unk(fn_800DC6B4("StoryLog"), rect, color, extra, work);
+}
+// inferred: story text of the selected slot, 0 when it is empty or damaged; name invented
+static inline const wchar_t* StoryText_unk(CampSaveLoad* self) {
+    GameSaveSlot_unk* save = (GameSaveSlot_unk*)self->GetSlot_unk(self->m128);
+    bool used = (bool)save->fn_803BEAB4();
+    if (used) {
+        used = !fn_803BEB54((SaveSlot_unk*)save);
+    }
+    return used ? FindStory_unk(self, save) : 0;
+}
 // inferred: draws the story log of the selected slot, scrolling in the "StoryLog" pane
 void CampSaveLoad::vf14() {
     fn_80119F0C();
@@ -395,48 +436,24 @@ void CampSaveLoad::vf14() {
     }
     m4C8 += IsHeld_unk(9) ? 3.0f : 1.5f;
     float scroll = m4C8 < 50.0f ? 0.0f : m4C8 - 50.0f;
-    GameSaveSlot_unk* save = (GameSaveSlot_unk*)GetSlot_unk(m128);
-    const wchar_t* text;
-    bool used = (bool)save->fn_803BEAB4();
-    if (used) {
-        used = !fn_803BEB54((SaveSlot_unk*)save);
-    }
-    if (used) {
-        text = 0;
-        int act = save->m74;
-        int chapter = save->m7C;
-        for (unsigned int i = 0; i < mEntries.size(); i++) {
-            CampSaveLoadEntry_unk& entry = mEntries[i];
-            if (entry.m00 <= act && act < entry.m04) {
-                if (entry.m08 <= 0 && text == 0) {
-                    text = entry.m0C.c_str();
-                } else if (entry.m08 == chapter) {
-                    text = entry.m0C.c_str();
-                }
-            }
-        }
-    } else {
-        text = 0;
-    }
+    const wchar_t* text = StoryText_unk(this);
     if (text != 0) {
         atn::D2A_DrawRect rect;
         atn::Color color;
         atn::D2A_DrawExtra extra;
         CampDrawWork_unk work;
-        atn::D2A_Task* bar = m5C;
-        bar->GetDrawParams_unk(fn_800DC6B4("StoryLog"), &rect, &color, &extra, &work);
+        GetLogParams_unk(m5C, &rect, &color, &extra, &work);
         float scale = 0.05f;
-        float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(),
-                                  0.0f, 1, 1);
-        SetLayoutValue2_unk(&m5C->mData.m10, "logColor", 0, 0.0f);
+        float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(), 1, 1, 0.0f);
+        SetLayoutValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
         unsigned int color2 = work.mColor.ToU32();
         lbl_8087EEB0->fn_80061AE4(text, color.ToU32(), 1, 1, 0, 1, color2, rect.x - scroll, rect.y, rect.z,
                                   rect.w, rect.h, 0.0f, work.m00, work.m04, rect.x - width * scale, width, scale);
-        if (scroll > fn_8006EF48(lbl_8087EEC8, rect.w, text, 0.0f, 1, 1)) {
+        if (scroll > fn_8006EF48(lbl_8087EEC8, rect.w, text, 1, 1, 0.0f)) {
             m4C8 = 0.0f;
         }
     } else {
-        SetLayoutValue2_unk(&m5C->mData.m10, "logColor", 0, 0.0f);
+        SetLayoutValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x391) > 0) {
         lbl_8087EEB0->fn_80060D58(0.0f, 0.0f, 100.0f, (float)lbl_8087EEE0->mWidth, (float)lbl_8087EEE0->mHeight,
@@ -499,7 +516,7 @@ inline int IsDeleteTriggered_unk() {
 
 // inferred: text of the warning of the camp info panel (name invented)
 static inline void SetWarningText_unk(CampSaveLoad* menu, const wchar_t* text) {
-    SetLayoutText_unk(&menu->m60->mData.m10, "warning_msg", text);
+    SetLayoutText_unk(LayoutOf_unk(menu->m60), "warning_msg", text);
 }
 
 // inferred: state 1: choice of the slot
@@ -645,8 +662,8 @@ void CampSaveLoad::fn_8011979C() {
 // inferred: out-of-line destructor of the save elements (weak copy, emitted here)
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
 
-// NONMATCHING: 97.77% - one more saved register around the m64 panes, the text and layout registers of the
-// second warning swapped, and the string pool
+
+
 // inferred: state 5: waits for the save, load or delete (m16C) of the slot m128
 void CampSaveLoad::fn_8011999C() {
     m14C++;
@@ -686,9 +703,9 @@ void CampSaveLoad::fn_8011999C() {
                     fn_80119030(4, 1);
                     fn_80117228(11);
                     if (m64 != 0) {
-                        SetPane_unk(m64, "ynOn", 0.0f);
-                        SetPane_unk(m64, "checkSubType", 0.0f);
-                        SetPaneText_unk(m64, "check_msg", fn_80116FC0(1, 0x11B));
+                        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+                        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
+                        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11B));
                     }
                     if (lbl_8087F460 != 0) {
                         delete lbl_8087F460;
@@ -766,7 +783,7 @@ void CampSaveLoad::fn_80119F0C() {
             m5C->SetNumber_unk("act", save->m74 / 100000, 0);
             void* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
             if (pane != 0) {
-                float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 4);
+                float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
                 SetLayoutValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);
             }
         }
@@ -826,13 +843,6 @@ void CampSaveLoad::fn_80119F0C() {
     }
 }
 
-// inferred: sets a float value of the pane `name` of a layout (name invented)
-inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
-// NONMATCHING: 99.18% - registers of L"" and the layout in the first two texts, the stack slots of the two button
-// icons (the original has them at 0x30/0x20) and the string pool
 // inferred: confirmation window (m64/m68), button icons (m58) and cursor (m6C) of the states 3-9
 void CampSaveLoad::fn_8011A4D0() {
     if (m64 == 0 || m58 == 0) {
@@ -841,33 +851,36 @@ void CampSaveLoad::fn_8011A4D0() {
     int newer = 0;
     m58->FreezeTask();
     m6C->FreezeTask();
-    SetLayoutText_unk(&m58->mData.m10, "string0001(1)", L"");
-    SetLayoutText_unk(&m58->mData.m10, "string0002(1)", L"");
+    SetLayoutText_unk(LayoutOf_unk(m58), "string0001(1)", L"");
+    SetLayoutText_unk(LayoutOf_unk(m58), "string0002(1)", L"");
     m58->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(0));
     m58->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(0));
-    SetLayoutValue_unk(&m58->mData.m10, "pos0001(2)", 2, 12.0f);
-    SetLayoutValue_unk(&m58->mData.m10, "pos0007(2)", 4, -101.0f);
-    SetLayoutValue_unk(&m58->mData.m10, "pos0007(2)", 0, 320.0f);
-    SetLayoutValue_unk(&m58->mData.m10, "pos0007(2)", 1, 230.0f);
+    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0001(2)", 2, 12.0f);
+    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0007(2)", 4, -101.0f);
+    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0007(2)", 0, 320.0f);
+    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0007(2)", 1, 230.0f);
     if (m13C == 3) {
         GameSaveSlot_unk* save = (GameSaveSlot_unk*)GetSlot_unk(m128);
         if (m16C == 0) {
             if (mMode == 1) {
                 newer = fn_8011BBD0(m128);
                 if (newer == 0) {
-                    SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x11D));
+                    SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11D));
                 }
             } else if (save->fn_803BEAB4() != 0) {
-                SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x114));
+                SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x114));
             } else {
-                SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x115));
+                SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x115));
             }
         } else if (m16C == 2) {
-            SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x119));
+            SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x119));
         } else {
-            SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x116));
+            SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x116));
         }
-        atn::D2A_Task* window = newer != 0 ? m68 : m64;
+        atn::D2A_Task* window = m64;
+        if (newer != 0) {
+            window = m68;
+        }
         SetPane_unk(window, "ynOn", 1.0f);
         SetPane_unk(window, "checkSubType", 0.0f);
         window->mSpeed = 2.0f;
@@ -876,11 +889,11 @@ void CampSaveLoad::fn_8011A4D0() {
             char name[0x40];
             sprintf(name, "cursor_point%d", m148 + 1);
             atn::D2A_DrawRect rect = window->fn_801F4E8C(fn_800DC6B4(name));
-            SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 0, rect.x);
-            SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 1, rect.y);
-            SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 4, rect.z);
-            SetLayoutFloat_unk(&m6C->mData.m10, "wRate", rect.w);
-            SetLayoutFloat_unk(&m6C->mData.m10, "hRate", rect.h);
+            SetLayoutValue_unk(LayoutOf_unk(m6C), "cursor_pos", 0, rect.x);
+            SetLayoutValue_unk(LayoutOf_unk(m6C), "cursor_pos", 1, rect.y);
+            SetLayoutValue_unk(LayoutOf_unk(m6C), "cursor_pos", 4, rect.z);
+            SetLayoutFloat_unk(LayoutOf_unk(m6C), "wRate", rect.w);
+            SetLayoutFloat_unk(LayoutOf_unk(m6C), "hRate", rect.h);
         }
     } else if (m13C == 4) {
         if (m170 != 2) {
@@ -901,22 +914,22 @@ void CampSaveLoad::fn_8011A4D0() {
         } else {
             msg = fn_80116FC0(0, 202);
         }
-        SetLayoutFloat_unk(&m64->mData.m10, "ynOn", 0.0f);
-        SetLayoutFloat_unk(&m64->mData.m10, "checkSubType", 0.0f);
-        SetLayoutText_unk(&m64->mData.m10, "check_msg", msg.c_str());
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
+        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", msg.c_str());
     } else if (m13C == 6) {
-        SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x118));
+        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x118));
         m64->mSpeed = 2.0f;
-        SetLayoutFloat_unk(&m64->mData.m10, "ynOn", 0.0f);
-        SetLayoutFloat_unk(&m64->mData.m10, "checkSubType", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
         if (m64->IsEnd_unk()) {
             m58->MeltTask();
         }
     } else if (m13C == 9) {
-        SetLayoutText_unk(&m64->mData.m10, "check_msg", fn_80116FC0(1, 0x11F));
+        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11F));
         m64->mSpeed = 2.0f;
-        SetLayoutFloat_unk(&m64->mData.m10, "ynOn", 0.0f);
-        SetLayoutFloat_unk(&m64->mData.m10, "checkSubType", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
         if (m64->IsEnd_unk()) {
             m58->MeltTask();
         }
@@ -926,10 +939,16 @@ void CampSaveLoad::fn_8011A4D0() {
     }
 }
 
-// NONMATCHING: 88.8% - the original converts each pad result to a bool value (neg/or/srwi)
-// before testing it
-// NONMATCHING: 98.7% - floating-point register allocation of the two frame values (and the
-// string pool offsets until all the functions of the file are written)
+// inferred: frame of a save slot, its current frame and the last one; names invented
+static inline atn::D2A_Task* IconOf_unk(CampSaveLoad* self, int i) {
+    return self->m74[i];
+}
+static inline float FrameOf_unk(atn::D2A_Task* t) {
+    return t->mFrame;
+}
+static inline float EndOf_unk(atn::D2A_Task* t) {
+    return t->mData.mEndFrame;
+}
 void CampSaveLoad::fn_8011AD38() {
     atn::D2A_Task* layout = m70;
     for (int i = 0; i < 8; i++) {
@@ -940,9 +959,9 @@ void CampSaveLoad::fn_8011AD38() {
         pos.h = 1.0f;
         (m74[i])->fn_801F4728("basePoint", &pos);
         mF4[i]->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
-        atn::D2A_Task* frame = m74[i];
-        float cur = frame->mFrame;
-        float end = frame->mData.mEndFrame;
+        atn::D2A_Task* frame = IconOf_unk(this, i);
+        float cur = FrameOf_unk(frame);
+        float end = EndOf_unk(frame);
         if (m13C == 0) {
             frame->mFrame = MIN(15.0f, cur + 1.0f);
         } else if ((m128 - 1) % 8 == i) {
@@ -1053,8 +1072,6 @@ static inline bool IsSinglePage_unk(CampSaveLoad* menu) {
     return menu->mMode == 1 && menu->m134 == 2;
 }
 
-// NONMATCHING: 96.6% - the pad tests now match (IsRepeated2_unk); left: the scheduling of mMode/m134 in the
-// page blocks and the ternary of the previous page
 // inferred: moves the cursor on the slot grid: two columns (m130), four rows (m12C) per page (m134); the load
 // menu has a third page with one row
 void CampSaveLoad::fn_8011B570() {
@@ -1069,17 +1086,16 @@ void CampSaveLoad::fn_8011B570() {
         }
         fn_80117228(3);
     } else if (IsRepeated2_unk(3, 0x18)) {
-        int mode = mMode;
         m12C++;
-        bool single = mode == 1 && m134 == 2;
-        if ((single ? 1 : 4) <= m12C) {
-            m134 = (m134 + 1) % ((mode == 1) + 2);
+        if ((IsSinglePage_unk(this) ? 1 : 4) <= m12C) {
+            m134 = (m134 + 1) % ((mMode == 1) + 2);
             m12C = 0;
         }
         fn_80117228(3);
     } else if (IsRepeated2_unk(2, 0x17)) {
         if (--m12C < 0) {
-            m134 = m134 > 0 ? m134 - 1 : (mMode == 1) + 1;
+            int last = (mMode == 1) + 1;
+            m134 = m134 > 0 ? m134 - 1 : last;
             m12C = IsSinglePage_unk(this) ? 0 : 3;
         }
         fn_80117228(3);

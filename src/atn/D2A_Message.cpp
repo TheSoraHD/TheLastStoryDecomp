@@ -31,7 +31,7 @@ class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 // inferred: width of a text (atn/Font_unk.cpp: font, size, text, spacing, proportional, font index)
-extern "C" float fn_8006EF48(atn::Font_unk* mgr, float size, const wchar_t* text, float spacing, int proportional, int font);
+extern "C" float fn_8006EF48(atn::Font_unk* mgr, float size, const wchar_t* text, int proportional, int font, float spacing);
 
 // inferred: lines of the message being drawn (shared by all messages)
 static std::vector<std::basic_string<wchar_t> > sLines;
@@ -170,7 +170,7 @@ void D2A_Message::vf18() {
                 unsigned int c = (MsgToU8_unk(color.a) << 24) | (MsgToU8_unk(color.r) << 16) |
                                  (MsgToU8_unk(color.g) << 8) | MsgToU8_unk(color.b);
                 lbl_8087EEB0->fn_80061824(x, rect.y, rect.z, rect.w, rect.h, 0.0f, outline.x, outline.y, text, c, 1, mFont, outlined, m0E, oc);
-                x += fn_8006EF48(lbl_8087EEC8, rect.w, text, 0.0f, 1, mFont);
+                x += fn_8006EF48(lbl_8087EEC8, rect.w, text, 1, mFont, 0.0f);
             } else {
                 D2A_IconRect_unk iconRect;
                 iconRect.y = rect.y;

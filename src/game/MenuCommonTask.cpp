@@ -419,7 +419,6 @@ struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_
 };
 } // namespace std
 
-extern "C" wchar_t lbl_8087E0E0[2]; // inferred: empty text
 
 // inferred: shows a description (up to three lines) in the info bar
 // NONMATCHING: 95.6% - registers and scheduling of the inlined vector<wstring>::push_back
@@ -430,7 +429,7 @@ void MenuCommonTask::fn_804A3C24(const wchar_t* text, int id) {
     std::vector<std::basic_string<wchar_t> > lines;
     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
     while (lines.size() < 3) {
-        AddLine_unk(std::basic_string<wchar_t>(lbl_8087E0E0), &lines);
+        AddLine_unk(std::basic_string<wchar_t>(L""), &lines);
     }
     fn_804A5D34(0, lines[0].data(), lines[1].data(), lines[2].data());
     m1C4 = id;
@@ -446,6 +445,13 @@ float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
 }
 
+// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
@@ -781,9 +787,8 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, const wchar_t* text, float size, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
-// NONMATCHING: 98.8% - scheduling of the size argument of fn_8006EF48
 // inferred: places the next 2D cursor on the text pane `name` of a d2anime (the anime is the id of the entry)
 void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end) {
     if (anime == 0 || name == 0) {
@@ -798,7 +803,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     float width;
     {
         std::basic_string<wchar_t> text = fn_800A4450(&msg->mText, 0, 0);
-        width = fn_8006EF48(lbl_8087EEC8, text.data(), rect.w, 0.0f, 1, msg->mFont);
+        width = fn_8006EF48(lbl_8087EEC8, rect.w, text.data(), 1, msg->mFont, 0.0f);
     }
     if (msg->mAlign == 1) {
         rect.x -= 0.5f * width + 1.0f;
@@ -857,15 +862,13 @@ void MenuCommonTask::fn_804A5CD8(float value) {
     SetPaneValue_unk(&m1C8->mData.m10, "pos0015", 4, value);
 }
 
-// NONMATCHING: 92.9% - register allocation of the layout pointers (r30/r31 swapped)
 // inferred: sets the descriptions of the info bar
 void MenuCommonTask::fn_804A5D34(int id, const wchar_t* desc0, const wchar_t* desc1, const wchar_t* desc2) {
     m1C0 = id;
-    SetPaneText_unk(&m1C8->mData.m10, "desc0", desc0 != 0 ? desc0 : lbl_8087E0E0);
-    SetPaneText_unk(&m1C8->mData.m10, "desc1", desc1 != 0 ? desc1 : lbl_8087E0E0);
-    SetPaneText_unk(&m1C8->mData.m10, "desc2", desc2 != 0 ? desc2 : lbl_8087E0E0);
-    const wchar_t* desc3 = 0;
-    SetPaneText_unk(&m1C8->mData.m10, "desc3", desc3 != 0 ? desc3 : lbl_8087E0E0);
+    SetPaneText_unk(LayoutOf_unk(m1C8), "desc0", desc0 != 0 ? desc0 : L"");
+    SetPaneText_unk(LayoutOf_unk(m1C8), "desc1", desc1 != 0 ? desc1 : L"");
+    SetPaneText_unk(LayoutOf_unk(m1C8), "desc2", desc2 != 0 ? desc2 : L"");
+    SetPaneText_unk(LayoutOf_unk(m1C8), "desc3", L"");
 }
 
 // inferred: placement and contents of the A button prompts (17 types)
@@ -1126,7 +1129,7 @@ void MenuCommonTask::fn_804A7DD4(int id) {
         wchar_t text[0x80];
         float y = 120.0f;
         fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x36F), item->mName);
-        float w = fn_8006EF48(lbl_8087EEC8, text, 14.0f, 0.0f, 1, 1);
+        float w = fn_8006EF48(lbl_8087EEC8, 14.0f, text, 1, 1, 0.0f);
         lbl_8087EEB0->fn_80061824(590.0f - w, y, 0.0f, 14.0f, 14.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1, 0, 0,
                                   0xFF000000);
     }

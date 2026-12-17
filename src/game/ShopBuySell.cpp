@@ -430,9 +430,10 @@ void ShopBuySell::fn_805860F0() {
     }
 }
 
-// NONMATCHING: 99.22% - register allocation (entry, the mAC pointer and the name buffer one register
-// apart from the original) and the operand order of the message table address. The suffix m08 is appended
-// to the item name (do_replace(size, 0, ...) in the original)
+// inferred: shows the list of the items of the bag (the entry through an accessor; names invented)
+static inline ShopEntry64_unk* Entry_unk(ShopBuySell* self, int i) {
+    return &self->mEntries64[i];
+}
 void ShopBuySell::fn_8058621C() {
     ShopEntry64_unk* entry;
     Inventory* party = Inventory::instance_;
@@ -452,9 +453,9 @@ void ShopBuySell::fn_8058621C() {
         mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         int index = i + mScroll.mTop;
         if (index < mF8) {
-            entry = &mEntries64[index];
-            ItemParamEntry_unk* item = fn_80211480(entry->m00);
+            entry = Entry_unk(this, index);
             int icon;
+            ItemParamEntry_unk* item = fn_80211480(entry->m00);
             if (entry->m54 != 0) {
                 std::basic_string<wchar_t> text(item->mName);
                 if (entry->m08[0] != 0) {
@@ -466,7 +467,7 @@ void ShopBuySell::fn_8058621C() {
             } else {
                 WeaponParamEntry_unk* weapon = fn_80206C50(entry->m00);
                 if (weapon != 0) {
-                    mAC[i]->SetText_unk("itemName", lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB));
+                    mAC[i]->SetText_unk("itemName", lbl_8087F1E4->GetPairConst_unk(weapon->mType + 0xEB));
                 } else {
                     mAC[i]->SetText_unk("itemName", L"WEAPON");
                 }
@@ -505,9 +506,13 @@ void ShopBuySell::fn_80586620(int id) {
     }
 }
 
-// NONMATCHING: 97.3% - the layout of the first SetPaneText_unk is kept in a saved register in the original
-// (computed before the hash; a layout getter inline fixes it, 98.2 with the param loops), the scheduling of the
-// icon rectangle and registers
+// inferred: layout of a task through two levels of accessors (names invented)
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
 void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     ShopPoint_unk pos;
     CharaIdEntry_unk* chara = fn_8020924C(fn_80219544(member));
@@ -519,16 +524,12 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     sprintf(name, "list_point%d", slot + 1);
     pos = GetPanePos_unk(base, name);
     anime->fn_801F4728("basePos", &pos);
-    SetPaneText_unk(&anime->mData.m10, "name", chara->mShortName);
+    SetPaneText_unk(LayoutOf_unk(anime), "name", chara->mShortName);
     if (chara->mIcon > 0) {
         int index = chara->mIcon - 1;
         int x = index % 4;
         int y = index / 4;
-        ShopUV_unk uv; // inferred: fields set one by one (the original stores v0 first)
-        uv.y = 0.5f * y;
-        uv.x = 0.25f * x;
-        uv.w = 0.5f * (y + 1);
-        uv.z = 0.25f * (x + 1);
+        ShopUV_unk uv(0.25f * x, 0.5f * y, 0.25f * (x + 1), 0.5f * (y + 1));
         SetUV_unk((atn::D2A_Task*)anime, "uv0001", uv);
         SetUV_unk((atn::D2A_Task*)anime, "mask_uv0001", uv);
     }
@@ -540,25 +541,24 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     if (fn_80206B9C(id)) {
         WeaponParamEntry_unk* weapon = fn_80206C50(id);
         if (weapon != 0 && weapon->fn_80206D18(member, weapon->mKind == 1)) {
-            SetPaneFloat_unk(&anime->mData.m10, "cantEquip", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(anime), "cantEquip", 0.0f);
             now = fn_80206B14(weapon->mKind, equip->mWeapons[weapon->mKind == 1].mId);
             next = weapon;
             show = 1;
         } else {
-            SetPaneFloat_unk(&anime->mData.m10, "cantEquip", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(anime), "cantEquip", 1.0f);
         }
         if (now != 0 && next != 0) {
             diff[0] = (int)((WeaponParamEntry_unk*)next)->m00 - (int)((WeaponParamEntry_unk*)now)->m00;
             diff[1] = (int)((WeaponParamEntry_unk*)next)->m04 - (int)((WeaponParamEntry_unk*)now)->m04;
             diff[2] = 0;
         }
-        atn::D2A_Layout_unk* layout = &base->mData.m10;
         for (int i = 0; i < 3; i++) {
             sprintf(name, "param%02d", i);
-            SetPaneText_unk(layout, name, fn_80116FC0(0, sParamMsg[sWeaponParams[i]]));
+            SetPaneText_unk(LayoutOf_unk(base), name, fn_80116FC0(0, sParamMsg[sWeaponParams[i]]));
         }
     } else if (fn_8020EF04(id)) {
-        SetPaneFloat_unk(&anime->mData.m10, "cantEquip", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(anime), "cantEquip", 0.0f);
         EquipParamEntry_unk* armor = fn_8020EFEC(id);
         float dx = 0.0f;
         float dy = dx;
@@ -589,13 +589,12 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             diff[1] = (int)((EquipParamEntry_unk*)next)->m0C - (int)(((EquipParamEntry_unk*)now)->m0C + dy);
             diff[2] = 0;
         }
-        atn::D2A_Layout_unk* layout = &base->mData.m10;
         for (int i = 0; i < 3; i++) {
             sprintf(name, "param%02d", i);
-            SetPaneText_unk(layout, name, fn_80116FC0(0, sParamMsg[sArmorParams[i]]));
+            SetPaneText_unk(LayoutOf_unk(base), name, fn_80116FC0(0, sParamMsg[sArmorParams[i]]));
         }
     } else {
-        SetPaneFloat_unk(&anime->mData.m10, "cantEquip", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(anime), "cantEquip", 0.0f);
     }
     if (show) {
         for (int i = 0; i < 3; i++) {

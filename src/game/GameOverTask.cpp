@@ -31,7 +31,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                       // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: d2anime task (made by fn_801F3FF8; the view of game/MenuCommonTask.h)
 typedef MenuD2A_unk GameOverD2A_unk;
@@ -463,7 +463,7 @@ void GameOverTask::vf10() {
             break;
         }
         const wchar_t* text = fn_80116FC0(0, id);
-        float len = fn_8006EF48(lbl_8087EEC8, 14.0f, text, 0.0f, 1, 1);
+        float len = fn_8006EF48(lbl_8087EEC8, 14.0f, text, 1, 1, 0.0f);
         sprintf(name, "msgLen%02d", i);
         SetRate_unk(&mMenu->mData.m10, name, len);
         sprintf(name, "msg%02d", i);

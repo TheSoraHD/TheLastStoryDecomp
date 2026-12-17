@@ -626,11 +626,16 @@ void ShopBase::fn_80580DE0() {
 }
 
 // inferred: parameter rows of the skill window: message ids and the parameter shown in each row
-static const struct ShopParamRows_unk {
-    int mMessages[5];
-    int mWeapon[3];
-    int mArmor[3];
-} sParamRows = {{0x191, 0x192, 0x195, 0x194, 0x193}, {0, 4, 2}, {1, 3, 2}};
+static const int sParamMessages[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
+static const int sWeaponRows[3] = {0, 4, 2};
+static const int sArmorRows[3] = {1, 3, 2};
+// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
 
 void ShopBase::fn_80581008(int id) {
     if (MarketTask::sInstance->fn_804A24C4(id)) {
@@ -659,10 +664,7 @@ void ShopBase::fn_80581008(int id) {
     }
 }
 
-// NONMATCHING: the original loads the address of sParamRows at the entry (kept in r31 for the whole
-// function); every register after it is shifted
 void ShopBase::fn_805811DC(int id) {
-    const ShopParamRows_unk* rows = &sParamRows;
     if (fn_80211480(id) == 0) {
         return;
     }
@@ -722,13 +724,10 @@ void ShopBase::fn_805811DC(int id) {
         values[3] += (int)bonus->m0C;
         values[4] += (int)bonus->m04;
     }
-    const int* messages = rows->mMessages;
-    const int* weaponRows = rows->mWeapon;
-    const int* armorRows = rows->mArmor;
     for (int i = 0; i < 3; i++) {
-        int row = isWeapon ? weaponRows[i] : armorRows[i];
+        int row = isWeapon ? sWeaponRows[i] : sArmorRows[i];
         sprintf(name, "param%02d", i);
-        SetPaneText_unk(&m94->mData.m10, name, fn_80116FC0(0, messages[row]));
+        SetPaneText_unk(LayoutOf_unk(m94), name, fn_80116FC0(0, sParamMessages[row]));
         sprintf(name, "param%02d_before", i);
         ((atn::D2A_Task*)m94)->SetNumber_unk(name, values[row], 0);
     }

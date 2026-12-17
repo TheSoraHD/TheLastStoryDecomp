@@ -1450,7 +1450,7 @@ extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 inline atn::Font_unk* GetFont_unk() {
     return lbl_8087EEC8;
 }
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float space, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" double sin(double x);
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -2363,7 +2363,7 @@ void GameUI::fn_803D2A6C() {
                 const wchar_t* name = fn_802168BC(m2648);
                 int type = fn_80216908(m2648);
                 if (name != 0) {
-                    float width = fn_8006EF48(GetFont_unk(), 20.0f, name, 0.0f, 1, 1);
+                    float width = fn_8006EF48(GetFont_unk(), 20.0f, name, 1, 1, 0.0f);
                     m2654->SetLayoutText_unk("mapName", name);
                     m2654->SetLayoutValue_unk("strLength", width);
                     m2654->SetLayoutValue_unk("type", (float)type);

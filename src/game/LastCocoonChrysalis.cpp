@@ -18,7 +18,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 struct Camera;
 }
@@ -108,7 +108,7 @@ void LastCocoonChrysalis::vf10() {
         atn::Vector3 pos = m14DC->fn_80178164();
         const wchar_t* text = lbl_8087F1E4->Get_unk(127);
         float size = 12.0f;
-        float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
+        float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (screen.z > 0.0f && screen.z < 1.0f) {
             lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text,

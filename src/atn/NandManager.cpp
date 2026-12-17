@@ -67,7 +67,7 @@ extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& pa
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float fn_8006EF48(void* font, const wchar_t* text, float size, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;
 }
@@ -613,12 +613,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline D2A_DrawRect GetRect_unk(D2A_Task* task, const char* name) {
     return task->fn_801F4E8C(fn_800DC6B4(name));
 }
-
-// inferred: width of a text; the size is loaded before the data() test of the string only when it is a
-// parameter in front of the font (name and parameter order invented)
-static inline float GetTextWidth_unk(const std::basic_string<wchar_t>& text, float size, void* font) {
-    return fn_8006EF48(font, text.data(), size, 0.0f, 1, 4);
-}
 void NandManager::fn_800A4244() {
     if (mIcon->IsFlag_unk(4)) {
         mIcon->mFrame = 0.0f;
@@ -638,7 +632,7 @@ void NandManager::fn_800A4244() {
     if (pane != 0) {
         D2A_Task* icon = mIcon;
         D2A_DrawRect rect = GetRect_unk(icon, "message_0011");
-        float w = GetTextWidth_unk(fn_800A4450(pane, 0, 0), rect.w, lbl_8087EEC8);
+        float w = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
         SetPaneValue_unk(&mIcon->mData.m10, "dotpos", 0, 35.0f + w);
     }
 }
