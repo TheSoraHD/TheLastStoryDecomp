@@ -1193,21 +1193,21 @@ int Em202ForestSpider::fn_80277B84(CharaTask* chara) {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// NONMATCHING: 99.59% - registers of the hoisted addresses of the arm position and of the ray end (swapped)
+// inferred: translation of a node matrix (name invented)
 static inline atn::Vector3 NodePos2_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 99.67% - the address of mPos (origin of the ray) is set up first here, last in the original
-// (the copy of the node position by VecAssign_unk: 99.60 -> 99.67)
+// inferred: position of a character (name invented)
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 void Em202ForestSpider::fn_80277BC0() {
-    const atn::Vector3& origin = mPos;
     int played = 0;
     for (int i = 0; i < 6; i++) {
         MtxPtr m = mMotion.GetNodeMtx_unk(sArmNodes_unk[i]);
         atn::Vector3 to;
         atn::Vector3 pos = NodePos2_unk(m);
         atn::VecAssign_unk(to, pos);
+        const atn::Vector3& origin = PosOf_unk(this);
         to -= origin;
         to.x *= 1.3f;
         to.z *= 1.3f;

@@ -726,20 +726,21 @@ void Em202Spider::fn_8027F504() {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// NONMATCHING: 99.12% - the original keeps &mPos in a register for the whole loop (r22) and splits the
-// scaling of the arm offset per component; 8 variants
+// inferred: position of a character (name invented)
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
+
 void Em202Spider::fn_8027F69C() {
     int played = 0;
-    const atn::Vector3& origin = mPos;
     for (int i = 0; i < 6; i++) {
         MtxPtr m = mMotion.GetNodeMtx_unk(sArmNodes_unk[i]);
         atn::Vector3 to;
-        atn::Vector3 pos(m[0][3], m[1][3], m[2][3]);
-        to = pos;
-        to -= mPos;
+        atn::Vector3 pos = GetNodePos_unk(m);
+        atn::VecAssign_unk(to, pos);
+        const atn::Vector3& origin = PosOf_unk(this);
+        to -= origin;
         to.x *= 1.3f;
         to.z *= 1.3f;
-        to += mPos;
+        to += origin;
         to.y = mPos.y;
         atn::ColliResult_unk result;
         if (lbl_8087EE98->fn_8004ED34(&result, &origin, &to, 0x80000000, 0, 0) != 0) {
