@@ -26,13 +26,13 @@ public:
     void fn_80504C00(); // inferred: shows the name being entered
     void fn_805053F8(); // inferred: opens the keyboard
     void fn_80505418(); // inferred: closes the keyboard
-    void fn_80505510(int row, int col, const Key* key);          // inferred: key decided
-    void fn_805058E4(int row, int col, Key* key);          // inferred: empty callback
-    void fn_805058E8(int row, int col, Key* key, int newRow, int newCol, Key* newKey); // inferred: cursor moved
+    void fn_80505510(int row, int col, const Key& key);          // inferred: key decided
+    void fn_805058E4(int row, int col, const Key& key);          // inferred: empty callback
+    void fn_805058E8(int row, int col, const Key& key, int newRow, int newCol, const Key& newKey); // inferred: cursor moved
     void fn_80505970(); // inferred: confirms the name
     void fn_80505AB4(); // inferred: deletes a character
     void fn_80505BB8(); // inferred: cancels
-    void fn_80505C1C(int row, int col, const Key* key, int cursor); // inferred: draws a key
+    void fn_80505C1C(int row, int col, const Key& key, int cursor); // inferred: draws a key
 
     // inferred: sets the text (wcslen + wmemcpy, as the wide static_string assignment; MP/D2AMpMenu)
     void SetText_unk(const wchar_t* text) {

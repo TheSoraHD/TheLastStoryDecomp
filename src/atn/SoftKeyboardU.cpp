@@ -352,14 +352,14 @@ void SoftKeyboard::fn_80505418() {
     }
 }
 
-void SoftKeyboard::fn_80505510(int row, int col, const Key* key) {
+void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
     char name[0x40] = {0};
     wchar_t c[8] = {0};
-    if (key->m04 == 0x2193) {
+    if (key.m04 == 0x2193) {
         fn_80505970();
-    } else if (key->m04 == 0x2190) {
+    } else if (key.m04 == 0x2190) {
         fn_80505AB4();
-    } else if (key->m04 == L'+') {
+    } else if (key.m04 == L'+') {
         int id = rand() % 50 + 0x59;
         MP::Text* texts = lbl_8087F86C;
         TextRef_unk label;
@@ -392,9 +392,9 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key* key) {
         fn_80117228(1);
     } else {
         if (m25B4 < 8) {
-            mKeyboard.fn_800C6E60(key->m04);
+            mKeyboard.fn_800C6E60(key.m04);
             sprintf(name, "string00%d", m25B4 + 1);
-            c[0] = key->m04;
+            c[0] = key.m04;
             c[1] = 0;
             SetPaneText_unk(TaskLayout_unk(m4C), name, c);
             if (++m25B4 >= 8) {
@@ -405,9 +405,9 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key* key) {
     }
 }
 
-void SoftKeyboard::fn_805058E4(int row, int col, Key* key) {}
+void SoftKeyboard::fn_805058E4(int row, int col, const Key& key) {}
 
-void SoftKeyboard::fn_805058E8(int row, int col, Key* key, int newRow, int newCol, Key* newKey) {
+void SoftKeyboard::fn_805058E8(int row, int col, const Key& key, int newRow, int newCol, const Key& newKey) {
     if ((unsigned int)newRow <= 1) {
         if (newCol == 10) {
             m25B0 = newRow + 200;
@@ -472,8 +472,8 @@ void SoftKeyboard::fn_80505BB8() {
     }
 }
 
-void SoftKeyboard::fn_80505C1C(int row, int col, const Key* key, int cursor) {
-    if (cursor == 0 && mKeyboard.m2424 != 0 && key->m04 == mKeyboard.m2424->m04) {
+void SoftKeyboard::fn_80505C1C(int row, int col, const Key& key, int cursor) {
+    if (cursor == 0 && mKeyboard.m2424 != 0 && key.m04 == mKeyboard.m2424->m04) {
         cursor = 1;
     }
     float scale = 1.0f;
@@ -484,16 +484,16 @@ void SoftKeyboard::fn_80505C1C(int row, int col, const Key* key, int cursor) {
     if (cursor != 0) {
         z = -101.0f;
     }
-    float x = key->mMin.x - 40.0f * (scale - 1.0f) / 2.0f;
-    float y = key->mMin.y - 40.0f * (scale - 1.0f) / 2.0f;
-    float w = scale * (key->mMax.x - key->mMin.x);
-    float h = scale * (key->mMax.y - key->mMin.y);
+    float x = key.mMin.x - 40.0f * (scale - 1.0f) / 2.0f;
+    float y = key.mMin.y - 40.0f * (scale - 1.0f) / 2.0f;
+    float w = scale * (key.mMax.x - key.mMin.x);
+    float h = scale * (key.mMax.y - key.mMin.y);
     wchar_t c[2];
     unsigned int color = 0xFFFFFFFF;
     if (cursor != 0) {
         color = 0xFFCCCCFF;
     }
-    c[0] = key->m04;
+    c[0] = key.m04;
     c[1] = 0;
     lbl_8087EEB0->fn_80060D58(x, y, z, w, h, color);
     lbl_8087EEB0->fn_800610A4(0xFF000000, x, y, z, w, h);
