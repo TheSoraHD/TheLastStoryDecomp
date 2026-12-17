@@ -814,7 +814,7 @@ void EnemyQuarkFirst::vf108() {
                 if (mMotion.mTracks[0].m08 >= 60.0f) {
                     fn_8016E4C4(0);
                     lbl_8087F3C0->fn_80239DAC(&m1534, 0, 0);
-                    lbl_8087F430->fn_80370BD0(60, 5, -100.0f);
+                    lbl_8087F430->fn_80370BD0(60, -100.0f, 5);
                     m14BC++;
                 }
             } else if (((EnemyQuarkSecond*)m1540)->m16B4 == 0) {

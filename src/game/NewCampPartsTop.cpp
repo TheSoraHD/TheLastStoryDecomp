@@ -323,7 +323,7 @@ void NewCampPartsTop::vf2C() {
                     lbl_8087F430->fn_803743AC();
                 }
                 if (GameBgm::sInstance != 0) {
-                    GameBgm::sInstance->fn_8037D4C0(0, 90, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 90, 1, 0);
                 }
                 break;
             }

@@ -502,7 +502,7 @@ void Em204MulueMp::vf104() {
     if (rate < 0.4f && m1608 == 0) {
         m1608 = 1;
         if (GameBgm::sInstance != 0) {
-            GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+            GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
         }
     }
     m14E0++;
@@ -1256,7 +1256,7 @@ void Em204MulueMp::vf114(const SpecialState_unk* state) {
         Die_unk();
     }
     if (m1608 == 0 && s->m0C != 0 && GameBgm::sInstance != 0) {
-        GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
     }
     m58C = s->m00;
     m14BC = s->m04;

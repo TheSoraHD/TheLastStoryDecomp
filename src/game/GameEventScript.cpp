@@ -2642,10 +2642,10 @@ void GameEventScript::fn_8039D3E0(ScriptResult_unk& result, const ScriptCmd_unk*
         lbl_8087F430->fn_80370B78(args->m0C, args->m10, 0, -1.0f);
         break;
     case 1:
-        lbl_8087F430->fn_80370BD0(args->m10, 0, -9.0f);
+        lbl_8087F430->fn_80370BD0(args->m10, -9.0f, 0);
         break;
     case 3:
-        lbl_8087F430->fn_80370BD0(args->m10, 0, -1.0f);
+        lbl_8087F430->fn_80370BD0(args->m10, -1.0f, 0);
         break;
     }
     result.SetNext_unk(cmd);
@@ -3545,7 +3545,10 @@ static inline void SetLightIntensity_unk(const EventIdEntry_unk* entry) {
     manager->m2418 = entry->m5C;
 }
 
-// NONMATCHING: 98.2% - the test of m44 is scheduled before the second light setter; registers of the camera copy
+// inferred: names invented (one inline level gives the registers of the copies)
+static inline void SetCamera_unk(Event::EventCamera_unk* camera, const atn::Camera& src) { camera->m444 = src; }
+static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst = src; }
+
 // inferred: starts the event `id` at the warp point `warpId` (arg: argument of fn_8047EA34); for an in-game
 // event the running one is stopped first (event 0x23F1 also turns the leader towards the enemy 400004); the
 // entry gives the light of the event and, for a camera event (m44 2), its camera starts from the field
@@ -3576,13 +3579,15 @@ extern "C" int fn_803A11D8(int id, int arg, int warpId, EventIdEntry_unk* entry)
                     dir.fn_80139F60();
                     dir.x = 0.0f;
                     dir.y = atn::WrapAngle_unk(dir.y + (rand() % 2 == 0 ? 1.0f : -1.0f) * 0.62831855f);
-                    lbl_8087F8A0->mHead->mRot = dir;
+                    PlayerTask* head = lbl_8087F8A0->mHead;
+                    head->mRot = dir;
                 }
             }
         }
         started = 1;
     }
-    atn::Vector3 pos = lbl_807C7030;
+    atn::Vector3 pos;
+    SetPos_unk(pos, lbl_807C7030);
     float rot = 0.0f;
     gs::WarpPoint* warp = scene != 0 ? FindWarpIn_unk(scene, warpId) : 0;
     if (warp != 0) {
@@ -3600,17 +3605,18 @@ extern "C" int fn_803A11D8(int id, int arg, int warpId, EventIdEntry_unk* entry)
     }
     lbl_8087F540->fn_8047EA34(id, pos, arg, rot);
     SetLightFix_unk(entry);
+    int kind = entry->m44;
     SetLightIntensity_unk(entry);
-    if (entry->m44 == 2) {
+    if (kind == 2) {
         Event::EventCamera_unk* camera = lbl_8087F540->GetCamera_unk();
         GameTask* field = lbl_8087F430;
         float speed = 30.0f;
-        camera->m444 = field->mCamera.mCamera;
+        SetCamera_unk(camera, field->mCamera.mCamera);
         camera->m63C = speed;
         camera->m638 = 0.0f;
     }
     if (lbl_8087F430->m54F0 == 1) {
-        lbl_8087F430->fn_80370BD0(20, id == 0x1FB ? 15 : 3, -9.0f);
+        lbl_8087F430->fn_80370BD0(20, -9.0f, id == 0x1FB ? 15 : 3);
     }
     return started;
 }
@@ -3795,14 +3801,13 @@ void GameEventScript::fn_803A1DB0(ScriptResult_unk& result, const ScriptCmd_unk*
 }
 
 // inferred: requests a BGM (unless the same one is already requested)
-// NONMATCHING: 96% - load order of m10
 void GameEventScript::fn_803A2154(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgsF_unk* args = static_cast<const ScriptArgsF_unk*>(cmd);
     GameBgm* bgm = GameBgm::sInstance;
     if (bgm != 0) {
         if (args->m08 > 0 || (bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId) != 0x67) {
             if (lbl_8087F430->fn_803761FC() == 0) {
-                GameBgm::sInstance->fn_8037D4C0(args->m08, *(int*)&args->m10, 1, 0, args->m0C);
+                GameBgm::sInstance->fn_8037D4C0(args->m08, args->m0C, *(int*)&args->m10, 1, 0);
             }
         }
     }
@@ -6057,7 +6062,7 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
             }
         }
         if (lbl_8087F430 != 0 && lbl_8087F430->m54F0 == 1) {
-            lbl_8087F430->fn_80370BD0(mC0, 0, 1e-05f);
+            lbl_8087F430->fn_80370BD0(mC0, 1e-05f, 0);
         }
         mBC = 0;
         mB8++;
@@ -6179,7 +6184,7 @@ void GameEventScript::fn_803A98EC(ScriptResult_unk& result, const ScriptCmd_unk*
             }
             if (stop != 0) {
                 if (GameBgm::sInstance != 0) {
-                    GameBgm::sInstance->fn_8037D4C0(0, 0x2D, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 0x2D, 1, 0);
                 }
                 if (lbl_8087F418 != 0) {
                     lbl_8087F418->fn_8035E858();

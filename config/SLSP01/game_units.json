@@ -627,7 +627,7 @@
   "classes": [
    "RouteWalker_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaLook_unk.cpp",
@@ -3271,7 +3271,7 @@
   "classes": [
    "TeamAIManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TownTask.cpp",

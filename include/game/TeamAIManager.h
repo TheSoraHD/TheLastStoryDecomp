@@ -73,8 +73,9 @@ struct TeamRing_unk {
         }
     }
     // inferred: adds an entry unless the ring is full (name invented)
+    bool IsFull_unk() const { return mHead == mTail; }
     void Push_unk(T value) {
-        if (mHead != mTail) {
+        if (!IsFull_unk()) {
             mData[mHead] = value;
             mHead++;
             if (mHead >= N) {
@@ -90,10 +91,20 @@ struct TeamRing_unk {
         }
     }
     T* Last_unk() {
-        if (mTail == Prev_unk(mHead)) {
+        int last = Prev_unk(mHead);
+        if (last == mTail) {
             return 0;
         }
         return &mData[Prev_unk(mHead)];
+    }
+
+    bool IsEmpty_unk() const {
+        int last = Prev_unk(mHead);
+        return last == mTail;
+    }
+    // inferred: the last entry through IsEmpty_unk, which reads mHead again (fn_805B2560); Last_unk reads it once
+    T* Back_unk() {
+        return IsEmpty_unk() ? 0 : &mData[Prev_unk(mHead)];
     }
 
     T mData[N];

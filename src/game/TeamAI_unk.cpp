@@ -306,6 +306,14 @@ int TeamAI_unk::fn_805AE7B4() {
     return count;
 }
 
+// inferred: direction behind a character (name invented)
+static inline atn::Vector3 Back_unk(const CharaTask* chara) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', chara->mRot.y);
+    PSMTXMultVec(m, &dir, &dir);
+    return atn::Vector3(-dir.x, -dir.y, -dir.z);
+}
 // inferred: sets the HP of the members to `ratio` percent; the ones at 0 are knocked back
 void TeamAI_unk::fn_805AE864(int ratio) {
     for (int i = 0; i < mNumMembers; i++) {
@@ -313,12 +321,7 @@ void TeamAI_unk::fn_805AE864(int ratio) {
         chara->mStatus.m04 = (float)(ratio * chara->mStatus.mParamB.m84) / 100.0f;
         chara->mStatus.fn_801333E4();
         if (ratio <= 0 && lbl_8087F048 != 0) {
-            atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', chara->mRot.y);
-            PSMTXMultVec(m, &dir, &dir);
-            atn::Vector3 back(-dir.x, -dir.y, -dir.z);
-            lbl_8087F048->fn_800FDE60(0, chara, back);
+            lbl_8087F048->fn_800FDE60(0, chara, Back_unk(chara));
         }
     }
 }
@@ -827,8 +830,6 @@ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
     }
 }
 
-// NONMATCHING: 99.6% - inlined fn_805AE864: index/character and the two vectors swapped (r27/r28,
-// 0x8/0x14), as in fn_805AE864
 void TeamAI_unk::fn_805B2028(TeamSetParam_unk* order) {
     int value;
     switch (order->mSrc) {
@@ -900,7 +901,7 @@ void TeamAI_unk::fn_805B228C(TeamGetParam_unk* order) {
 // NONMATCHING: 97.9% - the original loads mHead again for the index of Last_unk (and in the member
 // count of the inlined fn_805AE7B4 the counter is r5, r4 here)
 void TeamAI_unk::fn_805B2560() {
-    for (TeamCmd_unk* cmd = m10.Last_unk(); cmd != 0; cmd = m10.Last_unk()) {
+    for (TeamCmd_unk* cmd = m10.Back_unk(); cmd != 0; cmd = m10.Back_unk()) {
         switch (cmd->m00) {
         case 28:
             fn_805AED74((TeamMove_unk*)&cmd->m04);

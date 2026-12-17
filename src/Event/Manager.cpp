@@ -1631,7 +1631,7 @@ void Manager::fn_80483714(int a, int b) {
 __declspec(noinline) void Manager::fn_80483E94(int arg) {
     if (m1AB0.m00 != 0) {
         if (arg != 0 && m1D64 != -1 && GameBgm::sInstance != 0) {
-            GameBgm::sInstance->fn_8037D4C0(m1D64, 60, 1, 0, m1D68);
+            GameBgm::sInstance->fn_8037D4C0(m1D64, m1D68, 60, 1, 0);
         }
         if (lbl_8087EFE8 != 0) {
             lbl_8087EFE8->fn_800CF680(3, 60, 0);

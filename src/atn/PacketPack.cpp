@@ -1636,7 +1636,7 @@ void MP::Manager2::vf10() {
                 fn_804F7EF0(((fn_804D1694())->fn_804D6024())->fn_804D6020(), 0x9F0);
             }
             if (GameBgm::GetInstance_unk() != 0) {
-                GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0, 1, 0, 0.7f);
+                GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0.7f, 0, 1, 0);
             }
         }
         (ResMgr_unk())->fn_8046ECDC(0);
@@ -1875,7 +1875,7 @@ void MP::Manager2::vf10() {
         mgr->fn_804D8610();
         mgr->mStateVar.fn_804D169C(15);
         if (GameBgm::GetInstance_unk() != 0) {
-            GameBgm::GetInstance_unk()->fn_8037D4C0(0x1B5B, 10, 1, 0, 1.0f);
+            GameBgm::GetInstance_unk()->fn_8037D4C0(0x1B5B, 1.0f, 10, 1, 0);
         }
         break;
     case 15:
@@ -1999,11 +1999,11 @@ void MP::Manager2::vf10() {
             }
             if (GameBgm::GetInstance_unk() != 0) {
                 if (mgr->mMode != 2) {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x66, 0, 1, 0, 0.7f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x66, 0.7f, 0, 1, 0);
                 } else if (mgr->m560 == 1) {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0xC9, 0, 1, 0, 0.7f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0xC9, 0.7f, 0, 1, 0);
                 } else {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x8AD, 0, 1, 0, 0.7f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x8AD, 0.7f, 0, 1, 0);
                 }
             }
             if (fn_804D6408() != 0) {
@@ -2237,7 +2237,7 @@ void MP::Manager2::vf10() {
                 mgr->mGame->fn_80370AE4(0xFF, mgr->fn_804DB3B4() * 30);
             }
             if (fn_804D63D0(mgr) != 2 && fn_804D64C8(mgr) && GameBgm::GetInstance_unk() != 0 && mgr->m9768 == 0) {
-                GameBgm::GetInstance_unk()->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+                GameBgm::GetInstance_unk()->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
                 mgr->fn_804DA48C(6);
                 mgr->m9768 = 1;
             }
@@ -2349,11 +2349,11 @@ void MP::Manager2::vf10() {
                     }
                     if (GameBgm::GetInstance_unk() != 0) {
                         if (mgr->m2B80.m04 == 0 || mgr->m2B80.m04 == 3) {
-                            GameBgm::GetInstance_unk()->fn_8037D4C0(0x8CB, 15, 1, 0, 0.8f);
+                            GameBgm::GetInstance_unk()->fn_8037D4C0(0x8CB, 0.8f, 15, 1, 0);
                         } else if (mgr->m2B80.m04 == 1 || mgr->m2B80.m04 == 4) {
-                            GameBgm::GetInstance_unk()->fn_8037D4C0(0x3F5, 15, 1, 0, 0.8f);
+                            GameBgm::GetInstance_unk()->fn_8037D4C0(0x3F5, 0.8f, 15, 1, 0);
                         } else {
-                            GameBgm::GetInstance_unk()->fn_8037D4C0(0x1F6, 15, 1, 0x21FC, 0.8f);
+                            GameBgm::GetInstance_unk()->fn_8037D4C0(0x1F6, 0.8f, 15, 1, 0x21FC);
                         }
                     }
                     fn_804D5FD0()->fn_804C5E1C();
@@ -2515,7 +2515,7 @@ void MP::Manager2::vf10() {
             mgr->m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
             mgr->m9774.fn_8037F688(atn::DegToRad_unk(60.0f));
             if (GameBgm::GetInstance_unk() != 0) {
-                GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 15, 1, 0, 0.7f);
+                GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0.7f, 15, 1, 0);
             }
             if ((mgr->m99F0[0] == 0 || mgr->m99F0[1] == 0 || mgr->m99F0[2] == 0) && mgr->fn_804EAFD0() > 1) {
                 mgr->fn_804FB470(0x9D, 22);
@@ -2593,21 +2593,21 @@ void MP::Manager2::vf10() {
         if ((state >= 7 && mgr->mStateVar.fn_804D5FA8() <= 11) ||
             (mgr->mStateVar.fn_804D5FA8() == 12 && fn_804D5FC0() != 0 && fn_804D6354(fn_804D5FC0()) < 7) ||
             (mgr->mStateVar.fn_804D5FA8() >= 35 && mgr->mStateVar.fn_804D5FA8() <= 42)) {
-            GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 30, 1, 0, 0.7f);
+            GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0.7f, 30, 1, 0);
         } else if (mgr->mStateVar.fn_804D5FA8() == 30 && fn_804D63D0(mgr) != 2) {
             if (mgr->GetM50C_unk() == 0) {
                 if (mgr->m9768 == 0) {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x66, 30, 1, 0, 0.7f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x66, 0.7f, 30, 1, 0);
                 } else {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x8B8, 30, 1, 0, 1.0f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x8B8, 1.0f, 30, 1, 0);
                 }
             } else if (mgr->GetM50C_unk() == 5) {
                 if (mgr->m2B80.m04 == 0 || mgr->m2B80.m04 == 3) {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x8CB, 30, 1, 0, 0.8f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x8CB, 0.8f, 30, 1, 0);
                 } else if (mgr->m2B80.m04 == 1 || mgr->m2B80.m04 == 4) {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x3F5, 30, 1, 0, 0.8f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x3F5, 0.8f, 30, 1, 0);
                 } else {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x1F6, 30, 1, 0x21FC, 0.8f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x1F6, 0.8f, 30, 1, 0x21FC);
                 }
             }
         }
@@ -4864,7 +4864,7 @@ void PPManager2_unk::fn_804E4EB0() {
                 fn_804AE3BC()->fn_8050E094(-1, 0x1002, &limitMsg.mData, 1);
                 this->m564 = limit;
                 if (GameBgm::GetInstance_unk() != 0) {
-                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x53D, 15, 1, 0, 0.7f);
+                    GameBgm::GetInstance_unk()->fn_8037D4C0(0x53D, 0.7f, 15, 1, 0);
                 }
                 atn::net::Manager* net = lbl_8087F628;
                 unsigned int* shown = &net->mFriendList.mSave.mShown;
@@ -7989,7 +7989,7 @@ extern "C" void fn_804F1124() {
     ((PPManager2_unk*)lbl_8087F610)->m564 = data[0];
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30 && ((PPManager2_unk*)lbl_8087F610)->mMode == 2) {
         if (GameBgm::sInstance != 0) {
-            GameBgm::sInstance->fn_8037D4C0(0x53D, 15, 1, 0, 0.7f);
+            GameBgm::sInstance->fn_8037D4C0(0x53D, 0.7f, 15, 1, 0);
         }
         atn::net::Manager* net = lbl_8087F628;
         unsigned int* shown = &net->mFriendList.mSave.mShown;
@@ -9874,7 +9874,7 @@ void PPManager2_unk::fn_804FB674() {
     fn_80232B7C(this, 0);
     PlayEffect_unk(&this->m9968);
     if (GameBgm::GetInstance_unk() != 0) {
-        GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 15, 1, 0, 0.7f);
+        GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0.7f, 15, 1, 0);
     }
 }
 

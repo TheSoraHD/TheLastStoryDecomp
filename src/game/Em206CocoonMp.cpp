@@ -781,7 +781,7 @@ void Em206CocoonMp::fn_802BD480() {
                     lbl_8087F610->fn_804DA48C(5);
                 }
                 if (GameBgm::sInstance != 0) {
-                    GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
                 }
                 return;
             }
@@ -1377,7 +1377,7 @@ void Em206CocoonMp::vf114(const SpecialState_unk* state) {
             CocoonDamage_unk damage;
             fn_8003EA3C(&damage, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
             if (GameBgm::sInstance != 0) {
-                GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+                GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
             }
         }
         if (s->m00 == 15 && m58C != 15) {

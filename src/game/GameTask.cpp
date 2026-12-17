@@ -1509,7 +1509,7 @@ void GameTask::vf10() {
             m5624->mColor0 = 0xFF000000;
             m5624->mColor1 = 0;
             if (m54F0 == 1) {
-                fn_80370BD0(30, 2, 0.00001f);
+                fn_80370BD0(30, 0.00001f, 2);
             }
             m5760 = 4;
             m5638 = 1;
@@ -3663,7 +3663,7 @@ void GameTask::fn_80370B78(unsigned int color, int frames, int arg, float speed)
     m5620->mActive = 1;
 }
 
-void GameTask::fn_80370BD0(int frames, int arg, float speed) {
+void GameTask::fn_80370BD0(int frames, float speed, int arg) {
     unsigned int color = m5620->mColor1;
     m54F0 = 2;
     m5620->mFrame = 1;
@@ -3700,7 +3700,7 @@ extern "C" void fn_80376B68(GameTask* task, int arg);
 // inferred: starts the game over (field state 6): freezes the field and fades to white
 void GameTask::fn_80370CD0() {
     if (GameBgm::sInstance != 0) {
-        GameBgm::sInstance->fn_8037D4C0(0, 30, 1, 0, 0.0f);
+        GameBgm::sInstance->fn_8037D4C0(0, 0.0f, 30, 1, 0);
     }
     if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
         lbl_8087FA20->m258->FreezeTask();
@@ -3774,7 +3774,7 @@ void GameTask::fn_80370F8C(int count, void* save, int stay) {
         lbl_8087F430->fn_803743AC();
     }
     lbl_8087F540->MeltTask();
-    GameBgm::sInstance->fn_8037D4C0(0, 60, 1, 0, 1.0f);
+    GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 60, 1, 0);
     if (stay == 0) {
         if (save != 0) {
             lbl_8087F430->fn_8036F268(0, 0, 0, 0, 1, (GameSaveData_unk*)save, 0x12, 0);

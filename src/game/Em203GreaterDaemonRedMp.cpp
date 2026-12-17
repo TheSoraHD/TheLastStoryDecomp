@@ -1095,7 +1095,7 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
     if (m1650 == 0 && mMotion.mTracks[0].m08 > 30.0f) {
         m1650 = 1;
         if (GameBgm::sInstance != 0) {
-            GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+            GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
         }
     }
     float end = mMotion.mTracks[0].m08;
@@ -1631,7 +1631,7 @@ void Em203GreaterDaemonRedMp::vf114(const SpecialState_unk* state) {
         m1560 = m1638 - mPos;
     }
     if (m1650 == 0 && s->m08 != 0 && GameBgm::sInstance != 0) {
-        GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
     }
     m58C = s->m00;
     m14BC = s->m04;
