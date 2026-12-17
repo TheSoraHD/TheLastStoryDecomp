@@ -589,11 +589,21 @@ inline void SetAnimeFloat_unk(atn::D3Anime* anime, const char* name, float value
     GetD2A_unk(anime)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
+// inferred: inline helpers of vf14 (names invented): sum of two vectors, point between two, rectangle of a pane
+static inline void SetSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
+    dst = a;
+    dst += b;
+}
+static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline atn::D2A_DrawRect PaneRect_unk(atn::D2A_Task* task, const char* name) {
+    return task->fn_801F4E8C(fn_800DC6B4(name));
+}
+
 // inferred: draw of the map: hides the marks, then either the boards of the points while the routes are being
 // placed, or the boards of the open points of the area with their marks, the background boards, the name of the
 // point under the cursor and the offset of the camera of the camp
-// NONMATCHING: 96.3% - temporaries of the lerp of MoveEntry_unk, one more saved float register, order of the sums
-// of the debug cursor box and of the offset of the camera (mDC 2)
 void NewCampPartsMapSelect::vf14() {
     if (m4C <= 0) {
         return;
@@ -667,8 +677,16 @@ void NewCampPartsMapSelect::vf14() {
             entry->mAnime->mVisible = 1;
         }
         vf60(entry, 0, 7, 0.0f);
-        MoveEntry_unk(entry, m1914[0].mPos, m19B8);
-        SetEntryScale_unk(&m50[i], point->m28);
+        {
+            atn::Matrix3x4 mtx(GetModel_unk(entry->mModel)->mMtx);
+            atn::Vector3 trans = mtx.GetTrans_unk();
+            trans += LerpTo_unk(m1914[0].mPos, lbl_807C7030, m19B8);
+            mtx.m[0][3] = trans.x;
+            mtx.m[1][3] = trans.y;
+            mtx.m[2][3] = trans.z;
+            GetModel_unk(entry->mModel)->fn_8009EE30(mtx);
+        }
+        SetEntryScale_unk(&m50[i], mPoints.mData[i].m28);
         vf54(entry, "reference");
         vf5C(entry);
         if (entry->mAnime != 0 && entry->mAnime->GetTask() != 0) {
@@ -694,8 +712,7 @@ void NewCampPartsMapSelect::vf14() {
                 }
                 if (point->m18->mAnime != 0 && point->m18->mAnime->GetTask() != 0) {
                     mBattleBoard->MeltTask();
-                    atn::D2A_Task* task = (atn::D2A_Task*)point->m18->mAnime->GetTask();
-                    atn::D2A_DrawRect p = task->fn_801F4E8C(fn_800DC6B4("new_point"));
+                    atn::D2A_DrawRect p = PaneRect_unk((atn::D2A_Task*)point->m18->mAnime->GetTask(), "new_point");
                     atn::Vector3 pos(p.x, p.y, 0.0f);
                     PSMTXMultVec(point->m18->mAnime->mMtx.m, &pos, &pos);
                     pos = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -734,14 +751,21 @@ void NewCampPartsMapSelect::vf14() {
         if (entry->mModel == 0) {
             continue;
         }
-        const MapSelectRouteEffect_unk* range = &sBackRanges_unk[i];
-        if (range->mMin > chapter || range->mMax <= chapter || m19A8 != range->mArea) {
+        if (sBackRanges_unk[i].mMin > chapter || sBackRanges_unk[i].mMax <= chapter || m19A8 != sBackRanges_unk[i].mArea) {
             entry->mModel->mHidden = 1;
         } else {
             entry->mModel->mHidden = 0;
         }
         vf60(entry, 0, 7, 0.0f);
-        MoveEntry_unk(entry, m1914[i].mPos, m19B8);
+        {
+            atn::Matrix3x4 mtx(GetModel_unk(entry->mModel)->mMtx);
+            atn::Vector3 trans = mtx.GetTrans_unk();
+            trans += LerpTo_unk(m1914[i].mPos, lbl_807C7030, m19B8);
+            mtx.m[0][3] = trans.x;
+            mtx.m[1][3] = trans.y;
+            mtx.m[2][3] = trans.z;
+            GetModel_unk(entry->mModel)->fn_8009EE30(mtx);
+        }
         vf54(entry, "reference");
         vf5C(entry);
     }
@@ -759,19 +783,17 @@ void NewCampPartsMapSelect::vf14() {
     if (fn_8050FD20()) {
         if (moving) {
             atn::Vector3 ofs(0.0f, 0.0f, 0.0f);
-            if (mDC == 0) {
-                if (m19A8 == 0 && lbl_8087F430->m10D0 >= 401000) {
+            if (mDC == 0 && m19A8 == 0) {
+                if (lbl_8087F430->m10D0 >= 401000) {
                     ofs += atn::Vector3(0.0f, 60.0f, 0.0f);
                     if (((NewCampTask*)m48)->m136C == 0) {
                         ofs += atn::Vector3(0.0f, 0.0f, 60.0f);
                     }
                 }
             } else if (mDC == 1) {
-                ofs = m480C;
-                ofs += m4864;
+                SetSum_unk(ofs, m480C, m4864);
             } else if (mDC == 2) {
-                ofs = m480C;
-                ofs += m4864;
+                SetSum_unk(ofs, m480C, m4864);
                 ofs += atn::Vector3(5.0f, 0.0f, 8.0f * -m19C0);
             }
             SetCampPos_unk((NewCampTask*)m48, ofs);
@@ -787,8 +809,8 @@ void NewCampPartsMapSelect::vf14() {
         SetCampTarget_unk((NewCampTask*)m48, zero);
     }
     if (m48A8 != 0) {
-        atn::Vector3 center(0.5f * (m48B4 + m48AC), 0.5f * (m48B8 + m48B0), 0.0f);
         atn::Vector3 size(0.5f * (m48B4 - m48AC), 0.5f * (m48B8 - m48B0), 10.0f);
+        atn::Vector3 center(0.5f * (m48B4 + m48AC), 0.5f * (m48B8 + m48B0), 0.0f);
         center += m4800;
         lbl_8087EEB0->fn_800629F0(center, size, 0.0f, 0xFFFF0000, 0);
     }
