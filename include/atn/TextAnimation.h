@@ -31,22 +31,6 @@ struct TextAnimEntry_unk {
     void ResetTime_unk() { m44 = 0.0f; }
 };
 
-} // namespace atn
-
-namespace std {
-// inferred: the elements are destroyed through clear(), one inline level more than the other vectors
-// (registers of atn::TextAnimation::~TextAnimation, 0x800DB050)
-template <>
-inline __vec_storage_unk<atn::TextAnimEntry_unk>::~__vec_storage_unk() {
-    if (mData != 0) {
-        clear();
-        ::operator delete(mData);
-    }
-}
-} // namespace std
-
-namespace atn {
-
 // inferred: offset, rotation or scale of a character (12 bytes); the default is (0, 0, 1). A Vector3: fn_800D9960
 // copies it with psq
 struct TextAnimVec_unk : public Vector3 {
