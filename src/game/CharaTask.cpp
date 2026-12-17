@@ -2220,6 +2220,32 @@ static void StartPushedAvoid_unk(CharaTask* chara, const atn::Vector3& dir, Char
     chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlPushedAvoid(chara, dir, other));
 }
 
+// inferred: part of `v` lost in a frame; name invented
+static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
+    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
+                        v.z * MIN(1.0f, 0.19999999f * dt));
+}
+// inferred: name invented
+static inline float GetSpeed_unk(const chr::Motion_unk* motion) {
+    return motion->m350;
+}
+// inferred: names invented
+static inline float GetFrame_unk(const atn::RenderConfig* config) {
+    return config->m3A4;
+}
+static inline float Cos_unk(float rad) {
+    return (float)cos(rad);
+}
+// inferred: counts the frames that `other` is pushed and makes it step aside; name invented
+static inline void AvoidPush_unk(CharaTask* other, const atn::Vector3& dir, CharaTask* pusher) {
+    if (other->m55C != 6 || other->m560 == 0x68) {
+        other->m13F8 += 2;
+        if (other->m13F8 > 6) {
+            StartPushedAvoid_unk(other, dir, pusher);
+        }
+    }
+}
+
 // NONMATCHING: ~86% exact-opcode (98.6% ignoring registers and stack offsets; same 3678 instructions and
 // frame size) - the saved-register allocation differs (this is r27 in the original), plus small
 // scheduling differences (turn update, sin/cos stores, inlined fn_80176548/fn_80139F60 order, the
@@ -2246,15 +2272,18 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         rot.y += 3.1415927f;
     }
     float diff = atn::WrapAngle_unk(target.y - rot.y);
-    float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
+    float dt = GetFrame_unk(lbl_8087EFA8) * GetSpeed_unk(&mMotion);
     float cur = rot.y;
     float turn = m56C;
     rate *= dt;
     if (mFlag3 && (m54C & 0x200000) == 0x200000) {
         turn *= 0.1f;
     }
-    turn *= 1.0f + atn::Abs_unk(diff / 3.1415927f) * 0.75f;
-    cur += diff * turn;
+    float k = atn::Abs_unk(diff / 3.1415927f);
+    k *= 0.75f;
+    turn *= 1.0f + k;
+    float step = diff * turn;
+    cur += step;
     rot.y = atn::WrapAngle_unk(cur);
     m570 *= 0.85f;
     if (m570 < 0.001f) {
@@ -2292,7 +2321,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     atn::Vector3 move;
     move.x = m570 * (float)sin(rot.y);
     move.y = 0.0f;
-    move.z = m570 * (float)cos(rot.y);
+    move.z = m570 * Cos_unk(rot.y);
     move.x *= MIN(1.0f, dt);
     move.y *= MIN(1.0f, dt);
     move.z *= MIN(1.0f, dt);
@@ -2311,8 +2340,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     move.x += m6B8.x * MIN(1.0f, dt);
     move.z += m6B8.z * MIN(1.0f, dt);
     move.y += m6B8.y;
-    m6B8 -= atn::Vector3(m6B8.x * MIN(1.0f, 0.19999999f * dt), m6B8.y * MIN(1.0f, 0.19999999f * dt),
-                         m6B8.z * MIN(1.0f, 0.19999999f * dt));
+    m6B8 -= Friction_unk(m6B8, dt);
     m6B8.y = 0.0f;
     if (!(m6B8.Length_unk() >= 0.1f)) {
         m6B8.Set_unk(0.0f, 0.0f, 0.0f);
@@ -2342,7 +2370,8 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     keepRot = 1;
     if (check) {
         if (m610 > 3) {
-            atn::Vector3 to(pos);
+            atn::Vector3 to;
+            atn::VecAssign_unk(to, pos);
             atn::Vector3 from(pos);
             atn::Vector3 hit;
             from.y += m5B4;
@@ -2362,12 +2391,14 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             }
         }
         atn::ColliResult_unk result;
-        atn::Vector3 oldPos(pos);
+        atn::Vector3 oldPos;
+        atn::VecAssign_unk(oldPos, pos);
         Sphere_unk sphere = fn_80176548(pos);
         if (mFlagB0) {
             arg = 1;
         }
-        unsigned int mask = (arg != 0 ? 0x80000000 : 0) | fn_80179D44();
+        unsigned int mask = arg != 0 ? 0x80000000 : 0;
+        mask |= fn_80179D44();
         if (UsesSweepFlag_unk(this)) {
             mask |= 0x2000000;
         }
@@ -2376,7 +2407,8 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             move.y = 0.0f;
             pos += move;
         } else {
-            pos = result.m10;
+            const atn::Vector3& hitPos = result.m10;
+            pos = hitPos;
             pos -= m5A4;
             if (mStatus.mParamB.fn_801404E0(0x40)) {
                 pos.y += sphere.mRadius;
@@ -2474,15 +2506,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
                     }
                     if (mType == 0 && otherType == 3) {
                         if (push) {
-                            atn::Vector3 dir;
-                            dir = other->mPos - oldPos;
-                            dir.Normalize_unk();
-                            if (other->m55C != 6 || other->m560 == 0x68) {
-                                other->m13F8 += 2;
-                                if (other->m13F8 > 6) {
-                                    StartPushedAvoid_unk(other, dir, this);
-                                }
-                            }
+                            AvoidPush_unk(other, (other->mPos - oldPos).GetNormalize(), this);
                         }
                         push = 0;
                     }
@@ -2495,28 +2519,14 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
                             dir = other->mPos - oldPos;
                             dir.Normalize_unk();
                             if (m55C == 1) {
-                                atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-                                Mtx m;
-                                PSMTXRotRad(m, 'y', mRot.y);
-                                PSMTXMultVec(m, &fwd, &fwd);
-                                atn::Vector3 back;
-                                back = -dir + fwd;
-                                back.Normalize_unk();
-                                fn_8016B8D4(back, 1, 0, 0);
+                                fn_8016B8D4((-dir + fn_8014052C()).GetNormalize(), 1, 0, 0);
                             }
                         } else {
                             atn::Vector3 dir;
                             dir = other->mPos - oldPos;
                             dir.Normalize_unk();
                             if (m55C == 1) {
-                                atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-                                Mtx m;
-                                PSMTXRotRad(m, 'y', mRot.y);
-                                PSMTXMultVec(m, &fwd, &fwd);
-                                atn::Vector3 back;
-                                back = -dir + fwd;
-                                back.Normalize_unk();
-                                fn_8016B8D4(back, 1, 0, 0);
+                                fn_8016B8D4((-dir + fn_8014052C()).GetNormalize(), 1, 0, 0);
                             }
                             return;
                         }
@@ -2544,14 +2554,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
                         return;
                     }
                     if (mType == 2 && m60->m24 == 0x35) {
-                        atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-                        Mtx m;
-                        PSMTXRotRad(m, 'y', mRot.y);
-                        PSMTXMultVec(m, &fwd, &fwd);
-                        atn::Vector3 back;
-                                back = -dir + fwd;
-                        back.Normalize_unk();
-                        fn_8016B8D4(back, 1, 0, 0);
+                        fn_8016B8D4((-dir + fn_8014052C()).GetNormalize(), 1, 0, 0);
                     }
                     return;
                 }
@@ -2594,8 +2597,9 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
         }
         lean *= 2.0f;
+        m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
+        m584 *= 0.9f;
         m610 = 0;
-        m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f) * 0.9f;
         if (m648 != 0) {
             if (fn_80172EFC(&pos, &move) == 0) {
                 if (fn_801720AC(&pos, &move) != 0) {
@@ -2685,15 +2689,6 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
     return r;
 }
 
-// inferred: part of `v` lost in a frame; name invented
-static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
-    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
-                        v.z * MIN(1.0f, 0.19999999f * dt));
-}
-// inferred: name invented
-static inline float GetSpeed_unk(const chr::Motion_unk* motion) {
-    return motion->m350;
-}
 static inline bool IsKindId_unk(const void* p) { return *(const unsigned int*)p == 0x1A; }
 static inline bool IsFloorKind_unk(const atn::ColliResult_unk& result) {
     bool kind = false;
@@ -3075,13 +3070,6 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
 
 // inferred: line check that returns the hit point (as in game/RouteWalker_unk.cpp)
 
-// inferred: names invented
-static inline float GetFrame_unk(const atn::RenderConfig* config) {
-    return config->m3A4;
-}
-static inline float Cos_unk(float rad) {
-    return (float)cos(rad);
-}
 
 // inferred: movement with inertia (called by vf34 when mFC0 is not set); `target` holds the wanted
 // rotation
