@@ -409,8 +409,6 @@ void CharaStatus::fn_8012CE4C(int kind) {
     }
 }
 
-// NONMATCHING: 97.5% - the loop that resets m2CC walks a pointer (the original uses base + offset, with the
-// zero in the register of `set`). Tried: unsigned and shared counters, a helper, sizeof bound.
 void CharaStatus::fn_8012D180() {
     int kind = fn_80219558(mChara->m50);
     if (kind < 0 || 7 <= kind) {
@@ -437,7 +435,7 @@ void CharaStatus::fn_8012D180() {
         owned[i] = ok ? (int)lbl_8087EE68->fn_800185B4(mChara, items[i]) : 0;
     }
     for (int i = 0; i < 4; i++) {
-        m2CC.mData[i] = CharaStatusPair_unk(0);
+        m2CC.mData[(unsigned int)i] = CharaStatusPair_unk(0);
     }
     switch (kind) {
     case 0:
