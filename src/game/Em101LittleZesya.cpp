@@ -376,8 +376,11 @@ static inline void FaceTarget_unk(Em101LittleZesya* self) {
     self->mRot.y = rot.y;
 }
 
-// NONMATCHING: 99.81% - r3/r4/r5 and r0 of the first block (m151C, the state word and the bool of the
-// first ternary); the stack is the one of the original with FaceTarget_unk (mirrorscan.py)
+// inferred: one of the two slowing states of the status (name invented)
+static inline bool IsSlowed_unk(const CharaStatus& status) {
+    return (status.m0C & 8) == 8 || (status.m0C & 0x200) == 0x200;
+}
+
 void Em101LittleZesya::fn_8025D90C() {
     atn::Vector3 target = m14B8->mPos;
     atn::Vector3 d = target - mPos;
@@ -386,8 +389,8 @@ void Em101LittleZesya::fn_8025D90C() {
         return;
     }
     float range = m151C->m40 + mStatus.mParamB.m28;
-    m1538 = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 150 : 50;
-    m153C = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 240 : 80;
+    m1538 = IsSlowed_unk(mStatus) ? 150 : 50;
+    m153C = IsSlowed_unk(mStatus) ? 240 : 80;
     if (!m1530->IsFree_unk()) {
         if (m14D0 > m153C) {
             m14D0 = 0;

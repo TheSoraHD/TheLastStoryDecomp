@@ -264,8 +264,16 @@ inline int Em310Gargoyle::SeatMtx_unk(const char* name) {
     return (int)mMotion.GetNodeMtx_unk(name);
 }
 
-// NONMATCHING: 99.87% - r3/r5 of the seat id and the place table in the inlined fn_8030D0D8 (its own copy is
-// at 100%; 12 forms of the two lookups) and .sdata2 offsets
+// inferred: GameScene::FindPlace_unk through operator[] (as in Em401_01_WhiteLeoPard.cpp; name invented)
+static inline gs::WarpPoint* FindSeat_unk(GameScene* table, int id) {
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
+        if (id == table->m78[i].mId) {
+            return &table->m78[i];
+        }
+    }
+    return 0;
+}
+
 void Em310Gargoyle::vf10() {
     if (lbl_8087F430->fn_80370A78(mData.m04) == 0) {
         mC58.mC0 = 0;
@@ -795,9 +803,6 @@ void Em310Gargoyle::fn_8030CF84(int warp) {
 }
 
 
-// inferred: the seat ids are assigned in the arguments: with two `id` statements the function goes over the
-// autoinline threshold (the original inlines it in the debug branch of vf10); with the plain arguments the
-// second loop gets the id and the place table in r3/r4 swapped
 // inferred: starts the landing (state 8): route point m158C, control point 150 in front, the two seats of m14E8
 void Em310Gargoyle::fn_8030D0D8() {
     m58C = 8;
@@ -807,9 +812,8 @@ void Em310Gargoyle::fn_8030D0D8() {
     m15A0 = mPos;
     m15AC = mPos + GargoyleFront_unk(mRot.y) * 150.0f;
     m15AC.y += 20.0f;
-    int id;
-    m15B8 = table->FindPlace_unk(id = mData.mSeats[m14E8].m00)->mPos;
-    m15C4 = table->FindPlace_unk(id = mData.mSeats[m14E8].m04)->mPos;
+    m15B8 = FindSeat_unk(table, mData.mSeats[m14E8].m00)->mPos;
+    m15C4 = FindSeat_unk(table, mData.mSeats[m14E8].m04)->mPos;
     m1590 = 0.0f;
     m14B0 = 0;
     __VecCopy(&m15E4.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")).x);
