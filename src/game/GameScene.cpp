@@ -370,6 +370,11 @@ int GameScene::vf0C() {
     return 0;
 }
 
+// inferred: the town task, null outside a town (name invented)
+static inline TownTask* Town_unk() {
+    return lbl_8087FA20;
+}
+
 // inferred: the event of one of the script ids of `point` is running (or done)
 inline bool HasEvent_unk(GameEventScript* script, gs::NpcSetPoint& point, int hidden) {
     for (unsigned int i = 0; i < point.m140.size(); i++) {
@@ -394,11 +399,10 @@ inline bool IsShown_unk(int when) {
     return true;
 }
 
-// NONMATCHING: 98.4% - register allocation (hidden flag r29 / point r23)
 atn::Task* GameScene::fn_803C0634(unsigned int index) {
-    int hidden = ((m80[index].m12C >> 11) & 1) ^ 1;
-    if ((lbl_8087FA20 == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m80[index], hidden)) &&
-        IsShown_unk(m80[index].m13C)) {
+    int hidden = (m80[index].m12C & 0x800) == 0;
+    if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m80[index], hidden)) &&
+        IsShown_unk(m80.mData[index].m13C)) {
     NpcTask* npc = NpcTask::fn_80547C28(NpcManager::sInstance, (void*)m80[index].m20);
     npc->vf2C(m80[index].mName, (int)this);
     npc->fn_800D246C(1);
@@ -432,11 +436,10 @@ atn::Task* GameScene::fn_803C0634(unsigned int index) {
     return 0;
 }
 
-// NONMATCHING: 96.4% - register allocation
 atn::Task* GameScene::fn_803C0938(unsigned int index) {
-    int hidden = ((m90[index].m12C >> 11) & 1) ^ 1;
-    if ((lbl_8087FA20 == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m90[index], hidden)) &&
-        IsShown_unk(m90[index].m13C)) {
+    int hidden = (m90[index].m12C & 0x800) == 0;
+    if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m90[index], hidden)) &&
+        IsShown_unk(m90.mData[index].m13C)) {
     int id = m90[index].m20;
     if ((unsigned int)(id - 199900) <= 99) {
         id = fn_80219544(Inventory::instance_->mOrder[id % 100]);
@@ -469,11 +472,10 @@ atn::Task* GameScene::fn_803C0938(unsigned int index) {
     return 0;
 }
 
-// NONMATCHING: 98.5% - register allocation
 atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
-    int hidden = ((m88[index].m12C >> 11) & 1) ^ 1;
-    if ((lbl_8087FA20 == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m88[index], hidden)) &&
-        IsShown_unk(m88[index].m13C)) {
+    int hidden = (m88[index].m12C & 0x800) == 0;
+    if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m88[index], hidden)) &&
+        IsShown_unk(m88.mData[index].m13C)) {
     EnemyTask* enemy = EnemyTask::fn_8035B534(EnemyManager::sInstance, (EnemyInfo_unk*)&m88[index], 0);
     enemy->vf2C(m88[index].mName, (int)this);
     enemy->fn_800D246C(1);
@@ -568,15 +570,20 @@ atn::Vector3 GameScene::fn_803C11A4(int point) {
     return out;
 }
 
+// inferred: random value from 0 to `max` in steps of 1/1000 (name invented)
+static inline float RandTo_unk(float max) {
+    float t = (float)(rand() % 1001) / 1000.0f;
+    return max * t;
+}
 atn::Vector3 GameScene::fn_803C1338(int point, const atn::Vector3* dir) {
     gs::MovePoint& p = m98[point - 1];
     atn::Vector3 out(p.mPos.x, p.mPos.y, p.mPos.z);
     atn::Vector3 off;
     do {
-        float angle = 6.2831855f * ((float)(rand() % 1001) / 1000.0f);
-        float r = 0.9f * (p.m14 * (float)sin(0.5f * (3.1415927f * ((float)(rand() % 1001) / 1000.0f))));
+        float angle = RandTo_unk(6.2831855f);
+        float r = 0.9f * (p.m14 * (float)sin(0.5f * RandTo_unk(3.1415927f)));
         float z = r * (float)sin(angle);
-        off = atn::Vector3(r * (float)cos(angle), 0.0f, z);
+        atn::VecAssign_unk(off, atn::Vector3(r * (float)cos(angle), 0.0f, z));
     } while (PSVECDotProduct(dir, &off) < 0.0f);
     out += off;
     return out;
