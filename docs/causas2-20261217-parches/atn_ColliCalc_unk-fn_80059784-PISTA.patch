@@ -1,0 +1,17 @@
+--- src/atn/ColliCalc_unk.cpp	2026-12-17 13:43:07.765814273 +0000
++++ src/atn/ColliCalc_unk.cpp	2026-12-17 17:04:54.211920691 +0000
+@@ -134,13 +134,12 @@
+         return 0;
+     }
+     ColliCalcTriangle_unk* t;
+-    ColliTriangle_unk* src;
+     int n;
+     unsigned int i;
+     ColliAttr_unk* a;
+     n = 0;
+     for (i = 0; i < list->mCount; i++) {
+-        src = &list->mTriangles[i].mTri;
++        ColliTriangle_unk* const& src = &list->mTriangles[i].mTri;
+         static ColliCalcTriangle_unk tri;
+         t = &tri;
+         t->Set_unk(*src, mtx, scale);

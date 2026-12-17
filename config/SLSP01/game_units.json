@@ -2572,7 +2572,7 @@
    "atn::LoadMaterial",
    "atn::LH_Material"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Model.cpp",
