@@ -145,11 +145,11 @@ static const char* const sGo = "map_board01_select_go.d2a";
 static atn::Vector3 sOffset(-1820.0f, 0.0f, -1432.0f);
 
 // inferred: sets the texture `name` on the pane `pane` of the task of `anime` (vf20)
-static inline void SetTexture_unk(atn::D3Anime* anime, const char* pane, const char* name) {
-    if (strncmp(name, "", 1) != 0) {
+static inline void SetTexture_unk(NewCampPartsBase* parts, int i, const char* pane, MapSelectPoint_unk& point) {
+    if (strncmp(point.mThumbnail, "\0", 1) != 0) {
         char path[0x80];
-        sprintf(path, "data/texture/%s.texture", name);
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
+        sprintf(path, "data/texture/%s.texture", point.mThumbnail);
+        ((atn::D2A_Task*)parts->m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
     }
 }
 
@@ -817,12 +817,19 @@ void NewCampPartsMapSelect::vf14() {
 
 // NONMATCHING: 89% - the route search of the camp is kept (dead) in the original; the anime of the thumbnail is
 // reloaded after sprintf there
+// inferred: destination that the camp was opened with (name invented)
+static inline const int& OpenOf_unk(atn::Task* t) {
+    return ((NewCampTask*)t)->mOpen.m04;
+}
+
 void NewCampPartsMapSelect::vf20() {
     if (m96) {
         for (int i = 0; i < m4C; i++) {
             fn_805113E8(m50[i].mAnime, 1, 1, 0.0f, 1.0f);
             if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-                SetTexture_unk(m50[i].mAnime, "thumbnail", mPoints.mData[i].mThumbnail);
+                MapSelectPoint_unk& point = mPoints.mData[(unsigned int)i];
+                const char* pane = "thumbnail";
+                SetTexture_unk(this, i, pane, point);
             }
         }
         if (((NewCampTask*)m48)->m11F0 != this) {
@@ -835,12 +842,11 @@ void NewCampPartsMapSelect::vf20() {
         fn_805201EC(&m19A4);
         m19A8 = 0;
         m19B0 = 0;
-        int id = ((NewCampTask*)m48)->mOpen.m04;
-        if (FindRouteIndex_unk(id) > 0) {
-            FindRoute_unk(id);
+        if (FindRouteIndex_unk(OpenOf_unk(m48)) > 0) {
+            FindRoute_unk(OpenOf_unk(m48));
         }
         m19A0 = m19A4;
-        SetCursorPoint_unk(FindPoint_unk(m19A0));
+        SetCursor_unk(this, m19A0);
         m19B4 = 0;
         fn_80521908(1);
     }
