@@ -24,7 +24,7 @@ def analyse(unit,sym,full=False,recs=None):
     name=re.split(r'__',sym,maxsplit=1)[0] if not sym.startswith('__') else (re.match(r'__[a-z]+_[a-z_0-9]+?(?=<|__)',sym) or re.match(r'.{4}',sym)).group(0)
     if '<' in name and not name.startswith('__'):name=name.split('<')[0]   # plantillas: el compilador guarda el nombre sin argumentos
     recs=recs or dump(unit,name)
-    canon=lambda x:'B' if re.match(r'b(?!l$|lr|ctr|la)',x) else re.sub(r'^(cmp)l?[wi]*$',r'\1',x.rstrip('.'))
+    canon=lambda x:'B' if re.match(r'b(?!l$|lr|ctr|la)',x) else re.sub(r'^(cmp)l?[wi]*$',r'\1','addic' if x=='addicr' else x.rstrip('.'))
     B=[canon(x.split()[0]) for x in ours];rec=[]
     for r in recs:
         if not r['final'] or r['name']!=name or not len(ours)<=len(r['final'])<=len(ours)*1.06+3:continue

@@ -58,6 +58,46 @@
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
 #include "std/string_members.h"
+#include "std/vector_object_cap_unk.h"
+
+namespace std {
+
+// inferred: erase of the light ids up to end()
+template <>
+inline int* vector<int>::erase(int* pos) {
+    memmove(pos, pos + 1, (end() - pos - 1) * sizeof(int));
+    this->mSize--;
+    return pos;
+}
+// inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h)
+template <>
+inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
+    __vec_object_cap_unk<atn::Light>::__push_unk(*this, x);
+}
+// inferred: push_back of the light ids: the same steps (expand_by reads the capacity again, the buffer keeps the
+// allocator of the vector) with the raw moves of std/vector.h
+inline void* __vec_alloc_ptr_unk(vector<int>& v) { return &v.mCap; }
+inline void __store_unk(int* p, const int& x) { *p = x; }
+template <>
+inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
+    __vec_split_unk<int> buf(__vec_alloc_ptr_unk(*this));
+    __vec_grow_sel_unk<int>::__alloc_split_unk(*this, buf, n);
+    __store_unk(buf.mStart + buf.mData + buf.mSize, x);
+    buf.mSize++;
+    __swap_out_unk(buf);
+}
+template <>
+inline void vector<int>::__push_unk(size_type n, const int& x) {
+    if (n < this->mCap) {
+        this->mSize = n + 1;
+        __store_unk(this->mData + (this->mSize - 1), x);
+        return;
+    }
+    __vec_object_cap_unk<int>::__expand_by_unk(*this, 1);
+    __insert_realloc_unk(1, x);
+}
+
+} // namespace std
 
 namespace std {
 // inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
@@ -1767,23 +1807,32 @@ void Manager::fn_80484FBC() {
     }
     m1F10.clear();
 }
+// inferred: removes the light `id` of the event; name invented
+static inline void RemoveId_unk(Manager* self, int id) {
+    for (int i = 0; i < (int)self->m1F10.size(); i++) {
+        if (id == self->m1F10[i]) {
+            self->m1F10.erase(self->m1F10.begin() + i);
+            lbl_8087EEF8->fn_8007A154(i);
+            break;
+        }
+    }
+}
 // inferred: the light is passed by value (the original copies it to a temporary before push_back)
 static inline void PushLight_unk(LightList_unk* list, atn::Light light) {
     list->push_back(light);
 }
 
-// NONMATCHING: 95.1% - growth paths of the inlined std::vector::push_back: the original keeps the capacity in a
-// saved register and stores the 1 of __recommend_unk before the length check (std/vector.h)
 // inferred: adds the point light `id` of the event (replacing the one with the same id)
 void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int color) {
+    const int& key = id;
     for (int i = 0; i < (int)m1F10.size(); i++) {
-        if (id == m1F10[i]) {
+        if (key == m1F10[i]) {
             m1F10.erase(m1F10.begin() + i);
             lbl_8087EEF8->fn_8007A154(i);
             break;
         }
     }
-    m1F10.push_back(id);
+    m1F10.push_back(key);
     atn::Light light;
     unsigned int c = color;
     light.fn_800791B4(pos, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
@@ -1791,7 +1840,6 @@ void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int col
     PushLight_unk(lbl_8087EEF8, light);
 }
 
-// NONMATCHING: 96.1% - growth paths of the inlined std::vector::push_back (see fn_80485028)
 // inferred: adds the spot light of the event (id -1)
 void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, float a, float b, int color) {
     for (int i = 0; i < (int)m1F10.size(); i++) {
@@ -1809,16 +1857,9 @@ void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, floa
     PushLight_unk(lbl_8087EEF8, light);
 }
 
-// NONMATCHING: 96.0% - growth paths of the inlined std::vector::push_back (see fn_80485028)
 // inferred: adds the directional light of the event (id -2)
 void Manager::fn_804862C4(const atn::Vector3& dir, int color) {
-    for (int i = 0; i < (int)m1F10.size(); i++) {
-        if (-2 == m1F10[i]) {
-            m1F10.erase(m1F10.begin() + i);
-            lbl_8087EEF8->fn_8007A154(i);
-            break;
-        }
-    }
+    RemoveId_unk(this, -2);
     m1F10.push_back(-2);
     atn::Light light;
     unsigned int c = color;
