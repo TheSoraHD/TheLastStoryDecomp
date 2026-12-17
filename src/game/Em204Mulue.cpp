@@ -1244,7 +1244,7 @@ void Em204Mulue::vfEC() {
                 fn_80232B7C(0, 0);
                 PlayEffect_unk(&m1520, &mMotion);
                 atn::SoundRef sound = fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.2f);
-                sound.fn_800CB688(0, 0.5f);
+                sound.fn_800CB688(0.5f, 0);
                 vf9C(1);
             }
         } else {

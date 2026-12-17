@@ -151,7 +151,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     m20 = mChara->mRot;
     m38 = 0;
     atn::SoundRef se = PlaySe_unk(0, &mChara->mPos, 0.5f);
-    se.fn_800CB688(0, 1.0f + 0.2f * ((float)(rand() % 1001) / 1000.0f) - 0.1f);
+    se.fn_800CB688(1.0f + 0.2f * ((float)(rand() % 1001) / 1000.0f) - 0.1f, 0);
     if (m34 != 0 && lbl_8087F498 != 0 && rand() % 3 > 0) {
         if (ChaserNpc::fn_8018059C() == 0 || ChaserNpc::fn_8018059C()->m14B0 == 0 ||
             ChaserNpc::fn_8018059C()->m14B0 == 5) {

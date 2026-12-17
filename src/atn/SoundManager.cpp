@@ -112,7 +112,7 @@ void atn::SoundRef::fn_800CB668(int flag) {
     if (this->mPtr != 0 && this->mPtr->mSound != 0) this->mPtr->mSound->SetOutputLineFlag(flag);
 }
 
-void atn::SoundRef::fn_800CB688(int a1, float a2) {
+void atn::SoundRef::fn_800CB688(float a2, int a1) {
     if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA42C(a2, a1);
 }
 

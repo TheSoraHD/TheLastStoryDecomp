@@ -808,7 +808,7 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
                 for (int n = combo - 1; n > 0; n--) {
                     pitch *= 1.122462f;
                 }
-                sound.fn_800CB688(0, MinF_unk(pitch, 2.0f));
+                sound.fn_800CB688(MinF_unk(pitch, 2.0f), 0);
             }
         }
         if ((flags & 0x200) == 0x200) {

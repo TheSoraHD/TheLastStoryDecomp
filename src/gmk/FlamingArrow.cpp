@@ -256,7 +256,7 @@ void FlamingArrow::vf10() {
                 fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, &pos, &rot, -1, -1, 1, 1.0f);
                 atn::SoundRef sound = fn_800C344C(sHitSounds[rand() % 3], &mArrows[i].mPos, 0, -1, 1.0f);
                 if (GetSoundMgr_unk() != 0) {
-                    sound.fn_800CB688(0, GetSoundMgr_unk()->fn_80417E88());
+                    sound.fn_800CB688(GetSoundMgr_unk()->fn_80417E88(), 0);
                 }
             } else {
                 mArrows[i].mPos = to;
