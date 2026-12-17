@@ -64,26 +64,44 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     }
 }
 
-// inferred: layout of a task (name invented)
-inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return &task->mData.m10;
-}
-
-// inferred: texts of the open state; not inline (its literals are in @stringBase0)
-void D2AMpMenuMessageList::SetTexts_unk() {
+// inferred: the texts of the button marks (body of fn_804C38C0, inlined in the open state)
+static inline void ShowTexts_unk(D2AMpMenuMessageList* list, int show) {
     if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
-        LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bu");
+        SetPaneText_unk(&list->m48->mData.m10, "controllerType", show != 0 ? L"$Bu" : L"");
     } else {
-        LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bd");
+        SetPaneText_unk(&list->m48->mData.m10, "controllerType", show != 0 ? L"$Bd" : L"");
     }
-    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0017(1)"), L"$Br");
-    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0030(1)"), L"$Bl");
-    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0031(1)"), lbl_8087F86C->Get_unk(0x136));
-    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0032(1)"), lbl_8087F86C->Get_unk(0x137));
-    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0033(1)"), lbl_8087F86C->Get_unk(0x138));
-    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0034(1)"), lbl_8087F86C->Get_unk(0x138));
+    SetPaneText_unk(&list->m48->mData.m10, "string0017(1)", show != 0 ? L"$Br" : L"");
+    SetPaneText_unk(&list->m48->mData.m10, "string0030(1)", show != 0 ? L"$Bl" : L"");
+    {
+        const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x136) : L"";
+        const char* name = "string0031(1)";
+        atn::D2A_Layout_unk* layout = &list->m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
+    }
+    {
+        const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x137) : L"";
+        const char* name = "string0032(1)";
+        atn::D2A_Layout_unk* layout = &list->m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
+    }
+    {
+        const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"";
+        const char* name = "string0033(1)";
+        atn::D2A_Layout_unk* layout = &list->m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
+    }
+    {
+        const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"";
+        const char* name = "string0034(1)";
+        atn::D2A_Layout_unk* layout = &list->m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
+    }
 }
-
+// inferred: changes the state (one inline level above fn_804C35F0 in the original)
+static inline void ChangeState_unk(D2AMpMenuMessageList* list, int state) {
+    list->fn_804C35F0(state);
+}
 int D2AMpMenuMessageList::vf0C() {
     if (fn_800D3FA4() != 0) {
         SetAll_unk(0);
@@ -103,14 +121,16 @@ int D2AMpMenuMessageList::vf0C() {
             }
         }
         m4C->mRepeat = 1;
-        fn_804C35F0(4);
+        ChangeState_unk(this, 4);
         return 1;
     }
     return 0;
 }
 
-// NONMATCHING: 95.3% - with LayoutOf_unk only the order of two addi is left (the original computes the
-// name before the layout); also inlined in vf0C, vf10, fn_804C4530 (SetTaskText_unk is worse here)
+// inferred: texts of the open state
+static inline void Open_unk(D2AMpMenuMessageList* list) {
+    ShowTexts_unk(list, 1);
+}
 void D2AMpMenuMessageList::fn_804C35F0(int state) {
     if (m94 != state && state >= 0) {
         int prev = m94;
@@ -123,7 +143,7 @@ void D2AMpMenuMessageList::fn_804C35F0(int state) {
         case 1:
             vf1C();
             Play_unk(m48, 0, 1.0f);
-            SetTexts_unk();
+            Open_unk(this);
             mB0 = 0.0f;
             break;
         case 3:
@@ -182,7 +202,7 @@ void D2AMpMenuMessageList::vf10() {
             D2AMpMenuLobby::sInstance->mD98 = 1;
         }
         if (m48->mFrame >= 10.0f) {
-            fn_804C35F0(2);
+            ChangeState_unk(this, 2);
         }
         break;
     case 2:
@@ -192,7 +212,7 @@ void D2AMpMenuMessageList::vf10() {
         fn_804C4530();
         break;
     case 3:
-        fn_804C35F0(4);
+        ChangeState_unk(this, 4);
         break;
     }
 }
@@ -243,7 +263,7 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     return result;
 }
 
-// NONMATCHING: inlined fn_804C35F0 copies (see there)
+// NONMATCHING: 98.7% - r28/r29 of the texts in the second and later inlined copies of fn_804C35F0 (as vf10)
 void D2AMpMenuMessageList::fn_804C4530() {
     atn::net::Manager* data = lbl_8087F628;
     if (data != 0) {
@@ -254,7 +274,7 @@ void D2AMpMenuMessageList::fn_804C4530() {
             count = data->mFlags.mB12 ? 1 : fn_806A8E70();
         }
         if (count > 1 && lbl_8087F610->mStateVar.mValue != 30 && lbl_8087F610->m508 < 90) {
-            fn_804C35F0(3);
+            ChangeState_unk(this, 3);
             return;
         }
     }
@@ -265,15 +285,15 @@ void D2AMpMenuMessageList::fn_804C4530() {
     if (input == 1 || input == 2) {
         if (input == 1) {
             if (lbl_8087F610->fn_804E82C4(mAC) != 0) {
-                fn_804C35F0(3);
+                ChangeState_unk(this, 3);
             }
         } else {
-            fn_804C35F0(3);
+            ChangeState_unk(this, 3);
         }
     }
     if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
         fn_80117228(2);
-        fn_804C35F0(3);
+        ChangeState_unk(this, 3);
     }
 }
 

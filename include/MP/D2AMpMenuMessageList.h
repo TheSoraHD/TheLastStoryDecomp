@@ -17,7 +17,6 @@ public:
     virtual void vf1C();
     virtual void vf20();
 
-    void SetTexts_unk();
     void fn_804C35F0(int state);  // inferred: changes the state
     void fn_804C38C0(int show);   // inferred: shows the button marks
     int fn_804C4150(int count);   // inferred: list input
