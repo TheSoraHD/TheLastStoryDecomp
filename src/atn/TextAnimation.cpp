@@ -1,7 +1,7 @@
 #include "atn/Task.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/string.h"
-#include "std/vector.h"
+#include "std/vector_object_unk.h"
 #include "std/new.h"
 #include "atn/Memory.h"
 #include "std/string_members.h"
@@ -20,6 +20,16 @@ inline float floorf(float x) {
 }
 
 #include "atn/TextAnimation.h"
+
+namespace std {
+
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+template <>
+inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::TextAnimEntry_unk& x) {
+    __vec_object_unk<atn::TextAnimEntry_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 using namespace atn;
 
