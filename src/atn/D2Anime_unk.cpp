@@ -18,21 +18,22 @@ extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* code, std::vecto
 
 namespace atn {
 
-// inferred: tables of keys of an element: count and up to N tables
-template <int N>
-struct D2A_TrackGroup_unk {
-    int mCount;
-    D2A_ParamTable mTables[N];
+// inferred: table of names of an element (as D2A_ParamTable)
+struct D2A_NameTable_unk {
+    D2A_Name_unk* mEntries; // 0x00
+    int mCount;             // 0x04
 };
-
+// inferred: texts of a message: id of the text and one table (as D2A_Anim_unk)
+struct D2A_TextGroup_unk {
+    unsigned int mName;           // 0x00
+    D2A_NameTable_unk mTables[1]; // 0x04
+};
 // inferred: message element
 struct D2A_MessageData_unk : public D2A_Common {
     unsigned short mFont;  // 0x12C
     unsigned short mAlign; // 0x12E
     float m130;
-    unsigned int mTextId;    // 0x134
-    D2A_Name_unk* mTexts;    // 0x138
-    int mTextCount;          // 0x13C
+    D2A_TextGroup_unk mTexts; // 0x134
 };
 
 // inferred: reference and window elements
@@ -59,6 +60,10 @@ struct D2A_LoadContext_unk {
 template <class T>
 inline void SetTable_unk(D2A_ParamTable* table, T* entries, int count) {
     table->mEntries = (D2A_ParamTable::Entry*)entries;
+    table->mCount = count;
+}
+inline void SetTable_unk(D2A_NameTable_unk* table, D2A_Name_unk* names, int count) {
+    table->mEntries = names;
     table->mCount = count;
 }
 template <class T>
@@ -93,11 +98,12 @@ struct D2A_Reader_unk {
         buf[len] = 0;
         s = buf;
     }
-    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk)
+    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk); the array of keys in a reference (its
+    // address folds into the accesses and its base is a plain temporary: registers of 0x80200ED0)
     template <class G>
     void ReadTracks(G* group) {
         unsigned int i;
-        D2A_Data* data = mCtx->mData;
+        D2A_Buffer_unk<D2A_Entry8b_unk>& keys = mCtx->mData->m70;
         int count = 0;
         Read(&count);
         group->mName = count;
@@ -106,66 +112,42 @@ struct D2A_Reader_unk {
             int index = 0;
             Read(&value);
             Read(&index);
-            if (index >= 0 && data->m70.mCount != 0) {
-                SetTable_unk(&group->mTables[i], &data->m70.mData[index], value);
+            if (index >= 0 && keys.mCount != 0) {
+                SetTable_unk(&group->mTables[i], &keys.mData[index], value);
             }
         }
     }
-    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk)
-    template <class G>
-    void ReadTracksB(G* group) {
-        D2A_Data* data = mCtx->mData;
-        unsigned int i;
-        int count = 0;
-        Read(&count);
-        group->mName = count;
-        for (i = 0; i < sizeof(group->mTables) / sizeof(group->mTables[0]); i++) {
-            int value = 0;
-            int index = 0;
-            Read(&value);
-            Read(&index);
-            if (index >= 0 && data->m70.mCount != 0) {
-                SetTable_unk(&group->mTables[i], &data->m70.mData[index], value);
-            }
-        }
-    }
+    // inferred: the same for the integer table (m68) and for the texts (m78)
     void ReadTracksA(D2A_IntAnim_unk* group) {
-        D2A_Data* data = mCtx->mData;
+        unsigned int i;
+        D2A_Buffer_unk<D2A_Entry8a_unk>& keys = mCtx->mData->m68;
         int count = 0;
         Read(&count);
         group->mName = count;
-        int value = 0;
-        int index = 0;
-        Read(&value);
-        Read(&index);
-        if (index >= 0 && data->m68.mCount != 0) {
-            SetTable_unk(&group->mTables[0], &data->m68.mData[index], value);
+        for (i = 0; i < 1; i++) {
+            int value = 0;
+            int index = 0;
+            Read(&value);
+            Read(&index);
+            if (index >= 0 && keys.mCount != 0) {
+                SetTable_unk(&group->mTables[i], &keys.mData[index], value);
+            }
         }
     }
-    void ReadTrack(D2A_Anim_unk<1>* group) {
-        D2A_Data* data = mCtx->mData;
+    void ReadTexts(D2A_TextGroup_unk* group) {
+        unsigned int i;
+        D2A_Buffer_unk<D2A_Name_unk>& names = mCtx->mData->m78;
         int count = 0;
         Read(&count);
         group->mName = count;
-        int value = 0;
-        int index = 0;
-        Read(&value);
-        Read(&index);
-        if (index >= 0 && data->m70.mCount != 0) {
-            SetTable_unk(&group->mTables[0], &data->m70.mData[index], value);
-        }
-    }
-    void ReadTrack(D2A_Track_unk* group) {
-        D2A_Data* data = mCtx->mData;
-        int count = 0;
-        Read(&count);
-        group->mName = count;
-        int value = 0;
-        int index = 0;
-        Read(&value);
-        Read(&index);
-        if (index >= 0 && data->m70.mCount != 0) {
-            SetTable_unk(&group->mTables[0], &data->m70.mData[index], value);
+        for (i = 0; i < 1; i++) {
+            int value = 0;
+            int index = 0;
+            Read(&value);
+            Read(&index);
+            if (index >= 0 && names.mCount != 0) {
+                SetTable_unk(&group->mTables[i], &names.mData[index], value);
+            }
         }
     }
 
@@ -181,22 +163,134 @@ using namespace atn;
 
 extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common* element);
 extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common* element);
+// inferred: the readers are called through inline functions (order of the arguments, 0x802006A0)
+static inline void ReadElement_unk(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {
+    fn_80200ED0(reader, name, element);
+}
+static inline void ReadTexture_unk(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {
+    fn_80201794(reader, name, element);
+}
 
-// NONMATCHING: 91.99% - the prologue stores of the reader/context are scheduled differently, the
-// inlined vector<float*>::resize folds the length check with the known size and capacity (the
-// original reloads them and keeps a dead fast path), and loop registers differ (pointer and count
-// swapped in the key loops, the name loop has a guard in the original)
+// inferred: growth of vector<float*>::resize (0x802002A4): as __append_unk of std/vector.h, with the capacity
+// passed by value to the checks and the buffer allocated by an inline level of its own (it stays in memory).
+// Kept here so that std/vector.h does not change for the other units.
+typedef unsigned long Size_unk;
+static inline void LengthError_unk() {
+    __msl_error("vector length error");
+}
+static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
+    if (n > 0x3FFFFFFFUL - cap) {
+        LengthError_unk();
+    }
+    if (cap < 0x3FFFFFFFUL / 3) {
+        cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
+    } else if (cap < 0x3FFFFFFFUL / 3 * 2) {
+        cap += std::__vec_max_unk(Size_unk((cap + 1) / 2), n);
+    } else {
+        cap = 0x3FFFFFFFUL;
+    }
+    if (cap > 0x3FFFFFFFUL) {
+        LengthError_unk();
+    }
+    return cap;
+}
+static inline void AllocSplit_unk(std::vector<float*>* v, std::__vec_split_unk<float*>& buf, unsigned long n) {
+    unsigned long old = v->mCap;
+    unsigned long cap = GrowCap_unk(old, v->mSize + n - old);
+    buf.mData = std::__vec_alloc_sel_unk<float*>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = v->mSize;
+}
+static inline void GrowCheck_unk(unsigned long cap, unsigned long need, unsigned long n) {
+    if (need > 0x3FFFFFFFUL - cap) {
+        LengthError_unk();
+    }
+    if (cap < 0x3FFFFFFFUL / 3) {
+        cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
+    } else if (cap < 0x3FFFFFFFUL / 3 * 2) {
+        cap += std::__vec_max_unk(Size_unk((cap + 1) / 2), n);
+    } else {
+        cap = 0x3FFFFFFFUL;
+    }
+}
+template <>
+inline void std::vector<float*>::__append_unk(size_type n) {
+    if (n > this->mCap || this->mSize > this->mCap - n) {
+        GrowCheck_unk(capacity(), __vec_sum_unk(this, n) - this->mCap, __vec_sum_unk(this, n));
+    } else {
+        this->__append_n_unk(n);
+        return;
+    }
+    __vec_split_unk<float*> buf(&this->mCap);
+    AllocSplit_unk(this, buf, n);
+    buf.__append_n_unk(n, (float*)0);
+    __swap_out_resize_unk(buf);
+}
+
+// inferred: readers of each kind of element (names invented)
+static inline void ReadMessage_unk(D2A_Reader_unk* reader, D2A_MessageData_unk* e) {
+    ReadElement_unk(reader, "Common", e);
+    reader->Read(&e->mFont);
+    reader->Read(&e->mAlign);
+    reader->ReadTexts(&e->mTexts);
+}
+static inline void ReadReference_unk(D2A_Reader_unk* reader, D2A_ParamsData_unk* e) {
+    ReadElement_unk(reader, "Common", e);
+    reader->Read(&e->m12C);
+    reader->Read(&e->m130);
+    reader->Read(&e->m134);
+    reader->Read(&e->m138);
+    reader->Read(&e->m13C);
+}
+static inline void ReadWindow_unk(D2A_Reader_unk* reader, D2A_GroupData_unk* e) {
+    ReadElement_unk(reader, "Common", e);
+    unsigned int children = 0;
+    reader->Read(&children);
+    e->mChildren.Alloc(children);
+    for (unsigned int i = 0; i < e->mChildren.mCount; i++) {
+        unsigned short child = 0;
+        reader->Read(&child);
+        e->mChildren.mData[i] = child;
+    }
+}
+
+// inferred: readers of the table of names
+static inline void SetName_unk(D2A_Name_unk& name, const wchar_t* text) {
+    name.mEntry.mName = text;
+}
+static inline void ReadNames_unk(D2A_Reader_unk* reader, D2A_Buffer_unk<D2A_Name_unk>& names) {
+    int i = 0;
+    int count = names.mCount;
+    D2A_Name_unk* name = names.mData;
+    if (count > 0) {
+        for (; i < count; i++) {
+            wchar_t buf[256];
+            reader->Read(&name[i].mEntry.mKey);
+            int len;
+            reader->Read(&len);
+            reader->ReadArray(buf, len);
+            buf[len] = 0;
+            SetName_unk(name[i], buf);
+        }
+    }
+}
+
+// inferred: count kept in an object (registers of 0x801FFA04). Name invented.
+struct Count_unk {
+    unsigned int mCount;
+};
+
 // inferred: loads a d2anime file into `d2a`; the texts of the messages are taken from `table`
 extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_MessageTable_unk* table, int arg) {
     D2A_Reader_unk reader;
     D2A_LoadContext_unk ctx;
-    ctx.mData = d2a;
-    ctx.mTable = table;
-    ctx.mVersion = 0;
-    ctx.mArg = arg;
     reader.mData = file;
     reader.mSize = size;
     reader.mPos = 0;
+    ctx.mData = d2a;
+    ctx.mVersion = 0;
+    ctx.mTable = table;
+    ctx.mArg = arg;
     reader.mCtx = &ctx;
     reader.Read(&ctx.mVersion);
 
@@ -251,108 +345,89 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     d2a->m10.fn_801FE090(&header);
 
     reader.Read(&varCount);
-    reader.ReadBytes(d2a->m80.mData, codeSize);
+    Count_unk code;
+    code.mCount = codeSize;
+    reader.ReadBytes(d2a->m80.mData, code.mCount);
 
+    D2A_Entry8a_unk* keyA;
     int countA = d2a->m68.mCount;
-    D2A_Entry8a_unk* keyA = d2a->m68.mData;
+    keyA = d2a->m68.mData;
     for (int i = 0; i < countA; keyA++, i++) {
         reader.Read(&keyA->m00);
         reader.Read(&keyA->m04);
     }
+    D2A_Entry8b_unk* key;
     int countB = d2a->m70.mCount;
-    D2A_Entry8b_unk* key = d2a->m70.mData;
+    key = d2a->m70.mData;
     for (int i = 0; i < countB; key++, i++) {
         reader.Read(&key->m00);
         reader.Read(&key->m04);
     }
-    int countN = d2a->m78.mCount;
-    D2A_Name_unk* name = d2a->m78.mData;
-    for (int i = 0; i < countN; name++, i++) {
-        wchar_t buf[256];
-        reader.Read(&name->mEntry.mKey);
-        int len;
-        reader.Read(&len);
-        reader.ReadArray(buf, len);
-        buf[len] = 0;
-        name->mEntry.mName = buf;
-    }
+    ReadNames_unk(&reader, d2a->m78);
 
     skip = 0;
     reader.Read(&skip);
-    reader.mPos = reader.mPos + skip + varCount * 8;
+    reader.mPos += skip;
+    reader.mPos += varCount * 8;
 
+    D2A_Track_unk* track;
+    int t;
     int countT = d2a->mTracks.mCount;
-    D2A_Track_unk* track = d2a->mTracks.mData;
-    for (int i = 0; i < countT; track++, i++) {
-        reader.ReadTrack(track);
+    track = d2a->mTracks.mData;
+    for (t = 0; t < countT; track++, t++) {
+        reader.ReadTracks(track);
     }
 
     std::vector<float*> vars;
-    vars.resize(d2a->mTracks.mCount);
+    Count_unk trackTotal;
+    trackTotal.mCount = d2a->mTracks.mCount;
+    vars.resize(trackTotal.mCount);
     for (unsigned int i = 0; i < d2a->mTracks.mCount; i++) {
         vars[i] = &d2a->mTracks.mData[i].mValues[0];
     }
     fn_800A6E8C(&d2a->m80, &vars);
 
     int count = textures + messages + frames + lines + references + windows;
+    D2A_MessageData_unk* message;
+    D2A_ParamsData_unk* reference;
+    D2A_GroupData_unk* window;
     for (int i = 0; i < count; i++) {
         unsigned short type = 0;
         unsigned short id = 0;
         reader.Read(&type);
         reader.Read(&id);
-        if (type == 0) {
-            fn_80201794(&reader, "Texture", d2a->fn_801EF36C(type, id));
-        } else if (type == 1) {
-            D2A_MessageData_unk* e = (D2A_MessageData_unk*)d2a->fn_801EF36C(type, id);
-            fn_80200ED0(&reader, "Common", (D2A_Common*)e);
-            reader.Read(&e->mFont);
-            reader.Read(&e->mAlign);
-            D2A_Data* data = reader.mCtx->mData;
-            unsigned int textId = 0;
-            reader.Read(&textId);
-            e->mTextId = textId;
-            int value = 0;
-            int index = 0;
-            reader.Read(&value);
-            reader.Read(&index);
-            if (index >= 0 && data->m78.mCount != 0) {
-                e->mTexts = &data->m78.mData[index];
-                e->mTextCount = value;
-            }
-        } else if (type == 2) {
-            fn_80200ED0(&reader, "Common", d2a->fn_801EF36C(type, id));
-        } else if (type == 4) {
-            fn_80200ED0(&reader, "Common", d2a->fn_801EF36C(type, id));
-        } else if (type == 3) {
-            D2A_ParamsData_unk* e = (D2A_ParamsData_unk*)d2a->fn_801EF36C(type, id);
-            fn_80200ED0(&reader, "Common", (D2A_Common*)e);
-            reader.Read(&e->m12C);
-            reader.Read(&e->m130);
-            reader.Read(&e->m134);
-            reader.Read(&e->m138);
-            reader.Read(&e->m13C);
-        } else if (type == 5) {
-            D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->fn_801EF36C(type, id);
-            fn_80200ED0(&reader, "Common", (D2A_Common*)e);
-            unsigned int children = 0;
-            reader.Read(&children);
-            e->mChildren.Alloc(children);
-            for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
-                unsigned short child = 0;
-                reader.Read(&child);
-                e->mChildren.mData[j] = child;
-            }
+        switch (type) {
+        case 0:
+            ReadTexture_unk(&reader, "Texture", d2a->fn_801EF36C(type, id));
+            break;
+        case 1:
+            message = (D2A_MessageData_unk*)d2a->fn_801EF36C(type, id);
+            ReadMessage_unk(&reader, message);
+            break;
+        case 2:
+            ReadElement_unk(&reader, "Common", d2a->fn_801EF36C(type, id));
+            break;
+        case 4:
+            ReadElement_unk(&reader, "Common", d2a->fn_801EF36C(type, id));
+            break;
+        case 3:
+            reference = (D2A_ParamsData_unk*)d2a->fn_801EF36C(type, id);
+            ReadReference_unk(&reader, reference);
+            break;
+        case 5:
+            window = (D2A_GroupData_unk*)d2a->fn_801EF36C(type, id);
+            ReadWindow_unk(&reader, window);
+            break;
         }
     }
 
-    D2A_PtrArray_unk<D2A_Track_unk*>* tracks = (D2A_PtrArray_unk<D2A_Track_unk*>*)&d2a->m10;
     for (unsigned int i = 0; i < d2a->mTracks.mCount; i++) {
-        tracks->PushBack(&d2a->mTracks.mData[i]);
+        d2a->m10.mAnims1.PushBack(&d2a->mTracks.mData[i]);
     }
 
     for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements.mData[i];
-        if (e->mType == 5) {
+        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements.mData[(int)i];
+        if ((int)e->mType == 5) {
             for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
                 D2A_Common* child = d2a->fn_801EFA38(e->mChildren.mData[j]);
                 e->mChildren.mData[j] = (unsigned int)child;
@@ -362,18 +437,23 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     }
 
     if (table != 0) {
+        // inferred: the element through a reference (registers of 0x80200D5C)
+        D2A_MessageData_unk* element;
+        D2A_MessageData_unk*& e = element;
         for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-            D2A_MessageData_unk* e = (D2A_MessageData_unk*)d2a->mElements.mData[i];
-            if (e->mType == 1) {
-                for (int j = 0; j < e->mTextCount; j++) {
-                    std::basic_string<wchar_t>* text = &e->mTexts[j].mEntry.mName;
-                    if (text->size() != 0 && text->data()[0] == 0xFFFF) {
+            e = (D2A_MessageData_unk*)d2a->mElements.mData[(int)i];
+            if ((int)e->mType == 1) {
+                D2A_NameTable_unk& texts = e->mTexts.mTables[0];
+                for (int j = 0; j < texts.mCount; j++) {
+                    std::basic_string<wchar_t>* text = &texts.mEntries[j].mEntry.mName;
+                    if (texts.mEntries[j].mEntry.mName.size() != 0 && (*text)[0] == 0xFFFF) {
                         unsigned int textId;
                         if (ctx.mVersion >= 0x581) {
-                            textId = (text->data()[1] << 20) + ((text->data()[2] & 0xFFF) << 8) +
-                                     (text->data()[3] & 0xFF);
+                            textId = (*text)[1] << 20;
+                            textId += ((*text)[2] & 0xFFF) << 8;
+                            textId += (*text)[3] & 0xFF;
                         } else {
-                            textId = text->data()[1];
+                            textId = (*text)[1];
                         }
                         table->fn_801F3E20(text, textId);
                     }
@@ -384,8 +464,6 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     return 1;
 }
 
-// NONMATCHING: 98.73% - the original materialises the 0 of each inlined ReadTracks/ReadTrack again
-// (ours keeps one 0 in a saved register), which shifts the registers of the key loops
 // inferred: reads the fields common to all the elements
 extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {
     D2A_Data* data = reader->mCtx->mData;
@@ -400,13 +478,13 @@ extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common
     reader->Read(&e->m18);
     reader->ReadTracks(&e->mRect);
     reader->ReadTracks(&e->mColor);
-    reader->ReadTrack(&e->mRot);
+    reader->ReadTracks(&e->mRot);
     reader->ReadTracksA(&e->mBlend);
     reader->Read(&e->mB0);
     reader->Read(&e->mB4);
     reader->Read(&e->m0E);
     reader->ReadTracks(&e->mShadowColor);
-    reader->ReadTrack(&e->mShadowOffset);
+    reader->ReadTracks(&e->mShadowOffset);
     int index = 0;
     reader->Read(&index);
     if (index >= 0 && data->m80.mCount != 0) {
@@ -452,8 +530,6 @@ extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common
 
 #include "atn/D2A_Texture.h" // inferred: after the main loader (the texture header changes its registers)
 
-// NONMATCHING: 95.98% - same 0/register differences as fn_80200ED0, the assign of the strings copies
-// the pointer before adding the length (mr; add) and the context is loaded before c_str()
 // inferred: reads a texture element
 extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {
     D2A_Data* data = reader->mCtx->mData;
@@ -464,7 +540,7 @@ extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common
     reader->ReadString(path);
     reader->ReadString(path2);
     reader->ReadTracks(&e->mTexRect);
-    reader->ReadTracksB(&e->mTexScale);
+    reader->ReadTracks(&e->mTexScale);
     int index = 0;
     reader->Read(&index);
     if (index >= 0 && data->m80.mCount != 0) {

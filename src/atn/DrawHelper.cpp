@@ -402,13 +402,13 @@ void DrawHelper::fn_8005E40C(unsigned int color, void* tex, int arg, int flags, 
 
 void DrawHelper::fn_8005E7F4(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w,
                              float h, float u0, float v0, float u1, float v1) {
-    fn_8005E838(color, texture0, texture1, 0, x, y, z, w, h, u0, v0, u1, v1, 0.0f, 0.0f, 1.0f, 1.0f);
+    fn_8005E838(color, texture0, texture1, x, y, z, w, h, u0, v0, u1, v1, 0.0f, 0.0f, 1.0f, 1.0f, 0);
 }
 
 // NONMATCHING: 98.9% - register allocation of the texture checks (r23/r24 swapped from the vertex array on)
-void DrawHelper::fn_8005E838(unsigned int color, void* texture0, void* texture1, int mode, float x, float y, float z,
+void DrawHelper::fn_8005E838(unsigned int color, void* texture0, void* texture1, float x, float y, float z,
                              float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2,
-                             float s3) {
+                             float s3, int mode) {
     ComDrawTextureMask* cmd = m04.New_unk<ComDrawTextureMask>();
     if (cmd == 0) {
         return;
@@ -465,12 +465,12 @@ void DrawHelper::fn_8005EDF0(unsigned int color, void* tex, int arg, int flags, 
 void DrawHelper::fn_8005EE38(unsigned int color, void* texture0, void* texture1, int mode, float x, float y, float z, float w,
                              float h, float rot, float u0, float v0, float u1, float v1, float s0, float s1, float s2,
                              float s3) {
-    fn_8005F36C(color, texture0, texture1, mode, x, y, z, w, h, 0.0f, 0.0f, rot, u0, v0, u1, v1, s0, s1, s2, s3);
+    fn_8005F36C(color, texture0, texture1, x, y, z, w, h, 0.0f, 0.0f, rot, u0, v0, u1, v1, s0, s1, s2, s3, mode);
 }
 
-void DrawHelper::fn_8005EEA0(unsigned int color, void* texture, int blend, unsigned int flags, float x, float y, float z,
+void DrawHelper::fn_8005EEA0(unsigned int color, void* texture, float x, float y, float z,
                              float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1,
-                             float v1) {
+                             float v1, int blend, unsigned int flags) {
     fn_8005EEE0(color, texture, blend, flags, x, y, z, w, h, scaleX, scaleY, rotation, u0, v0, u1, v1);
 }
 
@@ -525,8 +525,8 @@ void DrawHelper::fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, 
 }
 
 // NONMATCHING: 99.1% - register allocation of the texture checks
-void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1, int mode, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
-                             float s2, float s3) {
+void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
+                             float s2, float s3, int mode) {
     ComDrawTextureMask* cmd = m04.New_unk<ComDrawTextureMask>();
     if (cmd == 0) {
         return;
@@ -617,7 +617,7 @@ void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y
 }
 
 // NONMATCHING: 98.9% - register allocation of the texture checks
-void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1, int blend_, float x, float y, float z, float w, float h, float u0, float v0,
+void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0,
                              float u1, float v1, float s0, float s1, float s2, float s3) {
     ComDrawTextureMaskMono* cmd = m04.New_unk<ComDrawTextureMaskMono>();
     if (cmd == 0) {
@@ -661,7 +661,7 @@ void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1,
 }
 
 // NONMATCHING: 99.81% - the ready flag of the texture check (li here, mr of the valid flag in the original)
-void DrawHelper::fn_800602E8(unsigned int color, void* texture, int blend_, unsigned int flags, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1) {
+void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1) {
     ComDrawTextureMono* cmd = m04.New_unk<ComDrawTextureMono>();
     if (cmd == 0) {
         return;
@@ -705,7 +705,7 @@ void DrawHelper::fn_800602E8(unsigned int color, void* texture, int blend_, unsi
 }
 
 // NONMATCHING: 98.8% - register allocation of the texture checks
-void DrawHelper::fn_800607C0(unsigned int color, void* texture0, void* texture1, int blend_, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
+void DrawHelper::fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
                              float s2, float s3) {
     ComDrawTextureMaskMono* cmd = m04.New_unk<ComDrawTextureMaskMono>();
     if (cmd == 0) {

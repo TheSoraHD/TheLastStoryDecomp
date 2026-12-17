@@ -111,14 +111,17 @@ public:
     void fn_8005DFC8(unsigned int color, Texture_unk* tex, int arg, float x, float y, float z, float w, float h);
     void fn_8005E3E4(unsigned int color, void* tex, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, int arg, int flags);
     void fn_8005E7F4(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
-    void fn_8005E838(unsigned int color, void* texture0, void* texture1, int mode, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    void fn_8005E838(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3, int mode);
     void fn_8005ED6C(unsigned int color, Texture_unk* tex, float z);
-    void fn_8005EEA0(unsigned int color, void* texture, int blend, unsigned int flags, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1);
-    void fn_8005F36C(unsigned int color, void* texture0, void* texture1, int blend, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    void fn_8005EEA0(unsigned int color, void* texture, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, int blend, unsigned int flags);
+    void fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3, int blend);
     void fn_8005F90C(unsigned int color, void* texture, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
-    void fn_8005FD80(unsigned int color, void* texture0, void* texture1, int blend, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
-    void fn_800602E8(unsigned int color, void* texture, int blend, unsigned int flags, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1);
-    void fn_800607C0(unsigned int color, void* texture0, void* texture1, int blend, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    void fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    void fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1);
+    void fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float scaleX, float scaleY, float rotation, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3);
+    // inferred: drawing of a rectangle (four parameter names, as many as the methods above lost with their real
+    // signatures: the @N labels of the units that include this header stay the same)
+    typedef void (*QuadFunc_unk)(float x, float y, float w, float h);
     void fn_80060D58(float x, float y, float z, float w, float h, unsigned int color);
     void fn_800610A4(unsigned int color, float x, float y, float z, float w, float h);
     void fn_8006144C(float x0, float y0, float x1, float y1, unsigned int color, float z);

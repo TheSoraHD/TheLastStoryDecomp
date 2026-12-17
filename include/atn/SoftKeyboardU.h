@@ -11,10 +11,10 @@ namespace atn {
 // multiplayer name entry (MP::SoftKeyboard). Only inline members (weak copies in that file).
 class SoftKeyboardU : public SoftKeyboardBase<wchar_t, 0> {
 public:
-    typedef boost::function<void(int, int, Key*, int, int, Key*)> MoveFunc_unk;
-    typedef boost::function<void(int, int, Key*)> KeyFunc_unk;
+    typedef boost::function<void(int, int, const Key&, int, int, const Key&)> MoveFunc_unk;
+    typedef boost::function<void(int, int, const Key&)> KeyFunc_unk;
     typedef boost::function<void()> Func_unk;
-    typedef boost::function<void(int, int, Key*, bool)> DrawFunc_unk;
+    typedef boost::function<void(int, int, const Key&, bool)> DrawFunc_unk;
 
     // inferred: sets a key of the grid (0x80503AB8)
     void fn_80503AB8(int row, int col, const Key& key) {
