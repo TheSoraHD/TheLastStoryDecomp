@@ -4,7 +4,7 @@ index b0eadde..9e7b99c 100644
 +++ a/include/atn/Array_unk.h
 @@ -157,7 +157,7 @@ public:
      SimpleArray(const SimpleArray& o) : mData(0) {
-         Resize_unk(o.mSize, 0, 0);
+         Resize_unk(o.mSize, 0);
          for (unsigned int i = 0; i < mSize; i++) {
 -            mData[i] = o.mData[i];
 +            mData[i] = o[i];
