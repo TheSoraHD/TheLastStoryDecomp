@@ -1,0 +1,32 @@
+diff --git a/src/atn/EffectSystem_unk.cpp b/src/atn/EffectSystem_unk.cpp
+index 9e79eb4..4e13ba2 100644
+--- a/src/atn/EffectSystem_unk.cpp
++++ b/src/atn/EffectSystem_unk.cpp
+@@ -84,6 +84,12 @@ extern "C" void fn_8023793C(void* used, void* free, void* buffer, int stride, in
+ 
+ // NONMATCHING: 99.5% - index and offset of the slot loop swap r10/r11; registers of the inlined growth
+ // of the bitmap vector (see fn_8022BEAC)
++static inline void ReleaseSlots_unk(EffectSystem_unk* s) {
++    for (int i = 0; i < s->mSlotCount; i++) {
++        ReleaseSlot_unk(s->m2C, &s->mSlots[i]);
++        s->mSlots[i].m08 = 0;
++    }
++}
+ // inferred: allocates the instances, the slots and the particles, sets up the fade pool (0x120
+ // blocks) and links the free lists
+ void EffectSystem_unk::fn_8022B850(int instMax, int slotCount, int particleCount) {
+@@ -93,12 +99,9 @@ void EffectSystem_unk::fn_8022B850(int instMax, int slotCount, int particleCount
+     mSlots = new ((MemoryTag)7, "", "", 0) EffectSlot_unk[slotCount];
+     mParticleCount = particleCount;
+     mParticles = new ((MemoryTag)7, "", "", 0) EffectParticle_unk[particleCount];
+-    InitPool_unk(m2C, 0x120);
++    fn_8022BEAC(0x120);
+     fn_8023793C(&mInsts, &m08, mInstPool, sizeof(EffectInst_unk), mInstMax);
+-    for (int i = 0; i < mSlotCount; i++) {
+-        ReleaseSlot_unk(m2C, &mSlots[i]);
+-        mSlots[i].m08 = 0;
+-    }
++    ReleaseSlots_unk(this);
+     fn_8023793C(&m1C, &mFreeSlots, mSlots, sizeof(EffectSlot_unk), mSlotCount);
+ }
+ 

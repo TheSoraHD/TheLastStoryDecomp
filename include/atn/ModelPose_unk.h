@@ -104,7 +104,7 @@ struct ModelData_unk {
 };
 
 // inferred: pose of a model, built on the stack to compute the joint matrices (constructor
-// 0x800904E0; 0x58 bytes); its two callbacks are destroyed inline. Names invented.
+// 0x800904E0; 0x4C bytes: frame of PBoneBasic::vf10); its two callbacks are destroyed inline. Names invented.
 struct ModelPose_unk {
     void fn_8009A5CC(int, const atn::Matrix3x4*, const atn::Matrix3x4*);
     void fn_8009ADA4(int, const atn::MotionBuffer*, const atn::Matrix3x4*, const atn::Matrix3x4*);
@@ -131,7 +131,6 @@ struct ModelPose_unk {
     const unsigned int* m40; // inferred: sorted nodes with the callback enabled (Model::mCC)
     int m44;
     int m48;
-    unsigned char m4C[0x58 - 0x4C];
 };
 
 // inferred: joint walks of atn/BoneCalc_unk.cpp

@@ -97,7 +97,10 @@ public:
 
     void Request_unk(Texture_unk* texture, int format);
     void fn_800D8C0C(Texture_unk* alpha) { m10 = alpha; }
-    void fn_800D8894(TextureCompositeCommand* command) { mCommands.push_back(command); } // weak copy 0x800D8894
+    void fn_800D8894(TextureCompositeCommand* command) { // weak copy 0x800D8894
+        TextureCompositeCommand* const& item = command;
+        mCommands.push_back(item);
+    }
 
     int m04; // inferred: done
     int m08; // inferred: copy format (-1: RGBA8)

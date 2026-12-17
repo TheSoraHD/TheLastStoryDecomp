@@ -266,8 +266,21 @@ void SoftKeyboard::vf10() {
     }
 }
 
-// NONMATCHING: 99.3% - registers of the label and layout in the first loop and of the button texts
-// (layout/text swapped); tried a helper and the task form of the text setter.
+// inferred: label of a key in the language of the system (name invented)
+static inline const wchar_t* KeyLabel_unk(int i) {
+    int lang = fn_8006BA30();
+    if (lang == 3) {
+        return sKeyLabelsFr_unk[i];
+    }
+    if (lang == 2) {
+        return sKeyLabelsDe_unk[i];
+    }
+    return sKeyLabels_unk[i];
+}
+// inferred: layout of a task (name invented)
+static inline atn::D2A_Layout_unk* TaskLayout_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
 void SoftKeyboard::vf14() {
     if (m25AC == 0) {
         return;
@@ -277,40 +290,32 @@ void SoftKeyboard::vf14() {
         sprintf(name, "null_%04d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (m50[i])->fn_801F4728("pos0003(1)", &rect);
-        const wchar_t* label;
-        int lang = fn_8006BA30();
-        if (lang == 3) {
-            label = sKeyLabelsFr_unk[i];
-        } else if (lang == 2) {
-            label = sKeyLabelsDe_unk[i];
-        } else {
-            label = sKeyLabels_unk[i];
-        }
-        SetPaneText_unk(&m50[i]->mData.m10, "num", label);
+        const wchar_t* label = KeyLabel_unk(i);
+        SetPaneText_unk(TaskLayout_unk(m50[i]), "num", label);
     }
     for (int i = 0; i < 4; i++) {
         sprintf(name, "null_020%d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (mE8[i])->fn_801F4728("pos0068(1)", &rect);
         const wchar_t* text = lbl_8087F1E4->GetPair_unk(sSpecialText_unk[i]);
-        SetPaneText_unk(&mE8[i]->mData.m10, "string0066(1)", text);
+        SetPaneText_unk(TaskLayout_unk(mE8[i]), "string0066(1)", text);
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(&mE8[0]->mData.m10, "string0001(1)", L"$B+");
-        SetPaneText_unk(&mE8[3]->mData.m10, "string0001(1)", L"$B-");
+        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B+");
+        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B-");
     } else {
-        SetPaneText_unk(&mE8[0]->mData.m10, "string0001(1)", L"$B-");
-        SetPaneText_unk(&mE8[3]->mData.m10, "string0001(1)", L"$B+");
+        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B-");
+        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B+");
     }
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
     (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
-        SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 1000.0f);
-        SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 1000.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 1000.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 1000.0f);
     } else {
-        SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 475.0f);
-        SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 496.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 475.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 496.0f);
     }
 }
 

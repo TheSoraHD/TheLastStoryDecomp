@@ -284,15 +284,18 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: length of a column of a matrix (name invented)
 static inline float EffectColLen_unk(const atn::Matrix3x4& m, int i) {
-    Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
+    float z = m.m[2][i];
+    float y = m.m[1][i];
+    float x = m.m[0][i];
+    Vector3 v(x, y, z);
     return PSVECMag(&v);
 }
 
 // inferred: m = m * rot(axis, rad) when the angle is not zero (name invented)
-static inline atn::Matrix3x4& EffectRotate_unk(atn::Matrix3x4& m, char axis, float rad) {
+static inline atn::Matrix3x4& EffectRotate_unk(atn::Matrix3x4& m, char axis, const float& rad) {
     if (0.0f != rad) {
-        Mtx t;
         Mtx r;
+        Mtx t;
         PSMTXRotRad(r, axis, rad);
         PSMTXConcat(m.m, r, t);
         __MtxCopy(m.m, t);
@@ -300,23 +303,56 @@ static inline atn::Matrix3x4& EffectRotate_unk(atn::Matrix3x4& m, char axis, flo
     return m;
 }
 
+// inferred: m = m * rot_y * rot_x * rot_z (name invented)
+static inline atn::Matrix3x4& EffectRotateAxes_unk(atn::Matrix3x4& m, const Vector3* const& rot) {
+    EffectRotate_unk(m, 'y', rot->y);
+    EffectRotate_unk(m, 'x', rot->x);
+    EffectRotate_unk(m, 'z', rot->z);
+    return m;
+}
+// inferred: matrix helpers (names invented); the results are temporaries of the caller
+static inline atn::Matrix3x4 EffectMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+    atn::Matrix3x4 r;
+    PSMTXConcat(a.m, b.m, r.m);
+    return r;
+}
+static inline atn::Matrix3x4 EffectTrans_unk(const Vector3& v) {
+    atn::Matrix3x4 r;
+    PSMTXTrans(r.m, v.x, v.y, v.z);
+    return r;
+}
+static inline void EffectSetTransMtx_unk(atn::Matrix3x4& m, const Vector3& v) {
+    PSMTXTrans(m.m, v.x, v.y, v.z);
+}
+static inline Vector3 EffectAxisLen_unk(const atn::Matrix3x4& m) {
+    return Vector3(EffectColLen_unk(m, 0), EffectColLen_unk(m, 1), EffectColLen_unk(m, 2));
+}
+static inline atn::Matrix3x4 EffectScale_unk(float f) {
+    Vector3 s(f, f, f);
+    atn::Matrix3x4 r;
+    PSMTXScale(r.m, s.x, s.y, s.z);
+    return r;
+}
+static inline void EffectMulBy_unk(atn::Matrix3x4& m, const atn::Matrix3x4& b) {
+    atn::Matrix3x4 t;
+    PSMTXConcat(m.m, b.m, t.m);
+    m = t;
+}
+static inline void EffectScaleMtx_unk(atn::Matrix3x4& m, float f) {
+    EffectMulBy_unk(m, EffectScale_unk(f));
+}
 // inferred: matrix of a position and angles: trans(pos) * rot_y * rot_x * rot_z (name invented)
 static inline void EffectPosRotMtx_unk(atn::Matrix3x4* out, const Vector3* pos, const Vector3* rot) {
     atn::Matrix3x4 res;
     atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    p->SetIdentity();
-    EffectRotate_unk(*p, 'y', rot->y);
-    EffectRotate_unk(*p, 'x', rot->x);
-    EffectRotate_unk(*p, 'z', rot->z);
+    m.SetIdentity();
+    atn::Matrix3x4& p = EffectRotateAxes_unk(m, rot);
     atn::Matrix3x4 t;
     PSMTXTrans(t.m, pos->x, pos->y, pos->z);
-    PSMTXConcat(t.m, p->m, res.m);
+    PSMTXConcat(t.m, p.m, res.m);
     *out = res;
 }
 
-// NONMATCHING: 98.3% - mode 1: the original keeps pointers to the camera position and angles (r25/r27)
-// and the RenderManager in r4; stack slots of the temporaries (frame 0x10 smaller)
 // inferred: matrix of an instance from its emitter state (prev null: identity), its position and its mode:
 // 1 at the camera (bit 0: position only), 3 at a matrix of a node (bit 0: its translation only), 5 at a
 // matrix (bit 0: its translation, with mode bit 6 scaled by its largest axis), 6 at a position, 4 kept,
@@ -335,69 +371,48 @@ extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, 
     switch ((unsigned int)w->mNum) {
     case 1: {
         atn::RenderManager* rm = atn::RenderManager::instance_;
-        const Vector3* camRot = rm->mCamera.GetRot_unk();
-        const Vector3* camPos = rm->mCamera.GetPosition_unk();
         atn::Matrix3x4 base;
         if (w->m08 & 1) {
-            atn::Matrix3x4 t;
-            PSMTXTrans(t.m, rm->mCamera.mPos.x, rm->mCamera.mPos.y, rm->mCamera.mPos.z);
-            base = t;
+            base = EffectTrans_unk(rm->mCamera.mPos);
         } else {
-            EffectPosRotMtx_unk(&base, camPos, camRot);
+            const Vector3* camRot = rm->mCamera.GetRot_unk();
+            const Vector3* const& camPos = rm->mCamera.GetPosition_unk();
+            atn::Matrix3x4* const& dst = &base;
+            EffectPosRotMtx_unk(dst, camPos, camRot);
         }
-        atn::Matrix3x4 res;
-        PSMTXConcat(base.m, prev->m, res.m);
-        *(atn::Matrix3x4*)out = res;
+        *(atn::Matrix3x4*)out = EffectMul_unk(base, *prev);
         break;
     }
     case 3:
         if (w->m08 & 1) {
-            Vector3 v = ((atn::Matrix3x4*)((char*)w->mData + 8))->GetTrans_unk();
             atn::Matrix3x4 t;
-            PSMTXTrans(t.m, v.x, v.y, v.z);
-            atn::Matrix3x4 res;
-            PSMTXConcat(t.m, prev->m, res.m);
-            *(atn::Matrix3x4*)out = res;
+            EffectSetTransMtx_unk(t, ((atn::Matrix3x4*)((char*)w->mData + 8))->GetTrans_unk());
+            *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
         } else {
-            atn::Matrix3x4 res;
-            PSMTXConcat(((atn::Matrix3x4*)((char*)w->mData + 8))->m, prev->m, res.m);
-            *(atn::Matrix3x4*)out = res;
+            *(atn::Matrix3x4*)out = EffectMul_unk(*(atn::Matrix3x4*)((char*)w->mData + 8), *prev);
         }
         break;
     case 4:
         break;
     case 5:
         if (w->m08 & 1) {
-            Vector3 v = ((atn::Matrix3x4*)w->mData)->GetTrans_unk();
             atn::Matrix3x4 t;
-            PSMTXTrans(t.m, v.x, v.y, v.z);
+            EffectSetTransMtx_unk(t, ((atn::Matrix3x4*)w->mData)->GetTrans_unk());
             if (mode & 0x40) {
-                atn::Matrix3x4* m = (atn::Matrix3x4*)w->mData;
-                Vector3 s(EffectColLen_unk(*m, 0), EffectColLen_unk(*m, 1), EffectColLen_unk(*m, 2));
+                Vector3 s = EffectAxisLen_unk(*(atn::Matrix3x4*)w->mData);
                 float l = s.x > (s.y > s.z ? s.y : s.z) ? s.x : (s.y > s.z ? s.y : s.z);
-                Vector3 sc(l, l, l);
-                atn::Matrix3x4 sm;
-                PSMTXScale(sm.m, sc.x, sc.y, sc.z);
-                atn::Matrix3x4 ts;
-                PSMTXConcat(t.m, sm.m, ts.m);
-                t = ts;
+                EffectScaleMtx_unk(t, l);
             }
-            atn::Matrix3x4 res;
-            PSMTXConcat(t.m, prev->m, res.m);
-            *(atn::Matrix3x4*)out = res;
+            *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
         } else {
-            atn::Matrix3x4 res;
-            PSMTXConcat(((atn::Matrix3x4*)w->mData)->m, prev->m, res.m);
-            *(atn::Matrix3x4*)out = res;
+            *(atn::Matrix3x4*)out = EffectMul_unk(*(atn::Matrix3x4*)w->mData, *prev);
         }
         break;
     case 6: {
         Vector3* v = (Vector3*)w->mData;
         atn::Matrix3x4 t;
         PSMTXTrans(t.m, v->x, v->y, v->z);
-        atn::Matrix3x4 res;
-        PSMTXConcat(t.m, prev->m, res.m);
-        *(atn::Matrix3x4*)out = res;
+        *(atn::Matrix3x4*)out = EffectMul_unk(t, *prev);
         break;
     }
     default:
@@ -1063,7 +1078,6 @@ static inline void SetParticleOwner_unk(EffectParticle_unk& p, const void* owner
     p.m2C = group;
 }
 
-// NONMATCHING: 99.8% - stack slots of the temporaries of the y and z rotations swapped
 // inferred: starts an effect: one instance per emitter enabled (emitter < 0: all of them), at the
 // position and angles given, with its color and scale, moved forward the frame offset; then the
 // particles enabled; returns the serial number of the effect (0: none started)
@@ -1699,7 +1713,8 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
     slot->fn_80231508();
     if (data->mLocked == 0 || (data->mLocked[emitter] & 0x20) != 0x20) {
         if (EffectAnimFlag_unk(data, emitter, 0x40)) {
-            slot->mCC = (float)fn_8023329C(0x12, emitter, data, 0, t, slot->m12C) * this->mA8;
+            slot->mCC = fn_8023329C(0x12, emitter, data, 0, t, slot->m12C);
+            slot->mCC *= this->mA8;
         } else {
             slot->mCC += sTimeStep * (param->m1EC * this->mA8);
             if (sFrameStep != 0) {

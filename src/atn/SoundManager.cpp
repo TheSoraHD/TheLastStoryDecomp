@@ -369,8 +369,15 @@ void atn::SoundCore::fn_800CE9A4(float x, float y, float z, float w, float h) {
 
 namespace atn {
 
-// NONMATCHING: 99.47% - registros: x/y de los bloques 1-2 (f26/f25 en el original), los de las llamadas del
-// bloque 2 y los GPR de los bloques 5-6
+// inferred: id of a sound (read before its volume)
+static inline unsigned int SoundId_unk(const SoundCore& sound) {
+    return sound.m98;
+}
+// inferred: the debug draw helper (accessor: the original loads it before the arguments with calls)
+static inline DrawHelper* Draw_unk() {
+    return lbl_8087EEB0;
+}
+
 void SoundManager::fn_800CECF0() {
     if (lbl_8087EEB0 == 0) {
         return;
@@ -394,17 +401,12 @@ void SoundManager::fn_800CECF0() {
         for (int i = 0; i < 32; i++) {
             SoundCore& sound = mSounds[i];
             if (!sound.fn_800C8278()) {
-                float volume;
                 if ((sound.m9C & 2) == 2) {
                     Vector3 pos = sound.m08.mActor.mPosition;
-                    float span = sound.fn_800CA8E0();
-                    float pan = sound.fn_800CA8B0();
-                    volume = sound.fn_800CA844();
                     sprintf(buf, "[%s] Pos(%.2f, %.2f, %.2f) Vol:%.2f Pan:%.2f SPan:%.2f", sound.fn_800CA834(), pos.x,
-                            pos.y, pos.z, volume, pan, span);
+                            pos.y, pos.z, sound.fn_800CA844(), sound.fn_800CA8B0(), sound.fn_800CA8E0());
                 } else {
-                    volume = sound.fn_800CA844();
-                    sprintf(buf, "[%s] Vol:%.2f", sound.fn_800CA834(), volume);
+                    sprintf(buf, "[%s] Vol:%.2f", sound.fn_800CA834(), sound.fn_800CA844());
                 }
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, buf, -1, 0.0f, 1, 1, 0);
                 y += h;
@@ -426,8 +428,7 @@ void SoundManager::fn_800CECF0() {
                         color = 0xFFFF0000;
                     }
                     lbl_8087EEB0->fn_80063D3C(sound.m08.mActor.mPosition, 2.0f, 0.0f, color);
-                    DrawHelper* draw = lbl_8087EEB0;
-                    draw->fn_800616C0(screen.x, screen.y, 0.0f, size, size, sound.fn_800CA834(), -1, 0.0f, 1, 1, 0);
+                    Draw_unk()->fn_800616C0(screen.x, screen.y, 0.0f, size, size, sound.fn_800CA834(), -1, 0.0f, 1, 1, 0);
                 }
             }
         }
@@ -447,8 +448,7 @@ void SoundManager::fn_800CECF0() {
                 int scope = sound.mB0 != 0 ? sound.mB0->m00 : -1;
                 int category = sound.mAC != 0 ? sound.mAC->m00 : -1;
                 int player = sound.mA8 != 0 ? sound.mA8->m00 : -1;
-                float volume = sound.fn_800CA844();
-                sprintf(buf, "%02d: [%s] Vol:%.2f, Ply:%d, Ctg:%d Scp:%d\0", i, sound.fn_800CA834(), volume, player,
+                sprintf(buf, "%02d: [%s] Vol:%.2f, Ply:%d, Ctg:%d Scp:%d\0", i, sound.fn_800CA834(), sound.fn_800CA844(), player,
                         category, scope);
                 color = 0xCCFFFFFF;
             }
@@ -467,11 +467,10 @@ void SoundManager::fn_800CECF0() {
         y = 20.0f;
         char line[0x100];
         unsigned int i = 0;
-        unsigned int off = 0; // inferred: byte offset of the bank name (0x54 bytes each)
         if (engine->mBanks.mSize != 0) {
             color = -1;
-            for (; i < engine->mBanks.mSize; i++, off += 0x54) {
-                sprintf(line, "%02d: %s\0", i, (const char*)engine->mBanks.mData + off);
+            for (; i < engine->mBanks.mSize; i++) {
+                sprintf(line, "%02d: %s\0", i, engine->mBanks[i].mName);
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, line, -1, 0.0f, 1, 1, 0);
                 y += h;
             }
@@ -482,20 +481,19 @@ void SoundManager::fn_800CECF0() {
     if (mDebugLevel == 6 || mDebugLevel == 7) {
         x = 10.0f;
         y = 20.0f;
+        float d = 180.0f;
         float w = 60.0f;
         for (int i = 0; i < 32; i++) {
             SoundCore& sound = mSounds[i];
             if (!sound.fn_800C8278() && sound.mHandle.mSound != 0 && (sound.m9C & 8) == 8) {
                 if (mDebugLevel == 6) {
-                    float volume = sound.fn_800CA844();
-                    sprintf(buf, "[%s] Vol:%.2f", sound.fn_800CA834(), volume);
+                    sprintf(buf, "[%s] Vol:%.2f", sound.fn_800CA834(), sound.fn_800CA844());
                 } else {
-                    unsigned int id = sound.m98;
-                    sprintf(buf, "[%d] Vol:%.2f", id, sound.fn_800CA844());
+                    sprintf(buf, "[%d] Vol:%.2f", SoundId_unk(sound), sound.fn_800CA844());
                 }
                 lbl_8087EEB0->fn_800616C0(1.0f + x, 1.0f + y, z, h, h, buf, 0xCC000000, 0.0f, 1, 1, 0);
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, buf, 0xCCFFFFFF, 0.0f, 1, 1, 0);
-                sound.fn_800CE9A4(x + 180.0f, y, z, w, h);
+                sound.fn_800CE9A4(x + d, y, z, w, h);
                 y += h;
             }
         }
