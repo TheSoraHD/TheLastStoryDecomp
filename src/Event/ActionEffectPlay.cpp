@@ -296,6 +296,12 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
+// inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
+// invented
+static inline int Int_unk(const ActionParam_unk* param) {
+    return param->m04.i;
+}
+
 int ActionAnimationPlay::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -312,16 +318,15 @@ int ActionAnimationPlay::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 99.61% - registers of the animation search (id in r5 in the original); the frozen tests through
-// IsFlag_unk (the flag word read twice, as the original)
+// inferred: the frozen tests go through IsFlag_unk (the flag word is read twice)
 int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(0)->m04.i;
+        int id = Int_unk(arg->GetParam_unk(0));
         float speed = arg->GetParam_unk(1)->m04.f;
-        int repeat = arg->GetParam_unk(2)->m04.i;
+        int repeat = Int_unk(arg->GetParam_unk(2));
         AnimEntry_unk* entry = FindAnim_unk(manager, id);
         if (entry->m1C == 1) {
             atn::D2A_Task* task = entry->m18;
@@ -342,7 +347,7 @@ int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     case 4: {
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        AnimEntry_unk* entry = FindAnim_unk(manager, arg->GetParam_unk(0)->m04.i);
+        AnimEntry_unk* entry = FindAnim_unk(manager, Int_unk(arg->GetParam_unk(0)));
         if (entry->m1C == 1) {
             atn::D2A_Task* task = entry->m18;
             if (!task->IsFlag_unk(4)) {
@@ -1507,18 +1512,16 @@ int ActionColorMatrix::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 99.1% - the original keeps parameter 0 in r0 and the parameter count in r5 (tried
-// the arguments inside each call and a parameter pointer)
 int ActionColorGradation::vf0C(Action* arg, int phase) {
     if (phase == 0) {
-        int on = arg->GetParam_unk(0)->m04.i;
-        int a = arg->GetParam_unk(1)->m04.i;
+        int on = Int_unk(arg->GetParam_unk(0));
+        int a = Int_unk(arg->GetParam_unk(1));
         float r = arg->GetParam_unk(2)->m04.f;
         float g = arg->GetParam_unk(3)->m04.f;
         float b = arg->GetParam_unk(4)->m04.f;
         float c = arg->GetParam_unk(5)->m04.f;
         float d = arg->GetParam_unk(6)->m04.f;
-        int e = arg->GetParam_unk(7)->m04.i;
+        int e = Int_unk(arg->GetParam_unk(7));
         float f = arg->GetParam_unk(8)->m04.f;
         if (on != 0) {
             lbl_8087F540->fn_8048EE78(a, r, g, b, c, d, e, f);
