@@ -6513,8 +6513,18 @@ inline bool IsSameSidePair_unk(CharaTask* a, CharaTask* b) {
     if (a->mF14 >= 0 && b->mF14 >= 0) {
         return a->mF14 == b->mF14;
     }
-    bool result = true;
-    if (!IsSameSideType_unk(a->mType, b->mType) && !IsSideType_unk(b->mType, a->mType)) {
+    int ta;
+    bool same;
+    bool result;
+    int tb;
+    tb = b->mType;
+    result = true;
+    ta = a->mType;
+    same = true;
+    if (ta != tb && !IsSideType_unk(ta, tb)) {
+        same = false;
+    }
+    if (!same && !IsSideTypeRev_unk(ta, tb)) {
         result = false;
     }
     return result;
@@ -6533,18 +6543,23 @@ inline bool IsSameSideHit_unk(CharaTask* a, CharaTask* b) {
     if (a->mF14 >= 0 && b->mF14 >= 0) {
         return a->mF14 == b->mF14;
     }
-    int ta = a->mType;
-    int tb = b->mType;
-    bool result = true;
-    if (!IsSameSideType_unk(ta, tb) && !IsSideTypeRev_unk(ta, tb)) {
+    int ta;
+    bool same;
+    bool result;
+    int tb;
+    tb = b->mType;
+    result = true;
+    ta = a->mType;
+    same = true;
+    if (ta != tb && !IsSideType_unk(ta, tb)) {
+        same = false;
+    }
+    if (!same && !IsSideTypeRev_unk(ta, tb)) {
         result = false;
     }
     return result;
 }
-
 // inferred: whether `other` continues the combo of mFDC (same side)
-// NONMATCHING: 88% - register allocation of the type checks at the end (the original gives
-// b->mType r3, a->mType r6 and the inner bool r5); tried locals, nested ifs, a second pair helper.
 int CharaTask::fn_8015061C(CharaTask* other) {
     int result = 0;
     if (mFlagB31) {
@@ -10833,13 +10848,23 @@ void CharaTask::fn_80178208(chr::ControlBase* control) {
 }
 
 
-// inferred: arena modes 0 and 1 (name invented)
-inline bool IsArena01_unk() {
+// inferred: arena modes 0 and 1; the registers of the original need the two inline levels; names invented
+inline bool IsArenaModeOf_unk(const MP::Manager2* arena) {
+    bool result = true;
+    if (arena->mMode != 0 && arena->mMode != 1) {
+        result = false;
+    }
+    return result;
+}
+inline bool IsArenaBattle_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
+    if (lbl_8087F610 != 0 && IsArenaModeOf_unk(lbl_8087F610)) {
         result = true;
     }
     return result;
+}
+inline bool IsArena01_unk() {
+    return IsArenaBattle_unk();
 }
 
 // inferred: records the hit of `bullet` (and of its second bullet) on the character
@@ -10959,9 +10984,6 @@ void CharaTask::fn_80178A6C() {
 }
 
 
-// NONMATCHING: ~86% (100/717 lines) - register allocation of the summary loop (it/timer/end), of the
-// inlined arena test (the original materializes the IsArenaMode_unk bool) and of the side tests;
-// tried the side test helpers, the arena helper written with nested ifs and locals.
 // inferred: per-frame update of the recorded hits (status effects, timers, the hit sound)
 void CharaTask::fn_80178BFC() {
     if ((mStatus.m0C & 0x20) != 0x20 && (m54C & 0x2000) != 0x2000 && lbl_8087F9E8 != 0) {
