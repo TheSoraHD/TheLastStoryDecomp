@@ -4,7 +4,7 @@ Barrido de las formas que cerraron funciones en causas-20261216, en todas las pe
 cada funcion prueba UNA mutacion de su cuerpo, se compila una vez y se puntua cada funcion por separado (raw de clasdiff.py, inmune a
 @N); la que baja (sin subir est) se queda. Formas: `X.mData[i]` <-> `X[i]`; `[i]` -> `[(unsigned int)i]`/`[(int)i]`; global leido por
 un accesor; `a = b` de Vector3 por VecAssign_unk; `* 0.5f` <-> `/ 2.0f`; `f = 1`/`true` -> `f++`; `const T x = ..` y alias `const T&`
-de un local; local de un solo uso metido en la expresion; `for (int i` <-> `unsigned int`. Deja el fuente como estaba y
+de un local; local de un solo uso metido en la expresion; con --alias (o --solo-alias), `T* const& p = &obj->miembro;`; `for (int i` <-> `unsigned int`. Deja el fuente como estaba y
 escribe en <salida>/<unidad>.diff lo que mejora, y en <salida>/log.txt una linea por funcion que baja (CERRADA si raw 0)."""
 import sys, re, os, json, subprocess, time, difflib, collections
 import clasdiff as C
@@ -76,7 +76,42 @@ def muts(b, t):                  # lista de (descripcion, cuerpo nuevo, ayudante
         v = re.sub(r'^.*?(\w+)$', r'\1', x.split(' = ')[0]); w = re.sub(r'^.*?(\w+)$', r'\1', y.split(' = ')[0])
         if re.search(r'\b%s\b' % re.escape(v), y) or re.search(r'\b%s\b' % re.escape(w), x): continue
         sub('intercambio', m, '%s%s;\n%s%s;' % (m.group(1), y, m.group(1), x))
+    R = [] if SOLO else R
+    if ALIAS: R += aliases(b)
     return R
+SOLO = '--solo-alias' in a; ALIAS = SOLO or '--alias' in a; AMAX = opt('--max-alias', 40)
+def aliases(b):                  # `T* const& p = &obj->miembro;` donde el original guarda un addi que nosotros plegamos (causas-20261217)
+    R = []; P = collections.OrderedDict()
+    for m in re.finditer(r'(?<![\w.>&])((?:\w+->|lbl_80[0-9A-F]{6}->|m\w+\.)?(?:\w+\.)*\w+)\.(?=[a-zA-Z_]\w*)', b):
+        e = m.group(1)
+        if re.match(r'\d', e) or ('->' not in e and not re.match(r'm[0-9A-Z]', e)): continue
+        c = e.split('.')         # tambien los prefijos: a->mB.mC.x -> a->mB.mC y a->mB
+        for k in range(len(c), 0, -1):
+            q = '.'.join(c[:k])
+            if ('->' in q or re.match(r'm[0-9A-Z]', q)): P.setdefault(q, []).append(m.start())
+    for e, S in P.items():
+        for s0 in dict.fromkeys((S[0], S[-1])):
+            d = 0; i = s0             # inicio del bloque que lo contiene
+            while i > 0:
+                i -= 1
+                if b[i] == '}': d += 1
+                elif b[i] == '{':
+                    if d == 0: break
+                    d -= 1
+            j = i; d = 0              # fin del bloque
+            while j < len(b):
+                if b[j] == '{': d += 1
+                elif b[j] == '}':
+                    d -= 1
+                    if d == 0: break
+                j += 1
+            st = max(b.rfind(';\n', i, s0), b.rfind('{\n', i, s0), b.rfind('}\n', i, s0)) + 2
+            for pos in dict.fromkeys((st, i + 2)):
+                if pos < i + 1 or b[pos-1:pos] != '\n': continue
+                z = re.sub(r'(?<![\w.>&])' + re.escape(e) + r'\.(?=[a-zA-Z_])', 'zp_unk->', b[pos:j])
+                if 'zp_unk->' not in z: continue
+                R.append(('alias T* const& %s %s' % (e, 'bloque' if pos == i + 2 else 'sentencia'), b[:pos] + '__typeof__(&%s) const& zp_unk = &%s;\n' % (e, e) + z + b[j:], ''))
+    return R[:AMAX]
 import glob
 ALLH = ''.join(open(p, encoding='latin-1').read() for p in glob.glob('include/**/*.h', recursive=True))
 def compile_(u):

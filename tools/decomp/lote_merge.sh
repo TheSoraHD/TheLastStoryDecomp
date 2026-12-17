@@ -3,7 +3,7 @@
 cd /home/claude/thelaststorydecomp
 cp build/SLSP01/report.json /home/claude/scratch/prev.json
 git fetch -q /home/claude/work-$1 agent-$1:agent-$1
-git merge --no-ff -q agent-$1 -m "Merge agent-$1 (bajas-20261202)" > /tmp/merge.log 2>&1; tail -3 /tmp/merge.log
+git merge --no-ff -q agent-$1 -m "Merge agent-$1 (${LOTE:-causas2-20261217})" > /tmp/merge.log 2>&1; tail -3 /tmp/merge.log
 S=config/SLSP01/symbols.txt
 if git status --short $S | grep -q "^UU"; then
   git show :2:$S > /tmp/o.txt; git show :1:$S > /tmp/b.txt; git show :3:$S > /tmp/t.txt
