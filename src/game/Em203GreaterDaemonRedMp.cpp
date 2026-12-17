@@ -23,6 +23,22 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/SkillEffectManager.h"
 #include "atn/TextTable_unk.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& x) {
+    __vec_object_unk<DaemonBolt_unk>::__push_unk(*this, x);
+}
+
+template <>
+inline void vector<DaemonThunder_unk>::__push_unk(size_type, const DaemonThunder_unk& x) {
+    __vec_object_unk<DaemonThunder_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -1410,8 +1426,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
 
 // inferred: breath (m14F4): from frame 33 one bullet per frame along m15DC, each one shaking the camera
 // when its frame comes; nonzero when the breath is over (names invented)
-// NONMATCHING: 95.1% - registers and stack slots of the inlined push_back (as in Red fn_8029795C) and
-// the order of the arguments of fn_800FAB80
 int Em203GreaterDaemonRedMp::fn_802A36B8() {
     if (m14F4 == 0) {
         return 1;
@@ -1424,7 +1438,8 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
         atn::Matrix3x4 m = fn_800109E0(m15DC);
         PSMTXMultVec(m.m, &dir, &dir);
         atn::Vector3 pos = m15D0 + dir * (float)(m15C4 - 33);
-        lbl_8087F048->fn_800FAB80(this, m14F4, m15CC, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        BattleTask* battle = lbl_8087F048;
+        battle->fn_800FAB80(this, m14F4, m15CC, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         DaemonBolt_unk bolt;
         bolt.mFrame = m15C4 + 1;
         bolt.mPos = pos;
