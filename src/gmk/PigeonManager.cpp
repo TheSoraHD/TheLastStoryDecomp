@@ -88,12 +88,12 @@ static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (fl
 
 // inferred: exact equality of two vectors (name invented)
 inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    bool same = false;
-    if (a.x == b.x && a.y == b.y && a.z == b.z) {
-        same = true;
-    }
-    return same;
+    return a.x == b.x && a.y == b.y && a.z == b.z;
 }
+
+// inferred: difference and distance of two points (names invented)
+static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) { return a - b; }
+static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).Length_unk(); }
 
 namespace gmk {
 
@@ -218,13 +218,12 @@ void Pigeon_unk::fn_804050C0() {
     m418--;
 }
 
-// NONMATCHING: 97.3% - stack slots of the temporaries of the neighbour test and of the direction.
 void Pigeon_unk::fn_804052EC() {
     atn::Vector3 next = mPos;
     next.x = m3EC.x * m414 + next.x;
     next.z = m3EC.z * m414 + next.z;
     m3F8 = mPos;
-    if ((next - mCenter).Length_unk() > mRadius) {
+    if (Dist_unk(next, mCenter) > mRadius) {
         if (m41C == 1) {
             float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
             m3E0.y = m3E0.y + d;
@@ -237,16 +236,13 @@ void Pigeon_unk::fn_804052EC() {
     } else {
         mPos = next;
     }
-    atn::Vector3 pos = mPos;
-    Pigeon_unk* other = mOwner->FindNear_unk(pos);
+    Pigeon_unk* other = mOwner->FindNear_unk(mPos);
     if (other != 0) {
-        atn::Vector3 op = other->mPos;
-        atn::Vector3 d;
-        d = op - mPos;
-        d.y = 0.0f;
-        atn::Vector3 n = d;
+        atn::Vector3 n;
+        n = Sub_unk(other->mPos, mPos);
+        n.y = 0.0f;
         PSVECNormalize(&n, &n);
-        float dot = m3EC.x * d.x + m3EC.z * d.z;
+        float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m41C == 1) {
                 float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
@@ -282,8 +278,16 @@ void Pigeon_unk::fn_804052EC() {
     m418--;
 }
 
-// NONMATCHING: 91.5% - stack slots of the sweep temporaries (pos/hit swapped, hit kept in a saved
-// register in the original).
+// inferred: moves the pigeon along its direction against the collision (name invented)
+inline void Pigeon_unk::Sweep_unk(atn::Vector3& hit) {
+    atn::Vector3 pos(mPos.x, mPos.y, mPos.z);
+    atn::Vector3 move;
+    move = m3EC * m414;
+    if (lbl_8087EE98->fn_8004D314(&hit, &pos, &move, 0x80000000, 0, 0, 5.0f) == 0) {
+        hit = pos;
+    }
+}
+
 void Pigeon_unk::fn_804058A4() {
     if (m418 >= 0) {
         m418--;
@@ -300,13 +304,8 @@ void Pigeon_unk::fn_804058A4() {
     if (mSound.mPtr != 0) {
         mSound.fn_800CB6E4(&mPos);
     }
-    atn::Vector3 pos(mPos.x, mPos.y, mPos.z);
-    atn::Vector3 tmp = m3EC * m414;
-    atn::Vector3 move = tmp;
     atn::Vector3 hit;
-    if (lbl_8087EE98->fn_8004D314(&hit, &pos, &move, 0x80000000, 0, 0, 5.0f) == 0) {
-        hit = pos;
-    }
+    Sweep_unk(hit);
     mPos = hit;
 }
 
@@ -368,24 +367,39 @@ PigeonManager::~PigeonManager() {
     mSound.fn_800CB5C8(0, 0);
 }
 
-Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& pos) {
+Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& at) {
+    atn::Vector3 pos = at;
     for (int i = 0; i < mCount; i++) {
-        mTmp = mPigeons[i].mPos;
-        atn::Vector3 t = mTmp;
-        bool same = false;
-        if (pos.x == mTmp.x && pos.y == mTmp.y && pos.z == mTmp.z) {
-            same = true;
-        }
-        if (!same && (mTmp - pos).Length_unk() < 6.0f) {
+        atn::Vector3 t = mPigeons[i].mPos;
+        mTmp = t;
+        if (!IsSame_unk(pos, mTmp) && (mTmp - pos).Length_unk() < 6.0f) {
             return &mPigeons[i];
         }
     }
     return 0;
 }
 
-// NONMATCHING: 96.15% - stack slots of the FindNear_unk temporaries (and the frsp of `t = mTmp`); the
-// area copy goes through a pigeon pointer (the original does not reload mPigeons)
-// (the placement check is probably written differently).
+inline void Pigeon_unk::SetArea_unk(atn::Vector3 center, float radius) {
+    mCenter = center;
+    mRadius = radius;
+}
+// inferred: true once the model is loaded and the pigeon has found a free place (name invented)
+bool Pigeon_unk::IsReady_unk() {
+    if (mReady == 0) {
+        if (mModel.fn_8008B140() == 0) {
+            fn_80404E70();
+            if (mOwner->FindNear_unk(mPos) != 0 && mTries > 0) {
+                mTries--;
+                return false;
+            }
+            mReady = 1;
+            return true;
+        }
+        return false;
+    }
+    return true;
+}
+
 int PigeonManager::vf0C() {
     if (fn_803EC91C() == 0) {
         if (!mLoaded) {
@@ -395,36 +409,14 @@ int PigeonManager::vf0C() {
                 for (int j = 0; j < 4; j++) {
                     (&mPigeons[i].mModel)->fn_80097A88(mMotionId[j], mMotionName[j]);
                 }
-                atn::Vector3 center = mCenter;
-                Pigeon_unk* c = &mPigeons[i];
-                c->mCenter = center;
-                c->mRadius = mRadius;
+                mPigeons[i].SetArea_unk(mCenter, mRadius);
             }
             mLoaded = true;
         }
         if (mLoaded) {
             int done = 1;
             for (int i = 0; i < mCount; i++) {
-                Pigeon_unk* p = &mPigeons[i];
-                int ready;
-                if (p->mReady == 0) {
-                    if (p->mModel.fn_8008B140() == 0) {
-                        p->fn_80404E70();
-                        atn::Vector3 pos = p->mPos;
-                        if (p->mOwner->FindNear_unk(pos) != 0 && p->mTries > 0) {
-                            p->mTries--;
-                            ready = 0;
-                        } else {
-                            p->mReady = 1;
-                            ready = 1;
-                        }
-                    } else {
-                        ready = 0;
-                    }
-                } else {
-                    ready = 1;
-                }
-                if (!ready) {
+                if (!mPigeons[i].IsReady_unk()) {
                     done = 0;
                 }
             }
