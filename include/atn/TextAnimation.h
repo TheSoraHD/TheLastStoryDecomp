@@ -1,6 +1,7 @@
 #ifndef ATN_TEXTANIMATION_H
 #define ATN_TEXTANIMATION_H
 
+#include "Event/PathSpline.h"
 #include "atn/Task.h"
 #include "std/string.h"
 #include "std/vector.h"
@@ -30,6 +31,22 @@ struct TextAnimEntry_unk {
     void ResetTime_unk() { m44 = 0.0f; }
 };
 
+} // namespace atn
+
+namespace std {
+// inferred: the elements are destroyed through clear(), one inline level more than the other vectors
+// (registers of atn::TextAnimation::~TextAnimation, 0x800DB050)
+template <>
+inline __vec_storage_unk<atn::TextAnimEntry_unk>::~__vec_storage_unk() {
+    if (mData != 0) {
+        clear();
+        ::operator delete(mData);
+    }
+}
+} // namespace std
+
+namespace atn {
+
 // inferred: offset, rotation or scale of a character (12 bytes); the default is (0, 0, 1). A Vector3: fn_800D9960
 // copies it with psq
 struct TextAnimVec_unk : public Vector3 {
@@ -38,6 +55,9 @@ struct TextAnimVec_unk : public Vector3 {
 
 // inferred: the effects write a plain Vector3 (fn_800D9960 passes a local without constructor)
 typedef void (*TextAnimFunc_unk)(Vector3* out, float t);
+
+// inferred: a vector of int of the class (its destructor has one more level, as Event::PathLengths_unk)
+struct TextAnimInts_unk : public std::vector<int> {};
 
 class TextAnimation : public Task {
 public:
@@ -54,11 +74,11 @@ public:
     int fn_800DBCC8();
 
     std::vector<TextAnimEntry_unk> m48;        // 0x48: texts
-    std::vector<int> m54;                      // 0x54: last visible character of each text
-    std::vector<std::vector<float> > m60;      // 0x60: time of each character
-    std::vector<float> m6C;                    // 0x6C: delay between characters
-    std::vector<float> m78;                    // 0x78: duration of the fade of a character
-    std::vector<int> m84;                      // 0x84: frames before the text is restarted
+    TextAnimInts_unk m54;                      // 0x54: last visible character of each text
+    std::vector<Event::PathLengths_unk> m60;     // 0x60: time of each character
+    Event::PathLengths_unk m6C;                // 0x6C: delay between characters
+    Event::PathLengths_unk m78;                // 0x78: duration of the fade of a character
+    TextAnimInts_unk m84;                      // 0x84: frames before the text is restarted
     TextAnimFunc_unk m90[4];                   // 0x90: effects selected by TextAnimEntry_unk::mAlign
     int mA0;                                   // 0xA0
     int mA4;                                   // 0xA4: frames before every text is removed (-1: never)
