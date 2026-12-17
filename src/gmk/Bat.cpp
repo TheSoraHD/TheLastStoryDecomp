@@ -6,6 +6,7 @@
 #include "game/CharaTask.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
+#include "math/VecAssign_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
@@ -85,7 +86,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 // inferred: squared distance (name invented)
-inline float DistSq_unk(const atn::Vector3& p, atn::Vector3 q) {
+inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {
     atn::Vector3 d = p - q;
     return PSVECSquareMag(&d);
 }
@@ -166,8 +167,7 @@ inline void Bat::Update_unk(int i) {
     }
 }
 
-// NONMATCHING: 99.77% - the two position locals of the nearest search sit below their copies (above
-// in the original). The unsigned subscripts of the loops over mBats give the index/offset order
+// The unsigned subscripts of the loops over mBats give the index/offset order
 void Bat::vf10() {
     for (int i = 0; i < mNum; i++) {
         (this->*mBats.mData[(unsigned int)i].mState)(i);
@@ -184,8 +184,10 @@ void Bat::vf10() {
                 if (best == -1) {
                     best = i;
                 } else {
-                    atn::Vector3 a = m6C + mBats.mData[best].mPos;
-                    atn::Vector3 b = m6C + mBats.mData[i].mPos;
+                    atn::Vector3 a;
+                    atn::Vector3 b;
+                    atn::VecAssign_unk(a, m6C + mBats.mData[best].mPos);
+                    atn::VecAssign_unk(b, m6C + mBats.mData[i].mPos);
                     if (DistSq_unk(cam, a) > DistSq_unk(cam, b)) {
                         best = i;
                     }
@@ -194,10 +196,9 @@ void Bat::vf10() {
         }
         if (best != -1) {
             mBats.mData[best].mStart = mBats.mData[best].mPos;
-            mBats.mData[best].mT = 0.0f;
-            mBats.mData[best].mStateNo = 2;
-            mBats.mData[best].mState = &Bat::fn_80403BFC;
-            PlayMotion_unk(&mBats.mData[best].mModel, 1);
+            mBats[best].mT = 0.0f;
+            mBats[best].mStateNo = 2;
+            mBats[best].mState = &Bat::fn_80403BFC;            PlayMotion_unk(&mBats.mData[best].mModel, 1);
         }
     }
     if (((GameTask*)lbl_8087F430)->fn_80370A78(0) == 1 && mStarted == 0) {
