@@ -41,8 +41,8 @@ extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" double sqrt(double x);
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
-extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, int time, int c,
-                                   float f) {
+extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
+                                   int c) {
     mgr->fn_800F8C6C(0, 0, owner, bullet, id, f, time, c);
 }
 extern "C" inline atn::RenderConfig* fn_802F0990() {
@@ -649,8 +649,6 @@ void Em306GurgBeast::vf104() {
 
 // inferred: movement of the states (6/7 wait, 8/9 turn to the goal, 10/11 charge while firing the skill
 // m14EC, 12 jump, 13 skid, 14 end); every inline is called out of line here (inline budget)
-// NONMATCHING: 97.84% - r5/r7 order of the two fn_802F0964 calls (skill and its m5C); the jump table name
-// differs only in the symbol (~8 forms)
 void Em306GurgBeast::vf108() {
     float speed = 0.0f;
     float rate = 1.0f;
@@ -722,7 +720,7 @@ void Em306GurgBeast::vf108() {
                     m14C4 = 8;
                 } else {
                     HitInfo_unk* skill = fn_80219E6C(m14EC);
-                    fn_802F0964(fn_8013A194(), this, skill, m14C8, skill->m5C, -1, 0.0f);
+                    fn_802F0964(fn_8013A194(), this, skill, m14C8, 0.0f, skill->m5C, -1);
                 }
             } else if (fn_801A03E8(m14D8, d) < -0.25881904f) {
                 mFlag31 = 1;
@@ -732,7 +730,7 @@ void Em306GurgBeast::vf108() {
                 m14C4 = 12;
             } else {
                 HitInfo_unk* skill = fn_80219E6C(m14EC);
-                fn_802F0964(fn_8013A194(), this, skill, m14C8, skill->m5C, -1, 0.0f);
+                fn_802F0964(fn_8013A194(), this, skill, m14C8, 0.0f, skill->m5C, -1);
             }
         }
         break;
@@ -869,7 +867,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     m1560 = sqrt(vel.x * vel.x + vel.z * vel.z);
     if (m1560 >= 2.0f) {
         HitInfo_unk* skill = fn_80219E6C(m14EC);
-        fn_802F0964(lbl_8087F048, this, skill, m1540, skill->m5C, -1, 0.0f);
+        fn_802F0964(lbl_8087F048, this, skill, m1540, 0.0f, skill->m5C, -1);
     }
     mPos = pos;
     if (turned) {
