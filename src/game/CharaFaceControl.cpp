@@ -335,8 +335,10 @@ void FaceData_unk::fn_8011EEA0(const char* path) {
     GetHandle_unk()->vf0C(path);
 }
 
-// NONMATCHING: 99.30% - the inlined std::vector<int>::push_back loads the size before the capacity
-// (known difference of include/std/vector.h) and some registers differ
+// inferred: list of node hashes; its destructor tests `this` three times (one level more than a plain
+// std::vector, as IntList_unk of db/ArrowSet_unk)
+struct HashList_unk : public std::vector<int> {};
+
 int FaceData_unk::fn_8011EF14() {
     if (mKeys.mSize == 0) {
         if (mLoader.fn_80473F50() != 0) {
@@ -372,13 +374,13 @@ int FaceData_unk::fn_8011EF14() {
                 continue;
             }
             if (strcmp(field, "MOTION") == 0) {
-                CharaFaceControl::MotionPart* k = &mKeys.mData[key++];
+                CharaFaceControl::MotionPart* k = &mKeys[key++];
                 k->m00 = fn_802180A8(csv.fn_8005B9CC());
                 if (k->m00 < 0) {
                     continue;
                 }
                 k->m04 = fn_800DC288(csv.fn_8005B9CC());
-                std::vector<int> nodes;
+                HashList_unk nodes;
                 for (;;) {
                     if (*csv.fn_8005B9CC() == '\0') {
                         break;
@@ -387,7 +389,7 @@ int FaceData_unk::fn_8011EF14() {
                 }
                 if (nodes.size() != 0) {
                     k->m08.Resize_unk(nodes.size(), 1);
-                    for (unsigned int i = 0; i < k->m08.mSize; i++) {
+                    for (unsigned int i = 0; i < nodes.size(); i++) {
                         k->m08.mData[i] = nodes[i];
                     }
                 }
