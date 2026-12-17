@@ -16,6 +16,7 @@
 #include "game/GimmickManager.h"
 #include "game/GimmickCommon.h"
 #include "math/Vec.h"
+#include "math/VecAssign_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 #include "game/BattleTask.h"
@@ -59,6 +60,23 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 }
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
+// inferred: same with the manager as a parameter (read first; fn_802DAA38)
+static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
@@ -887,18 +905,14 @@ void Em302Kraken::fn_802DA718() {
     }
 }
 
-// NONMATCHING: 94.07% - order of the loads in the pull loop, the stack slots of the damage record and the
-// rotation of the knockback (inlined ToRotation_unk); forms of the twin Em301LShade::fn_802D4628 (the model of
-// the head lookup in a local, the hips stored in the element, the 15 above added after) 88.9 -> 94.1
 // inferred: state 10 (absorbs the party): binds the targets of m1554 at frame 10 and pulls them to the
 // head (frames 21-90), then deals the damage, pushes them away and back to state 0
 void Em302Kraken::fn_802DAA38() {
     if (m14C4 == 10) {
-        atn::Model* model = &mMotion;
-        m1518 = GetNodePos_unk(model->GetNodeMtx_unk("head"));
+        m1518 = GetNodePos_unk(GetModel_unk()->GetNodeMtx_unk("head"));
         fn_80232B7C(this, 12);
         for (unsigned int i = 0; i < m1554.size(); i++) {
-            m1554[i].m10 = GetNodePos_unk(m1554[i].mChara->mMotion.GetNodeMtx_unk("hips"));
+            m1554[i].m10 = GetNodePos_unk(m1554[i].mChara->GetModel_unk()->GetNodeMtx_unk("hips"));
             m1554[i].m04 = m1554[i].m10;
             lbl_8087F3C0->fn_8023A680(&m1524, -1, 6, &m1554[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m1530, (atn::Model*)&m1554[i].mChara->mMotion);
@@ -911,28 +925,29 @@ void Em302Kraken::fn_802DAA38() {
     if (20 < m14C4 && m14C4 <= 90) {
         float t = (m14C4 - 20) / 70.0f;
         for (unsigned int i = 0; i < m1554.size(); i++) {
-            KrakenTarget_unk* e = &m1554[i];
-            e->m04 = (m1518 * (t * t)) + (e->m10 * (1.0f - t * t));
+            m1554[i].m04 = m1518 * (t * t) + m1554[i].m10 * (1.0f - t * t);
             m1554[i].m04.y = m1518.y * t + (1.0f - t) * m1554[i].m10.y;
         }
     }
     if (m14C4 > 100) {
         lbl_8087F3C0->fn_80239DAC(this, 102, 0);
         fn_80232B7C(0, 0);
-        PlayEffect_unk(&m1548, (atn::Model*)&mMotion);
+        PlayEffectM_unk(lbl_8087F3C0, &m1548, (atn::Model*)&mMotion);
+        int total = 0;
         DamageResult_unk damage;
         damage.mType = 1;
-        int total = 0;
+        CharaTask* chara;
         for (unsigned int i = 0; i < m1554.size(); i++) {
-            CharaTask* chara = m1554[i].mChara;
-            int hp = (int)chara->mStatus.m04;
-            damage.mDamage = hp + 1;
+            chara = m1554[i].mChara;
             total -= (int)(m1514 * chara->mStatus.m04) + 1;
-            chara->mStatus.fn_8012DF7C(hp + 1, 0, 0);
+            int hp = (int)chara->mStatus.m04 + 1;
+            damage.mDamage = hp;
+            chara->mStatus.fn_8012DF7C(hp, 0, 0);
             lbl_8087F048->fn_80108C10(&damage, chara->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara, 0, 0);
             lbl_8087F048->fn_80107850(&chara->mMotion);
             atn::Vector3 dir;
-            dir = chara->mRot.ToRotation_unk() * -1.0f;
+            atn::VecAssign_unk(dir, chara->mRot.ToRotation_unk() * -1.0f);
+            dir.y = 0.0f;
             dir.Normalize_unk();
             dir *= 0.01f;
             chara->fn_8015E7A0(dir, -1, 0);
