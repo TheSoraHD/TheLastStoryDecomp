@@ -907,8 +907,6 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
     }
 }
 
-// NONMATCHING: 98.86% - only the order of `mr r3, this` / the 0.1f load before fn_8015D8C0 (local, earlier
-// local, wrapper (not inlined: budget), getter: nothing)
 void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
     if (m14C0 == 1) {
         if (m1634 == 0) {
@@ -946,7 +944,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                     fn_8026C4E8(msg->mAttacker);
                     m1504 = 0;
                 } else {
-                    fn_8015D8C0(0.1f, dir, (int)msg->mAttacker);
+                    fn_8015D8C0(dir, (int)msg->mAttacker, 0.1f);
                     SetM6B8_unk(dir * 0.9f);
                     fn_802657FC(this, 0);
                     fn_8026AF24();
@@ -2438,7 +2436,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 if (r2 != 0) {
                     float scale = lbl_8087F048->fn_8010B250(data->m3C - chara->mStatus.mParamB.m34, 0);
                     atn::Vector3 v = dir * scale;
-                    chara->fn_8015D8C0(0.1f, v * 4.0f, (int)this);
+                    chara->fn_8015D8C0(v * 4.0f, (int)this, 0.1f);
                     fn_800C344C("SE_BTCOM_015", &at, 0, -1, 2.0f);
                     fn_8026D0F8(1);
                     m1644 = 1;
