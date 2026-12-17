@@ -4618,7 +4618,6 @@ extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_un
     return result;
 }
 
-// NONMATCHING: 91.2% - registers; the index of the previous slot in a local gives the mulli of the original
 // inferred: rank of `target` in the ranking m2B8C (game mode 2: m2B80 != 3)
 int PPManager2_unk::fn_804E4B44(PPPlayer_unk* target) {
     int result = 0;
@@ -4627,12 +4626,12 @@ int PPManager2_unk::fn_804E4B44(PPPlayer_unk* target) {
             int rank = 0;
             int run = 0;
             for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
-                int prev = i - 1;
-                if (i > 0 && this->m2B80.m08[i].mD58 != this->m2B80.m08[prev].mD58) {
+                PPPlayer_unk* player = &this->m2B80.m08[(unsigned int)i];
+                if (i > 0 && player->mD58 != this->m2B80.m08[(unsigned int)(i - 1)].mD58) {
                     rank += run;
                     run = 0;
                 }
-                if (this->m2B80.m08[i].mRef.mChara == target->mRef.mChara) {
+                if (player->mRef.mChara == target->mRef.mChara) {
                     result = rank;
                 }
                 run++;
