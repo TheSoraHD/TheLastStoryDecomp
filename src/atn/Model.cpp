@@ -786,8 +786,8 @@ void ModelBase::fn_8008C950() {
     mE4.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
     mEC.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
     for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
-        mE4.mData[i] = -1;
-        mEC.mData[i] = 1;
+        mE4[i] = -1;
+        mEC[i] = 1;
     }
     m90 = lod->mHandle.fn_80476130();
     res = (Res_unk*)lod->m08;
@@ -1258,13 +1258,13 @@ void ModelBase::vf1C() {
 
 // NONMATCHING: 97.9% - registers (the original keeps &mMtx in r29 and this in r30)
 void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_unk callback) {
-    Mtx_unk& mtx = mMtx;
-    Res_unk* data = (Res_unk*)mLods[m50].m08;
+    Mtx_unk* mtx = GetMtx_unk();
     const int* remap = mLods[m50].m10.mData;
+    Res_unk* data = (Res_unk*)mLods[m50].m08;
     if (data == 0) {
         return;
     }
-    ModelPose_unk pose(data, mtx.mNodes.mData, remap, mB8, mCC.mData, mCC.mSize);
+    ModelPose_unk pose(data, mtx->mNodes.mData, remap, mB8, mCC.mData, mCC.mSize);
     if (!callback.empty()) {
         pose.fn_80090584(callback);
     }
@@ -1272,9 +1272,9 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_un
         pose.SetEdits_unk(mE4.mData, mD8.mData, mD8.mSize);
     }
     if (motion == 0) {
-        pose.fn_8009A584(mtx);
+        pose.fn_8009A584(*mtx);
     } else {
-        pose.fn_8009A5A8(mtx, motion);
+        pose.fn_8009A5A8(*mtx, motion);
     }
 }
 } // namespace atn
