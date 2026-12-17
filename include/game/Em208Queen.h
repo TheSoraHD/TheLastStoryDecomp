@@ -44,7 +44,7 @@ public:
     void fn_802CB43C();
     void fn_802CB74C();
     void fn_802CB8A0();
-    void fn_802CC19C(int arg, const atn::Vector3* pos); // inferred: starts state 7 (jump)
+    void fn_802CC19C(int arg, atn::Vector3 pos); // inferred: starts state 7 (jump)
     void fn_802CC39C(); // inferred: starts state 14 (releases the eaten character m14D0)
     void fn_802CC4C8(int arg, CharaTask* target); // inferred: starts state 15 (moves to a route point)
     void fn_802CC708(); // inferred: death
