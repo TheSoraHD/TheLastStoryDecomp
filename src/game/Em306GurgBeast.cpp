@@ -438,8 +438,19 @@ enum {
     kGurgState11_unk = 11,
 };
 
-// NONMATCHING: 99.85% - register coloring only: the inlined CanAct_unk (r0/r4, known blocker), r29/r30 of the
-// node lookups of state 7 and of the stick direction, r28/r30 of the home point loop (~25 forms)
+// inferred: nearest of the points m14F4 (name invented; register order of vf104)
+static inline void FindHome_unk(Em306GurgBeast* self) {
+    float best = 1e16f;
+    for (unsigned int i = 0; i < self->m14F4.size(); i++) {
+        gs::WarpPoint* place = self->m14F4.mData[i];
+        float dist = LengthSq_unk(place->mPos - self->mPos);
+        if (dist < best) {
+            self->m1518 = place;
+            best = dist;
+        }
+    }
+}
+
 void Em306GurgBeast::vf104() {
     m14C0++;
     if (CanAct_unk() && m58C != 6 && mF14 != 0 && vfF8() == 0 && m152C == 0) {
@@ -457,9 +468,9 @@ void Em306GurgBeast::vf104() {
             if (m1518 == 0) {
                 m14D4 = mC58.mC4;
                 if (m14E8 != 0 && m14D4 != 0) {
-                    if (m14D4->mMotion.GetNodeMtx_unk("neck") != 0) {
+                    if (m14D4->GetModel_unk()->GetNodeMtx_unk("neck") != 0) {
                         m14E8->mLook.fn_80129978(&m14D4->mMotion, "neck", lbl_807C7030, 0.3f);
-                    } else if (m14D4->mMotion.GetNodeMtx_unk("head") != 0) {
+                    } else if (m14D4->GetModel_unk()->GetNodeMtx_unk("head") != 0) {
                         m14E8->mLook.fn_80129978(&m14D4->mMotion, "head", lbl_807C7030, 0.3f);
                     } else {
                         m14E8->mLook.fn_80129978(&m14D4->mMotion, 0, lbl_807C7030, 0.3f);
@@ -494,15 +505,7 @@ void Em306GurgBeast::vf104() {
                 m14C0 = m14F0;
             }
             if (m1518 == 0) {
-                float best = 1e16f;
-                for (unsigned int i = 0; i < m14F4.size(); i++) {
-                    gs::WarpPoint* place = m14F4.mData[i];
-                    float dist = LengthSq_unk(place->mPos - mPos);
-                    if (dist < best) {
-                        m1518 = place;
-                        best = dist;
-                    }
-                }
+                FindHome_unk(this);
             } else {
                 m1518 = 0;
             }
