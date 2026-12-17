@@ -1,3 +1,4 @@
+#include "std/msl_size.h"
 #include "gmk/WindyItem.h"
 #include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
@@ -548,9 +549,9 @@ inline void gmk::WindyPath_unk::Build_unk(const atn::Vector3* pts, int n) {
     Event::PathLengths_unk ys(n);
     Event::PathLengths_unk zs(n);
     for (int i = 0; i < n; i++) {
-        xs.begin()[i] = pts[i].x;
-        ys.begin()[i] = pts[i].y;
-        zs.begin()[i] = pts[i].z;
+        xs.begin()[(__msl_size_t)i] = pts[i].x;
+        ys.begin()[(__msl_size_t)i] = pts[i].y;
+        zs.begin()[(__msl_size_t)i] = pts[i].z;
     }
     fn_8032B7F0(this, xs.begin(), mX.begin());
     fn_8032B7F0(this, ys.begin(), mY.begin());
@@ -587,8 +588,6 @@ struct WindySegment_unk {
 
 static inline const atn::Vector3& CameraPos_unk() { return atn::RenderManager::instance_->mCamera.mPos; }
 // inferred: starts a blown item in the area of the player (name unknown)
-// NONMATCHING: 99.58% - the offset of the first loop of Build_unk is set to zero before the test of the
-// unrolled loop in the original (li r5, 0 next to i = 0)
 void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     if (slot->mState != 0) {
         return;
