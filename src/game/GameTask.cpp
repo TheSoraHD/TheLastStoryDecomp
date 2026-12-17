@@ -3517,8 +3517,16 @@ inline void GameTask::StartFinish_unk(CharaTask* chara, int id) {
     fn_80374D64();
 }
 
+template <class T, int N>
+static inline unsigned int Count_unk(const MP::Queue_unk<T, N>& q) {
+    return q.mCount;
+}
+
 // inferred: SetGlobalFlag (arg: do not run the side effects of the flag)
-// NONMATCHING: 98.1% - registers (r29/r30 swapped) and the GameUI calls (the original passes the id too)
+// inferred: names invented
+static inline CharaTask* LeaderOf_unk() {
+    return lbl_8087F8A0->m54;
+}
 void GameTask::fn_80370320(int index, int value, int arg) {
     if ((unsigned int)index > 0xFFF) {
         if (lbl_8087EEB8 != 0) {
@@ -3547,7 +3555,7 @@ void GameTask::fn_80370320(int index, int value, int arg) {
         return;
     }
     if (old != value && Inventory::instance_ != 0 && lbl_8087F8A0 != 0) {
-        CharaTask* chara = lbl_8087F8A0->m54;
+        CharaTask* chara = LeaderOf_unk();
         if (index == 5) {
             fn_803701E0(chara, 10, value == 0);
             fn_803701E0(chara, 13, value == 0);
@@ -3579,7 +3587,7 @@ void GameTask::fn_80370320(int index, int value, int arg) {
                 if (data->m04 != 0) {
                     fn_80376324(index);
                 } else {
-                    if ((unsigned int)m56F4.mCount < 8) {
+                    if (Count_unk(m56F4) < 8) {
                         m56F4.Push_unk(index);
                     }
                     lbl_8087F490->fn_803E43B8(1, index);
@@ -4275,11 +4283,11 @@ inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
 
-// NONMATCHING: 99.87% - registers and stack slots (the matrix of the ray loop comes by value from
-// atn::Matrix3x4::fn_8013A13C, without constructor call). Victory pose of the multiplayer battle (places the members
-// around the leader and starts the finish camera); every inline is called out of line in the original (R3)
+extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* v); // inferred: size() (weak copy shared by several vectors)
+
+// Victory pose of the multiplayer battle (places the members around the leader and starts the finish camera); every
+// inline is called out of line in the original (R3)
 void GameTask::fn_803729B4(CharaTask* chara) {
-    int motion;
     if (chara == 0) {
         return;
     }
@@ -4303,8 +4311,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             atn::Vector3 from(base);
             from.y += 5.0f;
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            atn::Matrix3x4 m = atn::Matrix3x4::fn_8013A13C(rot.y);
-            dir.fn_80011410(m);
+            dir.fn_80011410(atn::Matrix3x4::fn_8013A13C(rot.y));
             atn::Vector3 to = from + dir * 20.0f;
             if ((fn_801404F8())->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
                 break;
@@ -4321,7 +4328,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         }
     }
     mFinish.fn_803786F0();
-    for (unsigned int i = 0; i < list.size(); i++) {
+    for (unsigned int i = 0; i < fn_800E0AA8(&list); i++) {
         CharaTask* c = (CharaTask*)list[i];
         c->GetStatus_unk()->fn_8012D8B8();
         c->fn_80178A6C();
@@ -4341,8 +4348,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         if (i == 0) {
             c->GetModel_unk()->fn_80097C08(0, 0x177, 0, 1, 1, 1.0f, 0.1f);
         } else {
-            motion = c->fn_801370B8(0);
-            c->GetModel_unk()->fn_80097C08(0, motion, 0, 1, 1, 1.0f, 0.1f);
+            c->GetModel_unk()->fn_80097C08(0, c->fn_801370B8(0), 0, 1, 1, 1.0f, 0.1f);
         }
         c->GetModel_unk()->fn_80139F24(1);
         c->GetModel_unk()->fn_8013C554(0, 1.0f);
@@ -4432,7 +4438,8 @@ void GameTask::fn_803731E8() {
         mFinish.fn_80378610(1, lbl_8087F8A0->mHead, atn::Vector3(0.0f, 0.0f, 0.0f));
     }
     mFinish.m394 = 1;
-    mFinish.fn_803786FC(mFinish.mChara == lbl_8087F8A0->mHead ? 0 : 30);
+    CharaTask* chara = mFinish.mChara;
+    mFinish.fn_803786FC(lbl_8087F8A0->mHead == chara ? 0 : 30);
     ((atn::Task*)lbl_8087F048)->FreezeTask();
     lbl_8087F8A0->FreezeTask();
     EnemyManager::sInstance->FreezeTask();
