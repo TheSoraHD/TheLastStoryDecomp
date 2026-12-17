@@ -217,9 +217,39 @@ int GimmickCommonB0_unk::fn_803F06B0() {
     return 0;
 }
 
+// inferred: position of a node matrix (name invented; read through an inline for the register order)
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// inferred: starts a shake of the field camera; the frame keeps its parity (name invented)
+static inline void StartShake_unk(int frames, float width, float height) {
+    CameraShake_unk& shake = lbl_8087F430->mCamera.mShake;
+    shake.mFrame %= 2;
+    shake.mLength = frames;
+    shake.mWidth = width;
+    shake.mHeight = height;
+}
+
+// inferred: accessors and effect call of the command loop (names invented)
+static inline atn::EffectManager* Effects_unk() {
+    return lbl_8087F3C0;
+}
+
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& offset,
+                               const atn::Vector3& rot, float scale) {
+    mgr->fn_8023A8B4(efp, model, 0, offset, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+}
+
+static inline unsigned char Loop_unk(const atn::Model* model) {
+    return model->mTracks[0].m18;
+}
+
+static inline float FrameSpeed_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+
 // inferred: fires the commands of the current motion of the gimmick model
-// NONMATCHING: 95.53% - order of the loads of mEff and of the effect manager, stack slots of the int->float
-// temporaries and of the vectors/colour of the effect calls, saved registers of motion/model/loop
 void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
     if (gimmick == 0 || gimmick->vf38() == 0) {
         return;
@@ -232,8 +262,8 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
     int motion = model->mTracks[0].m00;
     float frame = model->mTracks[0].m08;
     float length = model->fn_80097D7C(0);
-    float step = model->mTracks[0].m0C * lbl_8087EFA8->m3A4;
-    unsigned char loop = model->mTracks[0].m18;
+    float step = model->mTracks[0].m0C * FrameSpeed_unk();
+    unsigned char loop = Loop_unk(model);
     if (step <= 0.0f) {
         return;
     }
@@ -257,14 +287,12 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
             MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
             if (node != 0) {
                 fn_80232B7C(this, motion);
-                atn::EffectManager* mgr = lbl_8087F3C0;
-                mgr->fn_8023A680(&mEff[cmd->mIndex], -1, 5, node, &cmd->mOffset, 0, 0, 0, -1, 1, cmd->mScale);
+                Effects_unk()->fn_8023A680(&mEff[cmd->mIndex], -1, 5, node, &cmd->mOffset, 0, 0, 0, -1, 1, cmd->mScale);
             } else {
                 atn::Vector3 pos = gimmick->m6C + cmd->mOffset;
                 atn::Vector3 rot = gimmick->m78;
                 fn_80232B7C(this, motion);
-                atn::EffectManager* mgr = lbl_8087F3C0;
-                mgr->fn_8023A680(&mEff[cmd->mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, cmd->mScale);
+                Effects_unk()->fn_8023A680(&mEff[cmd->mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, cmd->mScale);
             }
             cmd->mDone = 1;
             break;
@@ -277,7 +305,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                     lbl_8087F3C0->mSystem.mLayer = 1;
                 }
                 fn_80232B7C(this, motion);
-                lbl_8087F3C0->fn_8023A8B4(&mEfp[cmd->mIndex], model, 0, cmd->mOffset, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, cmd->mScale);
+                PlayEfp_unk(lbl_8087F3C0, &mEfp[cmd->mIndex], model, cmd->mOffset, rot, cmd->mScale);
                 if (cmd->mType == 2) {
                     lbl_8087F3C0->mSystem.mLayer = 0;
                 }
@@ -293,7 +321,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 PSMTXMultVec(mtx, &pos, &pos);
                 MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
                 if (node != 0) {
-                    pos += atn::Vector3(node[0][3], node[1][3], node[2][3]);
+                    pos += NodePos_unk(node);
                 } else {
                     pos += gimmick->m6C;
                 }
@@ -316,14 +344,13 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 PSMTXMultVec(mtx, &pos, &pos);
                 MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
                 if (node != 0) {
-                    pos += atn::Vector3(node[0][3], node[1][3], node[2][3]);
+                    pos += NodePos_unk(node);
                 } else {
                     pos += gimmick->m6C;
                 }
                 atn::Vector3 camera = lbl_8087F8A0->mHead->mPos;
                 int frames = cmd->mOffset.z;
-                atn::Vector3 d = pos - camera;
-                float dist = PSVECMag(&d);
+                float dist = (pos - camera).Length_unk();
                 float power;
                 if (cmd->mScale > 0.0f) {
                     power = 1.0f - MIN(MAX(dist / cmd->mScale, 0.0f), 1.0f);
@@ -332,11 +359,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 }
                 if (power > 0.0f) {
                     // inferred: shake of the field camera
-                    CameraShake_unk& shake = lbl_8087F430->mCamera.mShake;
-                    shake.mFrame %= 2;
-                    shake.mLength = frames;
-                    shake.mWidth = cmd->mOffset.x * power;
-                    shake.mHeight = cmd->mOffset.y * power;
+                    StartShake_unk(frames, cmd->mOffset.x * power, cmd->mOffset.y * power);
                 }
                 cmd->mDone = 1;
             }
@@ -348,7 +371,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
             PSMTXMultVec(mtx, &pos, &pos);
             MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
             if (node != 0) {
-                pos += atn::Vector3(node[0][3], node[1][3], node[2][3]);
+                pos += NodePos_unk(node);
             } else {
                 pos += gimmick->m6C;
             }
@@ -418,21 +441,30 @@ GimmickStateCommand::~GimmickStateCommand() {
 }
 
 // inferred: starts the sounds of the gimmick sound table when the state changes
-// NONMATCHING: 97.52% - register allocation of the table loop (the original keeps the zero of the new
-// entry and the index in separate registers, one more saved register)
+// inferred: accessors of the state command (names invented; read through inlines for the register order)
+static inline int IdOf_unk(const GimmickCommon* gimmick) {
+    return gimmick->mId;
+}
+
+static inline const gmk::SeTable* SeTableAt_unk(const atn::SimpleVector<gmk::SeTable>& tables, unsigned int i) {
+    return &tables.mData[i];
+}
+
 void GimmickStateCommand::vf10() {
     if (m58 > 0) {
         m58--;
         mState = mGimmick->m54;
     } else {
+        int state;
         int prev = mState;
-        int state = mGimmick->m54;
+        state = mGimmick->m54;
+        int i;
         if (prev != state) {
             fn_803F1A38(0);
             GimmickManager* mgr = GimmickManager::instance_;
-            for (int i = 0; i < mgr->mSeTables.mSize; i++) {
-                const gmk::SeTable* table = &mgr->mSeTables.mData[i];
-                if (table->mId == mGimmick->mId && table->m08 == state && (table->m04 == 0 || table->m04 == prev)) {
+            for (i = 0; i < mgr->mSeTables.mSize; i++) {
+                const gmk::SeTable* table = SeTableAt_unk(mgr->mSeTables, i);
+                if (table->mId == IdOf_unk(mGimmick) && table->m08 == state && (table->m04 == 0 || table->m04 == prev)) {
                     if (mEntries.size() < 16) {
                         Entry_unk entry;
                         entry.mTable = table;
@@ -447,11 +479,12 @@ void GimmickStateCommand::vf10() {
         fn_803F1A38(1);
         return;
     }
+    const gmk::SeTable* table;
     for (Entry_unk* it = &mEntries.mData[0]; it != &mEntries.mData[mEntries.mSize]; it++) {
         if (it->mDone != 0) {
             continue;
         }
-        const gmk::SeTable* table = it->mTable;
+        table = it->mTable;
         if (table != 0 && table->m08 != mState) {
             continue;
         }
@@ -483,7 +516,7 @@ void GimmickStateCommand::vf10() {
                             node = mGimmick->vf38()->GetNodeMtxByHash_unk(table->mHash);
                         }
                         if (node != 0) {
-                            pos += atn::Vector3(node[0][3], node[1][3], node[2][3]);
+                            pos += NodePos_unk(node);
                         } else {
                             pos += mGimmick->m6C;
                         }

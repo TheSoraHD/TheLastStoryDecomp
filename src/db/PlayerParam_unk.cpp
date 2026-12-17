@@ -110,13 +110,18 @@ extern "C" PlayerParam_unk* fn_80219160(int player, int level) {
     return found;
 }
 
-// NONMATCHING: 99.05% - registers only inside the inlined search (the level read after the call is
-// in r9 in the original, r7 here); same for fn_80219344
+// inferred: the two searches by chara go through one more inline level than fn_8021946C (register order)
+static inline PlayerParam_unk* Skills_unk(int player, int level) {
+    return fn_80219160(player, level);
+}
+
 extern "C" int fn_8021921C(CharaTask* chara, int slot) {
     if (chara == 0) {
         return 0;
     }
-    PlayerParam_unk* entry = fn_80219074(chara);
+    int player = fn_80219558(chara->m50);
+    int level = chara->mStatus.mParamA.m78;
+    PlayerParam_unk* entry = Skills_unk(player, level);
     if (entry != 0) {
         return fn_8021AF98(entry->mSlots[slot]);
     }
@@ -127,7 +132,9 @@ extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot) {
     if (chara == 0) {
         return 0;
     }
-    PlayerParam_unk* entry = fn_80219074(chara);
+    int player = fn_80219558(chara->m50);
+    int level = chara->mStatus.mParamA.m78;
+    PlayerParam_unk* entry = Skills_unk(player, level);
     if (entry != 0) {
         return fn_8021AFF4(entry->mSlots[slot]);
     }

@@ -249,9 +249,34 @@ void MotionCommand_unk::fn_8012111C() {
     }
 }
 
-// NONMATCHING: 95.0% - the order of the stack slots of the vector temporaries,
-// the scheduling of the arguments of fn_8023A680/fn_8023A8B4, fabs into a temporary and a few
-// register choices
+// inferred: helpers of the commands (names invented)
+static inline atn::EffectManager* Effects_unk() {
+    return lbl_8087F3C0;
+}
+
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* target, const atn::Vector3& offset,
+                               const atn::Vector3& rot, float scale) {
+    mgr->fn_8023A8B4(efp, target, 0, offset, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+}
+
+static inline bool IsSilent_unk(const CharaTask* chara) {
+    return chara->mType == 1 || chara->mType == 4;
+}
+
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+static inline bool IsTurn_unk(const MotionCommand_unk* self) {
+    return self->m04 == 0x58;
+}
+
+static inline atn::Vector3 Turned_unk(MtxPtr mtx, const atn::Vector3& v) {
+    atn::Vector3 r = v;
+    PSMTXMultVec(mtx, &r, &r);
+    return r;
+}
+
 int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
     if (data == 0 || data->mEntries.mSize == 0) {
         return 0;
@@ -266,9 +291,9 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
     float length = model->fn_80097D7C(m08);
     float step = model->GetMotionSpeed(m08) * lbl_8087EFA8->GetFrameSpeed_unk();
     unsigned char loop = model->mTracks[m08].m18;
-    if (m04 == 0x58) {
+    if (IsTurn_unk(this)) {
         if (step < 0.0f) {
-            step = __fabs(step);
+            step = atn::Abs_unk(step);
             frame -= step;
         }
         if (step <= 0.0001f) {
@@ -328,12 +353,12 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
             if (entry.mUseNode != 0) {
                 MtxPtr mtx = model->GetNodeMtx_unk(model->fn_800928B0(entry.mNode, 0));
                 if (mtx != 0) {
-                    lbl_8087F3C0->fn_8023A680(&data->mEffects[entry.mIndex], -1, 5, mtx, &entry.mOffset, 0, 0, 0, -1, 1, entry.mScale);
+                    Effects_unk()->fn_8023A680(&data->mEffects[entry.mIndex], -1, 5, mtx, &entry.mOffset, 0, 0, 0, -1, 1, entry.mScale);
                 }
             } else {
                 atn::Vector3 pos = mChara->mPos + entry.mOffset;
                 atn::Vector3 rot = mChara->mRot;
-                lbl_8087F3C0->fn_8023A680(&data->mEffects[entry.mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, entry.mScale);
+                Effects_unk()->fn_8023A680(&data->mEffects[entry.mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, entry.mScale);
             }
             ran = 1;
             break;
@@ -362,17 +387,14 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                     target = &mChara->mMotion;
                 }
                 if (target != 0) {
-                    lbl_8087F3C0->fn_8023A8B4(&data->mEfps[entry.mIndex], target, 0, entry.mOffset, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
+                    PlayEfp_unk(lbl_8087F3C0, &data->mEfps[entry.mIndex], target, entry.mOffset, rot, entry.mScale);
                 }
             } else {
                 Mtx mtx;
                 PSMTXRotRad(mtx, 'y', mChara->mRot.y);
-                atn::Vector3 ofs = entry.mOffset;
-                PSMTXMultVec(mtx, &ofs, &ofs);
-                atn::Vector3 pos = mChara->mPos + ofs;
+                atn::Vector3 pos = mChara->mPos + Turned_unk(mtx, entry.mOffset);
                 atn::Vector3 rot = mChara->mRot;
-                atn::EffectManager* effects = lbl_8087F3C0;
-                effects->fn_8023A8B4(&data->mEfps[entry.mIndex], 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
+                PlayEfp_unk(lbl_8087F3C0, &data->mEfps[entry.mIndex], 0, pos, rot, entry.mScale);
             }
             if ((entry.mFlags & 1) == 1) {
                 lbl_8087F3C0->mSystem.m78 = 0;
@@ -390,8 +412,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
             if (m11 != 0) {
                 float volume = 1.0f;
                 if (mChara->m55C != 8) {
-                    bool silent = mChara->mType == 1 || mChara->mType == 4;
-                    if (silent) {
+                    if (IsSilent_unk(mChara)) {
                         volume = 0.0f;
                     } else if (mChara->mType == 3 || (mChara->mType == 2 && mChara->mFlag22 != 1)) {
                         volume = 0.7f;
@@ -422,28 +443,26 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
             atn::SoundRef sound;
             if (step <= 5.0f) {
                 const char* name = data->mNames[entry.mIndex].mStr;
-                if (ruins != 0 && m04 >= 0x55) {
+                if (ruins != 0 && 0x55 <= m04) {
                     if (m04 <= 0x5A) {
-                    if (strncmp(name, "SE_ATTR100_L", 12) == 0) {
-                        name = "SE_ATTR102_L";
-                    } else if (strncmp(name, "SE_ATTR100_R", 12) == 0) {
-                        name = "SE_ATTR102_R";
-                    }
+                        if (strncmp(name, "SE_ATTR100_L", 12) == 0) {
+                            name = "SE_ATTR102_L";
+                        } else if (strncmp(name, "SE_ATTR100_R", 12) == 0) {
+                            name = "SE_ATTR102_R";
+                        }
                     }
                 }
                 if (entry.mUseNode != 0) {
                     node = model->GetNodeMtx_unk(model->fn_800928B0(entry.mNode, 0));
                     if (node != 0) {
-                        atn::Vector3 pos(node[0][3], node[1][3], node[2][3]);
-                        sound = fn_800C344C(name, &pos, 0, -1, entry.mScale);
+                        sound = fn_800C344C(name, &NodePos_unk(node), 0, -1, entry.mScale);
                     }
                 } else {
                     Mtx mtx;
                     PSMTXRotRad(mtx, 'y', mChara->mRot.y);
                     atn::Vector3 ofs = entry.mOffset;
                     PSMTXMultVec(mtx, &ofs, &ofs);
-                    atn::Vector3 pos = mChara->mPos + ofs;
-                    sound = fn_800C344C(name, &pos, 0, -1, entry.mScale);
+                    sound = fn_800C344C(name, &(mChara->mPos + ofs), 0, -1, entry.mScale);
                 }
             }
             if (entry.mFlags != 0) {
@@ -459,7 +478,8 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
         case 7: {
             GameTask* field = lbl_8087F430;
             if (field != 0) {
-                SetShake_unk(field, field->mCamera.mShake.mFrame % 2, entry.mOffset.z, entry.mOffset.x, entry.mOffset.y);
+                int frames = entry.mOffset.z;
+                SetShake_unk(field, field->mCamera.mShake.mFrame % 2, frames, entry.mOffset.x, entry.mOffset.y);
             }
             ran = 1;
             break;

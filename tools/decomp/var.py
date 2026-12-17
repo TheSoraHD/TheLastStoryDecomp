@@ -25,7 +25,7 @@ def pct():
     if not BASE: BASE.update(P)
     elif '--est' in sys.argv:  # otras funciones de la unidad que suben o bajan con la variante (@N sin re-emparejar incluido)
         o=['%s %.2f->%.2f'%(n[:24],BASE[n],P.get(n,0)) for n in BASE if n!=sym and abs(P.get(n,0)-BASE[n])>0.004]
-        if o: print('   otras (%d):'%len(o),'; '.join(o[:3]))
+        if o: print("   otras (%d):"%len(o),"; ".join(o[:6]))
     return P.get(sym)
 def build(text):
     open(src,'w',encoding='latin-1').write(text)

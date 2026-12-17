@@ -1,0 +1,226 @@
+diff --git a/src/game/ChaseManager.cpp b/src/game/ChaseManager.cpp
+index 2b59207..248e58a 100644
+--- a/src/game/ChaseManager.cpp
++++ b/src/game/ChaseManager.cpp
+@@ -169,7 +169,7 @@ extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3*
+ extern "C" double sin(double x);
+ 
+ // inferred: rotate `m` around `axis` when the angle is not zero (the constant is compared first)
+-inline void ChaseRotate_unk(Mtx m, char axis, float rad) {
++inline void ChaseRotate_unk(Mtx m, char axis, const float& rad) {
+     if (0.0f != rad) {
+         Mtx r;
+         PSMTXRotRad(r, axis, rad);
+@@ -179,10 +179,11 @@ inline void ChaseRotate_unk(Mtx m, char axis, float rad) {
+     }
+ }
+ // inferred: m = m * rotation (z, y, then x), skipping zero angles (name invented)
+-inline void __MtxRotateZYX_unk(Mtx m, const atn::Vector3& r) {
++inline MtxPtr __MtxRotateZYX_unk(Mtx m, const atn::Vector3& r) {
+     ChaseRotate_unk(m, 'z', r.z);
+     ChaseRotate_unk(m, 'y', r.y);
+     ChaseRotate_unk(m, 'x', r.x);
++    return m;
+ }
+ // inferred: holding a ledge (name invented)
+ inline bool IsLedgeHold_unk(CharaTask* chara) {
+@@ -192,110 +193,129 @@ inline bool IsLedgeHold_unk(CharaTask* chara) {
+ // NONMATCHING: 97.4% - the switch on the guard state tests 1..2 with two signed compares in the original (a
+ // range check here), one more callee-saved register is used here, stack/load order of the locals.
+ // inferred: counts the guards by state, then places the goal marker (two effects) in front of the player
+-void ChaseManager::vf10() {
+-    if (mState != 0 && lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
+-        mFrames++;
+-        lbl_8087F430->mCamera.m834 = 0;
+-        if (lbl_8087F8A0->mHead->m484[3] != 0x1F) {
+-            lbl_8087F8A0->mHead->fn_8014C0B4(3, 0x1F);
+-            lbl_8087F8A0->mHead->fn_8014C0B4(2, 0x19);
+-        }
+-        m54 = 0;
+-        m50 = 0;
+-        m4C = 0;
+-        for (EnemyTask* enemy = EnemyManager::sInstance->mHead; enemy != 0; enemy = enemy->mNext) {
+-            if (enemy->CanAct_unk() && enemy->m60->m24 == 0x35) {
+-                switch (((ChaserGuard*)enemy)->m14B0) {
+-                case 3:
+-                    m54++;
+-                    m50++;
+-                    break;
+-                case 1:
+-                case 2:
+-                    m50++;
+-                    break;
+-                case 4:
+-                    m4C++;
+-                    break;
+-                }
+-            }
+-        }
+-    }
+-    if (mState == 2) {
+-        m6C++;
+-        lbl_8087F430->mCamera.m834 = mCaught;
+-    }
+-    CharaTask* player = lbl_8087F8A0->mHead;
+-    if (mShowGoal != 0 && lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 0 && mGoalId > 0 && !player->mFlag6 &&
++static inline void GetView_unk(atn::Vector3& view) {
++    view = atn::RenderManager::instance_->mCamera.mTarget - atn::RenderManager::instance_->mCamera.mPos;
++}
++
++static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
++    atn::Vector3 r;
++    PSVECCrossProduct(&a, &b, &r);
++    return r;
++}
++
++static inline atn::Vector3 ViewDir_unk() {
++    return (atn::RenderManager::instance_->mCamera.mTarget - atn::RenderManager::instance_->mCamera.mPos).GetNormalize();
++}
++
++static inline void UpdateGoal_unk(ChaseManager* self, CharaTask* player) {
++    if (self->mShowGoal != 0 && lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 0 && self->mGoalId > 0 && !player->mFlag6 &&
+         !IsLedgeHold_unk(player)) {
+         atn::Vector3 pos = player->mPos;
+-        atn::Vector3 dir = mGoal - pos;
++        atn::Vector3 dir = self->mGoal - pos;
+         float dist = PSVECMag(&dir);
+         PSVECNormalize(&dir, &dir);
+-        if (mEffect == 1) {
++        if (self->mEffect == 1) {
+             dir.y = 0.0f;
+         }
+         atn::Vector3 offset = ChaseCameraOffset_unk(lbl_8087F0A8);
+-        atn::Vector3 rot = dir.ToRotation_unk();
++        Mtx tilt;
+         atn::Matrix3x4 rotY;
+-        rotY.SetRotationY_unk(rot.y);
++        rotY.SetRotationY_unk(dir.ToRotation_unk().y);
+         PSMTXMultVec(rotY.m, &offset, &offset);
+         pos += offset;
+         atn::Vector3 angle = dir.ToRotation_unk();
+-        if (mEffect == 0) {
+-            float s = sin(atn::DegToRad_unk(3.0f * m1B4));
++        if (self->mEffect == 0) {
++            float s = sin(atn::DegToRad_unk(3.0f * self->m1B4));
+             pos.y += 0.5f * s;
+             pos.y += 5.0f * -(float)sin(angle.x);
+             if (player->mFlag3) {
+                 pos.y += 5.0f;
+             }
+         }
+-        atn::Vector3 view;
+-        view = atn::RenderManager::instance_->mCamera.mTarget - atn::RenderManager::instance_->mCamera.mPos;
+-        PSVECNormalize(&view, &view);
+-        atn::Vector3 up(0.0f, 1.0f, 0.0f);
+-        atn::Vector3 axis;
+-        PSVECCrossProduct(&view, &up, &axis);
+-        Mtx tilt;
++        atn::Vector3 axis = Cross_unk(ViewDir_unk(), atn::Vector3(0.0f, 1.0f, 0.0f));
+         PSMTXRotAxisRad(tilt, &axis, lbl_8087F0A8->m4DC.m5C);
++        Mtx t;
+         Mtx trans;
+         PSMTXTrans(trans, pos.x, pos.y, pos.z);
+-        Mtx t;
+         PSMTXConcat(trans, tilt, t);
+-        __MtxCopy(m144, t);
++        __MtxCopy(self->m144, t);
++        Mtx t3;
++        Mtx t2;
+         atn::Matrix3x4 m;
+         m.SetIdentity();
+-        __MtxRotateZYX_unk(m.m, angle);
++        MtxPtr turned = __MtxRotateZYX_unk(m.m, angle);
+         Mtx trans2;
+         PSMTXTrans(trans2, pos.x, pos.y, pos.z);
+-        Mtx t2;
+-        PSMTXConcat(tilt, m.m, t2);
+-        Mtx t3;
++        PSMTXConcat(tilt, turned, t2);
+         PSMTXConcat(trans2, t2, t3);
+-        __MtxCopy(m174, t3);
+-        lbl_8087F3C0->fn_8023A098(this, 0, 2);
++        __MtxCopy(self->m174, t3);
++        lbl_8087F3C0->fn_8023A098(self, 0, 2);
+         if (dist < 15.0f) {
+-            if (m1B4 > 0.5f) {
+-                if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+-                    lbl_8087F3C0->fn_80239DAC(this, 0, 0);
++            if (self->m1B4 > 0.5f) {
++                if (lbl_8087F3C0->fn_80239D58(self, 0) != 0) {
++                    lbl_8087F3C0->fn_80239DAC(self, 0, 0);
+                 }
+                 fn_80232B7C(0, 0);
+-                lbl_8087F3C0->fn_8023A680(&m12C[mEffect], -1, 5, &m174, 0, 0, 0, 0, -1, 1, 1.0f);
+-                m1B4 = 0.0f;
++                lbl_8087F3C0->fn_8023A680(&self->m12C[self->mEffect], -1, 5, &self->m174, 0, 0, 0, 0, -1, 1, 1.0f);
++                self->m1B4 = 0.0f;
+             }
+-        } else if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
+-            fn_80232B7C(this, 0);
+-            if (mEffect != 0) {
+-                lbl_8087F3C0->fn_8023A680(&mFC[mEffect], -1, 5, &m144, 0, 0, 0, 0, -1, 1, 1.0f);
++        } else if (lbl_8087F3C0->fn_80239D58(self, 0) == 0) {
++            fn_80232B7C(self, 0);
++            if (self->mEffect != 0) {
++                lbl_8087F3C0->fn_8023A680(&self->mFC[self->mEffect], -1, 5, &self->m144, 0, 0, 0, 0, -1, 1, 1.0f);
+             }
+-            lbl_8087F3C0->fn_8023A680(&m114[mEffect], -1, 5, &m174, 0, 0, 0, 0, -1, 1, 1.0f);
+-            m1B4 = 1.0f;
++            lbl_8087F3C0->fn_8023A680(&self->m114[self->mEffect], -1, 5, &self->m174, 0, 0, 0, 0, -1, 1, 1.0f);
++            self->m1B4 = 1.0f;
+         } else {
+-            m1B4 += 1.0f;
++            self->m1B4 += 1.0f;
+         }
+-    } else if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+-        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
++    } else if (lbl_8087F3C0->fn_80239D58(self, 0) != 0) {
++        lbl_8087F3C0->fn_80239DAC(self, 0, 0);
++    }
++}
++
++static inline void UpdateGoal1_unk(ChaseManager* self, CharaTask* player) {
++    UpdateGoal_unk(self, player);
++}
++
++static inline void SetCaught_unk(CharaTask* caught) {
++    lbl_8087F430->mCamera.m834 = caught;
++}
++
++void ChaseManager::vf10() {
++    if (mState != 0 && lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
++        mFrames++;
++        lbl_8087F430->mCamera.m834 = 0;
++        if (lbl_8087F8A0->mHead->m484[3] != 0x1F) {
++            lbl_8087F8A0->mHead->fn_8014C0B4(3, 0x1F);
++            lbl_8087F8A0->mHead->fn_8014C0B4(2, 0x19);
++        }
++        m54 = 0;
++        m50 = 0;
++        m4C = 0;
++        for (EnemyTask* enemy = EnemyManager::sInstance->mHead; enemy != 0; enemy = enemy->mNext) {
++            if (enemy->CanAct_unk() && enemy->m60->m24 == 0x35) {
++                switch ((int)(unsigned int)((ChaserGuard*)enemy)->m14B0) {
++                case 3:
++                    m54++;
++                    m50++;
++                    break;
++                case 1:
++                case 2:
++                    m50++;
++                    break;
++                case 4:
++                    m4C++;
++                    break;
++                }
++            }
++        }
++    }
++    if (mState == 2) {
++        m6C++;
++        SetCaught_unk(mCaught);
+     }
++    UpdateGoal1_unk(this, lbl_8087F8A0->mHead);
+ }
+ 
+ void ChaseManager::fn_80183588(int id) {
