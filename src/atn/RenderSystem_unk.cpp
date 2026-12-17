@@ -637,16 +637,28 @@ extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_un
 
 template <class T, class Compare>
 static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* it;
     T* result = first;
     if (first != last) {
-        for (it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
+        for (++first; first != last; ++first) {
+            if (comp(*first, *result)) {
+                result = first;
             }
         }
     }
     return result;
+}
+
+// inferred: selection sort of the short ranges (MSL __selection_sort)
+template <class T, class Compare>
+static inline void SelectionSort_unk(T* first, T* last, Compare& comp) {
+    if (first != last) {
+        for (; first != last - 1; first++) {
+            T* min = MinElement_unk(first, last, comp);
+            if (min != first) {
+                Swap_unk(*min, *first);
+            }
+        }
+    }
 }
 
 template <class T, class Compare>
@@ -654,7 +666,6 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp);
 
 // inferred: MSL __sort (std::sort) of the pass lists, as atn/Loader.cpp Sort_unk: 0x800BF0EC (comparison by
 // value) and 0x800BF558 (by reference, recursive part)
-// NONMATCHING: 99.79% (both instantiations) - register of the minimum in the selection sort
 template <class T, class Compare>
 static void Sort_unk(T* first, T* last, Compare comp) {
     typedef typename Ref_unk<Compare>::type CompareRef;
@@ -665,14 +676,7 @@ static void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
-                    if (min != first) {
-                        Swap_unk(*min, *first);
-                    }
-                }
-            }
+            SelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + sOffset % 5);
