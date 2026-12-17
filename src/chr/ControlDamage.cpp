@@ -749,12 +749,8 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
     }
 }
 
-// NONMATCHING: 99.6% - register allocation only: the outer model pointer gets r30 and the bool of the
-// inlined fn_801B0260 r31 (original r31/r30). Tried: model after the call, bool/int local for the
-// result, == true/false, reference or GetModel_unk accessor, helper written in place (mChara is then
-// not reloaded), result declared first / single return / switch in the helper.
 int ControlDamageLastOne::vf0C() {
-    Motion_unk* model = &mChara->mMotion;
+    Motion_unk* const& model = &mChara->mMotion;
     if (fn_801B0260()) {
         return 1;
     }
