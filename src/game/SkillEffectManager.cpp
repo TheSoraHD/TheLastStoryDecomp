@@ -619,8 +619,14 @@ void SkillEffectManager::fn_8059CC9C(CharaTask* chara) {
     lbl_8087F3C0->fn_80239DAC(chara, 15, 1);
 }
 
-// NONMATCHING: 96.2% - the original loads m648 before the other arguments of the first fn_8023A680
-// and swaps two registers in the copy of the second position
+// inferred: copy with the destination as a parameter; start of the effect on an arm (manager and arm as
+// parameters); names invented
+static inline void VecAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+static inline void Play_unk(atn::EffectManager* mgr, atn::EffFile* eff, chr::CharaPart_unk* arms, const atn::Vector3& pos, float scale) {
+    mgr->fn_8023A680(eff, -1, 3, (atn::Model*)&arms->mModel, &pos, 0, 0, 0, -1, 1, scale);
+}
 void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff, const atn::Vector3* offset) {
     if (chara->m648 == 0) {
         return;
@@ -635,14 +641,14 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
         pos.y += -9.0f * scale;
     }
     fn_80232B7C(chara, id);
-    lbl_8087F3C0->fn_8023A680(eff, -1, 3, (atn::Model*)&chara->m648->mModel, &pos, 0, 0, 0, -1, 1, scale);
+    Play_unk(lbl_8087F3C0, eff, chara->m648, pos, scale);
     if (chara->m64C != 0) {
         float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
-        pos = *offset * scale2;
+        VecAssign_unk(pos, *offset * scale2);
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;
         }
-        lbl_8087F3C0->fn_8023A680(eff, -1, 3, (atn::Model*)&chara->m64C->mModel, &pos, 0, 0, 0, -1, 1, scale2);
+        Play_unk(lbl_8087F3C0, eff, chara->m64C, pos, scale2);
     }
 }
 
