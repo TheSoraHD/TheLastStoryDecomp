@@ -54,6 +54,7 @@ public:
                 mEntries = 0;
             }
         }
+        Entry& operator[](unsigned int); // defined in MP/D2AMpMenu.cpp (its only user)
         unsigned int mCount;
         Entry* mEntries;
     };

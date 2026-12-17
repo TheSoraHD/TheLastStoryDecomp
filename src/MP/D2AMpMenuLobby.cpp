@@ -640,13 +640,22 @@ void D2AMpMenuLobby::fn_804BE4A4() {
     }
 }
 
+// inferred: lbl_8087F610 through a reference (the original reloads the global after the time check)
+static inline MP::Manager2*& SessionRef_unk() {
+    return *(MP::Manager2**)&lbl_8087F610;
+}
+
 // inferred: true while a connected player is still loading (guests only)
-static inline bool IsLoading_unk() {
+// inferred: slot of the i-th connected host
+static inline PPPlayer_unk* HostMember_unk(MP::Manager2* const& session, int i) {
+    return session->FindMember_unk(GetAid_unk(i));
+}
+static inline bool IsLoading_unk(MP::Manager2* const& session) {
     if (lbl_8087F610->fn_804EB1AC() != 0) {
         return false;
     }
     for (int i = 0; i < GetHostCount_unk(); i++) {
-        PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
+        PPPlayer_unk* member = HostMember_unk(session, i);
         if (member != 0 && member->mFlags.mActive == 1 && member->mFlags.m10 == 0) {
             return true;
         }
@@ -728,7 +737,7 @@ void D2AMpMenuLobby::fn_804BE610() {
             return;
         }
     }
-    if (IsLoading_unk()) {
+    if (IsLoading_unk(lbl_8087F610)) {
         WaitLoading_unk(this);
         return;
     }
@@ -798,15 +807,10 @@ static inline bool StartGame_unk() {
     return true;
 }
 
-// inferred: lbl_8087F610 through a reference (the original reloads the global after the time check)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
-}
+
 
 // inferred: update of state 6 (waiting for the other players): the host starts the game once everybody is
 // ready (or the time runs out); the guests are warned when the time runs out
-// NONMATCHING: 99.87% - volatile registers of the member
-// search (as vf0C)
 void D2AMpMenuLobby::fn_804BEDB8() {
     void* pad = lbl_8087EF70;
     if (lbl_8087F610->fn_804EB1AC() == 0) {
@@ -882,7 +886,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
             lbl_8087F610->fn_804E8A80(0xE0);
         }
     }
-    if (IsLoading_unk()) {
+    if (IsLoading_unk(SessionRef_unk())) {
         WaitLoading_unk(this);
         return;
     }
@@ -1191,8 +1195,6 @@ void D2AMpMenuLobby::vf14() {
 // inferred: draw of the lobby: the base, the logo of the game mode (texts cleared), and for every player slot
 // the profile, the face mark and the balloons (or the wait mark), with the ok mark in the color of the face
 // once the player is ready
-// NONMATCHING: 97.5% - registers of the string pools and of the member search (as vf0C); order of the shifts
-// of the color
 void D2AMpMenuLobby::fn_804C0A40() {
     int mode = D2AMpMenu::sInstance->mC4;
     m4C->MeltTask();
@@ -1203,11 +1205,11 @@ void D2AMpMenuLobby::fn_804C0A40() {
         m58->MeltTask();
     } else if (mode == 2) {
         m54->MeltTask();
-        SetPaneText_unk(&m4C->mData.m10, "string0010(1)", L"");
-        SetPaneText_unk(&m4C->mData.m10, "string0011(1)", L"");
+        SetTaskText_unk(m4C, "string0010(1)", L"");
+        SetTaskText_unk(m4C, "string0011(1)", L"");
     }
-    SetPaneText_unk(&m4C->mData.m10, "string0006(1)", L"");
-    SetPaneText_unk(&m4C->mData.m10, "string0007(1)", L"");
+    SetTaskText_unk(m4C, "string0006(1)", L"");
+    SetTaskText_unk(m4C, "string0007(1)", L"");
     if (mD88 == 5) {
         return;
     }
@@ -1224,7 +1226,7 @@ void D2AMpMenuLobby::fn_804C0A40() {
             mPlayers[i].mTasks[3]->MeltTask();
             mPlayers[i].mTasks[4]->MeltTask();
         }
-        PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
+        PPPlayer_unk* member = SessionRef_unk()->FindMember_unk(GetAid_unk(i));
         if (member != 0 && member->mFlags.mActive == 1 && member->mFlags.m28 == 1) {
             mPlayers[i].mTasks[5]->MeltTask();
             MpD2A_unk* face = mPlayers[i].mTasks[1];
@@ -1517,15 +1519,14 @@ void D2AMpMenuLobby::fn_804C2260(int v) { mDCC = v; }
 // inferred: shows the time left of the lobby (color index 1 is 255, 2 and 3 depend on the time: the original
 // computes them with a mask, (t > 30) ? 0 : 0xFF or the reverse) and, while the lobby runs, plays the clock
 // animation forwards or backwards
-// NONMATCHING: 85% - the branchless color value and the string offsets
-void D2AMpMenuLobby::fn_804C2268(int time) {
-    m50->SetNumber_unk("string0100(1)", time, 0);
-    SetPaneValue2_unk(&m50->mData.m10, "col0100", 1, 255.0f);
+static inline void ShowTime_unk(D2AMpMenuLobby* lobby, int time) {
+    lobby->m50->SetNumber_unk("string0100(1)", time, 0);
+    SetPaneValue2_unk(&lobby->m50->mData.m10, "col0100", 1, 255.0f);
     int full = 0xFF;
-    SetPaneValue2_unk(&m50->mData.m10, "col0100", 2, (float)(time <= 30 ? 0 : full));
-    SetPaneValue2_unk(&m50->mData.m10, "col0100", 3, (float)(time <= 30 ? 0 : full));
-    if (mD88 != 0) {
-        MpD2A_unk* task = m50;
+    SetPaneValue2_unk(&lobby->m50->mData.m10, "col0100", 2, (float)(time <= 30 ? 0 : full));
+    SetPaneValue2_unk(&lobby->m50->mData.m10, "col0100", 3, (float)(time <= 30 ? 0 : full));
+    if (lobby->mD88 != 0) {
+        MpD2A_unk* task = lobby->m50;
         if (task != 0) {
             task->fn_800D246C(0);
             task->mSpeed = (float)(time == 0 ? -1 : 1);
@@ -1533,14 +1534,20 @@ void D2AMpMenuLobby::fn_804C2268(int time) {
         }
     }
 }
+// inferred: one more inline level (it gives the register of the task)
+static inline void UpdateTime_unk(D2AMpMenuLobby* lobby, int time) {
+    ShowTime_unk(lobby, time);
+}
+void D2AMpMenuLobby::fn_804C2268(int time) {
+    UpdateTime_unk(this, time);
+}
 
 // inferred: lottery of the map: the entries voted by the players (other than "random", the last one) take
 // part, or every entry when nobody voted; with a single entry it is set at once, otherwise the host draws one
 // (the guests take the one of the host) and the roulette runs for 60 frames
-// NONMATCHING: the fill of mE14 is unrolled 8x2 in the original (16 stores here); volatile registers of the
-// member search (as vf0C)
 void D2AMpMenuLobby::fn_804C23E4() {
     int count = 0;
+    unsigned int map;
     for (unsigned int i = 0; i < 16; i++) {
         if ((int)i < lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode)) {
             mDD4[i] = i;
@@ -1552,8 +1559,8 @@ void D2AMpMenuLobby::fn_804C23E4() {
     for (int i = 0; i < GetHostCount_unk(); i++) {
         PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
         if (member != 0 && member->mFlags.mActive == 1) {
-            unsigned int map = member->mFlags.m06;
-            if (map != lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode) && mE14[map] == 0) {
+            map = member->mFlags.m06;
+            if (map != lbl_8087F610->fn_804EA5DC(SessionRef_unk()->mMode) && mE14[map] == 0) {
                 mE14[map] = 1;
                 count++;
             }

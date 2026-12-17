@@ -88,23 +88,29 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 // inferred: wide to multibyte text with the font
 
+// inferred: debug report of every friend (two inline levels: they give the registers of the original loop)
+static inline void ReportFriends_unk(MpFriendList_unk* list) {
+    unsigned char status[0x110];
+    char buf[0x200];
+    for (int i = 0; i < 32; i++) {
+        DWCFriendData_unk* data = &list->mFriends[i];
+        if (DWC_IsValidFriendData(data)) {
+            status[0] = 0;
+            std::basic_string<wchar_t> text(list->fn_8050F2F0(data, status, 0));
+            lbl_8087EEC8->fn_8006F420(buf, text.c_str(), 0x200);
+            DWC_ReportFriendData(list, data);
+        }
+    }
+}
+static inline void ReportFriends0_unk(MpFriendList_unk* list) {
+    ReportFriends_unk(list);
+}
 // inferred: creates new DWC user data and clears the friend list (debug report of every friend)
-// NONMATCHING: 99.11% - saved register numbering of the loop
 int MpFriendList_unk::fn_8050E994() {
     DWC_CreateUserData(this);
     DWC_ReportUserData(this);
     memset(this->mFriends, 0, sizeof(this->mFriends));
-    unsigned char status[0x110];
-    char buf[0x200];
-    DWCFriendData_unk* data = this->mFriends;
-    for (int i = 0; i < 32; i++, data++) {
-        if (DWC_IsValidFriendData(data)) {
-            status[0] = 0;
-            std::basic_string<wchar_t> text(fn_8050F2F0(data, status, 0));
-            lbl_8087EEC8->fn_8006F420(buf, text.c_str(), 0x200);
-            DWC_ReportFriendData(this, data);
-        }
-    }
+    ReportFriends0_unk(this);
     wcsncpy(this->mName, L"", 16);
     memset(&this->mSave, 0, sizeof(this->mSave));
     return 1;

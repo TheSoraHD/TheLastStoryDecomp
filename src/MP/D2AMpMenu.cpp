@@ -660,8 +660,10 @@ static inline void* Track_unk(MpD2A_unk* task, const char* name) {
     return task->mData.m10.fn_801FEC08(name);
 }
 
-// NONMATCHING: 99.97% - the pad gets r28 (r29 in the original); 99.5 -> 99.97 with the pane and track
-// lookups in Pane_unk/Track_unk (patch mixto2-20261120 qA3)
+// inferred: the pad of the menus
+static inline void* Pad_unk() {
+    return lbl_8087EF70;
+}
 // inferred: input of the match selection (state 9)
 void D2AMpMenu::fn_804B1528() {
     if (D2ACommonDialog::sInstance->m4C != 0) {
@@ -696,7 +698,7 @@ void D2AMpMenu::fn_804B1528() {
     if (mE4 == 1 && mD4 == 0) {
         mE4 = 0;
     }
-    void* pad = lbl_8087EF70;
+    void* pad = Pad_unk();
     do {
         fn_804A436C(&mE4, 5, 5, 1, 3);
     } while (mE4 == 1 && mD4 == 0);
@@ -996,8 +998,21 @@ void D2AMpMenu::fn_804B2934() {
 // inferred: typed reference to the network manager (case 12 of vf14 reloads it)
 static inline atn::net::Manager*& NetManagerRef_unk() { return *(atn::net::Manager**)&lbl_8087F628; }
 
-// NONMATCHING: 99.7% - case 12 reloads lbl_8087F628 in the original; alpha and the device pointer of the fade
-// get r7/r8 swapped
+// inferred: draws the fade of the menu
+static inline void DrawFade_unk(int mode, const D2AMpMenu::Work_unk& fade) {
+    unsigned int color;
+    int alpha = 255;
+    if (fade.m08 != 0) {
+        alpha = 255 / fade.m08 * fade.m04;
+    }
+    bool in = mode == 1 || mode == 3;
+    if (in) {
+        alpha = 255 - alpha;
+    }
+    bool black = mode == 1 || mode == 2;
+    color = black ? 0 : 0xFFFFFF;
+    FillScreen_unk(-10000.0f, color + (alpha << 24));
+}
 // inferred: draw of the menu: shows the windows of the current state, then the fade
 void D2AMpMenu::vf14() {
     for (MpD2A_unk** it = &mTasks[0]; it != &mTasks[mTasks.size()]; it++) {
@@ -1119,18 +1134,7 @@ void D2AMpMenu::vf14() {
     }
     int mode = m299C.m00;
     if (mode != 0) {
-        unsigned int color;
-        int alpha = 255;
-        if (m299C.m08 != 0) {
-            alpha = 255 / m299C.m08 * m299C.m04;
-        }
-        bool in = mode == 1 || mode == 3;
-        if (in) {
-            alpha = 255 - alpha;
-        }
-        bool black = mode == 1 || mode == 2;
-        color = black ? 0 : 0xFFFFFF;
-        FillScreen_unk(-10000.0f, color + (alpha << 24));
+        DrawFade_unk(mode, m299C);
     }
 }
 
@@ -1344,11 +1348,12 @@ int D2AMpMenuRankMark::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.3% - the original sets the row offset (r30) before reading the count, and register of the
-// count
+inline D2AMpMenuRankMark::Entry& D2AMpMenuRankMark::Table_unk::operator[](unsigned int i) {
+    return mEntries[i];
+}
+
 // inferred: reads the colours of the marks and the rows of the rank table
 void D2AMpMenuRankMark::fn_804B4400() {
-    int count;
     int i;
     int numColors = 0;
     atn::Csv csv((const char*)mTable.fn_80470580(), mTable.fn_8047059C());
@@ -1370,10 +1375,10 @@ void D2AMpMenuRankMark::fn_804B4400() {
     } while (numColors < 8 && strcmp(field = csv.fn_8005B9CC(), "rank_num") != 0);
 
     i = 0;
-    count = atoi(csv.fn_8005B9CC());
-    mRows.Resize_unk(count);
+    int count;
+    mRows.Resize_unk(count = atoi(csv.fn_8005B9CC()));
     while (csv.fn_8005BBF8() != 0) {
-        Entry* e = &mRows.mEntries[i];
+        Entry* e = &mRows[i];
         e->mColor = atoi(csv.fn_8005B9CC());
         e->m04 = atoi(csv.fn_8005B9CC());
         e->m08 = atoi(csv.fn_8005B9CC());
