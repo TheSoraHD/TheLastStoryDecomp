@@ -605,7 +605,7 @@ void fn_8009C508(Material_unk* mat) {
 
 // NONMATCHING: 92.89% - register allocation of the loop
 void fn_8009C688(Material_unk* mat) {
-    DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
+    DrawShader_unk* const& shader = (DrawShader_unk*)mat->m08;
     int hint = 0;
     unsigned int n = shader->mTexCount;
     for (unsigned int i = 0; i < n; i++) {
@@ -731,8 +731,8 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, 
     if (mode == 1) {
         c[3] = 1.0f;
         c[0] = 1.0f - c[0];
-        c[1] = 1.0f - c[1];
         c[2] = 1.0f - c[2];
+        c[1] = 1.0f - c[1];
     }
     GXColor col = {(unsigned char)(255.0f * c[0]), (unsigned char)(255.0f * c[1]), (unsigned char)(255.0f * c[2]),
                    (unsigned char)(255.0f * c[3])};

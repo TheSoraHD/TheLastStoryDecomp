@@ -728,7 +728,7 @@ void ModelBase::fn_8008C62C(int lod) {
             lbl_8087EEB8->fn_800697D8(msg);
             index = -4;
         }
-        m104.m08[lod].mData[i] = index;
+        m104.m08[lod][i] = index;
     }
 }
 
@@ -1112,7 +1112,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
             sBlinkDir_unk *= -1.0f;
         }
         sBlink_unk = ClampRef_unk(v, 0.0f, 1.0f);
-        m15C->mMaterials.mData[0]->mColor =
+        m15C->mMaterials[0]->mColor =
             ToGXColor_unk(m14C, m150, m154, m158);
     }
     MaterialSet_unk* mats = &m104;
@@ -1240,7 +1240,10 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
     if (bounds != 0) {
         if (sphere.mRadius < 15.0f * mAC) {
             float r = sphere.mRadius;
-            *bounds = AABB_unk(sphere.mCenter - Vector3(r, r, r), sphere.mCenter + Vector3(r, r, r));
+            AABB_unk box;
+            box.mMin = sphere.mCenter - Vector3(r, r, r);
+            box.mMax = sphere.mCenter + Vector3(r, r, r);
+            *bounds = box;
         } else {
             NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
             SetBox_unk(bounds, Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
@@ -2144,18 +2147,17 @@ void Model::fn_80093F58(const void* p) {
 }
 
 // inferred: replaces the node edits and rebuilds the node -> edit table
-// NONMATCHING: 98.1% - registers of the -1 fill loop and of the copy in the inlined Assign_unk
 void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
     Res_unk* res;
     mD8.clear();
     for (int i = 0; i < GetRes_unk()->m44; i++) {
-        mE4.mData[i] = -1;
+        mE4[i] = -1;
     }
     mD8 = edits;
     for (unsigned int i = 0; i < mD8.mSize; i++) {
         res = GetRes_unk();
         for (int j = 0; j < res->m44; j++) {
-            if (res->m48[j]->m14 == mD8.mData[i].m00) {
+            if (res->m48[j]->m14 == mD8[i].m00) {
                 mE4.mData[j] = i;
                 break;
             }
@@ -2286,6 +2288,12 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
+static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
+    Vector3 r = v;
+    PSMTXMultVec(m.m, &r, &r);
+    return r;
+}
+
 Model::Sphere_unk Model::fn_80094F98() {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
@@ -2296,10 +2304,8 @@ Model::Sphere_unk Model::fn_80094F98() {
         }
     }
     float scale = m54 * mAC;
-    Vector3 center = mSphere.mCenter;
-    PSMTXMultVec(mtx.m, &center, &center);
     Sphere_unk sphere;
-    sphere.mCenter = center;
+    sphere.mCenter = MulPoint_unk(mtx, mSphere.mCenter);
     sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
 }
@@ -2646,9 +2652,9 @@ float Model::fn_80097D7C(int track) {
 // NONMATCHING: 97% - registers of the inlined node search
 void Model::fn_80097D9C(Model* src) {
     for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
-        int j = FindNodeRes_unk((Res_unk*)src->mLods[0].m08, ((Res_unk*)mLods[0].m08)->m48[i]->m14);
+        int j = FindNodeRes_unk(src->GetRes_unk(), GetRes_unk()->m48[i]->m14);
         if (j >= 0) {
-            m21C.mData[i] = src->m21C.mData[j];
+            m21C[i] = src->m21C[j];
         }
     }
 }
