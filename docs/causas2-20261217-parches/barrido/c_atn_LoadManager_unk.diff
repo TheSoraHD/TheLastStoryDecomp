@@ -1,0 +1,11 @@
+--- a/src/atn/LoadManager_unk.cpp
++++ b/src/atn/LoadManager_unk.cpp
+@@ -235,7 +235,7 @@
+     unsigned long long bestPos = (*best)->mPos + (*best)->mOffset;
+     std::list<ReadRequest_unk*>::iterator it = reader->mList.begin();
+     for (++it; it != end; ++it) {
+-        ReadRequest_unk* req = *it;
++        ReadRequest_unk* const& req = *it;
+         unsigned long long pos = req->mPos + req->mOffset;
+         if (req->mUrgent != 0) {
+             best = it;

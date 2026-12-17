@@ -1,0 +1,21 @@
+--- a/src/game/TeamAI_unk.cpp
++++ b/src/game/TeamAI_unk.cpp
+@@ -797,6 +797,7 @@
+     }
+     }
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
+     switch (order->mMode) {
+@@ -810,7 +811,9 @@
+         }
+         break;
+     case 2: {
+-        CharaTask* target = order->mTarget;
++        ObjS_unk<CharaTask*> o_target;
++        o_target.m = order->mTarget;
++        CharaTask* const& target = o_target.m;
+         CharaTask* nearest = mMembers[0];
+         float best = 3.4028235e38f;
+         if (mNumMembers > 0) {

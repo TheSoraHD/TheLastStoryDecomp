@@ -1,0 +1,21 @@
+--- a/src/atn/GraphicsDevice.cpp
++++ b/src/atn/GraphicsDevice.cpp
+@@ -1380,6 +1380,7 @@
+     GXSetTevAlphaOp(stage, 0, 0, 0, 1, 0);
+ }
+ 
++template<class T> struct ObjS_unk { T m; };
+ 
+ // inferred: shadow projected from the camera of the shadow map (two TEV stages)
+ // NONMATCHING: 99.53% - argument registers of GXSetTexCoordGen2 and (load order of fn_800D5E18 fixed with getters)
+@@ -1408,7 +1409,9 @@
+     lbl_8087EEE0->fn_800763C0(map, tex);
+     atn::Matrix3x4 proj;
+     proj.SetIdentity();
+-    atn::RenderManager* view = atn::RenderManager::instance_;
++    ObjS_unk<atn::RenderManager*> o_view;
++    o_view.m = atn::RenderManager::instance_;
++    atn::RenderManager* const& view = o_view.m;
+     fn_800D5E18(proj.m, GetTop_unk(&shadow->mCamera), GetBottom_unk(&shadow->mCamera), GetLeft_unk(&shadow->mCamera), GetRight_unk(&shadow->mCamera), 0.5f, -0.5f, 0.5f, 0.5f);
+     atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(shadow->mCamera.mView, view->mCamera.mInvView));
+     GXLoadTexMtxImm(texMtx.m, postMtx, 0);

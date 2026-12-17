@@ -1,0 +1,41 @@
+--- a/src/atn/Font_unk.cpp
++++ b/src/atn/Font_unk.cpp
+@@ -185,11 +185,11 @@
+     FontInfo_unk& info = this->mInfos[font][style][size];
+     const FontGlyphHeader_unk* h = (const FontGlyphHeader_unk*)data;
+     float f04 = (unsigned int)h->m02;
+-    float f08 = h->m04 / 32767.0f;
++    float const& f08 = h->m04 / 32767.0f;
+     float f0C = h->m06 / 32767.0f;
+     float f14 = h->m08 / 32767.0f;
++    info.m04 = f04;
+     info.mCount = h->mCount;
+-    info.m04 = f04;
+     info.m08 = f08;
+     info.m0C = f0C;
+     info.m14 = f14;    info.mGlyphs = new ((MemoryTag)6, "", "", 0) FontGlyph_unk[info.mCount];
+@@ -534,7 +534,7 @@
+     const unsigned char* p = (const unsigned char*)src;
+     for (unsigned int i = 0; i < len; i++, p++) {
+         if (*p >= 0x80) {
+-            unsigned short c = (unsigned char)src[i + 1] | ((unsigned char)src[i] << 8);
++            unsigned short c = (unsigned char)src[i + 1] | ((unsigned char)src[(int)i] << 8);
+             i++;
+             p++;
+             dst[n++] = this->m3260[(c >> 8) - 0x80][c & 0xFF];
+@@ -622,13 +622,12 @@
+             break;
+         }
+         unsigned short uni = *(const unsigned short*)((const char*)data + i + 2);
+-        int hi = (sjis >> 8) & 0xFF;
+-        int lo = sjis & 0xFF;
++        int const& hi = (sjis >> 8) & 0xFF;
+         int uhi = (uni >> 8) & 0xFF;
+         int ulo = uni & 0xFF;
+         this->m13260[uhi][ulo] = sjis;
+         if (hi >= 0x80) {
+-            this->m3260[(unsigned short)(hi - 0x80)][lo] = uni;
++            this->m3260[(unsigned short)(hi - 0x80)][(sjis & 0xFF)] = uni;
+         }
+     }
+     return 1;

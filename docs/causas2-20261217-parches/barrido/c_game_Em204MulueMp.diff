@@ -1,0 +1,11 @@
+--- a/src/game/Em204MulueMp.cpp
++++ b/src/game/Em204MulueMp.cpp
+@@ -853,7 +853,7 @@
+     }
+     atn::Matrix3x4 m;
+     MulueMpRotZYX_unk(m, mRot);
+-    atn::Model* model = &mMotion;
++    atn::Model* const& model = &mMotion;
+     atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
+     if (aimed && lbl_8087F610 != 0) {
+         fn_800C344C("SE_EM204_014", &mPos, 0, -1, 1.0f);

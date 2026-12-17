@@ -1,0 +1,63 @@
+--- a/src/Event/ActionEffectPlay.cpp
++++ b/src/Event/ActionEffectPlay.cpp
+@@ -393,7 +393,7 @@
+     case 6:
+         if (arg->GetParam_unk(0)->m04.i == 1) {
+             EventManager_unk* manager = arg->fn_805381C8();
+-            int id = arg->GetParam_unk(2)->m04.i;
++            int const& id = arg->GetParam_unk(2)->m04.i;
+             if (manager->FindActor_unk(id)->m20 == 6) {
+                 arg->fn_80538DC4(4);
+             }
+@@ -753,6 +753,7 @@
+     case 0: {
+         atn::SoundObject* handle = 0;
+         if (lbl_8087F540->mC4 == 0) {
++            int noKeep;
+             arg->fn_805381A0();
+             EventManager_unk* manager = arg->fn_805381C8();
+             AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
+@@ -761,7 +762,7 @@
+             float volume = arg->GetParam_unk(7)->m04.f;
+             float range = arg->GetParam_unk(8)->m04.f;
+             float pitch = arg->GetParam_unk(9)->m04.f;
+-            int noKeep = arg->GetParam_unk(10)->m04.i;
++            noKeep = arg->GetParam_unk(10)->m04.i;
+             int loop = arg->GetParam_unk(11)->m04.i;
+             if (entry != 0) {
+                 if (entry->m08 == "SONG_PLAY") {
+@@ -860,7 +861,7 @@
+                 float volume = arg->GetParam_unk(3)->m04.f;
+                 float unused = arg->GetParam_unk(4)->m04.f;
+                 float pitch = arg->GetParam_unk(5)->m04.f;
+-                atn::SoundRef* sound = GetSound_unk(manager, slot);
++                atn::SoundRef* const& sound = GetSound_unk(manager, slot);
+                 if (entry != 0 && sound != 0) {
+                     sound->fn_800CB5C8(0, 0);
+                     lbl_8087EFE8->m34D0 = 3;
+@@ -947,7 +948,7 @@
+     switch (phase) {
+     case 0: {
+         arg->fn_805381A0();
+-        EventManager_unk* manager = arg->fn_805381C8();
++        EventManager_unk* const& manager = arg->fn_805381C8();
+         AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
+         if (entry == 0) {
+             break;
+@@ -1620,13 +1621,14 @@
+ // the parameters; tried ~13 forms (slot local, early return, switch, frames local, bool flag)
+ int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
+     if (phase == 0) {
+-        Section* owner = arg->fn_805381A0();
++        Section* const& owner = arg->fn_805381A0();
+         EventManager_unk* manager = arg->fn_805381C8();
+         Dialog* dialog = manager->m280;
+         if (dialog != 0) {
++            int big;
+             int id = arg->GetParam_unk(0)->m04.i;
+             int kind = arg->GetParam_unk(1)->m04.i;
+-            int big = arg->GetParam_unk(2)->m04.i;
++            big = arg->GetParam_unk(2)->m04.i;
+             int extra = arg->GetParam_unk(3)->m04.i;
+             Actor* actor = manager->FindActor_unk(id);
+             if (actor != 0) {

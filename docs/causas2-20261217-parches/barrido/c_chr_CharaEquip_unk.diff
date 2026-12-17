@@ -1,0 +1,28 @@
+--- a/src/chr/CharaEquip_unk.cpp
++++ b/src/chr/CharaEquip_unk.cpp
+@@ -352,6 +352,7 @@
+         ShowParts_unk();
+     }
+ }
++template<class T> static inline const T& ValS_unk(const T& x) { return x; }
+ 
+ // NONMATCHING: 98.75% - registers of the hide pointer (r6 here r7) and of m430 in the loop
+ void CharaEquip_unk::fn_80565428() {
+@@ -366,7 +367,7 @@
+                     break;
+                 }
+             }
+-            m024.fn_80093D98(m430->mHides[i].mName.c_str(), show);
++            m024.fn_80093D98(ValS_unk(m430)->mHides[i].mName.c_str(), show);
+         }
+     }
+ }
+@@ -531,7 +532,7 @@
+         m3F8.Resize_unk(count, 6);
+         atn::Model* model = m40C->GetModel_unk();
+         for (int i = 0; i < count; i++) {
+-            m3F8.mData[i] = model->fn_800928B0(((ModelData_unk*)m024.mLods[0].m08)->m48[i]->m14, 0);
++            m3F8.mData[(unsigned int)i] = model->fn_800928B0(((ModelData_unk*)m024.mLods[0].m08)->m48[i]->m14, 0);
+         }
+     }
+ }

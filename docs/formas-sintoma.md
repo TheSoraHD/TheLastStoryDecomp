@@ -1,4 +1,4 @@
-# Formas por sintoma (causas-20261216/17). Detalle: `grep -n <palabra> docs/trucos-mwcc.md`
+# Formas que han cerrado funciones, por sintoma (causas y causas2)
 
 Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintoma -> forma (donde cerro).
 

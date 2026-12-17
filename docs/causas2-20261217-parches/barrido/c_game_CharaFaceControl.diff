@@ -1,0 +1,11 @@
+--- a/src/game/CharaFaceControl.cpp
++++ b/src/game/CharaFaceControl.cpp
+@@ -288,7 +288,7 @@
+ void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& keys, bool eyes, bool head,
+                                    float speed, float weight) {
+     if (m04[m5C].IsActive_unk()) {
+-        if (keys.mData[0].m00 == m04[m5C].mKeys.mData[0].m00) {
++        if (keys[0].m00 == m04[m5C].mKeys.mData[0].m00) {
+             return;
+         }
+         m04[m5C].m0C = 0.0f;

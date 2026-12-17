@@ -1,0 +1,11 @@
+--- a/src/game/NewCampPartsHint.cpp
++++ b/src/game/NewCampPartsHint.cpp
+@@ -206,7 +206,7 @@
+             }
+         }
+     }
+-    NewCampPartsEntry_unk* base = &m50[1];
++    NewCampPartsEntry_unk* const& base = &m50[1];
+     fn_80511258(base, mBase, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+     fn_80511258(base, mNoItem, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+     fn_805112A8(base, mScroll, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");

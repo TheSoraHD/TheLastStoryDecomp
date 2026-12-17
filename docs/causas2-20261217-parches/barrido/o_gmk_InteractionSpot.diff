@@ -1,0 +1,21 @@
+--- a/src/gmk/InteractionSpot.cpp
++++ b/src/gmk/InteractionSpot.cpp
+@@ -101,6 +101,7 @@
+     }
+     return 0;
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ // NONMATCHING: 98.07% - register allocation only (the target keeps the table in r7 and returns the spot
+ // in the register of the id); the three searches go through FindSpots_unk. Tried: table/field/id locals,
+@@ -109,7 +110,9 @@
+ void InteractionSpot::Start() {
+     m6C = mDesc->mPos;
+     m78.y = mDesc->mRotY;
+-    GameScene* table = lbl_8087F430->m10D8;
++    ObjS_unk<GameScene*> o_table;
++    o_table.m = lbl_8087F430->m10D8;
++    GameScene* const& table = o_table.m;
+     table->FindSpots_unk(mSpot, mDesc->m20);
+     m10C = table->fn_803C1560(&mSpot[0]->mPos, 0, 0, 0, 1, -1.0f);
+     fn_8042952C(0);

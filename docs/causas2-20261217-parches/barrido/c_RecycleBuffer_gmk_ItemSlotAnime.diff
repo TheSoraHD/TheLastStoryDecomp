@@ -1,0 +1,64 @@
+--- a/src/RecycleBuffer_gmk/ItemSlotAnime.cpp
++++ b/src/RecycleBuffer_gmk/ItemSlotAnime.cpp
+@@ -422,7 +422,7 @@
+         D2A_TaskInstance32_unk* base = m00->m00;
+         base->mFrame = base->GetEndFrame();
+         for (int i = 0; i < 3; i++) {
+-            D2A_TaskInstance32_unk* t = m00->m14[i];
++            D2A_TaskInstance32_unk* t = m00->m14[(unsigned int)i];
+             t->mFrame = i * 3.0f + 2.0f;
+             t->mSpeed = 1.0f;
+             ((D2A_TaskInstance32_unk*)t)->SetValue3_unk(sColorPane, 200.0f, 0);
+@@ -541,6 +541,7 @@
+     fn_80450590();
+     fn_8044F96C();
+ }
++static inline gmk::ItemSlotAnimeBuffer* lbl_8087F4F8_get_unk() { return lbl_8087F4F8; }
+ 
+ // inferred: the item could not be taken
+ // NONMATCHING: 98.75% - registers of the inlined Alloc_unk loop
+@@ -549,7 +550,7 @@
+         mState = 7;
+         mF0 = 1;
+         if (m00 == 0) {
+-            m00 = lbl_8087F4F8->Alloc_unk();
++            m00 = lbl_8087F4F8_get_unk()->Alloc_unk();
+         }
+         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 2>& pops = m00->m30;
+         for (D2A_TaskInstance32_unk** it = pops.begin(); it != pops.end(); it++) {
+@@ -575,7 +576,7 @@
+         (mState == 3 || mState == 4 || (mState == 5 && !fn_8044EEC0()))) {
+         fn_8044EA34(1);
+     }
+-    if (lbl_8087F4F8 != 0 ? lbl_8087F4F8->IsFrozen_unk() : false) {
++    if (lbl_8087F4F8 != 0 ? lbl_8087F4F8_get_unk()->IsFrozen_unk() : false) {
+         return;
+     }
+     fn_80450590();
+@@ -598,7 +599,7 @@
+                         (*it)->FreezeTask();
+                     }
+                 }
+-                lbl_8087F4F8->Free_unk(m00);
++                lbl_8087F4F8_get_unk()->Free_unk(m00);
+                 m00 = 0;
+             }
+         }
+@@ -612,7 +613,7 @@
+                         (*it)->FreezeTask();
+                     }
+                 }
+-                lbl_8087F4F8->Free_unk(m00);
++                lbl_8087F4F8_get_unk()->Free_unk(m00);
+                 m00 = 0;
+             }
+         }
+@@ -621,7 +622,7 @@
+         if (pop->mFrame >= 10.0f && mFlag31) {
+             mState = 5;
+             if (m00 == 0) {
+-                m00 = lbl_8087F4F8->Alloc_unk();
++                m00 = lbl_8087F4F8_get_unk()->Alloc_unk();
+             }
+             atn::FixedArray_unk<D2A_TaskInstance32_unk*, 2>& pops = m00->m30;
+             for (D2A_TaskInstance32_unk** it = pops.begin(); it != pops.end(); it++) {

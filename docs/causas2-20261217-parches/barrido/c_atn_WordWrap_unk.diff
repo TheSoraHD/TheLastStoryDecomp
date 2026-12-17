@@ -1,0 +1,20 @@
+--- a/src/atn/WordWrap_unk.cpp
++++ b/src/atn/WordWrap_unk.cpp
+@@ -793,6 +793,7 @@
+ // apart (rotation); `buf` as `char* const&` and `quoted` before `count`: 93.10 -> 98.37
+ // inferred: argument `index` of the current block (quoted strings)
+ std::string* TextParser_unk::fn_800E114C(int index) {
++    bool quoted;
+     this->mBuf[0] = 0;
+     if (this->mType != 1) {
+         this->mName.clear();
+@@ -808,8 +809,8 @@
+         }
+         i++;
+     }
+-    bool quoted = false;
+     int count = 0;
++    quoted = false;
+     for (; i < this->mSize; i++) {
+         if (this->mData[i] == 0x3E) {
+             break;

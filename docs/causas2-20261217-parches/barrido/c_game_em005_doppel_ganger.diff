@@ -1,0 +1,16 @@
+--- a/src/game/em005_doppel_ganger.cpp
++++ b/src/game/em005_doppel_ganger.cpp
+@@ -680,11 +680,12 @@
+     lbl_8087F3D8 = 0;
+     fn_80149A30();
+ }
++template<class T> static inline const T& ValS_unk(const T& x) { return x; }
+ 
+ // NONMATCHING: 98.98% - the original keeps an unreachable `b` after the `return` of the id test (5
+ // variants: switch, else if, goto, empty branch, double return)
+ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
+-    if (m14BC == 0) {
++    if (ValS_unk(m14BC) == 0) {
+         if (msg->mAttacker != m1504) {
+             return;
+         }

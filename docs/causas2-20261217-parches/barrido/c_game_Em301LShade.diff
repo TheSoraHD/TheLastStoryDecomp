@@ -1,0 +1,11 @@
+--- a/src/game/Em301LShade.cpp
++++ b/src/game/Em301LShade.cpp
+@@ -1429,7 +1429,7 @@
+                 unsigned int index = ShadeRand_unk(list.mSize);
+                 list.mData[index]->mStatus.fn_8013310C(0x100, 0);
+                 list.mData[index]->fn_80166D3C(1);
+-                list.erase(&list.mData[index]);
++                list.erase(&list[index]);
+                 done = 1;
+             }
+         }

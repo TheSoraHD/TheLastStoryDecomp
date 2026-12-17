@@ -1,0 +1,12 @@
+--- a/src/game/DamageCalc_unk.cpp
++++ b/src/game/DamageCalc_unk.cpp
+@@ -315,8 +315,7 @@
+         if ((flags & 0x800) == 0x800) {
+             magicDefence = 0;
+         }
+-        int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
+-        int damage = MAX(0, power - defence) + magicDamage;
++        int damage = MAX(0, power - defence) + (MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f)));
+         GameConfig_unk* config = lbl_8087F0A8;
+         damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
+         float rateScale = 0.8f * param->mRate + 0.2f;

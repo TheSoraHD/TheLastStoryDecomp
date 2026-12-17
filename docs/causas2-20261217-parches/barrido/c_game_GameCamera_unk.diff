@@ -1,0 +1,11 @@
+--- a/src/game/GameCamera_unk.cpp
++++ b/src/game/GameCamera_unk.cpp
+@@ -1488,7 +1488,7 @@
+         speed *= param->m1C;
+         speed = 1.2f * speed;
+         *angle = 0.15f * speed + *angle;
+-        *angle = GAMECAMERA_MIN_UNK((float)__fabs(speed), GAMECAMERA_MAX_UNK(-(float)__fabs(speed), *angle));
++        *angle = GAMECAMERA_MIN_UNK((float)__fabs(speed), GAMECAMERA_MAX_UNK(-atn::Abs_unk(speed), *angle));
+         Mtx m;
+         PSMTXRotAxisRad(m, axis, *angle);
+         atn::Vector3 v;

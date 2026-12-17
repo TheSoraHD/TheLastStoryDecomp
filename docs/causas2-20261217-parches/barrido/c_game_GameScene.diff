@@ -1,0 +1,11 @@
+--- a/src/game/GameScene.cpp
++++ b/src/game/GameScene.cpp
+@@ -836,7 +836,7 @@
+     gs::BgmBox* box = fn_803CCDAC(m114, leader);
+     if (box != 0) {
+         if (box != m140 && box->mBgm != GetBgm_unk(GameBgm::sInstance)) {
+-            float vol = box->m28;
++            float const& vol = box->m28;
+             GameBgm::sInstance->fn_8037D4C0(box->mBgm, vol, box->m2C, 1, 0);
+         }
+     } else if (m140 != 0 && m140->mBgm == GetBgm_unk(GameBgm::sInstance)) {

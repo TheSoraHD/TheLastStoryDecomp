@@ -1,0 +1,20 @@
+--- a/src/atn/LayerShadow.cpp
++++ b/src/atn/LayerShadow.cpp
+@@ -364,6 +364,7 @@
+ static inline int ConfigDepth_unk() {
+     return lbl_8087EFA8->m134;
+ }
++template<class T> struct ObjC_unk { T m; ObjC_unk(T x) : m(x) {} };
+ 
+ void LayerShadow::vf20() {
+     int w = ConfigW_unk();
+@@ -385,7 +386,8 @@
+     if (lbl_8087EFA8->m12C != 0) {
+         atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
+         int height = rs->mHeight;
+-        int width = rs->mWidth;
++        ObjC_unk<int> o_width(rs->mWidth);
++        int const& width = o_width.m;
+         lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
+         lbl_8087EEB0->fn_8005DF90(-1, &mTex, 0, 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
+     }
