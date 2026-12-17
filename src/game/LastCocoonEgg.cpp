@@ -1126,50 +1126,6 @@ static inline void EggSetMtx_unk(LastCocoonEgg* egg, atn::Matrix3x4& out, const 
     EggMulMtx_unk(out, r);
 }
 
-// NONMATCHING: 91% - not iterated
-// inferred: catches `target`: plays the motion 0x13F from the frame 21 and places the character 30 units in
-// front of the egg, facing it (the debug action 1 then holds it)
-void LastCocoonEgg::fn_804570F4(CharaTask* target) {
-    if (target != 0) {
-        m14E8 = 0;
-        m14E4 = 1;
-        m14EC.m34C = 1;
-        m14EC.mTracks[0].m20 = 1.0f;
-        m14EC.mTracks[0].m0C = 0.7f;
-        m14EC.fn_80097C08(0, 0x13F, 0, 1, 1, 1.0f, 0.1f); // inferred: blend 1.0f (the f1 of m20 in the original)
-        m14EC.mTracks[0].m08 = 21.0f;
-        m1908 = target;
-        if (target != 0 && m1904 != 0) {
-            atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
-            dir.Normalize_unk();
-            m18EC = m1908->mPos - dir * 30.0f;
-            m18F8 = dir.ToRotation_unk();
-            atn::Matrix3x4 trans;
-            PSMTXTrans(trans.m, m18EC.x, m18EC.y, m18EC.z);
-            EggSetMtx_unk(this, m18BC, trans);
-            m1914 = m1908->mPos;
-            m1914 += dir * m14D0 * 2.0f;
-            m1914.y += 30.0f;
-            m1908->fn_801595BC((int)m1904, 10, 0x1D8, -1);
-        }
-    }
-}
-
-// inferred: caught character (name invented)
-static inline CharaTask* CaughtOf_unk(const LastCocoonEgg* self) {
-    return self->m1908;
-}
-
-// inferred: pushes the caught character away from the egg (name invented)
-static inline void EggPushAway_unk(LastCocoonEgg* self, CharaTask* caught) {
-    atn::Vector3 dir = caught->mPos - self->mPos;
-    dir.y = 0.0f;
-    dir.Normalize_unk();
-    dir *= 8.0f;
-    self->m1908->SetM6B8_unk(dir);
-    self->m1908->fn_8015AC48(-1);
-}
-
 // inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)
 static inline atn::Matrix3x4& EggRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
     rot.SetIdentity();
@@ -1190,6 +1146,57 @@ static inline void EggTurn_unk(atn::Matrix3x4& self, const atn::Vector3& r) {
     atn::Matrix3x4 rot;
     PSMTXConcat(self.m, EggRotYXZ_unk(rot, r).m, t.m);
     self = t;
+}
+
+// inferred: places the character in front of the egg (name invented)
+static inline void EggCatch_unk(LastCocoonEgg* self, CharaTask* target) {
+    atn::Vector3 dir = target->mPos - self->mPos;
+    dir.y = 0.0f;
+    dir.Normalize_unk();
+    CharaTask* caught = self->m1908;
+    self->m18EC = caught->mPos - dir * 30.0f;
+    self->m18F8 = dir.ToRotation_unk();
+    atn::Matrix3x4 trans;
+    PSMTXTrans(trans.m, self->m18EC.x, self->m18EC.y, self->m18EC.z);
+    self->m18BC = trans;
+    EggTurn_unk(self->m18BC, self->m18F8);
+    self->m1914 = self->m1908->mPos;
+    self->m1914 += dir * self->m14D0 * 2.0f;
+    self->m1914.y += 30.0f;
+    self->m1908->fn_801595BC((int)self->m1904, 10, 0x1D8, -1);
+}
+
+// inferred: catches `target`: plays the motion 0x13F from the frame 21 and places the character 30 units in
+// front of the egg, facing it (the debug action 1 then holds it)
+void LastCocoonEgg::fn_804570F4(CharaTask* target) {
+    if (target != 0) {
+        m14E8 = 0;
+        m14E4 = 1;
+        m14EC.m34C = 1;
+        m14EC.mTracks[0].m20 = 1.0f;
+        m14EC.mTracks[0].m0C = 0.7f;
+        m14EC.fn_80097C08(0, 0x13F, 0, 1, 1, 1.0f, 0.1f); // inferred: blend 1.0f (the f1 of m20 in the original)
+        m14EC.mTracks[0].m08 = 21.0f;
+        m1908 = target;
+        if (target != 0 && m1904 != 0) {
+            EggCatch_unk(this, target);
+        }
+    }
+}
+
+// inferred: caught character (name invented)
+static inline CharaTask* CaughtOf_unk(const LastCocoonEgg* self) {
+    return self->m1908;
+}
+
+// inferred: pushes the caught character away from the egg (name invented)
+static inline void EggPushAway_unk(LastCocoonEgg* self, CharaTask* caught) {
+    atn::Vector3 dir = caught->mPos - self->mPos;
+    dir.y = 0.0f;
+    dir.Normalize_unk();
+    dir *= 8.0f;
+    self->m1908->SetM6B8_unk(dir);
+    self->m1908->fn_8015AC48(-1);
 }
 
 // inferred: debug action 1: holds the caught character at the node of the egg (m18BC follows m1914 and
