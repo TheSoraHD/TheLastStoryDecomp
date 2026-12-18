@@ -3277,27 +3277,31 @@ void GameCamera::fn_8038DF5C(const CharaTask* chara) {
 
 // inferred: pulls the eye in front of the walls between the character and the eye: the hit point is pushed off the
 // wall and swept as a sphere; while it keeps hitting (m89C, up to 8 frames) the eye is blended to it
-// NONMATCHING: ~98% - order of the load of param->m10 and the copies of the ray ends; r27/r28 of the hit point
-// and result.m10
+// NONMATCHING: 98.96% - the load of param->m10 goes after the store of the first two components of `to` (in the
+// original, between the z and the x/y stores); tried h before `to`, const&, by accessor, `to` const, the reference
+// overload of fn_8004ED34 (the hit point by a reference gives r27/r28)
 void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
                              atn::Vector3* target) {
     if (param->m38 == 0) {
         return;
     }
     atn::Vector3 to = *pos;
+    float h = param->m10;
     atn::Vector3 from = chara->mPos;
-    from.y += param->m10;
+    float y = from.y;
+    from.y = y + h;
     if (m7FC == 2 && chara->mFlag30) {
         from.y -= param->m18;
     }
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         m89C++;
-        atn::Vector3 p = result.m10;
+        const atn::Vector3& hit = result.m10;
+        atn::Vector3 p = hit;
         p += result.m28;
         atn::Vector3 move(0.0f, 0.0f, 0.0f);
         lbl_8087EE98->fn_8004D388(&result, &p, &move, 0x80000008, 0, 0, 1.0f);
-        p = result.m10;
+        p = hit;
         if (m89C >= 8) {
             *pos = p;
         } else {
