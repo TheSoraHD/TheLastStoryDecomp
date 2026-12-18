@@ -126,24 +126,6 @@ template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsigned int newSize) {
     __vec_sp_unk<boost::shared_ptr<Event::Cut> >::__destroy_back_unk(this->mData + this->mSize, this->mSize, newSize);
 }
-// inferred: the buffer of the reallocation of push_back<Actor> (DataList_unk<Actor>::Add_unk, 0x80543108) is
-// cleared member by member (through the words of the generic constructor its address stays in a register)
-template <>
-inline __vec_split_gbase_unk<Event::Actor>::__vec_split_gbase_unk(void* alloc) : mData(0), mSize(0), mCap(0), mAlloc(alloc) {}
-// inferred: push_back<Actor>: the place of the new element through a reference (its register comes before that
-// of the argument, DataList_unk<Actor>::Add_unk 0x80543108)
-template <>
-inline void vector<Event::Actor>::__push_unk(size_type n, const Event::Actor& x) {
-    size_type c = this->mCap;
-    if (n < c) {
-        Event::Actor* const& p = this->mData + n;
-        new (p) Event::Actor(x);
-        this->mSize++;
-        return;
-    }
-    __expand_by_cap_unk(1, c);
-    __insert_realloc_unk(1, x);
-}
 } // namespace std
 
 namespace Event {
