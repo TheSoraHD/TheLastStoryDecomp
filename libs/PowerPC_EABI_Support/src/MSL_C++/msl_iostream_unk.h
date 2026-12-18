@@ -2094,7 +2094,8 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_
 
 // inferred: reads one character (converting as many bytes as needed); if consume is false the bytes are
 // pushed back into the FILE
-// NONMATCHING: 98.4% - register allocation (this/consume/buffers)
+// NONMATCHING: 99.0% - register allocation (this/consume/buffers); from_end starts at buf and q is
+// buf + len computed apart (the original does not reuse from_end for q)
 template <class C, class T>
 typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::__get_char_unk(bool consume) {
     C ch;
@@ -2113,9 +2114,10 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::__get_char_unk
     if (always_noconv_) {
         ch = *(C*)buf;
     } else {
-        int used = 0;
-        char* from_end = buf + len;
+        char* from_end = buf;
         char* q = buf + len;
+        int used = 0;
+        from_end += len;
         std::codecvt_base::result r;
         do {
             r = a_codecvt_->in(state_, buf + used, from_end, from_next, &ch, &ch + 1, to_next);
