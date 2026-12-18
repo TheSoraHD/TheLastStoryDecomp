@@ -1235,11 +1235,16 @@ static inline float FrameOf_unk(const atn::Model& model) {
     return model.mTracks[0].m08;
 }
 
+// inferred: the tackle hit with the battle manager read after the other arguments (name invented)
+static inline void QuarkHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
+    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
+}
 // inferred: state 11 (attack 3, motion 0x142): turns, then at frame 24 aims 50 units short of the target and
 // dashes there (frames 24-30, "TackleSkillID" at 30), then 10 more units in front (frames 30-39, the second
 // tackle at 39)
-// NONMATCHING: 99.16% - stack slots of the locals of AimAt_unk (the original keeps the copy of the target
-// and its temporaries at the top of the frame); the frame reads through FrameOf_unk
+// NONMATCHING: 99.77% - stack slots of the locals of AimAt_unk (the original keeps the copy of the target
+// and its temporaries at the top of the frame; AimAt_unk written out or in two levels: worse); the frame
+// reads through FrameOf_unk
 void EnemyQuarkStand::fn_8034AE48() {
     if (m14B4 == 0) {
         TurnTo_unk(1.0f);
@@ -1256,14 +1261,14 @@ void EnemyQuarkStand::fn_8034AE48() {
         float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.mTracks[0].m08 - 24.0f) / 6.0f));
         mPos = QuarkLerp_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 30.0f) {
-            lbl_8087F048->fn_800F8C6C(0, 0, this, m1534, lbl_8087F048->fn_800F8548(), 0.0f, 30, -1);
+            QuarkHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
             GameTask* field = lbl_8087F430;
             field->mCamera.mShake.mFrame %= 2;
             field->mCamera.mShake.mLength = 10;
             field->mCamera.mShake.mWidth = 1.0f;
             field->mCamera.mShake.mHeight = 1.0f;
             m15DC.mStart = mPos;
-            m15DC.mTarget += QuarkFront_unk(mRot.y) * 10.0f;
+            m15DC.mTarget += QuarkFrontOf_unk(this) * 10.0f;
             m14B4++;
         }
     } else if (m14B4 == 2) {
