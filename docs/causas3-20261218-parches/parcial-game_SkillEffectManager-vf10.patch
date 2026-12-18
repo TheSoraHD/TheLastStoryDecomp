@@ -1,0 +1,65 @@
+diff --git a/src/game/SkillEffectManager.cpp b/src/game/SkillEffectManager.cpp
+index 09042e0..790ec4f 100644
+--- a/src/game/SkillEffectManager.cpp
++++ b/src/game/SkillEffectManager.cpp
+@@ -229,6 +229,27 @@ int SkillEffectManager::fn_8059B1B4() {
+ 
+ // NONMATCHING: 98.69% - register allocation only: the loop counters/pointers of the first and the
+ // unsigned loops get other registers (tried shared counters, declaration order).
++static inline void HealBullets_unk(SkillEffectManager* self) {
++    for (unsigned int i = 0; i < 32; i++) {
++        SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
++        if (bullet != 0 && bullet->IsActive_unk()) {
++            int type = bullet->m08->mType;
++            if (type == 3 || type == 0) {
++                if ((!bullet->fn_8059A264() ? bullet->m04 : bullet->GetOwnHit_unk())->fn_8021A984()) {
++                    bullet->fn_8059A0B4(&self->m28A0);
++                }
++            }
++        }
++    }
++}
++static inline void StopBullets_unk() {
++    for (unsigned int i = 0; i < 32; i++) {
++        SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
++        if (bullet != 0 && bullet->IsActive_unk()) {
++            bullet->fn_8059A1FC(0);
++        }
++    }
++}
+ void SkillEffectManager::vf10() {
+     SkillEffect* bullets = mBullets;
+     for (int i = 0; i < 32; i++) {
+@@ -236,17 +257,7 @@ void SkillEffectManager::vf10() {
+     }
+     PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
+     if (player != 0 && player->mStatus.m04 < 0.3f * player->mStatus.mParamB.m84) {
+-        for (unsigned int i = 0; i < 32; i++) {
+-            SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
+-            if (bullet != 0 && bullet->IsActive_unk()) {
+-                int type = bullet->m08->mType;
+-                if (type == 3 || type == 0) {
+-                    if ((!bullet->fn_8059A264() ? bullet->m04 : bullet->GetOwnHit_unk())->fn_8021A984()) {
+-                        bullet->fn_8059A0B4(&m28A0);
+-                    }
+-                }
+-            }
+-        }
++        HealBullets_unk(this);
+     } else if (lbl_8087F610 != 0) {
+         for (int i = 0; i < 32; i++, bullets++) {
+             if (bullets->IsActive_unk() && bullets->m60 > 90) {
+@@ -254,12 +265,7 @@ void SkillEffectManager::vf10() {
+             }
+         }
+     } else {
+-        for (unsigned int i = 0; i < 32; i++) {
+-            SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
+-            if (bullet != 0 && bullet->IsActive_unk()) {
+-                bullet->fn_8059A1FC(0);
+-            }
+-        }
++        StopBullets_unk();
+     }
+     if (lbl_8087F430 != 0 && player != 0) {
+         int count = 0;

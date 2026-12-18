@@ -336,14 +336,15 @@ void NewCampPartsBase::vf58(NewCampPartsEntry_unk* entry, const char* node) {
     }
 }
 
-// NONMATCHING: 97.2% - the first null test keeps the pointer, and the copy after the scale swaps
-// r3/r4. Tried: matrix helpers returning by value, declaration order of the temporaries
+// inferred: m = m * s through a local (the copy loads the product first); name invented
+static inline void ConcatBy_unk(atn::Matrix3x4& m, const Mtx s) {
+    atn::Matrix3x4 tmp;
+    PSMTXConcat(m.m, s, tmp.m);
+    m = tmp;
+}
 void NewCampPartsBase::vf60(NewCampPartsEntry_unk* entry, NewCampPartsMotion_unk* motion, unsigned int flags,
                             float step) {
-    if (entry == 0) {
-        return;
-    }
-    if (entry->GetInstance_unk() == 0) {
+    if (entry == 0 || InstanceOf_unk(entry->mModel) == 0) {
         return;
     }
     int play = 1;
@@ -374,9 +375,7 @@ void NewCampPartsBase::vf60(NewCampPartsEntry_unk* entry, NewCampPartsMotion_unk
         if ((flags & 4) == 4) {
             Mtx s;
             PSMTXScale(s, motion->mPose.mScale.x, motion->mPose.mScale.y, motion->mPose.mScale.z);
-            atn::Matrix3x4 tmp;
-            PSMTXConcat(mtx.m, s, tmp.m);
-            mtx = tmp;
+            ConcatBy_unk(mtx, s);
         }
         if ((flags & 1) == 1) {
             mtx.m[0][3] = motion->mPose.mPos.x;
