@@ -551,7 +551,7 @@ void TacView::vf10() {
                 mLayouts.m1C = 0;
                 mLayouts.m20 = 0;
             }
-            m159C = camera->m8A4;
+            atn::VecAssign_unk(m159C, camera->m8A4);
         } else if (lbl_8087F0A8->mInput.fn_801231D0(1) != 0) {
             if (mAim.mA == 0) {
                 TacViewClose_unk(this);
@@ -563,7 +563,7 @@ void TacView::vf10() {
                 mLayouts.m1C = 0;
                 mLayouts.m20 = 0;
                 fn_805A70D4(2, 1.0f);
-                m159C = camera->m8A4;
+                atn::VecAssign_unk(m159C, camera->m8A4);
             }
         }
     } else if (mA78 == 5) {
