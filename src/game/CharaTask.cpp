@@ -5607,6 +5607,9 @@ inline void CharaTask::SetEmoteMtx_unk() {
 
 // inferred: the character recovers from a state (0x100 or 0x10000); the shared part (static so
 // that the sound name stays in the file pool)
+// inferred: flag accessors that keep the bit (names invented)
+static inline int LedgeBit_unk(const CharaTask* c) { return c->mFlag31; }
+static inline int Flag5Bit_unk(const CharaTask* c) { return c->mFlag5; }
 static inline void Recover_unk(CharaTask* chara) {
     if (chara->mType != 2) {
         chara->mF18 = chara->mF14;
@@ -5616,10 +5619,10 @@ static inline void Recover_unk(CharaTask* chara) {
         chara->mF14 = 1;
     }
     chara->mC58.fn_8011BEB8(0);
-    if (chara->IsOnLedge_unk()) {
+    if (LedgeBit_unk(chara)) {
         chara->ReleaseLedge_unk();
     }
-    if (chara->IsFlag5_unk()) {
+    if (Flag5Bit_unk(chara)) {
         chara->mFlag5 = 0;
     }
     chara->Unlink_unk();
