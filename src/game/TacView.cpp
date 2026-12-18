@@ -628,32 +628,14 @@ void TacView::vf10() {
 void TacView::vf14() {}
 
 extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
-// inferred: starts the aiming of the view (names invented). mB keeps the 0 of the constructor (the original
-// stores it with the constructor stores); only the areas of 0x179A-0x179C set it afterwards
-inline void TacViewSetAim_unk(TacView* v, int mode, const atn::Vector3& pos, float radius, unsigned char a) {
-    TacViewAim_unk aim;
-    aim.mMode = mode;
-    aim.mPos = pos;
-    aim.mRadius = radius;
-    aim.mA = a;
-    v->mAim = aim;
-}
-inline void TacViewSetAimB_unk(TacView* v, int mode, const atn::Vector3& pos, float radius, unsigned char a,
-                               unsigned char b) {
-    TacViewAim_unk aim;
-    aim.mMode = mode;
-    aim.mPos = pos;
-    aim.mRadius = radius;
-    aim.mA = a;
-    aim.mB = b;
-    v->mAim = aim;
+// inferred: state of the commanded character (name invented)
+static inline void TacSetState_unk(CharaTask* c, const PlayerState_unk& s) {
+    static_cast<BattleCharaTask*>(c)->SetState_unk(s);
 }
 
 // inferred: gives `chara` the command of the direction `dir` of the character entry m54: target, skill and AI
 // order; skills that are aimed (areas, sub bullets) start the aiming of the view
-// NONMATCHING: 99.1% - registers (cmd and extra swapped, the vector addresses of the player states) and the
-// compares of cmd 8-11 in the AI branch, which the original makes on the cmd - 6 of the first test (98.4 -> 99.1
-// with the aim of the first three skill cases written in place instead of TacViewSetAim_unk)
+// (each aim is written in place: the original has no common helper; the AI commands 6-11 compare cmd - 6)
 void TacView::fn_805A96D4(CharaTask* chara, int dir) {
     m54.m4C = dir;
     m54.mType = (int)chara;
@@ -681,8 +663,8 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
     CharaTask* user = (CharaTask*)m54.mType;
     CharaTask* target = m54.mChara;
     int kind = fn_80219558(user->m50);
-    int extra = 0;
     int cmd = m54.m64[m54.m4C];
+    int extra = 0;
     if (cmd < 6) {
         switch (kind) {
         case 2:
@@ -698,7 +680,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
             if (user->mType == 0 && cmd == 5) {
                 PlayerState_unk state(11);
                 state.m0C = user->mPos;
-                static_cast<BattleCharaTask*>(chara)->SetState_unk(state);
+                TacSetState_unk(chara, state);
             } else {
                 if (user->fn_80160324() && skill != 0) {
                     user->fn_80160170(skill, target);
@@ -728,7 +710,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
             if (cmd == 4) {
                 PlayerState_unk state(7);
                 state.m18 = skill->mId;
-                static_cast<BattleCharaTask*>(chara)->SetState_unk(state);
+                TacSetState_unk(chara, state);
             } else if (user->mType != 0 || cmd != 5) {
                 fn_805ADC20(user, skill);
                 if (lbl_8087F490 != 0) {
@@ -739,19 +721,20 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         }
         lbl_8087EE68->fn_800183E0(user, target, skill, extra);
     } else {
-        if (cmd == 6 || cmd == 7) {
+        int sub = cmd - 6;
+        if (sub == 0 || sub == 1) {
             lbl_8087EE68->fn_80018608(user, 0);
             PlayerState_unk state(7);
             state.m18 = skill->mId;
-            static_cast<BattleCharaTask*>(chara)->SetState_unk(state);
-        } else if (cmd == 8) {
+            TacSetState_unk(chara, state);
+        } else if (sub == 2) {
             AiTarget* t = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(user, 0) : 0;
             if (t != 0 && t->m28 != 0 && t->m28->mId == 0x4FBD) {
                 m54.m94 = 0;
             }
-        } else if (cmd == 9) {
+        } else if (sub == 3) {
             lbl_8087EE68->fn_800183E0(user, target, skill, 0);
-        } else if (cmd == 10 || cmd == 11) {
+        } else if (sub == 4 || sub == 5) {
             lbl_8087EE68->fn_800183E0(user, target, skill, 0);
         }
     }
@@ -788,7 +771,15 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         case 0x179A:
         case 0x179B:
         case 0x179C:
-            TacViewSetAimB_unk(this, 1, chara->mPos, skill->m58, 1, 1);
+            {
+                TacViewAim_unk aim;
+                aim.mMode = 1;
+                aim.mPos = chara->mPos;
+                aim.mRadius = skill->m58;
+                aim.mA = 1;
+                aim.mB = 1;
+                this->mAim = aim;
+            }
             break;
         case 0x4FBB:
         case 0x1789:
@@ -803,7 +794,12 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
             break;
         }
     } else if (skill->mId == 0x4FBB || skill->mId == 0x1789) {
-        TacViewSetAim_unk(this, 1, chara->mPos, skill->m58, 1);
+        TacViewAim_unk aim;
+        aim.mMode = 1;
+        aim.mPos = chara->mPos;
+        aim.mRadius = skill->m58;
+        aim.mA = 1;
+        this->mAim = aim;
     } else if ((skill->fn_8021A888() != 0 || skill->mId == 0x1788 || skill->mId == 0x1791) && chara->mType != 2) {
         int count = 0;
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
@@ -814,7 +810,12 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
             }
         }
         if (count > 0) {
-            TacViewSetAim_unk(this, 2, lbl_807C7030, 0.0f, 1);
+            TacViewAim_unk aim;
+            aim.mMode = 2;
+            aim.mPos = lbl_807C7030;
+            aim.mRadius = 0.0f;
+            aim.mA = 1;
+            this->mAim = aim;
         }
     }
 }
