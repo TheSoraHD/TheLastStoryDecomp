@@ -1,0 +1,71 @@
+diff --git a/src/atn/EffectDesc_unk.cpp b/src/atn/EffectDesc_unk.cpp
+index e20480e..15d01b2 100644
+--- a/src/atn/EffectDesc_unk.cpp
++++ b/src/atn/EffectDesc_unk.cpp
+@@ -242,13 +242,13 @@ static inline float Mag_unk(const atn::Vector3& v) {
+ }
+ 
+ // inferred: render settings of an item
+-inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
++inline void SetItemRender_unk(unsigned int flags, const EffectStrip_unk* item) {
+     EffectRender_unk* render = lbl_8087EEE0;
+-    render->fn_80076760(8, !((flags >> 7) & 1));
++    render->fn_80076760(8, ((flags >> 7) & 1) ^ 1);
+     render->fn_80076760(9, 2);
+-    render->fn_80076760(10, !((flags >> 3) & 1));
++    render->fn_80076760(10, ((flags >> 3) & 1) ^ 1);
+     int blend;
+-    switch (flags & 0x1F00) {
++    switch (item->mFlags & 0x1F00) {
+     case 0x100:
+         blend = 1;
+         break;
+@@ -269,7 +269,7 @@ inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
+         break;
+     }
+     lbl_8087EEE0->fn_80072914(blend);
+-    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(tex0));
++    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(item->m0C));
+ }
+ 
+ // NONMATCHING: 95.14% - one saved register more than the original; the flag of the camera is
+@@ -328,7 +328,7 @@ extern "C" void fn_80234CD8() {
+                     blend = 3;
+                     break;
+                 }
+-                model->fn_80094D88(blend, (flags >> 2) & 1, !((flags >> 4) & 1), (flags >> 7) & 1, (flags >> 3) & 1);
++                model->fn_80094D88(blend, (flags >> 2) & 1, ((flags >> 4) & 1) ^ 1, (flags >> 7) & 1, (flags >> 3) & 1);
+                 if (atn::RenderManager::instance_->m2F8 == 4) {
+                     model->mFlags |= 0x1400;
+                 } else {
+@@ -383,7 +383,11 @@ extern "C" void fn_80234CD8() {
+     GXSetTevDirect(1);
+     GXSetTevSwapModeTable(1, 0, 0, 0, 0);
+     GXSetTevSwapMode(1, 0, 1);
+-    GXColor black = {0, 0, 0, 0};
++    GXColor black;
++    black.r = 0;
++    black.g = 0;
++    black.b = 0;
++    black.a = 0;
+     GXSetChanAmbColor(4, black);
+     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
+@@ -439,7 +443,7 @@ extern "C" void fn_80234CD8() {
+                     GXSetNumTexGens(1);
+                     twoStages = 0;
+                 }
+-                SetItemRender_unk(item->mFlags, item->m0C, item->m10);
++                SetItemRender_unk(item->mFlags, item);
+                 if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
+                     lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10));
+                 }
+@@ -460,7 +464,7 @@ extern "C" void fn_80234CD8() {
+                     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
+                     lit = 1;
+                 }
+-                SetItemRender_unk(item->mFlags, item->m0C, item->m10);
++                SetItemRender_unk(item->mFlags, item);
+                 if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
+                     lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10));
+                 }
