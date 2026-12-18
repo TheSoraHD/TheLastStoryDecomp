@@ -269,6 +269,11 @@ static inline GameCamera* TacCamera_unk() {
 static inline SkillEffectManager* SkillMgr_unk() {
     return lbl_8087F9E8;
 }
+// inferred: state of the commanded character (name invented)
+static inline void TacSetState_unk(CharaTask* c, const PlayerState_unk& s) {
+    static_cast<BattleCharaTask*>(c)->SetState_unk(s);
+}
+
 void TacView::vf10() {
     mLayouts.mSelect->FreezeTask();
     mLayouts.mHpFlash->FreezeTask();
@@ -408,8 +413,7 @@ void TacView::vf10() {
     } else if (mA78 == 1) {
         camera->fn_80390A88();
         if (m1598 == 0) {
-            atn::Vector3 d(m159C.x - camera->m8A4.x, m159C.y - camera->m8A4.y, m159C.z - camera->m8A4.z);
-            if ((float)sqrt(d.x * d.x + d.z * d.z) > 2.0f) {
+            if ((float)sqrt((m159C - camera->m8A4).LengthSqXZ_unk()) > 2.0f) {
                 bool moving = false;
                 if (mAim.mMode == 1 && m15A8 > 0) {
                     moving = true;
@@ -540,7 +544,7 @@ void TacView::vf10() {
                     state.m00 = 11;
                     break;
                 }
-                static_cast<BattleCharaTask*>(m48.m04)->SetState_unk(state);
+                TacSetState_unk(m48.m04, state);
                 mAim.mMode = 0;
                 fn_805A70D4(1, 1.0f);
                 TacViewNextSlot_unk(this);
@@ -633,11 +637,6 @@ void TacView::vf10() {
 void TacView::vf14() {}
 
 extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
-// inferred: state of the commanded character (name invented)
-static inline void TacSetState_unk(CharaTask* c, const PlayerState_unk& s) {
-    static_cast<BattleCharaTask*>(c)->SetState_unk(s);
-}
-
 // inferred: gives `chara` the command of the direction `dir` of the character entry m54: target, skill and AI
 // order; skills that are aimed (areas, sub bullets) start the aiming of the view
 // (each aim is written in place: the original has no common helper; the AI commands 6-11 compare cmd - 6)
