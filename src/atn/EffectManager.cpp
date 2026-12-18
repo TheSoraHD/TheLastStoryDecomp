@@ -267,8 +267,11 @@ void EffectManager::fn_8023A678(unsigned int max) {
 
 } // namespace atn
 
-// NONMATCHING: 99.96% - only the offset of "ef_mr": 0xD in the pool of the whole file in the original (outside
-// this split); the resource is read into a local before the stack arguments, as in the original
+// inferred: stands for the debug dump of the loaded .efp files (a CSV through an ostringstream), which the linker
+// stripped: only its strings are left at the start of the pool. Approved 2026-12-18 (decisiones-20261218)
+extern "C" const char* fn_EfpInfoList_unk() { return "EfpInfoList"; }
+
+// the resource is read into a local before the stack arguments, as in the original
 // note: the last integer argument is not used
 void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
     if (res->mResource == 0) {
