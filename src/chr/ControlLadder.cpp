@@ -237,30 +237,27 @@ int ControlLadder::vf0C() {
     return ret;
 }
 
-// The frames of the 0x59 and 0x5A cases are read with GetMotionFrame (loaded before fn_80097D7C).
-// NONMATCHING: 97.77% - stack slots of the 0x59 case (the original puts the difference vector above
-// its product) and the scheduling of the prologue (the original loads mChara before saving r29-r31);
-// tried a switch, named/unnamed temporaries, a nested block. The clamp of the 0x59 case is expanded
-// once per component (the inliner substitutes the pure argument of operator*).
+// The frames of the 0x59 and 0x5A cases are read with GetMotionFrame (loaded before fn_80097D7C); the
+// interpolations go through LerpTo_unk (the difference vector above its product on the stack).
 // inferred: position of the character for the camera/collision while it gets on or off the ladder
 atn::Vector3 ControlLadder::vf14() const {
     Motion_unk* m = &mChara->mMotion;
     if (m->mTracks[0].m00 == 0x59) {
         float len = m->fn_80097D7C(0) - 24.0f;
         float frame = m->GetMotionFrame(0) - 24.0f;
-        return (mChara->mPos - m30) * MIN(1.0f, MAX(0.0f, frame / len)) + m30;
+        return LerpTo_unk(m30, mChara->mPos, MIN(1.0f, MAX(0.0f, frame / len)));
     }
     if (m->mTracks[0].m00 == 0x56) {
         atn::Vector3 target = mChara->mPos;
         target.y -= 16.0f;
         float t = MIN(1.0f, MAX(0.0f, MotionRate_unk(m)));
-        return (target - mChara->mPos) * t + mChara->mPos;
+        return LerpTo_unk(mChara->mPos, target, t);
     }
     if (m->mTracks[0].m00 == 0x55) {
         atn::Vector3 target = mChara->mPos;
         target.y -= 16.0f;
         float t = MIN(1.0f, MAX(0.0f, MotionRate_unk(m)));
-        return (target - mChara->mPos) * t + mChara->mPos;
+        return LerpTo_unk(mChara->mPos, target, t);
     }
     if (m->mTracks[0].m00 == 0x58) {
         atn::Vector3 r = mChara->mPos;
