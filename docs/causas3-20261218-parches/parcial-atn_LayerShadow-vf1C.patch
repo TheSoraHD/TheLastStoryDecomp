@@ -1,8 +1,27 @@
 diff --git a/src/atn/LayerShadow.cpp b/src/atn/LayerShadow.cpp
-index e190329..d6fc938 100644
+index e190329..2d33839 100644
 --- a/src/atn/LayerShadow.cpp
 +++ b/src/atn/LayerShadow.cpp
-@@ -334,9 +334,8 @@ void LayerShadow::vf1C() {
+@@ -314,6 +314,9 @@ void LayerShadow::vf10(void* arg) {
+ 
+ // NONMATCHING: 89.27% - registers and scheduling of the clear color conversion (the camera written
+ // through CameraRef_unk: 86.69 -> 89.27)
++static inline void SetCamera2_unk(atn::RenderManager* view, const Camera_unk& c) {
++    CameraRef_unk(view) = c;
++}
+ void LayerShadow::vf1C() {
+     atn::RenderConfig* s = lbl_8087EFA8;
+     int w = s->m158;
+@@ -324,7 +327,7 @@ void LayerShadow::vf1C() {
+     GXInitTexObjLOD(&mTex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+     GXInitTexObj(&mDepthTex, atn::RenderManager::instance_->m79C, w, h, 3, 0, 0, 0);
+     GXInitTexObjLOD(&mDepthTex, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+-    CameraRef_unk(atn::RenderManager::instance_) = mLightCamera;
++    SetCamera2_unk(atn::RenderManager::instance_, mLightCamera);
+     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
+     rs->fn_80071E04();
+     rs->fn_80076760(6, 2);
+@@ -334,9 +337,8 @@ void LayerShadow::vf1C() {
      rs->fn_80076760(10, 1);
      GXSetViewport(0.0f, 0.0f, lbl_8087EFA8->m158, lbl_8087EFA8->m15C, 0.0f, 1.0f);
      ShadowColorF_unk clear(lbl_8087EEE0->mClearColor);
