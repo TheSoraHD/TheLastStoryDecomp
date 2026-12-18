@@ -404,8 +404,6 @@ int GameEventScript::vf0C() {
     return 1;
 }
 
-// NONMATCHING: 99.77% - registers: the array and the scene of the Resize_unk calls 2-5 (r3/r4) and the
-// counters of the sphere loop
 // inferred: prepares the flags of the points of the scene (GameScene::fn_803C0F48): one per point, the boxes
 // of the event boxes and the groups of boxes and spheres (each one with the others of its group)
 void GameEventScript::fn_80394C68() {
@@ -431,11 +429,11 @@ void GameEventScript::fn_80394C68() {
             }
         }
     }
-    scene = mScene;
-    for (unsigned int i = 0; i < scene->mEC.size(); i++) {
-        gs::EventSphere& sphere = scene->mEC[i];
-        for (unsigned int j = 0; j < scene->mEC.size(); j++) {
-            gs::EventSphere& other = scene->mEC[j];
+    atn::SimpleArray<gs::EventSphere>& spheres = mScene->mEC;
+    for (unsigned int i = 0; i < spheres.size(); i++) {
+        gs::EventSphere& sphere = spheres[i];
+        for (unsigned int j = 0; j < spheres.size(); j++) {
+            gs::EventSphere& other = spheres[j];
             if (i == j || sphere.m20 == j || other.m20 == i || (sphere.m20 >= 0 && sphere.m20 == other.m20)) {
                 m14C[i].push_back(j);
             }
