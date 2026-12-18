@@ -305,8 +305,6 @@ void ChaserGuard::fn_8017E650() {
     fn_8017FED0();
 }
 
-// NONMATCHING: 98.2% - the target keeps &mPos in r29 for the direction to the player and its frame
-// is 0x10 bytes smaller.
 void ChaserGuard::fn_8017E9D8() {
     mColli.mFlags &= ~1;
     if (m14B4 != 0) {
@@ -324,13 +322,13 @@ void ChaserGuard::fn_8017E9D8() {
                         m580 = 0.0f;
                         m584 = 0.0f;
                         if (lbl_8087F098->fn_80183860(&mPos) != 0) {
-                            atn::Vector3 dir = DirToPlayer_unk(mPos);
+                            const atn::Vector3& pos = mPos;
+                            atn::Vector3 dir = DirToPlayer_unk(pos);
                             dir.fn_80139F60();
                             mRot = dir;
                         }
                     } else {
-                        atn::Vector3 n = d.GetNormalize();
-                        mPos += n * 3.0f;
+                        mPos += d.GetNormalize() * 3.0f;
                         mRot.y = d.ToRotation_unk().y;
                     }
                 }
@@ -357,7 +355,7 @@ void ChaserGuard::fn_8017E9D8() {
                     PSVECNormalize(&d, &d);
                     d *= 3.0f;
                 } else {
-                    d = atn::Vector3(0.0f, 0.0f, 1.0f);
+                    d.Set_unk(0.0f, 0.0f, 1.0f);
                 }
                 fn_8015E7A0(d, 0x38, 0);
                 mMotion.mTracks[0].m0C = 0.5f;
