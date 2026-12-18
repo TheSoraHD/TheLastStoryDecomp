@@ -1331,7 +1331,12 @@ static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     return leader;
 }
 
-// NONMATCHING: 99.1% - registers of the loop and stack slots of the ray (as fn_8039AB10)
+// inferred: the conditions of the event `id` (FindEvent_unk through one more inline: the event pointer
+// goes in a higher register; name invented)
+static inline const ScriptEventConds_unk* EventConds_unk(GameEventScript* self, int id) {
+    return (const ScriptEventConds_unk*)self->FindEvent_unk(id);
+}
+
 // inferred: the events of the event boxes that start by approach (kind 1: entering, 8: leaving, 6: outside,
 // 2: always) or by talking (kind 0: the nearest talk box and the action button; shows the hint of the HUD);
 // conditions on unfinished events mark them finished; stops at the first event that runs
@@ -1351,7 +1356,7 @@ void GameEventScript::fn_80399148() {
         ScriptNpcFlag_unk& state = mFC[group];
         if (state.m00 >= 0) {
             mA4 = state.m00;
-            e = (const ScriptEventConds_unk*)FindEvent_unk(boxes[group].m24[state.m00]);
+            e = EventConds_unk(this, boxes[group].m24[state.m00]);
             if (e != 0) {
                 bool start = false;
                 if (e->m0C == 0) {
@@ -2278,8 +2283,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
 // inferred: MSL map::operator[] of the finished events (name invented)
 inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* pred;
-    bool left;
     bool leftmost;
+    bool left;
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
     if (pred == 0 || (v = &pred->mValue, v->first < key)) {
