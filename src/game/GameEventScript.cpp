@@ -12,6 +12,7 @@
 #include "game/GameCamera.h"
 #include "game/BattleTask.h"
 #include "atn/SoundRef.h"
+#include "atn/Segment_unk.h"
 #include "game/GameEventScript.h"
 #include "game/GameChoiceWindow.h"
 #include "game/GameUI.h"
@@ -132,9 +133,6 @@ private:
 } // namespace detail
 
 // inferred: weak copy 0x80393BEC (boost::lexical_cast<std::string>(const int&))
-// NONMATCHING: 89.34% - use_facet<ctype<char>> in basic_ios::init: the original builds the facet before
-// it reads the facet id and the locale table again (std/locale_facets_unk.h keeps the order of the
-// numpunct case of atn/EffectManager); unsetf(skipws) masks with `and` and 0xEFFF (here andi.)
 template <typename Target, typename Source>
 inline Target lexical_cast(const Source& arg) {
     detail::lexical_stream<Target, Source> interpreter;
@@ -1334,7 +1332,12 @@ static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     return leader;
 }
 
-// NONMATCHING: 99.1% - registers of the loop and stack slots of the ray (as fn_8039AB10)
+// inferred: the conditions of the event `id` (FindEvent_unk through one more inline: the event pointer
+// goes in a higher register; name invented)
+static inline const ScriptEventConds_unk* EventConds_unk(GameEventScript* self, int id) {
+    return (const ScriptEventConds_unk*)self->FindEvent_unk(id);
+}
+
 // inferred: the events of the event boxes that start by approach (kind 1: entering, 8: leaving, 6: outside,
 // 2: always) or by talking (kind 0: the nearest talk box and the action button; shows the hint of the HUD);
 // conditions on unfinished events mark them finished; stops at the first event that runs
@@ -1354,7 +1357,7 @@ void GameEventScript::fn_80399148() {
         ScriptNpcFlag_unk& state = mFC[group];
         if (state.m00 >= 0) {
             mA4 = state.m00;
-            e = (const ScriptEventConds_unk*)FindEvent_unk(boxes[group].m24[state.m00]);
+            e = EventConds_unk(this, boxes[group].m24[state.m00]);
             if (e != 0) {
                 bool start = false;
                 if (e->m0C == 0) {
@@ -2281,8 +2284,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
 // inferred: MSL map::operator[] of the finished events (name invented)
 inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* pred;
-    bool left;
     bool leftmost;
+    bool left;
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
     if (pred == 0 || (v = &pred->mValue, v->first < key)) {
@@ -5274,7 +5277,11 @@ void GameEventScript::fn_803A6744(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 93.9% - register allocation (free/entry/this and the loop variables), r0/r4 in SetNext_unk
+// inferred: the maps of the map manager (one more inline: `maps` goes before the pointer of the loop)
+static inline atn::FixedArray_unk<MapTask*, 64>* MapsOf_unk(MapManager* m) {
+    return &m->mMaps;
+}
+
 // inferred: shows or hides (m10) the map parts named mName in every map (m08: 0 the parts, 1 the
 // locator sets) and remembers it in m154
 void GameEventScript::fn_803A68B8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -5302,7 +5309,7 @@ void GameEventScript::fn_803A68B8(ScriptResult_unk& result, const ScriptCmd_unk*
             entry = &m154[free];
             entry->mHash = hash;
         }
-        maps = &MapManager::instance_->mMaps;
+        maps = MapsOf_unk(MapManager::instance_);
         for (unsigned int i = 0; i < maps->size(); i++) {
             MapTask* map = maps->mData[i];
             switch (args->m08) {
@@ -6832,13 +6839,14 @@ int GameEventScript::fn_803AC230() {
     return count + CountSpheres_unk(mScene->mEC, m10C, leader, pos, 48, range);
 }
 
-extern "C" int fn_80051BC4(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
+extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
 
-// NONMATCHING: 95.3% - stack slots of the locals (the segment, and those of the inlined fn_803ABE54, as there)
+// NONMATCHING: 99.88% - registers of the two loads of the camera modes (m800 in r0 and m7FC in r3 in the
+// original); the line is written even when nothing is hit (as the original)
 // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
 // the action 36 is held (debug input) or the camera mode is stable (with `wait`, for 15 frames)
 int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait, float range) {
-    atn::ColliCapsuleShape_unk segment;
+    Segment_unk segment;
     segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
     segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
     segment.mEnd -= segment.mStart;
@@ -6848,22 +6856,27 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
     segment.mEnd *= range;
     segment.mEnd += segment.mStart;
     int result = 0;
-    atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48, chara->mColli.m54);
+    atn::ColliCapsuleShape_unk capsule(*chara->mColli.fn_80315644());
     if (fn_80051BC4(&segment, &capsule) && fn_803ABE54(&segment.mStart, &capsule.mEnd, capsule.mRadius)) {
         int ok;
         if (lbl_8087F0A8->m0B0 != 0) {
             ok = lbl_8087F0A8->mInput.fn_801240B4(36);
         } else {
             GameCamera& camera = lbl_8087F430->mCamera;
-            ok = camera.m7FC == camera.m800 && (wait == 0 || camera.m808 >= 15);
+            if (camera.m800 != camera.m7FC || (wait != 0 && camera.m808 < 15)) {
+                ok = 0;
+            } else {
+                ok = 1;
+            }
         }
         if (ok) {
             result = 1;
-            if (line != 0) {
-                line[0] = segment.mStart;
-                line[1] = segment.mEnd;
-            }
         }
+    }
+    if (line != 0) {
+        const Segment_unk& s = segment;
+        line[0] = s.mStart;
+        line[1] = s.mEnd;
     }
     return result;
 }
