@@ -228,9 +228,9 @@ inline void TacViewUndo_unk(TacView* v, CharaTask* chara) {
             lbl_8087EE68->fn_80018608(chara, 0);
             static_cast<BattleCharaTask*>(chara)->m1470.m00 = 0;
             v->fn_805ADF50(chara);
-            if (v->mCharas[v->mCharas.size() - 1].m0C != 0 || v->mCharas[v->mCharas.size() - 1].m10 != 0) {
-                chara->fn_80160170((HitInfo_unk*)v->mCharas[v->mCharas.size() - 1].m10,
-                                   (CharaTask*)v->mCharas[v->mCharas.size() - 1].m0C);
+            CharaTask* target = (CharaTask*)v->mCharas[v->mCharas.size() - 1].m0C;
+            if (target != 0 || v->mCharas[v->mCharas.size() - 1].m10 != 0) {
+                chara->fn_80160170((HitInfo_unk*)v->mCharas[v->mCharas.size() - 1].m10, target);
             }
             chara->fn_8017ABD4(v->mCharas[v->mCharas.size() - 1].m14);
             if (v->mCharas[v->mCharas.size() - 1].m18.m08 != 4) {
@@ -263,6 +263,10 @@ static inline bool IsClosing_unk(const TacView* v) {
 // inferred: camera of the game task (name invented)
 static inline GameCamera* TacCamera_unk() {
     return &lbl_8087F430->mCamera;
+}
+// inferred: skill effect manager (name invented)
+static inline SkillEffectManager* SkillMgr_unk() {
+    return lbl_8087F9E8;
 }
 void TacView::vf10() {
     mLayouts.mSelect->FreezeTask();
@@ -574,7 +578,7 @@ void TacView::vf10() {
             fn_805ADDD4(0);
             int any = 0;
             TacViewChara_unk* c = mCharas.begin();
-            for (unsigned int i = 0; i < mCharas.size(); i++, c++) {
+            for (unsigned int i = 0; i < mCharas.size(); c++, i++) {
                 if (c->mType != 0 && c->m4C >= 0) {
                     any = 1;
                     if (c->m64[c->m4C] == 8 && static_cast<BattleCharaTask*>((CharaTask*)c->mType)->fn_800EE794(0) != 0 &&
@@ -592,7 +596,7 @@ void TacView::vf10() {
                         }
                         for (int j = 0; j < 6; j++) {
                             if (sIds[j] > 0) {
-                                lbl_8087F9E8->fn_8059C2A8((CharaTask*)c->mType, fn_80219E6C(sIds[j]));
+                                SkillMgr_unk()->fn_8059C2A8((CharaTask*)c->mType, fn_80219E6C(sIds[j]));
                             }
                         }
                     }
