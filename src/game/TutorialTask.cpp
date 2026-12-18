@@ -661,7 +661,7 @@ int TutorialPopup::vf0C() {
             ofs = 0.0f;
         }
         for (unsigned int i = 0; i < 4; i++) {
-            TutorialPopupLine_unk* line = &mLines[i];
+            TutorialPopupLine_unk* line = &mLines.m[i];
             if (line->mEnabled != 0) {
                 line->mLayout->mFlags |= 4;
                 line->mLayout->fn_800D246C(0);
@@ -680,17 +680,17 @@ int TutorialPopup::vf0C() {
             SetPaneValue_unk(&mShadow->mData.m10, "pos0002(1)", 0, 404.0f - width);
         }
         for (unsigned int i = 0; i < 4; i++) {
-            TutorialPopupLine_unk* line = &mLines[i];
+            TutorialPopupLine_unk* line = &mLines.m[i];
             if (line->mEnabled != 0) {
                 line->mLayout->mFrame = 0.0f;
                 line->mLayout->mFlags |= 4;
             }
         }
         mLine = 0;
-        if (mLines[mLine].mType == 2 && SetConfig::sInstance->mControl.mAttackType != 0) {
+        if (mLines.m[mLine].mType == 2 && SetConfig::sInstance->mControl.mAttackType != 0) {
             mLine = 1;
         }
-        mLines[mLine].mLayout->mFlags &= ~4;
+        mLines.m[mLine].mLayout->mFlags &= ~4;
         mTime = 0.0f;
         mState = 1;
         return 1;
@@ -710,7 +710,7 @@ inline bool IsCharaFree_unk(CharaTask* chara) {
 // inferred: a line of type 1 ends early when the character is free or has mC48 (name invented)
 inline bool CanSkipLine_unk(TutorialPopup* popup) {
     bool result;
-    if (popup->mLines[popup->mLine].mType == 1) {
+    if (popup->mLines.m[popup->mLine].mType == 1) {
         result = true;
         if (!IsCharaFree_unk(popup->mChara) && !popup->mChara->HasC48_unk()) {
             result = false;
@@ -726,7 +726,7 @@ void TutorialPopup::vf10() {
     if (mState == 4) {
         return;
     }
-    TutorialPopupLine_unk* line = &mLines[mLine];
+    TutorialPopupLine_unk* line = &mLines.m[mLine];
     switch (mState) {
     case 1:
         if (line->mLayout->IsEnd_unk()) {
@@ -765,7 +765,7 @@ void TutorialPopup::fn_805BCF04() {
     while (csv.fn_8005BBF8() != 0) {
         unsigned int index = atoi(csv.fn_8005B9CC()) - 1;
         if (index <= 3) {
-            TutorialPopupLine_unk* line = &mLines[index];
+            TutorialPopupLine_unk* line = &mLines.m[index];
             line->mEnabled = 1;
             std::string name = fn_8006B46C(std::string(mData->m08.mStr));
             bool temp = fn_8006AC08(std::string(mData->m08.mStr)) == "d2b" && fn_8006AA20(name.c_str()) != 0;
@@ -784,14 +784,14 @@ void TutorialPopup::fn_805BCF04() {
 }
 
 void TutorialPopup::fn_805BD298() {
-    mLines[mLine].mLayout->mFlags |= 4;
+    mLines.m[mLine].mLayout->mFlags |= 4;
     for (mLine++; mLine < 4; mLine++) {
-        if (mLines[mLine].mEnabled != 0) {
+        if (mLines.m[mLine].mEnabled != 0) {
             break;
         }
     }
     if (mLine < 4) {
-        TutorialPopupLine_unk* line = &mLines[mLine];
+        TutorialPopupLine_unk* line = &mLines.m[mLine];
         if (line->mType != 2) {
             line->mLayout->mFlags &= ~4;
             mTime = 0.0f;
@@ -800,7 +800,7 @@ void TutorialPopup::fn_805BD298() {
         }
     }
     mState = 4;
-    TutorialPopupLine_unk* line = mLines;
+    TutorialPopupLine_unk* line = mLines.m;
     for (int i = 0; i < 4; i++, line++) {
         if (line->mEnabled != 0) {
             line->mLayout->mFlags |= 4;
