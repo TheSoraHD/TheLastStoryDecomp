@@ -252,16 +252,10 @@ EffectParticle_unk::EffectParticle_unk()
 
 EffectParticle_unk::~EffectParticle_unk() {}
 
-// NONMATCHING: 94.14% - scheduling of the loads of the definition and branch layout of the early
-// returns
+// inferred: the three early returns are one negated guard (branch layout of the original) and the
+// definition is indexed again for the call (no local)
 void EffectParticle_unk::fn_80238218(float dt) {
-    if (m00 == 0) {
-        return;
-    }
-    if ((mFlags & 2) == 2) {
-        return;
-    }
-    if (m8C != 0) {
+    if (!(m00 != 0 && (mFlags & 2) != 2 && m8C == 0)) {
         return;
     }
     mTime += dt;
@@ -269,15 +263,14 @@ void EffectParticle_unk::fn_80238218(float dt) {
         return;
     }
     EffectAnimData_unk* res = mRes;
-    EffectDef_unk* def = &res->mDefs[mDef];
-    if (mTime > def->mEnd && def->mEnd != 0) {
+    if (mTime > res->mDefs[mDef].mEnd && res->mDefs[mDef].mEnd != 0) {
         fn_80238560();
         return;
     }
     atn::Vector3 pos;
     float alpha;
     EffectColor_unk color;
-    if (fn_80237DA8(res, def, &pos, &alpha, &color, mTime)) {
+    if (fn_80237DA8(res, &res->mDefs[mDef], &pos, &alpha, &color, mTime)) {
         fn_80238588(&pos, &alpha, &color);
         if (mFading != 0) {
             if (mFade >= 1.0f) {
