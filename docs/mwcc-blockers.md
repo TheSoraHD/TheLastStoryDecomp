@@ -1024,3 +1024,9 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - GraphicsDevice: temporal de `map * 3` repartido antes (fn_80073194, fn_80073A6C): sin forma. (causas2-20261217 qK2)
 - D2A_Texture ctor (692 B, `mr r30, r3` antes que `mr r31, r5`): 6 formas mas (id en local, por valor, const, orden de `mType`), ninguna lo mueve. (causas2-20261217)
 - EffectSystem fn_80230780 (dos `lwz` cruzados en el `else`): 7 formas de `mEntries[param->m40]`; GameSoundControl fn_803CDF84: 8; AreaEffConfig fn_80043014: 7; D2AMpMenu fn_804B0A78: 5; D2AMpMenuSetMessage fn_804CCB54: 8; ControlKnockdown vf0C: 10; TeamAI fn_805B228C (hueco del `fctiwz`): 13. Ninguna baja. (causas2-20261217)
+
+## causas3-20261218
+- Iterador de `std::list` en LoadManager fn_8046C3FC/fn_8046BEE4, FileSystem fn_8046F460 y CompositeCache fn_800D8458: ninguna forma probada lo mueve (cola L2).
+- GameVoice: todas dependen del cruce r3/r4 de `StopLip_unk` (agotado en causas-20261216 y causas3 F).
+- `basic_string<T>::do_replace`: la forma que cierra la instancia `char` (C) no cierra la `wchar_t` (K1) y al reves; pendiente una que cierre las dos (D5).
+- CharaTask fn_8013CB68: `compare` de `std::string` con la copia `len = n2` hace falta en MapTask/ActionActorPosition y sobra aqui (D3).

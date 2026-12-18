@@ -1,0 +1,139 @@
+commit f7c839720ab3a382c8b149546fcd0c824b0a2adf
+Author: Claude <noreply@anthropic.com>
+Date:   Fri Dec 18 06:34:27 2026 +0000
+
+    Match std::basic_string<wchar_t>::do_replace (0x8006F72C)
+    
+    atn/Font_unk. new_sz declarado tras n2, capacidad nueva en su propio local, sin el local d.
+    Re-emparejado: D2A_Manager, CosEditProtector, LogMessageTask, Font_unk (pdbatch), GameUI (refmap2).
+    
+    Co-Authored-By: Claude <noreply@anthropic.com>
+
+diff --git a/config/SLSP01/symbols.txt b/config/SLSP01/symbols.txt
+index eaf8793..35d2d4e 100644
+--- a/config/SLSP01/symbols.txt
++++ b/config/SLSP01/symbols.txt
+@@ -34945,7 +34945,7 @@ lbl_80882A58 = .sdata2:0x80882A58; // type:object size:0x4
+ @15632 = .sdata2:0x80882AC0; // type:object size:0x4 scope:local align:4 data:float
+ @15685 = .sdata2:0x80882AC4; // type:object size:0x4 scope:local align:4 data:float
+ @15686 = .sdata2:0x80882AC8; // type:object size:0x4 scope:local align:4 data:float
+-@16121 = .sdata2:0x80882ACC; // type:object size:0x4 scope:local align:4 data:float
++@16125 = .sdata2:0x80882ACC; // type:object size:0x4 scope:local align:4 data:float
+ @11225 = .sdata2:0x80882AD0; // type:object size:0x4 scope:local align:4 data:float
+ @11226 = .sdata2:0x80882AD4; // type:object size:0x4 scope:local align:4 data:float
+ @11227 = .sdata2:0x80882AD8; // type:object size:0x4 scope:local align:4 data:float
+@@ -35032,10 +35032,10 @@ lbl_80882C38 = .sdata2:0x80882C38; // type:object size:0x4 align:4 data:float
+ lbl_80882C3C = .sdata2:0x80882C3C; // type:object size:0x4 align:4 data:float
+ @4602 = .sdata2:0x80882C40; // type:object size:0x4 scope:local align:4 data:float
+ @4626 = .sdata2:0x80882C44; // type:object size:0x4 scope:local align:4 data:float
+-@5106 = .sdata2:0x80882C48; // type:object size:0x4 scope:local align:4 data:float
+-@5107 = .sdata2:0x80882C4C; // type:object size:0x4 scope:local align:4 data:float
+-@5108 = .sdata2:0x80882C50; // type:object size:0x4 scope:local align:4 data:float
+-@5109 = .sdata2:0x80882C54; // type:object size:0x4 scope:local align:4 data:float
++@5110 = .sdata2:0x80882C48; // type:object size:0x4 scope:local align:4 data:float
++@5111 = .sdata2:0x80882C4C; // type:object size:0x4 scope:local align:4 data:float
++@5112 = .sdata2:0x80882C50; // type:object size:0x4 scope:local align:4 data:float
++@5113 = .sdata2:0x80882C54; // type:object size:0x4 scope:local align:4 data:float
+ @3705 = .sdata2:0x80882C58; // type:object size:0x4 scope:local align:4 data:float
+ @4139 = .sdata2:0x80882C5C; // type:object size:0x4 scope:local align:4 data:float
+ @4140 = .sdata2:0x80882C60; // type:object size:0x4 scope:local align:4 data:float
+@@ -38211,21 +38211,21 @@ sPath = .sdata2:0x80885C98; // type:object size:0x8 scope:local data:4byte
+ @37245 = .sdata2:0x80885F00; // type:object size:0x4 scope:local align:4 data:float
+ @37885 = .sdata2:0x80885F04; // type:object size:0x4 scope:local align:4 data:float
+ @38002 = .sdata2:0x80885F08; // type:object size:0x4 scope:local align:4 data:float
+-@38391 = .sdata2:0x80885F0C; // type:object size:0x4 scope:local align:4 data:float
+-@38392 = .sdata2:0x80885F10; // type:object size:0x4 scope:local align:4 data:float
+-@38393 = .sdata2:0x80885F14; // type:object size:0x4 scope:local align:4 data:float
+-@38394 = .sdata2:0x80885F18; // type:object size:0x4 scope:local align:4 data:float
+-@38395 = .sdata2:0x80885F1C; // type:object size:0x4 scope:local align:4 data:float
+-@38396 = .sdata2:0x80885F20; // type:object size:0x4 scope:local align:4 data:float
+-@38397 = .sdata2:0x80885F24; // type:object size:0x4 scope:local align:4 data:float
+-@38398 = .sdata2:0x80885F28; // type:object size:0x4 scope:local align:4 data:float
+-@38399 = .sdata2:0x80885F2C; // type:object size:0x4 scope:local align:4 data:float
+-@38400 = .sdata2:0x80885F30; // type:object size:0x4 scope:local align:4 data:float
+-@38401 = .sdata2:0x80885F34; // type:object size:0x4 scope:local align:4 data:float
+-@38402 = .sdata2:0x80885F38; // type:object size:0x4 scope:local align:4 data:float
+-@38403 = .sdata2:0x80885F3C; // type:object size:0x4 scope:local align:4 data:float
+-@38404 = .sdata2:0x80885F40; // type:object size:0x4 scope:local align:4 data:float
+-@38405 = .sdata2:0x80885F44; // type:object size:0x4 scope:local align:4 data:float
++@38395 = .sdata2:0x80885F0C; // type:object size:0x4 scope:local align:4 data:float
++@38396 = .sdata2:0x80885F10; // type:object size:0x4 scope:local align:4 data:float
++@38397 = .sdata2:0x80885F14; // type:object size:0x4 scope:local align:4 data:float
++@38398 = .sdata2:0x80885F18; // type:object size:0x4 scope:local align:4 data:float
++@38399 = .sdata2:0x80885F1C; // type:object size:0x4 scope:local align:4 data:float
++@38400 = .sdata2:0x80885F20; // type:object size:0x4 scope:local align:4 data:float
++@38401 = .sdata2:0x80885F24; // type:object size:0x4 scope:local align:4 data:float
++@38402 = .sdata2:0x80885F28; // type:object size:0x4 scope:local align:4 data:float
++@38403 = .sdata2:0x80885F2C; // type:object size:0x4 scope:local align:4 data:float
++@38404 = .sdata2:0x80885F30; // type:object size:0x4 scope:local align:4 data:float
++@38405 = .sdata2:0x80885F34; // type:object size:0x4 scope:local align:4 data:float
++@38406 = .sdata2:0x80885F38; // type:object size:0x4 scope:local align:4 data:float
++@38407 = .sdata2:0x80885F3C; // type:object size:0x4 scope:local align:4 data:float
++@38408 = .sdata2:0x80885F40; // type:object size:0x4 scope:local align:4 data:float
++@38409 = .sdata2:0x80885F44; // type:object size:0x4 scope:local align:4 data:float
+ @13588 = .sdata2:0x80885F48; // type:object size:0x4 scope:local align:4 data:float
+ @13589 = .sdata2:0x80885F4C; // type:object size:0x4 scope:local align:4 data:float
+ @11403 = .sdata2:0x80885F50; // type:object size:0x4 scope:local align:4 data:float
+@@ -39225,7 +39225,7 @@ lbl_80886F58 = .sdata2:0x80886F58; // type:object size:0x4 align:4 data:float
+ lbl_80886F5C = .sdata2:0x80886F5C; // type:object size:0x4 align:4 data:float
+ lbl_80886F60 = .sdata2:0x80886F60; // type:object size:0x4 align:4 data:float
+ @5199 = .sdata2:0x80886F64; // type:object size:0x4 scope:local align:4 data:float
+-@5329 = .sdata2:0x80886F68; // type:object size:0x4 scope:local align:4 data:float
++@5333 = .sdata2:0x80886F68; // type:object size:0x4 scope:local align:4 data:float
+ @14265 = .sdata2:0x80886F70; // type:object size:0x4 scope:local align:4 data:float
+ @14266 = .sdata2:0x80886F74; // type:object size:0x4 scope:local align:4 data:float
+ @14267 = .sdata2:0x80886F78; // type:object size:0x4 scope:local align:4 data:float
+diff --git a/include/std/string_members.h b/include/std/string_members.h
+index a8f9606..b001c03 100644
+--- a/include/std/string_members.h
++++ b/include/std/string_members.h
+@@ -119,10 +119,10 @@ void basic_string<T, Tr, A>::reserve(size_type res_arg) {
+ template <class T, class Tr, class A>
+ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_type n1, const T* j1, const T* j2, random_access_iterator_tag tag) {
+     bool was_long = mFlags.mIsLong;
+-    size_type new_sz;
+     T* p;
+     size_type sz;
+     size_type cap;
++    size_type ncap;
+     if (!was_long) {
+         p = mShort.mData;
+         cap = __min_cap;
+@@ -140,21 +140,20 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
+     if (n2 > max_size() || sz - rlen > max_size() - n2) {
+         __msl_error("basic_string: length_error");
+     }
+-    new_sz = n2 + (sz - rlen);
++    size_type new_sz = n2 + (sz - rlen);
+     size_type tail = sz - (pos + rlen);
+     if (new_sz >= cap) {
+-        cap = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
+-        while (cap < new_sz + 1) {
+-            cap = (cap * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
++        ncap = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
++        while (ncap < new_sz + 1) {
++            ncap = (ncap * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
+         }
+-        T* new_data = __allocate(cap);
++        T* new_data = __allocate(ncap);
+         if (pos != 0) {
+             __str_copy_unk(new_data, p, pos);
+         }
+-        T* d = new_data + pos;
+-        __str_move_range_unk(d, j1, j2);
++        __str_move_range_unk(new_data + pos, j1, j2);
+         if (tail != 0) {
+-            __str_copy_unk(d + n2, p + pos + rlen, tail);
++            __str_copy_unk(new_data + pos + n2, p + pos + rlen, tail);
+         }
+         __assign(new_data[new_sz], T());
+         if (was_long) {
+@@ -164,7 +163,7 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
+         }
+         mLong.mData = new_data;
+         mLong.mSize = new_sz;
+-        mFlags.mCap = cap;
++        mFlags.mCap = ncap;
+     } else {
+         basic_string tmp;
+         if (tail != 0 && p + pos + n2 < j2 && j2 <= p + sz) {
