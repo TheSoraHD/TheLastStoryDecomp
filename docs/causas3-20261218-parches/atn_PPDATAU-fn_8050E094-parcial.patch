@@ -1,0 +1,112 @@
+diff --git a/src/atn/PPDATAU.cpp b/src/atn/PPDATAU.cpp
+index 4dfd250..7bdbcb6 100644
+--- a/src/atn/PPDATAU.cpp
++++ b/src/atn/PPDATAU.cpp
+@@ -198,6 +198,46 @@ void PacketPack::fn_8050DEA8() {
+     }
+ }
+ 
++// inferred: position of a queued message of the same id that the new one replaces (-1: none)
++static inline int PPFindQueued_unk(atn::net::PPDATA* data, atn::net::FuncMessage* msg, const void* src) {
++    int used = data->m04;
++    int msgId = (unsigned char)msg->vf08();
++    const char* start = data->mData;
++    const char* cur = start;
++    int found = 0;
++    for (;;) {
++        const char* prev = cur;
++        if (prev - start >= used) {
++            break;
++        }
++        atn::net::PacketPack* pack = fn_804AE3BC();
++        int curId = *(unsigned char*)cur;
++        atn::net::FuncMessage* m = pack->vf18(curId);
++        if (m == 0) {
++            curId = pack->vf0C();
++        } else {
++            void* buf = __GetWorkBuffer_unk();
++            cur += 4;
++            m->vf14(buf, 0x1000, &cur, 0);
++        }
++        if ((unsigned char)curId == (unsigned char)fn_804AE3BC()->vf0C()) {
++            break;
++        }
++        if ((unsigned char)curId == msgId && msg->vf1C(prev, src) == 1) {
++            found = 1;
++            cur = prev;
++            break;
++        }
++    }
++    int pos;
++    if (!found) {
++        pos = -1;
++    } else {
++        pos = cur - data->mData;
++    }
++    return pos;
++}
++
+ // NONMATCHING: 95.5% - same instructions, register allocation differs: the original gives the
+ // outer loop (iterator r22, end r14, message r20) the low registers and the scan of the queue the
+ // high ones; here it is the other way round.
+@@ -206,7 +246,8 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
+     if (msg == 0) {
+         return 0;
+     }
+-    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
++    std::list<PPUser_unk>::iterator end = mUsers.end();
++    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != end; ++it) {
+         if ((*it).mActive != 1) {
+             continue;
+         }
+@@ -218,40 +259,7 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
+         int pos = -1;
+         int offset = data->m04;
+         if (offset != 0 && msg->vf18() == 1) {
+-            int used = data->m04;
+-            int msgId = (unsigned char)msg->vf08();
+-            const char* start = data->mData;
+-            const char* cur = start;
+-            int found = 0;
+-            for (;;) {
+-                const char* prev = cur;
+-                if (prev - start >= used) {
+-                    break;
+-                }
+-                PacketPack* pack = fn_804AE3BC();
+-                int curId = *(unsigned char*)cur;
+-                FuncMessage* m = pack->vf18(curId);
+-                if (m == 0) {
+-                    curId = pack->vf0C();
+-                } else {
+-                    void* buf = __GetWorkBuffer_unk();
+-                    cur += 4;
+-                    m->vf14(buf, 0x1000, &cur, 0);
+-                }
+-                if ((unsigned char)curId == (unsigned char)fn_804AE3BC()->vf0C()) {
+-                    break;
+-                }
+-                if ((unsigned char)curId == msgId && msg->vf1C(prev, src) == 1) {
+-                    found = 1;
+-                    cur = prev;
+-                    break;
+-                }
+-            }
+-            if (!found) {
+-                pos = -1;
+-            } else {
+-                pos = cur - data->mData;
+-            }
++            pos = PPFindQueued_unk(data, msg, src);
+             if (pos != -1) {
+                 offset = pos;
+             }
+@@ -263,7 +271,7 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
+             offset = 0;
+         }
+         char* dst = data->mData + offset;
+-        memset(dst, msg->vf08(), 1);
++        memset(dst, (unsigned char)msg->vf08(), 1);
+         memset(dst + 2, seq, 2);
+         msg->vf10(dst + 4, src);
+         if (pos == -1) {

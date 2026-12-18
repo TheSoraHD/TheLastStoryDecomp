@@ -1,0 +1,35 @@
+diff --git a/src/atn/PacketPack.cpp b/src/atn/PacketPack.cpp
+index 089d5d5..a1e8ba8 100644
+--- a/src/atn/PacketPack.cpp
++++ b/src/atn/PacketPack.cpp
+@@ -2681,14 +2681,13 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
+     }
+     NetMsgI_unk<PPMsgRoom_unk, 109> msg(mode == 2 ? 0x1048 : 0x1040);
+     PPMsgRoom_unk* data = &msg.mData;
+-    unsigned int i;
+     data->m09 = player->m0B0[0];
+     data->m0D = *(PPWord2_unk*)&player->m0B0[1];
+     data->m15 = player->m0B0[3];
+     data->m19 = *(PPWord2_unk*)&player->m0B0[4];
+     data->m21 = player->mC8;
+     data->mFlags = player->mFlagWord;
+-    for (i = 0; (int)i < (int)this->mPlayers.size(); i++) {
++    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+         data->mTeams[i] = this->mPlayers[i].mFlags.m22;
+         data->mB0[i] = this->mPlayers[i].mB0;
+         data->mD8[i] = this->mPlayers[i].mD8;
+@@ -2709,10 +2708,11 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
+         for (int i = 0; i < 8;) {
+             fn_800F7F90()->m9A54[i++] = -1;
+         }
+-        for (i = 0; i < this->mPlayers.size(); i++) {
++        for (int i = 0; i < this->mPlayers.size(); i++) {
+             if (this->mPlayers[i].mFlags.mActive == 1 && player->mAid != this->mPlayers[i].mAid) {
+-                data->mSeq = player->m0D52++;
+-                this->m9A54[this->mPlayers[i].mAid] = data->mSeq;
++                unsigned char seq = player->m0D52++;
++                data->mSeq = seq;
++                this->m9A54[this->mPlayers[i].mAid] = seq;
+                 fn_804AE3BC()->fn_8050E094(this->mPlayers[i].mAid, 0x1040, data, 1);
+                 PPAddRequestM_unk(this->mPlayers[i].mAid, 300,
+                             this->m9A54[this->mPlayers[i].mAid]);
