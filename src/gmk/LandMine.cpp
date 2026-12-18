@@ -76,10 +76,6 @@ int LandMine::vf0C() {
     return 0;
 }
 
-// NONMATCHING: float register allocation, and the target converts the z of the sphere with frsp
-// (as if it went through a double). Tried: radius local, sphere local, Vector3 temporary, inline
-// setter, (float)(double) casts of z, a center copy, component helper, direct member stores, the
-// order/chaining of the m78 stores.
 // inferred: rotation of the placement (name invented; read through an inline, found with the Val_unk probe)
 static inline float RotYOf_unk(const GimmickDesc_unk* desc) {
     return desc->mRotY;
@@ -92,7 +88,12 @@ void LandMine::Start() {
     m78.z = 0.0f;
     mRadius = mDesc->m40;
     mBulletId = mDesc->m24;
-    mColli.mSphere = atn::ColliSphere::Sphere_unk(m6C, mColliRadius);
+    // inferred: the sphere is filled field by field in a local (with the constructor the 0.0f and
+    // the radius swap their float registers)
+    atn::ColliSphere::Sphere_unk s;
+    s.mCenter = m6C;
+    s.mRadius = mColliRadius;
+    mColli.mSphere = s;
     mColli.mFlags |= 8;
     mColli.m0C = this;
 }
