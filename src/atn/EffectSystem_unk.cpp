@@ -2155,13 +2155,14 @@ void EffectSystem_unk::fn_80233260(const void* owner, int group, float rate) {
     }
 }
 
-// NONMATCHING: 98.84% - GPR allocation of the curve address (k1 declared before the loop: 98.02 -> 98.84)
+// inferred: the keys and the count are read through the whole expression, the count in a local declared
+// before k1 (registers of the original)
 extern "C" float fn_8023329C(int curve, int emitter, const EffectAnimData_unk* data, int mul, float t, float base) {
-    const EffectCurve_unk& c = data->mEmitters[emitter].mCurves[curve];
-    EffectKey_unk* keys = c.mKeys;
+    EffectKey_unk* keys = data->mEmitters[emitter].mCurves[curve].mKeys;
     float v = 0.0f;
+    unsigned int n = data->mEmitters[emitter].mCurves[curve].mCount;
     EffectKey_unk* k1;
-    for (unsigned int i = 0; i < c.mCount - 1; i++) {
+    for (unsigned int i = 0; i < n - 1; i++) {
         EffectKey_unk* k0 = &keys[i];
         k1 = &keys[i + 1];
         if (t >= k0->mTime && t <= k1->mTime) {
