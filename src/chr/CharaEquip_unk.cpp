@@ -469,9 +469,8 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return MaxScale_unk(atn::Vector3(sx, sy, sz));
 }
 
-// NONMATCHING: 99.4% - the address of the character matrix kept in r31 by the original (the column loads go
-// through the model base; see docs/mwcc-blockers.md, base register of a member); the scale through
-// MaxScale_unk(mtx) (z column first) gives the stack of the original
+// inferred: the address of the character matrix is kept by a `const*const&` (r31 in the original); the scale
+// through MaxScale_unk(mtx) (z column first) gives the stack of the original
 void CharaEquip_unk::fn_80565B98() {
     if (m024.mLods[0].m08 == 0) {
         return;
@@ -481,9 +480,9 @@ void CharaEquip_unk::fn_80565B98() {
     case 1:
     case 2:
     case 3: {
-        const atn::Matrix3x4& mtx = m40C->GetModel_unk()->mMtx;
-        static_cast<atn::Matrix3x4&>(m024.mMtx) = mtx;
-        m024.m54 = MaxScale_unk(mtx);
+        const atn::Matrix3x4* const& mtx = &m40C->GetModel_unk()->mMtx;
+        static_cast<atn::Matrix3x4&>(m024.mMtx) = *mtx;
+        m024.m54 = MaxScale_unk(*mtx);
         m024.fn_80091C10(m40C->GetModel_unk(), m3F8.mData, 0);
         if (lbl_8087F540 == 0 || lbl_8087F540->fn_80481668() == 0) {
             fn_805660DC();
