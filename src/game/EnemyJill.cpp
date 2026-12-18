@@ -79,15 +79,17 @@ inline void EnemyJill::SetState_unk(int state) {
     mFlag5 = 0;
 }
 
-// NONMATCHING: 98.26% - r4/r5 of the destination and of lbl_8087EFA8 in the copy of the color matrix (8 variants:
-// pointer/reference locals, member-wise operator=, helper)
+// inferred: copies the scene colour matrix into `mat` and returns it (the config as a parameter puts it behind
+// the destination; name invented)
+static inline ColorMatrixParam_unk* JillCopyMat_unk(ColorMatrixParam_unk* mat, const atn::RenderConfig* cfg) {
+    *mat = cfg->m324;
+    return mat;
+}
 int EnemyJill::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m17A4.IsLoading() == 0 &&
         m17B0.IsLoading() == 0) {
     m58C = 6;
-    ColorMatrixParam_unk* mat = &m1660[0];
-    *mat = lbl_8087EFA8->m324;
-    m17A0 = mat;
+    m17A0 = JillCopyMat_unk(&m1660[0], lbl_8087EFA8);
     fn_8032E3DC();
     mStatus.m18 |= 0x140;
     mStatus.m18 |= 0x10011;
