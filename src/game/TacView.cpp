@@ -1059,8 +1059,8 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                     continue;
                 }
                 atn::Vector3 center = e->m10;
-                float r = e->m5C * e->m28;
                 float dist = (*pos - center).LengthSqXZ_unk();
+                float r = e->m5C * e->m28;
                 if (r >= 15.0f && dist < r * r && dist < best) {
                     best = dist;
                     sel.m04 = 0;
