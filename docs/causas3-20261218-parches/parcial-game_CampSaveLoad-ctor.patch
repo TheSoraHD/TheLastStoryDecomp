@@ -1,0 +1,22 @@
+diff --git a/src/game/CampSaveLoad.cpp b/src/game/CampSaveLoad.cpp
+index 5afaca0..16ef384 100644
+--- a/src/game/CampSaveLoad.cpp
++++ b/src/game/CampSaveLoad.cpp
+@@ -150,11 +150,12 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
+     (m6C = fn_801F3FF8(this, "/data/d2anime/camp_cursor.d2a", 0))->fn_800D246C(1);
+     const char* clearPath = "/data/d2anime/save_select_clear.d2a";
+     for (int i = 0; i < 8; i++) {
+-        m74[i] = 0;
+-        (m94[i] = fn_801F3FF8(this, "/data/d2anime/save_select_icon.d2a", 0))->fn_800D246C(1);
+-        (mB4[i] = fn_801F3FF8(this, "/data/d2anime/save_select_nodata.d2a", 0))->fn_800D246C(1);
+-        (mF4[i] = D2A_TaskInstance32_unk::Create(this, clearPath))->fn_800D246C(1);
+-        mD4[i] = 0;
++        CampSaveLoad* self = this;
++        self->m74[i] = 0;
++        (self->m94[i] = fn_801F3FF8(this, "/data/d2anime/save_select_icon.d2a", 0))->fn_800D246C(1);
++        (self->mB4[i] = fn_801F3FF8(this, "/data/d2anime/save_select_nodata.d2a", 0))->fn_800D246C(1);
++        (self->mF4[i] = D2A_TaskInstance32_unk::Create(this, clearPath))->fn_800D246C(1);
++        self->mD4[i] = 0;
+     }
+     (m114 = fn_801F3FF8(this, "/data/d2anime/save_select_icon2.d2a", 0))->fn_800D246C(1);
+     m4B8.vf0C("database/saveload/story_log_message_xx.u16");

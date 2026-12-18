@@ -1,0 +1,28 @@
+diff --git a/include/game/SkillEffectManager.h b/include/game/SkillEffectManager.h
+index 138e368..6d0fc1f 100644
+--- a/include/game/SkillEffectManager.h
++++ b/include/game/SkillEffectManager.h
+@@ -131,7 +131,7 @@ public:
+     // inferred: first free effect slot
+     SkillEffect* FindFree_unk() {
+         SkillEffect* bullet = mBullets;
+-        for (int i = 0; i < 32; i++, bullet++) {
++        for (int i = 0; i < 32; bullet++, i++) {
+             if (!bullet->IsActive_unk()) {
+                 return &mBullets[i];
+             }
+diff --git a/src/game/SkillEffectManager.cpp b/src/game/SkillEffectManager.cpp
+index 09042e0..a4bf8fc 100644
+--- a/src/game/SkillEffectManager.cpp
++++ b/src/game/SkillEffectManager.cpp
+@@ -295,8 +295,9 @@ void SkillEffectManager::vf14() {
+ extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user,
+                                    CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot,
+                                    boost::function<void(SkillEffect*)> callback, float rate) {
++    CharaTask* const& owner = user;
+     if (GetKind_unk(skill) == 7) {
+-        self->fn_8059B8A8(skill, user, pos, rot);
++        self->fn_8059B8A8(skill, owner, pos, rot);
+     } else {
+         SkillEffect* bullet = self->FindFree_unk();
+         if (bullet != 0) {

@@ -1,0 +1,25 @@
+diff --git a/src/game/NewCampPartsMapSelect.cpp b/src/game/NewCampPartsMapSelect.cpp
+index bb85360..395ec59 100644
+--- a/src/game/NewCampPartsMapSelect.cpp
++++ b/src/game/NewCampPartsMapSelect.cpp
+@@ -269,7 +269,8 @@ void NewCampPartsMapSelect::vf40(atn::MindowsFolder* menu) {
+ 
+ inline void NewCampPartsMapSelect::SetCursorPoint_unk(MapSelectPoint_unk* point) {
+     if (point != 0) {
+-        m480C = point->m18->mMtx.GetTrans_unk();
++        const atn::Matrix3x4& m = point->m18->mMtx;
++        m480C = atn::Vector3(m.m[0][3], m.m[1][3], m.m[2][3]);
+         m480C -= m4800;
+         m19B0 = m19A8 = point->m10;
+     } else {
+@@ -986,8 +987,9 @@ void NewCampPartsMapSelect::vf2C() {
+                 m19A4 = 502;
+                 break;
+             }
++            int id = m19A4;
+             m19A8 = m19B0;
+-            SetCursorPoint_unk(FindPoint_unk(m19A4));
++            SetCursorPoint_unk(FindPoint_unk(id));
+             fn_8051FB7C(4);
+         }
+         break;

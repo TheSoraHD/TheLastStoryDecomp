@@ -1,0 +1,24 @@
+diff --git a/src/game/SkillEffect.cpp b/src/game/SkillEffect.cpp
+index 2bfbdd9..6f1482c 100644
+--- a/src/game/SkillEffect.cpp
++++ b/src/game/SkillEffect.cpp
+@@ -359,6 +359,9 @@ void SkillEffect::fn_80599FFC(const atn::Vector3* pos) {
+ }
+ 
+ // NONMATCHING: 99.15% - stack slots of the sphere and light temporaries (as SkillEffectManager::fn_8059D3B0)
++static inline atn::Sphere SphereAt_unk(const atn::Matrix3x4& m, float r) {
++    return atn::Sphere(m.GetTrans_unk(), r);
++}
+ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
+     if (m7C) {
+         return;
+@@ -367,7 +370,8 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
+     lbl_8087F3C0->mSystem.mLayer = 5;
+     if (!lbl_8087F3C0->fn_80239D58(&m2C, 1)) {
+         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
+-        MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m2C.GetTrans_unk(), 2.0f));
++        atn::Sphere sphere = SphereAt_unk(m2C, 2.0f);
++        MapColor_unk light = MapManager::instance_->fn_80491DF8(sphere);
+         fn_80232B7C(&m2C, 1);
+         lbl_8087F3C0->fn_8023A680(eff, -1, 5, (atn::Model*)&m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
+     }
