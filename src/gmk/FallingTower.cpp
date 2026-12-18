@@ -41,9 +41,17 @@ static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
 
 namespace gmk {
 
+// inferred: interpolation and sine helpers (names invented; with the expressions written in
+// fn_8041044C the sine and the time swap f8/f9)
+static inline float Lerp_unk(float t, float a, float b) {
+    return t * (a - b) + b;
+}
+static inline float Sin_unk(float x) {
+    return (float)sin(x);
+}
 // inferred: height of the wave at time t (name invented)
 inline float FallingTower::Wave_unk::Height_unk(float t) const {
-    return mAmp * (float)sin(atn::WrapAngle_unk(mSpeed * t + mPhase));
+    return mAmp * Sin_unk(atn::WrapAngle_unk(mSpeed * t + mPhase));
 }
 
 GimmickCommon* FallingTower::fn_8040FAC0(atn::Task* parent, int id, int arg) {
@@ -169,8 +177,6 @@ void FallingTower::Start() {
     vf40(&msg);
 }
 
-// NONMATCHING: 99.7% - float register allocation (time/sine after the first wave, and the 0.0 of the
-// second loop).
 // inferred: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2
 // pool before the constants of fn_8041044C, as in the original), inlines it into vf40 and the linker strips it.
 // Name invented.
@@ -188,7 +194,7 @@ void FallingTower::fn_8041044C() {
         float b = mNext->Height_unk(mWaveTime);
         float blend = (mWaveTime - mBlendStart) / mBlendDur;
         blend = blend < sBlendMin ? sBlendMin : (blend > sBlendMax ? sBlendMax : blend);
-        heights[i] = blend * (a - b) + b;
+        heights[i] = Lerp_unk(blend, a, b);
     }
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
