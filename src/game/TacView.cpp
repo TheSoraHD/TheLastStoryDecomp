@@ -4,6 +4,7 @@
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "game/TacView.h"
+#include "math/VecAssign_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
@@ -294,7 +295,7 @@ void TacView::vf10() {
             m15A8 = 1;
             if (m15AC != m48.m04) {
                 m15AC = m48.m04;
-                m159C = camera->m8A4;
+                atn::VecAssign_unk(m159C, camera->m8A4);
             }
             ChangeMode_unk(4);
         } else if (mAim.mMode == 2) {
@@ -345,10 +346,10 @@ void TacView::vf10() {
         fn_805ABE74();
         fn_805AC758();
         if (m48.mState == 0) {
+            CharaTask* chara = m48.m04;
             int confirm = 0;
             int cancel = 0;
             int dir = -1;
-            CharaTask* chara = m48.m04;
             if (mA74 == 0 && IsDirPressed_unk(0, 0x1A) && m54.m50[0] != 0) {
                 dir = 0;
             } else if (mA74 == 0 && IsDirPressed_unk(2, 0x17) && m54.m50[1] != 0) {
