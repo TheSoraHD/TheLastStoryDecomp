@@ -1049,16 +1049,12 @@ void Em202ForestSpider::vf14C() {
     mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
     PSVECNormalize(&d, &d);
-    atn::Vector3 r = d.ToRotation_unk();
-    r.z = 0.0f;
+    mRot = d.ToRotation_unk();
     m18F0 = 0;
-    mRot = r;
     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
-    atn::Vector3 off = d * 45.0f;
-    m18EC->mPos = mPos + off;
-    atn::Vector3 r2 = off.ToRotation_unk();
-    r2.z = 0.0f;
-    m18EC->mRot = r2;
+    CharaTask* c = m18EC;
+    c->mPos = mPos + d * 45.0f;
+    m18EC->mRot = d.ToRotation_unk();
     m18EC->fn_8015C3A8((int)this);
     lbl_8087F430->fn_80370AE4(0x79, m18EC->mType == 0 ? 10 : m18EC->m58);
     if (m18EC->mType == 0) {
