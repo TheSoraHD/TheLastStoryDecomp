@@ -2749,11 +2749,46 @@ inline float GetLineRadius_unk(CharaTask* c) {
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
+// inferred: helpers of the hate line (names invented): the scale, the rotation (RotateZYX_unk with the
+// three axes in a nested inline, so the axis matrices lie above the working matrix as in the original),
+// the interpolation of the end and the translation from a temporary
+static inline void LineScale_unk(atn::Matrix3x4& m, float width, float len) {
+    atn::Matrix3x4 scale;
+    atn::Vector3 sv(width, width, len);
+    PSMTXScale(scale.m, sv.x, sv.y, sv.z);
+    atn::Matrix3x4 t;
+    PSMTXConcat(m.m, scale.m, t.m);
+    m = t;
+}
+static inline void LineRotAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+static inline atn::Vector3 LineLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline void LineSetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+    PSMTXTrans(m.m, v.x, v.y, v.z);
+}
+static inline void LineRotate_unk(atn::Matrix3x4& self, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    LineRotAxes_unk(*p, rot);
+    PSMTXConcat(self.m, p->m, t.m);
+    self = t;
+}
 // inferred: hate line `index` from `from` to `to` (between the edges of their collisions): the end slides
 // towards the target over five frames when `slide` (m78), the two effects of m1554/m1584 are placed along
 // the line (the colour by the kind of attack of `from`)
-// NONMATCHING: 98.7% - stack offsets of the temporaries (the original frame is 0x20 bytes larger; the
-// matrices of the inlined RotateZYX_unk are laid out in another order) and float registers
 void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int slide) {
     atn::Vector3 p0(GetLineCenter_unk(from));
     atn::Vector3 p1(GetLineCenter_unk(to));
@@ -2774,30 +2809,24 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int slide) {
         }
         float width = 0.5f;
         if (e->m78 > 0.0f) {
-            p1 = (e->m60 - p1) * e->m78 + p1;
+            atn::VecAssign_unk(p1, LineLerp_unk(p1, e->m60, e->m78));
             e->m78 = e->m78 - 0.2f;
         } else {
             e->m60 = p1;
         }
         atn::Vector3 tip = p1 - dir * GetLineRadius_unk(to);
-        dir = tip - p0;
+        atn::VecAssign_unk(dir, tip - p0);
         atn::Vector3 rot = dir.ToRotation_unk();
         float len = dir.Length_unk() / 50.0f;
         atn::Matrix3x4 trans;
         PSMTXTrans(trans.m, p0.x, p0.y, p0.z);
         e->m00 = trans;
-        e->m00.RotateZYX_unk(rot);
-        atn::Matrix3x4 scale;
-        atn::Vector3 sv(width, width, len);
-        PSMTXScale(scale.m, sv.x, sv.y, sv.z);
-        atn::Matrix3x4 t;
-        PSMTXConcat(e->m00.m, scale.m, t.m);
-        e->m00 = t;
-        atn::Vector3 end = p0 + dir;
+        LineRotate_unk(e->m00, rot);
+        LineScale_unk(e->m00, width, len);
         atn::Matrix3x4 trans2;
-        PSMTXTrans(trans2.m, end.x, end.y, end.z);
+        LineSetTrans_unk(trans2, p0 + dir);
         e->m30 = trans2;
-        e->m30.RotateZYX_unk(rot);
+        LineRotate_unk(e->m30, rot);
         if (m15B8 == 0) {
             int color = 3;
             if (from->mType != 2) {
