@@ -295,6 +295,24 @@ static inline void MoveW_unk(Em005DoppelGanger* self) {
     self->Move_unk();
 }
 
+// inferred: target weights of the AI of the doppelganger (name invented; as an inline `ai` takes the register
+// of the original)
+static inline void UpdateAi_unk(Em005DoppelGanger* self) {
+    BattleChara_unk* ai = lbl_8087F048->fn_80103F60(self);
+    if (ai != 0) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+            int index = ai->fn_80108378(p);
+            if (index >= 0) {
+                if (self->m14BC == 0) {
+                    ai->m128[index] = p == self->m1504 ? 1.0f : 0.0f;
+                } else {
+                    ai->m128[index] = 1.0f;
+                }
+            }
+        }
+    }
+}
+
 static inline void FaceTo_unk(CharaTask* self, CharaTask* target) {
     self->mRot = (target->mPos - self->mPos).ToRotationZ_unk();
 }
@@ -343,7 +361,7 @@ public:
 
 } // namespace
 
-// NONMATCHING: 99.88% - the dead li r4,1 before li r4,0 of IsHiddenPhase_unk after m14BC = 2 (ternary,
+// NONMATCHING: 99.9% - the dead li r4,1 before li r4,0 of IsHiddenPhase_unk after m14BC = 2 (ternary,
 // if/else, ||, switch and a local tried), and the stack slots of the rotation of case 9 (FaceTo_unk) are
 // 0x30 above the original (0/1/2 levels of FaceTo_unk and Fire_unk tried)
 void Em005DoppelGanger::vf10() {
@@ -670,19 +688,7 @@ void Em005DoppelGanger::vf10() {
             mColli.m54 = robot->mColli.m54;
         }
     }
-    BattleChara_unk* ai = lbl_8087F048->fn_80103F60(this);
-    if (ai != 0) {
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            int index = ai->fn_80108378(p);
-            if (index >= 0) {
-                if (m14BC == 0) {
-                    ai->m128[index] = p == m1504 ? 1.0f : 0.0f;
-                } else {
-                    ai->m128[index] = 1.0f;
-                }
-            }
-        }
-    }
+    UpdateAi_unk(this);
     if (lbl_8087F3D8 == 0) {
         if (lbl_8087F430->fn_80370A78(0xEA) == 0) {
             for (unsigned int i = 0; i < 32; i++) {
