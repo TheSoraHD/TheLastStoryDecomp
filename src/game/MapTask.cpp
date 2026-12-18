@@ -458,8 +458,25 @@ void MapTask::vf14() {
     }
 }
 
-// NONMATCHING: 96.57% - registers and scheduling (the god ray colour of atn::PostFxManager is cleared as in the
-// original, lbl_8087EF8C + 0x2EC)
+// inferred: deferred rendering of the map (off in towns and two maps); name invented
+static inline int Deferred_unk(int type, int id, int sub) {
+    if (type == 1) {
+        return 0;
+    }
+    if (type == 2) {
+        if (id == 4 && sub == 3) {
+            return 1;
+        }
+        if (id == 0x12 && sub == 1) {
+            return 0;
+        }
+        return 1;
+    }
+    return 1;
+}
+// NONMATCHING: 98.28% - registers and scheduling: the original stores m054.mEnabled once more before building the
+// default bloom, and the zeros at 0x204/0x208 of the stack go later (the god ray colour of atn::PostFxManager is
+// cleared through a reference, lbl_8087EF8C + 0x2EC; the deferred flag by an inline with type/id/sub by value)
 // inferred: resets the render settings to their defaults (the map file sets them again) and creates the
 // parts of the map file
 void MapTask::fn_8049ED90() {
@@ -472,26 +489,13 @@ void MapTask::fn_8049ED90() {
         lbl_8087EFA8->ResetShadow_unk();
         lbl_8087EFA8->m03C = RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f);
         lbl_8087EFA8->m134 = fn_8049D2E4(mType, mId, mSubId);
-        int deferred;
-        if (mType == 1) {
-            deferred = 0;
-        } else if (mType == 2) {
-            if (mId == 4 && mSubId == 3) {
-                deferred = 1;
-            } else if (mId == 0x12 && mSubId == 1) {
-                deferred = 0;
-            } else {
-                deferred = 1;
-            }
-        } else {
-            deferred = 1;
-        }
-        lbl_8087EFA8->m398 = deferred;
+        lbl_8087EFA8->m398 = Deferred_unk(mType, mId, mSubId);
         // inferred: the current god ray color is cleared
-        lbl_8087EF8C->mGodRay.mColor.r = 0.0f;
-        lbl_8087EF8C->mGodRay.mColor.g = 0.0f;
-        lbl_8087EF8C->mGodRay.mColor.b = 0.0f;
-        lbl_8087EF8C->mGodRay.mColor.a = 0.0f;
+        atn::PostFxGodRay& ray = lbl_8087EF8C->mGodRay;
+        ray.mColor.r = 0.0f;
+        ray.mColor.g = 0.0f;
+        ray.mColor.b = 0.0f;
+        ray.mColor.a = 0.0f;
         for (int i = 0; i < 0x14; i++) {
             if (atn::RenderManager::instance_->mLayers[i] != 0) {
                 atn::RenderManager::instance_->mLayers[i]->m04 = 1;

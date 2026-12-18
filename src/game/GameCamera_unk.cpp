@@ -1476,8 +1476,9 @@ void GameCamera::fn_8038378C(const CharaTask* chara) {
 // inferred: turns `pos` around `center` on `axis` with the stick value `input` (dead zone 0.2, speed m1C
 // of the parameters, half with `slow`); `angle` keeps the speed of the turn, clamped to the input and
 // slowed down by 0.01 * m1C each frame (fn_80384188, fn_80385B48)
-// NONMATCHING: 98.4% - stack slots of the offset and of the turned position (v/r swapped) and the float
-// registers of the clamp; tried v at the top, r before v, the rotation through an inline taking v by value
+// NONMATCHING: 99.85% - stack slots of the offset and of the turned position (v/r swapped; the float registers
+// of the clamp come with atn::Abs_unk in the lower bound); tried v at the top, r before v, the rotation through
+// an inline taking v by value, the turn in one/two inline levels, r unnamed
 extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3* center, const atn::Vector3* axis,
                             const GameCameraParam_unk* param, int slow, float input, float rate) {
     const float dead = 0.2f;
@@ -1488,7 +1489,7 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
         speed *= param->m1C;
         speed = 1.2f * speed;
         *angle = 0.15f * speed + *angle;
-        *angle = GAMECAMERA_MIN_UNK((float)__fabs(speed), GAMECAMERA_MAX_UNK(-(float)__fabs(speed), *angle));
+        *angle = GAMECAMERA_MIN_UNK((float)__fabs(speed), GAMECAMERA_MAX_UNK(-atn::Abs_unk(speed), *angle));
         Mtx m;
         PSMTXRotAxisRad(m, axis, *angle);
         atn::Vector3 v;
@@ -1517,6 +1518,11 @@ struct CameraSphere_unk {
 };
 extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+
+// inferred: the options (by reference: the original reloads the pointer for the null test); name invented
+static inline SetConfig* const& Config_unk() {
+    return SetConfig::sInstance;
+}
 
 // inferred: hips mode (m5D0): the eye stays m874/m5D0.m14 (+ the zoom mC1C, growing while the field flag 0x6A is
 // set) behind the hips m9F8 and turns with both sticks (fn_80383F7C, mA18/mA1C; the inverted axes of the options);
@@ -1739,9 +1745,9 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
 // the character (lowered by m60C.m18 with the flag 6 and part m674), and the held button 0x24 zooms (fovy
 // down to 0.6 of m60C.m04, or of 60 degrees without the flag 6) or, in control 29 of state 6, locks on the
 // nearest enemy (m860, blended in m864); with m858 or in state 5 it only blends the target from m84C to m840
-// NONMATCHING: 98.4% - stack slots of the named locals and temporaries (the blend of the first block is a named
-// local here, a temporary in the original), the reload of SetConfig::sInstance before its null test, and the
-// order of the first fovy blend; the function is just under the inlining budget: SetTarget_unk instead of the
+// NONMATCHING: 98.7% - stack slots of the named locals and temporaries (the blend of the first block, by LerpV_unk,
+// is a named local here, a temporary in the original; without the local: est 10) and the order of the first fovy
+// blend (the null test of the options by Config_unk gives the reload of SetConfig::sInstance); the function is just under the inlining budget: SetTarget_unk instead of the
 // direct store, or no local for the blended target, puts it over (every Vector3 operator called, 31%)
 void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (++m808 < 0) {
@@ -1753,7 +1759,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
                 m83C = 6;
             }
             float t = (float)m83C / 6.0f;
-            atn::Vector3 v = (m840 - m84C) * t + m84C;
+            const atn::Vector3& v = LerpV_unk(m84C, m840, t);
             mCamera.mFovy = fn_800F8524(m85C, 0.6f * m60C.m04, t);
             mCamera.mTarget = v;
             mCamera.fn_8004B378();
@@ -1787,7 +1793,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 8) == 8) {
         x *= -1.0f;
     }
-    if (SetConfig::sInstance != 0) {
+    if (Config_unk() != 0) {
         x *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     x = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, x));
@@ -1798,7 +1804,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 4) == 4) {
         y *= -1.0f;
     }
-    if (SetConfig::sInstance != 0) {
+    if (Config_unk() != 0) {
         y *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
@@ -3271,27 +3277,31 @@ void GameCamera::fn_8038DF5C(const CharaTask* chara) {
 
 // inferred: pulls the eye in front of the walls between the character and the eye: the hit point is pushed off the
 // wall and swept as a sphere; while it keeps hitting (m89C, up to 8 frames) the eye is blended to it
-// NONMATCHING: ~98% - order of the load of param->m10 and the copies of the ray ends; r27/r28 of the hit point
-// and result.m10
+// NONMATCHING: 98.96% - the load of param->m10 goes after the store of the first two components of `to` (in the
+// original, between the z and the x/y stores); tried h before `to`, const&, by accessor, `to` const, the reference
+// overload of fn_8004ED34 (the hit point by a reference gives r27/r28)
 void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
                              atn::Vector3* target) {
     if (param->m38 == 0) {
         return;
     }
     atn::Vector3 to = *pos;
+    float h = param->m10;
     atn::Vector3 from = chara->mPos;
-    from.y += param->m10;
+    float y = from.y;
+    from.y = y + h;
     if (m7FC == 2 && chara->mFlag30) {
         from.y -= param->m18;
     }
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         m89C++;
-        atn::Vector3 p = result.m10;
+        const atn::Vector3& hit = result.m10;
+        atn::Vector3 p = hit;
         p += result.m28;
         atn::Vector3 move(0.0f, 0.0f, 0.0f);
         lbl_8087EE98->fn_8004D388(&result, &p, &move, 0x80000008, 0, 0, 1.0f);
-        p = result.m10;
+        p = hit;
         if (m89C >= 8) {
             *pos = p;
         } else {
@@ -3315,24 +3325,27 @@ void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param,
 // inferred: keeps the eye out of the walls: on maps with ceilings (MapTask::mEC) the eye is put under the ceiling
 // above it, then a ray from the character to the eye (at the same height) pulls it in front of the wall; while it
 // keeps hitting (m89C, up to 8 frames) the eye is blended back towards the current camera position
-// NONMATCHING: 92.4% - order of the first loads (radius, top) and stack slots of the ray ends
+// inferred: the ray ends are shared by both rays and the flags of the second test are declared before the mask
+// (register order of the original)
 void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos, atn::Vector3* target,
                              const atn::Vector3* charaPos) {
     float radius = lbl_8087F0A8->m08C;
-    float top = 50.0f + pos->y;
     float height = 30.0f;
     atn::ColliResult_unk result;
-    bool map = false;
+    float top = 50.0f + pos->y;
     bool ceiling = false;
+    bool map = false;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
         map = true;
     }
     if (map && lbl_8087F430->GetCurrentMap()->mEC != 0) {
         ceiling = true;
     }
+    atn::Vector3 from;
+    atn::Vector3 to;
     if (ceiling) {
-        atn::Vector3 from = *charaPos;
-        atn::Vector3 to = *charaPos;
+        from = *charaPos;
+        to = *charaPos;
         to.y = 2.0f + pos->y;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
             atn::Vector3 p = *pos;
@@ -3342,15 +3355,18 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
             top = MIN(top, pos->y);
         }
     }
-    atn::Vector3 from = *charaPos;
-    atn::Vector3 to = *pos;
+    from = *charaPos;
+    to = *pos;
     from.y += height;
     to.y = from.y;
-    atn::Vector3 dir = (to - from).GetNormalize();
+    atn::Vector3 dir = to - from;
+    dir.Normalize_unk();
     to += dir * radius;
+    bool ceiling2;
+    bool map2;
     unsigned int mask = 0x08000000;
-    bool map2 = false;
-    bool ceiling2 = false;
+    ceiling2 = false;
+    map2 = false;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
         map2 = true;
     }
@@ -3373,8 +3389,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
     }
     m89C = MIN(8, MAX(0, m89C));
     if (m89C > 0) {
-        float k = 0.5f * ((float)m89C * 0.125f);
-        *pos = (mCamera.mPos - *pos) * k + *pos;
+        *pos = LerpV_unk(*pos, mCamera.mPos, 0.5f * ((float)m89C / 8.0f));
     }
 }
 
@@ -3382,8 +3397,9 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
 // from target2 (30 above it, or the collision radius on maps with a ceiling) to the eye at the same height pulls
 // the eye in front of the wall; on maps with a ceiling it is tried a second time 10 higher, and while the target
 // cannot see the eye (m89C, up to 8 frames) the eye is blended towards the wall
-// NONMATCHING: 90.5% - order of the loads of the ray ends (the original reloads from.z, here to.z is forwarded
-// with frsp; as fn_8038E540) and the float registers of the radius and the step
+// NONMATCHING: 92.0% - order of the loads of the ray ends (the original reloads from.z, here from.z is forwarded
+// with frsp in both branches; top after the result as in fn_8038E540, in the second branch seen copied first and
+// to before from.y) and the float registers of the radius and the step
 void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
                              atn::Vector3* target, atn::Vector3* target2) {
     bool ceiling = false;
@@ -3397,8 +3413,8 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
     if (!ceiling) {
         float radius = lbl_8087F0A8->m08C;
         atn::ColliResult_unk result;
-        atn::Vector3 from = *target2;
         float top = 50.0f + pos->y;
+        atn::Vector3 from = *target2;
         from.y += 30.0f;
         atn::Vector3 to = *pos;
         to.y = from.y;
@@ -3416,11 +3432,12 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
     } else {
         float radius = lbl_8087F0A8->m08C;
         atn::ColliResult_unk result;
-        atn::Vector3 from = *target2;
+        atn::Vector3 from;
         atn::Vector3 to;
         atn::Vector3 seen = *target;
-        from.y += radius;
+        from = *target2;
         to = *pos;
+        from.y += radius;
         to.y = from.y;
         atn::Vector3 dir = to - from;
         PSVECNormalize(&dir, &dir);
