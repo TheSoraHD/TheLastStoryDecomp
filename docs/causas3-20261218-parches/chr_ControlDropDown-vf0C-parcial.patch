@@ -1,0 +1,51 @@
+diff --git a/src/chr/ControlDropDown.cpp b/src/chr/ControlDropDown.cpp
+index 78e7256..e4e29cc 100644
+--- a/src/chr/ControlDropDown.cpp
++++ b/src/chr/ControlDropDown.cpp
+@@ -44,6 +44,11 @@ static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
+     return r;
+ }
+ 
++static inline atn::Vector3 RotYm_unk(const atn::Vector3& v, Mtx m) {
++    atn::Vector3 r(v);
++    PSMTXMultVec(m, &r, &r);
++    return r;
++}
+ // inferred: front direction for a rotation around y (name invented; as in game/ChaserNpc.cpp)
+ static inline atn::Vector3 Front_unk(float ry) {
+     atn::Vector3 v(0.0f, 0.0f, 1.0f);
+@@ -100,6 +105,7 @@ inline void ControlDropDown::End_unk() {
+ // The end tests read the frame with GetMotionFrame (loaded before fn_80097D7C, as in the original).
+ // NONMATCHING: 98.69% - same code; several stack slots of the ray probes (fwd/up/side are 12 bytes lower),
+ // a few registers, and the original reads lbl_8087F610 again where we reuse a register
++static inline MP::Manager2* const& Mp_unk() { return lbl_8087F610; }
+ int ControlDropDown::vf0C() {
+     Motion_unk* motion = &mChara->mMotion;
+     float speed = 0.0f;
+@@ -117,7 +123,7 @@ int ControlDropDown::vf0C() {
+             atn::Vector3 d = mChara->mPos - mStart;
+             int lost = d.y < -500.0f;
+             if (mSlowFrames > (lbl_8087F610 != 0 ? 25 : 45)) {
+-                if (lbl_8087F610 != 0) {
++                if (Mp_unk() != 0) {
+                     Land_unk(motion);
+                     m2D = 1;
+                 } else {
+@@ -127,7 +133,7 @@ int ControlDropDown::vf0C() {
+             if (mChara->mType == 0 && !lost) {
+                 atn::Vector3 top;
+                 atn::Vector3 bottom;
+-                top = bottom = mChara->mPos;
++                bottom = top = mChara->mPos;
+                 bottom.y -= 500.0f;
+                 ColliManager_unk* colli = lbl_8087EE98;
+                 if (colli->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
+@@ -154,7 +160,7 @@ int ControlDropDown::vf0C() {
+                     if (leader != 0) {
+                         Mtx r;
+                         PSMTXRotRad(r, 'y', 6.2831855f * Rand01_unk());
+-                        mChara->mPos = leader->mPos + RotY_unk(r, Front_unk(leader->mRot.y)) * 5.0f;
++                        mChara->mPos = leader->mPos + RotYm_unk(Front_unk(leader->mRot.y), r) * 5.0f;
+                     }
+                 } else {
+                     if (lbl_8087EE98 != 0) {

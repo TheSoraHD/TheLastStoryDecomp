@@ -1,0 +1,28 @@
+diff --git a/src/chr/ControlAttackBase.cpp b/src/chr/ControlAttackBase.cpp
+index 8dee9e5..3aa09d1 100644
+--- a/src/chr/ControlAttackBase.cpp
++++ b/src/chr/ControlAttackBase.cpp
+@@ -837,19 +837,21 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
+ }
+ 
+ // inferred: sound of the hit of a shot (name invented)
++static inline Motion_unk* MotionOf_unk(CharaTask* c) { return &c->mMotion; }
+ static inline const char* GetShotSe_unk(BulletShot_unk shot) {
+     return fn_800EFF04(shot.m0C->mB0);
+ }
+ 
++static inline CharaTask* TargetOf_unk(HomingBullet* b) { return b->m88; }
+ // NONMATCHING: 98.4% - stack layout of the shot copies (BulletShot_unk copied member by member).
+ int ControlHitBackBullet::vf0C() {
+-    Motion_unk* motion = &mChara->mMotion;
++    Motion_unk* motion = MotionOf_unk(mChara);
+     int result = 0;
+     if (vf24() != 0) {
+         atn::Vector3 front = GetFront_unk(mChara->mRot);
+         for (unsigned int i = 0; i < mBullets.mSize; i++) {
++            CharaTask* target = TargetOf_unk(mBullets.mData[i]);
+             HomingBullet* bullet = mBullets.mData[i];
+-            CharaTask* target = bullet->m88;
+             atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
+             atn::Vector3 dir = center - bullet->m08;
+             PSVECNormalize(&dir, &dir);

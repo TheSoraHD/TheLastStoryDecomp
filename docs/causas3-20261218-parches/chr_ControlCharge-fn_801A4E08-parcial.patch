@@ -1,0 +1,22 @@
+diff --git a/src/chr/ControlCharge.cpp b/src/chr/ControlCharge.cpp
+index 65df407..0202021 100644
+--- a/src/chr/ControlCharge.cpp
++++ b/src/chr/ControlCharge.cpp
+@@ -406,7 +406,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3&
+     for (int i = 0; i < 4; i++) {
+         atn::Vector3 off;
+         if (i == 0) {
+-            off = atn::Vector3(0.0f, 0.0f, 0.0f);
++            off.Set_unk(0.0f, 0.0f, 0.0f);
+         } else {
+             atn::Vector3 axis;
+             PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &axis);
+@@ -446,7 +446,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3&
+     for (int i = 0; i < 4; i++) {
+         atn::Vector3 off;
+         if (i == 0) {
+-            off = atn::Vector3(0.0f, 0.0f, 0.0f);
++            off.Set_unk(0.0f, 0.0f, 0.0f);
+         } else {
+             off = FrontDir_unk(chara->mRot);
+             Mtx m;
