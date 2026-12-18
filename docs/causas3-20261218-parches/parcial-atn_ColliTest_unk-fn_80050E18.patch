@@ -1,0 +1,35 @@
+diff --git a/src/atn/ColliTest_unk.cpp b/src/atn/ColliTest_unk.cpp
+index 6f858d3..9284f1c 100644
+--- a/src/atn/ColliTest_unk.cpp
++++ b/src/atn/ColliTest_unk.cpp
+@@ -176,7 +176,7 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
+         float u = PSVECDotProduct(&db, &f);
+         f -= db * u;
+         float distB = PSVECSquareMag(&f);
+-        Vector3 q = pa - f;
++        Vector3 q(pa.x - f.x, pa.y - f.y, pa.z - f.z);
+         if (Dot_unk(q - b->mStart, q - b->mEnd) > 0.0f) {
+             distB = 1e16f;
+         }
+@@ -184,7 +184,7 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
+         float v = PSVECDotProduct(&da, &g);
+         g -= da * v;
+         float distA = PSVECSquareMag(&g);
+-        Vector3 r = pb - g;
++        Vector3 r(pb.x - g.x, pb.y - g.y, pb.z - g.z);
+         if (Dot_unk(r - this->mStart, r - this->mEnd) > 0.0f) {
+             distA = 1e16f;
+         }
+@@ -192,10 +192,10 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
+             dist = dist;
+         } else if (distB <= distA) {
+             dist = distB;
+-            pb = q;
++            atn::VecAssign_unk(pb, q);
+         } else {
+             dist = distA;
+-            pa = r;
++            atn::VecAssign_unk(pa, r);
+         }
+     }
+     if (out) {
