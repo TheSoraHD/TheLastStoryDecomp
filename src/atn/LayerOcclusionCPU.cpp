@@ -350,9 +350,15 @@ void LayerOcclusionCPU::fn_800B448C(const OccTree_unk* tree, void* frustum, int 
     }
 }
 
-// NONMATCHING: 90.6% - the original evaluates the matrix argument (identity ? 0 : &mtx) after
-// all the other arguments; must stay large enough not to be inlined into vf14
-void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) {
+// inferred: draws one mesh with the vertex format of its shape; the matrix is dropped when it is
+// the identity (name invented). The original evaluates the matrix argument after all the others.
+static inline void DrawOccMesh_unk(LayerOcclusionCPU* self, const unsigned short* indices, int count,
+                                   OccFormat_unk* format, void* data, int identity, Mtx* mtx) {
+    self->fn_800B47AC(indices, count, format->m0C, format->m14, data, 1, identity ? 0 : mtx);
+}
+
+// called with bl from vf14 (MWCC inlines it there once the draw goes through DrawOccMesh_unk)
+__declspec(noinline) void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) {
     Mtx mtx;
     for (int i = 0; i < list->mCount; i++) {
         OccMesh_unk* mesh = list->mMeshes[i];
@@ -365,11 +371,7 @@ void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) 
         __MtxCopy(mtx, *src);
         int identity = memcmp(mtx, lbl_807C7060, sizeof(Mtx)) == 0;
         OccShape_unk* shape = model->m16C->m2C[mesh->mShape];
-        Mtx* m = &mtx;
-        if (identity) {
-            m = 0;
-        }
-        fn_800B47AC(mesh->mIndices, mesh->mCount, shape->m14->m1C->m0C, shape->m14->m1C->m14, shape->m1C, 1, m);
+        DrawOccMesh_unk(this, mesh->mIndices, mesh->mCount, shape->m14->m1C, shape->m1C, identity, &mtx);
     }
 }
 
