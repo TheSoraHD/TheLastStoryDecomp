@@ -245,8 +245,8 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     mB28 = 0.0f;
     (mBestTask = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_best.d2a", 0))->fn_800D246C(1);
     (mNaked = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_naked.d2a", 0))->fn_800D246C(1);
-    m46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     m7C = 0;
+    m46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     m5C.vf0C("camera/ui/weapon_board_camera.xsca");
 }
 
