@@ -1,0 +1,14 @@
+diff --git a/src/atn/EffectManager.cpp b/src/atn/EffectManager.cpp
+index 18bd5cf..4c4cc1b 100644
+--- a/src/atn/EffectManager.cpp
++++ b/src/atn/EffectManager.cpp
+@@ -267,6 +267,9 @@ void EffectManager::fn_8023A678(unsigned int max) {
+ 
+ } // namespace atn
+ 
++// inferred: debug dump of the loaded .efp files (stripped by the linker: only its strings are in the pool)
++extern "C" const char* fn_EfpInfoList_unk() { return "EfpInfoList"; }
++
+ // NONMATCHING: 99.96% - only the offset of "ef_mr": 0xD in the pool of the whole file in the original (outside
+ // this split); the resource is read into a local before the stack arguments, as in the original
+ // note: the last integer argument is not used
