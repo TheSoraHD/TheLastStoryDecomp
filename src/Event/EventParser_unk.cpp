@@ -514,8 +514,9 @@ static int ParseACID_unk(unsigned int tag, int size, const char* data, ParserSta
     int id;
     memcpy(&id, data, 4);
     if (FindData_unk(seq->m164, id) == 0) {
-        seq->m164.Add_unk("", id);
-        sState_unk->m54 = &seq->m164[seq->m164.size() - 1];
+        DataList_unk<Actor>& list = seq->m164;
+        list.Add_unk("", id);
+        sState_unk->m54 = &list[list.size() - 1];
     } else {
         sState_unk->m54 = 0;
     }

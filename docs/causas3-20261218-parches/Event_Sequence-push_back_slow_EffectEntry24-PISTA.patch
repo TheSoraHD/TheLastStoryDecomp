@@ -1,0 +1,22 @@
+diff --git a/src/Event/Sequence.cpp b/src/Event/Sequence.cpp
+index e0dc7ff..d7cf1a2 100644
+--- a/src/Event/Sequence.cpp
++++ b/src/Event/Sequence.cpp
+@@ -126,6 +126,17 @@ template <>
+ inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsigned int newSize) {
+     __vec_sp_unk<boost::shared_ptr<Event::Cut> >::__destroy_back_unk(this->mData + this->mSize, this->mSize, newSize);
+ }
++template <>
++inline void __vec_split_unk<Event::EffectEntry24_unk>::__push_front_unk(Event::EffectEntry24_unk* first, Event::EffectEntry24_unk* last) {
++    Event::EffectEntry24_unk* p = mStart + this->mData;
++    while (first < last) {
++        --p;
++        --last;
++        new (p) Event::EffectEntry24_unk(*last);
++        mStart--;
++        this->mSize++;
++    }
++}
+ } // namespace std
+ 
+ namespace Event {
