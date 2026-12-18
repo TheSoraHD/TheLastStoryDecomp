@@ -219,9 +219,10 @@ FlamingArrowShot_unk* FlamingArrow::fn_8041762C() {
     return 0;
 }
 
-// NONMATCHING: 97.4% - stack layout of the temporaries (the original frame is 0x10 bytes larger) and
-// a few saved registers. As in the original, nothing is inlined in this function (the inline
-// budget is exhausted), so the Vector3 operators and the small helpers are called out of line.
+// As in the original, nothing is inlined in this function (the inline budget is exhausted), so the
+// Vector3 operators and the small helpers are called out of line. inferred: the normal, the up vector
+// and the rotation matrix of the spread are temporaries (stack slots below the named locals); the
+// position of the matrix through a pointer local (one induction variable less).
 void FlamingArrow::vf10() {
     if (vf60() == 0) {
         return;
@@ -238,14 +239,12 @@ void FlamingArrow::vf10() {
                 mArrows[i].mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
                 mArrows[i].mModel.SetMotionSpeed(0, 1.0f);
                 atn::Vector3 pos(result.m04);
-                atn::Vector3 normal = result.m28.ToRotation_unk();
-                atn::Vector3 rot(0.0f, normal.y, 0.0f);
+                atn::Vector3 rot(0.0f, result.m28.ToRotation_unk().y, 0.0f);
                 int kind = 1;
                 if (result.m38 != 0 && fn_801A03F4(result.m38) != 0) {
                     kind = 2;
                 } else {
-                    atn::Vector3 up(0.0f, 1.0f, 0.0f);
-                    if (fn_801A03E8(&result.m28, &up) > 0.8660254f) {
+                    if (fn_801A03E8(&result.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
                         kind = 0;
                     }
                 }
@@ -261,8 +260,9 @@ void FlamingArrow::vf10() {
             } else {
                 mArrows[i].mPos = to;
             }
+            atn::Vector3* pos = &mArrows[i].mPos;
             atn::Vector3 dir = mArrows[i].mVel.ToRotation_unk();
-            atn::Matrix3x4 mtx = fn_800F80A8(&mArrows[i].mPos);
+            atn::Matrix3x4 mtx = fn_800F80A8(pos);
             fn_800F80B8(mtx.m, &dir);
             fn_80316E38(&mArrows[i].mModel, mtx.m);
             mArrows[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
@@ -312,12 +312,11 @@ void FlamingArrow::vf10() {
         target = *(*list.At_unk(rand() % count))->fn_8013C38C();
     }
     atn::Vector3 offset(0.0f, 0.0f, mDesc->m40 * (rand() % 1001 / 1000.0f));
-    atn::Matrix3x4 rot = atn::Matrix3x4::fn_8013A13C(6.2831855f * (rand() % 1001 / 1000.0f));
-    offset.fn_80011410(rot);
+    offset.fn_80011410(atn::Matrix3x4::fn_8013A13C(6.2831855f * (rand() % 1001 / 1000.0f)));
     target += offset;
     atn::Vector3 dir;
     float speed = skill->m4C;
-    if (skill->m02 == 1) {
+    if ((int)skill->m02 == 1) {
         dir = target - mDesc->mPos;
         dir.y = 0.0f;
         float time = dir.Length_unk() / speed;

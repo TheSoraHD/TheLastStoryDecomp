@@ -1941,16 +1941,13 @@ struct QuarkCamera_unk {
     QuarkCamParam_unk mParam;
 };
 // inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+// inferred: as GameCamera::fn_8026610C (m04 = keep ? m08 : 0)
 inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
     t.m01 = t.m00;
     t.m00 = 1;
     t.mPos = pos;
     t.m24 = 0.0f;
-    if (flag) {
-        t.m04 = 1;
-    } else {
-        t.m04 = 0;
-    }
+    t.m04 = flag != 0 ? t.m08 : 0;
 }
 // inferred: the same field seen with its camera members (GameTask of this file keeps only the words it clears)
 struct QuarkField_unk {
@@ -1980,8 +1977,8 @@ inline float QuarkFinaleRate_unk(atn::Model* model) {
 
 // inferred: finale (state 17): turns to the leader, then turns into the third form (motion 0x1E1): grows from the
 // centre of the arena with the camera on its spine, shakes the camera and hides
-// NONMATCHING: 99% - registers (the leader/manager pair, the turn locals) and the flag of the look point: the
-// original folds it after the test (two `b`), ours keeps a zero in r29; 5 variants
+// NONMATCHING: 99.69% - registers of the leader/manager pair, of the turn locals and of the camera target; the
+// look point is GameCamera::fn_8026610C (m04 = keep ? m08 : 0); ~20 variants
 void EnemyQuarkSecond::fn_803412AC() {
     Fall_unk();
     QuarkField_unk* field = (QuarkField_unk*)lbl_8087F430; // inferred: view of GameTask::mCamera (m46C, m51C, m834, mShake, m910); kept, see docs/secuencial-20261119.md
@@ -2040,11 +2037,13 @@ void EnemyQuarkSecond::fn_803412AC() {
             param.m10 = 8.0f;
             field->m8A0 = this;
             cam->Set_unk(4, param);
-            GameCameraTarget_unk* look = &field->m97C;
-            SetLook_unk(*look, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")), false);
+            atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+            GameCameraTarget_unk* const& look = &field->m97C;
+            SetLook_unk(*look, spine, false);
         } else {
             field->m8A0 = this;
-            field->m97C.mPos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+            atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+            field->m97C.mPos = spine;
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {

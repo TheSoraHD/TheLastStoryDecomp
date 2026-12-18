@@ -661,7 +661,34 @@ s32 IOS_Ioctlv(s32 fd, s32 type, s32 inCount, s32 outCount,
     return ret;
 }
 
-// NONMATCHING: 95% - registers and subfic+add in the inlined queue (docs/auto-20261031c.md)
+// inferred: the send part of IOS_IoctlvReboot (the original loads req once, before
+// OSInitThreadQueue, and keeps it in a register: it is a parameter here)
+static inline s32 __ios_RebootSend_unk(IPCRequestEx* req) {
+    BOOL enabled;
+    s32 ret;
+
+    OSInitThreadQueue(&__relnchRpc->queue);
+    DCFlushRange(&req->base, sizeof(IPCRequest));
+
+    enabled = OSDisableInterrupts();
+    ret = __ipcQueueRequest(req);
+
+    if (ret != IPC_RESULT_OK) {
+        OSRestoreInterrupts(enabled);
+    } else {
+        if (__mailboxAck > 0) {
+            __ipcSendRequest();
+        }
+
+        OSSleepThread(&__relnchRpc->queue);
+        OSRestoreInterrupts(enabled);
+        ret = __relnchRpc->base.ret;
+    }
+    return ret;
+}
+
+// NONMATCHING: 97.6% - registers (ret/enabled) and subfic+add in the inlined queue tests
+// (docs/auto-20261031c.md, docs/causas3-20261218-qAT.md)
 s32 IOS_IoctlvReboot(s32 fd, s32 type, s32 inCount, s32 outCount,
                      IPCIOVector* vectors) {
     IPCRequestEx* req;
@@ -688,23 +715,7 @@ s32 IOS_IoctlvReboot(s32 fd, s32 type, s32 inCount, s32 outCount,
 
                 __relnchRpc = &__rpcBuf;
 
-                OSInitThreadQueue(&req->queue);
-                DCFlushRange(&req->base, sizeof(IPCRequest));
-
-                enabled = OSDisableInterrupts();
-                ret = __ipcQueueRequest(req);
-                
-                if (ret != IPC_RESULT_OK) {
-                    OSRestoreInterrupts(enabled);
-                } else {
-                    if (__mailboxAck > 0) {
-                        __ipcSendRequest();
-                    }
-
-                    OSSleepThread(&__relnchRpc->queue);
-                    OSRestoreInterrupts(enabled);
-                    ret = __relnchRpc->base.ret;
-                }
+                ret = __ios_RebootSend_unk(req);
             }
         }
 

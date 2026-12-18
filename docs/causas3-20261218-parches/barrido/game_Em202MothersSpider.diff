@@ -1,0 +1,12 @@
+--- a/src/game/Em202MothersSpider.cpp
++++ b/src/game/Em202MothersSpider.cpp
+@@ -552,8 +552,8 @@
+     PSVECNormalize(&d, &d);
+     atn::Vector3 r = d.ToRotationZ_unk();
+     r.z = 0.0f;
++    mRot = r;
+     m18F0 = 0;
+-    mRot = r;
+     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
+     atn::Vector3 off = d * 45.0f;
+     m18EC->mPos = mPos + off;

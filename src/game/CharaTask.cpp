@@ -2967,7 +2967,8 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mMotion.mTracks[0].m0C = 1.0f;
     if (len > 0.0f) {
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[9] : m484[10], 0.0f, 1, 0, 1, 0.1f);
+            int id = mFlag29 ? m484[9] : m484[10];
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
             int id = 0x1B8;
             if (mFlag29) {
@@ -2980,11 +2981,13 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
         }
     } else {
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 0.0f, 1, 0, 1, 0.1f);
+            int id = mFlag29 ? m484[5] : m484[6];
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
             mMotion.fn_80097C08(0, 0x1B9, 0.0f, 1, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 0.0f, 1, 0, 1, 0.1f);
+            int id = mFlag29 ? m484[7] : m484[8];
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         }
     }
     m580 = 0.0f;
@@ -4928,13 +4931,14 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     return result;
 }
 
-// NONMATCHING: 85% (objdiff 99.0%) - register allocation (weapon/loop counters), the
-// (m54C & 8) != 8 test (the original computes it as ((8 - x) | (x - 8)) >> 31), the arena test
-// (the original reloads lbl_8087F610), the "hdist" branch layout and the scheduling of a few
-// swprintf arguments; the string offsets also differ until the earlier functions are added.
+// NONMATCHING: objdiff 99.35% - register allocation (weapon/loop counters), the arena test
+// (the original reloads lbl_8087F610) and the scheduling of a few swprintf arguments.
 // Tried: bool/int/ternary forms of the tests, inline helpers, declaration orders.
+// inferred: bit 3 clear (name invented)
+static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
+
 void CharaTask::fn_80149A30() {
-    if (lbl_8087F0A8->mDrawChara != 0 && (m54C & 8) != 8 && !mFlagB9) {
+    if (lbl_8087F0A8->mDrawChara != 0 && NotFlag8_unk(m54C) && !mFlagB9) {
         float dist = LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
         if (m55C != 8) {
             mMotion.mAC = 1.0f;
@@ -4951,8 +4955,10 @@ void CharaTask::fn_80149A30() {
                     pos = mPos;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-                float hdist = 0.0f;
-                if (!(screen.z < 0.0f)) {
+                float hdist;
+                if (screen.z < 0.0f) {
+                    hdist = 0.0f;
+                } else {
                     hdist = GetLengthXZSq_unk(atn::RenderManager::instance_->mCamera.mPos - pos);
                 }
 
@@ -5047,7 +5053,7 @@ void CharaTask::fn_80149A30() {
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
-                for (unsigned int i = 0; i < 8; i++, p++) {
+                for (unsigned int i = 0; i < 8; p++, i++) {
                     chr::CharaEquip_unk* equip = *p;
                     if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
                         equip->m024.mFlags |= 0x400;
@@ -5067,7 +5073,7 @@ void CharaTask::fn_80149A30() {
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
-                for (unsigned int i = 0; i < 8; i++, p++) {
+                for (unsigned int i = 0; i < 8; p++, i++) {
                     chr::CharaEquip_unk* equip = *p;
                     if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
                         equip->m024.mFlags &= ~0x400;
@@ -5604,6 +5610,9 @@ inline void CharaTask::SetEmoteMtx_unk() {
 
 // inferred: the character recovers from a state (0x100 or 0x10000); the shared part (static so
 // that the sound name stays in the file pool)
+// inferred: flag accessors that keep the bit (names invented)
+static inline int LedgeBit_unk(const CharaTask* c) { return c->mFlag31; }
+static inline int Flag5Bit_unk(const CharaTask* c) { return c->mFlag5; }
 static inline void Recover_unk(CharaTask* chara) {
     if (chara->mType != 2) {
         chara->mF18 = chara->mF14;
@@ -5613,10 +5622,10 @@ static inline void Recover_unk(CharaTask* chara) {
         chara->mF14 = 1;
     }
     chara->mC58.fn_8011BEB8(0);
-    if (chara->IsOnLedge_unk()) {
+    if (LedgeBit_unk(chara)) {
         chara->ReleaseLedge_unk();
     }
-    if (chara->IsFlag5_unk()) {
+    if (Flag5Bit_unk(chara)) {
         chara->mFlag5 = 0;
     }
     chara->Unlink_unk();
@@ -7383,9 +7392,6 @@ bool CharaTask::fn_801533C8(int id, HitInfo_unk* hit) {
     return false;
 }
 
-// NONMATCHING: instructions and stack identical; only the saved registers differ (the original
-// keeps the ledge in r30 and this in r29, ours the other way round). Tried a free function, other
-// statement orders, the direction computed in place or through helpers.
 // inferred: grabs a ledge
 void CharaTask::fn_80153698(const GameSceneRoute_unk* ledge, int keep) {
     mFlag31 = 1;
@@ -7393,13 +7399,15 @@ void CharaTask::fn_80153698(const GameSceneRoute_unk* ledge, int keep) {
     mC14 = ledge->GetDir_unk();
     mFlag30 = ledge->mType != 0;
     mC20 = ledge->mFrom;
-    mC2C = ledge->mTo;
     mC44 = ledge->mFlags;
+    mC2C = ledge->mTo;
     mC40 = ledge->mType;
     mC38 = ledge->mFromIndex;
     mC3C = ledge->mToIndex;
     mFlag14 = 1;
-    Segment_unk seg(mC20, mC2C);
+    Segment_unk seg;
+    seg.mStart = mC20;
+    seg.mEnd = mC2C;
     atn::Vector3 pos;
     fn_80050A1C(&mPos, &seg, &pos);
     mPos = pos;
@@ -8245,9 +8253,12 @@ void CharaTask::fn_8015E7A0(const atn::Vector3& dir, int arg, int arg2) {
     }
 }
 
-// NONMATCHING: 96% - the first motion-end check keeps the frame in f30 instead of f31 (the second
-// copy matches); tried: one inline used twice, explicit code with locals in each block, at the top
-// of the function, swapped declarations, bool result variable, if/else forms.
+// inferred: the motion of track 0 is past its last frame (name invented)
+static inline bool FrameEnd_unk(atn::Model& model) {
+    float frame = model.mTracks[0].m08;
+    return frame >= model.fn_80097D7C(0);
+}
+
 int CharaTask::fn_8015EB2C() {
     if (m55C != 6) {
         return 1;
@@ -8259,8 +8270,7 @@ int CharaTask::fn_8015EB2C() {
             return 1;
         }
         if (mMotion.mTracks[0].m18 == 0) {
-            frame = mMotion.mTracks[0].m08;
-            return frame >= mMotion.fn_80097D7C(0);
+            return FrameEnd_unk(mMotion);
         }
         speed = mMotion.mTracks[0].m0C;
         frame = mMotion.mTracks[0].m08;
@@ -10080,8 +10090,8 @@ int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
     }
     atn::Vector3 from(*pos);
     atn::Vector3 to(*pos);
-    from.y += 5.0f;
     to.y += 5.0f;
+    from.y += 5.0f;
     to += dir * (3.0f + m620);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
@@ -11814,15 +11824,15 @@ inline float RandRate_unk() {
 }
 
 // inferred: `v` transformed by `m` (name invented)
-static inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 TransformVec_unk(const atn::Vector3& v, const Mtx m) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;
 }
 
-// NONMATCHING: ~90% (43/442 lines) - the original keeps each matrix address in r28 (this moves to r28
-// too) and adds the angle constant with the operands the other way round; tried an inline helper for
-// the whole point (worse stack layout), matrix pointer locals, other operand orders.
+// NONMATCHING: ~98.5% (12/442 lines) - the sum `angle + c` and the constant 1.3962634f take f3/f0 the
+// other way round; tried a local for the sum, a local for the constant, the product in an inline,
+// the whole angle in an inline, other operand orders.
 // inferred: four points around the character away from `dir` (out[3] is the position behind it)
 void CharaTask::vfCC(atn::Vector3* out, const atn::Vector3& vec) {
     Mtx m0;
@@ -11835,11 +11845,11 @@ void CharaTask::vfCC(atn::Vector3* out, const atn::Vector3& vec) {
     float angle = atn::WrapAngle_unk(3.1415927f + dir.ToRotation_unk().y);
     out[3] = mPos - dir;
     PSMTXRotRad(m0, 'y', angle + 2.6179938f - 1.3962634f * RandRate_unk());
-    out[0] = out[3] - dir * 30.0f + TransformVec_unk(m0, atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f));
+    out[0] = out[3] - dir * 30.0f + TransformVec_unk(atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f), m0);
     PSMTXRotRad(m1, 'y', angle + 0.6981317f - 1.3962634f * RandRate_unk());
-    out[1] = out[3] - dir * 30.0f + TransformVec_unk(m1, atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f));
+    out[1] = out[3] - dir * 30.0f + TransformVec_unk(atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f), m1);
     PSMTXRotRad(m2, 'y', angle - 1.2217305f - 1.3962634f * RandRate_unk());
-    out[2] = out[3] - dir * 30.0f + TransformVec_unk(m2, atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f));
+    out[2] = out[3] - dir * 30.0f + TransformVec_unk(atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f), m2);
 }
 
 atn::Vector3 CharaTask::vfD0(float angle) {

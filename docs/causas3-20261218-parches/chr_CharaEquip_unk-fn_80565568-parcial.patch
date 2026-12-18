@@ -1,0 +1,39 @@
+diff --git a/src/chr/CharaEquip_unk.cpp b/src/chr/CharaEquip_unk.cpp
+index 468c909..f84402e 100644
+--- a/src/chr/CharaEquip_unk.cpp
++++ b/src/chr/CharaEquip_unk.cpp
+@@ -374,11 +374,11 @@ void CharaEquip_unk::fn_80565428() {
+ // NONMATCHING: 97% - the original tests the character with bne+b and puts the temporary of the sum
+ // above the temporaries of the prefix on the stack (an inline helper for the prefix is not inlined)
+ void CharaEquip_unk::fn_80565568() {
+-    if (m000 == 0 && m430.get() != 0) {
+-        ::CharaTask* chara = m40C;
+-        if (chara == 0) {
+-            return;
+-        }
++    ::CharaTask* chara;
++    if (m000 != 0 || m430.get() == 0 || (chara = m40C) == 0) {
++        return;
++    }
++    {
+         atn::Model* model = chara->GetModel_unk();
+         std::string prefix(fn_8006B174(std::string(model->fn_8008B130())), 0, 6);
+         model->fn_80093EEC(1);
+@@ -391,7 +391,8 @@ void CharaEquip_unk::fn_80565568() {
+                     break;
+                 }
+             }
+-            model->fn_80093D98((prefix + m430->mBaseHides[i].mName.c_str()).c_str(), show);
++            std::string name = prefix + m430->mBaseHides[i].mName.c_str();
++            model->fn_80093D98(name.c_str(), show);
+         }
+         if (fn_80219558(m40C->m50) == 0) {
+             model->fn_8009373C("op_hane", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+@@ -402,7 +403,6 @@ void CharaEquip_unk::fn_80565568() {
+         }
+     }
+ }
+-
+ // inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
+ // (the linker drops the copy), as in atn/FileList.cpp
+ } // namespace chr

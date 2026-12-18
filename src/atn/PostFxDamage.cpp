@@ -40,14 +40,29 @@ inline void SetBlurMtx_unk(float m[3][4], float sx, float sy, float angle) {
     fn_800D5C84(m, 1.0f + sx, 1.0f + sy, sin(angle), c, 0.5f * sx, 0.5f * sy);
 }
 
-// NONMATCHING: 97.93% - stack slots/order of the K colors and registers of the TEV loop (~8 variants)
-// inferred: rotating/zooming blur pass: draws `src` five times with growing scale and rotation and copies
-// the result to `dst` (same TEV setup as fn_800A981C of atn/PostFxBloom.cpp)
 // inferred: sets the two konstant colors of the blur (the second one is copied before the first call)
 static inline void SetKColors_unk(GXColor k0, GXColor k1) {
     GXSetTevKColor(0, k0);
     GXSetTevKColor(1, k1);
 }
+// inferred: the K colors of the blur: weights 0-3 in the first one, weight 4 in the red of the second one
+// (each built in its helper: stack order of the original)
+static inline GXColor MakeK0_unk(const float* weights, float inv) {
+    GXColor k0 = {(unsigned char)(255.0f * weights[0] * inv), (unsigned char)(255.0f * weights[1] * inv),
+                  (unsigned char)(255.0f * weights[2] * inv), (unsigned char)(255.0f * weights[3] * inv)};
+    return k0;
+}
+static inline GXColor MakeK1_unk(const float* weights, float inv) {
+    GXColor k1 = {0, 0, 0, 0};
+    k1.r = (unsigned char)(255.0f * weights[4] * inv);
+    return k1;
+}
+// inferred: one more inline level over SetKColors_unk (order of the argument copies of the original)
+static inline void LoadKColors_unk(GXColor k0, GXColor k1) {
+    SetKColors_unk(k0, k1);
+}
+// inferred: rotating/zooming blur pass: draws `src` five times with growing scale and rotation and copies
+// the result to `dst` (same TEV setup as fn_800A981C of atn/PostFxBloom.cpp)
 extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
                             float angle, float length) {
     float defWeights[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
@@ -62,15 +77,12 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
         sum += weights[i];
     }
     float inv = 1.0f / sum;
-    GXColor k1 = {0, 0, 0, 0};
-    GXColor k0 = {(unsigned char)(255.0f * weights[0] * inv), (unsigned char)(255.0f * weights[1] * inv),
-                  (unsigned char)(255.0f * weights[2] * inv), (unsigned char)(255.0f * weights[3] * inv)};
-    k1.r = (unsigned char)(255.0f * weights[4] * inv);
+    GXColor k = MakeK0_unk(weights, inv);
+    GXColor k1 = MakeK1_unk(weights, inv);
     // inferred: the rounding error of the five weights goes to the first one
-    GXColor k = k0;
     int c0 = 255.0f * weights[0] * inv;
     k.r += (unsigned char)(-c0 * 5 + 255);
-    SetKColors_unk(k, k1);
+    LoadKColors_unk(k, k1);
     GXSetNumTevStages(5);
     GXSetNumChans(1);
     GXSetNumIndStages(0);
@@ -81,7 +93,8 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXSetTexCoordGen2(2, 1, 4, 0x24, 0, 0x7D);
     GXSetTexCoordGen2(3, 1, 4, 0x27, 0, 0x7D);
     GXSetTexCoordGen2(4, 1, 4, 0x2A, 0, 0x7D);
-    float sx = length * (1.0f / width);
+    float invw = 1.0f / width; // inferred: in a local (float registers of the original)
+    float sx = length * invw;
     float sy = length * (1.0f / height);
     atn::Matrix3x4 m0;
     m0.SetIdentity();

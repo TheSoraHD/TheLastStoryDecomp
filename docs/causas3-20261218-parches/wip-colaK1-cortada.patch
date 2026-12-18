@@ -1,0 +1,603 @@
+diff --git a/include/atn/Model_unk.h b/include/atn/Model_unk.h
+index 6961b97..0978285 100644
+--- a/include/atn/Model_unk.h
++++ b/include/atn/Model_unk.h
+@@ -123,12 +123,6 @@ struct ModelBase : public IRender {
+     void fn_80093158(ModelLod_unk* lod);         // inferred: sets up a loaded level
+     atn::Texture_unk* fn_80095B08(const std::string& name); // inferred: texture of a stage name (bound for the materials)
+ 
+-    // inferred: world matrix (the inherited m) and node matrices (sub-object at 0x08; its implicit
+-    // destructor frees the node matrices). Names invented.
+-    struct Mtx_unk : public Matrix3x4 {
+-        Mtx_unk() { SetIdentity(); }
+-        SimpleArray<Matrix3x4> mNodes;  // 0x30: inferred: node matrices
+-    };
+     // inferred: four values copied to the parts and equipment of a character (CharaTask::fn_80148B38)
+     struct Float4_unk {
+         Float4_unk() {}
+@@ -138,6 +132,22 @@ struct ModelBase : public IRender {
+         float m08;
+         float m0C;
+     };
++    // inferred: world matrix (the inherited m), node matrices, colour and level index (sub-object at 0x08; its
++    // implicit destructor frees the node matrices; fn_80091684 and fn_8008E818 read m38/m48 through
++    // GetMtx_unk). Names invented.
++    struct Mtx_unk : public Matrix3x4 {
++        Mtx_unk() {
++            SetIdentity();
++            m48 = 0;
++            m38.m00 = 1.0f;
++            m38.m04 = 1.0f;
++            m38.m08 = 1.0f;
++            m38.m0C = 1.0f;
++        }
++        SimpleArray<Matrix3x4> mNodes;  // 0x30: inferred: node matrices
++        Float4_unk m38;                 // 0x38 (ModelBase 0x40)
++        int m48; // inferred: level index (moved into m20C bits 15-8 while m55C is 8, CharaTask::fn_80145334)
++    };
+     // inferred: node edit (0x2C bytes; fn_80093F58/fn_80094778): the pose key of Event (same
+     // SimpleVector<Event::PoseKey_unk> as CharaFaceControl, read with fn_80089EE4 from "NODE_EDIT" lines).
+     // m00: node name hash, m04: flags (1 offset, 2 rotation, 4 scale), m08 offset, m14 rotation, m20 scale.
+@@ -156,9 +166,7 @@ struct ModelBase : public IRender {
+     inline Model* GetModel_unk();
+ 
+     unsigned int mFlags; // 0x04
+-    Mtx_unk mMtx;        // 0x08
+-    Float4_unk m40;
+-    int m50; // inferred: node index (moved into m20C bits 15-8 while m55C is 8, CharaTask::fn_80145334)
++    Mtx_unk mMtx;        // 0x08 (with the colour 0x40 and the level index 0x50)
+     float m54;       // inferred: largest scale axis
+     void* m58; // inferred: block of the memory manager (freed by fn_8008AA90)
+     int m5C;
+diff --git a/src/atn/EffectDesc_unk.cpp b/src/atn/EffectDesc_unk.cpp
+index e20480e..36c501a 100644
+--- a/src/atn/EffectDesc_unk.cpp
++++ b/src/atn/EffectDesc_unk.cpp
+@@ -302,10 +302,10 @@ extern "C" void fn_80234CD8() {
+                                    Mag_unk(atn::Vector3(item->mMtx.m[0][2], item->mMtx.m[1][2], item->mMtx.m[2][2])));
+                 model->m54 = EFFECT_MAX(scale.x, EFFECT_MAX(scale.y, scale.z));
+                 model->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
+-                model->m40.m00 = item->mColor.r;
+-                model->m40.m04 = item->mColor.g;
+-                model->m40.m08 = item->mColor.b;
+-                model->m40.m0C = item->mColor.a;
++                model->mMtx.m38.m00 = item->mColor.r;
++                model->mMtx.m38.m04 = item->mColor.g;
++                model->mMtx.m38.m08 = item->mColor.b;
++                model->mMtx.m38.m0C = item->mColor.a;
+                 unsigned int flags = item->mFlags;
+                 int blend;
+                 switch (flags & 0x1F00) {
+diff --git a/src/atn/Model.cpp b/src/atn/Model.cpp
+index 5c7e6f4..03eccef 100644
+--- a/src/atn/Model.cpp
++++ b/src/atn/Model.cpp
+@@ -238,10 +238,9 @@ void NewNodePoses_unk() {
+     }
+ }
+ 
+-// NONMATCHING: 98.6% - the original stores m50 before the four stores of m40 (bit fields in the init list fix the
+-// order of m20C and m210)
++// bit fields in the init list fix the order of m20C and m210
+ ModelBase::ModelBase(unsigned int flags)
+-    : mFlags(flags), m40(1.0f, 1.0f, 1.0f, 1.0f), m50(0), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
++    : mFlags(flags), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
+       m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), mCallback(),
+       m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
+       mFlag4_unk(0), mFlag3_unk(0), mFlag2_unk(0), mFlag1_unk(0), m20C_0(0) {
+@@ -917,7 +916,7 @@ void ModelBase::vf18(RenderManager* view) {
+     if (m20C_31_24 == 8) {
+         fn_8008D78C(view);
+         if (mFlag6_unk) {
+-            fn_80091684(view->mCamera.mView.m, mLods[m50].m10.mData);
++            fn_80091684(view->mCamera.mView.m, mLods[mMtx.m48].m10.mData);
+         }
+         if (m20C_0) {
+             fn_80095CD0();
+@@ -1042,12 +1041,12 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
+ // NONMATCHING: 92.3% - scheduling of the inlined sphere (fn_80094F98)
+ void ModelBase::vf10(RenderManager* view) {
+     if (m20C_31_24 == 8 && mFlag6_unk) {
+-        int lod = m50;
++        int lod = mMtx.m48;
+         Sphere sphere = GetModel_unk()->fn_80094F98();
+         if (view->GetPass_unk() == 3 || view->GetPass_unk() == 4) {
+-            m50 += lbl_8087EFA8->m178;
+-            if (m50 >= m20C_23_16) {
+-                m50 = m20C_23_16 - 1;
++            mMtx.m48 += lbl_8087EFA8->m178;
++            if (mMtx.m48 >= m20C_23_16) {
++                mMtx.m48 = m20C_23_16 - 1;
+             }
+         }
+         Matrix3x4 mtx = view->mCamera.mView;
+@@ -1064,12 +1063,12 @@ void ModelBase::vf10(RenderManager* view) {
+             fn_80091A90(mtx.m);
+         }
+         fn_8008E818(view);
+-        const int* remap = mLods[m50].m10.mData;
++        const int* remap = mLods[mMtx.m48].m10.mData;
+         if (view->GetPass_unk() == 10) {
+             CalcMatrixStack(0, ModelNodeCallback_unk());
+             fn_80091684(view->mCamera.mView.m, remap);
+         }
+-        m50 = lod;
++        mMtx.m48 = lod;
+     }
+ }
+ } // namespace atn
+@@ -1115,7 +1114,7 @@ static inline void SetDrawNodes_unk(DrawEntry_unk& entry, short* nodes, unsigned
+ namespace atn {
+ void ModelBase::fn_8008E818(RenderManager* view) {
+     ModelBase::Mtx_unk* mtx = GetMtx_unk();
+-    ModelLod_unk* lod = &mLods[m50];
++    ModelLod_unk* lod = &mLods[mMtx.m48];
+     if (mFlag5_unk && mFlag4_unk && fn_8008B964()->GetPass_unk() == 3) {
+         lod = &m1C4;
+     }
+@@ -1130,21 +1129,21 @@ void ModelBase::fn_8008E818(RenderManager* view) {
+             ToGXColor_unk(m14C, m150, m154, m158);
+     }
+     MaterialSet_unk* mats = &m104;
+-    SimpleArray<int>* matRemap = &m104.m08[m50];
++    SimpleArray<int>* matRemap = &m104.m08[mMtx.m48];
+     if (m138 != 0) {
+         mats = m138;
+-        matRemap = &m138->m08[m50];
++        matRemap = &m138->m08[mMtx.m48];
+     }
+     if (view->GetPass_unk() == 5) {
+         mats = m160;
+-        matRemap = &m160->m08[m50];
++        matRemap = &m160->m08[mMtx.m48];
+     } else if (view->GetPass_unk() == 10) {
+         mats = m15C;
+-        matRemap = &m15C->m08[m50];
++        matRemap = &m15C->m08[mMtx.m48];
+     }
+     Sphere sphere = GetModel_unk()->fn_80094F98();
+     DrawCallback_unk cb = mCallback;
+-    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&m40,
++    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mMtx.m38,
+                         (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
+                         m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
+                         (int)m208.get(), &cb);
+@@ -1196,7 +1195,7 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
+ // registers of the inlined fn_8008F5F8
+ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
+     using namespace atn;
+-    ModelLod_unk* lod = &this->mLods[this->m50];
++    ModelLod_unk* lod = &this->mLods[this->mMtx.m48];
+     while (node != 0) {
+         bool mesh = node->m2C != 0;
+         bool visible = node->m70 != 0 && mesh;
+@@ -1239,7 +1238,7 @@ static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3&
+ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
+     ModelLod_unk* lod;
+     Sphere sphere;
+-    lod = &mLods[m50];
++    lod = &mLods[mMtx.m48];
+     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
+         sphere = ShadowSphere_unk(this);
+     } else {
+@@ -1273,8 +1272,8 @@ void ModelBase::vf1C() {
+ // NONMATCHING: 97.9% - registers (the original keeps &mMtx in r29 and this in r30)
+ void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_unk callback) {
+     Mtx_unk* mtx = GetMtx_unk();
+-    const int* remap = mLods[m50].m10.mData;
+-    Res_unk* data = (Res_unk*)mLods[m50].m08;
++    const int* remap = mLods[mMtx.m48].m10.mData;
++    Res_unk* data = (Res_unk*)mLods[mMtx.m48].m08;
+     if (data == 0) {
+         return;
+     }
+@@ -1308,8 +1307,8 @@ namespace atn {
+ void ModelBase::fn_8009076C(const Mtx m) {
+     Mtx_unk* mtx = &mMtx;
+     Res_unk* data;
+-    const int* remap = mLods[m50].m10.mData;
+-    data = (Res_unk*)mLods[m50].m08;
++    const int* remap = mLods[mMtx.m48].m10.mData;
++    data = (Res_unk*)mLods[mMtx.m48].m08;
+     Mtx t;
+     PSMTXConcat(mtx->m, m, t);
+     if (remap != 0) {
+@@ -1454,13 +1453,11 @@ inline bool SameMtx_unk(const Mtx a, const Mtx b) {
+ 
+ // inferred: skin matrices of the model for the world matrix m; the node matrices are multiplied in the
+ // locked cache when they fit in it (0x1800 bytes = 0x80 nodes)
+-// NONMATCHING: 97.5% - the original reads m50 through the pointer returned by GetMtx_unk (0x48 from the
+-// block at 0x08): the matrix block probably extends to m5C
+ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
+     Mtx_unk* mtx = GetMtx_unk();
+     m60 = *(const Matrix3x4*)m;
+-    m5C = m50;
+-    ModelLod_unk* lod = &mLods[m50];
++    m5C = mtx->m48;
++    ModelLod_unk* lod = &mLods[mtx->m48];
+     if (mFlag4_unk && mFlag5_unk && fn_8008B964()->GetPass_unk() == 3) {
+         m5C = -1;
+         lod = &m1C4;
+@@ -1540,8 +1537,8 @@ void ModelBase::fn_80091A90(const Mtx m) {
+         fn_80091684(m, m1C4.m10.mData);
+         return;
+     }
+-    if (m5C != m50) {
+-        fn_80091684(m, mLods[m50].m10.mData);
++    if (m5C != mMtx.m48) {
++        fn_80091684(m, mLods[mMtx.m48].m10.mData);
+         return;
+     }
+     if (SameMtx_unk(m60.m, m)) {
+@@ -1894,22 +1891,22 @@ void Model::fn_80092A4C() {
+     const Camera& camera = RenderManager::instance_->mCamera;
+     Vector3 d = sphere.mCenter - camera.mPos;
+     float dist = PSVECMag(&d) - sphere.mRadius;
+-    m20C_15_8 = m50;
++    m20C_15_8 = mMtx.m48;
+     float min = 0.0f;
+     min = min > dist ? min : dist;
+     float t0 = tan(1.0471976f); // inferred: 60 degrees
+     float t1 = tan(camera.GetFovy_unk());
+-    m50 = m20C_23_16 - 1;
++    mMtx.m48 = m20C_23_16 - 1;
+     float limit = min * (t1 / t0);
+-    while (m50 != 0) {
+-        float lod = mLods[m50].m0C;
++    while (mMtx.m48 != 0) {
++        float lod = mLods[mMtx.m48].m0C;
+         if ((float)__fabs(lod) < 1.1920929e-07f) {
+-            lod = lbl_8087EFA8->m20C[m50 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
++            lod = lbl_8087EFA8->m20C[mMtx.m48 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
+         }
+         if (lod <= limit) {
+             break;
+         }
+-        m50--;
++        mMtx.m48--;
+     }
+ }
+ 
+@@ -2701,8 +2698,8 @@ int Model::fn_80097E80(int advance) {
+         const int* remap;
+         float speed = lbl_8087EFA8->m3A4;
+         float dt = m350 * speed;
+-        res = (Res_unk*)mLods[m50].m08;
+-        remap = mLods[m50].m10.GetData_unk();
++        res = (Res_unk*)mLods[mMtx.m48].m08;
++        remap = mLods[mMtx.m48].m10.GetData_unk();
+         MotionPose_unk* pose = &sNodePoses[0x300];
+         int i;
+         for (i = 0; i < m34C; i++) {
+@@ -2985,8 +2982,8 @@ void Model::fn_80098DD8(int advance) {
+     if (t->m04 == 0 && t->m24 == 0) {
+         return;
+     }
+-    res = (Res_unk*)mLods[m50].m08;
+-    remap = RemapOf_unk(mLods[m50]);
++    res = (Res_unk*)mLods[mMtx.m48].m08;
++    remap = RemapOf_unk(mLods[mMtx.m48]);
+     motion = (t->m04 != 0) ? t->m04 : t->m24;
+     float speed = lbl_8087EFA8->m3A4;
+     float dt = m350 * speed;
+@@ -3011,7 +3008,7 @@ void Model::fn_80098DD8(int advance) {
+     if (fading) {
+         t->m04 = t->m24;
+     }
+-    int node = FindNode_unk(this, fn_800DC6B4("spine"), m50);
++    int node = FindNode_unk(this, fn_800DC6B4("spine"), mMtx.m48);
+     fn_80098C90(node, 0, Abs_unk(t->m10 - 1.0f) < 1.1920929e-7f, res, t, remap);
+     if (fading) {
+         t->m04 = 0;
+@@ -3051,8 +3048,8 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
+ namespace atn {
+ void Model::fn_800991D0(int advance) {
+     const int* remap;
+-    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[m50].m08;
+-    remap = mLods[m50].m10.mData;
++    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[mMtx.m48].m08;
++    remap = mLods[mMtx.m48].m10.mData;
+     MotionPose_unk pose;
+     MotionPose_unk prev;
+     float speed = lbl_8087EFA8->m3A4;
+diff --git a/src/atn/ModelInstance.cpp b/src/atn/ModelInstance.cpp
+index 2db6e90..3ddc0d8 100644
+--- a/src/atn/ModelInstance.cpp
++++ b/src/atn/ModelInstance.cpp
+@@ -204,10 +204,10 @@ inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera
+         static_cast<Matrix3x4&>(model->mMtx) = mMtx;
+         model->mCallback = ModelCallback_unk((void (*)(void*, void*))fn_8009F444, (void (*)(void*, void*))fn_8009F448,
+                                             this, model);
+-        model->m50 = mLod;
++        model->mMtx.m48 = mLod;
+         int count = model->m20C_23_16;
+-        if (model->m50 >= count) {
+-            model->m50 = count - 1;
++        if (model->mMtx.m48 >= count) {
++            model->mMtx.m48 = count - 1;
+         }
+         if (model == &mData->mModel) {
+             SetupLens_unk(model);
+@@ -320,7 +320,7 @@ void ModelInstance::fn_8009F4AC(ModelBase* model) {
+         }
+         nodes[i] = *src;
+     }
+-    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->m50].m10.mData);
++    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->mMtx.m48].m10.mData);
+     if (model == &mData->mModel && m7C != 0) {
+         model->GetModel_unk()->fn_800954DC(m7C, m74, m70);
+     }
+diff --git a/src/game/CharaTask.cpp b/src/game/CharaTask.cpp
+index 7dac54b..c78cd72 100644
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -3972,9 +3972,9 @@ void CharaTask::fn_80145334() {
+         mMotion.mTracks[0].m10 = 1.0f;
+     }
+     if ((mStatus.m0C & 0x100) == 0x100) {
+-        __SetFloat4_unk(mMotion.m40, 0.1f, 0.1f, 0.1f, 1.0f);
++        __SetFloat4_unk(mMotion.mMtx.m38, 0.1f, 0.1f, 0.1f, 1.0f);
+     } else {
+-        __SetFloat4_unk(mMotion.m40, 1.0f, 1.0f, 1.0f, 1.0f);
++        __SetFloat4_unk(mMotion.mMtx.m38, 1.0f, 1.0f, 1.0f, 1.0f);
+     }
+     m1154.fn_8007A7BC(&mMotion);
+     if (mF50 != 0) {
+@@ -4025,14 +4025,14 @@ void CharaTask::fn_80145334() {
+     atn::Matrix3x4 inv(prev);
+     PSMTXInverse(inv.m, inv.m);
+     fn_80144710();
+-    int oldNode = mMotion.m50;
++    int oldNode = mMotion.mMtx.m48;
+     if (m55C == 8) {
+-        mMotion.m20C_15_8 = mMotion.m50;
+-        mMotion.m50 = 0;
++        mMotion.m20C_15_8 = mMotion.mMtx.m48;
++        mMotion.mMtx.m48 = 0;
+     } else {
+         mMotion.fn_80092A4C();
+     }
+-    bool moved = oldNode != mMotion.m50;
++    bool moved = oldNode != mMotion.mMtx.m48;
+     if (!moved && __LengthSq_unk(prev.GetTrans_unk() - mPos) > 400.0f) {
+         moved = true;
+     }
+@@ -4583,10 +4583,10 @@ void CharaTask::fn_80148B38(float distSq) {
+             }
+             m648->m224 = mMotion.GetNodeMtx_unk(name);
+         }
+-        m648->mModel.m40 = mMotion.m40;
++        m648->mModel.mMtx.m38 = mMotion.mMtx.m38;
+         m648->vf10();
+         if (m64C != 0) {
+-            m64C->mModel.m40 = mMotion.m40;
++            m64C->mModel.mMtx.m38 = mMotion.mMtx.m38;
+             m64C->vf10();
+         }
+     }
+diff --git a/src/game/CostumeEditChara.cpp b/src/game/CostumeEditChara.cpp
+index 23300b8..d8466c3 100644
+--- a/src/game/CostumeEditChara.cpp
++++ b/src/game/CostumeEditChara.cpp
+@@ -160,8 +160,8 @@ void CostumeEditChara::vf10() {
+         __MtxCopy(chara->mMotion.mMtx.m, mMtx.m);
+         chara->mMotion.m54 = __MaxScaleT_unk(mMtx);
+         atn::Model* motion = &mChara->mMotion;
+-        motion->m20C_15_8 = motion->m50;
+-        motion->m50 = 0;
++        motion->m20C_15_8 = motion->mMtx.m48;
++        motion->mMtx.m48 = 0;
+         mChara->mMotion.fn_80097E80(1);
+         mChara->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+         mChara->fn_80148B38(PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mMtx.GetTrans_unk())));
+@@ -219,7 +219,7 @@ void CostumeEditChara::vf14() {
+             color.m04 = 1.0f;
+             color.m08 = 1.0f;
+             color.m0C = 1.0f;
+-            mChara->mMotion.m40 = color;
++            mChara->mMotion.mMtx.m38 = color;
+             mChara->mMotion.fn_8008CD60();
+             chr::CharaEquip_unk** equips = mChara->m680;
+             for (unsigned int i = 0; i < 8; i++) {
+diff --git a/src/game/Em305Vampire.cpp b/src/game/Em305Vampire.cpp
+index c479754..3cc3e58 100644
+--- a/src/game/Em305Vampire.cpp
++++ b/src/game/Em305Vampire.cpp
+@@ -325,7 +325,7 @@ void Em305Vampire::vf10() {
+ 
+ void Em305Vampire::vf14() {
+     if (m1528 != 0) {
+-        mMotion.m40 = m15C4;
++        mMotion.mMtx.m38 = m15C4;
+         mMotion.fn_8009373C("op_02_cloud", 0);
+     } else {
+         atn::Model::Float4_unk white;
+@@ -333,7 +333,7 @@ void Em305Vampire::vf14() {
+         white.m04 = 1.0f;
+         white.m08 = 1.0f;
+         white.m0C = 1.0f;
+-        mMotion.m40 = white;
++        mMotion.mMtx.m38 = white;
+         mMotion.fn_8009373C("op_02_cloud", 1);
+     }
+     fn_80149A30();
+diff --git a/src/game/Em305VampireMp.cpp b/src/game/Em305VampireMp.cpp
+index 640b450..3a79ccf 100644
+--- a/src/game/Em305VampireMp.cpp
++++ b/src/game/Em305VampireMp.cpp
+@@ -336,7 +336,7 @@ void Em305VampireMp::vf100(int state) {
+ 
+ void Em305VampireMp::vf14() {
+     if (m1528 != 0) {
+-        mMotion.m40 = m15C4;
++        mMotion.mMtx.m38 = m15C4;
+         mMotion.fn_8009373C("op_02_cloud", 0);
+     } else {
+         ColorF_unk red;
+@@ -345,7 +345,7 @@ void Em305VampireMp::vf14() {
+         white.m04 = 1.0f;
+         white.m08 = 1.0f;
+         white.m0C = 1.0f;
+-        mMotion.m40 = white;
++        mMotion.mMtx.m38 = white;
+         mMotion.fn_8009373C("op_02_cloud", 1);
+         if (HpRatio_unk(&mStatus) < 0.5f) {
+             red.r = 1.0f;
+diff --git a/src/game/Em316LaserSphere.cpp b/src/game/Em316LaserSphere.cpp
+index c8b7780..94c4377 100644
+--- a/src/game/Em316LaserSphere.cpp
++++ b/src/game/Em316LaserSphere.cpp
+@@ -266,7 +266,7 @@ int Em316LaserSphere::vf0C() {
+             color.m04 = 1.0f;
+             color.m08 = 1.0f;
+             color.m0C = a;
+-            model->m40 = color;
++            model->mMtx.m38 = color;
+             m1648[i].mFlags |= 0x10;
+         }
+         return 1;
+diff --git a/src/game/LastCocoonEgg.cpp b/src/game/LastCocoonEgg.cpp
+index 68a68c6..2b7ef6b 100644
+--- a/src/game/LastCocoonEgg.cpp
++++ b/src/game/LastCocoonEgg.cpp
+@@ -603,8 +603,8 @@ void LastCocoonEgg::fn_80454D4C() {
+         const atn::Matrix3x4& mtx = m18BC;
+         __MtxCopy(m14EC.mMtx.m, mtx.m);
+         m14EC.m54 = EggMaxScale_unk(mtx);
+-        m14EC.m20C_15_8 = m14EC.m50;
+-        m14EC.m50 = 0;
++        m14EC.m20C_15_8 = m14EC.mMtx.m48;
++        m14EC.mMtx.m48 = 0;
+         m14EC.fn_80097E80(1);
+         m14EC.CalcMatrixStack(atn::ModelNodeCallback_unk());
+     }
+@@ -669,8 +669,8 @@ void LastCocoonEgg::fn_80454F08() {
+         }
+     }
+     fn_80144710();
+-    mMotion.m20C_15_8 = mMotion.m50;
+-    mMotion.m50 = 0;
++    mMotion.m20C_15_8 = mMotion.mMtx.m48;
++    mMotion.mMtx.m48 = 0;
+     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+ }
+ 
+diff --git a/src/game/MapTask.cpp b/src/game/MapTask.cpp
+index d2c1e87..2698943 100644
+--- a/src/game/MapTask.cpp
++++ b/src/game/MapTask.cpp
+@@ -434,10 +434,10 @@ void MapTask::vf10() {
+                 MapPartsModel* model = (MapPartsModel*)fn_804A0BCC(0, area->mMatColors[j].mHash);
+                 if (model != 0) {
+                     atn::Color& color = area->mMatColors[j].mColor;
+-                    model->mModel.m40.m00 = color.r;
+-                    model->mModel.m40.m04 = color.g;
+-                    model->mModel.m40.m08 = color.b;
+-                    model->mModel.m40.m0C = color.a;
++                    model->mModel.mMtx.m38.m00 = color.r;
++                    model->mModel.mMtx.m38.m04 = color.g;
++                    model->mModel.mMtx.m38.m08 = color.b;
++                    model->mModel.mMtx.m38.m0C = color.a;
+                 }
+             }
+         }
+diff --git a/src/game/ReplayBuffer.cpp b/src/game/ReplayBuffer.cpp
+index 54ee4d9..949f845 100644
+--- a/src/game/ReplayBuffer.cpp
++++ b/src/game/ReplayBuffer.cpp
+@@ -242,7 +242,7 @@ void ReplayRecorder_unk::fn_8056B558(CharaTask* chara, const atn::Matrix3x4& inv
+         atn::Model* model = &chara->mMotion;
+         ReplayChara_unk* entry = &mCharas[m460];
+         entry->mChara = chara;
+-        entry->mNode = model->m50;
++        entry->mNode = model->mMtx.m48;
+         entry->mMotion = chara->m674;
+         entry->m06 = model->m34C;
+         Mtx mtx;
+@@ -297,8 +297,8 @@ static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
+ static inline void RestoreChara_unk(ReplayChara_unk* entry, Mtx leader) {
+     atn::Model* model = entry->mChara->GetModel_unk();
+     int node = entry->mNode;
+-    model->m20C_15_8 = model->m50;
+-    model->m50 = node;
++    model->m20C_15_8 = model->mMtx.m48;
++    model->mMtx.m48 = node;
+     model->m34C = entry->m06;
+     Mtx world;
+     Mtx mtx;
+@@ -416,7 +416,7 @@ void fn_8056CB20(ReplayFrame_unk* frame, CharaTask* chara, const atn::Matrix3x4&
+         atn::Model* model = &chara->mMotion;
+         ReplayChara_unk* entry = &frame->mCharas[frame->mNumCharas];
+         entry->mChara = chara;
+-        entry->mNode = model->m50;
++        entry->mNode = model->mMtx.m48;
+         entry->mMotion = chara->m674;
+         entry->m06 = model->m34C;
+         Mtx mtx;
+@@ -658,8 +658,8 @@ void ReplayBuffer::fn_8056DACC(int frame) {
+             ReplayChara_unk* entry = &cur->mCharas[i];
+             atn::Model* model = &entry->mChara->mMotion;
+             int node = entry->mNode;
+-            model->m20C_15_8 = model->m50;
+-            model->m50 = node;
++            model->m20C_15_8 = model->mMtx.m48;
++            model->mMtx.m48 = node;
+             model->m34C = entry->m06;
+             Mtx mtx;
+             for (unsigned int j = 0; j < 12; j++) {
+@@ -769,8 +769,8 @@ void ReplayBuffer::fn_8056DACC(int frame) {
+             }
+         }
+         int node = entry->mNode;
+-        model->m20C_15_8 = model->m50;
+-        model->m50 = node;
++        model->m20C_15_8 = model->mMtx.m48;
++        model->mMtx.m48 = node;
+         model->m34C = entry->m06;
+         fn_8056A9E4(model, entry->mTracks, 4, world, &blend, entry, angle);
+         atn::Vector3 pos(model->mMtx.m[0][3], model->mMtx.m[1][3], model->mMtx.m[2][3]);
+diff --git a/src/gmk/FlamingArrow.cpp b/src/gmk/FlamingArrow.cpp
+index 98c61b2..49441a6 100644
+--- a/src/gmk/FlamingArrow.cpp
++++ b/src/gmk/FlamingArrow.cpp
+@@ -47,10 +47,10 @@ extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
+ 
+ // inferred: atn::Model accessors of the color at 0x40 (weak copies; names keep the addresses)
+ inline atn::Color* fn_80417F14(atn::Model* model) {
+-    return (atn::Color*)&model->m40;
++    return (atn::Color*)&model->mMtx.m38;
+ }
+ inline void fn_80417F1C(atn::Model* model, const atn::Color* color) {
+-    *(atn::Color*)&model->m40 = *color;
++    *(atn::Color*)&model->mMtx.m38 = *color;
+ }
+ // inferred: next character of the player/enemy lists (0x14AC)
+ // inferred: names invented
+diff --git a/src/gmk/ReinforcePoint.cpp b/src/gmk/ReinforcePoint.cpp
+index a45cbb2..b8619c2 100644
+--- a/src/gmk/ReinforcePoint.cpp
++++ b/src/gmk/ReinforcePoint.cpp
+@@ -150,7 +150,7 @@ void ReinforcePoint::vf10() {
+     int changed = 0;
+     mDown = 0;
+     mChara->mFlag15 = 0;
+-    mChara->mMotion.m40 = Float4Init_unk(1.0f);
++    mChara->mMotion.mMtx.m38 = Float4Init_unk(1.0f);
+     if (m54 == 3) {
+         if (!HasCharaFlag_unk(mChara, 0x10000000)) {
+             changed = 1;
+diff --git a/src/gmk/SwingObject.cpp b/src/gmk/SwingObject.cpp
+index 869ac55..7156db0 100644
+--- a/src/gmk/SwingObject.cpp
++++ b/src/gmk/SwingObject.cpp
+@@ -254,8 +254,8 @@ inline MtxPtr AxisMtx_unk(atn::Matrix3x4& r, int axis, float angle) {
+ }
+ // inferred: level of detail of a model, keeping the previous one (name invented)
+ static inline void SetLod_unk(atn::ModelBase& model, int lod) {
+-    model.m20C_15_8 = model.m50;
+-    model.m50 = lod;
++    model.m20C_15_8 = model.mMtx.m48;
++    model.mMtx.m48 = lod;
+ }
+ // inferred: previous level of detail of a model (name invented)
+ static inline int PrevLod_unk(const atn::ModelBase& model) {

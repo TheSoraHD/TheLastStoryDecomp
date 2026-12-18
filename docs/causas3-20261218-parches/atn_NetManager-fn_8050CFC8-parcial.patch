@@ -1,0 +1,65 @@
+diff --git a/src/atn/NetManager.cpp b/src/atn/NetManager.cpp
+index b12661d..4595623 100644
+--- a/src/atn/NetManager.cpp
++++ b/src/atn/NetManager.cpp
+@@ -1548,7 +1548,7 @@ inline int Manager::Match_unk() {
+ inline int Manager::IsJoined_unk() {
+     int joined = 0;
+     if (mFlags.mB6 == 1 && mFlags.mB7 == 1) {
+-        joined = 1;
++        joined++;
+     }
+     return joined;
+ }
+@@ -1556,9 +1556,12 @@ inline int Manager::IsJoined_unk() {
+ // 0x8050CFC8: inferred: main function of the worker thread
+ // NONMATCHING: 98.47% - command 5 reloads lbl_8087F628 for m260 in the original (here it reuses mgr),
+ // and commands 8/default reuse mgr + 0x10000 from the switch (r4) instead of recomputing it
++static inline Manager* NetMgr_unk() { return lbl_8087F628; }
++static inline NetThread_unk& ThreadOf_unk(Manager* m) { return m->mThread; }
+ void* fn_8050CFC8(void* arg) {
+     while (true) {
+         Manager* mgr = lbl_8087F628;
++        NetThread_unk& th = ThreadOf_unk(mgr);
+         int done = 0;
+         switch (mgr->mThread.mCmd) {
+         case 1:
+@@ -1609,13 +1612,13 @@ void* fn_8050CFC8(void* arg) {
+             lbl_8087F628->mThread.mCmd = 8;
+             break;
+         }
+-        case 8:
+-            if (mgr->mThread.m330 == 1) {
+-                mgr->mThread.m330 = 0;
++        case 8: {
++            if (th.m330 == 1) {
++                th.m330 = 0;
+                 lbl_8087F628->mThread.mCmd = 11;
+             } else {
+                 if (mgr->IsJoined_unk() == 1) {
+-                    mgr->mThread.mCmd = 11;
++                    th.mCmd = 11;
+                 } else {
+                     mgr->mC0 = 1;
+                     fn_806AFAA0();
+@@ -1625,16 +1628,18 @@ void* fn_8050CFC8(void* arg) {
+             }
+             done = 1;
+             break;
++        }
+         case 12:
+             goto exit;
+-        default:
+-            mgr->mThread.m330 = 0;
++        default: {
++            th.m330 = 0;
+             lbl_8087F628->mThread.mRunning = 1;
+             OSSleepThread(&lbl_8087F628->mThread.mQueue);
+             done = 1;
+             lbl_8087F628->mThread.mRunning = 0;
+             break;
+         }
++        }
+         if (done == 0) {
+             OSSleepTicks(OSMillisecondsToTicks_unk((long long)100));
+         }

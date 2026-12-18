@@ -1,0 +1,19 @@
+--- a/src/Event/Path.cpp
++++ b/src/Event/Path.cpp
+@@ -344,6 +344,7 @@
+ // near start, start, blur height, near end, blur width as the original loads them)
+ void EventCamera_unk::fn_801144A8() {
+     if (lbl_8087EFA8 && m420) {
++        float farClip;
+         float t;
+         if (m43C > 0) {
+             t = 1.0f / m43C--;
+@@ -357,7 +358,7 @@
+         float f = t * (m434 - gs->mDof.mBlurHeight) + gs->mDof.mBlurHeight;
+         float d = t * (m430 - gs->mDof.mNearEnd) + gs->mDof.mNearEnd;
+         float e = t * (m438 - gs->mDof.mBlurWidth) + gs->mDof.mBlurWidth;
+-        float farClip = mFar;
++        farClip = mFar;
+         float nearClip = mNear;
+         if (farClip <= d) {
+             d = farClip;

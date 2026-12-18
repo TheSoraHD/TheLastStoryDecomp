@@ -1,0 +1,18 @@
+--- a/src/atn/Font_unk.cpp
++++ b/src/atn/Font_unk.cpp
+@@ -621,13 +621,12 @@
+             break;
+         }
+         unsigned short uni = *(const unsigned short*)((const char*)data + i + 2);
+-        int hi = (sjis >> 8) & 0xFF;
+-        int lo = sjis & 0xFF;
++        int const& hi = (sjis >> 8) & 0xFF;
+         int uhi = (uni >> 8) & 0xFF;
+         int ulo = uni & 0xFF;
+         this->m13260[uhi][ulo] = sjis;
+         if (hi >= 0x80) {
+-            this->m3260[(unsigned short)(hi - 0x80)][lo] = uni;
++            this->m3260[(unsigned short)(hi - 0x80)][(sjis & 0xFF)] = uni;
+         }
+     }
+     return 1;

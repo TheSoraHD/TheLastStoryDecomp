@@ -91,6 +91,12 @@ struct TutorialPopupLine_unk {
     int mType;              // 0x0C
 };
 
+// inferred: the four lines of a popup as one object (the constructor loop of the original builds them
+// through a member object: 0x805BC73C); name invented
+struct TutorialPopupLines_unk {
+    TutorialPopupLine_unk m[4];
+};
+
 // inferred from __vt__13TutorialPopup (0x80797974): popup of the field tutorials
 class TutorialPopup : public atn::Task {
 public:
@@ -109,7 +115,7 @@ public:
     int mState;              // 0x58
     atn::LH_Binary mFile;    // 0x5C
     int mLoading;            // 0x64
-    TutorialPopupLine_unk mLines[4]; // 0x68
+    TutorialPopupLines_unk mLines; // 0x68
     unsigned int mLine;      // 0xA8
     float mSpeed;            // 0xAC
     atn::D2A_Task* mShadow;  // 0xB0: inferred: "tips_shd.d2a"

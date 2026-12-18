@@ -1,0 +1,110 @@
+diff --git a/include/std/string.h b/include/std/string.h
+index 2d80c0d..f851ffc 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -275,7 +275,6 @@ public:
+     // (n2 itself is passed by address to __min), the first __min takes the size first, and the
+     // tail returns directly
+     int compare(size_type pos1, size_type n1, const T* s, size_type n2) const {
+-        size_type len = n2;
+         const T* p;
+         size_type sz;
+         if (!is_long()) {
+@@ -291,9 +290,9 @@ public:
+         size_type rlen = __min(sz - pos1, n1);
+         int r = memcmp(p + pos1, s, __min(rlen, n2) * sizeof(T));
+         if (r == 0) {
+-            if (rlen < len) {
++            if (rlen < n2) {
+                 return -1;
+-            } else if (rlen == len) {
++            } else if (rlen == n2) {
+                 return 0;
+             } else {
+                 return 1;
+@@ -301,7 +300,7 @@ public:
+         }
+         return r;
+     }
+-    int compare(const T* s) const { return compare(0, size(), s, strlen(s)); }
++    int compare(const T* s) const { return compare(0, size(), s, Traits::length(s)); }
+     // inferred: inlined in operator== (atn/MaterialParser_unk 0x8007DAA4)
+     int compare(const basic_string& str) const {
+         const T* p;
+diff --git a/src/game/CharaTask.cpp b/src/game/CharaTask.cpp
+index 6af5e61..5b43f76 100644
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -2162,13 +2162,11 @@ inline bool IsNotKind13_unk(int kind) {
+     }
+     return result;
+ }
++// inferred: id of the first motion track (name invented)
++static inline int MotionIdOf_unk(const CharaTask* chara) { return chara->mMotion.mTracks[0].m00; }
+ // inferred: the character is held by a control (ids 0x63, or 0x27 with motion 0x8E); names invented
+ inline bool IsHeldMotion_unk(CharaTask* chara) {
+-    bool result = false;
+-    if (chara->m560 == 0x27 && chara->mMotion.mTracks[0].m00 == 0x8E) {
+-        result = true;
+-    }
+-    return result;
++    return chara->m560 == 0x27 && MotionIdOf_unk(chara) == 0x8E;
+ }
+ inline bool IsHeldControl_unk(CharaTask* chara) {
+     bool result = true;
+@@ -2256,15 +2254,19 @@ static inline void AvoidPush_unk(CharaTask* other, const atn::Vector3& dir, Char
+     }
+ }
+ 
++// inferred: name invented
++static inline bool IsOdd_unk(int n) { return n % 2 != 0; }
++// inferred: name invented
++static inline ColliManager_unk* Colli_unk() { return lbl_8087EE98; }
+ // NONMATCHING: registers only - the original gives the first saved registers to keepRot, other, push and flag and
+ // then r27 to this; ours gives r31 to this (see docs/causas2-20261217-qD.md).
+ // inferred: moves the character towards the rotation `target` (speed `a` in 0..1, rate `b`), with
+ // gravity, collisions and the push between characters
+ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, float rate) {
+     int keepRot;
+-    int flag;
+     CharaTask* other;
+     int push;
++    int flag;
+     if (m55C == 6 && m560 == 2) {
+         m54C &= ~0x180;
+     }
+@@ -2308,7 +2310,8 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
+         if (angle < 0.0f) {
+             angle = 0.0f;
+         }
+-        speed *= 1.0f - 1.5f * (angle / (1.0f - ofs));
++        angle /= 1.0f - ofs;
++        speed *= 1.0f - 1.5f * angle;
+         if (speed < 0.0f) {
+             speed = 0.0f;
+         }
+@@ -2362,7 +2365,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
+         float dist = LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
+         if (dist > 202500.0f) {
+             check = 0;
+-        } else if (dist > 40000.0f && (mId + m1390) % 2 != 0) {
++        } else if (dist > 40000.0f && IsOdd_unk(m1390 + mId)) {
+             check = 0;
+         }
+     }
+@@ -2384,13 +2387,11 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
+                 to = from;
+                 from = pos;
+             }
+-            ColliManager_unk* world = lbl_8087EE98;
+-            if (world->fn_8004ECC0(&hit, &from, &to, fn_80179D44() | 0x80000000, &mColli, 0) != 0) {
++            if (Colli_unk()->fn_8004ECC0(&hit, &from, &to, fn_80179D44() | 0x80000000, &mColli, 0) != 0) {
+                 pos.y = hit.y;
+             } else if (!mStatus.mParamB.fn_801404E0(0x40)) {
+                 from.y += m5B4;
+-                ColliManager_unk* world2 = lbl_8087EE98;
+-                if (world2->fn_8004ECC0(&hit, &from, &to, fn_80179D44() | 0x80000000, &mColli, 0) != 0) {
++                if (Colli_unk()->fn_8004ECC0(&hit, &from, &to, fn_80179D44() | 0x80000000, &mColli, 0) != 0) {
+                     pos.y = hit.y;
+                 }
+             }

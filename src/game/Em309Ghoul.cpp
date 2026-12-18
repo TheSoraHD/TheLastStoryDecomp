@@ -1415,7 +1415,7 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
     shake->m978 = b;
 }
 
-// NONMATCHING: 95.62% - stack slots of the temporaries and matrices, FPR/GPR numbering, the dead read of m15C8 at
+// NONMATCHING: 97.0% - stack slots of the temporaries and matrices, FPR/GPR numbering, the dead read of m15C8 at
 // the start and the scheduling of the wall ray test; ~6 variants
 // inferred: update of state 10: rolls (m15D8, "DamageRollingSpeed"/"DamageRollingRot") and bounces on the walls
 // (from the fifth bounce the direction turns towards m1608); after five bounces near m1608 it jumps back into
@@ -1533,9 +1533,9 @@ void Em309Ghoul::fn_80302F94() {
             atn::Vector3 dir;
             atn::Vector3 n = m15D8;
             n.Normalize_unk();
+            atn::Vector3 to = sphere.mCenter + n * 50.0f;
             atn::ColliResult_unk wall;
-            if (lbl_8087EE98->fn_8004ED34(&wall, &sphere.mCenter, &(sphere.mCenter + n * 50.0f), 0x80000000, 0, 0) !=
-                0) {
+            if (lbl_8087EE98->fn_8004ED34(&wall, &sphere.mCenter, &to, 0x80000000, 0, 0) != 0) {
                 dir = m15D8;
                 dir.y = 0.0f;
                 PSMTXRotAxisRad(axisRot, &wall.m28, 3.1415927f);

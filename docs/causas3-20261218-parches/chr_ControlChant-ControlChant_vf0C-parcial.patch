@@ -1,0 +1,43 @@
+diff --git a/src/chr/ControlChant.cpp b/src/chr/ControlChant.cpp
+index 874eb7c..1b38535 100644
+--- a/src/chr/ControlChant.cpp
++++ b/src/chr/ControlChant.cpp
+@@ -277,10 +277,11 @@ int ControlChant::vf0C() {
+         hit = mChara->m638;
+         m28 = hit ? hit->m58 : 1.0f;
+         if (!m47) {
+-            if (!m34 || !m34->CanAct_unk()) {
++            CharaTask* t = m34;
++            if (!t || !t->CanAct_unk()) {
+                 m08 = mChara->mC58.fn_8011BF3C(2);
+             } else {
+-                m08 = m34->mPos;
++                m08 = t->mPos;
+             }
+         }
+         if (m2C >= m38) {
+@@ -304,20 +305,21 @@ int ControlChant::vf0C() {
+                     atn::Vector3 dir = to - from;
+                     float dist = PSVECMag(&dir);
+                     PSVECNormalize(&dir, &dir);
++                    unsigned int mask = 0x80000002;
+                     float radius = hit ? hit->m58 : 1.0f;
+                     to -= dir * radius * 0.8f;
+-                    if (dist > radius && lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
++                    if (dist > radius && lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
+                         atn::Vector3 side = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f));
+                         to = m08 - side * radius * 0.8f;
+                         dir = to - from;
+                         PSVECNormalize(&dir, &dir);
+                         to -= dir;
+-                        if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
++                        if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
+                             to = m08 + side * radius * 0.8f;
+                             dir = to - from;
+                             PSVECNormalize(&dir, &dir);
+                             to -= dir;
+-                            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
++                            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
+                                 ok = 0;
+                             } else {
+                                 m08 = to + dir;

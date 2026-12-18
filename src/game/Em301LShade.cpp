@@ -157,6 +157,10 @@ extern "C" int rand();
 
 // inferred: float color converted from/to GXColor (as in game/GimmickCommon.cpp); names invented
 struct ShadeColor_unk {
+    ShadeColor_unk() {}
+    ShadeColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
+    // inferred: half color of the second material (the products come out as c.a * s ... c.r * s)
+    ShadeColor_unk operator*(float s) const { return ShadeColor_unk(r * s, g * s, b * s, a * s); }
     float r, g, b, a;
 };
 inline void ToColorF_unk(ShadeColor_unk* c, GXColor gx) {
@@ -164,6 +168,16 @@ inline void ToColorF_unk(ShadeColor_unk* c, GXColor gx) {
     c->g = gx.g / 255.0f;
     c->b = gx.b / 255.0f;
     c->a = gx.a / 255.0f;
+}
+// inferred: the same conversion returning the color: the second material of each pair (outer) is read
+// into the color of the first through a temporary (its stores stay in the original)
+inline ShadeColor_unk ToColorV_unk(GXColor gx) {
+    ShadeColor_unk c;
+    c.r = gx.r / 255.0f;
+    c.g = gx.g / 255.0f;
+    c.b = gx.b / 255.0f;
+    c.a = gx.a / 255.0f;
+    return c;
 }
 // inferred: second color of the material (0x1C)
 inline GXColor& MaterialColor2_unk(Material_unk* m) {
@@ -433,9 +447,52 @@ int Em301LShade::vf0C() {
 template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
-// NONMATCHING: 96.6% - stack slots (the direction to the target is built in another slot), float
-// registers and the reloads of m15E8 after the stores of m1500/m15EC; calls,
+// NONMATCHING: 99.99% - only the register of the address of the target direction (r30 instead of r29;
+// mwregs: an interference that the source does not show: inlines of 0/1/2 levels and a const& tried); calls,
 // literals, jump table, branch targets and member offsets checked against the original
+static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
+    self->fn_80144710();
+    BattleTask* mgr = lbl_8087F048;
+    atn::Vector3 pos = self->mPos;
+    pos.y += 13.0f * self->m540.x;
+    mgr->fn_800FAB80(self, skill, self->m590, &pos, &self->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+}
+static inline void ShadeFire2_unk(Em301LShade* self, HitInfo_unk* skill) {
+    ShadeFire_unk(self, skill);
+}
+static inline void ShadeMove_unk(Em301LShade* self) {
+    atn::Vector3 rot = self->mRot;
+    float zero = 0.0f;
+    float one = 1.0f;
+    if (self->m55C == 6) {
+        self->fn_8013A258();
+    } else {
+        self->fn_8013CB68(rot, 0, zero, self->m568 * one);
+    }
+}
+static inline void ShadeMove2_unk(Em301LShade* self) {
+    ShadeMove_unk(self);
+}
+
+// inferred: the timer m15E8 is running (name invented; through an inline the original reloads it)
+static inline bool HasTimer_unk(const Em301LShade* e) {
+    return e->m15E8 > 0;
+}
+
+// inferred: turns `rot` towards `target` by at most `step` (name invented)
+static inline void TurnY_unk(float& rot, const float& target, float step) {
+    float d = atn::WrapAngle_unk(target - rot);
+    if ((float)__fabs(d) > step) {
+        if (d < 0.0f) {
+            rot -= step;
+        } else {
+            rot += step;
+        }
+    } else {
+        rot = target;
+    }
+}
+
 void Em301LShade::vf10() {
     if (m58C != 8) {
         m1620 = mC58.mC4;
@@ -486,11 +543,7 @@ void Em301LShade::vf10() {
             }
             if ((65.0f <= mMotion.GetMotionFrame(0) && mMotion.GetMotionFrame(0) <= 80.0f) ||
                 (115.0f <= mMotion.GetMotionFrame(0) && mMotion.GetMotionFrame(0) <= 130.0f)) {
-                fn_80144710();
-                BattleTask* mgr = lbl_8087F048;
-                atn::Vector3 pos = mPos;
-                pos.y += 13.0f * m540.x;
-                mgr->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+                ShadeFire_unk(this, skill);
             }
             break;
         }
@@ -505,31 +558,26 @@ void Em301LShade::vf10() {
             break;
         default: {
             fn_8016E970(3);
-            atn::Vector3 rot = mRot;
-            float zero = 0.0f;
-            float one = 1.0f;
-            if (m55C == 6) {
-                fn_8013A258();
-            } else {
-                fn_8013CB68(rot, 0, zero, m568 * one);
-            }
+            ShadeMove2_unk(this);
             fn_802D3370();
             break;
         }
         }
     }
     if (m14D4 != 0 && m1620 != 0) {
+        int kind;
         MapTask* map = lbl_8087F430->GetCurrentMap();
         if (map != 0) {
-            int kind = m14E0 != 3;
-            if (kind != map->mCamera) {
+            int camera = map->mCamera;
+            kind = m14E0 != 3;
+            if (kind != camera) {
                 map->fn_804A04AC(kind, 20, -1, 0);
                 map->mDefaultCamera = kind;
             }
         }
     }
     m1500++;
-    if (m15E8 > 0) {
+    if (HasTimer_unk(this)) {
         m15E8--;
         m15EC--;
         m15EC = m15EC < m15E8 ? m15EC : m15E8;
@@ -546,25 +594,12 @@ void Em301LShade::vf10() {
         c.r = m15E4 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15E4 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
         mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        ShadeColor_unk half;
-        half.r = c.r * 0.5f;
-        half.g = c.g * 0.5f;
-        half.b = c.b * 0.5f;
-        half.a = c.a * 0.5f;
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(half);
-    }
-    {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_outer")->mColor);
+        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
+        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15E4 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15E4 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
         mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        ShadeColor_unk half;
-        half.r = c.r * 0.5f;
-        half.g = c.g * 0.5f;
-        half.b = c.b * 0.5f;
-        half.a = c.a * 0.5f;
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(half);
+        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
     }
     } else if (m58C == 2) {
     {
@@ -573,25 +608,12 @@ void Em301LShade::vf10() {
         c.r = m15B8 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15B8 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
         mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        ShadeColor_unk half;
-        half.r = c.r * 0.5f;
-        half.g = c.g * 0.5f;
-        half.b = c.b * 0.5f;
-        half.a = c.a * 0.5f;
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(half);
-    }
-    {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_outer")->mColor);
+        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
+        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15B8 == 0 ? MIN_unk(1.0f, 0.02f + c.r) : MIN_unk(0.05f, 0.005f + c.r);
         c.g = m15B8 == 0 ? MIN_unk(0.5f, 0.01f + c.g) : MIN_unk(0.2f, 0.01f + c.g);
         mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        ShadeColor_unk half;
-        half.r = c.r * 0.5f;
-        half.g = c.g * 0.5f;
-        half.b = c.b * 0.5f;
-        half.a = c.a * 0.5f;
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(half);
+        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
     }
     } else {
     {
@@ -600,25 +622,12 @@ void Em301LShade::vf10() {
         c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
         c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
         mMotion.fn_80092954("em301_inner")->mColor = ToGX_unk(c);
-        ShadeColor_unk half;
-        half.r = c.r * 0.5f;
-        half.g = c.g * 0.5f;
-        half.b = c.b * 0.5f;
-        half.a = c.a * 0.5f;
-        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(half);
-    }
-    {
-        ShadeColor_unk c;
-        ToColorF_unk(&c, mMotion.fn_80092954("em301_outer")->mColor);
+        MaterialColor2_unk(mMotion.fn_80092954("em301_inner")) = ToGX_unk(c * 0.5f);
+        c = ToColorV_unk(mMotion.fn_80092954("em301_outer")->mColor);
         c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
         c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
         mMotion.fn_80092954("em301_outer")->mColor = ToGX_unk(c);
-        ShadeColor_unk half;
-        half.r = c.r * 0.5f;
-        half.g = c.g * 0.5f;
-        half.b = c.b * 0.5f;
-        half.a = c.a * 0.5f;
-        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(half);
+        MaterialColor2_unk(mMotion.fn_80092954("em301_outer")) = ToGX_unk(c * 0.5f);
     }
         if (m58C != 6 && m58C != 7 && m58C != 9) {
             if (++m14F4 >= m14F8) {
@@ -635,20 +644,11 @@ void Em301LShade::vf10() {
     mPos.y -= 13.0f * m540.x;
     CharaTask* target = m1620;
     if (target != 0) {
-        atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+        atn::Vector3 dir = target->mPos - mPos;
+        dir.y = 0.0f;
         PSVECNormalize(&dir, &dir);
         dir.fn_80139F60();
-        float d = atn::WrapAngle_unk(dir.y - mRot.y);
-        float step = 0.08726647f;
-        if ((float)__fabs(d) > step) {
-            if (d < 0.0f) {
-                mRot.y -= step;
-            } else {
-                mRot.y += step;
-            }
-        } else {
-            mRot.y = dir.y;
-        }
+        TurnY_unk(mRot.y, dir.y, 0.08726647f);
     }
     fn_8014C540();
     fn_80145334();
@@ -1457,7 +1457,7 @@ void Em301LShade::fn_802D5D18(int kind) {
 
 // inferred: holds the party members that can be absorbed (flag 0x100) and the bound reinforcements:
 // fills m15AC with each character and the position of its "hips"; returns the number held
-// NONMATCHING: 85% - push_back of std/vector.h inlined in the two loops (known family: size/capacity
+// NONMATCHING: 96.3% - push_back of std/vector.h inlined in the two loops (known family: size/capacity
 // checks and the register allocation of the inlined split buffer)
 int Em301LShade::fn_802D6004() {
     m15AC.clear();
@@ -1466,7 +1466,7 @@ int Em301LShade::fn_802D6004() {
             ShadeTarget_unk t;
             t.mChara = c;
             atn::Vector3 hips;
-            hips = GetNodePos_unk(c->mMotion.GetNodeMtx_unk("hips"));
+            hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
             t.m04 = hips;
             m15AC.push_back(t);
@@ -1478,7 +1478,7 @@ int Em301LShade::fn_802D6004() {
         if ((e->mStatus.m0C & 0x20) != 0x20 && e->mC58.mC0 != 0) {
             ShadeTarget_unk t;
             t.mChara = e;
-            atn::Vector3 hips = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("hips"));
+            atn::Vector3 hips = GetNodePos_unk(e->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
             t.m04 = hips;
             m15AC.push_back(t);

@@ -79,15 +79,17 @@ inline void EnemyJill::SetState_unk(int state) {
     mFlag5 = 0;
 }
 
-// NONMATCHING: 98.26% - r4/r5 of the destination and of lbl_8087EFA8 in the copy of the color matrix (8 variants:
-// pointer/reference locals, member-wise operator=, helper)
+// inferred: copies the scene colour matrix into `mat` and returns it (the config as a parameter puts it behind
+// the destination; name invented)
+static inline ColorMatrixParam_unk* JillCopyMat_unk(ColorMatrixParam_unk* mat, const atn::RenderConfig* cfg) {
+    *mat = cfg->m324;
+    return mat;
+}
 int EnemyJill::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m17A4.IsLoading() == 0 &&
         m17B0.IsLoading() == 0) {
     m58C = 6;
-    ColorMatrixParam_unk* mat = &m1660[0];
-    *mat = lbl_8087EFA8->m324;
-    m17A0 = mat;
+    m17A0 = JillCopyMat_unk(&m1660[0], lbl_8087EFA8);
     fn_8032E3DC();
     mStatus.m18 |= 0x140;
     mStatus.m18 |= 0x10011;
@@ -791,7 +793,8 @@ void EnemyJill::fn_80330218() {
 }
 
 #include "game/GameCameraSetMode_unk.h"
-// NONMATCHING: 97.5% - registers of the camera mode and target stores
+// NONMATCHING: 98.55% - the original reaches the camera target with lbzu from the field register (as
+// EnemyTrista::fn_8035D294); the mode by `const&` closes the copy of the parameters
 void EnemyJill::fn_80330D74() {
     GameTask* field = lbl_8087F430;
     switch (m55C) {
@@ -803,13 +806,14 @@ void EnemyJill::fn_80330D74() {
             atn::Vector3 pos(mPos);
             pos.y += 15.0f;
             if (m14CC == 0) {
+                GameCameraModeParam_unk* const& mode = &field->mCamera.m46C;
                 GameCameraParam_unk param = field->mCamera.m51C;
                 field->mCamera.m834 = this;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                field->mCamera.m46C.SetMode_unk(4, param);
+                mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);

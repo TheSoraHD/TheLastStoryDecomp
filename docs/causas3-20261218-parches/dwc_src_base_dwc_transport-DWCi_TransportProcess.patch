@@ -1,0 +1,21 @@
+diff --git a/libs/dwc/src/base/dwc_transport.c b/libs/dwc/src/base/dwc_transport.c
+index bca1a46..3e53c97 100644
+--- a/libs/dwc/src/base/dwc_transport.c
++++ b/libs/dwc/src/base/dwc_transport.c
+@@ -485,6 +485,7 @@ void DWCi_TransportProcess(void) {
+     int i;
+     s64 now;
+     u32 timeout;
++    u32* pTimeout = &timeout;
+ 
+     if (stpTransInfo == NULL) {
+         return;
+@@ -492,7 +493,7 @@ void DWCi_TransportProcess(void) {
+ 
+     numAid = fn_806B0EB0(&aidList);
+     now = OSGetTime();
+-    timeout = DWCi_GetConnectionTimeout();
++    *pTimeout = DWCi_GetConnectionTimeout();
+ 
+     if (DWC_IsServerMyself() || (DWCi_IsServerChanging() && DWCi_IsBackupMine())) {
+         for (i = 0; i < numAid; i++) {

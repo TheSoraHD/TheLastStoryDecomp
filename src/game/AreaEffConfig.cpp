@@ -37,6 +37,19 @@ int AreaEffConfig::vf0C() {
     return 0;
 }
 
+// inferred: the copy of the names goes through the Resize_unk with the name argument (one pair of "" in
+// .sdata, weak copy 0x80042EEC); the other SimpleArray copies (CharaFaceControl) use Resize_unk(n, heap)
+template <>
+inline atn::SimpleArray<atn::static_string<32> >& atn::SimpleArray<atn::static_string<32> >::operator=(
+    const atn::SimpleArray<atn::static_string<32> >& o) {
+    int n = o.mSize;
+    Resize_unk(n, 0, 0);
+    for (unsigned int i = 0; i < mSize; i++) {
+        mData[i] = o[i];
+    }
+    return *this;
+}
+
 // The original is over the inlining budget and calls every inline member out of line (weak copies
 // 0x8004203C-0x80042EEC and 0x80043130): the asserts of AreaEffEntry_unk() put it over.
 void AreaEffConfig::fn_80041D44() {

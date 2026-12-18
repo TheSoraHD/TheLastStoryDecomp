@@ -1,0 +1,66 @@
+diff --git a/include/Event/Action.h b/include/Event/Action.h
+index 531b3ef..62e8d1e 100644
+--- a/include/Event/Action.h
++++ b/include/Event/Action.h
+@@ -15,6 +15,8 @@ typedef Sequence EventManager_unk; // inferred: the event manager of the actions
+ // inferred: action of a channel (0x40 bytes, vtable 0x80793AB0, defined in Event/Node)
+ // inferred: parameter of an action (8 bytes)
+ struct ActionParam_unk {
++    // inferred: the new parameters of resize are {0x28, 0} (Event::Action::fn_805377F0)
++    ActionParam_unk() : m00(0x28) { m04.i = 0; }
+     inline int fn_802245B8();
+     inline float fn_80224600();
+     inline int fn_80224608();
+diff --git a/src/Event/Node.cpp b/src/Event/Node.cpp
+index c818291..5004e58 100644
+--- a/src/Event/Node.cpp
++++ b/src/Event/Node.cpp
+@@ -6,6 +6,48 @@
+ #include "Event/Cut.h"
+ #include "atn/Model_unk.h"
+ #include "game/MslSort_unk.h"
++namespace std {
++template <>
++inline void __vec_imp_unk<Event::ActionParam_unk>::__append_n_unk(unsigned int n) {
++    Event::ActionParam_unk* p = this->mData + this->mSize;
++    if (n != 0) {
++        Event::ActionParam_unk x = Event::ActionParam_unk();
++        for (; n != 0; n--, p++) {
++            new (p) Event::ActionParam_unk(x);
++            this->mSize++;
++        }
++    }
++}
++}
++namespace std {
++static inline void __append_params_unk(__vec_split_unk<Event::ActionParam_unk>& buf, unsigned int n) {
++    Event::ActionParam_unk* p = buf.mStart + buf.mData + buf.mSize;
++    if (n != 0) {
++        Event::ActionParam_unk x = Event::ActionParam_unk();
++        for (; n != 0; n--, p++) {
++            new (p) Event::ActionParam_unk(x);
++            buf.mSize++;
++        }
++    }
++}
++template <>
++inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
++    if (n > this->mCap || this->mSize > this->mCap - n) {
++        __check_grow_unk(__vec_sum_unk(this, n) - this->mCap);
++        __recommend_cap_unk(size() + n);
++    } else {
++        this->__append_n_unk(n);
++        return;
++    }
++    __vec_split_unk<Event::ActionParam_unk> buf(&this->mCap);
++    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
++    buf.mData = __vec_alloc_sel_unk<Event::ActionParam_unk>::alloc(cap);
++    buf.mCap = cap;
++    buf.mStart = this->mSize;
++    __append_params_unk(buf, n);
++    __swap_out_resize_unk(buf);
++}
++}
+ 
+ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
+ 

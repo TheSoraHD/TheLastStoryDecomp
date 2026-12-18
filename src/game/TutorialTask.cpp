@@ -468,15 +468,15 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: joins two paths
 extern "C" std::string fn_8006B46C(const std::string& path); // inferred
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
+extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension (atn/FileList)
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" const char* fn_8006BA38(); // inferred: language code
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)
-// NONMATCHING: 95.4% - the fields of the lower-case name are kept in saved registers through the sMovies
-// loop (the original reloads them)
+// NONMATCHING: 98.4% - the fields of the lower-case name are kept in saved registers through the sMovies
+// loop (the original reloads them) and the tolower of MSL sign-extends the char twice in the original
 // inferred: std::transform(first, last, out, tolower) of the movie name (MSL tolower)
 inline void LowerCase_unk(const char* last, char* out, const char* first) {
     for (; first != last; ++first, ++out) {
@@ -507,9 +507,8 @@ void TutorialTask::fn_805BB654() {
             page->mTarget.y = fn_800DC288(csv.fn_8005B9CC());
             page->mTarget.z = fn_800DC288(csv.fn_8005B9CC());
             page->mFovy = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            const char* movie = csv.fn_8005B9CC();
-            if (strcmp(movie, "") != 0) {
-                std::string name(movie);
+            if (strcmp(csv.fn_8005B9CC(), "") != 0) {
+                std::string name(csv.GetField_unk());
                 std::string path = "movie/" + name;
                 if (fn_8006BA30() != 0 && fn_8006BA30() != 1) {
                     std::string base = fn_8006B2D8(name);
@@ -524,8 +523,7 @@ void TutorialTask::fn_805BB654() {
                 page->mVideo = new ((MemoryTag)6, "", "", 0) atn::VideoTHP(path.c_str());
                 page->mMsg0 = atoi(csv.fn_8005B9CC());
                 page->mMsg1 = atoi(csv.fn_8005B9CC());
-                fn_8006AD24(name, std::string("d2b"));
-                std::string layout = "mv_" + name;
+                std::string layout = "mv_" + fn_8006AD24(name, std::string("d2b"));
                 (page->mVideoLayout = fn_801F3FF8(this, layout.c_str(), 0))->fn_800D246C(1);
                 page->mVideoLayout->mRepeat = 0;
             }
@@ -661,7 +659,7 @@ int TutorialPopup::vf0C() {
             ofs = 0.0f;
         }
         for (unsigned int i = 0; i < 4; i++) {
-            TutorialPopupLine_unk* line = &mLines[i];
+            TutorialPopupLine_unk* line = &mLines.m[i];
             if (line->mEnabled != 0) {
                 line->mLayout->mFlags |= 4;
                 line->mLayout->fn_800D246C(0);
@@ -680,17 +678,17 @@ int TutorialPopup::vf0C() {
             SetPaneValue_unk(&mShadow->mData.m10, "pos0002(1)", 0, 404.0f - width);
         }
         for (unsigned int i = 0; i < 4; i++) {
-            TutorialPopupLine_unk* line = &mLines[i];
+            TutorialPopupLine_unk* line = &mLines.m[i];
             if (line->mEnabled != 0) {
                 line->mLayout->mFrame = 0.0f;
                 line->mLayout->mFlags |= 4;
             }
         }
         mLine = 0;
-        if (mLines[mLine].mType == 2 && SetConfig::sInstance->mControl.mAttackType != 0) {
+        if (mLines.m[mLine].mType == 2 && SetConfig::sInstance->mControl.mAttackType != 0) {
             mLine = 1;
         }
-        mLines[mLine].mLayout->mFlags &= ~4;
+        mLines.m[mLine].mLayout->mFlags &= ~4;
         mTime = 0.0f;
         mState = 1;
         return 1;
@@ -710,7 +708,7 @@ inline bool IsCharaFree_unk(CharaTask* chara) {
 // inferred: a line of type 1 ends early when the character is free or has mC48 (name invented)
 inline bool CanSkipLine_unk(TutorialPopup* popup) {
     bool result;
-    if (popup->mLines[popup->mLine].mType == 1) {
+    if (popup->mLines.m[popup->mLine].mType == 1) {
         result = true;
         if (!IsCharaFree_unk(popup->mChara) && !popup->mChara->HasC48_unk()) {
             result = false;
@@ -726,7 +724,7 @@ void TutorialPopup::vf10() {
     if (mState == 4) {
         return;
     }
-    TutorialPopupLine_unk* line = &mLines[mLine];
+    TutorialPopupLine_unk* line = &mLines.m[mLine];
     switch (mState) {
     case 1:
         if (line->mLayout->IsEnd_unk()) {
@@ -765,7 +763,7 @@ void TutorialPopup::fn_805BCF04() {
     while (csv.fn_8005BBF8() != 0) {
         unsigned int index = atoi(csv.fn_8005B9CC()) - 1;
         if (index <= 3) {
-            TutorialPopupLine_unk* line = &mLines[index];
+            TutorialPopupLine_unk* line = &mLines.m[index];
             line->mEnabled = 1;
             std::string name = fn_8006B46C(std::string(mData->m08.mStr));
             bool temp = fn_8006AC08(std::string(mData->m08.mStr)) == "d2b" && fn_8006AA20(name.c_str()) != 0;
@@ -784,14 +782,14 @@ void TutorialPopup::fn_805BCF04() {
 }
 
 void TutorialPopup::fn_805BD298() {
-    mLines[mLine].mLayout->mFlags |= 4;
+    mLines.m[mLine].mLayout->mFlags |= 4;
     for (mLine++; mLine < 4; mLine++) {
-        if (mLines[mLine].mEnabled != 0) {
+        if (mLines.m[mLine].mEnabled != 0) {
             break;
         }
     }
     if (mLine < 4) {
-        TutorialPopupLine_unk* line = &mLines[mLine];
+        TutorialPopupLine_unk* line = &mLines.m[mLine];
         if (line->mType != 2) {
             line->mLayout->mFlags &= ~4;
             mTime = 0.0f;
@@ -800,7 +798,7 @@ void TutorialPopup::fn_805BD298() {
         }
     }
     mState = 4;
-    TutorialPopupLine_unk* line = mLines;
+    TutorialPopupLine_unk* line = mLines.m;
     for (int i = 0; i < 4; i++, line++) {
         if (line->mEnabled != 0) {
             line->mLayout->mFlags |= 4;

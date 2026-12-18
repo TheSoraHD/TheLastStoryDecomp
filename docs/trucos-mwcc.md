@@ -2302,3 +2302,8 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - `0x80000000` en las bases de un RTTI -> herencia privada. Las `@STRING@` de `.sdata` salen al reves que la definicion de sus inline. (causas2-20261217)
 - Valor de un solo uso repetido en comparaciones que va detras de los `@N` -> guardado en un struct de un campo y leido por un accesor `const int& Get_unk() const` (D2AMpMenuFriend fn_804B83F4). (causas2-20261217)
 - Variable que se reutiliza como acumulador y sale en otro orden en la pila -> el valor leido en su propio local y el acumulador `float m = a;` aparte (LayerOcclusionCPU fn_800B3978). (causas2-20261217)
+- (causas3-20261218) Cuando `mwregs` (ORD=1) pide "mover X entre A y B" y A y B son locales con nombre, declarar X justo entre ellos en las declaraciones de arriba (o declararlo antes y asignarlo despues): cerro tres funciones de L1.
+- (causas3-20261218) La copia debil de una inline sale detras de su primer uso o de su definicion si esta mas abajo: declararla arriba y definirla entre dos funciones mueve sus constantes de `.sdata2` (Em314Ivy enlaza).
+- (causas3-20261218) Vector o matriz con nombre que el original pone debajo de los locales declarados despues es un temporal: la expresion va en el argumento.
+- (causas3-20261218) `@STRING@...FiiPCc` en el original = `Resize_unk` de tres argumentos (AreaEffEntry, CharaEquip).
+- (causas3-20261218) Un cambio de `include/std/string_members.h` renumera los `@N` de CharaTask, GameEventScript y PacketPack: re-emparejar con `refmap2.py` tras el merge y la tabla de saltos 0x8078A788 a mano.

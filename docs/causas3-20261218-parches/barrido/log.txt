@@ -1,0 +1,54 @@
+02:52 game/Em202ForestSpider vf14C__17Em202ForestSpiderFv intercambio (57, 20) -> (56, 19) 
+02:53 game/Em202ForestSpider funciones 2 compilaciones 65 bajan 1
+02:58 game/CharaTask funciones 2 compilaciones 44 bajan 0
+03:00 game/CharaStatus funciones 1 compilaciones 69 bajan 0
+03:00 game/GameOverTask funciones 1 compilaciones 9 bajan 0
+03:01 MP/D2AMpMenuMessageList funciones 1 compilaciones 42 bajan 0
+03:02 game/Em302Kraken funciones 1 compilaciones 43 bajan 0
+03:02 chr/ControlAttackBase vf0C__Q23chr13ControlAttackFv alias const& (46, 15) -> (23, 13) 
+03:03 chr/ControlAttackBase funciones 2 compilaciones 45 bajan 1
+03:03 game/MapTask fn_8049ED90__7MapTaskFv alias T* const& lbl_8087EF8C->mGodRay.mColor sentencia (47, 19) -> (30, 16) 
+03:04 game/MapTask funciones 1 compilaciones 60 bajan 1
+03:06 game/GameCamera_unk funciones 2 compilaciones 26 bajan 0
+03:09 game/GameEventScript funciones 2 compilaciones 32 bajan 0
+03:09 game/LastCocoonImago fn_8045CB24__15LastCocoonImagoFv intercambio (63, 12) -> (62, 12) 
+03:10 game/LastCocoonImago funciones 1 compilaciones 45 bajan 1
+03:10 game/GameSaveBanner funciones 1 compilaciones 25 bajan 0
+03:10 atn/Light_unk funciones 1 compilaciones 14 bajan 0
+03:11 game/CampSaveLoad funciones 1 compilaciones 26 bajan 0
+03:11 atn/ColliTest_unk funciones 1 compilaciones 13 bajan 0
+03:11 game/GameChoiceWindow funciones 2 compilaciones 16 bajan 0
+03:11 atn/Motion_unk funciones 1 compilaciones 9 bajan 0
+03:11 atn/EffectRes_unk fn_802383D8__18EffectParticle_unkFP16EffectSystem_unkPC14EffectInst_un [(unsigned int)] (51, 39) -> (44, 39) 
+03:11 atn/EffectRes_unk fn_802383D8__18EffectParticle_unkFP16EffectSystem_unkPC14EffectInst_un intercambio (44, 39) -> (26, 26) 
+03:11 atn/EffectRes_unk fn_802383D8__18EffectParticle_unkFP16EffectSystem_unkPC14EffectInst_un intercambio (26, 26) -> (21, 21) 
+03:12 atn/EffectRes_unk fn_802383D8__18EffectParticle_unkFP16EffectSystem_unkPC14EffectInst_un intercambio (21, 21) -> (19, 19) 
+03:12 atn/EffectRes_unk funciones 2 compilaciones 45 bajan 1
+03:12 game/Em202MothersSpider vf14C__18Em202MothersSpiderFv intercambio (75, 21) -> (74, 20) 
+03:12 game/Em202MothersSpider funciones 1 compilaciones 35 bajan 1
+03:13 Event/DebugInfo_unk fn_8022354C__5EventFPQ25Event13DebugInfo_unk alias const& (48, 15) -> (45, 13) 
+03:14 Event/DebugInfo_unk funciones 1 compilaciones 68 bajan 1
+03:15 game/EnemyJill funciones 1 compilaciones 27 bajan 0
+03:15 game/MapInstance_unk funciones 1 compilaciones 22 bajan 0
+03:15 chr/CharaEquip_unk funciones 1 compilaciones 18 bajan 0
+03:16 chr/ControlStickByQuark funciones 1 compilaciones 15 bajan 0
+03:16 game/StrapTask funciones 1 compilaciones 32 bajan 0
+03:18 game/BattleTask funciones 1 compilaciones 30 bajan 0
+03:19 game/EnemyTrista fn_8035D294__11EnemyTristaFv alias T* const& field->mCamera.m46C bloque (46, 25) -> (38, 6) 
+03:19 game/EnemyTrista funciones 1 compilaciones 32 bajan 1
+03:19 game/LastCocoonQuadruped funciones 1 compilaciones 10 bajan 0
+03:19 atn/MaterialParser_unk __ct__12Material_unkFP13ShaderTex_unk f++ (57, 15) -> (55, 15) 
+03:21 atn/MaterialParser_unk funciones 1 compilaciones 30 bajan 1
+03:21 game/U16Table_unk funciones 1 compilaciones 18 bajan 0
+03:21 game/HomeButton_unk funciones 1 compilaciones 6 bajan 0
+03:22 game/Em206EggMonster funciones 1 compilaciones 35 bajan 0
+03:22 Event/Path fn_801144A8__Q25Event15EventCamera_unkFv declarar arriba (42, 14) -> (35, 14) 
+03:23 Event/Path funciones 1 compilaciones 74 bajan 1
+03:23 atn/D2A_Message funciones 1 compilaciones 3 bajan 0
+03:23 game/Em203GreaterDaemon funciones 1 compilaciones 4 bajan 0
+03:23 Event/Puppeteer_CharaTask funciones 1 compilaciones 4 bajan 0
+03:23 game/HColliData_unk funciones 1 compilaciones 12 bajan 0
+03:23 atn/Font_unk fn_8006F684__Q23atn8Font_unkFPCvUi alias const& (38, 21) -> (37, 21) 
+03:23 atn/Font_unk fn_8006F684__Q23atn8Font_unkFPCvUi en linea (37, 21) -> (36, 21) 
+03:23 atn/Font_unk funciones 1 compilaciones 22 bajan 1
+FIN

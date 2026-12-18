@@ -1179,7 +1179,7 @@
   "classes": [
    "atn::CsvBase<char, 124, 13, 34>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ptr_string_base_wchar_t_0.cpp",
@@ -1770,7 +1770,7 @@
   "classes": [
    "Em314Ivy"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em315Coffin.cpp",
@@ -2178,7 +2178,7 @@
   "classes": [
    "gmk::FallingTower"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Trap.cpp",
@@ -2290,7 +2290,7 @@
   "classes": [
    "gmk::LandMine"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/ShakeCamera.cpp",

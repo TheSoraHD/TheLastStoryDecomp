@@ -1,0 +1,20 @@
+diff --git a/src/atn/EffectSystem_unk.cpp b/src/atn/EffectSystem_unk.cpp
+index 9e79eb4..b89d5ea 100644
+--- a/src/atn/EffectSystem_unk.cpp
++++ b/src/atn/EffectSystem_unk.cpp
+@@ -674,11 +674,13 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
+ extern "C" int fn_80230780(void* owner, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
+ 
+ // inferred: takes a free block of the pool (null when all are used; name invented)
++static inline bool TestBit_unk(const unsigned int& w, unsigned int m) { return (w & m) != 0; }
+ static inline bool IsUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
+-    return (UsedWord_unk(pool, i) & (1 << (i & 31))) != 0;
++    return TestBit_unk(UsedWord_unk(pool, i), 1 << (i & 31));
+ }
+ static inline void SetUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
+-    UsedWord_unk(pool, i) |= 1 << (i & 31);
++    unsigned int b = i & 31;
++    UsedWord_unk(pool, i) |= 1 << b;
+ }
+ static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
+     for (unsigned int i = 0; i < pool.mBlockCount; i++) {

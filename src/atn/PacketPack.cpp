@@ -374,6 +374,8 @@ inline void SetRow_unk(RsVector4_unk& row, float x, float y, float z, float w) {
 
 // inferred: render settings of the multiplayer game: sepia-like color matrix, no bloom and no depth
 // of field, grey clear color (SetClearColor__Q23atn12RenderConfigFRCQ23atn5Color inlined)
+// inferred: the render settings read once per use
+static inline atn::RenderConfig* RenderCfg_unk() { return lbl_8087EFA8; }
 void fn_804D0164() {
     ColorMatrixParam_unk cm;
     cm.mEnabled = 1;
@@ -381,10 +383,10 @@ void fn_804D0164() {
     SetRow_unk(cm.mRows[1], 0.1f, 0.9f, 0.1f, 0.0f);
     SetRow_unk(cm.mRows[2], 0.1f, 0.1f, 0.9f, 0.0f);
     SetRow_unk(cm.mRows[3], 0.0f, 0.0f, 0.0f, 0.0f);
-    lbl_8087EFA8->SetColorMatrix(cm);
-    lbl_8087EFA8->mDof.mEnabled = 0;
-    lbl_8087EFA8->m054.mEnabled = 0;
-    lbl_8087EFA8->SetClearColor(RsColor_unk(0.8627f, 0.8627f, 0.8627f, 1.0f));
+    RenderCfg_unk()->SetColorMatrix(cm);
+    RenderCfg_unk()->mDof.mEnabled = 0;
+    RenderCfg_unk()->m054.mEnabled = 0;
+    RenderCfg_unk()->SetClearColor(RsColor_unk(0.8627f, 0.8627f, 0.8627f, 1.0f));
 }
 
 // ---- player slots of MP::Manager2 and the message handlers of the receive loop (fn_804EE040, switch
@@ -9918,17 +9920,19 @@ void PPManager2_unk::fn_804FB668() {
 
 
 // inferred: plays an effect file at the origin, without model or owner
+inline void PlayEffect2_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+}
 inline void PlayEffect_unk(atn::EfpFile* efp) {
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    PlayEffect2_unk(efp, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f));
 }
 
+
 // inferred: back to the lobby: render settings, camera of the lobby, effects (be010_008.efp) and BGM
-// NONMATCHING: 98.57% - registers of the inlined fn_804D0164: the original keeps the zero in r5 and
-// lbl_8087EFA8 in r30 (here the zero in r6, lbl_8087EFA8 in r5 and the address of the target in r30)
 void PPManager2_unk::fn_804FB674() {
     fn_804D0164();
     this->m9774.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
-    this->m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
+    this->m9774.mTarget = atn::Vector3(0.0f, -99500.0f, 10.0f);
     this->m9774.fn_8037F688(atn::DegToRad_unk(60.0f));
     if (lbl_8087F3C0 == 0) {
         atn::EffectManager::fn_80239798(this, 0x240, 0x480, 8, 0x180);

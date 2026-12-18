@@ -523,9 +523,16 @@ ControlChargeAttack::ControlChargeAttack(Chara_unk* chara, const atn::Vector3& t
 
 ControlChargeAttackBase::~ControlChargeAttackBase() {}
 
-// NONMATCHING: 95.2% - register allocation (the original keeps the motion in r31 and this in r30).
-// inferred: falls on the target point; returns 1 at the end of the motion
+// inferred: hit effect of the charge attack (the manager first, the character read again for the
+// attacker argument; name invented)
+static inline void ChargeHitFx_unk(BattleTask* fx, ControlBase* self, HitInfo_unk* hit, CharaTask* chara) {
+    fx->fn_800FAB80(self->mChara, hit, fx->fn_800F8548(), &chara->mPos, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+}
+
+// inferred: falls on the target point; returns 1 at the end of the motion. `extra` declared first: the
+// motion goes in the first round of the register allocator (as in the original)
 int ControlChargeAttack::vf0C() {
+    HitInfo_unk* extra;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
     m20 -= dt;
@@ -534,19 +541,17 @@ int ControlChargeAttack::vf0C() {
     if (m28 == 0 && m20 <= 0.0f) {
         m28 = 1;
         mChara->fn_8016DA4C();
-        CharaTask* chara = mChara;
-        BattleTask* fx = lbl_8087F048;
-        HitInfo_unk* hit = chara->m638;
-        fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &chara->mPos, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        ChargeHitFx_unk(lbl_8087F048, this, mChara->m638, mChara);
         if (mChara->mStatus.HasTimer_unk()) {
-            HitInfo_unk* extra = fn_80219E6C(0x1395);
+            extra = fn_80219E6C(0x1395);
             BattleTask* fx2 = lbl_8087F048;
             fx2->fn_800FB4B0(mChara, extra, fx2->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
             if (mChara->fn_801789D8(0x1395, 0)) {
                 mChara->fn_80178864(extra, mChara);
             }
         }
-        mChara->mStatus.m08 = MAX(0.0f, mChara->mStatus.m08 - 0.25f * mChara->mStatus.mParamB.m88);
+        CharaTask* c = mChara;
+        c->mStatus.m08 = MAX(0.0f, c->mStatus.m08 - 0.25f * c->mStatus.mParamB.m88);
         mChara->mStatus.fn_80133130(0x4000000, 150, 0);
     }
     float end = motion->mTracks[0].m08;
@@ -554,7 +559,10 @@ int ControlChargeAttack::vf0C() {
         motion->mTracks[0].m0C = 0.2f;
     }
     float frame = motion->mTracks[0].m08;
-    return frame >= motion->fn_80097D7C(0) ? 1 : 0;
+    if (frame >= motion->fn_80097D7C(0)) {
+        return 1;
+    }
+    return 0;
 }
 
 ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector3& target, float speed, int adjust)

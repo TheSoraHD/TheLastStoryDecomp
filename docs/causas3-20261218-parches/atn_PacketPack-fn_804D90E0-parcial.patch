@@ -1,0 +1,18 @@
+diff --git a/src/atn/PacketPack.cpp b/src/atn/PacketPack.cpp
+index 089d5d5..82ca6a3 100644
+--- a/src/atn/PacketPack.cpp
++++ b/src/atn/PacketPack.cpp
+@@ -2854,11 +2854,11 @@ void PPManager2_unk::fn_804D90E0() {
+                 *seq = -3;
+                 fn_804FB470(158, 9);
+             } else if (state == -1) {
+-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
++                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+                 *seq = -3;
+                 fn_804FB470(158, 9);
+             } else if (state == 1) {
+-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
++                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+                 *seq = -2;
+             }
+         }
