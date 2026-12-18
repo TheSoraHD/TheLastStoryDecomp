@@ -2967,7 +2967,8 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mMotion.mTracks[0].m0C = 1.0f;
     if (len > 0.0f) {
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[9] : m484[10], 0.0f, 1, 0, 1, 0.1f);
+            int id = mFlag29 ? m484[9] : m484[10];
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
             int id = 0x1B8;
             if (mFlag29) {
@@ -2980,11 +2981,13 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
         }
     } else {
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 0.0f, 1, 0, 1, 0.1f);
+            int id = mFlag29 ? m484[5] : m484[6];
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
             mMotion.fn_80097C08(0, 0x1B9, 0.0f, 1, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 0.0f, 1, 0, 1, 0.1f);
+            int id = mFlag29 ? m484[7] : m484[8];
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         }
     }
     m580 = 0.0f;
