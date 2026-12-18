@@ -1,0 +1,14 @@
+diff --git a/src/game/GameTask.cpp b/src/game/GameTask.cpp
+index 0f117cc..7837544 100644
+--- a/src/game/GameTask.cpp
++++ b/src/game/GameTask.cpp
+@@ -3945,7 +3945,8 @@ void GameTask::fn_80371790() {
+     for (unsigned int i = 0; i < party->size(); i++) {
+         entries.push_back(party->begin()[i]);
+     }
+-    if (Inventory::instance_->mDF30.mChara != 0) {
++    CharaTask* const& finisher = Inventory::instance_->mDF30.mChara;
++    if (finisher != 0) {
+         // inferred: the first 0x90 bytes of the finishing skill entry have the layout of ExpEntry_unk
+         entries.push_back(*(Inventory::ExpEntry_unk*)&Inventory::instance_->mDF30);
+     }
