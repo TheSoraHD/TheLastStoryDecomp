@@ -7383,9 +7383,6 @@ bool CharaTask::fn_801533C8(int id, HitInfo_unk* hit) {
     return false;
 }
 
-// NONMATCHING: instructions and stack identical; only the saved registers differ (the original
-// keeps the ledge in r30 and this in r29, ours the other way round). Tried a free function, other
-// statement orders, the direction computed in place or through helpers.
 // inferred: grabs a ledge
 void CharaTask::fn_80153698(const GameSceneRoute_unk* ledge, int keep) {
     mFlag31 = 1;
@@ -7393,13 +7390,15 @@ void CharaTask::fn_80153698(const GameSceneRoute_unk* ledge, int keep) {
     mC14 = ledge->GetDir_unk();
     mFlag30 = ledge->mType != 0;
     mC20 = ledge->mFrom;
-    mC2C = ledge->mTo;
     mC44 = ledge->mFlags;
+    mC2C = ledge->mTo;
     mC40 = ledge->mType;
     mC38 = ledge->mFromIndex;
     mC3C = ledge->mToIndex;
     mFlag14 = 1;
-    Segment_unk seg(mC20, mC2C);
+    Segment_unk seg;
+    seg.mStart = mC20;
+    seg.mEnd = mC2C;
     atn::Vector3 pos;
     fn_80050A1C(&mPos, &seg, &pos);
     mPos = pos;
