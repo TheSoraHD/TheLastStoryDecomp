@@ -523,15 +523,16 @@ void CharaEquip_unk::fn_80565F34() {
     m024.fn_8008CD60();
 }
 
-// NONMATCHING: 92.9% - the original keeps separate induction registers for m48 and the node array, and
-// its new[] uses the "" pair of another unit (lbl_8087D6E8/EC, docs/trucos-mwcc.md: not renamed)
+// inferred: the three-argument Resize_unk (the original references its @STRING@ pair FiiPCc); the owner
+// name is unused in release (invented). The model is the character's motion read directly (GetModel_unk
+// gives other registers).
 void CharaEquip_unk::fn_80566010() {
     if (m024.mLods[0].m08 != 0) {
         int count = ((ModelData_unk*)m024.mLods[0].m08)->m44;
-        m3F8.Resize_unk(count, 6);
-        atn::Model* model = m40C->GetModel_unk();
+        m3F8.Resize_unk(count, 6, "CharaEquip");
+        atn::Model* model = &m40C->mMotion;
         for (int i = 0; i < count; i++) {
-            m3F8.mData[i] = model->fn_800928B0(((ModelData_unk*)m024.mLods[0].m08)->m48[i]->m14, 0);
+            m3F8.mData[(unsigned int)i] = model->fn_800928B0(((ModelData_unk*)m024.mLods[0].m08)->m48[i]->m14, 0);
         }
     }
 }
