@@ -21,8 +21,9 @@ inline void __str_copy_unk(char* d, const char* s, unsigned long n) { memcpy(d, 
 inline void __str_copy_unk(wchar_t* d, const wchar_t* s, unsigned long n) { wmemcpy(d, s, n); }
 inline void __str_move_unk(char* d, const char* s, unsigned long n) { memmove(d, s, n); }
 inline void __str_move_unk(wchar_t* d, const wchar_t* s, unsigned long n) { wmemmove(d, s, n); }
-// inferred: the inserted range of do_replace (a memmove of the range, counted in bytes for wchar_t)
-inline void __str_move_range_unk(char* d, const char* f, const char* l) { memmove(d, f, (l - f) * sizeof(char)); }
+// inferred: the inserted range of do_replace (a memmove of the range, counted in bytes for wchar_t); the end of
+// the char range by reference, so that its length is computed again and not shared with n2 (0x80013F78)
+inline void __str_move_range_unk(char* d, const char* f, const char* const& l) { memmove(d, f, (l - f) * sizeof(char)); }
 inline void __str_move_range_unk(wchar_t* d, const wchar_t* f, const wchar_t* l) {
     memmove(d, f, ((const char*)l - (const char*)f) / (int)sizeof(wchar_t) * sizeof(wchar_t));
 }
@@ -143,10 +144,12 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
     new_sz = n2 + (sz - rlen);
     size_type tail = sz - (pos + rlen);
     if (new_sz >= cap) {
-        cap = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
-        while (cap < new_sz + 1) {
-            cap = (cap * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
+        // inferred: the new capacity in its own local (0x80013F78: the rounding shares the register of cap)
+        size_type c = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
+        while (c < new_sz + 1) {
+            c = (c * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
         }
+        cap = c;
         T* new_data = __allocate(cap);
         if (pos != 0) {
             __str_copy_unk(new_data, p, pos);

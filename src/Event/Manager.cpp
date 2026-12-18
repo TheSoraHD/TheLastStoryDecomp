@@ -112,6 +112,19 @@ inline void vector<Event::SceneSettingEntry_unk>::push_back(const Event::SceneSe
     }
     __push_back_slow_unk(x);
 }
+// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
+// reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
+template <>
+inline void vector<Event::SceneSettingEntry_unk>::__insert_realloc_unk(size_type n, const Event::SceneSettingEntry_unk& x) {
+    unsigned int* const& a = &this->mCap;
+    __vec_split_unk<Event::SceneSettingEntry_unk> buf(a);
+    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    buf.mData = __vec_alloc_sel_unk<Event::SceneSettingEntry_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    buf.__append_copies_unk(n, x);
+    __swap_out_unk(buf);
+}
 } // namespace std
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
