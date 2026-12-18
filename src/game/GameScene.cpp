@@ -278,7 +278,22 @@ GameScene::~GameScene() {
     }
 }
 
-// NONMATCHING: 99% - saved registers of the loops over the .gs files (r27-r30 in another order)
+// inferred: starts the events of the scene (name invented)
+static inline void StartEvents_unk(const atn::SimpleArray<int>& events) {
+    for (unsigned int i = 0; i < events.size(); i++) {
+        if (events[i] >= 0) {
+            lbl_8087F540->fn_8047E5DC(events[i]);
+        }
+    }
+}
+// inferred: reads the three .gs files (name invented)
+static inline void LoadFiles_unk(GameScene* scene, atn::LH_Binary* files) {
+    for (unsigned int i = 0; i < 3; i++) {
+        if (files[i].fn_80470580() && files[i].fn_8047059C()) {
+            scene->fn_803C3894((const char*)files[i].fn_80470580(), files[i].fn_8047059C(), i);
+        }
+    }
+}
 int GameScene::vf0C() {
     if (m48 == 0) {
         int ready = 1;
@@ -296,17 +311,15 @@ int GameScene::vf0C() {
         }
         if (ready) {
             m48++;
-            for (unsigned int i = 0; i < 3; i++) {
-                if (files[i].fn_80470580() && files[i].fn_8047059C()) {
-                    fn_803C3894((const char*)files[i].fn_80470580(), files[i].fn_8047059C(), i);
-                }
-            }
+            LoadFiles_unk(this, files);
             fn_803CAABC();
             for (unsigned int i = 0; i < 3; i++) {
                 files[i].fn_80473F88();
             }
             atn::Vector3 pos;
             atn::Vector3 rot;
+            atn::Vector3 listener;
+            atn::Vector3 dir;
             lbl_8087F430->fn_8036FE74(&pos, &rot);
             if (lbl_8087FA20 != 0) {
                 atn::Vector3 start = pos;
@@ -333,8 +346,8 @@ int GameScene::vf0C() {
             if (lbl_8087F0A8->m158 != 0) {
                 lbl_8087F418->fn_8035E7CC();
             }
-            atn::Vector3 listener = pos;
-            atn::Vector3 dir = rot;
+            listener = pos;
+            dir = rot;
             listener.y += 1.0f;
             lbl_8087EFE8->mListener.fn_800C7F08(listener, dir);
             if (lbl_8087FA20 != 0) {
@@ -342,11 +355,7 @@ int GameScene::vf0C() {
             }
         }
     } else if (m48 == 1 && fn_800D3FA4() && !m11C.fn_803B3CA8() && GameBgm::sInstance->mState != 2) {
-        for (unsigned int i = 0; i < m180.size(); i++) {
-            if (m180[i] >= 0) {
-                lbl_8087F540->fn_8047E5DC(m180[i]);
-            }
-        }
+        StartEvents_unk(m180);
         if (ArenaTask::sInstance != 0) {
             ArenaTask::sInstance->fn_80043A24();
         }
