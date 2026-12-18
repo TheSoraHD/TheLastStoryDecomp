@@ -1422,11 +1422,11 @@ void Em203GreaterDaemonRed::vfEC() {
     }
 }
 
-// inferred: state 23 (finished by `m1638`: slow motion and motion blur, then the event 0x15)
-// NONMATCHING: 99.96% - two stores of `d` (z, x, y in the original) swapped by the scheduler
+// inferred: interpolation from a to b, written (b - a) * t + a (name invented)
 static inline atn::Vector3 RedMix_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
+// inferred: state 23 (finished by `m1638`: slow motion and motion blur, then the event 0x15)
 void Em203GreaterDaemonRed::fn_8029A0A8() {
     if (m14B4 >= 2) {
         return;
@@ -1469,7 +1469,8 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             lbl_8087F430->fn_80370B78(-1, 10, 0, -5.0f);
             speed = 0.75f;
         } else if (frame < 15.0f) {
-            atn::Vector3 d(m1638->mPos.x - mPos.x, 0.0f, m1638->mPos.z - mPos.z);
+            atn::Vector3 d = m1638->mPos - mPos;
+            d.y = 0.0f;
             PSVECNormalize(&d, &d);
             mPos -= d * 0.5f;
             mPos.y += 2.5f;
