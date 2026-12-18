@@ -135,7 +135,7 @@ static inline bool IsTargetable_unk(CharaTask* c) {
 // the grapple; as ShadeFree_unk in game/Em301LShade.cpp); names invented
 static inline bool IsInactive_unk(CharaTask* c) {
     bool r = false;
-    if ((c->mFlags & 4) == 4 || (c->mFlags & 1) == 1) {
+    if (c->IsFlag_unk(4) || c->IsFlag_unk(1)) {
         r = true;
     }
     return r;
@@ -682,15 +682,32 @@ void Em202ForestSpider::vf10C() {
     }
 }
 
-// NONMATCHING: 95.2% - registers and stack slots (state 9, threads; calls, constants and member offsets
-// checked against the original)
+// inferred: catch block of vf110 as an inline (the original mirrors its stack slots; name invented)
+static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, int main) {
+    self->fn_80278634(c, idx, main);
+    atn::Vector3 waist = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    self->m1538[idx].m28.m[0][3] = waist.x;
+    self->m1538[idx].m28.m[1][3] = waist.y;
+    self->m1538[idx].m28.m[2][3] = waist.z;
+    self->m1538[idx].m04 = 1;
+    self->m1538[idx].m88->fn_8015C0C0((int)self, self->m1538[idx].m0C);
+    atn::Vector3 pos = self->m1538[idx].m28.GetTrans_unk();
+    fn_800C344C("SE_EM202_012", pos, 0, -1, 1.0f);
+    fn_80232B7C(0, 0);
+    fn_80276AE4(lbl_8087F3C0, &self->m1538[idx].mA4, 0, self->m1538[idx].m28.GetTrans_unk(), self->m1538[idx].m10.ToRotation_unk(), -1, -1, 1, 1.0f);
+    fn_80232B7C(&self->m1538[idx], 0x66);
+    PlayEffect_unk(&self->m1538[idx].mC8, &self->m1538[idx].m88->mMotion);
+    fn_80232B7C(&self->m1538[idx], 0x67);
+    PlayEffect_unk(&self->m1538[idx].mD4, &self->m1538[idx].m88->mMotion);
+}
+
+// NONMATCHING: 99.89% - one instruction: the original copies `ok` (li r4, 0; mr r3, r4) for the inactive
+// flag of IsInactive_unk where we load 0 twice
 void Em202ForestSpider::vf110() {
     if (m14D8 == 0) {
         atn::Vector3 d = m18E8->mPos - mPos;
         PSVECNormalize(&d, &d);
-        atn::Vector3 r = d.ToRotation_unk();
-        r.z = 0.0f;
-        mRot = r;
+        mRot = d.ToRotation_unk();
         if (m14DC > 30) {
             mMotion.fn_80097CCC(0, 0.0f);
             mMotion.m34C = 1;
@@ -708,8 +725,7 @@ void Em202ForestSpider::vf110() {
             m18EC = m1538[0].m88;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* name = m18EC->m60->mName;
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB5), name);
+            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB5), m18EC->GetInfo_unk()->mName);
             lbl_8087F048->fn_80109828(text);
             lbl_8087F430->fn_80370AE4(0x6E, m18EC->mType == 0 ? 10 : m18EC->m58);
             vf148();
@@ -734,24 +750,7 @@ void Em202ForestSpider::vf110() {
                     main = 1;
                 }
                 if (c->mStatus.IsState_unk(0x20)) {
-                    fn_80278634(c, idx, main);
-                    atn::Vector3 waist = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
-                    m1538[idx].m28.m[0][3] = waist.x;
-                    m1538[idx].m28.m[1][3] = waist.y;
-                    m1538[idx].m28.m[2][3] = waist.z;
-                    m1538[idx].m04 = 1;
-                    m1538[idx].m88->fn_8015C0C0((int)this, m1538[idx].m0C);
-                    atn::Vector3 pos(m1538[idx].m28.m[0][3], m1538[idx].m28.m[1][3], m1538[idx].m28.m[2][3]);
-                    fn_800C344C("SE_EM202_012", pos, 0, -1, 1.0f);
-                    fn_80232B7C(0, 0);
-                    atn::Vector3 rot = m1538[idx].m10.ToRotation_unk();
-                    rot.z = 0.0f;
-                    atn::Vector3 p(m1538[idx].m28.m[0][3], m1538[idx].m28.m[1][3], m1538[idx].m28.m[2][3]);
-                    fn_80276AE4(lbl_8087F3C0, &m1538[idx].mA4, 0, p, rot, -1, -1, 1, 1.0f);
-                    fn_80232B7C(&m1538[idx], 0x66);
-                    PlayEffect_unk(&m1538[idx].mC8, &m1538[idx].m88->mMotion);
-                    fn_80232B7C(&m1538[idx], 0x67);
-                    PlayEffect_unk(&m1538[idx].mD4, &m1538[idx].m88->mMotion);
+                    CatchOne_unk(this, c, idx, main);
                 } else {
                     fn_80278634(c, idx, main);
                     fn_80232B7C(&m1538[idx], 0x64);
