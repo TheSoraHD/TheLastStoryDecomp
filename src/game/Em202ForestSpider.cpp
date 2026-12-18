@@ -1231,7 +1231,7 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 
-// NONMATCHING: 99.57% - float registers of the hoisted constants and stack slots of the rotation temporaries
+// NONMATCHING: 99.65% - float registers of the hoisted constants (0.0f, pi/2 and the epsilon; mwregs)
 void Em202ForestSpider::fn_80277DC4() {
     int count = 0;
     atn::Vector3 off(0.0f, 0.0f, 40.0f);
@@ -1242,8 +1242,7 @@ void Em202ForestSpider::fn_80277DC4() {
             m.SetRotationY_unk(1.5707964f);
             PSMTXMultVec(m.m, &off, &off);
             atn::Vector3 pos = mPos + off;
-            atn::Vector3 r = off.ToRotation_unk();
-            atn::Vector3 rot(0.0f, r.y, 0.0f);
+            atn::Vector3 rot(0.0f, off.ToRotation_unk().y, 0.0f);
             e->mFlag15 = 0;
             e->mFlags &= ~4;
             e->fn_80176ACC();

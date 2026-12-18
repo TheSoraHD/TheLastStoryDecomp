@@ -1088,8 +1088,8 @@ boost::function<void()> Em204BigMulue::vfB4(CharaTask* chara) {
     return boost::function<void()>();
 }
 
-// NONMATCHING: 98.29% - the result of the last comparison is built with mfcr (original: branch) and frsp/fmr
-// of the new yaw; 6 variants tried
+// NONMATCHING: 98.69% - the result of the last comparison is built with li 0 before the test (original: li in
+// both branches) and stack slots of the two differences above the rotation; ~15 variants
 int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float limit, float step) {
     if (target == 0 && mC58.mC4 == 0) {
         return 0;
@@ -1128,10 +1128,11 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
             if (deg < 0.0f) {
                 sign = -1;
             }
-            y = (float)sign * (0.017453292f * step) + mRot.y;
+            float k = 0.017453292f * step;
+            y = (float)sign * k + mRot.y;
         }
         mRot.y = y;
-        float b = fmod(y, 6.2831854820251465);
+        float b = fmod(mRot.y, 6.2831854820251465);
         if (b > 3.1415927f) {
             b -= 6.2831855f;
         }
@@ -1139,10 +1140,11 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
             b += 6.2831855f;
         }
     }
+    int r = 0;
     if ((float)__fabs(57.295776f * a) >= limit) {
-        return 1;
+        r = 1;
     }
-    return 0;
+    return r;
 }
 
 void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) {
