@@ -192,10 +192,14 @@ static inline int GetPadTrig_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
 }
 static inline bool IsPadPressed_unk(int button) {
-    if (lbl_8087EF70 == 0) {
-        return false;
+    return (lbl_8087EF70 == 0 ? 0 : fn_800A555C(lbl_8087EF70, 0, button)) != 0;
+}
+static inline bool IsDirPressed_unk(int a, int b) {
+    bool p = IsPadPressed_unk(a);
+    if (!p) {
+        p = IsPadPressed_unk(b);
     }
-    return fn_800A555C(lbl_8087EF70, 0, button) != 0;
+    return p;
 }
 // inferred: the cursor takes the slot m158C, none when out of range (name invented)
 inline void TacViewSelectSlot_unk(TacView* v) {
@@ -252,6 +256,14 @@ inline float TacViewMenuOffset_unk() {
 // button 0x2E switches the hate lines (m1590)
 // NONMATCHING: 97.6% - registers, the copies of the camera parameters (the original copies GameCamera::m684 into
 // stack slots in modes 1 and 4), the reload of mA7C and the layout of the first early return
+// inferred: frames left before the view closes (name invented)
+static inline bool IsClosing_unk(const TacView* v) {
+    return v->mA7C > 0;
+}
+// inferred: camera of the game task (name invented)
+static inline GameCamera* TacCamera_unk() {
+    return &lbl_8087F430->mCamera;
+}
 void TacView::vf10() {
     mLayouts.mSelect->FreezeTask();
     mLayouts.mHpFlash->FreezeTask();
@@ -262,13 +274,13 @@ void TacView::vf10() {
     if (mA70 == 0 || (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 13)) {
         return;
     }
-    if (mA7C > 0) {
+    if (IsClosing_unk(this)) {
         if (--mA7C <= 0) {
             TacViewClose_unk(this);
         }
         return;
     }
-    GameCamera* camera = &lbl_8087F430->mCamera;
+    GameCamera* camera = TacCamera_unk();
     if (mA84 > 0) {
         fn_805AC758();
         if (--mA84 > 0) {
@@ -288,9 +300,11 @@ void TacView::vf10() {
                 m48.mState = 2;
                 m48.m04 = 0;
                 m48.mTarget = 0;
-                for (unsigned int i = 0; i < mSlots.size(); i++) {
-                    if (mSlots[i].mSel.mState == 0 && mSlots[i].mSel.m04 == target) {
-                        m48 = mSlots[i].mSel;
+                TacViewSlot_unk* it = mSlots.begin();
+                for (unsigned int i = 0; i < mSlots.size(); i++, it++) {
+                    const TacViewCursor_unk& s = it->mSel;
+                    if (s.mState == 0 && s.m04 == target) {
+                        m48 = s;
                         break;
                     }
                 }
@@ -331,23 +345,23 @@ void TacView::vf10() {
             int cancel = 0;
             int dir = -1;
             CharaTask* chara = m48.m04;
-            if (mA74 == 0 && (IsPadPressed_unk(0) || IsPadPressed_unk(0x1A)) && m54.m50[0] != 0) {
+            if (mA74 == 0 && IsDirPressed_unk(0, 0x1A) && m54.m50[0] != 0) {
                 dir = 0;
-            } else if (mA74 == 0 && (IsPadPressed_unk(2) || IsPadPressed_unk(0x17)) && m54.m50[1] != 0) {
+            } else if (mA74 == 0 && IsDirPressed_unk(2, 0x17) && m54.m50[1] != 0) {
                 dir = 1;
-            } else if (mA74 == 0 && (IsPadPressed_unk(3) || IsPadPressed_unk(0x18)) && m54.m50[2] != 0) {
+            } else if (mA74 == 0 && IsDirPressed_unk(3, 0x18) && m54.m50[2] != 0) {
                 dir = 2;
-            } else if (mA74 == 0 && (IsPadPressed_unk(1) || IsPadPressed_unk(0x19)) && m54.m50[3] != 0) {
+            } else if (mA74 == 0 && IsDirPressed_unk(1, 0x19) && m54.m50[3] != 0) {
                 dir = 3;
             }
             if (dir >= 0) {
                 fn_805A96D4(chara, dir);
                 confirm = 1;
             }
-            if (GetPadTrig_unk(4)) {
+            if (IsPadPressed_unk(4)) {
                 confirm = 1;
             }
-            if (GetPadTrig_unk(5)) {
+            if (IsPadPressed_unk(5)) {
                 cancel = 1;
             }
             if (confirm != 0) {
