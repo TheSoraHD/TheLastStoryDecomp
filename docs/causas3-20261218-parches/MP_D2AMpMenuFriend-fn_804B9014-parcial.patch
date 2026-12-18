@@ -1,0 +1,20 @@
+diff --git a/src/MP/D2AMpMenuFriend.cpp b/src/MP/D2AMpMenuFriend.cpp
+index 02c8cb4..b699ebb 100644
+--- a/src/MP/D2AMpMenuFriend.cpp
++++ b/src/MP/D2AMpMenuFriend.cpp
+@@ -600,11 +600,14 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+ 
+ // NONMATCHING: 99.18% - register allocation (the original uses one register less before the loop:
+ // this in r17)
++static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
++    return &m->mFriendList;
++}
+ void D2AMpMenuFriend::fn_804B9014() {
+     char name[0x40] = {0};
+     int nulls[10] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
+     MpRect_unk rect;
+-    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
++    MpFriendList_unk* list = FriendListOf_unk(lbl_8087F628);
+     rect = GetPaneRect_unk(m250, "basePoint");
+     m254->fn_801F4728("pos0030(1)", &rect);
+     SetPaneText_unk(LayoutOf_unk(m254), "string0028(1)", list->mName);
