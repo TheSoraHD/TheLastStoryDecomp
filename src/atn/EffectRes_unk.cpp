@@ -161,14 +161,17 @@ struct EffectDef_unk {
 };
 
 // inferred: value of a curve at `t`; `scale` multiplies by (1 + add), else adds `add`
-// NONMATCHING: 98.26% - registers of the curve address computation
+// inferred: same form as fn_8023329C (keys and count through the whole expression; the current key
+// declared first)
 extern "C" float fn_80237CF0(int channel, int def, EffectAnimData_unk* res, int scale, float t, float add) {
-    EffectCurve_unk* curve = &res->mCurves[def].mChannels[channel];
-    EffectKey_unk* keys = curve->mKeys;
-    EffectKey_unk* key = keys;
+    EffectKey_unk* key;
+    EffectKey_unk* keys = res->mCurves[def].mChannels[channel].mKeys;
+    key = keys;
     float value = 0.0f;
-    for (unsigned int i = 0; i < curve->mCount - 1; i++) {
-        EffectKey_unk* next = &keys[i + 1];
+    unsigned int n = res->mCurves[def].mChannels[channel].mCount;
+    EffectKey_unk* next;
+    for (unsigned int i = 0; i < n - 1; i++) {
+        next = &keys[i + 1];
         float u = (t - key->mTime) / (next->mTime - key->mTime);
         if (u >= 0.0f && u <= 1.0f) {
             value = key->mValue + u * (next->mValue - key->mValue);
