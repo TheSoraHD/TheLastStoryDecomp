@@ -4928,13 +4928,14 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     return result;
 }
 
-// NONMATCHING: 85% (objdiff 99.0%) - register allocation (weapon/loop counters), the
-// (m54C & 8) != 8 test (the original computes it as ((8 - x) | (x - 8)) >> 31), the arena test
-// (the original reloads lbl_8087F610), the "hdist" branch layout and the scheduling of a few
-// swprintf arguments; the string offsets also differ until the earlier functions are added.
+// NONMATCHING: objdiff 99.35% - register allocation (weapon/loop counters), the arena test
+// (the original reloads lbl_8087F610) and the scheduling of a few swprintf arguments.
 // Tried: bool/int/ternary forms of the tests, inline helpers, declaration orders.
+// inferred: bit 3 clear (name invented)
+static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
+
 void CharaTask::fn_80149A30() {
-    if (lbl_8087F0A8->mDrawChara != 0 && (m54C & 8) != 8 && !mFlagB9) {
+    if (lbl_8087F0A8->mDrawChara != 0 && NotFlag8_unk(m54C) && !mFlagB9) {
         float dist = LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
         if (m55C != 8) {
             mMotion.mAC = 1.0f;
@@ -4951,8 +4952,10 @@ void CharaTask::fn_80149A30() {
                     pos = mPos;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-                float hdist = 0.0f;
-                if (!(screen.z < 0.0f)) {
+                float hdist;
+                if (screen.z < 0.0f) {
+                    hdist = 0.0f;
+                } else {
                     hdist = GetLengthXZSq_unk(atn::RenderManager::instance_->mCamera.mPos - pos);
                 }
 
@@ -5047,7 +5050,7 @@ void CharaTask::fn_80149A30() {
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
-                for (unsigned int i = 0; i < 8; i++, p++) {
+                for (unsigned int i = 0; i < 8; p++, i++) {
                     chr::CharaEquip_unk* equip = *p;
                     if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
                         equip->m024.mFlags |= 0x400;
@@ -5067,7 +5070,7 @@ void CharaTask::fn_80149A30() {
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
-                for (unsigned int i = 0; i < 8; i++, p++) {
+                for (unsigned int i = 0; i < 8; p++, i++) {
                     chr::CharaEquip_unk* equip = *p;
                     if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
                         equip->m024.mFlags &= ~0x400;
