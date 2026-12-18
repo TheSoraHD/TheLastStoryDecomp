@@ -1094,8 +1094,8 @@ void Em206CocoonMp::fn_802BEAEC() {
     }
 }
 
-// NONMATCHING: 95.05% - stack slots of the inlined ToRotation_unk matrices and of the temporaries; the
-// MIN(1.0f, 1.0f) of the speed is folded here
+// NONMATCHING: 97.34% - the original keeps the speed test `1.0f > 1.0f` (not folded here) and builds
+// 0x80000000 in a saved register before fn_80179D44; stack slots of the temporaries
 // inferred: state 13 (rolls straight ahead): speeds up the roll (m570), falls with gravity, sweeps the
 // collision and hits in front; after 60 frames goes to state 14 when the target is no longer ahead (or
 // after 180 frames)
@@ -1104,15 +1104,21 @@ void Em206CocoonMp::fn_802BEE44() {
     atn::Vector3 pos = mPos;
     atn::Vector3 rot = mRot;
     float t = lbl_8087EFA8->m3A4 * mMotion.m350;
+    float t2 = 2.0f * t;
     m570 *= 0.85f;
     if (m570 < 0.001f) {
         m570 = 0.0f;
     }
     float speed = 1.0f;
-    speed = MIN(1.0f, speed);
+    if (speed > 1.0f) {
+        speed = 1.0f;
+    }
     float accel;
     if (speed > 0.4f) {
-        accel = MAX((speed - 0.4f) / 0.6f * (2.0f * t), 0.0f);
+        accel = (speed - 0.4f) / 0.6f * t2;
+        if (accel < 0.0f) {
+            accel = 0.0f;
+        }
     } else {
         accel = 0.0f;
     }
