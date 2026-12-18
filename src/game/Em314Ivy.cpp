@@ -67,12 +67,9 @@ static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::Simp
 
 Em314Ivy::~Em314Ivy() {}
 
-// inferred: appends the spheres of one list to another (name invented; register order of vf0C)
-static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to) {
-    for (unsigned int i = 0; i < from.mSize; i++) {
-        to.push_back(from.mData[i]);
-    }
-}
+// inferred: appends the spheres of one list to another (name invented; register order of vf0C); defined after
+// vf10: the weak copy of the Item14_unk constructor (and its 5.0f in .sdata2) comes out behind vf10
+static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to);
 
 // inferred: once loaded, collects the route points where the ivy can appear and keeps its damage spheres
 // apart while it is hidden
@@ -208,6 +205,12 @@ void Em314Ivy::vf10() {
         fn_80145334();
     }
     UpdateColli_unk(this);
+}
+
+static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to) {
+    for (unsigned int i = 0; i < from.mSize; i++) {
+        to.push_back(from.mData[i]);
+    }
 }
 
 void Em314Ivy::vf14() {

@@ -72,6 +72,24 @@ static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
+// inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
+static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+    Color4f_unk color;
+    atn::Vector3 rot;
+    atn::Vector3 pos;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
 static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
@@ -252,6 +270,57 @@ inline int Em005DoppelGanger::IsHiddenPhase_unk() {
     return r;
 }
 
+// inferred: maximum hit points through an accessor (name invented; the original reloads it after the rate)
+static inline const int& MaxHp_unk(const CharaStatus& s) {
+    return s.mParamB.m84;
+}
+
+static inline void Fire_unk(Em005DoppelGanger* self) {
+    HitInfo_unk* data = fn_80219E6C(0x6D6);
+    atn::Vector3 pos = self->mPos;
+    CopyRobotTask* robot = self->m14FC;
+    if (robot != 0) {
+        MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
+        pos = atn::Vector3(m[0][3], m[1][3], m[2][3]);
+        pos.z = 2.0f * sOffsetB_unk.z - pos.z;
+    }
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx rm;
+    PSMTXRotRad(rm, 'y', self->mRot.y);
+    PSMTXMultVec(rm, &dir, &dir);
+    lbl_8087F048->fn_800F8574(self, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
+}
+
+static inline void MoveW_unk(Em005DoppelGanger* self) {
+    self->Move_unk();
+}
+
+// inferred: target weights of the AI of the doppelganger (name invented; as an inline `ai` takes the register
+// of the original)
+static inline void UpdateAi_unk(Em005DoppelGanger* self) {
+    BattleChara_unk* ai = lbl_8087F048->fn_80103F60(self);
+    if (ai != 0) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+            int index = ai->fn_80108378(p);
+            if (index >= 0) {
+                if (self->m14BC == 0) {
+                    ai->m128[index] = p == self->m1504 ? 1.0f : 0.0f;
+                } else {
+                    ai->m128[index] = 1.0f;
+                }
+            }
+        }
+    }
+}
+
+static inline void FaceTo_unk(CharaTask* self, CharaTask* target) {
+    self->mRot = (target->mPos - self->mPos).ToRotationZ_unk();
+}
+
+static inline void Fire2_unk(Em005DoppelGanger* self) {
+    Fire_unk(self);
+}
+
 // inferred: hit points over the maximum (name invented)
 inline float Em005DoppelGanger::HpRate_unk() {
     float rate;
@@ -265,7 +334,7 @@ inline float Em005DoppelGanger::HpRate_unk() {
 
 // inferred: the copy robot is shown (m54C bit 3 clear); name invented
 inline bool IsShown_unk(CharaTask* chara) {
-    return (chara->m54C & 8) != 8;
+    return !((chara->m54C & 8) == 8);
 }
 
 // inferred: the running control ran out of time (name invented)
@@ -292,9 +361,9 @@ public:
 
 } // namespace
 
-// NONMATCHING: 96.3% - the (m54C & 8) != 8 tests of IsShown_unk are materialized in the original
-// (subfic/or/srwi., as in RouteWalker_unk::fn_80127EF4 and CharaTask::fn_80149A30; ~25 forms tried),
-// stack slots of the rotation matrices of case 9/route and FPR of the hit point rate (r4/r5)
+// NONMATCHING: 99.9% - the dead li r4,1 before li r4,0 of IsHiddenPhase_unk after m14BC = 2 (ternary,
+// if/else, ||, switch and a local tried), and the stack slots of the rotation of case 9 (FaceTo_unk) are
+// 0x30 above the original (0/1/2 levels of FaceTo_unk and Fire_unk tried)
 void Em005DoppelGanger::vf10() {
     if (m151C != 0) {
         m151C = 0;
@@ -325,7 +394,7 @@ void Em005DoppelGanger::vf10() {
             m1504->mPos = jump->mPos;
         }
         m14BC = 1;
-        fn_8016E4C4(1);
+        fn_8016E4C4(IsHiddenPhase_unk());
         ResetStep_unk();
         m58C = 0;
         atn::Vector3 pos = mPos;
@@ -343,7 +412,7 @@ void Em005DoppelGanger::vf10() {
             if (PSVECMag(&d) < m153C) {
                 m1544++;
                 if (HpRate_unk() > 0.5f) {
-                    mStatus.m04 -= 0.02f * (float)mStatus.mParamB.m84 / 30.0f;
+                    mStatus.m04 -= 0.02f * (float)MaxHp_unk(mStatus) / 30.0f;
                 }
                 if (m154C == 0 && m14FC != 0) {
                     m154C = 1;
@@ -429,7 +498,7 @@ void Em005DoppelGanger::vf10() {
             robot->fn_8016E4C4(0);
         }
         if (m55C != 6 || (m560 != 0x7C && m560 != 0x7E && m560 != 0x7B)) {
-            PlayEffect_unk(&m14C8, &mMotion);
+            PlayEffectM_unk(lbl_8087F3C0, &m14C8, &mMotion);
             fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             if (m152C != 0) {
                 mPos = m152C->mPos;
@@ -495,7 +564,7 @@ void Em005DoppelGanger::vf10() {
                     mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 1, 1, 0.1f);
                     if (m14FC != 0) {
                         fn_80232B7C(0, 0);
-                        PlayEffectB_unk(&m14EC, &m14FC->mMotion);
+                        PlayEffectMB_unk(lbl_8087F3C0, &m14EC, &m14FC->mMotion);
                     }
                     m1470.m00 = 0;
                     break;
@@ -542,7 +611,7 @@ void Em005DoppelGanger::vf10() {
                 }
                 break;
             }
-            Move_unk();
+            MoveW_unk(this);
             if (m55C == 6 && m560 == 12) {
                 if (IsControlTimeUp_unk(this)) {
                     ResetStep_unk();
@@ -570,7 +639,7 @@ void Em005DoppelGanger::vf10() {
         case 9: {
             CharaTask* target = mC58.mC4;
             if (target != 0) {
-                mRot = (target->mPos - mPos).ToRotationZ_unk();
+                FaceTo_unk(this, target);
             }
             float frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0)) {
@@ -578,20 +647,7 @@ void Em005DoppelGanger::vf10() {
                 m58C = 0;
                 fn_8016E970(3);
             } else if ((float)__fabs(mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
-                HitInfo_unk* data = fn_80219E6C(0x6D6);
-                atn::Vector3 pos = mPos;
-                CopyRobotTask* robot = m14FC;
-                if (robot != 0) {
-                    MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
-                    atn::Vector3 trans(m[0][3], m[1][3], m[2][3]);
-                    pos = trans;
-                    pos.z = 2.0f * sOffsetB_unk.z - trans.z;
-                }
-                atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                Mtx rm;
-                PSMTXRotRad(rm, 'y', mRot.y);
-                PSMTXMultVec(rm, &dir, &dir);
-                lbl_8087F048->fn_800F8574(this, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
+                Fire2_unk(this);
             }
             break;
         }
@@ -632,19 +688,7 @@ void Em005DoppelGanger::vf10() {
             mColli.m54 = robot->mColli.m54;
         }
     }
-    BattleChara_unk* ai = lbl_8087F048->fn_80103F60(this);
-    if (ai != 0) {
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            int index = ai->fn_80108378(p);
-            if (index >= 0) {
-                if (m14BC == 0) {
-                    ai->m128[index] = p == m1504 ? 1.0f : 0.0f;
-                } else {
-                    ai->m128[index] = 1.0f;
-                }
-            }
-        }
-    }
+    UpdateAi_unk(this);
     if (lbl_8087F3D8 == 0) {
         if (lbl_8087F430->fn_80370A78(0xEA) == 0) {
             for (unsigned int i = 0; i < 32; i++) {
