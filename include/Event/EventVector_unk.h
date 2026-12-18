@@ -120,11 +120,13 @@ inline __vec_split_gbase_unk<Event::Path>::~__vec_split_gbase_unk() {
     }
 }
 
-// inferred: the buffer of the reallocation of push_back<Actor> is cleared member by member (through the words of the
-// generic constructor its address stays in a register: DataList_unk<Actor>::Add_unk 0x80543108, ParseACID_unk
-// 0x8057B4A0)
+// inferred: the buffer of the reallocation of push_back<Actor> and push_back<Path> is cleared member by member
+// (through the words of the generic constructor its address stays in a register: DataList_unk<Actor>::Add_unk
+// 0x80543108, ParseACID_unk 0x8057B4A0, __push_back_slow_unk<Path> 0x8057DB14)
 template <>
 inline __vec_split_gbase_unk<Event::Actor>::__vec_split_gbase_unk(void* alloc) : mData(0), mSize(0), mCap(0), mAlloc(alloc) {}
+template <>
+inline __vec_split_gbase_unk<Event::Path>::__vec_split_gbase_unk(void* alloc) : mData(0), mSize(0), mCap(0), mAlloc(alloc) {}
 
 // inferred: push_back<Actor> one inline level deeper than the generic one (register of the new element below that of
 // the argument: 0x80543108, 0x8057B4A0). Name invented.
