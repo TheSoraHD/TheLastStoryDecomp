@@ -383,15 +383,23 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: vertex of an occluder mesh stored as three s16 with `frac` fractional bits, loaded with
 // psq_l through GQR6
-inline void LoadS16Vtx_unk(atn::Vector3& v, const short* p, int frac) {
-    SetGQR6S16_unk(frac);
+inline void LoadS16Vtx_unk(atn::Vector3& v, const short* p) {
     v.x = LoadS16Q6_unk(&p[0]);
     v.y = LoadS16Q6_unk(&p[1]);
     v.z = LoadS16Q6_unk(&p[2]);
 }
 
-// NONMATCHING: 97.94% - register allocation (the saved registers of the triangle indices and the
-// stack pointers come out shifted) and stack slots; GQR6 and the s16 loads as in the original
+// inferred: dot product of the normal of the triangle (v0, v1, v2) and the vector from the camera to v0;
+// negative when the triangle faces away (name invented; its locals go with the temporaries)
+static inline float FacingDot_unk(const atn::Vector3& v0, const atn::Vector3& v1, const atn::Vector3& v2, const atn::Vector3& cam) {
+    atn::Vector3 eye = v0 - cam;
+    atn::Vector3 e1 = v1 - v0;
+    atn::Vector3 e2 = v2 - v0;
+    atn::Vector3 normal;
+    PSVECCrossProduct(&e1, &e2, &normal);
+    return PSVECDotProduct(&normal, &eye);
+}
+
 // inferred: draws `count` / 3 triangles of an occluder into the occlusion buffer. type 4: vertices of
 // three floats; type 1: three s16 with `frac` fractional bits. Each triangle is transformed by `mtx`
 // (if any); the ones facing away from the camera are skipped (green debug lines). The others are
@@ -408,34 +416,31 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
         lbl_807C7560[i] = 0xFFFF;
     }
     for (int t = 0; t < count / 3; t++) {
-        unsigned short i0 = indices[0];
-        unsigned short i1 = indices[1];
-        unsigned short i2 = indices[2];
+        const unsigned short i0 = indices[0];
+        const unsigned short i1 = indices[1];
+        const unsigned short i2 = indices[2];
         indices += 3;
         atn::Vector3 v0;
         atn::Vector3 v1;
         atn::Vector3 v2;
+        atn::Vector3 pos;
         if (type == 4) {
             v0 = ((const atn::Vector3*)vertices)[i0];
             v1 = ((const atn::Vector3*)vertices)[i1];
             v2 = ((const atn::Vector3*)vertices)[i2];
         } else if (type == 1) {
-            LoadS16Vtx_unk(v0, (const short*)vertices + i0 * 3, frac);
-            LoadS16Vtx_unk(v1, (const short*)vertices + i1 * 3, frac);
-            LoadS16Vtx_unk(v2, (const short*)vertices + i2 * 3, frac);
+            SetGQR6S16_unk(frac);
+            LoadS16Vtx_unk(v0, (const short*)vertices + i0 * 3);
+            LoadS16Vtx_unk(v1, (const short*)vertices + i1 * 3);
+            LoadS16Vtx_unk(v2, (const short*)vertices + i2 * 3);
         }
         if (mtx != 0) {
             PSMTXMultVec(*mtx, &v0, &v0);
             PSMTXMultVec(*mtx, &v1, &v1);
             PSMTXMultVec(*mtx, &v2, &v2);
         }
-        atn::RenderManager* rm = atn::RenderManager::instance_;
-        atn::Vector3 eye = v0 - rm->mCamera.mPos;
-        atn::Vector3 e1 = v1 - v0;
-        atn::Vector3 e2 = v2 - v0;
-        atn::Vector3 normal;
-        PSVECCrossProduct(&e1, &e2, &normal);
-        if (PSVECDotProduct(&normal, &eye) < 0.0f) {
+        const atn::Camera& cam = atn::RenderManager::instance_->mCamera;
+        if (FacingDot_unk(v0, v1, v2, cam.mPos) < 0.0f) {
             if (lbl_8087EFA8->m1E0 != 0) {
                 atn::Color green(0.0f, 1.0f, 0.0f, 1.0f);
                 lbl_8087EEB0->fn_80063764(v0, v1, 0.0f, green.ToU32());
@@ -456,8 +461,8 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
         }
         int n = 3;
         if (clip != 0) {
-            const Plane_unk* plane = rm->mCamera.mFrustum.mPlanes;
-            for (int i = 0; i < 6 && n >= 3; i++, plane++) {
+            const Plane_unk* plane = cam.mFrustum.mPlanes;
+            for (int i = 0; i < 6 && n >= 3; plane++, i++) {
                 int out = 0;
                 fn_800B4390(plane, polys[i % 2], n, polys[(i + 1) % 2], &out);
                 n = out;
@@ -467,7 +472,7 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
             }
             atn::Vector3* p = polys[0];
             for (int i = 0; i < n; i++) {
-                atn::Vector3 pos = p[i];
+                pos = p[i];
                 p[i] = atn::RenderManager::instance_->GetScreenPosition(pos);
             }
         } else {
@@ -475,7 +480,8 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
             unsigned short s1 = i1 % 16;
             unsigned short s2 = i2 % 16;
             if (i0 == lbl_807C7560[s0]) {
-                polys[0][0] = lbl_807C74A0[s0];
+                const atn::Vector3& from = lbl_807C74A0[s0];
+                polys[0][0] = from;
             } else {
                 polys[0][0] = atn::RenderManager::instance_->GetScreenPosition(polys[0][0]);
                 lbl_807C7560[s0] = i0;
