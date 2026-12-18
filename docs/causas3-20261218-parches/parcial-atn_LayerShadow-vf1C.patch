@@ -1,0 +1,15 @@
+diff --git a/src/atn/LayerShadow.cpp b/src/atn/LayerShadow.cpp
+index e190329..d6fc938 100644
+--- a/src/atn/LayerShadow.cpp
++++ b/src/atn/LayerShadow.cpp
+@@ -334,9 +334,8 @@ void LayerShadow::vf1C() {
+     rs->fn_80076760(10, 1);
+     GXSetViewport(0.0f, 0.0f, lbl_8087EFA8->m158, lbl_8087EFA8->m15C, 0.0f, 1.0f);
+     ShadowColorF_unk clear(lbl_8087EEE0->mClearColor);
+-    ShadowColorF_unk black(0.0f, 0.0f, 0.0f, 1.0f);
+-    GXColor black8 = black.ToGX_unk();
+     GXColor clear8 = clear.ToGX_unk();
++    GXColor black8 = ShadowColorF_unk(0.0f, 0.0f, 0.0f, 1.0f).ToGX_unk();
+     GXSetCopyClear(black8, 0xFFFFFF);
+     CopyHalf_unk(w, h);
+     GXSetCopyClear(clear8, 0xFFFFFF);
