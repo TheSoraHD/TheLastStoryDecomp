@@ -447,9 +447,38 @@ int Em301LShade::vf0C() {
 template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
-// NONMATCHING: 99.7% - stack slots (the direction to the target and the colors are 0x18 lower), the
-// registers of the tactic block (r29/r30) and a reload of m15E8 after the store of m15EC; calls,
+// NONMATCHING: 99.9% - registers: the target direction pointer (r30/r29), the FPR of the angle wrap
+// (f3/f4), the volatile registers of the camera block and the order of the x/z/y stores of the direction; calls,
 // literals, jump table, branch targets and member offsets checked against the original
+static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
+    self->fn_80144710();
+    BattleTask* mgr = lbl_8087F048;
+    atn::Vector3 pos = self->mPos;
+    pos.y += 13.0f * self->m540.x;
+    mgr->fn_800FAB80(self, skill, self->m590, &pos, &self->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+}
+static inline void ShadeFire2_unk(Em301LShade* self, HitInfo_unk* skill) {
+    ShadeFire_unk(self, skill);
+}
+static inline void ShadeMove_unk(Em301LShade* self) {
+    atn::Vector3 rot = self->mRot;
+    float zero = 0.0f;
+    float one = 1.0f;
+    if (self->m55C == 6) {
+        self->fn_8013A258();
+    } else {
+        self->fn_8013CB68(rot, 0, zero, self->m568 * one);
+    }
+}
+static inline void ShadeMove2_unk(Em301LShade* self) {
+    ShadeMove_unk(self);
+}
+
+// inferred: the timer m15E8 is running (name invented; through an inline the original reloads it)
+static inline bool HasTimer_unk(const Em301LShade* e) {
+    return e->m15E8 > 0;
+}
+
 void Em301LShade::vf10() {
     if (m58C != 8) {
         m1620 = mC58.mC4;
@@ -500,11 +529,7 @@ void Em301LShade::vf10() {
             }
             if ((65.0f <= mMotion.GetMotionFrame(0) && mMotion.GetMotionFrame(0) <= 80.0f) ||
                 (115.0f <= mMotion.GetMotionFrame(0) && mMotion.GetMotionFrame(0) <= 130.0f)) {
-                fn_80144710();
-                BattleTask* mgr = lbl_8087F048;
-                atn::Vector3 pos = mPos;
-                pos.y += 13.0f * m540.x;
-                mgr->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+                ShadeFire_unk(this, skill);
             }
             break;
         }
@@ -519,23 +544,17 @@ void Em301LShade::vf10() {
             break;
         default: {
             fn_8016E970(3);
-            atn::Vector3 rot = mRot;
-            float zero = 0.0f;
-            float one = 1.0f;
-            if (m55C == 6) {
-                fn_8013A258();
-            } else {
-                fn_8013CB68(rot, 0, zero, m568 * one);
-            }
+            ShadeMove2_unk(this);
             fn_802D3370();
             break;
         }
         }
     }
     if (m14D4 != 0 && m1620 != 0) {
+        int kind;
         MapTask* map = lbl_8087F430->GetCurrentMap();
         if (map != 0) {
-            int kind = m14E0 != 3;
+            kind = m14E0 != 3;
             if (kind != map->mCamera) {
                 map->fn_804A04AC(kind, 20, -1, 0);
                 map->mDefaultCamera = kind;
@@ -543,7 +562,7 @@ void Em301LShade::vf10() {
         }
     }
     m1500++;
-    if (m15E8 > 0) {
+    if (HasTimer_unk(this)) {
         m15E8--;
         m15EC--;
         m15EC = m15EC < m15E8 ? m15EC : m15E8;
