@@ -3325,13 +3325,14 @@ void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param,
 // inferred: keeps the eye out of the walls: on maps with ceilings (MapTask::mEC) the eye is put under the ceiling
 // above it, then a ray from the character to the eye (at the same height) pulls it in front of the wall; while it
 // keeps hitting (m89C, up to 8 frames) the eye is blended back towards the current camera position
-// NONMATCHING: 92.4% - order of the first loads (radius, top) and stack slots of the ray ends
+// NONMATCHING: 97.68% - stack frame 0x20 larger (temporaries of the pull out of the wall) and map/ceiling flags in
+// r29/r28 (top after the result, direction normalized in place: 92.4 -> 97.68)
 void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos, atn::Vector3* target,
                              const atn::Vector3* charaPos) {
     float radius = lbl_8087F0A8->m08C;
-    float top = 50.0f + pos->y;
     float height = 30.0f;
     atn::ColliResult_unk result;
+    float top = 50.0f + pos->y;
     bool map = false;
     bool ceiling = false;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
@@ -3356,7 +3357,8 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
     atn::Vector3 to = *pos;
     from.y += height;
     to.y = from.y;
-    atn::Vector3 dir = (to - from).GetNormalize();
+    atn::Vector3 dir = to - from;
+    dir.Normalize_unk();
     to += dir * radius;
     unsigned int mask = 0x08000000;
     bool map2 = false;
