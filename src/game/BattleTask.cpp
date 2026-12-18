@@ -4263,8 +4263,10 @@ void BattleTask::fn_8010220C(int) {
     if (lbl_8087F610 != 0 && !IsReticleShown_unk(lbl_8087F610)) {
         return;
     }
-    float cx = 0.5f * lbl_8087EEE0->mWidth;
-    float cy = 0.5f * lbl_8087EEE0->mHeight;
+    int w = lbl_8087EEE0->mWidth;
+    int h = lbl_8087EEE0->mHeight;
+    float cx = 0.5f * w;
+    float cy = 0.5f * h;
     float r;
     float g;
     float b;
