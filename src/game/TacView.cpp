@@ -1332,6 +1332,16 @@ inline bool IsGaugeFull_unk(CharaTask* chara) {
 // flags m50 by the party member kind (or by the kind of the character data), the "special" command m64[3]
 // (9 while an enemy is in state 0x22) and the skill of each command
 // NONMATCHING: 97.1% - register allocation (r28/r29) and the order of some stores of the cases; the slot loop
+// inferred: an enemy that can act, with mC58.mC0 > 0, in state 0x22 (name invented)
+static inline bool HasEnemyState22_unk() {
+    for (EnemyTask* enemy = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; enemy != 0;
+         enemy = enemy->mNext) {
+        if (enemy->CanAct_unk() && enemy->mC58.mC0 > 0 && enemy->m146C == 0x22) {
+            return true;
+        }
+    }
+    return false;
+}
 void TacView::fn_805ABE74() {
     if (m48.mState != 0) {
         return;
@@ -1461,15 +1471,7 @@ void TacView::fn_805ABE74() {
         }
         break;
     }
-    bool special = false;
-    for (EnemyTask* enemy = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; enemy != 0;
-         enemy = enemy->mNext) {
-        if (enemy->CanAct_unk() && enemy->mC58.mC0 > 0 && enemy->m146C == 0x22) {
-            special = true;
-            break;
-        }
-    }
-    if (special) {
+    if (HasEnemyState22_unk()) {
         m54.m64[3] = 9;
         if (chara->mType == 0) {
             m54.m50[3] = 0;
@@ -1509,7 +1511,7 @@ void TacView::fn_805ABE74() {
                 if (slot >= 0) {
                     m54.m54[i] = fn_80219E6C(chara->mStatus.m2CC[slot].m[0]);
                 } else {
-                    m54.m54[i] = fn_80219E6C(chara->mStatus.m2CC[i].m[0]);
+                    m54.m54[i] = fn_80219E6C(chara->mStatus.m2CC[(unsigned int)i].m[0]);
                 }
             }
         } else {
