@@ -132,9 +132,6 @@ private:
 } // namespace detail
 
 // inferred: weak copy 0x80393BEC (boost::lexical_cast<std::string>(const int&))
-// NONMATCHING: 89.34% - use_facet<ctype<char>> in basic_ios::init: the original builds the facet before
-// it reads the facet id and the locale table again (std/locale_facets_unk.h keeps the order of the
-// numpunct case of atn/EffectManager); unsetf(skipws) masks with `and` and 0xEFFF (here andi.)
 template <typename Target, typename Source>
 inline Target lexical_cast(const Source& arg) {
     detail::lexical_stream<Target, Source> interpreter;

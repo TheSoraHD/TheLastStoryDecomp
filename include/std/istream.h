@@ -15,7 +15,8 @@
 namespace std {
 
 inline void ios_base::unsetf(fmtflags mask) {
-    mFlags &= ~mask;
+    fmtflags m = ~mask;
+    mFlags = fmtflags(mFlags) & m;
 }
 
 inline streamsize ios_base::precision(streamsize prec) {
