@@ -1,0 +1,88 @@
+diff --git a/src/game/CharaTask.cpp b/src/game/CharaTask.cpp
+index 6af5e61..9f377a1 100644
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -3411,8 +3411,11 @@ void CharaTask::vf24() {
+     float dash = GetMotionLength_unk(&mMotion, m484[3]);
+     float walkRun = walk / run;
+     float runDash = run / dash;
+-    float walkMax = m500 * walkRun;
+-    float runMax = m504 * runDash;
++    float lim0 = m500;
++    float lim1 = m504;
++    float lim2 = m508;
++    float walkMax = lim0 * walkRun;
++    float runMax = lim1 * runDash;
+     float rate = 0.0f;
+     if (dt > 0.0f) {
+         rate = m570 / dt;
+@@ -3430,37 +3433,37 @@ void CharaTask::vf24() {
+     float walkSpeed;
+     float runSpeed;
+     float dashSpeed;
+-    if (rate < m500) {
++    if (rate < lim0) {
+         walkSpeed = 1.0f;
+-        blend = rate / m500;
++        blend = rate / lim0;
+         dashSpeed = walkSpeed / walkRun;
+         runSpeed = walkSpeed;
+     } else if (rate < walkMax) {
+         blend = 1.0f;
+         dashSpeed = 0.0f;
+-        walkSpeed = (walkRun - blend) * ((rate - m500) / (walkMax - m500)) + blend;
++        walkSpeed = (walkRun - blend) * ((rate - lim0) / (walkMax - lim0)) + blend;
+         runSpeed = walkSpeed / walkRun;
+-    } else if (rate < m504) {
++    } else if (rate < lim1) {
+         runSpeed = 1.0f;
+         walkSpeed = walkRun;
+         dashSpeed = runSpeed;
+-        blend = runSpeed + (rate - walkMax) / (m504 - walkMax);
++        blend = runSpeed + (rate - walkMax) / (lim1 - walkMax);
+     } else if (rate < runMax) {
+         float one = 1.0f;
+         blend = 2.0f;
+         walkSpeed = 0.0f;
+-        runSpeed = (runDash - one) * ((rate - m504) / (runMax - m504)) + one;
++        runSpeed = (runDash - one) * ((rate - lim1) / (runMax - lim1)) + one;
+         dashSpeed = runSpeed / runDash;
+-    } else if (rate < m508) {
++    } else if (rate < lim2) {
+         walkSpeed = 0.0f;
+         runSpeed = runDash;
+         dashSpeed = 1.0f;
+-        blend = 2.0f + (rate - runMax) / (m508 - runMax);
++        blend = 2.0f + (rate - runMax) / (lim2 - runMax);
+     } else {
+         float one = 1.0f;
+         blend = 3.0f;
+         walkSpeed = 0.0f;
+-        dashSpeed = one + (rate / m508 - one);
++        dashSpeed = one + (rate / lim2 - one);
+         runSpeed = dashSpeed * runDash;
+     }
+     float dist = 200.0f;
+@@ -3492,15 +3495,16 @@ void CharaTask::vf24() {
+     mMotion.mTracks[0].m0C = 1.0f;
+     mMotion.mTracks[0].m20 = weight;
+     if (blend < 2.0f) {
++        int& t = track;
+         weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
+-        bool changed = mMotion.mTracks[track].m00 != m484[1];
+-        mMotion.fn_80097C08(track, m484[1], 0.0f, 1, 0, 1, 0.1f);
++        bool changed = mMotion.mTracks[t].m00 != m484[1];
++        mMotion.fn_80097C08(t, m484[1], 0.0f, 1, 0, 1, 0.1f);
+         if (changed) {
+-            mMotion.mTracks[track].m08 = walkRun * mMotion.mTracks[2].m08;
++            mMotion.mTracks[t].m08 = walkRun * mMotion.mTracks[t + 1].m08;
+         }
+-        mMotion.mTracks[track].m0C = walkSpeed;
+-        mMotion.mTracks[track].m20 = weight;
+-        track = 2;
++        mMotion.mTracks[t].m0C = walkSpeed;
++        mMotion.mTracks[t].m20 = weight;
++        t = 2;
+     }
+     weight = Clamp01_unk(1.0f - atn::Abs_unk(2.0f - blend));
+     bool changed = false;
