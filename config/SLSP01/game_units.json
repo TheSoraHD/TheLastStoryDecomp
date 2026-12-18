@@ -2178,7 +2178,7 @@
   "classes": [
    "gmk::FallingTower"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Trap.cpp",
