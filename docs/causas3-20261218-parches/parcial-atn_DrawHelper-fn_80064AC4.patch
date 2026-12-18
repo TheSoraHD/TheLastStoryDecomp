@@ -1,16 +1,17 @@
 diff --git a/src/atn/DrawHelper.cpp b/src/atn/DrawHelper.cpp
-index d5e47c8..710e43b 100644
+index d5e47c8..03fe547 100644
 --- a/src/atn/DrawHelper.cpp
 +++ b/src/atn/DrawHelper.cpp
-@@ -1578,6 +1578,21 @@ static inline void DrawConcatRotate_unk(Mtx mtx, const Vector3& rot) {
+@@ -1578,6 +1578,22 @@ static inline void DrawConcatRotate_unk(Mtx mtx, const Vector3& rot) {
      DrawRotateZYX_unk(r, rot);
      DrawConcat_unk(mtx, r.m);
  }
 +static inline void DrawConcatRotateB_unk(Mtx mtx, const Vector3& rot) {
 +    Mtx t;
 +    Matrix3x4 r;
-+    DrawRotateZYX_unk(r, rot);
-+    PSMTXConcat(mtx, r.m, t);
++    Matrix3x4& rr = r;
++    DrawRotateZYX_unk(rr, rot);
++    PSMTXConcat(mtx, rr.m, t);
 +    __MtxCopy(mtx, t);
 +}
 +static inline void DrawConcatScale_unk(Mtx mtx, const Vector3& scale) {
@@ -24,7 +25,7 @@ index d5e47c8..710e43b 100644
  void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector2_unk& uv0,
                               const Vector2_unk& uv1, unsigned int color, int a, int b, int c, float z) {
      ComDrawD3TextureMask* cmd = m04.New_unk<ComDrawD3TextureMask>();
-@@ -1591,17 +1606,14 @@ void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vecto
+@@ -1591,17 +1607,14 @@ void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vecto
      Mtx mtx;
      Vector3 pts[4];
      PSMTXTrans(mtx, pos.x, pos.y, pos.z);
