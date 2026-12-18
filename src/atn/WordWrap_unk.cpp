@@ -394,21 +394,25 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::underflow(
 
 // inferred: putback one character, accepting a different character only in output mode
 // inferred: the end of file is put back as not_eof(c) (MSL; the original computes it, 0x800E1DE4)
-// NONMATCHING: 92.5% - compare of the putback character (98.9% with a local `C ch` compared first: r6/r7)
+// inferred: C-style locals, the get pointer read once (registers of the original)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::pbackfail(int_type c) {
-    if (this->mEback >= this->mGptr) {
+    C ch;
+    C* g;
+    g = this->mGptr;
+    if (this->mEback >= g) {
         return -1;
     }
     if (c == -1) {
-        this->mGptr--;
+        this->mGptr = g - 1;
         return c == -1 ? 0 : c;
     }
-    if ((mMode & ios_base::out) == 0 && (signed char)this->mGptr[-1] != (signed char)c) {
+    ch = (C)c;
+    if ((mMode & ios_base::out) == 0 && ch != g[-1]) {
         return -1;
     }
     this->mGptr--;
-    *this->mGptr = (C)c;
+    *this->mGptr = ch;
     return c;
 }
 
