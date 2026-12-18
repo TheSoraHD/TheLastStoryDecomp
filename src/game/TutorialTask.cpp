@@ -468,15 +468,15 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: joins two paths
 extern "C" std::string fn_8006B46C(const std::string& path); // inferred
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
+extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension (atn/FileList)
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" const char* fn_8006BA38(); // inferred: language code
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)
-// NONMATCHING: 95.4% - the fields of the lower-case name are kept in saved registers through the sMovies
-// loop (the original reloads them)
+// NONMATCHING: 98.4% - the fields of the lower-case name are kept in saved registers through the sMovies
+// loop (the original reloads them) and the tolower of MSL sign-extends the char twice in the original
 // inferred: std::transform(first, last, out, tolower) of the movie name (MSL tolower)
 inline void LowerCase_unk(const char* last, char* out, const char* first) {
     for (; first != last; ++first, ++out) {
@@ -507,9 +507,8 @@ void TutorialTask::fn_805BB654() {
             page->mTarget.y = fn_800DC288(csv.fn_8005B9CC());
             page->mTarget.z = fn_800DC288(csv.fn_8005B9CC());
             page->mFovy = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-            const char* movie = csv.fn_8005B9CC();
-            if (strcmp(movie, "") != 0) {
-                std::string name(movie);
+            if (strcmp(csv.fn_8005B9CC(), "") != 0) {
+                std::string name(csv.GetField_unk());
                 std::string path = "movie/" + name;
                 if (fn_8006BA30() != 0 && fn_8006BA30() != 1) {
                     std::string base = fn_8006B2D8(name);
@@ -524,8 +523,7 @@ void TutorialTask::fn_805BB654() {
                 page->mVideo = new ((MemoryTag)6, "", "", 0) atn::VideoTHP(path.c_str());
                 page->mMsg0 = atoi(csv.fn_8005B9CC());
                 page->mMsg1 = atoi(csv.fn_8005B9CC());
-                fn_8006AD24(name, std::string("d2b"));
-                std::string layout = "mv_" + name;
+                std::string layout = "mv_" + fn_8006AD24(name, std::string("d2b"));
                 (page->mVideoLayout = fn_801F3FF8(this, layout.c_str(), 0))->fn_800D246C(1);
                 page->mVideoLayout->mRepeat = 0;
             }
