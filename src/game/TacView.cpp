@@ -223,7 +223,7 @@ inline void TacViewNextSlot_unk(TacView* v) {
 }
 // inferred: undoes the last order given to `chara` (name invented)
 inline void TacViewUndo_unk(TacView* v, CharaTask* chara) {
-    if (v->mCharas.size() != 0) {
+    if (v->mCharas.mSize != 0) {
         if (v->mCharas[v->mCharas.size() - 1].m4C >= 0) {
             lbl_8087EE68->fn_80018608(chara, 0);
             static_cast<BattleCharaTask*>(chara)->m1470.m00 = 0;
@@ -379,9 +379,14 @@ void TacView::vf10() {
                 }
             } else if (cancel != 0) {
                 if (--m158C >= 0) {
-                    TacViewSelectSlot_unk(this);
-                    chara = m48.m04;
-                    TacViewUndo_unk(this, chara);
+                    if (m158C < (int)mSlots.size()) {
+                        m48 = mSlots[m158C].mSel;
+                    } else {
+                        m48.mState = 2;
+                        m48.m04 = 0;
+                        m48.mTarget = 0;
+                    }
+                    TacViewUndo_unk(this, m48.m04);
                     fn_805ABE74();
                     mLayouts.m1C = 0;
                     mLayouts.m20 = 0;
