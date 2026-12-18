@@ -630,11 +630,20 @@ int GameTextMessageWindow::vf0C() {
 }
 
 // inferred: the message has a talker name, the voice manager exists and has the voice (names invented)
-// inferred: the three tests are kept as booleans (li 0 / li 1 of each, 0x803B6A24)
+// inferred: the three tests are kept as booleans declared first (li 0 / li 1 of each, 0x803B6A24)
 inline bool HasVoice_unk(GameMessage* msg) {
-    bool name = msg != 0 && strlen(msg->mName.c_str()) != 0;
-    bool can = name && lbl_8087F498 != 0;
-    bool voice = can && lbl_8087F498->fn_803EBC04(msg->mName.c_str()) != 0;
+    bool name = false;
+    bool can = false;
+    bool voice = false;
+    if (msg != 0 && strlen(msg->mName.c_str()) != 0) {
+        name = true;
+    }
+    if (name && lbl_8087F498 != 0) {
+        can = true;
+    }
+    if (can && lbl_8087F498->fn_803EBC04(msg->mName.c_str()) != 0) {
+        voice = true;
+    }
     return voice;
 }
 
@@ -733,10 +742,8 @@ inline GameMessageWindow* GetMessageWindow_unk() {
     return lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
 }
 
-// NONMATCHING: 95.5% - the original keeps the three booleans of HasVoice_unk in saved registers (li 0 /
-// li 1 of each one, the three li 0 first); with `bool x = a && b` ours sets each one where it is tested and
-// keeps the inner ones in volatile registers (bool r = false; if (...) r = true; in nested inlines, int flags,
-// static or out-of-line helpers: MWCC threads the jumps over them)
+// NONMATCHING: 99.8% - registers only: the booleans of HasVoice_unk are set to 0 in another order (voice
+// first in the original) and the boolean of CanChoose_unk takes r28 (r30 in the original)
 void GameTextMessageWindow::vf10() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
         mLayout->FreezeTask();
@@ -799,7 +806,7 @@ void GameTextMessageWindow::vf10() {
     }
 }
 
-// NONMATCHING: 92.3% - same booleans of HasVoice_unk as vf10; noinline: vf10 calls it with bl and MWCC
+// NONMATCHING: 99.7% - registers of the booleans of HasVoice_unk (name/voice swapped); noinline: vf10 calls it with bl and MWCC
 // would inline it
 __declspec(noinline) void GameTextMessageWindow::fn_803B6970(GameMessage* msg, int arg, float time) {
     if (IsFree_unk(time)) {
@@ -838,7 +845,7 @@ void GameTextMessageWindow::fn_803B6C88(int enabled) {
     }
 }
 
-// NONMATCHING: 91% - same booleans of HasVoice_unk as vf10; the original stores m58 before m54
+// NONMATCHING: 98.6% - registers of the booleans of HasVoice_unk as fn_803B6970; the original stores m58 before m54
 void GameTextMessageWindow::fn_803B6E04(GameMessage* msg, int arg, float time) {
     if (mState == 0 || !(m60 < time)) {
         Start_unk(msg, arg, time, 0);
