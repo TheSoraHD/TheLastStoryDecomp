@@ -10090,8 +10090,8 @@ int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
     }
     atn::Vector3 from(*pos);
     atn::Vector3 to(*pos);
-    from.y += 5.0f;
     to.y += 5.0f;
+    from.y += 5.0f;
     to += dir * (3.0f + m620);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
