@@ -1179,7 +1179,7 @@
   "classes": [
    "atn::CsvBase<char, 124, 13, 34>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ptr_string_base_wchar_t_0.cpp",

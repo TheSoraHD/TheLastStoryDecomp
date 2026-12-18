@@ -30,14 +30,13 @@ int lbl_8087F184;
 }
 
 // inferred: loads the table (called from db/ChapterList_unk)
-// NONMATCHING: 99.48% - only the row pointer and the level string/loop counter swap r24/r26 (the
-// declarations at the top fix the other registers; ~10 orders and scopes tried, plus entry/levels/i
-// declared in or out of the loop, a block scope, a pointer to mLevels, unsigned/sizeof loop)
+// inferred: C-style declarations at the top; their order gives the registers of the original
 extern "C" void fn_802078C4() {
     int offset;
-    BattleEfpData_unk* entry;
+    const char* levels;
     int count;
     void* data;
+    BattleEfpData_unk* entry;
     unsigned long size;
     size = 0;
     data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
@@ -72,7 +71,7 @@ extern "C" void fn_802078C4() {
         strncpy(entry->mXsca2, csv.fn_8005B9CC(), 0x20);
         entry->m124 = atoi(csv.fn_8005B9CC());
         memset(entry->mLevels, 0, sizeof(entry->mLevels));
-        const char* levels = csv.fn_8005B9CC();
+        levels = csv.fn_8005B9CC();
         atn::CsvPipe pipe(levels, strlen(levels));
         for (int i = 0; i < 4; i++) {
             entry->mLevels[i] = atoi(pipe.fn_8005B9CC());
