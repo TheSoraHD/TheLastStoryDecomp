@@ -2412,11 +2412,15 @@ void EnemyQuarkStand::fn_80353370() {
     group->fn_8008771C("ShockExpandSonicWave", &m1CC8, 0.0f, 100.0f, 0.01f, 0, 0);
 }
 
+// inferred: sets the end callback of the knockdown control (name invented)
+static inline void QuarkSetKnock_unk(chr::ControlKnockdown* control, const boost::function<void()>& f) {
+    control->m24 = f;
+}
 // inferred: picks the character stuck by the sword: the target when it can be stuck (control 0x17), else the
 // nearest stuck player within 380 of the arena centre and 30 in height; the stuck control gets
 // fn_8016C7D8 bound to this as its end action; the effect weights favour that character
-// NONMATCHING: 98.21% - stack slots of the two distance vectors swapped (0x28/0x34) and of the bind
-// temporaries (0x90/0xA4); ~6 forms (vector forms, temporaries, order of the bind)
+// NONMATCHING: 99.34% - stack slots of the two distance vectors swapped (0x28/0x34; the original recomputes
+// p.y - mPos.y for `e`) and of the bind temporary (0x90); ~12 forms
 void EnemyQuarkStand::fn_8035359C() {
     if (m17E4 == 0) {
         if (m14BC == 0 && m14B0 != 0 && !m14B0->mFlag28) {
@@ -2443,7 +2447,7 @@ void EnemyQuarkStand::fn_8035359C() {
         }
         if (m17E4 != 0 && m17E4->mControl.get() != 0) {
             boost::function<void()> f = boost::bind(&CharaTask::fn_8016C7D8, m17E4, this);
-            static_cast<chr::ControlKnockdown*>(m17E4->mControl.get())->m24 = f; // inferred: control 0x17
+            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()), f); // inferred: control 0x17
         }
     } else {
         CharaTask* stuck = m17E4;
