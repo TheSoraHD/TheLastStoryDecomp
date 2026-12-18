@@ -5276,7 +5276,11 @@ void GameEventScript::fn_803A6744(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 93.9% - register allocation (free/entry/this and the loop variables), r0/r4 in SetNext_unk
+// inferred: the maps of the map manager (one more inline: `maps` goes before the pointer of the loop)
+static inline atn::FixedArray_unk<MapTask*, 64>* MapsOf_unk(MapManager* m) {
+    return &m->mMaps;
+}
+
 // inferred: shows or hides (m10) the map parts named mName in every map (m08: 0 the parts, 1 the
 // locator sets) and remembers it in m154
 void GameEventScript::fn_803A68B8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -5304,7 +5308,7 @@ void GameEventScript::fn_803A68B8(ScriptResult_unk& result, const ScriptCmd_unk*
             entry = &m154[free];
             entry->mHash = hash;
         }
-        maps = &MapManager::instance_->mMaps;
+        maps = MapsOf_unk(MapManager::instance_);
         for (unsigned int i = 0; i < maps->size(); i++) {
             MapTask* map = maps->mData[i];
             switch (args->m08) {
