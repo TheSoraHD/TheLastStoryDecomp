@@ -245,8 +245,8 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     mB28 = 0.0f;
     (mBestTask = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_best.d2a", 0))->fn_800D246C(1);
     (mNaked = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_naked.d2a", 0))->fn_800D246C(1);
-    m46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     m7C = 0;
+    m46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     m5C.vf0C("camera/ui/weapon_board_camera.xsca");
 }
 
@@ -575,7 +575,7 @@ static inline int GetDyeCount_unk(int kind) {
     return inv->fn_804444E8(inv->fn_80444A50(kind));
 }
 inline bool HasDye_unk(int kind) {
-    return GetDyeCount_unk(kind) > 0;
+    return GetDyeCount_unk(kind) > 0 ? true : false;
 }
 #include "db/PaletteTable_unk.h"
 #include "db/CharaIdTable_unk.h"
@@ -872,7 +872,7 @@ void CosEditProtector::vf64() {
             ((atn::D2A_Task*)mCampStatus->GetTask())->fn_801F4728("basePos", &pos);
         }
         if (mLoadCount == 0 && mA88 <= 0 && fn_801CE4CC() == 0) {
-            int full = !IsGuest_unk(chara);
+            int full = !IsGuest_unk(chara) ? true : false;
             fn_80511ADC((atn::D2A_Task*)mCampStatus->GetTask(), status, member, full);
             fn_801E714C(member, (atn::D2A_Task*)mSelect->GetTask());
             CharaIdEntry_unk* info = fn_802091E8(member);

@@ -2018,7 +2018,7 @@ static u8 WUDiGetRegisteredDevice() {
     SCSetBtCmpDevInfoArray(&_spArray);
     SCFlushAsync(InitFlushCallback);
 
-    return 4;
+    return WUD_STATE_INIT_FLUSHED;
 }
 
 static WUDInitState WUDiInitComplete(void) {
