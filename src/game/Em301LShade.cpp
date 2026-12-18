@@ -447,8 +447,8 @@ int Em301LShade::vf0C() {
 template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
-// NONMATCHING: 99.9% - registers: the target direction pointer (r30/r29), the FPR of the angle wrap
-// (f3/f4), the volatile registers of the camera block and the order of the x/z/y stores of the direction; calls,
+// NONMATCHING: 99.99% - only the register of the address of the target direction (r30 instead of r29;
+// mwregs: an interference that the source does not show: inlines of 0/1/2 levels and a const& tried); calls,
 // literals, jump table, branch targets and member offsets checked against the original
 static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
     self->fn_80144710();
@@ -477,6 +477,20 @@ static inline void ShadeMove2_unk(Em301LShade* self) {
 // inferred: the timer m15E8 is running (name invented; through an inline the original reloads it)
 static inline bool HasTimer_unk(const Em301LShade* e) {
     return e->m15E8 > 0;
+}
+
+// inferred: turns `rot` towards `target` by at most `step` (name invented)
+static inline void TurnY_unk(float& rot, const float& target, float step) {
+    float d = atn::WrapAngle_unk(target - rot);
+    if ((float)__fabs(d) > step) {
+        if (d < 0.0f) {
+            rot -= step;
+        } else {
+            rot += step;
+        }
+    } else {
+        rot = target;
+    }
 }
 
 void Em301LShade::vf10() {
@@ -554,8 +568,9 @@ void Em301LShade::vf10() {
         int kind;
         MapTask* map = lbl_8087F430->GetCurrentMap();
         if (map != 0) {
+            int camera = map->mCamera;
             kind = m14E0 != 3;
-            if (kind != map->mCamera) {
+            if (kind != camera) {
                 map->fn_804A04AC(kind, 20, -1, 0);
                 map->mDefaultCamera = kind;
             }
@@ -629,20 +644,11 @@ void Em301LShade::vf10() {
     mPos.y -= 13.0f * m540.x;
     CharaTask* target = m1620;
     if (target != 0) {
-        atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+        atn::Vector3 dir = target->mPos - mPos;
+        dir.y = 0.0f;
         PSVECNormalize(&dir, &dir);
         dir.fn_80139F60();
-        float d = atn::WrapAngle_unk(dir.y - mRot.y);
-        float step = 0.08726647f;
-        if ((float)__fabs(d) > step) {
-            if (d < 0.0f) {
-                mRot.y -= step;
-            } else {
-                mRot.y += step;
-            }
-        } else {
-            mRot.y = dir.y;
-        }
+        TurnY_unk(mRot.y, dir.y, 0.08726647f);
     }
     fn_8014C540();
     fn_80145334();
@@ -1451,7 +1457,7 @@ void Em301LShade::fn_802D5D18(int kind) {
 
 // inferred: holds the party members that can be absorbed (flag 0x100) and the bound reinforcements:
 // fills m15AC with each character and the position of its "hips"; returns the number held
-// NONMATCHING: 85% - push_back of std/vector.h inlined in the two loops (known family: size/capacity
+// NONMATCHING: 96.3% - push_back of std/vector.h inlined in the two loops (known family: size/capacity
 // checks and the register allocation of the inlined split buffer)
 int Em301LShade::fn_802D6004() {
     m15AC.clear();
@@ -1460,7 +1466,7 @@ int Em301LShade::fn_802D6004() {
             ShadeTarget_unk t;
             t.mChara = c;
             atn::Vector3 hips;
-            hips = GetNodePos_unk(c->mMotion.GetNodeMtx_unk("hips"));
+            hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
             t.m04 = hips;
             m15AC.push_back(t);
@@ -1472,7 +1478,7 @@ int Em301LShade::fn_802D6004() {
         if ((e->mStatus.m0C & 0x20) != 0x20 && e->mC58.mC0 != 0) {
             ShadeTarget_unk t;
             t.mChara = e;
-            atn::Vector3 hips = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("hips"));
+            atn::Vector3 hips = GetNodePos_unk(e->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
             t.m04 = hips;
             m15AC.push_back(t);
