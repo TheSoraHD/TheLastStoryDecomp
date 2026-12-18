@@ -1519,6 +1519,11 @@ struct CameraSphere_unk {
 extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
+// inferred: the options (by reference: the original reloads the pointer for the null test); name invented
+static inline SetConfig* const& Config_unk() {
+    return SetConfig::sInstance;
+}
+
 // inferred: hips mode (m5D0): the eye stays m874/m5D0.m14 (+ the zoom mC1C, growing while the field flag 0x6A is
 // set) behind the hips m9F8 and turns with both sticks (fn_80383F7C, mA18/mA1C; the inverted axes of the options);
 // the pitch is limited to 70 degrees, the eye is kept out of the walls and of the head of the character, and the
@@ -1740,9 +1745,9 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
 // the character (lowered by m60C.m18 with the flag 6 and part m674), and the held button 0x24 zooms (fovy
 // down to 0.6 of m60C.m04, or of 60 degrees without the flag 6) or, in control 29 of state 6, locks on the
 // nearest enemy (m860, blended in m864); with m858 or in state 5 it only blends the target from m84C to m840
-// NONMATCHING: 98.4% - stack slots of the named locals and temporaries (the blend of the first block is a named
-// local here, a temporary in the original), the reload of SetConfig::sInstance before its null test, and the
-// order of the first fovy blend; the function is just under the inlining budget: SetTarget_unk instead of the
+// NONMATCHING: 98.7% - stack slots of the named locals and temporaries (the blend of the first block, by LerpV_unk,
+// is a named local here, a temporary in the original; without the local: est 10) and the order of the first fovy
+// blend (the null test of the options by Config_unk gives the reload of SetConfig::sInstance); the function is just under the inlining budget: SetTarget_unk instead of the
 // direct store, or no local for the blended target, puts it over (every Vector3 operator called, 31%)
 void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (++m808 < 0) {
@@ -1754,7 +1759,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
                 m83C = 6;
             }
             float t = (float)m83C / 6.0f;
-            atn::Vector3 v = (m840 - m84C) * t + m84C;
+            const atn::Vector3& v = LerpV_unk(m84C, m840, t);
             mCamera.mFovy = fn_800F8524(m85C, 0.6f * m60C.m04, t);
             mCamera.mTarget = v;
             mCamera.fn_8004B378();
@@ -1788,7 +1793,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 8) == 8) {
         x *= -1.0f;
     }
-    if (SetConfig::sInstance != 0) {
+    if (Config_unk() != 0) {
         x *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     x = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, x));
@@ -1799,7 +1804,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 4) == 4) {
         y *= -1.0f;
     }
-    if (SetConfig::sInstance != 0) {
+    if (Config_unk() != 0) {
         y *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
