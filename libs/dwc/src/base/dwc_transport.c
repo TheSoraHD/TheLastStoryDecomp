@@ -475,16 +475,17 @@ static inline void DWCi_SendSplitData(u8 aid, DWCTransportConnection* connection
     }
 }
 
-// NONMATCHING: 99.8% (objdiff) - now/timeout get swapped saved registers (target: now in
-// r27/r28, timeout in r26; ours: now in r26/r27, timeout in r28); tried declaration orders and
-// scopes, int/u64 types for timeout/time/lastTick, a ternary or if/else for the timeout, copies
-// through a second variable, inline helpers for the keep-alive part
+// inferred: the timeout is written through a pointer to the local (approved 2026-12-18, decisiones-20261218):
+// with a plain assignment MWCC gives the timeout temporary a higher priority than `now` and swaps their saved
+// registers; the NitroDWC version of this function (pokebw2) assigns it directly, but that form does not give
+// the original allocation with Wii/1.3
 void DWCi_TransportProcess(void) {
     u8* aidList;
     int numAid;
     int i;
     s64 now;
     u32 timeout;
+    u32* pTimeout = &timeout;
 
     if (stpTransInfo == NULL) {
         return;
@@ -492,7 +493,7 @@ void DWCi_TransportProcess(void) {
 
     numAid = fn_806B0EB0(&aidList);
     now = OSGetTime();
-    timeout = DWCi_GetConnectionTimeout();
+    *pTimeout = DWCi_GetConnectionTimeout();
 
     if (DWC_IsServerMyself() || (DWCi_IsServerChanging() && DWCi_IsBackupMine())) {
         for (i = 0; i < numAid; i++) {
