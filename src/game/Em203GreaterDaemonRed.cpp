@@ -1422,17 +1422,21 @@ void Em203GreaterDaemonRed::vfEC() {
     }
 }
 
+// inferred: interpolation from a to b, written (b - a) * t + a (name invented)
+static inline atn::Vector3 RedMix_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
 // inferred: state 23 (finished by `m1638`: slow motion and motion blur, then the event 0x15)
-// NONMATCHING: 81.60% - finishing blow; motion blur copy and camera look stores
 void Em203GreaterDaemonRed::fn_8029A0A8() {
     if (m14B4 >= 2) {
         return;
     }
+    float frame;
+    MotionBlurParam_unk blur = lbl_8087EFA8->m240;
+    blur.mEnabled = 1;
+    lbl_8087EFA8->m240 = blur;
     float speed = 1.0f;
     if (m14B4 == 0) {
-        MotionBlurParam_unk blur = lbl_8087EFA8->m240;
-        blur.mEnabled = 1;
-        lbl_8087EFA8->m240 = blur;
         if (m14B8 >= 55) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
@@ -1451,11 +1455,11 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
         field->mCamera.m834 = this;
         field->mCamera.mTarget.mPos = pos;
-        float frame = mMotion.mTracks[0].m08;
+        frame = mMotion.mTracks[0].m08;
         if (frame > 30.0f) {
             field->mCamera.m834 = 0;
             field->mCamera.mTarget.m00 = 0;
-            MotionBlurParam_unk blur = lbl_8087EFA8->m240;
+            blur = lbl_8087EFA8->m240;
             blur.mEnabled = 0;
             lbl_8087EFA8->m240 = blur;
             lbl_8087EFA8->m3A4 = 1.0f;
@@ -1465,7 +1469,8 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             lbl_8087F430->fn_80370B78(-1, 10, 0, -5.0f);
             speed = 0.75f;
         } else if (frame < 15.0f) {
-            atn::Vector3 d(m1638->mPos.x - mPos.x, 0.0f, m1638->mPos.z - mPos.z);
+            atn::Vector3 d = m1638->mPos - mPos;
+            d.y = 0.0f;
             PSVECNormalize(&d, &d);
             mPos -= d * 0.5f;
             mPos.y += 2.5f;
@@ -1473,7 +1478,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             Mtx m;
             PSMTXRotRad(m, 'y', mRot.y);
             PSMTXMultVec(m, &front, &front);
-            d = front + (d - front) * 0.3f;
+            atn::VecAssign_unk(d, RedMix_unk(front, d, 0.3f));
             if (frame > 10.0f) {
                 mMotion.mTracks[0].m0C = 0.25f;
                 speed = 0.75f;

@@ -516,7 +516,8 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-// NONMATCHING: 96.7% - registers of the copy of the camera parameters (copied before the target is set)
+// NONMATCHING: 98.03% - the original reaches the camera target with lbzu from the field register (field and the
+// target pointer share r6); the mode by `const&` closes the copy of the parameters
 void EnemyTrista::fn_8035D294() {
     GameTask* field = lbl_8087F430;
     switch (m55C) {
@@ -528,13 +529,14 @@ void EnemyTrista::fn_8035D294() {
             atn::Vector3 pos = mPos;
             pos.y += 15.0f;
             if (m14D8 == 0) {
+                GameCameraModeParam_unk* const& mode = &field->mCamera.m46C;
                 GameCameraParam_unk param = field->mCamera.m51C;
                 field->mCamera.m834 = this;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                field->mCamera.m46C.SetMode_unk(4, param);
+                mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);
