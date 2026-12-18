@@ -1,0 +1,13 @@
+diff --git a/src/atn/XsfParser_unk.cpp b/src/atn/XsfParser_unk.cpp
+index 09810f1..5e01e50 100644
+--- a/src/atn/XsfParser_unk.cpp
++++ b/src/atn/XsfParser_unk.cpp
+@@ -44,7 +44,7 @@ static inline void __SwapF_unk(float* dst, float f) {
+ // NONMATCHING: 97.4% - registers; the swapped stores through two inline levels give the schedule of the original
+ extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel) {
+     unsigned int count = __Swap32_unk(chunk[0]);
+-    unsigned int size = __Swap32_unk(chunk[1]);
++    const unsigned int& size = __Swap32_unk(chunk[1]);
+     float* p = (float*)(chunk + 2);
+     for (unsigned int i = 0; i < count; i++) {
+         float time;

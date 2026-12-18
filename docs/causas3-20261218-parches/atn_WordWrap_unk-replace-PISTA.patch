@@ -1,0 +1,39 @@
+diff --git a/include/std/string_members.h b/include/std/string_members.h
+index a8f9606..15e121f 100644
+--- a/include/std/string_members.h
++++ b/include/std/string_members.h
+@@ -191,8 +191,8 @@ template <class T, class Tr, class A>
+ basic_string<T, Tr, A>& basic_string<T, Tr, A>::replace(size_type pos, size_type n1, size_type n2, T c) {
+     bool was_long = mFlags.mIsLong;
+     T* p;
+-    size_type cap;
+     size_type sz;
++    size_type cap;
+     if (!was_long) {
+         p = mShort.mData;
+         cap = __min_cap;
+diff --git a/src/atn/WordWrap_unk.cpp b/src/atn/WordWrap_unk.cpp
+index 2f51202..2491817 100644
+--- a/src/atn/WordWrap_unk.cpp
++++ b/src/atn/WordWrap_unk.cpp
+@@ -20,6 +20,20 @@
+ extern "C" unsigned long wcslen(const wchar_t* s);
+ 
+ // inferred: font of the game texts and the width of one character
++// inferred: XML writer strings
++extern "C" void XmlStrings_unk(const char** out) {
++    out[0] = "&lt;";
++    out[1] = "&gt;";
++    out[2] = "=\"";
++    out[3] = "\"";
++    out[4] = "\t";
++    out[5] = "<!--";
++    out[6] = "-->";
++    out[7] = "";
++    out[8] = "/>";
++    out[9] = "</";
++}
++
+ namespace atn {
+ class Font_unk;
+ }
