@@ -2290,7 +2290,7 @@
   "classes": [
    "gmk::LandMine"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/ShakeCamera.cpp",
