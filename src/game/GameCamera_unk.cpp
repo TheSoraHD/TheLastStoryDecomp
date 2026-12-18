@@ -3325,25 +3325,27 @@ void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param,
 // inferred: keeps the eye out of the walls: on maps with ceilings (MapTask::mEC) the eye is put under the ceiling
 // above it, then a ray from the character to the eye (at the same height) pulls it in front of the wall; while it
 // keeps hitting (m89C, up to 8 frames) the eye is blended back towards the current camera position
-// NONMATCHING: 97.68% - stack frame 0x20 larger (temporaries of the pull out of the wall) and map/ceiling flags in
-// r29/r28 (top after the result, direction normalized in place: 92.4 -> 97.68)
+// inferred: the ray ends are shared by both rays and the flags of the second test are declared before the mask
+// (register order of the original)
 void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos, atn::Vector3* target,
                              const atn::Vector3* charaPos) {
     float radius = lbl_8087F0A8->m08C;
     float height = 30.0f;
     atn::ColliResult_unk result;
     float top = 50.0f + pos->y;
-    bool map = false;
     bool ceiling = false;
+    bool map = false;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
         map = true;
     }
     if (map && lbl_8087F430->GetCurrentMap()->mEC != 0) {
         ceiling = true;
     }
+    atn::Vector3 from;
+    atn::Vector3 to;
     if (ceiling) {
-        atn::Vector3 from = *charaPos;
-        atn::Vector3 to = *charaPos;
+        from = *charaPos;
+        to = *charaPos;
         to.y = 2.0f + pos->y;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
             atn::Vector3 p = *pos;
@@ -3353,16 +3355,18 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
             top = MIN(top, pos->y);
         }
     }
-    atn::Vector3 from = *charaPos;
-    atn::Vector3 to = *pos;
+    from = *charaPos;
+    to = *pos;
     from.y += height;
     to.y = from.y;
     atn::Vector3 dir = to - from;
     dir.Normalize_unk();
     to += dir * radius;
+    bool ceiling2;
+    bool map2;
     unsigned int mask = 0x08000000;
-    bool map2 = false;
-    bool ceiling2 = false;
+    ceiling2 = false;
+    map2 = false;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
         map2 = true;
     }
@@ -3385,8 +3389,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
     }
     m89C = MIN(8, MAX(0, m89C));
     if (m89C > 0) {
-        float k = 0.5f * ((float)m89C * 0.125f);
-        *pos = (mCamera.mPos - *pos) * k + *pos;
+        *pos = LerpV_unk(*pos, mCamera.mPos, 0.5f * ((float)m89C / 8.0f));
     }
 }
 
