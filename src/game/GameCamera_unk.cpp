@@ -3394,8 +3394,8 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
 // from target2 (30 above it, or the collision radius on maps with a ceiling) to the eye at the same height pulls
 // the eye in front of the wall; on maps with a ceiling it is tried a second time 10 higher, and while the target
 // cannot see the eye (m89C, up to 8 frames) the eye is blended towards the wall
-// NONMATCHING: 90.5% - order of the loads of the ray ends (the original reloads from.z, here to.z is forwarded
-// with frsp; as fn_8038E540) and the float registers of the radius and the step
+// NONMATCHING: 90.6% - order of the loads of the ray ends (the original reloads from.z, here from.z is forwarded
+// with frsp; top after the result as in fn_8038E540) and the float registers of the radius and the step
 void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
                              atn::Vector3* target, atn::Vector3* target2) {
     bool ceiling = false;
@@ -3409,8 +3409,8 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
     if (!ceiling) {
         float radius = lbl_8087F0A8->m08C;
         atn::ColliResult_unk result;
-        atn::Vector3 from = *target2;
         float top = 50.0f + pos->y;
+        atn::Vector3 from = *target2;
         from.y += 30.0f;
         atn::Vector3 to = *pos;
         to.y = from.y;
