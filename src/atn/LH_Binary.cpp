@@ -240,9 +240,7 @@ void LH_Binary::vf0C(const char* path) {
 
 } // namespace atn
 
-// NONMATCHING: 99.07% - only registers in the track loop: the original keeps the byte offset in r4
-// and the offset read from the track in r6 (here the other way round). Tried a track pointer or
-// reference local, a keys local, the counter declared once for both loops.
+// The unsigned index of the track loop gives the registers of the byte offset and of the keys.
 // inferred: chunk 'anmn'
 void Loader_unk::fn_804707D4(const BinChunk_unk* header, BinAnmNode_unk* data) {
     int i;
@@ -256,7 +254,7 @@ void Loader_unk::fn_804707D4(const BinChunk_unk* header, BinAnmNode_unk* data) {
         }
     }
     for (i = 0; i < count; i++) {
-        data->mTracks[i].mKeys = __Fix_unk(this, data->mTracks[i].mKeys);
+        data->mTracks[(unsigned int)i].mKeys = __Fix_unk(this, data->mTracks[(unsigned int)i].mKeys);
     }
 }
 
