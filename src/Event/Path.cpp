@@ -628,7 +628,7 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
     }
 }
 
-// NONMATCHING: 84.5% - stack layout of the Vector3 temporaries (0x48 bytes higher in the original)
+// NONMATCHING: 86.03% - stack layout of the Vector3 temporaries (frame 0x10 bigger than the original) and float register allocation
 void EventCamera_unk::fn_801157DC() {
     if (lbl_8087F540->mB4 <= 0.0f) {
         return;
@@ -675,8 +675,9 @@ void EventCamera_unk::fn_801157DC() {
             PSVECNormalize(&a, &a);
             atn::Vector3 b(m204.x - m228.x, 0.0f, m204.z - m228.z);
             PSVECNormalize(&b, &b);
-            float angA = atan2(a.x, a.z);
-            float angB = atan2(b.x, b.z);
+            // inferred: atan2(z, x), as the asm loads them (f1 = z, f2 = x); the position is rebuilt with x = cos, z = sin
+            float angA = atan2(a.z, a.x);
+            float angB = atan2(b.z, b.x);
             if (!(posDiv <= 0.0f)) {
                 angB = angA + (angB - angA) / posDiv;
             }
