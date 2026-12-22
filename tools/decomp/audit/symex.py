@@ -23,6 +23,7 @@ from elftools.elf.elffile import ELFFile
 OBJDUMP = '/home/claude/binutils/powerpc-eabi-objdump'
 CACHE = os.environ.get('SYMEX_CACHE', '/home/claude/scratch/symex-cache')
 DEEP = False
+WIDE = int(os.environ.get('SYMEX_WIDE', '1'))  # DEEP: times longer a merge or an expression can be before it is cut (use another SYMEX_CACHE)
 # callees that only read their pointers, and register pairs (source, destination) of the ones that keep the components
 PURE = {'PSVECMag': (), 'PSVECSquareMag': (), 'PSVECDotProduct': (), 'PSVECDistance': (), 'PSVECSquareDistance': (), 'PSVECNormalize': ('r3', 'r4'), 'PSVECScale': ('r3', 'r4')}
 # the only pointer these write (the other registers may hold left over stack addresses)
@@ -257,7 +258,7 @@ MEM = re.compile(r'^(-?\w+)\((r?\d+)\)$')
 SHORT = 160
 
 def _cut(e):
-    n = 600 if DEEP else SHORT
+    n = 600 * WIDE if DEEP else SHORT
     return e if len(e) <= n else e[:n - 12] + '~' + hashlib.md5(e.encode()).hexdigest()[:8]
 
 AMAP = {}
@@ -321,7 +322,7 @@ def evaluate(name, base, insns, syms):
         if not DEEP or any('&stk@' in x for x in ex):
             return 'phi'
         t = 'phi{%s}' % '|'.join(sorted(ex))
-        return t if len(t) <= 200 and t.count('phi') < 4 else 'phi'
+        return t if len(t) <= 200 * WIDE and t.count('phi') < 4 * WIDE else 'phi'
     def outs(c):
         # after a call: the stack vectors whose address it took
         if c.target in PURE:
