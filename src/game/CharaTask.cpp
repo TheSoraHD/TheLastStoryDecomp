@@ -11487,6 +11487,13 @@ int CharaTask::fn_8017A450() {
     return mControl ? mControl->vf30() : 0;
 }
 
+// inferred: point of the surface below `start`; the original also builds the end of the segment, which
+// fn_804188A0 does not read (its stores are at 0x8017A588); name invented
+static inline atn::Vector3 HitOcean_unk(gmk::Ocean* world, const atn::Vector3& start, atn::Vector3) {
+    atn::Vector3 from = start;
+    return world->fn_804188A0(&from);
+}
+
 // inferred: float color built from an ARGB word (names invented)
 struct ColorF_unk {
     ColorF_unk() {}
@@ -11507,24 +11514,16 @@ struct ColorF_unk {
 };
 
 // inferred: puts the stored foot heights (m13B8) on the ground below the neck node
-// NONMATCHING: 58% - the segment and the hit point swap their stack slots and the x/z loads swap
-// registers; tried: named or temporary segment, constructors, member-wise stores, declaration
-// orders, the hit returned by value or through a pointer.
 void CharaTask::fn_8017A504() {
     m54C |= 0x200000;
     if (fn_80418318()) {
         MtxPtr node = mMotion.GetNodeMtx_unk(m520);
         gmk::Ocean* world = fn_80418318();
-        float x = node[0][3];
-        float y = node[1][3];
         float z = node[2][3];
+        float y = node[1][3];
+        float x = node[0][3];
         float dy = y - mPos.y;
-        Segment_unk seg;
-        seg.mStart = mPos;
-        seg.mEnd.x = x;
-        seg.mEnd.y = y;
-        seg.mEnd.z = z;
-        atn::Vector3 hit = world->fn_804188A0(&seg.mStart);
+        atn::Vector3 hit = HitOcean_unk(world, mPos, atn::Vector3(x, y, z));
         hit.y -= dy;
         m13B8[0].y = hit.y;
         m13B8[1].y = hit.y;
