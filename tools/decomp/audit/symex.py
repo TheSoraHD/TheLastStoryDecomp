@@ -25,6 +25,9 @@ CACHE = os.environ.get('SYMEX_CACHE', '/home/claude/scratch/symex-cache')
 DEEP = False
 # callees that only read their pointers, and register pairs (source, destination) of the ones that keep the components
 PURE = {'PSVECMag': (), 'PSVECSquareMag': (), 'PSVECDotProduct': (), 'PSVECDistance': (), 'PSVECSquareDistance': (), 'PSVECNormalize': ('r3', 'r4'), 'PSVECScale': ('r3', 'r4')}
+# the only pointer these write (the other registers may hold left over stack addresses)
+OUTREG = {'PSMTXRotRad': 'r3', 'PSMTXTrans': 'r3', 'PSMTXScale': 'r3', 'PSMTXRotAxisRad': 'r3', 'PSMTXIdentity': 'r3', 'PSMTXMultVec': 'r5', 'PSMTXMultVecSR': 'r5', 'PSMTX44MultVec': 'r5', 'PSMTXConcat': 'r5', 'PSVECCrossProduct': 'r5', 'PSVECAdd': 'r5', 'PSVECSubtract': 'r5', 'PSMTXCopy': 'r4', 'PSMTXInverse': 'r4', 'PSMTXTranspose': 'r4',
+          'atan2': '', 'sin': '', 'cos': '', 'sqrt': '', 'fmod': '', 'pow': '', 'asin': '', 'acos': '', 'tan': '', 'rand': ''}
 STKA = re.compile(r'&stk@(-?\d+)')
 ARGR = ['r%d' % i for i in range(3, 11)]
 ARGF = ['f%d' % i for i in range(1, 9)]
@@ -333,7 +336,10 @@ def evaluate(name, base, insns, syms):
                         v = 'lfs[%s+%d]' % ((mb.group(1), int(mb.group(2)) + d) if mb else (raw(p[0])[0], d))
                     state[1][int(b.group(1)) + d] = v
             return
+        only = OUTREG.get(c.target)
         for r in ARGR:
+            if only is not None and r != only:
+                continue
             v = raw(r)
             m = STKA.fullmatch(v[0]) if v[1] else None
             if m:
