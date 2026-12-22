@@ -302,10 +302,10 @@ extern "C" void fn_80234CD8() {
                                    Mag_unk(atn::Vector3(item->mMtx.m[0][2], item->mMtx.m[1][2], item->mMtx.m[2][2])));
                 model->m54 = EFFECT_MAX(scale.x, EFFECT_MAX(scale.y, scale.z));
                 model->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
-                model->m40.m00 = item->mColor.r;
-                model->m40.m04 = item->mColor.g;
-                model->m40.m08 = item->mColor.b;
-                model->m40.m0C = item->mColor.a;
+                model->mMtx.m38.m00 = item->mColor.r;
+                model->mMtx.m38.m04 = item->mColor.g;
+                model->mMtx.m38.m08 = item->mColor.b;
+                model->mMtx.m38.m0C = item->mColor.a;
                 unsigned int flags = item->mFlags;
                 int blend;
                 switch (flags & 0x1F00) {

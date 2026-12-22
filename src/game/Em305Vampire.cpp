@@ -325,7 +325,7 @@ void Em305Vampire::vf10() {
 
 void Em305Vampire::vf14() {
     if (m1528 != 0) {
-        mMotion.m40 = m15C4;
+        mMotion.mMtx.m38 = m15C4;
         mMotion.fn_8009373C("op_02_cloud", 0);
     } else {
         atn::Model::Float4_unk white;
@@ -333,7 +333,7 @@ void Em305Vampire::vf14() {
         white.m04 = 1.0f;
         white.m08 = 1.0f;
         white.m0C = 1.0f;
-        mMotion.m40 = white;
+        mMotion.mMtx.m38 = white;
         mMotion.fn_8009373C("op_02_cloud", 1);
     }
     fn_80149A30();

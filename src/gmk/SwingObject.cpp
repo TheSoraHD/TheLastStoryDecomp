@@ -254,8 +254,8 @@ inline MtxPtr AxisMtx_unk(atn::Matrix3x4& r, int axis, float angle) {
 }
 // inferred: level of detail of a model, keeping the previous one (name invented)
 static inline void SetLod_unk(atn::ModelBase& model, int lod) {
-    model.m20C_15_8 = model.m50;
-    model.m50 = lod;
+    model.m20C_15_8 = model.mMtx.m48;
+    model.mMtx.m48 = lod;
 }
 // inferred: previous level of detail of a model (name invented)
 static inline int PrevLod_unk(const atn::ModelBase& model) {

@@ -266,7 +266,7 @@ int Em316LaserSphere::vf0C() {
             color.m04 = 1.0f;
             color.m08 = 1.0f;
             color.m0C = a;
-            model->m40 = color;
+            model->mMtx.m38 = color;
             m1648[i].mFlags |= 0x10;
         }
         return 1;

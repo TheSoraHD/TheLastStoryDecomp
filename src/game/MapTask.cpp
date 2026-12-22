@@ -434,10 +434,10 @@ void MapTask::vf10() {
                 MapPartsModel* model = (MapPartsModel*)fn_804A0BCC(0, area->mMatColors[j].mHash);
                 if (model != 0) {
                     atn::Color& color = area->mMatColors[j].mColor;
-                    model->mModel.m40.m00 = color.r;
-                    model->mModel.m40.m04 = color.g;
-                    model->mModel.m40.m08 = color.b;
-                    model->mModel.m40.m0C = color.a;
+                    model->mModel.mMtx.m38.m00 = color.r;
+                    model->mModel.mMtx.m38.m04 = color.g;
+                    model->mModel.mMtx.m38.m08 = color.b;
+                    model->mModel.mMtx.m38.m0C = color.a;
                 }
             }
         }

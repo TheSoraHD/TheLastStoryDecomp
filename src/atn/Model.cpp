@@ -238,10 +238,9 @@ void NewNodePoses_unk() {
     }
 }
 
-// NONMATCHING: 98.6% - the original stores m50 before the four stores of m40 (bit fields in the init list fix the
-// order of m20C and m210)
+// the bit fields in the init list fix the order of m20C and m210
 ModelBase::ModelBase(unsigned int flags)
-    : mFlags(flags), m40(1.0f, 1.0f, 1.0f, 1.0f), m50(0), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
+    : mFlags(flags), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
       m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), mCallback(),
       m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
       mFlag4_unk(0), mFlag3_unk(0), mFlag2_unk(0), mFlag1_unk(0), m20C_0(0) {
@@ -917,7 +916,7 @@ void ModelBase::vf18(RenderManager* view) {
     if (m20C_31_24 == 8) {
         fn_8008D78C(view);
         if (mFlag6_unk) {
-            fn_80091684(view->mCamera.mView.m, mLods[m50].m10.mData);
+            fn_80091684(view->mCamera.mView.m, mLods[mMtx.m48].m10.mData);
         }
         if (m20C_0) {
             fn_80095CD0();
@@ -1042,12 +1041,12 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
 // NONMATCHING: 92.3% - scheduling of the inlined sphere (fn_80094F98)
 void ModelBase::vf10(RenderManager* view) {
     if (m20C_31_24 == 8 && mFlag6_unk) {
-        int lod = m50;
+        int lod = mMtx.m48;
         Sphere sphere = GetModel_unk()->fn_80094F98();
         if (view->GetPass_unk() == 3 || view->GetPass_unk() == 4) {
-            m50 += lbl_8087EFA8->m178;
-            if (m50 >= m20C_23_16) {
-                m50 = m20C_23_16 - 1;
+            mMtx.m48 += lbl_8087EFA8->m178;
+            if (mMtx.m48 >= m20C_23_16) {
+                mMtx.m48 = m20C_23_16 - 1;
             }
         }
         Matrix3x4 mtx = view->mCamera.mView;
@@ -1064,12 +1063,12 @@ void ModelBase::vf10(RenderManager* view) {
             fn_80091A90(mtx.m);
         }
         fn_8008E818(view);
-        const int* remap = mLods[m50].m10.mData;
+        const int* remap = mLods[mMtx.m48].m10.mData;
         if (view->GetPass_unk() == 10) {
             CalcMatrixStack(0, ModelNodeCallback_unk());
             fn_80091684(view->mCamera.mView.m, remap);
         }
-        m50 = lod;
+        mMtx.m48 = lod;
     }
 }
 } // namespace atn
@@ -1115,7 +1114,7 @@ static inline void SetDrawNodes_unk(DrawEntry_unk& entry, short* nodes, unsigned
 namespace atn {
 void ModelBase::fn_8008E818(RenderManager* view) {
     ModelBase::Mtx_unk* mtx = GetMtx_unk();
-    ModelLod_unk* lod = &mLods[m50];
+    ModelLod_unk* lod = &mLods[mMtx.m48];
     if (mFlag5_unk && mFlag4_unk && fn_8008B964()->GetPass_unk() == 3) {
         lod = &m1C4;
     }
@@ -1130,21 +1129,21 @@ void ModelBase::fn_8008E818(RenderManager* view) {
             ToGXColor_unk(m14C, m150, m154, m158);
     }
     MaterialSet_unk* mats = &m104;
-    SimpleArray<int>* matRemap = &m104.m08[m50];
+    SimpleArray<int>* matRemap = &m104.m08[mMtx.m48];
     if (m138 != 0) {
         mats = m138;
-        matRemap = &m138->m08[m50];
+        matRemap = &m138->m08[mMtx.m48];
     }
     if (view->GetPass_unk() == 5) {
         mats = m160;
-        matRemap = &m160->m08[m50];
+        matRemap = &m160->m08[mMtx.m48];
     } else if (view->GetPass_unk() == 10) {
         mats = m15C;
-        matRemap = &m15C->m08[m50];
+        matRemap = &m15C->m08[mMtx.m48];
     }
     Sphere sphere = GetModel_unk()->fn_80094F98();
     DrawCallback_unk cb = mCallback;
-    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&m40,
+    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mMtx.m38,
                         (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
                         m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
                         (int)m208.get(), &cb);
@@ -1196,7 +1195,7 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
 // registers of the inlined fn_8008F5F8
 void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
     using namespace atn;
-    ModelLod_unk* lod = &this->mLods[this->m50];
+    ModelLod_unk* lod = &this->mLods[this->mMtx.m48];
     while (node != 0) {
         bool mesh = node->m2C != 0;
         bool visible = node->m70 != 0 && mesh;
@@ -1239,7 +1238,7 @@ static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3& 
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelLod_unk* lod;
     Sphere sphere;
-    lod = &mLods[m50];
+    lod = &mLods[mMtx.m48];
     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
         sphere = ShadowSphere_unk(this);
     } else {
@@ -1273,8 +1272,8 @@ void ModelBase::vf1C() {
 // NONMATCHING: 97.9% - registers (the original keeps &mMtx in r29 and this in r30)
 void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_unk callback) {
     Mtx_unk* mtx = GetMtx_unk();
-    const int* remap = mLods[m50].m10.mData;
-    Res_unk* data = (Res_unk*)mLods[m50].m08;
+    const int* remap = mLods[mMtx.m48].m10.mData;
+    Res_unk* data = (Res_unk*)mLods[mMtx.m48].m08;
     if (data == 0) {
         return;
     }
@@ -1308,8 +1307,8 @@ namespace atn {
 void ModelBase::fn_8009076C(const Mtx m) {
     Mtx_unk* mtx = &mMtx;
     Res_unk* data;
-    const int* remap = mLods[m50].m10.mData;
-    data = (Res_unk*)mLods[m50].m08;
+    const int* remap = mLods[mMtx.m48].m10.mData;
+    data = (Res_unk*)mLods[mMtx.m48].m08;
     Mtx t;
     PSMTXConcat(mtx->m, m, t);
     if (remap != 0) {
@@ -1454,13 +1453,11 @@ inline bool SameMtx_unk(const Mtx a, const Mtx b) {
 
 // inferred: skin matrices of the model for the world matrix m; the node matrices are multiplied in the
 // locked cache when they fit in it (0x1800 bytes = 0x80 nodes)
-// NONMATCHING: 97.5% - the original reads m50 through the pointer returned by GetMtx_unk (0x48 from the
-// block at 0x08): the matrix block probably extends to m5C
 void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     Mtx_unk* mtx = GetMtx_unk();
     m60 = *(const Matrix3x4*)m;
-    m5C = m50;
-    ModelLod_unk* lod = &mLods[m50];
+    m5C = mtx->m48;
+    ModelLod_unk* lod = &mLods[mtx->m48];
     if (mFlag4_unk && mFlag5_unk && fn_8008B964()->GetPass_unk() == 3) {
         m5C = -1;
         lod = &m1C4;
@@ -1540,8 +1537,8 @@ void ModelBase::fn_80091A90(const Mtx m) {
         fn_80091684(m, m1C4.m10.mData);
         return;
     }
-    if (m5C != m50) {
-        fn_80091684(m, mLods[m50].m10.mData);
+    if (m5C != mMtx.m48) {
+        fn_80091684(m, mLods[mMtx.m48].m10.mData);
         return;
     }
     if (SameMtx_unk(m60.m, m)) {
@@ -1894,22 +1891,22 @@ void Model::fn_80092A4C() {
     const Camera& camera = RenderManager::instance_->mCamera;
     Vector3 d = sphere.mCenter - camera.mPos;
     float dist = PSVECMag(&d) - sphere.mRadius;
-    m20C_15_8 = m50;
+    m20C_15_8 = mMtx.m48;
     float min = 0.0f;
     min = min > dist ? min : dist;
     float t0 = tan(1.0471976f); // inferred: 60 degrees
     float t1 = tan(camera.GetFovy_unk());
-    m50 = m20C_23_16 - 1;
+    mMtx.m48 = m20C_23_16 - 1;
     float limit = min * (t1 / t0);
-    while (m50 != 0) {
-        float lod = mLods[m50].m0C;
+    while (mMtx.m48 != 0) {
+        float lod = mLods[mMtx.m48].m0C;
         if ((float)__fabs(lod) < 1.1920929e-07f) {
-            lod = lbl_8087EFA8->m20C[m50 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
+            lod = lbl_8087EFA8->m20C[mMtx.m48 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
         }
         if (lod <= limit) {
             break;
         }
-        m50--;
+        mMtx.m48--;
     }
 }
 
@@ -2701,8 +2698,8 @@ int Model::fn_80097E80(int advance) {
         const int* remap;
         float speed = lbl_8087EFA8->m3A4;
         float dt = m350 * speed;
-        res = (Res_unk*)mLods[m50].m08;
-        remap = mLods[m50].m10.GetData_unk();
+        res = (Res_unk*)mLods[mMtx.m48].m08;
+        remap = mLods[mMtx.m48].m10.GetData_unk();
         MotionPose_unk* pose = &sNodePoses[0x300];
         int i;
         for (i = 0; i < m34C; i++) {
@@ -2985,8 +2982,8 @@ void Model::fn_80098DD8(int advance) {
     if (t->m04 == 0 && t->m24 == 0) {
         return;
     }
-    res = (Res_unk*)mLods[m50].m08;
-    remap = RemapOf_unk(mLods[m50]);
+    res = (Res_unk*)mLods[mMtx.m48].m08;
+    remap = RemapOf_unk(mLods[mMtx.m48]);
     motion = (t->m04 != 0) ? t->m04 : t->m24;
     float speed = lbl_8087EFA8->m3A4;
     float dt = m350 * speed;
@@ -3011,7 +3008,7 @@ void Model::fn_80098DD8(int advance) {
     if (fading) {
         t->m04 = t->m24;
     }
-    int node = FindNode_unk(this, fn_800DC6B4("spine"), m50);
+    int node = FindNode_unk(this, fn_800DC6B4("spine"), mMtx.m48);
     fn_80098C90(node, 0, Abs_unk(t->m10 - 1.0f) < 1.1920929e-7f, res, t, remap);
     if (fading) {
         t->m04 = 0;
@@ -3051,8 +3048,8 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
 namespace atn {
 void Model::fn_800991D0(int advance) {
     const int* remap;
-    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[m50].m08;
-    remap = mLods[m50].m10.mData;
+    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[mMtx.m48].m08;
+    remap = mLods[mMtx.m48].m10.mData;
     MotionPose_unk pose;
     MotionPose_unk prev;
     float speed = lbl_8087EFA8->m3A4;
