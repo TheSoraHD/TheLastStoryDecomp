@@ -22,6 +22,7 @@
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"
 #include "atn/EffectSystem_unk.h"
+#include "math/VecAssign_unk.h"
 #include "game/DamageResult_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -209,8 +210,13 @@ ControlChant::~ControlChant() {
     m30.fn_800CB5C8(5, 0);
 }
 
-// NONMATCHING: 99.0% - saved registers of the locals (model, done, bullet), the mask 0x80000002
-// kept in r24 before the first ray test, and the registers of the inlined CanAct_unk.
+// inferred: position and motion speed of a character (names invented)
+static inline float SpeedOf_unk(const CharaTask* c) {
+    return c->mMotion.m350;
+}
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) {
+    return c->mPos;
+}
 // inferred: chants while the button is held (player) or until the chant time ends (others);
 // returns 1 when the chant ends
 int ControlChant::vf0C() {
@@ -242,7 +248,7 @@ int ControlChant::vf0C() {
             m28 = hit->m58;
             if ((int)hit->m02 == 4) {
                 m34 = mChara;
-                m08 = mChara->mPos + FrontDir_unk(mChara->mRot) * 0.1f;
+                m08 = PosOf_unk(mChara) + FrontDir_unk(mChara->mRot) * 0.1f;
             } else {
                 m34 = 0;
             }
@@ -251,7 +257,7 @@ int ControlChant::vf0C() {
             m34 = 0;
         }
         if (lbl_8087F0A8->mInput.fn_801240B4(5)) {
-            m2C += rate * lbl_8087EFA8->m3A4 * mChara->mMotion.m350;
+            m2C += rate * lbl_8087EFA8->m3A4 * SpeedOf_unk(mChara);
             fn_801C3458(0, bullet->m58, 1000.0f, 6.2831855f);
             if (m34) {
                 m08 = m34->mPos;
@@ -262,7 +268,7 @@ int ControlChant::vf0C() {
         } else if (m2C >= m38 || (hit && m2C >= hit->mC0)) {
             m44 = true;
             done = 1;
-            if (hit && base == hit && (unsigned int)(hit->mId - 0x179A) <= 4) {
+            if (hit && base == hit && hit->mId >= 0x179A && hit->mId <= 0x179E) {
                 m47 = true;
             }
         } else {
@@ -277,10 +283,11 @@ int ControlChant::vf0C() {
         hit = mChara->m638;
         m28 = hit ? hit->m58 : 1.0f;
         if (!m47) {
-            if (!m34 || !m34->CanAct_unk()) {
+            CharaTask* t = m34;
+            if (!t || !t->CanAct_unk()) {
                 m08 = mChara->mC58.fn_8011BF3C(2);
             } else {
-                m08 = m34->mPos;
+                m08 = t->mPos;
             }
         }
         if (m2C >= m38) {
@@ -304,20 +311,21 @@ int ControlChant::vf0C() {
                     atn::Vector3 dir = to - from;
                     float dist = PSVECMag(&dir);
                     PSVECNormalize(&dir, &dir);
+                    unsigned int mask = 0x80000002;
                     float radius = hit ? hit->m58 : 1.0f;
                     to -= dir * radius * 0.8f;
-                    if (dist > radius && lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
+                    if (dist > radius && lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
                         atn::Vector3 side = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f));
                         to = m08 - side * radius * 0.8f;
                         dir = to - from;
                         PSVECNormalize(&dir, &dir);
                         to -= dir;
-                        if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
+                        if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
                             to = m08 + side * radius * 0.8f;
                             dir = to - from;
                             PSVECNormalize(&dir, &dir);
                             to -= dir;
-                            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
+                            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
                                 ok = 0;
                             } else {
                                 m08 = to + dir;
@@ -339,14 +347,19 @@ int ControlChant::vf0C() {
         m2C += rate * lbl_8087EFA8->m3A4;
     }
     atn::Vector3 d = m08 - mChara->mPos;
-    if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f && mChara->mC58.mC4) {
-        d = mChara->mC58.mC4->mPos - mChara->mPos;
+    if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+        CharaTask* c = mChara;
+        CharaTask* target = c->mC58.mC4;
+        if (target) {
+            atn::VecAssign_unk(d, target->mPos - c->mPos);
+        }
     }
     if (mChara->mType != 0 && !(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
         PSVECNormalize(&d, &d);
         atn::Vector3 rot(mChara->mRot);
         rot.y = d.ToRotation_unk().y;
-        mChara->mRot = rot;
+        CharaTask* c = mChara;
+        c->mRot = rot;
     }
     float limit = 12.0f;
     if (hit && (hit->mAC & 0x20)) {
