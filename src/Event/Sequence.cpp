@@ -1000,20 +1000,27 @@ void Sequence::fn_80541548(int slot, GameMessage* msg, unsigned int kind, int st
     effect.m20 = flags;
 }
 
-// inferred: color as floats (r, g, b, a); name invented
-struct SeqColor_unk {
-    float r, g, b, a;
-};
+// inferred: 0-1 component to 0-255 (rounded), as atn::ColorToU8_unk with the component by reference; name invented
+static inline unsigned int SeqByte_unk(const float& f) {
+    unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
+    return u;
+}
 
-// inferred: 0-1 component to 0-255 (rounded); name invented
-static inline unsigned int ToByte_unk(float c) {
-    if (c >= 1.0f) {
-        return 0xFF;
-    }
-    if (c <= 0.0f) {
-        return 0;
-    }
-    return 255.0f * c + 0.5f;
+// inferred: atn::Color::ToU32 with SeqByte_unk; name invented
+static inline unsigned int SeqToU32_unk(const atn::Color& c) {
+    unsigned int ur = SeqByte_unk(c.r);
+    unsigned int ug = SeqByte_unk(c.g);
+    unsigned int ub = SeqByte_unk(c.b);
+    unsigned int ua = SeqByte_unk(c.a);
+    return (ua << 24) | (ur << 16) | (ug << 8) | ub;
+}
+
+// inferred: color 0xAARRGGBB to floats, as ColorF_unk(unsigned int); name invented
+static inline void SeqFromArgb_unk(atn::Color& c, unsigned int argb) {
+    c.r = 1.0f / 255.0f * ((argb >> 16) & 0xFF);
+    c.g = 1.0f / 255.0f * ((argb >> 8) & 0xFF);
+    c.b = 1.0f / 255.0f * (argb & 0xFF);
+    c.a = 1.0f / 255.0f * (argb >> 24);
 }
 
 // inferred: draws a text of the event (lines separated by "\\n"), outlined or with a shadow
@@ -1022,6 +1029,7 @@ void Sequence::fn_80541588(const wchar_t* text, float x, float y, int show, int 
     if (show == 0 && align == 0 && SetConfig::sInstance->mDialog.mShowDialog == 0) {
         return;
     }
+    float top;
     float width = lbl_8087EEE0->GetWidth_unk();
     float height = lbl_8087EEE0->GetHeight_unk();
     int len = wcslen(text);
@@ -1030,26 +1038,23 @@ void Sequence::fn_80541588(const wchar_t* text, float x, float y, int show, int 
     }
     wchar_t buf[0x100];
     wcscpy(buf, text);
-    int lines = 1;
     wchar_t* p = buf;
+    int lines = 1;
     for (int i = 0; i < len - 1; i++, p++) {
-        if (p[0] == '\\' && p[1] == 'n') {
+        if (p[0] == L'\\' && p[1] == L'n') {
             p[1] = '\n';
             lines++;
             p[0] = '\n';
         }
     }
-    float top;
     if (lines > 1) {
-        top = 20.0f * -(lines - 1) * 0.5f;
+        top = (20.0f * -(lines - 1)) / 2.0f;
     } else {
         top = 0.0f;
     }
-    SeqColor_unk c;
-    c.r = 1.0f / 255.0f * ((color >> 16) & 0xFF);
-    c.g = 1.0f / 255.0f * ((color >> 8) & 0xFF);
-    c.b = 1.0f / 255.0f * (color & 0xFF);
-    c.a = alpha;
+    atn::Color c;
+    SeqFromArgb_unk(c, color);
+    c.a = alpha; // the alpha of the color is not used
     int a = 255.0f * alpha;
     wchar_t* context;
     int line = 0;
@@ -1066,7 +1071,8 @@ void Sequence::fn_80541588(const wchar_t* text, float x, float y, int show, int 
             px = width * x - fn_8006EF48(lbl_8087EEC8, 20.0f, tok, 1, 1, 0.0f);
             break;
         }
-        float py = top + (height * y + 20.0f * line++);
+        float dy = 20.0f * line++;
+        float py = top + (height * y + dy);
         if (flags & 1) {
             lbl_8087EEB0->fn_80061824(px - 1.0f, py - 1.0f, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
                                       0, 0, 0xFF000000);
@@ -1080,12 +1086,8 @@ void Sequence::fn_80541588(const wchar_t* text, float x, float y, int show, int 
             lbl_8087EEB0->fn_80061824(1.0f + px, 1.0f + py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
                                       0, 0, 0xFF000000);
         }
-        unsigned int r = ToByte_unk(c.r);
-        unsigned int g = ToByte_unk(c.g);
-        unsigned int b = ToByte_unk(c.b);
-        unsigned int al = ToByte_unk(c.a);
-        lbl_8087EEB0->fn_80061824(px, py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok,
-                                  (b | (g << 8)) | ((al << 24) | (r << 16)), 1, 1, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(px, py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, SeqToU32_unk(c), 1, 1, 0, 0,
+                                  0xFF000000);
     }
 }
 
