@@ -281,7 +281,7 @@ def evaluate(name, base, insns, syms):
     F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []; F.loads = []; F.subs = []
     targets = set()
     for off, mn, ops, rel in insns:
-        if mn.startswith('b') and not mn.startswith(('bl', 'bctr')) or mn in ('bdnz', 'bdz') or (mn.startswith('b') and mn.endswith(('-', '+'))):
+        if mn.startswith('b') and mn.rstrip('+-') not in ('bl', 'blr', 'blrl', 'bctr', 'bctrl') and not (mn == 'b' and rel):  # blt and ble included
             t = ops.split(',')[-1].strip()
             v = _num('0x' + t) if re.match(r'^[0-9a-f]+$', t) else None
             if v is not None:
