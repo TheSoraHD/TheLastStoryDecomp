@@ -106,13 +106,18 @@ def arity(name, depth=0):
     _AR[name] = set(F.params)
     if depth < 4:
         for c in F.calls:
+            if c.target in VARIADIC:  # it saves every register: nothing to learn from what is passed on
+                continue
             sub = arity(c.target, depth + 1) if not c.target.startswith('ptr:') else None
             for r in symex.ARGR + symex.ARGF:
                 v = c.args[r]
-                if not v[1] and re.match(r'^f?p\d+$', v[0]) and (sub is None or reg_of(v[0]) in sub):
-                    if sub is not None:
-                        _AR[name].add(v[0])
+                # sub holds parameter tokens (p3, fp1): compare with the token of the register the value is passed in
+                if sub is not None and not v[1] and re.match(r'^f?p\d+$', v[0]) and tok_of(r) in sub:
+                    _AR[name].add(v[0])
     return _AR[name]
+
+def tok_of(reg):
+    return ('fp%s' if reg[0] == 'f' else 'p%s') % reg[1:]
 
 def reg_of(tok):
     return ('f%s' % tok[2:]) if tok.startswith('fp') else ('r%s' % tok[1:])
