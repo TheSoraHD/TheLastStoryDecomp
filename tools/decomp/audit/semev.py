@@ -158,6 +158,8 @@ def cmpflow(fo, fu, eo, eu, match):
         c = bo.get(match[r[0]], [])
         k = [q for q in c if q[1] in (r[1], NEG[r[1]])]
         if not k:
+            if c:
+                res.append((c[0][4], r[4], c[0][1], 'MNEMONIC, ours %s' % r[1], match[r[0]], r[0]))
             continue
         q = k[0]; c.remove(q)
         a, b = (q[2], q[3]) if q[1] == r[1] else (q[3], q[2])

@@ -1229,7 +1229,8 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
             m1A60[0]->mType = area;
             m1A60[0]->mId = map;
             m1A60[0]->mSubId = part;
-            for (int i = 0; i < (int)seq->m5C.size(); i++) {
+            // inferred: m5C holds pairs (part, map)
+            for (int i = 0; i < (int)(seq->m5C.size() / 2); i++) {
                 file = fn_804805CC(map, seq->m5C[i * 2 + 1], seq->m5C[i * 2]);
                 m1A60.push_back(MapTask::SetTask(this, file.c_str()));
             }
