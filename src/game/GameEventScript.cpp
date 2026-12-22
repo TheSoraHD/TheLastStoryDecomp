@@ -1828,7 +1828,7 @@ void GameEventScript::fn_80399734() {
                             }
                         }
                         if (!seen && dist < 1200.0f) {
-                            if (fn_803ABE54(&segment.mStart, &bounds.mCenter, bounds.mRadius) ||
+                            if (fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius) ||
                                 (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
                                 lbl_8087F490->fn_803E3050(bounds.mCenter, atn::Vector3(center.x, center.y, p1.z), size,
                                                           dist);
@@ -5511,7 +5511,8 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
                 break;
             }
             case 3: {
-                CharaTask* chara = lbl_8087F8A0 != 0 ? lbl_8087F8A0->Find_unk(args->m08) : 0;
+                // inferred: the friends (the test is on their manager; they are in the party manager)
+                CharaTask* chara = FriendManager::sInstance != 0 ? FindChara_unk(FriendManager::sInstance, args->m08) : 0;
                 if (chara != 0) {
                     field->mCamera.m834 = chara;
                     SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), 0.017453292f * (float)args->mFovy,
