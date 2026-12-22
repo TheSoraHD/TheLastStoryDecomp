@@ -3904,8 +3904,8 @@ static inline atn::Vector3 RaisedPos_unk(const atn::Vector3& p) {
 // inferred: free camera of the tactical view (m8E0): the left stick moves the point m8A4 (relative to the yaw m8A0)
 // within m8E8 ? 800 : 400 of m8BC (the view point of TacView while it moves it), swept against the walls (three
 // tries up the steps on maps with a ceiling); while the view is open the point follows the cursor; the right
-// stick and the buttons 2/3 turn the yaw
-// NONMATCHING: ~63% - stack layout (the original has 0x10 more bytes of locals: Mtx at 0x168, move at 0x158,
+// stick and the buttons 2/3 turn the yaw (neither while TacView moves its point, mA70, without mA78)
+// NONMATCHING: 96.6% - stack layout (the original has 0x10 more bytes of locals: Mtx at 0x168, move at 0x158,
 // the copy of the cursor split over 0x140/0x0C/0x1C) and the scheduling of the first vector sums
 void GameCamera::fn_80390A88() {
     if (m8E0 == 0) {
@@ -4059,13 +4059,14 @@ void GameCamera::fn_80390A88() {
         }
         turn = x * -0.08726646f;
     }
-    if (lbl_8087F9F8 == 0 || lbl_8087F9F8->mA70 == 0 || lbl_8087F9F8->mA78 != 0) {
-        if (fn_800A55D4(lbl_8087EF70, 0, 2)) {
-            turn -= 0.08726646f;
-        }
-        if (fn_800A55D4(lbl_8087EF70, 0, 3)) {
-            turn += 0.08726646f;
-        }
+    if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 != 0 && lbl_8087F9F8->mA78 == 0) {
+        return;
+    }
+    if (fn_800A55D4(lbl_8087EF70, 0, 2)) {
+        turn -= 0.08726646f;
+    }
+    if (fn_800A55D4(lbl_8087EF70, 0, 3)) {
+        turn += 0.08726646f;
     }
     if ((float)__fabs(turn) > 0.001f) {
         m8A0 = atn::WrapAngle_unk(turn + m8A0);
