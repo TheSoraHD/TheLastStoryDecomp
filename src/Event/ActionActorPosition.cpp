@@ -811,7 +811,10 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
         actor->fn_80012D34(target, node, goal, mode, lbl_807C7030, 0, weight, 0.0f);
         return;
     }
-    atn::Vector3 offset(arg->GetParam_unk(2)->m04.f, arg->GetParam_unk(3)->m04.f, arg->GetParam_unk(4)->m04.f);
+    atn::Vector3 offset;
+    offset.x = arg->GetParam_unk(2)->m04.f;
+    offset.y = arg->GetParam_unk(3)->m04.f;
+    offset.z = arg->GetParam_unk(4)->m04.f;
     atn::Vector3 prev = actor->m100;
     atn::Vector3 pos = target->fn_80010374();
     if (target->fn_8001296C() != 0) {
