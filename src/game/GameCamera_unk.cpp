@@ -3809,8 +3809,8 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
 
 // inferred: starts the tactical view camera at `target` (m8A4) turned by `angle` (m8A0) around the raised point;
 // with `arg` (m8CC) and a ceiling, the start point is pulled out of the nearest wall found by 8 rays of 30
-// around it (the wall must not be crossed from the other side as well)
-// NONMATCHING: 98.4% - register allocation (the map/ceiling flags of the second check, the loop pointers) and
+// cast from around it towards it (the ray back from the start point must not hit a wall nearer than that one)
+// NONMATCHING: 98.6% - register allocation (the map/ceiling flags of the second check, the loop pointers) and
 // stack slots of the rotated offset and of the start point
 void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
     m8A4 = *target;
@@ -3851,8 +3851,8 @@ void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
                 atn::ColliResult_unk result;
                 atn::Vector3 a = *start;
                 atn::Vector3 b = *start + dir;
-                if (lbl_8087EE98->fn_8004ED34(&result, &a, &b, mask, 0, 0)) {
-                    int hit = lbl_8087EE98->fn_8004ED34(&back, &b, &a, mask, 0, 0);
+                if (lbl_8087EE98->fn_8004ED34(&result, &b, &a, mask, 0, 0)) {
+                    int hit = lbl_8087EE98->fn_8004ED34(&back, &a, &b, mask, 0, 0);
                     atn::Vector3 e = back.m04 - a;
                     float backDist = PSVECMag(&e);
                     atn::Vector3 f = result.m04 - a;
