@@ -746,23 +746,24 @@ inline atn::SoundObject* Keep_unk(atn::SoundRef& sound) {
     return p;
 }
 
-// NONMATCHING: 99.0% - the kept sound object is in r27 in the original (r30 here; tried an inline
-// helper with early returns)
+// NONMATCHING: 99.2% - registers: the null of the first GetParam_unk copies `handle` (mr r4, r27) in the original,
+// the literals are in r25 and their strlen in r27 (swapped here); the bool of case 2 is set after the load
 int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
+        int is3D, noKeep, loop;
         atn::SoundObject* handle = 0;
         if (lbl_8087F540->mC4 == 0) {
             arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
             AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
-            int is3D = arg->GetParam_unk(1)->m04.i;
+            is3D = arg->GetParam_unk(1)->m04.i;
             atn::Vector3 pos = arg->fn_805384CC(2);
             float volume = arg->GetParam_unk(7)->m04.f;
             float range = arg->GetParam_unk(8)->m04.f;
             float pitch = arg->GetParam_unk(9)->m04.f;
-            int noKeep = arg->GetParam_unk(10)->m04.i;
-            int loop = arg->GetParam_unk(11)->m04.i;
+            noKeep = arg->GetParam_unk(10)->m04.i;
+            loop = arg->GetParam_unk(11)->m04.i;
             if (entry != 0) {
                 if (entry->m08 == "SONG_PLAY") {
                     if (SongManager::sInstance != 0) {
@@ -826,7 +827,8 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
     }
     case 6: {
         EventManager_unk* manager = arg->fn_805381C8();
-        if (manager->FindActor_unk(arg->GetParam_unk(2)->m04.i)->m20 == 6) {
+        int id = arg->GetParam_unk(2)->m04.i;
+        if (manager->FindActor_unk(id)->m20 == 6) {
             arg->fn_80538DC4(4);
         }
         break;
