@@ -630,21 +630,24 @@ int GameTextMessageWindow::vf0C() {
 }
 
 // inferred: the message has a talker name, the voice manager exists and has the voice (names invented)
-// inferred: the three tests are kept as booleans declared first (li 0 / li 1 of each, 0x803B6A24)
-inline bool HasVoice_unk(GameMessage* msg) {
-    bool name = false;
-    bool can = false;
-    bool voice = false;
-    if (msg != 0 && strlen(msg->mName.c_str()) != 0) {
-        name = true;
+// inferred: the three tests are kept as flags cleared first, voice to name (li 0 / li 1 of each, 0x803B6A24); as a
+// struct they come after the flag of CanChoose_unk in the register allocation
+struct VoiceTest_unk {
+    bool name, can, voice;
+};
+inline bool HasVoice_unk(GameTextMessageWindow* w) {
+    VoiceTest_unk t;
+    t.name = t.can = t.voice = false;
+    if (w->mMessage != 0 && strlen(w->mMessage->mName.c_str()) != 0) {
+        t.name = true;
     }
-    if (name && lbl_8087F498 != 0) {
-        can = true;
+    if (t.name && lbl_8087F498 != 0) {
+        t.can = true;
     }
-    if (can && lbl_8087F498->fn_803EBC04(msg->mName.c_str()) != 0) {
-        voice = true;
+    if (t.can && lbl_8087F498->fn_803EBC04(w->mMessage->mName.c_str()) != 0) {
+        t.voice = true;
     }
-    return voice;
+    return t.voice;
 }
 
 // inferred: command being run by the event script, or 0 (name invented)
@@ -680,18 +683,13 @@ extern "C" int fn_8021F3E8(const char* name); // inferred: length of the voice `
 
 // inferred: time of the choice window and voice of the message (inlined in fn_803B6970 and fn_803B6E04;
 // name invented)
-inline void GameTextMessageWindow::Start_unk(GameMessage* msg, int arg, float time, int keepRequests) {
-    mMessage = msg;
-    m54 = msg->m30;
-    m58 = arg;
-    m60 = time;
+inline void GameTextMessageWindow::Start_unk(GameMessage* msg, int keepRequests) {
     if (msg->m34 > 0) {
         m58 = msg->m34;
     }
     if (m58 <= 0) {
-        const char* name = mMessage->mName.c_str();
-        if (strlen(name) != 0) {
-            int length = fn_8021F3E8(name);
+        if (strlen(mMessage->mName.c_str()) != 0) {
+            int length = fn_8021F3E8(mMessage->mName.c_str());
             if (length > 0) {
                 m58 = length;
             } else {
@@ -699,7 +697,7 @@ inline void GameTextMessageWindow::Start_unk(GameMessage* msg, int arg, float ti
             }
         }
     }
-    if (HasVoice_unk(mMessage)) {
+    if (HasVoice_unk(this)) {
         if (mSound.mPtr != 0) {
             mSound.fn_800CB5C8(10, 0);
             m54 += 10;
@@ -730,6 +728,11 @@ inline void GameTextMessageWindow::Choose_unk() {
     }
 }
 
+// inferred: plays the voice of the message (name invented)
+static inline void PlayVoice_unk(atn::SoundRef& s, GameMessage* m, float volume) {
+    s = lbl_8087F498->fn_803E9608(m->mName.c_str(), 0, 1, volume);
+}
+
 inline GameMessage* GameTextMessageWindow::Pop_unk() {
     GameMessage* msg = mQueue[mHead];
     mHead = (mHead + 1) & 0x3F;
@@ -742,8 +745,6 @@ inline GameMessageWindow* GetMessageWindow_unk() {
     return lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
 }
 
-// NONMATCHING: 99.8% - registers only: the booleans of HasVoice_unk are set to 0 in another order (voice
-// first in the original) and the boolean of CanChoose_unk takes r28 (r30 in the original)
 void GameTextMessageWindow::vf10() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
         mLayout->FreezeTask();
@@ -758,7 +759,7 @@ void GameTextMessageWindow::vf10() {
     switch (mState) {
     case 1: {
         if (m54 > 0 && --m54 <= 0) {
-            if (HasVoice_unk(mMessage) && lbl_8087F498->fn_803EB234() != 0 && m5C < 90) {
+            if (HasVoice_unk(this) && lbl_8087F498->fn_803EB234() != 0 && m5C < 90) {
                 m54 = 1;
                 m5C++;
             } else {
@@ -771,13 +772,13 @@ void GameTextMessageWindow::vf10() {
         float frame = mLayout->mFrame;
         if (frame >= mLayout->GetEndFrame()) {
             mState = 2;
-            if (m5C < 90 && HasVoice_unk(mMessage)) {
+            if (m5C < 90 && HasVoice_unk(this)) {
                 mSound.fn_800CB5C8(0, 0);
                 float volume = 1.0f;
                 if (lbl_8087F0A8->mVoiceLimitLevel >= 2) {
                     volume = 0.0f;
                 }
-                mSound = lbl_8087F498->fn_803E9608(mMessage->mName.c_str(), 0, 1, volume);
+                PlayVoice_unk(mSound, mMessage, volume);
             }
         }
         break;
@@ -806,12 +807,15 @@ void GameTextMessageWindow::vf10() {
     }
 }
 
-// NONMATCHING: 99.7% - registers of the booleans of HasVoice_unk (name/voice swapped); noinline: vf10 calls it with bl and MWCC
-// would inline it
+// noinline: vf10 calls it with bl and MWCC would inline it
 __declspec(noinline) void GameTextMessageWindow::fn_803B6970(GameMessage* msg, int arg, float time) {
     if (IsFree_unk(time)) {
         mState = 1;
-        Start_unk(msg, arg, time, 1);
+        mMessage = msg;
+        m54 = msg->m30;
+        m58 = arg;
+        m60 = time;
+        Start_unk(msg, 1);
         m5C = 0;
         fn_803B710C();
         mLayout->mFrame = 0.0f;
@@ -845,10 +849,13 @@ void GameTextMessageWindow::fn_803B6C88(int enabled) {
     }
 }
 
-// NONMATCHING: 98.6% - registers of the booleans of HasVoice_unk as fn_803B6970; the original stores m58 before m54
 void GameTextMessageWindow::fn_803B6E04(GameMessage* msg, int arg, float time) {
     if (mState == 0 || !(m60 < time)) {
-        Start_unk(msg, arg, time, 0);
+        mMessage = msg;
+        m58 = arg;
+        m54 = msg->m30;
+        m60 = time;
+        Start_unk(msg, 0);
         m5C = 0;
         mLayout->mFrame = 0.0f;
         mLayout->mSpeed = 0.0f;
