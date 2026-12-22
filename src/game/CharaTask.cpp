@@ -11828,9 +11828,6 @@ static inline atn::Vector3 TransformVec_unk(const atn::Vector3& v, const Mtx m) 
     return r;
 }
 
-// NONMATCHING: ~98.5% (12/442 lines) - the sum `angle + c` and the constant 1.3962634f take f3/f0 the
-// other way round; tried a local for the sum, a local for the constant, the product in an inline,
-// the whole angle in an inline, other operand orders.
 // inferred: four points around the character away from `dir` (out[3] is the position behind it)
 void CharaTask::vfCC(atn::Vector3* out, const atn::Vector3& vec) {
     Mtx m0;
@@ -11842,11 +11839,14 @@ void CharaTask::vfCC(atn::Vector3* out, const atn::Vector3& vec) {
     }
     float angle = atn::WrapAngle_unk(3.1415927f + dir.ToRotation_unk().y);
     out[3] = mPos - dir;
-    PSMTXRotRad(m0, 'y', angle + 2.6179938f - 1.3962634f * RandRate_unk());
+    PSMTXRotRad(m0, 'y', angle + atn::DegToRad_unk(150.0f) -
+                       atn::DegToRad_unk(80.0f) * ((float)(rand() % 1001) / 1000.0f));
     out[0] = out[3] - dir * 30.0f + TransformVec_unk(atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f), m0);
-    PSMTXRotRad(m1, 'y', angle + 0.6981317f - 1.3962634f * RandRate_unk());
+    PSMTXRotRad(m1, 'y', angle + atn::DegToRad_unk(40.0f) -
+                       atn::DegToRad_unk(80.0f) * ((float)(rand() % 1001) / 1000.0f));
     out[1] = out[3] - dir * 30.0f + TransformVec_unk(atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f), m1);
-    PSMTXRotRad(m2, 'y', angle - 1.2217305f - 1.3962634f * RandRate_unk());
+    PSMTXRotRad(m2, 'y', angle - atn::DegToRad_unk(70.0f) -
+                       atn::DegToRad_unk(80.0f) * ((float)(rand() % 1001) / 1000.0f));
     out[2] = out[3] - dir * 30.0f + TransformVec_unk(atn::Vector3(0.0f, 0.0f, 10.0f * RandRate_unk() + 20.0f), m2);
 }
 
