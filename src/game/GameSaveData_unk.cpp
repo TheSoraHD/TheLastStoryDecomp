@@ -325,7 +325,7 @@ void GameSaveFlags_unk::fn_803B9C98() {
     }
 }
 
-// NONMATCHING: 92.41% - the original guards the loop of the finished events with a signed test and keeps the
+// NONMATCHING: 92.41% (logica revisada 2026-12-23) - the original guards the loop of the finished events with a signed test and keeps the
 // map in a saved register; the chase manager is loaded into saved registers before the flag reads
 // inferred: restores the work values, the finished events, the leader, the chase and the draw flags of the
 // map parts
@@ -724,7 +724,7 @@ void GameSaveGimmicks_unk::fn_803BB248() {
     }
 }
 
-// NONMATCHING: the original compares the array end once (cr0 reused after the first element)
+// NONMATCHING: 97.25% (logica revisada 2026-12-23) - the original compares the array end once (cr0 reused after the first element)
 MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1), m00C(-1) {
     m290 = 0;
     m294 = 0;
@@ -759,7 +759,7 @@ static inline void CopyUpgrade_unk(MP::SaveElemB_unk& dst, const MP::SaveElemB_u
     }
 }
 
-// NONMATCHING: 94.37% - register allocation (two more saved registers: r22-r31 against r24-r31) and
+// NONMATCHING: 94.37% (logica revisada 2026-12-23) - register allocation (two more saved registers: r22-r31 against r24-r31) and
 // the addressing of the equipment copies
 // inferred: collects the inventory: money, bag, costume sets, shown equipment, upgraded equipment,
 // equipment, items to identify, party order and the play time
@@ -805,7 +805,7 @@ void GameSaveInventory_unk::fn_803BB584() {
 
 extern "C" void fn_80212790();                                     // inferred: clears the found items
 
-// NONMATCHING: 87.31% - register allocation and addressing of the copies (the bag loops keep pointers
+// NONMATCHING: 87.31% (logica revisada 2026-12-23) - register allocation and addressing of the copies (the bag loops keep pointers
 // in other registers)
 // inferred: restores the inventory: money, bag (format 10: 8-byte items, older: 0xC-byte items), and from
 // format 3 the costume sets, the shown equipment and the upgraded equipment; then the equipment (the

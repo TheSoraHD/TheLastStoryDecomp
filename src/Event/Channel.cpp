@@ -26,7 +26,7 @@ namespace Event {
 
 Channel::Channel(Section* section) : mSection(section), m0C(0), m10(1) {}
 
-// NONMATCHING: 99.99% - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
+// NONMATCHING: 99.99% (logica comparada con audit/semev.py 2026-12-23) - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
 // at 100%); only the free of the reallocation buffer differs: the original reads its storage through the
 // `this` of the buffer (lwz r3, 0x0(r30)), ours from the stack (lwz r3, 0x30(r1)).
 Action* Channel::fn_8053A510(int index) {
@@ -44,12 +44,10 @@ void Channel::fn_Stripped_unk(std::string& path) {
 }
 
 // inferred: attributes of a channel
-// NONMATCHING (__sinit_\Channel_cpp): 93.6% - same as Event/Label: after the last hash call the
-// original stores the default (0x3C) before the hash (0x34).
-static ParamDef_unk sParamDefs_unk[] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x20, 0},
-    {"action_num", fn_800DC880("action_num"), 0, 0},
+static const ParamDef_unk sParamDefs_unk[] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x20, ParamDefault_unk(0)},
+    {"action_num", fn_800DC880("action_num"), 0, ParamDefault_unk(0)},
 };
 
 } // namespace Event

@@ -241,7 +241,8 @@ extern "C" double sqrt(double x);
 
 // inferred: contact of two segments at the given distance (radius); pts: in, the closest points of
 // the segments, moved back along lineA; -1 when they are parallel or too far, else the side flags
-// NONMATCHING: 90.1% - stack order of the side test locals and of the negated direction
+// NONMATCHING: 90.09% - stack order of the side test locals and of the negated direction
+// logica revisada 2026-12-23
 extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, const ColliLine_unk* lineA,
                            const ColliCapsuleShape_unk* segB, const ColliLine_unk* lineB, float radius) {
     Vector3 dirA = lineA->mDir;
@@ -648,7 +649,8 @@ extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, Co
 }
 
 // inferred: sphere against a triangle of a mesh placed by mtx (the bounding radius scaled by scale)
-// NONMATCHING: 79.1% - the original realigns the stack to 64 bytes (some local is over-aligned)
+// NONMATCHING: 79.07% - the original realigns the stack to 64 bytes (some local is over-aligned)
+// logica revisada 2026-12-23
 extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, ColliTriangle_unk* tri,
                            const Matrix3x4* mtx, float scale) {
     if (r) {
@@ -1366,7 +1368,8 @@ extern "C" int fn_8005691C(ColliResult_unk* r, const ColliCapsuleShape_unk* b, C
 
 // inferred: swept sphere against a triangle of a mesh placed by mtx (the bounding radius scaled by
 // scale)
-// NONMATCHING: 87.5% - order of the loads and stores in the vertex copies
+// NONMATCHING: 87.46% - order of the loads and stores in the vertex copies
+// logica revisada 2026-12-23
 extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, ColliTriangle_unk* tri,
                            const Matrix3x4* mtx, float scale) {
     if (r) {

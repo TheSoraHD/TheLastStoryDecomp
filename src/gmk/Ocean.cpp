@@ -139,6 +139,7 @@ void Ocean::fn_804186D8() {
 inline float Bilinear_unk(const float* c, float u, float w) {
     return c[0] * ((1.0f - u) * (1.0f - w)) + c[1] * (u * (1.0f - w)) + c[2] * ((1.0f - u) * w) + c[3] * (u * w);
 }
+// logica revisada 2026-12-23
 atn::Vector3 gmk::Ocean::fn_804188A0(const atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
     atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);

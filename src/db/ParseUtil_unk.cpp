@@ -143,78 +143,46 @@ void BulletParam_unk::fn_8021A5F8(atn::CsvU* csv, int version, char* buf, wchar_
 }
 
 
-// NONMATCHING: 98.06% - one instruction: the original copies the 0 of the first inlined bool from the
-// result register (mr r4, r6) where here it is loaded again (li r4, 0); same in fn_8021A7A0
-// (98.97%), fn_8021A9CC (98.06%) and fn_8021AA48 (97.86%). Tried if/else chains, a ternary, a local
-// for the first test and other forms of the inlined predicates.
 int BulletParam_unk::fn_8021A684() {
-    bool result = false;
-    if (fn_8021A77C() || (fn_8021A888() && !fn_8021A9CC())) {
-        result = true;
-    }
-    return result;
+    return fn_8021A77C() || (fn_8021A888() && !fn_8021A9CC());
 }
 
-bool BulletParam_unk::fn_8021A77C() {
+int BulletParam_unk::fn_8021A77C() {
     return this != 0 && this->mKind == 0;
 }
 
-bool BulletParam_unk::fn_8021A7A0() {
-    bool result = false;
-    if (fn_8021A888() || fn_8021A8D0() || fn_8021A918()) {
-        result = true;
-    }
-    return result;
+int BulletParam_unk::fn_8021A7A0() {
+    return fn_8021A888() || fn_8021A8D0() || fn_8021A918();
 }
 
-bool BulletParam_unk::fn_8021A888() {
-    bool result = false;
-    if ((this != 0 && this->mKind == 1) || fn_8021A960()) {
-        result = true;
-    }
-    return result;
+int BulletParam_unk::fn_8021A888() {
+    return (this != 0 && this->mKind == 1) || fn_8021A960();
 }
 
-bool BulletParam_unk::fn_8021A8D0() {
-    bool result = false;
-    if ((this != 0 && this->mKind == 2) || fn_8021A984()) {
-        result = true;
-    }
-    return result;
+int BulletParam_unk::fn_8021A8D0() {
+    return (this != 0 && this->mKind == 2) || fn_8021A984();
 }
 
-bool BulletParam_unk::fn_8021A918() {
-    bool result = false;
-    if ((this != 0 && this->mKind == 3) || fn_8021A9A8()) {
-        result = true;
-    }
-    return result;
+int BulletParam_unk::fn_8021A918() {
+    return (this != 0 && this->mKind == 3) || fn_8021A9A8();
 }
 
-bool BulletParam_unk::fn_8021A960() {
+int BulletParam_unk::fn_8021A960() {
     return this != 0 && this->mKind == 4;
 }
 
-bool BulletParam_unk::fn_8021A984() {
+int BulletParam_unk::fn_8021A984() {
     return this != 0 && this->mKind == 5;
 }
 
-bool BulletParam_unk::fn_8021A9A8() {
+int BulletParam_unk::fn_8021A9A8() {
     return this != 0 && this->mKind == 6;
 }
 
-bool BulletParam_unk::fn_8021A9CC() {
-    bool result = false;
-    if (fn_8021A960() || fn_8021A984() || fn_8021A9A8()) {
-        result = true;
-    }
-    return result;
+int BulletParam_unk::fn_8021A9CC() {
+    return fn_8021A960() || fn_8021A984() || fn_8021A9A8();
 }
 
-bool BulletParam_unk::fn_8021AA48() {
-    bool result = false;
-    if (fn_8021A8D0() && this != 0 && (this->mAC & 0x20) == 0x20) {
-        result = true;
-    }
-    return result;
+int BulletParam_unk::fn_8021AA48() {
+    return fn_8021A8D0() && this != 0 && (this->mAC & 0x20) == 0x20;
 }

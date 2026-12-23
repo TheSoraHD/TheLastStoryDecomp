@@ -242,7 +242,7 @@ void ReplayRecorder_unk::fn_8056B558(CharaTask* chara, const atn::Matrix3x4& inv
         atn::Model* model = &chara->mMotion;
         ReplayChara_unk* entry = &mCharas[m460];
         entry->mChara = chara;
-        entry->mNode = model->m50;
+        entry->mNode = model->mMtx.m48;
         entry->mMotion = chara->m674;
         entry->m06 = model->m34C;
         Mtx mtx;
@@ -297,8 +297,8 @@ static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
 static inline void RestoreChara_unk(ReplayChara_unk* entry, Mtx leader) {
     atn::Model* model = entry->mChara->GetModel_unk();
     int node = entry->mNode;
-    model->m20C_15_8 = model->m50;
-    model->m50 = node;
+    model->m20C_15_8 = model->mMtx.m48;
+    model->mMtx.m48 = node;
     model->m34C = entry->m06;
     Mtx world;
     Mtx mtx;
@@ -416,7 +416,7 @@ void fn_8056CB20(ReplayFrame_unk* frame, CharaTask* chara, const atn::Matrix3x4&
         atn::Model* model = &chara->mMotion;
         ReplayChara_unk* entry = &frame->mCharas[frame->mNumCharas];
         entry->mChara = chara;
-        entry->mNode = model->m50;
+        entry->mNode = model->mMtx.m48;
         entry->mMotion = chara->m674;
         entry->m06 = model->m34C;
         Mtx mtx;
@@ -637,7 +637,7 @@ void ReplayBuffer::fn_8056D8C8(int frame, int restore, int replay) {
     }
 }
 
-// NONMATCHING: 94% - stack slots of the matrices and blends (the original puts the ones of the blended path
+// NONMATCHING: 94% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the matrices and blends (the original puts the ones of the blended path
 // highest), registers, and the order of two float products by 0.5
 // inferred: puts the frame `frame` / 2 frames back: the characters and the gimmick models; an even frame is
 // halfway to the next one (the matrices, the upper body angle and the tracks of the same motion are averaged)
@@ -658,8 +658,8 @@ void ReplayBuffer::fn_8056DACC(int frame) {
             ReplayChara_unk* entry = &cur->mCharas[i];
             atn::Model* model = &entry->mChara->mMotion;
             int node = entry->mNode;
-            model->m20C_15_8 = model->m50;
-            model->m50 = node;
+            model->m20C_15_8 = model->mMtx.m48;
+            model->mMtx.m48 = node;
             model->m34C = entry->m06;
             Mtx mtx;
             for (unsigned int j = 0; j < 12; j++) {
@@ -769,8 +769,8 @@ void ReplayBuffer::fn_8056DACC(int frame) {
             }
         }
         int node = entry->mNode;
-        model->m20C_15_8 = model->m50;
-        model->m50 = node;
+        model->m20C_15_8 = model->mMtx.m48;
+        model->mMtx.m48 = node;
         model->m34C = entry->m06;
         fn_8056A9E4(model, entry->mTracks, 4, world, &blend, entry, angle);
         atn::Vector3 pos(model->mMtx.m[0][3], model->mMtx.m[1][3], model->mMtx.m[2][3]);
@@ -864,7 +864,7 @@ static inline HomingBullet* HomingOf_unk(int i) {
     return &homings[i];
 }
 
-// NONMATCHING: 90.1% - registers of the frame index, and the average: the original evaluates the twelve sums from
+// NONMATCHING: 90.1% (logica comparada con audit/emupath.py 2026-12-23) - registers of the frame index, and the average: the original evaluates the twelve sums from
 // the last one (twelve arguments, see docs/causas2-20261217-parches)
 // inferred: puts the homing bullets of the frame `frame` / 2 frames back; an even frame is halfway to the next one
 // (the matrices are averaged)

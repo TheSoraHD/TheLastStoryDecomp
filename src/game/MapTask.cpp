@@ -26,6 +26,8 @@
 #include "game/MapPartsFactory.h"
 #include "atn/Plane_unk.h"
 #include "atn/Lerp_unk.h"
+#include "atn/RenderReset_unk.h"
+
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
@@ -434,10 +436,10 @@ void MapTask::vf10() {
                 MapPartsModel* model = (MapPartsModel*)fn_804A0BCC(0, area->mMatColors[j].mHash);
                 if (model != 0) {
                     atn::Color& color = area->mMatColors[j].mColor;
-                    model->mModel.m40.m00 = color.r;
-                    model->mModel.m40.m04 = color.g;
-                    model->mModel.m40.m08 = color.b;
-                    model->mModel.m40.m0C = color.a;
+                    model->mModel.mMtx.m38.m00 = color.r;
+                    model->mModel.mMtx.m38.m04 = color.g;
+                    model->mModel.mMtx.m38.m08 = color.b;
+                    model->mModel.mMtx.m38.m0C = color.a;
                 }
             }
         }
@@ -474,9 +476,8 @@ static inline int Deferred_unk(int type, int id, int sub) {
     }
     return 1;
 }
-// NONMATCHING: 98.28% - registers and scheduling: the original stores m054.mEnabled once more before building the
-// default bloom, and the zeros at 0x204/0x208 of the stack go later (the god ray colour of atn::PostFxManager is
-// cleared through a reference, lbl_8087EF8C + 0x2EC; the deferred flag by an inline with type/id/sub by value)
+// NONMATCHING: 99.7% (logica revisada 2026-12-23) - one instruction: the original stores m054.mEnabled = 1 once more before the default bloom (as
+// ~GameTask does); written here, that store moves the scheduling windows of the whole block by one instruction
 // inferred: resets the render settings to their defaults (the map file sets them again) and creates the
 // parts of the map file
 void MapTask::fn_8049ED90() {
@@ -487,7 +488,7 @@ void MapTask::fn_8049ED90() {
         lbl_8087EFA8->ResetPostFx_unk();
         lbl_8087EFA8->m3DC.mEnable = 0;
         lbl_8087EFA8->ResetShadow_unk();
-        lbl_8087EFA8->m03C = RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f);
+        lbl_8087EFA8->SetClearColor(RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f));
         lbl_8087EFA8->m134 = fn_8049D2E4(mType, mId, mSubId);
         lbl_8087EFA8->m398 = Deferred_unk(mType, mId, mSubId);
         // inferred: the current god ray color is cleared
@@ -838,7 +839,7 @@ void MapTask::fn_804A0F58(int index, float t, float speed) {
     }
 }
 
-// NONMATCHING: 5% - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
+// NONMATCHING: 5.24% (logica revisada 2026-12-23) - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
 // is called, while the original inlines them all (with the (b - a), * t and + a temporaries on the stack)
 // inferred: blends the scenes of the area list in use (mNextArea) from the previous list (m10C)
 // to the current one (mAreaIndex) by m110, then the rain of the areas

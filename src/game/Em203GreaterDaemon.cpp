@@ -743,6 +743,7 @@ atn::Vector3 Em203GreaterDaemon::vf64(int center) {
 
 // inferred: point of a Catmull-Rom spline through p1 and p2 (weak copy 0x8028AC70; name invented)
 // NONMATCHING: 80.46% - float register allocation of the spline terms (f28 spill)
+// logica revisada 2026-12-23
 extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Vector3& p1, const atn::Vector3& p2,
                                           const atn::Vector3& p3, float t) {
     float t2 = t * t;
@@ -844,6 +845,7 @@ void Em203GreaterDaemon::fn_8028ADF4() {
 // inferred: flies along the route (moving: the spline is followed; otherwise only the passing of
 // the point is tested)
 // NONMATCHING: 85.57% - the original recomputes the offsets of mPaths[cur - 1]; register allocation
+// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     int next = 0;
     float speed;
@@ -1225,6 +1227,7 @@ static inline void EndAbsorb_unk(Em203GreaterDaemon* self) {
 // NONMATCHING: 95.04% - stack slots: the original frame is 0x20 larger (dead 400 / frames local and two
 // zeros) and keeps the effect colour and the move below the temporaries of FaceCenter_unk (94.44 -> 95.04 with
 // the end of the state through EndAbsorb_unk, mirrorscan, espejo-20261210)
+// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_8028CFE0() {
     if (m14B4 != 0) {
         return;
@@ -1880,6 +1883,7 @@ void Em203GreaterDaemon::fn_80290674() {
 // NONMATCHING: 94.26% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
 // order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original;
 // the angle as a local, the target by CanAct_unk and no second zeroing of param as Em101LittleZesya (91.3 -> 94.3)
+// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
@@ -1995,7 +1999,8 @@ void Em203GreaterDaemon::fn_802914F8() {
 
 // inferred: sets the hate line `index` from the spine of the daemon to the head of `chara` (kind:
 // nonzero for the red line) and starts its effects
-// NONMATCHING: 89.23% - hate line matrices; stack slots and register allocation
+// NONMATCHING: 89.67% - hate line matrices; stack slots and register allocation
+// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     atn::Vector3 target = GetNodePos_unk(chara->mMotion.GetNodeMtx_unk("spine1"));
@@ -2067,6 +2072,7 @@ void Em203GreaterDaemon::fn_8029207C() {
 // inferred: updates the hate lines (matrices from the head to each character, effects shown while
 // vfE4 is set)
 // NONMATCHING: 86.05% - hate line matrices; stack slots and register allocation
+// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802921F8() {
     int arg[5];
     arg[0] = 0;

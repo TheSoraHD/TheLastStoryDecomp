@@ -197,9 +197,6 @@ int ControlCannonLift::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 99.26% - saved registers of the inlined ControlCannonTarget constructor (the original
-// keeps this/result/zero/new object in r31/r30/r29/r28, ours r30/r29/r28/r31). Tried: `next` local,
-// ControlBase* local, mChara without the cast.
 boost::function<void()> ControlCannonLift::vf10() const {
     if (m0C) {
         return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara,
@@ -296,7 +293,8 @@ ControlCannonTarget::ControlCannonTarget(Chara_unk* chara) : ControlMoveCursor(c
     motion->fn_80097C08(0, 0x6F, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     m08 = *mChara->fn_8013C38C() + GetFrontDir_unk(this) * 30.0f;
-    m28 = ((gmk::Cannonball*)mChara->m1208)->fn_803FB830();
+    gmk::Cannonball* cannon = (gmk::Cannonball*)mChara->m1208;
+    m28 = cannon->fn_803FB830();
     SetAim_unk();
 }
 

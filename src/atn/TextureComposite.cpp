@@ -52,7 +52,7 @@ inline void CmprBlock_unk(unsigned char* dst, int d, const unsigned char* src, i
 
 // inferred: converts a DXT1 image (rows of 4x4 blocks) to GX CMPR (2x2 blocks per tile when the
 // image is wider than two blocks)
-// NONMATCHING: 74.7% - registers: the original keeps a dead block counter (y * bw, +1 per block)
+// NONMATCHING: 74.7% (logica comparada con audit/emu.py 2026-12-23) - registers: the original keeps a dead block counter (y * bw, +1 per block)
 // next to the byte offset and spills the row counter and the height to the stack; tried the
 // orders of the terms of the destination index and of the bit swap (brute force).
 extern "C" void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int width, int height) {
@@ -80,7 +80,7 @@ extern "C" void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int wi
     }
 }
 
-// NONMATCHING: 63.2% - the pixel loop: the original loads the four bytes of a pixel before storing them (ours
+// NONMATCHING: 63.2% (logica comparada con audit/emu.py 2026-12-23) - the pixel loop: the original loads the four bytes of a pixel before storing them (ours
 // interleaves load/store); tried temporaries, an inline writer, index/pointer forms and the store order
 // inferred: converts an ARGB8 image to GX CMPR in `dst` through two temporary buffers of the post effects
 // allocator (RGBA8 copy, then DXT1)

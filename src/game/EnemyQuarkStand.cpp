@@ -851,32 +851,6 @@ inline atn::Matrix3x4& QuarkRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector
     }
     return m;
 }
-// inferred: rotation matrix y * x * z (name invented)
-inline atn::Matrix3x4& QuarkRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
 // inferred: rotation matrix y * x * z of a vector (names invented)
 inline atn::Matrix3x4& QuarkRotationYXZv_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
@@ -1096,59 +1070,59 @@ inline bool QuarkCanTarget_unk(CharaTask* c) {
     return ok;
 }
 
-// inferred: up to eight targets of the homing attack: the target when it is grabbed (flag 28), else the
-// players that can be hit (names invented)
-struct QuarkTargets_unk {
-    int mCount;
-    CharaTask* mTargets[8];
-};
+// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// invented)
+static inline void QuarkAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    if (0.0f != r.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
+    }
+    if (0.0f != r.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
+    }
+    if (0.0f != r.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
+    }
+}
+static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    m.SetIdentity();
+    QuarkAxesYXZ_unk(m, r);
+}
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 95.28% - register numbering of the loop (r20-r31) and the stack layout of the rotation
-// matrices, of the homing parameters and of the target list (the original keeps the list at 0x1A4, ours
-// at 0x1A8); ~6 forms (rotation helpers, order of the locals)
+// NONMATCHING: 99.50% - the flags of QuarkCanTarget_unk (li r6, 0; mr r5, r6 in the original); ~25 forms
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
-            QuarkTargets_unk targets;
-            targets.mCount = 0;
+            FixedArray_unk<CharaTask*, 8> targets;
             CharaTask* target = m14B0;
             if (target->mFlag28) {
-                CharaTask** slot = &targets.mTargets[0];
-                if (slot != 0) {
-                    *slot = target;
-                }
-                targets.mCount++;
+                targets.PushBack_unk(target);
             } else {
                 for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                     if (QuarkCanTarget_unk(p)) {
-                        CharaTask** slot = &targets.mTargets[targets.mCount];
-                        if (slot != 0) {
-                            *slot = p;
-                        }
-                        targets.mCount++;
+                        targets.PushBack_unk(p);
                     }
                 }
             }
             for (int i = 0; i < 8; i++) {
+                CharaTask* t = targets[i % targets.mSize];
                 atn::Vector3 dir(0.0f, 1.0f, 0.0f);
-                atn::Vector3 rot(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) * 0.125f) - 1.5707964f);
-                CharaTask* t = targets.mTargets[i % (unsigned int)targets.mCount];
+                HomingParam_unk param;
                 atn::Matrix3x4 m;
-                QuarkRotationYXZ_unk(m, rot);
+                QuarkRotationAxes_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
-                HomingParam_unk param;
-                param.mTarget = t;
-                param.mAccel = 12.0f;
                 param.m08 = -1.0f;
-                param.mMaxSpeed = 0.3f;
-                param.mTurn = 0.62831855f;
-                param.mTime = 300.0f;
-                param.mDelay = 8.0f;
                 param.mNode = 0;
                 param.mCount = -1;
+                param.mTarget = t;
+                param.mDelay = 12.0f;
+                param.mAccel = 0.3f;
+                param.mMaxSpeed = 8.0f;
+                param.mTime = 300.0f;
+                param.mTurn = 0.62831855f;
                 param.mCount = lbl_8087F048->fn_800F8548();
                 lbl_8087F048->fn_800F8574(this, m1540, &pos, &dir, &param, 0x104, 0, 0.0f, 1.0f);
             }
@@ -1239,17 +1213,27 @@ static inline float FrameOf_unk(const atn::Model& model) {
 static inline void QuarkHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
     lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
 }
+// inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
+static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
+    self->m15DC.mTarget = t;
+    self->m15DC.mTarget.y = 0.0f;
+    self->m15DC.mRot = (t - self->mPos).ToRotationZ_unk();
+    self->m15DC.mDir = t - self->mPos;
+    self->m15DC.mDir.y = 0.0f;
+    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
+    self->m15DC.mStart = self->mPos;
+    self->m570 = 0.0f;
+}
+
 // inferred: state 11 (attack 3, motion 0x142): turns, then at frame 24 aims 50 units short of the target and
 // dashes there (frames 24-30, "TackleSkillID" at 30), then 10 more units in front (frames 30-39, the second
 // tackle at 39)
-// NONMATCHING: 99.77% - stack slots of the locals of AimAt_unk (the original keeps the copy of the target
-// and its temporaries at the top of the frame; AimAt_unk written out or in two levels: worse); the frame
-// reads through FrameOf_unk
 void EnemyQuarkStand::fn_8034AE48() {
     if (m14B4 == 0) {
         TurnTo_unk(1.0f);
         if (mMotion.mTracks[0].m08 >= 24.0f) {
-            AimAt_unk();
+            atn::Vector3 target = m14B0->mPos;
+            StandSetJump_unk(this, target);
             atn::Vector3 off(0.0f, 0.0f, 50.0f);
             Mtx m;
             PSMTXRotRad(m, 'y', m15DC.mRot.y);
@@ -1475,9 +1459,10 @@ inline float QuarkRandDelay_unk() {
 // inferred: state 7 (sword rain, from fn_8034F788): flies to the centre, then (motion 0x14D) the effect
 // "ef_bs051b.eff" grows in front for 20 frames while four "RainSkill" bullets fall around each player per
 // frame, and the motion ends with the landing (0x141)
-// NONMATCHING: 95.39% - the original loads lbl_8087F048 before the rand() of the bullet, builds dir without a
+// NONMATCHING: 95.79% - the original loads lbl_8087F048 before the rand() of the bullet, builds dir without a
 // temporary and saves one FPR less; the points are Vector3 sums (mPos + off, at + dir * len, pos += (dx, dy, dz)):
 // with the components written out MWCC contracts them into fmadds
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034C714() {
     if (m14B4 == 0) {
         mPos.y += 120.0f / mMotion.fn_80097D7C(0);
@@ -1542,6 +1527,7 @@ void EnemyQuarkStand::fn_8034C714() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             fn_8034F41C();
+            mPos.y = 0.0f;
         }
     }
 }
@@ -1565,8 +1551,9 @@ void EnemyQuarkStand::fn_8034CF48() {
 
 // inferred: queues the thunder waves: four around Quark (50-100 units away), one in front of each player
 // that is the leader or the target and two more around each player
-// NONMATCHING: 95.81% - the original keeps the wave in one stack temporary per loop (0x50/0x08/0x2C) and
+// NONMATCHING: 96.01% - the original keeps the wave in one stack temporary per loop (0x50/0x08/0x2C) and
 // reloads &m1A28 each time; ours shares one local and the slots move; ~3 forms (inline push, locals)
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034D450() {
     QuarkWave_unk w;
     for (int i = 0; i < 4; i++) {
@@ -1887,19 +1874,6 @@ void EnemyQuarkStand::fn_8034F53C() {
     fn_800C31F4("SE_EM211_009_1", 0, -1, 1.0f);
 }
 
-// inferred: aims the attack at the target (names invented)
-inline void EnemyQuarkStand::AimAt_unk() {
-    CharaTask* target = m14B0;
-    atn::Vector3 pos = target->mPos;
-    m15DC.SetTarget_unk(pos);
-    m15DC.mRot = (pos - mPos).ToRotationZ_unk();
-    m15DC.mDir = pos - mPos;
-    m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&m15DC.mDir, &m15DC.mDir);
-    m15DC.mStart = mPos;
-    m570 = 0.0f;
-}
-
 // inferred: aims a dash from `from` toward `pos` (name invented)
 static inline void AimDir_unk(EnemyQuarkStand* self, const atn::Vector3& pos) {
     self->m15DC.mRot = (pos - self->mPos).ToRotationZ_unk();
@@ -1907,18 +1881,6 @@ static inline void AimDir_unk(EnemyQuarkStand* self, const atn::Vector3& pos) {
     self->m15DC.mDir.y = 0.0f;
     PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
     self->m15DC.mStart = self->mPos;
-}
-
-// inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
-static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
-    self->m15DC.mTarget = t;
-    self->m15DC.mTarget.y = 0.0f;
-    self->m15DC.mRot = (t - self->mPos).ToRotationZ_unk();
-    self->m15DC.mDir = t - self->mPos;
-    self->m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
-    self->m15DC.mStart = self->mPos;
-    self->m570 = 0.0f;
 }
 
 // inferred: starts attack 10 (state 7, motion 0x13F): flies to the centre of the arena; frees the character
@@ -2087,10 +2049,13 @@ void EnemyQuarkStand::fn_80350F64() {
     StandSetJump_unk(this, pos);
 }
 
+// inferred: speed of an effect (name invented)
+static inline void QuarkEffectSpeed_unk(atn::EfpFile* efp, float speed) {
+    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(efp, 0, speed);
+}
+
 // inferred: starts attack 12 / 7 (state 19, motion 0x143): warps in front of the target (at "ShortRange" - 10
 // when `near`, else "LongRange" - 10) and plays "ef_bs080a.efp" at the speed of the motion
-// NONMATCHING: 94.20% - order of the products of dir * dist and the stack slots of the aim (as
-// fn_80350070); ~5 forms
 void EnemyQuarkStand::fn_80351480(int near) {
     fn_8034F384();
     fn_8016E970(3);
@@ -2109,24 +2074,18 @@ void EnemyQuarkStand::fn_80351480(int near) {
     atn::Vector3 dir = m160C - target->mPos;
     dir.y = 0.0f;
     if (PSVECSquareMag(&dir) < 0.0001f) {
-        dir = QuarkFrontOf_unk(m14B0);
+        QuarkSetPos_unk(dir, QuarkFrontOf_unk(m14B0));
     } else {
         PSVECNormalize(&dir, &dir);
     }
     // inferred: the landing point is at the height of the centre (m160C.y), not of the target
-    atn::Vector3 d = dir * dist;
-    atn::Vector3 pos;
-    pos = atn::Vector3(m14B0->mPos.x + d.x, m160C.y, m14B0->mPos.z + d.z);
-    m15DC.SetTarget_unk(pos);
-    m15DC.mRot = (pos - mPos).ToRotationZ_unk();
-    m15DC.mDir = pos - mPos;
-    m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&m15DC.mDir, &m15DC.mDir);
-    m15DC.mStart = mPos;
-    m570 = 0.0f;
+    CharaTask* chara = m14B0;
+    atn::Vector3 pos = chara->mPos + dir * dist;
+    pos.y = m160C.y;
+    StandSetJump_unk(this, pos);
     fn_80232B7C(&m16B4, 0);
     QuarkPlayEffect_unk(&m16B4, &mMotion);
-    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m16B4, 0, mMotion.mTracks[0].m0C);
+    QuarkEffectSpeed_unk(&m16B4, mMotion.mTracks[0].m0C);
 }
 
 // inferred: state 20 (motion 0x144)
@@ -2416,24 +2375,31 @@ void EnemyQuarkStand::fn_80353370() {
 static inline void QuarkSetKnock_unk(chr::ControlKnockdown* control, const boost::function<void()>& f) {
     control->m24 = f;
 }
+// inferred: horizontal distance and position (the original reads the height of the enemy again for the second
+// distance; names invented)
+static inline float QuarkOffsetXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
+    atn::Vector3 d = to - from;
+    return sqrt(d.x * d.x + d.z * d.z);
+}
+static inline const atn::Vector3& QuarkPosOf_unk(const CharaTask* c) {
+    return c->mPos;
+}
+
 // inferred: picks the character stuck by the sword: the target when it can be stuck (control 0x17), else the
 // nearest stuck player within 380 of the arena centre and 30 in height; the stuck control gets
 // fn_8016C7D8 bound to this as its end action; the effect weights favour that character
-// NONMATCHING: 99.34% - stack slots of the two distance vectors swapped (0x28/0x34; the original recomputes
-// p.y - mPos.y for `e`) and of the bind temporary (0x90); ~12 forms
 void EnemyQuarkStand::fn_8035359C() {
     if (m17E4 == 0) {
         if (m14BC == 0 && m14B0 != 0 && !m14B0->mFlag28) {
             float best = 1e16f;
             for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                 if (p->m560 == 0x17 && p->CanAct_unk()) {
-                    atn::Vector3 d(p->mPos.x - m160C.x, p->mPos.y - m160C.y, p->mPos.z - m160C.z);
-                    if (!((float)sqrt(d.x * d.x + d.z * d.z) >= 380.0f)) {
+                    if (!(QuarkOffsetXZ_unk(p->mPos, m160C) >= 380.0f)) {
                         if (m14B0 == p) {
                             m17E4 = p;
                             break;
                         }
-                        if (atn::Abs_unk(p->mPos.y - mPos.y) < 30.0f) {
+                        if (atn::Abs_unk(p->mPos.y - QuarkPosOf_unk(this).y) < 30.0f) {
                             atn::Vector3 e(p->mPos.x - mPos.x, p->mPos.y - mPos.y, p->mPos.z - mPos.z);
                             float dist = sqrt(e.x * e.x + e.z * e.z);
                             if (dist < best) {
@@ -2446,8 +2412,7 @@ void EnemyQuarkStand::fn_8035359C() {
             }
         }
         if (m17E4 != 0 && m17E4->mControl.get() != 0) {
-            boost::function<void()> f = boost::bind(&CharaTask::fn_8016C7D8, m17E4, this);
-            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()), f); // inferred: control 0x17
+            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()), boost::bind(&CharaTask::fn_8016C7D8, m17E4, this));
         }
     } else {
         CharaTask* stuck = m17E4;

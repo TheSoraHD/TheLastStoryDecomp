@@ -176,8 +176,9 @@ void SkillEffect::fn_805991E0() {
     mCallback.clear();
 }
 
-// NONMATCHING: 94.6% - stack slots of the sphere/light temporaries, argument scheduling of the effect
+// NONMATCHING: 95.03% - stack slots of the sphere/light temporaries, argument scheduling of the effect
 // calls, the bool test of fn_8059A298 and the matrices of RotateZYX_unk (as fn_805989A4)
+// logica revisada 2026-12-23
 void SkillEffect::fn_80599454(int pause) {
     if (m00 == 0) {
         m00 = 1;
@@ -358,7 +359,6 @@ void SkillEffect::fn_80599FFC(const atn::Vector3* pos) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 99.15% - stack slots of the sphere and light temporaries (as SkillEffectManager::fn_8059D3B0)
 void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
     if (m7C) {
         return;
@@ -367,7 +367,10 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
     lbl_8087F3C0->mSystem.mLayer = 5;
     if (!lbl_8087F3C0->fn_80239D58(&m2C, 1)) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
-        MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m2C.GetTrans_unk(), 2.0f));
+        atn::Sphere sphere;
+        sphere.mCenter = m2C.GetTrans_unk();
+        sphere.mRadius = 2.0f;
+        MapColor_unk light = MapManager::instance_->fn_80491DF8(sphere);
         fn_80232B7C(&m2C, 1);
         lbl_8087F3C0->fn_8023A680(eff, -1, 5, (atn::Model*)&m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
     }

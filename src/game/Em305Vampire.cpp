@@ -67,6 +67,7 @@ extern "C" MP::Manager2* lbl_8087F610;
 
 // NONMATCHING: 93.81% - saved registers (this/info/zero are r29/r30/r28 in the original and
 // r28/r29/r31 here) and the schedule of the flag stores before the strings (as Em305VampireMp ctor; 6 forms)
+// logica revisada 2026-12-23
 Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14F8(0), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m1510(0),
       m1514(0), m1524(0), m1528(0), m152C(0.0f), m1530(0), m1534(0), m1538(1.0f), m153C(0), m1540(0),
@@ -114,7 +115,7 @@ Em305Vampire::~Em305Vampire() {
     m15A4.fn_800CB5C8(5, 0);
 }
 
-// NONMATCHING: 98.95% - same as Em305VampireMp::vf0C: the inlined std::vector push_back of the two routes
+// NONMATCHING: 98.95% (logica comparada con audit/emupath.py 2026-12-23) - same as Em305VampireMp::vf0C: the inlined std::vector push_back of the two routes
 // (known open case) and registers
 int Em305Vampire::vf0C() {
     if (m1564.IsLoading() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1570.IsLoading() == 0 &&
@@ -325,7 +326,7 @@ void Em305Vampire::vf10() {
 
 void Em305Vampire::vf14() {
     if (m1528 != 0) {
-        mMotion.m40 = m15C4;
+        mMotion.mMtx.m38 = m15C4;
         mMotion.fn_8009373C("op_02_cloud", 0);
     } else {
         atn::Model::Float4_unk white;
@@ -333,7 +334,7 @@ void Em305Vampire::vf14() {
         white.m04 = 1.0f;
         white.m08 = 1.0f;
         white.m0C = 1.0f;
-        mMotion.m40 = white;
+        mMotion.mMtx.m38 = white;
         mMotion.fn_8009373C("op_02_cloud", 1);
     }
     fn_80149A30();

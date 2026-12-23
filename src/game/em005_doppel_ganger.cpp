@@ -361,7 +361,7 @@ public:
 
 } // namespace
 
-// NONMATCHING: 99.9% - the dead li r4,1 before li r4,0 of IsHiddenPhase_unk after m14BC = 2 (ternary,
+// NONMATCHING: 99.9% (logica comparada con audit/emupath.py 2026-12-23) - the dead li r4,1 before li r4,0 of IsHiddenPhase_unk after m14BC = 2 (ternary,
 // if/else, ||, switch and a local tried), and the stack slots of the rotation of case 9 (FaceTo_unk) are
 // 0x30 above the original (0/1/2 levels of FaceTo_unk and Fire_unk tried)
 void Em005DoppelGanger::vf10() {
@@ -1039,7 +1039,7 @@ void Em005DoppelGanger::fn_80253C9C() {
 
 namespace {
 
-// NONMATCHING: 99.44% - r7/r8 of mChara/the bullet data in the search loop and r26/r27 of two stack
+// NONMATCHING: 99.44% (logica comparada con audit/emupath.py 2026-12-23) - r7/r8 of mChara/the bullet data in the search loop and r26/r27 of two stack
 // vectors (6 variants: unsigned/int index, chara local, result order, search inline, temporaries)
 int ControlCall::vf0C() {
     int result = 0;

@@ -228,7 +228,7 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     }
 }
 
-// NONMATCHING: 67.3% - values interpolated into locals and stored at the end (the original loads every
+// NONMATCHING: 67.3% (logica comparada con audit/emu.py 2026-12-23) - values interpolated into locals and stored at the end (the original loads every
 // field of a/b before storing the colour, the speeds and the direction); left: scheduling and spills of
 // the float registers, the dead `cmpw` of the two counts and 0x20 bytes more of stack in the original
 void Rain::fn_800B28F8(Rain* a, Rain* b, float t) {

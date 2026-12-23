@@ -25,12 +25,24 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-static inline bool IsArenaMode_unk(int mode) {
+// inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
+// names invented)
+static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
     bool result = true;
-    if (mode != 0 && mode != 1) {
+    if (arena->mMode != 0 && arena->mMode != 1) {
         result = false;
     }
     return result;
+}
+static inline bool IsInArena1_unk() {
+    bool arena = false;
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
+        arena = true;
+    }
+    return arena;
+}
+static inline bool IsInArena_unk() {
+    return IsInArena1_unk();
 }
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -80,15 +92,6 @@ inline float LengthXZSq_unk(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;
 }
 
-// inferred: the target is chosen with the cursor (name invented)
-inline bool IsCursorMode_unk() {
-    bool result = false;
-    if (lbl_8087F610 == 0 && lbl_8087F0A8->mPlayer.mTacViewWind != 0) {
-        result = true;
-    }
-    return result;
-}
-
 // inferred: horizontal vector from `from` to `to` (name invented)
 inline atn::Vector3 FlatDir_unk(const atn::Vector3& to, const atn::Vector3& from) {
     return atn::Vector3(to.x - from.x, 0.0f, to.z - from.z);
@@ -96,17 +99,19 @@ inline atn::Vector3 FlatDir_unk(const atn::Vector3& to, const atn::Vector3& from
 
 // inferred: the player character (id 1) chooses the target with the cursor (name invented)
 inline bool IsCursorPlayer_unk(const chr::ControlBase* control) {
-    bool result = false;
-    if (IsCursorMode_unk() && control->mChara->m50 == 1) {
-        result = true;
+    bool mode, player;
+    mode = player = false;
+    if (lbl_8087F610 == 0 && lbl_8087F0A8->mPlayer.mTacViewWind != 0) {
+        mode = true;
     }
-    return result;
+    if (mode && control->mChara->m50 == 1) {
+        player = true;
+    }
+    return player;
 }
 
 namespace chr {
 
-// NONMATCHING: 99.8% - registers of the first stores (r3/r4/r5), of the two flags of the cursor
-// test (r4/r5) and of the range sum (f4/f5).
 ControlCharge::ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target, int c)
     : ControlMoveCursor(chara), m2C(0.0f), m30(0), m34(0), m3C(c) {
     mChara->SetControlId_unk(0xD);
@@ -177,8 +182,6 @@ static inline void SetCursor_unk(TacView* view, const TacViewAim_unk& cursor) {
     view->mAim = cursor;
 }
 
-// NONMATCHING: 99.71% - registers of the two flags of the cursor test (r4/r5, as in the constructor) and of
-// the status word (the character and the cursor copy through CharaOf_unk/SetCursor_unk fixed the rest).
 // inferred: charges while the button is held; returns 1 when the charge ends
 int ControlCharge::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
@@ -188,7 +191,8 @@ int ControlCharge::vf0C() {
     int done = 0;
     bonus += rate * mChara->mStatus.fn_80134168(0x2B, -1) / 100.0f;
     rate += bonus;
-    if (((unsigned int)mChara->mStatus.m14 & 0x2000) == 0x2000) {
+    CharaTask* chara = mChara;
+    if (((unsigned int)chara->mStatus.m14 & 0x2000) == 0x2000) {
         rate *= lbl_8087F048->fn_8010CA24();
     }
     m2C += rate * lbl_8087EFA8->m3A4;
@@ -287,7 +291,8 @@ int ControlCharge::vf0C() {
                     m08 = target->vfD8(mChara);
                 } else {
                     m08 = target->vf64(1);
-                    m08 -= (target->mPos - mChara->mPos).GetNormalize() * 15.0f;
+                    CharaTask* self = mChara;
+                    m08 -= (target->mPos - self->mPos).GetNormalize() * 15.0f;
                 }
             }
             if (m2C >= hit->mC0) {
@@ -308,8 +313,6 @@ int ControlCharge::vf0C() {
     return done;
 }
 
-// NONMATCHING: 99.07% - registers of the inlined ControlChargeAttack constructor and stack slots of
-// its two distance temporaries.
 // inferred: starts the attack that follows the charge
 boost::function<void()> ControlCharge::vf10() const {
     if (m30 != 0) {
@@ -350,7 +353,6 @@ ControlChargeAttackBase::ControlChargeAttackBase(Chara_unk* chara, const atn::Ve
     mChara->mRot = dir.ToRotationZ_unk();
 }
 
-// NONMATCHING: 60% - the original stores x/y (psq_st) before z.
 atn::Vector3 ControlChargeAttackBase::vf18() const {
     return m08;
 }
@@ -367,7 +369,13 @@ int ControlChargeAttackBase::vf24() {
     return result;
 }
 
-// NONMATCHING: 97.3% - register and stack allocation of the loops of ray tests.
+// inferred: a x b by value (name invented)
+static inline atn::Vector3 ChargeCross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
+
 void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& from, atn::Vector3& target) {
     atn::Vector3 dir = target - from;
     if (dir.x * dir.x + dir.z * dir.z < 0.00001f) {
@@ -379,6 +387,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     unsigned int mask = chara->fn_80179D44() | 0x80000000;
     atn::Vector3 a(from);
     atn::Vector3 b(target);
+    atn::Vector3 off;
     a.y += 3.0f;
     b.y += 3.0f;
     bool loop = true;
@@ -404,20 +413,17 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     float best = 1e16f;
     bool hit = false;
     for (int i = 0; i < 4; i++) {
-        atn::Vector3 off;
         if (i == 0) {
-            off = atn::Vector3(0.0f, 0.0f, 0.0f);
+            off.Set_unk(0.0f, 0.0f, 0.0f);
         } else {
-            atn::Vector3 axis;
-            PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &axis);
-            off = axis;
+            atn::VecAssign_unk(off, ChargeCross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)));
             Mtx m;
             PSMTXRotAxisRad(m, &dir, 0.5f * (3.1415927f * (i + 1)));
             PSMTXMultVec(m, &off, &off);
             off *= 2.0f;
         }
-        a = from + off;
-        b = target + off;
+        atn::VecAssign_unk(a, from + off);
+        atn::VecAssign_unk(b, target + off);
         a.y += 10.0f;
         b.y += 10.0f;
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
@@ -439,23 +445,23 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         target.z = res.m10.z;
         target.y = MAX(target.y, res.m10.y - chara->m620);
     }
+    float low;
     float y = target.y;
     float range = lbl_8087F610 != 0 ? 50.0f : 30.0f;
-    float low = target.y - range;
+    low = target.y - range;
     hit = false;
     for (int i = 0; i < 4; i++) {
-        atn::Vector3 off;
         if (i == 0) {
-            off = atn::Vector3(0.0f, 0.0f, 0.0f);
+            off.Set_unk(0.0f, 0.0f, 0.0f);
         } else {
-            off = FrontDir_unk(chara->mRot);
+            atn::VecAssign_unk(off, FrontDir_unk(chara->mRot));
             Mtx m;
             PSMTXRotRad(m, 'y', 2.0f * (3.1415927f * i) / 3.0f);
             PSMTXMultVec(m, &off, &off);
             off *= 2.0f;
         }
-        a = target + off;
-        b = target + off;
+        atn::VecAssign_unk(a, target + off);
+        atn::VecAssign_unk(b, target + off);
         a.y += 10.0f;
         b.y -= range;
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
@@ -478,21 +484,16 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
             }
         }
     }
-    atn::Vector3 flat(target.x - from.x, 0.0f, target.z - from.z);
+    atn::Vector3 flat = target - from;
+    flat.y = 0.0f;
     if (PSVECSquareMag(&flat) < 0.00001f) {
         target += FrontDir_unk(chara->mRot) * 0.01f;
     } else {
-        atn::Vector3 n(flat);
-        PSVECNormalize(&n, &n);
-        if (PSVECDotProduct(&n, &dir) < 0.0f) {
+        if (PSVECDotProduct(&flat.GetNormalize(), &dir) < 0.0f) {
             target = from + FrontDir_unk(chara->mRot) * 0.001f;
         }
     }
-    bool arena = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
-        arena = true;
-    }
-    if (arena && lbl_8087F430->GetCurrentMap()->mId == 1 && lbl_8087F430->GetCurrentMap()->mSubId == 5) {
+    if (IsInArena_unk() && lbl_8087F430->GetCurrentMap()->mId == 1 && lbl_8087F430->GetCurrentMap()->mSubId == 5) {
         atn::ColliResult_unk floor;
         atn::Vector3 top(target);
         atn::Vector3 bottom(target);
@@ -713,7 +714,8 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     mChara->mRot = rot;
     if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
+        // inferred: the string pool has an extra NUL after the format, written as an explicit "\0"
+        sprintf(buf, "%s\0", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
@@ -722,26 +724,14 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     }
 }
 
-// NONMATCHING: 99.4% - registers of the hit block (an inline helper fixes them but moves the
-// stack slots).
-inline atn::Vector3 AtFront_unk(const atn::Vector3& rot) {
-    return FrontDir_unk(rot) * 10.0f;
-}
-inline void QuarkHit_unk(ControlQuarkSeirenAttack* self) {
-    CharaTask* chara = self->mChara;
-    HitInfo_unk* hit = chara->m638;
-    atn::Vector3 at = self->mChara->mPos + AtFront_unk(chara->mRot);
-    BattleTask* fx = lbl_8087F048;
-    fx->fn_800FAB80(self->mChara, hit, fx->fn_800F8548(), &at, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-    if ((hit->mAC & 0x40000) == 0x40000) {
-        self->mChara->mStatus.m228 = 0.0f;
-        if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(self->mChara, hit) != 0) {
-            lbl_8087EE68->fn_80018608(self->mChara, hit);
-        }
-    }
-}
 // inferred: warps to the target point after frame 61 and attacks there
+// inferred: the attacker and the skill are read through references to the locals (register order of the original)
 int ControlQuarkSeirenAttack::vf0C() {
+    HitInfo_unk* h;
+    HitInfo_unk*& hit = h;
+    CharaTask* u;
+    CharaTask*& user = u;
+    BattleTask* fx;
     int done = 0;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
@@ -755,7 +745,17 @@ int ControlQuarkSeirenAttack::vf0C() {
         m28 = 1;
         mChara->mPos = m08;
         mChara->fn_8016DA4C();
-        QuarkHit_unk(this);
+        user = mChara;
+        hit = user->m638;
+        atn::Vector3 at = mChara->mPos + FrontDir_unk(user->mRot) * 10.0f;
+        fx = lbl_8087F048;
+        fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &at, &user->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        if ((hit->mAC & 0x40000) == 0x40000) {
+            mChara->mStatus.m228 = 0.0f;
+            if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mChara, hit) != 0) {
+                lbl_8087EE68->fn_80018608(mChara, hit);
+            }
+        }
     }
     float frame = motion->mTracks[0].m08;
     if (frame >= motion->fn_80097D7C(0)) {

@@ -327,7 +327,7 @@ void Task::fn_800D2D7C() {
     }
 }
 
-// NONMATCHING: 97.61% - registros: el original da r31 al primer nivel inlineado de fn_800D3B74 y r30 al hijo.
+// NONMATCHING: 97.61% (logica comparada con audit/emupath.py 2026-12-23) - registros: el original da r31 al primer nivel inlineado de fn_800D3B74 y r30 al hijo.
 static void fn_800D32B8(Task* task) {
     Task* child = task->m18;
     if (child != 0) {

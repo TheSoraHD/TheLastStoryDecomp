@@ -58,7 +58,7 @@ namespace Event {
 // inferred: sets the camera of the section (phase 0, modes 0-5: eye and target on actors, orbit, look at,
 // free, two paths and along a path), releases its curves (phases 3 and 4) and holds the kind 6 actors
 // (phase 6). Names invented. The offsets of the actors of kind 6 are converted by the sequence.
-// NONMATCHING: 91.3% - saved registers (the original keeps arg in r31), stack slots of the offsets, and
+// NONMATCHING: 91.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
 // the original passes the two shorts of fn_80112918 without extsh
 int ActionCameraMode::vf0C(Action* arg, int phase) {
     switch (phase) {
@@ -554,21 +554,26 @@ int ActionCameraEffect::vf0C(Action* arg, int phase) {
 
 // inferred: 0 to 1 over the fade in (m18 frames from the start), 1 to 0 over the fade out (m1C frames
 // before the end), 1 in between
+// inferred: read through a function (its register comes after the one of the action, vf08 of ActionCameraEffect)
+inline int FadeOut_unk(const Action* arg) {
+    return arg->m1C;
+}
+
 inline float FadeRate_unk(Action* arg, float now, int start, int end) {
     float rate;
     if (start <= now && now <= start + arg->m18) {
-        float t = now - start;
-        if (t <= 0.0f) {
+        now -= start;
+        if (now <= 0.0f) {
             rate = 0.0f;
         } else {
-            rate = t / arg->m18;
+            rate = now / arg->m18;
         }
     } else if (end - arg->m1C <= now && now <= end) {
-        float t = now - (end - arg->m1C);
-        if (t <= 0.0f) {
+        now -= end - arg->m1C;
+        if (now <= 0.0f) {
             rate = 1.0f;
         } else {
-            rate = 1.0f - t / arg->m1C;
+            rate = 1.0f - now / arg->m1C;
         }
     } else {
         rate = 1.0f;
@@ -593,12 +598,6 @@ inline DamageEffectParam_unk GetDamage_unk(Action* arg, float now, int start, in
     return result;
 }
 
-// NONMATCHING: 98.6% - only the saved registers (arg r28, start r31, end r30, fade in r29, fade out r27
-// in the original); tried ~15 orders of the locals. The fade helper takes start/end but reads m18/m1C
-// and the damage copy goes through a local (the original copies it twice)
-// (99.52% with docs/enlazar2-20261117-qF-acmeffect.patch: qH damage patch, loads in the order fadeIn,
-// fadeOut, start, end with the declarations start, end, fadeIn, now, fadeOut; left: arg/fadeOut swap
-// r28/r27 and the elapsed time of the fade helper in f1/f2 instead of f4)
 // inferred: per frame: 0 motion blur, 3 waits for the fade of the event, 4 damage effect, 7 fade of the
 // screen to a color
 int ActionCameraEffect::vf08(Action* arg) {
@@ -607,10 +606,9 @@ int ActionCameraEffect::vf08(Action* arg) {
     int end;
     int fadeIn;
     float now;
-    int fadeOut;
     fadeIn = arg->m18;
     now = manager->m198;
-    fadeOut = arg->m1C;
+    const int& fadeOut = FadeOut_unk(arg);
     start = arg->m10;
     end = arg->m14;
     switch (arg->GetParam_unk(0)->m04.i) {
@@ -665,7 +663,8 @@ int ActionCameraEffect::vf08(Action* arg) {
             break;
         }
         if (arg->m38 == 0) {
-            int color = arg->GetParam_unk(1)->m04.i | 0xFF000000;
+            int color = arg->GetParam_unk(1)->m04.i;
+            color |= 0xFF000000;
             lbl_8087F540->fn_8047F8A4(-1.0f);
             lbl_8087F540->fn_8047F850((end - fadeOut) - (start + fadeIn), color, color);
             arg->m38 = 1;

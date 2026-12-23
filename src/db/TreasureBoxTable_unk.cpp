@@ -204,7 +204,7 @@ static inline float GetRate_unk(TreasureItem_unk* item, unsigned int flags) {
 }
 
 // inferred: picks a random item of a box by its chances (-1 if none)
-// NONMATCHING: 98.91% - saved register allocation only (index/element registers and the order of
+// NONMATCHING: 98.91% (logica comparada con audit/emupath.py 2026-12-23) - saved register allocation only (index/element registers and the order of
 // the flag masks). Passing (int)flags to the second GetRate_unk makes MWCC compute the masks again
 // before the second loop, as in the original. Tried: loops in inline functions, int indexes,
 // reusing total for r, return inside the loop, declaration order of total/result.

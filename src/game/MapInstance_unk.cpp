@@ -39,7 +39,7 @@ inline void RotateEuler_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// NONMATCHING: 94.1% - instruction scheduling of the id/counter stores against the degree conversion
+// NONMATCHING: 94.48% (logica revisada 2026-12-23) - instruction scheduling of the id/counter stores against the degree conversion
 // and of the name load in the LOD block (tried id before/after the rotation, mem-initializers,
 // Vector3 * float, DegToRad helper, inline Euler rotation).
 MapInstance_unk::MapInstance_unk(const char* path, MapLocator_unk* loc) : mInst(fn_8009F788(path)) {
@@ -65,7 +65,7 @@ MapInstance_unk::MapInstance_unk(const char* path, MapLocator_unk* loc) : mInst(
     mHash = fn_800DC6B4(name);
 }
 
-// NONMATCHING: 93.1% - same scheduling differences as the other constructor.
+// NONMATCHING: 93.09% (logica revisada 2026-12-23) - same scheduling differences as the other constructor.
 MapInstance_unk::MapInstance_unk(const char* path, MapLocatorShear_unk* loc) : mInst(fn_8009F788(path)) {
     atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
     mId = sCount_unk++;

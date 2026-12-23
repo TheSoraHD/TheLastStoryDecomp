@@ -204,7 +204,9 @@ int ControlAvoid::vf0C() {
     return done;
 }
 
-// NONMATCHING: 99.95% - r25/r26 swapped for the path of the motion and the temporary string.
+// inferred: path of a loaded resource (name invented)
+static inline const char* PathOf_unk(atn::LoadHandle* handle) { return handle->fn_80473F18(); }
+
 ControlKnockdown::ControlKnockdown(Chara_unk* chara, const atn::Vector3& dir, int motion, int arg4)
     : ControlBase(chara), m14(0), m18(0), m1C(999999.0f), m20(arg4), m38(1), m3C(1) {
     bool held = false;
@@ -260,8 +262,7 @@ ControlKnockdown::ControlKnockdown(Chara_unk* chara, const atn::Vector3& dir, in
     }
     atn::LoadHandle* handle = model->fn_80097D40(model->mTracks[0].m00);
     if (handle) {
-        const char* path = handle->fn_80473F18();
-        std::string name = fn_8006B174(std::string(path));
+        std::string name = fn_8006B174(std::string(PathOf_unk(handle)));
         if (name == "na000_dma03a_00.motion") {
             m1C = 20.0f;
         } else if (name == "na000_dma03a_01.motion") {

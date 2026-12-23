@@ -123,12 +123,6 @@ struct ModelBase : public IRender {
     void fn_80093158(ModelLod_unk* lod);         // inferred: sets up a loaded level
     atn::Texture_unk* fn_80095B08(const std::string& name); // inferred: texture of a stage name (bound for the materials)
 
-    // inferred: world matrix (the inherited m) and node matrices (sub-object at 0x08; its implicit
-    // destructor frees the node matrices). Names invented.
-    struct Mtx_unk : public Matrix3x4 {
-        Mtx_unk() { SetIdentity(); }
-        SimpleArray<Matrix3x4> mNodes;  // 0x30: inferred: node matrices
-    };
     // inferred: four values copied to the parts and equipment of a character (CharaTask::fn_80148B38)
     struct Float4_unk {
         Float4_unk() {}
@@ -137,6 +131,23 @@ struct ModelBase : public IRender {
         float m04;
         float m08;
         float m0C;
+    };
+    // inferred: world matrix (the inherited m) and node matrices (sub-object at 0x08; its implicit
+    // destructor frees the node matrices). Names invented.
+    struct Mtx_unk : public Matrix3x4 {
+        Mtx_unk() {
+            SetIdentity();
+            m48 = 0;
+            m38.m00 = 1.0f;
+            m38.m04 = 1.0f;
+            m38.m08 = 1.0f;
+            m38.m0C = 1.0f;
+        }
+        SimpleArray<Matrix3x4> mNodes;  // 0x30: inferred: node matrices
+        Float4_unk m38; // 0x40 of the model
+        int m48; // 0x50 of the model: inferred: node index (moved into m20C bits 15-8 while m55C is 8,
+                 // CharaTask::fn_80145334); set to 0 before m38 by the constructor (0x8008A558) and read
+                 // through GetMtx_unk by fn_80091684
     };
     // inferred: node edit (0x2C bytes; fn_80093F58/fn_80094778): the pose key of Event (same
     // SimpleVector<Event::PoseKey_unk> as CharaFaceControl, read with fn_80089EE4 from "NODE_EDIT" lines).
@@ -157,8 +168,6 @@ struct ModelBase : public IRender {
 
     unsigned int mFlags; // 0x04
     Mtx_unk mMtx;        // 0x08
-    Float4_unk m40;
-    int m50; // inferred: node index (moved into m20C bits 15-8 while m55C is 8, CharaTask::fn_80145334)
     float m54;       // inferred: largest scale axis
     void* m58; // inferred: block of the memory manager (freed by fn_8008AA90)
     int m5C;

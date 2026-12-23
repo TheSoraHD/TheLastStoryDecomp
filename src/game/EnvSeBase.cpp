@@ -196,7 +196,7 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
 
 // inferred: vector of the ids (derived: its destructor tests `this` three times, as in db/ArrowSet_unk.cpp)
 struct EnvSeIntList_unk : public std::vector<int> {};
-// NONMATCHING: 98.97% - register of the second std::string constructor (char_separator): the original keeps its
+// NONMATCHING: 98.97% (logica comparada con audit/emupath.py 2026-12-23) - register of the second std::string constructor (char_separator): the original keeps its
 // `this` in a saved register, we compute it again. The loop uses the postfix it++ (the original calls boost's free
 // operator++(iterator_facade&, int)); with ++it the function goes over the inline budget (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {

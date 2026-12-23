@@ -146,7 +146,7 @@ static inline bool LipEnded_unk(Chara1154_unk& lip) {
     return lip.m00 != 0 ? lip.m04 >= lip.m00->mCount : true;
 }
 
-// NONMATCHING: 99.8% - in the loops the character and its lip sync go to r3/r4 swapped (see Stop_unk)
+// NONMATCHING: 99.8% (logica comparada con audit/emupath.py 2026-12-23) - in the loops the character and its lip sync go to r3/r4 swapped (see Stop_unk)
 void GameVoice::vf10() {
     for (GameVoiceDelayed_unk* it = mDelayed.begin(); it != mDelayed.end();) {
         if (it->mTimer >= it->mDelay) {

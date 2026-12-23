@@ -19,14 +19,14 @@ public:
         : GimmickCommon(parent, id, arg), mModel(8, 32), mSkill(0), mEffect(0) {
         m54 = 0;
     }
-    HealPoint(atn::Task* parent, GimmickDesc_unk* desc)
+    HealPoint(atn::Task* parent, const GimmickDesc_unk* desc)
         : GimmickCommon(parent, desc->mId, desc->mArg), mModel(8, 32), mSkill(0), mEffect(0), mWait(0) {
         m54 = 0;
         m6C = desc->mPos;
         m78 = atn::Vector3(0.0f, desc->mRotY, 0.0f);
     }
     static GimmickCommon* fn_8040EC30(atn::Task* parent, int id, int arg);           // inferred: factory
-    static GimmickCommon* fn_8040ED00(atn::Task* parent, GimmickDesc_unk* desc); // inferred: factory
+    static GimmickCommon* fn_8040ED00(atn::Task* parent, const GimmickDesc_unk* desc); // inferred: factory
     virtual ~HealPoint();
     virtual int vf0C();
     virtual void vf10();

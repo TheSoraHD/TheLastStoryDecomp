@@ -225,7 +225,7 @@ extern "C" void fn_8046BBF0(Reader_unk* reader, ReadSlot_unk* slot) {
 }
 
 // inferred: next request: the first urgent one, else the one nearest the start of the disc
-// NONMATCHING: 93.78% - volatile registers only (the original keeps the list end in r0 and the loop
+// NONMATCHING: 93.78% (logica comparada con audit/emu.py 2026-12-23) - volatile registers only (the original keeps the list end in r0 and the loop
 // iterator in r4, the register of `reader`). The original returns the position through a hidden
 // pointer (r3) written at each new best: a const_iterator returned by value (non-trivial copy, named
 // return value). Tried the end named first/after the best/in the test, const_iterator loop.

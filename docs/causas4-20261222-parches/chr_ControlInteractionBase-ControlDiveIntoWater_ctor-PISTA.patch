@@ -1,0 +1,28 @@
+diff --git a/src/chr/ControlInteractionBase.cpp b/src/chr/ControlInteractionBase.cpp
+index 6c5f31eec..207099fdd 100644
+--- a/src/chr/ControlInteractionBase.cpp
++++ b/src/chr/ControlInteractionBase.cpp
+@@ -186,16 +186,18 @@ void ControlDiveIntoWater::GetBodyPos_unk(atn::Vector3& out) {
+ // NONMATCHING: 97.6% - register allocation and stack slots of the rotation vectors.
+ ControlDiveIntoWater::ControlDiveIntoWater(Chara_unk* chara, const atn::Vector3& a, const atn::Vector3& b)
+     : ControlInteractionBase(chara, 2, 0x5F) {
+-    m24 = b - a;
++    atn::Vector3 d = b - a;
++    m24 = d;
+     m24.y = 0.0f;
+     if (!((float)__fabs(PSVECSquareMag(&m24)) < 1.1920929e-7f)) {
+         PSVECNormalize(&m24, &m24);
+     }
+-    atn::Vector3 rot = m24.ToRotation_unk();
+-    mChara->mRot = atn::Vector3(mChara->mRot.x, rot.y, mChara->mRot.z);
++    float y = m24.ToRotation_unk().y;
++    mChara->mRot = atn::Vector3(mChara->mRot.x, y, mChara->mRot.z);
+     atn::Vector3 pos;
+-    GetBodyPos_unk(pos);
+-    m18 = pos;
++    atn::Vector3* const& out = &pos;
++    GetBodyPos_unk(*out);
++    m18 = *out;
+ }
+ 
+ // inferred: the character of a control read through an inline (as in chr/ControlMountle.cpp; name invented)

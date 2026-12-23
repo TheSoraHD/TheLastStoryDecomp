@@ -43,7 +43,7 @@ static std::vector<MapModelCache_unk*>& GetMapModels_unk() {
     return sModels;
 }
 
-// NONMATCHING: 99.82% - iterator register of the second loop, pool name of the vector allocation error
+// NONMATCHING: 99.82% (logica comparada con audit/emupath.py 2026-12-23) - iterator register of the second loop, pool name of the vector allocation error
 extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     std::basic_string<char> name = fn_8006B174(std::basic_string<char>(path));
     unsigned int hash = fn_800DC6B4(name.c_str());

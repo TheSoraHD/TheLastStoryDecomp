@@ -86,7 +86,7 @@ inline void RotateY_unk(Mtx m, float rad) {
     __MtxCopy(m, t);
 }
 
-// NONMATCHING: 96.5% - register allocation of the second loop (the original keeps i*0x120 in r14 and spills
+// NONMATCHING: 96.5% (logica comparada con audit/emupath.py 2026-12-23) - register allocation of the second loop (the original keeps i*0x120 in r14 and spills
 // wasSafe/near/detect to the stack); `n = min(count, 72)` (bge/b/li in the original) comes out right only
 // with a local list pointer (`l->mCount < 72 ? l->mCount : 72`), which shifts other registers; the player
 // sub-state test `== 6 || == 7` uses two cmpwi in the original only because r0 is live there (bool of

@@ -127,7 +127,7 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
-// NONMATCHING: 34% - over the inlining budget: our build calls the Vector_unk, string and Scene accessors out of
+// NONMATCHING: 34% (logica comparada con audit/emupath.py 2026-12-23) - over the inlining budget: our build calls the Vector_unk, string and Scene accessors out of
 // line (the original inlines them) and the inlined AddLight_unk (std::vector growth) does not match (known
 // blocker). Checked against the original: same sequence of csv reads, strcmp keys and engine calls (only the
 // inlined PSVECNormalize of GetNormalize and the operator new of the vector growth are calls of inlines here)
@@ -317,7 +317,9 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(key, "COLOR_MATRIX") == 0) {
         ColorMatrixParam_unk matrix;
         matrix.fn_800BBFE8(&csv);
-        scene->SetColorMatrix_unk(matrix);
+        if (matrix.mEnabled != 0) {
+            scene->SetColorMatrix_unk(matrix);
+        }
     } else if (strcmp(key, "RAIN") == 0) {
         RainParam_unk rain;
         rain.fn_800BB994(&csv);

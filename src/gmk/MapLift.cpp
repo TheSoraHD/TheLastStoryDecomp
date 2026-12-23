@@ -322,6 +322,7 @@ void MapLift::vf70(int state) {
 
 // NONMATCHING: 88.73% - stack slots of the three column temporaries are in the opposite order
 // and the first block is scheduled differently (tried named/temporary scale and helpers).
+// logica revisada 2026-12-23
 void MapLift::fn_8042AB58(const atn::Vector3* pos, const atn::Vector3* prev) {
     for (unsigned int i = 0; i < mEntries.mSize; i++) {
         Entry_unk& e = mEntries.mData[i];

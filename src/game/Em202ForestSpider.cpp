@@ -16,6 +16,7 @@
 #include "game/PlayerManager.h"
 #include "game/FriendManager.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 #include "game/BattleTask.h"
@@ -48,8 +49,8 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: segment against capsule test
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
+// inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
@@ -131,28 +132,19 @@ static inline bool IsTargetable_unk(CharaTask* c) {
     return ok;
 }
 
-// inferred: other form of IsTargetable_unk used by vf110 (inactive flags in a bool, then the 0x20 status and
-// the grapple; as ShadeFree_unk in game/Em301LShade.cpp); names invented
-static inline bool IsInactive_unk(CharaTask* c) {
-    bool r = false;
-    if (c->IsFlag_unk(4) || c->IsFlag_unk(1)) {
-        r = true;
-    }
-    return r;
+// inferred: other form of IsTargetable_unk used by vf110 (the flags and the grapple as int tests that return the
+// expression: the original copies the 0 of one flag to the other); names invented
+static inline int IsInactive_unk(CharaTask* c) {
+    return c->IsFlag_unk(4) || c->IsFlag_unk(1);
 }
-static inline bool IsGrappled_unk(CharaTask* c) {
-    bool r = false;
-    if (c->m55C == 6 && c->m560 == 28) {
-        r = true;
-    }
-    return r;
+static inline bool CanMove_unk(CharaTask* c) {
+    return !IsInactive_unk(c) && !c->mStatus.IsState_unk(0x20);
+}
+static inline int IsGrappled_unk(CharaTask* c) {
+    return c->m55C == 6 && c->m560 == 28;
 }
 static inline bool IsBindable_unk(CharaTask* c) {
-    bool ok = false;
-    if (!IsInactive_unk(c) && !c->mStatus.IsState_unk(0x20) && !IsGrappled_unk(c)) {
-        ok = true;
-    }
-    return ok;
+    return CanMove_unk(c) && IsGrappled_unk(c) == 0;
 }
 
 // NONMATCHING: 98.75% - scheduling of the three inlined clear() (the original loads m1908, m14B0, m14C0 in
@@ -275,8 +267,9 @@ int Em202ForestSpider::vf0C() {
 }
 
 
-// NONMATCHING: 92.2% - the original keeps the address of each capsule member in its own saved register (r19-r30)
+// NONMATCHING: 96.74% - the original keeps the address of each capsule member in its own saved register (r19-r30)
 // and orders the sight temporaries differently on the stack (flow, calls and constants checked)
+// logica revisada 2026-12-23
 void Em202ForestSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
@@ -304,10 +297,11 @@ void Em202ForestSpider::vf10() {
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
+                            pos.y = 0.0f;
                             atn::Vector3 b(hm[0][3], 0.0f, hm[2][3]);
-                            atn::ColliCapsuleShape_unk seg(a, b, 0.0f);
-                            atn::ColliCapsuleShape_unk cap(pos, pos, radius);
-                            if (fn_80051B70(&seg, &cap) != 0) {
+                            Segment_unk seg(a, b);
+                            atn::ColliSphereShape_unk ball(pos, radius);
+                            if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
                             }
                         }
@@ -395,8 +389,10 @@ void Em202ForestSpider::vf10() {
     if (m14E0 > 0) {
         m14E0--;
     }
-    atn::Vector3 top(mPos.x, mPos.y + m5B0, mPos.z);
-    mColli.m3C = mPos;
+    atn::Vector3 bottom = mPos;
+    atn::Vector3 top = mPos;
+    top.y += m5B0;
+    mColli.m3C = bottom;
     mColli.m48 = top;
     mColli.m54 = m5B0;
     m1500++;
@@ -701,8 +697,6 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
     PlayEffect_unk(&self->m1538[idx].mD4, &self->m1538[idx].m88->mMotion);
 }
 
-// NONMATCHING: 99.89% - one instruction: the original copies `ok` (li r4, 0; mr r3, r4) for the inactive
-// flag of IsInactive_unk where we load 0 twice
 void Em202ForestSpider::vf110() {
     if (m14D8 == 0) {
         atn::Vector3 d = m18E8->mPos - mPos;
@@ -1231,7 +1225,11 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 
-// NONMATCHING: 99.65% - float registers of the hoisted constants (0.0f, pi/2 and the epsilon; mwregs)
+// inferred: z of a vector by value (the original reads the z of the offset again; name invented)
+static inline float SpiderZOf_unk(const atn::Vector3& v) {
+    return v.z;
+}
+
 void Em202ForestSpider::fn_80277DC4() {
     int count = 0;
     atn::Vector3 off(0.0f, 0.0f, 40.0f);
@@ -1241,7 +1239,8 @@ void Em202ForestSpider::fn_80277DC4() {
             atn::Matrix3x4 m;
             m.SetRotationY_unk(1.5707964f);
             PSMTXMultVec(m.m, &off, &off);
-            atn::Vector3 pos = mPos + off;
+            float z = mPos.z;
+            atn::Vector3 pos(mPos.x + off.x, mPos.y + off.y, z + SpiderZOf_unk(off));
             atn::Vector3 rot(0.0f, off.ToRotation_unk().y, 0.0f);
             e->mFlag15 = 0;
             e->mFlags &= ~4;
@@ -1327,6 +1326,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
 
 // NONMATCHING: 98.25% - stack slots of the thread vectors and of the rotation temporaries (shoots the thread
 // `index` at chara; flow, calls and constants checked against the original)
+// logica revisada 2026-12-23
 void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 1;

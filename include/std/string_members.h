@@ -120,7 +120,6 @@ void basic_string<T, Tr, A>::reserve(size_type res_arg) {
 template <class T, class Tr, class A>
 basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_type n1, const T* j1, const T* j2, random_access_iterator_tag tag) {
     bool was_long = mFlags.mIsLong;
-    size_type new_sz;
     T* p;
     size_type sz;
     size_type cap;
@@ -141,23 +140,22 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
     if (n2 > max_size() || sz - rlen > max_size() - n2) {
         __msl_error("basic_string: length_error");
     }
-    new_sz = n2 + (sz - rlen);
+    size_type new_sz = n2 + (sz - rlen);
     size_type tail = sz - (pos + rlen);
     if (new_sz >= cap) {
         // inferred: the new capacity in its own local (0x80013F78: the rounding shares the register of cap)
-        size_type c = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
-        while (c < new_sz + 1) {
-            c = (c * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
+        size_type ncap = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
+        while (ncap < new_sz + 1) {
+            ncap = (ncap * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
         }
-        cap = c;
-        T* new_data = __allocate(cap);
+        T* new_data = __allocate(ncap);
         if (pos != 0) {
             __str_copy_unk(new_data, p, pos);
         }
         T* d = new_data + pos;
         __str_move_range_unk(d, j1, j2);
         if (tail != 0) {
-            __str_copy_unk(d + n2, p + pos + rlen, tail);
+            __str_copy_unk(new_data + pos + n2, p + pos + rlen, tail);
         }
         __assign(new_data[new_sz], T());
         if (was_long) {
@@ -167,7 +165,7 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
         }
         mLong.mData = new_data;
         mLong.mSize = new_sz;
-        mFlags.mCap = cap;
+        mFlags.mCap = ncap;
     } else {
         basic_string tmp;
         if (tail != 0 && p + pos + n2 < j2 && j2 <= p + sz) {

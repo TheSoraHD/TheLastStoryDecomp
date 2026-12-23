@@ -136,8 +136,9 @@ void ColliAttrManager::fn_80183D00(int id, int arg1, int arg2) {
 // fn_80183D00; without four more statements MWCC inlines it there)
 #define ASSERT_UNK(x) ((void)0)
 
-// NONMATCHING: 90.9% - register allocation: the original keeps `this` in r31 (here r26) and the
+// NONMATCHING: 90.91% - register allocation: the original keeps `this` in r31 (here r26) and the
 // other variables one register lower (tried also: early return, local se pointer, mData[index])
+// logica revisada 2026-12-23
 void ColliAttrManager::fn_80183FFC(int index, int id) {
     ASSERT_UNK(this != 0);
     ASSERT_UNK(index >= 0);

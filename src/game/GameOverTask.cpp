@@ -78,9 +78,6 @@ inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
 inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
     return &m374;
 }
-inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
-    m324 = p;
-}
 
 // inferred: choices of each mode (ids of the actions) and texts (message ids)
 static const int sMsgTitle[4] = {0x2762, 0x2766, 0x2765, 0x2762};

@@ -358,7 +358,8 @@ template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 
 // inferred: the owner daemon looks at its neck for 60 frames in state 2; the sub daemon looks at the head of
 // the other daemon while m1654 counts down; then the map BGM follows the height of the target
-// NONMATCHING: 96.19% - this/field registers swapped and the look point flag store folded (as Red fn_802992F8)
+// NONMATCHING: 99.9% - only the `addi` of the model of m164C, three instructions early (declared inside the branch,
+// the field pointer has 29 neighbours; docs/causas4-20261222-qH2.md)
 void Em203GreaterDaemonRedMp::vf10() {
     if (mFlag2 == 0) {
         vf104();
@@ -398,16 +399,17 @@ void Em203GreaterDaemonRedMp::vf10() {
         }
     }
     if (m1644 == 0 && m1650 != 0 && m1658 == 0 && m164C != 0) {
+        atn::Model* model = &m164C->mMotion;
         GameTask* field = lbl_8087F430;
         if (m1654 > 0) {
-            atn::Vector3 pos = GetNodePos_unk(m164C->mMotion.GetNodeMtx_unk("head"));
+            atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("head"));
             if (m1554 == 0) {
                 field->mCamera.m834 = this;
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m1554 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.mTarget.mPos = pos;
+                atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
             }
         } else {
             m1658 = 1;
@@ -423,12 +425,7 @@ void Em203GreaterDaemonRedMp::vf10() {
     vf11C();
     MapTask* map = lbl_8087F430 != 0 ? lbl_8087F430->GetCurrentMap() : 0;
     if (map != 0 && m1644 == 0) {
-        int kind;
-        if (atn::Abs_unk(m14D4->mPos.y - mPos.y) < 20.0f) {
-            kind = 1;
-        } else {
-            kind = 2;
-        }
+        int kind = atn::Abs_unk(m14D4->mPos.y - mPos.y) < 20.0f ? 1 : 2;
         if (kind != map->mCamera) {
             map->fn_804A04AC(kind, 15, -1, 0);
             map->mDefaultCamera = kind;
@@ -936,8 +933,9 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
 }
 
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
-// NONMATCHING: 89.5% - the original frame is 0x10 bytes smaller (as in Red fn_8029795C) and the
+// NONMATCHING: 93.60% - the original frame is 0x10 bytes smaller (as in Red fn_8029795C) and the
 // registers of the inlined push_back differ
+// logica revisada 2026-12-23
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
     if (m14D8 == 0) {
         float end = mMotion.mTracks[0].m08;

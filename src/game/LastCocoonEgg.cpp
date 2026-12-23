@@ -452,8 +452,9 @@ inline atn::Vector4_unk EggAdd4_unk(const atn::Vector4_unk& a, const atn::Vector
     return atn::Vector4_unk(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w);
 }
 
-// NONMATCHING: 62% - scheduling and stack slots of the colour matrix rows (the bloom part matches)
+// NONMATCHING: 62.30% - scheduling and stack slots of the colour matrix rows (the bloom part matches)
 // inferred: blends the current post effect (m2630) towards the one of the phase m2558 and applies it
+// logica revisada 2026-12-23
 void LastCocoonEgg::vf14() {
     fn_80149A30();
     if (mC58.mC0 == 1) {
@@ -603,8 +604,8 @@ void LastCocoonEgg::fn_80454D4C() {
         const atn::Matrix3x4& mtx = m18BC;
         __MtxCopy(m14EC.mMtx.m, mtx.m);
         m14EC.m54 = EggMaxScale_unk(mtx);
-        m14EC.m20C_15_8 = m14EC.m50;
-        m14EC.m50 = 0;
+        m14EC.m20C_15_8 = m14EC.mMtx.m48;
+        m14EC.mMtx.m48 = 0;
         m14EC.fn_80097E80(1);
         m14EC.CalcMatrixStack(atn::ModelNodeCallback_unk());
     }
@@ -669,8 +670,8 @@ void LastCocoonEgg::fn_80454F08() {
         }
     }
     fn_80144710();
-    mMotion.m20C_15_8 = mMotion.m50;
-    mMotion.m50 = 0;
+    mMotion.m20C_15_8 = mMotion.mMtx.m48;
+    mMotion.mMtx.m48 = 0;
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
 }
 
@@ -973,9 +974,10 @@ inline void EggRotate2_unk(Mtx m, char axis, float rad) {
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
 // bullet at each targetable party member ("hips") and six fans of random bullets (count of the skill 0x5AC) around
 // the egg; back to mode 0
-// NONMATCHING: 89.5% - registers of the loop constants and stack slots of the shot locals (start of the shot as
+// NONMATCHING: 89.58% - registers of the loop constants and stack slots of the shot locals (start of the shot as
 // mPos with y += 10, not a sum with a zero vector) (the original keeps
 // the segment, the result and the start in other slots and reloads the start through a copy); 4 variants
+// logica revisada 2026-12-23
 void LastCocoonEgg::fn_804562E4() {
     if (m14BC == 0) {
         if (m14C0 < 60) {

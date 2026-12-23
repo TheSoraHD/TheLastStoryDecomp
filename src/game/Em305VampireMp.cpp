@@ -336,7 +336,7 @@ void Em305VampireMp::vf100(int state) {
 
 void Em305VampireMp::vf14() {
     if (m1528 != 0) {
-        mMotion.m40 = m15C4;
+        mMotion.mMtx.m38 = m15C4;
         mMotion.fn_8009373C("op_02_cloud", 0);
     } else {
         ColorF_unk red;
@@ -345,7 +345,7 @@ void Em305VampireMp::vf14() {
         white.m04 = 1.0f;
         white.m08 = 1.0f;
         white.m0C = 1.0f;
-        mMotion.m40 = white;
+        mMotion.mMtx.m38 = white;
         mMotion.fn_8009373C("op_02_cloud", 1);
         if (HpRatio_unk(&mStatus) < 0.5f) {
             red.r = 1.0f;

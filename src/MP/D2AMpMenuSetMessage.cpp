@@ -936,7 +936,7 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
 }
 
 // inferred: fills the message list of the current category and list
-// NONMATCHING: 99.93% - r29/r31 swapped in the third loop (this + 4n and L"")
+// NONMATCHING: 99.93% (logica comparada con audit/emupath.py 2026-12-23) - r29/r31 swapped in the third loop (this + 4n and L"")
 void D2AMpMenuSetMessage::fn_804CCB54() {
     unsigned int index;
     unsigned int n = 0;

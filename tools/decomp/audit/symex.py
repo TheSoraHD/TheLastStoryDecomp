@@ -11,12 +11,25 @@ constants are read from the object, so the original and our object compare even 
 Control flow: forward only; a label takes the merge of the states of the branches seen so far that
 jump to it and of the fall-through (back edges ignored); after an unconditional jump with no branch
 seen to the next label, the state before the jump is carried (jump tables).
+
+DEEP mode (set symex.DEEP = True before load(); used by argorder.py, other results are unchanged):
+stack addresses keep their slot and are shown by content (&{x,y,z}), paired loads/stores are split in
+two floats, stack vectors written by a callee are tagged out(callee.reg)+offset, a merge shows its
+values (phi{a|b}) and Func.subs lists the operands of every fsubs/fdivs.
 """
 import os, re, sys, struct, subprocess, pickle, hashlib
 from elftools.elf.elffile import ELFFile
 
 OBJDUMP = '/home/claude/binutils/powerpc-eabi-objdump'
-CACHE = '/home/claude/scratch/symex-cache'
+CACHE = os.environ.get('SYMEX_CACHE', '/home/claude/scratch/symex-cache')
+DEEP = False
+WIDE = int(os.environ.get('SYMEX_WIDE', '1'))  # DEEP: times longer a merge or an expression can be before it is cut (use another SYMEX_CACHE)
+# callees that only read their pointers, and register pairs (source, destination) of the ones that keep the components
+PURE = {'PSVECMag': (), 'PSVECSquareMag': (), 'PSVECDotProduct': (), 'PSVECDistance': (), 'PSVECSquareDistance': (), 'PSVECNormalize': ('r3', 'r4'), 'PSVECScale': ('r3', 'r4')}
+# the only pointer these write (the other registers may hold left over stack addresses)
+OUTREG = {'PSMTXRotRad': 'r3', 'PSMTXTrans': 'r3', 'PSMTXScale': 'r3', 'PSMTXRotAxisRad': 'r3', 'PSMTXIdentity': 'r3', 'PSMTXMultVec': 'r5', 'PSMTXMultVecSR': 'r5', 'PSMTX44MultVec': 'r5', 'PSMTXConcat': 'r5', 'PSVECCrossProduct': 'r5', 'PSVECAdd': 'r5', 'PSVECSubtract': 'r5', 'PSMTXCopy': 'r4', 'PSMTXInverse': 'r4', 'PSMTXTranspose': 'r4',
+          'atan2': '', 'sin': '', 'cos': '', 'sqrt': '', 'fmod': '', 'pow': '', 'asin': '', 'acos': '', 'tan': '', 'rand': ''}
+STKA = re.compile(r'&stk@(-?\d+)')
 ARGR = ['r%d' % i for i in range(3, 11)]
 ARGF = ['f%d' % i for i in range(1, 9)]
 VOLR = ['r0'] + ['r%d' % i for i in range(3, 13)]
@@ -24,9 +37,11 @@ VOLF = ['f%d' % i for i in range(0, 14)]
 NOCLOB = re.compile(r'^(_savegpr|_restgpr|_savefpr|_restfpr|__save|__rest)')
 
 class Call:
-    __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx')
+    __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx', 'far')
 class Func:
-    __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps', 'loads')
+    __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps', 'loads', 'subs', 'stk')
+
+TEXT = os.environ.get('SYMEX_TEXT', '') == '1'  # state of the previous instruction in the text instead of the merge of the branches (loops too)
 
 def _syms(path):
     """name -> (section name, value, size, bytes of section); duplicated names also as name@@index"""
@@ -245,7 +260,8 @@ MEM = re.compile(r'^(-?\w+)\((r?\d+)\)$')
 SHORT = 160
 
 def _cut(e):
-    return e if len(e) <= SHORT else e[:SHORT - 12] + '~' + hashlib.md5(e.encode()).hexdigest()[:8]
+    n = 600 * WIDE if DEEP else SHORT
+    return e if len(e) <= n else e[:n - 12] + '~' + hashlib.md5(e.encode()).hexdigest()[:8]
 
 AMAP = {}
 FOLD = re.compile(r'\(\((.*)\+(-?\d+)\)\+(-?\d+)\)')
@@ -265,10 +281,10 @@ def _addr2(syms, sym, add):
     return a
 
 def evaluate(name, base, insns, syms):
-    F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []; F.loads = []
+    F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []; F.loads = []; F.subs = []; F.stk = []
     targets = set()
     for off, mn, ops, rel in insns:
-        if mn.startswith('b') and not mn.startswith(('bl', 'bctr')) or mn in ('bdnz', 'bdz') or (mn.startswith('b') and mn.endswith(('-', '+'))):
+        if mn.startswith('b') and mn.rstrip('+-') not in ('bl', 'blr', 'blrl', 'bctr', 'bctrl') and not (mn == 'b' and rel):  # blt and ble included
             t = ops.split(',')[-1].strip()
             v = _num('0x' + t) if re.match(r'^[0-9a-f]+$', t) else None
             if v is not None:
@@ -298,6 +314,92 @@ def evaluate(name, base, insns, syms):
         return v
     def setr(r, e):
         state[0][r] = (_cut(_fold(e)), True)
+    pairs = {}
+    def slot(o):
+        return state[1].get(o, 'stk?')
+    def show(e):
+        # a stack address by the content of its first three words
+        return STKA.sub(lambda m: '&{%s}' % ','.join(slot(int(m.group(1)) + d) for d in (0, 4, 8)), e) if DEEP and '&stk@' in e else e
+    def phi(ex):
+        if not DEEP or any('&stk@' in x for x in ex):
+            return 'phi'
+        t = 'phi{%s}' % '|'.join(sorted(ex))
+        return t if len(t) <= 200 * WIDE and t.count('phi') < 4 * WIDE else 'phi'
+    def outs(c):
+        # after a call: the stack vectors whose address it took
+        if c.target in PURE:
+            p = PURE[c.target]
+            a, b = (STKA.fullmatch(raw(r)[0]) for r in p) if p else (None, None)
+            if b:
+                for d in (0, 4, 8):
+                    if a:
+                        v = slot(int(a.group(1)) + d)
+                    else:
+                        mb = re.match(r'^\((.*)\+(-?\d+)\)$', raw(p[0])[0])
+                        v = 'lfs[%s+%d]' % ((mb.group(1), int(mb.group(2)) + d) if mb else (raw(p[0])[0], d))
+                    state[1][int(b.group(1)) + d] = v
+            return
+        only = OUTREG.get(c.target)
+        for r in ARGR:
+            if only is not None and r != only:
+                continue
+            v = raw(r)
+            m = STKA.fullmatch(v[0]) if v[1] else None
+            if m:
+                for d in (0, 4, 8):
+                    state[1][int(m.group(1)) + d] = 'out(%s.%s)+%d' % (c.target, r, d)
+    def stkmem(m0, o):
+        # DEEP: loads and stores through r1 or a stack address; True if handled
+        if len(o) < 2 or m0.endswith(('x', 'mw')) or not m0.startswith(('st', 'l', 'psq')):
+            return False
+        mm = MEM.match(o[1])
+        if not mm or _num(mm.group(1)) is None:
+            return False
+        be = raw(mm.group(2))[0]
+        a = 0 if mm.group(2) == 'r1' else None
+        if a is None:
+            m = STKA.fullmatch(be)
+            if m:
+                a = int(m.group(1))
+        dv = _num(mm.group(1))
+        ps = m0.startswith('psq')
+        one = ps and len(o) > 2 and o[2] == '1'
+        if m0 == 'stwu' and mm.group(2) == 'r1':
+            return False
+        if a is None:
+            if ps and m0.startswith('psq_l') and not m0.endswith('u'):
+                be = get(mm.group(2))[0]
+                mb = re.match(r'^\((.*)\+(-?\d+)\)$', be)
+                if mb:
+                    be, dv = mb.group(1), dv + int(mb.group(2))
+                x = 'lfs[%s+%d]' % (be, dv)
+                if one:
+                    setr(o[0], x)
+                else:
+                    y = 'lfs[%s+%d]' % (be, dv + 4)
+                    setr(o[0], 'ps(%s,%s)' % (x, y)); pairs[raw(o[0])[0]] = (x, y)
+                return True
+            return False
+        a += dv
+        if m0.startswith(('st', 'psq_st')):
+            v = get(o[0])[0]
+            if ps and not one:
+                x, y = pairs.get(v, (v + '.0', v + '.1'))
+                state[1][a] = x; state[1][a + 4] = y
+                F.stk += [(off, a, x), (off, a + 4, y)]
+            else:
+                state[1][a] = v
+                F.stk.append((off, a, v))
+                if m0.startswith('stfd'):
+                    state[1][a + 4] = 'lo(%s)' % v
+        elif ps and not one:
+            x, y = slot(a), slot(a + 4)
+            setr(o[0], 'ps(%s,%s)' % (x, y)); pairs[raw(o[0])[0]] = (x, y)
+        else:
+            setr(o[0], slot(a))
+        if m0.rstrip('x').endswith('u') and mm.group(2) != 'r1':
+            setr(mm.group(2), '&stk@%d' % a)
+        return True
     def merge(states):
         if len(states) == 1:
             return [dict(states[0][0]), dict(states[0][1])]
@@ -308,14 +410,14 @@ def evaluate(name, base, insns, syms):
         for r in regs:
             vals = [s[0].get(r, ('?', False)) for s in states]
             ex = set(v[0] for v in vals)
-            nst[r] = (vals[0][0] if len(ex) == 1 else 'phi', any(v[1] for v in vals))
+            nst[r] = (vals[0][0] if len(ex) == 1 else phi(ex), any(v[1] for v in vals))
         nsk = {}
         keys = set(states[0][1])
         for s in states[1:]:
             keys &= set(s[1])
         for k in keys:
             ex = set(s[1][k] for s in states)
-            nsk[k] = states[0][1][k] if len(ex) == 1 else 'phi'
+            nsk[k] = states[0][1][k] if len(ex) == 1 else phi(ex)
         return [nst, nsk]
     for idx, (off, mn, ops, rel) in enumerate(insns):
         if off in targets or (state is None):
@@ -324,6 +426,10 @@ def evaluate(name, base, insns, syms):
                 srcs = srcs + [state]
             if off in jtoff and jt is not None:
                 srcs = srcs + [jt]
+            if TEXT:
+                srcs = []
+                if state is not None:
+                    carry = state
             if srcs:
                 state = merge(srcs)
             elif carry is not None:
@@ -345,10 +451,18 @@ def evaluate(name, base, insns, syms):
                 continue
             k = ncall.get(tgt, 0); ncall[tgt] = k + 1
             c = Call(); c.off = off; c.target = tgt; c.k = k; c.idx = idx
-            c.args = {r: raw(r) for r in ARGR + ARGF}
+            c.args = {r: (show(raw(r)[0]), raw(r)[1]) for r in ARGR + ARGF}
             c.cr6 = cr6
+            if TEXT:  # words 3 to 15 behind every stack address in the arguments
+                c.far = {}
+                for r in ARGR:
+                    q = STKA.fullmatch(raw(r)[0])
+                    if q and raw(r)[1]:
+                        c.far[r] = [state[1].get(int(q.group(1)) + d) for d in range(0, 64, 4)]
             c.used_r3 = c.used_f1 = None
             F.calls.append(c)
+            if DEEP:
+                outs(c)
             for r in VOLR:
                 state[0][r] = ('clob', False)
             for r in VOLF:
@@ -380,7 +494,7 @@ def evaluate(name, base, insns, syms):
                 tgt = _plain(rel[1])
                 k = ncall.get(tgt, 0); ncall[tgt] = k + 1
                 c = Call(); c.off = off; c.target = tgt; c.k = k; c.idx = idx
-                c.args = {r: raw(r) for r in ARGR + ARGF}; c.cr6 = cr6; c.used_r3 = 'tail'; c.used_f1 = 'tail'
+                c.args = {r: (show(raw(r)[0]), raw(r)[1]) for r in ARGR + ARGF}; c.cr6 = cr6; c.used_r3 = 'tail'; c.used_f1 = 'tail'
                 F.calls.append(c)
                 carry = state; state = None; continue
             t = _num('0x' + o[-1]) if o else None
@@ -420,12 +534,18 @@ def evaluate(name, base, insns, syms):
             if m0.startswith('mf') and o:
                 setr(o[0], m0)
             continue
+        if DEEP and stkmem(m0, o):
+            continue
+        if m0 in ('fsubs', 'fsub', 'fdivs', 'fdiv') and len(o) == 3:
+            F.subs.append((m0, get(o[1])[0], get(o[2])[0], off))
         # ---- stores
         if m0.startswith('st') and not m0.startswith('stmw') or m0.startswith('psq_st'):
             mm = MEM.match(o[1]) if len(o) > 1 else None
             for x in o:
                 if re.match(r'^[rf]\d+$', x):
                     get(x)
+            if TEXT and m0.endswith('x') and len(o) == 3:
+                F.stores.append((m0[:-1], 'add(%s)' % ','.join(sorted((get(o[1])[0], get(o[2])[0]))), get(o[0])[0], off))
             if mm and mm.group(2).startswith('r'):
                 get(mm.group(2))
             if mm and mm.group(2) != 'r1' and m0.startswith('psq'):
@@ -535,7 +655,9 @@ def evaluate(name, base, insns, syms):
                 sy, ad = AMAP[src]
                 setr(o[0], _addr2(syms, sy, ad + (iv if m0 == 'addi' else -iv))); continue
             if o[1] == 'r1':
-                setr(o[0], '&stk'); continue
+                setr(o[0], '&stk@%d' % iv if DEEP and iv is not None and m0 == 'addi' else '&stk'); continue
+            if DEEP and iv is not None and m0 in ('addi', 'subi') and STKA.fullmatch(src):
+                setr(o[0], '&stk@%d' % (int(src[5:]) + (iv if m0 == 'addi' else -iv))); continue
             if iv is not None:
                 if m0 == 'subi':
                     iv = -iv
@@ -643,7 +765,7 @@ def load(path):
     os.makedirs(CACHE, exist_ok=True)
     st = os.stat(path)
     key = hashlib.md5(('%s|%d|%d' % (os.path.abspath(path), st.st_mtime_ns, st.st_size)).encode()).hexdigest()
-    cp = os.path.join(CACHE, key + '.pkl')
+    cp = os.path.join(CACHE, key + ('.deep' if DEEP else '') + ('.text' if TEXT else '') + '.pkl')
     if os.path.exists(cp):
         try:
             return pickle.load(open(cp, 'rb'))

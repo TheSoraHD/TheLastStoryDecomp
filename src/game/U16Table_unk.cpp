@@ -76,7 +76,7 @@ static inline void PushRun_unk(const U16RunPair_unk& run, std::vector<U16RunPair
     runs->push_back(run);
 }
 
-// NONMATCHING: 90.5% - inlined std::vector::push_back: the original loads the size before the capacity
+// NONMATCHING: 90.46% (logica revisada 2026-12-23) - inlined std::vector::push_back: the original loads the size before the capacity
 // (open problem of include/std/vector.h) and the saved registers of the loop variables differ
 void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count) {
     if (count == 0) {
@@ -107,7 +107,7 @@ void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count)
     }
 }
 
-// NONMATCHING: 90.0% - same push_back problem as fn_803CCF68 (the run appended through PushRun_unk)
+// NONMATCHING: 90.00% (logica revisada 2026-12-23) - same push_back problem as fn_803CCF68 (the run appended through PushRun_unk)
 // inferred: builds the table from "value,count" pairs of a CSV
 void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
     if (count == 0) {

@@ -151,7 +151,7 @@ static inline void MiniMapSetAlpha_unk(Material_unk* material, float alpha) {
 
 #define MINIMAP_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// NONMATCHING: 94.2% - float register allocation in the marker loop (the original keeps the centre in f30/f31
+// NONMATCHING: 94.32% (logica revisada 2026-12-23) - float register allocation in the marker loop (the original keeps the centre in f30/f31
 // and the constants in f24-f29) and scheduling around the draw calls; the leader check is a bne/b pair in the
 // original
 // inferred: per frame: fades the house/line/road layers out while the leader is in the "LOWER_LAYER" box,
@@ -326,7 +326,7 @@ inline void MiniMapToScreen_unk(atn::Vector3& out, const atn::Vector3& p, float 
     out.z = 0.5f * GetGraphics_unk()->GetHeight_unk() + z;
 }
 
-// NONMATCHING: 97.4% - scheduling of the conversion of the leader position and some GPRs (stringBase0 in r30
+// NONMATCHING: 97.80% (logica revisada 2026-12-23) - scheduling of the conversion of the leader position and some GPRs (stringBase0 in r30
 // instead of r26); the original multiplies 0.0f * scale at run time (with the 0.0f as a parameter of the inline
 // it does, but the head is scheduled worse: 94.5%)
 // inferred: places the frame of the minimap (position of the leader on the map, turned with it) and draws

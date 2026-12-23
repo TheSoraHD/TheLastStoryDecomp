@@ -138,7 +138,6 @@ public:
     // inferred: states and helpers still in asm (names keep the address)
     void fn_80346D8C(); // inferred: picks the next attack
     void fn_8034701C(int kind); // inferred: starts attack `kind`
-    inline void AimAt_unk();
     inline void TurnTo_unk(float rate);
     inline IntVector_unk& Table_unk(int range);
     inline int NextShort_unk();

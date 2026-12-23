@@ -40,6 +40,13 @@ struct PPUser_unk {
 // other users are not changed); three levels as in the MSL list (destructor of PacketPack, 0x804D14B8, as
 // atn/CompositeCache_unk.cpp)
 struct PPUserListImp_unk : public std::list<PPUser_unk> {
+    PPUserListImp_unk() {
+        PPUserListImp_unk* self = this;
+        self->mSize = 0;
+        std::__list_node_base_unk* tail = &self->mTail;
+        tail->mNext = tail;
+        tail->mPrev = tail;
+    }
     ~PPUserListImp_unk() { clear(); }
 };
 struct PPUserListMid_unk : public PPUserListImp_unk {
@@ -57,6 +64,7 @@ public:
     void fn_804EE4E8(unsigned int, unsigned short);
     void fn_804EE4EC(const void*, unsigned short);
     int fn_8050E410(unsigned char**, unsigned int);
+    PacketPack() : m10(0) {} // inferred: inlined in MP::Manager2::Manager2
     virtual ~PacketPack();
     // 0x804AE3C4 (weak copy, defined inline in MP/CryptMP.cpp: atn/PPDATAU.cpp calls it without
     // emitting a copy): inferred: end marker id

@@ -125,16 +125,18 @@ struct ElderTargets_unk {
     PlayerTask* mData[16];
 };
 // inferred: alive, not hidden and not grappled (written out as in the original; name invented)
-static inline bool IsTarget_unk(CharaTask* p) {
-    bool ok = false;
-    bool dead = false;
-    if ((p->mFlags & 4) == 4 || (p->mFlags & 1) == 1) {
-        dead = true;
-    }
-    if (!dead && (p->mStatus.m0C & 0x20) != 0x20 && !p->IsGrappled_unk()) {
-        ok = true;
-    }
-    return ok;
+// inferred: flags of a word read by reference (name invented)
+static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
+    return (word & bits) == bits;
+}
+static inline int IsDown_unk(CharaTask* chara) {
+    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
+}
+static inline int IsHeld_unk(CharaTask* chara) {
+    return chara->m55C == 6 && chara->m560 == 28;
+}
+static inline bool IsTarget_unk(CharaTask* chara) {
+    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 extern "C" double sqrt(double x);
 
@@ -326,7 +328,7 @@ inline void ElderRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     __MtxRotate(m.m, 'x', rot.x);
 }
 
-// NONMATCHING: 97.84% - stack slots of the barrier vectors/matrices and of the player block, a frsp of the z
+// NONMATCHING: 97.84% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the barrier vectors/matrices and of the player block, a frsp of the z
 // rotation and r0/r3 of two stores (8 variants: temporaries, case order, rotation inline, array init)
 void Em101ElderZesya::vf10() {
     m16A4++;
@@ -802,16 +804,15 @@ void Em101ElderZesya::fn_80258574() {
     m16A0->m14EC = m14CC;
 }
 
-// NONMATCHING: 99.33% - nonvolatile registers shifted by one (r24-r30: the original keeps the list base in
-// r24 and the control in r25) and f20/f21 of the frame; same layout as Em003LesserDaemon::fn_8024ED68
-// (8 variants: helper forms of the player test, list hoisted, control hoisted)
 void Em101ElderZesya::fn_80258A50() {
     if (m55C == 6) {
         if (m560 == 0x1E) {
+        PlayerTask** data;
         HitInfo_unk* hit = m638;
         if (hit == m150C) {
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
             bool fire = false;
+            float frame;
             if (control->m1D == 0 && mMotion.mTracks[0].m08 >= 24.0f) {
                 fire = true;
             }
@@ -832,7 +833,8 @@ void Em101ElderZesya::fn_80258A50() {
                 int count = 10;
                 int n = count - 1;
                 for (int i = 0; i < count; i++) {
-                    atn::Vector3 dir = fwd;
+                    atn::Vector3 dir;
+                    atn::VecAssign_unk(dir, fwd);
                     float t = ((float)i - 0.5f * (float)n) / (0.5f * (float)n);
                     atn::Vector3 axis(0.0f, 0.0f, 1.0f);
                     PSMTXRotRad(m2, 'y', mRot.y);
@@ -851,6 +853,7 @@ void Em101ElderZesya::fn_80258A50() {
                     param.mTarget = control->m14;
                     if (i > 0) {
                         ElderTargets_unk list;
+                        data = list.mData;
                         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                             if (IsTarget_unk(p)) {
                                 list.push_back(p);
@@ -860,7 +863,7 @@ void Em101ElderZesya::fn_80258A50() {
                             }
                         }
                         if (list.size() != 0) {
-                            param.mTarget = list[rand() % list.size()];
+                            param.mTarget = data[rand() % list.size()];
                         }
                     }
                     param.mDelay = rand() % 3 + 5;
@@ -868,7 +871,7 @@ void Em101ElderZesya::fn_80258A50() {
                     lbl_8087F048->fn_800F8574(this, hit, &pos, &dir, &param, 0x44, 0, 0.0f, 1.0f);
                 }
             } else {
-                float frame = mMotion.mTracks[0].m08;
+                frame = mMotion.mTracks[0].m08;
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     fn_80178208(new ((MemoryTag)1, "", "", 0) chr::ControlMagicEnd(this));
                 }

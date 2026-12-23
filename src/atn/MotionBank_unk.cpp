@@ -501,7 +501,7 @@ static double sRandMin_unk = 0.0;
 static double sRandMax_unk = 1.0;
 static Random_unk* sRandom_unk;
 
-// NONMATCHING: 83.4% - the original builds the engine before the distribution and keeps the temporaries in
+// NONMATCHING: 83.4% (logica comparada con audit/emu.py 2026-12-23) - the original builds the engine before the distribution and keeps the temporaries in
 // ascending order (same as MP/CryptMP vf0C); MWCC evaluates the distribution first here. The range doubles are in
 // .data in the original (0x807789C8 = 0.0, 0x807789D0 = 1.0); here the zero one goes to .bss.
 extern "C" Random_unk* fn_800A2664() {

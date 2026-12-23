@@ -25,7 +25,7 @@ namespace Event {
 
 Section::Section(Cut* cut, int index) : mCut(cut), m0C(0), m10(0), m14(1) {}
 
-// NONMATCHING: 99.99% - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
+// NONMATCHING: 99.99% (logica comparada con audit/emupath.py 2026-12-23) - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
 // at 100%); only the free of the reallocation buffer differs: the original reads its storage through the
 // `this` of the buffer (lwz r3, 0x0(r30)), ours from the stack (lwz r3, 0x30(r1)).
 Channel* Section::fn_8053C788() {
@@ -65,32 +65,32 @@ static const ParamEnum_unk sDialogIds_unk[4] = {
 };
 
 // inferred: attributes of the four kinds of section (one table per "type" value)
-static ParamDef_unk sDirectorParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 1, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 0, 0},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sDirectorParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(1), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 0, ParamDefault_unk(0)},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
-static ParamDef_unk sCameraParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 2, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 0x1F, 0, 4, sCameraIds_unk},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sCameraParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(2), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 0x1F, ParamDefault_unk(0), 4, sCameraIds_unk},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
-static ParamDef_unk sCharacterParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 3, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 7, 0},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sCharacterParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(3), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 7, ParamDefault_unk(0)},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
-static ParamDef_unk sDialogParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 4, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 0x1F, 0, 4, sDialogIds_unk},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sDialogParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(4), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 0x1F, ParamDefault_unk(0), 4, sDialogIds_unk},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
 } // namespace Event

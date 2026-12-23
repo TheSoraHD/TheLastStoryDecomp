@@ -6,7 +6,7 @@
 
 // inferred: unknown callees and globals (automatic names)
 struct RenderObj {
-    virtual void vf08();
+    virtual ~RenderObj(); // inferred: 0x08: the real object (atn/IRender.h) starts with its virtual destructor
     virtual void vf0C();
     virtual void vf10(void* arg);
 };

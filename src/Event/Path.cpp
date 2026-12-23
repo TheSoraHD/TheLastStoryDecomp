@@ -212,7 +212,7 @@ atn::Vector3 EventCamera_unk::fn_80112A00(const CameraTarget_unk& target, float 
     return base + offset;
 }
 
-// NONMATCHING: 93.2% - push_back of the path points: the store of the size is scheduled after the capacity check
+// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23) - push_back of the path points: the store of the size is scheduled after the capacity check
 void EventCamera_unk::fn_80112B64(const atn::Vector3& pos, Path path, int keep) {
     Sequence* owner = lbl_8087F540->fn_80112F54();
     if (owner == 0) {
@@ -340,7 +340,7 @@ void EventCamera_unk::fn_8011447C(float a, float b, float c, float d, float e, f
     m440 = arg;
 }
 
-// NONMATCHING: 90.3% - scheduling and register allocation of the six lerps (computed in the order end,
+// NONMATCHING: 90.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - scheduling and register allocation of the six lerps (computed in the order end,
 // near start, start, blur height, near end, blur width as the original loads them)
 void EventCamera_unk::fn_801144A8() {
     if (lbl_8087EFA8 && m420) {
@@ -409,7 +409,7 @@ void EventCamera_unk::fn_8011462C(int on, const atn::Vector3& amp, const atn::Ve
 
 namespace Event {
 
-// NONMATCHING: 81.7% - one more saved float register (f26) than the original; scheduling of the matrix rows
+// NONMATCHING: 81.7% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - one more saved float register (f26) than the original; scheduling of the matrix rows
 void EventCamera_unk::fn_801146A4() {
     if (-1.0f == m3FC) {
         return;
@@ -452,7 +452,7 @@ void EventCamera_unk::fn_801146A4() {
     m3FC += 1.0;
 }
 
-// NONMATCHING: 87.3% - register allocation (r30/r31) and scheduling of the animation curves
+// NONMATCHING: 87.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - register allocation (r30/r31) and scheduling of the animation curves
 void EventCamera_unk::fn_80114AB4() {
     if (m400 == 0 || 0.0f == lbl_8087F540->mB4) {
         return;
@@ -628,7 +628,7 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
     }
 }
 
-// NONMATCHING: 86.03% - stack layout of the Vector3 temporaries (frame 0x10 bigger than the original) and float register allocation
+// NONMATCHING: 86.03% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack layout of the Vector3 temporaries (frame 0x10 bigger than the original) and float register allocation
 void EventCamera_unk::fn_801157DC() {
     if (lbl_8087F540->mB4 <= 0.0f) {
         return;

@@ -69,8 +69,6 @@ static inline atn::Vector3 FrontY_unk(const float& yaw) {
     return dir;
 }
 
-// NONMATCHING: 99.96% - FPRs of the speed of state 1 (f31 for f30) and the load order of the time step; the
-// direction of state 2 through FrontY_unk gives the stack slots of the original
 int ControlCliffhang::vf0C() {
     if (m0C == 0) {
         atn::Vector3 rot = mChara->mRot;
@@ -115,7 +113,11 @@ int ControlCliffhang::vf0C() {
                     m0C = 1;
                 }
             } else {
-                float speed = m6C / PSVECMag(&(m14 - m20));
+                float frame;
+                float speed2;
+                float frame2;
+                float speed;
+                speed = m6C / PSVECMag(&(m14 - m20));
                 float length = motion->fn_80097D7C(0) - 1.0f;
                 if (length > 0.0f) {
                     float dt = lbl_8087EFA8->m3A4;
@@ -131,12 +133,12 @@ int ControlCliffhang::vf0C() {
                 }
                 m74 = (m74 > 0.0f ? m74 : 0.0f) < 1.0f ? (m74 > 0.0f ? m74 : 0.0f) : 1.0f;
                 mChara->mPos = LerpCliff_unk(m14, m20, m74);
-                float frame = motion->mTracks[0].m08;
+                frame = motion->mTracks[0].m08;
                 if (frame >= motion->fn_80097D7C(0)) {
                     fn_801AB6B8(m30, 0, 0.0f);
                 } else {
-                    float speed2 = motion->mTracks[0].m0C;
-                    float frame2 = motion->mTracks[0].m08;
+                    speed2 = motion->mTracks[0].m0C;
+                    frame2 = motion->mTracks[0].m08;
                     if (frame2 + speed2 >= motion->fn_80097D7C(0)) {
                         int id = -1;
                         float next = 0.0f;

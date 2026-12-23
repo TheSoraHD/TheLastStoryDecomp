@@ -1088,24 +1088,29 @@ boost::function<void()> Em204BigMulue::vfB4(CharaTask* chara) {
     return boost::function<void()>();
 }
 
-// NONMATCHING: 98.69% - the result of the last comparison is built with li 0 before the test (original: li in
-// both branches) and stack slots of the two differences above the rotation; ~15 variants
+// inferred: position by reference and the two results of fn_802B12D8 (an enum keeps the two `li` of the original; an
+// int folds them); names invented
+static inline const atn::Vector3& MuluePosOf_unk(const CharaTask* c) {
+    return c->mPos;
+}
+enum BigMulueTurn_unk { BIGMULUE_TURNED, BIGMULUE_TURNING };
+
 int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float limit, float step) {
     if (target == 0 && mC58.mC4 == 0) {
         return 0;
     }
     atn::Vector3 d;
     if (target != 0) {
-        d = *target - mPos;
+        atn::VecAssign_unk(d, *target - mPos);
     } else {
-        d = mC58.mC4->mPos - mPos;
+        atn::VecAssign_unk(d, MuluePosOf_unk(mC58.mC4) - mPos);
     }
     if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
         PSVECNormalize(&d, &d);
     }
-    atn::Vector3 rot = d.ToRotation_unk();
+    float ty = d.ToRotation_unk().y;
     float ry = mRot.y;
-    float diff = rot.y - ry;
+    float diff = ty - ry;
     float y;
     if (diff > 3.1415927f) {
         y = rate * (diff - 6.2831855f) + ry;
@@ -1140,11 +1145,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
             b += 6.2831855f;
         }
     }
-    int r = 0;
-    if ((float)__fabs(57.295776f * a) >= limit) {
-        r = 1;
-    }
-    return r;
+    return (float)__fabs(57.295776f * a) >= limit ? BIGMULUE_TURNING : BIGMULUE_TURNED;
 }
 
 void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) {

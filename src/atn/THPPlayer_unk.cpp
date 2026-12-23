@@ -446,7 +446,7 @@ void fn_805B6018(void) {
     SimpleControl.audioState = 0;
 }
 
-// NONMATCHING: 93.3% - with a 16-bit counter only the order of the movieDataOffsets/firstFrameSize/
+// NONMATCHING: 93.3% (logica comparada con audit/emu.py 2026-12-23) - with a 16-bit counter only the order of the movieDataOffsets/firstFrameSize/
 // targetVolume loads and the zero/base registers (r6/r7) are left.
 // THPSimpleLoadStop
 BOOL fn_805B602C(void) {

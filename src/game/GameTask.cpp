@@ -64,6 +64,7 @@
 #include "game/SkillEffectManager.h"
 #include "game/LogMessageTask.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/RenderReset_unk.h"
 #include "atn/Keyboard.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -479,9 +480,6 @@ GameMessage::~GameMessage() {}
 
 extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
 
-// NONMATCHING: 98.6% - float registers and store order of the inlined ResetPostFx_unk (the depth of field
-// block; MapTask::fn_8049ED90 has the same differences). The weak RenderConfig::SetColorMatrix after this
-// function (0x80366D40) comes out behind it because fn_803729B4 calls it out of line
 // inferred: the field is deleted: releases the managers and restores the render settings (the bloom is
 // switched on before the reset, as in the original: two stores to 0x54)
 GameTask::~GameTask() {
@@ -1160,7 +1158,7 @@ static inline long long GetTimeMs_unk() {
     return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
 }
 
-// NONMATCHING: 96.04% - registers and scheduling (the state switch emits states 1, 5, 0 in this order, as in the jump table);
+// NONMATCHING: 96.04% (logica comparada con audit/emupath.py 2026-12-23) - registers and scheduling (the state switch emits states 1, 5, 0 in this order, as in the jump table);
 // checked against the original: every branch and call that odiff2 shows as different is block order,
 // register choice or scheduling (unique of the sorted list, range test 3..5 folded)
 void GameTask::vf10() {
@@ -4269,9 +4267,6 @@ inline GameMessageWindow* GameUI::GetMessageWindow_unk() {
 }
 inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
     return m2640;
-}
-inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
-    m324 = p;
 }
 inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
     return &m374;

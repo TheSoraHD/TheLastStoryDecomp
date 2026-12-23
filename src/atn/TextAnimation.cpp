@@ -85,7 +85,7 @@ static inline void ClearAll_unk(TextAnimation* self) {
     self->m84.clear();
 }
 
-// NONMATCHING: 73% - borrador: orden de los bucles y del vector local sin uso (0x8(r1)) por pulir.
+// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - borrador: orden de los bucles y del vector local sin uso (0x8(r1)) por pulir.
 // inferred: advances the texts one frame
 void TextAnimation::fn_800D9560() {
     float step = lbl_8087EFA8->m3A4;
@@ -215,7 +215,7 @@ struct TextAnimArray_unk {
     T* mData;
 };
 
-// NONMATCHING: 87.3% - registers, stack slots and the order of the call arguments (the original stores the alpha
+// NONMATCHING: 87.3% (logica revisada 2026-12-23) - registers, stack slots and the order of the call arguments (the original stores the alpha
 // through a frsp)
 // inferred: draws the text `entry` with `count` visible characters: each character gets the offset and the
 // alpha of the effect m90[mAlign] at its time, an outline (m24 & 1) or a shadow (m24 & 2), and is drawn four

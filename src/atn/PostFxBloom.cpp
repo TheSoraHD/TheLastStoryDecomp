@@ -112,36 +112,55 @@ namespace atn {
 
 PostFxBloom::PostFxBloom() {}
 
-// NONMATCHING: 95.67% - register allocation and the u16 width/height expressions of the copies; the
-// original computes the address of the kernel before the sin/cos calls of each blur
-// inferred: the brightness passes read the bloom parameters through one reference; the blur directions are
-// float locals (the original rounds sin/cos to float before multiplying, sin first for the first pass)
+// inferred: the brightness passes read the bloom parameters through one reference; names invented
+static inline BloomParam_unk& BloomOf_unk(RenderConfig* c) { return c->m054; }
+// inferred: 0-1 color to 0-255; name invented
+static inline GXColor BloomKColor_unk(const atn::Color& c) {
+    GXColor color = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
+                     (unsigned char)(255.0f * c.a)};
+    return color;
+}
+// inferred: as in atn/Layer2DBlur.cpp (the sizes are read after the sin/cos call of each argument)
+static inline float CosF_unk(float x) { return cos(x); }
+static inline float SinF_unk(float x) { return sin(x); }
+static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m054.mBlurWidth; }
+static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m054.mBlurHeight; }
+
 void PostFxBloom::vf10(RenderManager* view) {
     int fullW = lbl_8087EEE0->mWidth;
     int fullH = lbl_8087EEE0->mHeight;
+    int h2;
+    int w2;
+    void* image0;
+    void* image1;
+    int w;
+    int h;
     int div = 1 << lbl_8087EFA8->m054.mSize;
-    int w = fullW / div;
-    int h = fullH / div;
-    void* image0 = lbl_8087EF8C->fn_800A96AC(w, h, 6);
+    w = fullW / div;
+    h = fullH / div;
+    image0 = lbl_8087EF8C->fn_800A96AC(w, h, 6);
     GXInitTexObj(&m04, image0, w, h, 6, 0, 0, 0);
     GXInitTexObjLOD(&m04, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    void* image1 = lbl_8087EF8C->fn_800A96AC(w, h, 6);
+    image1 = lbl_8087EF8C->fn_800A96AC(w, h, 6);
     GXInitTexObj(&m24, image1, w, h, 6, 0, 0, 0);
     GXInitTexObjLOD(&m24, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    int halfW = fullW / 2;
-    int halfH = fullH / 2;
+    int halfH;
+    int halfW;
     GXTexObj half;
-    void* image2 = lbl_8087EF8C->fn_800A96AC(halfW, halfH, 6);
+    void* image2;
+    halfH = fullH / 2;
+    halfW = fullW / 2;
+    image2 = lbl_8087EF8C->fn_800A96AC(halfW, halfH, 6);
     GXInitTexObj(&half, image2, halfW, halfH, 6, 0, 0, 0);
     GXInitTexObjLOD(&half, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    int w2 = w * 2;
-    int h2 = h * 2;
+    h2 = h * 2;
+    w2 = w * 2;
     GXTexObj save;
     void* image3 = lbl_8087EF8C->fn_800A96AC(w2, h2, 6);
     GXInitTexObj(&save, image3, w2, h2, 6, 0, 0, 0);
     // inferred: saves the corner of the frame buffer that the passes draw over
-    GXSetTexCopySrc(0, 0, w2, h2);
-    GXSetTexCopyDst(w2, h2, 6, 0);
+    GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
+    GXSetTexCopyDst((unsigned short)w * 2, (unsigned short)h * 2, 6, 0);
     GXCopyTex(image3, 0);
     // inferred: half size copy of the frame buffer
     GXSetTexCopySrc(0, 0, fullW, fullH);
@@ -159,7 +178,7 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXSetTevOrder(0, 0, 0, 0xFF);
     lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
     atn::RenderManager::instance_->fn_800BFB70();
-    GXSetTexCopySrc(0, 0, w2, h2);
+    GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
     GXSetTexCopyDst(w, h, 6, 1);
     GXCopyTex(image0, 1);
     GXPixModeSync();
@@ -174,7 +193,7 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXSetTevOrder(0, 0, 0, 0xFF);
     lbl_8087EEE0->fn_80075F58(0, 0, w, h);
     atn::RenderManager::instance_->fn_800BFB70();
-    BloomParam_unk& bloom = lbl_8087EFA8->m054;
+    BloomParam_unk& bloom = BloomOf_unk(lbl_8087EFA8);
     for (int i = 0; i < 3; i++) {
         GXSetTevColorIn(0, 0xF, 8, 0xE, 0xF);
         GXSetTevColorOp(0, 0, bloom.mBias[i], bloom.mScale[i], 1, 0);
@@ -182,9 +201,7 @@ void PostFxBloom::vf10(RenderManager* view) {
         GXSetTevOrder(0, 0, 0, 0xFF);
         GXSetTevKColorSel(0, 0xC);
         GXSetTevDirect(0);
-        atn::Color& c = bloom.mColor[i];
-        GXColor color = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
-                         (unsigned char)(255.0f * c.a)};
+        GXColor color = BloomKColor_unk(bloom.mColor[i]);
         GXSetTevKColor(0, color);
         GXSetBlendMode(1, 2, 0, 3);
         atn::RenderManager::instance_->fn_800BFB70();
@@ -195,14 +212,18 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXCopyTex(image1, 0);
     GXPixModeSync();
     // inferred: blur in two directions
-    float s = sin(lbl_8087EFA8->m054.mBlurAngle);
-    float c = cos(lbl_8087EFA8->m054.mBlurAngle);
-    fn_800A981C(&m24, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, c * lbl_8087EFA8->m054.mBlurWidth,
-                -s * lbl_8087EFA8->m054.mBlurWidth);
-    float c2 = cos(lbl_8087EFA8->m054.mBlurAngle);
-    float s2 = sin(lbl_8087EFA8->m054.mBlurAngle);
-    fn_800A981C(&m04, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, -s2 * lbl_8087EFA8->m054.mBlurHeight,
-                c2 * lbl_8087EFA8->m054.mBlurHeight);
+    {
+        float* const& kernel = lbl_8087EFA8->m054.mKernel;
+        fn_800A981C(&m24, image0, w, h, 6, kernel, 0,
+                    CosF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurWidth_unk(lbl_8087EFA8),
+                    -SinF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurWidth_unk(lbl_8087EFA8));
+    }
+    {
+        float* const& kernel = lbl_8087EFA8->m054.mKernel;
+        fn_800A981C(&m04, image0, w, h, 6, kernel, 0,
+                    -SinF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurHeight_unk(lbl_8087EFA8),
+                    CosF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurHeight_unk(lbl_8087EFA8));
+    }
     // inferred: restores the saved corner
     GXSetBlendMode(0, 1, 0, 3);
     GXSetNumTexGens(1);

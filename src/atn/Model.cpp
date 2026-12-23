@@ -238,10 +238,9 @@ void NewNodePoses_unk() {
     }
 }
 
-// NONMATCHING: 98.6% - the original stores m50 before the four stores of m40 (bit fields in the init list fix the
-// order of m20C and m210)
+// the bit fields in the init list fix the order of m20C and m210
 ModelBase::ModelBase(unsigned int flags)
-    : mFlags(flags), m40(1.0f, 1.0f, 1.0f, 1.0f), m50(0), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
+    : mFlags(flags), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
       m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), mCallback(),
       m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
       mFlag4_unk(0), mFlag3_unk(0), mFlag2_unk(0), mFlag1_unk(0), m20C_0(0) {
@@ -697,28 +696,21 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
 
 namespace atn {
 
-// inferred: index of the material with the given name hash (the size is read once)
-inline int FindMaterial_unk(const SimpleArray<Material_unk*>& mats, unsigned int hash) {
-    int index = -1;
-    unsigned int n = mats.mSize;
-    for (unsigned int i = 0; i < n; i++) {
-        if (hash == mats.mData[i]->m00) {
-            index = i;
-            break;
-        }
-    }
-    return index;
-}
-
-// NONMATCHING: 99.4% - r5-r7 of the inlined material search and the shared "" of Resize_unk
 void ModelBase::fn_8008C62C(int lod) {
     Res_unk* main = (Res_unk*)mLods[0].m08;
     ModelLod_unk* l = &mLods[lod];
     int n = ((Res_unk*)l->m08)->m30;
-    m104.m08[lod].Resize_unk(main->m30, 6);
+    m104.m08[lod].Resize_unk(main->m30, 6, 0);
     for (int i = 0; i < n; i++) {
         const char* name = ((Res_unk*)l->m08)->m50[i];
-        int index = FindMaterial_unk(m104.mMaterials, fn_800DC6B4(name));
+        unsigned int hash = fn_800DC6B4(name);
+        int index = -1;
+        for (unsigned int j = 0; j < m104.mMaterials.mSize; j++) {
+            if (hash == m104.mMaterials[j]->m00) {
+                index = j;
+                break;
+            }
+        }
         if (index < 0) {
             char msg[0x100];
             sprintf(msg, "Lod \"%s\" material \"%s\" not matched\n",
@@ -854,7 +846,7 @@ static inline Vector3 TransOf_unk(const Mtx m) {
     return Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 99.85% - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
+// NONMATCHING: 99.85% (logica comparada con audit/emupath.py 2026-12-23) - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
 // occlusion and reflection conditions are the inline bools IsReady_unk and IsReflected_unk, shared with fn_8008D78C
 void Model::fn_8008CD60() {
     if (mLods[0].mHandle.fn_804761B0()) {
@@ -917,7 +909,7 @@ void ModelBase::vf18(RenderManager* view) {
     if (m20C_31_24 == 8) {
         fn_8008D78C(view);
         if (mFlag6_unk) {
-            fn_80091684(view->mCamera.mView.m, mLods[m50].m10.mData);
+            fn_80091684(view->mCamera.mView.m, mLods[mMtx.m48].m10.mData);
         }
         if (m20C_0) {
             fn_80095CD0();
@@ -1039,15 +1031,15 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
 
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
-// NONMATCHING: 92.3% - scheduling of the inlined sphere (fn_80094F98)
+// NONMATCHING: 92.3% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the inlined sphere (fn_80094F98)
 void ModelBase::vf10(RenderManager* view) {
     if (m20C_31_24 == 8 && mFlag6_unk) {
-        int lod = m50;
+        int lod = mMtx.m48;
         Sphere sphere = GetModel_unk()->fn_80094F98();
         if (view->GetPass_unk() == 3 || view->GetPass_unk() == 4) {
-            m50 += lbl_8087EFA8->m178;
-            if (m50 >= m20C_23_16) {
-                m50 = m20C_23_16 - 1;
+            mMtx.m48 += lbl_8087EFA8->m178;
+            if (mMtx.m48 >= m20C_23_16) {
+                mMtx.m48 = m20C_23_16 - 1;
             }
         }
         Matrix3x4 mtx = view->mCamera.mView;
@@ -1064,12 +1056,12 @@ void ModelBase::vf10(RenderManager* view) {
             fn_80091A90(mtx.m);
         }
         fn_8008E818(view);
-        const int* remap = mLods[m50].m10.mData;
+        const int* remap = mLods[mMtx.m48].m10.mData;
         if (view->GetPass_unk() == 10) {
             CalcMatrixStack(0, ModelNodeCallback_unk());
             fn_80091684(view->mCamera.mView.m, remap);
         }
-        m50 = lod;
+        mMtx.m48 = lod;
     }
 }
 } // namespace atn
@@ -1115,7 +1107,7 @@ static inline void SetDrawNodes_unk(DrawEntry_unk& entry, short* nodes, unsigned
 namespace atn {
 void ModelBase::fn_8008E818(RenderManager* view) {
     ModelBase::Mtx_unk* mtx = GetMtx_unk();
-    ModelLod_unk* lod = &mLods[m50];
+    ModelLod_unk* lod = &mLods[mMtx.m48];
     if (mFlag5_unk && mFlag4_unk && fn_8008B964()->GetPass_unk() == 3) {
         lod = &m1C4;
     }
@@ -1130,21 +1122,21 @@ void ModelBase::fn_8008E818(RenderManager* view) {
             ToGXColor_unk(m14C, m150, m154, m158);
     }
     MaterialSet_unk* mats = &m104;
-    SimpleArray<int>* matRemap = &m104.m08[m50];
+    SimpleArray<int>* matRemap = &m104.m08[mMtx.m48];
     if (m138 != 0) {
         mats = m138;
-        matRemap = &m138->m08[m50];
+        matRemap = &m138->m08[mMtx.m48];
     }
     if (view->GetPass_unk() == 5) {
         mats = m160;
-        matRemap = &m160->m08[m50];
+        matRemap = &m160->m08[mMtx.m48];
     } else if (view->GetPass_unk() == 10) {
         mats = m15C;
-        matRemap = &m15C->m08[m50];
+        matRemap = &m15C->m08[mMtx.m48];
     }
     Sphere sphere = GetModel_unk()->fn_80094F98();
     DrawCallback_unk cb = mCallback;
-    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&m40,
+    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mMtx.m38,
                         (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
                         m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
                         (int)m208.get(), &cb);
@@ -1192,11 +1184,11 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
 // inferred: adds to `out` the world boxes of the joints of the tree from `node` (and its next siblings) whose
 // bounding sphere is in the frustum; `arg` (the view matrix of vf14) is passed down unused. fn_8008F5F8 is inline (the original
 // expands it here and keeps its weak copy right after this function)
-// NONMATCHING: 89.3% - copies of the box corners (the original copies the box to the scaled one in place) and
+// NONMATCHING: 89.3% (logica comparada con audit/emu.py 2026-12-23) - copies of the box corners (the original copies the box to the scaled one in place) and
 // registers of the inlined fn_8008F5F8
 void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
     using namespace atn;
-    ModelLod_unk* lod = &this->mLods[this->m50];
+    ModelLod_unk* lod = &this->mLods[this->mMtx.m48];
     while (node != 0) {
         bool mesh = node->m2C != 0;
         bool visible = node->m70 != 0 && mesh;
@@ -1239,7 +1231,7 @@ static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3& 
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelLod_unk* lod;
     Sphere sphere;
-    lod = &mLods[m50];
+    lod = &mLods[mMtx.m48];
     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
         sphere = ShadowSphere_unk(this);
     } else {
@@ -1270,11 +1262,11 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
 void ModelBase::vf1C() {
 }
 
-// NONMATCHING: 97.9% - registers (the original keeps &mMtx in r29 and this in r30)
 void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_unk callback) {
     Mtx_unk* mtx = GetMtx_unk();
-    const int* remap = mLods[m50].m10.mData;
-    Res_unk* data = (Res_unk*)mLods[m50].m08;
+    int lod = mtx->m48;
+    const int* remap = mLods[lod].m10.mData;
+    Res_unk* data = (Res_unk*)mLods[lod].m08;
     if (data == 0) {
         return;
     }
@@ -1308,8 +1300,8 @@ namespace atn {
 void ModelBase::fn_8009076C(const Mtx m) {
     Mtx_unk* mtx = &mMtx;
     Res_unk* data;
-    const int* remap = mLods[m50].m10.mData;
-    data = (Res_unk*)mLods[m50].m08;
+    const int* remap = mLods[mMtx.m48].m10.mData;
+    data = (Res_unk*)mLods[mMtx.m48].m08;
     Mtx t;
     PSMTXConcat(mtx->m, m, t);
     if (remap != 0) {
@@ -1383,7 +1375,7 @@ inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
 }
 
 // inferred: out[i] = mats[a] * wa + mats[b] * wb for each weight
-// NONMATCHING: 85.4% - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
+// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
 // matrices and weights are not const (with const pointers MWCC moves the loads of the second matrix above the
 // stores of the first one: 45%)
 extern "C" void fn_800909B0(atn::Matrix3x4* out, atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
@@ -1420,7 +1412,7 @@ struct SkinWeight4_unk {
 };
 
 // inferred: **out = mats[a] * wa + mats[b] * wb + mats[c] * wc for each weight, advancing *out
-// NONMATCHING: 85.4% - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
+// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
 // the third matrix between the stores of the sum, 17 saved float registers)
 extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     for (int i = 0; i < n; i++) {
@@ -1433,7 +1425,7 @@ extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 }
 
 // inferred: same with four joints
-// NONMATCHING: 82.5% - as fn_80090C58 (float registers of the scaled temporaries and the sums)
+// NONMATCHING: 82.5% (logica comparada con audit/emu.py 2026-12-23) - as fn_80090C58 (float registers of the scaled temporaries and the sums)
 extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n) {
     for (int i = 0; i < n; i++) {
         **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
@@ -1454,13 +1446,11 @@ inline bool SameMtx_unk(const Mtx a, const Mtx b) {
 
 // inferred: skin matrices of the model for the world matrix m; the node matrices are multiplied in the
 // locked cache when they fit in it (0x1800 bytes = 0x80 nodes)
-// NONMATCHING: 97.5% - the original reads m50 through the pointer returned by GetMtx_unk (0x48 from the
-// block at 0x08): the matrix block probably extends to m5C
 void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     Mtx_unk* mtx = GetMtx_unk();
     m60 = *(const Matrix3x4*)m;
-    m5C = m50;
-    ModelLod_unk* lod = &mLods[m50];
+    m5C = mtx->m48;
+    ModelLod_unk* lod = &mLods[mtx->m48];
     if (mFlag4_unk && mFlag5_unk && fn_8008B964()->GetPass_unk() == 3) {
         m5C = -1;
         lod = &m1C4;
@@ -1540,8 +1530,8 @@ void ModelBase::fn_80091A90(const Mtx m) {
         fn_80091684(m, m1C4.m10.mData);
         return;
     }
-    if (m5C != m50) {
-        fn_80091684(m, mLods[m50].m10.mData);
+    if (m5C != mMtx.m48) {
+        fn_80091684(m, mLods[mMtx.m48].m10.mData);
         return;
     }
     if (SameMtx_unk(m60.m, m)) {
@@ -1894,22 +1884,22 @@ void Model::fn_80092A4C() {
     const Camera& camera = RenderManager::instance_->mCamera;
     Vector3 d = sphere.mCenter - camera.mPos;
     float dist = PSVECMag(&d) - sphere.mRadius;
-    m20C_15_8 = m50;
+    m20C_15_8 = mMtx.m48;
     float min = 0.0f;
     min = min > dist ? min : dist;
     float t0 = tan(1.0471976f); // inferred: 60 degrees
     float t1 = tan(camera.GetFovy_unk());
-    m50 = m20C_23_16 - 1;
+    mMtx.m48 = m20C_23_16 - 1;
     float limit = min * (t1 / t0);
-    while (m50 != 0) {
-        float lod = mLods[m50].m0C;
+    while (mMtx.m48 != 0) {
+        float lod = mLods[mMtx.m48].m0C;
         if ((float)__fabs(lod) < 1.1920929e-07f) {
-            lod = lbl_8087EFA8->m20C[m50 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
+            lod = lbl_8087EFA8->m20C[mMtx.m48 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
         }
         if (lod <= limit) {
             break;
         }
-        m50--;
+        mMtx.m48--;
     }
 }
 
@@ -1976,18 +1966,22 @@ static inline int FindJointIndex_unk(ModelData_unk* res, unsigned int hash) {
     return -1;
 }
 
+// inferred: position of the extension of a file name; name invented
+static inline unsigned long FindDot_unk(const std::string& name) {
+    return name.find('.');
+}
+
 // inferred: maps the joints of a level of detail to the joints of the main model (by name hash; a
 // joint named as the level file maps to the joint named as the main file)
-// NONMATCHING: 98.8% - registers and the shared "" of Resize_unk
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
     ModelLod_unk* main = &mLods[0];
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
-    lodName = std::string(lodName, 0, lodName.find('.'));
+    lodName = std::string(lodName, 0, FindDot_unk(lodName));
     if (lod != main) {
-        lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
+        lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6, 0);
     }
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
-    mainName = std::string(mainName, 0, mainName.find('.'));
+    mainName = std::string(mainName, 0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
     int root = FindJointIndex_unk(GetRes_unk(), hash);
     for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
@@ -2003,7 +1997,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
                 break;
             }
         }
-        if (lod->m10[i] == -1 && lodName.compare(joint->m10) == 0) {
+        if (lod->m10[i] == -1 && lodName == (const char*)joint->m10) {
             lod->m10[i] = root;
         }
         if (lod->m10[i] == -1) {
@@ -2052,15 +2046,15 @@ void Model::fn_800937E8(unsigned int hash, int show) {
     }
 }
 
-// NONMATCHING: 96.6% - the inlined node search reloads the joint array (the original reuses it)
+// NONMATCHING: 97.5% - the inlined node search reloads the joint array (the original reuses it)
 void Model::fn_8009385C(unsigned int hash, bool show, int children, int siblings) {
     fn_80093A1C(fn_800928B0(hash, 0), show, children, siblings);
 }
 
-// NONMATCHING: 95.8% - same as fn_8009385C (the recursion is inlined twice, as in the original)
+// NONMATCHING: 96.8% - same as fn_8009385C (the recursion is inlined twice, as in the original)
 void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
     while (node >= 0) {
-        ModelJoint_unk* joint = ((Res_unk*)mLods[0].m08)->m48[node];
+        ModelJoint_unk* joint = GetRes_unk()->m48[node];
         fn_800937E8(joint->m14, show);
         if (children && joint->m20 >= 0) {
             fn_80093A1C(joint->m20, show, 1, 1);
@@ -2701,8 +2695,8 @@ int Model::fn_80097E80(int advance) {
         const int* remap;
         float speed = lbl_8087EFA8->m3A4;
         float dt = m350 * speed;
-        res = (Res_unk*)mLods[m50].m08;
-        remap = mLods[m50].m10.GetData_unk();
+        res = (Res_unk*)mLods[mMtx.m48].m08;
+        remap = mLods[mMtx.m48].m10.GetData_unk();
         MotionPose_unk* pose = &sNodePoses[0x300];
         int i;
         for (i = 0; i < m34C; i++) {
@@ -2985,8 +2979,8 @@ void Model::fn_80098DD8(int advance) {
     if (t->m04 == 0 && t->m24 == 0) {
         return;
     }
-    res = (Res_unk*)mLods[m50].m08;
-    remap = RemapOf_unk(mLods[m50]);
+    res = (Res_unk*)mLods[mMtx.m48].m08;
+    remap = RemapOf_unk(mLods[mMtx.m48]);
     motion = (t->m04 != 0) ? t->m04 : t->m24;
     float speed = lbl_8087EFA8->m3A4;
     float dt = m350 * speed;
@@ -3011,7 +3005,7 @@ void Model::fn_80098DD8(int advance) {
     if (fading) {
         t->m04 = t->m24;
     }
-    int node = FindNode_unk(this, fn_800DC6B4("spine"), m50);
+    int node = FindNode_unk(this, fn_800DC6B4("spine"), mMtx.m48);
     fn_80098C90(node, 0, Abs_unk(t->m10 - 1.0f) < 1.1920929e-7f, res, t, remap);
     if (fading) {
         t->m04 = 0;
@@ -3051,8 +3045,8 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
 namespace atn {
 void Model::fn_800991D0(int advance) {
     const int* remap;
-    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[m50].m08;
-    remap = mLods[m50].m10.mData;
+    ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[mMtx.m48].m08;
+    remap = mLods[mMtx.m48].m10.mData;
     MotionPose_unk pose;
     MotionPose_unk prev;
     float speed = lbl_8087EFA8->m3A4;

@@ -176,7 +176,7 @@ int D2AMpMenu::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.6% - copy of the ranking rows (RefreshRanking_unk): the original keeps the row base and the
+// NONMATCHING: 98.6% (logica comparada con audit/emupath.py 2026-12-23) - copy of the ranking rows (RefreshRanking_unk): the original keeps the row base and the
 // offset in two registers (one more saved register)
 // inferred: changes the state of the menu: saves the cursor of the old state and opens the windows of the new one
 void D2AMpMenu::fn_804AF520(int state) {
@@ -428,7 +428,7 @@ void D2AMpMenu::vf1C() {}
 void D2AMpMenu::vf20() {}
 
 // inferred: closes the windows of the previous state
-// NONMATCHING: 99.95% - case 5: the name gets r31 (r29 in the original, as if `this` were still live)
+// NONMATCHING: 99.95% (logica comparada con audit/emupath.py 2026-12-23) - case 5: the name gets r31 (r29 in the original, as if `this` were still live)
 void D2AMpMenu::fn_804B0A78() {
     switch (mC0) {
     case 3:
@@ -805,7 +805,7 @@ inline void D2AMpMenu::RefreshRanking_unk() {
     mDC = 1;
 }
 
-// NONMATCHING: 98.6% - in the copy of the rows (RefreshRanking_unk) the original keeps the row base and the
+// NONMATCHING: 98.6% (logica comparada con audit/emupath.py 2026-12-23) - in the copy of the rows (RefreshRanking_unk) the original keeps the row base and the
 // offset in two registers (one more saved register: r22-r31)
 // inferred: input of the ranking (state 18)
 void D2AMpMenu::fn_804B1E48() {

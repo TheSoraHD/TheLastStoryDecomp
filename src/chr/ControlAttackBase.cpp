@@ -50,22 +50,6 @@ static const AttackLevel_unk sAttackLevel[6] = {
     {0.0f, 1.0f}, {0.0f, 1.1f}, {0.0f, 1.2f}, {0.0f, 1.3f}, {0.0f, 1.4f}, {0.0f, 1.5f},
 };
 
-// inferred: automatic attack setting of the player (name invented)
-static inline bool IsAutoAttack_unk(CharaTask* chara) {
-    bool on = false;
-    if (chara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
-        on = true;
-    }
-    if (chara->m50 == 0xAAE76 || chara->m50 == 0xAAE77) {
-        on = false;
-    }
-    bool result = false;
-    if (on && chara->m64C == 0) {
-        result = true;
-    }
-    return result;
-}
-
 // inferred: manual attack setting (name invented)
 static inline bool IsManualAttack_unk() {
     return SetConfig::sInstance->mControl.mAttackType == 0;
@@ -87,6 +71,14 @@ static inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
     m.SetRotationY_unk(rot.y);
     PSMTXMultVec(m.m, &v, &v);
     return v;
+}
+
+// inferred: front direction for a rotation around y, set in place (name invented)
+static inline void SetFrontV_unk(atn::Vector3& v, const atn::Vector3& rot) {
+    v.Set_unk(0.0f, 0.0f, 1.0f);
+    atn::Matrix3x4 m;
+    m.SetRotationY_unk(rot.y);
+    PSMTXMultVec(m.m, &v, &v);
 }
 
 // inferred: range test (name invented)
@@ -260,7 +252,8 @@ enum {
     kAttackKind20_unk = 20,
 };
 
-// NONMATCHING: 99.7% - stack slot of the front vector of the mFlag31 branch.
+// NONMATCHING: 99.9% - only the register of the constant of m94 / 100 (r3; ours r0, as in ControlAttackNext):
+// the optimizer keeps the loaded m94 in a variable; it does not when parts of the function are removed
 ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : ControlAttackBase(chara, dir) {
     chara->m560 = 4;
     Motion_unk* motion = &mChara->mMotion;
@@ -269,30 +262,41 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     motion->mTracks[0].m0C = vf60();
     Chara_unk* self = mChara;
     int id = self->m484[19];
+    atn::Vector3 rot;
+    atn::Vector3 front;
     if (self->mFlag31) {
         id = self->m484[24];
-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
+        atn::Vector3 v(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 m;
         m.SetRotationY_unk(self->mRot.y);
-        PSMTXMultVec(m.m, &front, &front);
-        mDir = front;
+        PSMTXMultVec(m.m, &v, &v);
+        mDir = v;
     } else {
-        atn::Vector3 rot = self->mRot;
-        atn::Vector3 front = GetFront_unk(self->mRot);
+        rot = self->mRot;
+        SetFrontV_unk(front, self->mRot);
         float dot = PSVECDotProduct(&dir, &front);
         float front35 = cos(atn::DegToRad_unk(35.0f));
         float back70 = cos(atn::DegToRad_unk(70.0f));
         if (motion->fn_80097D40(0x158) != 0) {
             if (dot > front35) {
                 int kind = rand() % 2 == 0 ? kAttackKind19_unk : kAttackKind20_unk;
-                if (IsAutoAttack_unk(mChara)) {
+                Chara_unk* player = mChara;
+                bool on = false;
+                if (player->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
+                    on = true;
+                }
+                if (player->m50 == 0xAAE76 || player->m50 == 0xAAE77) {
+                    on = false;
+                }
+                if (UseAuto_unk(on, player)) {
                     id = 0x162;
                 } else {
-                    id = mChara->m484[kind];
+                    id = player->m484[kind];
                 }
             } else if (dot < -back70) {
                 atn::Vector3 r = dir.ToRotation_unk();
-                float angle = atn::WrapAngle_unk(r.y - rot.y);
+                float y = r.y;
+                float angle = atn::WrapAngle_unk(y - rot.y);
                 if (angle > 0.0f) {
                     id = 0x15A;
                 } else {
@@ -300,7 +304,8 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
                 }
             } else {
                 atn::Vector3 r = dir.ToRotation_unk();
-                float angle = atn::WrapAngle_unk(r.y - rot.y);
+                float y = r.y;
+                float angle = atn::WrapAngle_unk(y - rot.y);
                 if (angle > 0.0f) {
                     id = 0x158;
                 } else {
@@ -336,20 +341,26 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     }
 }
 
-// NONMATCHING: 95.5% - the original keeps &chara->mPos (not chara) across rand() and loads 6.0f first; the
-// motion id is read through the accessor fn_80139F2C (compared one by one, no range test)
+// inferred: position of a character, as an address (name invented; the original keeps &mPos, not the
+// character, across rand())
+static inline const atn::Vector3* PosPtr_unk(const Chara_unk* chara) { return &chara->mPos; }
+
 int ControlAttack::vf0C() {
     Chara_unk* chara = mChara;
     if (chara->m674 < 0) {
         return 1;
     }
-    Motion_unk* motion = &chara->mMotion;
-    if (chara->mMotion.mTracks[0].m08 < 6.0f && 6.0f <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
-        fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
+    Motion_unk* const& motion = &chara->mMotion;
+    float hitFrame = 6.0f;
+    float f = chara->mMotion.mTracks[0].m08;
+    float s = chara->mMotion.mTracks[0].m0C;
+    if (f < hitFrame && hitFrame <= f + s) {
+        const atn::Vector3* pos = PosPtr_unk(chara);
+        fn_800C344C(sSwingSe[rand() % 3], pos, 0, -1, 1.0f);
     }
     float speed = 0.0f;
     if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
-        (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
+        (motion->fn_80139F2C(0) == 0x162 || motion->fn_80139F2C(0) == 0x163)) {
         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
             speed = 1.0f;
         } else {
@@ -360,7 +371,7 @@ int ControlAttack::vf0C() {
         }
     }
     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
-        (motion->fn_80139F2C(0) == 0x157 || motion->fn_80139F2C(0) == 0x156)) {
+        (motion->fn_80139F2C(0) == 0x156 || motion->fn_80139F2C(0) == 0x157)) {
         if (motion->mTracks[0].m08 < 72.0f) {
             if (motion->mTracks[0].m08 > 50.0f) {
                 speed = 1.0f;
@@ -471,19 +482,22 @@ ControlAttackNext::ControlAttackNext(Chara_unk* chara, const atn::Vector3& dir) 
     }
 }
 
-// NONMATCHING: 95.5% - as ControlAttack::vf0C.
 int ControlAttackNext::vf0C() {
     Chara_unk* chara = mChara;
     if (chara->m674 < 0) {
         return 1;
     }
-    Motion_unk* motion = &chara->mMotion;
-    if (chara->mMotion.mTracks[0].m08 < 6.0f && 6.0f <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
-        fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
+    Motion_unk* const& motion = &chara->mMotion;
+    float hitFrame = 6.0f;
+    float f = chara->mMotion.mTracks[0].m08;
+    float s = chara->mMotion.mTracks[0].m0C;
+    if (f < hitFrame && hitFrame <= f + s) {
+        const atn::Vector3* pos = PosPtr_unk(chara);
+        fn_800C344C(sSwingSe[rand() % 3], pos, 0, -1, 1.0f);
     }
     float speed = 0.0f;
     if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
-        (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
+        (motion->fn_80139F2C(0) == 0x162 || motion->fn_80139F2C(0) == 0x163)) {
         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
             speed = 1.0f;
         } else {
@@ -494,7 +508,7 @@ int ControlAttackNext::vf0C() {
         }
     }
     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
-        (motion->fn_80139F2C(0) == 0x157 || motion->fn_80139F2C(0) == 0x156)) {
+        (motion->fn_80139F2C(0) == 0x156 || motion->fn_80139F2C(0) == 0x157)) {
         if (motion->mTracks[0].m08 < 72.0f) {
             if (motion->mTracks[0].m08 > 50.0f) {
                 speed = 1.0f;
@@ -837,19 +851,21 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
 }
 
 // inferred: sound of the hit of a shot (name invented)
+static inline Motion_unk* MotionOf_unk(CharaTask* c) { return &c->mMotion; }
 static inline const char* GetShotSe_unk(BulletShot_unk shot) {
     return fn_800EFF04(shot.m0C->mB0);
 }
 
-// NONMATCHING: 98.4% - stack layout of the shot copies (BulletShot_unk copied member by member).
+static inline CharaTask* TargetOf_unk(HomingBullet* b) { return b->m88; }
+// NONMATCHING: 99.5% - volatile registers of the words of the shot copy (BulletShot_unk member by member).
 int ControlHitBackBullet::vf0C() {
-    Motion_unk* motion = &mChara->mMotion;
+    Motion_unk* motion = MotionOf_unk(mChara);
     int result = 0;
     if (vf24() != 0) {
         atn::Vector3 front = GetFront_unk(mChara->mRot);
         for (unsigned int i = 0; i < mBullets.mSize; i++) {
+            CharaTask* target = TargetOf_unk(mBullets.mData[i]);
             HomingBullet* bullet = mBullets.mData[i];
-            CharaTask* target = bullet->m88;
             atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
             atn::Vector3 dir = center - bullet->m08;
             PSVECNormalize(&dir, &dir);
@@ -905,52 +921,60 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     }
 }
 
-// NONMATCHING: 95.6% - stack layout of the saved state (position, rotation, velocity).
+// inferred: position of a character set through one level of inline (name invented)
+static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
+
+// inferred: opposite direction (name invented)
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) { return atn::Vector3(-v.x, -v.y, -v.z); }
+
+// NONMATCHING: 99.97% - the two copies of the rotation swap their stack slots: the original works on the first
+// one and never reads the second (docs/causas4-20261222-parches/chr_ControlAttackBase-ControlSwapAttack_vf0C.patch)
 int ControlSwapAttack::vf0C() {
-    mTime = mTime + lbl_8087EFA8->m3A4;
-    Motion_unk* motion = &mChara->mMotion;
-    float speed = mTime < 20.0f ? 1.0f : 0.0f;
+    float one = 1.0f;
+    float dt = lbl_8087EFA8->m3A4;
+    mTime += dt;
+    Motion_unk* motion = mChara->GetModel_unk();
+    float speed = mTime < 20.0f ? one : 0.0f;
     atn::Vector3 rot = mDir.ToRotation_unk();
     if (mTime >= 23.0f && motion->mTracks[0].m00 != 0x1D2) {
         motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 1, 1, 0.05f);
         motion->mTracks[0].m08 = 14.0f;
     }
     float frame = motion->mTracks[0].m08;
-    if (frame >= motion->fn_80097D7C(0) - 1.0f) {
-        return 1;
+    if (!(frame >= motion->fn_80097D7C(0) - 1.0f)) {
+        Chara_unk* chara = mChara;
+        atn::Vector3 pos = chara->mPos;
+        atn::Vector3 oldRot = chara->mRot;
+        atn::Vector3 vel = chara->m574;
+        atn::Vector3 crot = oldRot;
+        if (mTime <= 19.0f) {
+            pos.y += 0.47368422f;
+            vel.y = 0.0f;
+        } else {
+            crot = rot;
+        }
+        atn::Vector3 d = mTarget->mPos - mStartPos;
+        d.y = 0.0f;
+        if (mTime < 15.0f) {
+            float rate = 0.06666667f;
+            SetPos_unk(mChara, pos + d * rate);
+        } else {
+            SetPos_unk(mChara, pos);
+            mChara->mRot = crot;
+            mChara->m574 = vel;
+            mChara->fn_8013CB68(rot, 1, one, speed * mChara->m568);
+        }
+        if (mTime > 15.0f) {
+            crot = mStartRot;
+            float angle = atn::WrapAngle_unk(Neg_unk(mDir).ToRotation_unk().y - mStartRot.y);
+            crot.y += angle * MIN(1.0f, (mTime - 15.0f) / 15.0f);
+            mChara->mRot = crot;
+        } else {
+            mStartRot = mChara->mRot;
+        }
+        return 0;
     }
-    Chara_unk* chara = mChara;
-    atn::Vector3 pos = chara->mPos;
-    atn::Vector3 crot = chara->mRot;
-    atn::Vector3 vel = chara->m574;
-    atn::Vector3 rot2 = crot;
-    if (mTime <= 19.0f) {
-        vel.y = 0.0f;
-        pos.y += 0.47368422f;
-    } else {
-        crot = rot;
-    }
-    atn::Vector3 d(mTarget->mPos.x - mStartPos.x, 0.0f, mTarget->mPos.z - mStartPos.z);
-    if (mTime < 15.0f) {
-        atn::Vector3 step = d * 0.06666667f;
-        mChara->mPos = pos + step;
-    } else {
-        mChara->mPos = pos;
-        mChara->mRot = crot;
-        mChara->m574 = vel;
-        mChara->fn_8013CB68(rot, 1, 1.0f, speed * mChara->m568);
-    }
-    if (mTime > 15.0f) {
-        crot = mStartRot;
-        atn::Vector3 back(-mDir.x, -mDir.y, -mDir.z);
-        atn::Vector3 r = back.ToRotation_unk();
-        float angle = atn::WrapAngle_unk(r.y - mStartRot.y);
-        crot.y += angle * MIN(1.0f, (mTime - 15.0f) / 15.0f);
-        mChara->mRot = crot;
-    } else {
-        mStartRot = mChara->mRot;
-    }
-    return 0;
+    return 1;
 }
 
 void ControlSwapAttack::vf1C() {}

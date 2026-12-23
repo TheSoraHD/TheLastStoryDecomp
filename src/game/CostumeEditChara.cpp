@@ -160,8 +160,8 @@ void CostumeEditChara::vf10() {
         __MtxCopy(chara->mMotion.mMtx.m, mMtx.m);
         chara->mMotion.m54 = __MaxScaleT_unk(mMtx);
         atn::Model* motion = &mChara->mMotion;
-        motion->m20C_15_8 = motion->m50;
-        motion->m50 = 0;
+        motion->m20C_15_8 = motion->mMtx.m48;
+        motion->mMtx.m48 = 0;
         mChara->mMotion.fn_80097E80(1);
         mChara->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
         mChara->fn_80148B38(PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mMtx.GetTrans_unk())));
@@ -219,7 +219,7 @@ void CostumeEditChara::vf14() {
             color.m04 = 1.0f;
             color.m08 = 1.0f;
             color.m0C = 1.0f;
-            mChara->mMotion.m40 = color;
+            mChara->mMotion.mMtx.m38 = color;
             mChara->mMotion.fn_8008CD60();
             chr::CharaEquip_unk** equips = mChara->m680;
             for (unsigned int i = 0; i < 8; i++) {

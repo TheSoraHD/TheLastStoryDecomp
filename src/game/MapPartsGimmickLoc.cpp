@@ -199,7 +199,7 @@ static inline float RandRange_unk(float min, float max) {
 }
 
 
-// NONMATCHING: 99.93% - in mode 2 the address of the matrix of the last UpdateRecordMatrix_unk is hoisted first
+// NONMATCHING: 99.93% (logica comparada con audit/emupath.py 2026-12-23) - in mode 2 the address of the matrix of the last UpdateRecordMatrix_unk is hoisted first
 // (tried the matrix by reference, one more inline level, the concatenation in an inline)
 // inferred: effects of the records: mode 0 records are started once (with the effect colour and a random
 // scale), mode 1 records are restarted every m8C (+- m90) frames; then the swinging parts are updated

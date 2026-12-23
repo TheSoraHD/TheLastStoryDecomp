@@ -338,7 +338,7 @@ static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
     return menu->fn_801CF334()->mChara;
 }
 
-// NONMATCHING: 99.5% - register coloring (pad, palette id and loop index)
+// NONMATCHING: 99.46% (logica revisada 2026-12-23) - register coloring (pad, palette id and loop index)
 void CosEditProtector::fn_801D6188() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
@@ -425,7 +425,7 @@ inline void CosEditProtector::ToggleOption_unk(int slot, int index) {
     }
 }
 
-// NONMATCHING: 99.1% - register coloring of the inlined ToggleOption_unk
+// NONMATCHING: 99.12% (logica revisada 2026-12-23) - register coloring of the inlined ToggleOption_unk
 void CosEditProtector::fn_801D6560() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
@@ -527,7 +527,7 @@ int CosEditProtector::fn_801D6A88() {
     return 0;
 }
 
-// NONMATCHING: 98.5% - register coloring of the list data pointer and the level pointer
+// NONMATCHING: 98.55% (logica revisada 2026-12-23) - register coloring of the list data pointer and the level pointer
 void CosEditProtector::fn_801D6AB0() {
     int slots[4] = {0, 2, 3, 1};
     CosEditPart_unk* data = mPartLists[0].mData; // inferred: kept in a register in the original
@@ -563,7 +563,7 @@ void CosEditProtector::fn_801D6AB0() {
     }
 }
 
-// NONMATCHING: 91.0% - one more saved register: the address of the UV argument copy is hoisted
+// NONMATCHING: 92.13% (logica revisada 2026-12-23) - one more saved register: the address of the UV argument copy is hoisted
 // out of the loop and `list` does not share its register with the item offset
 void CosEditProtector::fn_801D6C1C(int cursor) {
     atn::FixedArray_unk<CosEditPart_unk, 128>* list = &mPartLists[0];

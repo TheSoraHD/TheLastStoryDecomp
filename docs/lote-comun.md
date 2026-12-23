@@ -1,4 +1,4 @@
-# Reglas comunes de los agentes (lote causas2-20261217)
+# Reglas comunes de los agentes (lote causas4-20261222)
 
 Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no preguntes, decide y apuntalo. Notas en espanol (ASCII en el codigo). **Objetivo: bytes de codigo al 100 %.** Subir el fuzzy sin cerrar no cuenta.
 
@@ -10,7 +10,7 @@ Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no pre
 - Tokens: nunca ficheros enteros grandes; `fasm.py` por tramos, `odiff2.py | head -30`, `precommit.sh | tail -8`. Comandos largos en primer plano, `timeout 590`.
 
 ## Metodo
-**Elegir.** El orden del `.tsv` (columnas en la cabecera; `mw` es el cambio que pide mwregs): grupo 0 (nuevas, est 0-10), grupo 1 solo con idea nueva, grupo 2 (nuevas, est 11-40). Las de `fam` > 1, antes. Del grupo 3, solo funciones de 4 KB o mas en las que el asm muestre un bloque mal escrito. Mira los parches de tus unidades en `docs/causas-20261216-parches/` y `docs/causas-20261217-parches/`.
+**Elegir.** El orden del `.tsv` (columnas en la cabecera; `mw` es el cambio que pide mwregs): grupo 0 (nuevas, est 0-10), grupo 2 (nuevas, est 11-40) y grupo 1 (ya vistas) solo con idea nueva o con parche PISTA o parcial. Las de `fam` > 1, antes. El grupo 3 no esta en las listas.
 
 **Antes de cada una:** `grep` de la direccion y del nombre en `docs/` y su `NONMATCHING`. Lo probado no se repite sin una idea nueva.
 
@@ -29,7 +29,7 @@ Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no pre
 **push_back (V):** elemento con ctor/dtor -> `include/std/vector_object_unk.h` (y `vector_string_push_unk.h`, `vector_wstring_push_unk.h`). POD: no se insiste. `include/std/vector.h` no se toca.
 
 ## Formas raras (regla 2)
-Si una funcion CIERRA al 100 % solo con una forma que la regla 2 no admite (local muerto, inline que devuelve su argumento, sentencia sin efecto) y la logica es identica: NO la commitees en el fuente. Guarda el parche minimo en `docs/causas2-20261217-parches/<unidad con _>-<funcion>.patch` y apuntala en tus notas en una tabla (unidad, funcion, bytes, forma, por que no es natural, formas naturales probadas). 10 min extra como mucho. Nunca `asm`, `#pragma`, `volatile` ni tipos que cambien el resultado.
+Si una funcion CIERRA al 100 % solo con una forma que la regla 2 no admite (local muerto, inline que devuelve su argumento, sentencia sin efecto) y la logica es identica: NO la commitees en el fuente. Guarda el parche minimo en `docs/causas4-20261222-parches/<unidad con _>-<funcion>.patch` y apuntala en tus notas en una tabla (unidad, funcion, bytes, forma, por que no es natural, formas naturales probadas). 10 min extra como mucho. Nunca `asm`, `#pragma`, `volatile` ni tipos que cambien el resultado.
 
 ## Commits
 - **Commit en cuanto cierre algo** (lo que no este en un commit se puede perder): `tools/decomp/precommit.sh --pd <unidades> | tail -8` hasta `PRECOMMIT OK`; luego `lbl_8087D6E8`/`lbl_8087D6EC` y `sInstance` (0x8087EE78) como estaban en `symbols.txt` si cambiaron. Mensaje `Match Clase::metodo (0x<dir>)`.
@@ -40,9 +40,46 @@ Si una funcion CIERRA al 100 % solo con una forma que la regla 2 no admite (loca
 - No toques unidades de otras colas.
 
 ## Notas y final
-- `docs/causas2-20261217-qX.md`: hora de inicio; por funcion, `est`/`raw` antes -> despues, forma, o motivo del descarte en una linea, con la direccion ENTERA; formas raras; **Para el port**; formas nuevas (una linea cada una, sintoma -> forma); decisiones.
-- Tope: **2 h** desde tu inicio (`date`). Corte a 1 h: si no has cerrado nada, pasa a otro grupo de tu lista. No termines antes si quedan funciones de los grupos 0 y 2 sin mirar.
+- `docs/causas4-20261222-qX.md`: hora de inicio; por funcion, `est`/`raw` antes -> despues, forma, o motivo del descarte en una linea, con la direccion ENTERA; formas raras; **Para el port**; formas nuevas (una linea cada una, sintoma -> forma); decisiones.
+- Tope: el de tu prompt (`date`). Corte a 1 h: si no has cerrado nada, pasa a otro grupo de tu lista. No termines antes si quedan funciones sin mirar de los grupos 0 y 2 (o, en una cola V, de tu lista).
 - Al acabar: todo en commits, `git status` limpio, y escribe `/home/claude/agentes/fin-X` (funciones y bytes cerrados en una linea). Responde solo con un resumen de 10 lineas como mucho, con las formas nuevas.
 
-## Barrido de fondo
-`/home/claude/scratch/sw_a/*.diff` y `/home/claude/scratch/sw_b/*.diff` (nombre `<unidad con _>.diff`): mutaciones que ya bajan `raw` en tus unidades, encontradas por formsweep (bajas en `sw_b/log.txt`). Son pistas, o cierres si el log dice CERRADA. Miralas antes de empezar cada unidad (los `zp_unk`/`__typeof__` hay que escribirlos con el tipo real).
+- Cada 30 min: `git diff > /home/claude/scratch-X/wip.patch` (hay un limite de uso que puede cortarte sin aviso).
+- Si te reanudan tras un corte, sigue con la MISMA cola hasta la hora tope nueva que te den.
+
+## Anadidos de causas4
+- `docs/causas2-20261217-q*.md` y `docs/causas3-20261218-q*.md`: todo lo que diga «descartada» o «igual o peor» no se repite sin una idea nueva.
+- `std/string.h`, `std/string_members.h` y `std/vector.h` no se tocan (solo X2 y K1 pueden proponerlo, midiendo el arbol entero).
+- GameEventScript: la tabla de saltos 0x8078A788 se corrige a mano en `symbols.txt` tras `refmap2.py`. Si `refmap2.py` empareja mal las etiquetas, `tools/decomp/posmap.py <unidad>`.
+- Excepcion aprobada (D4, 2026-12-22): una funcion muerta (sin llamadas, que quita el enlazador) con las cadenas que el pool del ORIGINAL demuestra que estaban ahi SI se commitea, si la funcion cierra al 100 % con ella; con `// inferred:` y apuntada en tus notas (cadena, desplazamiento en el pool).
+- Formas raras: sin commitear, en parche. No fuerces formas para llegar a una cifra.
+- Las cabeceras compartidas las toca un agente a la vez: si necesitas una, apunta cual y por que en tus notas.
+
+## Metodo de logica (colas V, y cualquier error que encuentres)
+Objetivo: que la funcion HAGA lo mismo que el original, aunque no suba el porcentaje. Cuenta cada error real arreglado y cada funcion revisada entera.
+1. Pasa primero los escaneres de `tools/decomp/audit/` a la unidad: `brdiff masks i2f consts callseq fnaddr storecmp jtcmp vcalls signscan onlystores args` y `argorder` (cuando exista en tu copia). Falsos positivos ya vistos: `docs/auditoria-20261212.md`.
+2. Lee el asm original ENTERO, por tramos con `fasm.py`, frente al fuente. Comprueba por este orden: llamadas y orden de sus argumentos; constantes y signos; condiciones y sentido de los saltos; tablas de `switch` y `break`; mascaras y bits; que se escribe, donde y en que rama.
+3. Orden: primero lo que mueve cosas (camara, posicion, angulos, colision, dano), por bytes; despues el resto.
+4. **Un error solo es real si el asm lo demuestra.** En las notas: direccion y las dos o tres instrucciones que lo prueban. «Parece raro» va a una lista aparte, sin tocar el fuente.
+5. Arreglalo si nada baja. Si baja algun porcentaje, pasa antes `precommit.sh --pd` (a veces es solo la numeracion `@N`); si sigue bajando, parche en `docs/causas4-20261222-parches/` y a «Decisiones pendientes» de tus notas.
+6. Busca el mismo error en las gemelas y hermanas (tambien en las que estan al 100 % por otra via).
+7. Si al arreglarla queda cerca de cerrar, 20 min con el metodo de cierre.
+8. Actualiza el porcentaje de su `NONMATCHING` si esta desfasado y anade `logica revisada 2026-12-23`. Solo si la has leido ENTERA.
+Tope por funcion: 20 min hasta 1 KB, 45 min hasta 4 KB, 75 min de ahi en adelante. Notas en tabla: funcion, direccion, bytes, %, revisada entera o hasta donde, errores. Lo que no de tiempo, listado al final. Se honesto: una funcion no leida entera se apunta como no revisada.
+Un commit por error de logica (o por funcion), con mensaje `Logica Clase::metodo (0x<dir>): <que hacia mal>`.
+
+## Colas V: que significa «revisada» (manda sobre lo anterior)
+- `tools/decomp/audit/semev.py` (nuevo, de V1; tambien `argorder.py`) compara stores, llamadas, comparaciones y destinos de salto por valor. Usalo PRIMERO en cada funcion (y con `SYMEX_WIDE=10`): es lo que mas errores encuentra. Pero no ve lo que cambia dentro de bucles ni lo que queda en `phi`/`clob`.
+- Dos marcas distintas, no las mezcles: `logica comparada con audit/semev.py <fecha>` (solo la herramienta y las diferencias leidas) y `logica revisada <fecha>` (asm leido ENTERO frente al fuente). En las notas, una columna para cada cosa.
+- Lee enteras, como minimo, las que mueven cosas (posicion, angulos, colision, dano) empezando por las mas grandes, con especial atencion a los bucles. Usa todo tu tiempo: no termines mientras queden sin leer y no haya llegado la hora tope.
+- `tools/decomp/audit/rd.py <unidad> <simbolo> [desde hasta]`: asm original compacto con lo nuestro al lado solo donde difiere. Es la forma barata de leer una funcion entera (V1b leyo asi 62 KB).
+
+## Novedades de causas4 (01:15)
+- `std::string::compare(const T*)` es ahora la forma natural de MSL. Donde haya comparaciones de cadenas con ayudantes raros (`strlen` en un local, `CompareName_unk`...), prueba primero `s == nombre`: asi cerro atn/Model fn_80093158.
+- La excepcion provisional `PassInt_unk`/`PassTask_unk` ya no existe.
+- Los operandos de un merge: tras tocar una cabecera, avisa en tus notas de que unidades has re-emparejado.
+- V2 encontro 7 errores, los mas serios en structs montados en la pila y pasados por puntero (una capsula donde la funcion espera una esfera: el radio era la x del jugador). `semev.py` NO los ve: comprueba campo a campo los argumentos por puntero y que la declaracion `extern "C"` tenga el tipo de la definicion. Segmento de dos vectores = `Segment_unk` en un solo local.
+- Formas: un alias de un local (`T*& e = element;`) tiene precedente en main y vale. Una referencia a una constante (`const unsigned int& step = 1;`), no: a parche.
+- `tools/decomp/audit/emu.py <unidad> <simbolo>` ejecuta el original y lo nuestro y compara. Pasalo a cada funcion que toques antes del commit: la forma que cierra tiene que hacer lo mismo, y ha encontrado errores que la lectura no vio.
+- Cola Z cerro 40 KB partiendo de los parches PISTA/parciales de `docs/causas3-20261218-parches/` y de las formas de las demas colas: lo «ya visto» con parche, primero.
+- `audit/semtext.py` (V4a): efectos en el orden del texto, con bucles y structs de la pila. En `emu.py`, las lineas `(weak)` con `rN+off` dentro del struct son errores de verdad.

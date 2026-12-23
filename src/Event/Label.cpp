@@ -17,13 +17,10 @@ void Label::fn_Stripped_unk(std::string& path) {
 }
 
 // inferred: attributes of a label in the event file
-// NONMATCHING (__sinit_\Label_cpp): 93.8% - after the last hash call the original stores the
-// default of "frame" (0x3C) before its hash (0x34) and interleaves the epilogue; tried int/pointer/
-// class/union defaults, a class for the hash, const/static/global table, omitted defaults.
-static ParamDef_unk sParamDefs_unk[] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"id", fn_800DC880("id"), 0, 0},
-    {"frame", fn_800DC880("frame"), 0, 0},
+static const ParamDef_unk sParamDefs_unk[] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"id", fn_800DC880("id"), 0, ParamDefault_unk(0)},
+    {"frame", fn_800DC880("frame"), 0, ParamDefault_unk(0)},
 };
 
 } // namespace Event

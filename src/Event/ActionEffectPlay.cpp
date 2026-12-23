@@ -1,3 +1,4 @@
+#include "atn/Segment_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
@@ -108,7 +109,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
 extern "C" int fn_803CE160(int a, int b, int c);
 
-extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
 extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
@@ -297,6 +298,20 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
 }
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
+// inferred: accessors of the parameters of an action (order of the loads and of the registers)
+static inline float Float_unk(const ActionParam_unk* param) {
+    return param->m04.f;
+}
+static inline int IntL_unk(const ActionParam_unk* param) {
+    int value = param->m04.i;
+    return value;
+}
+static inline int ResultOf_unk(const Action* arg) {
+    return arg->m38;
+}
+static inline atn::SoundObject* ObjectOf_unk(const atn::Bgm* bgm) {
+    return bgm->mSound.mPtr;
+}
 // invented
 static inline int Int_unk(const ActionParam_unk* param) {
     return param->m04.i;
@@ -360,7 +375,6 @@ int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 98.2% - registers of the parameter count and of the label read before the call
 int ActionCheck::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0:
@@ -375,12 +389,13 @@ int ActionCheck::vf0C(Action* arg, int phase) {
     }
     case 3:
     case 4: {
-        int type = arg->GetParam_unk(0)->m04.i;
+        const int& type = arg->GetParam_unk(0)->m04.i;
         if (type == 2 || type == 3) {
-            int flags = arg->m38;
+            int flags = ResultOf_unk(arg);
             if (arg->GetParam_unk(6)->m04.i != 0 && ((flags >> 1) & 1) == 0) {
                 int label = arg->GetParam_unk(5)->m04.i;
-                arg->fn_805381C8()->fn_8054136C(label);
+                EventManager_unk* manager = arg->fn_805381C8();
+                manager->fn_8054136C(label);
                 return 1;
             }
         }
@@ -393,8 +408,7 @@ int ActionCheck::vf0C(Action* arg, int phase) {
     case 6:
         if (arg->GetParam_unk(0)->m04.i == 1) {
             EventManager_unk* manager = arg->fn_805381C8();
-            int id = arg->GetParam_unk(2)->m04.i;
-            if (manager->FindActor_unk(id)->m20 == 6) {
+            if (manager->FindActor_unk(arg->GetParam_unk(2)->m04.i)->m20 == 6) {
                 arg->fn_80538DC4(4);
             }
         }
@@ -418,13 +432,17 @@ union CheckState_unk {
     } s;
 };
 
-// NONMATCHING: 94.05% - equivalent (checked against the whole asm); scheduling of the screen size of the sphere
-// (the original stores 0.0f into d1.z again after the first PSVECMag), of the eye and direction copies and of
-// the copy of the sphere into m4C (through a temporary at 0x8 in the original)
+// inferred: a + (b - a) * t (the value is read again for the sum); name invented
+static inline float Lerp_unk(const float& a, const float& b, float t) {
+    return (b - a) * t + a;
+}
+// NONMATCHING: 99.22% (logica revisada 2026-12-23) - the original clears d1.z again after the second difference (no effect,
+// not written: rule 2) and the registers of that difference (f5/f6); with it written only the order z, y, x of the
+// second difference is left (raw 10, ~30 forms tried)
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    switch (arg->GetParam_unk(0)->m04.i) {
+    switch (IntL_unk(arg->GetParam_unk(0))) {
     case 0:
         manager->fn_8054136C(arg->GetParam_unk(1)->m04.i);
         return 1;
@@ -436,23 +454,26 @@ int ActionCheck::vf08(Action* arg) {
         atn::Vector3 center = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter);
         atn::Vector3 top = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, sphere.mRadius, 0.0f));
         atn::Vector3 bottom = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, -sphere.mRadius, 0.0f));
-        atn::Vector3 d1(center.x - top.x, center.y - top.y, 0.0f);
+        atn::Vector3 d1 = center - top;
+        d1.z = 0.0f;
         float size = PSVECMag(&d1);
         atn::Vector3 d2 = center - bottom;
         if (size > PSVECMag(&d2)) {
             size = PSVECMag(&d2);
         }
-        sphere.mRadius += 0.8f * (50.0f * sphere.mRadius / size - sphere.mRadius);
+        sphere.mRadius = Lerp_unk(sphere.mRadius, 50.0f * sphere.mRadius / size, 0.8f);
         lbl_8087F540->m1EA8 = 0;
         lbl_8087F540->fn_80481800(1);
         lbl_8087F540->m1E94 = sphere;
         atn::RenderManager::instance_->m54964 = 1;
-        atn::Vector3 eye;
-        eye.Assign_unk(lbl_8087F540->mCameras[lbl_8087F540->m1A38].mPos);
-        atn::Vector3 dir = lbl_8087F540->mCameras[lbl_8087F540->m1A38].mTarget - eye;
-        PSVECNormalize(&dir, &dir);
-        dir = dir * 800.0f + eye; // inferred: unused (only the stores are left)
-        if (fn_80051B70(&eye, &sphere.mCenter) == 0 && lbl_8087F540->m2448 == 0) {
+        Segment_unk line; // inferred: view line of the event camera (800 units)
+        line.mStart = lbl_8087F540->GetCamera_unk()->mPos;
+        line.mEnd = lbl_8087F540->GetCamera_unk()->mTarget;
+        line.mEnd -= line.mStart;
+        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd *= 800.0f;
+        line.mEnd += line.mStart;
+        if (fn_80051B70(&line, &sphere) == 0 && lbl_8087F540->m2448 == 0) {
             break;
         }
         lbl_8087F540->m1EA8 = 1;
@@ -464,14 +485,15 @@ int ActionCheck::vf08(Action* arg) {
             still = 0;
             break;
         }
-        unsigned int frames = arg->m38;
+        unsigned int frames = ResultOf_unk(arg);
         if (still != 0) {
             frames++;
             if (frames > 3) {
                 manager->fn_8054136C(arg->GetParam_unk(1)->m04.i);
                 lbl_8087F540->fn_804817D4();
                 lbl_8087F540->fn_80481800(0);
-                lbl_8087F540->m4C = sphere;
+                lbl_8087F540->m4C.mCenter = atn::Vector3(sphere.mCenter);
+                lbl_8087F540->m4C.mRadius = sphere.mRadius;
                 lbl_8087F540->m23B4 = 1;
                 return 1;
             }
@@ -484,7 +506,7 @@ int ActionCheck::vf08(Action* arg) {
     case 2: {
         manager->m98 &= ~0x40000;
         int button = arg->GetParam_unk(1)->m04.i;
-        int mode = arg->GetParam_unk(2)->m04.i;
+        int mode = Int_unk(arg->GetParam_unk(2));
         unsigned int count = arg->GetParam_unk(3)->m04.i;
         unsigned int limit = arg->GetParam_unk(4)->m04.i;
         if (count == 0) {
@@ -746,23 +768,24 @@ inline atn::SoundObject* Keep_unk(atn::SoundRef& sound) {
     return p;
 }
 
-// NONMATCHING: 99.0% - the kept sound object is in r27 in the original (r30 here; tried an inline
-// helper with early returns)
+// NONMATCHING: 99.2% (logica comparada con audit/semev.py 2026-12-23) - registers: the null of the first GetParam_unk copies `handle` (mr r4, r27) in the original,
+// the literals are in r25 and their strlen in r27 (swapped here); the bool of case 2 is set after the load
 int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
+        int is3D, noKeep, loop;
         atn::SoundObject* handle = 0;
         if (lbl_8087F540->mC4 == 0) {
             arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
             AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
-            int is3D = arg->GetParam_unk(1)->m04.i;
+            is3D = arg->GetParam_unk(1)->m04.i;
             atn::Vector3 pos = arg->fn_805384CC(2);
             float volume = arg->GetParam_unk(7)->m04.f;
             float range = arg->GetParam_unk(8)->m04.f;
             float pitch = arg->GetParam_unk(9)->m04.f;
-            int noKeep = arg->GetParam_unk(10)->m04.i;
-            int loop = arg->GetParam_unk(11)->m04.i;
+            noKeep = arg->GetParam_unk(10)->m04.i;
+            loop = arg->GetParam_unk(11)->m04.i;
             if (entry != 0) {
                 if (entry->m08 == "SONG_PLAY") {
                     if (SongManager::sInstance != 0) {
@@ -815,7 +838,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
         break;
     }
     case 2: {
-        bool stop = arg->GetParam_unk(10)->m04.i == 0 && arg->m38 != 0;
+        int noKeep = IntL_unk(arg->GetParam_unk(10));
+        const int& handle = arg->m38;
+        bool stop = noKeep == 0 && handle != 0;
         if (stop) {
             atn::SoundRef sound;
             sound = (atn::SoundObject*)arg->m38;
@@ -826,7 +851,8 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
     }
     case 6: {
         EventManager_unk* manager = arg->fn_805381C8();
-        if (manager->FindActor_unk(arg->GetParam_unk(2)->m04.i)->m20 == 6) {
+        int id = arg->GetParam_unk(2)->m04.i;
+        if (manager->FindActor_unk(id)->m20 == 6) {
             arg->fn_80538DC4(4);
         }
         break;
@@ -847,16 +873,14 @@ int ActionSoundPlay::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.1% - the original keeps arg in r30 and the entry in r31 (tried the id in a local and
-// a switch on the type)
 int ActionEnvSound::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         EventManager_unk* manager = arg->fn_805381C8();
-        int type = arg->GetParam_unk(0)->m04.i;
+        int type = Int_unk(arg->GetParam_unk(0));
         if (type == 0) {
             if (lbl_8087F540->mC4 == 0) {
-                int slot = arg->GetParam_unk(1)->m04.i;
-                AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(2)->m04.i);
+                int slot = IntL_unk(arg->GetParam_unk(1));
+                AudioEntry_unk* entry = FindAudio_unk(manager, Int_unk(arg->GetParam_unk(2)));
                 float volume = arg->GetParam_unk(3)->m04.f;
                 float unused = arg->GetParam_unk(4)->m04.f;
                 float pitch = arg->GetParam_unk(5)->m04.f;
@@ -875,22 +899,22 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
                 }
             }
         } else if (type == 1) {
-            atn::SoundRef* sound = GetSound_unk(manager, arg->GetParam_unk(1)->m04.i);
+            atn::SoundRef* sound = GetSound_unk(manager, Int_unk(arg->GetParam_unk(1)));
             if (sound != 0) {
                 sound->fn_800CB5C8(arg->m1C, 0);
             }
         } else if (type == 2) {
-            int on = arg->GetParam_unk(1)->m04.i;
+            int on = Int_unk(arg->GetParam_unk(1));
             if (lbl_8087F418 != 0) {
                 lbl_8087F418->fn_80360780(on, 4, arg->m18 + arg->m1C);
             }
         } else if (type == 3) {
-            int on = arg->GetParam_unk(1)->m04.i;
+            int on = Int_unk(arg->GetParam_unk(1));
             if (lbl_8087F418 != 0) {
                 lbl_8087F418->fn_803606CC(on, 4, arg->m18 + arg->m1C);
             }
         } else if (type == 4) {
-            int enabled = arg->GetParam_unk(1)->m04.i;
+            int enabled = Int_unk(arg->GetParam_unk(1));
             if (ColliAttrManager::sInstance != 0) {
                 ColliAttrManager::sInstance->mEnabled = enabled;
             }
@@ -899,14 +923,12 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 93.0% - the original loads the volume before the length and the instance test (here, read
-// through a reference to the parameter, it is loaded at the call) and keeps the parameter pointer in r5
 int ActionMusicPlay::vf0C(Action* arg, int phase) {
     if (phase == 5 || phase == 0) {
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(0)->m04.i;
-        const float& volume = arg->GetParam_unk(1)->m04.f;
+        int id = Int_unk(arg->GetParam_unk(0));
+        float volume = Float_unk(arg->GetParam_unk(1));
         int fade = arg->m18 + arg->m1C;
         if (GameBgm::sInstance != 0) {
             if (lbl_8087F540->mC4 != 0) {
@@ -941,8 +963,7 @@ inline bool HasSound_unk(const char* name) {
 
 // inferred: plays the voice of an actor: with lip sync on its character (or on the balloon head when
 // the event shows dialog heads, flag 0x00800000), or without when it has none
-// NONMATCHING: 98.6% - arg in r27 (r28 in the original) and registers; the name is read through
-// CommonData::GetName_unk (the long-string test is then made again by c_str())
+// inferred: the name is read through CommonData::GetName_unk (the long-string test is then made again by c_str())
 int ActionVoicePlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -962,8 +983,8 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
         float volume = arg->GetParam_unk(7)->m04.f;
         float range = arg->GetParam_unk(8)->m04.f;
         float pitch = arg->GetParam_unk(9)->m04.f;
-        int noKeep = arg->GetParam_unk(10)->m04.i;
-        int lipSync = arg->GetParam_unk(11)->m04.i;
+        int noKeep = IntL_unk(arg->GetParam_unk(10));
+        const int& lipSync = Int_unk(arg->GetParam_unk(11));
         if (lbl_8087F498->fn_803EB2A4(entry->GetName_unk().c_str()) == 0) {
             lbl_8087F540->fn_80489A2C();
         }
@@ -1000,7 +1021,9 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
         break;
     }
     case 2: {
-        bool stop = arg->GetParam_unk(10)->m04.i == 0 && arg->m38 != 0;
+        int noKeep = IntL_unk(arg->GetParam_unk(10));
+        const int& handle = arg->m38;
+        bool stop = noKeep == 0 && handle != 0;
         if (stop) {
             atn::SoundRef sound;
             sound = (atn::SoundObject*)arg->m38;
@@ -1065,14 +1088,12 @@ int ActionMultiAudio::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.3% - registers of the id and the entry, the BGM sound is tested through lwzu, and the
-// 1.0f of phase 2 is loaded before the virtual (tried the entry declared first)
 int ActionMoviePlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(0)->m04.i;
-        int loop = arg->GetParam_unk(2)->m04.i;
+        int id = Int_unk(arg->GetParam_unk(0));
+        int loop = Int_unk(arg->GetParam_unk(2));
         float volume = arg->GetParam_unk(3)->m04.f;
         MovieEntry_unk* entry = FindMovie_unk(manager, id);
         atn::VideoTHP* movie = entry != 0 ? entry->m18->m4C : 0;
@@ -1087,7 +1108,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
             GameBgm* bgm = GameBgm::sInstance;
             if (bgm != 0) {
                 int next = bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId;
-                if (next > 0 && bgm->mCur != 0 && bgm->mCur->mSound.mPtr != 0 &&
+                if (next > 0 && bgm->mCur != 0 && ObjectOf_unk(bgm->mCur) != 0 &&
                     bgm->mCur->mSound.fn_800CB4A4() == 0 && fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
@@ -1111,7 +1132,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
     case 2:
         if (arg->m1C > 0) {
             EventManager_unk* manager = arg->fn_805381C8();
-            MovieEntry_unk* entry = FindMovie_unk(manager, arg->GetParam_unk(0)->m04.i);
+            MovieEntry_unk* entry = FindMovie_unk(manager, Int_unk(arg->GetParam_unk(0)));
             if (entry != 0 && entry->m18->m4C != 0) {
                 entry->m18->m4C->vf3C(0.0f, arg->m1C);
             }
@@ -1121,7 +1142,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
     case 4:
     case 5: {
         EventManager_unk* manager = arg->fn_805381C8();
-        MovieEntry_unk* entry = FindMovie_unk(manager, arg->GetParam_unk(0)->m04.i);
+        MovieEntry_unk* entry = FindMovie_unk(manager, Int_unk(arg->GetParam_unk(0)));
         if (entry != 0) {
             atn::VideoTHP* movie = entry->m18->m4C;
             if (movie != 0 && movie->m08 == 4) {
@@ -1434,6 +1455,7 @@ void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     *dst = *(ColorMatrixParam_unk*)arg;
 }
 
+// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - only registers: rate is the first FPR in the original
 int ActionColorMatrix::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     if (manager == 0) {
@@ -1444,18 +1466,18 @@ int ActionColorMatrix::vf08(Action* arg) {
     int end = arg->m14;
     float rate;
     if ((float)start <= frame && frame <= (float)(start + arg->m18)) {
-        float t = frame - (float)start;
-        if (t <= 0.0f) {
+        frame -= (float)start;
+        if (frame <= 0.0f) {
             rate = 0.0f;
         } else {
-            rate = t / (float)arg->m18;
+            rate = frame / (float)arg->m18;
         }
     } else if ((float)(end - arg->m1C) <= frame && frame <= (float)end) {
-        float t = frame - (float)(end - arg->m1C);
-        if (t <= 0.0f) {
+        frame -= (float)(end - arg->m1C);
+        if (frame <= 0.0f) {
             rate = 1.0f;
         } else {
-            rate = 1.0f - t / (float)arg->m1C;
+            rate = 1.0f - frame / (float)arg->m1C;
         }
     } else {
         rate = 1.0f;
@@ -1471,8 +1493,10 @@ int ActionColorMatrix::vf08(Action* arg) {
     int type = arg->GetParam_unk(0)->m04.i;
     if (type == 0) {
         for (int i = 0; i < 4; i++) {
-            dst.mRows[i] = RsVector4_unk(arg->GetParamAt_unk(i * 3 + 1)->m04.f, arg->GetParamAt_unk(i * 3 + 2)->m04.f,
-                                         arg->GetParamAt_unk(i * 3 + 3)->m04.f, 1.0f);
+            float x = arg->GetParamAt_unk(i * 3 + 1)->m04.f;
+            float y = arg->GetParamAt_unk(i * 3 + 2)->m04.f;
+            float z = arg->GetParamAt_unk(i * 3 + 3)->m04.f;
+            dst.mRows[i] = RsVector4_unk(x, y, z, 1.0f);
         }
     } else if (type == 1) {
         lbl_8087F540->fn_80484088(&src, rate);
@@ -1616,11 +1640,10 @@ inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
 
 // inferred: shows the balloon of an actor (slot of the section); the big balloon when the third
 // parameter is set
-// NONMATCHING: 96.3% - arg and owner swapped (r31/r30 in the original) and the volatile registers of
-// the parameters; tried ~13 forms (slot local, early return, switch, frames local, bool flag)
+// NONMATCHING: 98.9% (logica comparada con audit/semev.py 2026-12-23) - registers of the parameter count, id and big (r11, r8 and r9)
 int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
     if (phase == 0) {
-        Section* owner = arg->fn_805381A0();
+        Section* const& owner = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Dialog* dialog = manager->m280;
         if (dialog != 0) {

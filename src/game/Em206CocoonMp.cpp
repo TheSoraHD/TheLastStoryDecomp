@@ -829,7 +829,14 @@ void Em206CocoonMp::fn_802BD480() {
     }
 }
 
-// NONMATCHING: 98.56% - float registers of the three colors off by one
+// inferred: the four components of a color by value (the original computes the products first; name invented)
+static inline void SetColor_unk(Color4f_unk& c, float r, float g, float b, float a) {
+    c.r = r;
+    c.g = g;
+    c.b = b;
+    c.a = a;
+}
+
 // inferred: pulses the colors of the materials (faster in states 6/7), fades them during the attacks 8/9
 // and makes them red in the last stand
 void Em206CocoonMp::fn_802BDA04() {
@@ -914,19 +921,9 @@ void Em206CocoonMp::fn_802BDA04() {
     c3.a = 1.0f;
     if (m1908 != 0) {
         m190C = MAX(m190C - 0.01f, 0.2f);
-        float d = m190C;
-        c1.r = body;
-        c1.g = body * d;
-        c1.b = body * d;
-        c1.a = 1.0f;
-        c2.r = arm;
-        c2.g = arm * d;
-        c2.b = arm * d;
-        c2.a = 1.0f;
-        c3.r = leg;
-        c3.g = leg * d;
-        c3.b = leg * d;
-        c3.a = 1.0f;
+        SetColor_unk(c1, body, body * m190C, body * m190C, 1.0f);
+        SetColor_unk(c2, arm, arm * m190C, arm * m190C, 1.0f);
+        SetColor_unk(c3, leg, leg * m190C, leg * m190C, 1.0f);
     }
     Color4f_unk white;
     white.r = 1.0f;
@@ -1283,7 +1280,14 @@ void Em206CocoonMp::fn_802BF5C0() {
     }
 }
 
-// NONMATCHING: 99.53% - r3/r4 crossing of the copy of the route point into m1514 (known blocker)
+// inferred: scene of the game task, and copy of the position of a place (names invented)
+static inline GameScene* CocoonScene_unk() {
+    return lbl_8087F430->m10D8;
+}
+static inline void SetPlacePos_unk(atn::Vector3* const& dst, const atn::Vector3& src) {
+    *dst = src;
+}
+
 // inferred: state 15 (lands): after 1200 frames of ice mode jumps to the route point 500 (state 16),
 // otherwise rolls again
 void Em206CocoonMp::fn_802C0058() {
@@ -1298,7 +1302,7 @@ void Em206CocoonMp::fn_802C0058() {
             mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             m1508 = mPos;
-            m1514 = lbl_8087F430->m10D8->FindPlace_unk(500)->mPos;
+            SetPlacePos_unk(&m1514, CocoonScene_unk()->FindPlace_unk(500)->mPos);
             return;
         }
         StartRoll_unk();

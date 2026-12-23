@@ -151,7 +151,7 @@ ShaderManager_unk::ShaderManager_unk() {
     CreateLODs_unk();
 }
 
-// NONMATCHING: 98.4% - the counter of LoadShaders_unk is colored r21 (r16 in the original, the registers
+// NONMATCHING: 98.4% (logica comparada con audit/emupath.py 2026-12-23) - the counter of LoadShaders_unk is colored r21 (r16 in the original, the registers
 // between shift by one) and the swap of the reallocation of std::vector reloads the size that the
 // original knows is 0 (include/std/vector.h). Tried: int counter, pointer walk, path inlined, unsigned j,
 // model file read before the push_back.

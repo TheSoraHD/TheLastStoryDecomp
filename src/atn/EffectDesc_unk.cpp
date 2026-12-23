@@ -272,7 +272,7 @@ inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
     lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(tex0));
 }
 
-// NONMATCHING: 95.14% - one saved register more than the original; the flag of the camera is
+// NONMATCHING: 95.14% (logica comparada con audit/emupath.py 2026-12-23) - one saved register more than the original; the flag of the camera is
 // computed with a branch (the original materialises the unsigned compare with orc/subf), the
 // temporaries of the scale are laid out the other way round on the stack, and registers differ
 // inferred: draws the queued models, then the queued strips (deferred ones go to sBuf)
@@ -302,10 +302,10 @@ extern "C" void fn_80234CD8() {
                                    Mag_unk(atn::Vector3(item->mMtx.m[0][2], item->mMtx.m[1][2], item->mMtx.m[2][2])));
                 model->m54 = EFFECT_MAX(scale.x, EFFECT_MAX(scale.y, scale.z));
                 model->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
-                model->m40.m00 = item->mColor.r;
-                model->m40.m04 = item->mColor.g;
-                model->m40.m08 = item->mColor.b;
-                model->m40.m0C = item->mColor.a;
+                model->mMtx.m38.m00 = item->mColor.r;
+                model->mMtx.m38.m04 = item->mColor.g;
+                model->mMtx.m38.m08 = item->mColor.b;
+                model->mMtx.m38.m0C = item->mColor.a;
                 unsigned int flags = item->mFlags;
                 int blend;
                 switch (flags & 0x1F00) {

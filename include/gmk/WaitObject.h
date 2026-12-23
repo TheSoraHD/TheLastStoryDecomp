@@ -7,6 +7,7 @@ class MindowsFolder;
 
 #include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
+#include "atn/FixedArray.h"
 #include "atn/Model_unk.h"
 #include "game/CharaManager.h"
 #include "game/GimmickCommon.h"
@@ -82,8 +83,7 @@ public:
     boost::scoped_ptr<atn::ColliObject> mColli; // 0x4C4: "COLLI_OBJECT"
     atn::EfpFile mEfp[7];               // 0x4C8: "EFP"
     WaitState_unk mStates[7];                 // 0x51C
-    unsigned int mNumTriggers;                // 0x634
-    WaitTrigger_unk mTriggers[16];            // 0x638
+    atn::FixedArray_unk<WaitTrigger_unk, 16> mTriggers; // 0x634
     int m7F8;
     atn::Vector3 m7FC; // inferred: initial position
     atn::Vector3 m808; // inferred: initial rotation

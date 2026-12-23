@@ -764,7 +764,7 @@
    "chr::ControlCannonThrow",
    "chr::ControlCannonLift"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlCaught.cpp",
@@ -784,7 +784,7 @@
    "chr::ControlChargeAttackBase",
    "chr::ControlCharge"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlChaseCaught.cpp",
@@ -803,7 +803,7 @@
   "classes": [
    "chr::ControlCliffhang"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlDamage.cpp",
@@ -857,7 +857,7 @@
    "chr::ControlDropDownQuadruped",
    "chr::ControlDropDown"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlGmkCoffinOpening.cpp",
@@ -911,7 +911,7 @@
    "chr::ControlAlleyWay",
    "chr::ControlLadder"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlLookAround.cpp",
@@ -1366,7 +1366,7 @@
  {
   "name": "db/ParseUtil_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/MapEnvSeTable_unk.cpp",
@@ -1651,7 +1651,7 @@
   "classes": [
    "Em208Queen"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em209BigGolem.cpp",
@@ -1871,11 +1871,11 @@
   "matching": true
  },
  {
-  "name": "game/EnemyTrista.cpp",
+  "name": "game/enemy_trista.cpp",
   "classes": [
    "EnemyTrista"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnvSeManager.cpp",
@@ -2171,7 +2171,7 @@
   "classes": [
    "gmk::HealPoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/FallingTower.cpp",
@@ -3368,7 +3368,7 @@
    "atn::PostFxBloom",
    "atn::IPostFx"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxColorMatrix.cpp",
@@ -3609,7 +3609,7 @@
   "classes": [
    "Event::Label"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Section.cpp",
@@ -3715,7 +3715,7 @@
    "atn::ColliObject",
    "atn::ColliTree"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ColliCalc_unk.cpp",

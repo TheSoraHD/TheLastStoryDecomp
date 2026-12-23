@@ -1251,9 +1251,10 @@ inline void RotateY_unk(atn::Vector3& v, float rad) {
 // inferred: draw of the battle every frame: the reticle (d2anime mCB30 and the arrow mCB60 turned toward the
 // aimed direction), the debug displays (morale gauge, enemies aiming at the leader, hate tables, hate range,
 // shot records), the models of mSlots and the end of the d2anime m3E2F4
-// NONMATCHING: 90.1% - register allocation of the debug loops (the original keeps the base of mCharas and the
+// NONMATCHING: 90.52% - register allocation of the debug loops (the original keeps the base of mCharas and the
 // constants in other registers) and stack layout (0x10 bytes more; the locals of the inlined fn_80139F60 are
 // below the matrices of the shot loop, `aim` below the first text buffer)
+// logica revisada 2026-12-23
 void BattleTask::vf14() {
     atn::Vector3 aim = mCB70;
     if (mCB34 != 0) {
@@ -1878,6 +1879,7 @@ void MeleeMedian3_unk(T*& a, T*& b, T*& c, Compare& comp) {
 // median of three entries picked with a rotating offset (as Sort_unk of atn/RenderSystem_unk.cpp)
 // NONMATCHING: 92.6% - the original tests `i < j` at the end of both partition loops as a materialized bool
 // (xor/cntlzw/slw, 0x800FA788 and 0x800FA904) and decrements j before loading *j
+// logica revisada 2026-12-23
 template <class T, class Compare>
 void MeleeSort_unk(T*& first, T*& last, Compare& comp) {
     static int sOffset = -4; // inferred: lbl_8087D978
@@ -2018,7 +2020,7 @@ inline void PlayRowEffect_unk(int id, atn::Model* model, const atn::Vector3& pos
     }
 }
 
-// NONMATCHING: 89% - stack slots of the locals (the frame and the inlined push_back are the same), the original
+// NONMATCHING: 91.84% - stack slots of the locals (the frame and the inlined push_back are the same), the original
 // clears x/y of the vectors of the debug record first (a constructor, as in fn_800FAB80), and registers
 // inferred: melee attack `data` of `chara` (arc turned by `angle` from its facing): every player and enemy reached
 // (fn_800FBA9C) is sorted by its distance weighted by the angle (3 - 2 cos) and hit in that order (fn_800FC410), at
@@ -2027,6 +2029,7 @@ inline void PlayRowEffect_unk(int id, atn::Model* model, const atn::Vector3& pos
 // effects (0x34) or heal (7-9: the attacker, and the players with status 8). Then the gimmicks inside the arc get
 // a hit message, the gauge of a player rises and the attack is recorded in the debug ring. Returns the number of
 // characters hit
+// logica revisada 2026-12-23 (el segundo push_back expandido, solo con audit/semev.py)
 int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, HitInfo_unk* data, int id, float angle,
                             int time, int max) {
     if (data == 0) {
@@ -3152,12 +3155,13 @@ struct HitDamage_unk : public DamageResult_unk {
     }
 };
 
-// NONMATCHING: 96.0% - the original keeps the bools of the inlined CanAct_unk/IsFree_unk (li/cmpwi), stack slots of
+// NONMATCHING: 96.04% - the original keeps the bools of the inlined CanAct_unk/IsFree_unk (li/cmpwi), stack slots of
 // several blocks (the head shot locals at 0x50/0x5C) and of the HitPos_unk temporaries
 // inferred: applies the attack `param` (attacker m00, target m04, bullet m08): back attacks (m0C 0x10), head shots
 // (0x80000000), guard/critical/status flags, steal of the target's item (status 0x3C), drain (0x31, 0x23, 7, 8, 9,
 // 0x47), the damage popup, the effect and the sound (fn_801018E4/fn_80101CDC), hate (fn_80102EAC), the tension
 // gauges (fn_8012F034) and the morale m38A04. Returns 0 when the attack does not apply
+// logica revisada 2026-12-23
 int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     CharaTask* target = p->m04;
     CharaTask* attacker = p->m00;
@@ -4686,8 +4690,9 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // characters that cannot act; for the others, the timer of the "IgnoreLongHate" settings, the distance (m24C),
 // the hate by distance (m36C), the bonus of the ranged attackers (m48C/m5AC) and of the AI orders (m80C), the
 // chosen target (fn_8017A5D8, hate-attract level) and the smoothed visibility m248
-// NONMATCHING: 98.2% - registers of the CanAct_unk flags at the top of the loop, the count of mCharas reloaded by
+// NONMATCHING: 98.34% - registers of the CanAct_unk flags at the top of the loop, the count of mCharas reloaded by
 // the inlined FindChara_unk, order of the loads of the linked character (rotation)
+// logica comparada con audit/semev.py 2026-12-23
 void BattleTask::fn_80103FD4() {
     HateConfig_unk* hate = lbl_8087F0A8->fn_800F8098();
     fn_80210220(lbl_8087F0A8->mParamIndex);
@@ -4957,7 +4962,7 @@ void BattleTask::fn_80103FD4() {
                     }
                     entry->m930 = 0;
                 }
-            } else if (target != 0 && (target->m54C & 4) != 4) {
+            } else if (target != 0 && (entry->mChara->m54C & 4) != 4) {
                 if (entry->mChara->mType == 2) {
                     entry->mChara->fn_80165284(target);
                 }
@@ -7060,7 +7065,8 @@ extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item gi
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
 // and item notice), 5 knocks `chara` back with an effect, 7/8/0x2E/0x2F only show the message (not for the
 // player). called by HomingBullet and CharaTask
-// NONMATCHING: 94.1% - stack slots of the knock back vectors and the color, registers of the manager and the kind
+// NONMATCHING: 94.72% - stack slots of the knock back vectors and the color, registers of the manager and the kind
+// logica revisada 2026-12-23
 void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
     switch (kind) {
     case 4: {

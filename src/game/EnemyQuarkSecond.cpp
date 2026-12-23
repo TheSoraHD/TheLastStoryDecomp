@@ -28,6 +28,7 @@
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "game/GameCamera.h"
+#include "game/GameCameraSetMode_unk.h"
 #include "game/GameScene.h"
 #include "game/GameSceneFind_unk.h"
 
@@ -1237,13 +1238,15 @@ struct QuarkHoming_unk : public HomingParam_unk {
 
 // inferred: party member that can be targeted (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
 inline bool IsBurstTarget_unk(CharaTask* c) {
-    bool active;
     bool free;
+    bool active;
     bool r;
+    unsigned int flags;
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    flags = c->mFlags;
+    if ((flags & 4) != 4 && (flags & 1) != 1) {
         free = true;
     }
     if (free && (c->mStatus.m0C & 0x20) != 0x20) {
@@ -1263,8 +1266,6 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
 
 // inferred: burst (state 14): a bullet and a ring of homing bullets at the party (as fn_802692B4 of
 // game/Em201ZanGurgFinal.cpp)
-// NONMATCHING: 98.04% - stack slots (the original frame is 0x10 smaller and keeps the target array 4 bytes higher)
-// and register allocation; the front through an inline as Em201ZanGurgFinal::fn_802692B4 (96.8 -> 98.0)
 // inferred: forward direction of the rotation (as FrontR_unk of game/Em201ZanGurgFinal.cpp; name invented)
 static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
@@ -1272,6 +1273,28 @@ static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
     PSMTXRotRad(m, 'y', rot.y);
     PSMTXMultVec(m, &v, &v);
     return v;
+}
+
+// inferred: the bullets of the burst (as in game/Em201ZanGurgFinal.cpp). The matrix is returned by reference and the front vector
+// and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
+static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
+    PSMTXRotRad(m.m, 'y', rad);
+    return m;
+}
+static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
+    dir = QFrontR_unk(rot);
+    PSMTXMultVec(m.m, &dir, &dir);
+}
+static inline void FireBurst_unk(BattleTask* mgr, EnemyQuarkSecond* self, const atn::Vector3& dir,
+                                 const HomingParam_unk& param) {
+    atn::Vector3 pos = self->fn_801781B0();
+    mgr->fn_800F8574(self, fn_80219E6C(self->m14CC->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
+}
+static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
+    if (n < least) {
+        n = least;
+    }
+    return n;
 }
 
 void EnemyQuarkSecond::fn_8033DB8C() {
@@ -1287,29 +1310,25 @@ void EnemyQuarkSecond::fn_8033DB8C() {
                     targets.PushBack_unk(p);
                 }
             }
-            unsigned int n = targets.mSize;
-            if (n < 7) {
-                n = 7;
-            }
+            unsigned int n = AtLeast_unk(targets.size(), 7);
             int id = lbl_8087F048->fn_800F8548();
             for (int i = 0; i < (int)n; i++) {
-                Mtx m;
+                HomingParam_unk param;
+                atn::Matrix3x4 m;
                 atn::Vector3 dir;
-                PSMTXRotRad(m, 'y', (float)i * (6.2831855f / (float)(int)n));
-                atn::Vector3 front;
-                front = QFrontR_unk(mRot);
-                dir = front;
-                PSMTXMultVec(m, &dir, &dir);
+                SetBurstDir_unk(dir, BurstRotation_unk(m, (float)i * (6.2831855f / (float)(int)n)), mRot);
                 dir.y += 0.4f;
-                if (targets.mSize != 0) {
-                    QuarkHoming_unk param;
-                    param.mTarget = targets[i % targets.mSize];
+                if (!targets.empty()) {
+                    param.mAccel = 0.0f;
+                    param.m08 = -1.0f;
+                    param.mMaxSpeed = 10.0f;
+                    param.mTime = 300.0f;
+                    param.mNode = 0;
+                    param.mTarget = targets[i % targets.size()];
                     param.mTurn = 1.2566371f;
                     param.mDelay = 0.0f;
                     param.mCount = id;
-                    BattleTask* mgr2 = lbl_8087F048;
-                    atn::Vector3 pos = fn_801781B0();
-                    mgr2->fn_800F8574(this, fn_80219E6C(m14CC->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
+                    FireBurst_unk(lbl_8087F048, this, dir, param);
                 }
             }
         }
@@ -1781,10 +1800,30 @@ static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& t
     b->m20 = v;
 }
 
+// inferred: effect of the stick attack at the model (name invented)
+static inline void StickEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
+// inferred: random offset between -5 and 5 (name invented)
+static inline float RandomOffset_unk() { return 10.0f * ((float)rand() / 32767.0f) + -5.0f; }
+
 // inferred: stick attack (state 16): rises, pulls the bullets of the field to the head and throws the kept ones
 // back at the party
-// NONMATCHING: 98.8% - stack slots of the effect locals of step 0 (the original keeps the color above the
-// vectors) and registers (this in r31, the list iterator in r30)
+// NONMATCHING: 99.9% - r17/r18 of the array and of its size in the copy of push_back
 void EnemyQuarkSecond::fn_803405C0() {
     if (m14B4 == 0) {
         fn_8033E8D4(this, 1, &m1598, 90.0f);
@@ -1793,7 +1832,7 @@ void EnemyQuarkSecond::fn_803405C0() {
             mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.7f;
             fn_80232B7C(this, 0x3EA);
-            PlayEffect_unk(&m162C, &mMotion, 1.0f);
+            StickEffect_unk(&m162C, &mMotion);
             m14B8 = 0;
             m16B2 = 1;
             m16B3 = 0;
@@ -1825,17 +1864,17 @@ void EnemyQuarkSecond::fn_803405C0() {
                 m14B4++;
             }
             std::vector<PlayerTask*> party;
+            std::vector<PlayerTask*>& list = party;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                party.push_back(p);
+                PlayerTask* const& item = p;
+                list.push_back(item);
             }
             atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
             for (unsigned int i = 0; i < m16D4.mCount; i++) {
                 HitInfo_unk* data = (HitInfo_unk*)m16D4.mData[i];
                 PlayerTask* target = party[rand() % party.size()];
                 atn::Vector3 dir = target->mPos - head;
-                dir += atn::Vector3(10.0f * ((float)rand() / 32767.0f) + -5.0f,
-                                    10.0f * ((float)rand() / 32767.0f) + -5.0f,
-                                    10.0f * ((float)rand() / 32767.0f) + -5.0f);
+                dir += atn::Vector3(RandomOffset_unk(), RandomOffset_unk(), RandomOffset_unk());
                 PSVECNormalize(&dir, &dir);
                 lbl_8087F048->fn_800F8574(this, data, &head, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -1886,85 +1925,6 @@ void EnemyQuarkSecond::fn_8034100C() {
     }
 }
 
-// inferred: camera parameters, camera mode and look point of the field (lbl_8087F430 + 0x588, 0x4D8, 0x97C; as in
-// game/Em101ElderZesya.cpp, names invented)
-struct QuarkCamParam_unk {
-    QuarkCamParam_unk(const QuarkCamParam_unk& o)
-        : m00(o.m00), m04(o.m04), m08(o.m08), m0C(o.m0C), m10(o.m10), m14(o.m14), m18(o.m18), m1C(o.m1C),
-          m20(o.m20), m24(o.m24), m28(o.m28), m2C(o.m2C), m30(o.m30), m34(o.m34), m38(o.m38) {}
-    QuarkCamParam_unk& operator=(const QuarkCamParam_unk& o) {
-        m00 = o.m00;
-        m04 = o.m04;
-        m08 = o.m08;
-        m0C = o.m0C;
-        m10 = o.m10;
-        m14 = o.m14;
-        m18 = o.m18;
-        m1C = o.m1C;
-        m20 = o.m20;
-        m24 = o.m24;
-        m28 = o.m28;
-        m2C = o.m2C;
-        m30 = o.m30;
-        m34 = o.m34;
-        m38 = o.m38;
-        return *this;
-    }
-    float m00;
-    float m04;
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    float m20;
-    float m24;
-    float m28;
-    float m2C;
-    float m30;
-    float m34;
-    int m38;
-};
-struct QuarkCamera_unk {
-    void Set_unk(int mode, const QuarkCamParam_unk& param) {
-        if (mMode != mode) {
-            mMode = mode;
-            mParam = param;
-            m08 = 0.05f;
-            m04 = 1.0f;
-        }
-    }
-    int mMode;
-    float m04;
-    float m08;
-    QuarkCamParam_unk mParam;
-};
-// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
-// inferred: as GameCamera::fn_8026610C (m04 = keep ? m08 : 0)
-inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = 0.0f;
-    t.m04 = flag != 0 ? t.m08 : 0;
-}
-// inferred: the same field seen with its camera members (GameTask of this file keeps only the words it clears)
-struct QuarkField_unk {
-    unsigned char m000[0x4D8];
-    QuarkCamera_unk m4D8;
-    unsigned char m520[0x588 - 0x520];
-    QuarkCamParam_unk m588;
-    unsigned char m5C4[0x8A0 - 0x5C4];
-    CharaTask* m8A0;
-    unsigned char m8A4[0x96C - 0x8A4];
-    int m96C; // inferred: camera shake
-    int m970;
-    float m974;
-    float m978;
-    GameCameraTarget_unk m97C;
-};
-
 // inferred: scale of the boss while it rises in the finale (.sdata of the unit, names invented)
 static float sFinaleFrom_unk = 0.4f;
 static float sFinaleTo_unk = 1.0f;
@@ -1975,16 +1935,27 @@ inline float QuarkFinaleRate_unk(atn::Model* model) {
     return (frame - 10.0f) / (model->fn_80097D7C(0) - 15.0f);
 }
 
+// inferred: the leader of the party, a model hidden and a character put at the position of another (each one an
+// inline level of the original; names invented)
+static inline PlayerTask* PartyLead_unk() {
+    return lbl_8087F8A0->mHead;
+}
+template <class T>
+static inline void HideModel_unk(T* model) {
+    model->mFlags.mFlag = 0;
+}
+static inline void PutAt_unk(CharaTask* c, const CharaTask* at) {
+    c->mPos = at->mPos;
+}
+
 // inferred: finale (state 17): turns to the leader, then turns into the third form (motion 0x1E1): grows from the
 // centre of the arena with the camera on its spine, shakes the camera and hides
-// NONMATCHING: 99.69% - registers of the leader/manager pair, of the turn locals and of the camera target; the
-// look point is GameCamera::fn_8026610C (m04 = keep ? m08 : 0); ~20 variants
 void EnemyQuarkSecond::fn_803412AC() {
     Fall_unk();
-    QuarkField_unk* field = (QuarkField_unk*)lbl_8087F430; // inferred: view of GameTask::mCamera (m46C, m51C, m834, mShake, m910); kept, see docs/secuencial-20261119.md
+    GameTask* field = lbl_8087F430;
     if (m14B4 == 0) {
-        CharaTask* t = m14B0 = lbl_8087F8A0->mHead;
-        float target = (t->mPos - mPos).ToRotationZ_unk().y;
+        m14B0 = PartyLead_unk();
+        float target = (m14B0->mPos - mPos).ToRotationZ_unk().y;
         float d = atn::WrapAngle_unk(target - mRot.y);
         if ((d < 0.0f ? -d : d) <= 0.20943952f) {
             mRot.y = target;
@@ -1999,65 +1970,63 @@ void EnemyQuarkSecond::fn_803412AC() {
             if ((mStatus.m0C & 0x20) != 0x20) {
                 mStatus.m04 = 0.0f;
                 mStatus.fn_8013310C(0x20, 0);
-                ((GameTask*)lbl_8087F430)->fn_80370AE4(0xCE, 1);
+                lbl_8087F430->fn_80370AE4(0xCE, 1);
                 mMotion.fn_8009373C("op_01_horn_l", 0);
                 mMotion.fn_8009373C("op_01_hornlight_l", 0);
             }
             mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.5f;
-            m6A4.mData[0]->mFlags.mFlag = 0;
+            HideModel_unk(m6A4.mData[0]);
             mPos.x = 0.0f;
             mPos.y = 0.0f;
             mPos.z = 0.0f;
             m14B8 = 0;
-            m1758->mPos = mPos;
+            PutAt_unk(m1758, this);
             m1758->mRot = mRot;
             m1758->mMotion.mTracks[0].m08 = 0.0f;
             m1758->mMotion.mTracks[0].m0C = mMotion.mTracks[0].m0C;
-            PlayerTask* lead = lbl_8087F8A0->mHead;
             BattleTask* mgr = lbl_8087F048;
-            mgr->fn_800FAB80(lead, fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+            mgr->fn_800FAB80(PartyLead_unk(), fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
             PlayEffectB_unk(&m168C, &mMotion);
             ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
             fn_800C31F4("SE_DG040_106", 0, -1, 1.0f);
         }
-    } else if (m14B4 == 1 || m14B4 == 2) {
+    } else if ((unsigned int)(m14B4 - 1) <= 1) { // inferred: range test (steps 1 and 2)
         float t = MAX(0.0f, MIN(1.0f, QuarkFinaleRate_unk(&mMotion)));
         float scale = t * (sFinaleTo_unk - sFinaleFrom_unk) + sFinaleFrom_unk;
         m540.x = scale;
         m540.y = scale;
         m540.z = scale;
-        if (field->m8A0 == 0) {
-            QuarkCamera_unk* cam = &field->m4D8;
-            QuarkCamParam_unk param = field->m588;
+        if (field->mCamera.m834 == 0) {
+            GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
+            GameCameraParam_unk param = field->mCamera.m51C;
             param.m08 = 0.08726646f;
             param.m04 = 0.7853982f;
             param.m00 = 15.0f;
             param.m10 = 8.0f;
-            field->m8A0 = this;
-            cam->Set_unk(4, param);
+            field->mCamera.m834 = this;
+            cam->SetMode_unk(4, param);
             atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
-            GameCameraTarget_unk* const& look = &field->m97C;
-            SetLook_unk(*look, spine, false);
+            field->mCamera.fn_8026610C(spine, 0.0f, 0);
         } else {
-            field->m8A0 = this;
+            field->mCamera.m834 = this;
             atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
-            field->m97C.mPos = spine;
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, spine);
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             fn_80344BB4();
-            ((GameTask*)lbl_8087F430)->fn_80370AE4(0xCF, 1);
+            lbl_8087F430->fn_80370AE4(0xCF, 1);
             m14B8 = 0;
             m14B4++;
             fn_801765D8();
         }
         if (mMotion.mTracks[0].m08 >= 108.0f && m14B4 == 1) {
-            field->m96C %= 2;
-            field->m970 = 30;
-            field->m974 = 0.0f;
-            field->m978 = 10.0f;
+            field->mCamera.mShake.mFrame %= 2;
+            field->mCamera.mShake.mLength = 30;
+            field->mCamera.mShake.mWidth = 0.0f;
+            field->mCamera.mShake.mHeight = 10.0f;
             m14B4++;
         }
         if (mMotion.mTracks[0].m08 >= 110.0f) {

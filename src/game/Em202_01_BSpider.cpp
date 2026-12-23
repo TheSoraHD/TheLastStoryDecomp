@@ -80,6 +80,7 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, void* data)
 Em202_01_BSpider::~Em202_01_BSpider() {}
 
 // NONMATCHING: 89.34% - the original interleaves the flag ors with the loads of m500-m508 (10 variants)
+// logica revisada 2026-12-23
 int Em202_01_BSpider::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1500.IsLoading() == 0 &&
         m150C.IsLoading() == 0 && m1518.IsLoading() == 0 && m1524.IsLoading() == 0 &&

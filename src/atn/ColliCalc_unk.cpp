@@ -44,8 +44,6 @@ extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliSweepSh
                            const Matrix3x4* mtx, const Vector3* scale, unsigned int mask, int attr);
 extern "C" int fn_8005AADC(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliTreeNode_unk* node,
                            unsigned int mask, int attr);
-// NONMATCHING: 99.88% - orden de carga de max.z / end.z en la segunda prueba de rango (probado: z0/z1 en
-// locales como fn_8005AADC, las 24 ordenes de parametros de __SegmentInRangeZ_unk, comparaciones invertidas)
 extern "C" int fn_8005AD7C(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c, ColliTreeNode_unk* node,
                            unsigned int mask, int attr);
 extern "C" int fn_8005B064(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliTreeNode_unk* node,
@@ -581,8 +579,14 @@ extern "C" int fn_8005AD7C(ColliResult_unk* results, int max, const ColliCapsule
                 }
                 results += r;
             }
-            if (i == 3 && !__SegmentInRangeZ_unk(mid, node->mBox[1].z, c->mStart.z, c->mEnd.z)) {
-                break;
+            if (i == 3) {
+                float zmax, z0, z1;
+                z0 = c->mStart.z;
+                zmax = node->mBox[1].z;
+                z1 = c->mEnd.z;
+                if (!__SegmentInRangeZ_unk(mid, zmax, z0, z1)) {
+                    break;
+                }
             }
         }
     }

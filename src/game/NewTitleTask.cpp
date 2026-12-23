@@ -107,7 +107,7 @@ NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {
     return 0;
 }
 
-// NONMATCHING: 90.8% - order of the member stores and float registers of the camera key defaults
+// NONMATCHING: 98.69% (logica revisada 2026-12-23) - order of the member stores and float registers of the camera key defaults
 NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     : atn::Task(parent), mMenu(0), mCamera(0, 0), mMap(0), mIndex(index), mBgmStarted(0), mStep(0), mState(0),
       mPrevState(0), mCursorPos(0), m2BC(0), mNoSave(1), mFade(0),
@@ -180,7 +180,7 @@ inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 
-// NONMATCHING: 99.3% - r5/r6/r7 of the motion blur and damage copies swapped
+// NONMATCHING: 99.46% (logica revisada 2026-12-23) - r5/r6/r7 of the motion blur and damage copies swapped
 NewTitleTask::~NewTitleTask() {
     if (mState != 25) {
         fn_800D2338(mFade);
@@ -212,7 +212,7 @@ NewTitleTask::~NewTitleTask() {
 
 // inferred: loading: the save header, the preload archive, the logos and the csv, then the maps, then the
 // render state of the map
-// NONMATCHING: 61.4% - the assignment of the scene (inline Scene::operator=, weak copies of its members) and register allocation of the camera keys
+// NONMATCHING: 95.25% (logica revisada 2026-12-23) - the assignment of the scene (inline Scene::operator=, weak copies of its members) and register allocation of the camera keys
 int NewTitleTask::vf0C() {
     lbl_8087F518->fn_8046ECDC(0);
     if (mStep == 0) {
@@ -590,7 +590,7 @@ inline int Trig_unk(int button) {
 }
 
 // inferred: update: the state machine of the title, the "Push A" layouts and the camera
-// NONMATCHING: 88.5% - register allocation of the state machine and of the camera lerp
+// NONMATCHING: 94.7% (logica revisada 2026-12-23) - register allocation of the state machine and of the camera lerp
 void NewTitleTask::vf10() {
     GameConfig_unk* cfg = lbl_8087F0A8;
     mLogo->FreezeTask();
@@ -680,7 +680,7 @@ void NewTitleTask::vf10() {
                 next = 1;
             }
             if (Trig_unk(4) != 0) {
-                mCapture->mFrame = mCapture->mDelay + (mCapture->mWait + mCapture->mDuration);
+                mCapture->mFrame = mCapture->mWait + (mCapture->mDuration + mCapture->mDelay);
                 next = 1;
             }
             if (next != 0) {
@@ -1223,26 +1223,24 @@ void NewTitleTask::vf10() {
         mCameraTarget = mCamera.mTarget;
     } else {
         TitleCameraKey_unk* key = mKey;
-        atn::Vector3 pos = mCamera.mPos;
         atn::Vector3 prev = mCamera.mPos;
+        atn::Vector3 pos = mCamera.mPos;
         atn::Vector3 tgt = mCamera.mTarget;
-        float rate = key->mRate;
-        atn::Vector3 dpos((key->mPos.x - pos.x) * rate, (key->mPos.y - pos.y) * rate, (key->mPos.z - pos.z) * rate);
-        atn::Vector3 dtgt((key->mTgt.x - tgt.x) * rate, (key->mTgt.y - tgt.y) * rate, (key->mTgt.z - tgt.z) * rate);
-        atn::Vector3 newPos(dpos.x + pos.x, dpos.y + pos.y, dpos.z + pos.z);
-        atn::Vector3 newTgt(dtgt.x + tgt.x, dtgt.y + tgt.y, dtgt.z + tgt.z);
         float fovy = mCamera.mFovy;
+        float rate = key->mRate;
+        atn::Vector3 newPos = (key->mPos - pos) * rate + pos;
+        atn::Vector3 newTgt = (key->mTgt - tgt) * rate + tgt;
+        fovy = (key->mAngle - fovy) * rate + fovy;
         pos = newPos;
         tgt = newTgt;
         mCamera.mPos = pos;
         mCamera.mTarget = tgt;
-        mCamera.mFovy = rate * (key->mAngle - fovy) + fovy;
+        mCamera.mFovy = fovy;
         MotionBlurParam_unk blur = lbl_8087EFA8->m240;
-        atn::Vector3 move(prev.x - pos.x, prev.y - pos.y, prev.z - pos.z);
-        if (PSVECSquareMag(&move) >= 0.01f || mState == 15 || mState == 25) {
-            blur.mEnabled = 1;
-        } else {
+        if ((prev - pos).LengthSq_unk() < 0.01f && mState != 15 && mState != 25) {
             blur.mEnabled = 0;
+        } else {
+            blur.mEnabled = 1;
         }
         lbl_8087EFA8->m240 = blur;
     }
@@ -1262,7 +1260,7 @@ static inline unsigned int ToU8_unk(float c) {
 }
 
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
-// NONMATCHING: 95.7% - register allocation and the inlined colour conversion (the sizes of the voice menu are
+// NONMATCHING: 96.00% (logica revisada 2026-12-23) - register allocation and the inlined colour conversion (the sizes of the voice menu are
 // locals of the whole function: the original loads them before the state test)
 // inferred: the blend of the area lists of the map is over (bool helper: the result goes through mfcr)
 inline bool IsAreaBlendDone_unk(const MapTask* map) {
@@ -1320,7 +1318,7 @@ void NewTitleTask::vf14() {
             float y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
             dh->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
             if (i == mCursorPos) {
-                dh->fn_8006144C(x, y, x + tw, y + size, 0x96FFFA96, z);
+                dh->fn_8006144C(x, y + size, x + tw, y + size, 0x96FFFA96, z);
             }
         }
     }
@@ -1357,7 +1355,7 @@ void NewTitleTask::vf14() {
 }
 
 // inferred: reads the title_param csv (camera keys, map, BGM, layout, damage effect, gimmicks and map areas)
-// NONMATCHING: 99.66% - registers of the inlined vector push_back (known std::vector family)
+// NONMATCHING: 99.80% (logica revisada 2026-12-23) - registers of the inlined vector push_back (known std::vector family)
 void NewTitleTask::fn_80536CA8() {
     mGimmicks.clear();
     atn::Csv csv;

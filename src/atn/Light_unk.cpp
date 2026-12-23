@@ -186,7 +186,7 @@ atn::Vector3 LightBackDir_unk(const atn::Vector3& dir) {
     return dir * -1.0f;
 }
 
-// NONMATCHING: 85% - the prologue is interleaved with the color conversion in the original; the fneg of
+// NONMATCHING: 85% (logica comparada con audit/emu.py 2026-12-23) - the prologue is interleaved with the color conversion in the original; the fneg of
 // mDir matches (the -1.0f stays before 1000000.0f in .sdata2 through LightBackDir_unk, decisiones-20261210)
 void atn::Light::fn_80079994(GXLightObj* obj, Mtx viewMtx) {
     GXInitLightColor(obj, ToGXColor_unk(mColor));

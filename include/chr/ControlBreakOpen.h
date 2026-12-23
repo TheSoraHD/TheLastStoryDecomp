@@ -19,7 +19,7 @@ struct BreakMsg_unk {
 // inferred: object that receives BreakMsg_unk through its virtual at 0x40
 class BreakTarget_unk {
 public:
-    virtual void vf08();
+    virtual ~BreakTarget_unk(); // inferred: 0x08: the real object starts with its virtual destructor
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
