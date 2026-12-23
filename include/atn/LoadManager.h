@@ -186,9 +186,9 @@ public:
 
 // Defined out of the class: its literals are in the file string pool (0x80755C90).
 // The saved registers match since std::list::push_back takes its position as a const_iterator and
-// `core` is a T* (with LoadCore* it takes the lowest register). The lookup loop of Find_unk is in
-// atn/LoaderFind_unk.h (end of the list in r0, entered at the test). Still below 100 % in LH_Binary
-// (LoadCore), LH_Effect and LH_Motion_cont (other registers in those copies).
+// `core` is a T* (with LoadCore* it takes the lowest register), passed to push_back by a reference (for the copy of
+// LoadCore, 0x80470604; the others do not change). The lookup loop of Find_unk is in atn/LoaderFind_unk.h (end of the
+// list in r0, entered at the test).
 template <class T>
 T* Loader::Get_unk(const char* path, int cached) {
     char fullPath[0x100];
@@ -203,7 +203,8 @@ T* Loader::Get_unk(const char* path, int cached) {
     if (core == 0) {
         core = new ((MemoryTag)2, "", "", 0) T(fullPath);
         if (fn_8046C3FC(core) != 0) {
-            mList.push_back(core);
+            T* const& item = core;
+            mList.push_back(item);
         } else {
             core->fn_80473104(4);
             fn_8046F5CC(core);

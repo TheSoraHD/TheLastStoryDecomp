@@ -20,7 +20,12 @@
   "classes": [
    "atn::LH_Binary"
   ],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/LH_BinaryLoader_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/THPPlayer_unk.cpp",
