@@ -355,9 +355,19 @@ void fn_8009B93C(DrawEntry_unk* entry) {
     fn_8009E448(entry, entry->m0C->m48[0]);
 }
 
-// NONMATCHING: 98.30% - saved registers of the two loops shifted by one
+// inferred: position, normal and texture matrices of a joint (name invented)
+static inline void LoadBone_unk(Mtx* mtx, int idx, int id) {
+    MtxPtr m = mtx[idx];
+    GXLoadPosMtxImm(m, id);
+    Mtx n;
+    PSMTXInvXpose(m, n);
+    n[0][3] = 0.0f;
+    n[1][3] = 0.0f;
+    n[2][3] = 0.0f;
+    GXLoadNrmMtxImm(n, id);
+    GXLoadTexMtxImm(n, id + 30, 0);
+}
 void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mtx* mtx, int* cache) {
-    MtxPtr m;
     if (mesh->m14 != -1) {
         mtx += mesh->m14;
         GXLoadPosMtxImm(*mtx, 0);
@@ -388,15 +398,7 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
             }
             if (idx != cache[i]) {
                 cache[i] = idx;
-                m = mtx[idx];
-                GXLoadPosMtxImm(m, i * 3);
-                Mtx n;
-                PSMTXInvXpose(m, n);
-                n[0][3] = 0.0f;
-                n[1][3] = 0.0f;
-                n[2][3] = 0.0f;
-                GXLoadNrmMtxImm(n, i * 3);
-                GXLoadTexMtxImm(n, i * 3 + 30, 0);
+                LoadBone_unk(mtx, idx, i * 3);
             }
         }
     }
