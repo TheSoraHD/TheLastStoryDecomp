@@ -8088,10 +8088,29 @@ struct PPMsgSlot_unk {
     signed char mStages[8];
 };
 
+// inferred: player slot of an aid (as PPFindSlot_unk, compiled at its own place); name invented
+static inline PPPlayer_unk* PPListSlot_unk(PPManager2_unk* mgr, unsigned int aid) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
 // inferred: teams and stages of the slots from a message (fn_804F1564, fn_804F47FC)
+static inline void PPSetAll_unk(const unsigned char* teams, const signed char* stages) {
+    for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {
+        PPPlayer_unk* slot = (PPManager2Ref_unk())->fn_804D5F0C(i);
+        if (slot != 0) {
+            slot->mFlags.m22 = teams[i];
+            slot->mB0 = stages[i];
+        }
+    }
+}
 static inline void PPSetTeams_unk(const unsigned char* teams, const signed char* stages) {
     PPManager2_unk* mgr = fn_800F7F90();
-    if (mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
+    if (PPListSlot_unk(mgr, lbl_8087F628->GetMyAid_unk()) == 0) {
         return;
     }
     for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {
@@ -8102,8 +8121,6 @@ static inline void PPSetTeams_unk(const unsigned char* teams, const signed char*
         }
     }
 }
-// NONMATCHING: 99.84% (logica revisada 2026-12-23) - the slot pointer of 0x2C and the manager of the search in r31/r28 (r30/r31 in the
-// original; probed: mgr declared before the if, mgr as parameter of PPSetTeams_unk, no local in the else)
 // inferred: messages 0x13 and 0x2C (`type`) from a player: flags of its slot (its values too when it is the
 // server); 0x2C also sets the teams and stages of the slots when this machine has a slot, 0x13 marks the player
 // in the own slot (bit of its aid in mD53); not while m999C is set
@@ -8128,12 +8145,16 @@ void PPPlayer_unk::fn_804F1564(unsigned int type) {
         this->mFlags.m22 = data->mFlags.m22;
         this->mFlags.m10 = data->mFlags.m10;
     }
+    PPManager2_unk* mgr;
     if (type == 0x2C) {
         PPMsgSlot_unk* slots = (PPMsgSlot_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
-        PPSetTeams_unk(slots->mTeams, slots->mStages);
+        mgr = fn_800F7F90();
+        if (PPListSlot_unk(mgr, lbl_8087F628->GetMyAid_unk()) != 0) {
+            PPSetAll_unk(slots->mTeams, slots->mStages);
+        }
     } else {
-        PPManager2_unk* mgr = fn_800F7F90();
-        PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+        mgr = fn_800F7F90();
+        PPPlayer_unk* own = PPListSlot_unk(mgr, lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             own->mD53 |= 1 << this->mAid;
         }
