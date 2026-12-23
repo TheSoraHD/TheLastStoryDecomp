@@ -6764,7 +6764,29 @@ __declspec(noinline) inline int GameEventScript::CountCharas_unk(atn::SimpleArra
     return count;
 }
 
-// NONMATCHING: 98.6% - registers of the loop and stack slots of the two ends of the ray
+// inferred: FindEvent_unk with the node found as a variable of the caller (its register comes after the ones of the
+// expressions of CountSpheres_unk; name invented)
+static inline int FindEventAt_unk(GameEventScript* self, int id, ScriptEventNode_unk*& found) {
+    found = self->mEvents.End_unk();
+    ScriptEventNode_unk* node = self->mEvents.mRoot;
+    while (node != 0) {
+        if (!(node->mValue.first < id)) {
+            found = node;
+            node = node->mLeft;
+        } else {
+            node = node->mRight;
+        }
+    }
+    if (found == self->mEvents.End_unk() || id < found->mValue.first) {
+        found = self->mEvents.End_unk();
+    }
+    if (found != self->mEvents.End_unk()) {
+        int* base = &self->m64[id / 10000];
+        return *base + found->mValue.second;
+    }
+    return 0;
+}
+
 // inferred: same for the event spheres (the ray is shortened at both ends)
 __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArray<gs::EventSphere>& spheres,
                                              atn::SimpleArray<ScriptNpcFlag_unk>& states, CharaTask* leader,
@@ -6772,13 +6794,11 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
     int count = 0;
     for (unsigned int i = 0; i < spheres.size(); i++) {
         gs::EventSphere& sphere = spheres[i];
-        int group = i;
-        if (sphere.m20 >= 0) {
-            group = sphere.m20;
-        }
+        int group = sphere.m20 >= 0 ? sphere.m20 : i;
         int script = states[group].m00;
         if (script >= 0) {
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(spheres[group].m18[script]);
+            ScriptEventNode_unk* found;
+            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEventAt_unk(this, spheres[group].m18[script], found);
             if (e != 0 && e->m0C == 4 && (e->mB8 & mask) == 0) {
                 atn::Vector3 d = sphere.mPos - pos;
                 float sq = PSVECSquareMag(&d);
@@ -6790,9 +6810,7 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
                     if (leader != 0 && !leader->mFlag31) {
                         margin = 2.0f;
                     }
-                    atn::Vector3 to = sphere.mPos - d * sphere.m14 * 1.2f;
-                    atn::Vector3 from = pos + d * margin;
-                    if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) != 0 &&
+                    if (lbl_8087EE98->fn_8004ECC0(0, &(pos + d * margin), &(sphere.mPos - d * sphere.m14 * 1.2f), 0x80000010, 0, 0) != 0 &&
                         (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(206) == 0)) {
                         continue;
                     }
