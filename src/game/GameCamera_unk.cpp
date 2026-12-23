@@ -1473,12 +1473,16 @@ void GameCamera::fn_8038378C(const CharaTask* chara) {
 #define GAMECAMERA_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define GAMECAMERA_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
+// inferred: `v` turned by `m`
+static inline atn::Vector3 TurnedBy_unk(const Mtx m, const atn::Vector3& v) {
+    atn::Vector3 r = v;
+    PSMTXMultVec(m, &r, &r);
+    return r;
+}
+
 // inferred: turns `pos` around `center` on `axis` with the stick value `input` (dead zone 0.2, speed m1C
 // of the parameters, half with `slow`); `angle` keeps the speed of the turn, clamped to the input and
 // slowed down by 0.01 * m1C each frame (fn_80384188, fn_80385B48)
-// NONMATCHING: 99.85% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the offset and of the turned position (v/r swapped; the float registers
-// of the clamp come with atn::Abs_unk in the lower bound); tried v at the top, r before v, the rotation through
-// an inline taking v by value, the turn in one/two inline levels, r unnamed
 extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3* center, const atn::Vector3* axis,
                             const GameCameraParam_unk* param, int slow, float input, float rate) {
     const float dead = 0.2f;
@@ -1492,11 +1496,7 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
         *angle = GAMECAMERA_MIN_UNK((float)__fabs(speed), GAMECAMERA_MAX_UNK(-atn::Abs_unk(speed), *angle));
         Mtx m;
         PSMTXRotAxisRad(m, axis, *angle);
-        atn::Vector3 v;
-        v = *pos - *center;
-        PSMTXMultVec(m, &v, &v);
-        atn::Vector3 r = v + *center;
-        *pos = r;
+        *pos = TurnedBy_unk(m, *pos - *center) + *center;
         if (*angle > 0.0f) {
             *angle = GAMECAMERA_MAX_UNK(0.0f, *angle - 0.01f * param->m1C);
         } else if (*angle < 0.0f) {
