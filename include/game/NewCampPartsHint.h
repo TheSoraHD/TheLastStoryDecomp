@@ -51,6 +51,7 @@ public:
     void fn_8051640C();         // inferred: input of the list
     void fn_80516544();         // inferred: draws the list
     void ReadList_unk();        // inferred: inline (name invented)
+    void ResetList_unk();       // inferred: inline (name invented)
 
     int mMode;      // 0xD4
     int mD8;
