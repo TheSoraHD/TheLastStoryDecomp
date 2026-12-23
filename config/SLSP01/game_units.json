@@ -1651,7 +1651,7 @@
   "classes": [
    "Em208Queen"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em209BigGolem.cpp",

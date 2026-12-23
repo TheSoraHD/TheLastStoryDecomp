@@ -1,0 +1,29 @@
+diff --git a/src/game/LastCocoonImago.cpp b/src/game/LastCocoonImago.cpp
+index 06d5c97d7..90057c41f 100644
+--- a/src/game/LastCocoonImago.cpp
++++ b/src/game/LastCocoonImago.cpp
+@@ -897,6 +897,13 @@ void LastCocoonImago::fn_8045BFFC() {
+ 
+ // NONMATCHING: 98.2% - stack slots of the rotation and r30/r31 of dir and of the copy
+ // inferred: placed at pos facing dir, in mode 6 (motion 2)
++static inline void S1_unk(CharaTask* c, atn::Vector3 v) {
++    v.fn_80139F60();
++    c->mRot = v;
++}
++static inline void S4_unk(CharaTask* c, const atn::Vector3& d) {
++    S1_unk(c, d);
++}
+ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
+     m14BC = 0;
+     m14C0 = 0;
+@@ -909,9 +916,7 @@ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
+     mMotion.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.025f);
+     mPos = pos;
+     mMotion.mTracks[0].m08 = 0.0f;
+-    atn::Vector3 rot = dir;
+-    rot.fn_80139F60();
+-    mRot = rot;
++    S4_unk(this, dir);
+     fn_80144710();
+     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+ }
