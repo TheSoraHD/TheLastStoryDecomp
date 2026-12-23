@@ -877,12 +877,6 @@ inline atn::Matrix3x4& QuarkRotationYXZv_unk(atn::Matrix3x4& m, const atn::Vecto
     }
     return m;
 }
-inline void QuarkRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    Mtx t;
-    atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, QuarkRotationYXZv_unk(rot, r).m, t);
-    __MtxCopy(m.m, t);
-}
 inline void QuarkRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
@@ -1601,15 +1595,45 @@ void EnemyQuarkStand::fn_8034DA0C() {
     }
 }
 
-// inferred: the render camera written through a reference accessor (with the member written directly the
-// registers of the Camera_unk copy differ)
-static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
+static inline const Camera_unk& GameCam_unk(const GameTask* task) {
+    return task->mCamera.mCamera;
+}
+// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// invented)
+static inline void QuarkAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    if (r.y != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
+    }
+    if (r.x != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
+    }
+    if (r.z != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
+    }
+}
+static inline atn::Matrix3x4& QuarkRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
+    rot.SetIdentity();
+    QuarkAxesOf_unk(rot, r);
+    return rot;
+}
+static inline void QuarkTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    Mtx t;
+    atn::Matrix3x4 rot;
+    PSMTXConcat(m.m, QuarkRotationOf_unk(rot, r).m, t);
+    __MtxCopy(m.m, t);
+}
+// inferred: accessors of the frame of a track and of the end of the curves (names invented)
+static inline float FrameOf_unk(const atn::Model* model, int track) {
+    return model->mTracks[track].m08;
+}
+static inline float EndOf_unk(const XsfCurveSet_unk* curve) {
+    return curve->mEnd;
+}
 
 // inferred: state 13 (Quark loses the sword): the camera follows the xsca curves ("cm000_em211_00" around
 // Quark, "cm000_em211_01" around the character when it thrusts) until they end; then the field camera
 // blends back. Quark faces m16F8 and follows the speed of the thrust
-// NONMATCHING: 96.91% - register numbering of the implicit copies of Camera_unk (in and out) and of the
-// last compare, the slots of the rotation temporaries; ~5 forms (rotation helpers, test of the end)
 void EnemyQuarkStand::fn_8034DE90() {
     int done = 0;
     if (m14B4 == 0) {
@@ -1642,17 +1666,18 @@ void EnemyQuarkStand::fn_8034DE90() {
         }
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, base->x, base->y, base->z);
-        QuarkRotateYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+        QuarkTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
         PSMTXMultVec(m.m, &eye, &eye);
         PSMTXMultVec(m.m, &target, &target);
-        Camera_unk camera = lbl_8087F430->mCamera.mCamera;
+        Camera_unk camera(GameCam_unk(lbl_8087F430));
         camera.mPos = eye;
         camera.mTarget = target;
         float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
-        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / camera.mAspect);
+        float aspect = camera.mAspect;
+        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
         camera.fn_8004B378();
-        CameraRef_unk(atn::RenderManager::instance_) = camera;
-        if (done != 0 || mMotion.mTracks[0].m08 >= curve->mEnd) {
+        fn_8008B964()->SetCamera_unk(camera);
+        if (done != 0 || FrameOf_unk(&mMotion, 0) >= EndOf_unk(curve)) {
             lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.05f);
             m1714 = 0;
         }

@@ -1075,48 +1075,51 @@ extern "C" double atan(double x);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 #include "atn/Xsca_unk.h"
-// inferred: rotation matrix y * x * z of a vector (as QuarkRotationYXZv_unk of game/EnemyQuarkStand.cpp)
-inline atn::Matrix3x4& ImagoRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
+// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
+static inline const Camera_unk& GameCam_unk(const GameTask* task) {
+    return task->mCamera.mCamera;
+}
+// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// invented)
+static inline void ImagoAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     if (r.y != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
     }
     if (r.x != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
     }
     if (r.z != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
     }
-    return m;
 }
-inline void ImagoRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& ImagoRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
+    rot.SetIdentity();
+    ImagoAxesOf_unk(rot, r);
+    return rot;
+}
+static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, ImagoRotationYXZ_unk(rot, r).m, t);
+    PSMTXConcat(m.m, ImagoRotationOf_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-
-// inferred: the render camera written through a reference accessor (with the member written directly the
-// registers of the Camera_unk copy differ)
-static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+// inferred: PlayEfp_unk with the manager as a parameter (0x8045DCF8 loads it before the constants; name invented)
+static inline void PlayEfpM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    rot.Set_unk(0.0f, 0.0f, 0.0f);
+    pos.Set_unk(0.0f, 0.0f, 0.0f);
+    Color4f_unk color;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
 // blends back and the imago goes to mode 14 (motions 0x2F, 0x30) and tells the gimmick m18F8 (message 3)
-// NONMATCHING: 96.69% - registers of the implicit copies of atn::Camera, the aspect kept in f31 across tan() and
-// the slots of the rotation temporaries (as EnemyQuarkStand::fn_8034DE90)
 // logica revisada 2026-12-23
 void LastCocoonImago::fn_8045D3A4() {
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1964.fn_804786F8())->fn_805BDCBC(0);
@@ -1126,18 +1129,19 @@ void LastCocoonImago::fn_8045D3A4() {
     curve->fn_805BF410(mMotion.mTracks[0].m08, &target.x, 7, 8, 9);
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, mPos.x, mPos.y, mPos.z);
-    ImagoRotateYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+    ImagoTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
     PSMTXMultVec(m.m, &eye, &eye);
     PSMTXMultVec(m.m, &target, &target);
-    atn::Camera camera = lbl_8087F430->mCamera.mCamera;
+    atn::Camera camera(GameCam_unk(lbl_8087F430));
     camera.mPos = eye;
     camera.mTarget = target;
     float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
-    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / camera.mAspect);
+    float aspect = camera.mAspect;
+    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
     camera.fn_8004B378();
     float frame = mMotion.mTracks[0].m08;
     if (frame < mMotion.fn_80097D7C(0)) {
-        CameraRef_unk(atn::RenderManager::instance_) = camera;
+        fn_8008B964()->SetCamera_unk(camera);
     } else {
         LastCocoonImago::vf38(0);
     }
@@ -1151,7 +1155,7 @@ void LastCocoonImago::fn_8045D3A4() {
         (m14BC == 6 && mMotion.mTracks[0].m08 > 220.0f)) {
         m14BC++;
         fn_80232B7C(0, 0);
-        PlayEfp_unk(&m196C, &mMotion);
+        PlayEfpM_unk(lbl_8087F3C0, &m196C, &mMotion);
         if (m14BC % 2 == 0) {
             fn_800C344C("SE_EM206_011", &mPos, 0, -1, 1.0f);
         }
