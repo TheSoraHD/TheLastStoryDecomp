@@ -32,7 +32,7 @@ def analyse(unit,sym,full=False,recs=None):
         for g,i1,i2,j1,j2 in difflib.SequenceMatcher(None,A,B,autojunk=False).get_opcodes():
             if i2-i1==j2-j1:m.update(zip(range(i1,i2),range(j1,j2)))
             elif [x for x in A[i1:i2] if x!='B']==[x for x in B[j1:j2] if x!='B']:m.update(zip([i for i in range(i1,i2) if A[i]!='B'],[j for j in range(j1,j2) if B[j]!='B']))
-            else:ok=False
+            elif not os.environ.get('LAX'):ok=False   # LAX=1: sigue aunque una mirilla posterior junte instrucciones (stfsux)
         if ok:r['map']=m;rec.append(r)
     res=dict(unit=unit,sym=sym,n=len(ours),recs=len(recs),match=len(rec))
     if not rec:return res

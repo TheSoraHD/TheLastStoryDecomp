@@ -1532,28 +1532,44 @@ void DrawHelper::fn_8006471C(const Vector3& a, const Vector3& b, unsigned int co
 
 // inferred: textured quad of 1x1 centered in the origin, scaled, rotated (z, y, x) and moved to 'pos'
 // (a 3D sprite of game/GameUI); uv0 for the left/top corners, uv1 for the others
-// NONMATCHING: 96.0% - stack slots of the matrices (the original has the locals of the scale and the
-// corners below the rotation; the rotation and its product in inlines put the three __MtxRotate in place)
-// and the stfsux of the corner
-// inferred: rotation z, then y, then x (name invented)
-static inline void DrawRotateZYX_unk(Matrix3x4& r, const Vector3& rot) {
+// inferred: a = a * rot_z * rot_y * rot_x and a = a * scale (names invented)
+static inline Matrix3x4 DrawScaleMtx_unk(const Vector3& s) {
+    Matrix3x4 m;
+    PSMTXScale(m.m, s.x, s.y, s.z);
+    return m;
+}
+static inline Matrix3x4 DrawMul_unk(const Matrix3x4& a, const Matrix3x4& b) {
+    Matrix3x4 m;
+    PSMTXConcat(a.m, b.m, m.m);
+    return m;
+}
+static inline Matrix3x4& DrawTurnAxes_unk(Matrix3x4& r, const Vector3& rot) {
     r.SetIdentity();
-    __MtxRotate(r.m, 'z', rot.z);
-    __MtxRotate(r.m, 'y', rot.y);
-    __MtxRotate(r.m, 'x', rot.x);
+    if (0.0f != rot.z) {
+        Matrix3x4::RotateAxis_unk(r, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        Matrix3x4::RotateAxis_unk(r, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        Matrix3x4::RotateAxis_unk(r, 'x', rot.x);
+    }
+    return r;
 }
-static inline void DrawConcat_unk(Mtx mtx, const Mtx m) {
-    Mtx t;
-    PSMTXConcat(mtx, m, t);
-    __MtxCopy(mtx, t);
+static inline void DrawMulRotation_unk(Matrix3x4& a, const Vector3& rot) {
+    Matrix3x4 t;
+    Matrix3x4 m;
+    PSMTXConcat(a.m, DrawTurnAxes_unk(m, rot).m, t.m);
+    a = t;
 }
-static inline void DrawConcatRotate_unk(Mtx mtx, const Vector3& rot) {
-    Matrix3x4 r;
-    DrawRotateZYX_unk(r, rot);
-    DrawConcat_unk(mtx, r.m);
+static inline void DrawScale_unk(Matrix3x4& m, const Vector3& s) {
+    m = DrawMul_unk(m, DrawScaleMtx_unk(s));
 }
 void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector2_unk& uv0,
                              const Vector2_unk& uv1, unsigned int color, int a, int b, int c, float z) {
+    int row;
+    int col;
+    Vector3* p;
     ComDrawD3TextureMask* cmd = m04.New_unk<ComDrawD3TextureMask>();
     if (cmd == 0) {
         return;
@@ -1562,25 +1578,22 @@ void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vecto
     if (v == 0) {
         return;
     }
-    Mtx mtx;
+    Matrix3x4 mtx;
     Vector3 pts[4];
-    PSMTXTrans(mtx, pos.x, pos.y, pos.z);
-    DrawConcatRotate_unk(mtx, rot);
-    Mtx sc;
-    PSMTXScale(sc, scale.x, scale.y, scale.z);
-    Mtx t2;
-    PSMTXConcat(mtx, sc, t2);
-    __MtxCopy(mtx, t2);
+    PSMTXTrans(mtx.m, pos.x, pos.y, pos.z);
+    DrawMulRotation_unk(mtx, rot);
+    DrawScale_unk(mtx, scale);
     for (int i = 0; i < 4; i++) {
-        int col = i % 2;
-        Vector3& p = pts[i];
-        p.x = col ? -0.5f : 0.5f;
-        int row = i / 2;
-        p.y = row ? 0.5f : -0.5f;
-        p.z = 0.0f;
-        PSMTXMultVec(mtx, &p, &p);
+        col = i % 2;
+        float px = col ? -0.5f : 0.5f;
+        p = &pts[i];
+        p->x = px;
+        row = i / 2;
+        p->y = row ? 0.5f : -0.5f;
+        p->z = 0.0f;
+        PSMTXMultVec(mtx.m, p, p);
         Vector2_unk uv(col ? uv0.x : uv1.x, row ? uv0.y : uv1.y);
-        v[i].mPos = p;
+        v[i].mPos = *p;
         v[i].mColor = color;
         v[i].mUV = uv;
     }
