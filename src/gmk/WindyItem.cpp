@@ -189,9 +189,10 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
 
 // inferred: update: finds the area of the player, runs the gusts and the blown items; looked at through
 // the camera during a gust an item is caught (the player plays motion 100), then it is given with a popup
-// NONMATCHING: 94.7% - stack temporaries and registers differ (frame 0x20 bytes bigger). The source
+// NONMATCHING: 95.94% - stack temporaries and registers differ (frame 0x20 bytes bigger). The source
 // of the inventory is written field by field: with the SetSource_unk inline of gmk/RandomItem the
 // function goes over the inline budget (R3) and calls every inline with bl
+// logica revisada 2026-12-23
 void WindyItem::vf10() {
     if (m54 == 0) {
         if (mActive > 0) {
@@ -705,8 +706,9 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
 
 // inferred: number of blown items the player can see during a gust (called by GameScene; name
 // unknown)
-// NONMATCHING: 93.6% - the copy of eye.z is scheduled before the loads of the position and two
+// NONMATCHING: 93.62% - the copy of eye.z is scheduled before the loads of the position and two
 // registers of the stack addresses are swapped (the ray through the SeeFrom_unk inline).
+// logica revisada 2026-12-23
 int gmk::WindyItem::fn_8043A530() {
     if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;

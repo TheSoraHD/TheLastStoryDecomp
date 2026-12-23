@@ -276,8 +276,9 @@ int Em202ForestSpider::vf0C() {
 }
 
 
-// NONMATCHING: 92.2% - the original keeps the address of each capsule member in its own saved register (r19-r30)
+// NONMATCHING: 96.74% - the original keeps the address of each capsule member in its own saved register (r19-r30)
 // and orders the sight temporaries differently on the stack (flow, calls and constants checked)
+// logica revisada 2026-12-23
 void Em202ForestSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
@@ -1331,6 +1332,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
 
 // NONMATCHING: 98.25% - stack slots of the thread vectors and of the rotation temporaries (shoots the thread
 // `index` at chara; flow, calls and constants checked against the original)
+// logica revisada 2026-12-23
 void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 1;

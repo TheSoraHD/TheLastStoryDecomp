@@ -298,7 +298,8 @@ inline float Bat::Move_unk(int i) {
     return Bezier_unk(i);
 }
 
-// NONMATCHING: 93.98% - float registers of the inlined curve (one more saved register, f27)
+// NONMATCHING: 94.01% - float registers of the inlined curve (one more saved register, f27)
+// logica revisada 2026-12-23
 void Bat::fn_80403BFC(int i) {
     if (Move_unk(i) >= 1.0f) {
         mBats.mData[i].mStart = mBats.mData[i].mPos;
@@ -319,6 +320,7 @@ void Bat::fn_80403BFC(int i) {
 }
 
 // NONMATCHING: 88.68% - float registers of the inlined curve (one more saved register, f27)
+// logica revisada 2026-12-23
 void Bat::fn_80404064(int i) {
     if (Move_unk(i) >= 1.0f) {
         mBats.mData[i].mStateNo = 4;
@@ -385,8 +387,9 @@ inline void Bat::SetEnd_unk(int i, atn::Vector3& cam, float h, atn::Vector2_unk&
     }
 }
 
-// NONMATCHING: 88.47% - registers of the control point blend and of the rotation of the end (the
+// NONMATCHING: 88.50% - registers of the control point blend and of the rotation of the end (the
 // original addresses mCtrl through base + offset, not indexed), float register order
+// logica revisada 2026-12-23
 void Bat::fn_80404290(int i) {
     // inferred: empty statements (as empty asserts) so that the function is not inlined in vf40,
     // which calls it out of line

@@ -126,6 +126,7 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 
 // NONMATCHING: 0x40 more bytes of stack in the original (a partly written local next to the colors)
+// logica revisada 2026-12-23
 Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14D0(0), m14D4(0), m14D8(0), m1524(0), m1584(0), m1588(0), m158C(0), m1590(0),
       m1594(0), m15C8(0), m15CC(-1), m15F0(0), m15F4(0), m15F8(0), m15FC(0), m1700(0), m1710(0) {
@@ -1150,10 +1151,11 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     return r;
 }
 
-// NONMATCHING: 91% - stack slots (eye/ray above seven unknown -1/0 initialised slots at 0xE8-0x1A8 of the
+// NONMATCHING: 91.06% - stack slots (eye/ray above seven unknown -1/0 initialised slots at 0xE8-0x1A8 of the
 // original), the size of the mark is copied for fn_803E3050
 // inferred: aim of the crossbow at the egg (as SpecialEnemyBase::fn_805A4A54): marks it on the HUD and,
 // when it is hit, makes the camera look at the neck for 45 frames
+// logica revisada 2026-12-23
 void Em206EggMonster::fn_802C5F5C() {
     if (lbl_8087F430->fn_80370A78(0xFF) == 0 && m15B0 == 0) {
         GameTask* field = lbl_8087F430;
@@ -1314,9 +1316,10 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
 
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
-// NONMATCHING: 98.4% - stack slots of the local vectors and matrices
+// NONMATCHING: 98.35% - stack slots of the local vectors and matrices
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground
+// logica revisada 2026-12-23
 void Em206EggMonster::fn_802C6DF4() {
     if (m14D0 == 0) {
         return;

@@ -528,11 +528,12 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float t) {
     mRot.z += (bank - mRot.z) * 0.1f;
 }
 
-// NONMATCHING: 93.89% - the original reloads the copied points from the stack for the segment length (ours
+// NONMATCHING: 94.12% - the original reloads the copied points from the stack for the segment length (ours
 // forwards z from the copy registers with frsp) and schedules the four copies one after the other; ~8 variants
 // (plain/z-first copies, initializer list, pointer, length helpers)
 // inferred: flies along the route from m1524 to m1528 (the speed m14C4 eases to 4); dives when the route
 // turns down
+// logica revisada 2026-12-23
 void Em310Gargoyle::fn_8030B92C() {
     m14C4 += (4.0f - m14C4) * 0.2f;
     int next;

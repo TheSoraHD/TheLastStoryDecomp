@@ -712,6 +712,7 @@ inline CharaC58_unk* GetAi_unk(CharaTask* chara) {
     return &chara->mC58;
 }
 
+// logica revisada 2026-12-23
 int AIManager::fn_80017128(CharaTask* chara) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     CharaC58_unk* ai = GetAi_unk(chara);
@@ -832,12 +833,13 @@ int AIManager::fn_80017128(CharaTask* chara) {
     return 1;
 }
 
-// NONMATCHING: 97.8% - the int -> float conversions of the output loops store the 0x4330 word once in the
+// NONMATCHING: 86.20% - the int -> float conversions of the output loops store the 0x4330 word once in the
 // prologue (the original stores it before each element in a slot shared with the float -> int ones, so the loops
 // unroll by 6/4 instead of 8; same blocker as fn_80017128)
 // inferred: AI step of the NPCs (characters of type 1 with mC50 == 1): runs every fourth frame (by the unique id),
 // with a reduced input block (state, position, the floats of the character data and the kept values) and reads
 // back the state and the kept values. Same script calls as fn_80017128.
+// logica revisada 2026-12-23
 int AIManager::fn_8001794C(CharaTask* chara) {
     if (m90 != chara->mId % 4) {
         chara->mC58.m04++;

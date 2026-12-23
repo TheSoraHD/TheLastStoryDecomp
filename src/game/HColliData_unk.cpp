@@ -89,8 +89,9 @@ ColliObjectData_unk::ColliObjectData_unk(void* data) : mFile(data, *(const u32_u
 
 ColliObjectData_unk::~ColliObjectData_unk() {}
 
-// NONMATCHING: 94.1% - stack slots of the float temporaries (ascending in the original) and the
+// NONMATCHING: 94.09% - stack slots of the float temporaries (ascending in the original) and the
 // increments of the inner loop pointers
+// logica revisada 2026-12-23
 void ColliObjectData_unk::fn_8043F694() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
     u32_unk count = mFile.GetChunkCount();
@@ -182,9 +183,10 @@ inline void SwapF32x4_unk(float* q) {
     __stwbrx(*(u32_unk*)&f, p, 0);
 }
 
-// NONMATCHING: 87.3% - only the place of the four pointer increments of the loop differs (the original
+// NONMATCHING: 87.34% - only the place of the four pointer increments of the loop differs (the original
 // adds each one right after its stwbrx); valscore 9. The dead rotation of the first value is the mask
 // expression that MWCC turns into stwbrx (SwapU32y_unk order)
+// logica revisada 2026-12-23
 __declspec(noinline) void ColliObjectData_unk::fn_8043F908(void* data) { // called with bl by fn_8043F694
     ColliObjectPart_unk* p = (ColliObjectPart_unk*)data;
     SwapU32y_unk(&p->m00);
@@ -271,8 +273,9 @@ struct ColliTreeData_unk {
     int m30;                // inferred: the file is byte swapped
 };
 
-// NONMATCHING: 59.0% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 58.86% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+// logica revisada 2026-12-23
 ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)sTreeMagic) {
     m20 = 0;
     m24 = 0;
@@ -327,8 +330,9 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
 
 ColliTreeData_unk::~ColliTreeData_unk() {}
 
-// NONMATCHING: 90.7% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 90.65% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+// logica revisada 2026-12-23
 void ColliTreeData_unk::fn_8043FEE8() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
     u32_unk count = mFile.GetChunkCount();
@@ -350,8 +354,9 @@ void ColliTreeData_unk::fn_8043FEE8() {
     }
 }
 
-// NONMATCHING: 77.8% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 77.79% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+// logica revisada 2026-12-23
 void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
     SwapU32x_unk(&node->mCount);
     for (int k = 0; k < 3; k++) {
@@ -368,6 +373,7 @@ void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
 
 // NONMATCHING: 94.75% - the original loads the floats through the entry pointer and stores through five
 // separate pointers; the first array is swapped through a reference (SwapF32r_unk), the others by address
+// logica revisada 2026-12-23
 void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
     ColliTreeEntry_unk* e = (ColliTreeEntry_unk*)data;
     for (u32_unk i = 0; i < count; i++) {
@@ -385,8 +391,9 @@ void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
     }
 }
 
-// NONMATCHING: 68.1% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 68.12% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+// logica revisada 2026-12-23
 void ColliTreeData_unk::fn_80440360(ColliTreeNode_unk* node) {
     if (node == 0) {
         return;

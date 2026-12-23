@@ -741,7 +741,8 @@ float Em203GreaterDaemonRed::Stripped1_unk() {
 
 // inferred: chooses the next skill: the first high hover point (state 4/5 of m14C4), FlySkill or
 // GroundSkill
-// NONMATCHING: 99% - skill selection; register allocation of the hover search
+// NONMATCHING: 98.76% - skill selection; register allocation of the hover search
+// logica comparada con audit/semev.py 2026-12-23
 void Em203GreaterDaemonRed::fn_80296268() {
     if (m14B0 == 0) {
         return;
@@ -1052,7 +1053,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
 }
 
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
-// NONMATCHING: 91.9% - thunder bolts; inlined vector push_back and register allocation; logica revisada 2026-12-23
+// NONMATCHING: 91.82% - thunder bolts; inlined vector push_back and register allocation; logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
         fn_802953C8();
@@ -1723,7 +1724,8 @@ struct RedHoming_unk : public HomingParam_unk {
 };
 
 // inferred: fires the homing lasers at every free party member, from the spine
-// NONMATCHING: 92.0% - homing lasers; register allocation and stack slots
+// NONMATCHING: 92.04% - homing lasers; register allocation and stack slots
+// logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029BE7C() {
     if (m14D4 == 0) {
         return;

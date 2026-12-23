@@ -324,11 +324,12 @@ inline float LaserMinF_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// NONMATCHING: 79.5% - over the inline budget as the original now (empty asserts in fn_80316F74), but the
+// NONMATCHING: 79.53% - over the inline budget as the original now (empty asserts in fn_80316F74), but the
 // original calls GetModel_unk once and builds another boost::function. Before: it calls fn_80266154, fn_80316E38, fn_80316F74,
 // fn_80316F9C, fn_80316FC0, fn_8000DD14, fn_8000DD98 and the boost::function constructor out of line, while
 // here everything is inlined (state functions of the switch included); written to place its strings and
 // floats in the pools
+// logica revisada 2026-12-23
 void Em316LaserSphere::vf10() {
     atn::ModelBase* models = m1648;
     for (int i = 2; i >= 0; i--) {
@@ -538,8 +539,9 @@ inline bool SphereCanAct_unk(CharaTask* c) {
 
 // inferred: shares the targets between the laser spheres (called once per frame): sorts the active spheres
 // by the id of their target and gives each one its index (m14C8) and the size of its group (m14CC)
-// NONMATCHING: 97.7% - the original tests the leader flag once for both targets of the sort, and the destructors
+// NONMATCHING: 98.27% - the original tests the leader flag once for both targets of the sort, and the destructors
 // of the two vectors test the vector once more (std/vector.h)
+// logica revisada 2026-12-23
 void Em316LaserSphere::fn_803176D0() {
     std::vector<Em316LaserSphere*> spheres;
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
@@ -723,8 +725,9 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     return pos;
 }
 
-// NONMATCHING: 96.4% - the original frame is 0x30 bytes larger and stores three 0.0f early (0x98, 0xC, 0x1C:
+// NONMATCHING: 96.70% - the original frame is 0x30 bytes larger and stores three 0.0f early (0x98, 0xC, 0x1C:
 // more temporaries of a rotation inline not identified); ~5 variants
+// logica revisada 2026-12-23
 void Em316LaserSphere::fn_80318720() {
     CharaTask* target = m14B8;
     if (target != 0) {
@@ -1136,8 +1139,9 @@ static inline void Em316Dodge_unk(Em316LaserSphere* self, CharaTask* chara) {
     self->m58C = 7;
 }
 
-// NONMATCHING: 70.4% - the original inlines two of the four "spine1" positions (the first and the last) and calls
+// NONMATCHING: 70.72% - the original inlines two of the four "spine1" positions (the first and the last) and calls
 // the other two; here all four are calls
+// logica revisada 2026-12-23
 __declspec(noinline) void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     Em316Dodge_unk(this, chara);
 }

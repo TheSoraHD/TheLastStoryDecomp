@@ -50,9 +50,10 @@ void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     }
 }
 
-// NONMATCHING: 85% - the parameters get r24-r26 instead of r29-r31: the constructor loop of
+// NONMATCHING: 85.39% - the parameters get r24-r26 instead of r29-r31: the constructor loop of
 // `areas` (AABB_unk has Vector3 members with a user constructor) is created first; with a POD
 // array the order is the original one. Float registers of the dead center computations also differ.
+// logica revisada 2026-12-23
 AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB_unk* box, int depth) {
     mBounds = mBounds.Merge_unk(*box);
     if (depth == 10) {

@@ -323,6 +323,7 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 // NONMATCHING: written from the asm
+// logica revisada 2026-12-23
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
     if (aim->mNode == 0 || aim->mRadius <= 0.0f || aim->mEnabled == 0) {
         return 0;

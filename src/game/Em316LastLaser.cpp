@@ -252,10 +252,11 @@ inline void Em316LastLaser::UpdateColli_unk() {
     mColli.m54 = m5B0;
 }
 
-// NONMATCHING: 95.3% - stack slot of the copy of the target position (the original creates it before the
+// NONMATCHING: 95.45% - stack slot of the copy of the target position (the original creates it before the
 // temporaries of GetNormalized/ToRotation), r28-r31 assignment and the string of "spine1" (@STRING@ of the
 // inline helper instead of @stringBase0)
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward
+// logica revisada 2026-12-23
 void Em316LastLaser::vf10() {
     mC58.mC8 = (int)mC58.mC4;
     if (m58C - 7U > 2) {
@@ -619,8 +620,9 @@ LaserTrace::LaserTrace()
     m28.__shrink_unk(0);
 }
 
-// NONMATCHING: 91.7% - registers: the original keeps the iterator in r29 and `this` in r30 (here r31/r29);
+// NONMATCHING: 91.74% - registers: the original keeps the iterator in r29 and `this` in r30 (here r31/r29);
 // tried the statement order, a for loop and a local for the deleted point
+// logica revisada 2026-12-23
 LaserTrace::~LaserTrace() {
     Reset_unk();
 }

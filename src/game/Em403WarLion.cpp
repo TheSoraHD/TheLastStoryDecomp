@@ -1771,6 +1771,7 @@ extern "C" inline void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vecto
 
 // inferred: natural cubic spline with unit spacing: tridiagonal system for the first derivatives `c`, then
 // the coefficients of each segment (a + b u + c u^2 + d u^3)
+// logica revisada 2026-12-23
 extern "C" inline void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out) {
     std::vector<float> mu(path->m00);
     std::vector<float> z(path->m00);

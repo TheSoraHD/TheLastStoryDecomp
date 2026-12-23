@@ -306,10 +306,11 @@ extern "C" double sqrt(double x);
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
 #define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))
 
-// NONMATCHING: 91.99% - deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
+// NONMATCHING: 92.50% - deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
 // de suelo); quedan registros, pila y planificacion (m00 se compara sin signo: cmplwi)
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
+// logica revisada 2026-12-23
 int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
     if (radius <= 0.0f) {
         return 0;
@@ -729,9 +730,10 @@ int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vecto
     return 0;
 }
 
-// NONMATCHING: 93.20% - numeracion de GPR salvados, forma de la referencia a hit->m38 en los flags de lado
+// NONMATCHING: 93.25% - numeracion de GPR salvados, forma de la referencia a hit->m38 en los flags de lado
 // y planificacion del bloque de atributos
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
+// logica comparada con audit/semev.py 2026-12-23
 int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
     Segment_unk seg(*from, *to);
     Vector3 dir = *to - *from;

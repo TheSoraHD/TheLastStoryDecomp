@@ -56,8 +56,9 @@ Em002_01BlackSkelton::Em002_01BlackSkelton(atn::Task* parent, void* data)
 
 Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 
-// NONMATCHING: 94.4% - same instructions; the flag word 0x12A4 and the size of m14BC get other
+// NONMATCHING: 94.38% - same instructions; the flag word 0x12A4 and the size of m14BC get other
 // registers (the original ors the loaded word into a new register)
+// logica revisada 2026-12-23
 int Em002_01BlackSkelton::vf0C() {
     if (fn_8013655C() == 0 && m14D0.IsLoading() == 0) {
         m14B0 = 0;

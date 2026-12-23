@@ -67,6 +67,7 @@ extern "C" MP::Manager2* lbl_8087F610;
 
 // NONMATCHING: 93.81% - saved registers (this/info/zero are r29/r30/r28 in the original and
 // r28/r29/r31 here) and the schedule of the flag stores before the strings (as Em305VampireMp ctor; 6 forms)
+// logica revisada 2026-12-23
 Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14F8(0), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m1510(0),
       m1514(0), m1524(0), m1528(0), m152C(0.0f), m1530(0), m1534(0), m1538(1.0f), m153C(0), m1540(0),

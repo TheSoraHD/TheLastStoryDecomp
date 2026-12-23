@@ -203,7 +203,7 @@ int Em202MothersSpider::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 93.2% - capsule test temporaries (as Em202ForestSpider::vf10); logica revisada 2026-12-23
+// NONMATCHING: 96.22% - capsule test temporaries (as Em202ForestSpider::vf10); logica revisada 2026-12-23
 void Em202MothersSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
