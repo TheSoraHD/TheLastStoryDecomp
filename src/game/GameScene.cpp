@@ -2374,11 +2374,15 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
+// inferred: a x b
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
 // inferred: starts the interaction (ledge, ladder, climb...) of the connection that `chara` touches moving in
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started
-// NONMATCHING: 99.5% (logica comparada con audit/emupath.py 2026-12-23) - same instructions; stack slots of the temporaries and the order of the registers of the
-// saved pointers
 int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
     CharaTask::Sphere_unk body = chara->fn_80176548(*pos);
     atn::ColliResult_unk result;
@@ -2406,8 +2410,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         } else if (a.m14 == 6) {
             continue;
         }
-        atn::Vector3 d = a.mPos - body.mCenter;
-        if (PSVECSquareMag(&d) > 10000.0f) {
+        if ((a.mPos - body.mCenter).LengthSq_unk() > 10000.0f) {
             continue;
         }
         atn::Vector3 link = b.mPos - a.mPos;
@@ -2418,20 +2421,14 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         case 1:
         case 9:
         case 11: {
-            atn::Vector3 up(0.0f, 1.0f, 0.0f);
-            atn::Vector3 side;
-            PSVECCrossProduct(&link, &up, &side);
-            normal = side;
+            normal = Cross_unk(link, atn::Vector3(0.0f, 1.0f, 0.0f));
             if (PSVECDotProduct(&dir, &normal) < 0.7f) {
                 continue;
             }
             break;
         }
         case 6: {
-            atn::Vector3 up(0.0f, 1.0f, 0.0f);
-            atn::Vector3 side;
-            PSVECCrossProduct(&link, &up, &side);
-            normal = side;
+            normal = Cross_unk(link, atn::Vector3(0.0f, 1.0f, 0.0f));
             if (PSVECDotProduct(&dir, &normal) < 0.6f) {
                 continue;
             }
@@ -2465,17 +2462,20 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             }
             break;
         }
-        atn::ColliCapsuleShape_unk seg;
+        Segment_unk seg;
         seg.mStart = a.mPos;
         seg.mEnd = b.mPos;
-        float height = chara->m5A4.y + body.mRadius;
+        float radius = body.mRadius;
+        float height = chara->m5A4.y + radius;
         seg.mStart.y += height;
         seg.mEnd.y += height;
-        atn::ColliSphereShape_unk sphere(body.mCenter, body.mRadius);
+        atn::ColliSphereShape_unk sphere;
+        sphere.SetCenter_unk(body.mCenter);
+        sphere.mRadius = radius;
         if (a.m14 == 10) {
-            sphere.mRadius = body.mRadius + 2.0f;
+            sphere.mRadius += 2.0f;
         }
-        if (fn_8005361C(&result, &seg, &sphere) == 0) {
+        if (fn_8005361C(&result, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) == 0) {
             continue;
         }
         atn::Vector3 rot = normal.ToRotation_unk();
@@ -2505,10 +2505,8 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         case 7:
         case 8:
         case 10: {
-            atn::Vector3 da = a.mPos - chara->mPos;
-            float distA = PSVECSquareMag(&da);
-            atn::Vector3 db = b.mPos - chara->mPos;
-            float distB = PSVECSquareMag(&db);
+            float distA = (a.mPos - chara->mPos).LengthSq_unk();
+            float distB = (b.mPos - chara->mPos).LengthSq_unk();
             int found = 0;
             atn::Vector3 from;
             atn::Vector3 to;
@@ -2531,9 +2529,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
                     MapTask* map = m64;
                     // inferred: one ladder of the map 2-4-1 starts from fixed points
                     if (map != 0 && map->mType == 2 && map->mId == 4 && map->mSubId == 1) {
-                        atn::Vector3 p(1260.05f, 0.04f, 205.73f);
-                        atn::Vector3 e = from - p;
-                        if (PSVECSquareMag(&e) < 1.0f) {
+                        if ((from - atn::Vector3(1260.05f, 0.04f, 205.73f)).LengthSq_unk() < 1.0f) {
                             from.x = 1259.11f;
                             from.y = 0.1f;
                             from.z = 204.26f;
@@ -2557,10 +2553,8 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             break;
         }
         case 12: {
-            atn::Vector3 da = a.mPos - chara->mPos;
-            float distA = PSVECSquareMag(&da);
-            atn::Vector3 db = b.mPos - chara->mPos;
-            float distB = PSVECSquareMag(&db);
+            float distA = (a.mPos - chara->mPos).LengthSq_unk();
+            float distB = (b.mPos - chara->mPos).LengthSq_unk();
             if (PSVECDotProduct(&dir, &normal) > 0.0f && distA < distB && a.m14 == 12) {
                 chara->fn_801638A0(a.mPos, b.mPos);
             }
@@ -2576,12 +2570,6 @@ int GameScene::fn_803CC198(const atn::Vector3* pos, const atn::Vector3* dir, Cha
     return fn_803CC1A4(pos, chara->m620, 0.5f, dir);
 }
 
-// inferred: a x b
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 int GameScene::fn_803CC1A4(const atn::Vector3* pos, float radius, float cosMin, const atn::Vector3* dir) {
     for (unsigned int i = 0; i < mB4.size(); i++) {
