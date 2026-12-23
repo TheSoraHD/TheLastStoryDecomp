@@ -228,3 +228,19 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (O) Banderas `bool` con el orden de registros al reves de su inicializacion -> declararlas sin valor en el orden de prioridad y asignarlas despues en el orden del original (fn_8038E540). | Factor de mezcla en un FPR distinto -> la expresion como argumento de la inline, sin local; `x * 0.125f` con la constante primera -> `x / 8.0f` (fn_8038E540).
 - (O) Tres campos cargados una vez al principio y comparados en una cadena de `if` -> la cadena en una inline con los campos por valor (MapTask fn_8049ED90). | Puntero global releido antes de su prueba de nulo tras usarlo -> la prueba con un accesor `T* const&` (fn_80385B48; en fn_80384188 baja el fuzzy).
 - (O) Campo de un parametro cargado entre las copias de un vector -> local con nombre (`float h = param->m10;`), y la componente en un local para el orden de f0/f3 (fn_8038E23C).
+
+## causas4-20261222 (lo que mas cerro; las ~140 formas completas, por cola, en `docs/formas-causas4.md`: grep ahi por el sintoma)
+- **«0 copiado»** (`li rA, 0; mr rB, rA` en banderas anidadas): la inline de DENTRO devuelve `int` con la expresion directa (`return a || (b && c);`), la de fuera `return t != 0 && Ready(t);` (o `Ready(t) == 0` si los saltos salen `beq`). Cerro ~15 (K2).
+- Relectura/copia de un parametro por valor (`len = n2` de MSL): `const` en el parametro por valor (`std::string::compare`, CharaTask fn_8013CB68). `const T*` en TODA la cadena si el original adelanta cargas.
+- Campo leido por el puntero de un sub-bloque -> moverlo a su struct y a su constructor (`Mtx_unk::m38/m48`).
+- Conversion entero-float invisible (hueco de pila corrido) -> una conversion que el optimizador quita (alfa de un color sobrescrito).
+- Banderas `bool` seguidas: struct puesto a cero en cadena, `a = b = false;`, o UN solo `bool` reutilizado. Palabra de banderas en r3: `flags` declarada la ultima.
+- `mChara->mPos = v` cruzado -> `SetPos_unk(CharaTask*, const Vector3&)`; `GetModel_unk()` en cada uso, sin local.
+- Global releido tras la prueba de nulo -> la prueba por `T* const& G_unk()` y el uso directo.
+- Matrices de giro/escala al reves en la pila -> un nivel de inline por paso; la rotacion devuelve `Matrix3x4&`.
+- Temporal sin nombre que va detras de los `@N` -> accesor con un local que se devuelve (`T* p = c->m; return p;`).
+- Bloque de stores corrido "un nodo" -> barrer cada asignacion entre directo, setter `const&` y `*GetX() = X()`.
+- Reserva mayor que el objeto -> la funcion de reserva redondea; no inventar un miembro.
+- Dos instancias de una plantilla que piden formas distintas -> declarar cada local donde se calcula y barrer el producto de formas en un `.cpp` suelto.
+- est 5-20 con muchas dimensiones -> busqueda en haz (`har.py`) sobre 8-10 formas independientes, no a mano.
+- No vale (a parche): `const unsigned int& step = 1;` para que un bucle no sea contado; 17 `((void)0)` seguidos.

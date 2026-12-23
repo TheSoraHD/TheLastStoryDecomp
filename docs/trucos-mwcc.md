@@ -2307,3 +2307,6 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas3-20261218) Vector o matriz con nombre que el original pone debajo de los locales declarados despues es un temporal: la expresion va en el argumento.
 - (causas3-20261218) `@STRING@...FiiPCc` en el original = `Resize_unk` de tres argumentos (AreaEffEntry, CharaEquip).
 - (causas3-20261218) Un cambio de `include/std/string_members.h` renumera los `@N` de CharaTask, GameEventScript y PacketPack: re-emparejar con `refmap2.py` tras el merge y la tabla de saltos 0x8078A788 a mano.
+- (causas4-20261222) Un cambio de `std/string.h` puede romper una funcion cerrada el mismo dia por otra cola: medir el arbol entero tras cada integracion; con el `compare` natural, `s == nombre` sin ayudantes.
+- (causas4-20261222) `audit/emu.py` encuentra errores que la lectura no ve (structs de la pila por puntero, restas cambiadas); pasarlo a toda funcion que se cierre o se toque.
+- (causas4-20261222) Las cadenas `@unnamed@<fichero>_cpp@` del .dol dan el nombre real del fichero fuente.
