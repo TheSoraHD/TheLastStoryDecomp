@@ -39,14 +39,11 @@ inline void RotateEuler_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// NONMATCHING: 94.48% (logica revisada 2026-12-23) - instruction scheduling of the id/counter stores against the degree conversion
-// and of the name load in the LOD block (tried id before/after the rotation, mem-initializers,
-// Vector3 * float, DegToRad helper, inline Euler rotation).
-MapInstance_unk::MapInstance_unk(const char* path, MapLocator_unk* loc) : mInst(fn_8009F788(path)) {
-    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
+MapInstance_unk::MapInstance_unk(const char* path, const MapLocator_unk* loc) : mInst(fn_8009F788(path)) {
     mId = sCount_unk++;
     mFrame = 0;
     mHidden = 0;
+    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
     atn::Matrix3x4 mtx;
     PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
     atn::Matrix3x4 r;
@@ -65,15 +62,18 @@ MapInstance_unk::MapInstance_unk(const char* path, MapLocator_unk* loc) : mInst(
     mHash = fn_800DC6B4(name);
 }
 
-// NONMATCHING: 93.09% (logica revisada 2026-12-23) - same scheduling differences as the other constructor.
-MapInstance_unk::MapInstance_unk(const char* path, MapLocatorShear_unk* loc) : mInst(fn_8009F788(path)) {
-    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
+MapInstance_unk::MapInstance_unk(const char* path, const MapLocatorShear_unk* loc) : mInst(fn_8009F788(path)) {
     mId = sCount_unk++;
     mFrame = 0;
     mHidden = 0;
+    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
     atn::Matrix3x4 mtx;
     PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
-    atn::Matrix3x4 shear(1.0f, loc->m30, loc->m34, 0.0f, 0.0f, 1.0f, loc->m38, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    atn::Matrix3x4 shear;
+    shear.SetIdentity();
+    shear.m[0][1] = loc->m30;
+    shear.m[0][2] = loc->m34;
+    shear.m[1][2] = loc->m38;
     PSMTXConcat(shear.m, mtx.m, mtx.m);
     atn::Matrix3x4 r;
     r.SetIdentity();
