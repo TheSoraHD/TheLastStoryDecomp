@@ -1535,10 +1535,23 @@ void EnemyQuarkStand::fn_8034CF48() {
     }
 }
 
+// inferred: as QuarkFront_unk, with the angle by reference (0x8034D6C8 reads it after the vector); names invented
+static inline atn::Vector3 QuarkFrontA_unk(const float& rotY) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', rotY);
+    PSMTXMultVec(m, &dir, &dir);
+    return dir;
+}
+static inline void QuarkCopy_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+static inline void QuarkSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
+    dst = a + b;
+}
+
 // inferred: queues the thunder waves: four around Quark (50-100 units away), one in front of each player
 // that is the leader or the target and two more around each player
-// NONMATCHING: 96.01% - the original keeps the wave in one stack temporary per loop (0x50/0x08/0x2C) and
-// reloads &m1A28 each time; ours shares one local and the slots move; ~3 forms (inline push, locals)
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034D450() {
     QuarkWave_unk w;
@@ -1547,27 +1560,34 @@ void EnemyQuarkStand::fn_8034D450() {
         Mtx m;
         PSMTXRotRad(m, 'y', QuarkRand_unk(-3.1415927f, 6.2831855f));
         PSMTXMultVec(m, &v, &v);
-        w.m00 = mPos + v;
+        QuarkCopy_unk(w.m00, mPos + v);
         w.m0C = QuarkRandDelay_unk();
         w.m10 = 0;
         w.m11 = m1CBC++;
-        m1A28.TryPushBack_unk(w);
+        if (!m1A28.full()) {
+            m1A28.PushBack_unk(w);
+        }
     }
     for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
-        atn::Vector3 base = p->mPos + QuarkFront_unk(p->mRot.y) * 0.1f;
+        atn::Vector3 base = p->mPos + QuarkFrontA_unk(p->mRot.y) * 0.1f;
         if (p->mType == 0 || p == m14B0) {
-            w.m00 = base + QuarkFront_unk(p->mRot.y) * 0.1f;
+            w.m00 = base + QuarkFrontA_unk(p->mRot.y) * 0.1f;
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
-            m1A28.TryPushBack_unk(w);
+            if (!m1A28.full()) {
+                m1A28.PushBack_unk(w);
+            }
         }
         for (int j = 0; j < 2; j++) {
-            w.m00 = base + atn::Vector3(QuarkRand_unk(-90.0f, 180.0f), 0.0f, QuarkRand_unk(-90.0f, 180.0f));
+            atn::Vector3 off(QuarkRand_unk(-90.0f, 180.0f), 0.0f, QuarkRand_unk(-90.0f, 180.0f));
+            QuarkSum_unk(w.m00, base, off);
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
-            m1A28.TryPushBack_unk(w);
+            if (!m1A28.full()) {
+                m1A28.PushBack_unk(w);
+            }
         }
     }
 }
