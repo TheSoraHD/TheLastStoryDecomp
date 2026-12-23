@@ -56,9 +56,9 @@ public:
     virtual void vf14();
 
     virtual int GetRenderType_unk();
-    virtual void vf10(atn::RenderManager* view);
-    virtual void vf18(atn::RenderManager* view);
     virtual void vf1C();
+    virtual void vf18(atn::RenderManager* view);
+    virtual void vf10(atn::RenderManager* view);
     // inferred: marks / unmarks a character on the minimap (GameEventScript::fn_803A6744)
     // inferred: adds / removes a point marker (game/ChaseManager); returns the marker or -1
     void fn_804A9EB4(); // inferred: places the frame and draws the markers
