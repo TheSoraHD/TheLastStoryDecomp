@@ -1976,12 +1976,12 @@ static inline unsigned long FindDot_unk(const std::string& name) {
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
     ModelLod_unk* main = &mLods[0];
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
-    lodName = std::string(lodName, 0, FindDot_unk(lodName));
+    lodName = lodName.substr(0, FindDot_unk(lodName));
     if (lod != main) {
         lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6, 0);
     }
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
-    mainName = std::string(mainName, 0, FindDot_unk(mainName));
+    mainName = mainName.substr(0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
     int root = FindJointIndex_unk(GetRes_unk(), hash);
     for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {

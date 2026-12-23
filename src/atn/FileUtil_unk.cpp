@@ -1,7 +1,7 @@
 // atn/FileUtil_unk.cpp: compresion de texturas a CMPR (DXT1 de GX), comprobacion de orden de bytes
 // y lista de mensajes de depuracion en pantalla ("LoadError: ..."). Nombre de fichero inventado.
 #include "atn/Memory.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "atn/DrawHelper.h"
 
 extern "C" unsigned long strlen(const char* s);
@@ -258,7 +258,7 @@ void DebugMessages_unk::fn_800698DC(const char* path) {
     std::string str(path);
     std::string::size_type pos = str.find("dvdroot");
     if (pos != std::string::npos) {
-        str = std::string(str, pos + 7);
+        str = str.substr(pos + 7);
     }
     msg.append(str);
     Add_unk(msg.c_str(), 0xFFFF0000);
@@ -266,7 +266,7 @@ void DebugMessages_unk::fn_800698DC(const char* path) {
 
 // inferred: the original emits this weak copy right after fn_800698DC (0x80069BF4); its
 // "basic_string: out_of_range" follows the strings of that function in the pool
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 void DebugMessages_unk::fn_80069D48(const char* text) {
     Add_unk(text, 0xFF00FFFF);

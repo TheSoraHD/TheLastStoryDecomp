@@ -4,7 +4,7 @@
 // pools (lbl_80735000, used up to 0x800E0A64, and lbl_80735164, used after it), so they are two files.
 #include "std/string.h"
 #include "std/vector.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "atn/WordWrap_unk.h"
 
 #include "std/vector_wstring_push_unk.h"
@@ -242,15 +242,14 @@ void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t*
         if (end == std::basic_string<wchar_t>::npos) {
             break;
         }
-        lines->push_back(std::basic_string<wchar_t>(wrapped, pos, end - pos));
+        lines->push_back(wrapped.substr(pos, end - pos));
         pos = end + 1;
     }
-    lines->push_back(std::basic_string<wchar_t>(wrapped, pos, std::basic_string<wchar_t>::npos));
+    lines->push_back(wrapped.substr(pos));
 }
 
 } // extern "C"
 
 // inferred: instantiated right after its first use, as in atn/FileUtil_unk (order of the literals in the pool)
-template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& str,
-                                                  std::basic_string<wchar_t>::size_type pos,
-                                                  std::basic_string<wchar_t>::size_type n);
+template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
+                                                                       std::basic_string<wchar_t>::size_type n) const;

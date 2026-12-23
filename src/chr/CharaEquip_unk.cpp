@@ -14,7 +14,7 @@
 #include "atn/ModelCamera_unk.h"
 #include "atn/Csv.h"
 #include "std/string.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "Event/Manager.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
@@ -376,7 +376,7 @@ void CharaEquip_unk::fn_80565568() {
     }
     {
         atn::Model* model = chara->GetModel_unk();
-        std::string prefix(fn_8006B174(std::string(model->fn_8008B130())), 0, 6);
+        std::string prefix = fn_8006B174(std::string(model->fn_8008B130())).substr(0, 6);
         model->fn_80093EEC(1);
         for (int i = 0; i < m430->mBaseHideCount; i++) {
             int show = 1;
@@ -402,7 +402,7 @@ void CharaEquip_unk::fn_80565568() {
 // (the linker drops the copy), as in atn/FileList.cpp
 } // namespace chr
 
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 namespace chr {
 

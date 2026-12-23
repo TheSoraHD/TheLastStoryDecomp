@@ -28,9 +28,6 @@ inline void __str_move_range_unk(wchar_t* d, const wchar_t* f, const wchar_t* l)
     memmove(d, f, ((const char*)l - (const char*)f) / (int)sizeof(wchar_t) * sizeof(wchar_t));
 }
 
-// 0x80069BF4 (char). NONMATCHING (standalone compile, 40 differing lines of 85): the original
-// spills n to the highest stack slot and copies it before the second __min (as if passed to an
-// inner function); ours spills it to the lowest slot.
 template <class T, class Tr, class A>
 basic_string<T, Tr, A>::basic_string(const basic_string& str, size_type pos, size_type n) {
     mLong.mCap = 0;
@@ -38,23 +35,7 @@ basic_string<T, Tr, A>::basic_string(const basic_string& str, size_type pos, siz
     mLong.mData = 0;
     size_type sz = str.size();
     reserve(pos <= sz ? __min(n, sz - pos) : 0);
-    size_type rlen = n;
-    const T* p;
-    size_type len;
-    if (!str.is_long()) {
-        p = str.mShort.mData;
-        len = str.mShort.mSize & 0x7F;
-    } else {
-        p = str.mLong.mData;
-        len = str.mLong.mSize;
-    }
-    if (pos > len) {
-        __msl_error("basic_string: out_of_range");
-    }
-    p += pos;
-    rlen = __min(rlen, len - pos);
-    random_access_iterator_tag tag;
-    do_replace(0, 0, p, p + rlen, tag);
+    __init_sub_unk(str, pos, n);
 }
 
 template <class T, class Tr, class A>
@@ -192,8 +173,8 @@ template <class T, class Tr, class A>
 basic_string<T, Tr, A>& basic_string<T, Tr, A>::replace(size_type pos, size_type n1, size_type n2, T c) {
     bool was_long = mFlags.mIsLong;
     T* p;
-    size_type cap;
     size_type sz;
+    size_type cap;
     if (!was_long) {
         p = mShort.mData;
         cap = __min_cap;
@@ -213,18 +194,17 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::replace(size_type pos, size_type
     size_type new_sz = n2 + (sz - rlen);
     size_type tail = sz - (pos + rlen);
     if (new_sz >= cap) {
-        cap = (cap + 15) & ~15;
-        while (cap < new_sz + 1) {
-            cap = (cap * 2 + 15) & ~15;
+        size_type ncap = (cap + 15) & ~15;
+        while (ncap < new_sz + 1) {
+            ncap = (ncap * 2 + 15) & ~15;
         }
-        T* new_data = __allocate(cap);
+        T* new_data = __allocate(ncap);
         if (pos != 0) {
             memcpy(new_data, p, pos * sizeof(T));
         }
-        T* d = new_data + pos;
-        memset(d, (unsigned char)c, n2 * sizeof(T));
+        memset(new_data + pos, (unsigned char)c, n2 * sizeof(T));
         if (tail != 0) {
-            memcpy(d + n2, p + pos + rlen, tail * sizeof(T));
+            memcpy(new_data + pos + n2, p + pos + rlen, tail * sizeof(T));
         }
         __assign(new_data[new_sz], T());
         if (was_long) {
@@ -234,7 +214,7 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::replace(size_type pos, size_type
         }
         mLong.mData = new_data;
         mLong.mSize = new_sz;
-        mFlags.mCap = cap;
+        mFlags.mCap = ncap;
     } else {
         if (tail != 0) {
             memmove(p + pos + n2, p + pos + rlen, tail * sizeof(T));

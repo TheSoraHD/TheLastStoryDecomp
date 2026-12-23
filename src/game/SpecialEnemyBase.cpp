@@ -10,7 +10,7 @@
 #include "math/Vec.h"
 #include "atn/Segment_unk.h"
 #include "std/string.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 
 #include "game/ChaserGuard.h"
 #include "game/Em314Ivy.h"
@@ -125,7 +125,7 @@ int SpecialEnemyBase::fn_805A3D68(char* name, const char* params) {
         std::string str(s + 8);
         std::string::size_type pos = str.find(".csv");
         if (pos != std::string::npos) {
-            str = std::string(str, 0, pos + 4);
+            str = str.substr(0, pos + 4);
         }
         if (name != 0) {
             sprintf(name, "%s\0", str.c_str());
@@ -137,7 +137,7 @@ int SpecialEnemyBase::fn_805A3D68(char* name, const char* params) {
 
 // inferred: instantiated right after its first use, as in atn/FileUtil_unk (0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_805A3D68 in the pool (the linker drops the copy)
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 int SpecialEnemyBase::vfF8() {
     int result = 0;

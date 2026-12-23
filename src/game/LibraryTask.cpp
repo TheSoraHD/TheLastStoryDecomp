@@ -10,7 +10,7 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "atn/D2A_TaskInstanceC.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -568,14 +568,14 @@ void BookTask::fn_8046AE7C() {
     while (side < 2) {
         unsigned int end = text.find(L'\n', pos);
         if (end != std::basic_string<wchar_t>::npos) {
-            Line_unk(lines, side) += std::basic_string<wchar_t>(text, pos, end + 1 - pos);
+            Line_unk(lines, side) += text.substr(pos, end + 1 - pos);
             pos = end + 1;
             if (++count >= lbl_8087E03C) {
                 count = 0;
                 side++;
             }
         } else {
-            Line_unk(lines, side) += std::basic_string<wchar_t>(text, pos);
+            Line_unk(lines, side) += text.substr(pos);
             break;
         }
     }
@@ -606,9 +606,8 @@ void BookTask::fn_8046AE7C() {
 
 // inferred: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
 // out_of_range" follows the strings of fn_8046AE7C in the pool (the linker drops the copy)
-template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& str,
-                                                  std::basic_string<wchar_t>::size_type pos,
-                                                  std::basic_string<wchar_t>::size_type n);
+template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
+    std::basic_string<wchar_t>::size_type n) const;
 
 // inferred: the text of a font field converted to a path; the arguments are evaluated from the last (inline with
 // the font at the end, as the callrev form of cierres-20261201b; regperm, mixto4-20261213)

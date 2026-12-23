@@ -1,6 +1,6 @@
 #include "atn/D2A_Message.h"
 #include "atn/D2A_Manager.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "std/vector.h"
 #include "atn/DrawHelper.h"
 #include "atn/WordWrap_unk.h"
@@ -98,9 +98,8 @@ void D2A_Message::vf14() {}
 
 // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
-template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& str,
-                                                  std::basic_string<wchar_t>::size_type pos,
-                                                  std::basic_string<wchar_t>::size_type n);
+template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
+    std::basic_string<wchar_t>::size_type n) const;
 
 namespace atn {
 

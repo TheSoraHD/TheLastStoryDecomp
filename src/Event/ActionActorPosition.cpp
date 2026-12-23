@@ -12,7 +12,7 @@
 #include "atn/PBone.h"
 #include "game/CharaTask.h"
 #include "atn/Color.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -1435,7 +1435,7 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
         return;
     }
     std::string name = fn_8006B174(std::string(chara->GetModel_unk()->fn_8008B130()));
-    name = std::string(name, 0, 5);
+    name = name.substr(0, 5);
     int kind = -1;
     if (name.compare("pc101") == 0) {
         kind = 0;
@@ -1484,7 +1484,7 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
 
 // inferred: instantiated here: its "basic_string: out_of_range" follows "pc107" in the pool (the linker drops
 // the copy), as in atn/FileList.cpp
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 namespace Event {
 

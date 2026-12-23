@@ -75,7 +75,7 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
 #include "std/string_find_last_of.h"
 // inferred: the messages of the out-of-line members of basic_string are in the pool of the original (weak
 // copies dropped by the linker)
-#include "std/string_members.h"
+#include "std/string_substr.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
@@ -661,8 +661,8 @@ void Sequence::fn_8053F818() {
         std::string::size_type pos = m68.find_last_of('_');
         if (pos == std::string::npos) {
             m68 = fn_8006B2D8(m68) + "_xx.u16";
-        } else if (std::string(m68, pos).size() == 7) {
-            m68 = std::string(m68, 0, pos) + "_xx.u16";
+        } else if (m68.substr(pos).size() == 7) {
+            m68 = m68.substr(0, pos) + "_xx.u16";
         } else {
             m68 = fn_8006B2D8(m68) + "_xx.u16";
         }
@@ -721,7 +721,7 @@ void Sequence::fn_8053F818() {
 // pool (before "vector length error" of fn_80540A08)
 } // namespace Event
 
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 namespace Event {
 

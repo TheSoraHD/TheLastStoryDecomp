@@ -10,7 +10,7 @@
 #include "std/string.h"
 #include "macros.h"
 #include <boost/function.hpp>
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "chr/CharaEquip_unk.h"
 #include "math/VecAssign_unk.h"
 
@@ -358,7 +358,7 @@ void DialogHead::fn_80227434(int kind, int arg, int right) {
 int DialogHead::fn_80227A94(char* path, int kind, int arg, int right) {
     std::string name("");
     if (m1428 != 0 && m1428->GetModel_unk()->GetRes_unk() != 0) {
-        name = std::string(fn_8006B174(m1428->GetModel_unk()->fn_8008B130()), 0, 5);
+        name = fn_8006B174(m1428->GetModel_unk()->fn_8008B130()).substr(0, 5);
     }
     const char* k = "";
     switch (kind) {
@@ -384,7 +384,7 @@ int DialogHead::fn_80227A94(char* path, int kind, int arg, int right) {
 // out_of_range" follows the strings of fn_80227A94 in the pool (the linker drops the copy)
 } // namespace Event
 // inferred: explicit instantiation at namespace scope (standard C++), at the same place in the unit
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 namespace Event {
 
 void DialogHead::fn_80227D2C(int kind, int arg) {

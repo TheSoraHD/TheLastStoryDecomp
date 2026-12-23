@@ -12,6 +12,22 @@
 
 extern "C" {
 
+// inferred: strings of the XML writer that the linker removed; they start this unit's pool (lbl_80735164)
+extern "C" void XmlStrings_unk(const char** out) {
+    out[0] = "&lt;";
+    out[1] = "&gt;";
+    out[2] = "=\"";
+    out[3] = "\"";
+    out[4] = "\t";
+    out[5] = "<!--";
+    out[6] = "-->";
+    out[7] = "";
+    out[8] = "/>";
+    out[9] = "</";
+    out[10] = "vector length error";                // its std::vector and std::string growth
+    out[11] = "basic_string::reserve length_error";
+}
+
 // inferred: accessors of a small container used by game/Em203GreaterDaemon (class unknown, names
 // invented; the word at +4 is a count)
 struct Count4_unk {
