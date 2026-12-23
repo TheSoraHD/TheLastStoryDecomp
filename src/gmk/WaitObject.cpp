@@ -1,6 +1,6 @@
+#include "gmk/WaitObject.h" // first: WaitAreaTest_unk goes before boost::scoped_ptr
 #include "atn/EffectManager.h"
 #include "game/GameConfig_unk.h"
-#include "gmk/WaitObject.h"
 #include "game/GameTask.h"
 #include "atn/Memory.h"
 #include "atn/Csv.h"
@@ -87,7 +87,6 @@ GimmickCommon* WaitObject::fn_80418F30(atn::Task* parent, GimmickDesc_unk* desc)
     return 0;
 }
 
-// NONMATCHING: 98.84% - registers of the loop of the triggers (zero, first and end).
 WaitObject::WaitObject(atn::Task* parent, int id, int arg)
     : GimmickCommon(parent, id, arg), mModel(8, 32), m7F8(0), m7FC(0.0f, 0.0f, 0.0f),
       m808(0.0f, 0.0f, 0.0f), mDesc(0) {
@@ -308,7 +307,7 @@ void WaitObject::vf20() {
             }
             mStates[index] = state;
         } else if (strcmp(field, "TRIGGER") == 0) {
-            WaitTrigger_unk trigger;
+            NewWaitTrigger_unk trigger;
             trigger.mState = atoi(csv.fn_8005B9CC());
             trigger.mNext = atoi(csv.fn_8005B9CC());
             trigger.mType = atoi(csv.fn_8005B9CC());
@@ -335,13 +334,13 @@ void WaitObject::vf20() {
 }
 
 template <class T>
-int WaitObject::InArea_unk(CharaManager<T>* manager, WaitTrigger_unk* trigger) {
+int WaitAreaTest_unk<T>::InArea_unk(WaitObject* object, CharaManager<T>* manager, WaitTrigger_unk* trigger) {
     if (manager == 0) {
         return 0;
     }
     atn::Matrix3x4 rot;
     atn::Vector3 dir;
-    float ry = m78.y;
+    float ry = object->m78.y;
     PSMTXRotRad(rot.m, 'y', ry);
     dir = atn::Vector3(0.0f, 0.0f, 1.0f);
     PSMTXMultVec(rot.m, &dir, &dir);
@@ -357,7 +356,7 @@ int WaitObject::InArea_unk(CharaManager<T>* manager, WaitTrigger_unk* trigger) {
     float zero = 0.0f;
     for (; chara != 0; chara = chara->mNext) {
         if (chara->CanAct_unk()) {
-            atn::Vector3 d = m6C - chara->mPos;
+            atn::Vector3 d = object->m6C - chara->mPos;
             float dist = PSVECSquareMag(&d);
             if (dist > zero) {
                 PSVECNormalize(&d, &d);
@@ -485,13 +484,13 @@ int WaitObject::fn_8041AAC0() {
         case 6: {
             int hit = 0;
             if (lbl_8087F8A0 != 0) {
-                hit = InArea_unk(lbl_8087F8A0, t);
+                hit = WaitAreaTest_unk<PlayerTask>::InArea_unk(this, lbl_8087F8A0, t);
             }
             if (hit == 0 && EnemyManager::sInstance != 0 && (mStates[m54].mFlags & 0x20) != 0x20) {
-                hit = InArea_unk(EnemyManager::sInstance, t);
+                hit = WaitAreaTest_unk<EnemyTask>::InArea_unk(this, EnemyManager::sInstance, t);
             }
             if (hit == 0 && NpcManager::sInstance != 0 && (mStates[m54].mFlags & 0x20) != 0x20) {
-                hit = InArea_unk(NpcManager::sInstance, t);
+                hit = WaitAreaTest_unk<NpcTask>::InArea_unk(this, NpcManager::sInstance, t);
             }
             if ((hit != 0 && t->mType != 6) || (hit == 0 && t->mType == 6)) {
                 found = i;

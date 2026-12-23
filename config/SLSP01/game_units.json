@@ -2246,7 +2246,7 @@
   "classes": [
    "gmk::WaitObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/BulletPoint.cpp",
