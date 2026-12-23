@@ -1451,6 +1451,7 @@ void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     *dst = *(ColorMatrixParam_unk*)arg;
 }
 
+// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - only registers: rate is the first FPR in the original
 int ActionColorMatrix::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     if (manager == 0) {
@@ -1461,18 +1462,18 @@ int ActionColorMatrix::vf08(Action* arg) {
     int end = arg->m14;
     float rate;
     if ((float)start <= frame && frame <= (float)(start + arg->m18)) {
-        float t = frame - (float)start;
-        if (t <= 0.0f) {
+        frame -= (float)start;
+        if (frame <= 0.0f) {
             rate = 0.0f;
         } else {
-            rate = t / (float)arg->m18;
+            rate = frame / (float)arg->m18;
         }
     } else if ((float)(end - arg->m1C) <= frame && frame <= (float)end) {
-        float t = frame - (float)(end - arg->m1C);
-        if (t <= 0.0f) {
+        frame -= (float)(end - arg->m1C);
+        if (frame <= 0.0f) {
             rate = 1.0f;
         } else {
-            rate = 1.0f - t / (float)arg->m1C;
+            rate = 1.0f - frame / (float)arg->m1C;
         }
     } else {
         rate = 1.0f;
@@ -1488,8 +1489,10 @@ int ActionColorMatrix::vf08(Action* arg) {
     int type = arg->GetParam_unk(0)->m04.i;
     if (type == 0) {
         for (int i = 0; i < 4; i++) {
-            dst.mRows[i] = RsVector4_unk(arg->GetParamAt_unk(i * 3 + 1)->m04.f, arg->GetParamAt_unk(i * 3 + 2)->m04.f,
-                                         arg->GetParamAt_unk(i * 3 + 3)->m04.f, 1.0f);
+            float x = arg->GetParamAt_unk(i * 3 + 1)->m04.f;
+            float y = arg->GetParamAt_unk(i * 3 + 2)->m04.f;
+            float z = arg->GetParamAt_unk(i * 3 + 3)->m04.f;
+            dst.mRows[i] = RsVector4_unk(x, y, z, 1.0f);
         }
     } else if (type == 1) {
         lbl_8087F540->fn_80484088(&src, rate);
@@ -1633,11 +1636,10 @@ inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
 
 // inferred: shows the balloon of an actor (slot of the section); the big balloon when the third
 // parameter is set
-// NONMATCHING: 96.3% (logica comparada con audit/semev.py 2026-12-23) - arg and owner swapped (r31/r30 in the original) and the volatile registers of
-// the parameters; tried ~13 forms (slot local, early return, switch, frames local, bool flag)
+// NONMATCHING: 98.9% (logica comparada con audit/semev.py 2026-12-23) - registers of the parameter count, id and big (r11, r8 and r9)
 int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
     if (phase == 0) {
-        Section* owner = arg->fn_805381A0();
+        Section* const& owner = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Dialog* dialog = manager->m280;
         if (dialog != 0) {

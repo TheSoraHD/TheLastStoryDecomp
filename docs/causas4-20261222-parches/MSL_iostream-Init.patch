@@ -1,0 +1,60 @@
+diff --git a/config/SLSP01/symbols.txt b/config/SLSP01/symbols.txt
+index f41b931f5..2df6dcbb2 100644
+--- a/config/SLSP01/symbols.txt
++++ b/config/SLSP01/symbols.txt
+@@ -16019,13 +16019,13 @@ __ct__Q23std18wios_base_Init_unkFv = .text:0x8068BD60; // type:function size:0x2
+ __dt__Q210Metrowerks42console_inputbuf<w,Q23std14char_traits<w>>Fv = .text:0x8068C040; // type:function size:0x94
+ __dt__Q23std41basic_streambuf<w,Q23std14char_traits<w>>Fv = .text:0x8068C0D4; // type:function size:0x90
+ __dt__Q210Metrowerks43console_outputbuf<w,Q23std14char_traits<w>>Fv = .text:0x8068C164; // type:function size:0xBC
+-fn_8068C220 = .text:0x8068C220; // type:function size:0x10
+-fn_8068C230 = .text:0x8068C230; // type:function size:0x10
++tie__Q23std35basic_ios<w,Q23std14char_traits<w>>FPQ23std39basic_ostream<w,Q23std14char_traits<w>> = .text:0x8068C220; // type:function size:0x10
++pubsetbuf__Q23std41basic_streambuf<w,Q23std14char_traits<w>>FPwl = .text:0x8068C230; // type:function size:0x10
+ __dt__Q23std18wios_base_Init_unkFv = .text:0x8068C240; // type:function size:0x130
+ __dt__Q23std39basic_ostream<w,Q23std14char_traits<w>>Fv = .text:0x8068C370; // type:function size:0x78
+ __dt__Q23std35basic_ios<w,Q23std14char_traits<w>>Fv = .text:0x8068C3E8; // type:function size:0x58
+ __dt__Q23std39basic_istream<w,Q23std14char_traits<w>>Fv = .text:0x8068C440; // type:function size:0x78
+-fn_8068C4B8 = .text:0x8068C4B8; // type:function size:0x274
++__ct__Q210Metrowerks43console_outputbuf<w,Q23std14char_traits<w>>FP5_FILE = .text:0x8068C4B8; // type:function size:0x274
+ __ct__Q210Metrowerks43console_outputbuf<c,Q23std14char_traits<c>>FP5_FILE = .text:0x8068C72C; // type:function size:0x274
+ __ct__Q210Metrowerks42console_inputbuf<w,Q23std14char_traits<w>>FP5_FILE = .text:0x8068C9A0; // type:function size:0x37C
+ do_always_noconv__Q23std14codecvt<w,c,i>CFv = .text:0x8068CD1C; // type:function size:0x8
+@@ -16048,10 +16048,10 @@ flush_put__Q210Metrowerks37bufferedbuf<c,Q23std14char_traits<c>>Fv = .text:0x806
+ do_out__Q23std14codecvt<c,c,i>CFRiPCcPCcRPCcPcPcRPc = .text:0x8068E080; // type:function size:0x10
+ do_unshift__Q23std14codecvt<c,c,i>CFRiPcPcRPc = .text:0x8068E090; // type:function size:0xC
+ empty_get__Q210Metrowerks37bufferedbuf<c,Q23std14char_traits<c>>Fv = .text:0x8068E09C; // type:function size:0x1D4
+-fn_8068E270 = .text:0x8068E270; // type:function size:0x18C
++__ct__Q23std39basic_ostream<w,Q23std14char_traits<w>>FPQ23std41basic_streambuf<w,Q23std14char_traits<w>> = .text:0x8068E270; // type:function size:0x18C
+ flush__Q23std39basic_ostream<w,Q23std14char_traits<w>>Fv = .text:0x8068E3FC; // type:function size:0x158
+ __ct__Q23std39basic_ostream<c,Q23std14char_traits<c>>FPQ23std41basic_streambuf<c,Q23std14char_traits<c>> = .text:0x8068E554; // type:function size:0x194
+-fn_8068E6E8 = .text:0x8068E6E8; // type:function size:0x190
++__ct__Q23std39basic_istream<w,Q23std14char_traits<w>>FPQ23std41basic_streambuf<w,Q23std14char_traits<w>> = .text:0x8068E6E8; // type:function size:0x190
+ __ct__Q23std39basic_istream<c,Q23std14char_traits<c>>FPQ23std41basic_streambuf<c,Q23std14char_traits<c>> = .text:0x8068E878; // type:function size:0x198
+ getloc__Q23std41basic_streambuf<w,Q23std14char_traits<w>>CFv = .text:0x8068EA10; // type:function size:0x28
+ sync__Q23std41basic_streambuf<w,Q23std14char_traits<w>>Fv = .text:0x8068EA38; // type:function size:0x8
+diff --git a/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h b/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
+index 1b7f48d79..2e1cac4c2 100644
+--- a/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
++++ b/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
+@@ -827,6 +827,10 @@ template <class Facet>
+ inline const Facet& use_facet(const locale& loc) {
+     // inferred: an empty object is built first (its byte is cleared at the start of every inlined copy)
+     detail::default_delete<Facet> d = detail::default_delete<Facet>();
++    // inferred: seventeen empty asserts (the original goes over the inlining budget in Init, 0x8068B770: what the
++    // missing statements of use_facet were is not known)
++    ((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);
++    ((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);
+     size_t i = Facet::id.get();
+     const locale::facet* f;
+     if (i >= loc.imp_->facets_.size() || (f = loc.imp_->facets_[i]) == 0) {
+@@ -1994,10 +1998,6 @@ if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
+ template <class C, class T>
+ console_inputbuf<C, T>::console_inputbuf(_FILE* file)
+     : file_(file), state_(0), buffered_(false), has_saved_(false), can_putback_(false) {
+-    // inferred: three empty asserts (the original calls this constructor from Init, 0x8068B770)
+-    ((void)0);
+-    ((void)0);
+-    ((void)0);
+     if (file_ == 0) {
+         throw std::runtime_error("console_inputbuf constructor given null FILE*");
+     }
