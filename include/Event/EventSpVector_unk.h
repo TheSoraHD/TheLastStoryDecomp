@@ -49,12 +49,10 @@ struct __vec_split_unk<boost::shared_ptr<T> > : public __vec_split_gbase_unk<boo
     }
     enum { __clear_src_unk = 0 };
     E* begin() { return this->mData + mStart; }
-    void __append_copies_unk(unsigned int n, const E& x) {
-        E* p = mStart + this->mData + this->mSize;
-        for (; n != 0; n--, p++) {
-            new (p) E(x);
-            this->mSize++;
-        }
+    // inferred: push_back only appends one element (no loop left in the original: Event::Channel 0x8053A510)
+    void __append_copy_unk(const E& x) {
+        new (mStart + this->mData + this->mSize) E(x);
+        this->mSize++;
     }
     unsigned int mStart;
 };
@@ -86,10 +84,13 @@ struct __vec_sp_unk {
     static void __shrink_buf2_unk(T* data, unsigned int& size, unsigned int newSize) {
         __destroy_back_unk(data + size, size, newSize);
     }
+    // inferred: the step is a reference: the back end does not turn the loop into a counted one, so the free of the
+    // buffer keeps reading its storage through `this` (lwz r3, 0x0(r30); Event::Channel 0x8053A510)
     static void __destroy_back_unk(T* p, unsigned int& size, unsigned int newSize) {
         unsigned int n = size - newSize;
         size -= n;
-        for (; n != 0; n--) {
+        const unsigned int& step = 1;
+        for (; n != 0; n -= step) {
             --p;
             p->~T();
         }
@@ -135,7 +136,7 @@ template <class T>
 void __vec_sp_unk<T>::__realloc_unk(vector<T>& v, unsigned int n, const T& x) {
     __vec_split_unk<T> buf(&v.__alloc_unk());
     __alloc_split_unk(v, buf, n);
-    buf.__append_copies_unk(n, x);
+    buf.__append_copy_unk(x);
     __push_front_unk(buf, v.mData, v.mData + v.mSize);
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
