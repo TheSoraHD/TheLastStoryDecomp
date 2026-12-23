@@ -2982,7 +2982,7 @@
   "classes": [
    "NewCampPartsTop"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampTask.cpp",

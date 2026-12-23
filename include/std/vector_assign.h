@@ -11,8 +11,16 @@ inline const T& __vec_assign_min_unk(const T& a, const T& b) {
     return (b < a) ? b : a;
 }
 
+// inferred: length check of the assignment (not inline: its literal is in the pool of the file)
+template <class T>
+void __vec_check_room_unk(const T& need, T room) {
+    if (need > room) {
+        __msl_error("vector length error");
+    }
+}
+
 // inferred: growth of the capacity `cap` by at least `n` (as __recommend_unk, with the capacity given)
-inline unsigned int __vec_grow_by_unk(unsigned int cap, unsigned int n, unsigned int max) {
+inline void __vec_grow_cap_unk(unsigned int& cap, const unsigned int& n, unsigned int max) {
     if (cap < max / 3) {
         cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
     } else if (cap < max / 3 * 2) {
@@ -20,50 +28,76 @@ inline unsigned int __vec_grow_by_unk(unsigned int cap, unsigned int n, unsigned
     } else {
         cap = max;
     }
-    return cap;
 }
 
-// NONMATCHING: 95.1% (atn::Light) and 92.1% (atn::Camera) - registers (the original keeps `need` in r31 and
-// stores it before the length check) and the offset of the "vector length error" literal (the original emits
-// these copies right after NewCampView_unk::fn_8052E1A0, their literal before "angle"; here at the end of the
-// file: defined in the class body they would come in place, but a body there renumbers the @N of every unit)
-// inferred: assignment of a range (MSL assign for forward iterators): a new storage when the capacity is too
-// small, else the elements are assigned and the rest destroyed or constructed
+template <class T>
+inline T* __vec_assign_copy_unk(const T* first, const T* last, T* p) {
+    for (; first < last; ++first, ++p) {
+        *p = *first;
+    }
+    return p;
+}
+
+template <class T>
+inline const T* __vec_assign_mid_unk(const T* first, const unsigned int& a, const unsigned int& b) {
+    return first + __vec_assign_min_unk(a, b);
+}
+
+template <class T>
+inline void __vec_assign_end_unk(vector<T>& v, const T*& first, const T* const& last) {
+    if (__vec_word_unk<T>::value) {
+        memmove(v.mData + v.mSize, first, (last - first) * sizeof(T));
+        v.mSize += last - first;
+    } else {
+        T* p = v.mData + v.mSize;
+        for (; first != last; ++first, ++p) {
+            new (p) T(*first);
+            ++v.mSize;
+        }
+    }
+}
+
+// inferred: assign of MSL for forward iterators: a new storage when the capacity is too small, else the elements are
+// assigned and the rest destroyed or constructed
+template <class T>
+inline void __vec_assign_range_unk(vector<T>& v, const T* first, const T* last) {
+    unsigned int n = last - first;
+    const unsigned int old = v.mCap;
+    unsigned int cap = old;
+    if (n > cap) {
+        unsigned int need = n - cap;
+        __vec_check_room_unk(need, v.max_size() - cap);
+        __vec_grow_cap_unk(cap, need, v.max_size());
+    } else {
+        const T* mid = __vec_assign_mid_unk(first, n, v.mSize);
+        __vec_assign_copy_unk(first, mid, v.mData);
+        if (n < v.mSize) {
+            v.__shrink_unk(n);
+        } else if (v.mSize < n) {
+            __vec_assign_end_unk(v, mid, last);
+        }
+        return;
+    }
+    v.clear();
+    if (v.mData != 0) {
+        ::operator delete(v.mData);
+        v.mData = 0;
+        v.mCap = 0;
+    }
+    __vec_check_room_unk(cap, v.max_size());
+    v.mData = vector<T>::__allocate(cap);
+    v.mCap = cap;
+    __vec_assign_end_unk(v, first, last);
+}
+template <class T>
+inline void __vec_assign_unk(vector<T>& v, const T* first, const T* last) {
+    __vec_assign_range_unk(v, first, last);
+}
+
 template <class T>
 inline vector<T>& vector<T>::operator=(const vector& x) {
     if (this != &x) {
-        const T* first = x.mData;
-        const T* last = x.mData + x.mSize;
-        size_type need;
-        size_type n = last - first;
-        size_type cap = this->mCap;
-        if (n > cap) {
-            need = n - cap;
-            __check_grow_unk(need);
-            cap = __vec_grow_by_unk(cap, need, max_size());
-        } else {
-            const T* mid = first + __vec_assign_min_unk(n, this->mSize);
-            T* p = this->mData;
-            for (; first < mid; ++first, ++p) {
-                *p = *first;
-            }
-            if (n < this->mSize) {
-                this->__shrink_unk(n);
-            } else if (this->mSize < n) {
-                __construct_at_end_unk(mid, last);
-            }
-            return *this;
-        }
-        this->clear();
-        if (this->mData != 0) {
-            ::operator delete(this->mData);
-            this->mData = 0;
-            this->mCap = 0;
-        }
-        __check_length_unk(cap);
-        this->mData = __allocate(cap);
-        this->mCap = cap;
-        __construct_at_end_unk(first, last);
+        __vec_assign_unk(*this, (const T*)x.mData, (const T*)(x.mData + x.mSize));
     }
     return *this;
 }
