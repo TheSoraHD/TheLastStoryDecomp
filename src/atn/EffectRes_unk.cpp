@@ -295,9 +295,7 @@ void EffectParticle_unk::fn_80238218(float dt) {
     }
 }
 
-// NONMATCHING: 78.1% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the copies (the original stores m04/m08 before loading the matrix).
-// The definition is const (its loads move above the stores to this) and its data is read again for the
-// call (no local)
+// inferred: starts a particle from the instance (the copies are in the order of the original)
 int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, const EffectInst_unk* def, int index) {
     // inferred: the second test repeats the first one (the body is unreachable but kept)
     if (IsActive_unk()) {
@@ -308,14 +306,14 @@ int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, const EffectInst_un
     }
     mRes = def->mData;
     m08 = (int)def->mEffect;
-    mMtx = def->mMtx;
     m90 = owner->mLayer;
     m38 = def->m08;
     m3C = (int)def->m0C;
     m40 = def->m10;
     m44 = def->m14;
-    m78 = def->mVec;
+    mMtx = def->mMtx;
     m84 = def->mA8;
+    m78 = def->mVec;
     mDef = index;
     mTime = 0.0f;
     mFading = 0;
@@ -324,7 +322,8 @@ int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, const EffectInst_un
     atn::Vector3 pos;
     float alpha;
     EffectColor_unk color;
-    if (!fn_80237DA8(def->mData, &def->mData->mDefs[index], &pos, &alpha, &color, 1.0f + def->mData->mDefs[index].mStart)) {
+    EffectDef_unk* d = &def->mData->mDefs[index];
+    if (!fn_80237DA8(def->mData, d, &pos, &alpha, &color, 1.0f + d->mStart)) {
         color.a = color.r = color.g = color.b = alpha = pos.x = pos.y = pos.z = 0.0f;
     }
     fn_80238588(&pos, &alpha, &color);

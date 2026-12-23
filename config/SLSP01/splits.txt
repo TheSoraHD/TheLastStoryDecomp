@@ -569,14 +569,14 @@ atn/CompositeCache_unk.cpp:
 
 atn/CompositeIntensityTintMulti.cpp:
 	.text       start:0x800D87A4 end:0x800D9410
-	.rodata     start:0x80734760 end:0x807347E8
+	.rodata     start:0x80734760 end:0x807347E0
 	.data       start:0x80779830 end:0x80779868
 	.bss        start:0x807C7800 end:0x807C7810
 	.sdata2     start:0x80881220 end:0x80881228
 
 atn/TextAnimation.cpp:
 	.text       start:0x800D9410 end:0x800DC12C
-	.rodata     start:0x807347E8 end:0x80734870
+	.rodata     start:0x807347E0 end:0x80734870
 	.data       start:0x80779868 end:0x807798D8
 	.sdata      start:0x8087D940 end:0x8087D960
 	.sbss       start:0x8087F008 end:0x8087F010
