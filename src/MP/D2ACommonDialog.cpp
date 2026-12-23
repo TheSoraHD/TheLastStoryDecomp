@@ -280,7 +280,7 @@ void D2ACommonDialog::fn_804AD000(const wchar_t* text, int line) {
     }
 }
 
-// NONMATCHING: 96.1% - the inlined vector<wstring>::push_back differs in registers/scheduling; the
+// NONMATCHING: 96.1% (logica comparada con audit/emupath.py 2026-12-23) - the inlined vector<wstring>::push_back differs in registers/scheduling; the
 // L"" of the original is a second .sdata literal (lbl_8087E0E8 + 2), not the file pool one
 void D2ACommonDialog::fn_804AD1EC(const wchar_t* text) {
     std::vector<std::basic_string<wchar_t> > lines;

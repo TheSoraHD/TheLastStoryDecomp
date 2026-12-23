@@ -2346,7 +2346,7 @@ extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsule
 // inferred: starts the interaction (ledge, ladder, climb...) of the connection that `chara` touches moving in
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started
-// NONMATCHING: 99.5% - same instructions; stack slots of the temporaries and the order of the registers of the
+// NONMATCHING: 99.5% (logica comparada con audit/emupath.py 2026-12-23) - same instructions; stack slots of the temporaries and the order of the registers of the
 // saved pointers
 int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
     CharaTask::Sphere_unk body = chara->fn_80176548(*pos);

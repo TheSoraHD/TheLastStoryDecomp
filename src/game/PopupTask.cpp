@@ -308,7 +308,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 // inferred: draws the popups: the text of each one (damage, heal, text kinds 3/4/5/8) over its screen
 // position, then its animes (level up, damage, critical, combo, element...) stacked above it, and the
 // notices of its flags (steal, headshot...)
-// NONMATCHING: 97.3% - the original keeps more float constants spilled as doubles on the stack (30, 60, 72...)
+// NONMATCHING: 97.3% (logica comparada con audit/emupath.py 2026-12-23) - the original keeps more float constants spilled as doubles on the stack (30, 60, 72...)
 // and reloads them; float registers and scheduling of the popup loop
 void PopupTask::vf14() {
     PlayerTask* player = lbl_8087F8A0->mHead;
@@ -680,7 +680,7 @@ static inline SetConfig* GetSetConfig_unk() {
 }
 
 
-// NONMATCHING: 99.15% - TakeAnime_unk keeps the anime in a register for m16E8[2]/[1] but recomputes it for
+// NONMATCHING: 99.15% (logica comparada con audit/emupath.py 2026-12-23) - TakeAnime_unk keeps the anime in a register for m16E8[2]/[1] but recomputes it for
 // m16E8[0] in the original (and the loop pointer/anime registers are swapped); L"%+d" in the .data pool of
 // the wide strings of vf14 (not written)
 // inferred: adds a popup of the kind `kind` (0: damage, 1: heal, 2: anime `value`, 3/4: text, 6/7: animes,

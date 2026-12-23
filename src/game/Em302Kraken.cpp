@@ -417,7 +417,7 @@ int Em302Kraken::vf0C() {
 template void std::vector<Em303KrakenFoot*>::push_back(Em303KrakenFoot* const& x);
 template void std::vector<KrakenCommand_unk>::push_back(const KrakenCommand_unk& x);
 
-// NONMATCHING: 97.6% - registers of the camera block (the original addresses the look object through a
+// NONMATCHING: 97.6% (logica comparada con audit/emupath.py 2026-12-23) - registers of the camera block (the original addresses the look object through a
 // pointer, as EnemyTrista::fn_8035D294) and stack slots of the gimmick message
 void Em302Kraken::vf10() {
     if (m58C != 8) {

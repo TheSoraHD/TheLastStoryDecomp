@@ -252,6 +252,10 @@ inline DrawCmd_unk::DrawCmd_unk(unsigned int flags = 0, Material_unk* mat = 0, D
     SetSortKey_unk();
 }
 
+// inferred: defined here so that atn/Layer3D.h keeps the @N labels of its users
+inline atn::Layer3D::Layer3D(const char* name, int arg0C, int arg10, int arg14)
+    : IRenderLayer(name, arg0C, arg10), m14(arg14), m18(0) {}
+
 atn::RenderManager::RenderManager()
     : mQueueBuffer(0), mQueueCapacity(0), mQueueUsed(0), m0FC(0.0f, 0.0f), mCamera(0, 0), m2F8(-1),
       mMapHitArg(0), mShadowCamera(0, 0), m52C(0), m550(0), m554(0), m558(0, 0), m890(0), m894(0), m898(150.0f),
@@ -260,7 +264,7 @@ atn::RenderManager::RenderManager()
       m8E0(boost::function<void(void*)>(), 0), m8F8(boost::function<void(void*)>(), 0), mResolveCount(0), m54960(0),
       m54964(0) {
     // inferred: initialize render cameras, callbacks, the default scene, and its render layers.
-    // NONMATCHING: 96.3%, equivalent - stack slots of the color/callback temporaries of the DrawCmd_unk
+    // NONMATCHING: 97.2% (logica comparada con audit/emupath.py 2026-12-23), equivalent - stack slots of the color/callback temporaries of the DrawCmd_unk
     // default arguments, the growth path of AddLight_unk and registers.
     unsigned char* self = (unsigned char*)this;
     memset(self + 0x50, 0, 0x50);
@@ -305,23 +309,19 @@ atn::RenderManager::RenderManager()
     layers[4] = new ((MemoryTag)6, "", "", 0) atn::LayerReflect();
     layers[5] = 0;
     layers[1] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Composite");
-    // inferred: m14 is 0 in the original for "3D Outline" and Layer2D3D (stored by their inlined
-    // constructors; a fourth constructor argument in atn/Layer3D.h renumbers the @N labels of its users)
-    atn::Layer3D* outline = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Outline", -1, 1);
-    if (outline != 0) {
-        outline->m14 = 0;
-    }
-    layers[10] = outline;
+    // inferred: m14 is 0 in the original for five of the layers (fourth argument of the constructor)
+    layers[10] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Outline", -1, 1, 0);
     layers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
     layers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
-    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha");
+    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1, 0);
     layers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
-    layers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect");
+    layers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect", -1, -1, 0);
     layers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
-    layers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug");
+    layers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug", -1, -1, 0);
     layers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
     layers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
     layers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");
+    // inferred: Layer2D3D passes the 0 in its constructor in the original (over the inlining budget here)
     atn::Layer2D3D* layer2D3D = new ((MemoryTag)6, "", "", 0) atn::Layer2D3D();
     if (layer2D3D != 0) {
         layer2D3D->m14 = 0;
@@ -415,7 +415,7 @@ static inline unsigned int ColorChannel_unk(float value) {
 // inferred: draws the frame: sorts the draw lists of the passes, then lets each layer queue and draw them.
 // The layers are called through their vtables (slots 0x10/0x14/0x18 take the draw list): the local copies
 // of IRenderLayer in atn/LayerShadow.cpp and atn/LayerOcclusionCPU.cpp disagree on those signatures.
-// NONMATCHING: 98.4% - register allocation (stack slot of the vector, the wide lines, the reset block). The
+// NONMATCHING: 98.4% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (stack slot of the vector, the wide lines, the reset block). The
 // safe-area values are computed at run time (float locals, not folded) and the white frame is drawn with
 // mA0 = 0x13 as the yellow one (the order was wrong before)
 void atn::RenderManager::fn_800BDBC8() {

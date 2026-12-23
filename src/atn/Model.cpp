@@ -846,7 +846,7 @@ static inline Vector3 TransOf_unk(const Mtx m) {
     return Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 99.85% - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
+// NONMATCHING: 99.85% (logica comparada con audit/emupath.py 2026-12-23) - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
 // occlusion and reflection conditions are the inline bools IsReady_unk and IsReflected_unk, shared with fn_8008D78C
 void Model::fn_8008CD60() {
     if (mLods[0].mHandle.fn_804761B0()) {

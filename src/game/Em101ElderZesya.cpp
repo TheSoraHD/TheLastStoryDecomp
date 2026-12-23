@@ -326,7 +326,7 @@ inline void ElderRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     __MtxRotate(m.m, 'x', rot.x);
 }
 
-// NONMATCHING: 97.84% - stack slots of the barrier vectors/matrices and of the player block, a frsp of the z
+// NONMATCHING: 97.84% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the barrier vectors/matrices and of the player block, a frsp of the z
 // rotation and r0/r3 of two stores (8 variants: temporaries, case order, rotation inline, array init)
 void Em101ElderZesya::vf10() {
     m16A4++;
@@ -802,7 +802,7 @@ void Em101ElderZesya::fn_80258574() {
     m16A0->m14EC = m14CC;
 }
 
-// NONMATCHING: 99.33% - nonvolatile registers shifted by one (r24-r30: the original keeps the list base in
+// NONMATCHING: 99.33% (logica comparada con audit/emupath.py 2026-12-23) - nonvolatile registers shifted by one (r24-r30: the original keeps the list base in
 // r24 and the control in r25) and f20/f21 of the frame; same layout as Em003LesserDaemon::fn_8024ED68
 // (8 variants: helper forms of the player test, list hoisted, control hoisted)
 void Em101ElderZesya::fn_80258A50() {

@@ -454,7 +454,7 @@ inline NewCampItemIter_unk NewCampEnd_unk(std::vector<NewCampItemEntry_unk>& lis
 
 // inferred: reads the list of the category mE0: the items of the bag (m04: their order in the bag) and, for
 // the categories 1 and 6, the items to identify after them; then sorts it (mEC: 0 by category, 1 as the bag)
-// NONMATCHING: 99.4% - registers of the inlined push_back
+// NONMATCHING: 99.4% (logica comparada con audit/emupath.py 2026-12-23) - registers of the inlined push_back
 void NewCampPartsItem::fn_80517B3C() {
     mList.clear();
     int last = 0x600;

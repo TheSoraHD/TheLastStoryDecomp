@@ -23,7 +23,7 @@ Action::Action(Channel* channel, int index)
 
 // inferred: sets the action to the command `id` (its variant `variant`): the attributes take their defaults
 // and the curve goes from (0, 1) to (1, 1)
-// NONMATCHING: 94.2% - the inlined resize of the attributes: the original fills the new elements with
+// NONMATCHING: 94.2% (logica comparada con audit/emupath.py 2026-12-23) - the inlined resize of the attributes: the original fills the new elements with
 // {0x28, 0} (a constructor of ActionParam_unk; with it in Event/Action.h: 92.1%, not kept) and lays out its
 // stack temporaries in 8 bytes less
 void Action::fn_805377F0(int id, int variant) {

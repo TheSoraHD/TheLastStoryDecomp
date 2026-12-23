@@ -1260,7 +1260,7 @@ static inline unsigned int ToU8_unk(float c) {
 }
 
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
-// NONMATCHING: 95.80% (logica revisada 2026-12-23) - register allocation and the inlined colour conversion (the sizes of the voice menu are
+// NONMATCHING: 96.00% (logica revisada 2026-12-23) - register allocation and the inlined colour conversion (the sizes of the voice menu are
 // locals of the whole function: the original loads them before the state test)
 // inferred: the blend of the area lists of the map is over (bool helper: the result goes through mfcr)
 inline bool IsAreaBlendDone_unk(const MapTask* map) {
@@ -1318,7 +1318,7 @@ void NewTitleTask::vf14() {
             float y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
             dh->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
             if (i == mCursorPos) {
-                dh->fn_8006144C(x, y, x + tw, y + size, 0x96FFFA96, z);
+                dh->fn_8006144C(x, y + size, x + tw, y + size, 0x96FFFA96, z);
             }
         }
     }

@@ -587,7 +587,7 @@ inline int IsGuest_unk(CharaTask* chara) {
     return chara != 0 && !chara->IsPartyMember_unk();
 }
 
-// NONMATCHING: 99% - stack slots of some Vector3 temporaries, registers, the dye flags of mNaked and the last
+// NONMATCHING: 99% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of some Vector3 temporaries, registers, the dye flags of mNaked and the last
 // argument of fn_80511ADC computed after the call to GetTask (before it in the original)
 // inferred: places the boards, the lists, the palettes and the cursors of the costume menu every frame
 void CosEditProtector::vf64() {
@@ -1106,7 +1106,7 @@ void CosEditProtector::vf64() {
 
 // inferred: places the cursor of the current state (select, list or palette cursor) and the icon
 // cursor of the palettes
-// NONMATCHING: 97.2% - the original keeps dead stores of 0.0f/1.0f in twelve stack temporaries at the start
+// NONMATCHING: 97.2% (logica comparada con audit/emupath.py 2026-12-23) - the original keeps dead stores of 0.0f/1.0f in twelve stack temporaries at the start
 void CosEditProtector::fn_801D3DF4() {
     mIconCursor->mVisible = 0;
     if (((NewCampTask*)m48)->m11F0 != this) {

@@ -54,7 +54,7 @@ int Cut::fn_8053B028() {
     return mNextCut;
 }
 
-// NONMATCHING: 99.99% - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
+// NONMATCHING: 99.99% (logica comparada con audit/emupath.py 2026-12-23) - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
 // at 100%); only the free of the reallocation buffer differs: the original reads its storage through the
 // `this` of the buffer (lwz r3, 0x0(r30)), ours from the stack (lwz r3, 0x30(r1)).
 Label* Cut::fn_8053B030(int index) {
@@ -68,7 +68,7 @@ Label* Cut::fn_8053B030(int index) {
     return mLabels.back().get();
 }
 
-// NONMATCHING: 99.99% - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
+// NONMATCHING: 99.99% (logica comparada con audit/emupath.py 2026-12-23) - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
 // at 100%); only the free of the reallocation buffer differs: the original reads its storage through the
 // `this` of the buffer (lwz r3, 0x0(r30)), ours from the stack (lwz r3, 0x30(r1)).
 Section* Cut::fn_8053B828(int index) {

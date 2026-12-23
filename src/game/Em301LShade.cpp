@@ -1455,7 +1455,7 @@ void Em301LShade::fn_802D5D18(int kind) {
 
 // inferred: holds the party members that can be absorbed (flag 0x100) and the bound reinforcements:
 // fills m15AC with each character and the position of its "hips"; returns the number held
-// NONMATCHING: 96.3% - push_back of std/vector.h inlined in the two loops (known family: size/capacity
+// NONMATCHING: 96.3% (logica comparada con audit/emupath.py 2026-12-23) - push_back of std/vector.h inlined in the two loops (known family: size/capacity
 // checks and the register allocation of the inlined split buffer)
 int Em301LShade::fn_802D6004() {
     m15AC.clear();

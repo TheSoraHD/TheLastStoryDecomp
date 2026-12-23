@@ -237,7 +237,7 @@ int D2AMpMenuLobby::vf0C() {
 }
 
 // inferred: changes the state: leaves the current one (mD8C keeps it) and sets up the parts of the new one
-// NONMATCHING: 95.6% - the id of the mode text is a branchless select here (two branches in the original);
+// NONMATCHING: 95.6% (logica comparada con audit/emupath.py 2026-12-23) - the id of the mode text is a branchless select here (two branches in the original);
 // registers
 void D2AMpMenuLobby::fn_804BC628(int state) {
     if (mD88 == state) {
@@ -493,7 +493,7 @@ void D2AMpMenuLobby::fn_804BD9B8() {
 }
 
 // inferred: update: refreshes the slots once when asked (mD98), then runs the state
-// NONMATCHING: 98.6% - register allocation (this r30/r31) and the layout/mode temporaries of ShowRules_unk
+// NONMATCHING: 98.6% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (this r30/r31) and the layout/mode temporaries of ShowRules_unk
 void D2AMpMenuLobby::vf10() {
     mE7C++;
     if (mD98 != 0) {

@@ -1158,7 +1158,7 @@ static inline long long GetTimeMs_unk() {
     return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
 }
 
-// NONMATCHING: 96.04% - registers and scheduling (the state switch emits states 1, 5, 0 in this order, as in the jump table);
+// NONMATCHING: 96.04% (logica comparada con audit/emupath.py 2026-12-23) - registers and scheduling (the state switch emits states 1, 5, 0 in this order, as in the jump table);
 // checked against the original: every branch and call that odiff2 shows as different is block order,
 // register choice or scheduling (unique of the sorted list, range test 3..5 folded)
 void GameTask::vf10() {

@@ -47,6 +47,7 @@ public:
 class Layer3D : public IRenderLayer {
 public:
     Layer3D(const char* name, int arg0C = -1, int arg10 = -1) : IRenderLayer(name, arg0C, arg10), m14(1), m18(0) {}
+    Layer3D(const char*, int, int, int); // inferred: last: m14 (body in atn/RenderSystem_unk.cpp)
     virtual ~Layer3D() {}
     virtual void vf10(void*) {} // 0x800B3870 (weak)
     virtual void vf14(void* arg);

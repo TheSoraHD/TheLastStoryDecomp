@@ -1554,7 +1554,7 @@ inline int Manager::IsJoined_unk() {
 }
 
 // 0x8050CFC8: inferred: main function of the worker thread
-// NONMATCHING: 98.47% - command 5 reloads lbl_8087F628 for m260 in the original (here it reuses mgr),
+// NONMATCHING: 98.47% (logica comparada con audit/emupath.py 2026-12-23) - command 5 reloads lbl_8087F628 for m260 in the original (here it reuses mgr),
 // and commands 8/default reuse mgr + 0x10000 from the switch (r4) instead of recomputing it
 void* fn_8050CFC8(void* arg) {
     while (true) {

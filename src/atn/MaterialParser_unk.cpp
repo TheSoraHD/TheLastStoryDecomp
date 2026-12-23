@@ -632,7 +632,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
 }
 
 // inferred: reads one material block of a material file and returns the end of what it read
-// NONMATCHING: 97.0% - FIND_NAME leaves a cmpwi/bne after each loop (the original has the shape of a lookup with return, but the inline function puts the parser over the inlining budget) and register allocation
+// NONMATCHING: 97.0% (logica comparada con audit/emupath.py 2026-12-23) - FIND_NAME leaves a cmpwi/bne after each loop (the original has the shape of a lookup with return, but the inline function puts the parser over the inlining budget) and register allocation
 const char* Material_unk::fn_8007C46C(const char* path, const char* data, int size) {
     int len = 0;
     atn::SimpleVector<TexStage_unk> stages;
@@ -1144,7 +1144,7 @@ TexStage_unk* Material_unk::fn_80080528(int id) const {
 }
 
 // inferred: copy of another material (the stages get their own UV transforms)
-// NONMATCHING: 95.9% - scheduling of the field copies (m34/m00 loads) and register allocation
+// NONMATCHING: 95.9% (logica comparada con audit/emupath.py 2026-12-23) - scheduling of the field copies (m34/m00 loads) and register allocation
 void Material_unk::fn_80080584(const Material_unk& o) {
     mTevColor[0].r = o.mTevColor[0].r;
     mTevColor[0].b = o.mTevColor[0].b;
