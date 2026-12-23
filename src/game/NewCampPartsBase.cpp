@@ -14,6 +14,7 @@
 #include "game/MenuCommonTask.h"
 #include "atn/RenderManager.h"
 #include "atn/D2A_Manager.h"
+#include "math/VecAssign_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
@@ -39,13 +40,6 @@ inline atn::ModelInstance* InstanceOf_unk(NewCampPartsModel_unk* model) {
 }
 
 // inferred: componentwise product (name invented)
-inline atn::Vector3 MulSub_unk(const atn::Vector3& a, const atn::Vector3& c, const atn::Vector3& b) {
-    atn::Vector3 r;
-    r.x = (a.x - c.x) * b.x;
-    r.y = (a.y - c.y) * b.y;
-    r.z = (a.z - c.z) * b.z;
-    return r;
-}
 inline atn::Vector3 Mul_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return atn::Vector3(a.x * b.x, a.y * b.y, a.z * b.z);
 }
@@ -79,9 +73,6 @@ static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
 // inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
 inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
     return ScaleMtx_unk(Recip_unk(s));
-}
-inline atn::Matrix3x4 MulScaleMtx_unk(const atn::Vector3& a) {
-    return ScaleMtx_unk(a);
 }
 static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
@@ -263,22 +254,29 @@ void NewCampPartsBase::vf54(NewCampPartsEntry_unk* entry, const char* node) {
     vf50(entry, GetModelData_unk(entry->mModel), node);
 }
 
-// NONMATCHING: 99.04% (logica revisada 2026-12-23) - float registers and load order of the offset product (MulSub_unk); the matrix product
-// and the scale go through inlines (MulMtx_unk, MulScaleMtx_unk), the instance through InstanceOf_unk; the base
-// position through a const& local gives the frame of the original (97.47 -> 99.04)
+// inferred: componentwise product in place and scale of a matrix (names invented)
+static inline void ScaleVec_unk(atn::Vector3& v, const atn::Vector3& s) {
+    v.x *= s.x;
+    v.y *= s.y;
+    v.z *= s.z;
+}
+static inline void ScaleBy_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
+    mtx = MulMtx_unk(mtx, ScaleMtx_unk(s));
+}
+
 void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model, const char* node) {
     if (entry != 0) {
         if (entry->GetInstance_unk() != 0) {
             atn::Matrix3x4 mtx(entry->GetInstance_unk()->mMtx);
             atn::Vector3 pos = mtx.GetTrans_unk();
             pos += mA4;
-            const atn::Vector3& base = mC8;
-            atn::Vector3 ofs = MulSub_unk(pos, base, mBC);
-            pos = ofs + mC8;
+            atn::Vector3 ofs = pos - mC8;
+            ScaleVec_unk(ofs, mBC);
+            atn::VecAssign_unk(pos, ofs + mC8);
             mtx.m[0][3] = 0.0f;
             mtx.m[1][3] = 0.0f;
             mtx.m[2][3] = 0.0f;
-            mtx = MulMtx_unk(mtx, MulScaleMtx_unk(Mul_unk(mB0, mBC)));
+            ScaleBy_unk(mtx, Mul_unk(mB0, mBC));
             mtx.m[0][3] = pos.x;
             mtx.m[1][3] = pos.y;
             mtx.m[2][3] = pos.z;
