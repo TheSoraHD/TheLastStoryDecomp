@@ -32,8 +32,8 @@ struct MapLocatorShear_unk : public MapLocator_unk {
 
 class MapInstance_unk {
 public:
-    MapInstance_unk(const char* path, MapLocator_unk* loc);
-    MapInstance_unk(const char* path, MapLocatorShear_unk* loc);
+    MapInstance_unk(const char* path, const MapLocator_unk* loc);
+    MapInstance_unk(const char* path, const MapLocatorShear_unk* loc);
     int fn_80490DE8();
     void fn_80490E38();
     void fn_80490EA0(int arg);

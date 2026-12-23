@@ -476,8 +476,14 @@ static inline int Deferred_unk(int type, int id, int sub) {
     }
     return 1;
 }
-// NONMATCHING: 99.7% (logica revisada 2026-12-23) - one instruction: the original stores m054.mEnabled = 1 once more before the default bloom (as
-// ~GameTask does); written here, that store moves the scheduling windows of the whole block by one instruction
+// inferred: default post effects of a map (as RenderConfig::ResetPostFx_unk, with the bloom through its setter: the
+// original schedules the stores of the bloom one instruction earlier; name invented)
+static inline void ResetMapPostFx_unk(atn::RenderConfig* render) {
+    render->SetBloom_unk(BloomParam_unk());
+    *render->GetDof_unk() = DofParam_unk();
+    render->SetGodRay_unk(atn::RenderConfig::GodRay());
+    render->SetColorMatrix(ColorMatrixParam_unk());
+}
 // inferred: resets the render settings to their defaults (the map file sets them again) and creates the
 // parts of the map file
 void MapTask::fn_8049ED90() {
@@ -485,7 +491,9 @@ void MapTask::fn_8049ED90() {
     if (mF4 == 0) {
         atn::RenderManager::instance_->fn_800C16B4()->SetLight_unk(0);
         atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
-        lbl_8087EFA8->ResetPostFx_unk();
+        atn::RenderConfig* render = lbl_8087EFA8;
+        render->m054.mEnabled = 1;
+        ResetMapPostFx_unk(render);
         lbl_8087EFA8->m3DC.mEnable = 0;
         lbl_8087EFA8->ResetShadow_unk();
         lbl_8087EFA8->SetClearColor(RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f));
