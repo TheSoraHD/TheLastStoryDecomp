@@ -35,15 +35,18 @@ public:
     }
 
     // inferred: a draw command placed in the buffer (inlined in every command of atn/ComDrawTexture);
-    // names invented
+    // names invented. The size is rounded up as in NewArray_unk (ComDrawTextureMask: 0x1C on the stack of
+    // MiniMapTask::vf10, 0x20 here)
     template <class U>
     U* New_unk() {
+        int size = sizeof(U);
+        size += 4 - size % 4;
         U* p;
-        if (m08 + (int)sizeof(U) > mSize) {
+        if (m08 + size > mSize) {
             p = 0;
         } else {
             p = new (mData + m08) U;
-            m08 += sizeof(U);
+            m08 += size;
         }
         return p;
     }

@@ -561,7 +561,6 @@ int ColliTree::fn_80059240(int a, int b, int c) {
     return fn_80059264(0, 0x30, 0, ((ColliTreeData_unk*)mTree)->mRoot, a, b, c);
 }
 
-// NONMATCHING: 99.78% - orden de los incrementos de tris e i al final del bucle
 int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, int colored, int e) {
     if ((&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8((const Vector3*)node->mBox) == 0) {
         return n;
@@ -569,8 +568,8 @@ int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, 
     ColliTreeTriangle_unk** tris = node->mTriangles;
     if (tris != 0) {
         unsigned int color = 0xFFFFFFFF;
-        for (int i = 0; i < node->mCount; i++) {
-            ColliTreeTriangle_unk* t = tris[i];
+        for (int i = 0; i < node->mCount; tris++, i++) {
+            ColliTreeTriangle_unk* t = *tris;
             if (colored != 0) {
                 if (t->mAttr != 0) {
                     color = t->mAttr->mColor;
@@ -579,14 +578,15 @@ int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, 
                 }
             }
             GXBegin(0xB0, 0, 4);
+            unsigned int rgba = (color << 8) | (color >> 24);
             GXPosition3f32(t->mTri.mVertex[0][0], t->mTri.mVertex[0][1], t->mTri.mVertex[0][2]);
-            GXColor1u32((color << 8) | (color >> 24));
+            GXColor1u32(rgba);
             GXPosition3f32(t->mTri.mVertex[1][0], t->mTri.mVertex[1][1], t->mTri.mVertex[1][2]);
-            GXColor1u32((color << 8) | (color >> 24));
+            GXColor1u32(rgba);
             GXPosition3f32(t->mTri.mVertex[2][0], t->mTri.mVertex[2][1], t->mTri.mVertex[2][2]);
-            GXColor1u32((color << 8) | (color >> 24));
+            GXColor1u32(rgba);
             GXPosition3f32(t->mTri.mVertex[0][0], t->mTri.mVertex[0][1], t->mTri.mVertex[0][2]);
-            GXColor1u32((color << 8) | (color >> 24));
+            GXColor1u32(rgba);
             n += 3;
         }
     }

@@ -145,6 +145,21 @@ struct DrawShader_unk {
 static inline DrawShader_unk* GetShader_unk(Material_unk* mat) { return (DrawShader_unk*)mat->m08; }
 
 // inferred: texture stage of id `id`, searched from `i` (name invented)
+// inferred: stage of the texture `id` (the stages are sorted by id; `hint` goes on from the last one), or
+// the one of the shader entry (name invented)
+static inline TexStage_unk* NextStage_unk(const Material_unk* mat, int id, int& hint, const DrawTexEntry_unk* e) {
+    int n = mat->m4A;
+    for (; hint < n && mat->m0C[hint].mId < id; hint++) {
+    }
+    TexStage_unk* stage;
+    if (hint < n && id == mat->m0C[hint].mId) {
+        stage = &mat->m0C[hint];
+        hint++;
+    } else {
+        stage = e->mBind;
+    }
+    return stage;
+}
 static inline TexStage_unk* FindStage_unk(Material_unk* mat, DrawTexEntry_unk* entry) {
     int i;
     int id = entry->mId;
@@ -340,9 +355,19 @@ void fn_8009B93C(DrawEntry_unk* entry) {
     fn_8009E448(entry, entry->m0C->m48[0]);
 }
 
-// NONMATCHING: 98.30% - saved registers of the two loops shifted by one
+// inferred: position, normal and texture matrices of a joint (name invented)
+static inline void LoadBone_unk(Mtx* mtx, int idx, int id) {
+    MtxPtr m = mtx[idx];
+    GXLoadPosMtxImm(m, id);
+    Mtx n;
+    PSMTXInvXpose(m, n);
+    n[0][3] = 0.0f;
+    n[1][3] = 0.0f;
+    n[2][3] = 0.0f;
+    GXLoadNrmMtxImm(n, id);
+    GXLoadTexMtxImm(n, id + 30, 0);
+}
 void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mtx* mtx, int* cache) {
-    MtxPtr m;
     if (mesh->m14 != -1) {
         mtx += mesh->m14;
         GXLoadPosMtxImm(*mtx, 0);
@@ -373,15 +398,7 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
             }
             if (idx != cache[i]) {
                 cache[i] = idx;
-                m = mtx[idx];
-                GXLoadPosMtxImm(m, i * 3);
-                Mtx n;
-                PSMTXInvXpose(m, n);
-                n[0][3] = 0.0f;
-                n[1][3] = 0.0f;
-                n[2][3] = 0.0f;
-                GXLoadNrmMtxImm(n, i * 3);
-                GXLoadTexMtxImm(n, i * 3 + 30, 0);
+                LoadBone_unk(mtx, idx, i * 3);
             }
         }
     }
@@ -611,15 +628,13 @@ void fn_8009C508(const Material_unk* mat) {
     }
 }
 
-// NONMATCHING: 99.78% - r4/r6 of the entry pointer and the stage count
 void fn_8009C688(const Material_unk* mat) {
     DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
     int id;
     int hint = 0;
     unsigned int n = shader->mTextures.mSize;
     for (int i = 0; i < n; i++) {
-        DrawTexEntry_unk* entry = &shader->mTextures[i];
-        id = entry->mId;
+        id = shader->mTextures[i].mId;
         void* tex = 0;
         switch (id) {
         case 0x14:
@@ -632,16 +647,7 @@ void fn_8009C688(const Material_unk* mat) {
             tex = &atn::RenderManager::instance_->m74C;
             break;
         default: {
-            TexStage_unk* stage;
-            const Material_unk* m = mat;
-            for (; hint < m->m4A && m->m0C[hint].mId < id; hint++) {
-            }
-            if (hint < mat->m4A && id == mat->m0C[hint].mId) {
-                stage = &mat->m0C[hint];
-                hint++;
-            } else {
-                stage = entry->mBind;
-            }
+            TexStage_unk* stage = NextStage_unk(mat, id, hint, &shader->mTextures[i]);
             if (stage != 0) {
                 atn::Texture_unk* t = stage->mTexture;
                 if (t != 0 && TexReady_unk(t)) {
@@ -665,13 +671,15 @@ void fn_8009C688(const Material_unk* mat) {
 
 static inline const float& MaxRef_unk(const float& a, const float& b) { return a < b ? b : a; }
 
-// NONMATCHING: 99.76% - r8/r10 of the index and the offset of the inlined stage search
 void fn_8009C84C(Material_unk* mat) {
     DrawShader_unk* shader = GetShader_unk(mat);
     DrawDesc_unk* desc = shader->mDesc;
     for (int i = 0; i < desc->m0FC; i++) {
         DrawIndMtx_unk im = desc->m140[i];
-        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTextures[shader->mOrder[im.m00]]);
+        int hint = 0;
+        int k = shader->mOrder[im.m00];
+        int id = ((DrawShader_unk*)mat->m08)->mTextures[k].mId;
+        TexStage_unk* stage = NextStage_unk(mat, id, hint, &((DrawShader_unk*)mat->m08)->mTextures[k]);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mIndUv);
         float m[2][3];
@@ -990,26 +998,16 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     }
 }
 
-// NONMATCHING: 99.69% - r4/r6 of the entry pointer and the stage count (as fn_8009C688)
 void fn_8009DCE0(const Material_unk* mat) {
     int index;
     int id;
     DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
     int hint = 0;
     for (int i = 0; i < shader->mTextures.size(); i++) {
-        DrawTexEntry_unk* entry = &shader->mTextures[i];
-        id = entry->mId;
-        index = entry->mIndex;
+        id = shader->mTextures[i].mId;
+        index = shader->mTextures[i].mIndex;
         if (id == 0xB) {
-            TexStage_unk* stage;
-            for (; hint < mat->m4A && mat->m0C[hint].mId < id; hint++) {
-            }
-            if (hint < mat->m4A && id == mat->m0C[hint].mId) {
-                stage = &mat->m0C[hint];
-                hint++;
-            } else {
-                stage = entry->mBind;
-            }
+            TexStage_unk* stage = NextStage_unk(mat, id, hint, &shader->mTextures[i]);
             atn::Texture_unk* t;
             void* tex = 0;
             if (stage != 0) {
