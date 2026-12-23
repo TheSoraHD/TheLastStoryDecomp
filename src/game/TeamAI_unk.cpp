@@ -450,11 +450,9 @@ int TeamAI_unk::fn_805AEC4C(CharaTask** list, int count) {
     return count;
 }
 
-// NONMATCHING: 97.97% - the original keeps the point in r3 and the counter in r4 (registers swapped); same code
-// otherwise (three instantiations); the switch has its own default return besides the one after it (two
-// li r3, -1 in the original)
+// inferred: the switch has its own default return besides the one after it (two li r3, -1 in the original)
 template <class P>
-int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
+int TeamAI_unk::SelectPoint_unk(int index, P* const* points, int mode) {
     int count = 0;
     while (count < 32 && points[count] != 0) {
         count++;
@@ -468,9 +466,8 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
             int k = (start + i) % count;
             if (m21C[k] <= m23C / count) {
                 m21C[k]++;
-                P* point = points[k];
                 m23C++;
-                return point->mId;
+                return points[k]->mId;
             }
         }
         break;
@@ -491,9 +488,8 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
             }
         }
         m21C[found]++;
-        P* point = points[found];
         m23C++;
-        return point->mId;
+        return points[found]->mId;
     }
     default:
         return -1;
@@ -517,13 +513,13 @@ static inline bool CanMove_unk(CharaTask* chara) {
     return ok;
 }
 
-// NONMATCHING: 99.9% - in the second loop the end node of `points` takes r31 (r23 in the original: it has one
-// neighbour less) and the load of list->mPoints[i] for the pair is scheduled one cycle later
+// NONMATCHING: 99.96% - in the second loop the end node of `points` takes r31 (r23 in the original: its number would be
+// above the one of the lis of `% 1001` and it would have two neighbours less)
 // inferred: sends the team as a whole (mode 3: across the line from the members to the points, mode 4:
 // along it): the members and the points are sorted by their position on the line and paired in order
 // (three instantiations; names invented)
 template <class P>
-void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int flags, int mode) {
+void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned int flags, int mode) {
     atn::Vector3 center(0.0f, 0.0f, 0.0f);
     int members = 0;
     for (unsigned int i = 0; i < mNumMembers; i++) {
