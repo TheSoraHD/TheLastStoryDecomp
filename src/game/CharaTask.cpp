@@ -4927,13 +4927,9 @@ inline bool CharaTask::IsShadowField_unk() {
 }
 
 // inferred: name invented
-inline bool IsArenaActive_unk() {
-    bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
-        result = true;
-    }
-    return result;
-}
+static inline MP::Manager2* const& ArenaRef_unk() { return lbl_8087F610; }
+static inline bool IsActiveArena_unk(const MP::Manager2* arena) { return arena->mMode == 0 || arena->mMode == 1; }
+inline bool IsArenaActive_unk() { return lbl_8087F610 != 0 && IsActiveArena_unk(ArenaRef_unk()); }
 
 // inferred: name invented
 inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
@@ -4944,14 +4940,33 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     return result;
 }
 
-// NONMATCHING: objdiff 99.35% - register allocation (weapon/loop counters), the arena test
-// (the original reloads lbl_8087F610) and the scheduling of a few swprintf arguments.
-// Tried: bool/int/ternary forms of the tests, inline helpers, declaration orders.
+// NONMATCHING: 99.98% (est 0, raw 9) - only the texts of the label kind (mC58.m11C.m01) near the end: the original has
+// the table in r4, the first text in r3 and the kind in r4 (r3, r0 and r3 here); see docs/causas4-20261222-qX2.md.
 // inferred: bit 3 clear (name invented)
 static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
+// inferred: configuration through its getter (out of line: fn_800F52F8); name invented
+static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
+// inferred: name invented
+static inline int DrawCharaOf_unk(const GameConfig_unk* config) { return config->mDrawChara; }
+// inferred: whether the weapon parts (equip kind 4) are drawn: not while m1208 is set, in motions 108-112 or with
+// the weapon object in state 1; name invented
+static inline int IsWeaponShown_unk(CharaTask* chara) {
+    int weapon = (chara->m1208 == 0) ? 1 : 0;
+    if (weapon) {
+        weapon = (unsigned int)(chara->mMotion.fn_80139F2C(0) - 108) > 4;
+    }
+    if (weapon) {
+        int b = (chara->m648 != 0) ? 1 : 0;
+        if (b) {
+            b = chara->m648->m04 == 1;
+        }
+        weapon = !b;
+    }
+    return weapon;
+}
 
 void CharaTask::fn_80149A30() {
-    if (lbl_8087F0A8->mDrawChara != 0 && NotFlag8_unk(m54C) && !mFlagB9) {
+    if (DrawCharaOf_unk(Config_unk()) && NotFlag8_unk(m54C) && !mFlagB9) {
         float dist = LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
         if (m55C != 8) {
             mMotion.mAC = 1.0f;
@@ -5066,10 +5081,14 @@ void CharaTask::fn_80149A30() {
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
+                unsigned int bit;
                 for (unsigned int i = 0; i < 8; p++, i++) {
                     chr::CharaEquip_unk* equip = *p;
-                    if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
-                        equip->m024.mFlags |= 0x400;
+                    if (equip != 0) {
+                        bit = 1u << i;
+                        if ((bit & m6A0) == bit) {
+                            equip->m024.mFlags |= 0x400;
+                        }
                     }
                 }
                 for (unsigned int i = 0; i < m6A4.mSize; i++) {
@@ -5086,10 +5105,14 @@ void CharaTask::fn_80149A30() {
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
+                unsigned int bit;
                 for (unsigned int i = 0; i < 8; p++, i++) {
                     chr::CharaEquip_unk* equip = *p;
-                    if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
-                        equip->m024.mFlags &= ~0x400;
+                    if (equip != 0) {
+                        bit = 1u << i;
+                        if ((bit & m6A0) == bit) {
+                            equip->m024.mFlags &= ~0x400;
+                        }
                     }
                 }
                 for (unsigned int i = 0; i < m6A4.mSize; i++) {
@@ -5154,20 +5177,10 @@ void CharaTask::fn_80149A30() {
             }
         }
 
-        int weapon = (m1208 == 0) ? 1 : 0;
-        if (weapon) {
-            weapon = (unsigned int)(mMotion.fn_80139F2C(0) - 108) > 4;
-        }
-        if (weapon) {
-            int b = (m648 != 0) ? 1 : 0;
-            if (b) {
-                b = m648->m04 == 1;
-            }
-            weapon = !b;
-        }
+        int weapon = IsWeaponShown_unk(this);
         chr::CharaEquip_unk** p = m680;
-        for (unsigned int i = 0; i < 8; i++, p++) {
-            chr::CharaEquip_unk* equip = *p;
+        for (unsigned int i = 0; i < 8; i++) {
+            chr::CharaEquip_unk* equip = p[i];
             if (equip != 0 && ((1u << i) & m6A0) == (1u << i)) {
                 if (equip->m000 == 4 && mStatus.IsState_unk(0x80000)) {
                     continue;
@@ -5179,8 +5192,8 @@ void CharaTask::fn_80149A30() {
                         equip->m024.mFlags &= ~4;
                     }
                 }
-                if ((*p)->m000 != 4 || weapon) {
-                    (*p)->fn_80565F34();
+                if (p[i]->m000 != 4 || weapon) {
+                    p[i]->fn_80565F34();
                 }
             }
         }
@@ -5263,8 +5276,9 @@ void CharaTask::fn_80149A30() {
                                       0xFF000000);
             y += 12.0f;
             if (mType == 0) {
+                float explosion = mStatus.m42C;
                 swprintf(text, 256, L"Lv %d   Life %d   Ten %.3f   Explosion %.3f", mStatus.mParamB.m78,
-                         mStatus.m224, mStatus.m228, mStatus.m42C);
+                         mStatus.m224, mStatus.m228, explosion);
             } else if (mType == 3) {
                 swprintf(text, 256, L"Lv %d   Life %d   Ten %.3f", mStatus.mParamB.m78, mStatus.m224, mStatus.m228);
             } else {
@@ -8343,7 +8357,6 @@ inline atn::Vector3 ScaledDir_unk(const atn::Vector3& dir, float length) { retur
 
 // inferred: debug test of the player characters: configuration and field task read through accessors (the copy of the
 // configuration getter is fn_800F52F8); names invented
-static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
 static inline int DebugModeOf_unk(const GameConfig_unk* config) { return config->m098; }
 static inline GameTask* FieldTask_unk() { return lbl_8087F430; }
 static inline bool IsDebugModeType_unk(int type) { return type == 3 && DebugModeOf_unk(Config_unk()) != 0; }
