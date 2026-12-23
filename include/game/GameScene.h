@@ -362,7 +362,7 @@ public:
     void fn_803CA530();
     void fn_803CA604();
     void fn_803CAABC();
-    void fn_803CAED0(GameSceneRoute_unk* out, gs::HideLink_unk* link); // inferred: route along a hide link
+    void fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* link); // inferred: route along a hide link
     int fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point); // inferred: nearest hide link ahead
     int fn_803CB474(GameSceneRoute_unk* out, CharaTask* chara, int point, int exclude); // inferred: next hide link
     int fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara); // inferred: link from the held point

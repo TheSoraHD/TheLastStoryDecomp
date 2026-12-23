@@ -215,10 +215,17 @@ int PopupTask::vf0C() {
     return ret;
 }
 
+// inferred: list of popups (name invented)
+typedef atn::FixedArray_unk<PopupEntry_unk, 0x20> PopupList_unk;
+// inferred: removes the element at an index, moving the following ones (the index as a parameter goes before
+// the text pointer of the copy in vf10; name invented)
+static inline void EraseAt_unk(PopupList_unk* list, unsigned int i) {
+    for (; i < list->mSize - 1; i++) {
+        list->mData[i] = list->mData[i + 1];
+    }
+    list->mSize = list->mSize - 1;
+}
 // inferred: counts the frames of the popups and removes the finished ones
-// NONMATCHING: 99.69% - the index of the erase loop and the text pointer of the copy swap r24/r25;
-// tried the text pointer as a local of an explicit PopupEntry_unk::operator= (first or in place),
-// a setter, and the erase loop written out.
 void PopupTask::vf10() {
     for (PopupEntry_unk* e = mEntries.begin(); e != mEntries.end();) {
         e->m00++;
@@ -247,7 +254,8 @@ void PopupTask::vf10() {
             if (e->mAC != 0) {
                 e->mAC = 0;
             }
-            mEntries.erase(e);
+            PopupList_unk* const& list = &mEntries;
+            EraseAt_unk(list, e - list->mData);
         } else {
             e++;
         }

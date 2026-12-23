@@ -1935,20 +1935,20 @@ U16Table_unk::U16Table_unk() {
 
 
 void GameScene::fn_803CA0F4() {
-    int n = 0;
+int k = 0; int n = 0;
     for (unsigned int i = 0; i < m170.size(); i++) {
         if (IsShown_unk(m170[i].m9C)) {
             n++;
         }
     }
     m148.Resize_unk(n, 3);
-    int k = 0;
+
     for (unsigned int i = 0; i < m170.size(); i++) {
         gs::CharaGroup<gs::NpcSetPoint>& g = m170[i];
         if (!IsShown_unk(g.m9C)) {
             continue;
         }
-        gs::SceneGroup_unk& e = m148.mData[k];
+        gs::SceneGroup_unk& e = m148.mData[(unsigned int)k];
         e.mType = 3;
         e.mId = g.mId;
         memset(e.mCharas, 0, sizeof(e.mCharas));
@@ -1979,20 +1979,18 @@ void GameScene::fn_803CA0F4() {
         m148.mData[0].mCharas[0] = leader;
         m148.mData[0].mLeader = leader;
     }
-    n = 0;
-    for (unsigned int i = 0; i < m178.size(); i++) {
+k = 0;n = 0;    for (unsigned int i = 0; i < m178.size(); i++) {
         if (IsShown_unk(m178[i].m9C)) {
             n++;
         }
     }
     m150.Resize_unk(n, 3);
-    k = 0;
     for (unsigned int i = 0; i < m178.size(); i++) {
         gs::CharaGroup<gs::NpcSetPoint>& g = m178[i];
         if (!IsShown_unk(g.m9C)) {
             continue;
         }
-        gs::SceneGroup_unk& e = m150.mData[k];
+        gs::SceneGroup_unk& e = m150.mData[(unsigned int)k];
         e.mType = 2;
         e.mId = g.mId;
         memset(e.mCharas, 0, sizeof(e.mCharas));
@@ -2144,14 +2142,18 @@ void GameScene::fn_803CAABC() {
     }
 }
 
-void GameScene::fn_803CAED0(GameSceneRoute_unk* out, gs::HideLink_unk* link) {
+// inferred: side of a route direction (the cross product with up as a temporary; name invented)
+static inline atn::Vector3 RouteSide_unk(const atn::Vector3& dir) {
+    atn::Vector3 side;
+    atn::Vector3 up(0.0f, 1.0f, 0.0f);
+    PSVECCrossProduct(&dir, &up, &side);
+    return side;
+}
+void GameScene::fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* link) {
     gs::HidePoint& a = mAC[link->mFrom];
     gs::HidePoint& b = mAC[link->mTo];
     out->mDir = (b.mPos - a.mPos).GetNormalize();
-    atn::Vector3 side;
-    atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&out->mDir, &up, &side);
-    out->mSide = side;
+    out->mSide = RouteSide_unk(out->mDir);
     out->mFrom = a.mPos;
     out->mTo = b.mPos;
     int type = a.m14;
