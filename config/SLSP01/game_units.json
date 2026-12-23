@@ -3181,14 +3181,14 @@
   "classes": [
    "ShopColor"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopIdentify.cpp",
   "classes": [
    "ShopIdentify"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopUpGrade.cpp",
