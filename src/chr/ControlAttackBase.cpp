@@ -336,20 +336,26 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     }
 }
 
-// NONMATCHING: 95.5% - the original keeps &chara->mPos (not chara) across rand() and loads 6.0f first; the
-// motion id is read through the accessor fn_80139F2C (compared one by one, no range test)
+// inferred: position of a character, as an address (name invented; the original keeps &mPos, not the
+// character, across rand())
+static inline const atn::Vector3* PosPtr_unk(const Chara_unk* chara) { return &chara->mPos; }
+
 int ControlAttack::vf0C() {
     Chara_unk* chara = mChara;
     if (chara->m674 < 0) {
         return 1;
     }
-    Motion_unk* motion = &chara->mMotion;
-    if (chara->mMotion.mTracks[0].m08 < 6.0f && 6.0f <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
-        fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
+    Motion_unk* const& motion = &chara->mMotion;
+    float hitFrame = 6.0f;
+    float f = chara->mMotion.mTracks[0].m08;
+    float s = chara->mMotion.mTracks[0].m0C;
+    if (f < hitFrame && hitFrame <= f + s) {
+        const atn::Vector3* pos = PosPtr_unk(chara);
+        fn_800C344C(sSwingSe[rand() % 3], pos, 0, -1, 1.0f);
     }
     float speed = 0.0f;
     if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
-        (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
+        (motion->fn_80139F2C(0) == 0x162 || motion->fn_80139F2C(0) == 0x163)) {
         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
             speed = 1.0f;
         } else {
@@ -360,7 +366,7 @@ int ControlAttack::vf0C() {
         }
     }
     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
-        (motion->fn_80139F2C(0) == 0x157 || motion->fn_80139F2C(0) == 0x156)) {
+        (motion->fn_80139F2C(0) == 0x156 || motion->fn_80139F2C(0) == 0x157)) {
         if (motion->mTracks[0].m08 < 72.0f) {
             if (motion->mTracks[0].m08 > 50.0f) {
                 speed = 1.0f;
@@ -471,19 +477,22 @@ ControlAttackNext::ControlAttackNext(Chara_unk* chara, const atn::Vector3& dir) 
     }
 }
 
-// NONMATCHING: 95.5% - as ControlAttack::vf0C.
 int ControlAttackNext::vf0C() {
     Chara_unk* chara = mChara;
     if (chara->m674 < 0) {
         return 1;
     }
-    Motion_unk* motion = &chara->mMotion;
-    if (chara->mMotion.mTracks[0].m08 < 6.0f && 6.0f <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
-        fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
+    Motion_unk* const& motion = &chara->mMotion;
+    float hitFrame = 6.0f;
+    float f = chara->mMotion.mTracks[0].m08;
+    float s = chara->mMotion.mTracks[0].m0C;
+    if (f < hitFrame && hitFrame <= f + s) {
+        const atn::Vector3* pos = PosPtr_unk(chara);
+        fn_800C344C(sSwingSe[rand() % 3], pos, 0, -1, 1.0f);
     }
     float speed = 0.0f;
     if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
-        (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
+        (motion->fn_80139F2C(0) == 0x162 || motion->fn_80139F2C(0) == 0x163)) {
         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
             speed = 1.0f;
         } else {
@@ -494,7 +503,7 @@ int ControlAttackNext::vf0C() {
         }
     }
     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
-        (motion->fn_80139F2C(0) == 0x157 || motion->fn_80139F2C(0) == 0x156)) {
+        (motion->fn_80139F2C(0) == 0x156 || motion->fn_80139F2C(0) == 0x157)) {
         if (motion->mTracks[0].m08 < 72.0f) {
             if (motion->mTracks[0].m08 > 50.0f) {
                 speed = 1.0f;
@@ -837,19 +846,21 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
 }
 
 // inferred: sound of the hit of a shot (name invented)
+static inline Motion_unk* MotionOf_unk(CharaTask* c) { return &c->mMotion; }
 static inline const char* GetShotSe_unk(BulletShot_unk shot) {
     return fn_800EFF04(shot.m0C->mB0);
 }
 
-// NONMATCHING: 98.4% - stack layout of the shot copies (BulletShot_unk copied member by member).
+static inline CharaTask* TargetOf_unk(HomingBullet* b) { return b->m88; }
+// NONMATCHING: 99.5% - volatile registers of the words of the shot copy (BulletShot_unk member by member).
 int ControlHitBackBullet::vf0C() {
-    Motion_unk* motion = &mChara->mMotion;
+    Motion_unk* motion = MotionOf_unk(mChara);
     int result = 0;
     if (vf24() != 0) {
         atn::Vector3 front = GetFront_unk(mChara->mRot);
         for (unsigned int i = 0; i < mBullets.mSize; i++) {
+            CharaTask* target = TargetOf_unk(mBullets.mData[i]);
             HomingBullet* bullet = mBullets.mData[i];
-            CharaTask* target = bullet->m88;
             atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
             atn::Vector3 dir = center - bullet->m08;
             PSVECNormalize(&dir, &dir);
