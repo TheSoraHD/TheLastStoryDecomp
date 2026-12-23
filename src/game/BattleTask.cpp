@@ -4962,7 +4962,7 @@ void BattleTask::fn_80103FD4() {
                     }
                     entry->m930 = 0;
                 }
-            } else if (target != 0 && (target->m54C & 4) != 4) {
+            } else if (target != 0 && (entry->mChara->m54C & 4) != 4) {
                 if (entry->mChara->mType == 2) {
                     entry->mChara->fn_80165284(target);
                 }

@@ -37,9 +37,11 @@ VOLF = ['f%d' % i for i in range(0, 14)]
 NOCLOB = re.compile(r'^(_savegpr|_restgpr|_savefpr|_restfpr|__save|__rest)')
 
 class Call:
-    __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx')
+    __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx', 'far')
 class Func:
-    __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps', 'loads', 'subs')
+    __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps', 'loads', 'subs', 'stk')
+
+TEXT = os.environ.get('SYMEX_TEXT', '') == '1'  # state of the previous instruction in the text instead of the merge of the branches (loops too)
 
 def _syms(path):
     """name -> (section name, value, size, bytes of section); duplicated names also as name@@index"""
@@ -279,7 +281,7 @@ def _addr2(syms, sym, add):
     return a
 
 def evaluate(name, base, insns, syms):
-    F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []; F.loads = []; F.subs = []
+    F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []; F.loads = []; F.subs = []; F.stk = []
     targets = set()
     for off, mn, ops, rel in insns:
         if mn.startswith('b') and mn.rstrip('+-') not in ('bl', 'blr', 'blrl', 'bctr', 'bctrl') and not (mn == 'b' and rel):  # blt and ble included
@@ -384,8 +386,10 @@ def evaluate(name, base, insns, syms):
             if ps and not one:
                 x, y = pairs.get(v, (v + '.0', v + '.1'))
                 state[1][a] = x; state[1][a + 4] = y
+                F.stk += [(off, a, x), (off, a + 4, y)]
             else:
                 state[1][a] = v
+                F.stk.append((off, a, v))
                 if m0.startswith('stfd'):
                     state[1][a + 4] = 'lo(%s)' % v
         elif ps and not one:
@@ -422,6 +426,10 @@ def evaluate(name, base, insns, syms):
                 srcs = srcs + [state]
             if off in jtoff and jt is not None:
                 srcs = srcs + [jt]
+            if TEXT:
+                srcs = []
+                if state is not None:
+                    carry = state
             if srcs:
                 state = merge(srcs)
             elif carry is not None:
@@ -445,6 +453,12 @@ def evaluate(name, base, insns, syms):
             c = Call(); c.off = off; c.target = tgt; c.k = k; c.idx = idx
             c.args = {r: (show(raw(r)[0]), raw(r)[1]) for r in ARGR + ARGF}
             c.cr6 = cr6
+            if TEXT:  # words 3 to 15 behind every stack address in the arguments
+                c.far = {}
+                for r in ARGR:
+                    q = STKA.fullmatch(raw(r)[0])
+                    if q and raw(r)[1]:
+                        c.far[r] = [state[1].get(int(q.group(1)) + d) for d in range(0, 64, 4)]
             c.used_r3 = c.used_f1 = None
             F.calls.append(c)
             if DEEP:
@@ -530,6 +544,8 @@ def evaluate(name, base, insns, syms):
             for x in o:
                 if re.match(r'^[rf]\d+$', x):
                     get(x)
+            if TEXT and m0.endswith('x') and len(o) == 3:
+                F.stores.append((m0[:-1], 'add(%s)' % ','.join(sorted((get(o[1])[0], get(o[2])[0]))), get(o[0])[0], off))
             if mm and mm.group(2).startswith('r'):
                 get(mm.group(2))
             if mm and mm.group(2) != 'r1' and m0.startswith('psq'):
@@ -749,7 +765,7 @@ def load(path):
     os.makedirs(CACHE, exist_ok=True)
     st = os.stat(path)
     key = hashlib.md5(('%s|%d|%d' % (os.path.abspath(path), st.st_mtime_ns, st.st_size)).encode()).hexdigest()
-    cp = os.path.join(CACHE, key + ('.deep' if DEEP else '') + '.pkl')
+    cp = os.path.join(CACHE, key + ('.deep' if DEEP else '') + ('.text' if TEXT else '') + '.pkl')
     if os.path.exists(cp):
         try:
             return pickle.load(open(cp, 'rb'))

@@ -2904,7 +2904,7 @@ static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-// NONMATCHING: 95.06% - stack slots (named locals 4 bytes higher, temporaries lower) and register
+// NONMATCHING: 96.98% (logica comparada con audit/emu.py y semtext.py 2026-12-23) - stack slots (named locals 4 bytes higher, temporaries lower) and register
 // order of linkA/linkB/end; the two XZ lengths are written one by an inline and one by hand (both by
 // the inline pass the -ipa inlining budget and every inline here is called out of line, 31%).
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
@@ -3039,6 +3039,7 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mRot = rot;
     m574.y = vel.y;
     Segment_unk seg(mC20, mC2C);
+    seg.mEnd.y = seg.mStart.y;
     atn::Vector3 closest;
     fn_80050A1C(&mPos, &seg, &closest);
     mPos = closest;
