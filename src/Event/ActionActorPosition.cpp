@@ -1942,19 +1942,50 @@ int ActionActorMaterial::vf08(Action* arg) {
     }
     return 0;
 }
-// NONMATCHING: 96.1% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the colours (the frame of the original is 0x10 bytes larger) and saved
-// registers permuted
+// inferred: colour of a material in floats (as in Event/Puppeteer_CharaTask). Name invented.
+static inline ColorF_unk MatColor_unk(GXColor c) { return ColorF_unk(c); }
+
+// inferred: saves the colour (and the visibility) of a material of the actor. Names invented.
+static inline void SetSavedColor_unk(Actor* actor, int index, ColorF_unk color) { actor->m170[index] = color; }
+static inline void SetSaved_unk(Actor* actor, int index, ColorF_unk color, int shown) {
+    actor->m170[index] = color;
+    actor->m17C[index] = shown;
+}
+
+// inferred: atn::Color::ToU32 with the channels by reference (by value the first one changes its register).
+// Names invented.
+static inline unsigned int ChannelToU8_unk(const float& f) {
+    unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
+    return u;
+}
+static inline unsigned int ColorToU32_unk(const ColorF_unk& c) {
+    unsigned int ur = ChannelToU8_unk(c.r);
+    unsigned int ug = ChannelToU8_unk(c.g);
+    unsigned int ub = ChannelToU8_unk(c.b);
+    unsigned int ua = ChannelToU8_unk(c.a);
+    return (ua << 24) | (ur << 16) | (ug << 8) | ub;
+}
+
+// inferred: length and fade in of an action, read together (as GetTimes_unk). Name invented.
+static inline void GetLength_unk(const Action* arg, int& length, int& fadeIn) {
+    int count, in;
+    count = arg->m14 - arg->m10;
+    in = arg->m18;
+    length = count;
+    fadeIn = in;
+}
+
 // inferred: material change of an actor; phase 0 sets the colour of the action at once (without fades),
 // phases 3 and 4 (end) restore the colour saved at the start (parameter 6) or at the load of the actor
 // (parameter 7), or save the current one
 int ActionActorMaterial::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
-        int length = arg->m14 - arg->m10;
-        int fadeIn = arg->m18;
+        int length, fadeIn;
+        GetLength_unk(arg, length, fadeIn);
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
+        Actor* actor = FindInList_unk(manager, section->m10);
         atn::Model* model = actor->fn_8001296C();
         atn::Model::Res_unk* res = model->GetRes_unk();
         int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
@@ -1975,11 +2006,7 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
                 target.r = arg->GetParam_unk(3)->m04.f;
                 target.g = arg->GetParam_unk(4)->m04.f;
                 target.b = arg->GetParam_unk(5)->m04.f;
-                GXColor ambientGX = material->m1C;
-                ColorF_unk ambient(ambientGX);
-                GXColor thirdGX = material->m20;
-                ColorF_unk third(thirdGX);
-                model->fn_80094958(*name, &target, &third, &ambient);
+                model->fn_80094958(*name, &target, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
             }
         }
         break;
@@ -1988,7 +2015,7 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
     case 4: {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
+        Actor* actor = FindInList_unk(manager, section->m10);
         atn::Model* model = actor->fn_8001296C();
         atn::Model::Res_unk* res = model->GetRes_unk();
         int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
@@ -2000,32 +2027,22 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
         int done = 0;
         if (arg->GetParam_unk(6)->m04.i != 0) {
             ColorF_unk saved = actor->m170[index];
-            GXColor ambientGX = material->m1C;
-            ColorF_unk ambient(ambientGX);
-            GXColor thirdGX = material->m20;
-            ColorF_unk third(thirdGX);
-            model->fn_80094958(*name, &saved, &third, &ambient);
+            model->fn_80094958(*name, &saved, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
             model->fn_80093D98(*name, actor->m17C[index]);
             done = 1;
         }
         if (arg->GetParam_unk(7)->m04.i != 0) {
             ColorF_unk loaded = actor->m158[index];
-            GXColor ambientGX = material->m1C;
-            ColorF_unk ambient(ambientGX);
-            GXColor thirdGX = material->m20;
-            ColorF_unk third(thirdGX);
-            model->fn_80094958(*name, &loaded, &third, &ambient);
+            model->fn_80094958(*name, &loaded, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
             model->fn_80093D98(*name, actor->m164[index]);
-            actor->m170[index] = loaded;
-            atn::Color color(loaded.r, loaded.g, loaded.b, loaded.a);
-            actor->m17C[index] = color.ToU32();
+            SetSavedColor_unk(actor, index, loaded);
+            actor->m17C[index] = ColorToU32_unk(loaded);
             done = 1;
         }
         if (done == 0) {
             ColorF_unk diffuse((model->fn_80094B6C(*name))->fn_8000DD98());
             int shown = model->fn_80093E90(fn_800DC6B4(*name));
-            actor->m170[index] = diffuse;
-            actor->m17C[index] = shown;
+            SetSaved_unk(actor, index, diffuse, shown);
         }
         break;
     }
