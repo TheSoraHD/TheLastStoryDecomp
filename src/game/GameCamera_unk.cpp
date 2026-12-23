@@ -2393,26 +2393,21 @@ void GameCamera::fn_80389210(const CharaTask* chara) {
     fn_80392964(1, 1, 1, 1);
 }
 
-// inferred: direction of the camera of mode fn_803893A0 (name invented)
-static inline atn::Vector3 BackDir_unk() {
-    return atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize();
+// inferred: `v` turned by the yaw of the character
+static inline atn::Vector3 TurnedByYaw_unk(const atn::Vector3& v, const CharaTask* chara) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', chara->mRot.y);
+    return TurnedBy_unk(m, v);
 }
 
-// NONMATCHING: 99.83% (logica comparada con audit/semev.py 2026-12-23) - stack slots: the original keeps the normalized direction below the result of
-// target - d (92.3 -> 99.83 with d declared first, scaled in place and the direction through an inline:
-// mirrorscan, espejo-20261210)
 // inferred: camera mode 30 away behind and above the character, along (0.4, 0.2, 1) turned with it
 void GameCamera::fn_803893A0(const CharaTask* chara) {
     atn::Vector3 target = chara->mPos;
     target.y += 20.451f;
-    atn::Vector3 d;
-    const atn::Vector3& dir = BackDir_unk();
-    Mtx m;
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    d = dir;
-    PSMTXMultVec(m, &d, &d);
+    atn::Vector3 d = TurnedByYaw_unk(atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize(), chara);
     d *= 30.0f;
-    mCamera.SetPosition(target - d);
+    atn::Vector3 pos = target - d;
+    mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
     mCamera.fn_8004B378();
     fn_80392964(1, 1, 1, 0);
@@ -3177,8 +3172,6 @@ void GameCamera::fn_8038D4D4(const CharaTask* chara) {
 
 // inferred: blends in 23 frames to a camera 30 away from the target (20.451 above the character) along a
 // fixed direction turned with the character; then back to the sub mode with m83C = 6
-// NONMATCHING: 99.8% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slot of the normalized direction (a temporary below the one of m824 in the original;
-// as a named local, a reference to it or a named source vector it stays above)
 void GameCamera::fn_8038D854(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;
@@ -3189,15 +3182,11 @@ void GameCamera::fn_8038D854(const CharaTask* chara) {
     }
     atn::Vector3 target = chara->mPos;
     target.y += 20.451f;
-    atn::Vector3 dir = atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize();
-    Mtx m;
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    atn::Vector3 back = dir;
-    PSMTXMultVec(m, &back, &back);
+    atn::Vector3 back = TurnedByYaw_unk(atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize(), chara);
     back *= 30.0f;
     atn::Vector3 pos = target - back;
     target = LerpV_unk(m818, target, ((float)m808 / 23.0f));
-    pos = LerpV_unk(m80C, pos, ((float)m808 / 23.0f));
+    atn::VecAssign_unk(pos, LerpV_unk(m80C, pos, (float)m808 / 23.0f));
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
     mCamera.fn_8004B378();
