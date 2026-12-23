@@ -927,6 +927,8 @@ static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara
 // inferred: opposite direction (name invented)
 static inline atn::Vector3 Neg_unk(const atn::Vector3& v) { return atn::Vector3(-v.x, -v.y, -v.z); }
 
+// NONMATCHING: 99.97% - the two copies of the rotation swap their stack slots: the original works on the first
+// one and never reads the second (docs/causas4-20261222-parches/chr_ControlAttackBase-ControlSwapAttack_vf0C.patch)
 int ControlSwapAttack::vf0C() {
     float one = 1.0f;
     float dt = lbl_8087EFA8->m3A4;
@@ -942,9 +944,9 @@ int ControlSwapAttack::vf0C() {
     if (!(frame >= motion->fn_80097D7C(0) - 1.0f)) {
         Chara_unk* chara = mChara;
         atn::Vector3 pos = chara->mPos;
-        atn::Vector3 crot = chara->mRot;
+        atn::Vector3 oldRot = chara->mRot;
         atn::Vector3 vel = chara->m574;
-        atn::Vector3 rot2 = crot;
+        atn::Vector3 crot = oldRot;
         if (mTime <= 19.0f) {
             pos.y += 0.47368422f;
             vel.y = 0.0f;
