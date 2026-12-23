@@ -16,6 +16,7 @@
 #include "game/PlayerManager.h"
 #include "game/FriendManager.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 #include "game/BattleTask.h"
@@ -48,8 +49,8 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: segment against capsule test
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
+// inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
@@ -304,10 +305,11 @@ void Em202ForestSpider::vf10() {
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
+                            pos.y = 0.0f;
                             atn::Vector3 b(hm[0][3], 0.0f, hm[2][3]);
-                            atn::ColliCapsuleShape_unk seg(a, b, 0.0f);
-                            atn::ColliCapsuleShape_unk cap(pos, pos, radius);
-                            if (fn_80051B70(&seg, &cap) != 0) {
+                            Segment_unk seg(a, b);
+                            atn::ColliSphereShape_unk ball(pos, radius);
+                            if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
                             }
                         }

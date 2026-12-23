@@ -12,6 +12,7 @@
 #include "game/TeamAIManager.h"
 #include "game/CharaStatus.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
 #include "macros.h"
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
@@ -1131,7 +1132,8 @@ void Em206EggMonster::vf54() {
     }
 }
 
-extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
+// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
@@ -1159,12 +1161,13 @@ void Em206EggMonster::fn_802C5F5C() {
         int prev = field->mCamera.m800;
         int mode = field->mCamera.m7FC;
         if (mode == prev && (mode == 3 || mode == 1 || mode == 4)) {
-            atn::Vector3 eye = field->mCamera.mCamera.mPos;
-            atn::Vector3 ray = field->mCamera.mCamera.mTarget;
-            ray -= eye;
-            PSVECNormalize(&ray, &ray);
-            ray *= 800.0f;
-            ray += eye;
+            Segment_unk line;
+            line.mStart = field->mCamera.mCamera.mPos;
+            line.mEnd = field->mCamera.mCamera.mTarget;
+            line.mEnd -= line.mStart;
+            PSVECNormalize(&line.mEnd, &line.mEnd);
+            line.mEnd *= 800.0f;
+            line.mEnd += line.mStart;
             CharaTask::Sphere_unk aim = sphere;
             aim.mRadius = sphere.mRadius * 1.4f;
             float dist = PSVECMag(&(aim.mCenter - field->mCamera.mCamera.mPos));
@@ -1187,7 +1190,7 @@ void Em206EggMonster::fn_802C5F5C() {
             rect.mX = 0.5f * (a.x + b.x);
             rect.mSize.y = 0.5f * atn::Abs_unk(a.y - b.y);
             rect.mSize.x = 0.5f * atn::Abs_unk(a.x - b.x);
-            if (fn_80051B70(&eye, &aim.mCenter) != 0 && fn_803ABE54(&eye, &aim.mCenter, aim.mRadius) != 0) {
+            if (fn_80051B70(&line, &aim.mCenter) != 0 && fn_803ABE54(&line.mStart, &aim.mCenter, aim.mRadius) != 0) {
                 hit = 1;
                 lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
                 lbl_8087F430->fn_80370AE4(0xFF, 1);
