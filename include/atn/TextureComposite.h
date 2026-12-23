@@ -54,7 +54,7 @@ public:
 // inferred from __vt__Q23atn20TextureCompositeCopy
 class TextureCompositeCopy : public TextureCompositeCommand {
 public:
-    TextureCompositeCopy(Texture_unk* tex, const Color4f_unk& color) : m04(tex) {
+    TextureCompositeCopy(Texture_unk* tex, Color4f_unk color) : m04(tex) {
         m08.r = color.r;
         m08.g = color.g;
         m08.b = color.b;
@@ -69,7 +69,7 @@ public:
 // inferred from __vt__Q23atn25TextureCompositeCopyAlpha
 class TextureCompositeCopyAlpha : public TextureCompositeCommand {
 public:
-    TextureCompositeCopyAlpha(Texture_unk* tex, const Color4f_unk& color) : m04(tex) {
+    TextureCompositeCopyAlpha(Texture_unk* tex, Color4f_unk color) : m04(tex) {
         m08.r = color.r;
         m08.g = color.g;
         m08.b = color.b;
