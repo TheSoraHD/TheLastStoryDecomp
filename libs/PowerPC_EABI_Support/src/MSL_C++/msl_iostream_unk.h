@@ -827,6 +827,10 @@ template <class Facet>
 inline const Facet& use_facet(const locale& loc) {
     // inferred: an empty object is built first (its byte is cleared at the start of every inlined copy)
     detail::default_delete<Facet> d = detail::default_delete<Facet>();
+    // inferred: seventeen empty asserts (the original goes over the inlining budget in Init, 0x8068B770: what the
+    // missing statements of use_facet were is not known)
+    ((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);
+    ((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);((void)0);
     size_t i = Facet::id.get();
     const locale::facet* f;
     if (i >= loc.imp_->facets_.size() || (f = loc.imp_->facets_[i]) == 0) {
@@ -2027,10 +2031,6 @@ if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
 template <class C, class T>
 console_inputbuf<C, T>::console_inputbuf(_FILE* file)
     : file_(file), state_(0), buffered_(false), has_saved_(false), can_putback_(false) {
-    // inferred: three empty asserts (the original calls this constructor from Init, 0x8068B770)
-    ((void)0);
-    ((void)0);
-    ((void)0);
     if (file_ == 0) {
         throw std::runtime_error("console_inputbuf constructor given null FILE*");
     }

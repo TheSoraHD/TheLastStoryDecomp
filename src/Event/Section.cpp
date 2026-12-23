@@ -25,9 +25,6 @@ namespace Event {
 
 Section::Section(Cut* cut, int index) : mCut(cut), m0C(0), m10(0), m14(1) {}
 
-// NONMATCHING: 99.99% (logica comparada con audit/emupath.py 2026-12-23) - push_back through Event/EventSpVector_unk.h (same source as Sequence::fn_80540A08,
-// at 100%); only the free of the reallocation buffer differs: the original reads its storage through the
-// `this` of the buffer (lwz r3, 0x0(r30)), ours from the stack (lwz r3, 0x30(r1)).
 Channel* Section::fn_8053C788() {
     mChannels.push_back(boost::shared_ptr<Channel>(new ((MemoryTag)4, "", "", 0) Channel(this)));
     return mChannels.back().get();
