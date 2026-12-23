@@ -2290,7 +2290,6 @@ inline bool IsSoftBullet_unk(const HitInfo_unk* data) {
 // reaches (fn_800FBE70, fn_800FCD24), sends a hit message to the gimmicks in range, plays the hit effects
 // (fn_800FB1BC), raises the gauge for a player and records the test when the debug ring is enabled. Returns
 // whether a character was hit. Called by game/Bullet.
-// NONMATCHING: 99.9% - only f29/f30/f31 of the scale, the range and the distance (the distance is f31)
 int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, const atn::Vector3* pos,
                            const atn::Vector3* rot, int any, int time, int, int type, float f1, float f2) {
     m38A5C.fn_800E2A24();
@@ -2330,7 +2329,8 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
             }
             atn::Vector3 d = gimmick->vf54() - *pos;
             dist = PSVECMag(&d);
-            if (!(dist - gimmick->vf58() <= range)) {
+            float gap = dist - gimmick->vf58();
+            if (!(gap <= range)) {
                 continue;
             }
             GimmickHitMsg_unk msg;
