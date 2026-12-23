@@ -4431,32 +4431,26 @@ int PPManager2_unk::fn_804DF404() {
 struct PPScoreLess_unk {
     bool operator()(const PPPlayer_unk& a, const PPPlayer_unk& b) const { return a.mD58 > b.mD58; }
 };
-// NONMATCHING: 97.89% (logica revisada 2026-12-23) - registers of the inlined copy constructor of PPPlayer_unk (the equipment loops) and the
-// two score loops index base + offset in the original (here a moving pointer; an indexed inline accessor does not
-// change it)
+// NONMATCHING: 98.06% (logica revisada 2026-12-23) - registers of the inlined copy constructor of PPPlayer_unk (the equipment loops)
 // inferred: ranking of the game: copies the slots in use to m2B8C, their score (team bonus of 1000 for the
 // winning team in mode 1) and sorts them by score (not in mode 2)
-// inferred: slot `i` of the ranking; name invented
-static inline PPPlayer_unk& PPRanked_unk(PPManager2_unk* mgr, int i) {
-    return mgr->m2B80.m08[i];
-}
 void PPManager2_unk::fn_804DF4B8() {
     this->m2B80.m08.clear();
-    for (unsigned int i = 0; i < this->mPlayers.size(); i++) {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
         PPPlayer_unk* player = this->fn_804D5F0C(i);
         if (player->mFlags.mActive == 1) {
             this->m2B80.m08.push_back(*player);
         }
     }
     if (this->mMode != 2) {
-        for (unsigned int i = 0; i < this->m2B80.m08.size(); i++) {
-            PPRanked_unk(this, i).mD58 = PPRanked_unk(this, i).mDCScore;
+        for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
+            this->m2B80.m08[(unsigned int)i].mD58 = this->m2B80.m08[(unsigned int)i].mDCScore;
         }
         if (this->mMode == 1) {
             int team = fn_804E4C5C();
-            for (unsigned int i = 0; i < this->m2B80.m08.size(); i++) {
-                if (PPRanked_unk(this, i).mFlags.m22 == team) {
-                    PPRanked_unk(this, i).mD58 += 1000;
+            for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
+                if (team == this->m2B80.m08[(unsigned int)i].mFlags.m22) {
+                    this->m2B80.m08[(unsigned int)i].mD58 += 1000;
                 }
             }
         }
@@ -6526,7 +6520,7 @@ struct PPEventDamage_unk {
     int m1C;
     unsigned int m20;
 };
-// NONMATCHING: 97.09% (logica revisada 2026-12-23) - the halving of the constant 10 (li 10; srawi, as fn_804F3EEC), stack slots of the messages,
+// NONMATCHING: 97.04% (logica revisada 2026-12-23) - the halving of the constant 10 (li 10; srawi, as fn_804F3EEC), stack slots of the messages,
 // the status effects copied through the status (base 0x7D4) and reloads of the slot count and of lbl_8087F610
 // inferred: listener of the characters (registered by the constructor of MP::Manager2), only in the game (state 30):
 // 5 a character is knocked down (the countdown of the own side, a quick message, a voice and a sound), 6 and 7 a
@@ -6693,7 +6687,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         int* data = &msg.mData;
         *data = -1;
         PPManager2_unk* list = fn_800F7F90();
-        for (int i = 0; i < (int)list->mCharas.size(); i++) {
+        for (unsigned int i = 0; i < list->mCharas.size(); i++) {
             if (list->mCharas[i].mRef.mChara == (CharaTask*)arg) {
                 *data = i;
                 break;
