@@ -851,32 +851,6 @@ inline atn::Matrix3x4& QuarkRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector
     }
     return m;
 }
-// inferred: rotation matrix y * x * z (name invented)
-inline atn::Matrix3x4& QuarkRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
 // inferred: rotation matrix y * x * z of a vector (names invented)
 inline atn::Matrix3x4& QuarkRotationYXZv_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
@@ -1096,23 +1070,27 @@ inline bool QuarkCanTarget_unk(CharaTask* c) {
     return ok;
 }
 
-// inferred: homing parameters with the default values of the original (as in game/EnemyQuarkSecond.cpp)
-struct QuarkHoming_unk : public HomingParam_unk {
-    QuarkHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
+// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// invented)
+static inline void QuarkAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    if (0.0f != r.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
     }
-};
+    if (0.0f != r.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
+    }
+    if (0.0f != r.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
+    }
+}
+static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    m.SetIdentity();
+    QuarkAxesYXZ_unk(m, r);
+}
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 98.04% - stack order of the rotation matrices and of the locals of the loop
+// NONMATCHING: 99.8% - the flags of QuarkCanTarget_unk (li r6, 0; mr r5, r6 in the original); ~25 forms
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
@@ -1131,17 +1109,20 @@ void EnemyQuarkStand::fn_80349BA0() {
             for (int i = 0; i < 8; i++) {
                 CharaTask* t = targets[i % targets.mSize];
                 atn::Vector3 dir(0.0f, 1.0f, 0.0f);
-                atn::Vector3 rot(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f);
+                HomingParam_unk param;
                 atn::Matrix3x4 m;
-                QuarkRotationYXZ_unk(m, rot);
+                QuarkRotationAxes_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
-                QuarkHoming_unk param;
+                param.m08 = -1.0f;
+                param.mNode = 0;
+                param.mCount = -1;
                 param.mTarget = t;
+                param.mDelay = 12.0f;
                 param.mAccel = 0.3f;
                 param.mMaxSpeed = 8.0f;
+                param.mTime = 300.0f;
                 param.mTurn = 0.62831855f;
-                param.mDelay = 12.0f;
                 param.mCount = lbl_8087F048->fn_800F8548();
                 lbl_8087F048->fn_800F8574(this, m1540, &pos, &dir, &param, 0x104, 0, 0.0f, 1.0f);
             }
