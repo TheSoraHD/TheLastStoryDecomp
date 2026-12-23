@@ -2314,3 +2314,6 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas5-20261223) Orden de las debiles: inlines y plantillas de funcion libres por primer uso, miembros de plantillas de clase definidos dentro, y los definidos fuera en orden INVERSO a la declaracion de sus plantillas.
 - (causas5-20261223) Una vtable delante de constantes de funcion en `.data` = son dos ficheros.
 - (causas5-20261223) Tres lecturas con efecto como argumentos (`Vector3(csv(), csv(), csv())`): MWCC las evalua de derecha a izquierda y clang al reves. Escribirlas en locales; `tools/decomp/audit/ast/run.sh order` las busca.
+- (decisiones-20261223b) Si al cambiar de compilador se pierden muchas copias debiles, mirar quien las llama: si es una sola funcion, basta con dejarla fuera del presupuesto (dos asserts en una inline que solo use ella). Event/Manager con Wii/1.5.
+- (decisiones-20261223b) Funciones hermanas «por id» y «por indice»: la primera llama a la segunda y MWCC la mete en linea (Event/Manager fn_8048BD64).
+- (decisiones-20261223b) `lfs` del mismo simbolo a los dos lados y aun asi distinto -> float a cero en `.sdata`: `explicit_zero_data`.
