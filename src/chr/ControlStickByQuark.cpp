@@ -513,9 +513,7 @@ int ControlThrustForCrab::vf0C() {
     return Frame_unk(m) >= m->fn_80097D7C(0);
 }
 
-// NONMATCHING: 97.5% - scheduling of the copy of `target` (the original reloads target.x/z for dir)
-// inferred: thrust at a kraken from `target`; the effect is played for the kraken of kind 0x1E
-ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, atn::Vector3 target)
+ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, const atn::Vector3 target)
     : ControlBase(chara) {
     Em302Kraken* k = (Em302Kraken*)kraken;
     chara->m58C = 0;
@@ -527,7 +525,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, atn
     mTarget.y = 70.0f + k->mPos.y;
     mFrom = k->mPos;
     mFrom.y = 70.0f + k->mPos.y;
-    atn::Vector3 dir = mTarget - mFrom;
+    atn::Vector3 dir = target - mFrom;
     dir.y = 0.0f;
     dir.Normalize_unk();
     mDest = mFrom + dir * 30.0f;
