@@ -3755,10 +3755,34 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
 }
 
 
+// inferred: the session is a multiplayer battle in mode 0 or 1, without the arena pointer (as in CharaStatus: the
+// registers of the original need the two inline levels; names invented)
+static inline int IsFreeMode_unk(const MP::Manager2* arena) {
+    int result = 1;
+    if (arena->mMode != 0 && arena->mMode != 1) {
+        result = 0;
+    }
+    return result;
+}
+static inline int IsFreeArena_unk() {
+    int result = 0;
+    if (lbl_8087F610 != 0 && IsFreeMode_unk(lbl_8087F610)) {
+        result = 1;
+    }
+    return result;
+}
+static inline int IsFlatAim_unk() { return IsFreeArena_unk(); }
+
+// inferred: flag of the character and state of the arena read through inlines (names invented)
+static inline bool IsFlagB9_unk(const CharaTask* chara) { return chara->mFlagB9 != 0; }
+static inline int ArenaState_unk(const MP::Manager2* arena) {
+    int state = arena->mStateVar.mValue;
+    return state;
+}
+
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
 // `angle` unless mFlagB9 (then the reference point is 24 lower). called by BattleCharaTask
-// NONMATCHING: 98.9% - only integer registers (`target` is the lowest saved one in the original)
 int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* target = fn_800FFE68(chara, rot, 0, 0, 2.0f * range, 6.2831855f);
@@ -3767,9 +3791,9 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     }
     atn::Vector3 center = chara->mPos;
     int found = -1;
-    center.y += HeightOf_unk(chara);
     float best = 2.0f * range;
-    if (chara->mFlagB9) {
+    center.y += HeightOf_unk(chara);
+    if (IsFlagB9_unk(chara)) {
         center.y -= 24.0f;
     }
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -3781,14 +3805,10 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
             continue;
         }
         atn::Vector3 d = target->m624[i].m04.mCenter - center;
-        bool flat = false;
-        if (lbl_8087F610 != 0 && lbl_8087F610->IsFreeMode_unk()) {
-            flat = true;
-        }
         float c;
         float dist;
         bool inside;
-        if (flat) {
+        if (IsFlatAim_unk()) {
             atn::Vector3 v(d.x, 0.0f, d.z);
             dist = PSVECMag(&v);
             dist -= target->m624[i].m04.mRadius;
@@ -3812,7 +3832,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
             d.z = 0.1f;
         }
         PSVECNormalize(&d, &d);
-        if (!chara->mFlagB9) {
+        if (!IsFlagB9_unk(chara)) {
             c = cos(angle);
             if (!(PSVECDotProduct(&d, &dir) > c)) {
                 continue;
@@ -3826,7 +3846,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     if (found < 0) {
         return 0;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mStateVar.mValue != 0x1E) {
+    if (lbl_8087F610 != 0 && ArenaState_unk(lbl_8087F610) != 0x1E) {
         return 0;
     }
     out->mChara = target;
@@ -4250,19 +4270,20 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
+static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
+static inline int CountOf_unk(const MP::Manager2* arena) { return arena->m50C; }
 inline bool IsReticleShown_unk(MP::Manager2* arena) {
-    bool r = false;
-    if (arena->mStateVar.mValue == 0x1E && arena->m50C < 5) {
-        r = true;
-    }
-    return r;
+    return StateOf_unk(arena) == 0x1E && CountOf_unk(arena) < 5;
 }
+
+// inferred: assignment of a 2D vector and layout of a task (names invented)
+static inline void V2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) { dst = src; }
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 
 // inferred: reticle of the camera (mCB30, mCB60): color and blink by the target under the cursor, the outer rings
 // follow the right stick (scaled by ReticleBlur), the center moves toward the opposite of the stick (ReticleCenterOfs,
 // ReticleCenterLerp). In multiplayer only while playing (m4FC 0x1E) with m50C below 5. called by
 // BattleCharaTask
-// NONMATCHING: 99.0% - volatile registers permuted (flag of the arena test, screen size, copies of the center)
 void BattleTask::fn_8010220C(int) {
     if (lbl_8087F610 != 0 && !IsReticleShown_unk(lbl_8087F610)) {
         return;
@@ -4306,7 +4327,7 @@ void BattleTask::fn_8010220C(int) {
         stick.x = -fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         stick.y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     }
-    SetPaneValue_unk(&mCB30->mData.m10, "posOuter2", 0,
+    SetPaneValue_unk(LayoutOf_unk(mCB30), "posOuter2", 0,
                                    mCB40.x + (0.75f * (mCB38.x * m3E3A0) + (stick.x * m3E3A0 + cx)));
     SetPaneValue_unk(&mCB30->mData.m10, "posOuter2", 1,
                                    mCB40.y + (0.75f * (mCB38.y * m3E3A0) + (stick.y * m3E3A0 + cy)));
@@ -4319,7 +4340,7 @@ void BattleTask::fn_8010220C(int) {
     } else {
         mCB50 = stick * -m3E3A8;
     }
-    mCB48 = atn::Lerp2_unk(mCB48, mCB50, m3E3A4);
+    V2Assign_unk(mCB48, atn::Lerp2_unk(mCB48, mCB50, m3E3A4));
     SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 0, mCB48.x);
     SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 1, mCB48.y);
     SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 0, 320.0f + mCB48.x);
@@ -4659,19 +4680,15 @@ int BattleTask::fn_80103B58(CharaTask* chara, CharaTask* target, int checkHp) {
     return 1;
 }
 
-// NONMATCHING: 99.3% - registers of the entry pointer and of the flags of the inlined CanAct_unk swapped
 void BattleTask::fn_80103E60(CharaTask* target) {
     if (target == 0) {
         return;
     }
-    CharaTask* c;
-    BattleChara_unk* p;
     int count = 0;
-    p = mCharas;
-    for (int i = 0; i < mCharaCount; i++, p++) {
-        c = p->mChara;
-        if (c != 0 && c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && (c->mType == 0 || c->mC58.m00 != 0) &&
-            c->mC58.mC4 == target) {
+    for (int i = 0; i < mCharaCount; i++) {
+        BattleChara_unk* p = &mCharas[i];
+        if (p->mChara != 0 && p->mChara->CanAct_unk() && (p->mChara->m54C & 0x2000) != 0x2000 && (p->mChara->mType == 0 || p->mChara->mC58.m00 != 0) &&
+            p->mChara->mC58.mC4 == target) {
             count++;
         }
     }
@@ -5247,18 +5264,19 @@ static inline void PlayHit_unk(BattleTask* task, int id, CharaTask* chara, int g
     task->fn_801070C8(id, chara, group, model, &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
 }
 
+// inferred: path of the motion file (name invented)
+static inline const char* PathOf_unk(atn::LoadHandle* handle) { return handle->fn_80473F18(); }
+
 // inferred: effect of the attack motion of `chara` (the motion of track 0 among seven "na000_ats" motions, effect
 // mEfp365E8[kind]), plus effect and sound 0x232C when the right weapon has the condition (2, 0x22); the effects of
 // group 9 follow the frame and the speed of the motion. called by chr::ControlAttackBase
-// NONMATCHING: 98.7% - frame 0x10 larger (stack slots of the strings and the second color), registers r26-r28
-// (97.99 -> 98.74 with GetPart648_unk and SpeedOf_unk; the Val_unk probe on chara gives 99.56)
 void BattleTask::fn_80106878(CharaTask* chara) {
     atn::Model* model = chara->GetModel_unk();
     atn::LoadHandle* handle = model->fn_80097D40(model->mTracks[0].m00);
     if (handle == 0) {
         return;
     }
-    std::string name = fn_8006B174(std::string(handle->fn_80473F18()));
+    std::string name = fn_8006B174(std::string(PathOf_unk(handle)));
     int kind = 7;
     if (name == "na000_ats00_00.motion") {
         kind = 0;
@@ -5282,8 +5300,8 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     PlayEfp_unk(lbl_8087F3C0, &mEfp365E8[kind], model);
     if (chara->GetPart648_unk() != 0 && HasCond_unk((Arms*)chara->m648, 2, 0x22)) {
         PlayHit_unk(this, 0x232C, chara, 9, model, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
-        const atn::Vector3* const& pos = &chara->mPos;
-        fn_80107208(0x232C, pos, 1.0f);
+        const atn::Vector3& pos = chara->mPos;
+        fn_80107208(0x232C, &pos, 1.0f);
     }
     if (model->mTracks[0].m08 > 0.0f) {
         lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
@@ -5605,8 +5623,6 @@ static inline float RateOf_unk(const BattleChara_unk& c) { return c.m248; }
 // of the players; else the base value plus the recent damage m24C, the hits, the 0x800 and m48C bonuses, minus
 // the players' hate outside multiplayer, scaled by m128. Outside multiplayer the result is scaled by m248 and
 // m6E4 of the other entry, plus m80C
-// NONMATCHING: 97.3% - register allocation (the config in r31 in the original); 93.7 -> 97.3 reading the
-// rate of the other entry through RateOf_unk
 int BattleChara_unk::fn_801083D8(int id) {
     int result = -1;
     if (id >= 0) {
@@ -5614,14 +5630,13 @@ int BattleChara_unk::fn_801083D8(int id) {
     fn_80210220(lbl_8087F0A8->mParamIndex);
     HateConfig_unk* config = lbl_8087F0A8->fn_800F8098();
     CharaTask* other = lbl_8087F048 != 0 ? GetBattleChara_unk(lbl_8087F048, id) : 0;
-    CharaTask* chara = mChara;
     CharaTask* leader;
-    if (chara->mC58.m114 == 6) {
-        leader = chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetLeader_unk() : 0;
+    if (mChara->mC58.m114 == 6) {
+        leader = mChara->mC58.mD4 != 0 ? mChara->mC58.mD4->GetLeader_unk() : 0;
     } else {
-        leader = chara;
+        leader = mChara;
     }
-    if (chara != 0 && !chara->mStatus.IsState_unk(0x800) && chara->mC58.m118 == 1 && leader != 0 &&
+    if (mChara != 0 && !mChara->mStatus.IsState_unk(0x800) && mChara->mC58.m118 == 1 && leader != 0 &&
         leader->CanAct_unk()) {
         atn::Vector3 d = leader->mPos - other->mPos;
         float near = 120.0f;
@@ -5645,10 +5660,10 @@ int BattleChara_unk::fn_801083D8(int id) {
         return hate;
     }
     float limit = 500.0f;
-    if ((chara->mStatus.m0C & 0x2000) == 0x2000) {
+    if ((mChara->mStatus.m0C & 0x2000) == 0x2000) {
         limit *= 0.1f;
     }
-    if (chara->mC58.m118 == 1) {
+    if (mChara->mC58.m118 == 1) {
         limit = 50.0f;
     }
     float damage = m24C[id];
@@ -5660,7 +5675,7 @@ int BattleChara_unk::fn_801083D8(int id) {
             hate += mHateValues[i];
         }
     }
-    if ((chara->mStatus.m0C & 0x800) == 0x800) {
+    if ((mChara->mStatus.m0C & 0x800) == 0x800) {
         hate += m36C[id];
     }
     if (damage < limit && m5AC[id] > 0) {
@@ -6446,7 +6461,6 @@ void BattleTask::fn_8010AC60() {
     fn_80105510(40);
 }
 
-// NONMATCHING: 99.5% - registers r5/r6 swapped (life of the player and the base of the battle task)
 // inferred: totals of the battle: keeps the previous ones in m38CA4 and sums the scaled life (m00) and the
 // number (m08) of the players, and the life (m04) and number (m0C) of the enemies
 void BattleTask::fn_8010ACCC() {
@@ -6459,9 +6473,8 @@ void BattleTask::fn_8010ACCC() {
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         if (!p->IsFlag_unk(4) && p->mStatus.m224 > 0 && !p->IsFlag54C_unk(0x2000) && p->mC54 != 0) {
             float rate = (float)p->mStatus.m224 / (float)p->mStatus.mParamB.m98;
-            float base = p->mStatus.mParamB.m78;
+            m38C90.m00 += (int)(rate * p->mStatus.mParamB.m78);
             m38C90.m08++;
-            m38C90.m00 += (int)(rate * base);
         }
     }
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {

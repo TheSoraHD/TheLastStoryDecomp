@@ -962,8 +962,6 @@ inline float HitFrame_unk(int motion) {
     return frame;
 }
 
-// NONMATCHING: 98.2% - this/config in r29/r30 instead of r30/r31 (and other registers); `4 <= m560` keeps the
-// two compares of the original
 // inferred: update of the player characters with a weapon (states 0-4 of m58C: idle, attack, ...)
 // inferred: turns a vector around the vertical axis (name invented)
 static inline void TurnY_unk(atn::Vector3* v, float angle) {
@@ -981,14 +979,18 @@ static inline int HasCritical_unk(const HitResult_unk* results, int n) {
     }
     return critical;
 }
-// inferred: battle manager (name invented)
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
+
+// inferred: flag and option read through inlines (names invented)
+static inline bool IsFlag31_unk(const BattleCharaTask* c) { return c->mFlag31 != 0; }
+static inline int AttackType_unk() {
+    int type = SetConfig::sInstance->mControl.mAttackType;
+    return type;
 }
 
 void BattleCharaTask::fn_800E589C() {
     GameConfig_unk* config = lbl_8087F0A8;
     int grappled = 0;
+    BattleTask* battle;
     if (m55C == 6 && m560 == 28) {
         grappled = 1;
     }
@@ -1036,16 +1038,17 @@ void BattleCharaTask::fn_800E589C() {
                     mMotion.mTracks[0].m0C = speed;
                 }
                 int pressed = fn_800E70EC(1, -1, 0);
-                if (mMotion.mTracks[0].m08 > 13.0f && !mFlag31) {
+                if (mMotion.mTracks[0].m08 > 13.0f && !IsFlag31_unk(this)) {
                     int count = m1424;
                     m1424 = 0;
-                    if (SetConfig::sInstance->mControl.mAttackType == 0 || pressed != 0) {
+                    if (AttackType_unk() == 0 || pressed != 0) {
                         if (fn_800E7214(&target.mChara, 1)) {
                             mFlagC30 = 1;
                             atn::VecAssign_unk(m1444, target.mPos);
                         } else if (pressed) {
                             mFlagC30 = 1;
-                            CharaTask* chara = Battle_unk()->fn_800FFE68(this, &fn_80178018(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
+                            battle = lbl_8087F048;
+                            CharaTask* chara = battle->fn_800FFE68(this, &fn_80178018(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
                                                            0.5f * config->mPlayer.mBtnAtkCorrectTheta);
                             if (chara != 0) {
                                 target.mChara = chara;
@@ -1084,11 +1087,11 @@ void BattleCharaTask::fn_800E589C() {
                 m13B4 = 0.0f;
             }
         }
-        config = lbl_8087F0A8;
+        const float& wait = lbl_8087F0A8->mPlayer.mAttackGuardWait;
         float frame = HitFrame_unk(mMotion.mTracks[0].m00);
-        if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
+        if (mFlagC29 && wait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
             float speed = mMotion.fn_80097D7C(0) - frame;
-            speed = speed / (speed + config->mPlayer.mAttackGuardWait);
+            speed = speed / (speed + wait);
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 speed *= lbl_8087F048->fn_8010CA34();
             }
@@ -1104,7 +1107,7 @@ void BattleCharaTask::fn_800E589C() {
             if (m594 != 0) {
                 fn_80144710();
                 HitResult_unk results[8];
-                int n = lbl_8087F048->fn_800F8C6C(results, 8, this, m638, m590, mFlag31 ? 3.1415927f : 0.0f, 30, m594);
+                int n = lbl_8087F048->fn_800F8C6C(results, 8, this, m638, m590, IsFlag31_unk(this) ? 3.1415927f : 0.0f, 30, m594);
                 if (n > 0) {
                     if (m594 > 0) {
                         m594 -= n;

@@ -898,9 +898,6 @@ void CharaStatus::fn_8012F034(float amount) {
     }
 }
 
-// NONMATCHING: 99.29% - registers of the flag words after the chara test (r5/r4, ours r4/r3); the chara read
-// through CharaOf_unk makes the inlined fn_8012F3D8 repeat its test as in the original (95.3 -> 99.29).
-// Tried: a HasGauge_unk helper, the body in an inline helper, the flag word in a local.
 // inferred: the character of a status (name invented; read through an inline, found with the Val_unk probe)
 static inline CharaTask* CharaOf_unk(const CharaStatus* status) {
     return status->mChara;
@@ -925,7 +922,7 @@ void CharaStatus::fn_8012F188(float amount) {
     }
     int before = fn_8012F3D8();
     float rate = 1.0f;
-    if (mChara->fn_801789D8(0, 0x2000)) {
+    if (CharaOf_unk(this)->fn_801789D8(0, 0x2000)) {
         rate *= 1.5f;
     }
     m42C = MIN(MAX(m42C + amount * rate, 0.0f), max - 0.1f);
