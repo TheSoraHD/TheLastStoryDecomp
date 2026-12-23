@@ -1,0 +1,50 @@
+diff --git a/src/game/GameTask.cpp b/src/game/GameTask.cpp
+index bafdff6..c67ce73 100644
+--- a/src/game/GameTask.cpp
++++ b/src/game/GameTask.cpp
+@@ -3946,17 +3946,19 @@ extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_
+ // victory motion (0x177 when it learnt a skill) and is added to the finish camera with the number of skills
+ // learnt; then the finish camera, the message windows and the field are frozen. Without such members the
+ // party of the battle is cleared.
++static inline void TurnMtx_unk(atn::Vector3& v, const atn::Matrix3x4& m) { PSMTXMultVec(m.m, &v, &v); }
+ void GameTask::fn_80371790() {
+     Inventory* inv = Inventory::instance_;
+-    int count = 0;
+     atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>* party = &inv->mExpEntries;
++    int count = 0;
+     CharaTask* first = 0;
+     mFinish.fn_803786F0();
+     atn::FixedArray_unk<Inventory::ExpEntry_unk, 8> entries;
+     for (unsigned int i = 0; i < party->size(); i++) {
+         entries.push_back(party->begin()[i]);
+     }
+-    if (Inventory::instance_->mDF30.mChara != 0) {
++    CharaTask* const& finisher = Inventory::instance_->mDF30.mChara;
++    if (finisher != 0) {
+         // inferred: the first 0x90 bytes of the finishing skill entry have the layout of ExpEntry_unk
+         entries.push_back(*(Inventory::ExpEntry_unk*)&Inventory::instance_->mDF30);
+     }
+@@ -3990,10 +3992,7 @@ void GameTask::fn_80371790() {
+             for (int k = 0; k < 4; k++) {
+                 atn::Vector3 from(pos);
+                 from.y += 5.0f;
+-                atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+-                atn::Matrix3x4 m;
+-                m.SetRotationY_unk(rot.y);
+-                PSMTXMultVec(m.m, &dir, &dir);
++atn::Vector3 dir(0.0f, 0.0f, 1.0f); TurnMtx_unk(dir, atn::Matrix3x4::fn_8013A13C(rot.y));
+                 atn::Vector3 to = from + dir * 20.0f;
+                 if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
+                     break;
+@@ -4018,9 +4017,9 @@ void GameTask::fn_80371790() {
+                     }
+                 }
+             }
++            int kind = fn_80219558(c->m50);
+             int skillCount = 0;
+-            PlayerParam_unk* skills =
+-                fn_80219160(fn_80219558(c->m50), c->mStatus.mParamA.m78 - (*party)[i].mLevelUp);
++            PlayerParam_unk* skills = fn_80219160(kind, c->mStatus.mParamA.m78 - (*party)[i].mLevelUp);
+             if (skills != 0) {
+                 for (int bit = 0; bit < 128; bit++) {
+                     if (skills->mSkills[bit] == 0 && c->mStatus.fn_801346C8(bit, 0)) {

@@ -1,0 +1,24 @@
+diff --git a/src/game/MiniMapTask.cpp b/src/game/MiniMapTask.cpp
+index 8334605..b944b51 100644
+--- a/src/game/MiniMapTask.cpp
++++ b/src/game/MiniMapTask.cpp
+@@ -316,12 +316,15 @@ inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
+     layout->fn_801FECE0(fn_800DC6B4(name), v);
+ }
+ 
++static inline float MapMul_unk(float a, float b) {
++    return a * b;
++}
+ // inferred: position of a point of the map on the screen (x and z of the map, 52 / m5FC pixels per unit)
+ inline void MiniMapToScreen_unk(atn::Vector3& out, const atn::Vector3& p, float sx, float scale) {
+-    float y = 0.0f * scale;
+-    float x = (p.x + -50.0f) * sx * scale;
+-    float z = (p.z + 70.0f) * scale;
+-    out.y = y;
++    float y = 0.0f;
++    float x = MapMul_unk((p.x + -50.0f) * sx, scale);
++    float z = MapMul_unk(p.z + 70.0f, scale);
++    out.y = y * scale;
+     out.x = 0.5f * GetGraphics_unk()->GetWidth_unk() + x;
+     out.z = 0.5f * GetGraphics_unk()->GetHeight_unk() + z;
+ }
