@@ -25,9 +25,9 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
-// inferred: random float in [0, 1] (name invented)
-static inline float Rand01_unk() {
-    return (float)(rand() % 1001) / 1000.0f;
+// inferred: random float in [0, max] (name invented)
+static inline float RandTo_unk(float max) {
+    return max * ((float)(rand() % 1001) / 1000.0f);
 }
 // inferred: normalizes unless the vector is (almost) zero; name invented
 static inline void SafeNormalize_unk(atn::Vector3* v) {
@@ -171,7 +171,7 @@ int ControlDropDown::vf0C() {
                     CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
                     if (leader != 0) {
                         Mtx r;
-                        PSMTXRotRad(r, 'y', 6.2831855f * Rand01_unk());
+                        PSMTXRotRad(r, 'y', RandTo_unk(6.2831855f));
                         SetPos_unk(mChara, leader->mPos + RotYm_unk(Front_unk(leader->mRot.y), r) * 5.0f);
                     }
                 } else {
