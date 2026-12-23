@@ -292,7 +292,8 @@ float TeamAI_unk::fn_805AE74C() {
     if (leader == 0) {
         return 0.0f;
     }
-    return (100.0f * leader->mStatus.m04) / leader->mStatus.mParamB.m84;
+    const CharaStatus& status = leader->mStatus;
+    return (100.0f * status.m04) / status.mParamB.m84;
 }
 
 // inferred: members that can act
@@ -798,7 +799,29 @@ void TeamAI_unk::fn_805B1C84(TeamGimmick_unk* order) {
     }
 }
 
-void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
+// inferred: the member nearest to `target`; `chara` is the caller's variable, left at the last member looked at (it
+// goes behind the induced pointers in the original's registers) (name invented)
+static inline CharaTask* FindNearest_unk(TeamAI_unk* ai, CharaTask* target, CharaTask*& chara) {
+    CharaTask* nearest = ai->mMembers[0];
+    float best = 3.4028235e38f;
+    int i = 0;
+    if (i < ai->mNumMembers) {
+        for (; i < ai->mNumMembers; i++) {
+            chara = ai->mMembers[i];
+            atn::Vector3 d(target->mPos.x - chara->mPos.x, target->mPos.y - chara->mPos.y,
+                           target->mPos.z - chara->mPos.z);
+            float dist = d.LengthSq_unk();
+            if (dist < best) {
+                nearest = chara;
+                best = dist;
+            }
+        }
+    }
+    return nearest;
+}
+
+// noinline: fn_805B2560 calls it in the original
+__declspec(noinline) void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
     switch (order->mMode) {
     case 0:
     case 1:
@@ -810,22 +833,8 @@ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
         }
         break;
     case 2: {
-        CharaTask* target = order->mTarget;
-        CharaTask* nearest = mMembers[0];
-        float best = 3.4028235e38f;
-        if (mNumMembers > 0) {
-        for (int i = 0; i < mNumMembers; i++) {
-            CharaTask* chara = mMembers[i];
-            atn::Vector3 d(target->mPos.x - chara->mPos.x, target->mPos.y - chara->mPos.y,
-                           target->mPos.z - chara->mPos.z);
-            float dist = d.LengthSq_unk();
-            if (dist < best) {
-                nearest = chara;
-                best = dist;
-            }
-        }
-        }
-        lbl_8087F048->fn_80102A40(nearest, order->mTarget, 100000, -1);
+        CharaTask* chara;
+        lbl_8087F048->fn_80102A40(FindNearest_unk(this, order->mTarget, chara), order->mTarget, 100000, -1);
         break;
     }
     }
@@ -864,7 +873,6 @@ void TeamAI_unk::fn_805B2028(TeamSetParam_unk* order) {
     }
 }
 
-// NONMATCHING: 97.5% - inlined fn_805AE454 (8x unrolled sum): register allocation, as in fn_805AE454
 void TeamAI_unk::fn_805B228C(TeamGetParam_unk* order) {
     int value;
     switch (order->mKind) {
