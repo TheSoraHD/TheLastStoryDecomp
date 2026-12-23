@@ -4941,8 +4941,6 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     return result;
 }
 
-// NONMATCHING: 99.98% (est 0, raw 9) - only the texts of the label kind (mC58.m11C.m01) near the end: the original has
-// the table in r4, the first text in r3 and the kind in r4 (r3, r0 and r3 here); see docs/causas4-20261222-qX2.md.
 // inferred: bit 3 clear (name invented)
 static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
 // inferred: configuration through its getter (out of line: fn_800F52F8); name invented
@@ -5434,7 +5432,8 @@ void CharaTask::fn_80149A30() {
                 return;
             }
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-            const wchar_t* text = SelectText_unk((unsigned char)mC58.m11C.m01, MsgText_unk(lbl_8087F1E4, 121), MsgText_unk(lbl_8087F1E4, 123));
+            TextTable_unk& table = *lbl_8087F1E4;
+            const wchar_t* text = SelectText_unk(mC58.m11C.m01, MsgText_unk(&table, 121), MsgText_unk(&table, 123));
             unsigned int color = (mC58.m11C.m01 == 1) ? 0xA0FF4040 : 0xA0FFC040;
 
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
