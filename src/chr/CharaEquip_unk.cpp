@@ -177,21 +177,9 @@ void CharaEquip_unk::fn_80564190() {
 
 namespace chr {
 
-// inferred: words of a std::string (the long flag is private in std/string.h); name invented
-struct StringWords_unk {
-    __msl_size_t mCap; // the top bit: long string
-    __msl_size_t mSize;
-    const char* mData;
-};
-// inferred: fn_80564340 reads the long flag of the material name once and uses it for its two c_str() (as the
-// operator= of std/string.h); names invented
-static inline bool IsLongString_unk(const std::string& s) {
-    return ((const StringWords_unk&)s).mCap >> 31;
-}
-static inline const char* StringText_unk(const std::string& s, bool isLong) {
-    return !isLong ? (const char*)&s + 1 : ((const StringWords_unk&)s).mData;
-}
-
+// NONMATCHING: 98.1% - the original keeps the "is long" flag of `material` in r27 for the second
+// c_str() of each "MODEL"/"MODEL_LOD" row (cntlzw chain); here it is tested again. It closes with a view of the
+// words of std::string (docs/causas5-20261223-parches/chr_CharaEquip_unk-fn_80564340.patch): not accepted
 void CharaEquip_unk::fn_80564340() {
     atn::CsvTab csv(m418.fn_80470580(), m418.fn_8047059C());
     std::string model;
@@ -271,19 +259,17 @@ void CharaEquip_unk::fn_80564340() {
                     material += ".material";
                 }
             }
-            bool isLong = IsLongString_unk(material);
-            if (strcmp(StringText_unk(material, isLong), "") == 0) {
+            if (strcmp(material.c_str(), "") == 0) {
                 m024.fn_8008AD4C(model.c_str(), 0);
             } else {
-                m024.fn_8008AD4C(model.c_str(), StringText_unk(material, isLong));
+                m024.fn_8008AD4C(model.c_str(), material.c_str());
             }
         } else if (strcmp(field, "MODEL_LOD") == 0) {
             model = csv.fn_8005B9CC();
-            bool isLong = IsLongString_unk(material);
-            if (strcmp(StringText_unk(material, isLong), "") == 0) {
+            if (strcmp(material.c_str(), "") == 0) {
                 m024.fn_80092F1C(model.c_str(), 0, fn_800DC288(csv.fn_8005B9CC()));
             } else {
-                m024.fn_80092F1C(model.c_str(), StringText_unk(material, isLong), fn_800DC288(csv.fn_8005B9CC()));
+                m024.fn_80092F1C(model.c_str(), material.c_str(), fn_800DC288(csv.fn_8005B9CC()));
             }
         } else if (strcmp(field, "SCALE") == 0) {
             m400 = fn_800DC288(csv.fn_8005B9CC());
