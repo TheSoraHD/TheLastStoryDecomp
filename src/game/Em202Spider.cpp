@@ -50,8 +50,17 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
 static const char* const sSe_unk[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 static const char* const sSeGroup_unk = "GROUP_DG001";
 
-// NONMATCHING: 96.45% - written for the order of the strings; registers r28-r31 of the std::string
-// constructors swapped (as in Em101LittleZesya)
+// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) {
+    return v.mSize;
+}
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14D8(0), m14DC(55.0f), m14E4(0), m14E8(0), m14EC(0), m14F0(0), m14FC(0),
       m1500(0), m1504(0), m1508(0), m150C(0), m1510(0), m1514(0), m1518(0), m151C(0), m1520(0), m1524(0),
@@ -59,8 +68,8 @@ Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x10;
     m55C = 3;
-    m14C0.clear();
-    m14CC.clear();
+    ClearList_unk(m14C0);
+    ClearList_unk(m14CC);
     m14F4[0] = 0;
     m14F4[1] = 0;
     m151C = 0;

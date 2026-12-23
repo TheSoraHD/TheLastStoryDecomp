@@ -38,7 +38,7 @@ public:
     void fn_802C4B70(); // inferred: death
     void fn_802C4E80(int id, float radius, float angle);
     void fn_802C653C(); // inferred: next wave of eggs (0x802C653C)
-    void fn_802C6878(CharaTask* chara, const atn::Vector3& pos);
+    void fn_802C6878(CharaTask* chara, atn::Vector3& pos); // inferred: not const (0x802C6934 loads it after the first store)
     int fn_802C69BC(); // inferred: inside the limits of the arena (0x802C69BC)
     void fn_802C5F5C(); // 0x802C5F5C
     void fn_802C6DF4(); // 0x802C6DF4
