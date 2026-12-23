@@ -5,6 +5,24 @@
 
 namespace chr {
 
+// inferred: created by CharaTask::fn_8016D74C; class name from the vtable (RTTI bases
+// ControlBase, ControlMoveCursor)
+class ControlCharge : public ControlMoveCursor {
+public:
+    ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target, int c); // 0x801A2CEC
+    virtual int vf0C();
+    virtual boost::function<void()> vf10() const;
+    inline void AimAt_unk(HitInfo_unk* hit, CharaTask* target);
+
+    float m28;         // inferred: range of the attack (HitInfo_unk::m58)
+    float m2C;         // inferred: charge time (HitInfo_unk::mC0 when `a` is set)
+    int m30;
+    int m34;
+    int m38;           // inferred: nonzero when the target was given
+    int m3C;
+    HitInfo_unk* m40;  // inferred: attack being charged
+};
+
 // inferred: base of the attacks that jump to a point after a charge (vtable 0x8077F500, vf0C pure).
 // m08 is the target point, m14 the start point.
 class ControlChargeAttackBase : public ControlBase {
@@ -63,24 +81,6 @@ public:
     virtual void vf1C() {}
     int m08;   // inferred: id from fn_800F8548 (passed to the hit)
     float m0C; // inferred: copied from CharaTask::m56C
-};
-
-// inferred: created by CharaTask::fn_8016D74C; class name from the vtable (RTTI bases
-// ControlBase, ControlMoveCursor)
-class ControlCharge : public ControlMoveCursor {
-public:
-    ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target, int c); // 0x801A2CEC
-    virtual int vf0C();
-    virtual boost::function<void()> vf10() const;
-    inline void AimAt_unk(HitInfo_unk* hit, CharaTask* target);
-
-    float m28;         // inferred: range of the attack (HitInfo_unk::m58)
-    float m2C;         // inferred: charge time (HitInfo_unk::mC0 when `a` is set)
-    int m30;
-    int m34;
-    int m38;           // inferred: nonzero when the target was given
-    int m3C;
-    HitInfo_unk* m40;  // inferred: attack being charged
 };
 
 } // namespace chr
