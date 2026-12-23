@@ -119,7 +119,7 @@ float atn::D2A_ParamTable::fn_801F0544(int key) {
 }
 
 // inferred: sets the string of an existing key; `arg` is not used
-extern "C" void fn_801F0670(D2A_StringParamTable_unk* table, int key, const std::basic_string<wchar_t>& value, int arg) {
+extern "C" void fn_801F0670(D2A_StringParamTable_unk* table, int key, std::basic_string<wchar_t> value, int arg) {
     for (int i = 0; i < table->mCount; i++) {
         if (key == table->mEntries[i].mKey) {
             table->mEntries[i].mValue = value;

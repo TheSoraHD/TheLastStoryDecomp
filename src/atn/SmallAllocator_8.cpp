@@ -167,8 +167,8 @@ void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, i
 
 namespace atn {
 
-// NONMATCHING: 96.1% - same code, volatile registers numbered differently (the original keeps mConfig
-// in r9 and uses one register more for the index)
+// NONMATCHING: 97% - same instructions, volatile registers of the pool search numbered differently (the
+// original gives the pool index the first register and mConfig the last)
 template <int N>
 void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap, const char* name) {
     const SmallPoolConfig_unk* config = mConfig;
@@ -176,8 +176,9 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
         config++;
     }
     int index = config - mConfig;
+    unsigned int* word = mPools[index].mBitmap;
     unsigned int* end = mPools[mCount - 1].mBitmap + mConfig[mCount - 1].mCount;
-    for (unsigned int* word = mPools[index].mBitmap; word != end; word++) {
+    for (; word != end; word++) {
         unsigned int bits = *word;
         if (bits != 0xFFFFFFFF) {
             for (int bit = 0; bit < 32; bit++) {
@@ -186,9 +187,8 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
                     *word |= mask;
                     int pool = 0;
                     unsigned long group = word - mPools[0].mBitmap;
-                    for (const SmallPoolConfig_unk* c = mConfig; group >= c->mCount; c++) {
+                    for (const SmallPoolConfig_unk* c = mConfig; group >= c->mCount; c++, pool++) {
                         group -= mConfig[pool].mCount;
-                        pool++;
                     }
                     SmallPool_unk& p = mPools[pool];
                     unsigned long blockSize = mConfig[pool].mSize;

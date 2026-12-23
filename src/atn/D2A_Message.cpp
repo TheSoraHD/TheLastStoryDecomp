@@ -9,7 +9,7 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: functions of the string tables (automatic names)
-extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t>& value, int arg);
+extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t> value, int arg);
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 
 #include "atn/D2A_MsgPiece_unk.h"
@@ -50,8 +50,13 @@ inline unsigned int MsgToU8_unk(float f) {
     return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
 }
 
-// NONMATCHING: 96.3% - the original calls fn_801F25E0 out of line (__declspec(noinline) on it); left:
-// the copy of the short std::wstring into mText (temporary and registers)
+// inferred: current text at frame `frame` (one entry; same loop as UpdateAnim_unk of D2A_Common; name invented)
+static inline void UpdateText_unk(D2A_TextParam_unk& text, int frame) {
+    for (int i = 0; i < 1; i++) {
+        text.mValue[i] = fn_801F0758(&text.mTables[i], frame);
+    }
+}
+
 D2A_Message::D2A_Message(D2A_Data* owner, unsigned short id)
     : D2A_Common(owner, id), mFont(1), mAlign(0), mLineSpace(2.0f) {
     mType = 1;
@@ -59,15 +64,12 @@ D2A_Message::D2A_Message(D2A_Data* owner, unsigned short id)
     sprintf(name, "string%04d\0", id);
     mText.mId = fn_800DC6B4(name);
     mText.fn_801F25E0(0, std::basic_string<wchar_t>(L"MESSAGE"), 0, 1);
-    mText.mValue[0] = fn_801F0758(&mText.mTables[0], 0);
+    UpdateText_unk(mText, 0);
 }
 
-// NONMATCHING: 67.6% (logica comparada con audit/emu.py 2026-12-23) - the original copies a short string word 1, word 0, word 2 and keeps the
-// copy address in r31 (one more saved register); same copy constructor as std/string.h otherwise
-__declspec(noinline) void D2A_TextParam_unk::fn_801F25E0(int key, const std::basic_string<wchar_t>& value, int index, int arg) {
-    ((void)0);
-    std::basic_string<wchar_t> copy(value);
-    fn_801F0670(&mTables[index], key, copy, arg);
+// inferred: the text goes by value here and in fn_801F0670 (the copy is the temporary of the argument)
+void D2A_TextParam_unk::fn_801F25E0(int key, std::basic_string<wchar_t> value, int index, int arg) {
+    fn_801F0670(&mTables[index], key, value, arg);
 }
 
 D2A_Message::~D2A_Message() {

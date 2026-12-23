@@ -118,29 +118,41 @@ extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
                 text = tmp;
                 break;
             case L'b':
-                text = itow(va_arg(args, int), tmp, 2);
-                if (widthLen > 0) {
-                    text = fn_800DD1EC(width, text);
+                {
+                    wchar_t* str = itow(va_arg(args, int), tmp, 2);
+                    text = str;
+                    if (widthLen > 0) {
+                        text = fn_800DD1EC(width, str);
+                    }
                 }
                 break;
             case L'o':
-                text = itow(va_arg(args, int), tmp, 8);
-                if (widthLen > 0) {
-                    text = fn_800DD1EC(width, text);
+                {
+                    wchar_t* str = itow(va_arg(args, int), tmp, 8);
+                    text = str;
+                    if (widthLen > 0) {
+                        text = fn_800DD1EC(width, str);
+                    }
                 }
                 break;
             case L'x':
-                text = itow(va_arg(args, int), tmp, 16);
-                if (widthLen > 0) {
-                    text = fn_800DD1EC(width, text);
+                {
+                    wchar_t* str = itow(va_arg(args, int), tmp, 16);
+                    text = str;
+                    if (widthLen > 0) {
+                        text = fn_800DD1EC(width, str);
+                    }
                 }
                 break;
             case L'd':
                 num = va_arg(args, int);
-                text = itow(num, tmp, 10);
-                if (widthLen > 0) {
-                    memcpy(tmp, fn_800DD1EC(width, text), sizeof(tmp));
-                    text = tmp;
+                {
+                    wchar_t* str = itow(num, tmp, 10);
+                    text = str;
+                    if (widthLen > 0) {
+                        memcpy(tmp, fn_800DD1EC(width, str), sizeof(tmp));
+                        text = tmp;
+                    }
                 }
                 if ((plus != 0 || space != 0) && num >= 0) {
                     memmove(tmp + 1, tmp, sizeof(tmp) - sizeof(wchar_t));

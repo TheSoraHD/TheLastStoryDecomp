@@ -11,10 +11,15 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 // CMPR (S3TC/DXT1) encoder. Pixels are RGBA8, 4x4 per block; a block is two RGB565 colors and
 // sixteen 2-bit indices.
 
-// NONMATCHING: 95.55% - register allocation and scheduling of the palette and index packing
+// inferred: squared distance between a pixel and a color of the palette (name invented)
+static inline int DistP_unk(const unsigned char* p, const unsigned char* q) {
+    return (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]);
+}
+
+// NONMATCHING: 98.78% - the address of idx is taken one instruction earlier in the original
 // inferred: encodes a block with four colors (c0 > c1); rgb0/rgb1 are the 8-bit endpoints
-extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, const unsigned char* rgb0,
-                            const unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
+extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, unsigned char* rgb0,
+                            unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
     unsigned char pal[12];
     unsigned char idx[16];
     pal[0] = rgb1[0];
@@ -32,22 +37,16 @@ extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, const unsigned
     unsigned char* dst = idx;
     for (int i = 0; i < 16; i++) {
         int r = pixels[0];
-        int g = pixels[1];
         int b = pixels[2];
-        int db;
-        int dg;
-        int dr;
-        int best;
-        best = 0;
-        dr = r - pal[0];
-        dg = g - pal[1];
-        db = b - pal[2];
-        int bestDist = db * db + dr * dr + dg * dg;
+        int g = pixels[1];
+        int dg, dr, db;
+        int best = 0;
+        int bestDist = DistP_unk(pixels, pal);
         for (int j = 1; j < 4; j++) {
+            dg = g - pal[j * 3 + 1];
             dr = r - pal[j * 3 + 0];
             db = b - pal[j * 3 + 2];
-            dg = g - pal[j * 3 + 1];
-            int dist = db * db + dr * dr + dg * dg;
+            int dist = dr * dr + dg * dg + db * db;
             if (dist < bestDist) {
                 best = j;
                 bestDist = dist;
@@ -58,24 +57,24 @@ extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, const unsigned
         dst++;
     }
     out[0] = c1; // inferred: the endpoints are written low byte first (stb of the value, then of value >> 8)
-    out[1] = c1 >> 8;
+    out[1] = (c1 >> 8) & 0xFF;
     out[2] = c0;
-    out[3] = c0 >> 8;
+    out[3] = (c0 >> 8) & 0xFF;
     out[4] = idx[0] | (idx[1] << 2) | (idx[2] << 4) | (idx[3] << 6);
     out[5] = idx[4] | (idx[5] << 2) | (idx[6] << 4) | (idx[7] << 6);
     out[6] = idx[8] | (idx[9] << 2) | (idx[10] << 4) | (idx[11] << 6);
     out[7] = idx[12] | (idx[13] << 2) | (idx[14] << 4) | (idx[15] << 6);
 }
 
-// NONMATCHING: 84.29% - scheduling of the palette loads and registers (as fn_80068DB0)
-// inferred: encodes a block with three colors and transparency (c0 <= c1)
 // inferred: half of a channel (unsigned shift)
 inline unsigned int Half_unk(unsigned int c) {
     return c >> 1;
 }
 
-extern "C" void fn_80069060(unsigned short c0, unsigned short c1, const unsigned char* rgb0,
-                            const unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
+// NONMATCHING: 95.94% - registers (the zero of the fourth color is r11 in the original)
+// inferred: encodes a block with three colors and transparency (c0 <= c1)
+extern "C" void fn_80069060(unsigned short c0, unsigned short c1, unsigned char* rgb0,
+                            unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
     unsigned char pal[12];
     unsigned char idx[16];
     pal[9] = 0;
@@ -96,18 +95,19 @@ extern "C" void fn_80069060(unsigned short c0, unsigned short c1, const unsigned
             *dst = 3;
         } else {
             int r = pixels[0];
-            int g = pixels[1];
             int b = pixels[2];
+            int g = pixels[1];
+            int dg, dr, db;
+            dg = g - pal[1];
+            dr = r - pal[0];
+            db = b - pal[2];
             int best = 0;
-            int dr = r - pal[0];
-            int dg = g - pal[1];
-            int db = b - pal[2];
-            int bestDist = db * db + dr * dr + dg * dg;
+            int bestDist = dr * dr + dg * dg + db * db;
             for (int j = 1; j < 3; j++) {
-                dr = r - pal[j * 3 + 0];
                 dg = g - pal[j * 3 + 1];
+                dr = r - pal[j * 3 + 0];
                 db = b - pal[j * 3 + 2];
-                int dist = db * db + dr * dr + dg * dg;
+                int dist = dr * dr + dg * dg + db * db;
                 if (dist < bestDist) {
                     best = j;
                     bestDist = dist;
@@ -119,9 +119,9 @@ extern "C" void fn_80069060(unsigned short c0, unsigned short c1, const unsigned
         dst++;
     }
     out[0] = c0; // inferred: low byte first, as fn_80068DB0
-    out[1] = c0 >> 8;
+    out[1] = (c0 >> 8) & 0xFF;
     out[2] = c1;
-    out[3] = c1 >> 8;
+    out[3] = (c1 >> 8) & 0xFF;
     out[4] = idx[0] | (idx[1] << 2) | (idx[2] << 4) | (idx[3] << 6);
     out[5] = idx[4] | (idx[5] << 2) | (idx[6] << 4) | (idx[7] << 6);
     out[6] = idx[8] | (idx[9] << 2) | (idx[10] << 4) | (idx[11] << 6);

@@ -13,6 +13,7 @@ extern "C" void fn_80234A8C(int strips, int models, int buf, int verts);
 
 // inferred: byte reverse of a 32-bit value (the stores of it are compiled as stwbrx)
 #define SWAP32_UNK(v) (((v) << 24) | (((v) >> 8) & 0xFF00) | ((v) >> 24) | (((v) << 8) & 0xFF0000))
+#define SWAPB_UNK(v) (((v) >> 24) | (((v) >> 8) & 0xFF00) | (((v) << 8) & 0xFF0000) | (((v) << 24) & 0xFF000000))
 
 // inferred: swap descriptions of the parts of the file
 static SwapDesc_unk sHeaderDesc[] = {{0, 4, 0}, {2, 8, 0}, {0, 4, 0}, {2, 2, 0}, {2, 2, 0}, {2, 2, 0}, {-1, 0, 0}};
@@ -220,10 +221,9 @@ extern "C" void fn_80238CA0(EffectFileHeader_unk* header, EffectResData_unk* res
     }
 }
 
+static inline void Sp_unk(unsigned int* p) { *p = SWAP32_UNK(*p); }
 // inferred: builds the resource from the loaded file; 0 for unsupported versions
-// NONMATCHING: 97.13% - register allocation (the original keeps the header in r26 and the resource
-// in r27, here r27/r28) and the schedule of the relocations that follows from it; the old-version
-// curve tables are allocated as new T[n][22] (one mulli by 0xB0 as in the original)
+// NONMATCHING: 99.2% - registers of the swapped offsets (r0 and r3/r4/r5 crossed) in the three relocations
 extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res) {
     fn_802371BC((unsigned char*)header, sHeaderDesc);
     if (header->mVersion < 0x22) {
@@ -271,15 +271,16 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         fn_802371BC((unsigned char*)&res->mEmitterFlags[i], sWordDesc);
     }
     if (res->mVersion <= 0x23) {
+        EffectCurveData_unk* curve;
         unsigned int* src = (unsigned int*)header->mEmitterCurves;
         res->mEmitterCurves = new ((MemoryTag)7, "", "", 0) EffectCurveData_unk[res->mCount][22];
         for (unsigned int i = 0; i < res->mCount; i++) {
             for (int c = 0; c < 22; c++) {
                 unsigned int n = *src;
-                EffectCurveData_unk* curve = &res->mEmitterCurves[i][c];
-                curve->mCount = SWAP32_UNK(n);
+                curve = &res->mEmitterCurves[i][c];
+                curve->mCount = SWAPB_UNK(n);
                 src++;
-                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[SWAP32_UNK(n)];
+                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[curve->mCount];
                 memcpy(curve->mKeys, src, curve->mCount * sizeof(EffectKeyData_unk));
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
@@ -288,14 +289,14 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
             }
         }
     } else {
+        EffectCurveData_unk* curve;
         res->mEmitterCurves = (EffectCurveData_unk(*)[22])header->mEmitterCurves;
         for (unsigned int i = 0; i < res->mCount; i++) {
             for (int c = 0; c < 22; c++) {
-                EffectCurveData_unk* curve = &res->mEmitterCurves[i][c];
-                unsigned int n = curve->mCount;
-                curve->mCount = SWAP32_UNK(n);
-                unsigned int keys = (unsigned int)curve->mKeys;
-                curve->mKeys = (EffectKeyData_unk*)(SWAP32_UNK(keys) + (unsigned int)header);
+                curve = &res->mEmitterCurves[i][c];
+                Sp_unk(&curve->mCount);
+                Sp_unk((unsigned int*)&curve->mKeys);
+                curve->mKeys = (EffectKeyData_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
                 }
@@ -307,16 +308,16 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         fn_802371BC((unsigned char*)&res->mDefFlags[i], sWordDesc);
     }
     if (res->mVersion <= 0x23) {
+        EffectCurveData_unk* curve;
         unsigned int* src = (unsigned int*)header->mDefCurves;
         res->mDefCurves = new ((MemoryTag)7, "", "", 0) EffectCurveData_unk[res->mDefCount][13];
         for (unsigned int i = 0; i < res->mDefCount; i++) {
-            EffectCurveData_unk* curve;
             for (int c = 0; c < 13; c++) {
                 unsigned int n = *src;
                 curve = &res->mDefCurves[i][c];
-                curve->mCount = SWAP32_UNK(n);
+                curve->mCount = SWAPB_UNK(n);
                 src++;
-                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[SWAP32_UNK(n)];
+                curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[curve->mCount];
                 memcpy(curve->mKeys, src, curve->mCount * sizeof(EffectKeyData_unk));
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
@@ -325,14 +326,14 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
             }
         }
     } else {
+        EffectCurveData_unk* curve;
         res->mDefCurves = (EffectCurveData_unk(*)[13])header->mDefCurves;
         for (unsigned int i = 0; i < res->mDefCount; i++) {
             for (int c = 0; c < 13; c++) {
-                EffectCurveData_unk* curve = &res->mDefCurves[i][c];
-                unsigned int n = curve->mCount;
-                curve->mCount = SWAP32_UNK(n);
-                unsigned int keys = (unsigned int)curve->mKeys;
-                curve->mKeys = (EffectKeyData_unk*)(SWAP32_UNK(keys) + (unsigned int)header);
+                curve = &res->mDefCurves[i][c];
+                Sp_unk(&curve->mCount);
+                Sp_unk((unsigned int*)&curve->mKeys);
+                curve->mKeys = (EffectKeyData_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
                 for (unsigned int k = 0; k < curve->mCount; k++) {
                     fn_802371BC((unsigned char*)&curve->mKeys[k], sKeyDesc);
                 }

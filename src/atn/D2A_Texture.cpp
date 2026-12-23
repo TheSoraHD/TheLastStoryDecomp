@@ -618,8 +618,7 @@ void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
     atn::D2A_TextParam_unk** it = (atn::D2A_TextParam_unk**)array->mData;
     while (it != end) {
         if (hash == (*it)->mId) {
-            std::basic_string<wchar_t> copy(value);
-            (*it)->fn_801F25E0(0, copy, 0, 1);
+            (*it)->fn_801F25E0(0, value, 0, 1);
             return;
         }
         it++;

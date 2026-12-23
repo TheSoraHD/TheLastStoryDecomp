@@ -92,24 +92,15 @@ inline void SetTrans_unk(Matrix3x4& m, const Vector3& v) {
     m.m[2][3] = v.z;
 }
 
-// inferred: reflection matrix of a plane (name invented)
-inline Matrix3x4 Reflect_unk(const Plane_unk& p) {
-    float a = -2.0f * p.mNormal.x;
-    float c = -2.0f * p.mNormal.z;
-    float b = -2.0f * p.mNormal.y;
-    Matrix3x4 m;
-    Vector3 r0(a * p.mNormal.x + 1.0f, a * p.mNormal.y, a * p.mNormal.z);
-    Vector3 r1(b * p.mNormal.x, b * p.mNormal.y + 1.0f, b * p.mNormal.z);
-    Vector3 r2(c * p.mNormal.x, c * p.mNormal.y, c * p.mNormal.z + 1.0f);
-    Vector3 t(a * p.mDist, b * p.mDist, c * p.mDist);
+// inferred: rows and translation at once (name invented)
+static inline void SetRows_unk(Matrix3x4& m, const Vector3& r0, const Vector3& r1, const Vector3& r2, const Vector3& t) {
     SetRow_unk(m, 0, r0);
     SetRow_unk(m, 1, r1);
     SetRow_unk(m, 2, r2);
     SetTrans_unk(m, t);
-    return m;
 }
 
-// NONMATCHING: 67.01% (logica comparada con audit/emu.py 2026-12-23) - every override of the scene is a flag + value, as the copies of the scene in
+// NONMATCHING: 90.96% (logica comparada con audit/emu.py 2026-12-23) - every override of the scene is a flag + value, as the copies of the scene in
 // game/NewCampTask.cpp show (they copy the flag and call the operator= of the value); with this layout the
 // construction of the color matrix gets other temporaries and registers (90.05% when it was built one inline
 // level deeper inside an Override_unk wrapper; decision of 2026-12-06, see docs/decisiones-20261206.md)
@@ -278,12 +269,18 @@ void Scene::fn_800C2B24(const Vector2_unk* pos, const Vector2_unk* size, const c
     mFloorLight.m14 = Vector2_unk(0.0f, 0.0f);
 }
 
-// NONMATCHING: 67.43% (logica comparada con audit/emu.py 2026-12-23) - FPR allocation and order of the reflection matrix products. Writing the body here without
-// Reflect_unk gives 74% (same frame) but the constructor and fn_800C2EE0, which inline this function, drop a lot
+// NONMATCHING: 95.3% (logica comparada con audit/emu.py 2026-12-23) - FPR numbers (the original allocates the 1.0f before the
+// normal) and the schedule that follows. The reflection matrix is written here: the constructor and fn_800C2EE0 inline it
 void Scene::fn_800C2C20(const Plane_unk* plane) {
     mPlane.mNormal = plane->mNormal;
     mPlane.mDist = plane->mDist;
-    mReflect = Reflect_unk(*plane);
+    Matrix3x4 m;
+    Vector3 r0(-2.0f * plane->mNormal.x * plane->mNormal.x + 1.0f, -2.0f * plane->mNormal.x * plane->mNormal.y, -2.0f * plane->mNormal.x * plane->mNormal.z);
+    Vector3 r1(-2.0f * plane->mNormal.y * plane->mNormal.x, -2.0f * plane->mNormal.y * plane->mNormal.y + 1.0f, -2.0f * plane->mNormal.y * plane->mNormal.z);
+    Vector3 r2(-2.0f * plane->mNormal.z * plane->mNormal.x, -2.0f * plane->mNormal.z * plane->mNormal.y, -2.0f * plane->mNormal.z * plane->mNormal.z + 1.0f);
+    Vector3 t(-2.0f * plane->mNormal.x * plane->mDist, -2.0f * plane->mNormal.y * plane->mDist, -2.0f * plane->mNormal.z * plane->mDist);
+    SetRows_unk(m, r0, r1, r2, t);
+    mReflect = m;
 }
 
 void Scene::fn_800C2D88() {
@@ -302,7 +299,7 @@ void Scene::fn_800C2E30(atn::MindowsFolder* menu) {
     menu->fn_8008771C("Reflect Y", &mPlane.mDist, -10000.0f, 100000.0f, 0.01f, (atn::MindowsFunc_unk)fn_800C2EE0, this);
 }
 
-// NONMATCHING: 71.86% (logica comparada con audit/emu.py 2026-12-23) - fn_800C2C20 inlined with a different FPR allocation (the original converts n.z for m23)
+// NONMATCHING: 73.3% (logica comparada con audit/emu.py 2026-12-23) - fn_800C2C20 inlined with a different FPR allocation (the original converts n.z for m23)
 extern "C" void fn_800C2EE0(Scene* scene) {
     scene->mPlane.mNormal.Normalize_unk();
     scene->fn_800C2C20(&scene->mPlane);

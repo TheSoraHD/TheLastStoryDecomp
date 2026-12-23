@@ -125,9 +125,7 @@ struct EffectParam_unk {
     atn::Vector3 mA4;
     unsigned char mB0[0xBC - 0xB0];
     atn::Vector3 mBC;       // 0xBC: inferred: velocity of the instance (not animated)
-    float mC8;              // 0xC8: inferred: damping of the velocity per axis
-    float mCC;
-    float mD0;
+    atn::Vector3 mC8;       // 0xC8: inferred: damping of the velocity per axis
     float mD4;              // 0xD4: inferred: random ranges of EffectSlot_unk::m114
     float mD8;
     float mDC;

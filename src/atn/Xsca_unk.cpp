@@ -63,11 +63,14 @@ static inline XsfVec_unk __SwapVec_unk(float x, float y, float z) {
 // inferred: name of the curve set of `chunk` (length and characters after the chunk header), in
 // a file with the other byte order
 static inline void __ReadNameSwapped_unk(std::string& name, XsfChunk_unk* chunk) {
+    char* buf;
+    unsigned int len;
+    const char* src;
     XsfIter_unk it;
     it.fn_805BEC68(chunk);
-    unsigned int len = __Swap32_unk(*__Data_unk(it));
-    const char* src = (const char*)__Data_unk(it) + 4;
-    char* buf = new ((MemoryTag)6, "", "", 0) char[len + 1];
+    len = __Swap32_unk(*__Data_unk(it));
+    src = (const char*)__Data_unk(it) + 4;
+    buf = new ((MemoryTag)6, "", "", 0) char[len + 1];
     buf[len] = 0;
     for (int j = 0; j < len; j++) {
         buf[j] = *src++;
@@ -78,11 +81,14 @@ static inline void __ReadNameSwapped_unk(std::string& name, XsfChunk_unk* chunk)
 
 // inferred: name of the curve set of `chunk`
 static inline void __ReadName_unk(std::string& name, XsfChunk_unk* chunk) {
+    char* buf;
+    unsigned int len;
+    const char* src;
     XsfIter_unk it;
     it.fn_805BEC68(chunk);
-    unsigned int len = *__Data_unk(it);
-    const char* src = (const char*)__Data_unk(it) + 4;
-    char* buf = new ((MemoryTag)6, "", "", 0) char[len + 1];
+    len = *__Data_unk(it);
+    src = (const char*)__Data_unk(it) + 4;
+    buf = new ((MemoryTag)6, "", "", 0) char[len + 1];
     buf[len] = 0;
     for (unsigned int j = 0; j < len; j++) {
         buf[j] = *src++;
@@ -91,9 +97,8 @@ static inline void __ReadName_unk(std::string& name, XsfChunk_unk* chunk) {
     delete[] buf;
 }
 
-// NONMATCHING: 99.09% (logica comparada con audit/emupath.py 2026-12-23) - the inlined push_back loads the capacity before the size (the original
-// the other way round, same open case as the push_back of std/vector.h), the two temporaries of
-// the inlined growth helper are swapped on the stack, and the loop strides take other registers.
+// NONMATCHING: 99.8% (logica comparada con audit/emu.py 2026-12-23) - the inlined push_back keeps the address of
+// `__files` in one register (lis/addi r24), and the second name loop swaps `name` and `buf` (r23/r24).
 // inferred: reads the chunk list: one entry and one name per curve set
 int Xsca_unk::fn_805BD4B8() {
     XsfFile_unk file(mData);
@@ -116,11 +121,11 @@ int Xsca_unk::fn_805BD4B8() {
         it.mChunk = it.fn_805BECA0();
     }
     mNames.reset(new ((MemoryTag)6, "", "", 0) std::string[mCount]);
-    for (unsigned int i = 0; i < mCount; i++) {
+    for (int i = 0; i < mCount; i++) {
         if (mSwapped) {
-            __ReadNameSwapped_unk(mNames[i], mEntries[i].mChunk);
+            __ReadNameSwapped_unk(mNames[i], (mEntries.begin() + i)->mChunk);
         } else {
-            __ReadName_unk(mNames[i], mEntries[i].mChunk);
+            __ReadName_unk(mNames[i], (mEntries.begin() + i)->mChunk);
         }
     }
     return 1;
