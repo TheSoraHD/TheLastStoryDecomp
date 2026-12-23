@@ -155,7 +155,7 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad input
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button pressed
-extern "C" int fn_800A55FC(void* pad, int port, int button); // inferred: button released
+extern "C" bool fn_800A55FC(void* pad, int port, int button); // inferred: button released
 extern "C" int fn_80219558(int id); // inferred: party member of a character id
 // inferred: not written yet; they take the view as first argument (symbols without a C++ name)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector

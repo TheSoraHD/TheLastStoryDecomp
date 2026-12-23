@@ -45,7 +45,7 @@ bool lbl_8087D6F1 = false;
 void __register_global_object(void* object, void (*destructor)(void*, int), void* dso);
 int fn_80018078(void* routes, CharaTask* chara);
 int fn_80018BAC(void* routes, CharaTask* chara);
-int fn_8001AEDC(int mode, int* a, int* b, int* c, int* d);
+void fn_8001AEDC(unsigned int mode, int* a, int* b, int* c, int* d);
 void fn_8001A464(CharaTask** list);
 void fn_8001A65C(CharaTask** list);
 void fn_8001A788(CharaTask** list);
@@ -84,7 +84,7 @@ int fn_8001BAA4(CharaTask* chara, int arg);
 float fn_8001ADE8(int id, CharaTask* chara); // inferred: distance for skill id
 int fn_8001BCB4(CharaTask* chara, int slot); // inferred: slot holds a usable skill
 int fn_8001B4A4();
-int fn_8001AEBC(int size);
+class NpcTask* fn_8001AEBC(int id); // inferred: NPC with that id (AI/AiCommon_unk)
 int rand();
 int fn_8003DBA4();
 int fn_8003D6E8();
@@ -8435,10 +8435,10 @@ int AI::Script::AI_np_type004::vf08() {
     return 3;
 }
 
-// inferred: a 0x12-byte helper allocation is passed as the first output word.
+// inferred: the first word of the order is the NPC with id 0x12
 int AI::Script::AI_np_type004::vf14() {
     int b = lbl_807C6A40.mLocal[1];
-    Command_unk(0xD, fn_8001AEBC(0x12), b, 0, 0);
+    Command_unk(0xD, (int)fn_8001AEBC(0x12), b, 0, 0);
     lbl_807C6A40.mValid = 1;
     return 6;
 }
