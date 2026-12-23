@@ -426,8 +426,32 @@ int Em302Kraken::vf0C() {
 template void std::vector<Em303KrakenFoot*>::push_back(Em303KrakenFoot* const& x);
 template void std::vector<KrakenCommand_unk>::push_back(const KrakenCommand_unk& x);
 
-// NONMATCHING: 97.6% (logica comparada con audit/emupath.py 2026-12-23) - registers of the camera block (the original addresses the look object through a
-// pointer, as EnemyTrista::fn_8035D294) and stack slots of the gimmick message
+// inferred: camera target through an accessor (name invented)
+static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
+    GameCameraTarget_unk* t = &g->mCamera.mTarget;
+    return t;
+}
+// inferred: starts a target of the camera (as GameCamera::fn_8026610C; name invented)
+static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float f, int keep) {
+    t->m01 = t->m00;
+    t->m00 = 1;
+    t->mPos = pos;
+    t->m24 = f;
+    t->m04 = keep != 0 ? t->m08 : 0;
+}
+// inferred: stays in place turned as it is (name invented)
+static inline void Idle_unk(Em302Kraken* self, const atn::Vector3& src) {
+    atn::Vector3 rot = src;
+    float one;
+    float zero;
+    zero = 0.0f;
+    one = 1.0f;
+    if (self->m55C == 6) {
+        self->fn_8013A258();
+    } else {
+        self->fn_8013CB68(rot, 0, zero, self->m568 * one);
+    }
+}
 void Em302Kraken::vf10() {
     if (m58C != 8) {
         mC58.mC8 = (int)mC58.mC4;
@@ -451,7 +475,7 @@ void Em302Kraken::vf10() {
                 pos.y += 20.0f;
                 if (m165C == 0) {
                     field->mCamera.m834 = this;
-                    field->mCamera.fn_8026610C(pos, 0.0f, 0);
+                    StartLook_unk(TargetOf_unk(field), pos, 0.0f, 0);
                     m165C = 1;
                 } else {
                     field->mCamera.m834 = this;
@@ -538,14 +562,7 @@ void Em302Kraken::vf10() {
             break;
         default: {
             fn_8016E970(3);
-            atn::Vector3 rot = mRot;
-            float zero = 0.0f;
-            float one = 1.0f;
-            if (m55C == 6) {
-                fn_8013A258();
-            } else {
-                fn_8013CB68(rot, 0, zero, m568 * one);
-            }
+            Idle_unk(this, mRot);
             fn_802DA174();
             break;
         }
@@ -583,8 +600,9 @@ void Em302Kraken::vf10() {
         rain.mEnabled = 1;
         rain.mRate = m16A0;
         rain.mWarp = 5.0f;
-        if (leader->m570 > 1.0f) {
-            rain.mRate = m16A0 + 0.1f;
+        float hp = leader->m570;
+        if (hp > 1.0f) {
+            rain.mRate += 0.1f;
         }
         static_cast<RainParamValues_unk&>(config->m2AC) = rain;
     }
