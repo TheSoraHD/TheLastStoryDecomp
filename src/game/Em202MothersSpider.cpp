@@ -118,7 +118,27 @@ Em202MothersSpider::Em202MothersSpider(atn::Task* parent, EnemyInfo_unk* info)
 
 Em202MothersSpider::~Em202MothersSpider() {}
 
-// NONMATCHING: 97.8% - inlined push_back and register allocation (as Em202ForestSpider::vf0C)
+// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
+// address of the element comes before the new size (0x8027A0D0)
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        unsigned int size = this->mSize;
+        begin()[size] = x;
+        this->mSize = size + 1;
+    }
+}
+// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
+// address of the element comes before the new size (0x8027A33C)
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        unsigned int size = this->mSize;
+        begin()[size] = x;
+        this->mSize = size + 1;
+    }
+}
+
 int Em202MothersSpider::vf0C() {
     int loading = 0;
     for (int i = 0; i < 4; i++) {

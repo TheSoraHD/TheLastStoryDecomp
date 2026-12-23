@@ -147,8 +147,17 @@ static inline bool IsBindable_unk(CharaTask* c) {
     return CanMove_unk(c) && IsGrappled_unk(c) == 0;
 }
 
-// NONMATCHING: 98.75% - scheduling of the three inlined clear() (the original loads m1908, m14B0, m14C0 in
-// that order; 6 orders of the calls tried)
+// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) {
+    return v.mSize;
+}
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14D4(0), m14DC(0), m14E0(0), m14E4(0), m14E8(0), m14EC(0), m14F0(0.0f),
       m14F4(0.0f), m14F8(0), m14FC(1), m1500(0), m1504(30.0f), m1508(0x3F2), m150C(0x3F2), m1510(40.0f),
@@ -172,9 +181,9 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m1938.vf0C(path.c_str());
-    m1908.clear();
-    m14B0.clear();
-    m14C0.clear();
+    ClearList_unk(m1908);
+    ClearList_unk(m14B0);
+    ClearList_unk(m14C0);
     m1914.LoadRequest("/effect/ef_bd003.efp");
     m1920.LoadRequest("/effect/ef_uc007.efp");
     m192C.LoadRequest("/effect/ef_sc003_01b.efp");
@@ -192,7 +201,27 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
 
 Em202ForestSpider::~Em202ForestSpider() {}
 
-// NONMATCHING: 97.2% - saved registers of the reading loop (r29 for this in the original)
+// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
+// address of the element comes before the new size (as in game/Em202MothersSpider.cpp)
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        unsigned int size = this->mSize;
+        begin()[size] = x;
+        this->mSize = size + 1;
+    }
+}
+// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
+// address of the element comes before the new size (as in game/Em202MothersSpider.cpp)
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        unsigned int size = this->mSize;
+        begin()[size] = x;
+        this->mSize = size + 1;
+    }
+}
+
 int Em202ForestSpider::vf0C() {
     int loading = 0;
     for (int i = 0; i < 4; i++) {
