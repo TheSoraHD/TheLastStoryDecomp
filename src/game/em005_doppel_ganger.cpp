@@ -995,8 +995,6 @@ struct DoppelList_unk {
     PlayerTask* mData[8];
 };
 
-// NONMATCHING: 99.54% - r0/r3/r5 of the three bools of the inlined CanAct_unk (6 variants of the bool
-// helpers)
 void Em005DoppelGanger::fn_80253C9C() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1004,9 +1002,13 @@ void Em005DoppelGanger::fn_80253C9C() {
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (p->mType != 0 && p->CanAct_unk()) {
                 if (p->m55C == 6) {
-                    int c = p->m560;
                     bool busy = false;
-                    if (c == 4 || c == 29 || c == 2 || c == 20 || c == 22) {
+                    switch (p->m560) {
+                    case 4:
+                    case 29:
+                    case 2:
+                    case 20:
+                    case 22:
                         busy = true;
                     }
                     if (busy) {
@@ -1039,15 +1041,22 @@ void Em005DoppelGanger::fn_80253C9C() {
 
 namespace {
 
-// NONMATCHING: 99.44% (logica comparada con audit/emupath.py 2026-12-23) - r7/r8 of mChara/the bullet data in the search loop and r26/r27 of two stack
-// vectors (6 variants: unsigned/int index, chara local, result order, search inline, temporaries)
+// inferred: accessor of the collision manager, and position of the state (names invented)
+static inline ColliManager_unk* Colli_unk() {
+    return lbl_8087EE98;
+}
+
+static inline void SetPos_unk(PlayerState_unk& s, const atn::Vector3& p) {
+    s.m0C = p;
+}
+
 int ControlCall::vf0C() {
     int result = 0;
     CharaTask* chara = mChara;
     SkillEffect* bullet = 0;
     for (int i = 0; i < 32; i++) {
         SkillEffect* b = lbl_8087F9E8->GetBullet_unk(i);
-        if (b->IsActive_unk() && b->m08 == chara && b->m04 != 0 && b->m04->mKind == 5) {
+        if (b->IsActive_unk() && b->m08 == mChara && b->m04 != 0 && b->m04->mKind == 5) {
             bullet = b;
             break;
         }
@@ -1063,33 +1072,32 @@ int ControlCall::vf0C() {
             if (!e->CanAct_unk() || (e->m54C & 0x2000) == 0x2000) {
                 continue;
             }
-            atn::Vector3 d(e->mPos.x - bullet->m10.x, 0.0f, e->mPos.z - bullet->m10.z);
+            atn::Vector3 d = e->mPos - bullet->m10;
+            d.y = 0.0f;
             if (PSVECMag(&d) > bullet->m5C * bullet->m28) {
                 PSVECNormalize(&d, &d);
                 PlayerState_unk st(1);
                 st.m04 = rand() % 10;
-                st.m0C = bullet->m10 + d * (bullet->m5C * bullet->m28) * 0.7f;
+                float range = bullet->m5C * bullet->m28;
+                SetPos_unk(st, bullet->m10 + d * range * 0.7f);
                 atn::Vector3 from = bullet->m10;
                 atn::Vector3 to = st.m0C;
                 from.y += 10.0f;
                 to.y += 10.0f;
                 atn::ColliResult_unk res;
-                ColliManager_unk* colli = lbl_8087EE98;
-                if (colli->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (Colli_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 to = st.m0C;
                 from.y += 10.0f;
                 to.y -= 10.0f;
-                ColliManager_unk* colli2 = lbl_8087EE98;
-                if (colli2->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (Colli_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                ColliManager_unk* world = lbl_8087EE98;
-                if (world->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
+                if (Colli_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;
                 }
