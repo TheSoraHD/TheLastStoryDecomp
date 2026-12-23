@@ -857,7 +857,7 @@
    "chr::ControlDropDownQuadruped",
    "chr::ControlDropDown"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlGmkCoffinOpening.cpp",
@@ -911,7 +911,7 @@
    "chr::ControlAlleyWay",
    "chr::ControlLadder"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlLookAround.cpp",
@@ -3368,7 +3368,7 @@
    "atn::PostFxBloom",
    "atn::IPostFx"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxColorMatrix.cpp",

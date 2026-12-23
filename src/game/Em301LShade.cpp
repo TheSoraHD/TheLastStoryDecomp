@@ -447,9 +447,6 @@ int Em301LShade::vf0C() {
 template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
-// NONMATCHING: 99.99% - only the register of the address of the target direction (r30 instead of r29;
-// mwregs: an interference that the source does not show: inlines of 0/1/2 levels and a const& tried); calls,
-// literals, jump table, branch targets and member offsets checked against the original
 static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
     self->fn_80144710();
     BattleTask* mgr = lbl_8087F048;
@@ -647,8 +644,9 @@ void Em301LShade::vf10() {
         atn::Vector3 dir = target->mPos - mPos;
         dir.y = 0.0f;
         PSVECNormalize(&dir, &dir);
-        dir.fn_80139F60();
-        TurnY_unk(mRot.y, dir.y, 0.08726647f);
+        atn::Vector3& rot = dir; // inferred: the direction becomes its rotation in place
+        rot.fn_80139F60();
+        TurnY_unk(mRot.y, rot.y, 0.08726647f);
     }
     fn_8014C540();
     fn_80145334();

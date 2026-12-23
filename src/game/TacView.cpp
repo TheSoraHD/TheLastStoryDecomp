@@ -204,8 +204,9 @@ static inline bool IsDirPressed_unk(int a, int b) {
 }
 // inferred: the cursor takes the slot m158C, none when out of range (name invented)
 inline void TacViewSelectSlot_unk(TacView* v) {
-    if (v->m158C >= 0 && v->m158C < (int)v->mSlots.size()) {
-        v->m48 = v->mSlots[v->m158C].mSel;
+    int index = v->m158C;
+    if (index >= 0 && index < (int)v->mSlots.size()) {
+        v->m48 = v->mSlots[index].mSel;
     } else {
         v->m48.mState = 2;
         v->m48.m04 = 0;
@@ -255,8 +256,6 @@ inline float TacViewMenuOffset_unk() {
 // the move to a slot (mA84), then runs the mode mA78: 0 picks the command of each party member (pad
 // directions, confirm and cancel), 1 moves the free camera, 4 aims at a position, 5 ends with the summary;
 // button 0x2E switches the hate lines (m1590)
-// NONMATCHING: 97.6% - registers, the copies of the camera parameters (the original copies GameCamera::m684 into
-// stack slots in modes 1 and 4), the reload of mA7C and the layout of the first early return
 // inferred: frames left before the view closes (name invented)
 static inline bool IsClosing_unk(const TacView* v) {
     return v->mA7C > 0;
@@ -274,6 +273,10 @@ static inline void TacSetState_unk(CharaTask* c, const PlayerState_unk& s) {
     static_cast<BattleCharaTask*>(c)->SetState_unk(s);
 }
 
+// inferred: game task by reference (the original reads the global again after the first test; name invented)
+static inline GameTask* const& TaskRef_unk() {
+    return lbl_8087F430;
+}
 void TacView::vf10() {
     mLayouts.mSelect->FreezeTask();
     mLayouts.mHpFlash->FreezeTask();
@@ -281,7 +284,10 @@ void TacView::vf10() {
     for (int i = 0; i < 4; i++) {
         mLayouts.mDirs[i]->FreezeTask();
     }
-    if (mA70 == 0 || (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 13)) {
+    if (mA70 == 0) {
+        return;
+    }
+    if (TaskRef_unk() != 0 && TaskRef_unk()->m54E4 == 13) {
         return;
     }
     if (IsClosing_unk(this)) {
@@ -311,7 +317,8 @@ void TacView::vf10() {
                 m48.m04 = 0;
                 m48.mTarget = 0;
                 TacViewSlot_unk* it = mSlots.begin();
-                for (unsigned int i = 0; i < mSlots.size(); i++, it++) {
+                unsigned int n = mSlots.size();
+                for (unsigned int i = 0; i < n; i++, it++) {
                     const TacViewCursor_unk& s = it->mSel;
                     if (s.mState == 0 && s.m04 == target) {
                         m48 = s;
@@ -479,19 +486,20 @@ void TacView::vf10() {
             }
         }
         int decide = 0;
+        bool ok;
         switch (SetConfig::sInstance->mWindKey) {
         case 0: {
             decide = 1;
-            bool held = false;
+            ok = false;
             if (mAim.mA == 0 && lbl_8087F0A8->mInput.fn_801240B4(9) == 0) {
-                held = true;
+                ok = true;
             }
-            if (!held) {
-                bool on = false;
+            if (!ok) {
+                ok = false;
                 if (mAim.mA != 0 && lbl_8087F0A8->mInput.fn_801231D0(0) != 0) {
-                    on = true;
+                    ok = true;
                 }
-                if (!on) {
+                if (!ok) {
                     decide = 0;
                 }
             }
@@ -499,11 +507,11 @@ void TacView::vf10() {
         }
         case 1: {
             decide = 0;
-            bool on = false;
+            ok = false;
             if (m1598 != 0 || mAim.mA != 0) {
-                on = true;
+                ok = true;
             }
-            if (on && lbl_8087F0A8->mInput.fn_801231D0(0) != 0) {
+            if (ok && lbl_8087F0A8->mInput.fn_801231D0(0) != 0) {
                 decide = 1;
             }
             break;
@@ -517,7 +525,8 @@ void TacView::vf10() {
             PlayerState_unk state(6);
             state.m0C = pos;
             if (mAim.mA == 0) {
-                BattleCharaTask* player = (BattleCharaTask*)lbl_8087F8A0->mHead;
+                PlayerManager* mgr = lbl_8087F8A0;
+                BattleCharaTask* player = (BattleCharaTask*)mgr->mHead;
                 state.m0C.y = player->mPos.y;
                 player->SetState_unk(state);
                 TacViewClose_unk(this);
@@ -582,8 +591,8 @@ void TacView::vf10() {
             m1594++;
             fn_805ADDD4(0);
             int any = 0;
-            TacViewChara_unk* c = mCharas.begin();
-            for (unsigned int i = 0; i < mCharas.size(); c++, i++) {
+            for (int i = 0; i < mCharas.size(); i++) {
+                TacViewChara_unk* c = &mCharas[i];
                 if (c->mType != 0 && c->m4C >= 0) {
                     any = 1;
                     if (c->m64[c->m4C] == 8 && static_cast<BattleCharaTask*>((CharaTask*)c->mType)->fn_800EE794(0) != 0 &&
