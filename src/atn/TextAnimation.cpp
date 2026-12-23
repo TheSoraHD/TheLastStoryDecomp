@@ -75,51 +75,67 @@ extern "C" TextAnimation* fn_800D94F8(Task* parent) {
     return lbl_8087F008;
 }
 
+// inferred: clear() of a vector of numbers as in MSL (the size read again by reference)
+template <class T> static inline const unsigned int& SizeOf_unk(const std::vector<T>& v) { return v.mSize; }
+template <class T> static inline void Clear_unk(std::vector<T>& v) { unsigned int n = SizeOf_unk(v); v.mSize = SizeOf_unk(v) - n; }
+
 // inferred: removes every text
 static inline void ClearAll_unk(TextAnimation* self) {
     self->m48.clear();
     self->m54.clear();
     self->m60.clear();
-    self->m6C.clear();
-    self->m78.clear();
-    self->m84.clear();
+    Clear_unk(self->m6C);
+    Clear_unk(self->m78);
+    Clear_unk(self->m84);
 }
 
-// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - borrador: orden de los bucles y del vector local sin uso (0x8(r1)) por pulir.
+// inferred: last visible character of a text
+static inline int Last_unk(const std::vector<int>& v, int i) {
+    const int& last = v[i];
+    return last;
+}
+
+// inferred: element of a list of times
+static inline float ValF_unk(const std::vector<float>& v, int i) {
+    const float& x = v[i];
+    return x;
+}
+
 // inferred: advances the texts one frame
 void TextAnimation::fn_800D9560() {
     float step = lbl_8087EFA8->m3A4;
     for (int i = 0; i < (int)this->m48.size(); i++) {
-        TextAnimEntry_unk& entry = this->m48[i];
-        int len = entry.mText.size();
+        int len = this->m48[i].mText.size();
         if (len <= 0) {
             break;
         }
-        for (int j = 0; j < this->m54[i] + 1; j++) {
+        for (int j = 0; j < Last_unk(this->m54, i) + 1; j++) {
             float& t = this->m60[i][j];
-            if (t < this->m78[i]) {
-                t = t + step;
+            float cur = t;
+            if (cur < ValF_unk(this->m78, i)) {
+                t = cur + step;
             } else {
-                t = this->m78[i];
+                t = ValF_unk(this->m78, i);
             }
         }
-        if (this->m60[i][this->m54[i]] >= this->m6C[i]) {
-            this->m54[i] = this->m54[i] + 1;
+        if (this->m60[i][Last_unk(this->m54, i)] >= this->m6C[i]) {
+            this->m54[i] = Last_unk(this->m54, i) + 1;
             if (this->m54[i] >= len) {
                 this->m54[i] = len - 1;
             }
         }
-        if (entry.m44 < entry.m04) {
-            entry.m44 = entry.m44 + step;
+        TextAnimEntry_unk& e = this->m48[i];
+        if (e.m44 < e.m04) {
+            e.m44 = e.m44 + step;
         } else {
-            entry.m44 = entry.m04;
+            e.m44 = e.m04;
         }
         if (this->m84[i] > 0) {
             this->m84[i]--;
             if (this->m84[i] <= 0) {
                 this->m48[i].m44 = 0.0f;
                 this->m54[i] = 0;
-                std::vector<float> unused_unk;
+                Event::PathLengths_unk unused_unk;
                 for (int k = 0; k < (int)this->m60[i].size(); k++) {
                     this->m60[i][k] = 0.0f;
                 }
@@ -128,7 +144,12 @@ void TextAnimation::fn_800D9560() {
         }
     }
     if (this->mA4 == 0) {
-        ClearAll_unk(this);
+        this->m48.clear();
+        this->m54.clear();
+        this->m60.clear();
+        Clear_unk(this->m6C);
+        Clear_unk(this->m78);
+        Clear_unk(this->m84);
     }
     if (this->mA4 >= 0) {
         this->mA4--;
@@ -346,8 +367,6 @@ void TextAnimation::vf14() {
     }
 }
 
-// NONMATCHING: 48.96% - el vaciado de los vectores: el original vacia m48 y m60 (con destructores) y luego
-// pone a cero los tamanos de m54, m6C, m78 y m84; aqui clear() sale de otra forma.
 // inferred: removes every text now (arg 0) or after `arg` frames
 void TextAnimation::fn_800DAA3C(int arg) {
     if (arg == 0) {
@@ -393,12 +412,6 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     self->m78.push_back(d);
 }
 
-// inferred: last visible character of a text
-static inline int Last_unk(const std::vector<int>& v, int i) {
-    const int& last = v[i];
-    return last;
-}
-
 // inferred: shows every character of the texts at once
 void TextAnimation::fn_800DBC1C() {
     for (int i = 0; i < (int)this->m48.size(); i++) {
@@ -425,8 +438,7 @@ int TextAnimation::fn_800DBCC8() {
     return 1;
 }
 
-// NONMATCHING: 69.81% - destructores de los vectores: el original limpia el singleton antes y destruye los
-// vectores con el patron de 3 niveles de vector.h; falta comprobar el orden.
+// NONMATCHING: 99.3% - registros (r27-r29) de la destruccion de m48
 TextAnimation::~TextAnimation() {
     lbl_8087F008 = 0;
 }
