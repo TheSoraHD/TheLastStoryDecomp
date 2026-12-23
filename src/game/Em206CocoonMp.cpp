@@ -1280,7 +1280,14 @@ void Em206CocoonMp::fn_802BF5C0() {
     }
 }
 
-// NONMATCHING: 99.53% - r3/r4 crossing of the copy of the route point into m1514 (known blocker)
+// inferred: scene of the game task, and copy of the position of a place (names invented)
+static inline GameScene* CocoonScene_unk() {
+    return lbl_8087F430->m10D8;
+}
+static inline void SetPlacePos_unk(atn::Vector3* const& dst, const atn::Vector3& src) {
+    *dst = src;
+}
+
 // inferred: state 15 (lands): after 1200 frames of ice mode jumps to the route point 500 (state 16),
 // otherwise rolls again
 void Em206CocoonMp::fn_802C0058() {
@@ -1295,7 +1302,7 @@ void Em206CocoonMp::fn_802C0058() {
             mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             m1508 = mPos;
-            m1514 = lbl_8087F430->m10D8->FindPlace_unk(500)->mPos;
+            SetPlacePos_unk(&m1514, CocoonScene_unk()->FindPlace_unk(500)->mPos);
             return;
         }
         StartRoll_unk();

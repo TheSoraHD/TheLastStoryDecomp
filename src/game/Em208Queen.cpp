@@ -822,7 +822,11 @@ void Em208Queen::fn_802CB1CC() {
     }
 }
 
-// NONMATCHING: 97.60% - registers r0/r4 of the int conversions of MIN/MAX and the stack of the offset
+// inferred: maximum HP of the grabbed character (name invented)
+static inline int QueenMaxHp_unk(const CharaStatus* status) {
+    return status->mParamB.m84;
+}
+
 void Em208Queen::fn_802CB43C() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -837,7 +841,7 @@ void Em208Queen::fn_802CB43C() {
             m14CC += 0.5f;
             CharaStatus* status = &m14D0->mStatus;
             int hp = (int)status->m04;
-            int damage = MAX(0, MIN(TenthHp_unk(status), hp - 1));
+            int damage = MAX(0, MIN((int)(0.1f * (float)QueenMaxHp_unk(status)), hp - 1));
             status->fn_8012DF7C(damage, 0, 0);
             atn::Vector3 pos = m14D0->fn_80148B0C(0)->m04.mCenter;
             Mtx r;
