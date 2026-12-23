@@ -2707,9 +2707,14 @@ atn/ResRef_unk.cpp:
 	.rodata     start:0x80755BF0 end:0x80755BF8
 
 atn/LH_Binary.cpp:
-	.text       start:0x80470580 end:0x80472344
-	.rodata     start:0x80755BF8 end:0x80755C28
-	.data       start:0x8078FBB0 end:0x8078FC10
+	.text       start:0x80470580 end:0x804707D4
+	.rodata     start:0x80755BF8 end:0x80755C20
+	.data       start:0x8078FBB0 end:0x8078FBE0
+
+atn/LH_BinaryLoader_unk.cpp:
+	.text       start:0x804707D4 end:0x80472344
+	.rodata     start:0x80755C20 end:0x80755C28
+	.data       start:0x8078FBE0 end:0x8078FC10
 	.sdata2     start:0x80886EE0 end:0x80886EE8
 
 atn/LH_ColliObject.cpp:

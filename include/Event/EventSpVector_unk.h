@@ -67,17 +67,10 @@ struct __vec_sp_unk {
     static unsigned int __grow_cap2_unk(vector<T>& v, unsigned int n);
     static void __push_front_unk(__vec_split_unk<T>& buf, T* first, T* last);
     static void __push_front_loop_unk(__vec_split_unk<T>& buf, T* first, T* last);
-    // inferred: destroy loop of the vector (from __vec_storage_unk<T>::__shrink_unk)
-    static void __shrink_loop_unk(__vec_storage_unk<T>& v, unsigned int newSize) {
-        unsigned int n = v.mSize - newSize;
-        T* p = v.mData + v.mSize;
-        unsigned int& size = v.mSize;
-        size -= n;
-        for (; n != 0; n--) {
-            --p;
-            p->~T();
-        }
-    }
+    // inferred: destroy loop of the vector (from __vec_storage_unk<T>::__shrink_unk). Defined out of the class: so
+    // Event::Channel::Channel does not count as the first user of sp_counted_base::destroy (its copy goes behind
+    // fn_8053A510 in the original)
+    static void __shrink_loop_unk(__vec_storage_unk<T>&, unsigned int);
     // inferred: destroy loop of the reallocation buffer, three levels below its destructor; the end pointer
     // is computed by the caller and the count in the loop function (register order of the loop)
     static void __shrink_buf_unk(T* data, unsigned int& size, unsigned int newSize) { __shrink_buf2_unk(data, size, newSize); }
@@ -102,6 +95,18 @@ struct __vec_sp_unk {
         }
     }
 };
+
+template <class T>
+void __vec_sp_unk<T>::__shrink_loop_unk(__vec_storage_unk<T>& v, unsigned int newSize) {
+    unsigned int n = v.mSize - newSize;
+    T* p = v.mData + v.mSize;
+    unsigned int& size = v.mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~T();
+    }
+}
 
 // inferred: fast path, then expand_by (whose growth is dead code and which always fails: the copy of the
 // fast path after it is unreachable) and the reallocation

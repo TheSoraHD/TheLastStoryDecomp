@@ -1,3 +1,12 @@
+// inferred: MSL __tree::find_insert_position (0x8003E530; name invented). MWCC emits the members of class templates
+// defined out of the class at the end of the file, in the reverse order of the DECLARATION of their templates: in the
+// original <map> comes before <string> (0x8003E4A4 is the copy of std::string(const char*)), so it is declared first
+template <class Node, class Key>
+struct ScriptTreeFind_unk {
+    static Node* FindInsertPos_unk(void* tree, const Key* key, Node** parent, bool* insertLeft, bool* insertFirst);
+};
+
+#include "std/string.h"
 #include "std/msl_size.h"
 #include "db/BulletParam_unk.h"
 #include "game/CharaTask.h"
@@ -32,9 +41,6 @@ AiTargets_unk lbl_807C6B30;
 int fn_8001B5B4(atn::Vector3 pos, int arg);
 int fn_8001BA88(CharaTask* chara, int point, int a, int b, float c, float d, float e); // inferred: route point search
 extern double lbl_8072FF68;
-extern unsigned char lbl_807C6B78[];
-struct AIScriptMap_unk;
-extern AIScriptMap_unk lbl_807C6B84; // inferred: the script map (see AIScriptMap_unk)
 // inferred: the two flags of the result of the script map insert (.sdata of this unit: true, then false kept in
 // .sdata with explicit_zero_data)
 bool lbl_8087D6F0 = true;
@@ -1267,8 +1273,6 @@ extern "C" void fn_8001C088();
 extern "C" void fn_8001C1C0(unsigned char* script);
 
 // inferred: this global sentinel is registered with the destructor for its three linked buckets.
-extern "C" void* fn_8003E6B8(void* object, int freeObject);
-extern "C" void fn_8003E688();
 
 // inferred: three-word MSL string header; the high bit selects the heap-buffer representation.
 // inferred: words of the MSL std::string (__msl_size_t, so the layout also holds on LP64)
@@ -1311,6 +1315,7 @@ struct AIScriptMap_unk {
     AIScriptMapNode_unk* mRoot;
     AIScriptMapNode_unk* mFirst;
 
+    AIScriptMap_unk() : mSize(0), mRoot(0), mFirst(End_unk()) {}
     AIScriptMapNode_unk* End_unk() { return (AIScriptMapNode_unk*)&mRoot; }
     AIScriptMapNode_unk* InsertNode_unk(AIScriptMapNode_unk* parent, bool left, bool leftmost,
                                         const AIScriptMapValue_unk& value); // 0x8003DD50
@@ -1374,28 +1379,63 @@ struct AIScriptMap_unk {
 // inferred: the layers of std::map over the tree (the destructor 0x8003E6B8 tests the object five times: once
 // for the delete and once per layer, as the ScriptTree layers of game/GameEventScript.h)
 struct AIScriptMapTree_unk : public AIScriptMap_unk {
+    AIScriptMapTree_unk() {}
     ~AIScriptMapTree_unk() {
         if (mRoot != 0) {
             Destroy_unk(mRoot);
         }
     }
 };
-struct AIScriptMapL3_unk : public AIScriptMapTree_unk {
+struct AIScriptMapL4_unk : public AIScriptMapTree_unk {
+    AIScriptMapL4_unk() {}
+    ~AIScriptMapL4_unk() {}
+};
+struct AIScriptMapL3_unk : public AIScriptMapL4_unk {
+    AIScriptMapL3_unk() {}
     ~AIScriptMapL3_unk() {}
 };
 struct AIScriptMapL2_unk : public AIScriptMapL3_unk {
+    AIScriptMapL2_unk() {}
     ~AIScriptMapL2_unk() {}
 };
-struct AIScriptMapL1_unk : public AIScriptMapL2_unk {
+// inferred: std::map itself: the tree is a member (with a base the constructor in the static initializer would
+// address the first store through the symbol of the global)
+struct AIScriptMapL1_unk {
+    AIScriptMapL1_unk() {}
     ~AIScriptMapL1_unk() {}
+    AIScriptMapL2_unk mTree;
 };
 
-unsigned char lbl_807C6B78[0xC]; // inferred: node of the global destructor chain (fn_8003E688)
-// inferred: the script map; without the destructor in its type because fn_8003E688 registers it by hand
-AIScriptMap_unk lbl_807C6B84;
+// inferred: the script map (its static initializer is 0x8003E688 and its destructor 0x8003E6B8; the node of the
+// global destructor chain is 0x807C6B78)
+extern "C" AIScriptMapL1_unk lbl_807C6B84;
+AIScriptMapL1_unk lbl_807C6B84;
 
 extern "C" int memcmp(const void*, const void*, unsigned long);
-extern "C" AIScriptMapNode_unk* fn_8003E530(void* tree, const std::string* key, AIScriptMapNode_unk** parent, bool* insertLeft, bool* insertFirst);
+// inferred: finds the insertion position for a key and returns the last visited node
+template <class Node, class Key>
+Node* ScriptTreeFind_unk<Node, Key>::FindInsertPos_unk(void* tree, const Key* key, Node** parent, bool* insertLeft,
+                                                  bool* insertFirst) {
+    AIScriptMap_unk* map = (AIScriptMap_unk*)tree;
+    Node* candidate = map->End_unk();
+    *parent = 0;
+    Node* node = map->mRoot;
+    *insertLeft = 1;
+    *insertFirst = 1;
+    while (node != 0) {
+        candidate = node;
+        if (StrLess_unk(*key, node->mValue.first)) {
+            node = node->mLeft;
+            *insertLeft = 1;
+        } else {
+            *parent = node;
+            node = node->mRight;
+            *insertLeft = 0;
+            *insertFirst = 0;
+        }
+    }
+    return candidate;
+}
 
 void operator delete(void* ptr);
 extern "C" void* fn_8001E168(AIString_unk* str, int freeObject);
@@ -1625,13 +1665,14 @@ static inline void InsertValue_unk(void* result, void* tree, const AIStringWithA
     AIScriptMapNode_unk* pred;
     bool left;
     bool leftmost;
-    AIScriptMapNode_unk* parent = fn_8003E530(tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
+    AIScriptMapNode_unk* parent = ScriptTreeFind_unk<AIScriptMapNode_unk, std::string>::FindInsertPos_unk(tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
     AIScriptInsertResult_unk r;
-    if (pred == 0 || StrLess_unk(pred->mValue.first, v.first)) {
+    AIScriptMapNode_unk* found = pred;
+    if (found == 0 || StrLess_unk(found->mValue.first, v.first)) {
         r.first.mNode = ((AIScriptMap_unk*)tree)->InsertNode_unk(parent, left, leftmost, v);
         r.second = lbl_8087D6F0;
     } else {
-        r.first.mNode = pred;
+        r.first.mNode = found;
         r.second = lbl_8087D6F1;
     }
     *(AIScriptInsertResult_unk*)result = r;
@@ -1796,9 +1837,9 @@ static inline void DeleteFactories_unk(AIScriptMap_unk& m, AIScriptMapNode_unk* 
 // inferred: empties the script map: deletes the factories in key order, then the nodes
 // noinline: fn_8001C1B8 is only a branch to it
 extern "C" __declspec(noinline) void fn_8001E730() {
-    AIScriptMapNode_unk* end = lbl_807C6B84.End_unk();
-    DeleteFactories_unk(lbl_807C6B84, end);
-    lbl_807C6B84.clear();
+    AIScriptMapNode_unk* end = lbl_807C6B84.mTree.End_unk();
+    DeleteFactories_unk(lbl_807C6B84.mTree, end);
+    lbl_807C6B84.mTree.clear();
 }
 
 // inferred: called with bl by fn_8001C1C0 (MWCC would inline it: noinline as in fn_8003DBA4)
@@ -1808,9 +1849,9 @@ extern "C" __declspec(noinline) void* fn_8001EA18(const char* name) {
     AIScriptMapNode_unk* it;
     {
         const std::string& key = std::string(name);
-        it = lbl_807C6B84.Find_unk(key).mNode;
+        it = lbl_807C6B84.mTree.Find_unk(key).mNode;
     }
-    return it != lbl_807C6B84.End_unk() ? it->mValue.second : 0;
+    return it != lbl_807C6B84.mTree.End_unk() ? it->mValue.second : 0;
 }
 
 extern "C" int fn_8001ECD0(void* object, int type) {
@@ -10270,7 +10311,6 @@ void AIScriptMap_unk::Destroy_unk(AIScriptMapNode_unk* node) {
     operator delete(node);
 }
 
-// inferred: finds the insertion position for a string key and returns the last visited node.
 namespace std {
 
 // red-black tree rebalance after an insert (weak copy; first user in the DOL is the script name map)
@@ -10319,54 +10359,3 @@ void __red_black_tree<NodePtr>::balance_insert(NodePtr x, NodePtr root) {
 template void __red_black_tree<__tree_node_base_void*>::balance_insert(__tree_node_base_void*, __tree_node_base_void*);
 
 } // namespace std
-
-extern "C" AIScriptMapNode_unk* fn_8003E530(void* tree, const std::string* key,
-                                            AIScriptMapNode_unk** parent,
-                                            bool* insertLeft,
-                                            bool* insertFirst) {
-    AIScriptMap_unk* map = (AIScriptMap_unk*)tree;
-    AIScriptMapNode_unk* candidate = map->End_unk();
-    *parent = 0;
-    AIScriptMapNode_unk* node = map->mRoot;
-    *insertLeft = 1;
-    *insertFirst = 1;
-    while (node != 0) {
-        candidate = node;
-        if (StrLess_unk(*key, node->mValue.first)) {
-            node = node->mLeft;
-            *insertLeft = 1;
-        } else {
-            *parent = node;
-            node = node->mRight;
-            *insertLeft = 0;
-            *insertFirst = 0;
-        }
-    }
-    return candidate;
-}
-
-extern "C" void fn_8003E688() {
-    struct ListHead_unk {
-        void* first;
-        void* last;
-        void* end;
-    };
-    ListHead_unk* head = (ListHead_unk*)&lbl_807C6B84;
-    head->first = 0;
-    head->last = 0;
-    head->end = &head->last;
-    __register_global_object(head, (void (*)(void*, int))fn_8003E6B8, lbl_807C6B78);
-}
-
-// inferred: the destructor of the script map registered by fn_8003E688 (the deleting destructor of the
-// std::map layers; written here because the registration above is written by hand: a global object
-// gives the same code but addresses the first store through the symbol, 67.5% for fn_8003E688)
-extern "C" void* fn_8003E6B8(void* object, int freeObject) {
-    if (object != 0) {
-        ((AIScriptMapL1_unk*)object)->~AIScriptMapL1_unk();
-        if (freeObject > 0) {
-            operator delete(object);
-        }
-    }
-    return object;
-}

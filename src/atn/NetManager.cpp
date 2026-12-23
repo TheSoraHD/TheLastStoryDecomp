@@ -214,8 +214,19 @@ int Crypt::fn_805089E0(int decode, void* data, unsigned int* size) {
     return result;
 }
 
-// NONMATCHING: 97.92% - register allocation of the constructor loop of the players (the end pointer
-// takes r31 here and r27 in the original; same instructions)
+// inferred: the entries are reset by hand (not by the constructor of the elements): the end of the loop is taken after
+// the cursor
+inline NetPlayers_unk::NetPlayers_unk() {
+    NetPlayerInfo_unk* last;
+    NetPlayerInfo_unk* player;
+    player = mData;
+    last = mData + 8;
+    do {
+        player->Reset_unk();
+        player++;
+    } while (player < last);
+}
+
 Manager::Manager() : m04(0), m08(0), mState(0), mE38(-1) {
     fn_8050D3E8();
 }
@@ -1179,6 +1190,7 @@ int Manager::fn_8050BDC4() {
     wcscpy(info->mName, mFriendList.mName);
     info->m30 = mFriendList.mA00;
     NetMsg_unk<NetPlayerInfo_unk> msg;
+    msg.mData.Reset_unk();
     msg.Set(6, *info);
     msg.mData.mFlags.mSelf = 0;
     lbl_8087F62C->fn_8050E094(-1, 6, &msg.mData, 0);

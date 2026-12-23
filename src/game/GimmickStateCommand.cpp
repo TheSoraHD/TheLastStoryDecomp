@@ -71,8 +71,22 @@ struct VecIter_unk {
     T* operator->() const { return mPtr; }
     T& operator*() const { return *mPtr; }
     T* operator++(int) { return mPtr++; }
-    bool operator!=(T* const& p) const { return mPtr != p; }
     T* mPtr;
+};
+// a function template out of the class: the original emits its copy before the members of the class templates
+template <class T>
+inline bool operator!=(const VecIter_unk<T>& it, T* const& p) {
+    return it.mPtr != p;
+}
+
+// inferred: push_back of the command list as a member of a class template with its body inside: the original emits
+// its copy (0x803EFE64) in order of first use, before Resize_unk; the one of std/vector.h is defined out of the
+// class and goes behind all of them (name invented)
+template <class T>
+struct VecPush_unk {
+    static void push_back(std::vector<T>& list, const T& x) {
+        list.__push_unk(list.mSize, x);
+    }
 };
 
 // inferred: names of the motion commands
@@ -135,7 +149,7 @@ void GimmickCommonB0_unk::fn_803EF780(void* data, int size) {
             cmd.mOffset.z = fn_800DC288(csv.fn_8005B9CC());
             cmd.mScale = fn_800DC288(csv.fn_8005B9CC());
             cmd.mNode = fn_800DC6B4(csv.fn_8005B9CC());
-            cmds.push_back(cmd);
+            VecPush_unk<GimmickMotionCmd_unk>::push_back(cmds, cmd);
         } else if (strcmp(field, "IF") == 0) {
             int type;
             int map;
@@ -198,10 +212,6 @@ void GimmickCommonB0_unk::fn_803EF780(void* data, int size) {
         n++;
     }
 }
-
-// push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
-// behind fn_803EF780 and its "vector length error" goes to the pool after "MotionCommand"
-template void std::vector<GimmickMotionCmd_unk>::push_back(const GimmickMotionCmd_unk& x);
 
 int GimmickCommonB0_unk::fn_803F06B0() {
     for (unsigned int i = 0; i < (unsigned int)mEff.mSize; i++) {

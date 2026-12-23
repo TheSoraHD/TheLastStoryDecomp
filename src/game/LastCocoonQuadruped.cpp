@@ -502,8 +502,9 @@ void LastCocoonQuadruped::vf20() {
     }
     a = mPos;
     b = a;
+    float bodyRadius = 50.0f;
     b.y += 100.0f;
-    SetCapsule_unk(m17A8, a, b, 50.0f);
+    SetCapsule_unk(m17A8, a, b, bodyRadius);
 }
 
 void LastCocoonQuadruped::fn_804617A4() {
@@ -870,8 +871,21 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
 class GimmickManager;
 class GimmickCommon;
 extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
-extern "C" float fn_802A7964(float rad); // inferred: radians to degrees
-extern "C" float fn_802A7910(float deg); // inferred: wraps an angle in degrees
+// inferred: radians to degrees and wrap to [-180, 180] (as in game/Em204MulueMp.cpp; called out of line here: the
+// linker drops these copies, but their constants keep their place in .sdata2)
+extern "C" inline float fn_802A7964(float rad) {
+    return 57.295776f * rad;
+}
+extern "C" inline float fn_802A7910(float deg) {
+    float d = fmod(deg, 360.0);
+    if (d > 180.0f) {
+        d -= 360.0f;
+    }
+    if (d < -180.0f) {
+        d += 360.0f;
+    }
+    return d;
+}
 ColliManager_unk* fn_801404F8();                     // inferred: collision world
 
 void LastCocoonQuadruped::fn_80463174() {
@@ -1016,6 +1030,15 @@ void LastCocoonQuadruped::fn_80463610() {
                 }
             }
         }
+    }
+}
+
+// inferred: stripped by the linker (no callers); only its literals are left in @stringBase0: "ef_eye" and "",
+// between "SE_EM206_027" and "vector length error" (name and body invented)
+void LastCocoonQuadrupedEye_unk(LastCocoonQuadruped* chara) {
+    const void* node = chara->mMotion.GetNodeMtx_unk("ef_eye");
+    if (node != 0) {
+        fn_800C344C("", node, 0, -1, 1.0f);
     }
 }
 

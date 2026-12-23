@@ -350,14 +350,7 @@ public:
 
 class ios_base {
 public:
-    class failure : public exception {
-    public:
-        explicit failure(const char* msg) : what_(msg) {}
-        virtual const char* what() const throw() { return what_.get(); }
-
-    private:
-        __refstring_unk what_;
-    };
+    class failure; // defined behind ios_base: the original emits its vtable before the one of ios_base
 
     enum event { erase_event, imbue_event, copyfmt_event };
     typedef void (*event_callback)(event ev, ios_base& ios, int index);
@@ -433,6 +426,15 @@ protected:
     unsigned short flags_;        // 0x30
     iostate state_;               // 0x32 (one byte with -enum min)
     iostate exceptions_;          // 0x33
+};
+
+class ios_base::failure : public exception {
+public:
+    explicit failure(const char* msg) : what_(msg) {}
+    virtual const char* what() const throw() { return what_.get(); }
+
+private:
+    __refstring_unk what_;
 };
 
 

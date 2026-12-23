@@ -64,16 +64,27 @@ int Text::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 97.9% - registers of the data pointer and of the half size (r28/r30 in the original); the size register is reused for the
-// total (one saved register less), and tests the size with bne/b; same empty-name object as above
+// inferred: characters of a wide text of `size` bytes (name invented)
+inline unsigned long CharCount_unk(unsigned long size) {
+    return size / sizeof(wchar_t);
+}
+// inferred: CsvU::SetData with the byte order mark skipped by two conditional expressions, as in the constructors of
+// CsvU (in atn/Csv.h this form lowers GameChoiceWindow fn_803B35FC; name invented)
+inline void SetCsvText_unk(atn::CsvU& csv, const wchar_t* text, unsigned long length) {
+    csv.m04 = length != 0 ? text + 1 : text;
+    csv.m08 = length != 0 ? length - 1 : length;
+    csv.m0C = 0;
+}
+
+// The register of `size` is reused for the total
 void Text::fn_80505FC4(const wchar_t* data, unsigned long size) {
     if (data == 0 || size == 0) {
         return;
     }
     atn::CsvU csv;
-    unsigned long len = size / 2;
+    unsigned long len = CharCount_unk(size);
     size = 0;
-    csv.SetData(data, len);
+    SetCsvText_unk(csv, data, len);
     while (csv.fn_8005BBF8()) {
         const wchar_t* f = csv.fn_8005B9CC();
         if (f[0] == 0 || f[0] == L';' || f[0] == L'#') {
@@ -84,7 +95,7 @@ void Text::fn_80505FC4(const wchar_t* data, unsigned long size) {
     lbl_8087F868 = new ((MemoryTag)1, "", "", 0) wchar_t[size];
     unsigned long pos = 0;
     int i = 0;
-    csv.SetData(data, len);
+    SetCsvText_unk(csv, data, len);
     while (csv.fn_8005BBF8()) {
         const wchar_t* f = csv.fn_8005B9CC();
         if (f[0] == 0 || f[0] == L';' || f[0] == L'#') {

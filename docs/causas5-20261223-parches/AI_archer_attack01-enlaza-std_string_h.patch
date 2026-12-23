@@ -1,0 +1,66 @@
+diff --git a/config/SLSP01/game_units.json b/config/SLSP01/game_units.json
+index e9ef5ca..322fbe7 100644
+--- a/config/SLSP01/game_units.json
++++ b/config/SLSP01/game_units.json
+@@ -119,7 +119,7 @@
+    "AI::Script::AI_archer_guard01",
+    "AI::Script::AI_archer_attack01"
+   ],
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "game/AreaEffConfig.cpp",
+diff --git a/include/std/string.h b/include/std/string.h
+index 57b19b1..2f7061b 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -129,12 +129,18 @@ public:
+ 
+     basic_string() { mLong.mCap = 0; mLong.mSize = 0; mLong.mData = 0; }
+     // inferred: inlined at 0x80476220 (strlen, reserve, then the range replace)
++#ifdef STD_STRING_CTOR_OUT_UNK
++    // inferred: in MSL it is defined out of the class (its copy 0x8003E4A4 goes with the last functions of
++    // AI/AI_archer_attack01, the first user in the DOL); only that file asks for it, the others do not change
++    basic_string(const T* s);
++#else
+     basic_string(const T* s) {
+         __zero();
+         size_type n = Traits::length(s);
+         reserve(n);
+         do_replace(0, 0, s, s + n, random_access_iterator_tag());
+     }
++#endif
+     // inferred: inlined in atn/MaterialParser_unk (0x8007DA64): zeroed words, reserve, range replace
+     basic_string(const T* s, size_type n) {
+         __zero();
+@@ -511,6 +517,16 @@ basic_string<T, Tr, A> operator+(const basic_string<T, Tr, A>& lhs, const basic_
+ 
+ typedef basic_string<char> string;
+ 
++#ifdef STD_STRING_CTOR_OUT_UNK
++template <class T, class Traits, class Alloc>
++basic_string<T, Traits, Alloc>::basic_string(const T* s) {
++    __zero();
++    size_type n = Traits::length(s);
++    reserve(n);
++    do_replace(0, 0, s, s + n, random_access_iterator_tag());
++}
++#endif
++
+ } // namespace std
+ 
+ #endif
+diff --git a/src/AI/AI_archer_attack01.cpp b/src/AI/AI_archer_attack01.cpp
+index 9ddde25..a3edf3a 100644
+--- a/src/AI/AI_archer_attack01.cpp
++++ b/src/AI/AI_archer_attack01.cpp
+@@ -6,7 +6,7 @@ struct ScriptTreeFind_unk {
+     static Node* FindInsertPos_unk(void* tree, const Key* key, Node** parent, bool* insertLeft, bool* insertFirst);
+ };
+ 
+-#include "std/string.h"
++#define STD_STRING_CTOR_OUT_UNK // std/string.h: std::string(const char*) out of the class
+ #include "std/msl_size.h"
+ #include "db/BulletParam_unk.h"
+ #include "game/CharaTask.h"

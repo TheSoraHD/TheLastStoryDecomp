@@ -239,10 +239,17 @@ void D2A_Task::SetColor255_unk(const char* name, Color rgb) {
     SetParamC_unk(this, name, 3, 255.0f * rgb.b);
 }
 
-// NONMATCHING: 92.25% (logica comparada con audit/emu.py 2026-12-23) - the original computes &text into r6 and copies it to r4 (one extra mr)
+// inferred: converts `count` SJIS texts (one here: the original keeps the address of the string apart, as the
+// one-entry loops of the animated texts in D2A_Message; name invented)
+inline void GetTexts_unk(std::basic_string<wchar_t>* out, const char* sjis, int count) {
+    for (int i = 0; i < count; i++) {
+        GetText_unk(out[i], sjis);
+    }
+}
+
 void D2A_Task::SetText_unk(const char* name, const char* sjis) {
     std::basic_string<wchar_t> text;
-    GetText_unk(text, sjis);
+    GetTexts_unk(&text, sjis, 1);
     mData.m10.fn_801FEE08(fn_800DC6B4(name), text.data());
 }
 

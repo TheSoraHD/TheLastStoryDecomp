@@ -20,7 +20,12 @@
   "classes": [
    "atn::LH_Binary"
   ],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/LH_BinaryLoader_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/THPPlayer_unk.cpp",
@@ -521,7 +526,7 @@
  {
   "name": "atn/Util_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NumberFormat_unk.cpp",
@@ -593,7 +598,7 @@
    "atn::CsvU",
    "atn::CsvBase<wchar_t, 44, 13, 34>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaC58_unk.cpp",
@@ -601,7 +606,7 @@
    "CharaC58_unk",
    "CharaD74_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaFaceControl.cpp",
@@ -1121,7 +1126,7 @@
   "classes": [
    "atn::D2A_Task"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_TaskInstanceBase_64_8.cpp",
@@ -1466,7 +1471,7 @@
   "classes": [
    "Em001Necromancer"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em002_01BlackSkelton.cpp",
@@ -2064,7 +2069,7 @@
   "classes": [
    "GimmickStateCommand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/FragileObject.cpp",
@@ -2232,7 +2237,7 @@
   "classes": [
    "gmk::FlamingArrow"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Ocean.cpp",
@@ -2246,14 +2251,14 @@
   "classes": [
    "gmk::WaitObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/BulletPoint.cpp",
   "classes": [
    "gmk::BulletPoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Courtyard.cpp",
@@ -2501,7 +2506,7 @@
   "classes": [
    "LastCocoonQuadruped"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LibraryTask.cpp",
@@ -2748,7 +2753,7 @@
   "classes": [
    "MP::Text"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/MpRewardTable_unk.cpp",
@@ -2812,7 +2817,7 @@
   "classes": [
    "MP::D2ACommonDialog"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/CryptMP.cpp",
@@ -2922,7 +2927,7 @@
    "MP::SoftKeyboard",
    "atn::SoftKeyboardU"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PPDATAU.cpp",
@@ -3067,7 +3072,7 @@
   "classes": [
    "Event::ActionActorBehavior"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionActorPosition.cpp",
@@ -3305,7 +3310,7 @@
   "classes": [
    "atn::net::Manager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DwcAllocator_unk.cpp",
@@ -3600,7 +3605,7 @@
   "classes": [
    "Event::Channel"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Cut.cpp",
