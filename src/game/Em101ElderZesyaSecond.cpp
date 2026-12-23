@@ -107,8 +107,19 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* i
 
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
 
-// NONMATCHING: 99.4% (logica comparada con audit/emupath.py 2026-12-23) - the inlined std::vector push_back of the warp points (known open case: registers
-// of the growth path) and the store order of the z of the sphere centre
+// inferred: element of the reallocation buffer by index (name invented)
+static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
+
+// inferred: in this copy of push_back the address of the start of the buffer is computed before the index
+// (0x8025AA9C)
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+
 int Em101ElderZesyaSecond::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m14B0.fn_80473F50() == 0 &&
         m1518.IsLoading() == 0 && m153C.IsLoading() == 0 && m155C.IsLoading() == 0 &&
@@ -141,7 +152,10 @@ int Em101ElderZesyaSecond::vf0C() {
         mStatus.m18 |= 0x800000;
         mStatus.m18 |= 0xC000;
         mStatus.m18 |= 0x3000000;
-        m1580.mSphere = atn::ColliSphere::Sphere_unk(atn::Vector3(0.0f, -10000.0f, 0.0f), 20.0f);
+        atn::ColliSphere::Sphere_unk sphere;
+        sphere.mRadius = 20.0f;
+        sphere.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
+        m1580.mSphere = sphere;
         m1580.mFlags |= 3;
         m1580.m0C = this;
         m1580.m20 = 0x80;

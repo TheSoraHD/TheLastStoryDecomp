@@ -74,14 +74,21 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 96.7% - load order of the flag words and the vector sizes, and the registers of the
-// second std::string constructor (as in game/Em201ZanGurg.cpp)
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Vampire(parent, info), m162C(0) {
     mFlag22 = 1;
     mFlag21 = 1;
     mStatus.mParamB.m9C |= 0x10;
-    m14DC.clear();
-    m14E8.clear();
+    ClearList_unk(m14DC);
+    ClearList_unk(m14E8);
     std::string dir("database/chara/special/");
     std::string name("db_em305_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));

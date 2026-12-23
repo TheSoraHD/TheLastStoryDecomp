@@ -65,29 +65,42 @@ struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
 
-// NONMATCHING: 93.81% - saved registers (this/info/zero are r29/r30/r28 in the original and
-// r28/r29/r31 here) and the schedule of the flag stores before the strings (as Em305VampireMp ctor; 6 forms)
-// logica revisada 2026-12-23
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14F8(0), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m1510(0),
       m1514(0), m1524(0), m1528(0), m152C(0.0f), m1530(0), m1534(0), m1538(1.0f), m153C(0), m1540(0),
       m1544(0.0f, 0.0f, 0.0f), m1550(0.0f, 0.0f, 0.0f), m155C(0), m1560(0),
-      m15B8(450), m15C0(0), m15D4(1.0f), m15F0(0.0f), m15F4(0.0f), m15F8(0.0f), m15FC(0), m1600(0), m1604(1) {
+      m15B8(450), m15C0(0) {
     m15C4.m00 = 0.1f;
     m15C4.m04 = 0.1f;
     m15C4.m08 = 0.1f;
     m15C4.m0C = 1.0f;
+    m15D4 = 1.0f;
     m15D8[0] = 0.0f;
     m15D8[1] = 0.0f;
     m15D8[2] = 0.0f;
     m15E4[0] = 0;
     m15E4[1] = 0;
     m15E4[2] = 0;
+    m15F0 = 0.0f;
+    m15F4 = 0.0f;
+    m15F8 = 0.0f;
+    m15FC = 0;
+    m1600 = 0;
+    m1604 = 1;
     mFlag22 = 1;
     mFlag21 = 1;
     mStatus.mParamB.m9C |= 0x10;
-    m14DC.clear();
-    m14E8.clear();
+    ClearList_unk(m14DC);
+    ClearList_unk(m14E8);
     std::string dir("database/chara/special/");
     std::string name("db_em305_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
@@ -520,8 +533,19 @@ inline VampireDoor_unk* Em305Vampire::FindDoor_unk(int a, int b) {
     return 0;
 }
 
-// NONMATCHING: 98.82% - the original loads the next route point with lwzux (address kept for the copy) and
-// r3/r4 of the two vector copies (__VecCopy family); ~12 forms
+// inferred: route point by its number (1-based; name invented)
+static inline gs::MovePoint& PointAt_unk(GameScene* t, int i) { return t->m98[i - 1]; }
+// inferred: start and end of the jump through a door (name invented)
+static inline void SetJump_unk(Em305Vampire* p, const atn::Vector3& from, const atn::Vector3& to) {
+    p->m1544 = from;
+    p->m1550 = to;
+}
+
+// inferred: step of the route walker (name invented)
+static inline atn::Vector3 MoveOf_unk(const RouteWalker_unk& w) {
+    return w.m58;
+}
+
 // inferred: movement along the route; when the walker goes through a door of "door_route" it starts state 8
 void Em305Vampire::fn_802EA490() {
     float speed = 0.0f;
@@ -529,15 +553,14 @@ void Em305Vampire::fn_802EA490() {
     atn::Vector3 rot = mRot;
     if (m55C == 7) {
         mRoute.fn_80126214();
-        atn::Vector3 v = mRoute.m58;
+        atn::Vector3 v = MoveOf_unk(mRoute);
         if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 && mRoute.mDestPoint > 0 && mRoute.mPointA > 0) {
             GameScene* table = lbl_8087F430->m10D8;
-            int a = table->m98.mData[mRoute.mDestPoint - 1].mId;
-            gs::MovePoint* to = &table->m98.mData[mRoute.mPointA - 1];
-            int b = to->mId;
+            int a = PointAt_unk(table, mRoute.mDestPoint).mId;
+            int b = PointAt_unk(table, mRoute.mPointA).mId;
             VampireDoor_unk* door = FindDoor_unk(a, b);
             if (door != 0) {
-                atn::Vector3 dest = to->mPos;
+                atn::Vector3 dest = PointAt_unk(table, mRoute.mPointA).mPos;
                 m14F8 = 0;
                 m14FC = 0;
                 m590 = lbl_8087F048->fn_800F8548();
@@ -548,8 +571,7 @@ void Em305Vampire::fn_802EA490() {
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
-                m1544 = mPos;
-                m1550 = dest;
+                SetJump_unk(this, mPos, dest);
                 m155C = door;
                 return;
             }

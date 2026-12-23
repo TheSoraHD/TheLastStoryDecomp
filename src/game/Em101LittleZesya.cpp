@@ -279,20 +279,22 @@ inline int Em101LittleZesya::Nearest_unk(const atn::Vector3& pos) {
     return best;
 }
 
+// inferred: address of the destination of a warp (name invented)
+static inline atn::Vector3* DestOf_unk(ZesyaWarp_unk& w) { atn::Vector3* p = &w.m08; return p; }
 // inferred: route point next to `target` (at most 40 from it, dropped to the ground) and the rotation
-// looking at the target; name invented
-inline void Em101LittleZesya::WarpNear_unk(CharaTask* target, atn::Vector3* dest, float* rot) {
+// looking at the target; `p` is the address of `dest` (name invented)
+inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector3& dest, atn::Vector3* p, float* rot) {
     int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
-    *dest = lbl_8087F430->m10D8->m98.mData[point - 1].mPos;
-    *rot = (target->mPos - *dest).ToRotationZ_unk().y;
-    atn::Vector3 e = *dest - target->mPos;
+    dest = lbl_8087F430->m10D8->m98[point - 1].mPos;
+    *rot = (target->mPos - dest).ToRotationZ_unk().y;
+    atn::Vector3 e = dest - target->mPos;
     e.y = 0.0f;
     if (PSVECMag(&e) > 40.0f) {
-        *dest = target->mPos + e.GetNormalize() * 40.0f;
+        dest = target->mPos + e.GetNormalize() * 40.0f;
         atn::ColliResult_unk result;
-        atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;
-        if (lbl_8087EE98->fn_8004ED34(&result, dest, &to, 0x80000000, &mColli, 0) != 0) {
-            *dest = result.m10;
+        atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + dest;
+        if (lbl_8087EE98->fn_8004ED34(&result, p, &to, 0x80000000, &mColli, 0) != 0) {
+            dest = result.m10;
         }
     }
 }
@@ -800,8 +802,6 @@ void Em101LittleZesya::vf3C(HitMsg_unk* msg, int) {
     m14D0 += 30;
 }
 
-// NONMATCHING: 99.53% - r27/r29 of the elder and of the rotation temporary, and the .sdata2 label of 0.5f
-// (9 variants: helper shared with fn_8025E100, declaration orders, pointer to the destination, HpRate_unk)
 // inferred: on a hit: below half HP the elder is told to warp next to its own route point (warp action 2);
 // HP never drops below 20%
 void Em101LittleZesya::vf40(HitMsg_unk* msg) {
@@ -829,11 +829,11 @@ void Em101LittleZesya::vf40(HitMsg_unk* msg) {
         if (m15BC == 0) {
             ZesyaWarp_unk warp;
             warp.m00 = 2;
-            atn::Vector3* dest = &warp.m08;
+            atn::Vector3* dest = DestOf_unk(warp);
             CharaTask* elder = (CharaTask*)m1530;
             if (elder != 0) {
                 float rot;
-                WarpNear_unk(elder, dest, &rot);
+                WarpNear_unk(elder, warp.m08, dest, &rot);
             }
             warp.m04 = 20;
             m15BC = 1;
