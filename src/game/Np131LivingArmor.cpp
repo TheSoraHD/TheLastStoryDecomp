@@ -63,12 +63,28 @@ int Np131LivingArmor::vf0C() {
     return 0;
 }
 
+// inferred: this copy of the buffer's move keeps the size in bytes in a local (registers of the push_back of
+// PickArmorStand_unk); same code as the generic one of std/vector.h, where the local breaks other elements
+namespace std {
+template <>
+inline void __vec_split_unk<GimmickCommon*>::__push_front_unk(GimmickCommon** first, GimmickCommon** last) {
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(GimmickCommon*);
+    mStart -= n;
+    unsigned int bytes = n * sizeof(GimmickCommon*);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
+}
+
 // inferred: a random armor stand that is free (names invented)
 inline GimmickCommon* PickArmorStand_unk() {
     std::vector<GimmickCommon*> list;
     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
         if (g->mId == 0x1391 && g->m54 == 2) {
-            list.push_back(g);
+            std::vector<GimmickCommon*>& stands = list;
+            GimmickCommon* const& stand = g;
+            stands.push_back(stand);
         }
     }
     GimmickCommon* result;
@@ -85,8 +101,29 @@ inline float LerpF_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
 
-// NONMATCHING: 96.8% - std::vector::push_back loads the capacity before the size (open case in
-// std/vector.h) and the stack slots of the locals differ
+// inferred: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the
+// original); names invented
+static inline void SetForwardSpeed_unk(Np131LivingArmor* armor) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', armor->mRot.y);
+    PSMTXMultVec(m, &v, &v);
+    armor->m6B8 = v * 3.0f;
+}
+static inline void JumpOff_unk(Np131LivingArmor* armor) {
+    SetForwardSpeed_unk(armor);
+}
+// inferred: effect of the armor when it stands up again (name invented)
+static inline void PlayRise_unk(Np131LivingArmor* t) {
+    EffectColor_unk color;
+    color.r = 0.8f;
+    color.g = 0.8f;
+    color.b = 0.8f;
+    color.a = 0.5f;
+    fn_80232B7C(&t->m14B8, 0);
+    lbl_8087F3C0->fn_8023A680(&t->m14B8, -1, 5, &t->mMotion.mMtx, 0, 0, &color, 0, -1, 1, 1.0f);
+}
+
 void Np131LivingArmor::vf10() {
     m14A8 |= 0x04000000;
     mFlag26 = 1;
@@ -102,11 +139,7 @@ void Np131LivingArmor::vf10() {
         if (m55C != 6) {
             m58C = 0;
             if (mPos.y > 90.0f) {
-                atn::Vector3 v(0.0f, 0.0f, 1.0f);
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, &v, &v);
-                m6B8 = v * 3.0f;
+                JumpOff_unk(this);
             }
             fn_8016EB48(0, 0, 0);
             fn_8015495C(0, 1, 1, 1);
@@ -126,7 +159,7 @@ void Np131LivingArmor::vf10() {
             m540.y *= 0.99f;
             m540.z *= 0.99f;
             EffectColor_unk color;
-            color.r = color.g = color.b = LerpF_unk(sFadeColorFrom, sFadeColorTo, m14E8 / 60.0f);
+            color.b = color.g = color.r = LerpF_unk(sFadeColorFrom, sFadeColorTo, m14E8 / 60.0f);
             color.a = LerpF_unk(sFadeAlphaFrom, sFadeAlphaTo, m14E8 / 60.0f);
             lbl_8087F3C0->fn_8023A184(&m14B8, 0, &color);
             fn_80145334();
@@ -155,13 +188,7 @@ void Np131LivingArmor::vf10() {
             fn_8016E4C4(0);
             m14DC = stand;
             m58C = 6;
-            EffectColor_unk color;
-            color.r = 0.8f;
-            color.g = 0.8f;
-            color.b = 0.8f;
-            color.a = 0.5f;
-            fn_80232B7C(&m14B8, 0);
-            lbl_8087F3C0->fn_8023A680(&m14B8, -1, 5, &mMotion.mMtx, 0, 0, &color, 0, -1, 1, 1.0f);
+            PlayRise_unk(this);
             mPos.y += 4.0f;
             fn_80144710();
             mStatus.fn_8012D8B8();

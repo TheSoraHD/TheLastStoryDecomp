@@ -1,0 +1,30 @@
+diff --git a/src/game/CrowdManager.cpp b/src/game/CrowdManager.cpp
+index 6b27fbf0c..b3eb3681d 100644
+--- a/src/game/CrowdManager.cpp
++++ b/src/game/CrowdManager.cpp
+@@ -206,6 +206,7 @@ inline ColliManager_unk* GetWorld_unk() {
+ // walker declared first.
+ // inferred: spawns an NPC on a random free walker between mInner and mKill from the camera (anywhere inside
+ // mKill while m78 is set)
++static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) { return LengthSq_unk(a - b); }
+ void CrowdManager::fn_801EB188() {
+     CrowdWalkerList_unk walkers;
+     CrowdSimulation* sim = CrowdSimulation::sInstance;
+@@ -214,7 +215,7 @@ void CrowdManager::fn_801EB188() {
+         if (walker->mChara != 0) {
+             continue;
+         }
+-        float distSq = LengthSq_unk(walker->mPos - mCenter);
++        float distSq = DistSq1_unk(walker->mPos, mCenter);
+         float kill = mKill * mKill;
+         bool ok = distSq <= kill;
+         if (m78 == 0 && ok) {
+@@ -225,7 +226,7 @@ void CrowdManager::fn_801EB188() {
+             }
+         }
+         if (ok) {
+-            walkers.push_back(walker);
++            CrowdWalkerList_unk& list = walkers; list.push_back(walker);
+         }
+     }
+     if (walkers.size() != 0) {
