@@ -1692,9 +1692,37 @@ void BattleCharaTask::fn_800E7BB0() {
     }
 }
 
-// NONMATCHING: 97.4% - stack layout: the original frame is 0x10 bigger (0x14 bytes between the direction and the
-// position of the loop, 8 more above the homing parameters) and keeps the addresses of the loop vectors in
-// r24-r26; the code otherwise matches (state checks with result flags, homing declared outside the loop)
+// inferred: rotation around y by value (name invented)
+static inline atn::Matrix3x4 RotY_unk(float rad) {
+    atn::Matrix3x4 m;
+    PSMTXRotRad(m.m, 'y', rad);
+    return m;
+}
+// inferred: as CanActB_unk, with the flags in a local read after the three results (name invented)
+static inline bool CanBeTarget_unk(CharaTask* c) {
+    bool active;
+    bool free;
+    bool r;
+    unsigned int flags;
+    r = false;
+    free = false;
+    active = false;
+    flags = c->mFlags;
+    if ((flags & 4) != 4 && (flags & 1) != 1) {
+        active = true;
+    }
+    if (active && (c->mStatus.m0C & 0x20) != 0x20) {
+        free = true;
+    }
+    if (free && !IsGrappledB_unk(c)) {
+        r = true;
+    }
+    return r;
+}
+
+// NONMATCHING: 99.5% (est 0, raw 65) - stack slots of the direction, the color and the position of the loop, and the
+// registers r18-r25: the original numbers the matrix, the battle manager and the vectors as temporaries of an inline
+// (docs/causas5-20261223-qZ.md)
 // inferred: combined attack: the button starts it on this character and, when it is ready (mFlag28 of the
 // partner), fires the bullets of the explosion skill (level from fn_8012F3D8) at up to 7 enemies around
 void BattleCharaTask::fn_800E7F04() {
@@ -1727,7 +1755,7 @@ void BattleCharaTask::fn_800E7F04() {
                     FixedArray_unk<CharaTask*, 32> targets;
                     HomingParam_unk homing;
                     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-                        if (CanActB_unk(e) && (e->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(e, 1) &&
+                        if (CanBeTarget_unk(e) && (e->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(e, 1) &&
                             (e->mStatus.m0C & 0x800) == 0x800) {
                             targets.PushBack_unk(e);
                         }
@@ -1738,20 +1766,19 @@ void BattleCharaTask::fn_800E7F04() {
                     }
                     int id = lbl_8087F048->fn_800F8548();
                     for (int i = 0; i < count; i++) {
-                        atn::Matrix3x4 rot;
-                        PSMTXRotRad(rot.m, 'y', i * (6.2831855f / count));
+                        const atn::Matrix3x4& rot = RotY_unk(i * (6.2831855f / count));
                         atn::Vector3 pos;
-                        pos = FrontDir_unk(mRot);
+                        atn::VecAssign_unk(pos, FrontDir_unk(mRot));
                         PSMTXMultVec(rot.m, &pos, &pos);
                         pos.y += 0.4f;
-                        if (targets.mSize != 0) {
+                        if (targets.size() != 0) {
                             homing.mAccel = 0.0f;
                             homing.m08 = -1.0f;
                             homing.mMaxSpeed = 10.0f;
                             homing.mTime = 300.0f;
                             homing.mNode = 0;
                             homing.mTurn = 1.2566371f;
-                            homing.mTarget = targets[i % targets.mSize];
+                            homing.mTarget = targets[i % targets.size()];
                             homing.mDelay = 0.0f;
                             homing.mCount = id;
                             BattleTask* mgr = lbl_8087F048;

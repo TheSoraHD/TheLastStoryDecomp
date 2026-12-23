@@ -285,9 +285,9 @@ void SkillEffect::fn_80599C6C() {
     }
 }
 
-int SkillEffect::fn_80599C90(CharaTask* chara) {
-    CharaTask* owner = m08;
-    int kind = GetHit_unk()->m64;
+// inferred: test of the target kind of the skill (0 its owner, 1-2 its side, 3-4 the other side), shared by fn_80599C90
+// and fn_80599D60, which read the owner and the kind in different orders (name invented)
+static inline int IsTargetKind_unk(CharaTask* chara, CharaTask* owner, int kind) {
     if (kind == 0) {
         if (chara != owner) {
             return 0;
@@ -302,17 +302,23 @@ int SkillEffect::fn_80599C90(CharaTask* chara) {
         }
     }
     return 1;
-
 }
 
-// NONMATCHING: 99.96% - the kind range test subtracts 3 before the clrlwi (we add 0xFD; tried int and
-// signed char kinds, the unsigned char difference and a switch); the hit chosen in place (patch enlazar2 qY)
+int SkillEffect::fn_80599C90(CharaTask* chara) {
+    CharaTask* owner = m08;
+    int kind = GetHit_unk()->m64;
+    return IsTargetKind_unk(chara, owner, kind);
+}
+
 int SkillEffect::fn_80599D60(CharaTask* chara, int check) {
     if (m00 != 1) {
         return 0;
     }
-    if (check && !fn_80599C90(chara)) {
-        return 0;
+    if (check) {
+        int kind = GetHit_unk()->m64;
+        if (!IsTargetKind_unk(chara, m08, kind)) {
+            return 0;
+        }
     }
     CharaTask* owner = m08;
     HitInfo_unk* hit = m04;
@@ -327,7 +333,7 @@ int SkillEffect::fn_80599D60(CharaTask* chara, int check) {
             return 0;
         }
     }
-    if ((hit->m02 >= 3 && hit->m02 <= 5) || (char)hit->m02 == 0) {
+    if ((unsigned char)(hit->m02 - 3) <= 2 || (char)hit->m02 == 0) {
         atn::Vector3 d = chara->mPos - m10;
         float r = m5C * m28;
         if (PSVECSquareMag(&d) <= r * r) {
