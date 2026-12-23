@@ -3128,7 +3128,7 @@
   "classes": [
    "chr::CharaEquip_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/QuadrupedTask.cpp",

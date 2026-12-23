@@ -164,7 +164,8 @@ public:
         }
         return &m16DC;
     }
-    // inferred: the anime, taken from the popups of the same source and owner
+    // inferred: the anime, taken from the popups of the same source and owner (no longer called: fn_8054D794 uses the
+    // two inlines of PopupTask.cpp; kept because the @N labels of the units that include this header count it)
     PopupAnime_unk* TakeAnime_unk(PopupAnime_unk* anime, CharaTask* src, CharaTask* owner) {
         PopupAnime_unk* result;
         if (anime->mTask == 0) {

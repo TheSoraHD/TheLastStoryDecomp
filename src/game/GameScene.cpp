@@ -86,6 +86,15 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); /
 #include "game/GameConfig_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Segment_unk.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+// inferred: elements with a constructor of their own (std/vector_object_unk.h; weak copy 0x803C95EC)
+template <>
+inline void vector<gs::HideLink_unk>::__push_unk(size_type n, const gs::HideLink_unk& x) {
+    __vec_object_unk<gs::HideLink_unk>::__push_unk(*this, x);
+}
+} // namespace std
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
@@ -613,8 +622,6 @@ struct NearPoint_unk {
     atn::Vector3 mPos;
 };
 
-// NONMATCHING: 99.56% - stack slots of the offset to the point and of the ray end (swapped) and f30/f31 of
-// the radius
 static inline int IsHit_unk(const atn::Vector3& from, const atn::Vector3& to, int mask) {
     return lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0);
 }
@@ -644,16 +651,11 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
             near[worst].mPos = p.mPos;
             worst = 0;
             float w = near[0].mDist;
-            if (near[1].mDist > w) {
-                w = near[1].mDist;
-                worst = 1;
-            }
-            if (near[2].mDist > w) {
-                w = near[2].mDist;
-                worst = 2;
-            }
-            if (near[3].mDist > w) {
-                worst = 3;
+            for (int k = 1; k < 4; k++) {
+                if (near[k].mDist > w) {
+                    w = near[k].mDist;
+                    worst = k;
+                }
             }
         }
     }
@@ -1941,7 +1943,29 @@ U16Table_unk::U16Table_unk() {
 }
 
 
+typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;
+
+// inferred: a group is shown at this time of the day (IsShown_unk with the condition and the scene in locals:
+// register order of fn_803CA0F4; name invented)
+static inline bool IsGroupShown_unk(const NpcGroup_unk& g) {
+    int when;
+    GameTask* game;
+    when = g.m9C;
+    if (when != 0 && (game = lbl_8087F430) != 0) {
+        if (game->m5694 == 0) {
+            return when & 1;
+        }
+        return (when >> 1) & 1;
+    }
+    return true;
+}
+// inferred: element of the list of groups being filled (name invented)
+static inline gs::SceneGroup_unk& GroupAt_unk(atn::SimpleArray<gs::SceneGroup_unk>& list, int i) {
+    return list.mData[(unsigned int)i];
+}
+
 void GameScene::fn_803CA0F4() {
+    int k = 0;
     int n = 0;
     for (unsigned int i = 0; i < m170.size(); i++) {
         if (IsShown_unk(m170[i].m9C)) {
@@ -1949,13 +1973,14 @@ void GameScene::fn_803CA0F4() {
         }
     }
     m148.Resize_unk(n, 3);
-    int k = 0;
+    NpcGroup_unk* group;
     for (unsigned int i = 0; i < m170.size(); i++) {
-        gs::CharaGroup<gs::NpcSetPoint>& g = m170[i];
-        if (!IsShown_unk(g.m9C)) {
+        group = &m170.mData[i];
+        NpcGroup_unk& g = *group;
+        if (!IsGroupShown_unk(g)) {
             continue;
         }
-        gs::SceneGroup_unk& e = m148.mData[k];
+        gs::SceneGroup_unk& e = GroupAt_unk(m148, k);
         e.mType = 3;
         e.mId = g.mId;
         memset(e.mCharas, 0, sizeof(e.mCharas));
@@ -1986,6 +2011,7 @@ void GameScene::fn_803CA0F4() {
         m148.mData[0].mCharas[0] = leader;
         m148.mData[0].mLeader = leader;
     }
+    k = 0;
     n = 0;
     for (unsigned int i = 0; i < m178.size(); i++) {
         if (IsShown_unk(m178[i].m9C)) {
@@ -1993,21 +2019,22 @@ void GameScene::fn_803CA0F4() {
         }
     }
     m150.Resize_unk(n, 3);
-    k = 0;
     for (unsigned int i = 0; i < m178.size(); i++) {
-        gs::CharaGroup<gs::NpcSetPoint>& g = m178[i];
-        if (!IsShown_unk(g.m9C)) {
+        group = &m178.mData[i];
+        NpcGroup_unk& g = *group;
+        if (!IsGroupShown_unk(g)) {
             continue;
         }
-        gs::SceneGroup_unk& e = m150.mData[k];
+        gs::SceneGroup_unk& e = GroupAt_unk(m150, k);
         e.mType = 2;
         e.mId = g.mId;
         memset(e.mCharas, 0, sizeof(e.mCharas));
         for (unsigned int j = 0; g.mPoints[j] != 0; j++) {
             e.mCharas[j] = EnemyManager::sInstance->Find_unk(g.mPoints[j]->mId);
         }
-        if (g.m94 != 0) {
-            e.mLeader = EnemyManager::sInstance->Find_unk(g.m94->mId);
+        gs::NpcSetPoint* leader = g.m94;
+        if (leader != 0) {
+            e.mLeader = EnemyManager::sInstance->Find_unk(leader->mId);
         } else {
             e.mLeader = 0;
         }
@@ -2093,7 +2120,7 @@ void GameScene::fn_803CA604() {
         gimmick->m78 = rot;
         gimmick->m90 = atn::Vector3(1.0f, 1.0f, 1.0f);
         gimmick->vf68(0, box.m34);
-        m188.mData[n++] = gimmick;
+        m188.mData[n++] = (gmk::TreasureBox*)gimmick;
         atn::Vector3 size(4.5f, 6.0f, 8.0f);
         atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
         Mtx m2;
@@ -2151,14 +2178,18 @@ void GameScene::fn_803CAABC() {
     }
 }
 
-void GameScene::fn_803CAED0(GameSceneRoute_unk* out, gs::HideLink_unk* link) {
+// inferred: side of a route direction (the cross product with up as a temporary; name invented)
+static inline atn::Vector3 RouteSide_unk(const atn::Vector3& dir) {
+    atn::Vector3 side;
+    atn::Vector3 up(0.0f, 1.0f, 0.0f);
+    PSVECCrossProduct(&dir, &up, &side);
+    return side;
+}
+void GameScene::fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* link) {
     gs::HidePoint& a = mAC[link->mFrom];
     gs::HidePoint& b = mAC[link->mTo];
     out->mDir = (b.mPos - a.mPos).GetNormalize();
-    atn::Vector3 side;
-    atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&out->mDir, &up, &side);
-    out->mSide = side;
+    out->mSide = RouteSide_unk(out->mDir);
     out->mFrom = a.mPos;
     out->mTo = b.mPos;
     int type = a.m14;
@@ -2343,11 +2374,15 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
+// inferred: a x b
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
 // inferred: starts the interaction (ledge, ladder, climb...) of the connection that `chara` touches moving in
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started
-// NONMATCHING: 99.5% (logica comparada con audit/emupath.py 2026-12-23) - same instructions; stack slots of the temporaries and the order of the registers of the
-// saved pointers
 int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
     CharaTask::Sphere_unk body = chara->fn_80176548(*pos);
     atn::ColliResult_unk result;
@@ -2375,8 +2410,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         } else if (a.m14 == 6) {
             continue;
         }
-        atn::Vector3 d = a.mPos - body.mCenter;
-        if (PSVECSquareMag(&d) > 10000.0f) {
+        if ((a.mPos - body.mCenter).LengthSq_unk() > 10000.0f) {
             continue;
         }
         atn::Vector3 link = b.mPos - a.mPos;
@@ -2387,20 +2421,14 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         case 1:
         case 9:
         case 11: {
-            atn::Vector3 up(0.0f, 1.0f, 0.0f);
-            atn::Vector3 side;
-            PSVECCrossProduct(&link, &up, &side);
-            normal = side;
+            normal = Cross_unk(link, atn::Vector3(0.0f, 1.0f, 0.0f));
             if (PSVECDotProduct(&dir, &normal) < 0.7f) {
                 continue;
             }
             break;
         }
         case 6: {
-            atn::Vector3 up(0.0f, 1.0f, 0.0f);
-            atn::Vector3 side;
-            PSVECCrossProduct(&link, &up, &side);
-            normal = side;
+            normal = Cross_unk(link, atn::Vector3(0.0f, 1.0f, 0.0f));
             if (PSVECDotProduct(&dir, &normal) < 0.6f) {
                 continue;
             }
@@ -2434,17 +2462,20 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             }
             break;
         }
-        atn::ColliCapsuleShape_unk seg;
+        Segment_unk seg;
         seg.mStart = a.mPos;
         seg.mEnd = b.mPos;
-        float height = chara->m5A4.y + body.mRadius;
+        float radius = body.mRadius;
+        float height = chara->m5A4.y + radius;
         seg.mStart.y += height;
         seg.mEnd.y += height;
-        atn::ColliSphereShape_unk sphere(body.mCenter, body.mRadius);
+        atn::ColliSphereShape_unk sphere;
+        sphere.SetCenter_unk(body.mCenter);
+        sphere.mRadius = radius;
         if (a.m14 == 10) {
-            sphere.mRadius = body.mRadius + 2.0f;
+            sphere.mRadius += 2.0f;
         }
-        if (fn_8005361C(&result, &seg, &sphere) == 0) {
+        if (fn_8005361C(&result, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) == 0) {
             continue;
         }
         atn::Vector3 rot = normal.ToRotation_unk();
@@ -2474,10 +2505,8 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         case 7:
         case 8:
         case 10: {
-            atn::Vector3 da = a.mPos - chara->mPos;
-            float distA = PSVECSquareMag(&da);
-            atn::Vector3 db = b.mPos - chara->mPos;
-            float distB = PSVECSquareMag(&db);
+            float distA = (a.mPos - chara->mPos).LengthSq_unk();
+            float distB = (b.mPos - chara->mPos).LengthSq_unk();
             int found = 0;
             atn::Vector3 from;
             atn::Vector3 to;
@@ -2500,9 +2529,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
                     MapTask* map = m64;
                     // inferred: one ladder of the map 2-4-1 starts from fixed points
                     if (map != 0 && map->mType == 2 && map->mId == 4 && map->mSubId == 1) {
-                        atn::Vector3 p(1260.05f, 0.04f, 205.73f);
-                        atn::Vector3 e = from - p;
-                        if (PSVECSquareMag(&e) < 1.0f) {
+                        if ((from - atn::Vector3(1260.05f, 0.04f, 205.73f)).LengthSq_unk() < 1.0f) {
                             from.x = 1259.11f;
                             from.y = 0.1f;
                             from.z = 204.26f;
@@ -2526,10 +2553,8 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
             break;
         }
         case 12: {
-            atn::Vector3 da = a.mPos - chara->mPos;
-            float distA = PSVECSquareMag(&da);
-            atn::Vector3 db = b.mPos - chara->mPos;
-            float distB = PSVECSquareMag(&db);
+            float distA = (a.mPos - chara->mPos).LengthSq_unk();
+            float distB = (b.mPos - chara->mPos).LengthSq_unk();
             if (PSVECDotProduct(&dir, &normal) > 0.0f && distA < distB && a.m14 == 12) {
                 chara->fn_801638A0(a.mPos, b.mPos);
             }
@@ -2545,12 +2570,6 @@ int GameScene::fn_803CC198(const atn::Vector3* pos, const atn::Vector3* dir, Cha
     return fn_803CC1A4(pos, chara->m620, 0.5f, dir);
 }
 
-// inferred: a x b
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 int GameScene::fn_803CC1A4(const atn::Vector3* pos, float radius, float cosMin, const atn::Vector3* dir) {
     for (unsigned int i = 0; i < mB4.size(); i++) {
@@ -2875,3 +2894,11 @@ namespace std {
 template locale::id num_put<char>::id;
 template locale::id numpunct<char>::id;
 } // namespace std
+
+#include "std/string_members.h"
+
+// inferred: instantiated here: "basic_string::reserve length_error" and the two literals of do_replace end the string
+// pool of the original (0x807500DC + 0x3E0; the linker drops the copies)
+template void std::string::reserve(std::string::size_type);
+template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,
+                                              const char* j2, std::random_access_iterator_tag tag);

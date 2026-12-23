@@ -24,6 +24,10 @@ class CharaTask;
 
 struct GameMessage; // game/GameMessageList.h
 
+namespace gmk {
+class TreasureBox;
+}
+
 namespace gs {
 
 // inferred: index of the element with the given id (function template: its weak copies come out in
@@ -102,20 +106,18 @@ struct HidePoint : public PointBase_unk {
     int m3C;
 };
 
-// inferred: link between two hide points (0x18 bytes)
-struct HideLink_unk {
-    HideLink_unk() {}
-    int mFrom;
-    int mTo;
-    int m08;
-    atn::Vector3 mMid; // inferred: middle of the two points
-};
-
 // inferred: (0xC bytes)
 struct HideLink2_unk {
     int mFrom;
     int mTo;
     int m08;
+};
+
+// inferred: link between two hide points (0x18 bytes). The indices are a struct of their own: its copy goes word
+// pair by word pair in the reallocation of std::vector<HideLink_unk>::push_back (0x803C95EC)
+struct HideLink_unk : public HideLink2_unk {
+    HideLink_unk() {}
+    atn::Vector3 mMid; // inferred: middle of the two points
 };
 
 // inferred: "InteractionPoint" (0x30 bytes)
@@ -362,7 +364,7 @@ public:
     void fn_803CA530();
     void fn_803CA604();
     void fn_803CAABC();
-    void fn_803CAED0(GameSceneRoute_unk* out, gs::HideLink_unk* link); // inferred: route along a hide link
+    void fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* link); // inferred: route along a hide link
     int fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point); // inferred: nearest hide link ahead
     int fn_803CB474(GameSceneRoute_unk* out, CharaTask* chara, int point, int exclude); // inferred: next hide link
     int fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara); // inferred: link from the held point
@@ -440,7 +442,8 @@ public:
     atn::SimpleArray<gs::CharaGroup<gs::NpcSetPoint> > m170; // "FriendGroup"
     atn::SimpleArray<gs::CharaGroup<gs::NpcSetPoint> > m178; // "EnemyGroup"
     atn::SimpleArray<int> m180;            // "EventIdList"
-    atn::SimpleArray<GimmickCommon*> m188; // inferred: treasure boxes of the event boxes
+    atn::SimpleArray<gmk::TreasureBox*> m188; // inferred: treasure boxes of the event boxes (an instance of its own: the
+                                              // strings of Resize_unk at 0x8087DDA8 are not merged with those of GimmickCommon*)
     atn::FixedArray_unk<GameScenePair_unk, 0x100> m190; // inferred: pairs queued by fn_803CCC84
     ResRef_unk m994;                       // inferred: levels/%s.pk
     ResRef_unk m998[6];                    // inferred: levels/%s_tmp%d.pk (the last one: town_sp)
