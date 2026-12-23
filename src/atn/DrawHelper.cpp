@@ -131,7 +131,6 @@ public:
     int m10;
     int mCount; // 0x14
     unsigned char m18;
-    int m1C;
 };
 
 class DrawHelper::ComDrawTexture : public DrawHelper::DrawCommand {
@@ -144,7 +143,6 @@ public:
     GXTexObj* mTex;             // 0x0C
     unsigned char m10;
     unsigned char m11;
-    int m14;
 };
 
 class DrawHelper::ComDrawTextureAdd : public DrawHelper::DrawCommand {
@@ -158,7 +156,6 @@ public:
     unsigned char m10;
     unsigned char m11;
     int m14;
-    int m18;
 };
 
 class DrawHelper::ComDrawFont : public DrawHelper::DrawCommand {
@@ -182,7 +179,6 @@ public:
     int m60;
     Vector2_unk m64;
     unsigned int m6C;
-    float m70;
 };
 
 class DrawHelper::ComDrawFontSideFade : public DrawHelper::ComDrawFont {
@@ -190,9 +186,9 @@ public:
     virtual ~ComDrawFontSideFade() {}
     virtual void vf10(RenderManager* view);
 
+    float m70;
     float m74;
     float m78;
-    int m7C;
 };
 
 class DrawHelper::ComDrawColliObject : public DrawHelper::DrawCommand {
@@ -205,7 +201,6 @@ public:
     int m0C;
     int m10;
     ColliObject* mColli; // 0x14
-    int m18;
 };
 
 class DrawHelper::ComDrawColliTree : public DrawHelper::DrawCommand {
@@ -218,7 +213,6 @@ public:
     int m0C;
     int m10;
     ColliTree* mColli; // 0x14
-    int m18;
 };
 
 class DrawHelper::ComDrawWindow : public DrawHelper::DrawCommand {
@@ -232,7 +226,6 @@ public:
     Texture_unk* mTex1;              // 0x2C: texture of the edges
     unsigned char m30;               // inferred: depth write
     int m34;                         // inferred: blend type
-    int m38;
 };
 
 class DrawHelper::ComDrawD3TextureMask : public DrawHelper::DrawCommand {
@@ -248,7 +241,6 @@ public:
     int m18;
     int m1C;
     int m20;
-    int m24;
 };
 
 class DrawHelper::ComDrawTextureMono : public DrawHelper::ComDrawTexture {
@@ -271,21 +263,13 @@ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
 }
 
 // inferred: texture ready to be used (same test as gmk/AutomaticDoor and game/GimmickCommon)
-inline bool DrawTexReady_unk(Texture_unk* tex) {
-    bool ready = false;
-    if (tex->mImage != 0 ||
-        (((atn::Texture*)tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex->m20)->fn_80473EFC() == 3)) {
-        ready = true;
-    }
-    return ready;
+inline int DrawTexReady_unk(Texture_unk* tex) {
+    return tex->mImage != 0 ||
+           (((atn::Texture*)tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex->m20)->fn_80473EFC() == 3);
 }
 
 inline bool DrawTexValid_unk(Texture_unk* tex) {
-    bool valid = false;
-    if (tex != 0 && DrawTexReady_unk(tex)) {
-        valid = true;
-    }
-    return valid;
+    return tex != 0 && DrawTexReady_unk(tex);
 }
 
 void DrawHelper::fn_8005DED8(int bufSize, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& fontName) {
@@ -405,7 +389,6 @@ void DrawHelper::fn_8005E7F4(unsigned int color, void* texture0, void* texture1,
     fn_8005E838(color, texture0, texture1, x, y, z, w, h, u0, v0, u1, v1, 0.0f, 0.0f, 1.0f, 1.0f, 0);
 }
 
-// NONMATCHING: 98.9% - register allocation of the texture checks (r23/r24 swapped from the vertex array on)
 void DrawHelper::fn_8005E838(unsigned int color, void* texture0, void* texture1, float x, float y, float z,
                              float w, float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2,
                              float s3, int mode) {
@@ -524,7 +507,13 @@ void DrawHelper::fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, 
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-// NONMATCHING: 99.1% - register allocation of the texture checks
+// inferred: a corner of a rotated quad: turned around its centre, moved back and passed through the view
+static inline void DrawTurn_unk(const Mtx rot, const Matrix3x4& view, const Vector3& center, Vector3* p) {
+    PSMTXMultVec(rot, p, p);
+    *p += center;
+    PSMTXMultVec(view.m, p, p);
+}
+
 void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
                              float s2, float s3, int mode) {
     ComDrawTextureMask* cmd = m04.New_unk<ComDrawTextureMask>();
@@ -547,15 +536,9 @@ void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1,
         pos[i].z = 0.0f;
         pos[i] += Vector3(x, y, 0.0f);
         pos[i] = pos[i] - center;
-        Vector3* p = &pos[i];
-        PSMTXMultVec(rotMtx, p, p);
-        *p += center;
-        PSMTXMultVec(mA4.m, p, p);
-        DrawUV2_unk uv((i == 0 || i == 3) ? u0 : u1, (i / 2) ? v0 : v1, (i == 0 || i == 3) ? s0 : s2,
-                       (i / 2) ? s1 : s3);
-        v[i].mPos = *p;
-        v[i].mColor = color;
-        v[i].mUV = uv;
+        DrawTurn_unk(rotMtx, mA4, center, &pos[i]);
+        v[i].Set_unk(pos[i], color, DrawUV2_unk((i == 0 || i == 3) ? u0 : u1, (i / 2) ? v0 : v1, (i == 0 || i == 3) ? s0 : s2,
+                       (i / 2) ? s1 : s3));
     }
     int blend = 1;
     if (mA0 == 6 || mA0 == 8 || mA0 == 0xD) {
@@ -574,7 +557,6 @@ void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1,
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-// NONMATCHING: 99.1% - register allocation of the texture check
 void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1) {
     ComDrawTextureMono* cmd = m04.New_unk<ComDrawTextureMono>();
     if (cmd == 0) {
@@ -616,7 +598,6 @@ void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-// NONMATCHING: 98.9% - register allocation of the texture checks
 void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0,
                              float u1, float v1, float s0, float s1, float s2, float s3) {
     ComDrawTextureMaskMono* cmd = m04.New_unk<ComDrawTextureMaskMono>();
@@ -660,7 +641,6 @@ void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1,
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-// NONMATCHING: 99.81% - the ready flag of the texture check (li here, mr of the valid flag in the original)
 void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1) {
     ComDrawTextureMono* cmd = m04.New_unk<ComDrawTextureMono>();
     if (cmd == 0) {
@@ -704,7 +684,6 @@ void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-// NONMATCHING: 98.8% - register allocation of the texture checks
 void DrawHelper::fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
                              float s2, float s3) {
     ComDrawTextureMaskMono* cmd = m04.New_unk<ComDrawTextureMaskMono>();
@@ -727,15 +706,9 @@ void DrawHelper::fn_800607C0(unsigned int color, void* texture0, void* texture1,
         pos[i].z = 0.0f;
         pos[i] += Vector3(x, y, 0.0f);
         pos[i] = pos[i] - center;
-        Vector3* p = &pos[i];
-        PSMTXMultVec(rotMtx, p, p);
-        *p += center;
-        PSMTXMultVec(mA4.m, p, p);
-        DrawUV2_unk uv((i == 0 || i == 3) ? u0 : u1, (i / 2) ? v0 : v1, (i == 0 || i == 3) ? s0 : s2,
-                       (i / 2) ? s1 : s3);
-        v[i].mPos = *p;
-        v[i].mColor = color;
-        v[i].mUV = uv;
+        DrawTurn_unk(rotMtx, mA4, center, &pos[i]);
+        v[i].Set_unk(pos[i], color, DrawUV2_unk((i == 0 || i == 3) ? u0 : u1, (i / 2) ? v0 : v1, (i == 0 || i == 3) ? s0 : s2,
+                       (i / 2) ? s1 : s3));
     }
     int blend = 1;
     if (mA0 == 6 || mA0 == 8 || mA0 == 0xD) {
