@@ -2203,10 +2203,13 @@ static inline float ViewYaw_unk(const GameCamera* camera) {
     return camera->m8A0;
 }
 
+// inferred: a += v * k (order of the operands of the fmadds; name invented)
+static inline void AddScaled_unk(float& a, float v, float k) {
+    a += v * k;
+}
 // inferred: bird view camera: turns m8A0 towards the leader's yaw while m7F4 is set, turns with the right stick of
 // the classic controller (speed mA14), follows the character over the floor (m8A4, swept on maps with a
 // ceiling) and runs the tactical view camera (fn_80387910)
-// NONMATCHING: 99.9% (logica revisada 2026-12-23) - operands of one fmadds (-speed * k + mA14: f4 * f3 in the original)
 void GameCamera::fn_80387DE4(const CharaTask* chara) {
     atn::Vector3 top = RaisedBy_unk(m8A4, lbl_8087F0A8->m08C);
     AddViewHeight_unk(&top);
@@ -2225,7 +2228,7 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
         if (ax > 0.2f) {
             float speed = x > 0.0f ? 1.0f : -1.0f;
             speed *= (ax - 0.2f) / 0.8f;
-            mA14 = -speed * 0.017453292f + mA14;
+            AddScaled_unk(mA14, -speed, 0.017453292f);
             mA14 = GAMECAMERA_MAX_UNK(-0.08726646f, GAMECAMERA_MIN_UNK(0.08726646f, mA14));
             mA14 *= atn::Abs_unk(speed);
         } else {
@@ -3289,10 +3292,7 @@ void GameCamera::fn_8038DF5C(const CharaTask* chara) {
 
 // inferred: pulls the eye in front of the walls between the character and the eye: the hit point is pushed off the
 // wall and swept as a sphere; while it keeps hitting (m89C, up to 8 frames) the eye is blended to it
-// NONMATCHING: 98.96% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - the load of param->m10 goes after the store of the first two components of `to` (in the
-// original, between the z and the x/y stores); tried h before `to`, const&, by accessor, `to` const, the reference
-// overload of fn_8004ED34 (the hit point by a reference gives r27/r28)
-void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
+void GameCamera::fn_8038E23C(const CharaTask* chara, const GameCameraParam_unk* param, atn::Vector3* pos,
                              atn::Vector3* target) {
     if (param->m38 == 0) {
         return;
