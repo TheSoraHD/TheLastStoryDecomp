@@ -1,0 +1,35 @@
+diff --git a/src/chr/ControlCharge.cpp b/src/chr/ControlCharge.cpp
+index d5cf66e7a..eb42e445a 100644
+--- a/src/chr/ControlCharge.cpp
++++ b/src/chr/ControlCharge.cpp
+@@ -743,6 +743,11 @@ inline void QuarkHit_unk(ControlQuarkSeirenAttack* self) {
+ }
+ // inferred: warps to the target point after frame 61 and attacks there
+ int ControlQuarkSeirenAttack::vf0C() {
++    HitInfo_unk* h;
++    HitInfo_unk*& hit = h;
++    CharaTask* u;
++    CharaTask*& user = u;
++    BattleTask* fx;
+     int done = 0;
+     Motion_unk* motion = &mChara->mMotion;
+     float dt = lbl_8087EFA8->m3A4;
+@@ -756,7 +761,17 @@ int ControlQuarkSeirenAttack::vf0C() {
+         m28 = 1;
+         mChara->mPos = m08;
+         mChara->fn_8016DA4C();
+-        QuarkHit_unk(this);
++        user = mChara;
++        hit = user->m638;
++        atn::Vector3 at = mChara->mPos + FrontDir_unk(user->mRot) * 10.0f;
++        fx = lbl_8087F048;
++        fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &at, &user->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
++        if ((hit->mAC & 0x40000) == 0x40000) {
++            mChara->mStatus.m228 = 0.0f;
++            if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mChara, hit) != 0) {
++                lbl_8087EE68->fn_80018608(mChara, hit);
++            }
++        }
+     }
+     float frame = motion->mTracks[0].m08;
+     if (frame >= motion->fn_80097D7C(0)) {

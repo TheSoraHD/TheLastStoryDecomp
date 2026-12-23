@@ -44,18 +44,19 @@ static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     return r;
 }
 
+// inferred: the same with the vector first (the arguments are evaluated from right to left)
+static inline atn::Vector3 RotYm_unk(const atn::Vector3& v, Mtx m) {
+    atn::Vector3 r(v);
+    PSMTXMultVec(m, &r, &r);
+    return r;
+}
 // inferred: front direction for a rotation around y (name invented; as in game/ChaserNpc.cpp)
-static inline atn::Vector3 Front_unk(float ry) {
+static inline atn::Vector3 Front_unk(const float& ry) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', ry);
     PSMTXMultVec(m, &v, &v);
     return v;
-}
-
-// inferred: frames of slow fall before the character is considered landed (name invented)
-inline int SlowLimit_unk() {
-    return lbl_8087F610 != 0 ? 25 : 45;
 }
 
 namespace chr {
@@ -97,9 +98,26 @@ inline void ControlDropDown::End_unk() {
     }
 }
 
+// inferred: session manager by reference (the original reads the global again); names invented
+static inline MP::Manager2* const& Mp_unk() {
+    return lbl_8087F610;
+}
+// inferred: setters of the position and of the movement of a character (names invented)
+static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
+    c->mPos = v;
+}
+static inline void SetMove_unk(CharaTask* c, const atn::Vector3& v) {
+    c->m574 = v;
+}
+// inferred: collision manager (name invented)
+static inline ColliManager_unk* Colli_unk() {
+    return lbl_8087EE98;
+}
+// inferred: frames of slow fall before the character is considered landed (name invented)
+static inline bool IsOver_unk(const MP::Manager2* mp, int frames) {
+    return frames > (mp != 0 ? 25 : 45);
+}
 // The end tests read the frame with GetMotionFrame (loaded before fn_80097D7C, as in the original).
-// NONMATCHING: 98.69% - same code; several stack slots of the ray probes (fwd/up/side are 12 bytes lower),
-// a few registers, and the original reads lbl_8087F610 again where we reuse a register
 int ControlDropDown::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     float speed = 0.0f;
@@ -113,11 +131,12 @@ int ControlDropDown::vf0C() {
             v += mVel;
             mChara->m574 = v;
         }
-        if (mChara->mType != 2 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2) {
-            atn::Vector3 d = mChara->mPos - mStart;
+        CharaTask* chara = mChara;
+        if (chara->mType != 2 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2) {
+            atn::Vector3 d = chara->mPos - mStart;
             int lost = d.y < -500.0f;
-            if (mSlowFrames > (lbl_8087F610 != 0 ? 25 : 45)) {
-                if (lbl_8087F610 != 0) {
+            if (IsOver_unk(lbl_8087F610, mSlowFrames)) {
+                if (Mp_unk() != 0) {
                     Land_unk(motion);
                     m2D = 1;
                 } else {
@@ -127,17 +146,16 @@ int ControlDropDown::vf0C() {
             if (mChara->mType == 0 && !lost) {
                 atn::Vector3 top;
                 atn::Vector3 bottom;
-                top = bottom = mChara->mPos;
+                bottom = top = mChara->mPos;
                 bottom.y -= 500.0f;
-                ColliManager_unk* colli = lbl_8087EE98;
-                if (colli->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                if (Colli_unk()->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     lost = 1;
                     for (int i = 0; i < 4; i++) {
                         Mtx m;
                         PSMTXRotRad(m, 'y', 1.5707964f * i);
                         bottom = top = mChara->mPos + RotY_unk(m, atn::Vector3(0.0f, 0.0f, 2.0f));
                         bottom.y -= 500.0f;
-                        colli = lbl_8087EE98;
+                        ColliManager_unk* colli = Colli_unk();
                         if (colli->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                             lost = 0;
                             break;
@@ -146,22 +164,19 @@ int ControlDropDown::vf0C() {
                 }
             }
             if (lost && lbl_8087F430->fn_80370174(0x12B) == 0) {
-                mChara->mPos = mStart;
-                mChara->m574 = lbl_807C7030;
+                SetPos_unk(mChara, mStart);
+                SetMove_unk(mChara, lbl_807C7030);
                 mVel = lbl_807C7030;
                 if (mChara->mType != 0) {
                     CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
                     if (leader != 0) {
                         Mtx r;
                         PSMTXRotRad(r, 'y', 6.2831855f * Rand01_unk());
-                        mChara->mPos = leader->mPos + RotY_unk(r, Front_unk(leader->mRot.y)) * 5.0f;
+                        SetPos_unk(mChara, leader->mPos + RotYm_unk(Front_unk(leader->mRot.y), r) * 5.0f);
                     }
                 } else {
                     if (lbl_8087EE98 != 0) {
-                        atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-                        Mtx m;
-                        PSMTXRotRad(m, 'y', mChara->mRot.y);
-                        PSMTXMultVec(m, &fwd, &fwd);
+                        atn::Vector3 fwd = Front_unk(mChara->mRot.y);
                         atn::Vector3 up(0.0f, 1.0f, 0.0f);
                         atn::Vector3 side;
                         PSVECCrossProduct(&up, &fwd, &side);
@@ -171,31 +186,31 @@ int ControlDropDown::vf0C() {
                             float t = 30.0f * (i + 1);
                             if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
-                                mChara->mPos = result.m10;
+                                SetPos_unk(mChara, result.m10);
                                 break;
                             }
                             if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
-                                mChara->mPos = result.m10;
+                                SetPos_unk(mChara, result.m10);
                                 break;
                             }
                             if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
-                                mChara->mPos = result.m10;
+                                SetPos_unk(mChara, result.m10);
                                 break;
                             }
                             if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
-                                mChara->mPos = result.m10;
+                                SetPos_unk(mChara, result.m10);
                                 break;
                             }
                         }
                     }
-                    void* routes = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
+                    GameScene* routes = lbl_8087F430 != 0 ? (GameScene*)lbl_8087F430->m10D8 : 0;
                     if (routes != 0) {
-                        int point = ((GameScene*)routes)->fn_803C1560(&mChara->mPos, 0, 0, 0, 0, -1.0f);
+                        int point = routes->fn_803C1560(&mChara->mPos, 0, 0, 0, 0, -1.0f);
                         if (point > 0) {
-                            mChara->mPos = ((GameScene*)routes)->fn_803C11A4(point);
+                            SetPos_unk(mChara, routes->fn_803C11A4(point));
                         }
                     }
                 }
@@ -219,7 +234,8 @@ int ControlDropDown::vf0C() {
     atn::Vector3 pos = mChara->mPos;
     mChara->vf34(mChara->mRot, m2C, speed, scale);
     mFallSpeed += 0.4f * ((pos.y - mChara->mPos.y) - mFallSpeed);
-    if (mFallSpeed < 0.3f * lbl_8087EFA8->m3A4) {
+    float dt = lbl_8087EFA8->m3A4;
+    if (mFallSpeed < 0.3f * dt) {
         m2C = 1;
         mSlowFrames++;
     }
