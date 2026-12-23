@@ -1919,7 +1919,7 @@ void bufferedbuf<C, T>::imbue(const std::locale& loc) {
         throw std::runtime_error("bufferedbuf::imbue failed");
     }
     __set_cvt_unk(loc);
-    if (max_length_ <= 0 || max_length_ > buf_size_ / 2) {
+    if (max_length_ <= 0 || max_length_ > buf_size_ * sizeof(C) / 2) {
         if (max_length_ > 0 && owns_buffer_) {
             this->setbuf(0, buffered_);
         } else {
