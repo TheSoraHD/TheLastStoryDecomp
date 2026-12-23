@@ -3258,24 +3258,26 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
 
 
 // inferred: length of a motion of the character, 30 frames when it is missing (name invented)
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline void GetMotionLength_unk(float& length, atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
+    length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
         length = 1.0f;
     }
-    return length;
 }
 
 // inferred: name invented
-static inline float Clamp01_unk(float x) {
+static inline void Clamp01_unk(float& x) {
     if (x < 0.0f) {
         x = 0.0f;
     } else if (x > 1.0f) {
         x = 1.0f;
     }
-    return x;
 }
+// inferred: frame of a motion track; name invented
+static inline float GetTrackFrame_unk(const atn::Model& model, int track) { return model.mTracks[track].m08; }
+// inferred: name invented
+static inline bool IsOtherMotion_unk(int current, int id) { return current != id; }
 
 // inferred: controls 0x74-0x77 drive the motions themselves (name invented)
 inline bool IsSwinging_unk(CharaTask* chara) {
@@ -3285,10 +3287,6 @@ inline bool IsSwinging_unk(CharaTask* chara) {
     return false;
 }
 
-// NONMATCHING: ~77% (219/966 lines) - saved float registers are one off (dt in f25 instead of f26),
-// the original keeps the blend track index in a register (mulli) where ours folds it to 1, and the
-// usual ToRotation/WrapAngle register differences; tried MIN with a local, bool inline for the
-// control range, !(a > b) forms for the idle tests, an accessor for mFlag11 (kept).
 // inferred: chooses the movement motions (idle, walk, run, dash blended by speed)
 void CharaTask::vf24() {
     if (mFlag6) {
@@ -3303,7 +3301,9 @@ void CharaTask::vf24() {
     if (m55C == 2 && mC58.mMode >= 20 && mC58.mMode <= 22 && !mC58.mDone_unk) {
         return;
     }
-    float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
+    float step = lbl_8087EFA8->m3A4;
+    float motionRate = mMotion.m350;
+    float dt = step * motionRate;
     if (mFlag5 || mFlag4) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
@@ -3319,7 +3319,8 @@ void CharaTask::vf24() {
         if (dot > (float)cos(0.7853982f)) {
             mMotion.fn_80097C08(0, m484[27], 0.0f, 1, 0, 1, 0.1f);
         } else if (dot > (float)cos(2.3561945f)) {
-            if (atn::WrapAngle_unk(dir.ToRotation_unk().y - mRot.y) > 0.0f) {
+            float yaw = dir.ToRotation_unk().y;
+            if (atn::WrapAngle_unk(yaw - mRot.y) > 0.0f) {
                 mMotion.fn_80097C08(0, m484[29], 0.0f, 1, 0, 1, 0.1f);
             } else {
                 mMotion.fn_80097C08(0, m484[30], 0.0f, 1, 0, 1, 0.1f);
@@ -3408,18 +3409,25 @@ void CharaTask::vf24() {
         }
         return;
     }
-    float walk = GetMotionLength_unk(&mMotion, m484[1]);
-    float run = GetMotionLength_unk(&mMotion, m484[2]);
-    float dash = GetMotionLength_unk(&mMotion, m484[3]);
+    float walk;
+    GetMotionLength_unk(walk, &mMotion, m484[1]);
+    float run;
+    GetMotionLength_unk(run, &mMotion, m484[2]);
+    float dash;
+    GetMotionLength_unk(dash, &mMotion, m484[3]);
     float walkRun = walk / run;
     float runDash = run / dash;
-    float walkMax = m500 * walkRun;
-    float runMax = m504 * runDash;
+    float lim0 = m500;
+    float walkMax = lim0 * walkRun;
+    float lim1 = m504;
+    float runMax = lim1 * runDash;
+    float lim2 = m508;
     float rate = 0.0f;
     if (dt > 0.0f) {
         rate = m570 / dt;
     }
     if (!(rate < 1000000.0f)) {
+        rate = 0.0f;
         m570 = 0.0f;
         m574.x = 0.0f;
         m574.y = 0.0f;
@@ -3432,37 +3440,37 @@ void CharaTask::vf24() {
     float walkSpeed;
     float runSpeed;
     float dashSpeed;
-    if (rate < m500) {
+    if (rate < lim0) {
         walkSpeed = 1.0f;
-        blend = rate / m500;
+        blend = rate / lim0;
         dashSpeed = walkSpeed / walkRun;
         runSpeed = walkSpeed;
     } else if (rate < walkMax) {
         blend = 1.0f;
         dashSpeed = 0.0f;
-        walkSpeed = (walkRun - blend) * ((rate - m500) / (walkMax - m500)) + blend;
+        walkSpeed = (walkRun - blend) * ((rate - lim0) / (walkMax - lim0)) + blend;
         runSpeed = walkSpeed / walkRun;
-    } else if (rate < m504) {
+    } else if (rate < lim1) {
         runSpeed = 1.0f;
         walkSpeed = walkRun;
         dashSpeed = runSpeed;
-        blend = runSpeed + (rate - walkMax) / (m504 - walkMax);
+        blend = runSpeed + (rate - walkMax) / (lim1 - walkMax);
     } else if (rate < runMax) {
         float one = 1.0f;
         blend = 2.0f;
         walkSpeed = 0.0f;
-        runSpeed = (runDash - one) * ((rate - m504) / (runMax - m504)) + one;
+        runSpeed = (runDash - one) * ((rate - lim1) / (runMax - lim1)) + one;
         dashSpeed = runSpeed / runDash;
-    } else if (rate < m508) {
+    } else if (rate < lim2) {
         walkSpeed = 0.0f;
         runSpeed = runDash;
         dashSpeed = 1.0f;
-        blend = 2.0f + (rate - runMax) / (m508 - runMax);
+        blend = 2.0f + (rate - runMax) / (lim2 - runMax);
     } else {
         float one = 1.0f;
         blend = 3.0f;
         walkSpeed = 0.0f;
-        dashSpeed = one + (rate / m508 - one);
+        dashSpeed = one + (rate / lim2 - one);
         runSpeed = dashSpeed * runDash;
     }
     float dist = 200.0f;
@@ -3488,25 +3496,30 @@ void CharaTask::vf24() {
         return;
     }
     mMotion.m34C = 3;
-    float weight = Clamp01_unk(1.0f - blend);
-    mMotion.fn_80097C08(0, m139C != 0 ? 3 : m484[0], 0.0f, 1, 0, 1, 0.1f);
-    int track = 1;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.mTracks[0].m20 = weight;
+    int track = 0;
+    float weight = 1.0f - blend;
+    Clamp01_unk(weight);
+    mMotion.fn_80097C08(track, m139C != 0 ? 3 : m484[0], 0.0f, 1, 0, 1, 0.1f);
+    mMotion.mTracks[track].m0C = 1.0f;
+    mMotion.mTracks[track].m20 = weight;
+    track++;
     if (blend < 2.0f) {
-        weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
-        bool changed = mMotion.mTracks[track].m00 != m484[1];
+        float walkWeight = 1.0f - atn::Abs_unk(1.0f - blend);
+        Clamp01_unk(walkWeight);
+        int old = mMotion.mTracks[track].m00;
+        bool changed = old != m484[1];
         mMotion.fn_80097C08(track, m484[1], 0.0f, 1, 0, 1, 0.1f);
         if (changed) {
-            mMotion.mTracks[track].m08 = walkRun * mMotion.mTracks[2].m08;
+            mMotion.mTracks[track].m08 = walkRun * mMotion.mTracks[track + 1].m08;
         }
         mMotion.mTracks[track].m0C = walkSpeed;
-        mMotion.mTracks[track].m20 = weight;
-        track = 2;
+        mMotion.mTracks[track].m20 = walkWeight;
+        track++;
     }
-    weight = Clamp01_unk(1.0f - atn::Abs_unk(2.0f - blend));
+    float runWeight = 1.0f - atn::Abs_unk(2.0f - blend);
+    Clamp01_unk(runWeight);
     bool changed = false;
-    if (track == 1 && mMotion.mTracks[track].m00 != m484[2]) {
+    if (track == 1 && IsOtherMotion_unk(mMotion.mTracks[track].m00, m484[2])) {
         changed = true;
     }
     mMotion.fn_80097C08(track, m484[2], 0.0f, 1, 0, 1, 0.1f);
@@ -3514,17 +3527,18 @@ void CharaTask::vf24() {
         mMotion.mTracks[track].m08 = mMotion.mTracks[track + 1].m08;
     }
     mMotion.mTracks[track].m0C = runSpeed;
-    mMotion.mTracks[track].m20 = weight;
-    if (track == 2 && !(atn::Abs_unk(walkRun * mMotion.mTracks[2].m08 - mMotion.mTracks[1].m08) < 1.1920929e-7f)) {
-        mMotion.mTracks[2].m08 = mMotion.mTracks[1].m08 / walkRun;
+    mMotion.mTracks[track].m20 = runWeight;
+    if (track == 2 && !(atn::Abs_unk(walkRun * GetTrackFrame_unk(mMotion, 2) - GetTrackFrame_unk(mMotion, 1)) < 1.1920929e-7f)) {
+        mMotion.mTracks[2].m08 = GetTrackFrame_unk(mMotion, 1) / walkRun;
     }
     if (blend >= 2.0f) {
-        weight = Clamp01_unk(blend - 2.0f);
+        float dashWeight = blend - 2.0f;
+        Clamp01_unk(dashWeight);
         mMotion.fn_80097C08(track + 1, m484[3], 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[track + 1].m0C = dashSpeed;
-        mMotion.mTracks[track + 1].m20 = weight;
-        if (track + 1 == 2 && !(atn::Abs_unk(runDash * mMotion.mTracks[2].m08 - mMotion.mTracks[1].m08) < 1.1920929e-7f)) {
-            mMotion.mTracks[2].m08 = mMotion.mTracks[1].m08 / runDash;
+        mMotion.mTracks[track + 1].m20 = dashWeight;
+        if (track + 1 == 2 && !(atn::Abs_unk(runDash * GetTrackFrame_unk(mMotion, 2) - GetTrackFrame_unk(mMotion, 1)) < 1.1920929e-7f)) {
+            mMotion.mTracks[2].m08 = GetTrackFrame_unk(mMotion, 1) / runDash;
         }
     }
     if (blend <= 0.04f) {
