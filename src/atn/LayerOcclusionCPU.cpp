@@ -178,8 +178,12 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
     }
 }
 
-// NONMATCHING: 99.4% - the model and mesh list pointers get r23/r28 swapped, and the frustum
-// and child loop counter r30/r31 swapped
+// inferred: draws the occlusion tree from its root (name invented; the view volume comes by reference: registers of
+// the tree walk inlined in vf14)
+static inline void DrawTree_unk(LayerOcclusionCPU* self, const OccTree_unk* tree, void* const& frustum) {
+    self->fn_800B448C(tree, frustum, 0);
+}
+
 void LayerOcclusionCPU::vf14(void* arg) {
     OccMeshList_unk* meshes;
     for (RenderNode_unk* node = (RenderNode_unk*)arg; node != 0; node = node->mNext) {
@@ -190,7 +194,7 @@ void LayerOcclusionCPU::vf14(void* arg) {
             if (meshes != 0) {
                 fn_800B4694(model, meshes);
             } else if (tree != 0) {
-                fn_800B448C(tree, &atn::RenderManager::instance_->mCamera.mFrustum, 0);
+                DrawTree_unk(this, tree, &atn::RenderManager::instance_->mCamera.mFrustum);
             }
             m2C = 1;
         }
