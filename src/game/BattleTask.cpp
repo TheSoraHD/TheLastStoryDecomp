@@ -4659,19 +4659,15 @@ int BattleTask::fn_80103B58(CharaTask* chara, CharaTask* target, int checkHp) {
     return 1;
 }
 
-// NONMATCHING: 99.3% - registers of the entry pointer and of the flags of the inlined CanAct_unk swapped
 void BattleTask::fn_80103E60(CharaTask* target) {
     if (target == 0) {
         return;
     }
-    CharaTask* c;
-    BattleChara_unk* p;
     int count = 0;
-    p = mCharas;
-    for (int i = 0; i < mCharaCount; i++, p++) {
-        c = p->mChara;
-        if (c != 0 && c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000 && (c->mType == 0 || c->mC58.m00 != 0) &&
-            c->mC58.mC4 == target) {
+    for (int i = 0; i < mCharaCount; i++) {
+        BattleChara_unk* p = &mCharas[i];
+        if (p->mChara != 0 && p->mChara->CanAct_unk() && (p->mChara->m54C & 0x2000) != 0x2000 && (p->mChara->mType == 0 || p->mChara->mC58.m00 != 0) &&
+            p->mChara->mC58.mC4 == target) {
             count++;
         }
     }
@@ -5247,18 +5243,19 @@ static inline void PlayHit_unk(BattleTask* task, int id, CharaTask* chara, int g
     task->fn_801070C8(id, chara, group, model, &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
 }
 
+// inferred: path of the motion file (name invented)
+static inline const char* PathOf_unk(atn::LoadHandle* handle) { return handle->fn_80473F18(); }
+
 // inferred: effect of the attack motion of `chara` (the motion of track 0 among seven "na000_ats" motions, effect
 // mEfp365E8[kind]), plus effect and sound 0x232C when the right weapon has the condition (2, 0x22); the effects of
 // group 9 follow the frame and the speed of the motion. called by chr::ControlAttackBase
-// NONMATCHING: 98.7% - frame 0x10 larger (stack slots of the strings and the second color), registers r26-r28
-// (97.99 -> 98.74 with GetPart648_unk and SpeedOf_unk; the Val_unk probe on chara gives 99.56)
 void BattleTask::fn_80106878(CharaTask* chara) {
     atn::Model* model = chara->GetModel_unk();
     atn::LoadHandle* handle = model->fn_80097D40(model->mTracks[0].m00);
     if (handle == 0) {
         return;
     }
-    std::string name = fn_8006B174(std::string(handle->fn_80473F18()));
+    std::string name = fn_8006B174(std::string(PathOf_unk(handle)));
     int kind = 7;
     if (name == "na000_ats00_00.motion") {
         kind = 0;
@@ -5282,8 +5279,8 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     PlayEfp_unk(lbl_8087F3C0, &mEfp365E8[kind], model);
     if (chara->GetPart648_unk() != 0 && HasCond_unk((Arms*)chara->m648, 2, 0x22)) {
         PlayHit_unk(this, 0x232C, chara, 9, model, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
-        const atn::Vector3* const& pos = &chara->mPos;
-        fn_80107208(0x232C, pos, 1.0f);
+        const atn::Vector3& pos = chara->mPos;
+        fn_80107208(0x232C, &pos, 1.0f);
     }
     if (model->mTracks[0].m08 > 0.0f) {
         lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
@@ -5605,8 +5602,6 @@ static inline float RateOf_unk(const BattleChara_unk& c) { return c.m248; }
 // of the players; else the base value plus the recent damage m24C, the hits, the 0x800 and m48C bonuses, minus
 // the players' hate outside multiplayer, scaled by m128. Outside multiplayer the result is scaled by m248 and
 // m6E4 of the other entry, plus m80C
-// NONMATCHING: 97.3% - register allocation (the config in r31 in the original); 93.7 -> 97.3 reading the
-// rate of the other entry through RateOf_unk
 int BattleChara_unk::fn_801083D8(int id) {
     int result = -1;
     if (id >= 0) {
@@ -5614,14 +5609,13 @@ int BattleChara_unk::fn_801083D8(int id) {
     fn_80210220(lbl_8087F0A8->mParamIndex);
     HateConfig_unk* config = lbl_8087F0A8->fn_800F8098();
     CharaTask* other = lbl_8087F048 != 0 ? GetBattleChara_unk(lbl_8087F048, id) : 0;
-    CharaTask* chara = mChara;
     CharaTask* leader;
-    if (chara->mC58.m114 == 6) {
-        leader = chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetLeader_unk() : 0;
+    if (mChara->mC58.m114 == 6) {
+        leader = mChara->mC58.mD4 != 0 ? mChara->mC58.mD4->GetLeader_unk() : 0;
     } else {
-        leader = chara;
+        leader = mChara;
     }
-    if (chara != 0 && !chara->mStatus.IsState_unk(0x800) && chara->mC58.m118 == 1 && leader != 0 &&
+    if (mChara != 0 && !mChara->mStatus.IsState_unk(0x800) && mChara->mC58.m118 == 1 && leader != 0 &&
         leader->CanAct_unk()) {
         atn::Vector3 d = leader->mPos - other->mPos;
         float near = 120.0f;
@@ -5645,10 +5639,10 @@ int BattleChara_unk::fn_801083D8(int id) {
         return hate;
     }
     float limit = 500.0f;
-    if ((chara->mStatus.m0C & 0x2000) == 0x2000) {
+    if ((mChara->mStatus.m0C & 0x2000) == 0x2000) {
         limit *= 0.1f;
     }
-    if (chara->mC58.m118 == 1) {
+    if (mChara->mC58.m118 == 1) {
         limit = 50.0f;
     }
     float damage = m24C[id];
@@ -5660,7 +5654,7 @@ int BattleChara_unk::fn_801083D8(int id) {
             hate += mHateValues[i];
         }
     }
-    if ((chara->mStatus.m0C & 0x800) == 0x800) {
+    if ((mChara->mStatus.m0C & 0x800) == 0x800) {
         hate += m36C[id];
     }
     if (damage < limit && m5AC[id] > 0) {
@@ -6446,7 +6440,6 @@ void BattleTask::fn_8010AC60() {
     fn_80105510(40);
 }
 
-// NONMATCHING: 99.5% - registers r5/r6 swapped (life of the player and the base of the battle task)
 // inferred: totals of the battle: keeps the previous ones in m38CA4 and sums the scaled life (m00) and the
 // number (m08) of the players, and the life (m04) and number (m0C) of the enemies
 void BattleTask::fn_8010ACCC() {
@@ -6459,9 +6452,8 @@ void BattleTask::fn_8010ACCC() {
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         if (!p->IsFlag_unk(4) && p->mStatus.m224 > 0 && !p->IsFlag54C_unk(0x2000) && p->mC54 != 0) {
             float rate = (float)p->mStatus.m224 / (float)p->mStatus.mParamB.m98;
-            float base = p->mStatus.mParamB.m78;
+            m38C90.m00 += (int)(rate * p->mStatus.mParamB.m78);
             m38C90.m08++;
-            m38C90.m00 += (int)(rate * base);
         }
     }
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
