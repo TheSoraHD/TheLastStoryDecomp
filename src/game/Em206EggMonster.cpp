@@ -1309,15 +1309,18 @@ void Em206EggMonster::fn_802C653C() {
     }
 }
 
-// NONMATCHING: 95% - the original reloads the flag word before clearing mFlag25, and the stack slots of the zero vectors
+// inferred: flag of a character as a word (0x802C68F0 reads the word again before clearing the bit; name invented)
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+    return chara->mFlag25;
+}
 // inferred: brings `chara` back to life at `pos`
-void Em206EggMonster::fn_802C6878(CharaTask* chara, const atn::Vector3& pos) {
+void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& pos) {
     if (chara != 0 && (chara->mStatus.IsState_unk(0x20) || chara->mC58.mC0 == 0)) {
         chara->mFlag15 = 0;
         chara->mFlags &= ~4;
         chara->fn_80176ACC();
         chara->fn_800D246C(0);
-        if (chara->mFlag25) {
+        if (IsFlag25_unk(chara)) {
             chara->mFlag25 = 0;
         }
         chara->mStatus.fn_8012D8B8();
