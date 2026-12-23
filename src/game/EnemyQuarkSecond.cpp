@@ -1781,10 +1781,30 @@ static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& t
     b->m20 = v;
 }
 
+// inferred: effect of the stick attack at the model (name invented)
+static inline void StickEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
+// inferred: random offset between -5 and 5 (name invented)
+static inline float RandomOffset_unk() { return 10.0f * ((float)rand() / 32767.0f) + -5.0f; }
+
 // inferred: stick attack (state 16): rises, pulls the bullets of the field to the head and throws the kept ones
 // back at the party
-// NONMATCHING: 98.8% - stack slots of the effect locals of step 0 (the original keeps the color above the
-// vectors) and registers (this in r31, the list iterator in r30)
+// NONMATCHING: 99.9% - r17/r18 of the array and of its size in the copy of push_back
 void EnemyQuarkSecond::fn_803405C0() {
     if (m14B4 == 0) {
         fn_8033E8D4(this, 1, &m1598, 90.0f);
@@ -1793,7 +1813,7 @@ void EnemyQuarkSecond::fn_803405C0() {
             mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.7f;
             fn_80232B7C(this, 0x3EA);
-            PlayEffect_unk(&m162C, &mMotion, 1.0f);
+            StickEffect_unk(&m162C, &mMotion);
             m14B8 = 0;
             m16B2 = 1;
             m16B3 = 0;
@@ -1825,17 +1845,17 @@ void EnemyQuarkSecond::fn_803405C0() {
                 m14B4++;
             }
             std::vector<PlayerTask*> party;
+            std::vector<PlayerTask*>& list = party;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                party.push_back(p);
+                PlayerTask* const& item = p;
+                list.push_back(item);
             }
             atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
             for (unsigned int i = 0; i < m16D4.mCount; i++) {
                 HitInfo_unk* data = (HitInfo_unk*)m16D4.mData[i];
                 PlayerTask* target = party[rand() % party.size()];
                 atn::Vector3 dir = target->mPos - head;
-                dir += atn::Vector3(10.0f * ((float)rand() / 32767.0f) + -5.0f,
-                                    10.0f * ((float)rand() / 32767.0f) + -5.0f,
-                                    10.0f * ((float)rand() / 32767.0f) + -5.0f);
+                dir += atn::Vector3(RandomOffset_unk(), RandomOffset_unk(), RandomOffset_unk());
                 PSVECNormalize(&dir, &dir);
                 lbl_8087F048->fn_800F8574(this, data, &head, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
