@@ -36,9 +36,9 @@ struct BloomParam_unk {
         mKernel[3] = 1.0f;
         mKernel[2] = 0.5f;
         mKernel[4] = 0.5f;
-        mColor[0] = White_unk();
-        mColor[1] = White_unk();
-        mColor[2] = White_unk();
+        mColor[0] = RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
+        mColor[1] = RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
+        mColor[2] = RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
         mBias[0] = 0;
         mBias[1] = 0;
         mBias[2] = 0;
@@ -46,8 +46,6 @@ struct BloomParam_unk {
         mScale[1] = 0;
         mScale[2] = 0;
     }
-    // inferred: white (returned by value: closer to the original than temporaries; name invented)
-    static RsColor_unk White_unk() { return RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f); }
 
     int mEnabled;         // 0x00: *Bloom Enabled
     int mDebug;           // 0x04: Bloom Debug
@@ -146,6 +144,7 @@ public:
     inline float GetFrameSpeed_unk() const;
     // inferred: accessors of the post effect blocks, used like SetColorMatrix by ResetPostFx_unk (names invented)
     inline void SetBloom_unk(const BloomParam_unk& p); // atn/RenderReset_unk.h
+    BloomParam_unk* GetBloom_unk() { return &m054; }
     DofParam_unk* GetDof_unk() { return &mDof; }
     void SetGodRay_unk(const GodRay& p) { m264 = p; }
     inline void ResetPostFx_unk(); // inferred: default post effects (atn/RenderReset_unk.h; name invented)
