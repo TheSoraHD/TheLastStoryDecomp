@@ -1,0 +1,26 @@
+diff --git a/include/game/GameCamera.h b/include/game/GameCamera.h
+index db1c127..2e58a7b 100644
+--- a/include/game/GameCamera.h
++++ b/include/game/GameCamera.h
+@@ -199,7 +199,7 @@ public:
+     void fn_80387548(const CharaTask* chara);
+     void fn_80387910(const CharaTask* chara); // inferred: tactical view camera
+     void fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos, atn::Vector3* target,
+-                     atn::Vector3* target2);
++                     const atn::Vector3* target2);
+     void fn_803884B8(const CharaTask* chara);
+     void fn_80388A88(const CharaTask* chara);
+     void fn_80388C44(const CharaTask* chara);
+diff --git a/src/game/GameCamera_unk.cpp b/src/game/GameCamera_unk.cpp
+index 7b5eab1..45d6acb 100644
+--- a/src/game/GameCamera_unk.cpp
++++ b/src/game/GameCamera_unk.cpp
+@@ -3413,7 +3413,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
+ // with frsp in both branches; top after the result as in fn_8038E540, in the second branch seen copied first and
+ // to before from.y) and the float registers of the radius and the step
+ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
+-                             atn::Vector3* target, atn::Vector3* target2) {
++                             atn::Vector3* target, const atn::Vector3* target2) {
+     bool ceiling = false;
+     bool map = false;
+     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
