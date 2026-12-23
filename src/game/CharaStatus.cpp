@@ -85,6 +85,8 @@ CharaStatusBase::CharaStatusBase() {
     memset(this, 0, sizeof(*this));
 }
 
+CharaStatusBase::~CharaStatusBase() {}
+
 extern "C" double pow(double x, double y);
 
 int CharaStatus::fn_8012B028() {
