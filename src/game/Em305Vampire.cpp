@@ -115,8 +115,6 @@ Em305Vampire::~Em305Vampire() {
     m15A4.fn_800CB5C8(5, 0);
 }
 
-// NONMATCHING: 98.95% (logica comparada con audit/emupath.py 2026-12-23) - same as Em305VampireMp::vf0C: the inlined std::vector push_back of the two routes
-// (known open case) and registers
 int Em305Vampire::vf0C() {
     if (m1564.IsLoading() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1570.IsLoading() == 0 &&
         m157C.IsLoading() == 0 && m1588.IsLoading() == 0 &&
@@ -137,11 +135,12 @@ int Em305Vampire::vf0C() {
                         }
                     } while (id != 0);
                 } else if (strcmp(key, "door_route") == 0) {
-                    int a = fn_800DC12C(csv.fn_8005B9CC());
-                    int b = fn_800DC12C(csv.fn_8005B9CC());
-                    int c = fn_800DC12C(csv.fn_8005B9CC());
-                    int d = fn_800DC12C(csv.fn_8005B9CC());
-                    m14DC.push_back(VampireDoor_unk(a, b, c, d));
+                    VampireDoor_unk door;
+                    door.m00 = fn_800DC12C(csv.fn_8005B9CC());
+                    door.m04 = fn_800DC12C(csv.fn_8005B9CC());
+                    door.m08 = fn_800DC12C(csv.fn_8005B9CC());
+                    door.m0C = fn_800DC12C(csv.fn_8005B9CC());
+                    AddDoor_unk(m14DC, door);
                 }
                 if (strcmp(key, "weaken_time") == 0) {
                     m15E4[0] = atoi(csv.fn_8005B9CC());
