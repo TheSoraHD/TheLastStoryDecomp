@@ -15,9 +15,8 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 template <class T>
 struct SongInterp_unk {
     // inferred: the speed has a default value (the original loads 1.0f before the other arguments of Start_unk)
-    SongInterp_unk(const T& value, float speed = 1.0f)
-        : mTime(0.0f), mDuration(0.0f), mSpeed(speed), mActive(false), mFrom(value), mTo(value), mCur(value) {
-        UpdateDelta_unk();
+    SongInterp_unk(const T& value, float speed = 1.0f) {
+        Reset_unk(value, speed);
     }
 
     void Finish_unk() {
@@ -32,6 +31,7 @@ struct SongInterp_unk {
     }
 
     // inferred: the methods declared here are defined in game/SongManager.cpp (the only user)
+    void Reset_unk(const T&, float); // inferred: the constructor only calls this one (order of the first stores)
     void UpdateDelta_unk();
     void Start_unk(const T&, float duration, float = 1.0f);
     static T Part_unk(const T&, const T&, float);

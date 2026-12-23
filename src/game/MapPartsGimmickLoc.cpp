@@ -173,15 +173,28 @@ inline void RotateEulerZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// inferred: m = m * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk, with the rotations in a helper:
-// the stack slots of the three rotations come out in the order of the original)
+// inferred: matrix of the rotations z, y, x (as Matrix3x4::RotateZYX_unk). Returned by value into the concatenation: the
+// original hoists its address after the other matrices of the loop
+static inline atn::Matrix3x4 RotationZYX_unk(const atn::Vector3& rot) {
+    atn::Matrix3x4 m;
+    m.SetIdentity();
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+    return m;
+}
+
+// inferred: m = m * rot_z * rot_y * rot_x
 inline void RotateRecord_unk(atn::Matrix3x4& self, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    p->SetIdentity();
-    RotateEulerZYX_unk(*p, rot);
-    PSMTXConcat(self.m, p->m, t.m);    self = t;
+    PSMTXConcat(self.m, RotationZYX_unk(rot).m, t.m);
+    self = t;
 }
 
 // inferred: matrix of a record: translation, then rotations z, y, x (weak copy 0x80498354; inlined
@@ -199,8 +212,6 @@ static inline float RandRange_unk(float min, float max) {
 }
 
 
-// NONMATCHING: 99.93% (logica comparada con audit/emupath.py 2026-12-23) - in mode 2 the address of the matrix of the last UpdateRecordMatrix_unk is hoisted first
-// (tried the matrix by reference, one more inline level, the concatenation in an inline)
 // inferred: effects of the records: mode 0 records are started once (with the effect colour and a random
 // scale), mode 1 records are restarted every m8C (+- m90) frames; then the swinging parts are updated
 void MapPartsGimmickLoc::vf10() {
