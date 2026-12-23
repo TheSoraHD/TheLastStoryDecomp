@@ -6889,32 +6889,36 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
 
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 
-// NONMATCHING: 95.39% (logica comparada con audit/semev.py 2026-12-23) - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
-// second copy of the camera position at 0x3C) and registers of the loop
+// inferred: direction the camera looks in (name invented)
+static inline atn::Vector3 ViewDir_unk(const atn::Camera& camera) {
+    return (camera.mTarget - camera.mPos).GetNormalize();
+}
+
 // inferred: the camera looks (80 units ahead) at an event sphere whose picked event is of kind 7 with the
 // flag 8; the event is looked up in the sphere of the group (scene->mEC[group]), as the other sphere loops
 int GameEventScript::fn_803AC708(CharaTask* chara) {
     atn::Camera& camera = atn::RenderManager::instance_->mCamera;
     atn::Vector3 pos = camera.mPos;
-    atn::Vector3 dir = (camera.mTarget - camera.mPos).GetNormalize();
-    atn::Vector3 end = pos + dir * 80.0f;
+    atn::Vector3 dir = ViewDir_unk(camera);
+    float range = 80.0f;
     atn::Vector3 start = pos;
-    atn::ColliCapsuleShape_unk capsule;
-    capsule.mStart = start;
-    capsule.mEnd = end;
+    atn::Vector3 end = pos + dir * range;
+    Segment_unk line;
+    line.mStart = start;
+    line.mEnd = end;
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
         gs::EventSphere& sphere = scene->mEC[i];
-        int group = i;
-        if (sphere.m20 >= 0) {
-            group = sphere.m20;
-        }
+        int group = sphere.m20 >= 0 ? sphere.m20 : i;
         int script = m10C[group].m00;
         if (script >= 0) {
             const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[script]);
             if (e != 0 && e->m0C == 7 && (e->mB8 & 8) == 8) {
-                atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
-                if (fn_80051B70(&capsule, &bounds)) {
+                atn::ColliSphereShape_unk bounds;
+                bounds.mCenter = sphere.mPos;
+                bounds.mRadius = sphere.m14;
+                // the collision helper only reads the two ends of the line
+                if (fn_80051B70((const atn::ColliCapsuleShape_unk*)&line, &bounds)) {
                     return 1;
                 }
             }
