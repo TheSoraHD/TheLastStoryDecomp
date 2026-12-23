@@ -1205,7 +1205,7 @@ void Sequence::fn_80541F18() {
 }
 
 // inferred: adds the curve `id` to the list at 0x184 (a copy of the points of `lists`, lengths recomputed)
-// NONMATCHING: 97.78% - the inlined reallocation of points.push_back moves the old elements comparing
+// NONMATCHING: 98.52% (logica comparada con audit/emupath.py 2026-12-23) - the inlined reallocation of points.push_back moves the old elements comparing
 // first < last (ours last > first, __push_front_resize_unk of std/vector.h) and loads them with psq_l; the
 // construct and the reallocation of m184.push_back are called as in the original (Event/EventVector_unk.h)
 void Sequence::fn_8054204C(int id, const EffectLists_unk& lists) {
@@ -1214,7 +1214,9 @@ void Sequence::fn_8054204C(int id, const EffectLists_unk& lists) {
     for (int i = 0; i < lists.GetCount_unk(); i++) {
         points.push_back(lists.GetPoint_unk(i));
     }
-    entry.m04.Set_unk(points);
+    if (points.size() != 0) {
+        entry.m04.Set_unk(points);
+    }
     entry.m00 = id;
     m184.push_back(entry);
 }

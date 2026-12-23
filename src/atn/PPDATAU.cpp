@@ -198,7 +198,7 @@ void PacketPack::fn_8050DEA8() {
     }
 }
 
-// NONMATCHING: 95.5% - same instructions, register allocation differs: the original gives the
+// NONMATCHING: 96.4% (logica comparada con audit/emupath.py 2026-12-23) - same instructions, register allocation differs: the original gives the
 // outer loop (iterator r22, end r14, message r20) the low registers and the scan of the queue the
 // high ones; here it is the other way round.
 int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
@@ -263,7 +263,7 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
             offset = 0;
         }
         char* dst = data->mData + offset;
-        memset(dst, msg->vf08(), 1);
+        memset(dst, (unsigned char)msg->vf08(), 1);
         memset(dst + 2, seq, 2);
         msg->vf10(dst + 4, src);
         if (pos == -1) {

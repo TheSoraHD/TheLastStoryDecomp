@@ -21,8 +21,17 @@ class PCpu(Base):
         self.jt = None
         self.plan = dict(PLAN[0][0 if obj.base < 0xA0000000 else 1]) if PLAN[0] else {}
 
+    def call(self, name, ptr=None):
+        Base.call(self, _canon(name), ptr)
+
     def step(self, off, mn, ops, rel):
         b = mn.rstrip('.+-')
+        if b in ('lwarx', 'stwcx'):
+            # interlocked count: a plain load, and a store that always succeeds
+            q = Base.step(self, off, 'lwzx' if b == 'lwarx' else 'stwx', ops, rel)
+            if b == 'stwcx':
+                self.cr[0] = [0, 0, 1, 0]
+            return q
         if b == 'lwzx':
             p = ops.split(',')
             x, y = self.r[int(p[1][1:])], self.r[int(p[2][1:])]
@@ -46,6 +55,14 @@ class PCpu(Base):
                     return 'ret' if b.endswith('lr') else int(ops.split(',')[-1], 16)
         return Base.step(self, off, mn, ops, rel)
 emu.Cpu = PCpu
+SHARED = {}
+class POracle(emu.Oracle):
+    """what one run learnt about a value (pointer or number) serves the next ones: far fewer restarts"""
+    def __init__(self, *a, **k):
+        emu_Oracle.__init__(self, *a, **k)
+        self.force = SHARED
+emu_Oracle = emu.Oracle
+emu.Oracle = POracle
 import math
 _fin = lambda f: lambda x: f(x) if x == x and abs(x) != math.inf else 0.0
 class _M: pass
@@ -95,7 +112,25 @@ def same2(a, b):
     return (y is not None and _litname(a) in (y, True)) or (x is not None and _litname(b) in (x, True))
 emu.same = same2
 _cmpev = emu.cmpev
+ADDR = {}
+AT = {}
+def _canon(n):
+    """fn_<address> of a function that symbols.txt already names"""
+    _alias('', '')
+    return AT.get(n[3:], n) if n.startswith('fn_') and len(n) == 11 else n
+def _alias(x, y):
+    """two names of the same address (fn_<address> and the method)"""
+    if not ADDR:
+        for l in open('config/SLSP01/symbols.txt'):
+            m = re.match(r'(.+?) = \.\w+:0x([0-9A-F]+);', l)
+            if m:
+                ADDR[m.group(1)] = m.group(2).upper()
+                AT.setdefault(m.group(2).upper(), m.group(1))
+    f = lambda n: ADDR.get(n) or (n[3:11] if re.match(r'fn_[0-9A-F]{8}', n) else n)
+    return f(x) == f(y)
 def cmpev2(a, b):
+    if a[0] == b[0] == 'call' and a[1] != b[1] and _alias(a[1], b[1]):
+        b = (b[0], a[1]) + tuple(b[2:])
     if a[0] == b[0] == 'call' and a[1] == b[1]:
         for i in range(8):
             x, y = a[2][i], b[2][i]
@@ -216,6 +251,7 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     c = cons(O, s)
     emu.consts = lambda o, sym: c
     PLAN[0] = None
+    SHARED.clear()
     t0 = time.time()
     R = emu.compare(O, U, s, 60, 12000, v, None, first)
     miss = set(R['miss'])
@@ -226,6 +262,16 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     bo, io = O.funcs[s]; bu, iu = U.funcs[s]
     mo = {x[0] - bo: x[1].rstrip('.+-') for x in io}; mu = {x[0] - bu: x[1].rstrip('.+-') for x in iu}
     pr = {}
+    go = {x: y for x, y in al if x is not None and y is not None}
+    def near(t):
+        for d in range(0, 0x40, 4):
+            if t + d in go: return go[t + d] - d
+        return 1 << 20
+    ops = {}
+    def dst(ins, b, o):
+        i = o // 4
+        try: return int(ins[i][2].split(',')[-1], 16) - b
+        except ValueError: return None
     isb = lambda b: b in emu.BR or b in ('bdnz', 'bdz', 'bctr')
     for i, (x, y) in enumerate(al):
         if x is None or not isb(mo.get(x, '')): continue
@@ -233,8 +279,19 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
         for z in cand:
             if z is None or not isb(mu.get(z, '')): continue
             if z in [q[0] for q in pr.values()]: continue
-            if mu[z] == mo[x]: pr[x] = (z, 1); break
-            if INV.get(mo[x]) == mu[z]: pr[x] = (z, 0); break
+            if 'bctr' in (mu[z], mo[x]):
+                if mu[z] == mo[x]: pr[x] = (z, 1); break
+                continue
+            if mu[z] != mo[x] and INV.get(mo[x]) != mu[z]: continue
+            # the sense: does our branch go to the partner of the target, or fall into it?
+            t, w = dst(io, bo, x), dst(iu, bu, z)
+            same = 1 if mu[z] == mo[x] else 0
+            if t is not None and w is not None:
+                k = near(t)
+                d1, d2 = abs(k - w), abs(k - z - 4)
+                if min(d1, d2) <= 0x20 and d1 != d2:
+                    same = 1 if d1 < d2 else 0
+            pr[x] = (z, same); break
     unp = {}
     skip = set(); runs = okr = 0; unreach = []; failed = {}
     order = sorted(miss)
