@@ -24,6 +24,10 @@ class CharaTask;
 
 struct GameMessage; // game/GameMessageList.h
 
+namespace gmk {
+class TreasureBox;
+}
+
 namespace gs {
 
 // inferred: index of the element with the given id (function template: its weak copies come out in
@@ -438,7 +442,8 @@ public:
     atn::SimpleArray<gs::CharaGroup<gs::NpcSetPoint> > m170; // "FriendGroup"
     atn::SimpleArray<gs::CharaGroup<gs::NpcSetPoint> > m178; // "EnemyGroup"
     atn::SimpleArray<int> m180;            // "EventIdList"
-    atn::SimpleArray<GimmickCommon*> m188; // inferred: treasure boxes of the event boxes
+    atn::SimpleArray<gmk::TreasureBox*> m188; // inferred: treasure boxes of the event boxes (an instance of its own: the
+                                              // strings of Resize_unk at 0x8087DDA8 are not merged with those of GimmickCommon*)
     atn::FixedArray_unk<GameScenePair_unk, 0x100> m190; // inferred: pairs queued by fn_803CCC84
     ResRef_unk m994;                       // inferred: levels/%s.pk
     ResRef_unk m998[6];                    // inferred: levels/%s_tmp%d.pk (the last one: town_sp)

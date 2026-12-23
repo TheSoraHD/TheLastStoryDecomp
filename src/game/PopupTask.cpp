@@ -688,9 +688,43 @@ static inline SetConfig* GetSetConfig_unk() {
 }
 
 
-// NONMATCHING: 99.15% (logica comparada con audit/emupath.py 2026-12-23) - TakeAnime_unk keeps the anime in a register for m16E8[2]/[1] but recomputes it for
-// m16E8[0] in the original (and the loop pointer/anime registers are swapped); L"%+d" in the .data pool of
-// the wide strings of vf14 (not written)
+// inferred: the anime `n` of m16E8, taken from the popups of the same source and owner (by
+// index: the pointer of the loop goes before the anime in fn_8054D794; name invented)
+static inline PopupAnime_unk* TakeAnimeAt_unk(PopupTask* task, int n, CharaTask* src, CharaTask* owner) {
+    if (task->m16E8[n].mTask == 0) {
+        return 0;
+    }
+    for (unsigned int i = 0; i < task->mEntries.mSize; i++) {
+        if (task->mEntries.mData[i].m98 == &task->m16E8[n] && (CharaTask*)task->mEntries.mData[i].m88 == src &&
+            (CharaTask*)task->mEntries.mData[i].m8C == owner) {
+            task->mEntries.mData[i].m98 = 0;
+        }
+        if (task->mEntries.mData[i].mAC == &task->m16E8[n] && (CharaTask*)task->mEntries.mData[i].m88 == src &&
+            (CharaTask*)task->mEntries.mData[i].m8C == owner) {
+            task->mEntries.mData[i].mAC = 0;
+        }
+    }
+    return &task->m16E8[n];
+}
+
+// inferred: the same by pointer, for the first one (the original computes its address again; name invented)
+static inline PopupAnime_unk* TakeAnimePtr_unk(PopupTask* task, PopupAnime_unk* anime, CharaTask* src, CharaTask* owner) {
+    if (anime->mTask == 0) {
+        return 0;
+    }
+    for (unsigned int i = 0; i < task->mEntries.mSize; i++) {
+        if (task->mEntries.mData[i].m98 == anime && (CharaTask*)task->mEntries.mData[i].m88 == src &&
+            (CharaTask*)task->mEntries.mData[i].m8C == owner) {
+            task->mEntries.mData[i].m98 = 0;
+        }
+        if (task->mEntries.mData[i].mAC == anime && (CharaTask*)task->mEntries.mData[i].m88 == src &&
+            (CharaTask*)task->mEntries.mData[i].m8C == owner) {
+            task->mEntries.mData[i].mAC = 0;
+        }
+    }
+    return anime;
+}
+
 // inferred: adds a popup of the kind `kind` (0: damage, 1: heal, 2: anime `value`, 3/4: text, 6/7: animes,
 // 8: number `value`) with its animes selected by `flags`, `combo` and `elem`
 void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* pos, int value, unsigned int flags,
@@ -820,12 +854,12 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
             }
         }
         if ((flags & 0x200) == 0x200) {
-            e.m98 = TakeAnime_unk(&m16E8[2], src, owner);
+            e.m98 = TakeAnimeAt_unk(this, 2, src, owner);
         } else if ((flags & 0x2000000) == 0x2000000) {
-            e.m98 = TakeAnime_unk(&m16E8[0], src, owner);
+            e.m98 = TakeAnimePtr_unk(this, &m16E8[0], src, owner);
         }
         if ((flags & 0x80000000) == 0x80000000) {
-            e.mAC = TakeAnime_unk(&m16E8[1], src, owner);
+            e.mAC = TakeAnimeAt_unk(this, 1, src, owner);
         }
         if ((flags & 0x80) == 0x80) {
             e.m90 = TakeCritical_unk(src, owner);

@@ -2120,7 +2120,7 @@ void GameScene::fn_803CA604() {
         gimmick->m78 = rot;
         gimmick->m90 = atn::Vector3(1.0f, 1.0f, 1.0f);
         gimmick->vf68(0, box.m34);
-        m188.mData[n++] = gimmick;
+        m188.mData[n++] = (gmk::TreasureBox*)gimmick;
         atn::Vector3 size(4.5f, 6.0f, 8.0f);
         atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
         Mtx m2;
@@ -2894,3 +2894,11 @@ namespace std {
 template locale::id num_put<char>::id;
 template locale::id numpunct<char>::id;
 } // namespace std
+
+#include "std/string_members.h"
+
+// inferred: instantiated here: "basic_string::reserve length_error" and the two literals of do_replace end the string
+// pool of the original (0x807500DC + 0x3E0; the linker drops the copies)
+template void std::string::reserve(std::string::size_type);
+template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,
+                                              const char* j2, std::random_access_iterator_tag tag);
