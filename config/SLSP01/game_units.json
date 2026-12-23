@@ -3305,7 +3305,7 @@
   "classes": [
    "atn::net::Manager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DwcAllocator_unk.cpp",

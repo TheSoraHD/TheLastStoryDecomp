@@ -196,7 +196,16 @@ struct NetFilterKey_unk {
 
 // inferred: information about one player of the session (0x34 bytes, sent as message 6)
 struct NetPlayerInfo_unk {
-    NetPlayerInfo_unk() : mAid(0xFF), m04(0), mPing(0), mFlagsWord(0), m30(0) { wcscpy(mName, L"<none>"); }
+    NetPlayerInfo_unk() {}
+    // inferred: not in the constructor: the lists reset their entries with a loop of their own (see NetPlayers_unk)
+    void Reset_unk() {
+        mAid = 0xFF;
+        m04 = 0;
+        mPing = 0;
+        mFlagsWord = 0;
+        m30 = 0;
+        wcscpy(mName, L"<none>");
+    }
 
     unsigned char mAid; // 0x00
     int m04;            // 0x04
@@ -214,6 +223,16 @@ struct NetPlayerInfo_unk {
     };
     wchar_t mName[16]; // 0x10
     int m30;           // 0x30
+};
+
+// inferred: player information with its default values (Manager2::m358; name invented)
+struct NewNetPlayerInfo_unk : public NetPlayerInfo_unk {
+    NewNetPlayerInfo_unk() { Reset_unk(); }
+};
+
+// inferred: list of the players of the session; all its entries are reset at the start (name invented)
+struct NetPlayers_unk : public FixedArray_unk<NetPlayerInfo_unk, 8> {
+    NetPlayers_unk(); // inline, in src/atn/NetManager.cpp
 };
 
 // inferred: error code queue (0xBE80): the oldest entry is dropped when it is full
@@ -307,7 +326,7 @@ public:
     virtual NetPlayerInfo_unk* vf10(unsigned int i) { return i >= mPlayers.size() ? 0 : &mPlayers[i]; }
     virtual NetPlayerInfo_unk* vf14(unsigned int i) { return i >= mPlayers.size() ? 0 : &mPlayers[i]; }
 
-    int fn_80508D9C(NetCallbacks_unk* callbacks); // inferred: initializes the library
+    int fn_80508D9C(NetCallbacks_unk* /* callbacks */); // inferred: initializes the library
     int fn_80508FAC();                             // inferred: initializes the sockets
     int fn_805092FC();                             // inferred: update
     void fn_80509A88(); // inferred: locks mMutex
@@ -323,18 +342,18 @@ public:
     int fn_80509F48();  // inferred: logs in
     int fn_8050A100();  // inferred: starts the matchmaking
     void Stripped1_unk();
-    int fn_8050A3D0(int send);
-    int fn_8050A4E0(int send);
+    int fn_8050A3D0(int /* send */);
+    int fn_8050A4E0(int /* send */);
     void fn_8050A5EC();
-    int fn_8050A634(int open);
-    void fn_8050AB58(int error, int arg);
+    int fn_8050A634(int /* open */);
+    void fn_8050AB58(int /* error */, int /* arg */);
     inline int Send_unk(const void* data, unsigned int size, unsigned char aid, int reliable); // 0x8050B7EC
     int fn_8050B7EC(const void* data, unsigned int size, unsigned char aid, int reliable); // inferred: sends a packet
-    const char* fn_8050B968(int state); // inferred: name of a state
+    const char* fn_8050B968(int /* state */); // inferred: name of a state
     int fn_8050BAC4();                  // inferred: updates the player flags
     int fn_8050BDC4();                  // inferred: sends the own player information
     int fn_8050C0B4();
-    int fn_8050C128(int* code); // inferred: pops the last error
+    int fn_8050C128(int* /* code */); // inferred: pops the last error
     int fn_8050C168();          // inferred: reads the last DWC error
 
     void Cleanup_unk();
@@ -417,7 +436,7 @@ public:
     int m264;                        // 0x264
     int m268;                        // 0x268
     int m26C;                        // 0x26C
-    FixedArray_unk<NetPlayerInfo_unk, 8> mPlayers; // 0x270
+    NetPlayers_unk mPlayers; // 0x270
     NetOSMutex_unk mMutex;           // 0x414
     int m42C;
     MpFriendList_unk mFriendList;    // 0x430
