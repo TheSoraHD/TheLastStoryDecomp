@@ -437,11 +437,12 @@ static inline float Lerp_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
 // NONMATCHING: 99.22% (logica revisada 2026-12-23) - the original clears d1.z again after the second difference (no effect,
-// not written: rule 2) and the registers of that difference (f5/f6)
+// not written: rule 2) and the registers of that difference (f5/f6); with it written only the order z, y, x of the
+// second difference is left (raw 10, ~30 forms tried)
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    switch (arg->GetParam_unk(0)->m04.i) {
+    switch (IntL_unk(arg->GetParam_unk(0))) {
     case 0:
         manager->fn_8054136C(arg->GetParam_unk(1)->m04.i);
         return 1;
@@ -484,7 +485,7 @@ int ActionCheck::vf08(Action* arg) {
             still = 0;
             break;
         }
-        unsigned int frames = arg->m38;
+        unsigned int frames = ResultOf_unk(arg);
         if (still != 0) {
             frames++;
             if (frames > 3) {
@@ -505,7 +506,7 @@ int ActionCheck::vf08(Action* arg) {
     case 2: {
         manager->m98 &= ~0x40000;
         int button = arg->GetParam_unk(1)->m04.i;
-        int mode = arg->GetParam_unk(2)->m04.i;
+        int mode = Int_unk(arg->GetParam_unk(2));
         unsigned int count = arg->GetParam_unk(3)->m04.i;
         unsigned int limit = arg->GetParam_unk(4)->m04.i;
         if (count == 0) {
