@@ -714,7 +714,8 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     mChara->mRot = rot;
     if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24) != 0) {
         char buf[0x100];
-        sprintf(buf, "%s", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
+        // inferred: the string pool has an extra NUL after the format, written as an explicit "\0"
+        sprintf(buf, "%s\0", ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(0x24));
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
@@ -723,26 +724,14 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     }
 }
 
-// NONMATCHING: 99.4% - registers of the hit block (an inline helper fixes them but moves the
-// stack slots).
-inline atn::Vector3 AtFront_unk(const atn::Vector3& rot) {
-    return FrontDir_unk(rot) * 10.0f;
-}
-inline void QuarkHit_unk(ControlQuarkSeirenAttack* self) {
-    CharaTask* chara = self->mChara;
-    HitInfo_unk* hit = chara->m638;
-    atn::Vector3 at = self->mChara->mPos + AtFront_unk(chara->mRot);
-    BattleTask* fx = lbl_8087F048;
-    fx->fn_800FAB80(self->mChara, hit, fx->fn_800F8548(), &at, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-    if ((hit->mAC & 0x40000) == 0x40000) {
-        self->mChara->mStatus.m228 = 0.0f;
-        if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(self->mChara, hit) != 0) {
-            lbl_8087EE68->fn_80018608(self->mChara, hit);
-        }
-    }
-}
 // inferred: warps to the target point after frame 61 and attacks there
+// inferred: the attacker and the skill are read through references to the locals (register order of the original)
 int ControlQuarkSeirenAttack::vf0C() {
+    HitInfo_unk* h;
+    HitInfo_unk*& hit = h;
+    CharaTask* u;
+    CharaTask*& user = u;
+    BattleTask* fx;
     int done = 0;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
@@ -756,7 +745,17 @@ int ControlQuarkSeirenAttack::vf0C() {
         m28 = 1;
         mChara->mPos = m08;
         mChara->fn_8016DA4C();
-        QuarkHit_unk(this);
+        user = mChara;
+        hit = user->m638;
+        atn::Vector3 at = mChara->mPos + FrontDir_unk(user->mRot) * 10.0f;
+        fx = lbl_8087F048;
+        fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &at, &user->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        if ((hit->mAC & 0x40000) == 0x40000) {
+            mChara->mStatus.m228 = 0.0f;
+            if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mChara, hit) != 0) {
+                lbl_8087EE68->fn_80018608(mChara, hit);
+            }
+        }
     }
     float frame = motion->mTracks[0].m08;
     if (frame >= motion->fn_80097D7C(0)) {

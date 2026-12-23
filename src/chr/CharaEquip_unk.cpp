@@ -353,15 +353,13 @@ void CharaEquip_unk::fn_80565064() {
     }
 }
 
-// NONMATCHING: 98.75% - registers of the hide pointer (r6 here r7) and of m430 in the loop
 void CharaEquip_unk::fn_80565428() {
     m024.fn_80093EEC(1);
     if (m430) {
         for (int i = 0; i < m430->mHideCount; i++) {
             int show = 1;
             for (int j = 0; j < m430->mHides[i].mCount; j++) {
-                unsigned int bit = 1 << m430->mHides[i].mParts[j];
-                if (bit == (bit & m438)) {
+                if ((1 << m430->mHides[i].mParts[j]) == ((1 << m430->mHides[i].mParts[j]) & m438)) {
                     show = 0;
                     break;
                 }
@@ -371,27 +369,25 @@ void CharaEquip_unk::fn_80565428() {
     }
 }
 
-// NONMATCHING: 97% - the original tests the character with bne+b and puts the temporary of the sum
-// above the temporaries of the prefix on the stack (an inline helper for the prefix is not inlined)
 void CharaEquip_unk::fn_80565568() {
-    if (m000 == 0 && m430.get() != 0) {
-        ::CharaTask* chara = m40C;
-        if (chara == 0) {
-            return;
-        }
+    ::CharaTask* chara;
+    if (m000 != 0 || m430.get() == 0 || (chara = m40C) == 0) {
+        return;
+    }
+    {
         atn::Model* model = chara->GetModel_unk();
         std::string prefix(fn_8006B174(std::string(model->fn_8008B130())), 0, 6);
         model->fn_80093EEC(1);
         for (int i = 0; i < m430->mBaseHideCount; i++) {
             int show = 1;
             for (int j = 0; j < m430->mBaseHides[i].mCount; j++) {
-                unsigned int bit = 1 << m430->mBaseHides[i].mParts[j];
-                if (bit == (bit & m438)) {
+                if ((1 << m430->mBaseHides[i].mParts[j]) == ((1 << m430->mBaseHides[i].mParts[j]) & m438)) {
                     show = 0;
                     break;
                 }
             }
-            model->fn_80093D98((prefix + m430->mBaseHides[i].mName.c_str()).c_str(), show);
+            std::string name = prefix + m430->mBaseHides[i].mName.c_str();
+            model->fn_80093D98(name.c_str(), show);
         }
         if (fn_80219558(m40C->m50) == 0) {
             model->fn_8009373C("op_hane", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
@@ -402,7 +398,6 @@ void CharaEquip_unk::fn_80565568() {
         }
     }
 }
-
 // inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
 // (the linker drops the copy), as in atn/FileList.cpp
 } // namespace chr
