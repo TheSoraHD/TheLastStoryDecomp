@@ -244,3 +244,32 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - Dos instancias de una plantilla que piden formas distintas -> declarar cada local donde se calcula y barrer el producto de formas en un `.cpp` suelto.
 - est 5-20 con muchas dimensiones -> busqueda en haz (`har.py`) sobre 8-10 formas independientes, no a mano.
 - No vale (a parche): `const unsigned int& step = 1;` para que un bucle no sea contado; 17 `((void)0)` seguidos.
+
+## causas5-20261223 (lo que mas cerro; todas, por cola, en `docs/formas-causas5.md`: grep ahi por el sintoma)
+- (vector) `clear()` de POD/punteros con el tamano en otro registro o adelantado (`lwz; subf rA,rA,rA`), sobre todo en constructores -> inline del `.cpp` con el tamano por `const&`: `n = SizeOf_unk(v); v.mSize = SizeOf_unk(v) - n;` en TODAS las listas. Cerro 8 constructores de golpe.
+- (vector) push_back POD inlinado: base del vector en registro mas bajo que tamano/capacidad -> `__push_unk` por `__vec_imp_unk<E>& base = *this`; `&buf`, capacidad y puntero reservado cruzados -> `__vec_grow_sel_unk<E>` por el miembro + `push_back` por una inline. Barrer las combinaciones. Especializacion en el `.cpp`, nunca en `std/vector.h` (medido: 0 cierres, 4 bajadas).
+- (vector) push_back de punteros: `__append_copies_unk` con `BufAt_unk(this, this->mSize) = x` o con la cuenta en un local. `__push_front_unk`: solo en parche.
+- (vector) Copia por pares (`lwz 4; lwz 0; stw 0; stw 4`) -> struct sin NINGUN constructor, o los dos primeros enteros en un struct base.
+- (orden) Cargas de un parametro `const T&` que nosotros adelantamos y el original intercala con los stores -> parametro POR VALOR; si el llamador no copia, `T&` sin `const`; si es un miembro, `mutable`.
+- (orden) Al reves: cargas de un parametro puntero que el original sube por encima de stores a otro objeto -> `const T*` (o `const Mtx`, `P* const*`) con su tipo REAL en la firma, no `const void*`.
+- (orden) Constante que multiplica un vector cargada antes que las restas -> `float rate = k;` justo antes, o el producto en una inline con ese local.
+- (orden) Un store corrido 1-3 sitios en un bloque largo -> sobra o falta una instruccion antes del reparto: barrer niveles de constructor, inline por valor, `T* p = GetX(); *p = X();`.
+- (orden) PRIMERA funcion de la unidad con est 1-5 solo de orden: MWCC planifica distinto la primera que emite: delante habia otra (split o funcion quitada).
+- (estructura) Direccion o constante izada sin motivo (`addi r28, r1, X` antes de la llamada) -> bucle de UNA vuelta en una inline.
+- (estructura) Store de tres ceros muertos detras de una `Matrix3x4` local -> cuarta fila fuera de limites en el original (`m.m[3][0..2]`); en el port, `#if !TARGET_PC`.
+- (estructura) «Constructor de subcadena» de `std::string` -> `s.substr(a, b)` (`std/string_substr.h`).
+- (estructura) Comparaciones repetidas `v[1].. v[2].. v[3]` -> bucle que MWCC desenrolla.
+- (estructura) `frsp f2, f2` que falta antes de `atan2` -> `ToRotation_unk()`, no `ToRotationZ_unk()`.
+- (registros) Valor de una llamada que gana a todo -> `mwregs/simp.py`: quitar vecinos de uno en uno hasta 28 (accesor `!= 0` en los dos sitios de una bandera, miembro de un gestor por inline con local); el raw no se mueve hasta llegar.
+- (registros) Mascaras sin nombre que ganan a las banderas de `CanAct_unk` -> falta una pasada del optimizador: otra prueba de la MISMA funcion era un `switch`, o una lectura repetida natural.
+- (registros) Local que debe ir detras de los `@N` -> quitarlo y repetir el miembro (`mChara`). Puntero a elemento que debe seguir siendo variable -> declarado arriba y `&a.mData[(unsigned int)i]`.
+- (registros) Busqueda inlinada -> sin puntero local (indexar dos veces), campo comparado por accesor con local, gestor por referencia local; `T*& found` del llamador si el resultado va detras de las expresiones.
+- (registros) Objetivo de la camara r4/r5 -> inline con los DOS punteros por `T* const&` Y el objetivo por un accesor con local.
+- (registros) Dos sentencias `m[i] = Create(..); m[i]->f(1);` en vez de `(m[i] = Create(..))->f(1)` en constructores de menus.
+- (registros) Funcion entera con parametro y temporal cruzados -> el cuerpo entero en una inline. Bucles de objetivos con «0 copiado» -> `T* const& item = p;` Y las pruebas en inlines `int` de una expresion.
+- (registros) Global y primer valor leido de el cruzados -> `T& table = *global;` y quitar conversiones que sobran.
+- (pila) Copias de `Camera_unk` con todo cruzado -> constructor de copia desde un accesor `const Camera_unk&`, `float aspect` antes del `atan`, `SetCamera_unk(camera)` (Em309Ghoul).
+- (pila) Vectores con nombre en huecos ascendentes -> declararlos sin valor en orden inverso y llenarlos. Matriz de giro como argumento -> inline que la DEVUELVE dentro del argumento. Un struct 4 bytes menor es OTRO tipo (`Segment_unk`).
+- (pila) `stfs` muertos sueltos cada 16 o 20 bytes -> vector o color local sin usar: forma rara, a parche.
+- (enlace) Orden de debiles: inlines y plantillas de funcion libres (primer uso), luego miembros de plantillas de clase definidos dentro, luego los de fuera, en orden INVERSO a la DECLARACION de sus plantillas. Vtables, RTTI y sus cadenas, en orden inverso a la definicion de las clases: reordenar los `#include`.
+- (cabeceras) Cambiar una cabecera muy incluida sin renumerar: cada parametro con nombre gasta 1 `@N`, un accesor inline 4, `virtual ~X() {}` 7. Compensar, o llevar los cuerpos a otra cabecera; comprobarlo en 4 unidades antes de compilar todo.
