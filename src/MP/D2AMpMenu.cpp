@@ -428,8 +428,8 @@ void D2AMpMenu::vf1C() {}
 void D2AMpMenu::vf20() {}
 
 // inferred: closes the windows of the previous state
-// NONMATCHING: 99.95% (logica comparada con audit/emupath.py 2026-12-23) - case 5: the name gets r31 (r29 in the original, as if `this` were still live)
 void D2AMpMenu::fn_804B0A78() {
+    const wchar_t* name;
     switch (mC0) {
     case 3:
     case 8:
@@ -465,7 +465,8 @@ void D2AMpMenu::fn_804B0A78() {
     case 5:
         if (lbl_8087F860 != 0) {
             if (lbl_8087F860->m25B8 != 0) {
-                lbl_8087F628->mFriendList.SetOwnName_unk(lbl_8087F860->mKeyboard.mText.m);
+                name = lbl_8087F860->mKeyboard.mText.m;
+                lbl_8087F628->mFriendList.SetOwnName_unk(name);
 
             }
             fn_800D2338(lbl_8087F860);

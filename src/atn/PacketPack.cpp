@@ -1254,21 +1254,27 @@ MP::Manager2::Manager2(atn::Task* parent)
     m2B7C->mActive = 1;
 }
 
-// NONMATCHING: 98.03% (logica revisada 2026-12-23) - the end node is recomputed for the clear of the list (the original reuses the one of the
-// loop) and registers
+// inferred: frees the two sequence tables of a peer; name invented
+static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
+    void* a = u.m08;
+    if (a != 0) {
+        atn::MemoryManager::Instance()->Free(a);
+        u.m08 = 0;
+    }
+    void* b = u.m0C;
+    if (b != 0) {
+        atn::MemoryManager::Instance()->Free(b);
+        u.m0C = 0;
+    }
+}
+// NONMATCHING: 98.03% (logica revisada 2026-12-23) - r27/r28 of the list and of the peer in the destructor of the list (the copy inlined in
+// MP::PacketPackMP::~PacketPackMP matches)
 // inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
 inline atn::net::PacketPack::~PacketPack() {
     for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
-        if ((*it).m08 != 0) {
-            atn::MemoryManager::Instance()->Free((*it).m08);
-            (*it).m08 = 0;
-        }
-        if ((*it).m0C != 0) {
-            atn::MemoryManager::Instance()->Free((*it).m0C);
-            (*it).m0C = 0;
-        }
+        PPFreeUser_unk(*it);
     }
-    mUsers.clear();
+    mUsers.erase(mUsers.begin(), mUsers.end());
 }
 
 // inferred: clears a player slot
