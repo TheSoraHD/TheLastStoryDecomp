@@ -1033,15 +1033,6 @@ void LastCocoonQuadruped::fn_80463610() {
     }
 }
 
-// inferred: stripped by the linker (no callers); only its literals are left in @stringBase0: "ef_eye" and "",
-// between "SE_EM206_027" and "vector length error" (name and body invented)
-void LastCocoonQuadrupedEye_unk(LastCocoonQuadruped* chara) {
-    const void* node = chara->mMotion.GetNodeMtx_unk("ef_eye");
-    if (node != 0) {
-        fn_800C344C("", node, 0, -1, 1.0f);
-    }
-}
-
 void LastCocoonQuadruped::fn_804638A4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
