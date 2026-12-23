@@ -1466,7 +1466,7 @@
   "classes": [
    "Em001Necromancer"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em002_01BlackSkelton.cpp",
@@ -2064,7 +2064,7 @@
   "classes": [
    "GimmickStateCommand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/FragileObject.cpp",
@@ -2232,7 +2232,7 @@
   "classes": [
    "gmk::FlamingArrow"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Ocean.cpp",
@@ -2922,7 +2922,7 @@
    "MP::SoftKeyboard",
    "atn::SoftKeyboardU"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PPDATAU.cpp",

@@ -6,6 +6,7 @@
 #include "game/GameTask.h"
 #include "gmk/FlamingArrow.h"
 #include "atn/Csv.h"
+#include "atn/FixedArray.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 #include "game/CharaStatus.h"
@@ -82,29 +83,17 @@ template <class T> static inline bool CanTarget_unk(T* chara) {
     return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsTargetHeld_unk(chara);
 }
 // inferred: list of characters (16 entries; names invented)
-struct ArrowTargets_unk : public atn::FixedArrayBase_unk {
-    ArrowTargets_unk(); // 0x804180B0: weak copy
-    void push_back(CharaTask* const& c) {
-        new (&mData[mSize]) CharaTask*(c);
-        mSize++;
-    }
-    CharaTask** At_unk(unsigned int i); // 0x804180BC: weak copy
-    template <class T>
-    void Collect_unk(CharaManager<T>* manager) {
-        for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
-            if (CanTarget_unk(chara)) {
-                push_back(chara);
-                if (size() >= 16) {
-                    return;
-                }
+typedef atn::FixedArray_unk<CharaTask*, 16> ArrowTargets_unk;
+template <class T>
+inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
+    for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
+        if (CanTarget_unk(chara)) {
+            list.PushBack_unk(chara);
+            if (list.size() >= 16) {
+                return;
             }
         }
     }
-    CharaTask* mData[16];
-};
-inline ArrowTargets_unk::ArrowTargets_unk() {}
-inline CharaTask** ArrowTargets_unk::At_unk(unsigned int i) {
-    return &mData[i];
 }
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8(); // inferred: player manager
 extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
@@ -297,15 +286,15 @@ void FlamingArrow::vf10() {
     } else {
         ArrowTargets_unk list;
         if (mDesc->m2C == 2) {
-            list.Collect_unk(fn_801A03E0());
+            Collect_unk(list, fn_801A03E0());
         } else {
-            list.Collect_unk(fn_8000D9E8());
+            Collect_unk(list, fn_8000D9E8());
         }
         if (list.empty()) {
             return;
         }
         unsigned int count = list.size();
-        target = *(*list.At_unk(rand() % count))->fn_8013C38C();
+        target = *list[rand() % count]->fn_8013C38C();
     }
     atn::Vector3 offset(0.0f, 0.0f, mDesc->m40 * (rand() % 1001 / 1000.0f));
     offset.fn_80011410(atn::Matrix3x4::fn_8013A13C(6.2831855f * (rand() % 1001 / 1000.0f)));

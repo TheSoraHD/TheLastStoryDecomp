@@ -282,9 +282,13 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, EnemyInfo_unk* info)
 
 Em001Necromancer::~Em001Necromancer() {}
 
+// inferred: adds a character to the "alter" list (weak copy 0x80245310; defined behind NandEmpty_unk::operator=,
+// where the original emits it; name invented)
+inline void AddAlter_unk(atn::FixedArray_unk<Em001Necromancer*, 8>& list, Em001Necromancer* const& alter);
+
 // The original is over the inline budget (asserts of fn_80244CBC) and calls every inline
 // candidate out of line (the path ctor, operator= and c_str 0x80247674/0x802452B4/0x8024533C, the three
-// push_back, PushBack_unk 0x80245310, the Task flag helpers 0x80244CA0-0x80244CBC).
+// push_back, AddAlter_unk 0x80245310, the Task flag helpers 0x80244CA0-0x80244CBC).
 int Em001Necromancer::vf0C() {
     if (m15A8 == 0) {
         if (m14B0.fn_80473F50() == 0) {
@@ -337,7 +341,7 @@ int Em001Necromancer::vf0C() {
                             id = fn_800DC12C(csv.fn_8005B9CC());
                             Em001Necromancer* alter = (Em001Necromancer*)fn_801A03E0()->Find_unk(id);
                             if (alter != 0) {
-                                m14E8.PushBack_unk(alter);
+                                AddAlter_unk(m14E8, alter);
                             }
                         } while (id != 0);
                     } else if (strcmp(key, "magic_skill") == 0) {
@@ -401,6 +405,10 @@ atn::NandEmpty_unk& atn::NandEmpty_unk::operator=(const char* str) {
         memcpy(mStr, str, strlen(str) + 1);
     }
     return *this;
+}
+
+inline void AddAlter_unk(atn::FixedArray_unk<Em001Necromancer*, 8>& list, Em001Necromancer* const& alter) {
+    list.PushBack_unk(alter);
 }
 
 const char* atn::NandEmpty_unk::c_str() const {
