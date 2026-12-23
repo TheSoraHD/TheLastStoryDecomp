@@ -1074,10 +1074,13 @@ static inline HitInfo_unk* TacViewInfoHit_unk(HitInfo_unk* hit, const TacViewSel
     return hit;
 }
 
+// inferred: radius of an effect at its current scale (name invented)
+static inline float RadiusOf_unk(const SkillEffect* e) { return e->m5C * e->m28; }
+
 // inferred: moves the cursor of the view with the stick `move` (mode 1: to the nearest slot in that direction, or
 // along the links of the current one; `reset` forces it), or, in modes 0 and 4 with the hints on (`free`), shows
 // the info window of the effect or enemy nearest to `pos`
-// NONMATCHING: 97.4% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (best distance f0/f9, r31/r25) and the scheduling of the first
+// NONMATCHING: 99.2% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (slot r21/r30, r31/r25) and the scheduling of the first
 // distance of the effect loop
 void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int reset) {
     if (mA78 == 0 || mA78 == 4) {
@@ -1093,7 +1096,7 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                 }
                 atn::Vector3 center = e->m10;
                 float dist = (*pos - center).LengthSqXZ_unk();
-                float r = e->m5C * e->m28;
+                float r = RadiusOf_unk(e);
                 if (r >= 15.0f && dist < r * r && dist < best) {
                     best = dist;
                     sel.m04 = 0;
@@ -1105,8 +1108,8 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                 if ((c->mFlags & 4) != 4 && (c->mStatus.m0C & 0x20) != 0x20 && (c->m54C & 0x2000) != 0x2000 &&
                     static_cast<BattleCharaTask*>((CharaTask*)c)->m146C != 0x29) {
                     atn::Vector3 cpos = c->mPos;
-                    float r = 2.2f * c->m5B0;
                     float dist = (*pos - cpos).LengthSqXZ_unk();
+                    float r = 2.2f * c->m5B0;
                     if (dist < r * r && dist < best) {
                         best = dist;
                         sel.mTarget = 0;
