@@ -86,6 +86,15 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); /
 #include "game/GameConfig_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Segment_unk.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+// inferred: elements with a constructor of their own (std/vector_object_unk.h; weak copy 0x803C95EC)
+template <>
+inline void vector<gs::HideLink_unk>::__push_unk(size_type n, const gs::HideLink_unk& x) {
+    __vec_object_unk<gs::HideLink_unk>::__push_unk(*this, x);
+}
+} // namespace std
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
