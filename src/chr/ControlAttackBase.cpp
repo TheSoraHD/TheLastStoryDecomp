@@ -252,8 +252,17 @@ enum {
     kAttackKind20_unk = 20,
 };
 
-// NONMATCHING: 99.9% - only the register of the constant of m94 / 100 (r3; ours r0, as in ControlAttackNext):
-// the optimizer keeps the loaded m94 in a variable; it does not when parts of the function are removed
+// inferred: attack level of the status (m94 / 100) in a value type of one field (the original keeps the quotient in
+// its own variable; names invented)
+struct AttackRank_unk {
+    int mLevel;
+};
+static inline AttackRank_unk RankOf_unk(const Chara_unk* c) {
+    AttackRank_unk rank;
+    rank.mLevel = c->mStatus.mParamB.m94 / 100;
+    return rank;
+}
+
 ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : ControlAttackBase(chara, dir) {
     chara->m560 = 4;
     Motion_unk* motion = &mChara->mMotion;
@@ -316,7 +325,8 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     }
     motion->fn_80097C08(0, id, 0.0f, 0, 1, 1, 0.2f);
     Chara_unk* c = mChara;
-    float frame = sAttackLevel[MIN(5, MAX(0, c->mStatus.mParamB.m94 / 100))].mFrame;
+    int level = RankOf_unk(c).mLevel;
+    float frame = sAttackLevel[MIN(5, MAX(0, level))].mFrame;
     float speed = c->mMotion.mTracks[0].m0C;
     float maxRate = 1.0f;
     motion->mTracks[0].m08 = frame * MIN(maxRate, speed);
