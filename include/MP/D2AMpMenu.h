@@ -8,66 +8,6 @@
 
 namespace MP {
 
-// inferred from __vt__Q22MP17D2AMpMenuRankMark (0x80790A78): rank marks of the ranking lists, read
-// from /database/online/rank_mark_table.csv; the factory and the constructor are inlined in the menu
-class D2AMpMenuRankMark : public atn::Task {
-public:
-    D2AMpMenuRankMark(atn::Task* parent);
-    virtual ~D2AMpMenuRankMark();
-    virtual int vf0C();
-
-    void fn_804B4400();                                  // inferred: reads the table
-    void fn_804B4678(int index, float speed, int repeat); // inferred: plays the marks
-    void fn_804B4700(int index);                          // inferred: shows the marks
-    void fn_804B4770(int index);                          // inferred: hides the marks
-    void fn_804B47E0(int value, int index);
-    void fn_804B49C0(MpRect_unk rect, int index);         // inferred: places a mark
-    void fn_804B49E0(int value, int index);               // inferred: colours a mark
-
-    // inferred: one row of the table (0x10 bytes)
-    struct Entry {
-        int mColor; // inferred: index of the colours
-        int m04;
-        int m08;
-        int m0C;
-    };
-
-    // inferred: rows of the table
-    struct Table_unk {
-        Table_unk() : mCount(0), mEntries(0) {}
-        ~Table_unk() {
-            if (mEntries != 0) {
-                delete[] mEntries;
-            }
-            mEntries = 0;
-            mCount = 0;
-        }
-        // inferred: reallocates the rows (inline: its "" literals are in @STRING@ pools of .sdata)
-        void Resize_unk(unsigned int count) {
-            if (mEntries != 0) {
-                delete[] mEntries;
-            }
-            mCount = count;
-            if (count != 0) {
-                mEntries = new ((MemoryTag)0, "", "", 0) Entry[count];
-            } else {
-                mEntries = 0;
-            }
-        }
-        Entry& operator[](unsigned int); // defined in MP/D2AMpMenu.cpp (its only user)
-        unsigned int mCount;
-        Entry* mEntries;
-    };
-
-    atn::LH_Binary mTable;       // 0x48
-    unsigned int mColors[8][3];  // 0x50: inferred: colours of the marks
-    Table_unk mRows;             // 0xB0
-    MpD2A_unk* mMarks[3];        // 0xB8: inferred: online_rank_mark.d2a
-
-    static D2AMpMenuRankMark* sInstance; // lbl_8087F5A0
-    static const char* sTablePath;       // lbl_8087E0F0
-};
-
 // inferred from __vt__Q22MP9D2AMpMenu (0x80790AB0): main multiplayer menu; the factory allocates
 // 0x29B0 bytes
 class D2AMpMenu : public atn::Task {
@@ -237,6 +177,66 @@ public:
     int m29AC;
 
     static D2AMpMenu* sInstance; // lbl_8087F59C
+};
+
+// inferred from __vt__Q22MP17D2AMpMenuRankMark (0x80790A78): rank marks of the ranking lists, read
+// from /database/online/rank_mark_table.csv; the factory and the constructor are inlined in the menu
+class D2AMpMenuRankMark : public atn::Task {
+public:
+    D2AMpMenuRankMark(atn::Task* parent);
+    virtual ~D2AMpMenuRankMark();
+    virtual int vf0C();
+
+    void fn_804B4400();                                  // inferred: reads the table
+    void fn_804B4678(int index, float speed, int repeat); // inferred: plays the marks
+    void fn_804B4700(int index);                          // inferred: shows the marks
+    void fn_804B4770(int index);                          // inferred: hides the marks
+    void fn_804B47E0(int value, int index);
+    void fn_804B49C0(MpRect_unk rect, int index);         // inferred: places a mark
+    void fn_804B49E0(int value, int index);               // inferred: colours a mark
+
+    // inferred: one row of the table (0x10 bytes)
+    struct Entry {
+        int mColor; // inferred: index of the colours
+        int m04;
+        int m08;
+        int m0C;
+    };
+
+    // inferred: rows of the table
+    struct Table_unk {
+        Table_unk() : mCount(0), mEntries(0) {}
+        ~Table_unk() {
+            if (mEntries != 0) {
+                delete[] mEntries;
+            }
+            mEntries = 0;
+            mCount = 0;
+        }
+        // inferred: reallocates the rows (inline: its "" literals are in @STRING@ pools of .sdata)
+        void Resize_unk(unsigned int count) {
+            if (mEntries != 0) {
+                delete[] mEntries;
+            }
+            mCount = count;
+            if (count != 0) {
+                mEntries = new ((MemoryTag)0, "", "", 0) Entry[count];
+            } else {
+                mEntries = 0;
+            }
+        }
+        Entry& operator[](unsigned int); // defined in MP/D2AMpMenu.cpp (its only user)
+        unsigned int mCount;
+        Entry* mEntries;
+    };
+
+    atn::LH_Binary mTable;       // 0x48
+    unsigned int mColors[8][3];  // 0x50: inferred: colours of the marks
+    Table_unk mRows;             // 0xB0
+    MpD2A_unk* mMarks[3];        // 0xB8: inferred: online_rank_mark.d2a
+
+    static D2AMpMenuRankMark* sInstance; // lbl_8087F5A0
+    static const char* sTablePath;       // lbl_8087E0F0
 };
 
 } // namespace MP

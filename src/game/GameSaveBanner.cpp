@@ -137,10 +137,13 @@ void GameSaveBanner::fn_803B9324() {
     } while (csv.fn_8005BBF8() != 0);
 }
 
-// NONMATCHING: 99.18% - the arguments of NANDInitBanner are computed last to first, and in the icon loop
-// the 3 << (i * 2) mask and the shift swap r26/r27 and the texture offset is incremented last. The unsigned
-// array indexes keep this + offset (as in the original). Tried: a banner pointer, NANDSetIconSpeed form,
-// u16/void* declarations, source pointer local, swapped or/statement order, unsigned counter.
+// inferred: NANDSetIconSpeed of the SDK
+static inline void SetIconSpeed_unk(NANDBanner_unk* banner, unsigned int i, int speed) {
+    banner->mIconSpeed = (banner->mIconSpeed & ~(3 << (i * 2))) | (speed << (i * 2));
+}
+
+// NONMATCHING: 99.60% - the arguments of NANDInitBanner are computed last to first (r6, r5, r3) in the original
+// (tried: inline functions with every order of the parameters, getters, locals, prototypes)
 void GameSaveBanner::fn_803B9638() {
     if (m4C >= 3) {
         memset(&m160, 0, sizeof(NANDBanner_unk));
@@ -148,7 +151,7 @@ void GameSaveBanner::fn_803B9638() {
         memcpy(m160.mBannerTexture, m58.fn_80470580(), sizeof(m160.mBannerTexture));
         for (int i = 0; i < mC0; i++) {
             memcpy(m160.mIconTexture[(unsigned int)i], m60[(unsigned int)i].fn_80470580(), sizeof(m160.mIconTexture[i]));
-            m160.mIconSpeed = (m160.mIconSpeed & ~(3 << (i * 2))) | (mA0[(unsigned int)i] << (i * 2));
+            SetIconSpeed_unk(&m160, i, mA0[(unsigned int)i]);
         }
         if (mC0 < 8) {
             m160.mIconSpeed = m160.mIconSpeed & ~(3 << (mC0 * 2));

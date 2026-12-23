@@ -2674,8 +2674,6 @@ struct PPMsgRoom_unk {
 };
 #pragma pack(pop)
 
-// NONMATCHING: 96.40% (logica revisada 2026-12-23) - registers: the original keeps the payload pointer in r31 and the offset of the slot
-// loop in r26 (here r29/r31)
 // inferred: sends the settings of the room and of the slots: mode 0 to every other active player (each with a
 // sequence number and a request waiting for its answer), 1 to everybody once (m999D), 2 as message 0x1048
 void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
@@ -2684,14 +2682,13 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
     }
     NetMsgI_unk<PPMsgRoom_unk, 109> msg(mode == 2 ? 0x1048 : 0x1040);
     PPMsgRoom_unk* data = &msg.mData;
-    unsigned int i;
     data->m09 = player->m0B0[0];
     data->m0D = *(PPWord2_unk*)&player->m0B0[1];
     data->m15 = player->m0B0[3];
     data->m19 = *(PPWord2_unk*)&player->m0B0[4];
     data->m21 = player->mC8;
     data->mFlags = player->mFlagWord;
-    for (i = 0; (int)i < (int)this->mPlayers.size(); i++) {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
         data->mTeams[i] = this->mPlayers[i].mFlags.m22;
         data->mB0[i] = this->mPlayers[i].mB0;
         data->mD8[i] = this->mPlayers[i].mD8;
@@ -2709,13 +2706,13 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
     data->m64 = this->m508;
     switch (mode) {
     case 0:
-        for (int i = 0; i < 8;) {
-            fn_800F7F90()->m9A54[i++] = -1;
+        for (int i = 0; i < sizeof(this->m9A54) / sizeof(this->m9A54[0]); i++) {
+            fn_800F7F90()->m9A54[i] = -1;
         }
-        for (i = 0; i < this->mPlayers.size(); i++) {
+        for (int i = 0; i < this->mPlayers.size(); i++) {
             if (this->mPlayers[i].mFlags.mActive == 1 && player->mAid != this->mPlayers[i].mAid) {
-                data->mSeq = player->m0D52++;
-                this->m9A54[this->mPlayers[i].mAid] = data->mSeq;
+                unsigned char seq = player->m0D52++;
+                this->m9A54[this->mPlayers[i].mAid] = data->mSeq = seq;
                 fn_804AE3BC()->fn_8050E094(this->mPlayers[i].mAid, 0x1040, data, 1);
                 PPAddRequestM_unk(this->mPlayers[i].mAid, 300,
                             this->m9A54[this->mPlayers[i].mAid]);
@@ -2950,7 +2947,7 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
             *seq = -3;
             fn_804FB470(158, 9);
         } else if (state == -1) {
-            ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+            PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
             *seq = -3;
             fn_804FB470(158, 9);
         } else {

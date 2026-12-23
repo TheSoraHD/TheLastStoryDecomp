@@ -2832,7 +2832,7 @@
    "MP::D2AMpMenuRankMark",
    "MP::D2AMpMenu"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuCockpit.cpp",
