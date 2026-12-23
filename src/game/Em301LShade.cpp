@@ -295,7 +295,15 @@ inline void Em301LShade::StartAbsorb_unk(int kind) {
     }
 }
 
-// NONMATCHING: draft - std::string constructors and the inlined SimpleVector/vector code
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(1), m14E4(0), m14E8(0), m14EC(0),
       m14F0(10), m14F4(0), m14F8(900), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m152C(1), m1530(0x451),
@@ -332,10 +340,10 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     m1614.LoadRequest("ef_bd013.efp");
     m15F0[0].LoadRequest("ef_uc063.efp");
     m15F0[1].LoadRequest("ef_uc064.efp");
-    m15AC.clear();
-    m162C.clear();
-    m1638.clear();
-    m1644.clear();
+    ClearList_unk(m15AC);
+    ClearList_unk(m162C);
+    ClearList_unk(m1638);
+    ClearList_unk(m1644);
 }
 
 // The original is over the inline budget (asserts of SpecialFlag_unk::IsSet_unk) and calls every inline
@@ -1443,33 +1451,62 @@ void Em301LShade::fn_802D5D18(int kind) {
     }
 }
 
+// inferred: push_back of the targets, as in std/vector.h with other inline levels (registers and slots of the two
+// copies inlined in fn_802D6004): the capacity is chosen as for pointers, the element is built by a helper and the
+// fast path goes through the base (names invented)
+static inline void MakeTarget_unk(ShadeTarget_unk* p, const ShadeTarget_unk& x) { new (p) ShadeTarget_unk(x); }
+namespace std {
+template <>
+struct __vec_grow_sel_unk<ShadeTarget_unk> {
+    static void __alloc_split_unk(vector<ShadeTarget_unk>& v, __vec_split_unk<ShadeTarget_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+template <>
+inline void __vec_split_unk<ShadeTarget_unk>::__append_n_unk(unsigned int n, const ShadeTarget_unk& x) {
+    ShadeTarget_unk* p = mStart + this->mData + this->mSize;
+    for (; n != 0; n--, p++) {
+        MakeTarget_unk(p, x);
+        this->mSize++;
+    }
+}
+template <>
+inline void vector<ShadeTarget_unk>::__push_unk(size_type n, const ShadeTarget_unk& x) {
+    __vec_imp_unk<ShadeTarget_unk>& base = *this;
+    if (n < base.mCap) {
+        base.__push_fast_unk(n, x);
+        return;
+    }
+    __expand_by_cap_unk(1, this->mCap);
+    __insert_realloc_unk(1, x);
+}
+}
+// inferred: adds a target (one inline level more than a direct push_back, name invented)
+static inline void AddTarget_unk(std::vector<ShadeTarget_unk>& list, const ShadeTarget_unk& t) { list.push_back(t); }
+
 // inferred: holds the party members that can be absorbed (flag 0x100) and the bound reinforcements:
 // fills m15AC with each character and the position of its "hips"; returns the number held
-// NONMATCHING: 96.3% (logica comparada con audit/emupath.py 2026-12-23) - push_back of std/vector.h inlined in the two loops (known family: size/capacity
-// checks and the register allocation of the inlined split buffer)
 int Em301LShade::fn_802D6004() {
+    ShadeTarget_unk t;
     m15AC.clear();
     for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
         if ((c->mStatus.m0C & 0x100) == 0x100) {
-            ShadeTarget_unk t;
             t.mChara = c;
-            atn::Vector3 hips;
-            hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
+            atn::Vector3 hips = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
-            t.m04 = hips;
-            m15AC.push_back(t);
+            t.m04 = t.m10;
+            AddTarget_unk(m15AC, t);
             c->fn_8016CAD0();
         }
     }
     for (unsigned int i = 0; i < m1644.size(); i++) {
         EnemyTask* e = m1644[i];
         if ((e->mStatus.m0C & 0x20) != 0x20 && e->mC58.mC0 != 0) {
-            ShadeTarget_unk t;
             t.mChara = e;
             atn::Vector3 hips = GetNodePos_unk(e->GetModel_unk()->GetNodeMtx_unk("hips"));
             t.m10 = hips;
-            t.m04 = hips;
-            m15AC.push_back(t);
+            t.m04 = t.m10;
+            AddTarget_unk(m15AC, t);
             e->fn_8016CAD0();
         }
     }
@@ -1482,10 +1519,28 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 
+// inferred: element of the reallocation buffer by index (names invented); in fn_802D67F8 the address of the
+// start of the buffer is computed before the index (0x802D6A74), which the generic copies of std/vector.h do not
+static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
 // inferred: calls the reinforcements: two members of "reinforce_chara" (four the first time) appear at
 // the "reinforce_point" places (names invented)
-// NONMATCHING: 98.1% - the two push_back of the local vectors are inlined (known open family, see
-// docs/mwcc-blockers.md)
+// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
+// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em301LShade-fn_802D67F8-cierra.patch
 void Em301LShade::fn_802D67F8(int index) {
     if (index < 0 || 3 <= index) {
         return;
@@ -1496,13 +1551,16 @@ void Em301LShade::fn_802D67F8(int index) {
         n = 4;
     }
     ShadeEnemyList_unk enemies;
+    enemies.clear();
     for (unsigned int i = 0; i < n; i++) {
         if (m1644.size() <= i) {
             break;
         }
-        enemies.push_back(m1644[i]);
+        ShadeEnemyList_unk& l = enemies;
+        l.push_back(m1644[i]);
     }
     ShadePlaceList_unk places;
+    places.clear();
     for (unsigned int i = 0; i < n; i++) {
         if (m1638.size() <= i) {
             break;

@@ -233,8 +233,15 @@ inline void Die_unk(Em001Necromancer* necro) {
     }
 }
 
-// NONMATCHING: 99.0% - registers of the mStatus.m18 chain (the original keeps m18 in r0 and loads the size
-// of m14C4 before the one of m14D0); statement orders and both clear() orders tried
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em001Necromancer::Em001Necromancer(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m150C(0), m1510(0), m1514(0), m1518(0), m151C(0), m152C(1),
       m1530(0), m154C(0), m1550(0), m1554(0), m1570(0), m15A8(0), m15AC(0), m15C4(0) {
@@ -245,8 +252,8 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, EnemyInfo_unk* info)
     mStatus.m18 |= 0xC005;
     mStatus.m18 |= 0x1000000;
     m14C0 = 1e16f;
-    m14C4.clear();
-    m14D0.clear();
+    ClearList_unk(m14C4);
+    ClearList_unk(m14D0);
     m14BC = 0;
     std::string dir("database/chara/special/");
     std::string name("db_em001_04_00.csv");

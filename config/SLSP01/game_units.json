@@ -1510,14 +1510,14 @@
   "classes": [
    "Em101ElderZesya"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101ElderZesyaSecond.cpp",
   "classes": [
    "Em101ElderZesyaSecond"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101LittleZesya.cpp",
@@ -1707,14 +1707,14 @@
   "classes": [
    "Em305Vampire"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em305VampireMp.cpp",
   "classes": [
    "Em305VampireMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em306GurgBeast.cpp",

@@ -229,6 +229,15 @@ static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 // NONMATCHING: 98% - registers of the second std::string constructor (r26/r27, as in
 // game/Em201ZanGurg.cpp) and the load order of the eight vector clears
 Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
@@ -270,14 +279,14 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     m160C.LoadRequest("/effect/ef_bs081a.efp");
     m1618.LoadRequest("/effect/ef_bs081b.efp");
     m1624.LoadRequest("/effect/ef_bs049c.efp");
-    m1554.clear();
-    m163C.clear();
-    m1648.clear();
-    m1660.clear();
-    m166C.clear();
-    m1678.clear();
-    m168C.clear();
-    m15BC.clear();
+    ClearList_unk(m1554);
+    ClearList_unk(m163C);
+    ClearList_unk(m1648);
+    ClearList_unk(m1660);
+    ClearList_unk(m166C);
+    ClearList_unk(m1678);
+    ClearList_unk(m168C);
+    ClearList_unk(m15BC);
     m1698 = 0;
 }
 
@@ -417,8 +426,32 @@ int Em302Kraken::vf0C() {
 template void std::vector<Em303KrakenFoot*>::push_back(Em303KrakenFoot* const& x);
 template void std::vector<KrakenCommand_unk>::push_back(const KrakenCommand_unk& x);
 
-// NONMATCHING: 97.6% (logica comparada con audit/emupath.py 2026-12-23) - registers of the camera block (the original addresses the look object through a
-// pointer, as EnemyTrista::fn_8035D294) and stack slots of the gimmick message
+// inferred: camera target through an accessor (name invented)
+static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
+    GameCameraTarget_unk* t = &g->mCamera.mTarget;
+    return t;
+}
+// inferred: starts a target of the camera (as GameCamera::fn_8026610C; name invented)
+static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float f, int keep) {
+    t->m01 = t->m00;
+    t->m00 = 1;
+    t->mPos = pos;
+    t->m24 = f;
+    t->m04 = keep != 0 ? t->m08 : 0;
+}
+// inferred: stays in place turned as it is (name invented)
+static inline void Idle_unk(Em302Kraken* self, const atn::Vector3& src) {
+    atn::Vector3 rot = src;
+    float one;
+    float zero;
+    zero = 0.0f;
+    one = 1.0f;
+    if (self->m55C == 6) {
+        self->fn_8013A258();
+    } else {
+        self->fn_8013CB68(rot, 0, zero, self->m568 * one);
+    }
+}
 void Em302Kraken::vf10() {
     if (m58C != 8) {
         mC58.mC8 = (int)mC58.mC4;
@@ -442,7 +475,7 @@ void Em302Kraken::vf10() {
                 pos.y += 20.0f;
                 if (m165C == 0) {
                     field->mCamera.m834 = this;
-                    field->mCamera.fn_8026610C(pos, 0.0f, 0);
+                    StartLook_unk(TargetOf_unk(field), pos, 0.0f, 0);
                     m165C = 1;
                 } else {
                     field->mCamera.m834 = this;
@@ -529,14 +562,7 @@ void Em302Kraken::vf10() {
             break;
         default: {
             fn_8016E970(3);
-            atn::Vector3 rot = mRot;
-            float zero = 0.0f;
-            float one = 1.0f;
-            if (m55C == 6) {
-                fn_8013A258();
-            } else {
-                fn_8013CB68(rot, 0, zero, m568 * one);
-            }
+            Idle_unk(this, mRot);
             fn_802DA174();
             break;
         }
@@ -574,8 +600,9 @@ void Em302Kraken::vf10() {
         rain.mEnabled = 1;
         rain.mRate = m16A0;
         rain.mWarp = 5.0f;
-        if (leader->m570 > 1.0f) {
-            rain.mRate = m16A0 + 0.1f;
+        float hp = leader->m570;
+        if (hp > 1.0f) {
+            rain.mRate += 0.1f;
         }
         static_cast<RainParamValues_unk&>(config->m2AC) = rain;
     }
@@ -1364,17 +1391,20 @@ typedef std::vector<CharaTask*> KrakenCharaList_unk;
 // inferred: reinforcements of the party: up to `count` members (alive, not held, not hidden) are taken
 // in a fixed order starting at a random slot; state 2 stops them, state 0 stuns them for 900 frames,
 // state 3 binds them (names invented)
-// NONMATCHING: draft - the two push_back of the local vectors are inlined (known open family, see
-// docs/mwcc-blockers.md)
+// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
+// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em302Kraken-fn_802DCA34-cierra.patch
 void Em302Kraken::fn_802DCA34(int state, int count) {
     static const int sOrder_unk[] = {1, 3, 0, 2, 4, 0};
     KrakenCharaList_unk party;
+    party.clear();
     for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
         if ((c->mStatus.m0C & 1) == 1 || (c->mStatus.m0C & 0x40) == 0x40 || (c->mStatus.m0C & 0x100) == 0x100 ||
             (c->mStatus.m0C & 0x20) == 0x20) {
             continue;
         }
-        party.push_back(c);
+        CharaTask* const& e = c;
+        KrakenCharaList_unk& l = party;
+        l.push_back(e);
     }
     int slot = rand() % 5;
     int n = party.size();
@@ -1382,6 +1412,7 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
         n = count;
     }
     KrakenCharaList_unk targets;
+    targets.clear();
     while (n > 0) {
         int index = sOrder_unk[slot];
         if (index < (int)party.size()) {
@@ -1419,26 +1450,48 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
     }
 }
 
+// inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the
+// start of the buffer is computed before the index (0x802DD4B0), which the generic copies of std/vector.h do not
+static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
 // inferred: calls the reinforcement enemies: a random share of "reinforce_chara" (range of `level`)
 // appears at the "reinforce_point" places (names invented)
-// NONMATCHING: draft - the two push_back of the local vectors are inlined (known open family)
-// logica revisada 2026-12-23
+// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
+// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em302Kraken-fn_802DD1B4-cierra.patch
 void Em302Kraken::fn_802DD1B4(int level) {
     static const float sRange_unk[3][2] = {{0.25f, 0.5f}, {0.3f, 0.75f}, {0.7f, 1.0f}};
-    if (level < 0 || level >= 3) {
+    if (level < 0 || 3 <= level) {
         return;
     }
     float lo = sRange_unk[level][0];
     float hi = sRange_unk[level][1];
-    unsigned int n = (int)((lo + (hi - lo) * ((float)(rand() % 1001) / 1000.0f)) * m166C.size());
+    float rate = lo + (hi - lo) * ((float)(rand() % 1001) / 1000.0f);
+    unsigned int n = (int)(rate * m166C.size());
     if ((int)n <= 0) {
         return;
     }
     KrakenEnemyList_unk enemies;
+    enemies.clear();
     for (unsigned int i = 0; i < n; i++) {
-        enemies.push_back(m166C[i]);
+        KrakenEnemyList_unk& l = enemies;
+        l.push_back(m166C[i]);
     }
     KrakenPlaceList_unk places;
+    places.clear();
     for (unsigned int i = 0; i < n; i++) {
         if (m1660.size() <= i) {
             break;
@@ -1449,8 +1502,8 @@ void Em302Kraken::fn_802DD1B4(int level) {
         if (places.size() <= i) {
             break;
         }
-        EnemyTask* e = enemies[i];
         gs::WarpPoint* place = places[i];
+        EnemyTask* e = enemies[i];
         lbl_8087F048->fn_80107850(&e->mMotion);
         lbl_8087F048->fn_801077A8(&e->mMotion, &e->mMotion);
         fn_80232B7C(e, 1000);
