@@ -2707,10 +2707,13 @@ void GameCamera::fn_8038AEF0(const atn::Vector3* pos, const atn::Vector3* target
     mCamera.fn_8004B378();
 }
 
+// inferred: kind of an equipment id (its tens, 0-99)
+static inline int EquipKind_unk(int id) {
+    return id % 1000 / 10;
+}
+
 // inferred: camera behind the hips of the character (offset m874, zoomed by mC1C while the global flag 0x6A
 // says so), blended in 5 frames through fn_8038AEF0; with mFlag14 clear it uses the fixed m884/m890
-// NONMATCHING: 97% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - registers of the copies of m884/m890, of the weapon test and a frsp of x in the second
-// test of the offset
 void GameCamera::fn_8038B148(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;
@@ -2727,23 +2730,22 @@ void GameCamera::fn_8038B148(const CharaTask* chara) {
         int id = chara->m50;
         if ((unsigned int)(id - 700013) <= 7 || (unsigned int)(id - 700022) <= 1) {
             m874.x = m874.x > 0.0f ? 6.5f : -6.5f;
-        } else if (chara->m680[0] != 0 && chara->m680[0]->m004 % 1000 / 10 == 8) {
-            m874.x = x > 0.0f ? 6.5f : -6.5f;
+        } else if (chara->m680[0] != 0 && EquipKind_unk(chara->m680[0]->m004) == 8) {
+            m874.x = m874.x > 0.0f ? 6.5f : -6.5f;
         }
     }
     float fovy = m5D0.m04;
     atn::Vector3 pos;
     atn::Vector3 target;
     if (!chara->mFlag14) {
-        pos = m884;
-        target = m890;
+        const atn::Vector3& at = m884;
+        const atn::Vector3& look = m890;
+        pos = at;
+        target = look;
     } else {
         float ox = m874.x;
         float oy = m874.y;
-        const atn::Model* model = &chara->mMotion;
-        const atn::Matrix3x4* node =
-            (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName("hips", 0));
-        atn::Vector3 hips = node->GetTrans_unk();
+        atn::Vector3 hips = NodeMtxOf_unk(chara, "hips")->GetTrans_unk();
         atn::Vector3 offset(ox, oy, m5D0.m14);
         float speed = -2.0f;
         if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x6A)) {
@@ -2755,10 +2757,10 @@ void GameCamera::fn_8038B148(const CharaTask* chara) {
         Mtx m;
         PSMTXRotRad(m, 'y', chara->mRot.y);
         PSMTXMultVec(m, &offset, &offset);
-        pos = offset + hips;
+        atn::VecAssign_unk(pos, offset + hips);
         offset.Set_unk(ox, oy, m5D0.m00);
         PSMTXMultVec(m, &offset, &offset);
-        target = offset + hips;
+        atn::VecAssign_unk(target, offset + hips);
         target.y += m5D0.m18;
     }
     fn_8038AEF0(&pos, &target, chara, 0, fovy, (float)m808 / 5.0f);
@@ -2773,15 +2775,10 @@ void GameCamera::fn_8038B148(const CharaTask* chara) {
         const atn::Model* model = &chara->mMotion;
         const atn::Matrix3x4* node =
             (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName("hips", 0));
-        m9F8 = node->GetTrans_unk();
+        atn::VecAssign_unk(m9F8, node->GetTrans_unk());
     }
     m834 = 0;
     m860 = 0;
-}
-
-// inferred: kind of an equipment id (its tens, 0-99)
-static inline int EquipKind_unk(int id) {
-    return id % 1000 / 10;
 }
 
 // inferred: aim camera mode: over the shoulder of the character (offset m874 from m60C.m0C/m60C.m10/m60C.m14, set by the
@@ -4170,35 +4167,44 @@ void GameCamera::fn_803920C8() {
 }
 
 
-// NONMATCHING: 96.4% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slots of the vector temporaries and the copy of the target through a
-// register-held temporary
+// inferred: fovy of the blend target by reference (the original reloads it after the test)
+static inline const float& FovyOf_unk(const GameCameraTarget_unk& t) {
+    return t.m24;
+}
+
+// inferred: blends the target of `t` from `cur` (from t.m18 while it is set) and returns it
+static inline atn::Vector3 BlendTarget_unk(GameCameraTarget_unk& t, const atn::Vector3& cur) {
+    float k = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)t.m04 / (float)t.m08 > 0.0f ? (float)t.m04 / (float)t.m08 : 0.0f) < 1.0f) ? ((float)t.m04 / (float)t.m08 > 0.0f ? (float)t.m04 / (float)t.m08 : 0.0f) : 1.0f)));
+    if (t.m00 != 0 && t.m01 != 0) {
+        t.m18 = LerpV_unk(t.m18, t.mPos, k);
+    } else {
+        t.m18 = LerpV_unk(cur, t.mPos, k);
+    }
+    return t.m18;
+}
+
+// inferred: the same with the fovy
+static inline float BlendFovy_unk(GameCameraTarget_unk& t, float fovy) {
+    float k = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)t.m04 / (float)t.m08 > 0.0f ? (float)t.m04 / (float)t.m08 : 0.0f) < 1.0f) ? ((float)t.m04 / (float)t.m08 > 0.0f ? (float)t.m04 / (float)t.m08 : 0.0f) : 1.0f)));
+    if (t.m00 != 0 && t.m01 != 0) {
+        if (FovyOf_unk(t) > 0.0f) {
+            t.m28 = k * (t.m24 - t.m28) + t.m28;
+        } else {
+            t.m28 = k * (fovy - t.m28) + t.m28;
+        }
+    } else if (FovyOf_unk(t) > 0.0f) {
+        t.m28 = k * (t.m24 - fovy) + fovy;
+    } else {
+        t.m28 = fovy;
+    }
+    return t.m28;
+}
+
 // inferred: blends the target and the fovy of m1F4 towards mTarget.mPos/mTarget.m24 over mTarget.m08 frames (eased with a
 // cosine; from mTarget.m18/mTarget.m28 when mTarget.m00 and mTarget.m01 are set, else from the current camera)
 void GameCamera::fn_80392510() {
-    float k = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) < 1.0f) ? ((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) : 1.0f)));
-    if (mTarget.m00 != 0 && mTarget.m01 != 0) {
-        atn::Vector3 d = mTarget.mPos - mTarget.m18;
-        mTarget.m18 = d * k + mTarget.m18;
-    } else {
-        atn::Vector3 d = mTarget.mPos - m1F4.mTarget;
-        mTarget.m18 = d * k + m1F4.mTarget;
-    }
-    atn::Vector3 target = mTarget.m18;
-    m1F4.SetTarget_unk(target);
-    float fovy = m1F4.mFovy;
-    float k2 = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) < 1.0f) ? ((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) : 1.0f)));
-    if (mTarget.m00 != 0 && mTarget.m01 != 0) {
-        if (mTarget.m24 > 0.0f) {
-            mTarget.m28 = k2 * (mTarget.m24 - mTarget.m28) + mTarget.m28;
-        } else {
-            mTarget.m28 = k2 * (fovy - mTarget.m28) + mTarget.m28;
-        }
-    } else if (mTarget.m24 > 0.0f) {
-        mTarget.m28 = k2 * (mTarget.m24 - fovy) + fovy;
-    } else {
-        mTarget.m28 = fovy;
-    }
-    m1F4.mFovy = mTarget.m28;
+    m1F4.SetTarget_unk(BlendTarget_unk(mTarget, m1F4.mTarget));
+    m1F4.mFovy = BlendFovy_unk(mTarget, m1F4.mFovy);
 }
 
 // inferred: const (the original loads every member before the first store)
