@@ -182,6 +182,15 @@ static inline void GetTimes_unk(const Action* arg, int& start, int& length, int&
     fadeOut = out;
 }
 
+// inferred: positions of two nodes (translation of their matrices), read together. Name invented.
+static inline void SetNodePos_unk(atn::Vector3& a, atn::Vector3& b, MtxPtr mtxA, MtxPtr mtxB) {
+    a.Set_unk(mtxA[0][3], mtxA[1][3], mtxA[2][3]);
+    b.Set_unk(mtxB[0][3], mtxB[1][3], mtxB[2][3]);
+}
+
+// inferred: copy of a position. Name invented.
+static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst = src; }
+
 // inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
 static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m164.size(); i++) {
@@ -932,9 +941,40 @@ int ActionActorEyes::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.3% (logica comparada con audit/semev.py 2026-12-23) - registers of the start of phase 0 (the original loads m18 and the size of the
-// parameters before the lookup and keeps a dead test of m18) and stack slots of the node positions (as
-// ActionActorHeading::vf0C)
+// inferred: the search of FindActorAt_unk over the list of actors. Name invented.
+static inline Actor* FindInList_unk(EventManager_unk* manager, int id) {
+    DataList_unk<Actor>* list = manager->GetActors_unk();
+    for (int i = 0; i < (int)list->size(); i++) {
+        if (id == (*list)[i].m14) {
+            return &(*list)[i];
+        }
+    }
+    return 0;
+}
+
+// inferred: integer parameter `n` of an action. Name invented.
+static inline int ParamInt_unk(Action* arg, int n) { return arg->GetParam_unk(n)->m04.i; }
+
+// inferred: height of a node over another one. Name invented.
+static inline float NodeHeight_unk(MtxPtr ref, MtxPtr node) {
+    atn::Vector3 refPos(ref[0][3], ref[1][3], ref[2][3]);
+    atn::Vector3 nodePos(node[0][3], node[1][3], node[2][3]);
+    return nodePos.y - refPos.y;
+}
+
+// inferred: distance between two points. Name invented.
+static inline float PointDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
+    return PSVECMag(&d);
+}
+
+// inferred: moves a point 10 units along the direction of an actor. Names invented.
+static inline void AddAhead_unk(atn::Vector3& pos, const atn::Vector3& dir) { pos += dir * 10.0f; }
+static inline void MoveAhead_unk(atn::Vector3& pos, const Actor* actor) { AddAhead_unk(pos, actor->fn_800112E0()); }
+
+// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) only the dead test of m18 before the second search is
+// missing: with a `speed` that nobody reads it closes (rule 2:
+// docs/causas5-20261223-parches/Event_ActionActorPosition-ActionActorEyes_vf0C.patch)
 // inferred: eyes of an actor; phase 0 sets the point they look at (at the height of the right eye above the
 // reference node, in front of the actor) unless parameter 9 is set, phases 2 and 3 end the eye movement
 int ActionActorEyes::vf0C(Action* arg, int phase) {
@@ -946,9 +986,9 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         int length = arg->m18;
         // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1
-        Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
+        Actor* target = FindInList_unk(manager, arg->GetParam_unk(0)->m04.i);
         int node = arg->GetParam_unk(1)->m04.i;
-        int fixed = arg->GetParam_unk(9)->m04.i;
+        int fixed = ParamInt_unk(arg, 9);
         if (length > 0) {
             int curve = arg->GetParam_unk(15)->m04.i;
             actor->m138 = lbl_8087F540->fn_8048B3B8(curve);
@@ -965,15 +1005,16 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
                 MtxPtr eye = actor->fn_8001296C()->GetNodeMtx_unk("eye_R");
                 MtxPtr ref = actor->fn_8001296C()->GetNodeMtx_unk("reference");
                 if (eye != 0 && ref != 0) {
-                    const atn::Vector3& refPos = atn::Vector3(ref[0][3], ref[1][3], ref[2][3]);
-                    const atn::Vector3& eyePos = atn::Vector3(eye[0][3], eye[1][3], eye[2][3]);
-                    float height = eyePos.y - refPos.y;
-                    atn::Vector3 head(refPos.x, refPos.y + height, refPos.z);
-                    (head - pos).Length_unk();
-                    pos = head;
+                    atn::Vector3 head;
+                    float height = NodeHeight_unk(ref, eye);
+                    head.x = ref[0][3];
+                    head.z = ref[2][3];
+                    head.y = ref[1][3] + height;
+                    PointDistance_unk(head, pos);
+                    SetPos_unk(pos, head);
                 }
             }
-            pos += actor->fn_800112E0() * 10.0f;
+            MoveAhead_unk(pos, actor);
             actor->m100 = pos;
             actor->m145 = 0;
             actor->m18C.m28 = pos;
@@ -1151,9 +1192,6 @@ int ActionActorHeading::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) stack slots of the node positions of phase 0 (the original puts the reference position lowest
-// and the head point highest; tried the positions as temporaries and the head point first) and the
-// registers of the parameter of phase 6
 // inferred: heading of an actor; phase 0 sets the point it looks at (in front of its head, or of its
 // position when the head is far from the reference node)
 int ActionActorHeading::vf0C(Action* arg, int phase) {
@@ -1174,12 +1212,16 @@ int ActionActorHeading::vf0C(Action* arg, int phase) {
             MtxPtr neck = actor->fn_8001296C()->GetNodeMtx_unk("neck");
             MtxPtr ref = actor->fn_8001296C()->GetNodeMtx_unk("reference");
             if (neck != 0 && ref != 0) {
-                atn::Vector3 refPos(ref[0][3], ref[1][3], ref[2][3]);
-                atn::Vector3 neckPos(neck[0][3], neck[1][3], neck[2][3]);
+                atn::Vector3 head;
+                atn::Vector3 neckPos;
+                atn::Vector3 refPos;
+                SetNodePos_unk(refPos, neckPos, ref, neck);
                 float height = neckPos.y - refPos.y;
-                atn::Vector3 head(refPos.x, refPos.y + height, refPos.z);
+                head.x = ref[0][3];
+                head.z = ref[2][3];
+                head.y = ref[1][3] + height;
                 if ((head - pos).Length_unk() <= height) {
-                    pos = head;
+                    SetPos_unk(pos, head);
                 }
             }
         }
