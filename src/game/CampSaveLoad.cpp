@@ -98,6 +98,13 @@ void MenuSaveTask::vf20() {
     lbl_8087D990 = m150 != 0 ? m128 : -1;
 }
 
+// inferred: creates the task that loads the save data; name invented
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent) {
+    // inferred: a 2-byte literal (00 00), not merged with ""
+    GameLoadTask::Option arg("\0", 1);
+    return GameLoadTask::fn_803B27F8(parent, arg);
+}
+
 MenuLoadTask* MenuLoadTask::fn_80117914(atn::Task* parent, GameLoadTask* data, GameLoadBackground* bg) {
     if (sInstance == 0) {
         sInstance = new ((MemoryTag)1, "", "", 0) MenuLoadTask(parent, data);
@@ -111,9 +118,7 @@ MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* data) : CampSaveLoad
     (m70 = fn_801F3FF8(this, "/data/d2anime/load_select.d2a", 0))->fn_800D246C(1);
     m50 = data;
     if (data == 0) {
-        // inferred: a 2-byte literal (0x80736B4D: 00 00), not merged with ""
-        GameLoadTask::Option arg("\0", 1);
-        m50 = GameLoadTask::fn_803B27F8(this, arg);
+        m50 = StartLoad_unk(this);
     } else if (data->mD60 == 0) {
         data->fn_803B8758(-1);
     }

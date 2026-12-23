@@ -255,6 +255,13 @@ void NewCampPartsTop::vf14() {
     }
 }
 
+// inferred: creates the task that loads the save data; name invented
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent) {
+    // inferred: a 2-byte literal (00 00), not merged with ""
+    GameLoadTask::Option arg("\0", 0);
+    return GameLoadTask::fn_803B27F8(parent, arg);
+}
+
 void NewCampPartsTop::vf20() {}
 
 void NewCampPartsTop::vf24() {
@@ -268,9 +275,7 @@ void NewCampPartsTop::vf24() {
         fn_800D2338(mSave);
         mSave = 0;
     }
-    // inferred: a 2-byte literal (00 00), not merged with ""
-    GameLoadTask::Option arg("\0", 0);
-    mSave = GameLoadTask::fn_803B27F8(this, arg);
+    mSave = StartLoad_unk(this);
     mSave->mD64 = 0;
 }
 
