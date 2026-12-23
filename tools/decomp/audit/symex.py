@@ -37,7 +37,7 @@ VOLF = ['f%d' % i for i in range(0, 14)]
 NOCLOB = re.compile(r'^(_savegpr|_restgpr|_savefpr|_restfpr|__save|__rest)')
 
 class Call:
-    __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx')
+    __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx', 'far')
 class Func:
     __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps', 'loads', 'subs', 'stk')
 
@@ -453,6 +453,12 @@ def evaluate(name, base, insns, syms):
             c = Call(); c.off = off; c.target = tgt; c.k = k; c.idx = idx
             c.args = {r: (show(raw(r)[0]), raw(r)[1]) for r in ARGR + ARGF}
             c.cr6 = cr6
+            if TEXT:  # words 3 to 15 behind every stack address in the arguments
+                c.far = {}
+                for r in ARGR:
+                    q = STKA.fullmatch(raw(r)[0])
+                    if q and raw(r)[1]:
+                        c.far[r] = [state[1].get(int(q.group(1)) + d) for d in range(0, 64, 4)]
             c.used_r3 = c.used_f1 = None
             F.calls.append(c)
             if DEEP:

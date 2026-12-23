@@ -7,6 +7,8 @@ and nothing is lost in phi/clob, loops included.  Prints, as multisets (the orde
 the stores (indexed ones too), calls, comparisons and returns that only one side has, and:
   STK  a value that only one side ever writes to the stack (the 4th word on of a struct passed by pointer:
        end of a segment, radius of a sphere, mirrored component...), what semev.py does not see.
+  FAR  a constant at another offset of a struct in the stack passed by pointer (two fields exchanged: the homing
+       parameters of EnemyQuarkStand::fn_80349BA0); past the end of the struct it is only the neighbour
 """
 import os, sys, re, collections
 os.environ['SYMEX_TEXT'] = '1'
@@ -38,6 +40,15 @@ def one(unit, f, O, U, out):
             if not BAD.match(v):
                 S.setdefault(v, o)
     res += [(so[v] - bo, '-', 'STK ' + v) for v in so if v not in su] + [(su[v] - bu, '+', 'STK ' + v) for v in su if v not in so]
+    for c, d in A.pair_calls(fo.calls, fu.calls):
+        for r, w in getattr(c, 'far', {}).items():
+            v = getattr(d, 'far', {}).get(r)
+            if v:
+                for i, (x, y) in enumerate(zip(w, v)):
+                    if x and y and x != y and i > 2 and '#' in (x[0], y[0]) and not (BAD.match(x) or BAD.match(y)):
+                        x, y = clean(semev.norm(A.canon(x, {}))), clean(semev.norm(A.canon(y, m)))
+                        if x != y:
+                            res.append((c.off - bo, '*', 'FAR %s %s+0x%X: %s | %s' % (c.target[:50], r, 4 * i, x[:70], y[:70])))
     res.sort(key=lambda x: (x[0], x[1] == '+'))
     out.append('## %s %s: %d effects, %d differ' % (unit, f, len(eo), len(res)))
     for o, sg, e in res:

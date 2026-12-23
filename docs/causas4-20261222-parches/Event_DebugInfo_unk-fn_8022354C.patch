@@ -1,0 +1,14 @@
+diff --git a/src/Event/DebugInfo_unk.cpp b/src/Event/DebugInfo_unk.cpp
+index 512334d84..42c966626 100644
+--- a/src/Event/DebugInfo_unk.cpp
++++ b/src/Event/DebugInfo_unk.cpp
+@@ -724,7 +724,8 @@ void fn_8022354C(DebugInfo_unk* info) {
+             int id = cut->mIndex;
+             sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+         }
+-        fn_80221CAC(fn_800F7250(), info->m04 + info->m0C, info->m08 + info->m0C * row++, -1000000.0f,
++        // inferred: the x position is taken for y here too, as in the original
++        fn_80221CAC(fn_800F7250(), info->m04 + info->m0C, info->m04 + info->m0C * row++, -1000000.0f,
+                     info->m0C, info->m0C, buf, 0xFFFFFFFF, 1);
+     }
+ }

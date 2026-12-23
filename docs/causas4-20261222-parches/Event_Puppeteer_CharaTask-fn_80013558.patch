@@ -1,0 +1,13 @@
+diff --git a/src/Event/Puppeteer_CharaTask.cpp b/src/Event/Puppeteer_CharaTask.cpp
+index 615782989..7a37914cd 100644
+--- a/src/Event/Puppeteer_CharaTask.cpp
++++ b/src/Event/Puppeteer_CharaTask.cpp
+@@ -1819,7 +1819,7 @@ void Actor::fn_80013558() {
+             GXColor c2 = mat->m20;
+             ColorF_unk specular(c2);
+             ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80094958(res->m50[i], &m158[i],
+-                                                                                     &ambient, &specular);
++                                                                                     &specular, &ambient);
+         }
+     }
+ }
