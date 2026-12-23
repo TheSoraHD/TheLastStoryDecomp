@@ -118,21 +118,19 @@ static const ParamEnum_unk sEffectNames_unk[4] = {
 };
 
 // inferred: attributes of a cut in the event file
-// NONMATCHING (__sinit_\Cut_cpp): 97.4% - same as Event/Label: the original stores the default of
-// the last attribute before its hash.
-static ParamDef_unk sParamDefs_unk[] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"id", fn_800DC880("id"), 0, 0},
-    {"skip", fn_800DC880("skip"), 0x1F, 3, 4, sSkipNames_unk},
-    {"cinematic", fn_800DC880("cinematic"), 2, 1},
-    {"next_cut", fn_800DC880("next_cut"), 0x1A, -1},
-    {"in_effect", fn_800DC880("in_effect"), 0x1F, 0, 4, sEffectNames_unk},
-    {"in_duration", fn_800DC880("in_duration"), 0, 0},
-    {"out_effect", fn_800DC880("out_effect"), 0x1F, 0, 4, sEffectNames_unk},
-    {"out_duration", fn_800DC880("out_duration"), 0, 0},
-    {"label_num", fn_800DC880("label_num"), 0, 0},
-    {"section_num", fn_800DC880("section_num"), 0, 0},
-    {"length", fn_800DC880("length"), 0, 0},
+static const ParamDef_unk sParamDefs_unk[] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"id", fn_800DC880("id"), 0, ParamDefault_unk(0)},
+    {"skip", fn_800DC880("skip"), 0x1F, ParamDefault_unk(3), 4, sSkipNames_unk},
+    {"cinematic", fn_800DC880("cinematic"), 2, ParamDefault_unk(1)},
+    {"next_cut", fn_800DC880("next_cut"), 0x1A, ParamDefault_unk(-1)},
+    {"in_effect", fn_800DC880("in_effect"), 0x1F, ParamDefault_unk(0), 4, sEffectNames_unk},
+    {"in_duration", fn_800DC880("in_duration"), 0, ParamDefault_unk(0)},
+    {"out_effect", fn_800DC880("out_effect"), 0x1F, ParamDefault_unk(0), 4, sEffectNames_unk},
+    {"out_duration", fn_800DC880("out_duration"), 0, ParamDefault_unk(0)},
+    {"label_num", fn_800DC880("label_num"), 0, ParamDefault_unk(0)},
+    {"section_num", fn_800DC880("section_num"), 0, ParamDefault_unk(0)},
+    {"length", fn_800DC880("length"), 0, ParamDefault_unk(0)},
 };
 
 } // namespace Event

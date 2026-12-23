@@ -65,32 +65,32 @@ static const ParamEnum_unk sDialogIds_unk[4] = {
 };
 
 // inferred: attributes of the four kinds of section (one table per "type" value)
-static ParamDef_unk sDirectorParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 1, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 0, 0},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sDirectorParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(1), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 0, ParamDefault_unk(0)},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
-static ParamDef_unk sCameraParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 2, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 0x1F, 0, 4, sCameraIds_unk},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sCameraParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(2), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 0x1F, ParamDefault_unk(0), 4, sCameraIds_unk},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
-static ParamDef_unk sCharacterParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 3, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 7, 0},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sCharacterParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(3), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 7, ParamDefault_unk(0)},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
-static ParamDef_unk sDialogParams_unk[4] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x21, 4, 4, sTypeNames_unk},
-    {"id", fn_800DC880("id"), 0x1F, 0, 4, sDialogIds_unk},
-    {"channel_num", fn_800DC880("channel_num"), 0, 0},
+static const ParamDef_unk sDialogParams_unk[4] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x21, ParamDefault_unk(4), 4, sTypeNames_unk},
+    {"id", fn_800DC880("id"), 0x1F, ParamDefault_unk(0), 4, sDialogIds_unk},
+    {"channel_num", fn_800DC880("channel_num"), 0, ParamDefault_unk(0)},
 };
 
 } // namespace Event
