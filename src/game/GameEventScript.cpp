@@ -5974,9 +5974,18 @@ void GameEventScript::fn_803A9138(ScriptResult_unk& result, const ScriptCmd_unk*
 
 // inferred: offsets of the render camera written by the shake command (declared in game/GameCamera.h)
 inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
+// inferred: leader of the party; the manager is read once into a local, and again by each caller (name invented)
+static inline CharaTask* PartyLeader_unk() {
+    PlayerManager* players = lbl_8087F8A0;
+    return players != 0 ? players->mHead : 0;
+}
+// inferred: the field, read again after its test (name invented)
+static inline GameTask* const& FieldRef_unk() { return lbl_8087F430; }
+// inferred: the camera is changing its mode (the next mode is loaded first; name invented)
+static inline bool IsModeChanging_unk(int mode, int next) { return mode != next; }
 // inferred: sets or clears flag 0x10 of the leader (name invented)
 static inline void HoldLeaderFlag_unk(int hold) {
-    CharaTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
+    CharaTask* leader = PartyLeader_unk();
     if (leader != 0) {
         if (hold != 0) {
             leader->m54C |= 0x10;
@@ -5987,16 +5996,12 @@ static inline void HoldLeaderFlag_unk(int hold) {
 }
 extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}}; // inferred: sounds of the start of the swing
 
-// NONMATCHING: 96.1% (logica comparada con audit/semev.py 2026-12-23) - the leader takes r31 instead of r27 (shifting this/result/cmd), the leader lookups
-// of flag 0x80 are not reloaded, float registers as fn_803A956C
 // inferred: makes the leader walk to the place m14 (m10: 0x01 no walk), waits for it and for the
 // camera, fades out and swings the camera for mC0 frames (as fn_803A956C, with a cosine)
 void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    int wait;
-    CharaTask* leader;
-    leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
-    wait = 1;
+    CharaTask* leader = PartyLeader_unk();
+    int wait = 1;
     switch (mB8) {
     case 0:
         if (((unsigned int)args->m10 & 0x80) == 0x80) {
@@ -6011,7 +6016,7 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
             break;
         }
         if (((unsigned int)args->m10 & 0x40) != 0x40 && lbl_8087F430 != 0 &&
-            lbl_8087F430->mCamera.m800 != lbl_8087F430->mCamera.m7FC) {
+            IsModeChanging_unk(lbl_8087F430->mCamera.m7FC, lbl_8087F430->mCamera.m800)) {
             break;
         }
         mB8++;
@@ -6028,14 +6033,12 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
         if (lbl_8087F430 != 0) {
             if (((unsigned int)args->m10 & 2) != 2 || ((unsigned int)args->m10 & 4) != 4) {
                 if (((unsigned int)args->m10 & 4) != 4 && ((unsigned int)args->m10 & 0x20) != 0x20) {
-                    float t;
-                    float amp;
-                    float scale;
-                    t = (float)mBC / (float)mC0;
                     GameCameraOffset_unk shake;
-                    GameTask* field = lbl_8087F430;
-                    amp = (1.0f - (float)cos(3.1415927f * t * 0.5f)) * 0.5f;
-                    scale = field->mCamera.mCamera.mDist / 3.0f;
+                    float t = (float)mBC / (float)mC0;
+                    GameTask* field = FieldRef_unk();
+                    double s = cos(3.1415927f * t / 2.0f);
+                    float scale = field->mCamera.mCamera.mDist / 3.0f;
+                    float amp = (1.0f - (float)s) / 2.0f;
                     if (((unsigned int)args->m10 & 0x20) != 0x20) {
                         if (args->m0C == 1) {
                             scale *= -1.0f;
@@ -6047,15 +6050,15 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
                         if (args->m0C == 0) {
                             scale *= -1.0f;
                         }
-                        amp *= scale;
                         shake.mPos.x = 0.0f;
-                        shake.mPos.y = 0.7f * amp;
+                        shake.mPos.y = 0.7f * (amp * scale);
                         shake.mPos.z = 0.0f;
                         shake.mTarget.x = 0.0f;
-                        shake.mTarget.y = amp;
+                        shake.mTarget.y = amp * scale;
                         shake.mTarget.z = 0.0f;
                     }
-                    field->mCamera.mOffset = shake;
+                    GameCameraOffset_unk& offset = field->mCamera.mOffset;
+                    offset = shake;
                 }
                 if (++mBC < mC0) {
                     break;
@@ -6092,7 +6095,6 @@ void GameEventScript::fn_803A9558(ScriptResult_unk& result, const ScriptCmd_unk*
 
 extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}}; // inferred: sounds of the end of the shake
 
-// NONMATCHING: 98.9% (logica comparada con audit/semev.py 2026-12-23) - float registers of the shake computation (f3/f4 swapped, zero in f7)
 // inferred: shakes the camera for mC0 frames (m0C: direction, m10 flags: 0x04 no shake, 0x10 no sound,
 // 0x20 vertical, 0x80 holds the leader), then plays the sound m08/m0C
 void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -6114,11 +6116,11 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
     case 1: {
         GameTask* field = lbl_8087F430;
         if (field != 0 && ((unsigned int)args->m10 & 4) != 4 && ((unsigned int)args->m10 & 0x20) != 0x20) {
-            float t; float amp; float scale;
-            t = (float)mBC / (float)mC0;
             GameCameraOffset_unk shake;
-            amp = 1.0f - (float)sin(0.5f * (3.1415927f * t));
-            scale = field->mCamera.mCamera.mDist / 3.0f;
+            float t = (float)mBC / (float)mC0;
+            double s = sin(3.1415927f * t / 2.0f);
+            float scale = field->mCamera.mCamera.mDist / 3.0f;
+            float amp = 1.0f - (float)s;
             if (((unsigned int)args->m10 & 0x20) != 0x20) {
                 if (args->m0C == 1) {
                     scale *= -1.0f;
@@ -6130,15 +6132,15 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
                 if (args->m0C == 0) {
                     scale *= -1.0f;
                 }
-                amp *= scale;
                 shake.mPos.x = 0.0f;
-                shake.mPos.y = amp;
+                shake.mPos.y = amp * scale;
                 shake.mPos.z = 0.0f;
                 shake.mTarget.x = 0.0f;
-                shake.mTarget.y = 0.7f * amp;
+                shake.mTarget.y = 0.7f * (amp * scale);
                 shake.mTarget.z = 0.0f;
             }
-            field->mCamera.mOffset = shake;
+            GameCameraOffset_unk& offset = field->mCamera.mOffset;
+            offset = shake;
             if (++mBC < mC0) {
                 break;
             }
