@@ -98,6 +98,9 @@ void MenuSaveTask::vf20() {
     lbl_8087D990 = m150 != 0 ? m128 : -1;
 }
 
+// inferred: defined after the constructor (its literal follows "load_select" in the pool)
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent);
+
 MenuLoadTask* MenuLoadTask::fn_80117914(atn::Task* parent, GameLoadTask* data, GameLoadBackground* bg) {
     if (sInstance == 0) {
         sInstance = new ((MemoryTag)1, "", "", 0) MenuLoadTask(parent, data);
@@ -111,19 +114,36 @@ MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* data) : CampSaveLoad
     (m70 = fn_801F3FF8(this, "/data/d2anime/load_select.d2a", 0))->fn_800D246C(1);
     m50 = data;
     if (data == 0) {
-        // inferred: a 2-byte literal (0x80736B4D: 00 00), not merged with ""
-        GameLoadTask::Option arg("\0", 1);
-        m50 = GameLoadTask::fn_803B27F8(this, arg);
+        m50 = StartLoad_unk(this);
     } else if (data->mD60 == 0) {
         data->fn_803B8758(-1);
     }
     m50->mD64 = 0;
 }
 
+// inferred: creates the task that loads the save data; name invented
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent) {
+    // inferred: a 2-byte literal (00 00), not merged with ""
+    GameLoadTask::Option arg("\0", 1);
+    return GameLoadTask::fn_803B27F8(parent, arg);
+}
+
 MenuLoadTask::~MenuLoadTask() {
     if (sInstance != 0) {
         sInstance = 0;
     }
+}
+
+// inferred: d2animes of a save slot; name invented
+static inline void LoadSlot_unk(CampSaveLoad* self, int i, const char* clearPath) {
+    self->m74[i] = 0;
+    self->m94[i] = fn_801F3FF8(self, "/data/d2anime/save_select_icon.d2a", 0);
+    self->m94[i]->fn_800D246C(1);
+    self->mB4[i] = fn_801F3FF8(self, "/data/d2anime/save_select_nodata.d2a", 0);
+    self->mB4[i]->fn_800D246C(1);
+    self->mF4[i] = D2A_TaskInstance32_unk::Create(self, clearPath);
+    self->mF4[i]->fn_800D246C(1);
+    self->mD4[i] = 0;
 }
 
 CampSaveLoad::CampSaveLoad(atn::Task* parent)
@@ -148,13 +168,8 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
     (mArrows[1].mTask = fn_801F3FF8(this, "/data/d2anime/save_arrow_r.d2a", 0))->fn_800D246C(1);
     mArrows[1].mPressed = 0;
     (m6C = fn_801F3FF8(this, "/data/d2anime/camp_cursor.d2a", 0))->fn_800D246C(1);
-    const char* clearPath = "/data/d2anime/save_select_clear.d2a";
     for (int i = 0; i < 8; i++) {
-        m74[i] = 0;
-        (m94[i] = fn_801F3FF8(this, "/data/d2anime/save_select_icon.d2a", 0))->fn_800D246C(1);
-        (mB4[i] = fn_801F3FF8(this, "/data/d2anime/save_select_nodata.d2a", 0))->fn_800D246C(1);
-        (mF4[i] = D2A_TaskInstance32_unk::Create(this, clearPath))->fn_800D246C(1);
-        mD4[i] = 0;
+        LoadSlot_unk(this, i, "/data/d2anime/save_select_clear.d2a");
     }
     (m114 = fn_801F3FF8(this, "/data/d2anime/save_select_icon2.d2a", 0))->fn_800D246C(1);
     m4B8.vf0C("database/saveload/story_log_message_xx.u16");

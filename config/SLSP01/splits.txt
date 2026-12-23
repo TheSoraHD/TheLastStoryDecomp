@@ -3113,14 +3113,14 @@ game/NewCampPartsGmk.cpp:
 	.rodata     start:0x8075B320 end:0x8075B580
 	.data       start:0x80793320 end:0x807933C8
 	.bss        start:0x807C8FF0 end:0x807C90F0
-	.sdata2     start:0x808877E0 end:0x8088783C
+	.sdata2     start:0x808877E0 end:0x80887838
 
 game/NewCampPartsHint.cpp:
 	.text       start:0x80514720 end:0x805169F8
 	.rodata     start:0x8075B580 end:0x8075B988
 	.data       start:0x807933C8 end:0x80793450
 	.sdata      start:0x8087E480 end:0x8087E488
-	.sdata2     start:0x8088783C end:0x808878B0
+	.sdata2     start:0x80887838 end:0x808878B0
 
 game/NewCampPartsItem.cpp:
 	.text       start:0x805169F8 end:0x8051B920

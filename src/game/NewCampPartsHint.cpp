@@ -47,16 +47,12 @@ struct NewCampHintCategory_unk {
     int mMsg;
 };
 
-// inferred: the empty name of the table is the "" at 0x80887838 (.sdata2, inside the split of
-// game/NewCampPartsGmk.cpp)
-extern "C" const char lbl_80887838[];
-
 static const NewCampPartsFile_unk sFiles[12] = {
     {"shop_board01_0001", "hint_logo.d2a", 0},
-    {"item_board01_0001", lbl_80887838, 0},
-    {"shop_board03_1001", lbl_80887838, 0},
-    {"protector_in_board18_1001", lbl_80887838, 0},
-    {"protector_in_board18_1002", lbl_80887838, 0},
+    {"item_board01_0001", "", 0},
+    {"shop_board03_1001", "", 0},
+    {"protector_in_board18_1001", "", 0},
+    {"protector_in_board18_1002", "", 0},
     {"shop_board04_1001", "item_menu.d2a", 0},
     {"shop_board04_1002", "item_menu.d2a", 0},
     {"shop_board04_1003", "item_menu.d2a", 0},
@@ -158,8 +154,6 @@ void NewCampPartsHint::vf10() {
     }
 }
 
-// NONMATCHING: 99.46% - register allocation only (matrix address/pool, the category flag and the item
-// pointer get other saved registers)
 void NewCampPartsHint::vf14() {
     int show = 0;
     if (fn_8050FD20() && static_cast<NewCampTask*>(m48)->m11F8 != 1) {
@@ -190,11 +184,10 @@ void NewCampPartsHint::vf14() {
     pos.z = 0.0f;
     NewCampPartsEntry_unk* cat = &m50[mCategory + 5];
     for (int i = 0; i < 7; i++) {
-        int index = i + 5;
-        NewCampPartsEntry_unk* entries = m50.mData;
-        if (entries[index].mAnime->GetTask() != 0) {
+        NewCampPartsEntry_unk* entry = &m50[i + 5];
+        if (entry->mAnime->GetTask() != 0) {
             if (mCategory == i) {
-                GetD2A_unk(entries[index].mAnime)->mFrame = 11.0f;
+                GetD2A_unk(entry->mAnime)->mFrame = 11.0f;
                 if (show) {
                     int mode = mMode != 0;
                     sprintf(name, "cursor_point");
@@ -202,7 +195,7 @@ void NewCampPartsHint::vf14() {
                     fn_805118B4(cat->mAnime->GetTask(), 0, cat, pos, mode);
                 }
             } else {
-                GetD2A_unk(entries[index].mAnime)->mFrame = 10.0f;
+                GetD2A_unk(entry->mAnime)->mFrame = 10.0f;
             }
         }
     }
@@ -219,8 +212,8 @@ void NewCampPartsHint::vf14() {
                 fn_805112A8(base, mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
-        int mode = mMode;
-        if (mode == 1 || mode == 2) {
+        if (mMode == 1 || mMode == 2) {
+            int mode = mMode;
             int index = mCursor - mTop;
             sprintf(name, "item_cursor%d", index + 1);
             pos = GetPanePos_unk(mBase->GetTask(), name);
@@ -236,10 +229,18 @@ void NewCampPartsHint::vf14() {
     }
 }
 
+// inferred: clear() of the list with the size read through a const reference, as the MSL accessor (the
+// original keeps `size - size`); names invented
+static inline const unsigned int& SizeOf_unk(const NewCampTutorialList_unk& list) { return list.mSize; }
+static inline void ClearList_unk(NewCampTutorialList_unk& list) {
+    unsigned int n = SizeOf_unk(list);
+    list.mSize = SizeOf_unk(list) - n;
+}
+
 // inferred: rebuilds the list of the tutorials of the current category
 inline void NewCampPartsHint::ReadList_unk() {
     int kind = sCategories[mCategory].mKind;
-    mList.clear();
+    ClearList_unk(mList);
     int count = fn_8021F094();
     for (int i = 0; i < count; i++) {
         TutorialEntry_unk* tutorial = fn_8021F0D4(i);
@@ -251,8 +252,26 @@ inline void NewCampPartsHint::ReadList_unk() {
     fn_80516544();
 }
 
-// NONMATCHING: 99.52% (logica comparada con audit/emupath.py 2026-12-23) - register allocation of the category loop, and the inlined push_back (fast path
-// loads the capacity before the size, see std/vector.h; the allocation message is a weak @STRING@ here)
+// inferred: back to the top of the list of a new category; name invented
+inline void NewCampPartsHint::ResetList_unk() {
+    mTop = 0;
+    mCursor = 0;
+    ReadList_unk();
+}
+
+// inferred: name and state of the tab of a category (the entries of the board after the first five), as in
+// game/NewCampPartsItem; name invented
+static inline void ShowCategory_unk(NewCampPartsHint* menu, int category) {
+    int index = category + 5;
+    NewCampPartsEntry_unk* entry = &menu->m50[index];
+    if (entry->mAnime->GetTask() != 0) {
+        const wchar_t* text = lbl_8087F1E4->GetPair_unk(sCategories[category].mMsg);
+        SetPaneText_unk(&GetD2A_unk(entry->mAnime)->mData.m10, "name", text);
+        GetD2A_unk(entry->mAnime)->mSpeed = 0.0f;
+        GetD2A_unk(entry->mAnime)->mFrame = 10.0f;
+    }
+}
+
 void NewCampPartsHint::vf20() {
     if (!m96) {
         return;
@@ -288,14 +307,7 @@ void NewCampPartsHint::vf20() {
     }
     fn_805114D4(mScroll, 1, 0, 0.0f, 1.0f);
     for (int i = 0; i < 7; i++) {
-        int index = i + 5;
-        NewCampPartsEntry_unk* entries = m50.mData;
-        if (entries[index].mAnime->GetTask() != 0) {
-            const wchar_t* text = lbl_8087F1E4->GetPair_unk(sCategories[i].mMsg);
-            SetPaneText_unk(&GetD2A_unk(entries[index].mAnime)->mData.m10, "name", text);
-            GetD2A_unk(entries[index].mAnime)->mSpeed = 0.0f;
-            GetD2A_unk(entries[index].mAnime)->mFrame = 10.0f;
-        }
+        ShowCategory_unk(this, i);
     }
     if (mNoItem->GetTask() != 0) {
         const wchar_t* text = fn_80116FC0(0, 0x2742);
@@ -363,7 +375,6 @@ void NewCampPartsHint::vf28() {
     m96 = 0;
 }
 
-// NONMATCHING: 99.74% - the inlined push_back (see vf20) and the registers of the size/category loads
 void NewCampPartsHint::vf30() {
     mD8 = 0;
     mE0 = 0;
@@ -437,15 +448,11 @@ void NewCampPartsHint::fn_80515F28(int mode) {
     }
 }
 
-// NONMATCHING: 96.94% (logica comparada con audit/emupath.py 2026-12-23) - the inlined push_back (see vf20); the saved registers of the whole function are
-// assigned in another order
 void NewCampPartsHint::fn_80516004() {
     int category = mCategory;
     fn_804A436C(&mCategory, 7, 7, 1, 4);
     if (category != mCategory) {
-        mTop = 0;
-        mCursor = 0;
-        ReadList_unk();
+        ResetList_unk();
     }
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {

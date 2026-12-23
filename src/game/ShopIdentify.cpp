@@ -7,11 +7,20 @@
 #include "atn/SoundRef.h"
 #include "math/Vec.h"
 #include "std/string.h"
+#include "std/string_members.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
+
+namespace std {
+// inferred: own copy of the insert of one element, see its definition below
+template <>
+ShopIdentifyEntry_unk* vector<ShopIdentifyEntry_unk>::__insert_one_unk(ShopIdentifyEntry_unk* pos,
+                                                                              const ShopIdentifyEntry_unk& x,
+                                                                              const bool& flag);
+} // namespace std
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -57,8 +66,6 @@ static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* pa
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
 extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
-// inferred: wide literals of this file kept in .sdata (L"", L"1", L"WEAPON")
-extern "C" const wchar_t lbl_8087E690[2];
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
@@ -477,8 +484,8 @@ void ShopIdentify::fn_80589AF4() {
                 mList[i]->SetText_unk("itemName", item->mName);
                 mList[i]->SetValue0_unk("showPrice", 0.0f);
                 mList[i]->SetValue0_unk("nonePrice", 1.0f);
-                mList[i]->SetText_unk("price", lbl_8087E690);
-                mList[i]->SetText_unk("num", lbl_8087E690 + 1);
+                mList[i]->SetText_unk("price", L"");
+                mList[i]->SetText_unk("num", L"1");
                 icon = (Inventory::instance_)->fn_80444BE8(item);
                 if (item->fn_80211648() == 0 || (Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                     mList[i]->SetColor_unk("itemCol", 128.0f, 128.0f, 128.0f);
@@ -488,12 +495,12 @@ void ShopIdentify::fn_80589AF4() {
                 if (weapon != 0) {
                     mList[i]->SetText_unk("itemName", lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB));
                 } else {
-                    mList[i]->SetText_unk("itemName", lbl_8087E690 + 3);
+                    mList[i]->SetText_unk("itemName", L"WEAPON");
                 }
                 mList[i]->SetValue0_unk("showPrice", 1.0f);
                 mList[i]->SetValue0_unk("nonePrice", 0.0f);
                 mList[i]->SetNumber_unk("price", entry->mPrice, 0);
-                mList[i]->SetText_unk("num", lbl_8087E690 + 1);
+                mList[i]->SetText_unk("num", L"1");
                 icon = (Inventory::instance_)->fn_80444C48();
             }
             ShopUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
@@ -587,3 +594,52 @@ void ShopIdentify::vf40() {
 int ShopIdentify::vf3C() {
     return 3;
 }
+
+namespace std {
+// inferred: insert of one element of the list (0x8058A3AC): the generic one of std/vector.h, with the growth check and the
+// copy (end by reference) one inline level below; names invented
+static inline bool __expand_list_unk(vector<ShopIdentifyEntry_unk>& v, unsigned int n) {
+    vector<ShopIdentifyEntry_unk>& list = v;
+    return list.__expand_by_unk(n);
+}
+static inline ShopIdentifyEntry_unk* __copy_list_unk(ShopIdentifyEntry_unk* first, ShopIdentifyEntry_unk* const& last,
+                                                     ShopIdentifyEntry_unk* result) {
+    return __vec_copy_unk(first, last, result);
+}
+template <>
+ShopIdentifyEntry_unk* vector<ShopIdentifyEntry_unk>::__insert_one_unk(ShopIdentifyEntry_unk* pos,
+                                                                              const ShopIdentifyEntry_unk& x,
+                                                                              const bool& flag) {
+    typedef ShopIdentifyEntry_unk T;
+    if (this->mSize < this->mCap || __expand_list_unk(*this, 1)) {
+        T* last = this->mData + this->mSize;
+        const T* px = &x;
+        if (pos <= px && px < last) {
+            px++;
+        }
+        this->mSize++;
+        __vec_copy_backward_unk(pos, last, last + 1);
+        *pos = *px;
+    } else {
+        T* old = this->mData;
+        size_type idx = pos - old;
+        size_type cap = __grow_cap_unk(1);
+        this->mData = __vec_alloc_sel_unk<T>::alloc(cap);
+        this->mCap = cap;
+        this->mData[idx] = x;
+        if (old != 0) {
+            T* dst = __vec_copy_unk(old, old + idx, this->mData);
+            __copy_list_unk(old + idx, old + this->mSize, dst + 1);
+            ::operator delete(old);
+        }
+        this->mSize++;
+        pos = this->mData + idx;
+    }
+    return pos;
+}
+} // namespace std
+
+// inferred: instantiated here (the linker drops the copy): the two literals of do_replace end the string pool of the
+// original (0x80761C6B)
+template std::string& std::string::do_replace(std::string::size_type pos, std::string::size_type n1, const char* j1,
+                                              const char* j2, std::random_access_iterator_tag tag);

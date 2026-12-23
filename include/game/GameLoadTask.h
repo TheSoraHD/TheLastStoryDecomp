@@ -15,8 +15,9 @@ public:
     // so MWCC copies it member by member; the copies made by boost::function are never destroyed.
     struct Option {
         Option(const char* next, int flag) {
-            if (next != mNext) {
-                memcpy(mNext, next, strlen(next) + 1);
+            char* dst = mNext;
+            if (next != dst) {
+                memcpy(dst, next, strlen(next) + 1);
             }
             mFlag = flag;
         }
