@@ -128,6 +128,8 @@ Todos recorren las unidades con `.o` original y nuestro (`report.json`) y escrib
 - `sigarity.py`: firmas declaradas mas cortas que lo que lee la funcion original.
 - `jtcmp.py [--bodies]`: tablas de salto de los switch frente al original (destino de cada entrada; `--bodies`, primera llamada de cada caso). Encontro dos casos cambiados al 100 % (Em204BigMulue vf108, Em203GreaterDaemonRed vf10).
 - `datacmp.py [--all] [--anon]`: datos y vtables de las unidades sin enlazar simbolo a simbolo (`--anon`: tambien `@N`: tablas locales `const` y pools de cadenas anchas).
+- `reldata.py`: bytes que hay detras de cada referencia a datos, emparejadas por uso (la n-esima de la funcion) y no por nombre: ve `@N` frente a `lbl_` y las tablas locales con otro nombre (3 min). Un tamano distinto con los mismos bytes es solo el corte de dtk.
+- `emupath.py`: `--seed0 K` cambia las semillas (una pasada nueva ve otros valores) y, despues de los bloques que nadie alcanza, fuerza los lados de cada salto que nadie ha tomado (`edges hechos/total`).
 - `symsize.py`, `secmove.py`: tamano de los objetos con nombre; objetos iniciados en un lado y en bss en el otro.
 - `addends.py`, `ctors.py`, `weakodr.py`: desplazamientos de las reubicaciones al 100 %; entradas de `.ctors`/`.dtors`; funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC se queda una).
 - `brdiff.py [unidad...]`: `b`/`blr` incondicionales que solo tiene un lado en las funciones por debajo del 100 % (un `break` o `return` que falta o sobra); casi todo son formas, mirar el contexto con objdiff. Con clang (`compile_commands.json` del port, `-Wimplicit-fallthrough -Wsometimes-uninitialized -Warray-bounds...`) salen los mismos sitios desde el fuente.
