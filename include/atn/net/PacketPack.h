@@ -47,7 +47,27 @@ struct PPUserListImp_unk : public std::list<PPUser_unk> {
         tail->mNext = tail;
         tail->mPrev = tail;
     }
-    ~PPUserListImp_unk() { clear(); }
+    // inferred: std::list::erase of a range with the element destroyed through the iterator (operator*): the
+    // registers of the destructors of PacketPack; the generic one of std/list.h goes through the node
+    iterator erase(const_iterator first, const_iterator last) {
+        if (first != last) {
+            std::__list_node_base_unk* lastPrev = last.mNode->mPrev;
+            first.mNode->mPrev->mNext = lastPrev->mNext;
+            lastPrev->mNext->mPrev = first.mNode->mPrev;
+            while (first != last) {
+                const_cast<PPUser_unk&>(*first).~PPUser_unk();
+                std::__list_node_base_unk* node = first.mNode;
+                ++first;
+                ::operator delete(node);
+                mSize--;
+            }
+        }
+        return iterator(last.mNode);
+    }
+    ~PPUserListImp_unk() {
+        const PPUserListImp_unk& self = *this;
+        erase(self.begin(), self.end());
+    }
 };
 struct PPUserListMid_unk : public PPUserListImp_unk {
     ~PPUserListMid_unk() {}
