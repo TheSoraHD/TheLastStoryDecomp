@@ -164,6 +164,34 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
+// inferred: the event manager by reference and its time step (the original reads the global again between the
+// step and the call of the curve). Names invented.
+static inline Manager* const& EvMgr_unk() { return lbl_8087F540; }
+static inline const float& StepOf_unk(const Manager* manager) { return manager->mB4; }
+
+// inferred: start, length and fade times of an action, read together. Name invented.
+static inline void GetTimes_unk(const Action* arg, int& start, int& length, int& fadeIn, int& fadeOut) {
+    int begin, count, out, in;
+    begin = arg->m10;
+    count = arg->m14 - begin;
+    in = arg->m18;
+    out = arg->m1C;
+    start = begin;
+    length = count;
+    fadeIn = in;
+    fadeOut = out;
+}
+
+// inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
+static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
+    for (int i = 0; i < (int)manager->m164.size(); i++) {
+        if (id == manager->m164[(unsigned int)i].m14) {
+            return &manager->m164[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+
 // inferred: step of `cur` towards `goal` in `frames` frames (name invented)
 static inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
     return (goal - cur) * (1.0f / frames) + cur;
@@ -1657,8 +1685,17 @@ int ActionActorSetting::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) float registers (the constant of the int conversions in f6 in the original, the clamps of
-// the kind 9); tried the weight read after the conversions, Clamp_unk and the clamps written out
+// inferred: float value of a parameter, read into a local. Name invented.
+static inline float ParamF_unk(const ActionParam_unk* param) {
+    float value = param->m04.f;
+    return value;
+}
+
+// inferred: float maximum, minimum and clamp by value (Clamp_unk gives other registers). Names invented.
+static inline float MaxF_unk(float a, float b) { return a >= b ? a : b; }
+static inline float MinF_unk(float a, float b) { return a <= b ? a : b; }
+static inline float ClampF_unk(float x, float lo, float hi) { return MaxF_unk(lo, MinF_unk(hi, x)); }
+
 // inferred: per frame part of the settings: kind 3 starts a blink of the character, kind 9 moves its
 // counter mF94 towards zero or towards mF98 over the frames left
 int ActionActorSetting::vf08(Action* arg) {
@@ -1680,7 +1717,7 @@ int ActionActorSetting::vf08(Action* arg) {
         float fadeOut = (float)arg->m18;
         float fadeIn = (float)arg->m1C;
         float total = (float)length;
-        float weight = param->m04.f;
+        float weight = ParamF_unk(param);
         if ((fadeOut >= 1.0f || fadeIn >= 1.0f) && total >= 1.0f) {
             chara->m1188.StartBlink(weight, 1.0f, total, fadeOut, fadeIn);
             chara->m1188.m78 = 1;
@@ -1701,23 +1738,18 @@ int ActionActorSetting::vf08(Action* arg) {
         if (chara == 0) {
             break;
         }
+        float time;
         float max = (float)chara->mF98;
-        float cur = (float)chara->mF94;
-        cur = max <= cur ? max : cur;
-        float lo = 0.0f;
-        cur = lo >= cur ? lo : cur;
-        float left = (float)arg->m14 - manager->m198;
+        float cur = ClampF_unk((float)chara->mF94, 0.0f, max);
+        time = manager->m198;
+        float left = (float)arg->m14 - time;
         float next;
         if (down != 0) {
             next = cur - cur / left;
         } else {
             next = cur + (max - cur) / left;
         }
-        float top = max - 1.0f;
-        next = top <= next ? top : next;
-        float lo2 = 0.0f;
-        next = lo2 >= next ? lo2 : next;
-        chara->mF94 = (int)next;
+        chara->mF94 = (int)ClampF_unk(next, 0.0f, max - 1.0f);
         break;
     }
     }
@@ -1746,34 +1778,6 @@ int ActionActorWind::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-// inferred: the event manager by reference and its time step (the original reads the global again between the
-// step and the call of the curve). Names invented.
-static inline Manager* const& EvMgr_unk() { return lbl_8087F540; }
-static inline const float& StepOf_unk(const Manager* manager) { return manager->mB4; }
-
-// inferred: start, length and fade times of an action, read together. Name invented.
-static inline void GetTimes_unk(const Action* arg, int& start, int& length, int& fadeIn, int& fadeOut) {
-    int begin, count, out, in;
-    begin = arg->m10;
-    count = arg->m14 - begin;
-    in = arg->m18;
-    out = arg->m1C;
-    start = begin;
-    length = count;
-    fadeIn = in;
-    fadeOut = out;
-}
-
-// inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
-static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
-    for (int i = 0; i < (int)manager->m164.size(); i++) {
-        if (id == manager->m164[(unsigned int)i].m14) {
-            return &manager->m164[(unsigned int)i];
-        }
-    }
-    return 0;
-}
-
 // inferred: per frame part of a material change: shows the material (parameter 0: name hash, 1: shown)
 // and fades its colour from the saved one to the colour of the action (parameters 2-5: alpha, red, green,
 // blue) over m18 frames, and back over the last m1C frames (to the colour saved at the start or at the
