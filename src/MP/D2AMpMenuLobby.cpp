@@ -54,19 +54,44 @@ static inline void SetPaneValue2Int_unk(atn::D2A_Layout_unk* layout, const char*
     layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
+// inferred: layout of a task
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MP::MpD2A_unk* t) {
+    return &t->mData.m10;
+}
+// inferred: slot of a connected player; with the list in a reference the registers match (vf10), the search of
+// MP::Manager2::FindMember_unk swaps the manager and the slot
+static inline PPPlayer_unk* FindSlot_unk(MP::Manager2* mgr, unsigned int aid) {
+    std::vector<PPPlayer_unk>& list = mgr->mPlayers;
+    for (int j = 0; j < (int)list.size(); j++) {
+        PPPlayer_unk* m = &list[j];
+        if (m->mFlags.mActive == 1 && aid == m->mAid) {
+            return m;
+        }
+    }
+    return 0;
+}
+// inferred: text of the common dialog for the versus game
+static inline int VersusTextId_unk() {
+    int id = 0xF4;
+    if (lbl_8087F628->m25C == 1) {
+        id = 0xF3;
+    }
+    return id;
+}
 // inferred: shows the rules of the session on the base: time limit and healer marks, the number of the rules,
 // the on/off rule and the minutes of the time limit
 static inline void ShowRules_unk(MP::D2AMpMenuLobby* lobby) {
     wchar_t text[32] = {0};
     int menuMode = MP::D2AMpMenu::sInstance->mC4;
     int time = lbl_8087F610->m564;
-    MP::SetPaneValue2_unk(&lobby->m4C->mData.m10, "time_color", 0, (int)(unsigned char)(time != -1 ? 0xFF : 0));
-    MP::SetPaneValue2_unk(&lobby->m4C->mData.m10, "healer_color", 0, (int)(unsigned char)(menuMode == 2 ? 0xFF : 0));
+    unsigned char limit = time != -1 ? 0xFF : 0;
+    MP::SetPaneValue2_unk(LayoutOf_unk(lobby->m4C), "time_color", 0, (int)limit);
+    MP::SetPaneValue2_unk(LayoutOf_unk(lobby->m4C), "healer_color", 0, (int)(unsigned char)(menuMode == 2 ? 0xFF : 0));
     lobby->m4C->SetNumber_unk("string0007(1)", lbl_8087F610->m5A4, 0);
-    MP::SetPaneText_unk(&lobby->m4C->mData.m10, "string0011(1)", lbl_8087F610->m5B0 != 0 ? L"ON" : L"OFF");
+    MP::SetPaneText_unk(LayoutOf_unk(lobby->m4C), "string0011(1)", lbl_8087F610->m5B0 != 0 ? L"ON" : L"OFF");
     if (lbl_8087F610->m564 != -1) {
         fn_800DD3FC(text, L"%02d", lbl_8087F610->m564 / 60);
-        MP::SetPaneText_unk(&lobby->m4C->mData.m10, "string0014(1)", text);
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m4C), "string0014(1)", text);
     }
 }
 
@@ -493,7 +518,6 @@ void D2AMpMenuLobby::fn_804BD9B8() {
 }
 
 // inferred: update: refreshes the slots once when asked (mD98), then runs the state
-// NONMATCHING: 98.6% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (this r30/r31) and the layout/mode temporaries of ShowRules_unk
 void D2AMpMenuLobby::vf10() {
     mE7C++;
     if (mD98 != 0) {
@@ -567,7 +591,7 @@ void D2AMpMenuLobby::vf10() {
     case 8:
         fn_804C0430();
         if (mDA4 != 0) {
-            PPPlayer_unk* member = lbl_8087F610->FindMember_unk(lbl_8087F628->GetServerAid_unk());
+            PPPlayer_unk* member = FindSlot_unk(lbl_8087F610, lbl_8087F628->GetServerAid_unk());
             if (member != 0) {
                 mDB4 = member->mFlags.m02;
             }
@@ -575,7 +599,7 @@ void D2AMpMenuLobby::vf10() {
         break;
     case 9:
         if (mDA4 != 0) {
-            PPPlayer_unk* member = lbl_8087F610->FindMember_unk(lbl_8087F628->GetServerAid_unk());
+            PPPlayer_unk* member = FindSlot_unk(lbl_8087F610, lbl_8087F628->GetServerAid_unk());
             if (member != 0) {
                 mDB4 = member->mFlags.m02;
             }
@@ -1022,7 +1046,6 @@ void D2AMpMenuLobby::fn_804BFB54() {
 // inferred: for the guests, follows the rules of the host: when the game mode changes, sets the mode of the menu,
 // shows the message of the new mode and goes to state 4; then shows the rules on the base (time limit, healer,
 // the on/off rule and the minutes of the time limit)
-// NONMATCHING: 98.8% - registers of the message id (r4/r5) and of the layout/mode temporaries (r26/r27)
 void D2AMpMenuLobby::fn_804C0094() {
     if (lbl_8087F610->fn_804EB1AC() == 1) {
         return;
@@ -1046,12 +1069,7 @@ void D2AMpMenuLobby::fn_804C0094() {
             }
             D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
             D2ACommonDialog::sInstance->fn_804ACD10();
-            int id = 0xF4;
-            if (lbl_8087F628->m25C == 1) {
-                id = 0xF3;
-            }
-            const wchar_t* text = lbl_8087F86C->Get_unk(id);
-            D2ACommonDialog::sInstance->fn_804AD1EC(text);
+            D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(VersusTextId_unk()));
             fn_804BC628(4);
             Play_unk(m64, 0, -1.0f);
         }
@@ -1310,9 +1328,14 @@ void D2AMpMenuLobby::fn_804C0F88() {
     m64->mFlags &= ~4;
 }
 
+// inferred: draws the icon of an item over its place of the list; name invented
+static inline void DrawMark_unk(const MpRect_unk& rect, unsigned int color, int item) {
+    atn::DrawHelper* helper = lbl_8087EEB0;
+    const wchar_t* tex = lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, item);
+    helper->fn_80061824(rect.x, rect.y, -10.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f, tex, color, 1, 1, 0, 0, 0xFF000000);
+}
 // inferred: draw of the map list (states 7-9): the list of the game mode, the cursor on the entry mDB4 and the
 // names of the maps (grey when not selectable); updates the number of entries
-// NONMATCHING: 99.2% - registers of the loop pointer and of the color; string offsets
 void D2AMpMenuLobby::fn_804C1370() {
     MpRect_unk rect;
     char name[0x40] = {0};
@@ -1320,8 +1343,6 @@ void D2AMpMenuLobby::fn_804C1370() {
     m6C->MeltTask();
     m70->MeltTask();
     MpD2A_unk* list;
-    unsigned int color;
-    atn::DrawHelper* helper;
     if (lbl_8087F610->mMode != 2) {
         list = m74;
     } else {
@@ -1347,14 +1368,8 @@ void D2AMpMenuLobby::fn_804C1370() {
             rect = pos;
             rect.x += 15.0f;
             rect.y += 6.0f;
-            color = 0xFF888888;
-            if (mE14[i] != 0) {
-                color = 0xFFFFFFFF;
-            }
-            helper = lbl_8087EEB0;
-            helper->fn_80061824(rect.x, rect.y, -10.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f,
-                                      lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, mDD4[i]), color, 1, 1, 0, 0,
-                                      0xFF000000);
+            unsigned int color = mE14[i] != 0 ? 0xFFFFFFFF : 0xFF888888;
+            DrawMark_unk(rect, color, mDD4[i]);
             count++;
         }
         fn_804C28A0(count);
