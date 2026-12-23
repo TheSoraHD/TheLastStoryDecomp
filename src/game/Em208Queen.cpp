@@ -108,10 +108,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-// inferred: names invented
-inline int TenthHp_unk(CharaStatus* status) {
-    return (int)(0.1f * status->mParamB.m84);
-}
 inline int HpLeft_unk(CharaStatus* status) {
     return (int)status->m04 - 1;
 }
