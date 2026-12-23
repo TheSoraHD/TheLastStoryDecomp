@@ -337,8 +337,17 @@ inline void Em203GreaterDaemonRed::StartState13_unk() {
     fn_8016E970(6);
     m560 = 4;
     SelectHover_unk();
-    m1530 = m1540->mPos - mPos;
+    atn::VecAssign_unk(m1530, m1540->mPos - mPos);
     m15FC = 0;
+}
+
+// inferred: route table of the game task, and element of a vector by reference (the original keeps the array and
+// the offset across the call and reads the element after it; names invented)
+static inline GameScene* TableOfH_unk(GameTask* task) {
+    return task->m10D8;
+}
+static inline gs::WarpPoint*& AtR_unk(gs::WarpPoint** a, unsigned int i) {
+    return a[i];
 }
 
 // inferred: chooses the high hover point farthest from the target (route point in m1540)
@@ -361,9 +370,9 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
         return 0;
     }
     fn_8029C564(1);
-    GameScene* table = lbl_8087F430->m10D8;
-    int index = ((GameScene*)table)->fn_803C1560(&m1564[far]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m1540 = &table->m98.mData[index];
+    GameScene* table = TableOfH_unk(lbl_8087F430);
+    int index = ((GameScene*)table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m1540 = &table->m98[index];
     if (m153C == 0 || m1540 == 0 || m153C == m1540) {
         return 0;
     }
@@ -395,8 +404,19 @@ inline int Em203GreaterDaemonRed::Chant_unk() {
     return 0;
 }
 
-// NONMATCHING: 98.14% - register allocation (r29/r30 of the constants 0/1, the loop of SelectHover_unk) and the
-// stack slot of its copy of the target position
+// inferred: state 12, on the ground: takes off when it is over (name invented; one inline level more than
+// fn_80296268, as the stack of the original shows)
+static inline void Land_unk(Em203GreaterDaemonRed* e) {
+    if ((e->mStatus.m0C & 4) != 4 && e->m14C8 == 0) {
+        e->m14C4 = 5;
+        e->StartState13_unk();
+    } else {
+        e->fn_80296B8C(1);
+    }
+}
+
+// NONMATCHING: 99.94% - r28/r29 of the array and the offset of the hover point chosen by SelectHover_unk inside
+// StartState13_unk (docs/causas4-20261222-qH.md)
 void Em203GreaterDaemonRed::vf10() {
     if (lbl_8087F430->fn_80370A78(0xE6) == 1) {
         lbl_8087F430->fn_80370AE4(0xE6, 2);
@@ -405,9 +425,9 @@ void Em203GreaterDaemonRed::vf10() {
         field->mCamera.mTarget.m00 = 0;
         mPos.z = m1558.z;
         mPos = m1558;
-        mRot = atn::Vector3(0.0f, 0.0f, 0.0f);
         m1524 = 0;
         m14C8 = 1;
+        mRot = atn::Vector3(0.0f, 0.0f, 0.0f);
         if (m58C == 22) {
             StartState22_unk();
             mStatus.fn_8013322C(0x20);
@@ -420,8 +440,7 @@ void Em203GreaterDaemonRed::vf10() {
                 player = lbl_8087F8A0->mHead;
             }
             BattleTask* effect = lbl_8087F048;
-            int id = effect->fn_800F8548();
-            effect->fn_800FAB80(player, fn_80219E6C(0x6C2), id, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+            effect->fn_800FAB80(player, fn_80219E6C(0x6C2), effect->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         }
     }
     m1520--;
@@ -486,12 +505,7 @@ void Em203GreaterDaemonRed::vf10() {
             m15FC++;
             break;
         case 12:
-            if ((mStatus.m0C & 4) != 4 && m14C8 == 0) {
-                m14C4 = 5;
-                StartState13_unk();
-            } else {
-                fn_80296B8C(1);
-            }
+            Land_unk(this);
             m15FC++;
             break;
         case 13:
