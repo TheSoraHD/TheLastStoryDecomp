@@ -6683,9 +6683,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
     case 9: {
         NetMsgI_unk<PPMsgValue_unk, 5> msg(0x1031);
         PPMsgValue_unk* data = &msg.mData;
-        if (arg != 0) {
-            data->mValue = *(int*)arg;
-        }
+        data->mValue = arg != 0 ? *(int*)arg : 0;
         data->mValid = arg != 0;
         fn_804AE3BC()->fn_8050E094(-1, 0x1031, data, 1);
         break;
