@@ -655,8 +655,11 @@ void MapTask::CreateParts(atn::CsvTab& csv, int replace) {
             atn::Scene* scene = atn::RenderManager::instance_->GetScene();
             scene->mReflectChara = 1;
             Plane_unk plane;
-            plane.mNormal = atn::Vector3(fn_800DC288(csv.fn_8005B9CC()), fn_800DC288(csv.fn_8005B9CC()),
-                                         fn_800DC288(csv.fn_8005B9CC()));
+            // the original reads the columns as z, y, x (0x8049FF2C-0x8049FF70: the first one goes to mNormal.z)
+            float z = fn_800DC288(csv.fn_8005B9CC());
+            float y = fn_800DC288(csv.fn_8005B9CC());
+            float x = fn_800DC288(csv.fn_8005B9CC());
+            plane.mNormal = atn::Vector3(x, y, z);
             plane.mDist = fn_800DC288(csv.fn_8005B9CC());
             if (strcmp(csv.fn_8005B9CC(), "OFF") == 0) {
                 scene->mReflectChara = 0;
