@@ -1,0 +1,29 @@
+--- a/src/atn/RenderSystem_unk.cpp
++++ b/src/atn/RenderSystem_unk.cpp
+@@ -314,11 +314,23 @@
+     layers[10] = outline;
+     layers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
+     layers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
+-    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1);
++    atn::Layer3D* alpha = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1);
++    if (alpha != 0) {
++        alpha->m14 = 0;
++    }
++    layers[8] = alpha;
+     layers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
+-    layers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect");
++    atn::Layer3D* effect = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect");
++    if (effect != 0) {
++        effect->m14 = 0;
++    }
++    layers[11] = effect;
+     layers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
+-    layers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug");
++    atn::Layer3D* debug = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug");
++    if (debug != 0) {
++        debug->m14 = 0;
++    }
++    layers[13] = debug;
+     layers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
+     layers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
+     layers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");

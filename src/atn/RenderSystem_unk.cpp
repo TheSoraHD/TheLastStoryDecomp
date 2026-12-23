@@ -314,7 +314,7 @@ atn::RenderManager::RenderManager()
     layers[10] = outline;
     layers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
     layers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
-    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha");
+    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1);
     layers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
     layers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect");
     layers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
