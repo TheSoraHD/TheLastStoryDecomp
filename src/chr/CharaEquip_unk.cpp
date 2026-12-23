@@ -178,8 +178,8 @@ void CharaEquip_unk::fn_80564190() {
 namespace chr {
 
 // NONMATCHING: 98.1% - the original keeps the "is long" flag of `material` in r27 for the second
-// c_str() of each "MODEL"/"MODEL_LOD" row (cntlzw chain); here it is tested again. It closes with a view of the
-// words of std::string (docs/causas5-20261223-parches/chr_CharaEquip_unk-fn_80564340.patch): not accepted
+// c_str() of each "MODEL"/"MODEL_LOD" row (cntlzw chain); here it is tested again (closes with a view of the words of
+// std::string, not accepted: docs/causas5-20261223-parches/chr_CharaEquip_unk-fn_80564340.patch)
 void CharaEquip_unk::fn_80564340() {
     atn::CsvTab csv(m418.fn_80470580(), m418.fn_8047059C());
     std::string model;
@@ -279,24 +279,24 @@ void CharaEquip_unk::fn_80564340() {
     } while (csv.fn_8005BBF8() != 0);
     if (m000 < 4) {
         m430.reset(new ((MemoryTag)6, "", "", 0) OptionParts_unk);
-        m430->fn_8020C5D4((const char*)m428.fn_80470580(), m428.fn_8047059C());
+        (m430.get())->fn_8020C5D4((const char*)m428.fn_80470580(), m428.fn_8047059C());
         int member = fn_80219558(m40C->m50);
         if (m018 != 0 && member < 7 && m424 != 0 && m00C == 0 && m010 == 0 && m014 == 0) {
             std::string name(m428.fn_80473F18());
             name = fn_8006B2D8(fn_8006B174(name));
-            m430->fn_8020DE0C(name.c_str());
+            (m430.get())->fn_8020DE0C(name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
                     PPEquip_unk* equip = lbl_8087F610->fn_804EB650(m40C, m000);
                     *m424 = equip->m08;
-                    fn_8020C4C8(equip->mIds, &*m430, (OptionColorOut_unk*)m424);
+                    fn_8020C4C8(equip->mIds, m430.get(), (OptionColorOut_unk*)m424);
                 } else {
-                    fn_8020C4C8(&Inventory::instance_->mEquipShown[member].mProtectors[0].mId, &*m430,
+                    fn_8020C4C8(&Inventory::instance_->mEquipShown[member].mProtectors[0].mId, m430.get(),
                                 (OptionColorOut_unk*)m424);
                 }
             }
         }
-        fn_8020CC64(&m024, &*m430, (OptionColorOut_unk*)m424);
+        fn_8020CC64(&m024, m430.get(), (OptionColorOut_unk*)m424);
     }
 }
 
@@ -372,7 +372,7 @@ void CharaEquip_unk::fn_80565428() {
 
 void CharaEquip_unk::fn_80565568() {
     ::CharaTask* chara;
-    if (m000 != 0 || !m430 || (chara = m40C) == 0) {
+    if (m000 != 0 || m430.get() == 0 || (chara = m40C) == 0) {
         return;
     }
     {
