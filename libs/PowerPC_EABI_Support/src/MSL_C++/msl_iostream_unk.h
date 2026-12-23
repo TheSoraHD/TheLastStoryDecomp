@@ -8,16 +8,20 @@
 
 #include <exception>
 
+// the C library functions do not throw (macro of the MSL headers; the extab of throw_failure, 0x8068B39C, has no
+// cleanup around strlen and strcpy)
+#define _MSL_CANT_THROW __attribute__((nothrow))
+
 extern "C" {
-unsigned long strlen(const char* s);
-char* strcpy(char* dst, const char* src);
-int strcmp(const char* a, const char* b);
-void free(void* p);
-void* memmove(void* dst, const void* src, unsigned long n);
-void* memcpy(void* dst, const void* src, unsigned long n);
-void* memset(void* dst, int c, unsigned long n);
-wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-int atexit(void (*func)(void));
+unsigned long strlen(const char* s) _MSL_CANT_THROW;
+char* strcpy(char* dst, const char* src) _MSL_CANT_THROW;
+int strcmp(const char* a, const char* b) _MSL_CANT_THROW;
+void free(void* p) _MSL_CANT_THROW;
+void* memmove(void* dst, const void* src, unsigned long n) _MSL_CANT_THROW;
+void* memcpy(void* dst, const void* src, unsigned long n) _MSL_CANT_THROW;
+void* memset(void* dst, int c, unsigned long n) _MSL_CANT_THROW;
+wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n) _MSL_CANT_THROW;
+int atexit(void (*func)(void)) _MSL_CANT_THROW;
 }
 
 namespace std {
@@ -85,9 +89,9 @@ void* shared_ptr_deleter<T, D>::get_deleter(const type_info& ti) const {
 } // namespace detail
 
 template <class T, class D>
-struct __hold_ptr {
-    __hold_ptr(T* p, D& d) : ptr_(p), deleter_(d) {}
-    ~__hold_ptr() {
+struct __hold_ptr_unk {
+    __hold_ptr_unk(T* p, D& d) : ptr_(p), deleter_(d) {}
+    ~__hold_ptr_unk() {
         if (ptr_ != 0) {
             deleter_(ptr_);
         }
@@ -101,68 +105,67 @@ struct __hold_ptr {
     D& deleter_;
 };
 
-// inferred: the pointer and the control block live in a base with the destructor (the destructors
-// test the address twice before the release)
 template <class T>
-class __shared_ptr_base {
+class shared_ptr {
 public:
     template <class Y, class D>
-    __shared_ptr_base(Y* p, D& d) : ptr_(p) {
-        __hold_ptr<Y, D> hold(p, d);
+    shared_ptr(Y* p, D d) : ptr_(p) {
+        __hold_ptr_unk<Y, D> hold(p, d);
         cntrl_ = new detail::shared_ptr_deleter<Y, D>(p, d);
         hold.release();
     }
-    __shared_ptr_base(const __shared_ptr_base& r) throw() : ptr_(r.ptr_), cntrl_(r.cntrl_) {
+    shared_ptr(const shared_ptr& r) throw() : ptr_(r.ptr_), cntrl_(r.cntrl_) {
         if (cntrl_ != 0) {
             ++cntrl_->use_count_;
         }
     }
-    ~__shared_ptr_base() throw() {
+    ~shared_ptr() throw() {
         if (cntrl_ != 0) {
             cntrl_->release();
         }
     }
 
     T* operator->() const { return ptr_; }
+    T* get() const { return ptr_; }
 
     T* ptr_;
     detail::shared_ptr_deleter_common* cntrl_;
 };
 
-template <class T>
-class shared_ptr : public __shared_ptr_base<T> {
-public:
-    template <class Y, class D>
-    shared_ptr(Y* p, D d) : __shared_ptr_base<T>(p, d) {}
-    T* get() const { return this->ptr_; }
-};
-
 } // namespace tr1
+
+// inferred: the text of the exceptions, a counted copy (one class shared by failure, runtime_error and logic_error:
+// their destructors test the address of the member twice, 0x8068B47C, and the constructor is one inline level deeper)
+class __refstring_unk {
+public:
+    explicit __refstring_unk(const char* s)
+        : p_(new char[strlen(s) + 1], std::detail::default_delete<char[]>()) {
+        strcpy(p_.get(), s);
+    }
+    const char* get() const { return p_.get(); }
+
+private:
+    tr1::shared_ptr<char> p_;
+};
 
 class runtime_error : public exception {
 public:
-    explicit runtime_error(const char* what_arg)
-        : what_(new char[strlen(what_arg) + 1], std::detail::default_delete<char[]>()) {
-        strcpy(what_.get(), what_arg);
-    }
+    explicit runtime_error(const char* what_arg) : what_(what_arg) {}
     virtual ~runtime_error();
     virtual const char* what() const;
 
 private:
-    tr1::shared_ptr<char> what_;
+    __refstring_unk what_;
 };
 
 // inferred: vtables 0x807BBF38 (logic_error) and 0x807BBF10 (length_error); what() 0x80694320 is shared
 class logic_error : public exception {
 public:
-    explicit logic_error(const char* what_arg)
-        : what_(new char[strlen(what_arg) + 1], std::detail::default_delete<char[]>()) {
-        strcpy(what_.get(), what_arg);
-    }
+    explicit logic_error(const char* what_arg) : what_(what_arg) {}
     virtual const char* what() const { return what_.get(); }
 
 private:
-    tr1::shared_ptr<char> what_;
+    __refstring_unk what_;
 };
 
 class length_error : public logic_error {
@@ -342,21 +345,18 @@ private:
 
 public:
 
-    tr1::__shared_ptr_base<__locale_imp> imp_;
+    tr1::shared_ptr<__locale_imp> imp_;
 };
 
 class ios_base {
 public:
     class failure : public exception {
     public:
-        explicit failure(const char* msg)
-            : what_(new char[strlen(msg) + 1], std::detail::default_delete<char[]>()) {
-            strcpy(what_.get(), msg);
-        }
+        explicit failure(const char* msg) : what_(msg) {}
         virtual const char* what() const throw() { return what_.get(); }
 
     private:
-        tr1::shared_ptr<char> what_;
+        __refstring_unk what_;
     };
 
     enum event { erase_event, imbue_event, copyfmt_event };
@@ -1418,22 +1418,19 @@ public:
         __set_cvt_unk(this->getloc());
         this->setbuf(0, 0);
     }
-    virtual ~bufferedbuf() {
-        if (owns_buffer_) {
-            delete[] buffer_;
-        }
-    }
+    // inferred: not inline (the original instantiates it after the constructors, 0x8068D0B8, and that orders the pool)
+    virtual ~bufferedbuf();
 
 protected:
-    virtual void imbue(const std::locale& loc);
-    virtual base* setbuf(C* s, std::streamsize n);
-    virtual std::fpos<std::mbstate_t> seekoff(std::streamoff off, std::ios_base::seekdir way, std::ios_base::openmode which);
-    virtual std::fpos<std::mbstate_t> seekpos(std::fpos<std::mbstate_t> sp, std::ios_base::openmode which);
-    virtual int sync();
     virtual std::streamsize showmanyc();
     virtual int_type underflow();
     virtual int_type pbackfail(int_type c);
     virtual int_type overflow(int_type c);
+    virtual base* setbuf(C* s, std::streamsize n);
+    virtual std::fpos<std::mbstate_t> seekoff(std::streamoff off, std::ios_base::seekdir way, std::ios_base::openmode which);
+    virtual std::fpos<std::mbstate_t> seekpos(std::fpos<std::mbstate_t> sp, std::ios_base::openmode which);
+    virtual int sync();
+    virtual void imbue(const std::locale& loc);
     virtual std::streamsize write(const char* s, std::streamsize n) = 0;
     virtual std::streamsize read(char* s, std::streamsize n) = 0;
     virtual std::streamoff seek(std::streamoff off, int whence) = 0;
@@ -1450,17 +1447,16 @@ protected:
     }
     // inferred: sets up the get and put areas over the buffer (inlined in setbuf)
     void __init_areas_unk() {
-        C* p = buffer_;
         this->setg(0, 0, 0);
-        C* b = p;
+        C* b = buffer_;
         if (!always_noconv_) {
-            b = p + 1;
+            ++b;
             if (max_length_ > (int)sizeof(C)) {
                 b += buf_size_ - buf_size_ * sizeof(C) / max_length_;
             }
         }
         if (buffered_) {
-            this->setp(b, p + buf_size_ - 1);
+            this->setp(b, buffer_ + buf_size_ - 1);
         } else {
             this->setp(b, b);
         }
@@ -1517,16 +1513,10 @@ public:
     virtual ~console_outputbuf() {}
 
 protected:
-    virtual int sync() {
-        int r = bufferedbuf<C, T>::sync();
-        if (r >= 0) {
-            r = fflush(file_);
-        }
-        return r;
-    }
-    virtual std::streamsize write(const char* s, std::streamsize n) { return fwrite(s, 1, n, file_); }
-    virtual std::streamsize read(char* s, std::streamsize n) { return -1; }
-    virtual std::streamoff seek(std::streamoff off, int whence) { return -1; }
+    virtual int sync();
+    virtual std::streamsize write(const char* s, std::streamsize n);
+    virtual std::streamsize read(char* s, std::streamsize n);
+    virtual std::streamoff seek(std::streamoff off, int whence);
 
     _FILE* file_; // 0x50
 };
@@ -1541,13 +1531,13 @@ public:
     virtual ~console_inputbuf() {}
 
 protected:
-    virtual void imbue(const std::locale& loc);
-    virtual std::basic_streambuf<C, T>* setbuf(C* s, std::streamsize n);
-    virtual int sync();
     virtual std::streamsize showmanyc();
     virtual int_type underflow();
     virtual int_type uflow();
     virtual int_type pbackfail(int_type c);
+    virtual std::basic_streambuf<C, T>* setbuf(C* s, std::streamsize n);
+    virtual int sync();
+    virtual void imbue(const std::locale& loc);
 
     // inferred: converts the external characters back and pushes them back into the FILE
     int __unget_unk(C ch) {
@@ -1577,13 +1567,42 @@ protected:
         }
         return 0;
     }
-    int_type __get_char_unk(bool consume);
-    // inferred: caches the codecvt facet of loc and its properties (inlined in the constructor and imbue)
-    void __set_cvt_unk(const std::locale& loc) {
-        a_codecvt_ = &std::use_facet<cvt>(loc);
-        always_noconv_ = a_codecvt_->always_noconv();
-        encoding_ = a_codecvt_->encoding();
+    // inferred: the same for the path without the saved character (the order of its locals and the level more come
+    // from the registers and the stack of the second loop of pbackfail, 0x8068ECF4)
+    int __unget_plain_unk(C ch) {
+        C c = ch;
+        char* p;
+        char buf[12];
+        const C* from_next;
+        char* to_next;
+        std::size_t i;
+        std::size_t n;
+        switch (a_codecvt_->out(state_, &c, &c + 1, from_next, buf, buf + 12, to_next)) {
+        case std::codecvt_base::partial:
+        case std::codecvt_base::error:
+            return -1;
+        case std::codecvt_base::noconv:
+            n = sizeof(C);
+            memcpy(buf, &c, n);
+            break;
+        case std::codecvt_base::ok:
+            n = to_next - buf;
+            break;
+        }
+        p = buf;
+        for (i = 0; i < n; ++p, ++i) {
+            if (ungetc(*p, file_) == -1) {
+                return -1;
+            }
+        }
+        return 0;
     }
+    int __unget_char_unk(C ch) {
+        return __unget_plain_unk(ch);
+    }
+    int_type __get_char_unk(bool consume);
+    // inferred: caches the codecvt facet of loc and its properties (constructor and imbue); not inline (its literal is in @stringBase0)
+    void __set_cvt_unk(const std::locale& loc);
     static int __min_len_unk;
 
     _FILE* file_;           // 0x24
@@ -1597,11 +1616,41 @@ protected:
     bool can_putback_;      // 0x38
 };
 
+template <class C, class T>
+int console_outputbuf<C, T>::sync() {
+    int r = bufferedbuf<C, T>::sync();
+    if (r >= 0) {
+        r = fflush(file_);
+    }
+    return r;
+}
+
+template <class C, class T>
+std::streamsize console_outputbuf<C, T>::write(const char* s, std::streamsize n) {
+    return fwrite(s, 1, n, file_);
+}
+
+template <class C, class T>
+std::streamsize console_outputbuf<C, T>::read(char* s, std::streamsize n) {
+    return -1;
+}
+
+template <class C, class T>
+std::streamoff console_outputbuf<C, T>::seek(std::streamoff off, int whence) {
+    return -1;
+}
+
+template <class C, class T>
+bufferedbuf<C, T>::~bufferedbuf() {
+    if (owns_buffer_) {
+        delete[] buffer_;
+    }
+}
+
 // inferred: 16 (0x8087EC24 char, 0x8087EC20 wchar_t)
 template <class C, class T>
 std::size_t bufferedbuf<C, T>::__min_size_unk = 16;
 
-// NONMATCHING: wchar_t 99.8% - registers of the area setup (char 100%)
 template <class C, class T>
 typename bufferedbuf<C, T>::base* bufferedbuf<C, T>::setbuf(C* s, std::streamsize n) {
     bool had_put = this->pptr_ != 0;
@@ -1638,7 +1687,6 @@ typename bufferedbuf<C, T>::base* bufferedbuf<C, T>::setbuf(C* s, std::streamsiz
     return this;
 }
 
-// NONMATCHING: wchar_t 99.8% - registers of the area setup (char 100%)
 template <class C, class T>
 int bufferedbuf<C, T>::flush_put() {
     if (always_noconv_) {
@@ -1843,7 +1891,6 @@ typename bufferedbuf<C, T>::int_type bufferedbuf<C, T>::underflow() {
     return T::to_int_type(*this->gptr_);
 }
 
-// NONMATCHING: wchar_t 99.6% - registers of the area setup (char 100%)
 template <class C, class T>
 typename bufferedbuf<C, T>::int_type bufferedbuf<C, T>::overflow(int_type c) {
     if (!m4C_) {
@@ -1912,7 +1959,6 @@ std::fpos<std::mbstate_t> bufferedbuf<C, T>::seekpos(std::fpos<std::mbstate_t> s
     return sp;
 }
 
-// NONMATCHING: 98.3% - stack offsets of the inlined runtime_error and use_facet temporaries
 template <class C, class T>
 void bufferedbuf<C, T>::imbue(const std::locale& loc) {
     if (this->sync() < 0) {
@@ -1968,30 +2014,36 @@ std::streamsize bufferedbuf<C, T>::showmanyc() {
     return this->egptr_ - this->gptr_;
 }
 
-// NONMATCHING: 97% - stack offsets of the inlined runtime_error temporaries
+template <class C, class T>
+void console_inputbuf<C, T>::__set_cvt_unk(const std::locale& loc) {
+    a_codecvt_ = &std::use_facet<cvt>(loc);
+    always_noconv_ = a_codecvt_->always_noconv();
+    encoding_ = a_codecvt_->encoding();
+if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
+    throw std::runtime_error("console_inputbuf: bad encoding");
+}
+}
+
 template <class C, class T>
 console_inputbuf<C, T>::console_inputbuf(_FILE* file)
     : file_(file), state_(0), buffered_(false), has_saved_(false), can_putback_(false) {
+    // inferred: three empty asserts (the original calls this constructor from Init, 0x8068B770)
+    ((void)0);
+    ((void)0);
+    ((void)0);
     if (file_ == 0) {
         throw std::runtime_error("console_inputbuf constructor given null FILE*");
     }
     std::locale loc = this->getloc();
     __set_cvt_unk(loc);
-    if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
-        throw std::runtime_error("console_inputbuf: bad encoding");
-    }
 }
 
-// NONMATCHING: 97% - stack offsets of the inlined runtime_error temporaries
 template <class C, class T>
 void console_inputbuf<C, T>::imbue(const std::locale& loc) {
     if (sync() < 0) {
         throw std::runtime_error("console_inputbuf::imbue failed");
     }
     __set_cvt_unk(loc);
-    if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
-        throw std::runtime_error("console_inputbuf: bad encoding");
-    }
 }
 
 template <class C, class T>
@@ -2059,7 +2111,6 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::uflow() {
     return c;
 }
 
-// NONMATCHING: 99.65% - registers of the second unget loop (the one of the unbuffered path)
 template <class C, class T>
 typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_type c) {
     if (buffered_) {
@@ -2085,7 +2136,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_
         if (T::eq_int_type(c, T::eof())) {
             return c;
         }
-        if (__unget_unk(T::to_char_type(c)) < 0) {
+        if (__unget_char_unk(T::to_char_type(c)) < 0) {
             return T::eof();
         }
     }
