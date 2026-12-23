@@ -3807,21 +3807,50 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
 }
 
 
+// inferred: the map has a ceiling (one inline level more than HasCeiling_unk, as in AddViewHeight_unk)
+static inline bool MapHasCeiling_unk() {
+    return HasCeiling_unk();
+}
+
+// inferred: radius of the eye
+static inline const float& EyeRadius_unk() {
+    return lbl_8087F0A8->m08C;
+}
+
+// inferred: point of the tactical view
+static inline const atn::Vector3& ViewPoint_unk(const GameCamera* camera) {
+    return camera->m8A4;
+}
+
+// inferred: copy of a hit, vector by vector
+static inline void CopyResult_unk(atn::ColliResult_unk& dst, const atn::ColliResult_unk& src) {
+    dst.m00 = src.m00;
+    atn::VecAssign_unk(dst.m04, src.m04);
+    atn::VecAssign_unk(dst.m10, src.m10);
+    atn::VecAssign_unk(dst.m1C, src.m1C);
+    atn::VecAssign_unk(dst.m28, src.m28);
+    dst.m34 = src.m34;
+    dst.m38 = src.m38;
+    dst.m3C = src.m3C;
+    dst.m40 = src.m40;
+    atn::VecAssign_unk(dst.m44, src.m44);
+}
+
 // inferred: starts the tactical view camera at `target` (m8A4) turned by `angle` (m8A0) around the raised point;
 // with `arg` (m8CC) and a ceiling, the start point is pulled out of the nearest wall found by 8 rays of 30
 // cast from around it towards it (the ray back from the start point must not hit a wall nearer than that one)
-// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - register allocation (the map/ceiling flags of the second check, the loop pointers) and
-// stack slots of the rotated offset and of the start point
 void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
     m8A4 = *target;
-    atn::Vector3 head = *target;
     m8A0 = angle;
     m8CC = arg;
     m8BC = *target;
     m8C8 = target->y;
-    head.y += lbl_8087F0A8->m08C;
+    atn::Vector3 head = *target;
+    float eye = lbl_8087F0A8->m08C;
+    head.y += eye;
     AddViewHeight_unk(&head);
-    atn::Vector3 d(m8A4.x - head.x, 0.0f, m8A4.z - head.z);
+    atn::Vector3 d = m8A4 - head;
+    d.y = 0.0f;
     float len = PSVECMag(&d);
     d.x = 0.0f;
     d.y = 0.0f;
@@ -3829,45 +3858,49 @@ void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
     Mtx m;
     PSMTXRotRad(m, 'y', -m8A0);
     PSMTXMultVec(m, &d, &d);
-    m8A4 = atn::Vector3(head.x + d.x, m8A4.y, head.z + d.z);
+    atn::Vector3 pos = head + d;
+    pos.y = m8A4.y;
+    m8A4 = pos;
     if (m8CC != 0) {
         m8CC = 0;
-        if (HasCeiling_unk()) {
+        if (MapHasCeiling_unk()) {
             atn::Vector3 from = m8A4;
-            float radius = lbl_8087F0A8->m08C;
+            float radius = EyeRadius_unk();
             from.y += radius;
             AddViewHeight_unk(&from);
+            unsigned int mask = 0x08000000;
             bool found = false;
             atn::ColliResult_unk best;
             float bestDist = 1.0e16f;
-            unsigned int mask = 0x08000000;
-            const atn::Vector3* start = &m8A4;
             for (int i = 0; i < 8; i++) {
+                float rad = 0.7853982f * (float)i;
                 atn::Vector3 dir(0.0f, 0.0f, 30.0f);
                 Mtx r;
-                PSMTXRotRad(r, 'y', 0.7853982f * (float)i);
+                PSMTXRotRad(r, 'y', rad);
                 PSMTXMultVec(r, &dir, &dir);
                 atn::ColliResult_unk back;
                 atn::ColliResult_unk result;
-                atn::Vector3 a = *start;
-                atn::Vector3 b = *start + dir;
+                atn::Vector3 a;
+                atn::VecAssign_unk(a, m8A4);
+                atn::Vector3 b = ViewPoint_unk(this) + dir;
                 if (lbl_8087EE98->fn_8004ED34(&result, &b, &a, mask, 0, 0)) {
                     int hit = lbl_8087EE98->fn_8004ED34(&back, &a, &b, mask, 0, 0);
-                    atn::Vector3 e = back.m04 - a;
-                    float backDist = PSVECMag(&e);
-                    atn::Vector3 f = result.m04 - a;
-                    float dist = PSVECMag(&f);
+                    float backDist = (back.m04 - a).Length_unk();
+                    float dist = (result.m04 - a).Length_unk();
                     if (hit == 0 || dist < backDist - 1.0f) {
                         found = true;
                         if (bestDist > dist) {
                             bestDist = dist;
-                            best = result;
+                            CopyResult_unk(best, result);
                         }
                     }
                 }
             }
             if (found) {
-                m8A4 = best.m04 + best.m28 * radius + atn::Vector3(m8A4.x - from.x, 0.0f, m8A4.z - from.z);
+                atn::Vector3 offset = m8A4 - from;
+                offset.y = 0.0f;
+                atn::Vector3 at = best.m04 + best.m28 * radius;
+                m8A4 = at + offset;
             }
         }
     }
