@@ -641,7 +641,30 @@ extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry o
 
 // inferred: texture rectangle (u0, v0, u1, v1); passed by value to the setters (names invented)
 typedef atn::Vector4_unk MenuUV_unk; // inferred: texture rectangle
-inline MenuUV_unk GetIconUV_unk(CharaIdEntry_unk* item, int cols, int rows) {
+// inferred: rectangle of the face icon (4 per row) and its four layers; name invented
+static inline void SetFace_unk(atn::D2A_Task* anime, CharaIdEntry_unk* item, int cols, int rows) {
+    MenuUV_unk uv(0.0f, 0.0f, 0.0f, 0.0f);
+    if (item != 0 && item->mIcon > 0 && item->mIcon < cols * rows) {
+        int x, y;
+        int index = item->mIcon - 1;
+        x = index % 4;
+        y = index / 4;
+        uv = MenuUV_unk(1.0f / cols * x, 1.0f / rows * y, 1.0f / cols * (x + 1), 1.0f / rows * (y + 1));
+    }
+    anime->SetParam2_unk("faceUV", uv);
+    anime->SetParam2_unk("faceMUV", uv);
+    anime->SetParam2_unk("faceSubUV", uv);
+    anime->SetParam2_unk("faceSubMUV", uv);
+}
+
+// inferred: sets the face icon of an item on a d2anime
+extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows) {
+    SetFace_unk((atn::D2A_Task*)menuAnime, item, cols, rows);
+}
+
+// inferred: sets the face icon of an item on a layout anime
+extern "C" void fn_804A4CE4(MenuLayout_unk* layout, int id, int cols, int rows) {
+    CharaIdEntry_unk* item = fn_802091E8(id);
     MenuUV_unk uv(0.0f, 0.0f, 0.0f, 0.0f);
     if (item != 0 && item->mIcon > 0 && item->mIcon < cols * rows) {
         int index = item->mIcon - 1;
@@ -649,31 +672,10 @@ inline MenuUV_unk GetIconUV_unk(CharaIdEntry_unk* item, int cols, int rows) {
         int y = index / 4;
         uv = MenuUV_unk(1.0f / cols * x, 1.0f / rows * y, 1.0f / cols * (x + 1), 1.0f / rows * (y + 1));
     }
-    return uv;
-}
-inline void SetUV_unk(MenuLayout_unk* layout, const char* name, const MenuUV_unk& uv) {
-    layout->SetValues2_unk(name, uv);
-}
-
-// inferred: sets the face icon of an item on a d2anime
-// NONMATCHING: 94.82% (logica revisada 2026-12-23) - registers and scheduling of the inlined uv computation
-extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows) {
-    atn::D2A_Task* anime = (atn::D2A_Task*)menuAnime;
-    MenuUV_unk uv = GetIconUV_unk(item, cols, rows);
-    anime->SetParam2_unk("faceUV", uv);
-    anime->SetParam2_unk("faceMUV", uv);
-    anime->SetParam2_unk("faceSubUV", uv);
-    anime->SetParam2_unk("faceSubMUV", uv);
-}
-
-// NONMATCHING: 98.27% (logica revisada 2026-12-23) - registers
-// inferred: sets the face icon of an item on a layout anime
-extern "C" void fn_804A4CE4(MenuLayout_unk* layout, int id, int cols, int rows) {
-    MenuUV_unk uv = GetIconUV_unk(fn_802091E8(id), cols, rows);
-    SetUV_unk(layout, "faceUV", uv);
-    SetUV_unk(layout, "faceMUV", uv);
-    SetUV_unk(layout, "faceSubUV", uv);
-    SetUV_unk(layout, "faceSubMUV", uv);
+    layout->SetValues2_unk("faceUV", uv);
+    layout->SetValues2_unk("faceMUV", uv);
+    layout->SetValues2_unk("faceSubUV", uv);
+    layout->SetValues2_unk("faceSubMUV", uv);
 }
 
 
