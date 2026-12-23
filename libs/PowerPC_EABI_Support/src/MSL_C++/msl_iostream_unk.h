@@ -1450,17 +1450,16 @@ protected:
     }
     // inferred: sets up the get and put areas over the buffer (inlined in setbuf)
     void __init_areas_unk() {
-        C* p = buffer_;
         this->setg(0, 0, 0);
-        C* b = p;
+        C* b = buffer_;
         if (!always_noconv_) {
-            b = p + 1;
+            ++b;
             if (max_length_ > (int)sizeof(C)) {
                 b += buf_size_ - buf_size_ * sizeof(C) / max_length_;
             }
         }
         if (buffered_) {
-            this->setp(b, p + buf_size_ - 1);
+            this->setp(b, buffer_ + buf_size_ - 1);
         } else {
             this->setp(b, b);
         }
@@ -1601,7 +1600,6 @@ protected:
 template <class C, class T>
 std::size_t bufferedbuf<C, T>::__min_size_unk = 16;
 
-// NONMATCHING: wchar_t 99.8% - registers of the area setup (char 100%)
 template <class C, class T>
 typename bufferedbuf<C, T>::base* bufferedbuf<C, T>::setbuf(C* s, std::streamsize n) {
     bool had_put = this->pptr_ != 0;
@@ -1638,7 +1636,6 @@ typename bufferedbuf<C, T>::base* bufferedbuf<C, T>::setbuf(C* s, std::streamsiz
     return this;
 }
 
-// NONMATCHING: wchar_t 99.8% - registers of the area setup (char 100%)
 template <class C, class T>
 int bufferedbuf<C, T>::flush_put() {
     if (always_noconv_) {
@@ -1843,7 +1840,6 @@ typename bufferedbuf<C, T>::int_type bufferedbuf<C, T>::underflow() {
     return T::to_int_type(*this->gptr_);
 }
 
-// NONMATCHING: wchar_t 99.6% - registers of the area setup (char 100%)
 template <class C, class T>
 typename bufferedbuf<C, T>::int_type bufferedbuf<C, T>::overflow(int_type c) {
     if (!m4C_) {
