@@ -613,8 +613,6 @@ struct NearPoint_unk {
     atn::Vector3 mPos;
 };
 
-// NONMATCHING: 99.56% - stack slots of the offset to the point and of the ray end (swapped) and f30/f31 of
-// the radius
 static inline int IsHit_unk(const atn::Vector3& from, const atn::Vector3& to, int mask) {
     return lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0);
 }
@@ -644,16 +642,11 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
             near[worst].mPos = p.mPos;
             worst = 0;
             float w = near[0].mDist;
-            if (near[1].mDist > w) {
-                w = near[1].mDist;
-                worst = 1;
-            }
-            if (near[2].mDist > w) {
-                w = near[2].mDist;
-                worst = 2;
-            }
-            if (near[3].mDist > w) {
-                worst = 3;
+            for (int k = 1; k < 4; k++) {
+                if (near[k].mDist > w) {
+                    w = near[k].mDist;
+                    worst = k;
+                }
             }
         }
     }
