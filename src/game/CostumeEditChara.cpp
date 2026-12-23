@@ -202,16 +202,19 @@ void CostumeEditChara::vf10() {
     }
 }
 
-// NONMATCHING: 98.9% - in the first loop the equipment slot is read with add + lwz 0x680 instead
-// of addi 0x680 + lwzx. Tried: pointer to the array, *(p + i), inline accessors (int/unsigned index).
+// inferred: equipment table of a character (name invented)
+static inline chr::CharaEquip_unk** EquipsOf_unk(CharaTask* chara) {
+    chr::CharaEquip_unk** equips = chara->m680;
+    return equips;
+}
+
 void CostumeEditChara::vf14() {
     if (mVisible != 0) {
         if (mChara != 0) {
             mChara->mMotion.mFlags &= ~0x80000;
             for (unsigned int i = 0; i < fn_800119B8(); i++) {
-                chr::CharaEquip_unk* equip = mChara->m680[i];
-                if (equip != 0) {
-                    equip->m024.mFlags &= ~0x80000;
+                if (EquipsOf_unk(mChara)[i] != 0) {
+                    EquipsOf_unk(mChara)[i]->m024.mFlags &= ~0x80000;
                 }
             }
             atn::Model::Float4_unk color;
