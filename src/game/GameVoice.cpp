@@ -98,9 +98,15 @@ GameVoiceChannel_unk::GameVoiceChannel_unk() {
     Stop_unk(0);
 }
 
+// inferred: lip sync data that the character plays; its local gives the original registers r3/r4 (name invented)
+static inline LipSyncData_unk* LipDataOf_unk(const CharaTask* chara) {
+    LipSyncData_unk* data = chara->m1154.m00;
+    return data;
+}
+
 // inferred: the character stops playing `data` (name invented)
 static inline void StopLip_unk(CharaTask* chara, LipSyncData_unk* data) {
-    if (chara->m1154.m00 == data) {
+    if (LipDataOf_unk(chara) == data) {
         Chara1154_unk& lip = chara->m1154;
         lip.m00 = 0;
         lip.m04 = 0.0f;
@@ -146,7 +152,6 @@ static inline bool LipEnded_unk(Chara1154_unk& lip) {
     return lip.m00 != 0 ? lip.m04 >= lip.m00->mCount : true;
 }
 
-// NONMATCHING: 99.8% (logica comparada con audit/emupath.py 2026-12-23) - in the loops the character and its lip sync go to r3/r4 swapped (see Stop_unk)
 void GameVoice::vf10() {
     for (GameVoiceDelayed_unk* it = mDelayed.begin(); it != mDelayed.end();) {
         if (it->mTimer >= it->mDelay) {
@@ -521,7 +526,6 @@ CharaTask* GameVoice::fn_803EAC20() {
 // inferred: typed reference to the UI (the store reloads it)
 static inline GameUI*& UIRef_unk() { return *(GameUI**)&lbl_8087F490; }
 
-// NONMATCHING: 99.3% - r3/r4 of Stop_unk
 void GameVoice::fn_803EAC3C(CharaTask* chara) {
     if (lbl_8087F490 != 0 && (lbl_8087F490->m2658 == chara || chara == 0)) {
         UIRef_unk()->m2658 = 0;
@@ -596,7 +600,6 @@ int GameVoice::fn_803EB338() {
     return 0;
 }
 
-// NONMATCHING: 98.91% - registers of the character and of its lip sync swapped (r3/r4, as vf10)
 void GameVoice::fn_803EB394(const char* name) {
     unsigned int id = VoiceId_unk(name);
     for (int i = 0; i < 4; i++) {
@@ -607,7 +610,6 @@ void GameVoice::fn_803EB394(const char* name) {
     }
 }
 
-// NONMATCHING: 98.8% - r3/r4 of Stop_unk in the loops
 void GameVoice::fn_803EB4A8(int keepChara, int keepRequests) {
     for (int i = 0; i < 4; i++) {
         GameVoiceChannel_unk* channel = &mChannels[i];
@@ -618,9 +620,8 @@ void GameVoice::fn_803EB4A8(int keepChara, int keepRequests) {
     mDelayed.clear();
     if (keepRequests == 0) {
         for (unsigned int i = 0; i < mRequests.size(); i++) {
-            GameVoiceChannel_unk* channel = mRequests[i].mChannel;
-            if (channel != 0) {
-                channel->Stop_unk(10, keepChara);
+            if (mRequests[i].mChannel != 0) {
+                mRequests[i].mChannel->Stop_unk(10, keepChara);
             }
         }
         mRequests.clear();
@@ -672,7 +673,7 @@ void GameVoice::StopInvalid_unk() {
     }
 }
 
-// NONMATCHING: 99.1% - counter/channel of the inlined StopInvalid_unk loop swapped (r30/r31; tried pointer,
+// NONMATCHING: 98.27% - registers of counter/channel of the inlined StopInvalid_unk loop swapped (r30/r31; tried pointer,
 // unsigned and declared-before counters); string offset (see fn_803EB038)
 GameVoiceChannel_unk* GameVoice::fn_803EB7E4(unsigned int id, int steal) {
     StopInvalid_unk();
@@ -727,7 +728,6 @@ int GameVoice::fn_803EBA54() {
     return 0;
 }
 
-// NONMATCHING: 99.46% - registers of the character and of its lip sync swapped (r3/r4)
 void GameVoice::fn_803EBAC8(int frames, int keepPrepared) {
     for (int i = 0; i < 4; i++) {
         GameVoiceChannel_unk* channel = &mChannels[i];
