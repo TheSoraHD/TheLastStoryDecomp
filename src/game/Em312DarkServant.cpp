@@ -240,16 +240,18 @@ void Em312DarkServant::fn_8030E530() {
 
 }
 
-// NONMATCHING: ~85% - register numbering of the recursion inlined three levels deep (zero and counters;
-// recursive inline, documented blocker)
+// inferred: list of servants of the master (name invented)
+static inline FixedArray_unk<EnemyTask*, 8>& ServantsOf_unk(Em006DarkMaster* master) {
+    return master->m14D8;
+}
+
 void Em312DarkServant::fn_8030E5C8() {
     if (m14DC != 0) {
         m14DC = 0;
-        Em006DarkMaster* master = (Em006DarkMaster*)m14D4;
-        if (master != 0) {
-            FixedArray_unk<EnemyTask*, 8>* list = &master->m14D8;
-            for (unsigned int i = 0; i < list->mSize; i++) {
-                ((Em312DarkServant*)list->mData[i])->fn_8030E5C8();
+        if (m14D4 != 0) {
+            FixedArray_unk<EnemyTask*, 8>& list = ServantsOf_unk((Em006DarkMaster*)m14D4);
+            for (unsigned int i = 0; i < list.mSize; i++) {
+                ((Em312DarkServant*)list.mData[i])->fn_8030E5C8();
             }
         }
     }
@@ -261,8 +263,6 @@ void Em312DarkServant::vfFC() {
     m156C = m1570;
 }
 
-// NONMATCHING: 98.43% - saved registers of the recursion of fn_8030E5C8 inlined three levels deep (documented
-// blocker)
 void Em312DarkServant::vf100(int state) {
     if (CharaTask::mFlag2) {
         return;
