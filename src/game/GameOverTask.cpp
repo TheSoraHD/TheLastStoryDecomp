@@ -149,7 +149,6 @@ extern "C" GameOverTask* fn_80376B68(atn::Task* parent, int mode) {
     return lbl_8087F440;
 }
 
-// NONMATCHING: 99.59% - registers of the name copy (source and destination swapped)
 GameOverTask::GameOverTask(atn::Task* parent, int mode)
     : atn::Task(parent), mDemoEnd(0), mSave(0), mLoading(0), mMode(mode), mState(0), mSelect(0), mCamera(0, 0),
       mTimer(0), mFade(0) {
@@ -162,7 +161,8 @@ GameOverTask::GameOverTask(atn::Task* parent, int mode)
         mDemoEnd->fn_800D246C(1);
     }
     mEfp.LoadRequest("be010_008.efp");
-    GameLoadTask::Option arg("\0", 0);
+    const char* next = "\0";
+    GameLoadTask::Option arg(next, 0);
     mSave = GameLoadTask::fn_803B27F8(this, arg);
     mSave->mD64 = 0;
 }
