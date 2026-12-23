@@ -8337,26 +8337,25 @@ inline atn::Vector3 GetDir_unk(const float& yaw) {
 }
 
 inline atn::Vector3 GetSide_unk(const atn::Vector3& front) {
-    atn::Vector3 side;
-    side.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f), front);
-    return side;
+    return atn::Vector3::fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f), front);
 }
+inline atn::Vector3 ScaledDir_unk(const atn::Vector3& dir, float length) { return dir * length; }
 
-// inferred: names invented
-inline bool IsDebugMode_unk(CharaTask* chara) {
-    return chara->mType == 3 && lbl_8087F0A8->m098 != 0;
+// inferred: debug test of the player characters: configuration and field task read through accessors (the copy of the
+// configuration getter is fn_800F52F8); names invented
+static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
+static inline int DebugModeOf_unk(const GameConfig_unk* config) { return config->m098; }
+static inline GameTask* FieldTask_unk() { return lbl_8087F430; }
+static inline bool IsDebugModeType_unk(int type) { return type == 3 && DebugModeOf_unk(Config_unk()) != 0; }
+static inline bool IsDebugFieldResult_unk(int type) {
+    bool result = false;
+    if (IsDebugModeType_unk(type) && FieldTask_unk() != 0) {
+        result = true;
+    }
+    return result;
 }
+static inline bool IsDebugFieldType_unk(int type) { return IsDebugFieldResult_unk(type); }
 
-inline bool IsDebugField_unk(CharaTask* chara) {
-    return IsDebugMode_unk(chara) && lbl_8087F430 != 0;
-}
-
-// NONMATCHING: 94% - register allocation only: f5/f7 swapped in dir * -1.5f, r24/r25 (&pos/&to)
-// swapped, and the inlined bool chains (CanAct_unk on the redirected target, IsDebugField_unk) use
-// r5/r0 where the original uses r0/r3. The ptmf constant offsets are the known lbl_8077A720 noise.
-// tried: named vs helper-returned vectors, from/to order, accessors (fn_8013C458, fn_8013C3A8,
-// fn_801404F8, fn_80139EF4, fn_8013C404, fn_80140518), bool helpers with result variables, int
-// parameter for the type check.
 void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo_unk* hit) {
     if (m648 == 0) {
         return;
@@ -8364,8 +8363,6 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
     if (mFlag31) {
         int side = fn_80153B44();
         atn::Vector3 pos = mPos;
-        atn::Vector3 from;
-        atn::Vector3 to;
         if (side == 1) {
             pos.x += -5.0f * (float)cos(mRot.y);
             pos.z += 5.0f * (float)sin(mRot.y);
@@ -8373,11 +8370,12 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
             pos.x += 5.0f * (float)cos(mRot.y);
             pos.z += -5.0f * (float)sin(mRot.y);
         } else {
-            pos += GetDir_unk(mRot.y) * -1.5f;
+            pos += ScaledDir_unk(GetDir_unk(mRot.y), -1.5f);
         }
         pos += GetSide_unk(mC14) * 2.0f;
-        from = mPos;
-        to = pos;
+        atn::Vector3 from = mPos;
+        atn::Vector3 to;
+        atn::VecAssign_unk(to, pos);
         from.y += 5.0f;
         to.y += 5.0f;
         ColliManager_unk* colli = lbl_8087EE98;
@@ -8413,7 +8411,7 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
     }
     AiTarget* redirect = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(this, hit) : 0;
     if (redirect != 0 && redirect->m08 == 0 && redirect->m0C != 0) {
-        if ((redirect->m0C->m54C & 0x2000) != 0x2000 && redirect->m0C->CanAct_unk() &&
+        if (!redirect->m0C->fn_8013C404(0x2000) && redirect->m0C->CanAct_unk() &&
             (mStatus.m0C & 0x100) != 0x100 && (mStatus.m0C & 0x10000) != 0x10000) {
             target = redirect->m0C;
         } else if (redirect->m0C == this) {
@@ -8422,7 +8420,7 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
             target = mC58.mC4;
         }
     }
-    bool debug = IsDebugField_unk(this) && lbl_8087F430->fn_803761BC() != 0; // inferred: unused
+    bool debug = IsDebugFieldType_unk(mType) && lbl_8087F430->fn_803761BC() != 0; // inferred: unused
     mFB8 = 0.0f;
     m63C = m638;
     m638 = hit;
@@ -8457,26 +8455,6 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
 
 extern "C" int fn_80219558(int id);
 
-// inferred: PROVISIONAL form approved on 2026-12-17 (rule 2, decisiones-20261217b), only for fn_80160170: the two
-// inlines that return their argument (PassInt_unk, PassTask_unk) are not what the original had. They only give
-// its registers (r3/r0 instead of r0/r5) in the IsDebugField_unk chain. The natural form is still to be found;
-// tried: about 60 (int/bool helpers, result variables, int type parameter, local copies of the globals). The
-// same chain is open in fn_8015F568.
-static inline int PassInt_unk(int v) { return v; }
-static inline GameTask* PassTask_unk(GameTask* v) { return v; }
-static inline bool IsDebugModeType_unk(int type) {
-    return type == 3 && PassInt_unk(lbl_8087F0A8->m098);
-}
-static inline bool IsDebugFieldResult_unk(int type) {
-    bool result = false;
-    if (IsDebugModeType_unk(type) && PassTask_unk(lbl_8087F430)) {
-        result = true;
-    }
-    return result;
-}
-static inline bool IsDebugFieldType_unk(int type) {
-    return IsDebugFieldResult_unk(type);
-}
 void CharaTask::fn_80160170(HitInfo_unk* hit, CharaTask* target) {
     if (fn_80160324()) {
         bool debug = false;
