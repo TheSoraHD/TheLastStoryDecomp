@@ -3039,6 +3039,7 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mRot = rot;
     m574.y = vel.y;
     Segment_unk seg(mC20, mC2C);
+    seg.mEnd.y = seg.mStart.y;
     atn::Vector3 closest;
     fn_80050A1C(&mPos, &seg, &closest);
     mPos = closest;
