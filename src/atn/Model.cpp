@@ -696,28 +696,21 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
 
 namespace atn {
 
-// inferred: index of the material with the given name hash (the size is read once)
-inline int FindMaterial_unk(const SimpleArray<Material_unk*>& mats, unsigned int hash) {
-    int index = -1;
-    unsigned int n = mats.mSize;
-    for (unsigned int i = 0; i < n; i++) {
-        if (hash == mats.mData[i]->m00) {
-            index = i;
-            break;
-        }
-    }
-    return index;
-}
-
-// NONMATCHING: 99.4% - r5-r7 of the inlined material search and the shared "" of Resize_unk
 void ModelBase::fn_8008C62C(int lod) {
     Res_unk* main = (Res_unk*)mLods[0].m08;
     ModelLod_unk* l = &mLods[lod];
     int n = ((Res_unk*)l->m08)->m30;
-    m104.m08[lod].Resize_unk(main->m30, 6);
+    m104.m08[lod].Resize_unk(main->m30, 6, 0);
     for (int i = 0; i < n; i++) {
         const char* name = ((Res_unk*)l->m08)->m50[i];
-        int index = FindMaterial_unk(m104.mMaterials, fn_800DC6B4(name));
+        unsigned int hash = fn_800DC6B4(name);
+        int index = -1;
+        for (unsigned int j = 0; j < m104.mMaterials.mSize; j++) {
+            if (hash == m104.mMaterials[j]->m00) {
+                index = j;
+                break;
+            }
+        }
         if (index < 0) {
             char msg[0x100];
             sprintf(msg, "Lod \"%s\" material \"%s\" not matched\n",
@@ -1269,11 +1262,11 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
 void ModelBase::vf1C() {
 }
 
-// NONMATCHING: 97.9% - registers (the original keeps &mMtx in r29 and this in r30)
 void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_unk callback) {
     Mtx_unk* mtx = GetMtx_unk();
-    const int* remap = mLods[mMtx.m48].m10.mData;
-    Res_unk* data = (Res_unk*)mLods[mMtx.m48].m08;
+    int lod = mtx->m48;
+    const int* remap = mLods[lod].m10.mData;
+    Res_unk* data = (Res_unk*)mLods[lod].m08;
     if (data == 0) {
         return;
     }
@@ -1973,18 +1966,32 @@ static inline int FindJointIndex_unk(ModelData_unk* res, unsigned int hash) {
     return -1;
 }
 
+// inferred: position of the extension of a file name; name invented
+static inline unsigned long FindDot_unk(const std::string& name) {
+    return name.find('.');
+}
+
+// inferred: comparison of a string with a name, and the test for equality (names invented; the two levels give the
+// stack slots of 0x80093158)
+static inline int CompareName_unk(const std::string& s, const char* name) {
+    unsigned long n = strlen(name);
+    return s.compare(0, s.size(), name, n);
+}
+static inline bool IsName_unk(const std::string& s, const char* name) {
+    return CompareName_unk(s, name) == 0;
+}
+
 // inferred: maps the joints of a level of detail to the joints of the main model (by name hash; a
 // joint named as the level file maps to the joint named as the main file)
-// NONMATCHING: 98.8% - registers and the shared "" of Resize_unk
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
     ModelLod_unk* main = &mLods[0];
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
-    lodName = std::string(lodName, 0, lodName.find('.'));
+    lodName = std::string(lodName, 0, FindDot_unk(lodName));
     if (lod != main) {
-        lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
+        lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6, 0);
     }
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
-    mainName = std::string(mainName, 0, mainName.find('.'));
+    mainName = std::string(mainName, 0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
     int root = FindJointIndex_unk(GetRes_unk(), hash);
     for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
@@ -2000,7 +2007,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
                 break;
             }
         }
-        if (lod->m10[i] == -1 && lodName.compare(joint->m10) == 0) {
+        if (lod->m10[i] == -1 && IsName_unk(lodName, joint->m10)) {
             lod->m10[i] = root;
         }
         if (lod->m10[i] == -1) {
@@ -2049,15 +2056,15 @@ void Model::fn_800937E8(unsigned int hash, int show) {
     }
 }
 
-// NONMATCHING: 96.6% - the inlined node search reloads the joint array (the original reuses it)
+// NONMATCHING: 97.5% - the inlined node search reloads the joint array (the original reuses it)
 void Model::fn_8009385C(unsigned int hash, bool show, int children, int siblings) {
     fn_80093A1C(fn_800928B0(hash, 0), show, children, siblings);
 }
 
-// NONMATCHING: 95.8% - same as fn_8009385C (the recursion is inlined twice, as in the original)
+// NONMATCHING: 96.8% - same as fn_8009385C (the recursion is inlined twice, as in the original)
 void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
     while (node >= 0) {
-        ModelJoint_unk* joint = ((Res_unk*)mLods[0].m08)->m48[node];
+        ModelJoint_unk* joint = GetRes_unk()->m48[node];
         fn_800937E8(joint->m14, show);
         if (children && joint->m20 >= 0) {
             fn_80093A1C(joint->m20, show, 1, 1);
