@@ -2253,17 +2253,17 @@ void Em201ZanGurgFinal::fn_8026D058() {
     PlayMotionB_unk(&mMotion, 0x165, 0.0f);
 }
 
-// inferred: largest scale axis of a matrix (as MaxScale_unk of gmk/Chain.cpp; names invented)
+// inferred: largest scale axis of a matrix, columns from z to x (as MaxScale_unk of gmk/Chain.cpp; names invented)
 #define ZAN_MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-inline atn::Vector3 ZanCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
 inline float ZanMaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 az = ZanCol_unk(mtx, 2);
+    atn::Vector3 ax;
+    atn::Vector3 ay;
+    atn::Vector3 az;
+    az.Set_unk(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
     float sz = PSVECMag(&az);
-    atn::Vector3 ay = ZanCol_unk(mtx, 1);
+    ay.Set_unk(mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
     float sy = PSVECMag(&ay);
-    atn::Vector3 ax = ZanCol_unk(mtx, 0);
+    ax.Set_unk(mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
     float sx = PSVECMag(&ax);
     atn::Vector3 s(sx, sy, sz);
     return ZAN_MAX_unk(s.x, ZAN_MAX_unk(s.y, s.z));
@@ -2278,8 +2278,21 @@ inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
     return *(atn::Matrix3x4*)((atn::Model*)&part->mModel)->mMtx.m;
 }
 
-// NONMATCHING: stack layout of the temporaries and the scale helper (f0/f8 of the column loads); logic follows
-// the original
+// inferred: small helpers of fn_8026D0F8 (names invented)
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
+static inline float Above_unk(const atn::Vector3& p, float h) {
+    return p.y + h;
+}
+static inline void Asg_unk(atn::Vector3& d, const atn::Vector3& s) {
+    d = s;
+}
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) {
+    return c->mPos;
+}
 // inferred: the shield leaves the hand: 0 = thrown at the target, 1 = dropped (taken by the leader when
 // it held it, mode 3)
 void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
@@ -2287,6 +2300,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
     for (int i = 0; i < 4; i++) {
         mMotion.fn_8009373C(sChainNodes_unk[i], 0);
     }
+    PlayerTask* leader;
     int prev = m1660;
     m1660 = mode;
     switch (mode) {
@@ -2295,26 +2309,27 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         SetShieldMtx_unk(m1624, *(atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightwepoint"));
         m1668 = 0.0f;
         m166C = ShieldMtx_unk(m1624).GetTrans_unk();
-        atn::Vector3 d(m14B8->mPos.x - m166C.x, 0.0f, m14B8->mPos.z - m166C.z);
+        atn::Vector3 d = PosOf_unk(m14B8) - m166C;
+        d.y = 0.0f;
         PSVECNormalize(&d, &d);
-        m1678 = m14B8->mPos + d * 3.0f;
+        m1678 = PosOf_unk(m14B8) + d * 3.0f;
+        atn::ColliResult_unk result;
         atn::Vector3 from = m1678;
         from.y += 10.0f;
         atn::Vector3 to = from;
         to.y -= 30.0f;
-        atn::ColliResult_unk result;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             m1678 = result.m04;
         }
-        m1678.y = mPos.y + 3.0f;
+        m1678.y = Above_unk(mPos, 3.0f);
         m1684 = lbl_8087F048->fn_800F8548();
         break;
     }
     case 1: {
-        PlayerTask* leader = lbl_8087F8A0->mHead;
+        leader = lbl_8087F8A0->mHead;
         m1624->m224 = 0;
         if (prev == 3) {
-            SetShieldMtx_unk(m1624, *(atn::Matrix3x4*)leader->mMotion.GetNodeMtx_unk("rightwepoint"));
+            SetShieldMtx_unk(m1624, *(atn::Matrix3x4*)leader->GetModel_unk()->GetNodeMtx_unk("rightwepoint"));
         } else {
             SetShieldMtx_unk(m1624, *(atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightwepoint"));
         }
@@ -2329,18 +2344,15 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         from.y += 10.0f;
         atn::Vector3 to = from;
         atn::Vector3 dir = prev == 3 ? FrontR_unk(leader->mRot) : FrontR_unk(mRot);
-        atn::Vector3 up(0.0f, 1.0f, 0.0f);
-        atn::Vector3 side;
-        PSVECCrossProduct(&dir, &up, &side);
         atn::Vector3 n;
-        n = side - dir;
+        n = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)) - dir;
         PSVECNormalize(&n, &n);
         to += n * 40.0f;
         m1678 = to;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
-            m1678 = result.m04 - n * 5.0f;
+            Asg_unk(m1678, result.m04 - n * 5.0f);
         }
-        m1678.y = mPos.y + 11.0f;
+        m1678.y = Above_unk(mPos, 11.0f);
         break;
     }
     }
