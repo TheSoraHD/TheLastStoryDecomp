@@ -803,7 +803,7 @@
   "classes": [
    "chr::ControlCliffhang"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlDamage.cpp",
