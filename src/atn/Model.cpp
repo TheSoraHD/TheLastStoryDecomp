@@ -1971,16 +1971,6 @@ static inline unsigned long FindDot_unk(const std::string& name) {
     return name.find('.');
 }
 
-// inferred: comparison of a string with a name, and the test for equality (names invented; the two levels give the
-// stack slots of 0x80093158)
-static inline int CompareName_unk(const std::string& s, const char* name) {
-    unsigned long n = strlen(name);
-    return s.compare(0, s.size(), name, n);
-}
-static inline bool IsName_unk(const std::string& s, const char* name) {
-    return CompareName_unk(s, name) == 0;
-}
-
 // inferred: maps the joints of a level of detail to the joints of the main model (by name hash; a
 // joint named as the level file maps to the joint named as the main file)
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
@@ -2007,7 +1997,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
                 break;
             }
         }
-        if (lod->m10[i] == -1 && IsName_unk(lodName, joint->m10)) {
+        if (lod->m10[i] == -1 && lodName == joint->m10) {
             lod->m10[i] = root;
         }
         if (lod->m10[i] == -1) {
