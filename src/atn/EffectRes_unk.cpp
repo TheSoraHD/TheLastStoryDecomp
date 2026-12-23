@@ -343,14 +343,13 @@ void EffectParticle_unk::fn_80238560() {
 
 extern "C" void fn_8022C9C8(int* ctrl, atn::Matrix3x4* base, atn::Matrix3x4* out, atn::Vector3* trans, int arg);
 
-// NONMATCHING: 99.73% - stack layout: the original keeps a zeroed Vector3 at 0x48 next to the
-// matrix (here its stores are scattered, frame 0x80 instead of 0x60)
+// inferred: the original writes a fourth row that Matrix3x4 does not have (bug of the game: the three stores land on
+// the next stack slots, one of them the saved r28)
 void EffectParticle_unk::fn_80238588(atn::Vector3* pos, float* alpha, EffectColor_unk* color) {
-    atn::Vector3 zero;
     atn::Matrix3x4 mtx;
     atn::Vector3 trans;
     fn_8022C9C8(&m38, &mMtx, &mtx, &trans, 0);
-    zero.x = zero.y = zero.z = 0.0f;
+    mtx.m[3][0] = mtx.m[3][1] = mtx.m[3][2] = 0.0f;
     PSMTXMultVec(mtx.m, pos, pos);
     *pos += trans;
     *alpha *= m84;
