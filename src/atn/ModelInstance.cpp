@@ -204,10 +204,10 @@ inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera
         static_cast<Matrix3x4&>(model->mMtx) = mMtx;
         model->mCallback = ModelCallback_unk((void (*)(void*, void*))fn_8009F444, (void (*)(void*, void*))fn_8009F448,
                                             this, model);
-        model->m50 = mLod;
+        model->mMtx.m48 = mLod;
         int count = model->m20C_23_16;
-        if (model->m50 >= count) {
-            model->m50 = count - 1;
+        if (model->mMtx.m48 >= count) {
+            model->mMtx.m48 = count - 1;
         }
         if (model == &mData->mModel) {
             SetupLens_unk(model);
@@ -320,7 +320,7 @@ void ModelInstance::fn_8009F4AC(ModelBase* model) {
         }
         nodes[i] = *src;
     }
-    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->m50].m10.mData);
+    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->mMtx.m48].m10.mData);
     if (model == &mData->mModel && m7C != 0) {
         model->GetModel_unk()->fn_800954DC(m7C, m74, m70);
     }

@@ -3972,9 +3972,9 @@ void CharaTask::fn_80145334() {
         mMotion.mTracks[0].m10 = 1.0f;
     }
     if ((mStatus.m0C & 0x100) == 0x100) {
-        __SetFloat4_unk(mMotion.m40, 0.1f, 0.1f, 0.1f, 1.0f);
+        __SetFloat4_unk(mMotion.mMtx.m38, 0.1f, 0.1f, 0.1f, 1.0f);
     } else {
-        __SetFloat4_unk(mMotion.m40, 1.0f, 1.0f, 1.0f, 1.0f);
+        __SetFloat4_unk(mMotion.mMtx.m38, 1.0f, 1.0f, 1.0f, 1.0f);
     }
     m1154.fn_8007A7BC(&mMotion);
     if (mF50 != 0) {
@@ -4025,14 +4025,14 @@ void CharaTask::fn_80145334() {
     atn::Matrix3x4 inv(prev);
     PSMTXInverse(inv.m, inv.m);
     fn_80144710();
-    int oldNode = mMotion.m50;
+    int oldNode = mMotion.mMtx.m48;
     if (m55C == 8) {
-        mMotion.m20C_15_8 = mMotion.m50;
-        mMotion.m50 = 0;
+        mMotion.m20C_15_8 = mMotion.mMtx.m48;
+        mMotion.mMtx.m48 = 0;
     } else {
         mMotion.fn_80092A4C();
     }
-    bool moved = oldNode != mMotion.m50;
+    bool moved = oldNode != mMotion.mMtx.m48;
     if (!moved && __LengthSq_unk(prev.GetTrans_unk() - mPos) > 400.0f) {
         moved = true;
     }
@@ -4583,10 +4583,10 @@ void CharaTask::fn_80148B38(float distSq) {
             }
             m648->m224 = mMotion.GetNodeMtx_unk(name);
         }
-        m648->mModel.m40 = mMotion.m40;
+        m648->mModel.mMtx.m38 = mMotion.mMtx.m38;
         m648->vf10();
         if (m64C != 0) {
-            m64C->mModel.m40 = mMotion.m40;
+            m64C->mModel.mMtx.m38 = mMotion.mMtx.m38;
             m64C->vf10();
         }
     }

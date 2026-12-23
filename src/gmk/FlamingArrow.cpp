@@ -47,10 +47,10 @@ extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
 
 // inferred: atn::Model accessors of the color at 0x40 (weak copies; names keep the addresses)
 inline atn::Color* fn_80417F14(atn::Model* model) {
-    return (atn::Color*)&model->m40;
+    return (atn::Color*)&model->mMtx.m38;
 }
 inline void fn_80417F1C(atn::Model* model, const atn::Color* color) {
-    *(atn::Color*)&model->m40 = *color;
+    *(atn::Color*)&model->mMtx.m38 = *color;
 }
 // inferred: next character of the player/enemy lists (0x14AC)
 // inferred: names invented

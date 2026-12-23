@@ -1028,5 +1028,5 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 ## causas3-20261218
 - Iterador de `std::list` en LoadManager fn_8046C3FC/fn_8046BEE4, FileSystem fn_8046F460 y CompositeCache fn_800D8458: ninguna forma probada lo mueve (cola L2).
 - GameVoice: todas dependen del cruce r3/r4 de `StopLip_unk` (agotado en causas-20261216 y causas3 F).
-- `basic_string<T>::do_replace`: la forma que cierra la instancia `char` (C) no cierra la `wchar_t` (K1) y al reves; pendiente una que cierre las dos (D5).
+- `basic_string<T>::do_replace`: la forma que cierra la instancia `char` (C) no cierra la `wchar_t` (K1) y al reves; RESUELTO (causas4 K1): `new_sz` declarado donde se calcula, `ncap` en el bloque y `new_data + pos + n2` sin pasar por `d` cierran las dos.
 - CharaTask fn_8013CB68: `compare` de `std::string` con la copia `len = n2` hace falta en MapTask/ActionActorPosition y sobra aqui (D3).

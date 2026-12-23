@@ -150,7 +150,7 @@ void ReinforcePoint::vf10() {
     int changed = 0;
     mDown = 0;
     mChara->mFlag15 = 0;
-    mChara->mMotion.m40 = Float4Init_unk(1.0f);
+    mChara->mMotion.mMtx.m38 = Float4Init_unk(1.0f);
     if (m54 == 3) {
         if (!HasCharaFlag_unk(mChara, 0x10000000)) {
             changed = 1;
