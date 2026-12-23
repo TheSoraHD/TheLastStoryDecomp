@@ -734,7 +734,7 @@ class Cpu:
             val = self.o.resolve(i, rel[2]) & M32
         g = lambda t: int(t[1:])
         if b[0] in 'ls' and (b in LS or b in LSX):
-            up = b in ('lwzu', 'lwzux', 'lbzu', 'lbzux', 'lhzu', 'stwu', 'stwux', 'stbu', 'stbux', 'sthu', 'lfsu', 'stfsu', 'lhau', 'lfdu', 'stfdu', 'sthux', 'stfsx_')
+            up = b.endswith(('u', 'ux'))
             d = g(p[0])
             if b in LS:
                 kind, w, st = LS[b]
