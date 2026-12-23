@@ -1315,10 +1315,25 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
     m8EC = 0;
 }
 
+// inferred: direction from the eye to the target of `camera`, not normalized (the first) and normalized
+static inline void ViewDirTo_unk(atn::Vector3& dir, const atn::Camera& camera) {
+    dir = camera.mTarget - camera.mPos;
+}
+
+static inline atn::Vector3 ViewDir_unk(const atn::Camera& camera) {
+    return (camera.mTarget - camera.mPos).GetNormalize();
+}
+
+// inferred: `v` turned by `m`
+static inline atn::Vector3 TurnedBy_unk(const Mtx m, const atn::Vector3& v) {
+    atn::Vector3 r = v;
+    PSMTXMultVec(m, &r, &r);
+    return r;
+}
+
 // inferred: free camera moved with the stick (dead zone 0.2, squared response, turned around the up vector and the
 // side vector at the speed m558.m1C) from frame 15 on, and kept m558.m10 above the character looking m558.m00 away;
 // with m838 set it blends instead the target from m84C to m840 and the fovy from m85C to half m558.m04 (6 steps)
-// NONMATCHING: 99.49% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slots of the temporaries of the two stick rotations and of the final offset
 void GameCamera::fn_803830A8(const CharaTask* chara) {
     if (++m808 < 15) {
         return;
@@ -1336,7 +1351,7 @@ void GameCamera::fn_803830A8(const CharaTask* chara) {
         atn::Vector3 target = mCamera.mTarget;
         atn::Vector3 up = mCamera.mUp;
         atn::Vector3 dir;
-        dir = mCamera.mTarget - mCamera.mPos;
+        ViewDirTo_unk(dir, mCamera);
         PSVECNormalize(&dir, &dir);
         atn::Vector3 side;
         PSVECCrossProduct(&dir, &up, &side);
@@ -1353,10 +1368,7 @@ void GameCamera::fn_803830A8(const CharaTask* chara) {
             v *= (float)__fabs(v);
             Mtx m;
             PSMTXRotAxisRad(m, &up, -v * m558.m1C);
-            atn::Vector3 off;
-            off = target - pos;
-            PSMTXMultVec(m, &off, &off);
-            target = off + pos;
+            atn::VecAssign_unk(target, TurnedBy_unk(m, target - pos) + pos);
         }
         float y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
         if ((float)__fabs(y) > 0.2f) {
@@ -1364,17 +1376,14 @@ void GameCamera::fn_803830A8(const CharaTask* chara) {
             v *= (float)__fabs(v);
             Mtx m;
             PSMTXRotAxisRad(m, &side, v * m558.m1C);
-            atn::Vector3 off;
-            off = target - pos;
-            PSMTXMultVec(m, &off, &off);
-            target = off + pos;
+            atn::VecAssign_unk(target, TurnedBy_unk(m, target - pos) + pos);
         }
         dir = target - pos;
         PSVECNormalize(&dir, &dir);
         if ((float)__fabs(dir.y) > 0.9f) {
             pos = mCamera.mPos;
             target = mCamera.mTarget;
-            dir = (mCamera.mTarget - mCamera.mPos).GetNormalize();
+            dir = ViewDir_unk(mCamera);
         }
         atn::Vector3 head = chara->mPos;
         atn::Vector3 rot = chara->mRot;
@@ -1385,7 +1394,7 @@ void GameCamera::fn_803830A8(const CharaTask* chara) {
         PSMTXMultVec(r, &offset, &offset);
         head += offset;
         pos = head;
-        target = pos + dir * m558.m00;
+        atn::VecAssign_unk(target, dir * m558.m00 + pos);
         mCamera.mPos = pos;
         mCamera.mTarget = target;
     }
@@ -1472,13 +1481,6 @@ void GameCamera::fn_8038378C(const CharaTask* chara) {
 // inferred: name invented (the second operand is evaluated twice, as a macro)
 #define GAMECAMERA_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define GAMECAMERA_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-
-// inferred: `v` turned by `m`
-static inline atn::Vector3 TurnedBy_unk(const Mtx m, const atn::Vector3& v) {
-    atn::Vector3 r = v;
-    PSMTXMultVec(m, &r, &r);
-    return r;
-}
 
 // inferred: turns `pos` around `center` on `axis` with the stick value `input` (dead zone 0.2, speed m1C
 // of the parameters, half with `slow`); `angle` keeps the speed of the turn, clamped to the input and
@@ -2777,21 +2779,23 @@ void GameCamera::fn_8038B148(const CharaTask* chara) {
     m860 = 0;
 }
 
+// inferred: kind of an equipment id (its tens, 0-99)
+static inline int EquipKind_unk(int id) {
+    return id % 1000 / 10;
+}
+
 // inferred: aim camera mode: over the shoulder of the character (offset m874 from m60C.m0C/m60C.m10/m60C.m14, set by the
 // character type and the weapon; zoomed by mC1C while the global flag 0x6A says so) looking m60C.m00 in front of it,
 // blended in 5 frames through fn_8038AEF0. Coming from mode 3 it keeps looking at the point the previous
 // camera was aiming at (m890: hit of a ray of 800 along its view)
-// NONMATCHING: 99.7% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slots: the original keeps the difference of the view of m1F4 lowest on the stack
-// (as if the ray were in an inline) and rounds the z of its start (frsp)
 void GameCamera::fn_8038B650(const CharaTask* chara) {
     if (m808 == 0) {
         if (m800 == 3) {
-            atn::Vector3 dir = (m1F4.mTarget - m1F4.mPos).GetNormalize();
+            atn::Vector3 dir = ViewDir_unk(m1F4);
             atn::Vector3 from = m1F4.mPos;
             atn::Vector3 point = m1F4.mTarget;
             atn::ColliResult_unk result;
-            atn::Vector3 to = from + dir * 800.0f;
-            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 4, &chara->mColli, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &(from + dir * 800.0f), 4, &chara->mColli, 0)) {
                 point = result.m04;
             } else {
                 point = from + dir * 800.0f;
@@ -2833,7 +2837,7 @@ void GameCamera::fn_8038B650(const CharaTask* chara) {
                 m874.y += 12.0f;
                 break;
             default:
-                if (chara->m680[0] != 0 && chara->m680[0]->m004 % 1000 / 10 == 8) {
+                if (chara->m680[0] != 0 && EquipKind_unk(chara->m680[0]->m004) == 8) {
                     m874.x = m874.x > 0.0f ? 6.5f : -6.5f;
                 }
                 break;
@@ -2865,16 +2869,15 @@ void GameCamera::fn_8038B650(const CharaTask* chara) {
     atn::Vector3 target = offset + chara->mPos;
     float fovy = !chara->mFlag6 ? 1.0471976f : m60C.m04;
     if (m800 == 3) {
-        atn::Vector3 d = target - pos;
-        float dist = PSVECMag(&d);
+        float dist = (target - pos).Length_unk();
         atn::Vector3 dir = (m890 - pos).GetNormalize();
-        target = dir * dist + pos;
+        atn::VecAssign_unk(target, dir * dist + pos);
     }
     fn_8038AEF0(&pos, &target, chara, 0, fovy, (float)m808 / 5.0f);
     fn_80392964(1, 1, 0, 0);
     if (++m808 > 5) {
         m80C = pos;
-        m818 = target;
+        atn::VecAssign_unk(m818, target);
         m800 = m7FC;
         m838 = 0;
         m83C = 6;
