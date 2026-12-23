@@ -895,25 +895,32 @@ void LastCocoonImago::fn_8045BFFC() {
     }
 }
 
-// NONMATCHING: 98.2% - stack slots of the rotation and r30/r31 of dir and of the copy
+// inferred: position and rotation (from a direction) of an appearing imago; the whole body of vf80 is an inline
+// as in Em316LastLaser (names invented)
+static inline void SetRotTo_unk(CharaTask* chara, atn::Vector3 v) {
+    v.fn_80139F60();
+    chara->mRot = v;
+}
+static inline void Appear_unk(LastCocoonImago* self, const atn::Vector3& pos, const atn::Vector3& dir) {
+    self->m14BC = 0;
+    self->m14C0 = 0;
+    self->m590 = lbl_8087F048->fn_800F8548();
+    self->m58C = 6;
+    self->fn_8016E970(3);
+    self->mMotion.m34C = 1;
+    self->mMotion.mTracks[0].m20 = 1.0f;
+    self->mMotion.mTracks[0].m0C = 1.0f;
+    self->mMotion.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.025f);
+    self->mPos = pos;
+    self->mMotion.mTracks[0].m08 = 0.0f;
+    SetRotTo_unk(self, dir);
+    self->fn_80144710();
+    self->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+}
+
 // inferred: placed at pos facing dir, in mode 6 (motion 2)
 void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
-    m14BC = 0;
-    m14C0 = 0;
-    m590 = lbl_8087F048->fn_800F8548();
-    m58C = 6;
-    fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.025f);
-    mPos = pos;
-    mMotion.mTracks[0].m08 = 0.0f;
-    atn::Vector3 rot = dir;
-    rot.fn_80139F60();
-    mRot = rot;
-    fn_80144710();
-    mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+    Appear_unk(this, pos, dir);
 }
 
 extern "C" double sin(double x);
