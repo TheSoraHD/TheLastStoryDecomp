@@ -86,7 +86,7 @@ Font_unk::Font_unk() {
 } // namespace atn
 
 // inferred: loads the font textures and glyph tables of `dir` and the conversion table
-// NONMATCHING: 93% - stack slots of the string temporaries and saved register allocation
+// NONMATCHING: 99.86% - stack slots of the string temporaries and saved register allocation (logica revisada 2026-12-23)
 int Font_unk::fn_8006CABC(const std::string& dir) {
     std::string path;
     for (int style = 0; style < 2; style++) {
@@ -99,16 +99,17 @@ int Font_unk::fn_8006CABC(const std::string& dir) {
                     path = "data/texture/";
                     path += name;
                 }
-                if (fn_8006AA20(path.c_str())) {
-                    this->mTextures[font][style][size].fn_800D594C(path.c_str());
-                    if (lbl_8087F518 != 0 && lbl_8087F518->fn_8046D184() == 0) {
-                        path = dir + "/" + name;
-                    }
-                    fn_8006AD24(path, std::string("gly"));
-                    LH_Binary bin;
-                    bin.fn_80473FCC(path.c_str());
-                    fn_8006D54C(font, style, size, bin.fn_80470580(), bin.fn_8047059C());
+                if (!fn_8006AA20(path.c_str())) {
+                    break; // the sizes after a missing one are not loaded
                 }
+                this->mTextures[font][style][size].fn_800D594C(path.c_str());
+                if (lbl_8087F518 != 0 && lbl_8087F518->fn_8046D184() == 0) {
+                    path = dir + "/" + name;
+                }
+                fn_8006AD24(path, std::string("gly"));
+                LH_Binary bin;
+                bin.fn_80473FCC(path.c_str());
+                fn_8006D54C(font, style, size, bin.fn_80470580(), bin.fn_8047059C());
             }
         }
     }
