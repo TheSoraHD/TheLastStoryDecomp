@@ -656,27 +656,28 @@ GameVoiceChannel_unk* GameVoice::fn_803EB668(CharaTask* chara, const char* name,
     return fn_803EB7E4(id, steal);
 }
 
-// inferred: stops the prepared voices that lost their sound (name invented)
-void GameVoice::StopInvalid_unk() {
-    for (int i = 0; i < 4; i++) {
-        GameVoiceChannel_unk& channel = mChannels[i];
-        if (channel.mPlaying && channel.mSound.mPtr == 0) {
-            if (lbl_8087EEB8 != 0) {
-                char buf[0x100];
-                atn::AudioDevice* engine = lbl_8087EE90;
-                const char* label = engine->fn_80049CDC(channel.mSound.fn_800CB6F8());
-                sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]", channel.mSound.fn_800CB6F8(), label);
-                lbl_8087EEB8->fn_800697D8(buf);
-            }
-            channel.Stop_unk(0);
-        }
+// inferred: stops a prepared voice that lost its sound: body of the first loop of fn_803EB7E4 (names invented)
+static inline void WarnInvalid_unk(GameVoiceChannel_unk& channel) {
+    if (lbl_8087EEB8 != 0) {
+        char buf[0x100];
+        atn::AudioDevice* engine = lbl_8087EE90;
+        const char* label = engine->fn_80049CDC(channel.mSound.fn_800CB6F8());
+        sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]", channel.mSound.fn_800CB6F8(), label);
+        lbl_8087EEB8->fn_800697D8(buf);
+    }
+}
+static inline void StopIfInvalid_unk(GameVoiceChannel_unk& channel) {
+    if (channel.mPlaying && channel.mSound.mPtr == 0) {
+        WarnInvalid_unk(channel);
+        channel.Stop_unk(0);
     }
 }
 
-// NONMATCHING: 98.27% - registers of counter/channel of the inlined StopInvalid_unk loop swapped (r30/r31; tried pointer,
-// unsigned and declared-before counters); string offset (see fn_803EB038)
 GameVoiceChannel_unk* GameVoice::fn_803EB7E4(unsigned int id, int steal) {
-    StopInvalid_unk();
+    for (int i = 0; i < 4; i++) {
+        GameVoiceChannel_unk& channel = mChannels[i];
+        StopIfInvalid_unk(channel);
+    }
     GameVoiceChannel_unk* found = 0;
     if (id != 0) {
         for (int i = 0; i < mNumChannels; i++) {
