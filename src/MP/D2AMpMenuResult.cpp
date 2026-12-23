@@ -707,7 +707,7 @@ void D2AMpMenuResult::fn_804C822C() {
                     str = lbl_8087F86C->Get_unk(0x130);
                 }
                 SetPaneText_unk(&mA0[i]->mData.m10, "string0028(1)(1)", str);
-                mA0[i]->SetText_unk("string0029(1)", (int)"");
+                mA0[i]->SetText_unk("string0029(1)", "");
                 if (lbl_8087F610->fn_804EB480(player) == 0 && item > 0) {
                     ItemParamEntry_unk* data = fn_80211480(item);
                     int icon = (Inventory::instance_)->fn_80444BE8(data);

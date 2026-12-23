@@ -830,9 +830,9 @@ void CampSaveLoad::fn_80119F0C() {
         }
         fn_800DD3FC(text, L"%s %2d:%02d", date, save->m10, save->m0C);
         SetLayoutText_unk(&m5C->mData.m10, "day", text);
-        m5C->SetText_unk("time", (int)"");
+        m5C->SetText_unk("time", "");
         float hour = save->m10; // inferred: unused (the original keeps the dead int to float conversion)
-        m5C->SetText_unk("ampm", (int)"");
+        m5C->SetText_unk("ampm", "");
         int sec = save->m70 / 30;
         int min = sec / 60;
         fn_800DD3FC(text, L"%d:%02d:%02d", min / 60, min % 60, sec % 60);
@@ -851,7 +851,7 @@ void CampSaveLoad::fn_80119F0C() {
         SetLayoutText_unk(&m5C->mData.m10, "time", L"0:00");
         // inferred: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
         SetText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
-        m5C->SetText_unk("playTime", (int)"0:00:00");
+        m5C->SetText_unk("playTime", "0:00:00");
     }
     } else {
         m5C->mSpeed = -2.0f;

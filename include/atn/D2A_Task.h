@@ -29,7 +29,7 @@ public:
     void SetColor_unk(const char* name, float r, float g, float b); // 0x801F4AA0
     // inferred: [0,1] channels; the callers copy the whole atn::Color (GameUI fn_803DD90C)
     void SetColor255_unk(const char* name, Color rgb); // 0x801F4B4C
-    void SetText_unk(const char* name, int textId);           // 0x801F4C14
+    void SetText_unk(const char* name, const char* text);     // 0x801F4C14: SJIS text
     void SetNumber_unk(const char* name, int value, int digits); // 0x801F4CB4
     void fn_801F4D80(const char* name, const char* path);
     void fn_801F4DDC(const char* name, float arg);

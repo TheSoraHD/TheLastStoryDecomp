@@ -260,7 +260,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
             }
         }
         SetPaneText_unk(&m48->mData.m10, name, label);
-        m48->SetText_unk(num, (int)text);
+        m48->SetText_unk(num, text);
     }
 }
 

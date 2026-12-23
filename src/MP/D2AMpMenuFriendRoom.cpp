@@ -450,7 +450,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         } else {
             SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", L"");
             // inferred: the original passes the address of "" as the text id
-            m50[i]->SetText_unk("string0006(1)", (int)"");
+            m50[i]->SetText_unk("string0006(1)", "");
             SetPaneText_unk(&m50[i]->mData.m10, "string0027(1)", L"");
             SetPaneText_unk(&m50[i]->mData.m10, "string0010(1)", L"");
             SetPaneText_unk(&m50[i]->mData.m10, "string0011(1)", L"");

@@ -109,7 +109,7 @@ int TutorialTask::vf0C() {
                 if (page->mEnabled != 0) {
                     page->mLayout->mFlags |= 4;
                     page->mLayout->fn_800D246C(0);
-                    page->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
+                    page->mLayout->SetText_unk("comment", mData->mAC.mStr);
                     if (page->mVideo != 0) {
                         SetTaskText_unk(page->mLayout, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
                         SetTaskText_unk(page->mLayout, "string0009(1)", fn_80116FC0(0, page->mMsg1));
@@ -663,7 +663,7 @@ int TutorialPopup::vf0C() {
             if (line->mEnabled != 0) {
                 line->mLayout->mFlags |= 4;
                 line->mLayout->fn_800D246C(0);
-                line->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
+                line->mLayout->SetText_unk("comment", mData->mAC.mStr);
                 SetPaneValue_unk(&line->mLayout->mData.m10, "basePoint", 1, ofs);
             }
         }

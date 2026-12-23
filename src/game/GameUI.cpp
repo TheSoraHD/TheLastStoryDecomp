@@ -5370,7 +5370,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     // inferred: the original pool has one more NUL after these formats ("%d", the two d2anime paths), as if
     // they were written with a trailing \0
     sprintf(num, "%d\0", button->m08);
-    task->SetText_unk("item_num", (int)num);
+    task->SetText_unk("item_num", num);
     if (button->m10 != 0) {
         SetLayoutText_unk(&task->mData.m10, "item_name", ((GameUINamed_unk*)button->m10)->mName);
     }

@@ -26,8 +26,8 @@ class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 
-inline void GetText_unk(std::basic_string<wchar_t>& out, int id) {
-    lbl_8087EEC8->fn_8006F548(out, (const char*)id); // inferred: the id is the SJIS text
+inline void GetText_unk(std::basic_string<wchar_t>& out, const char* sjis) {
+    lbl_8087EEC8->fn_8006F548(out, sjis);
 }
 
 
@@ -240,9 +240,9 @@ void D2A_Task::SetColor255_unk(const char* name, Color rgb) {
 }
 
 // NONMATCHING: 92.25% (logica comparada con audit/emu.py 2026-12-23) - the original computes &text into r6 and copies it to r4 (one extra mr)
-void D2A_Task::SetText_unk(const char* name, int textId) {
+void D2A_Task::SetText_unk(const char* name, const char* sjis) {
     std::basic_string<wchar_t> text;
-    GetText_unk(text, textId);
+    GetText_unk(text, sjis);
     mData.m10.fn_801FEE08(fn_800DC6B4(name), text.data());
 }
 
