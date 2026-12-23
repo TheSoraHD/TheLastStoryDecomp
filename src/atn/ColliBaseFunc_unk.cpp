@@ -733,7 +733,7 @@ int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vecto
 // NONMATCHING: 93.25% - numeracion de GPR salvados, forma de la referencia a hit->m38 en los flags de lado
 // y planificacion del bloque de atributos
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
-// logica comparada con audit/semev.py 2026-12-23
+// logica revisada 2026-12-23
 int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
     Segment_unk seg(*from, *to);
     Vector3 dir = *to - *from;

@@ -2000,7 +2000,7 @@ void Em203GreaterDaemon::fn_802914F8() {
 // inferred: sets the hate line `index` from the spine of the daemon to the head of `chara` (kind:
 // nonzero for the red line) and starts its effects
 // NONMATCHING: 89.67% - hate line matrices; stack slots and register allocation
-// logica comparada con audit/semev.py 2026-12-23
+// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     atn::Vector3 target = GetNodePos_unk(chara->mMotion.GetNodeMtx_unk("spine1"));

@@ -2372,7 +2372,7 @@ inline void TakeShield_unk(Em201ZanGurgFinal* z, CharaTask* leader) {
     z->m1624 = old;
 }
 
-// NONMATCHING: 90.23% - registers and stack slots; logica comparada con audit/semev.py 2026-12-23
+// NONMATCHING: 90.23% - registers and stack slots; logica revisada 2026-12-23
 // inferred: update of the shield that left the hand: 0 = flying to the target (and back), 1 = falling, 2 = on
 // the ground (the leader can take it), 3 = taken by the leader
 void Em201ZanGurgFinal::fn_8026DB8C() {
