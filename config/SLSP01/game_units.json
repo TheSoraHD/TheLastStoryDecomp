@@ -2748,7 +2748,7 @@
   "classes": [
    "MP::Text"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/MpRewardTable_unk.cpp",
@@ -3067,7 +3067,7 @@
   "classes": [
    "Event::ActionActorBehavior"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionActorPosition.cpp",

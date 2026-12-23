@@ -378,6 +378,12 @@ inline Cut* CutAt_unk(Sequence* seq, int i) {
     return seq->IsCutIndex_unk(i) ? seq->mB8[i].get() : 0;
 }
 
+// inferred: empties the list, from its first node to its end node (not list::clear(), whose const_iterator
+// temporaries give the two positions of the second jump the other saved registers; name invented)
+inline void ClearList_unk(std::list<int>& list) {
+    list.erase(list.begin(), &list.mTail);
+}
+
 // inferred: leaves the current cut for m1B4 (inlined in both jumps of fn_8054FBE0)
 inline void LeaveCut_unk(Sequence* seq, int run) {
     if (run) {
@@ -385,17 +391,13 @@ inline void LeaveCut_unk(Sequence* seq, int run) {
     }
     if (CutAt_unk(seq, seq->m1A0)->mSkip != 3 || CutAt_unk(seq, seq->m1B4)->mSkip != 3) {
         Manager* mgr = lbl_8087F540;
-        mgr->mB8.clear();
+        ClearList_unk(mgr->mB8);
         lbl_8087F540->fn_8047F994(1, 1);
     }
     seq->m1A0 = seq->m1B4;
 }
 
 // inferred: applies a pending jump (m1B0: 1 to a cut, 2 to a frame of the cut; m1B4 cut, m1B8 frame)
-// NONMATCHING: 99.8% - the list clear of the second LeaveCut_unk gives node/end r30/r29 (original r29/r30,
-// as in the first one). Tried: a manual copy in the else branch, actor loop by reference/unsigned, m190 local.
-// A manual copy in the else branch with erase(begin(), end()) (non-const end) fixes that clear, but then the
-// actor loop rematerializes its null (li r4, 0 instead of mr r4, r6; 99.2%), with any form of the loop.
 void Sequence::fn_8054FBE0(int run) {
     if (m1B0 == 0) {
         return;
