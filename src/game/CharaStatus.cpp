@@ -348,9 +348,27 @@ inline void CharaStatus::ClearBit_unk(int bit) {
     }
 }
 
-// NONMATCHING: 99.1% - only the registers of the inlined set/clear of a bit differ (same problem as
-// fn_80134674: the constant 1 and the word index). The clear tests through the const TestBit_unk, as the set
-// does (the original reloads the word before the store).
+// inferred: sets (as fn_80134674) or clears one of the 128 bits, if it changes; the helpers take the words (names
+// invented)
+static inline void PutBit_unk(unsigned int* bits, int bit) {
+    if ((unsigned int)bit > 127) {
+        return;
+    }
+    if (!TestBit_unk(bits, bit)) {
+        unsigned int old = bits[bit / 32];
+        bits[bit / 32] = old | (1u << (bit % 32));
+    }
+}
+static inline void TakeBit_unk(unsigned int* bits, int bit) {
+    if ((unsigned int)bit > 127) {
+        return;
+    }
+    if (TestBit_unk(bits, bit)) {
+        unsigned int old = bits[bit / 32];
+        bits[bit / 32] = old & ~(1u << (bit % 32));
+    }
+}
+
 void CharaStatus::fn_8012CE4C(int kind) {
     PlayerParam_unk* set = fn_80219160(kind, mParamA.m78);
     if (set == 0) {
@@ -405,11 +423,11 @@ void CharaStatus::fn_8012CE4C(int kind) {
             }
         }
         if (allowed && set->mSkills[i] != 0 && !fn_801346C8(i)) {
-            fn_80134674(i);
+            PutBit_unk(m1A8.mBits, i);
         }
         if (!allowed || set->mSkills[i] == 0) {
             if (fn_801346C8(i)) {
-                ClearBit_unk(i);
+                TakeBit_unk(m1A8.mBits, i);
             }
         }
     }
