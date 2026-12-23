@@ -149,7 +149,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
 #define FACE_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define FACE_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// NONMATCHING: 97.36% - register allocation (the original keeps the motion, the node and the entry
+// NONMATCHING: 97.36% (logica revisada 2026-12-23) - register allocation (the original keeps the motion, the node and the entry
 // in r28-r31 and only five name hashes in registers); same instructions otherwise
 void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::PoseKey_unk>* edits,
                                    float weight) {
@@ -288,7 +288,7 @@ template <class A>
 static inline void SetKeys_unk(A& dst, const A& src) {
     dst = src;
 }
-// NONMATCHING: 99.52% - registers of the inlined SimpleArray copy (counter, source and destination rotated)
+// NONMATCHING: 99.52% (logica revisada 2026-12-23) - registers of the inlined SimpleArray copy (counter, source and destination rotated)
 void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& keys, bool eyes, bool head,
                                    float speed, float weight) {
     if (m04[m5C].IsActive_unk()) {

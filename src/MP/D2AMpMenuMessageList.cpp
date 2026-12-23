@@ -191,6 +191,7 @@ void D2AMpMenuMessageList::fn_804C38C0(int show) {
     }
 }
 
+// NONMATCHING: 99.52% (logica revisada 2026-12-23) - registers
 void D2AMpMenuMessageList::vf10() {
     if (mA0 != 0) {
         mA0 = 0;
@@ -263,7 +264,7 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     return result;
 }
 
-// NONMATCHING: 98.7% - r28/r29 of the texts in the second and later inlined copies of fn_804C35F0 (as vf10)
+// NONMATCHING: 99.25% (logica revisada 2026-12-23) - r28/r29 of the texts in the second and later inlined copies of fn_804C35F0 (as vf10)
 void D2AMpMenuMessageList::fn_804C4530() {
     atn::net::Manager* data = lbl_8087F628;
     if (data != 0) {
@@ -311,7 +312,7 @@ void D2AMpMenuMessageList::vf14() {
     }
 }
 
-// NONMATCHING: 95.5% - the original evaluates the float arguments of fn_80061AE4 (pos.x - off, 17.0f,
+// NONMATCHING: 95.54% (logica revisada 2026-12-23) - the original evaluates the float arguments of fn_80061AE4 (pos.x - off, 17.0f,
 // -100.0f) before the branch of the text argument; the float registers of scale/width differ
 void D2AMpMenuMessageList::fn_804C50C0() {
     float scale = 0.05f;

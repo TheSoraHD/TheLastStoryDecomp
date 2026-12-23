@@ -724,7 +724,7 @@ void GameSaveGimmicks_unk::fn_803BB248() {
     }
 }
 
-// NONMATCHING: the original compares the array end once (cr0 reused after the first element)
+// NONMATCHING: 97.25% (logica revisada 2026-12-23) - the original compares the array end once (cr0 reused after the first element)
 MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1), m00C(-1) {
     m290 = 0;
     m294 = 0;

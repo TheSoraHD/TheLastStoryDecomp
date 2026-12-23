@@ -86,7 +86,7 @@ inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
     m90 = 0;
 }
 
-// NONMATCHING: 96.6% - registers (the original keeps a dead k * 4 in the last loop and adds the offset of the
+// NONMATCHING: 96.59% (logica revisada 2026-12-23) - registers (the original keeps a dead k * 4 in the last loop and adds the offset of the
 // player before the one of the array)
 Inventory::Inventory()
     : mLoaded(1), mDB0C(1), mDB10(1), mDB14(0), mDB18(-1), mDB1C(-1), mDB20(-1), mDB24(0), mDB28(0) {

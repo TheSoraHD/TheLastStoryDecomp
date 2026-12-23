@@ -134,7 +134,7 @@ inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
     return count;
 }
 
-// NONMATCHING: 95.68% - the original recomputes the address of the last list (table + index) at the end of
+// NONMATCHING: 95.68% (logica revisada 2026-12-23) - the original recomputes the address of the last list (table + index) at the end of
 // each branch, clears the raid item list earlier and loads its size twice at the end; registers
 // inferred: picks the reward of a match: the first item of the rank rows (shuffled) that the player does
 // not have yet, else a random one of the last row (PVP, mode 0/1); in the raids (mode 2+) a random item of
@@ -298,7 +298,7 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// NONMATCHING: 95.5% - order of the copies of the two bit field words in the inlined push_back, register
+// NONMATCHING: 95.61% (logica revisada 2026-12-23) - order of the copies of the two bit field words in the inlined push_back, register
 // allocation, and the "" of new[] (the original has it after "RAID")
 // inferred: reads the message table of the lobby (message_table_xx.u16: an empty first field, the
 // sound name, the category (1-21), the text, 20 list flags, a value and the speaker)

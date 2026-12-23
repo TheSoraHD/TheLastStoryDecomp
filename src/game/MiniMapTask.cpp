@@ -326,7 +326,7 @@ inline void MiniMapToScreen_unk(atn::Vector3& out, const atn::Vector3& p, float 
     out.z = 0.5f * GetGraphics_unk()->GetHeight_unk() + z;
 }
 
-// NONMATCHING: 97.4% - scheduling of the conversion of the leader position and some GPRs (stringBase0 in r30
+// NONMATCHING: 97.80% (logica revisada 2026-12-23) - scheduling of the conversion of the leader position and some GPRs (stringBase0 in r30
 // instead of r26); the original multiplies 0.0f * scale at run time (with the 0.0f as a parameter of the inline
 // it does, but the head is scheduled worse: 94.5%)
 // inferred: places the frame of the minimap (position of the leader on the map, turned with it) and draws

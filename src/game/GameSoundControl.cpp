@@ -164,7 +164,7 @@ void GameSoundControl::vf10() {
     }
 }
 
-// NONMATCHING: 99.2% - the battle state: base/current/previous registers differ (r3/r0 in the original)
+// NONMATCHING: 99.58% (logica revisada 2026-12-23) - the battle state: base/current/previous registers differ (r3/r0 in the original)
 void GameSoundControl::fn_803CDF84() {
     if (lbl_8087EE90 == 0 || !HasSoundCfg_unk()) {
         return;

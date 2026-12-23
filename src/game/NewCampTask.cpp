@@ -854,7 +854,7 @@ void NewCampTask::fn_80530D88(int set, atn::ModelBase* model) {
     ((atn::Model*)model)->fn_8008C828(0);
 }
 
-// NONMATCHING: 97% - the original copies the alpha of the fog color again as a word after the assignment
+// NONMATCHING: 97.67% (logica revisada 2026-12-23) - the original copies the alpha of the fog color again as a word after the assignment
 void NewCampTask::fn_80530DB4() {
     m1354 = 0;
     m1358 = 0;

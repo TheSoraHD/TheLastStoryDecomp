@@ -98,7 +98,7 @@ inline void Event::PathSpline_unk::Clear_unk() {
 }
 
 // inferred: removes the point `point` and rebuilds the path
-// NONMATCHING: 95.7% - same differences as fn_8054875C (inlined here) plus the register of the
+// NONMATCHING: 95.86% (logica revisada 2026-12-23) - same differences as fn_8054875C (inlined here) plus the register of the
 // erase loop.
 void Event::Path::fn_80547EA0(PathPoint_unk* point) {
     int index = -1;
@@ -171,7 +171,7 @@ atn::Vector3 Event::Path::fn_8054856C(float t) {
 }
 
 // inferred: rebuilds the path from its points (also inlined by fn_80547EA0)
-// NONMATCHING: 97.8% - the original rebuilds the address of the default Vector3 of the
+// NONMATCHING: 97.64% (logica revisada 2026-12-23) - the original rebuilds the address of the default Vector3 of the
 // vector(n, value) constructor after the allocation (here kept in r29) and saves r27-r31.
 void Event::Path::fn_8054875C() {
         if (this->mPoints.mSize >= 2) {

@@ -278,7 +278,7 @@ void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
     mAnime->GetTask()->SetText_unk("name", fn_80116EB8(&def->mName));
 }
 
-// NONMATCHING: 96.10% - the original keeps the font and &name in registers across the loop (r22/r25)
+// NONMATCHING: 98.13% (logica revisada 2026-12-23) - the original keeps the font and &name in registers across the loop (r22/r25)
 void NewCampPartsOption::fn_80522938() {
     mInfo.clear();
     atn::CsvU csv;
@@ -379,7 +379,7 @@ static inline NewCampOptionItem_unk& ItemOf_unk(NewCampOptionPage_unk& page, con
     return page.mItems[j];
 }
 
-// NONMATCHING: 97.62% - register allocation of the page/item loop (r29-r31); tried page/item pointers and an item inline
+// NONMATCHING: 99.35% (logica revisada 2026-12-23) - register allocation of the page/item loop (r29-r31); tried page/item pointers and an item inline
 void NewCampPartsOption::vf10() {
     vf20();
     for (int i = 0; i < 6; i++) {
@@ -1170,7 +1170,7 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
 static inline void* Pad_unk() {
     return lbl_8087EF70;
 }
-// NONMATCHING: 99.19% - r30/r31 of the pad and the option swapped; the original evaluates MenuCommonTask::sInstance first (a member call?)
+// NONMATCHING: 99.86% (logica revisada 2026-12-23) - r30/r31 of the pad and the option swapped; the original evaluates MenuCommonTask::sInstance first (a member call?)
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
     void* pad = Pad_unk();
     m84 = count;

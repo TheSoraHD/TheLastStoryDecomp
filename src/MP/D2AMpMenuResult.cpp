@@ -673,7 +673,7 @@ bool D2AMpMenuResult::fn_804C8204() {
     return result;
 }
 
-// NONMATCHING: 89.46% - same register/addressing differences as fn_804C76EC
+// NONMATCHING: 95.17% (logica revisada 2026-12-23) - same register/addressing differences as fn_804C76EC
 void D2AMpMenuResult::fn_804C822C() {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};

@@ -54,7 +54,7 @@ inline float Min_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// NONMATCHING: 97.7% - callee-saved registers of the update/erase loop are assigned differently (this in r27 in the
+// NONMATCHING: 97.71% (logica revisada 2026-12-23) - callee-saved registers of the update/erase loop are assigned differently (this in r27 in the
 // target); tried for/while forms, erase returning the iterator, while-based erase
 void LogMessageTask::vf10() {
     LogEntry_unk* entry = mEntries.begin();

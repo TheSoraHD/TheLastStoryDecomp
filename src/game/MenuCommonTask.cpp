@@ -52,7 +52,7 @@ MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
     return sInstance;
 }
 
-// NONMATCHING: 99.6% - registers of the mA0 array construction loop differ (zero/pointer/end in r29/r30/r28 in the target);
+// NONMATCHING: 99.58% (logica revisada 2026-12-23) - registers of the mA0 array construction loop differ (zero/pointer/end in r29/r30/r28 in the target);
 // tried element ctor init list/body, nested text struct, counted list struct
 MenuCommonTask::MenuCommonTask(atn::Task* parent)
     : atn::Task(parent), m9C(0), m1EC(0.0f, -15.0f), m1F4(0.9f, 0.9f), m1FC(-7.0f) {
@@ -421,7 +421,7 @@ struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_
 
 
 // inferred: shows a description (up to three lines) in the info bar
-// NONMATCHING: 95.6% - registers and scheduling of the inlined vector<wstring>::push_back
+// NONMATCHING: 99.41% (logica revisada 2026-12-23) - registers and scheduling of the inlined vector<wstring>::push_back
 void MenuCommonTask::fn_804A3C24(const wchar_t* text, int id) {
     if (text == 0) {
         return;
@@ -666,6 +666,7 @@ extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int 
     anime->SetParam2_unk("faceSubMUV", uv);
 }
 
+// NONMATCHING: 98.27% (logica revisada 2026-12-23) - registers
 // inferred: sets the face icon of an item on a layout anime
 extern "C" void fn_804A4CE4(MenuLayout_unk* layout, int id, int cols, int rows) {
     MenuUV_unk uv = GetIconUV_unk(fn_802091E8(id), cols, rows);

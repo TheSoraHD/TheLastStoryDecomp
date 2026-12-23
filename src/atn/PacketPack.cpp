@@ -43,7 +43,7 @@ extern "C" long long fn_804CF194() {
     return OSGetTime();
 }
 
-// NONMATCHING: 99.37% - FPRs of the two frame differences
+// NONMATCHING: 99.37% (logica revisada 2026-12-23) - FPRs of the two frame differences
 // inferred: applies a packed motion state to slot `index` of a model
 extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int index) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 10) {
@@ -180,7 +180,7 @@ static inline BattleTask* fn_8013A194() {
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
 static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
-// NONMATCHING: 98.41% - scheduling of the two float values, a branch of the flags and reloads of lbl_8087F610 in
+// NONMATCHING: 98.42% (logica revisada 2026-12-23) - scheduling of the two float values, a branch of the flags and reloads of lbl_8087F610 in
 // the inlined searches
 // inferred: applies the packed state of a character (fn_804CF468): part, state, values mFB8/mFBC, hit, flags,
 // the status bits of m13 (each one with its effect of the battle), the motion mode and the targets
@@ -1257,7 +1257,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     m2B7C->mActive = 1;
 }
 
-// NONMATCHING: 98.03% - the end node is recomputed for the clear of the list (the original reuses the one of the
+// NONMATCHING: 98.03% (logica revisada 2026-12-23) - the end node is recomputed for the clear of the list (the original reuses the one of the
 // loop) and registers
 // inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
 inline atn::net::PacketPack::~PacketPack() {
@@ -1356,7 +1356,7 @@ int MP::Manager2::vf0C() {
 }
 
 // inferred: MP::Manager2::vf10 (vtable 0x807916E0): update of the multiplayer mode
-// NONMATCHING: 95.16% - registers and stack slots; the three arrays of -1 at 0x99F4 are stored through advancing
+// NONMATCHING: 95.75% (logica revisada 2026-12-23) - registers and stack slots; the three arrays of -1 at 0x99F4 are stored through advancing
 // pointers in the original and the 60/80 rest of mode 0-2 shares its store (checked against the whole original:
 // field offsets, constants, calls and branches; escribir-20261116 qG3)
 void MP::Manager2::vf10() {
@@ -2671,7 +2671,7 @@ struct PPMsgRoom_unk {
 };
 #pragma pack(pop)
 
-// NONMATCHING: 96.07% - registers: the original keeps the payload pointer in r31 and the offset of the slot
+// NONMATCHING: 96.40% (logica revisada 2026-12-23) - registers: the original keeps the payload pointer in r31 and the offset of the slot
 // loop in r26 (here r29/r31)
 // inferred: sends the settings of the room and of the slots: mode 0 to every other active player (each with a
 // sequence number and a request waiting for its answer), 1 to everybody once (m999D), 2 as message 0x1048
@@ -2832,7 +2832,7 @@ void PPManager2_unk::fn_804D8910() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-// NONMATCHING: 94.97% - the original reloads lbl_8087F610 for each inlined search of the queue (here reused) and
+// NONMATCHING: 95.38% (logica revisada 2026-12-23) - the original reloads lbl_8087F610 for each inlined search of the queue (here reused) and
 // registers
 // inferred: answers of the other players to the requests of their sequence m99F4 (per aid): a request that timed
 // out (-2) or failed (-1) closes the room with the error 158, an answered one (1) is freed and marked -2; when
@@ -2927,7 +2927,7 @@ static inline int GetNumHosts_unk(atn::net::Manager* net) {
     }
 }
 
-// NONMATCHING: 94.17% - registers (the loop offset and the address of the sequence; the zero of the inlined
+// NONMATCHING: 95.19% (logica revisada 2026-12-23) - registers (the loop offset and the address of the sequence; the zero of the inlined
 // fn_804F5C9C is copied from the counter in the original)
 // inferred: answers of the other players to the request of message 0x1040 (sequence m9A54 per aid, -1 when
 // none): a request that timed out (-2) or failed (-1) closes the room with the error 158; an answered one (1),
@@ -3104,7 +3104,7 @@ static inline int PPCountTeam_unk(PPManager2_unk* mgr, unsigned int team) {
 }
 static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team);
 
-// NONMATCHING: 98.58% - registers (the original keeps m564 of the first fn_804DB408 in a saved register)
+// NONMATCHING: 98.78% (logica revisada 2026-12-23) - registers (the original keeps m564 of the first fn_804DB408 in a saved register)
 // inferred: rewards of the end of the game: an item by the rank of the own player (another set when less than a
 // minute was left) and, in the team mode, two items when the own team had fewer players and lost by 40 or more
 void PPManager2_unk::fn_804DA690() {
@@ -4431,7 +4431,7 @@ int PPManager2_unk::fn_804DF404() {
 struct PPScoreLess_unk {
     bool operator()(const PPPlayer_unk& a, const PPPlayer_unk& b) const { return a.mD58 > b.mD58; }
 };
-// NONMATCHING: 92.7% - registers of the inlined copy constructor of PPPlayer_unk (the equipment loops) and the
+// NONMATCHING: 97.89% (logica revisada 2026-12-23) - registers of the inlined copy constructor of PPPlayer_unk (the equipment loops) and the
 // two score loops index base + offset in the original (here a moving pointer; an indexed inline accessor does not
 // change it)
 // inferred: ranking of the game: copies the slots in use to m2B8C, their score (team bonus of 1000 for the
@@ -4470,7 +4470,7 @@ void PPManager2_unk::fn_804DF4B8() {
 // original assigns the second part of each equipment (PPEquipBody_unk) through a copy of its source pointer
 // (`addi r5, src, 0x134; mr r6, r5`), the mAid byte of the copy is loaded before the loop addresses, and
 // registers of the loop invariant addresses
-template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk);
+template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk); // MslSelectionSort_unk 0x804E291C: 99.92% (logica revisada 2026-12-23)
 
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
@@ -4833,7 +4833,7 @@ struct PPMsgDown_unk {
     unsigned char mDown;
     unsigned char mValue;
 };
-// NONMATCHING: 98.80% - the original loads m564 twice in the inlined fn_804D64C8 and computes the slot of the team
+// NONMATCHING: 99.02% (logica revisada 2026-12-23) - the original loads m564 twice in the inlined fn_804D64C8 and computes the slot of the team
 // test before the search of the own player
 // inferred: knocked down players (state 0x20) of the own machine (the own slot or the team players of the own
 // player): at the start of the countdown mD38[4] (the respawn time m5C4, a third out of game mode 2) the hit
@@ -5519,7 +5519,7 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 99.19% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// NONMATCHING: 99.19% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
 // is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original copies the entry with a
 // copy constructor, fn_804E7434: 99.74 with it, but fn_804E9C64 loses 0.3) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
 // causas2-20261217: references, an inline of the block or of the getter: equal or worse)
@@ -5627,7 +5627,7 @@ struct PPMsgVoice_unk {
     unsigned int mVoice;
     int m04;
 };
-// NONMATCHING: 96.02% - the categories of m2A50 addressed from the table and not from the manager (as fn_804F50DC),
+// NONMATCHING: 96.05% (logica revisada 2026-12-23) - the categories of m2A50 addressed from the table and not from the manager (as fn_804F50DC),
 // registers
 // inferred: says the quick message `slot` of the page shown by the message list: category 20 is the message of
 // the own character with the same id (m04) in the category of its stage (table); plays its voice and, with a
@@ -6526,7 +6526,7 @@ struct PPEventDamage_unk {
     int m1C;
     unsigned int m20;
 };
-// NONMATCHING: 96.78% - the halving of the constant 10 (li 10; srawi, as fn_804F3EEC), stack slots of the messages,
+// NONMATCHING: 97.09% (logica revisada 2026-12-23) - the halving of the constant 10 (li 10; srawi, as fn_804F3EEC), stack slots of the messages,
 // the status effects copied through the status (base 0x7D4) and reloads of the slot count and of lbl_8087F610
 // inferred: listener of the characters (registered by the constructor of MP::Manager2), only in the game (state 30):
 // 5 a character is knocked down (the countdown of the own side, a quick message, a voice and a sound), 6 and 7 a
@@ -7824,7 +7824,7 @@ static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// NONMATCHING: 99.37% - stack slots of the matrices and vectors, the status effects added through the status
+// NONMATCHING: 99.38% (logica revisada 2026-12-23) - stack slots of the matrices and vectors, the status effects added through the status
 // (base 0x7D4 in the original) and reloads of lbl_8087F610 in the inlined searches
 // inferred: messages 10 and 11 (only in the game, state 30): a hit of a character on another one. The hate of the
 // target is updated, the status effects of the attacker are replaced by the ones of the message and the listeners
@@ -8111,7 +8111,7 @@ static inline void PPSetTeams_unk(const unsigned char* teams, const signed char*
         }
     }
 }
-// NONMATCHING: 99.84% - the slot pointer of 0x2C and the manager of the search in r31/r28 (r30/r31 in the
+// NONMATCHING: 99.84% (logica revisada 2026-12-23) - the slot pointer of 0x2C and the manager of the search in r31/r28 (r30/r31 in the
 // original; probed: mgr declared before the if, mgr as parameter of PPSetTeams_unk, no local in the else)
 // inferred: messages 0x13 and 0x2C (`type`) from a player: flags of its slot (its values too when it is the
 // server); 0x2C also sets the teams and stages of the slots when this machine has a slot, 0x13 marks the player
@@ -8931,7 +8931,7 @@ extern "C" void fn_804F50C4(unsigned int aid) {
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "game/LogMessageTask.h"
-// NONMATCHING: 96.2% - the original addresses the categories of m2A50 from the manager (the table typed as
+// NONMATCHING: 96.36% (logica revisada 2026-12-23) - the original addresses the categories of m2A50 from the manager (the table typed as
 // MpMessageTable_unk inside MP::Manager2; here a cast of PPTable_unk), aid/offset of the inlined own-slot searches swapped, the color as a select instead of two branches and the
 // state test of the lobby (2, 3-6) merged into one range
 // inferred: shows a message of a player: in the lobby (state 12) as a balloon over the member (a message of the

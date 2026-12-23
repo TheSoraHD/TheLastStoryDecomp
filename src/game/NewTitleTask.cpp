@@ -107,7 +107,7 @@ NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {
     return 0;
 }
 
-// NONMATCHING: 90.8% - order of the member stores and float registers of the camera key defaults
+// NONMATCHING: 98.69% (logica revisada 2026-12-23) - order of the member stores and float registers of the camera key defaults
 NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     : atn::Task(parent), mMenu(0), mCamera(0, 0), mMap(0), mIndex(index), mBgmStarted(0), mStep(0), mState(0),
       mPrevState(0), mCursorPos(0), m2BC(0), mNoSave(1), mFade(0),
@@ -180,7 +180,7 @@ inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 
-// NONMATCHING: 99.3% - r5/r6/r7 of the motion blur and damage copies swapped
+// NONMATCHING: 99.46% (logica revisada 2026-12-23) - r5/r6/r7 of the motion blur and damage copies swapped
 NewTitleTask::~NewTitleTask() {
     if (mState != 25) {
         fn_800D2338(mFade);
@@ -212,7 +212,7 @@ NewTitleTask::~NewTitleTask() {
 
 // inferred: loading: the save header, the preload archive, the logos and the csv, then the maps, then the
 // render state of the map
-// NONMATCHING: 61.4% - the assignment of the scene (inline Scene::operator=, weak copies of its members) and register allocation of the camera keys
+// NONMATCHING: 95.25% (logica revisada 2026-12-23) - the assignment of the scene (inline Scene::operator=, weak copies of its members) and register allocation of the camera keys
 int NewTitleTask::vf0C() {
     lbl_8087F518->fn_8046ECDC(0);
     if (mStep == 0) {
@@ -1260,7 +1260,7 @@ static inline unsigned int ToU8_unk(float c) {
 }
 
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
-// NONMATCHING: 95.7% - register allocation and the inlined colour conversion (the sizes of the voice menu are
+// NONMATCHING: 95.80% (logica revisada 2026-12-23) - register allocation and the inlined colour conversion (the sizes of the voice menu are
 // locals of the whole function: the original loads them before the state test)
 // inferred: the blend of the area lists of the map is over (bool helper: the result goes through mfcr)
 inline bool IsAreaBlendDone_unk(const MapTask* map) {
@@ -1355,7 +1355,7 @@ void NewTitleTask::vf14() {
 }
 
 // inferred: reads the title_param csv (camera keys, map, BGM, layout, damage effect, gimmicks and map areas)
-// NONMATCHING: 99.66% - registers of the inlined vector push_back (known std::vector family)
+// NONMATCHING: 99.80% (logica revisada 2026-12-23) - registers of the inlined vector push_back (known std::vector family)
 void NewTitleTask::fn_80536CA8() {
     mGimmicks.clear();
     atn::Csv csv;
