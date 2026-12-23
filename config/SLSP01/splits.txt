@@ -1981,7 +1981,7 @@ game/EnemyTask.cpp:
 	.data       start:0x80789A08 end:0x80789B00
 	.sdata2     start:0x808855F8 end:0x80885600
 
-game/EnemyTrista.cpp:
+game/enemy_trista.cpp:
 	.text       start:0x8035BC84 end:0x8035DF48
 	.rodata     start:0x8074B398 end:0x8074B528
 	.data       start:0x80789B00 end:0x80789CB8

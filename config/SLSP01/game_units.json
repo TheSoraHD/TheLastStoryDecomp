@@ -1871,11 +1871,11 @@
   "matching": true
  },
  {
-  "name": "game/EnemyTrista.cpp",
+  "name": "game/enemy_trista.cpp",
   "classes": [
    "EnemyTrista"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnvSeManager.cpp",
