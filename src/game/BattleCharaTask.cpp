@@ -1723,9 +1723,20 @@ static inline bool CanBeTarget_unk(CharaTask* c) {
     return r;
 }
 
-// NONMATCHING: 99.5% (est 0, raw 65) - stack slots of the direction, the color and the position of the loop, and the
-// registers r18-r25: the original numbers the matrix, the battle manager and the vectors as temporaries of an inline
-// (docs/causas5-20261223-qZ.md)
+// inferred: direction of a shot: the front of `rot` turned by the matrix of the shot (name invented)
+static inline void SetTurned_unk(atn::Vector3& pos, const atn::Vector3& rot, const atn::Matrix3x4& turn) {
+    atn::VecAssign_unk(pos, FrontDir_unk(rot));
+    PSMTXMultVec(turn.m, &pos, &pos);
+}
+// inferred: the two shots of the combined attack: homing on a target, or straight (names invented)
+static inline void FireHoming_unk(BattleTask* battle, CharaTask* chara, HitInfo_unk* hit, const atn::Vector3& pos,
+                                  HomingParam_unk& homing) {
+    battle->fn_800F8574(chara, hit, &chara->fn_801781B0(), &pos, &homing, 0x2006, 0, 0.0f, 1.0f);
+}
+static inline void FireStraight_unk(BattleTask* battle, CharaTask* chara, HitInfo_unk* hit, const atn::Vector3& pos) {
+    battle->fn_800F8574(chara, hit, &chara->fn_801781B0(), &pos, 0, 2, 0, 0.0f, 1.0f);
+}
+
 // inferred: combined attack: the button starts it on this character and, when it is ready (mFlag28 of the
 // partner), fires the bullets of the explosion skill (level from fn_8012F3D8) at up to 7 enemies around
 void BattleCharaTask::fn_800E7F04() {
@@ -1733,6 +1744,7 @@ void BattleCharaTask::fn_800E7F04() {
     fn_80210220(config->mParamIndex);
     if (m1428 != 0 && m1428->mFlag28) {
         if (lbl_8087F0A8->mInput.fn_801231D0(8) && m1430 <= 0 && config->mButtonReset != 0) {
+            int count;
             HitInfo_unk* skill = 0;
             int index = fn_80219558(m50);
             if (config->mExplosion != 0 && mStatus.fn_801346C8(0x3D) && mStatus.fn_8012F3D8() > 0 &&
@@ -1749,9 +1761,8 @@ void BattleCharaTask::fn_800E7F04() {
             if (skill != 0) {
                 BattleTask* mgr = lbl_8087F048;
                 mgr->fn_800FAB80(this, skill, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-                Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
                 lbl_8087F048->fn_80107168(skill->mId, 0, 0, m1428->GetModel_unk(), &lbl_807C7030, &lbl_807C7030,
-                            &color, 1.0f);
+                            &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
                 lbl_8087F048->fn_80107208(skill->mId, &m1428->mPos, 1.0f);
                 HitInfo_unk* sub = skill->m6C > 0 ? fn_80219E6C(skill->m6C) : 0;
                 if (sub != 0) {
@@ -1763,16 +1774,14 @@ void BattleCharaTask::fn_800E7F04() {
                             targets.PushBack_unk(e);
                         }
                     }
-                    int count = targets.mSize;
+                    count = targets.mSize;
                     if (targets.mSize < 7) {
                         count = 7;
                     }
                     int id = lbl_8087F048->fn_800F8548();
                     for (int i = 0; i < count; i++) {
-                        const atn::Matrix3x4& rot = RotY_unk(i * (6.2831855f / count));
                         atn::Vector3 pos;
-                        atn::VecAssign_unk(pos, FrontDir_unk(mRot));
-                        PSMTXMultVec(rot.m, &pos, &pos);
+                        SetTurned_unk(pos, mRot, RotY_unk(i * (6.2831855f / count)));
                         pos.y += 0.4f;
                         if (targets.size() != 0) {
                             homing.mAccel = 0.0f;
@@ -1784,11 +1793,9 @@ void BattleCharaTask::fn_800E7F04() {
                             homing.mTarget = targets[i % targets.size()];
                             homing.mDelay = 0.0f;
                             homing.mCount = id;
-                            BattleTask* mgr = lbl_8087F048;
-                            mgr->fn_800F8574(this, sub, &fn_801781B0(), &pos, &homing, 0x2006, 0, 0.0f, 1.0f);
+                            FireHoming_unk(lbl_8087F048, this, sub, pos, homing);
                         } else {
-                            BattleTask* mgr = lbl_8087F048;
-                            mgr->fn_800F8574(this, sub, &fn_801781B0(), &pos, 0, 2, 0, 0.0f, 1.0f);
+                            FireStraight_unk(lbl_8087F048, this, sub, pos);
                         }
                     }
                 }
