@@ -360,7 +360,7 @@ int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 98.2% (logica revisada 2026-12-23) - registers of the parameter count and of the label read before the call
+// NONMATCHING: 98.2% (logica comparada con audit/semev.py 2026-12-23) - registers of the parameter count and of the label read before the call
 int ActionCheck::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0:
@@ -418,7 +418,7 @@ union CheckState_unk {
     } s;
 };
 
-// NONMATCHING: 94.05% (logica revisada 2026-12-23) - equivalent (checked against the whole asm); scheduling of the screen size of the sphere
+// NONMATCHING: 94.05% (logica comparada con audit/semev.py 2026-12-23) - equivalent (checked against the whole asm); scheduling of the screen size of the sphere
 // (the original stores 0.0f into d1.z again after the first PSVECMag), of the eye and direction copies and of
 // the copy of the sphere into m4C (through a temporary at 0x8 in the original)
 int ActionCheck::vf08(Action* arg) {
@@ -746,7 +746,7 @@ inline atn::SoundObject* Keep_unk(atn::SoundRef& sound) {
     return p;
 }
 
-// NONMATCHING: 99.0% (logica revisada 2026-12-23) - the kept sound object is in r27 in the original (r30 here; tried an inline
+// NONMATCHING: 99.0% (logica comparada con audit/semev.py 2026-12-23) - the kept sound object is in r27 in the original (r30 here; tried an inline
 // helper with early returns)
 int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
@@ -847,7 +847,7 @@ int ActionSoundPlay::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.1% (logica revisada 2026-12-23) - the original keeps arg in r30 and the entry in r31 (tried the id in a local and
+// NONMATCHING: 98.1% (logica comparada con audit/semev.py 2026-12-23) - the original keeps arg in r30 and the entry in r31 (tried the id in a local and
 // a switch on the type)
 int ActionEnvSound::vf0C(Action* arg, int phase) {
     if (phase == 0) {
@@ -899,7 +899,7 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 93.0% (logica revisada 2026-12-23) - the original loads the volume before the length and the instance test (here, read
+// NONMATCHING: 93.0% (logica comparada con audit/semev.py 2026-12-23) - the original loads the volume before the length and the instance test (here, read
 // through a reference to the parameter, it is loaded at the call) and keeps the parameter pointer in r5
 int ActionMusicPlay::vf0C(Action* arg, int phase) {
     if (phase == 5 || phase == 0) {
@@ -941,7 +941,7 @@ inline bool HasSound_unk(const char* name) {
 
 // inferred: plays the voice of an actor: with lip sync on its character (or on the balloon head when
 // the event shows dialog heads, flag 0x00800000), or without when it has none
-// NONMATCHING: 98.6% (logica revisada 2026-12-23) - arg in r27 (r28 in the original) and registers; the name is read through
+// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23) - arg in r27 (r28 in the original) and registers; the name is read through
 // CommonData::GetName_unk (the long-string test is then made again by c_str())
 int ActionVoicePlay::vf0C(Action* arg, int phase) {
     switch (phase) {
@@ -1065,7 +1065,7 @@ int ActionMultiAudio::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 99.2% (logica revisada 2026-12-23) - registers of the id and the entry, the BGM sound is tested through lwzu, and the
+// NONMATCHING: 99.2% (logica comparada con audit/semev.py 2026-12-23) - registers of the id and the entry, the BGM sound is tested through lwzu, and the
 // 1.0f of phase 2 is loaded before the virtual (tried the entry declared first)
 int ActionMoviePlay::vf0C(Action* arg, int phase) {
     switch (phase) {
@@ -1616,7 +1616,7 @@ inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
 
 // inferred: shows the balloon of an actor (slot of the section); the big balloon when the third
 // parameter is set
-// NONMATCHING: 96.3% (logica revisada 2026-12-23) - arg and owner swapped (r31/r30 in the original) and the volatile registers of
+// NONMATCHING: 96.3% (logica comparada con audit/semev.py 2026-12-23) - arg and owner swapped (r31/r30 in the original) and the volatile registers of
 // the parameters; tried ~13 forms (slot local, early return, switch, frames local, bool flag)
 int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
     if (phase == 0) {

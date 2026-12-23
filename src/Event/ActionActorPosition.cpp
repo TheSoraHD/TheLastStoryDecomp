@@ -513,7 +513,7 @@ inline void Actor::SetPath_unk(Path* path) {
     mPath.Build_unk(pts.begin(), pts.size());
 }
 
-// NONMATCHING: 97.5% (logica revisada 2026-12-23) - saved registers: the original keeps arg in r26 and the count of the points in r31
+// NONMATCHING: 97.5% (logica comparada con audit/semev.py 2026-12-23) - saved registers: the original keeps arg in r26 and the count of the points in r31
 // (ours r31/r30); the register of the frame step in the inlined vf08 (tried ~14 forms: shared locals, switch
 // on the mode, members/free inlines for the path, locals for the points)
 int ActionActorPosition::vf0C(Action* arg, int phase) {
@@ -780,7 +780,7 @@ void ActionActorEyes::fn_80553DC8(Action* arg, atn::Vector3* cur, const atn::Vec
 // inferred: eyes while the wandering window is closed: with `mode` towards the angles of the parameters 6-8,
 // otherwise towards the node of the target actor moved by the parameters 2-4; for `left` > 0 the eyes ease
 // from the last goal (actor->mF4 / actor->m100) along the curve of the actor (`length`, `v` and `now` unused)
-// NONMATCHING: 95.2% (logica revisada 2026-12-23) - stack frame 0x10 smaller here (slots of the vectors), volatile registers of the two
+// NONMATCHING: 95.2% (logica comparada con audit/semev.py 2026-12-23) - stack frame 0x10 smaller here (slots of the vectors), volatile registers of the two
 // actor lookups and the order of the loads of arg->m18 and of the event manager
 void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int mode, float left, float now) {
     Section* section = arg->fn_805381A0();
@@ -847,7 +847,7 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
 }
 
-// NONMATCHING: 99.0% (logica revisada 2026-12-23) - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
+// NONMATCHING: 99.0% (logica comparada con audit/semev.py 2026-12-23) - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
 // volatile registers of the inlined lookups; the else branch has its own return (two returns in the original)
 int ActionActorEyes::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
@@ -904,7 +904,7 @@ int ActionActorEyes::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.3% (logica revisada 2026-12-23) - registers of the start of phase 0 (the original loads m18 and the size of the
+// NONMATCHING: 98.3% (logica comparada con audit/semev.py 2026-12-23) - registers of the start of phase 0 (the original loads m18 and the size of the
 // parameters before the lookup and keeps a dead test of m18) and stack slots of the node positions (as
 // ActionActorHeading::vf0C)
 // inferred: eyes of an actor; phase 0 sets the point they look at (at the height of the right eye above the
@@ -996,7 +996,7 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
 
 // inferred: applies a pose: the node keys of the pose data (parameter 0) replace or are added to a copy of the
 // node edits saved by the actor (Actor::fn_8000F1EC), then set on the model
-// NONMATCHING: 98.4% (logica revisada 2026-12-23) - registers of the two lookups (actor r27 and pose r26 in the original) and the copy loop
+// NONMATCHING: 98.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the two lookups (actor r27 and pose r26 in the original) and the copy loop
 // of the saved keys (the original adds the offset to the source before each load)
 int ActionActorPose::vf0C(Action* arg, int phase) {
     if (phase == 0) {
@@ -1037,7 +1037,7 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
 // inferred: turns the head of the actor: towards the angles of the parameters 5-7 (from the neck), or
 // towards the node of the target actor moved by the parameters 2-4; eases from the last goal (actor->mDC /
 // actor->mE8) along the curve of the actor during the fade in, and stops for the fade out
-// NONMATCHING: 97.1% (logica revisada 2026-12-23) - stack frame 0x10 larger here (slots of the vectors and of the converted offset) and
+// NONMATCHING: 97.1% (logica comparada con audit/semev.py 2026-12-23) - stack frame 0x10 larger here (slots of the vectors and of the converted offset) and
 // the registers of the index and of the id in the two actor lookups (r4/r5)
 int ActionActorHeading::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
@@ -1123,7 +1123,7 @@ int ActionActorHeading::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: (logica revisada 2026-12-23) stack slots of the node positions of phase 0 (the original puts the reference position lowest
+// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) stack slots of the node positions of phase 0 (the original puts the reference position lowest
 // and the head point highest; tried the positions as temporaries and the head point first) and the
 // registers of the parameter of phase 6
 // inferred: heading of an actor; phase 0 sets the point it looks at (in front of its head, or of its
@@ -1196,7 +1196,7 @@ int ActionActorHeading::vf0C(Action* arg, int phase) {
 // rotation from the parameter 4 in degrees): during the fade in the node eases along the curve of the actor
 // from the offsets saved for the node (m118 positions, m124 rotations) and, once there, the offsets are
 // accumulated into them; during the fade out it goes back to zero
-// NONMATCHING: 97.2% (logica revisada 2026-12-23) - scheduling of the conversions of the fade times, and the registers
+// NONMATCHING: 97.2% (logica comparada con audit/semev.py 2026-12-23) - scheduling of the conversions of the fade times, and the registers
 // of the key searches (the original adds the offset to the data pointer of the loop); degrees by DegToRad_unk
 int ActionActorNode::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
@@ -1657,7 +1657,7 @@ int ActionActorSetting::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: (logica revisada 2026-12-23) float registers (the constant of the int conversions in f6 in the original, the clamps of
+// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) float registers (the constant of the int conversions in f6 in the original, the clamps of
 // the kind 9); tried the weight read after the conversions, Clamp_unk and the clamps written out
 // inferred: per frame part of the settings: kind 3 starts a blink of the character, kind 9 moves its
 // counter mF94 towards zero or towards mF98 over the frames left
@@ -1746,7 +1746,7 @@ int ActionActorWind::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-// NONMATCHING: 99.4% (logica revisada 2026-12-23) - saved registers (actor/fade lengths/resource permuted) and the event manager kept in
+// NONMATCHING: 99.4% (logica comparada con audit/semev.py 2026-12-23) - saved registers (actor/fade lengths/resource permuted) and the event manager kept in
 // a register for the curve (the original reloads it); tried the declaration orders
 // inferred: per frame part of a material change: shows the material (parameter 0: name hash, 1: shown)
 // and fades its colour from the saved one to the colour of the action (parameters 2-5: alpha, red, green,
@@ -1847,7 +1847,7 @@ int ActionActorMaterial::vf08(Action* arg) {
     }
     return 0;
 }
-// NONMATCHING: 96.1% (logica revisada 2026-12-23) - stack slots of the colours (the frame of the original is 0x10 bytes larger) and saved
+// NONMATCHING: 96.1% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the colours (the frame of the original is 0x10 bytes larger) and saved
 // registers permuted
 // inferred: material change of an actor; phase 0 sets the colour of the action at once (without fades),
 // phases 3 and 4 (end) restore the colour saved at the start (parameter 6) or at the load of the actor

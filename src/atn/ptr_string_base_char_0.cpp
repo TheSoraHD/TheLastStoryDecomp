@@ -129,7 +129,7 @@ static int ParseId_unk(const char* name) {
     return atoi(s.c_str());
 }
 
-// NONMATCHING: 93.8% (logica revisada 2026-12-23) - the original keeps the pair<iterator, bool> of map::insert on the stack (true/false
+// NONMATCHING: 93.8% (logica comparada con audit/semev.py 2026-12-23) - the original keeps the pair<iterator, bool> of map::insert on the stack (true/false
 // loaded from .sdata) and name + 2 of the inlined ParseId_unk in a register; registers and stack differ
 extern "C" void fn_8021F47C() {
     atn::Csv csv;

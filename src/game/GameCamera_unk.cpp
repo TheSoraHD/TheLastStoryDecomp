@@ -700,7 +700,7 @@ static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2
 // roll); the right stick (or the buttons 2/3) turns the eye (mA14) and the pitch (mA10 -> mA0C). The eye is then
 // pulled out of the walls (CollisionMode m9F4: 1 = eight sweeps from the target, 2 = the same smoothed over the
 // last eight eyes m98C with a cubic B-spline) and the target moved m0C to the side
-// NONMATCHING: 94.4% (logica revisada 2026-12-23) - stack slots of the inlined temporaries (the frame is 0x10 smaller), two more saved gprs in
+// NONMATCHING: 94.4% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the inlined temporaries (the frame is 0x10 smaller), two more saved gprs in
 // the original (it keeps the addresses of the sweep temporaries in r21-r25) and the layout of the stick loop
 void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     CharaTask* c = const_cast<CharaTask*>(chara);
@@ -1318,7 +1318,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
 // inferred: free camera moved with the stick (dead zone 0.2, squared response, turned around the up vector and the
 // side vector at the speed m558.m1C) from frame 15 on, and kept m558.m10 above the character looking m558.m00 away;
 // with m838 set it blends instead the target from m84C to m840 and the fovy from m85C to half m558.m04 (6 steps)
-// NONMATCHING: 99.49% (logica revisada 2026-12-23) - stack slots of the temporaries of the two stick rotations and of the final offset
+// NONMATCHING: 99.49% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the temporaries of the two stick rotations and of the final offset
 void GameCamera::fn_803830A8(const CharaTask* chara) {
     if (++m808 < 15) {
         return;
@@ -1476,7 +1476,7 @@ void GameCamera::fn_8038378C(const CharaTask* chara) {
 // inferred: turns `pos` around `center` on `axis` with the stick value `input` (dead zone 0.2, speed m1C
 // of the parameters, half with `slow`); `angle` keeps the speed of the turn, clamped to the input and
 // slowed down by 0.01 * m1C each frame (fn_80384188, fn_80385B48)
-// NONMATCHING: 99.85% (logica revisada 2026-12-23) - stack slots of the offset and of the turned position (v/r swapped; the float registers
+// NONMATCHING: 99.85% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the offset and of the turned position (v/r swapped; the float registers
 // of the clamp come with atn::Abs_unk in the lower bound); tried v at the top, r before v, the rotation through
 // an inline taking v by value, the turn in one/two inline levels, r unnamed
 extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3* center, const atn::Vector3* axis,
@@ -1529,7 +1529,7 @@ static inline SetConfig* const& Config_unk() {
 // the pitch is limited to 70 degrees, the eye is kept out of the walls and of the head of the character, and the
 // held button 0x24 zooms (fovy down to 0.6 m5D0.m04) or, in control 29 of state 6, locks on the nearest enemy
 // (m860, blended in m864); with m858 or in state 5 it only blends the target from m84C to m840 (m838)
-// NONMATCHING: 95.2% (logica revisada 2026-12-23) - registers and stack slots (the x of `up` is read into a local for the opposite vector)
+// NONMATCHING: 95.2% (logica comparada con audit/semev.py 2026-12-23) - registers and stack slots (the x of `up` is read into a local for the opposite vector)
 void GameCamera::fn_80384188(const CharaTask* chara) {
     if (++m808 < 0) {
         return;
@@ -1745,7 +1745,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
 // the character (lowered by m60C.m18 with the flag 6 and part m674), and the held button 0x24 zooms (fovy
 // down to 0.6 of m60C.m04, or of 60 degrees without the flag 6) or, in control 29 of state 6, locks on the
 // nearest enemy (m860, blended in m864); with m858 or in state 5 it only blends the target from m84C to m840
-// NONMATCHING: 98.7% (logica revisada 2026-12-23) - stack slots of the named locals and temporaries (the blend of the first block, by LerpV_unk,
+// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the named locals and temporaries (the blend of the first block, by LerpV_unk,
 // is a named local here, a temporary in the original; without the local: est 10) and the order of the first fovy
 // blend (the null test of the options by Config_unk gives the reload of SetConfig::sInstance); the function is just under the inlining budget: SetTarget_unk instead of the
 // direct store, or no local for the blended target, puts it over (every Vector3 operator called, 31%)
@@ -2164,7 +2164,7 @@ extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferre
 // inferred: bird view camera: turns m8A0 towards the leader's yaw while m7F4 is set, turns with the right stick of
 // the classic controller (speed mA14), follows the character over the floor (m8A4, swept on maps with a
 // ceiling) and runs the tactical view camera (fn_80387910)
-// NONMATCHING: 92.8% (logica revisada 2026-12-23) - stack slots of the ray ends (the original keeps from/to of the floor ray lowest) and
+// NONMATCHING: 92.8% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the ray ends (the original keeps from/to of the floor ray lowest) and
 // the order of the first loads
 void GameCamera::fn_80387DE4(const CharaTask* chara) {
     atn::Vector3 top = m8A4;
@@ -2398,7 +2398,7 @@ static inline atn::Vector3 BackDir_unk() {
     return atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize();
 }
 
-// NONMATCHING: 99.83% (logica revisada 2026-12-23) - stack slots: the original keeps the normalized direction below the result of
+// NONMATCHING: 99.83% (logica comparada con audit/semev.py 2026-12-23) - stack slots: the original keeps the normalized direction below the result of
 // target - d (92.3 -> 99.83 with d declared first, scaled in place and the direction through an inline:
 // mirrorscan, espejo-20261210)
 // inferred: camera mode 30 away behind and above the character, along (0.4, 0.2, 1) turned with it
@@ -2497,7 +2497,7 @@ void GameCamera::fn_80389884(int mode) {
 // m648) the render camera blends back from the current one (mA20, weight 1 decreased by 0.1); when coming from
 // the event camera (mode 10) with its timer m424 running, the default camera is blended from the saved one (at
 // once when the two horizontal directions of view differ by more than 45 degrees); m98C is cleared
-// NONMATCHING: 91.4% (logica revisada 2026-12-23) - registers of the copy of the camera (as fn_80392D2C) and stack slots and registers of the
+// NONMATCHING: 91.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the copy of the camera (as fn_80392D2C) and stack slots and registers of the
 // two blends (as fn_8038C928)
 void GameCamera::fn_80389A00(const CharaTask* chara) {
     if (m800 == 4 && chara->m648 == 0 && mTarget.m00 != 0) {
@@ -2712,7 +2712,7 @@ void GameCamera::fn_8038AEF0(const atn::Vector3* pos, const atn::Vector3* target
 
 // inferred: camera behind the hips of the character (offset m874, zoomed by mC1C while the global flag 0x6A
 // says so), blended in 5 frames through fn_8038AEF0; with mFlag14 clear it uses the fixed m884/m890
-// NONMATCHING: 97% (logica revisada 2026-12-23) - registers of the copies of m884/m890, of the weapon test and a frsp of x in the second
+// NONMATCHING: 97% (logica comparada con audit/semev.py 2026-12-23) - registers of the copies of m884/m890, of the weapon test and a frsp of x in the second
 // test of the offset
 void GameCamera::fn_8038B148(const CharaTask* chara) {
     if (m808 == 0) {
@@ -2786,7 +2786,7 @@ void GameCamera::fn_8038B148(const CharaTask* chara) {
 // character type and the weapon; zoomed by mC1C while the global flag 0x6A says so) looking m60C.m00 in front of it,
 // blended in 5 frames through fn_8038AEF0. Coming from mode 3 it keeps looking at the point the previous
 // camera was aiming at (m890: hit of a ray of 800 along its view)
-// NONMATCHING: 99.7% (logica revisada 2026-12-23) - stack slots: the original keeps the difference of the view of m1F4 lowest on the stack
+// NONMATCHING: 99.7% (logica comparada con audit/semev.py 2026-12-23) - stack slots: the original keeps the difference of the view of m1F4 lowest on the stack
 // (as if the ray were in an inline) and rounds the z of its start (frsp)
 void GameCamera::fn_8038B650(const CharaTask* chara) {
     if (m808 == 0) {
@@ -3177,7 +3177,7 @@ void GameCamera::fn_8038D4D4(const CharaTask* chara) {
 
 // inferred: blends in 23 frames to a camera 30 away from the target (20.451 above the character) along a
 // fixed direction turned with the character; then back to the sub mode with m83C = 6
-// NONMATCHING: 99.8% (logica revisada 2026-12-23) - stack slot of the normalized direction (a temporary below the one of m824 in the original;
+// NONMATCHING: 99.8% (logica comparada con audit/semev.py 2026-12-23) - stack slot of the normalized direction (a temporary below the one of m824 in the original;
 // as a named local, a reference to it or a named source vector it stays above)
 void GameCamera::fn_8038D854(const CharaTask* chara) {
     if (m808 == 0) {
@@ -3277,7 +3277,7 @@ void GameCamera::fn_8038DF5C(const CharaTask* chara) {
 
 // inferred: pulls the eye in front of the walls between the character and the eye: the hit point is pushed off the
 // wall and swept as a sphere; while it keeps hitting (m89C, up to 8 frames) the eye is blended to it
-// NONMATCHING: 98.96% (logica revisada 2026-12-23) - the load of param->m10 goes after the store of the first two components of `to` (in the
+// NONMATCHING: 98.96% (logica comparada con audit/semev.py 2026-12-23) - the load of param->m10 goes after the store of the first two components of `to` (in the
 // original, between the z and the x/y stores); tried h before `to`, const&, by accessor, `to` const, the reference
 // overload of fn_8004ED34 (the hit point by a reference gives r27/r28)
 void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
@@ -3397,7 +3397,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
 // from target2 (30 above it, or the collision radius on maps with a ceiling) to the eye at the same height pulls
 // the eye in front of the wall; on maps with a ceiling it is tried a second time 10 higher, and while the target
 // cannot see the eye (m89C, up to 8 frames) the eye is blended towards the wall
-// NONMATCHING: 92.0% (logica revisada 2026-12-23) - order of the loads of the ray ends (the original reloads from.z, here from.z is forwarded
+// NONMATCHING: 92.0% (logica comparada con audit/semev.py 2026-12-23) - order of the loads of the ray ends (the original reloads from.z, here from.z is forwarded
 // with frsp in both branches; top after the result as in fn_8038E540, in the second branch seen copied first and
 // to before from.y) and the float registers of the radius and the step
 void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
@@ -3810,7 +3810,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
 // inferred: starts the tactical view camera at `target` (m8A4) turned by `angle` (m8A0) around the raised point;
 // with `arg` (m8CC) and a ceiling, the start point is pulled out of the nearest wall found by 8 rays of 30
 // cast from around it towards it (the ray back from the start point must not hit a wall nearer than that one)
-// NONMATCHING: 98.6% (logica revisada 2026-12-23) - register allocation (the map/ceiling flags of the second check, the loop pointers) and
+// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23) - register allocation (the map/ceiling flags of the second check, the loop pointers) and
 // stack slots of the rotated offset and of the start point
 void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
     m8A4 = *target;
@@ -3905,7 +3905,7 @@ static inline atn::Vector3 RaisedPos_unk(const atn::Vector3& p) {
 // within m8E8 ? 800 : 400 of m8BC (the view point of TacView while it moves it), swept against the walls (three
 // tries up the steps on maps with a ceiling); while the view is open the point follows the cursor; the right
 // stick and the buttons 2/3 turn the yaw (neither while TacView moves its point, mA70, without mA78)
-// NONMATCHING: 96.6% (logica revisada 2026-12-23) - stack layout (the original has 0x10 more bytes of locals: Mtx at 0x168, move at 0x158,
+// NONMATCHING: 96.6% (logica comparada con audit/semev.py 2026-12-23) - stack layout (the original has 0x10 more bytes of locals: Mtx at 0x168, move at 0x158,
 // the copy of the cursor split over 0x140/0x0C/0x1C) and the scheduling of the first vector sums
 void GameCamera::fn_80390A88() {
     if (m8E0 == 0) {
@@ -4079,7 +4079,7 @@ void GameCamera::fn_80390A88() {
 // inferred: ambient sway of the camera m1F4 played from the xsca of the map (m8F4, frame m8F8, scale m8FC;
 // off unless bit 0x10 of the SetConfig flags is set): channels 4-6 turn the view and the up vector, channels
 // 1-3 move the eye in the yaw of the view
-// NONMATCHING: 97.4% (logica revisada 2026-12-23) - stack slots of the direction temporaries and float registers of the scaled angles
+// NONMATCHING: 97.4% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the direction temporaries and float registers of the scaled angles
 void GameCamera::fn_803918EC() {
     if (m8F4 == 0) {
         return;
@@ -4127,7 +4127,7 @@ void GameCamera::fn_803918EC() {
 
 // inferred: shakes the target of m1F4 while mShake runs: the offset of the shake turned with the yaw of the
 // direction of view
-// NONMATCHING: 93.8% (logica revisada 2026-12-23) - order of the loads of the shake frame/length and float registers of the inlined
+// NONMATCHING: 93.8% (logica comparada con audit/semev.py 2026-12-23) - order of the loads of the shake frame/length and float registers of the inlined
 // GetOffset_unk
 void GameCamera::fn_803920C8() {
     if (mShake.mFrame >= mShake.mLength) {
@@ -4145,7 +4145,7 @@ void GameCamera::fn_803920C8() {
 }
 
 
-// NONMATCHING: 96.4% (logica revisada 2026-12-23) - stack slots of the vector temporaries and the copy of the target through a
+// NONMATCHING: 96.4% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the vector temporaries and the copy of the target through a
 // register-held temporary
 // inferred: blends the target and the fovy of m1F4 towards mTarget.mPos/mTarget.m24 over mTarget.m08 frames (eased with a
 // cosine; from mTarget.m18/mTarget.m28 when mTarget.m00 and mTarget.m01 are set, else from the current camera)

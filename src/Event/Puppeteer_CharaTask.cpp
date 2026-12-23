@@ -683,7 +683,7 @@ static inline bool IsNoReset_unk(const unsigned int& flags) {
 
 // inferred: start of the event: saves in m18 and m24 the state of the character that fn_8000FAE8 gives back
 // (control mode, task and collision flags, node edits, physics bones) and takes the character over
-// NONMATCHING: 99.9% (logica revisada 2026-12-23) - m1C (r6) and the node edits of m24 (r7) swapped in the block that saves the bits of m18
+// NONMATCHING: 99.9% (logica comparada con audit/semev.py 2026-12-23) - m1C (r6) and the node edits of m24 (r7) swapped in the block that saves the bits of m18
 void Actor::fn_8000F1EC() {
     if (m18_0 == 1) {
         return;
@@ -1104,7 +1104,7 @@ atn::Vector3 Actor::fn_80010B68() const {
 }
 
 // inferred: places the actor on the matrix `mtx`, optionally relative to the node matrix `node`
-// NONMATCHING: 58.8% (logica revisada 2026-12-23) - the original keeps the compares of the empty cases 2 and 4 and copies the matrix
+// NONMATCHING: 58.8% (logica comparada con audit/semev.py 2026-12-23) - the original keeps the compares of the empty cases 2 and 4 and copies the matrix
 // with the six loads first and the stores to the stack temporary interleaved with those to m58
 void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& mtx) {
     switch (m20) {
@@ -1296,7 +1296,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
 }
 
 
-// NONMATCHING: (logica revisada 2026-12-23) the original jumps to the end when the kind is not 7 or 1 (no null character) and
+// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) the original jumps to the end when the kind is not 7 or 1 (no null character) and
 // schedules the bool arguments differently; tried the check of the kind first and nested ifs
 // inferred: plays the facial motion `face` (the motions 239-318 are copied from the motion data of the
 // sequence first)
@@ -1802,7 +1802,7 @@ void Actor::fn_80013530(float speed) {
 
 // inferred: restores the material colours of the model from the ones saved by Actor::vf08 (m158/m164 copied
 // to m170/m17C) and sets them back on the materials (ActionActorMaterial::vf0C)
-// NONMATCHING: 99.9% (logica revisada 2026-12-23) - the inlined push_back of std::vector<ColorF_unk> (std/vector.h: the original moves the
+// NONMATCHING: 99.9% (logica comparada con audit/semev.py 2026-12-23) - the inlined push_back of std::vector<ColorF_unk> (std/vector.h: the original moves the
 // old elements with a counted loop) and the stack slots of the two colours (reversed)
 void Actor::fn_80013558() {
     m170.clear();

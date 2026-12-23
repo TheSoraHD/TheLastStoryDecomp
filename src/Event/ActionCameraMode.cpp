@@ -58,7 +58,7 @@ namespace Event {
 // inferred: sets the camera of the section (phase 0, modes 0-5: eye and target on actors, orbit, look at,
 // free, two paths and along a path), releases its curves (phases 3 and 4) and holds the kind 6 actors
 // (phase 6). Names invented. The offsets of the actors of kind 6 are converted by the sequence.
-// NONMATCHING: 91.3% (logica revisada 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
+// NONMATCHING: 91.3% (logica comparada con audit/semev.py 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
 // the original passes the two shorts of fn_80112918 without extsh
 int ActionCameraMode::vf0C(Action* arg, int phase) {
     switch (phase) {
@@ -593,7 +593,7 @@ inline DamageEffectParam_unk GetDamage_unk(Action* arg, float now, int start, in
     return result;
 }
 
-// NONMATCHING: 99.5% (logica revisada 2026-12-23) - only the saved registers (arg r28, start r31, end r30, fade in r29, fade out r27
+// NONMATCHING: 99.5% (logica comparada con audit/semev.py 2026-12-23) - only the saved registers (arg r28, start r31, end r30, fade in r29, fade out r27
 // in the original); tried ~15 orders of the locals. The fade helper takes start/end but reads m18/m1C
 // and the damage copy goes through a local (the original copies it twice)
 // (99.52% with docs/enlazar2-20261117-qF-acmeffect.patch: qH damage patch, loads in the order fadeIn,
