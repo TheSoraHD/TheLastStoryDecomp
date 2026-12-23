@@ -2253,7 +2253,7 @@
   "classes": [
    "gmk::BulletPoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Courtyard.cpp",
@@ -2501,7 +2501,7 @@
   "classes": [
    "LastCocoonQuadruped"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LibraryTask.cpp",
@@ -3600,7 +3600,7 @@
   "classes": [
    "Event::Channel"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Cut.cpp",

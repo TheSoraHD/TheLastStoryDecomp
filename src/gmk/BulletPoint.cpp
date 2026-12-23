@@ -25,8 +25,6 @@ extern "C" atn::EfpFile* fn_800EFDA0(int id);
 static inline float Gravity_unk() {
     return -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
 }
-// inferred: scale of the shot (an inline function: its constant goes before 1.0f in the pool)
-inline float ShotScale_unk() { return 0.1f; }
 // inferred: names invented (same checks as gmk/FlamingArrow)
 // inferred: flags of a word read by reference (name invented)
 static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
@@ -90,7 +88,6 @@ int BulletPoint::vf0C() {
 void BulletPoint::Start() {}
 
 // inferred: fires a bullet every desc->m28 frames at a place or at a random character
-// Pending to link the unit: the original has 0.1f before 1.0f in .sdata2 (here the other way round)
 void BulletPoint::vf10() {
     if (vf60() == 0) {
         return;
@@ -142,13 +139,8 @@ void BulletPoint::vf10() {
         dir = target - mDesc->mPos;
         dir.Normalize_unk();
     }
-    BulletShot_unk shot;
-    shot.m04 = 0;
-    shot.m08 = 0;
-    shot.m10 = 0;
-    shot.m14 = 0.0f;
-    shot.m18 = 1.0f;
-    shot.m00 = ShotScale_unk();
+    ReplayShot_unk shot; // inferred: the shot with defaults (its 0.1f goes before the 1.0f in .sdata2)
+    shot.m00 = 0.1f;
     shot.m04 = fn_800EFD04(skill->mB0);
     shot.m08 = fn_800EFDA0(skill->mB0);
     shot.m0C = skill;
