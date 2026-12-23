@@ -2163,32 +2163,71 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pads
 extern "C" int fn_800A58D0(void* pad, int port);                          // inferred: classic controller connected
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
+// inferred: attribute (id) of the floor under `pos` (ray of 5 up and down, else a sphere of 20), -1 without it
+static inline int FloorId_unk(const atn::Vector3& pos) {
+    int floorId = -1;
+    atn::Vector3 from = pos;
+    atn::Vector3 to = pos;
+    from.y += 5.0f;
+    to.y -= 5.0f;
+    atn::ColliResult_unk floor;
+    if (lbl_8087EE98->fn_8004ED34(&floor, &from, &to, 0x08000000, 0, 0)) {
+        if (floor.m34 != 0) {
+            floorId = *(int*)floor.m34;
+        }
+    } else {
+        atn::Vector3 zero(0.0f, 0.0f, 0.0f);
+        if (lbl_8087EE98->fn_8004D388(&floor, const_cast<atn::Vector3*>(&pos), &zero, 0x08000000, 0, 0, 20.0f)) {
+            if (floor.m34 != 0) {
+                floorId = *(int*)floor.m34;
+            }
+        }
+    }
+    return floorId;
+}
+
+// inferred: `p` raised by `height`
+static inline atn::Vector3 RaisedBy_unk(const atn::Vector3& p, float height) {
+    atn::Vector3 r = p;
+    r.y += height;
+    return r;
+}
+
+// inferred: the map has a ceiling (one inline level more than HasCeiling_unk, as in AddViewHeight_unk)
+static inline bool MapHasCeiling_unk() {
+    return HasCeiling_unk();
+}
+
+// inferred: yaw of the bird view
+static inline float ViewYaw_unk(const GameCamera* camera) {
+    return camera->m8A0;
+}
+
 // inferred: bird view camera: turns m8A0 towards the leader's yaw while m7F4 is set, turns with the right stick of
 // the classic controller (speed mA14), follows the character over the floor (m8A4, swept on maps with a
 // ceiling) and runs the tactical view camera (fn_80387910)
-// NONMATCHING: 92.8% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slots of the ray ends (the original keeps from/to of the floor ray lowest) and
-// the order of the first loads
+// NONMATCHING: 99.9% (logica revisada 2026-12-23) - operands of one fmadds (-speed * k + mA14: f4 * f3 in the original)
 void GameCamera::fn_80387DE4(const CharaTask* chara) {
-    atn::Vector3 top = m8A4;
-    top.y += lbl_8087F0A8->m08C;
+    atn::Vector3 top = RaisedBy_unk(m8A4, lbl_8087F0A8->m08C);
     AddViewHeight_unk(&top);
     float radius = lbl_8087F0A8->m08C;
     if (m7F4 != 0) {
         float turn = -atn::WrapAngle_unk(m8A0 - atn::WrapAngle_unk(-m7F8));
         m96C = 0.3f * turn;
-        m8A0 = atn::WrapAngle_unk(m96C + m8A0);
+        m8A0 = atn::WrapAngle_unk(m96C + ViewYaw_unk(this));
         if ((float)__fabs(turn) < 0.05f) {
             m7F4 = 0;
         }
     }
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         float x = -fn_800A56A8(lbl_8087EF70, 0, 2, 0);
-        float ax = (float)__fabs(x);
+        float ax = atn::Abs_unk(x);
         if (ax > 0.2f) {
-            float speed = (x > 0.0f ? 1.0f : -1.0f) * ((ax - 0.2f) / 0.8f);
+            float speed = x > 0.0f ? 1.0f : -1.0f;
+            speed *= (ax - 0.2f) / 0.8f;
             mA14 = -speed * 0.017453292f + mA14;
-            mA14 = GAMECAMERA_MAX_UNK(-0.08726646f, GAMECAMERA_MIN_UNK(0.08726646f, mA14)) *
-                      (float)__fabs(speed);
+            mA14 = GAMECAMERA_MAX_UNK(-0.08726646f, GAMECAMERA_MIN_UNK(0.08726646f, mA14));
+            mA14 *= atn::Abs_unk(speed);
         } else {
             mA14 *= 0.7f;
             if ((float)__fabs(mA14) < 0.00017453292f) {
@@ -2196,38 +2235,22 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
             }
         }
         if (0.0f != mA14) {
-            m8A0 = atn::WrapAngle_unk(mA14 + m8A0);
+            m8A0 = atn::WrapAngle_unk(mA14 + ViewYaw_unk(this));
         }
     }
-    if (!HasCeiling_unk()) {
+    if (!MapHasCeiling_unk()) {
         m8A4 = chara->mPos;
     } else {
         atn::ColliResult_unk result;
-        atn::ColliResult_unk floor;
-        int floorId = -1;
-        atn::Vector3 from = chara->mPos;
-        atn::Vector3 to = chara->mPos;
-        from.y += 5.0f;
-        to.y -= 5.0f;
-        if (lbl_8087EE98->fn_8004ED34(&floor, &from, &to, 0x08000000, 0, 0)) {
-            if (floor.m34 != 0) {
-                floorId = *(int*)floor.m34;
-            }
-        } else {
-            atn::Vector3 zero(0.0f, 0.0f, 0.0f);
-            if (lbl_8087EE98->fn_8004D388(&floor, const_cast<atn::Vector3*>(&chara->mPos), &zero, 0x08000000, 0, 0, 20.0f)) {
-                if (floor.m34 != 0) {
-                    floorId = *(int*)floor.m34;
-                }
-            }
-        }
+        int floorId = FloorId_unk(chara->mPos);
+        unsigned int mask = 0x08000000;
         atn::Vector3 move = chara->mPos - m8A4;
         if (PSVECMag(&move) > 20.0f) {
             m8A4 = chara->mPos;
             move.Set_unk(0.0f, 0.0f, 0.0f);
         }
         move.y = 0.5f * -radius;
-        if (lbl_8087EE98->fn_8004D388(&result, &top, &move, 0x08000000, 0, floorId, radius)) {
+        if (lbl_8087EE98->fn_8004D388(&result, &top, &move, mask, 0, floorId, radius)) {
             atn::Vector3 d = result.m10 - top;
             if ((result.m3C & 1) != 1) {
                 d.y = 0.0f;
@@ -2241,10 +2264,10 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
         atn::Vector3 down = m8A4;
         up.y += 10.0f + radius;
         down.y -= 5.0f;
-        if (lbl_8087EE98->fn_8004ED34(&result, &up, &down, 0x08000000, 0, (int)floorId)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &up, &down, mask, 0, (int)floorId)) {
             m8A4.y = result.m10.y;
         }
-        m8B0 = m8A4;
+        atn::VecAssign_unk(m8B0, m8A4);
     }
     fn_80387910(chara);
 }
@@ -3796,11 +3819,6 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
 }
 
 
-// inferred: the map has a ceiling (one inline level more than HasCeiling_unk, as in AddViewHeight_unk)
-static inline bool MapHasCeiling_unk() {
-    return HasCeiling_unk();
-}
-
 // inferred: radius of the eye
 static inline const float& EyeRadius_unk() {
     return lbl_8087F0A8->m08C;
@@ -4098,16 +4116,34 @@ void GameCamera::fn_80390A88() {
 
 #include "atn/Xsca_unk.h"
 
+// inferred: last frame of a curve set
+static inline float CurveEnd_unk(const XsfCurveSet_unk* curve) {
+    return curve->mEnd;
+}
+
+// inferred: three tracks of a curve set as a vector
+static inline atn::Vector3 CurveVec_unk(XsfCurveSet_unk* curve, float frame, int x, int y, int z) {
+    atn::Vector3 v;
+    curve->fn_805BF410(frame, &v.x, x, y, z);
+    return v;
+}
+
+// inferred: degrees to radians, in place
+static inline void DegToRadV_unk(atn::Vector3& v) {
+    v.x = atn::DegToRad_unk(v.x);
+    v.y = atn::DegToRad_unk(v.y);
+    v.z = atn::DegToRad_unk(v.z);
+}
+
 // inferred: ambient sway of the camera m1F4 played from the xsca of the map (m8F4, frame m8F8, scale m8FC;
 // off unless bit 0x10 of the SetConfig flags is set): channels 4-6 turn the view and the up vector, channels
 // 1-3 move the eye in the yaw of the view
-// NONMATCHING: 97.4% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slots of the direction temporaries and float registers of the scaled angles
 void GameCamera::fn_803918EC() {
     if (m8F4 == 0) {
         return;
     }
     atn::Vector3 pos = m1F4.mPos;
-    atn::Vector3 dir = (m1F4.mTarget - m1F4.mPos).GetNormalize();
+    atn::Vector3 dir = ViewDir_unk(m1F4);
     atn::Vector3 up = m1F4.mUp;
     float dist = m1F4.mDist;
     float scale = m8FC;
@@ -4115,27 +4151,22 @@ void GameCamera::fn_803918EC() {
         scale = 0.0f;
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m8F4)->fn_805BDCBC(0);
-    if (m8F8 >= curve->mEnd) {
+    if (m8F8 >= CurveEnd_unk(curve)) {
         m8F8 = 0.0f;
     }
     atn::Vector3 angle;
     curve->fn_805BF410(m8F8, &angle.x, 4, 5, 6);
-    angle.x = 0.017453292f * angle.x * scale;
-    angle.y = 0.017453292f * angle.y * scale;
-    angle.z = 0.017453292f * angle.z * scale;
+    DegToRadV_unk(angle);
+    angle *= scale;
     atn::Matrix3x4 m = fn_800109E0(angle);
     PSMTXMultVec(m.m, &up, &up);
-    atn::Vector3 view = dir.ToRotationZ_unk();
-    angle += view;
+    angle += dir.ToRotation_unk();
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m2 = RotXY_unk(angle.x, angle.y);
     PSMTXMultVec(m2.m, &front, &front);
-    dir = front.GetNormalize();
-    atn::Vector3 move;
-    curve->fn_805BF410(m8F8, &move.x, 1, 2, 3);
-    move.x *= scale;
-    move.y *= scale;
-    move.z *= scale;
+    dir = front;
+    dir.Normalize_unk();
+    atn::Vector3 move = CurveVec_unk(curve, m8F8, 1, 2, 3) * scale;
     Mtx r;
     PSMTXRotRad(r, 'y', angle.y);
     PSMTXMultVec(r, &move, &move);
@@ -4147,20 +4178,23 @@ void GameCamera::fn_803918EC() {
     m8F8 += 1.0f;
 }
 
+// inferred: the shake is running
+static inline bool Shaking_unk(const CameraShake_unk& shake) {
+    return shake.mFrame < shake.mLength;
+}
+
 // inferred: shakes the target of m1F4 while mShake runs: the offset of the shake turned with the yaw of the
 // direction of view
-// NONMATCHING: 93.8% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - order of the loads of the shake frame/length and float registers of the inlined
-// GetOffset_unk
 void GameCamera::fn_803920C8() {
-    if (mShake.mFrame >= mShake.mLength) {
+    if (!Shaking_unk(mShake)) {
         return;
     }
     atn::Vector3 target = m1F4.mTarget;
-    atn::Vector3 norm = (m1F4.mTarget - m1F4.mPos).GetNormalize();
+    atn::Vector3 norm = ViewDir_unk(m1F4);
     atn::Vector3 offset = mShake.GetOffset_unk();
-    atn::Vector3 rot = norm.ToRotationZ_unk();
+    float yaw = norm.ToRotation_unk().y;
     Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
+    PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &offset, &offset);
     target += offset;
     m1F4.mTarget = target;
