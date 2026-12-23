@@ -921,52 +921,58 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     }
 }
 
-// NONMATCHING: 95.6% - stack layout of the saved state (position, rotation, velocity).
+// inferred: position of a character set through one level of inline (name invented)
+static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
+
+// inferred: opposite direction (name invented)
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) { return atn::Vector3(-v.x, -v.y, -v.z); }
+
 int ControlSwapAttack::vf0C() {
-    mTime = mTime + lbl_8087EFA8->m3A4;
-    Motion_unk* motion = &mChara->mMotion;
-    float speed = mTime < 20.0f ? 1.0f : 0.0f;
+    float one = 1.0f;
+    float dt = lbl_8087EFA8->m3A4;
+    mTime += dt;
+    Motion_unk* motion = mChara->GetModel_unk();
+    float speed = mTime < 20.0f ? one : 0.0f;
     atn::Vector3 rot = mDir.ToRotation_unk();
     if (mTime >= 23.0f && motion->mTracks[0].m00 != 0x1D2) {
         motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 1, 1, 0.05f);
         motion->mTracks[0].m08 = 14.0f;
     }
     float frame = motion->mTracks[0].m08;
-    if (frame >= motion->fn_80097D7C(0) - 1.0f) {
-        return 1;
+    if (!(frame >= motion->fn_80097D7C(0) - 1.0f)) {
+        Chara_unk* chara = mChara;
+        atn::Vector3 pos = chara->mPos;
+        atn::Vector3 crot = chara->mRot;
+        atn::Vector3 vel = chara->m574;
+        atn::Vector3 rot2 = crot;
+        if (mTime <= 19.0f) {
+            pos.y += 0.47368422f;
+            vel.y = 0.0f;
+        } else {
+            crot = rot;
+        }
+        atn::Vector3 d = mTarget->mPos - mStartPos;
+        d.y = 0.0f;
+        if (mTime < 15.0f) {
+            float rate = 0.06666667f;
+            SetPos_unk(mChara, pos + d * rate);
+        } else {
+            SetPos_unk(mChara, pos);
+            mChara->mRot = crot;
+            mChara->m574 = vel;
+            mChara->fn_8013CB68(rot, 1, one, speed * mChara->m568);
+        }
+        if (mTime > 15.0f) {
+            crot = mStartRot;
+            float angle = atn::WrapAngle_unk(Neg_unk(mDir).ToRotation_unk().y - mStartRot.y);
+            crot.y += angle * MIN(1.0f, (mTime - 15.0f) / 15.0f);
+            mChara->mRot = crot;
+        } else {
+            mStartRot = mChara->mRot;
+        }
+        return 0;
     }
-    Chara_unk* chara = mChara;
-    atn::Vector3 pos = chara->mPos;
-    atn::Vector3 crot = chara->mRot;
-    atn::Vector3 vel = chara->m574;
-    atn::Vector3 rot2 = crot;
-    if (mTime <= 19.0f) {
-        vel.y = 0.0f;
-        pos.y += 0.47368422f;
-    } else {
-        crot = rot;
-    }
-    atn::Vector3 d(mTarget->mPos.x - mStartPos.x, 0.0f, mTarget->mPos.z - mStartPos.z);
-    if (mTime < 15.0f) {
-        atn::Vector3 step = d * 0.06666667f;
-        mChara->mPos = pos + step;
-    } else {
-        mChara->mPos = pos;
-        mChara->mRot = crot;
-        mChara->m574 = vel;
-        mChara->fn_8013CB68(rot, 1, 1.0f, speed * mChara->m568);
-    }
-    if (mTime > 15.0f) {
-        crot = mStartRot;
-        atn::Vector3 back(-mDir.x, -mDir.y, -mDir.z);
-        atn::Vector3 r = back.ToRotation_unk();
-        float angle = atn::WrapAngle_unk(r.y - mStartRot.y);
-        crot.y += angle * MIN(1.0f, (mTime - 15.0f) / 15.0f);
-        mChara->mRot = crot;
-    } else {
-        mStartRot = mChara->mRot;
-    }
-    return 0;
+    return 1;
 }
 
 void ControlSwapAttack::vf1C() {}
