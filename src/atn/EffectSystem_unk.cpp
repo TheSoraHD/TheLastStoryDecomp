@@ -1232,16 +1232,16 @@ static inline bool EffectAnimFlag_unk(const EffectAnimData_unk* data, int emitte
     return (data->mAnimFlags[emitter] & flag) == flag;
 }
 
-// NONMATCHING: 94.4% - written from the original; a 12-byte temporary of the velocity (copy of v) and the order of the stores of
-// the translation differ
-// inferred: moves an instance (animated: by the curves 12-14 from its first frame; else by its velocity,
-// damped per axis) and starts its slots every period frames
 // inferred: sets the translation of a matrix (name invented)
 static inline void EffSetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
+// inferred: product by components (name invented)
+static inline Vector3 EffScale_unk(const Vector3& v, const Vector3& s) { return Vector3(v.x * s.x, v.y * s.y, v.z * s.z); }
+// inferred: moves an instance (animated: by the curves 12-14 from its first frame; else by its velocity,
+// damped per axis) and starts its slots every period frames
 void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param, float* mtx) {
     if ((inst->m1A & 0x7F) == 0) {
         return;
@@ -1278,33 +1278,30 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         d.y = fn_8023329C(13, emitter, inst->mData, 0, t, 0.0f) - base;
         base = fn_8023329C(14, emitter, inst->mData, 0, 0.0f, 0.0f);
         d.z = fn_8023329C(14, emitter, inst->mData, 0, t, 0.0f) - base;
-        d.x *= inst->mA8;
-        d.y *= inst->mA8;
-        d.z *= inst->mA8;
+        d *= inst->mA8;
         PSMTXMultVec(rot.m, &d, &d);
         d += inst->mMtx.GetTrans_unk();
         EffSetTrans_unk(inst->mMtx, d.x, d.y, d.z);
     } else {
         atn::Matrix3x4 rot = inst->m6C;
+        Vector3 v = param->mBC;
+        v *= inst->mA8;
         rot.m[0][3] = 0.0f;
         rot.m[1][3] = 0.0f;
         rot.m[2][3] = 0.0f;
-        Vector3 v = param->mBC;
-        v.x *= inst->mA8;
-        v.y *= inst->mA8;
-        v.z *= inst->mA8;
         PSMTXMultVec(rot.m, &v, &v);
         v = v * sTimeStep;
         v += inst->mMtx.GetTrans_unk();
         EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         if (sFrameStep != 0) {
-            v = Vector3(v.x * param->mC8, v.y * param->mCC, v.z * param->mD0);
+            v = EffScale_unk(inst->mMtx.GetTrans_unk(), param->mC8);
             EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         }
     }
-    inst->mC8 = 0.0f;
-    Vector3 pos = inst->mMtx.GetTrans_unk() + inst->mVec * sTimeStep;
+    Vector3 pos = inst->mVec * sTimeStep;
+    pos += inst->mMtx.GetTrans_unk();
     EffSetTrans_unk(inst->mMtx, pos.x, pos.y, pos.z);
+    inst->mC8 = 0.0f;
     if (frame % period == 0) {
         for (int i = 0; i < count; i++) {
             fn_8022DA70(this, inst->mData, inst, param, (float)i / (float)count);
