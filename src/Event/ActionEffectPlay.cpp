@@ -298,6 +298,20 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
 }
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
+// inferred: accessors of the parameters of an action (order of the loads and of the registers)
+static inline float Float_unk(const ActionParam_unk* param) {
+    return param->m04.f;
+}
+static inline int IntL_unk(const ActionParam_unk* param) {
+    int value = param->m04.i;
+    return value;
+}
+static inline int ResultOf_unk(const Action* arg) {
+    return arg->m38;
+}
+static inline atn::SoundObject* ObjectOf_unk(const atn::Bgm* bgm) {
+    return bgm->mSound.mPtr;
+}
 // invented
 static inline int Int_unk(const ActionParam_unk* param) {
     return param->m04.i;
@@ -361,7 +375,6 @@ int ActionAnimationPlay::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 98.2% (logica comparada con audit/semev.py 2026-12-23) - registers of the parameter count and of the label read before the call
 int ActionCheck::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0:
@@ -376,12 +389,13 @@ int ActionCheck::vf0C(Action* arg, int phase) {
     }
     case 3:
     case 4: {
-        int type = arg->GetParam_unk(0)->m04.i;
+        const int& type = arg->GetParam_unk(0)->m04.i;
         if (type == 2 || type == 3) {
-            int flags = arg->m38;
+            int flags = ResultOf_unk(arg);
             if (arg->GetParam_unk(6)->m04.i != 0 && ((flags >> 1) & 1) == 0) {
                 int label = arg->GetParam_unk(5)->m04.i;
-                arg->fn_805381C8()->fn_8054136C(label);
+                EventManager_unk* manager = arg->fn_805381C8();
+                manager->fn_8054136C(label);
                 return 1;
             }
         }
@@ -394,8 +408,7 @@ int ActionCheck::vf0C(Action* arg, int phase) {
     case 6:
         if (arg->GetParam_unk(0)->m04.i == 1) {
             EventManager_unk* manager = arg->fn_805381C8();
-            int id = arg->GetParam_unk(2)->m04.i;
-            if (manager->FindActor_unk(id)->m20 == 6) {
+            if (manager->FindActor_unk(arg->GetParam_unk(2)->m04.i)->m20 == 6) {
                 arg->fn_80538DC4(4);
             }
         }
@@ -857,16 +870,14 @@ int ActionSoundPlay::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.1% (logica comparada con audit/semev.py 2026-12-23) - the original keeps arg in r30 and the entry in r31 (tried the id in a local and
-// a switch on the type)
 int ActionEnvSound::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         EventManager_unk* manager = arg->fn_805381C8();
-        int type = arg->GetParam_unk(0)->m04.i;
+        int type = Int_unk(arg->GetParam_unk(0));
         if (type == 0) {
             if (lbl_8087F540->mC4 == 0) {
-                int slot = arg->GetParam_unk(1)->m04.i;
-                AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(2)->m04.i);
+                int slot = IntL_unk(arg->GetParam_unk(1));
+                AudioEntry_unk* entry = FindAudio_unk(manager, Int_unk(arg->GetParam_unk(2)));
                 float volume = arg->GetParam_unk(3)->m04.f;
                 float unused = arg->GetParam_unk(4)->m04.f;
                 float pitch = arg->GetParam_unk(5)->m04.f;
@@ -885,22 +896,22 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
                 }
             }
         } else if (type == 1) {
-            atn::SoundRef* sound = GetSound_unk(manager, arg->GetParam_unk(1)->m04.i);
+            atn::SoundRef* sound = GetSound_unk(manager, Int_unk(arg->GetParam_unk(1)));
             if (sound != 0) {
                 sound->fn_800CB5C8(arg->m1C, 0);
             }
         } else if (type == 2) {
-            int on = arg->GetParam_unk(1)->m04.i;
+            int on = Int_unk(arg->GetParam_unk(1));
             if (lbl_8087F418 != 0) {
                 lbl_8087F418->fn_80360780(on, 4, arg->m18 + arg->m1C);
             }
         } else if (type == 3) {
-            int on = arg->GetParam_unk(1)->m04.i;
+            int on = Int_unk(arg->GetParam_unk(1));
             if (lbl_8087F418 != 0) {
                 lbl_8087F418->fn_803606CC(on, 4, arg->m18 + arg->m1C);
             }
         } else if (type == 4) {
-            int enabled = arg->GetParam_unk(1)->m04.i;
+            int enabled = Int_unk(arg->GetParam_unk(1));
             if (ColliAttrManager::sInstance != 0) {
                 ColliAttrManager::sInstance->mEnabled = enabled;
             }
@@ -909,14 +920,12 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 93.0% (logica comparada con audit/semev.py 2026-12-23) - the original loads the volume before the length and the instance test (here, read
-// through a reference to the parameter, it is loaded at the call) and keeps the parameter pointer in r5
 int ActionMusicPlay::vf0C(Action* arg, int phase) {
     if (phase == 5 || phase == 0) {
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(0)->m04.i;
-        const float& volume = arg->GetParam_unk(1)->m04.f;
+        int id = Int_unk(arg->GetParam_unk(0));
+        float volume = Float_unk(arg->GetParam_unk(1));
         int fade = arg->m18 + arg->m1C;
         if (GameBgm::sInstance != 0) {
             if (lbl_8087F540->mC4 != 0) {
@@ -1075,14 +1084,12 @@ int ActionMultiAudio::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 99.2% (logica comparada con audit/semev.py 2026-12-23) - registers of the id and the entry, the BGM sound is tested through lwzu, and the
-// 1.0f of phase 2 is loaded before the virtual (tried the entry declared first)
 int ActionMoviePlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(0)->m04.i;
-        int loop = arg->GetParam_unk(2)->m04.i;
+        int id = Int_unk(arg->GetParam_unk(0));
+        int loop = Int_unk(arg->GetParam_unk(2));
         float volume = arg->GetParam_unk(3)->m04.f;
         MovieEntry_unk* entry = FindMovie_unk(manager, id);
         atn::VideoTHP* movie = entry != 0 ? entry->m18->m4C : 0;
@@ -1097,7 +1104,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
             GameBgm* bgm = GameBgm::sInstance;
             if (bgm != 0) {
                 int next = bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId;
-                if (next > 0 && bgm->mCur != 0 && bgm->mCur->mSound.mPtr != 0 &&
+                if (next > 0 && bgm->mCur != 0 && ObjectOf_unk(bgm->mCur) != 0 &&
                     bgm->mCur->mSound.fn_800CB4A4() == 0 && fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
@@ -1121,7 +1128,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
     case 2:
         if (arg->m1C > 0) {
             EventManager_unk* manager = arg->fn_805381C8();
-            MovieEntry_unk* entry = FindMovie_unk(manager, arg->GetParam_unk(0)->m04.i);
+            MovieEntry_unk* entry = FindMovie_unk(manager, Int_unk(arg->GetParam_unk(0)));
             if (entry != 0 && entry->m18->m4C != 0) {
                 entry->m18->m4C->vf3C(0.0f, arg->m1C);
             }
@@ -1131,7 +1138,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
     case 4:
     case 5: {
         EventManager_unk* manager = arg->fn_805381C8();
-        MovieEntry_unk* entry = FindMovie_unk(manager, arg->GetParam_unk(0)->m04.i);
+        MovieEntry_unk* entry = FindMovie_unk(manager, Int_unk(arg->GetParam_unk(0)));
         if (entry != 0) {
             atn::VideoTHP* movie = entry->m18->m4C;
             if (movie != 0 && movie->m08 == 4) {
