@@ -1746,8 +1746,34 @@ int ActionActorWind::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-// NONMATCHING: 99.4% (logica comparada con audit/semev.py 2026-12-23) - saved registers (actor/fade lengths/resource permuted) and the event manager kept in
-// a register for the curve (the original reloads it); tried the declaration orders
+// inferred: the event manager by reference and its time step (the original reads the global again between the
+// step and the call of the curve). Names invented.
+static inline Manager* const& EvMgr_unk() { return lbl_8087F540; }
+static inline const float& StepOf_unk(const Manager* manager) { return manager->mB4; }
+
+// inferred: start, length and fade times of an action, read together. Name invented.
+static inline void GetTimes_unk(const Action* arg, int& start, int& length, int& fadeIn, int& fadeOut) {
+    int begin, count, out, in;
+    begin = arg->m10;
+    count = arg->m14 - begin;
+    in = arg->m18;
+    out = arg->m1C;
+    start = begin;
+    length = count;
+    fadeIn = in;
+    fadeOut = out;
+}
+
+// inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
+static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
+    for (int i = 0; i < (int)manager->m164.size(); i++) {
+        if (id == manager->m164[(unsigned int)i].m14) {
+            return &manager->m164[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+
 // inferred: per frame part of a material change: shows the material (parameter 0: name hash, 1: shown)
 // and fades its colour from the saved one to the colour of the action (parameters 2-5: alpha, red, green,
 // blue) over m18 frames, and back over the last m1C frames (to the colour saved at the start or at the
@@ -1756,18 +1782,17 @@ int ActionActorMaterial::vf08(Action* arg) {
     arg->fn_805381C8();
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    int length;
     int start;
+    int length;
     int fadeIn;
     int fadeOut;
     Actor* actor;
-    actor = manager->FindActor_unk(section->m10);
-    start = arg->m10;
-    length = arg->m14 - start;
-    fadeIn = arg->m18;
-    fadeOut = arg->m1C;
-    atn::Model* model = actor->fn_8001296C();
-    atn::Model::Res_unk* res = model->GetRes_unk();
+    atn::Model::Res_unk* res;
+    atn::Model* model;
+    actor = FindActorAt_unk(manager, section->m10);
+    GetTimes_unk(arg, start, length, fadeIn, fadeOut);
+    model = actor->fn_8001296C();
+    res = model->GetRes_unk();
     int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
     if (index >= 0) {
     int shown = arg->GetParam_unk(1)->m04.i;
@@ -1793,7 +1818,7 @@ int ActionActorMaterial::vf08(Action* arg) {
         int fadeStart = arg->m10;
         float cur = arg->fn_805381C8()->m198;
         float end = (float)(fadeStart + fadeEnd);
-        float min = lbl_8087F540->mB4;
+        float min = StepOf_unk(EvMgr_unk());
         float left = end - cur;
         if (left < min) {
             left = 0.0f;
