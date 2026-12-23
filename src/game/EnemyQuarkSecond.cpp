@@ -1237,13 +1237,15 @@ struct QuarkHoming_unk : public HomingParam_unk {
 
 // inferred: party member that can be targeted (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
 inline bool IsBurstTarget_unk(CharaTask* c) {
-    bool active;
     bool free;
+    bool active;
     bool r;
+    unsigned int flags;
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    flags = c->mFlags;
+    if ((flags & 4) != 4 && (flags & 1) != 1) {
         free = true;
     }
     if (free && (c->mStatus.m0C & 0x20) != 0x20) {
@@ -1263,8 +1265,6 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
 
 // inferred: burst (state 14): a bullet and a ring of homing bullets at the party (as fn_802692B4 of
 // game/Em201ZanGurgFinal.cpp)
-// NONMATCHING: 99.90% - only r3/r7 of the flags word and of `free` in IsBurstTarget_unk (as
-// Em201ZanGurgFinal::fn_802692B4; ~35 forms)
 // inferred: forward direction of the rotation (as FrontR_unk of game/Em201ZanGurgFinal.cpp; name invented)
 static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
