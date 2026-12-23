@@ -81,20 +81,25 @@ static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matr
     return r;
 }
 
+// inferred: scale of row 1 of the depth matrix (last value of the .sdata2 of the unit; name invented)
+static const float kDepthScale_unk = 256.0f;
+
 // inferred: matrix from view space depth to [0, 1] (row 0) and to [0, scale] (row 1); name invented
-inline void DepthMtx_unk(atn::Matrix3x4* m, float n, float f, float scale) {
-    float range = f - n;
+inline void DepthMtx_unk(atn::Matrix3x4* m, float n, float range, float scale) {
     memset(m, 0, sizeof(*m));
-    m->m[2][3] = 1.0f;
     m->m[0][2] = -1.0f / range;
     m->m[0][3] = -n / range;
     m->m[1][2] = m->m[0][2] * scale;
     m->m[1][3] = m->m[0][3] * scale;
+    m->m[2][3] = 1.0f;
 }
-// inferred: the depth matrix of the light camera; the arguments go through a second inline by reference (the
-// original copies them before the first store, name invented)
+// inferred: the same from the near and far planes (the arguments go by reference: the original copies them before
+// the first store); names invented
+inline void PlanesDepthMtx_unk(atn::Matrix3x4* const& m, const float& n, const float& f, const float& scale) {
+    DepthMtx_unk(m, n, f - n, scale);
+}
 inline void LightDepthMtx_unk(atn::Matrix3x4* const& m, const float& n, const float& f, const float& scale) {
-    DepthMtx_unk(m, n, f, scale);
+    PlanesDepthMtx_unk(m, n, f, scale);
 }
 
 // inferred: ceilf of MSL (float wrapper of ceil)
@@ -342,7 +347,6 @@ void LayerShadow::vf1C() {
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
 
-// NONMATCHING: 99.62% - registers (r27-r29 of depth, width and height; f29-f31 of the light depth matrix)
 static inline int ConfigW_unk() {
     return lbl_8087EFA8->m158;
 }
@@ -368,6 +372,7 @@ static inline int ConfigDepth_unk() {
 void LayerShadow::vf20() {
     int w = ConfigW_unk();
     int h = ConfigH_unk();
+    int width, height, y;
     if (ConfigDepth_unk() == 0) {
         void* depth = atn::RenderManager::instance_->m79C;
         GXSetTexCopySrc(0, 0, w, h);
@@ -384,17 +389,18 @@ void LayerShadow::vf20() {
     SetCamera_unk(atn::RenderManager::instance_, mCamera);
     if (lbl_8087EFA8->m12C != 0) {
         atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-        int height = rs->mHeight;
-        int width = rs->mWidth;
-        lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
-        lbl_8087EEB0->fn_8005DF90(-1, &mTex, 0, 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
+        height = rs->mHeight;
+        width = rs->mWidth;
+        y = height - height / 4;
+        lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)y - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
+        lbl_8087EEB0->fn_8005DF90(-1, &mTex, 0, 16.0f, (float)y - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
     }
     Matrix3x4 tex;
     tex.SetIdentity();
     fn_800D5E18(tex.m, GetTop_unk(&mLightCamera), GetBottom_unk(&mLightCamera), GetLeft_unk(&mLightCamera), GetRight_unk(&mLightCamera), 0.5f,
                 -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth;
-    LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, 256.0f);
+    LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, kDepthScale_unk);
     mDepthMtx = MtxMul_unk(depth, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
     mTexMtx = MtxMul_unk(tex, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
 }
