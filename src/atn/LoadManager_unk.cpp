@@ -90,7 +90,8 @@ Reader_unk* lbl_8087F510;
 // ("" before ".pk", 0x80755608).
 Reader_unk* Reader_unk::Get_unk() {
     if (lbl_8087F510 == 0) {
-        Reader_unk* reader = (Reader_unk*)operator new(sizeof(Reader_unk), (MemoryTag)1, "", "", 0);
+        void* mem = operator new(sizeof(Reader_unk), (MemoryTag)1, "", "", 0);
+        Reader_unk* reader = (Reader_unk*)mem;
         if (reader != 0) {
             reader->mList.mSize = 0;
             std::__list_node_base_unk* tail = &reader->mList.mTail;
@@ -282,14 +283,17 @@ extern "C" void fn_8046BF88(Reader_unk* reader) {
     }
 }
 
-// NONMATCHING: 98.73% - registers only (pool base/reader and loop index/offset swapped)
-extern "C" void fn_8046C1C8() {
-    Reader_unk* reader = Reader_unk::Get_unk();
+// inferred: hands the slots already read over to fn_8046BBF0 (own inline: registers of the loop)
+static inline void Update_unk(Reader_unk* reader) {
     for (int i = 0; i < 2; i++) {
         if (reader->mSlots[i].mState == 2) {
             fn_8046BBF0(reader, &reader->mSlots[i]);
         }
     }
+}
+
+extern "C" void fn_8046C1C8() {
+    Update_unk(Reader_unk::Get_unk());
 }
 
 void Loader::fn_8046C2D4(PfsArchive_unk* archive, LoadCore* core, const char* path, int index) {

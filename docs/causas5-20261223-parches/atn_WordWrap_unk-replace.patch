@@ -46,15 +46,15 @@ index 0e4f546..7c1d5c5 100644
      } else {
          if (tail != 0) {
              memmove(p + pos + n2, p + pos + rlen, tail * sizeof(T));
-diff --git a/src/atn/WordWrap_unk.cpp b/src/atn/WordWrap_unk.cpp
-index c41d282..dfb76ce 100644
---- a/src/atn/WordWrap_unk.cpp
-+++ b/src/atn/WordWrap_unk.cpp
-@@ -20,6 +20,20 @@
- extern "C" unsigned long wcslen(const wchar_t* s);
+diff --git a/src/atn/TextParser_unk.cpp b/src/atn/TextParser_unk.cpp
+index 767b8d7..665de45 100644
+--- a/src/atn/TextParser_unk.cpp
++++ b/src/atn/TextParser_unk.cpp
+@@ -12,6 +12,22 @@
  
- // inferred: font of the game texts and the width of one character
-+// inferred: XML writer strings
+ extern "C" {
+ 
++// inferred: strings of the XML writer that the linker removed; they start this unit's pool (lbl_80735164)
 +extern "C" void XmlStrings_unk(const char** out) {
 +    out[0] = "&lt;";
 +    out[1] = "&gt;";
@@ -66,8 +66,10 @@ index c41d282..dfb76ce 100644
 +    out[7] = "";
 +    out[8] = "/>";
 +    out[9] = "</";
++    out[10] = "vector length error";                // its std::vector and std::string growth
++    out[11] = "basic_string::reserve length_error";
 +}
 +
- namespace atn {
- class Font_unk;
- }
+ // inferred: accessors of a small container used by game/Em203GreaterDaemon (class unknown, names
+ // invented; the word at +4 is a count)
+ struct Count4_unk {

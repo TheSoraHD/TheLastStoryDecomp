@@ -1,5 +1,5 @@
 diff --git a/config/SLSP01/symbols.txt b/config/SLSP01/symbols.txt
-index 012eb09..fe0ae4e 100644
+index 48e30d4..6195b5c 100644
 --- a/config/SLSP01/symbols.txt
 +++ b/config/SLSP01/symbols.txt
 @@ -1352,7 +1352,7 @@ __dt__Q23gmk18MerchantString_unkFv = .text:0x80069758; // type:function size:0x4
@@ -207,10 +207,10 @@ index d3206a9..e82aae6 100644
  
  // inferred: width of the icon `icon`
 diff --git a/src/atn/D2A_Message.cpp b/src/atn/D2A_Message.cpp
-index 762e75b..843f6b3 100644
+index 22b1c1c..8a16c7e 100644
 --- a/src/atn/D2A_Message.cpp
 +++ b/src/atn/D2A_Message.cpp
-@@ -96,9 +96,8 @@ void D2A_Message::vf14() {}
+@@ -98,9 +98,8 @@ void D2A_Message::vf14() {}
  
  // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
  // the pool (the linker drops the copy), as in atn/FileList.cpp
@@ -223,7 +223,7 @@ index 762e75b..843f6b3 100644
  namespace atn {
  
 diff --git a/src/atn/D2A_Texture.cpp b/src/atn/D2A_Texture.cpp
-index bf62eea..2e92fbf 100644
+index a9770bb..ade15b3 100644
 --- a/src/atn/D2A_Texture.cpp
 +++ b/src/atn/D2A_Texture.cpp
 @@ -392,7 +392,7 @@ int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
@@ -244,7 +244,7 @@ index bf62eea..2e92fbf 100644
              name.replace(size - 3, size - 1, "_xx");
          }
          name += ".texture";
-@@ -681,7 +681,7 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
+@@ -680,7 +680,7 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
  
  // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
  // the pool (the linker drops the copy), as in atn/FileList.cpp
@@ -310,7 +310,7 @@ index ea4d8ae..a1ee9cb 100644
      return path;
  }
 diff --git a/src/atn/FileUtil_unk.cpp b/src/atn/FileUtil_unk.cpp
-index 338142e..2b1ace1 100644
+index bdc6462..cbf7e0a 100644
 --- a/src/atn/FileUtil_unk.cpp
 +++ b/src/atn/FileUtil_unk.cpp
 @@ -258,7 +258,7 @@ void DebugMessages_unk::fn_800698DC(const char* path) {
@@ -379,10 +379,10 @@ index 7e0c731..daa31c3 100644
      int root = FindJointIndex_unk(GetRes_unk(), hash);
      for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
 diff --git a/src/atn/WordWrap_unk.cpp b/src/atn/WordWrap_unk.cpp
-index c41d282..35deefe 100644
+index 4259c51..8eb5ea2 100644
 --- a/src/atn/WordWrap_unk.cpp
 +++ b/src/atn/WordWrap_unk.cpp
-@@ -250,10 +250,10 @@ void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t*
+@@ -242,15 +242,14 @@ void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t*
          if (end == std::basic_string<wchar_t>::npos) {
              break;
          }
@@ -394,7 +394,14 @@ index c41d282..35deefe 100644
 +    lines->push_back(wrapped.substr(pos));
  }
  
- // inferred: accessors of a small container used by game/Em203GreaterDaemon (class unknown, names
+ } // extern "C"
+ 
+ // inferred: instantiated right after its first use, as in atn/FileUtil_unk (order of the literals in the pool)
+-template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& str,
+-                                                  std::basic_string<wchar_t>::size_type pos,
+-                                                  std::basic_string<wchar_t>::size_type n);
++template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
++                                                                       std::basic_string<wchar_t>::size_type n) const;
 diff --git a/src/chr/CharaEquip_unk.cpp b/src/chr/CharaEquip_unk.cpp
 index 8c85fbc..f5bee77 100644
 --- a/src/chr/CharaEquip_unk.cpp
