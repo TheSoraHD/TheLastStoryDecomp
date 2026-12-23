@@ -817,9 +817,15 @@ static float sRainEndFrom_unk = 4.0f;
 static float sRainEndTo_unk = 0.01f;
 // inferred: height of the sonic wave while it charges (lbl_8087DC90/94) and while it ends (lbl_8087DC98/9C)
 static float sSonicFrom_unk = 90.0f;
+#pragma push
+#pragma explicit_zero_data on // inferred: zero, but in .sdata in the original
 static float sSonicTo_unk = 0.0f;
+#pragma pop
 static float sSonicEndFrom_unk = 90.0f;
+#pragma push
+#pragma explicit_zero_data on // inferred: zero, but in .sdata in the original
 static float sSonicEndTo_unk = 0.0f;
+#pragma pop
 
 #define QS_MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define QS_MIN_unk(a, b) ((a) < (b) ? (a) : (b))
@@ -984,9 +990,6 @@ void EnemyQuarkStand::fn_80348FF4() {
 
 // inferred: sonic wave attack (motions 0x16B-0x16D): rises while charging for SonicSkillID->mC0 frames,
 // then shakes the camera and fires the wave 65 units in front
-// NONMATCHING: 97.78% - el original tiene 32 bytes mas de pila (stores muertos de 0, 90 y 0 a 0x18/0x28/0x98
-// junto al vector de 65) y numera distinto los FPR del lerp; ~6 variantes (inline del ratio, orden del
-// producto, helpers de rotacion)
 void EnemyQuarkStand::fn_803494AC() {
     if (m14B4 == 0) {
         fn_8034C060(1);
@@ -1016,9 +1019,12 @@ void EnemyQuarkStand::fn_803494AC() {
     } else if (m14B4 == 2) {
         float t = QS_MIN_unk(1.0f, QS_MAX_unk(0.0f, (mMotion.mTracks[0].m08 - 45.0f) / 4.0f));
         mPos.y = (sSonicTo_unk - sSonicFrom_unk) * t + sSonicFrom_unk;
+        float now = mMotion.mTracks[0].m08;
         GameTask* field = lbl_8087F430;
-        if (mMotion.mTracks[0].m08 >= 49.0f) {
+        if (now >= 49.0f) {
             m14B4++;
+            // inferred: local that nobody reads (its three stores are in the original)
+            atn::Vector3 unused(0.0f, 0.0f, 90.0f);
             field->mCamera.mShake.mFrame %= 2;
             field->mCamera.mShake.mLength = 10;
             field->mCamera.mShake.mWidth = 7.0f;
@@ -1037,7 +1043,8 @@ void EnemyQuarkStand::fn_803494AC() {
     } else {
         float t = QS_MIN_unk(1.0f, QS_MAX_unk(0.0f, (mMotion.mTracks[0].m08 - 45.0f) / 4.0f));
         mPos.y = (sSonicEndTo_unk - sSonicEndFrom_unk) * t + sSonicEndFrom_unk;
-        if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
+        float frame = mMotion.mTracks[0].m08;
+        if (frame >= mMotion.fn_80097D7C(0)) {
             fn_8034F41C();
             mPos.y = 0.0f;
         }

@@ -972,9 +972,7 @@ static inline float PointDistance_unk(const atn::Vector3& a, const atn::Vector3&
 static inline void AddAhead_unk(atn::Vector3& pos, const atn::Vector3& dir) { pos += dir * 10.0f; }
 static inline void MoveAhead_unk(atn::Vector3& pos, const Actor* actor) { AddAhead_unk(pos, actor->fn_800112E0()); }
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) only the dead test of m18 before the second search is
-// missing: with a `speed` that nobody reads it closes (rule 2:
-// docs/causas5-20261223-parches/Event_ActionActorPosition-ActionActorEyes_vf0C.patch)
+// logica comparada con audit/semev.py 2026-12-23
 // inferred: eyes of an actor; phase 0 sets the point they look at (at the height of the right eye above the
 // reference node, in front of the actor) unless parameter 9 is set, phases 2 and 3 end the eye movement
 int ActionActorEyes::vf0C(Action* arg, int phase) {
@@ -983,6 +981,7 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Actor* actor = manager->FindActor_unk(section->m10);
+        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // inferred: never read (dead test in the original)
         int length = arg->m18;
         // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1

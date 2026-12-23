@@ -370,6 +370,8 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
         return 0;
     }
     fn_8029C564(1);
+    // inferred: local that nobody reads (numbers of the array and the offset, r28/r29)
+    gs::WarpPoint*& point = m1564[far];
     GameScene* table = TableOfH_unk(lbl_8087F430);
     int index = ((GameScene*)table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m1540 = &table->m98[index];
@@ -415,8 +417,6 @@ static inline void Land_unk(Em203GreaterDaemonRed* e) {
     }
 }
 
-// NONMATCHING: 99.96% - r28/r29 of the array and the offset of the hover point chosen by SelectHover_unk inside
-// StartState13_unk (docs/causas4-20261222-qH.md)
 void Em203GreaterDaemonRed::vf10() {
     if (lbl_8087F430->fn_80370A78(0xE6) == 1) {
         lbl_8087F430->fn_80370AE4(0xE6, 2);
@@ -755,7 +755,6 @@ float Em203GreaterDaemonRed::Stripped1_unk() {
 
 // inferred: chooses the next skill: the first high hover point (state 4/5 of m14C4), FlySkill or
 // GroundSkill
-// NONMATCHING: 99.97% - as vf10 (the pair of registers of SelectHover_unk inside StartState13_unk)
 // logica comparada con audit/semev.py 2026-12-23
 void Em203GreaterDaemonRed::fn_80296268() {
     if (m14B0 == 0) {

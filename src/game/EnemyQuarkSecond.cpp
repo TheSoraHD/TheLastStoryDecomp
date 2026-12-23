@@ -1014,9 +1014,15 @@ static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
 // inferred: heights of the jump of state 13 (start and end of the rise and of the fall; .sdata of the unit, names
 // invented)
 static float sRiseFrom_unk = 90.0f;
+#pragma push
+#pragma explicit_zero_data on // inferred: zero, but in .sdata in the original
 static float sRiseTo_unk = 0.0f;
+#pragma pop
 static float sFallFrom_unk = 90.0f;
+#pragma push
+#pragma explicit_zero_data on // inferred: zero, but in .sdata in the original
 static float sFallTo_unk = 0.0f;
+#pragma pop
 
 // inferred: rotation matrix z, y, x (as ZesyaRotZYX_unk of game/Em101LittleZesya.cpp; name invented)
 inline void QuarkRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -1140,14 +1146,38 @@ void EnemyQuarkSecond::fn_8033C490() {
     }
 }
 
+// inferred: rotation matrix z * y * x with the angle on the left, as in game/EnemyQuarkStand.cpp (name invented)
+inline atn::Matrix3x4& QuarkRotZYX3_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    m.SetIdentity();
+    if (r.z != 0.0f) {
+        Mtx t;
+        Mtx a;
+        PSMTXRotRad(a, 'z', r.z);
+        PSMTXConcat(m.m, a, t);
+        __MtxCopy(m.m, t);
+    }
+    if (r.y != 0.0f) {
+        Mtx t;
+        Mtx a;
+        PSMTXRotRad(a, 'y', r.y);
+        PSMTXConcat(m.m, a, t);
+        __MtxCopy(m.m, t);
+    }
+    if (r.x != 0.0f) {
+        Mtx t;
+        Mtx a;
+        PSMTXRotRad(a, 'x', r.x);
+        PSMTXConcat(m.m, a, t);
+        __MtxCopy(m.m, t);
+    }
+    return m;
+}
+
 // inferred: rain attack (state 13): jumps to the centre of the arena, chants the sonic skill while rising, then
 // starts the rain of bullets in front of it and comes down
-// NONMATCHING: 95.9% - the original frame is 0x30 bytes larger (it also stores three dead floats at 0x18, 0x28
-// and 0xB0: temporaries of an inline not identified); 3 variants
 void EnemyQuarkSecond::fn_8033D040() {
     if (m14B4 == 0) {
-        atn::Vector3 target = m1598 + atn::Vector3(0.0f, 0.0f, 1.0f);
-        fn_8033E8D4(this, 1, &target, 90.0f);
+        fn_8033E8D4(this, 1, &(m1598 + atn::Vector3(0.0f, 0.0f, 1.0f)), 90.0f);
         if (mMotion.mTracks[0].m00 == 0x141) {
             m14B4++;
             PlayMotion_unk(0x16B, 0, 1.0f);
@@ -1171,11 +1201,14 @@ void EnemyQuarkSecond::fn_8033D040() {
             }
         }
     } else if (m14B4 == 2) {
-        float t = MIN(1.0f, MAX(0.0f, 0.25f * (mMotion.mTracks[0].m08 - 45.0f)));
+        float t = MIN(1.0f, MAX(0.0f, (mMotion.mTracks[0].m08 - 45.0f) / 4.0f));
         mPos.y = sRiseFrom_unk + (sRiseTo_unk - sRiseFrom_unk) * t;
+        float now = mMotion.mTracks[0].m08;
         GameTask* field = lbl_8087F430;
-        if (mMotion.mTracks[0].m08 >= 49.0f) {
+        if (now >= 49.0f) {
             m14B4++;
+            // inferred: local that nobody reads (its three stores are in the original)
+            atn::Vector3 unused(0.0f, 0.0f, 90.0f);
             GameCamera* input = field->fn_80122550();
             input->mShake.mFrame = input->mShake.mFrame % 2;
             input->mShake.mLength = 10;
@@ -1183,7 +1216,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             input->mShake.mHeight = 8.0f;
             atn::Vector3 ofs(0.0f, 0.0f, 65.0f);
             atn::Matrix3x4 m;
-            QuarkRotZYX_unk(m, mRot);
+            QuarkRotZYX3_unk(m, mRot);
             PSMTXMultVec(m.m, &ofs, &ofs);
             m1644 = 1;
             m1658 = lbl_8087F048->fn_800F8548();
@@ -1193,7 +1226,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             fn_800C31F4("SE_EM211_010", 0, -1, 1.0f);
         }
     } else {
-        float t = MIN(1.0f, MAX(0.0f, 0.25f * (mMotion.mTracks[0].m08 - 45.0f)));
+        float t = MIN(1.0f, MAX(0.0f, (mMotion.mTracks[0].m08 - 45.0f) / 4.0f));
         mPos.y = sFallFrom_unk + (sFallTo_unk - sFallFrom_unk) * t;
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {

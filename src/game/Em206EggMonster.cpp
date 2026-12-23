@@ -125,7 +125,6 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 0x40 more bytes of stack in the original (a partly written local next to the colors)
 // logica revisada 2026-12-23
 Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14D0(0), m14D4(0), m14D8(0), m1524(0), m1584(0), m1588(0), m158C(0), m1590(0),
@@ -147,6 +146,12 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     mul2.g = 1.0f;
     mul2.b = 1.0f;
     mul2.a = 1.0f;
+    // inferred: fourth color of the group, that nobody reads (its four stores are in the original)
+    Color4f_unk unused;
+    unused.r = 0.0f;
+    unused.g = 0.0f;
+    unused.b = 0.0f;
+    unused.a = 1.0f;
     mMotion.fn_80094958("em206_body_l", &add, &mul, &mul2);
     mMotion.fn_80094958("em206_larm_l", &add, &mul, &mul2);
     mMotion.fn_80094958("em206_rarm_l", &add, &mul, &mul2);

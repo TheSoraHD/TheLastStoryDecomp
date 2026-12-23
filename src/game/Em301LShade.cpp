@@ -1537,10 +1537,19 @@ inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned i
         this->mSize++;
     }
 }
+// inferred: as the generic one, with the size in bytes in a local (0x802D6AC4)
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
+    unsigned int bytes;
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
+    mStart -= n;
+    bytes = n * sizeof(EnemyTask*);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
 // inferred: calls the reinforcements: two members of "reinforce_chara" (four the first time) appear at
 // the "reinforce_point" places (names invented)
-// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
-// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em301LShade-fn_802D67F8-cierra.patch
 void Em301LShade::fn_802D67F8(int index) {
     if (index < 0 || 3 <= index) {
         return;
