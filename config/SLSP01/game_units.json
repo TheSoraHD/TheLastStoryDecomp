@@ -2656,6 +2656,7 @@
  },
  {
   "name": "Event/Manager.cpp",
+  "mw_version": "Wii/1.5",
   "classes": [
    "Event::Manager",
    "Event::PostSequence",

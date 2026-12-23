@@ -386,7 +386,7 @@ def load_game_units() -> List[Any]:
     if not path.exists():
         return []
     # "mw_version" in a unit overrides the compiler of the game library for that unit
-    # (Wii/1.5 only in atn/SinusCurve and game/Em206CocoonMp, approved 2026-12-04: recursive inlining of ~Curve, inline budget)
+    # (Wii/1.5 only in atn/SinusCurve, game/Em206CocoonMp, game/MapPartsBase, game/GameCamera_unk and Event/Manager, approved by the user: recursive inlining of ~Curve, inline budget)
     return [
         Object(Matching if u.get("matching") else NonMatching, u["name"],
                **({"mw_version": u["mw_version"]} if "mw_version" in u else {}))
