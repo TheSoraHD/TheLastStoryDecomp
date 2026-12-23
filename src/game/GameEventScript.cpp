@@ -396,7 +396,7 @@ int GameEventScript::vf0C() {
     }
     for (int i = 0; i < 3; i++) {
         if (m48[i].fn_80470580()) {
-            fn_8039BDB4(i, m48[i].fn_80470580(), m48[i].fn_8047059C());
+            fn_8039BDB4(i, (const ScriptFileHeader_unk*)m48[i].fn_80470580(), m48[i].fn_8047059C());
         }
     }
     return 1;
@@ -2394,14 +2394,13 @@ inline int& GameEventScript::EventOffset_unk(const int& key) {
     return v->second;
 }
 
-// NONMATCHING: 96.7% - the load of the count is scheduled after the multiply
 // inferred: adds the events of the script file `index` (ids of the block index * 10000); noinline: vf0C
 // calls it
-__declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const void* data, int size) {
-    int count = ((const ScriptFileHeader_unk*)data)->mCount;
-    m64[index] = (int)data;
+__declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const ScriptFileHeader_unk* header, int size) {
+    int count = header->mCount;
+    m64[index] = (int)header;
     m60 += count;
-    m70[index] = (const ScriptEventEntry_unk*)((const char*)data + sizeof(ScriptFileHeader_unk));
+    m70[index] = (const ScriptEventEntry_unk*)(header + 1);
     for (int i = 0; i < count; i++) {
         EventOffset_unk(index * 10000 + m70[index][i].mId) = m70[index][i].mOffset;
     }
@@ -3906,14 +3905,11 @@ extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/Ga
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
-// NONMATCHING: 99.5% (logica comparada con audit/semev.py 2026-12-23) - the store of mBC is scheduled after the first flag extraction (the scene comes from the
-// weak getter GameTask::fn_8013C504 and the warp points from the weak GameScene::FindPlace_unk, as in the
-// original)
 // inferred: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the
 // character m18/m1C, 3 faces it, 4 scene position, 5 route place m28, 6 faces it, 7 faces the attention
 // point m28); instant with bit 1 of m24, otherwise walking. Every inline is called (budget, R3)
-void GameEventScript::fn_803A26F4(ScriptResult_unk& result, ScriptCmd_unk* cmd) {
-    ScriptPlaceArgs_unk* args = static_cast<ScriptPlaceArgs_unk*>(cmd);
+void GameEventScript::fn_803A26F4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
+    const ScriptPlaceArgs_unk* args = static_cast<const ScriptPlaceArgs_unk*>(cmd);
     CharaTask* chara = GetChara_unk(args->m08, args->m0C);
     int wait = 0;
     if (chara != 0) {
@@ -4050,7 +4046,7 @@ void GameEventScript::fn_803A26F4(ScriptResult_unk& result, ScriptCmd_unk* cmd) 
             chara->SetFlag(0x200);
         }
     }
-    result.mNext = NextCmd_unk(cmd);
+    result.mNext = NextCmd_unk(const_cast<ScriptCmd_unk*>(cmd)); // calls the weak copy 0x8039CCB4
     result.mWait = wait;
 }
 
@@ -6768,7 +6764,29 @@ __declspec(noinline) inline int GameEventScript::CountCharas_unk(atn::SimpleArra
     return count;
 }
 
-// NONMATCHING: 98.6% - registers of the loop and stack slots of the two ends of the ray
+// inferred: FindEvent_unk with the node found as a variable of the caller (its register comes after the ones of the
+// expressions of CountSpheres_unk; name invented)
+static inline int FindEventAt_unk(GameEventScript* self, int id, ScriptEventNode_unk*& found) {
+    found = self->mEvents.End_unk();
+    ScriptEventNode_unk* node = self->mEvents.mRoot;
+    while (node != 0) {
+        if (!(node->mValue.first < id)) {
+            found = node;
+            node = node->mLeft;
+        } else {
+            node = node->mRight;
+        }
+    }
+    if (found == self->mEvents.End_unk() || id < found->mValue.first) {
+        found = self->mEvents.End_unk();
+    }
+    if (found != self->mEvents.End_unk()) {
+        int* base = &self->m64[id / 10000];
+        return *base + found->mValue.second;
+    }
+    return 0;
+}
+
 // inferred: same for the event spheres (the ray is shortened at both ends)
 __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArray<gs::EventSphere>& spheres,
                                              atn::SimpleArray<ScriptNpcFlag_unk>& states, CharaTask* leader,
@@ -6776,13 +6794,11 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
     int count = 0;
     for (unsigned int i = 0; i < spheres.size(); i++) {
         gs::EventSphere& sphere = spheres[i];
-        int group = i;
-        if (sphere.m20 >= 0) {
-            group = sphere.m20;
-        }
+        int group = sphere.m20 >= 0 ? sphere.m20 : i;
         int script = states[group].m00;
         if (script >= 0) {
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(spheres[group].m18[script]);
+            ScriptEventNode_unk* found;
+            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEventAt_unk(this, spheres[group].m18[script], found);
             if (e != 0 && e->m0C == 4 && (e->mB8 & mask) == 0) {
                 atn::Vector3 d = sphere.mPos - pos;
                 float sq = PSVECSquareMag(&d);
@@ -6794,9 +6810,7 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
                     if (leader != 0 && !leader->mFlag31) {
                         margin = 2.0f;
                     }
-                    atn::Vector3 to = sphere.mPos - d * sphere.m14 * 1.2f;
-                    atn::Vector3 from = pos + d * margin;
-                    if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) != 0 &&
+                    if (lbl_8087EE98->fn_8004ECC0(0, &(pos + d * margin), &(sphere.mPos - d * sphere.m14 * 1.2f), 0x80000010, 0, 0) != 0 &&
                         (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(206) == 0)) {
                         continue;
                     }

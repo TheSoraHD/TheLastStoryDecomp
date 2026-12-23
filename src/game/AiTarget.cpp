@@ -609,15 +609,20 @@ static inline int MoveWeight_unk(const gs::MovePoint* p) {
     return (int)p->m14 + n * 5;
 }
 
+// inferred: number of points of the scene (name invented)
+static inline int NumPoints_unk(const GameScene* s) {
+    return s->m74;
+}
+
 int AIManager::fn_80016C10(int group, boost::function<int(gs::MovePoint*)> filter) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     int total = 0;
     atn::SimpleArray<int> weights;
-    weights.Resize_unk(scene->m74, 0);
+    weights.Resize_unk(scene->m74, 0, 0);
     memset(weights.mData, 0, weights.mSize * sizeof(int));
     if (group > 0) {
-        for (int i = 1; i <= scene->m74; i++) {
-            if (scene->m98.mData[i - 1].m2C != 0) {
+        for (int i = 1; i <= NumPoints_unk(scene); i++) {
+            if (scene->m98.mData[(unsigned int)(i - 1)].m2C != 0) {
                 gs::MovePoint& p = scene->m98[i - 1];
                 weights[i - 1] = 0;
                 if (filter.empty()) {
@@ -630,8 +635,8 @@ int AIManager::fn_80016C10(int group, boost::function<int(gs::MovePoint*)> filte
             }
         }
     } else {
-        for (int i = 1; i <= scene->m74; i++) {
-            if (scene->m98.mData[i - 1].m2C != 0) {
+        for (int i = 1; i <= NumPoints_unk(scene); i++) {
+            if (scene->m98.mData[(unsigned int)(i - 1)].m2C != 0) {
                 gs::MovePoint& p = scene->m98[i - 1];
                 if (filter.empty() || filter(&p)) {
                     weights[i - 1] = MoveWeight_unk(&p);
@@ -639,7 +644,7 @@ int AIManager::fn_80016C10(int group, boost::function<int(gs::MovePoint*)> filte
             }
         }
     }
-    for (int i = 1; i <= scene->m74; i++) {
+    for (int i = 1; i <= NumPoints_unk(scene); i++) {
         if (scene->m98[i - 1].m2C != 0) {
             total += weights[i - 1];
         }
