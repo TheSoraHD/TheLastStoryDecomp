@@ -6842,8 +6842,16 @@ int GameEventScript::fn_803AC230() {
 
 extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
 
-// NONMATCHING: 99.88% (logica comparada con audit/semev.py 2026-12-23) - registers of the two loads of the camera modes (m800 in r0 and m7FC in r3 in the
-// original); the line is written even when nothing is hit (as the original)
+// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
+// from right to left: the original loads m800 first)
+static inline int IsCameraStable_unk(int mode, int next, int wait) {
+    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
+        return 0;
+    }
+    return 1;
+}
+
+// the line is written even when nothing is hit (as the original)
 // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
 // the action 36 is held (debug input) or the camera mode is stable (with `wait`, for 15 frames)
 int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait, float range) {
@@ -6863,12 +6871,7 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
         if (lbl_8087F0A8->m0B0 != 0) {
             ok = lbl_8087F0A8->mInput.fn_801240B4(36);
         } else {
-            GameCamera& camera = lbl_8087F430->mCamera;
-            if (camera.m800 != camera.m7FC || (wait != 0 && camera.m808 < 15)) {
-                ok = 0;
-            } else {
-                ok = 1;
-            }
+            ok = IsCameraStable_unk(lbl_8087F430->mCamera.m7FC, lbl_8087F430->mCamera.m800, wait);
         }
         if (ok) {
             result = 1;
