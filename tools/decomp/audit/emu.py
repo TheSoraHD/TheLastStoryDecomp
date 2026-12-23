@@ -18,7 +18,7 @@ Known false positives: a pointer into data without a name, stack arguments longe
 """
 import sys, os, re, struct, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-os.chdir(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')))
+os.chdir(os.environ.get('EMU_ROOT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')))
 import symex
 from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
