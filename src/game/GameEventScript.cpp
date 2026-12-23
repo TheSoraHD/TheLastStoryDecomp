@@ -545,7 +545,7 @@ inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scr
     return 0;
 }
 
-// NONMATCHING: 93.1% (logica comparada con audit/semev.py 2026-12-23) - the loops of HasEventInRange_unk become ctr loops here (the original keeps the
+// NONMATCHING: 93.1% (logica revisada 2026-12-23) - the loops of HasEventInRange_unk become ctr loops here (the original keeps the
 // counter and reloads the size) and registers
 // inferred: picks the script of every point of the scene: characters (npcs, enemies, friends), then event
 // boxes and spheres; with `check` (towns) the points without an event in range are disabled (flag 0x10)
@@ -1609,7 +1609,7 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 // inferred: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
 // look tests are written in place: as inline helpers the function goes over the inline budget (R3).
-// NONMATCHING: 90.4% (logica comparada con audit/semev.py 2026-12-23) - registers and stack slots
+// NONMATCHING: 90.4% (logica revisada 2026-12-23) - registers and stack slots
 void GameEventScript::fn_80399734() {
     m98 = 0;
     m9C = 4;
@@ -1932,7 +1932,7 @@ extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b); // infer
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" int fn_80051CD8(const atn::Sphere* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 
-// NONMATCHING: 34.9% (logica comparada con audit/semev.py 2026-12-23) - as fn_8039B7B0 (extra saved registers shift the whole body)
+// NONMATCHING: 34.9% (logica revisada 2026-12-23) - as fn_8039B7B0 (extra saved registers shift the whole body)
 // inferred: the talk markers of the event boxes near the leader (as fn_8039B7B0)
 void GameEventScript::fn_8039B2BC() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -2294,7 +2294,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     return v->second;
 }
 
-// NONMATCHING: 93.5% (logica comparada con audit/semev.py 2026-12-23) - more saved registers here (zeros and counters) and stack slots
+// NONMATCHING: 93.5% (logica revisada 2026-12-23) - more saved registers here (zeros and counters) and stack slots
 // inferred: the talk markers of the event spheres near the leader (within 170; dimmed beyond 150 and faded
 // from 30 to 150 units)
 void GameEventScript::fn_8039B7B0() {
@@ -2523,7 +2523,7 @@ int GameEventScript::fn_8039CC24(int id) {
 // inferred: handlers of the commands, by index (member function pointers in .rodata)
 extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
 
-// NONMATCHING: 92.5% (logica comparada con audit/semev.py 2026-12-23) - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
+// NONMATCHING: 92.5% (logica revisada 2026-12-23) - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
 // third separate return stops the unrolling of the count loop) and the registers of the recursive call
 // (the original keeps &m94->mCmds and reloads the count)
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
@@ -2765,7 +2765,7 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 94.7% (logica comparada con audit/semev.py 2026-12-23) - registers of the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 94.7% (logica revisada 2026-12-23) - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -5455,7 +5455,7 @@ struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int mKind;           // inferred: 0 attention point, 1 npc, 2 enemy, 3 player
 };
 
-// NONMATCHING: 94.9% (logica comparada con audit/semev.py 2026-12-23) - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
+// NONMATCHING: 94.9% (logica revisada 2026-12-23) - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
 // inside a local inline, as in the original (two levels)
 // inferred: the camera looks at (m14) 0 the attention point m08, 1-3 the npc/enemy/player m08 with the
 // fovy m10 (degrees); m0C bit 0 releases it, bit 1 keeps the blend time
