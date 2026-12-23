@@ -1542,6 +1542,7 @@ void EnemyQuarkStand::fn_8034C714() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             fn_8034F41C();
+            mPos.y = 0.0f;
         }
     }
 }
