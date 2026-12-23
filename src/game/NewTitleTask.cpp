@@ -107,13 +107,11 @@ NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {
     return 0;
 }
 
-// NONMATCHING: 98.69% (logica revisada 2026-12-23) - order of the member stores and float registers of the camera key defaults
 NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     : atn::Task(parent), mMenu(0), mCamera(0, 0), mMap(0), mIndex(index), mBgmStarted(0), mStep(0), mState(0),
       mPrevState(0), mCursorPos(0), m2BC(0), mNoSave(1), mFade(0),
-      mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f), mCameraTarget(-73.4619f, 21.8608f, -115.7171f),
-      m334(-17.5f, -3.0f, -47.0f), mCameraAngle(1.0471976f), mAspectOfs(0.22f), mLoadBg(0), mSaveBg(0), mIdle(0),
-      mIdleOn(0) {
+      mCam(), mLoadBg(0), mSaveBg(0), mIdle(0),
+      mIdleOn(0), mDamage1() {
     mGimmicks.clear();
     mAreaIndex = 0;
     m2E0 = 0;
@@ -121,7 +119,8 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     mFade = atn::FadeColor::Create(parent, 30, 0xFF000000, 0);
     mFade->mDelay = 0;
     mFade->mDuration = 1;
-    mFade->mWait = 999999999;
+    atn::FadeColor* fade = mFade;
+    fade->mWait = 999999999;
     mFade->mColor0 = 0xFF000000;
     mFade->mColor1 = 0xFF000000;
     mFade->mZ = -100.0f;
@@ -142,9 +141,9 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     blur.mEndBlendSpeed = 0.02f;
     rs->m240 = blur;
     mDamage0 = lbl_8087EFA8->m374;
-    mDamage0.mColor = RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f);
-    mDamage0.mEnabled = 1;
     mDamage0.mZoom = -0.55f;
+    mDamage0.mEnabled = 1;
+    mDamage0.mColor = RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f);
     mDamage1 = mDamage0;
     mDamage = &mDamage0;
     if (lbl_8087F0A8->m15C != 0) {
@@ -154,7 +153,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     }
     memset(mHeader, 0, sizeof(mHeader));
     mLoadBg = GameLoadBackground::fn_803B33F8(this);
-    char name[0x110];
+    char name[0x100];
     int size;
     GameSaveLoadBackgroundCommon::fn_803B83A4(name, &size, -1);
     if (fn_803B8AC4(name) != 0) {
@@ -367,13 +366,13 @@ int NewTitleTask::vf0C() {
             mCamera.mFovy = mKey1.mAngle;
             mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
             atn::MindowsFolder* menu = mDebugMenu.Load("NewTitle");
-            menu->fn_80087994("FreeCamera", &mFreeCamera, 0, 0);
-            menu->fn_80087E9C("CameraPos", &mCameraPos.x, -1e16f, 1e16f, 1.0f, 0, 0);
-            menu->fn_80087E9C("CameraTarget", &mCameraTarget.x, -1e16f, 1e16f, 1.0f, 0, 0);
-            menu->fn_80087858("CameraAngle", &mCameraAngle, 0.0f, 1.5707964f, 1.0f, 0, 0);
+            menu->fn_80087994("FreeCamera", &mCam.mFreeCamera, 0, 0);
+            menu->fn_80087E9C("CameraPos", &mCam.mCameraPos.x, -1e16f, 1e16f, 1.0f, 0, 0);
+            menu->fn_80087E9C("CameraTarget", &mCam.mCameraTarget.x, -1e16f, 1e16f, 1.0f, 0, 0);
+            menu->fn_80087858("CameraAngle", &mCam.mCameraAngle, 0.0f, 1.5707964f, 1.0f, 0, 0);
             menu->fn_800874C8("StopTime", &mStopTime, 0, 10000, 1, 0, 0);
             menu->fn_8008771C("Damage Zoom", &mDamage1.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
-            menu->fn_8008771C("AspectOfs", &mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
+            menu->fn_8008771C("AspectOfs", &mCam.mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
             for (unsigned int i = 0; i < mGimmicks.size(); i++) {
                 TitleGimmick_unk& e = mGimmicks.begin()[i];
                 GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(e.mId, e.mIndex);
@@ -1216,11 +1215,11 @@ void NewTitleTask::vf10() {
         mPushOp->mFrame = 0.0f;
         mPushLoop->mFrame = 0.0f;
     }
-    if (mFreeCamera != 0) {
-        mCamera.mFovy = mCameraAngle;
+    if (mCam.mFreeCamera != 0) {
+        mCamera.mFovy = mCam.mCameraAngle;
         mCamera.fn_8004BF64(2.0f, 3.0f);
-        mCameraPos = mCamera.mPos;
-        mCameraTarget = mCamera.mTarget;
+        mCam.mCameraPos = mCamera.mPos;
+        mCam.mCameraTarget = mCamera.mTarget;
     } else {
         TitleCameraKey_unk* key = mKey;
         atn::Vector3 prev = mCamera.mPos;
@@ -1294,8 +1293,8 @@ void NewTitleTask::vf14() {
         mMap->fn_804A0F58(mAreas.begin()[m2E0].mArea, 0.0f, mAreas.begin()[m2E0].mTime);
     }
     int wide = lbl_8087EEE0->mWide;
-    SetPaneValue_unk(&mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : mAspectOfs);
-    SetPaneValue_unk(&mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : mAspectOfs);
+    SetPaneValue_unk(&mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
+    SetPaneValue_unk(&mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
     SetPaneValue_unk(&mLogoNm->mData.m10, "aspectSD", 0.0f);
     float size = 18.0f;
     float space = 3.0f;
@@ -1354,8 +1353,22 @@ void NewTitleTask::vf14() {
     SetPaneValue_unk(&mMenu->mData.m10, "isMultiPlay", multi != 0 ? 1.0f : 0.0f);
 }
 
+namespace std {
+// inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers (0x80536CA8)
+template <>
+struct __vec_grow_sel_unk<TitleGimmick_unk> {
+    static void __alloc_split_unk(vector<TitleGimmick_unk>& v, __vec_split_unk<TitleGimmick_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+} // namespace std
+
+// inferred: adds a gimmick to the list (name invented)
+static inline void AddGimmick_unk(std::vector<TitleGimmick_unk>& list, const TitleGimmick_unk& gimmick) {
+    list.push_back(gimmick);
+}
+
 // inferred: reads the title_param csv (camera keys, map, BGM, layout, damage effect, gimmicks and map areas)
-// NONMATCHING: 99.80% (logica revisada 2026-12-23) - registers of the inlined vector push_back (known std::vector family)
 void NewTitleTask::fn_80536CA8() {
     mGimmicks.clear();
     atn::Csv csv;
@@ -1424,7 +1437,7 @@ void NewTitleTask::fn_80536CA8() {
                 e.mIndex = fn_800DC12C(name + 10);
                 e.mState = fn_800DC12C(csv.fn_8005B9CC());
                 e.mMsg = fn_800DC12C(csv.fn_8005B9CC());
-                mGimmicks.push_back(e);
+                AddGimmick_unk(mGimmicks, e);
             }
         } else if (strcmp(key, "MapArea") == 0) {
             TitleMapArea_unk area;

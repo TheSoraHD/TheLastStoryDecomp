@@ -195,6 +195,15 @@ static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 // NONMATCHING: draft - registers of the second std::string constructor (as in game/Em201ZanGurg.cpp)
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
@@ -225,12 +234,12 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m1570.LoadRequest("/effect/ef_bs029a.efp");
     m157C.LoadRequest("/effect/ef_bs029c.efp");
     m15CC.LoadRequest("/effect/ef_bd005.efp");
-    m15E8.clear();
-    m15F4.clear();
-    m1624.clear();
-    m160C.clear();
-    m1618.clear();
-    m1638.clear();
+    ClearList_unk(m15E8);
+    ClearList_unk(m15F4);
+    ClearList_unk(m1624);
+    ClearList_unk(m160C);
+    ClearList_unk(m1618);
+    ClearList_unk(m1638);
     m1644 = 0;
 }
 

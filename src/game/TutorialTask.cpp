@@ -109,7 +109,7 @@ int TutorialTask::vf0C() {
                 if (page->mEnabled != 0) {
                     page->mLayout->mFlags |= 4;
                     page->mLayout->fn_800D246C(0);
-                    page->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
+                    page->mLayout->SetText_unk("comment", mData->mAC.mStr);
                     if (page->mVideo != 0) {
                         SetTaskText_unk(page->mLayout, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
                         SetTaskText_unk(page->mLayout, "string0009(1)", fn_80116FC0(0, page->mMsg1));
@@ -475,15 +475,20 @@ extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)
-// NONMATCHING: 98.4% - the fields of the lower-case name are kept in saved registers through the sMovies
-// loop (the original reloads them) and the tolower of MSL sign-extends the char twice in the original
-// inferred: std::transform(first, last, out, tolower) of the movie name (MSL tolower)
-inline void LowerCase_unk(const char* last, char* out, const char* first) {
+// inferred: std::transform of MSL and the lower case of a char (the char is converted to int at each use)
+struct ToLower_unk {
+    char operator()(char c) const { return tolower(c); }
+};
+template <class InputIterator, class OutputIterator, class Function>
+static inline OutputIterator Transform_unk(InputIterator first, InputIterator last, OutputIterator out, Function f) {
     for (; first != last; ++first, ++out) {
-        *out = tolower(*first);
+        *out = f(*first);
     }
+    return out;
 }
 
+// NONMATCHING: 99.8% (logica comparada con audit/emupath.py 2026-12-23) - only the registers of `name` and of the entry
+// of sMovies (r23/r24)
 void TutorialTask::fn_805BB654() {
     atn::Csv csv((const char*)mFile.fn_80470580(), mFile.fn_8047059C());
     while (csv.fn_8005BBF8() != 0) {
@@ -512,7 +517,7 @@ void TutorialTask::fn_805BB654() {
                 std::string path = "movie/" + name;
                 if (fn_8006BA30() != 0 && fn_8006BA30() != 1) {
                     std::string base = fn_8006B2D8(name);
-                    LowerCase_unk(&*base.end(), (char*)base.data(), base.data());
+                    Transform_unk((char*)base.data(), (char*)&*base.end(), (char*)base.data(), ToLower_unk());
                     for (unsigned int i = 0; i < 5; i++) {
                         if (base == sMovies[i]) {
                             path = fn_8006AFF8("movie/" + base + "_" + fn_8006BA38() + ".", fn_8006AC08(name));
@@ -663,7 +668,7 @@ int TutorialPopup::vf0C() {
             if (line->mEnabled != 0) {
                 line->mLayout->mFlags |= 4;
                 line->mLayout->fn_800D246C(0);
-                line->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
+                line->mLayout->SetText_unk("comment", mData->mAC.mStr);
                 SetPaneValue_unk(&line->mLayout->mData.m10, "basePoint", 1, ofs);
             }
         }

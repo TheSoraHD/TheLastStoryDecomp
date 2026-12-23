@@ -4941,8 +4941,6 @@ inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     return result;
 }
 
-// NONMATCHING: 99.98% (est 0, raw 9) - only the texts of the label kind (mC58.m11C.m01) near the end: the original has
-// the table in r4, the first text in r3 and the kind in r4 (r3, r0 and r3 here); see docs/causas4-20261222-qX2.md.
 // inferred: bit 3 clear (name invented)
 static inline bool NotFlag8_unk(unsigned int f) { return !((f & 8) == 8); }
 // inferred: configuration through its getter (out of line: fn_800F52F8); name invented
@@ -5434,7 +5432,8 @@ void CharaTask::fn_80149A30() {
                 return;
             }
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-            const wchar_t* text = SelectText_unk((unsigned char)mC58.m11C.m01, MsgText_unk(lbl_8087F1E4, 121), MsgText_unk(lbl_8087F1E4, 123));
+            TextTable_unk& table = *lbl_8087F1E4;
+            const wchar_t* text = SelectText_unk(mC58.m11C.m01, MsgText_unk(&table, 121), MsgText_unk(&table, 123));
             unsigned int color = (mC58.m11C.m01 == 1) ? 0xA0FF4040 : 0xA0FFC040;
 
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
@@ -6588,6 +6587,10 @@ inline bool IsSameSidePair_unk(CharaTask* a, CharaTask* b) {
     }
     return result;
 }
+// inferred: kind of a character (name invented)
+static inline int SideTypeOf_unk(const CharaTask* c) {
+    return c->mType;
+}
 // inferred: same test again, with the types read first (the hit functions 0x80178668 and
 // 0x80178BFC); name invented
 inline bool IsSameSideHit_unk(CharaTask* a, CharaTask* b) {
@@ -6608,7 +6611,7 @@ inline bool IsSameSideHit_unk(CharaTask* a, CharaTask* b) {
     int tb;
     tb = b->mType;
     result = true;
-    ta = a->mType;
+    ta = SideTypeOf_unk(a);
     same = true;
     if (ta != tb && !IsSideType_unk(ta, tb)) {
         same = false;
@@ -10975,14 +10978,24 @@ int CharaTask::fn_801784BC(SkillEffect* bullet, int flag) {
     return result;
 }
 
-// NONMATCHING: ~73% (34/127 lines) - register allocation in the inlined side test (the original keeps
-// the loop end in r0 and the side result in r25); tried other side-test helpers, no local for the
-// attacker, constructing the hit in place or through PushBack_unk.
+// inferred: attacker of a recorded hit, and a flag as a value type of one field (names invented)
+static inline CharaTask* HitAttacker_unk(const CharaHit_unk* hit) {
+    return hit->m10;
+}
+struct HitFlag_unk {
+    bool mOn;
+};
+static inline HitFlag_unk HitFlagOf_unk(int flag) {
+    HitFlag_unk r;
+    r.mOn = flag != 0;
+    return r;
+}
+
 // inferred: adds a hit (or refreshes the one of the same bullet); returns 1 when recorded
 int CharaTask::fn_80178668(HitInfo_unk* hit, HitInfo_unk* parent, int time, CharaTask* attacker, int flag) {
     for (CharaHit_unk* it = m12D0.begin(); it != m12D0.end(); it++) {
         if (it->mHit == hit) {
-            CharaTask* other = it->m10;
+            CharaTask* other = HitAttacker_unk(it);
             if (other == 0 || attacker == 0 || IsSameSideHit_unk(other, attacker)) {
                 it->m04 = (int)parent;
                 it->m08 = time;
@@ -10992,7 +11005,9 @@ int CharaTask::fn_80178668(HitInfo_unk* hit, HitInfo_unk* parent, int time, Char
         }
     }
     if (!m12D0.full()) {
-        m12D0.PushBack_unk(CharaHit_unk(hit, (int)parent, time, fn_80179730(hit, flag), flag != 0, attacker));
+        int flags = fn_80179730(hit, flag);
+        bool on = HitFlagOf_unk(flag).mOn;
+        m12D0.PushBack_unk(CharaHit_unk(hit, (int)parent, time, flags, on, attacker));
         return 1;
     }
     return 0;

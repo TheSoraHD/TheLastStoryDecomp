@@ -219,9 +219,9 @@ struct TeamAI_unk : public TeamNode_unk {
     void fn_805B2560(); // inferred: update (runs the queued orders)
     void fn_805B27A0();
     template <class P>
-    int SelectPoint_unk(int index, P** points, int mode);
+    int SelectPoint_unk(int index, P* const* points, int mode);
     template <class P>
-    void Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int flags, int); // 0x805AF614, 0x805B01C0, 0x805B0D6C
+    void Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned int flags, int); // 0x805AF614, 0x805B01C0, 0x805B0D6C
 
     TeamRing_unk<TeamCmd_unk, 32> m10; // 0x010
     gs::SceneGroup_unk* m218;          // 0x218

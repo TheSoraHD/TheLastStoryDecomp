@@ -962,8 +962,6 @@ inline float HitFrame_unk(int motion) {
     return frame;
 }
 
-// NONMATCHING: 98.2% - this/config in r29/r30 instead of r30/r31 (and other registers); `4 <= m560` keeps the
-// two compares of the original
 // inferred: update of the player characters with a weapon (states 0-4 of m58C: idle, attack, ...)
 // inferred: turns a vector around the vertical axis (name invented)
 static inline void TurnY_unk(atn::Vector3* v, float angle) {
@@ -981,14 +979,18 @@ static inline int HasCritical_unk(const HitResult_unk* results, int n) {
     }
     return critical;
 }
-// inferred: battle manager (name invented)
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
+
+// inferred: flag and option read through inlines (names invented)
+static inline bool IsFlag31_unk(const BattleCharaTask* c) { return c->mFlag31 != 0; }
+static inline int AttackType_unk() {
+    int type = SetConfig::sInstance->mControl.mAttackType;
+    return type;
 }
 
 void BattleCharaTask::fn_800E589C() {
     GameConfig_unk* config = lbl_8087F0A8;
     int grappled = 0;
+    BattleTask* battle;
     if (m55C == 6 && m560 == 28) {
         grappled = 1;
     }
@@ -1036,16 +1038,17 @@ void BattleCharaTask::fn_800E589C() {
                     mMotion.mTracks[0].m0C = speed;
                 }
                 int pressed = fn_800E70EC(1, -1, 0);
-                if (mMotion.mTracks[0].m08 > 13.0f && !mFlag31) {
+                if (mMotion.mTracks[0].m08 > 13.0f && !IsFlag31_unk(this)) {
                     int count = m1424;
                     m1424 = 0;
-                    if (SetConfig::sInstance->mControl.mAttackType == 0 || pressed != 0) {
+                    if (AttackType_unk() == 0 || pressed != 0) {
                         if (fn_800E7214(&target.mChara, 1)) {
                             mFlagC30 = 1;
                             atn::VecAssign_unk(m1444, target.mPos);
                         } else if (pressed) {
                             mFlagC30 = 1;
-                            CharaTask* chara = Battle_unk()->fn_800FFE68(this, &fn_80178018(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
+                            battle = lbl_8087F048;
+                            CharaTask* chara = battle->fn_800FFE68(this, &fn_80178018(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
                                                            0.5f * config->mPlayer.mBtnAtkCorrectTheta);
                             if (chara != 0) {
                                 target.mChara = chara;
@@ -1084,11 +1087,11 @@ void BattleCharaTask::fn_800E589C() {
                 m13B4 = 0.0f;
             }
         }
-        config = lbl_8087F0A8;
+        const float& wait = lbl_8087F0A8->mPlayer.mAttackGuardWait;
         float frame = HitFrame_unk(mMotion.mTracks[0].m00);
-        if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
+        if (mFlagC29 && wait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
             float speed = mMotion.fn_80097D7C(0) - frame;
-            speed = speed / (speed + config->mPlayer.mAttackGuardWait);
+            speed = speed / (speed + wait);
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 speed *= lbl_8087F048->fn_8010CA34();
             }
@@ -1104,7 +1107,7 @@ void BattleCharaTask::fn_800E589C() {
             if (m594 != 0) {
                 fn_80144710();
                 HitResult_unk results[8];
-                int n = lbl_8087F048->fn_800F8C6C(results, 8, this, m638, m590, mFlag31 ? 3.1415927f : 0.0f, 30, m594);
+                int n = lbl_8087F048->fn_800F8C6C(results, 8, this, m638, m590, IsFlag31_unk(this) ? 3.1415927f : 0.0f, 30, m594);
                 if (n > 0) {
                     if (m594 > 0) {
                         m594 -= n;
@@ -1692,9 +1695,48 @@ void BattleCharaTask::fn_800E7BB0() {
     }
 }
 
-// NONMATCHING: 97.4% - stack layout: the original frame is 0x10 bigger (0x14 bytes between the direction and the
-// position of the loop, 8 more above the homing parameters) and keeps the addresses of the loop vectors in
-// r24-r26; the code otherwise matches (state checks with result flags, homing declared outside the loop)
+// inferred: rotation around y by value (name invented)
+static inline atn::Matrix3x4 RotY_unk(float rad) {
+    atn::Matrix3x4 m;
+    PSMTXRotRad(m.m, 'y', rad);
+    return m;
+}
+// inferred: as CanActB_unk, with the flags in a local read after the three results (name invented)
+static inline bool CanBeTarget_unk(CharaTask* c) {
+    bool active;
+    bool free;
+    bool r;
+    unsigned int flags;
+    r = false;
+    free = false;
+    active = false;
+    flags = c->mFlags;
+    if ((flags & 4) != 4 && (flags & 1) != 1) {
+        active = true;
+    }
+    if (active && (c->mStatus.m0C & 0x20) != 0x20) {
+        free = true;
+    }
+    if (free && !IsGrappledB_unk(c)) {
+        r = true;
+    }
+    return r;
+}
+
+// inferred: direction of a shot: the front of `rot` turned by the matrix of the shot (name invented)
+static inline void SetTurned_unk(atn::Vector3& pos, const atn::Vector3& rot, const atn::Matrix3x4& turn) {
+    atn::VecAssign_unk(pos, FrontDir_unk(rot));
+    PSMTXMultVec(turn.m, &pos, &pos);
+}
+// inferred: the two shots of the combined attack: homing on a target, or straight (names invented)
+static inline void FireHoming_unk(BattleTask* battle, CharaTask* chara, HitInfo_unk* hit, const atn::Vector3& pos,
+                                  HomingParam_unk& homing) {
+    battle->fn_800F8574(chara, hit, &chara->fn_801781B0(), &pos, &homing, 0x2006, 0, 0.0f, 1.0f);
+}
+static inline void FireStraight_unk(BattleTask* battle, CharaTask* chara, HitInfo_unk* hit, const atn::Vector3& pos) {
+    battle->fn_800F8574(chara, hit, &chara->fn_801781B0(), &pos, 0, 2, 0, 0.0f, 1.0f);
+}
+
 // inferred: combined attack: the button starts it on this character and, when it is ready (mFlag28 of the
 // partner), fires the bullets of the explosion skill (level from fn_8012F3D8) at up to 7 enemies around
 void BattleCharaTask::fn_800E7F04() {
@@ -1702,6 +1744,7 @@ void BattleCharaTask::fn_800E7F04() {
     fn_80210220(config->mParamIndex);
     if (m1428 != 0 && m1428->mFlag28) {
         if (lbl_8087F0A8->mInput.fn_801231D0(8) && m1430 <= 0 && config->mButtonReset != 0) {
+            int count;
             HitInfo_unk* skill = 0;
             int index = fn_80219558(m50);
             if (config->mExplosion != 0 && mStatus.fn_801346C8(0x3D) && mStatus.fn_8012F3D8() > 0 &&
@@ -1718,47 +1761,41 @@ void BattleCharaTask::fn_800E7F04() {
             if (skill != 0) {
                 BattleTask* mgr = lbl_8087F048;
                 mgr->fn_800FAB80(this, skill, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-                Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
                 lbl_8087F048->fn_80107168(skill->mId, 0, 0, m1428->GetModel_unk(), &lbl_807C7030, &lbl_807C7030,
-                            &color, 1.0f);
+                            &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
                 lbl_8087F048->fn_80107208(skill->mId, &m1428->mPos, 1.0f);
                 HitInfo_unk* sub = skill->m6C > 0 ? fn_80219E6C(skill->m6C) : 0;
                 if (sub != 0) {
                     FixedArray_unk<CharaTask*, 32> targets;
                     HomingParam_unk homing;
                     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
-                        if (CanActB_unk(e) && (e->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(e, 1) &&
+                        if (CanBeTarget_unk(e) && (e->m54C & 0x2000) != 0x2000 && !fn_8016F3D0(e, 1) &&
                             (e->mStatus.m0C & 0x800) == 0x800) {
                             targets.PushBack_unk(e);
                         }
                     }
-                    int count = targets.mSize;
+                    count = targets.mSize;
                     if (targets.mSize < 7) {
                         count = 7;
                     }
                     int id = lbl_8087F048->fn_800F8548();
                     for (int i = 0; i < count; i++) {
-                        atn::Matrix3x4 rot;
-                        PSMTXRotRad(rot.m, 'y', i * (6.2831855f / count));
                         atn::Vector3 pos;
-                        pos = FrontDir_unk(mRot);
-                        PSMTXMultVec(rot.m, &pos, &pos);
+                        SetTurned_unk(pos, mRot, RotY_unk(i * (6.2831855f / count)));
                         pos.y += 0.4f;
-                        if (targets.mSize != 0) {
+                        if (targets.size() != 0) {
                             homing.mAccel = 0.0f;
                             homing.m08 = -1.0f;
                             homing.mMaxSpeed = 10.0f;
                             homing.mTime = 300.0f;
                             homing.mNode = 0;
                             homing.mTurn = 1.2566371f;
-                            homing.mTarget = targets[i % targets.mSize];
+                            homing.mTarget = targets[i % targets.size()];
                             homing.mDelay = 0.0f;
                             homing.mCount = id;
-                            BattleTask* mgr = lbl_8087F048;
-                            mgr->fn_800F8574(this, sub, &fn_801781B0(), &pos, &homing, 0x2006, 0, 0.0f, 1.0f);
+                            FireHoming_unk(lbl_8087F048, this, sub, pos, homing);
                         } else {
-                            BattleTask* mgr = lbl_8087F048;
-                            mgr->fn_800F8574(this, sub, &fn_801781B0(), &pos, 0, 2, 0, 0.0f, 1.0f);
+                            FireStraight_unk(lbl_8087F048, this, sub, pos);
                         }
                     }
                 }

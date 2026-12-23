@@ -180,17 +180,17 @@ extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text) {
         int value;
         wchar_t kind = (*text)[open + 1];
         if (kind == L'L') {
-            value = fn_800DC1DC(std::basic_string<wchar_t>(*text, open + 2, close).c_str());
+            value = fn_800DC1DC(text->substr(open + 2, close).c_str());
             if (lbl_8087F430 != 0) {
                 value = lbl_8087F430->fn_80370A78(value);
             }
         } else if (kind == L'G') {
-            value = fn_800DC1DC(std::basic_string<wchar_t>(*text, open + 2, close).c_str());
+            value = fn_800DC1DC(text->substr(open + 2, close).c_str());
             if (lbl_8087F430 != 0) {
                 value = lbl_8087F430->fn_80370174(value);
             }
         } else {
-            value = fn_800DC1DC(std::basic_string<wchar_t>(*text, open + 1, close).c_str());
+            value = fn_800DC1DC(text->substr(open + 1, close).c_str());
         }
         // inferred: L"\0" (two wide zeros): the original wide pool has 4 bytes of zeros before L"\xFF1F..."
         std::basic_string<wchar_t> repl(L"\0");
@@ -578,13 +578,13 @@ void GameMessageWindow::fn_803B5974() {
     std::basic_string<wchar_t> line2;
     std::basic_string<wchar_t> line3;
     unsigned long end1 = text.find(L'\n');
-    line1 = std::basic_string<wchar_t>(text, 0, end1);
+    line1 = text.substr(0, end1);
     if (end1 != std::basic_string<wchar_t>::npos) {
         unsigned long end2 = text.find(L'\n', end1 + 1);
-        line2 = std::basic_string<wchar_t>(text, end1 + 1, end2 - (end1 + 1));
+        line2 = text.substr(end1 + 1, end2 - (end1 + 1));
         if (end2 != std::basic_string<wchar_t>::npos) {
             unsigned long end3 = text.find(L'\n', end2 + 1);
-            line3 = std::basic_string<wchar_t>(text, end2 + 1, end3 - (end2 + 1));
+            line3 = text.substr(end2 + 1, end3 - (end2 + 1));
         }
     }
     CharaIdEntry_unk* talker = fn_8020924C(mMessage->mTalker);
@@ -888,13 +888,13 @@ void GameTextMessageWindow::fn_803B710C() {
     std::basic_string<wchar_t> line2;
     std::basic_string<wchar_t> line3;
     unsigned long end1 = text.find(L'\n');
-    line1 = std::basic_string<wchar_t>(text, 0, end1);
+    line1 = text.substr(0, end1);
     if (end1 != std::basic_string<wchar_t>::npos) {
         unsigned long end2 = text.find(L'\n', end1 + 1);
-        line2 = std::basic_string<wchar_t>(text, end1 + 1, end2 - (end1 + 1));
+        line2 = text.substr(end1 + 1, end2 - (end1 + 1));
         if (end2 != std::basic_string<wchar_t>::npos) {
             unsigned long end3 = text.find(L'\n', end2 + 1);
-            line3 = std::basic_string<wchar_t>(text, end2 + 1, end3 - (end2 + 1));
+            line3 = text.substr(end2 + 1, end3 - (end2 + 1));
         }
     }
     CharaIdEntry_unk* talker = fn_8020924C(mMessage->mTalker);

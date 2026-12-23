@@ -56,7 +56,18 @@ D2AMpMenu* D2AMpMenu::fn_804AE820(atn::Task* parent) {
     return sInstance;
 }
 
-// NONMATCHING: 99.5% - the loop counters get r26 and the offsets r27/r28 (r28 and r26/r27 in the original)
+// inferred: makes the marks of the rank (once)
+static inline void CreateMark_unk(atn::Task* parent) {
+    if (D2AMpMenuRankMark::sInstance == 0) {
+        D2AMpMenuRankMark::sInstance = new ((MemoryTag)1, "", "", 0) D2AMpMenuRankMark(parent);
+    }
+}
+// inferred: empties the rows of a list
+static inline void ClearList_unk(D2AMpMenu::RANKING_DATA_LIST* list) {
+    for (int j = 0; j < list->GetCount(); j++) {
+        list->Get(j)->Clear();
+    }
+}
 D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent), mBC(0), mC4(0), mC8(0), mCC(-1), mD0(0), mD4(0), mD8(0), mDC(0), mE4(0), mE8(-1),
       m154(3) {
@@ -74,9 +85,9 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     Add_unk(m50);
     m54 = fn_801F3FF8(this, "/data/d2anime/online_match_select_logo.d2a", 0);
     Add_unk(m54);
-    for (i = 0; i < sizeof(m58) / sizeof(m58[0]); i++) {
-        m58[i] = fn_801F3FF8(this, "/data/d2anime/online_friend_on.d2a", 0);
-        Add_unk(m58[i]);
+    for (int k = 0; k < sizeof(m58) / sizeof(m58[0]); k++) {
+        m58[k] = fn_801F3FF8(this, "/data/d2anime/online_friend_on.d2a", 0);
+        Add_unk(m58[k]);
     }
     m64 = fn_801F3FF8(this, "/data/d2anime/online_profile.d2a", 0);
     Add_unk(m64);
@@ -102,22 +113,17 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     Add_unk(m88);
     mB4 = fn_801F3FF8(this, "/data/d2anime/scroll_bar.d2a", 0);
     Add_unk(mB4);
-    for (i = 0; i < 10; i++) {
-        m8C[i] = fn_801F3FF8(this, "/data/d2anime/online_ranking_list.d2a", 0);
-        Add_unk(m8C[i]);
+    for (int k = 0; k < 10; k++) {
+        m8C[k] = fn_801F3FF8(this, "/data/d2anime/online_ranking_list.d2a", 0);
+        Add_unk(m8C[k]);
     }
     SetAll_unk(1);
     SetSpeedAll_unk(0.0f);
     MenuCommonTask::fn_804A29C4(this);
-    if (D2AMpMenuRankMark::sInstance == 0) {
-        D2AMpMenuRankMark::sInstance = new ((MemoryTag)1, "", "", 0) D2AMpMenuRankMark(this);
-    }
+    CreateMark_unk(this);
     D2AMpMenuFriendRoom::fn_804B9D44(this);
-    for (i = 0; i < 3; i++) {
-        RANKING_DATA_LIST* list = mLists[i];
-        for (int j = 0; j < list->GetCount(); j++) {
-            list->Get(j)->Clear();
-        }
+    for (int n = 0; n < 3; n++) {
+        ClearList_unk(mLists[n]);
     }
     for (i = 0; i < 2; i++) {
         mEC[i] = -1;
@@ -176,8 +182,52 @@ int D2AMpMenu::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.6% (logica comparada con audit/emupath.py 2026-12-23) - copy of the ranking rows (RefreshRanking_unk): the original keeps the row base and the
-// offset in two registers (one more saved register)
+static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return LayoutOfData_unk(&task->mData);
+}
+// inferred: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
+// it is a common subexpression and not a parameter of the inline function
+static inline void PlayFrom_unk(MpD2A_unk* task, int repeat, float speed) {
+    task->fn_800D246C(0);
+    task->mSpeed = speed;
+    task->mRepeat = repeat;
+}
+static inline void Play2_unk(MpD2A_unk* const& task, int repeat, float speed) {
+    if (task != 0) {
+        PlayFrom_unk(task, repeat, speed);
+    }
+}
+// inferred: as D2AMpMenuRankMark::fn_804B4678
+static inline void PlayMark_unk(D2AMpMenuRankMark* marks, int index, float speed, int repeat) {
+    for (int i = 0; i < 3; i++) {
+        if (index == -1 || i == index) {
+            Play2_unk(marks->mMarks[i], repeat, speed);
+        }
+    }
+}
+// inferred: name of the player in the network
+static inline const wchar_t* FriendName_unk(atn::net::Manager* manager) {
+    return manager->mFriendList.mName;
+}
+static inline void FitTask_unk(MpD2A_unk* from, MpD2A_unk* to, const char* str, const char* pos) {
+    float w = TextWidth_unk(fn_800A4450(from->mData.m10.fn_801FEC74(str), 0, 0), 21.0f);
+    SetPaneValue_unk(&to->mData.m10, pos, 2, (7.0f + w) / 100.0f);
+}
+static inline void FitCursor2_unk(MpD2A_unk* const& task, const char* str, const char* pos) {
+    FitTask_unk(task, task, str, pos);
+}
+// inferred: name, points and rank of the player in the network
+static inline void ShowPoints_unk(MpD2A_unk* const& task, const atn::net::Manager* data, wchar_t* text) {
+    int exp = data->mFriendList.mSave.mExp;
+    SetPaneText_unk(LayoutOf_unk(task), "string0027(2)(1)", data->mFriendList.mName);
+    fn_800DD3FC(text, L"%d", exp);
+    SetPaneText_unk(LayoutOf_unk(task), "string0008(1)(1)", text);
+    SetPaneText_unk(LayoutOf_unk(task), "string0007(1)(1)", lbl_8087F610->fn_804FA88C(exp));
+}
+
 // inferred: changes the state of the menu: saves the cursor of the old state and opens the windows of the new one
 void D2AMpMenu::fn_804AF520(int state) {
     if (mD0 == 0) {
@@ -216,13 +266,13 @@ void D2AMpMenu::fn_804AF520(int state) {
             D2ACommonDialog::sInstance->fn_804ACD10();
             D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F86C->Get_unk(0xE6), 0);
         } else {
-            FitCursor_unk(m48, "cmd01", "cursorPos1(1)");
-            FitCursor_unk(m48, "cmd01(1)", "cursorPos1(1)(1)");
-            FitCursor_unk(m48, "string0006(1)(1)", "pos0003(1)(1)");
-            FitCursor_unk(m48, "string0003(1)", "pos0006(1)");
-            FitCursor_unk(m48, "string0004", "cursorPos3");
-            Play_unk(m48, 0, 1.0f);
-            Play_unk(m4C, 0, 1.0f);
+            FitCursor2_unk(m48, "cmd01", "cursorPos1(1)");
+            FitCursor2_unk(m48, "cmd01(1)", "cursorPos1(1)(1)");
+            FitCursor2_unk(m48, "string0006(1)(1)", "pos0003(1)(1)");
+            FitCursor2_unk(m48, "string0003(1)", "pos0006(1)");
+            FitCursor2_unk(m48, "string0004", "cursorPos3");
+            Play2_unk(m48, 0, 1.0f);
+            Play2_unk(m4C, 0, 1.0f);
             if (mC0 == 3) {
                 mE4 = cursor;
             }
@@ -256,7 +306,7 @@ void D2AMpMenu::fn_804AF520(int state) {
                 if (lbl_8087F860 == 0) {
                     SoftKeyboard::fn_80502974(this);
                 }
-                lbl_8087F860->SetText_unk(lbl_8087F628->mFriendList.mName);
+                lbl_8087F860->SetText_unk(FriendName_unk(lbl_8087F628));
                 lbl_8087F860->fn_805053F8();
             }
         } else {
@@ -269,17 +319,17 @@ void D2AMpMenu::fn_804AF520(int state) {
     }
     case 6:
         D2AMpMenuFriend::fn_804B6988(this);
-        Play_unk(m70, 0, 1.0f);
+        Play2_unk(m70, 0, 1.0f);
         break;
     case 7: {
         int ok = 0;
         if (lbl_8087F628 != 0 && SCCheckPCMessageRestriction() == 0) {
-            ok = 1;
+            ok++;
         }
         mDC = ok;
-        Play_unk(mB8, 1, 1.0f);
-        SetPaneText_unk(&mB8->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFA));
-        SetPaneText_unk(&mB8->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFA));
+        Play2_unk(mB8, 1, 1.0f);
+        SetPaneText_unk(LayoutOf_unk(mB8), "cmd01", lbl_8087F86C->Get_unk(0xFA));
+        SetPaneText_unk(LayoutOf_unk(mB8), "string0003(1)", lbl_8087F86C->Get_unk(0xFA));
         lbl_8087F610->mStateVar.fn_804FB220(8);
         break;
     }
@@ -299,13 +349,13 @@ void D2AMpMenu::fn_804AF520(int state) {
             D2ACommonDialog::sInstance->fn_804ACD10();
             D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F86C->Get_unk(0xE9), 0);
         } else {
-            Play_unk(m50, 0, 1.0f);
-            Play_unk(m54, 0, 1.0f);
+            Play2_unk(m50, 0, 1.0f);
+            Play2_unk(m54, 0, 1.0f);
             for (int i = 0; i < sizeof(m58) / sizeof(m58[0]); i++) {
-                Play_unk(m58[i], 1, 1.0f);
+                Play2_unk(m58[i], 1, 1.0f);
             }
-            Play_unk(m64, 0, 1.0f);
-            D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
+            Play2_unk(m64, 0, 1.0f);
+            PlayMark_unk(D2AMpMenuRankMark::sInstance, 0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
             if (mD4 = lbl_8087F628->mFriendList.fn_8050F5A8(0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
@@ -321,12 +371,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             }
         }
         wchar_t text[64] = {0};
-        atn::net::Manager* data = lbl_8087F628;
-        int exp = data->mFriendList.mSave.mExp;
-        SetPaneText_unk(&m64->mData.m10, "string0027(2)(1)", data->mFriendList.mName);
-        fn_800DD3FC(text, L"%d", exp);
-        SetPaneText_unk(&m64->mData.m10, "string0008(1)(1)", text);
-        SetPaneText_unk(&m64->mData.m10, "string0007(1)(1)", lbl_8087F610->fn_804FA88C(exp));
+        ShowPoints_unk(m64, lbl_8087F628, text);
         D2AMpMenuRankMark::sInstance->fn_804B47E0(-1, 0);
         if (D2AMpMenuLobby::sInstance != 0) {
             fn_800D2338(D2AMpMenuLobby::sInstance);
@@ -337,20 +382,20 @@ void D2AMpMenu::fn_804AF520(int state) {
         break;
     }
     case 10:
-        FitCursor_unk(m68, "cmd01", "cursorPos1(1)");
-        FitCursor_unk(m68, "string0006(1)", "pos0003(1)");
-        FitCursor_unk(m68, "string0004", "cursorPos3");
-        Play_unk(m68, 0, 1.0f);
-        Play_unk(m6C, 0, 1.0f);
+        FitCursor2_unk(m68, "cmd01", "cursorPos1(1)");
+        FitCursor2_unk(m68, "string0006(1)", "pos0003(1)");
+        FitCursor2_unk(m68, "string0004", "cursorPos3");
+        Play2_unk(m68, 0, 1.0f);
+        Play2_unk(m6C, 0, 1.0f);
         for (int i = 0; i < sizeof(m58) / sizeof(m58[0]); i++) {
-            Play_unk(m58[i], 1, 1.0f);
+            Play2_unk(m58[i], 1, 1.0f);
         }
         break;
     case 12:
-        Play_unk(mB8, 1, 1.0f);
-        SetPaneText_unk(&mB8->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFB));
-        SetPaneText_unk(&mB8->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFB));
-        Play_unk(m74, 0, 1.0f);
+        Play2_unk(mB8, 1, 1.0f);
+        SetPaneText_unk(LayoutOf_unk(mB8), "cmd01", lbl_8087F86C->Get_unk(0xFB));
+        SetPaneText_unk(LayoutOf_unk(mB8), "string0003(1)", lbl_8087F86C->Get_unk(0xFB));
+        Play2_unk(m74, 0, 1.0f);
         fn_804B4150(mC4);
         lbl_8087F610->fn_804DB474();
         m150 = 0;
@@ -369,27 +414,27 @@ void D2AMpMenu::fn_804AF520(int state) {
         break;
     case 17:
         mDC = 0;
-        Play_unk(m7C, 1, 1.0f);
-        Play_unk(m80, 0, 1.0f);
-        Play_unk(m84, 0, 1.0f);
-        Play_unk(mB4, 0, 1.0f);
+        Play2_unk(m7C, 1, 1.0f);
+        Play2_unk(m80, 0, 1.0f);
+        Play2_unk(m84, 0, 1.0f);
+        Play2_unk(mB4, 0, 1.0f);
         m88->mFrame = 0.0f;
-        SetPaneText_unk(&m88->mData.m10, "conf_before", fn_80116FC0(0, 0x89547B));
+        SetPaneText_unk(LayoutOf_unk(m88), "conf_before", fn_80116FC0(0, 0x89547B));
         fn_804B3EFC(-1, 0, 10);
         if (mC0 != 18) {
             m78->mFrame = 0.0f;
-            Play_unk(m78, 0, 1.0f);
+            Play2_unk(m78, 0, 1.0f);
         }
         break;
     case 18:
-        Play_unk(m70, 0, 1.0f);
+        Play2_unk(m70, 0, 1.0f);
         for (int i = 0; i < 10; i++) {
-            Play_unk(m8C[i], 0, 1.0f);
+            Play2_unk(m8C[i], 0, 1.0f);
         }
         RefreshRanking_unk();
         break;
     case 15:
-        Play_unk(mB8, 1, 1.0f);
+        Play2_unk(mB8, 1, 1.0f);
         SetPaneText_unk(&mB8->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFC));
         SetPaneText_unk(&mB8->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFC));
         break;
@@ -428,8 +473,8 @@ void D2AMpMenu::vf1C() {}
 void D2AMpMenu::vf20() {}
 
 // inferred: closes the windows of the previous state
-// NONMATCHING: 99.95% (logica comparada con audit/emupath.py 2026-12-23) - case 5: the name gets r31 (r29 in the original, as if `this` were still live)
 void D2AMpMenu::fn_804B0A78() {
+    const wchar_t* name;
     switch (mC0) {
     case 3:
     case 8:
@@ -465,7 +510,8 @@ void D2AMpMenu::fn_804B0A78() {
     case 5:
         if (lbl_8087F860 != 0) {
             if (lbl_8087F860->m25B8 != 0) {
-                lbl_8087F628->mFriendList.SetOwnName_unk(lbl_8087F860->mKeyboard.mText.m);
+                name = lbl_8087F860->mKeyboard.mText.m;
+                lbl_8087F628->mFriendList.SetOwnName_unk(name);
 
             }
             fn_800D2338(lbl_8087F860);
@@ -775,6 +821,9 @@ void D2AMpMenu::fn_804B1C88() {
     }
 }
 
+static inline atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* Rows_unk() {
+    return &lbl_8087F5A4->mRows;
+}
 // inferred: copies the received ranking into the current list and shows it (the unused locals are in the
 // original: they give its stack frame)
 inline void D2AMpMenu::RefreshRanking_unk() {
@@ -785,28 +834,42 @@ inline void D2AMpMenu::RefreshRanking_unk() {
         for (int i = 0; i < list->GetCount(); i++) {
             list->Get(i)->Clear();
         }
-        list = mLists[mC8];
-        atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* rows = &lbl_8087F5A4->mRows;
-        for (int i = 0; i < list->GetCount(); i++) {
+        atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* rows = Rows_unk();
+        RANKING_DATA_LIST* current = mLists[mC8];
+        for (int i = 0; i < current->GetCount(); i++) {
             if (i < rows->size()) {
-                list->Get(i)->m00 = (*rows)[i].mOrder;
-                list->Get(i)->m04 = (*rows)[i].mScore;
-                fn_800DD3FC(list->Get(i)->mName, (const wchar_t*)(*rows)[i].mUserData);
-                list->Get(i)->m48 = 1;
-                list->Get(i)->m4C = (*rows)[i].mPid;
+                const atn::net::NetRankData_unk& row = (*rows)[(unsigned int)i];
+                current->Get(i)->m00 = row.mOrder;
+                current->Get(i)->m04 = row.mScore;
+                fn_800DD3FC(current->Get(i)->mName, (const wchar_t*)row.mUserData);
+                current->Get(i)->m48 = 1;
+                current->Get(i)->m4C = row.mPid;
             } else {
-                list->Get(i)->m48 = 0;
+                current->Get(i)->m48 = 0;
             }
         }
-        list->m04 = rows->size();
+        current->m04 = rows->size();
         mLists[mC8]->m00 = 0;
     }
     fn_804B3EFC(mC8, mLists[mC8]->m00, 10);
     mDC = 1;
 }
 
-// NONMATCHING: 98.6% (logica comparada con audit/emupath.py 2026-12-23) - in the copy of the rows (RefreshRanking_unk) the original keeps the row base and the
-// offset in two registers (one more saved register: r22-r31)
+// inferred: Decide_unk of MP/D2AMpMenu_unk.h with the pad read through Pad_unk (register of the pad)
+static inline int DecidePad_unk(int* cursor, int count) {
+    void* pad = Pad_unk();
+    int decide = 0;
+    fn_804A436C(cursor, count, count, 1, 3);
+    if (fn_800A555C(pad, 0, 4) != 0) {
+        fn_80117228(1);
+        decide = 1;
+    } else if (fn_800A555C(pad, 0, 5) != 0) {
+        fn_80117228(2);
+        decide = 2;
+    }
+    return decide;
+}
+
 // inferred: input of the ranking (state 18)
 void D2AMpMenu::fn_804B1E48() {
     char name[64] = "";
@@ -817,7 +880,7 @@ void D2AMpMenu::fn_804B1E48() {
         rect = GetPaneRect_unk(m80, name);
         (m8C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
-    int decide = Decide_unk(&mE4, 1);
+    int decide = DecidePad_unk(&mE4, 1);
     if (decide == 1) {
         fn_804AF520(9);
     } else if (decide == 2) {
@@ -857,7 +920,9 @@ void D2AMpMenu::fn_804B1E48() {
         changed = 1;
     } else if (fn_800A555C(pad, 0, 0x18) != 0 || fn_800A555C(pad, 0, 3) != 0) {
         mEC[1] = 0;
-        if (++mC8 > 2) {
+        int next = mC8 + 1;
+        mC8 = next;
+        if (next > 2) {
             mC8 = 0;
         }
         changed = 1;
@@ -899,7 +964,8 @@ void D2AMpMenu::fn_804B1E48() {
     rect = GetPaneRect_unk(m80, "sb_null_0003(1)");
     rect.h = 1.0f;
     mB4->fn_801F4728("basePos", &rect);
-    SetPaneFloat_unk(&mB4->mData.m10, "s_hightMax", 170.0f);
+    atn::D2A_Layout_unk* layout = &mB4->mData.m10;
+    layout->fn_801FECE0(fn_800DC6B4("s_hightMax"), 170.0f);
 }
 
 // inferred: input of the room type (state 10)
@@ -1266,12 +1332,6 @@ __declspec(noinline) void D2AMpMenu::fn_804B3C78(int before, int after, int back
 }
 
 // inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 
 // inferred: fills the rows of the ranking with `count` entries of the list `list` from `first`
 void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {

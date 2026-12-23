@@ -70,40 +70,66 @@ ModelInstance::~ModelInstance() {
     Release_unk(mData);
 }
 
-// inferred: shadow test of the model flags (inline, name invented)
-inline int HasShadow_unk(ModelBase* model) {
-    unsigned int flags = model->mFlags;
-    int shadow = false;
-    int cast = true;
+// inferred: flag tests of the model flags and the scene of a model (the current one by default) as inline
+// expressions, as in atn/Model fn_8008CD60 (names invented)
+static inline int TestFlags_unk(unsigned int flags, unsigned int flag) {
+    return (flags & flag) == flag;
+}
+
+static inline int IsMirrored_unk(unsigned int flags) {
+    return TestFlags_unk(flags, 0x400) || TestFlags_unk(flags, 0x800);
+}
+
+static inline Scene* CurrentScene_unk() {
+    return RenderManager::instance_->mScene;
+}
+
+static inline Scene* SceneOr_unk(Scene* scene) {
+    return scene == 0 ? CurrentScene_unk() : scene;
+}
+
+static inline int SceneReflects_unk(ModelBase* model) {
+    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (model->mFlags & 0x1000) == 0x1000;
+}
+
+static inline int SceneReflects_unk(ModelBase* model, unsigned int flags) {
+    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (flags & 0x1000) == 0x1000;
+}
+
+// inferred: the instance is also drawn in the reflection pass (flags 0x400 or 0x800, and the scene reflects the
+// characters or flag 0x1000); name invented
+static inline int HasShadow_unk(ModelBase* model) {
+    return IsMirrored_unk(model->mFlags) && SceneReflects_unk(model);
+}
+
+static inline int CastsShadow_unk(unsigned int flags) {
+    int cast = 1;
     if ((flags & 0x400) != 0x400 && (flags & 0x800) != 0x800) {
-        cast = false;
+        cast = 0;
     }
-    if (cast) {
-        atn::Scene* lens = model->m1DC;
-        int enabled = true;
-        if (lens == 0) {
-            lens = atn::RenderManager::instance_->mScene;
-        }
-        if (lens->mReflectChara == 0 && (flags & 0x1000) != 0x1000) {
-            enabled = false;
-        }
-        if (enabled) {
-            shadow = true;
+    return cast;
+}
+
+// inferred: the same test with flags already read by the caller
+static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
+    int shadow = 0;
+    if (CastsShadow_unk(flags)) {
+        if (SceneReflects_unk(model, flags)) {
+            shadow = 1;
         }
     }
     return shadow;
 }
 
-// NONMATCHING: 99.11% - register choices of the bools of the inlined shadow tests (shadow/cast r3/r4 in the
-// original); DataOf_unk/DrawOrderOf_unk (Val_unk probe) fixed the reloads of the flags (97.53 -> 99.11)
-// inferred: data of an instance; draw order of a model (names invented; read through an inline, found with the
-// Val_unk probe)
+// inferred: data of an instance (names invented; read through an inline, found with the Val_unk probe; the second
+// one keeps it in a local: registers of the second shadow test)
 static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
 }
 
-static inline float DrawOrderOf_unk(const ModelBase& model) {
-    return model.m98;
+static inline MapModelCache_unk* DataPtr_unk(const ModelInstance* inst) {
+    MapModelCache_unk* data = inst->mData;
+    return data;
 }
 
 void ModelInstance::fn_8009E6EC(int arg) {
@@ -140,10 +166,12 @@ void ModelInstance::fn_8009E6EC(int arg) {
     if ((mData->mModel.mFlags & 4) == 4 && mVisible) {
         atn::RenderManager::instance_->AddRender(this, 3, mData->mModel.m98);
     }
-    if (HasShadow_unk(&mData->mModel)) {
-        if ((mData->mModel.mFlags & 0x400) == 0x400) {
+    MapModelCache_unk* data = DataPtr_unk(this);
+    unsigned int shadowFlags = data->mModel.mFlags;
+    if (HasShadow_unk(&data->mModel, shadowFlags)) {
+        if ((shadowFlags & 0x400) == 0x400) {
             if (mShadowVisible) {
-                atn::Scene* lens = mData->mModel.m1DC;
+                atn::Scene* lens = data->mModel.m1DC;
                 if (lens == 0) {
                     lens = atn::RenderManager::instance_->mScene;
                 }
@@ -154,7 +182,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
                 }
             }
         } else if (mVisible) {
-            atn::RenderManager::instance_->AddRender(this, 4, DrawOrderOf_unk(mData->mModel));
+            atn::RenderManager::instance_->AddRender(this, 4, data->mModel.m98);
         }
     }
     if (mVisible) {

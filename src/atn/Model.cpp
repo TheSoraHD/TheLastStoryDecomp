@@ -791,8 +791,10 @@ void ModelBase::fn_8008C950() {
 // inferred: the occlusion data of the model needs no test (flag 2, no occlusion data, or ready), as in
 // fn_8008CD60; name invented
 static inline bool IsReady_unk(ModelBase* model) {
-    bool noOcclusion = true;
-    bool ready = true;
+    bool noOcclusion;
+    bool ready;
+    ready = true;
+    noOcclusion = true;
     if ((model->mFlags & 2) != 2 && model->mLods[0].mHandle.fn_80476194() == 0) {
         noOcclusion = false;
     }
@@ -807,25 +809,32 @@ static inline bool HasFlag_unk(ModelBase* model, unsigned int flag) {
     return (model->mFlags & flag) == flag;
 }
 
+// inferred: flag tests of mFlags and the scene of the model (the current one by default) as inline expressions
+// (names invented)
+static inline int TestFlags_unk(unsigned int flags, unsigned int flag) {
+    return (flags & flag) == flag;
+}
+
+static inline int IsMirrored_unk(unsigned int flags) {
+    return TestFlags_unk(flags, 0x400) || TestFlags_unk(flags, 0x800);
+}
+
+static inline Scene* CurrentScene_unk() {
+    return RenderManager::instance_->mScene;
+}
+
+static inline Scene* SceneOr_unk(Scene* scene) {
+    return scene == 0 ? CurrentScene_unk() : scene;
+}
+
+static inline int SceneReflects_unk(ModelBase* model) {
+    return SceneOr_unk(model->m1DC)->mReflectChara != 0 || (model->mFlags & 0x1000) == 0x1000;
+}
+
 // inferred: the model is drawn in the reflection pass (flags 0x400 or 0x800, and the scene reflects the
 // characters or flag 0x1000), as in fn_8008CD60; name invented
-static inline bool IsReflected_unk(ModelBase* model) {
-    bool reflect = false;
-    bool mirror = (model->mFlags & 0x400) == 0x400 || (model->mFlags & 0x800) == 0x800;
-    if (mirror) {
-        Scene* scene = model->m1DC;
-        bool chara = true;
-        if (scene == 0) {
-            scene = RenderManager::instance_->mScene;
-        }
-        if (scene->mReflectChara == 0 && (model->mFlags & 0x1000) != 0x1000) {
-            chara = false;
-        }
-        if (chara) {
-            reflect = true;
-        }
-    }
-    return reflect;
+static inline int IsReflected_unk(ModelBase* model) {
+    return IsMirrored_unk(model->mFlags) && SceneReflects_unk(model);
 }
 
 // inferred: queues the model in the render passes of its flags (only the occlusion pass while its occlusion
@@ -846,8 +855,8 @@ static inline Vector3 TransOf_unk(const Mtx m) {
     return Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 99.85% (logica comparada con audit/emupath.py 2026-12-23) - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
-// occlusion and reflection conditions are the inline bools IsReady_unk and IsReflected_unk, shared with fn_8008D78C
+// inferred: the occlusion and reflection conditions are the inlines IsReady_unk and IsReflected_unk, shared with
+// fn_8008D78C; the reflection test is written as expressions (registers of its temporaries)
 void Model::fn_8008CD60() {
     if (mLods[0].mHandle.fn_804761B0()) {
         RenderManager::instance_->AddRender(this, 0, m98);
@@ -1976,12 +1985,12 @@ static inline unsigned long FindDot_unk(const std::string& name) {
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
     ModelLod_unk* main = &mLods[0];
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
-    lodName = std::string(lodName, 0, FindDot_unk(lodName));
+    lodName = lodName.substr(0, FindDot_unk(lodName));
     if (lod != main) {
         lod->m10.Resize_unk(((Res_unk*)lod->m08)->m44, 6, 0);
     }
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
-    mainName = std::string(mainName, 0, FindDot_unk(mainName));
+    mainName = mainName.substr(0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
     int root = FindJointIndex_unk(GetRes_unk(), hash);
     for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {

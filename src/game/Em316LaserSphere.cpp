@@ -513,8 +513,8 @@ inline CharaTask* SharedTarget_unk(Em316LaserSphere* sphere) {
 
 // inferred: the character is active, free and not grappled (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
 inline bool SphereCanAct_unk(CharaTask* c) {
-    bool active;
     bool free;
+    bool active;
     bool r;
     r = false;
     active = false;
@@ -539,11 +539,11 @@ inline bool SphereCanAct_unk(CharaTask* c) {
 
 // inferred: shares the targets between the laser spheres (called once per frame): sorts the active spheres
 // by the id of their target and gives each one its index (m14C8) and the size of its group (m14CC)
-// NONMATCHING: 98.27% - the original tests the leader flag once for both targets of the sort, and the destructors
-// of the two vectors test the vector once more (std/vector.h)
-// logica revisada 2026-12-23
+// inferred: derived from std::vector: its destructor tests the vector once more (name invented)
+struct SphereCounts_unk : public std::vector<int> {};
 void Em316LaserSphere::fn_803176D0() {
     std::vector<Em316LaserSphere*> spheres;
+    spheres.clear();
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
         if (!SphereCanAct_unk(e)) {
             continue;
@@ -552,13 +552,20 @@ void Em316LaserSphere::fn_803176D0() {
             continue;
         }
         Em316LaserSphere* sphere = (Em316LaserSphere*)e;
-        bool inserted = false;
-        for (Em316LaserSphere** it = spheres.begin(); it != spheres.end(); ++it) {
-            CharaTask* leader = lbl_8087F8A0->mHead;
+        Em316LaserSphere** it;
+        Em316LaserSphere* other;
+        int key;
+        Em316LaserSphere** end;
+        CharaTask* leader;
+        bool inserted;
+        inserted = false;
+        for (it = spheres.begin(), end = spheres.end(); it != end; ++it) {
+            leader = lbl_8087F8A0->mHead;
             unsigned int shared = leader->mFlag28;
             CharaTask* a = shared ? leader : sphere->m14D4;
-            int key = a->m50;
-            CharaTask* b = shared ? leader : (*it)->m14D4;
+            key = a->m50;
+            other = *it;
+            CharaTask* b = shared ? leader : other->m14D4;
             if (b->m50 >= key) {
                 spheres.insert(it, sphere);
                 inserted = true;
@@ -566,12 +573,13 @@ void Em316LaserSphere::fn_803176D0() {
             }
         }
         if (!inserted) {
-            spheres.push_back(sphere);
+            std::vector<Em316LaserSphere*>& l = spheres;
+            l.push_back(sphere);
         }
     }
-    std::vector<int> counts;
     int last = -1;
     int index = 0;
+    SphereCounts_unk counts;
     for (unsigned int i = 0; i < spheres.size(); i++) {
         Em316LaserSphere* sphere = spheres[i];
         if (last != SharedTarget_unk(sphere)->m50) {

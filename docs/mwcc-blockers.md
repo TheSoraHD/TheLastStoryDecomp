@@ -1031,3 +1031,7 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - `basic_string<T>::do_replace`: la forma que cierra la instancia `char` (C) no cierra la `wchar_t` (K1) y al reves; RESUELTO (causas4 K1): `new_sz` declarado donde se calcula, `ncap` en el bloque y `new_data + pos + n2` sin pasar por `d` cierran las dos.
 - CharaTask fn_8013CB68: `compare` de `std::string` con la copia `len = n2` hace falta en MapTask/ActionActorPosition y sobra aqui (D3).
 - El 0 copiado (`li rA, 0; mr rB, rA` en banderas anidadas) SI tiene forma: inline de dentro `int` con la expresion directa. Ver `docs/causas4-20261222-qK2.md`. (causas4-20261222 qK2)
+- (causas5-20261223) `vector<T>::__push_unk` por la clase base en `std/vector.h` para todos: 0 cierres y 4 bajadas; solo como especializacion en el `.cpp`.
+- (causas5-20261223) `basic_string(const T*)` fuera de la clase para todos: enlaza AI_archer_attack01 pero rompe `main.dol` en otras unidades.
+- (causas5-20261223) Bucle de `PPEquipSlot_unk m[32]` de PacketPack (~18 KB de funciones): ~25 formas sin exito (cola N).
+- (causas5-20261223) Event/Manager, las cuatro que borran `Curve` (0x8048BD64, 0x8048C884, 0x8048D3A4, 0x8048DE54): casan con Wii/1.5, no con Wii/1.3.

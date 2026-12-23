@@ -36,7 +36,7 @@ struct D2A_TextValues_unk : public D2A_TextKeys_unk {
 };
 
 struct D2A_TextParam_unk : public D2A_TextValues_unk {
-    void fn_801F25E0(int key, const std::basic_string<wchar_t>& value, int index, int arg); // inferred: sets a key
+    void fn_801F25E0(int key, std::basic_string<wchar_t> value, int index, int arg); // inferred: sets a key
 };
 
 // inferred from __vt__Q23atn11D2A_Message (0x80782B68)

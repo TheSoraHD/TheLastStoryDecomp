@@ -214,8 +214,19 @@ int Crypt::fn_805089E0(int decode, void* data, unsigned int* size) {
     return result;
 }
 
-// NONMATCHING: 97.92% - register allocation of the constructor loop of the players (the end pointer
-// takes r31 here and r27 in the original; same instructions)
+// inferred: the entries are reset by hand (not by the constructor of the elements): the end of the loop is taken after
+// the cursor
+inline NetPlayers_unk::NetPlayers_unk() {
+    NetPlayerInfo_unk* last;
+    NetPlayerInfo_unk* player;
+    player = mData;
+    last = mData + 8;
+    do {
+        player->Reset_unk();
+        player++;
+    } while (player < last);
+}
+
 Manager::Manager() : m04(0), m08(0), mState(0), mE38(-1) {
     fn_8050D3E8();
 }
@@ -1179,6 +1190,7 @@ int Manager::fn_8050BDC4() {
     wcscpy(info->mName, mFriendList.mName);
     info->m30 = mFriendList.mA00;
     NetMsg_unk<NetPlayerInfo_unk> msg;
+    msg.mData.Reset_unk();
     msg.Set(6, *info);
     msg.mData.mFlags.mSelf = 0;
     lbl_8087F62C->fn_8050E094(-1, 6, &msg.mData, 0);
@@ -1540,25 +1552,35 @@ inline void Manager::Cleanup_unk() {
     SOFinish();
 }
 
+// inferred: accessors of the manager and of the id of its match (the original reloads both); names invented
+static inline Manager* const& NetRef_unk() {
+    return lbl_8087F628;
+}
+static inline const int& PidOf_unk(const Manager* m) {
+    return m->m260;
+}
 inline int Manager::Match_unk() {
-    return fn_806B0260(lbl_8087F628->m260, 6, m10, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B75C,
+    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B75C,
                        0, (void*)fn_8050B77C, 0, 0);
 }
 
 inline int Manager::IsJoined_unk() {
     int joined = 0;
     if (mFlags.mB6 == 1 && mFlags.mB7 == 1) {
-        joined = 1;
+        joined++;
     }
     return joined;
 }
 
+// inferred: worker thread of the manager; name invented
+static inline NetThread_unk& ThreadOf_unk(Manager* m) {
+    return m->mThread;
+}
 // 0x8050CFC8: inferred: main function of the worker thread
-// NONMATCHING: 98.47% (logica comparada con audit/emupath.py 2026-12-23) - command 5 reloads lbl_8087F628 for m260 in the original (here it reuses mgr),
-// and commands 8/default reuse mgr + 0x10000 from the switch (r4) instead of recomputing it
 void* fn_8050CFC8(void* arg) {
     while (true) {
         Manager* mgr = lbl_8087F628;
+        NetThread_unk& th = ThreadOf_unk(mgr);
         int done = 0;
         switch (mgr->mThread.mCmd) {
         case 1:
@@ -1610,12 +1632,12 @@ void* fn_8050CFC8(void* arg) {
             break;
         }
         case 8:
-            if (mgr->mThread.m330 == 1) {
-                mgr->mThread.m330 = 0;
+            if (th.m330 == 1) {
+                th.m330 = 0;
                 lbl_8087F628->mThread.mCmd = 11;
             } else {
                 if (mgr->IsJoined_unk() == 1) {
-                    mgr->mThread.mCmd = 11;
+                    th.mCmd = 11;
                 } else {
                     mgr->mC0 = 1;
                     fn_806AFAA0();
@@ -1628,7 +1650,7 @@ void* fn_8050CFC8(void* arg) {
         case 12:
             goto exit;
         default:
-            mgr->mThread.m330 = 0;
+            th.m330 = 0;
             lbl_8087F628->mThread.mRunning = 1;
             OSSleepThread(&lbl_8087F628->mThread.mQueue);
             done = 1;

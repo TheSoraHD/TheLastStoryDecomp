@@ -31,8 +31,6 @@ Action* Channel::fn_8053A510(int index) {
     return mActions.back().get();
 }
 
-Channel::~Channel() {}
-
 // inferred: the reader of the channel attributes was stripped by the linker; only its literals are
 // left in @stringBase0 ("." and the basic_string errors of the out-of-line replace). Reconstructed
 // minimally so that the pool keeps its layout.

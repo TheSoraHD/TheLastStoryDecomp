@@ -232,9 +232,10 @@ protected:
 
     char_type decimal_point_;  // 0x08
     char_type thousands_sep_;  // 0x09
-    string grouping_;          // 0x0C
-    string_type truename_;     // 0x18
-    string_type falsename_;    // 0x24
+    // inferred: mutable: the const methods copy them as non const objects (0x8024069C)
+    mutable string grouping_;          // 0x0C
+    mutable string_type truename_;     // 0x18
+    mutable string_type falsename_;    // 0x24
 };
 
 template <class C>
@@ -249,14 +250,10 @@ template <class C>
 typename numpunct<C>::string_type numpunct<C>::falsename() const {
     return do_falsename();
 }
-// NONMATCHING: 55%% - the short copy of the string is scheduled differently (the original saves r30/r31
-// first and copies word 1 before word 0; ctype<char>::widen 0x80241C20 has this file's order)
 template <class C>
 typename numpunct<C>::string_type numpunct<C>::do_truename() const {
     return truename_;
 }
-// NONMATCHING: 55%% - the short copy of the string is scheduled differently (the original saves r30/r31
-// first and copies word 1 before word 0; ctype<char>::widen 0x80241C20 has this file's order)
 template <class C>
 typename numpunct<C>::string_type numpunct<C>::do_falsename() const {
     return falsename_;
@@ -269,8 +266,6 @@ template <class C>
 typename numpunct<C>::string_type numpunct<C>::grouping() const {
     return do_grouping();
 }
-// NONMATCHING: 55%% - the short copy of the string is scheduled differently (the original saves r30/r31
-// first and copies word 1 before word 0; ctype<char>::widen 0x80241C20 has this file's order)
 template <class C>
 typename numpunct<C>::string_type numpunct<C>::do_grouping() const {
     return grouping_;

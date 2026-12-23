@@ -8,6 +8,7 @@
 #include "game/MapTask.h"
 #include "gmk/Lemon.h"
 #include "atn/EffectManager.h"
+#include "math/VecAssign_unk.h"
 
 // Methods of SkillEffect (class name from the RTTI of the boost::bind in gmk::HealPoint and TacView;
 // file name inferred). A file of its own: its float pool
@@ -285,9 +286,9 @@ void SkillEffect::fn_80599C6C() {
     }
 }
 
-int SkillEffect::fn_80599C90(CharaTask* chara) {
-    CharaTask* owner = m08;
-    int kind = GetHit_unk()->m64;
+// inferred: test of the target kind of the skill (0 its owner, 1-2 its side, 3-4 the other side), shared by fn_80599C90
+// and fn_80599D60, which read the owner and the kind in different orders (name invented)
+static inline int IsTargetKind_unk(CharaTask* chara, CharaTask* owner, int kind) {
     if (kind == 0) {
         if (chara != owner) {
             return 0;
@@ -302,17 +303,23 @@ int SkillEffect::fn_80599C90(CharaTask* chara) {
         }
     }
     return 1;
-
 }
 
-// NONMATCHING: 99.96% - the kind range test subtracts 3 before the clrlwi (we add 0xFD; tried int and
-// signed char kinds, the unsigned char difference and a switch); the hit chosen in place (patch enlazar2 qY)
+int SkillEffect::fn_80599C90(CharaTask* chara) {
+    CharaTask* owner = m08;
+    int kind = GetHit_unk()->m64;
+    return IsTargetKind_unk(chara, owner, kind);
+}
+
 int SkillEffect::fn_80599D60(CharaTask* chara, int check) {
     if (m00 != 1) {
         return 0;
     }
-    if (check && !fn_80599C90(chara)) {
-        return 0;
+    if (check) {
+        int kind = GetHit_unk()->m64;
+        if (!IsTargetKind_unk(chara, m08, kind)) {
+            return 0;
+        }
     }
     CharaTask* owner = m08;
     HitInfo_unk* hit = m04;
@@ -327,7 +334,7 @@ int SkillEffect::fn_80599D60(CharaTask* chara, int check) {
             return 0;
         }
     }
-    if ((hit->m02 >= 3 && hit->m02 <= 5) || (char)hit->m02 == 0) {
+    if ((unsigned char)(hit->m02 - 3) <= 2 || (char)hit->m02 == 0) {
         atn::Vector3 d = chara->mPos - m10;
         float r = m5C * m28;
         if (PSVECSquareMag(&d) <= r * r) {
@@ -395,10 +402,20 @@ int SkillEffect::fn_8059A264() {
     return 0;
 }
 
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp; inlined here)
-static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
+// inferred: dot product (name invented)
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECDotProduct(&a, &b);
+}
+
+// inferred: material of the polygon hit (atn::ColliResult_unk::m34); 0x14 is water (name invented)
+inline bool IsWater_unk(const atn::ColliResult_unk& res) {
+    return res.m34 != 0 && *(unsigned int*)res.m34 == 0x14;
+}
+
+// inferred: rotation matrix from euler angles, z then y then x (body of the weak copy 0x800109E0 of
+// Event/Puppeteer_CharaTask.cpp), in a matrix of the caller which it returns (the original keeps its address for
+// PSMTXMultVec)
+static inline atn::Matrix3x4& RotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     m.SetIdentity();
     if (0.0f != rot.z) {
         Mtx t;
@@ -424,26 +441,15 @@ static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     return m;
 }
 
-// inferred: dot product (name invented)
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
-// inferred: material of the polygon hit (atn::ColliResult_unk::m34); 0x14 is water (name invented)
-inline bool IsWater_unk(const atn::ColliResult_unk& res) {
-    return res.m34 != 0 && *(unsigned int*)res.m34 == 0x14;
-}
-
 // inferred: puts a ground effect on the floor under `pos` and turns `rot` to the slope; with `steep`
 // the effect is refused on slopes over 30 degrees. Returns 0 when there is no floor (names invented)
-// NONMATCHING: 99.79% - the original keeps the address of the rotation matrix in r26 for PSMTXMultVec
-// and two pairs of saved registers of the floor search are swapped (r25/r28, r22/r23)
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int steep) {
     int fail = 0;
-    atn::Matrix3x4 m = fn_800109E0(*rot);
+    atn::Matrix3x4 m;
+    atn::Matrix3x4& r = RotationZYX_unk(m, *rot);
     atn::Vector3 dir;
     dir = atn::Vector3(0.0f, 0.0f, 1.0f);
-    PSMTXMultVec(m.m, &dir, &dir);
+    PSMTXMultVec(r.m, &dir, &dir);
     atn::Vector3 start = *pos;
     atn::Vector3 from = *pos;
     from += dir * 0.001f;
@@ -478,11 +484,11 @@ extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int steep) {
                     atn::Vector3 a = *pos + atn::Vector3(0.0f, 1.0f, 0.0f);
                     atn::Vector3 b = *pos + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
                     if (lbl_8087EE98->fn_8004ED34(&res, &a, &b, mask, 0, 0)) {
-                        b = res.m10;
+                        atn::VecAssign_unk(b, res.m10);
                         b += res.m28 * 2.0f;
                     }
                     c = b;
-                    d = b + atn::Vector3(0.0f, -25.0f, 0.0f);
+                    atn::VecAssign_unk(d, b + atn::Vector3(0.0f, -25.0f, 0.0f));
                     if (lbl_8087EE98->fn_8004ED34(&res, &c, &d, mask, 0, 0)) {
                         float limit = cos(0.0872664600610733);
                         if (Dot_unk(res.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) >= limit && res.m10.y < best) {

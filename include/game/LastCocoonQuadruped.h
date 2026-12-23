@@ -122,7 +122,7 @@ public:
     void fn_80466370(); // inferred: mode 15: jump with the bullet 0x5B5 at frames 20-24
     void fn_804666D8(); // inferred: mode with the moving effect (frames 10-80)
     void fn_804678F4(); // inferred: mode 12: moves towards m1554 in 30 frames
-    void fn_80467C18(CharaTask* target, const atn::Vector3& pos); // inferred: mode 15: jumps to pos
+    void fn_80467C18(CharaTask* target, atn::Vector3 pos); // inferred: mode 15: jumps to pos
     void fn_80466868(); // inferred: end of the motion of mode 6 (shake at frame 3)
     void fn_80466974(); // inferred: back to mode 0
     // inferred: place of the given kind farthest from the players (names invented)

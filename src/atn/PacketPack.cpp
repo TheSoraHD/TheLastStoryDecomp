@@ -1254,21 +1254,27 @@ MP::Manager2::Manager2(atn::Task* parent)
     m2B7C->mActive = 1;
 }
 
-// NONMATCHING: 98.03% (logica revisada 2026-12-23) - the end node is recomputed for the clear of the list (the original reuses the one of the
-// loop) and registers
+// inferred: frees the two sequence tables of a peer; name invented
+static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
+    void* a = u.m08;
+    if (a != 0) {
+        atn::MemoryManager::Instance()->Free(a);
+        u.m08 = 0;
+    }
+    void* b = u.m0C;
+    if (b != 0) {
+        atn::MemoryManager::Instance()->Free(b);
+        u.m0C = 0;
+    }
+}
+// NONMATCHING: 98.03% (logica revisada 2026-12-23) - r27/r28 of the list and of the peer in the destructor of the list (the copy inlined in
+// MP::PacketPackMP::~PacketPackMP matches)
 // inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
 inline atn::net::PacketPack::~PacketPack() {
     for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
-        if ((*it).m08 != 0) {
-            atn::MemoryManager::Instance()->Free((*it).m08);
-            (*it).m08 = 0;
-        }
-        if ((*it).m0C != 0) {
-            atn::MemoryManager::Instance()->Free((*it).m0C);
-            (*it).m0C = 0;
-        }
+        PPFreeUser_unk(*it);
     }
-    mUsers.clear();
+    mUsers.erase(mUsers.begin(), mUsers.end());
 }
 
 // inferred: clears a player slot
@@ -2668,8 +2674,6 @@ struct PPMsgRoom_unk {
 };
 #pragma pack(pop)
 
-// NONMATCHING: 96.40% (logica revisada 2026-12-23) - registers: the original keeps the payload pointer in r31 and the offset of the slot
-// loop in r26 (here r29/r31)
 // inferred: sends the settings of the room and of the slots: mode 0 to every other active player (each with a
 // sequence number and a request waiting for its answer), 1 to everybody once (m999D), 2 as message 0x1048
 void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
@@ -2678,14 +2682,13 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
     }
     NetMsgI_unk<PPMsgRoom_unk, 109> msg(mode == 2 ? 0x1048 : 0x1040);
     PPMsgRoom_unk* data = &msg.mData;
-    unsigned int i;
     data->m09 = player->m0B0[0];
     data->m0D = *(PPWord2_unk*)&player->m0B0[1];
     data->m15 = player->m0B0[3];
     data->m19 = *(PPWord2_unk*)&player->m0B0[4];
     data->m21 = player->mC8;
     data->mFlags = player->mFlagWord;
-    for (i = 0; (int)i < (int)this->mPlayers.size(); i++) {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
         data->mTeams[i] = this->mPlayers[i].mFlags.m22;
         data->mB0[i] = this->mPlayers[i].mB0;
         data->mD8[i] = this->mPlayers[i].mD8;
@@ -2703,13 +2706,13 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
     data->m64 = this->m508;
     switch (mode) {
     case 0:
-        for (int i = 0; i < 8;) {
-            fn_800F7F90()->m9A54[i++] = -1;
+        for (int i = 0; i < sizeof(this->m9A54) / sizeof(this->m9A54[0]); i++) {
+            fn_800F7F90()->m9A54[i] = -1;
         }
-        for (i = 0; i < this->mPlayers.size(); i++) {
+        for (int i = 0; i < this->mPlayers.size(); i++) {
             if (this->mPlayers[i].mFlags.mActive == 1 && player->mAid != this->mPlayers[i].mAid) {
-                data->mSeq = player->m0D52++;
-                this->m9A54[this->mPlayers[i].mAid] = data->mSeq;
+                unsigned char seq = player->m0D52++;
+                this->m9A54[this->mPlayers[i].mAid] = data->mSeq = seq;
                 fn_804AE3BC()->fn_8050E094(this->mPlayers[i].mAid, 0x1040, data, 1);
                 PPAddRequestM_unk(this->mPlayers[i].mAid, 300,
                             this->m9A54[this->mPlayers[i].mAid]);
@@ -2944,7 +2947,7 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
             *seq = -3;
             fn_804FB470(158, 9);
         } else if (state == -1) {
-            ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+            PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
             *seq = -3;
             fn_804FB470(158, 9);
         } else {
@@ -8088,10 +8091,29 @@ struct PPMsgSlot_unk {
     signed char mStages[8];
 };
 
+// inferred: player slot of an aid (as PPFindSlot_unk, compiled at its own place); name invented
+static inline PPPlayer_unk* PPListSlot_unk(PPManager2_unk* mgr, unsigned int aid) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
 // inferred: teams and stages of the slots from a message (fn_804F1564, fn_804F47FC)
+static inline void PPSetAll_unk(const unsigned char* teams, const signed char* stages) {
+    for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {
+        PPPlayer_unk* slot = (PPManager2Ref_unk())->fn_804D5F0C(i);
+        if (slot != 0) {
+            slot->mFlags.m22 = teams[i];
+            slot->mB0 = stages[i];
+        }
+    }
+}
 static inline void PPSetTeams_unk(const unsigned char* teams, const signed char* stages) {
     PPManager2_unk* mgr = fn_800F7F90();
-    if (mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
+    if (PPListSlot_unk(mgr, lbl_8087F628->GetMyAid_unk()) == 0) {
         return;
     }
     for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {
@@ -8102,8 +8124,6 @@ static inline void PPSetTeams_unk(const unsigned char* teams, const signed char*
         }
     }
 }
-// NONMATCHING: 99.84% (logica revisada 2026-12-23) - the slot pointer of 0x2C and the manager of the search in r31/r28 (r30/r31 in the
-// original; probed: mgr declared before the if, mgr as parameter of PPSetTeams_unk, no local in the else)
 // inferred: messages 0x13 and 0x2C (`type`) from a player: flags of its slot (its values too when it is the
 // server); 0x2C also sets the teams and stages of the slots when this machine has a slot, 0x13 marks the player
 // in the own slot (bit of its aid in mD53); not while m999C is set
@@ -8128,12 +8148,16 @@ void PPPlayer_unk::fn_804F1564(unsigned int type) {
         this->mFlags.m22 = data->mFlags.m22;
         this->mFlags.m10 = data->mFlags.m10;
     }
+    PPManager2_unk* mgr;
     if (type == 0x2C) {
         PPMsgSlot_unk* slots = (PPMsgSlot_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
-        PPSetTeams_unk(slots->mTeams, slots->mStages);
+        mgr = fn_800F7F90();
+        if (PPListSlot_unk(mgr, lbl_8087F628->GetMyAid_unk()) != 0) {
+            PPSetAll_unk(slots->mTeams, slots->mStages);
+        }
     } else {
-        PPManager2_unk* mgr = fn_800F7F90();
-        PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+        mgr = fn_800F7F90();
+        PPPlayer_unk* own = PPListSlot_unk(mgr, lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             own->mD53 |= 1 << this->mAid;
         }

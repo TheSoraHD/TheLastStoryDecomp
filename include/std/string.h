@@ -141,7 +141,8 @@ public:
         reserve(n);
         do_replace(0, 0, s, s + n, random_access_iterator_tag());
     }
-    basic_string(const basic_string& str, size_type pos, size_type n = npos); // 0x80069BF4 (char)
+    basic_string(const basic_string& str, size_type pos, size_type n = npos);
+    basic_string& __init_sub_unk(const basic_string&, size_type, size_type);
     // inferred: range constructor (defined in std/istream.h, used by basic_stringbuf::str; declared without
     // parameter names so that the @N of the units including this header do not move)
     template <class It>
@@ -195,7 +196,7 @@ public:
     basic_string& replace(size_type, size_type, const basic_string&);
     // inferred: fill replacement used by basic_stringbuf when growing its output string.
     basic_string& replace(size_type pos, size_type n1, size_type n2, T c);
-    basic_string substr(size_type pos = 0, size_type n = npos) const { return basic_string(*this, pos, n); }
+    basic_string substr(size_type pos = 0, size_type n = npos) const; // 0x80069BF4 (char), 0x800E0908 (wchar_t)
     const T* c_str() const { return data(); }
     size_type length() const { return size(); }
     const_iterator begin() const { return const_iterator(data()); }

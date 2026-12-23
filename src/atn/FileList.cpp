@@ -3,7 +3,7 @@
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include <stdarg.h>
 #include "std/string_find_last_of.h"
 
@@ -125,14 +125,14 @@ struct StringView_unk {
 extern "C" std::string fn_8006AC08(const std::string& path) {
     unsigned long pos = path.find_last_of('.');
     if (pos != std::string::npos) {
-        return std::string(path, pos + 1);
+        return path.substr(pos + 1);
     }
     return std::string("");
 }
 
 // inferred: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
@@ -140,7 +140,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
     unsigned long pos = path.find_last_of('.');
     if (pos != std::string::npos) {
-        path = fn_8006AFF8(std::string(path, 0, pos + 1), ext);
+        path = fn_8006AFF8(path.substr(0, pos + 1), ext);
     } else {
         path += "." + ext;
     }
@@ -193,7 +193,7 @@ inline unsigned long __LastSeparator_unk(const std::string& path) {
 
 // inferred: directory of a path (before the last separator; npos keeps the whole path)
 std::string fn_8006B0C8(const std::string& path) {
-    return std::string(path, 0, __LastSeparator_unk(path));
+    return path.substr(0, __LastSeparator_unk(path));
 }
 
 // inferred: file name of a path (after the last separator)
@@ -202,14 +202,14 @@ extern "C" std::string fn_8006B174(const std::string& path) {
     if (pos == std::string::npos) {
         return path;
     }
-    return std::string(path, pos + 1);
+    return path.substr(pos + 1);
 }
 
 // inferred: path without its extension
 extern "C" std::string fn_8006B2D8(const std::string& path) {
     unsigned long pos = path.find_last_of('.');
     if (pos != std::string::npos) {
-        return std::string(path, 0, pos);
+        return path.substr(0, pos);
     }
     return path;
 }

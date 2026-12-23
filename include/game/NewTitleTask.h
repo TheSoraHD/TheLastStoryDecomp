@@ -24,15 +24,17 @@ class GameLoadBackground;
 class GameLoadTask;
 class GameSaveBackground;
 
-// inferred: camera key of the title (0x20 bytes; title_param csv: Start/End/Load Pos, Tgt, Ang, LerpRate).
-// Names invented.
-struct TitleCameraKey_unk {
-    TitleCameraKey_unk() : mPos(0.0f, 0.0f, 0.0f), mTgt(0.0f, 0.0f, 1.0f), mAngle(60.0f), mRate(0.075f) {}
+// inferred: camera key (0x20 bytes; title_param csv: Start/End/Load Pos, Tgt, Ang, LerpRate). Names invented.
+struct CameraKeyBase_unk {
+    CameraKeyBase_unk() : mPos(0.0f, 0.0f, 0.0f), mTgt(0.0f, 0.0f, 1.0f), mAngle(60.0f), mRate(0.075f) {}
     atn::Vector3 mPos; // 0x00
     atn::Vector3 mTgt; // 0x0C
     float mAngle;      // 0x18
     float mRate;       // 0x1C: inferred: lerp rate towards the key
 };
+// inferred: key of the title: derived from the generic one (its implicit constructor is one more inline level: order of the
+// stores of the NewTitleTask constructor)
+struct TitleCameraKey_unk : public CameraKeyBase_unk {};
 
 // inferred: gimmick changed by the title map (title_param csv "Gimmick": gm<id>_<n>, state); names invented
 struct TitleGimmick_unk {
@@ -63,6 +65,21 @@ struct TitleView_unk {
     ShadowParam_unk mShadow;           // 0x460
     GammaParams_unk mGamma;            // 0x488
     int m4BC;                          // inferred: word 4 of the render manager member at 0x10
+};
+
+// inferred: free camera of the debug menu "NewTitle" ("FreeCamera", "CameraPos", "CameraTarget", "CameraAngle"); name
+// invented
+struct TitleCam_unk {
+    TitleCam_unk()
+        : mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f),
+          mCameraTarget(-73.4619f, 21.8608f, -115.7171f), m334(-17.5f, -3.0f, -47.0f),
+          mCameraAngle(1.0471976f), mAspectOfs(0.22f) {}
+    int mFreeCamera;            // 0x318
+    atn::Vector3 mCameraPos;    // 0x31C
+    atn::Vector3 mCameraTarget; // 0x328
+    atn::Vector3 m334;
+    float mCameraAngle;         // 0x340
+    float mAspectOfs;           // 0x344
 };
 
 // RTTI name (vtable 0x80793A20): the title screen (0xBC0 bytes; code in game/NewTitleTask.cpp). Names of the
@@ -117,12 +134,7 @@ public:
     float mSelectFrame;         // 0x304
     unsigned char m308[0x314 - 0x308];
     ResHandle mDebugMenu;       // 0x314: debug menu folder "NewTitle"
-    int mFreeCamera;            // 0x318
-    atn::Vector3 mCameraPos;    // 0x31C
-    atn::Vector3 mCameraTarget; // 0x328
-    atn::Vector3 m334;
-    float mCameraAngle;         // 0x340
-    float mAspectOfs;           // 0x344
+    TitleCam_unk mCam;          // 0x318: inferred: free camera (debug menu)
     // inferred: five separate keys, not an array (the constructor builds them unrolled, 0x80531F10)
     TitleCameraKey_unk mKey0;             // 0x348: inferred: camera hidden below the map (first frames)
     TitleCameraKey_unk mKey1;             // 0x368: inferred: start view at rate 1 (copy of mStart)

@@ -25,6 +25,17 @@ inline void SongInterp_unk<T>::UpdateDelta_unk() {
     mDelta = mTo - mFrom;
 }
 template <class T>
+inline void SongInterp_unk<T>::Reset_unk(const T& value, float speed) {
+    mTime = 0.0f;
+    mDuration = 0.0f;
+    mSpeed = speed;
+    mActive = false;
+    mFrom = value;
+    mTo = value;
+    mCur = value;
+    UpdateDelta_unk();
+}
+template <class T>
 inline void SongInterp_unk<T>::Start_unk(const T& to, float duration, float speed) {
     mTime = 0.0f;
     mDuration = duration;
@@ -119,9 +130,6 @@ static const SongEntry_unk sSongs[] = {
 
 SongManager* SongManager::sInstance;
 
-// NONMATCHING: 97.3% - in the inlined constructor the address of lbl_807C7030 is loaded before the zero and the
-// second value of mMinVolume gets a frsp. Tried the delta in the initializer list, values by accessor, defined
-// before, a speed with a default value (kept: it gives the order of the constants).
 SongManager* SongManager::fn_805A2240(atn::Task* parent) {
     if (parent != 0 && sInstance == 0) {
         sInstance = new ((MemoryTag)12, "", "", 0) SongManager(parent);

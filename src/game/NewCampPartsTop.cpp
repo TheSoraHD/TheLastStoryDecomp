@@ -112,8 +112,6 @@ NewCampPartsTop* NewCampPartsTop::fn_80529118(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 98.88% - register allocation only (string/size of the inlined std::string assignment and
-// the entry pointer of the loop)
 NewCampPartsTop::NewCampPartsTop(atn::Task* parent)
     : NewCampPartsBase(parent), mTimer(0), mSave(0), mCanLoad(1), m1D0(0) {
     m98 = "top_board";
@@ -126,12 +124,12 @@ NewCampPartsTop::NewCampPartsTop(atn::Task* parent)
         fn_8050FC88(m4C, m50.mData, 0);
     }
     for (int i = 0; i < 8; i++) {
-        NewCampTopEntry_unk* entry = &mEntries[i];
-        (entry->mList = atn::D3AnimeInstance::Create(this, "/data/d2anime/main_menu_list.d2b", 1))->fn_800D246C(1);
-        (entry->mShine = atn::D3AnimeInstance::Create(this, "/data/d2anime/main_menu_list_shine.d2b", 1))
-            ->fn_800D246C(1);
-        entry->mId = i;
-        entry->mInfo = sInfo[i];
+        mEntries[i].mList = atn::D3AnimeInstance::Create(this, "/data/d2anime/main_menu_list.d2b", 1);
+        mEntries[i].mList->fn_800D246C(1);
+        mEntries[i].mShine = atn::D3AnimeInstance::Create(this, "/data/d2anime/main_menu_list_shine.d2b", 1);
+        mEntries[i].mShine->fn_800D246C(1);
+        mEntries[i].mId = i;
+        mEntries[i].mInfo = sInfo[i];
     }
     (mInfoAnime = fn_801F3FF8(this, "/data/d2anime/camp_info3.d2b", 0))->fn_800D246C(1);
 }
@@ -257,6 +255,13 @@ void NewCampPartsTop::vf14() {
     }
 }
 
+// inferred: creates the task that loads the save data; name invented
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent) {
+    // inferred: a 2-byte literal (00 00), not merged with ""
+    GameLoadTask::Option arg("\0", 0);
+    return GameLoadTask::fn_803B27F8(parent, arg);
+}
+
 void NewCampPartsTop::vf20() {}
 
 void NewCampPartsTop::vf24() {
@@ -270,9 +275,7 @@ void NewCampPartsTop::vf24() {
         fn_800D2338(mSave);
         mSave = 0;
     }
-    // inferred: a 2-byte literal (00 00), not merged with ""
-    GameLoadTask::Option arg("\0", 0);
-    mSave = GameLoadTask::fn_803B27F8(this, arg);
+    mSave = StartLoad_unk(this);
     mSave->mD64 = 0;
 }
 

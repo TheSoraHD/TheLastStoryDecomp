@@ -53,7 +53,7 @@ extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
-extern "C" int fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
+extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 

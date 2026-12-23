@@ -20,7 +20,12 @@
   "classes": [
    "atn::LH_Binary"
   ],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/LH_BinaryLoader_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/THPPlayer_unk.cpp",
@@ -433,6 +438,11 @@
  },
  {
   "name": "atn/WordWrap_unk.cpp",
+  "classes": [],
+  "matching": true
+ },
+ {
+  "name": "atn/TextParser_unk.cpp",
   "classes": [
    "std::basic_ios<char, std::char_traits<char>>",
    "std::basic_stringbuf<char, std::char_traits<char>, std::allocator<char>>"
@@ -516,7 +526,7 @@
  {
   "name": "atn/Util_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NumberFormat_unk.cpp",
@@ -588,7 +598,7 @@
    "atn::CsvU",
    "atn::CsvBase<wchar_t, 44, 13, 34>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaC58_unk.cpp",
@@ -596,7 +606,7 @@
    "CharaC58_unk",
    "CharaD74_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaFaceControl.cpp",
@@ -1027,7 +1037,7 @@
   "classes": [
    "CostumeEditChara"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CrossbowMenuTask.cpp",
@@ -1116,7 +1126,7 @@
   "classes": [
    "atn::D2A_Task"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_TaskInstanceBase_64_8.cpp",
@@ -1331,7 +1341,7 @@
  {
   "name": "db/MemberList_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/ReverbPresetParam_unk.cpp",
@@ -1425,7 +1435,7 @@
  {
   "name": "atn/EffectRes_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectLoader_unk.cpp",
@@ -1461,7 +1471,7 @@
   "classes": [
    "Em001Necromancer"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em002_01BlackSkelton.cpp",
@@ -1510,14 +1520,14 @@
   "classes": [
    "Em101ElderZesya"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101ElderZesyaSecond.cpp",
   "classes": [
    "Em101ElderZesyaSecond"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101LittleZesya.cpp",
@@ -1573,7 +1583,7 @@
   "classes": [
    "Em202Spider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202SpiderBase.cpp",
@@ -1707,14 +1717,14 @@
   "classes": [
    "Em305Vampire"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em305VampireMp.cpp",
   "classes": [
    "Em305VampireMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em306GurgBeast.cpp",
@@ -1763,7 +1773,7 @@
   "classes": [
    "Em312DarkServant"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em314Ivy.cpp",
@@ -2059,7 +2069,7 @@
   "classes": [
    "GimmickStateCommand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/FragileObject.cpp",
@@ -2227,7 +2237,7 @@
   "classes": [
    "gmk::FlamingArrow"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Ocean.cpp",
@@ -2241,14 +2251,14 @@
   "classes": [
    "gmk::WaitObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/BulletPoint.cpp",
   "classes": [
    "gmk::BulletPoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Courtyard.cpp",
@@ -2743,7 +2753,7 @@
   "classes": [
    "MP::Text"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/MpRewardTable_unk.cpp",
@@ -2807,7 +2817,7 @@
   "classes": [
    "MP::D2ACommonDialog"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/CryptMP.cpp",
@@ -2822,7 +2832,7 @@
    "MP::D2AMpMenuRankMark",
    "MP::D2AMpMenu"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuCockpit.cpp",
@@ -2917,7 +2927,7 @@
    "MP::SoftKeyboard",
    "atn::SoftKeyboardU"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PPDATAU.cpp",
@@ -2947,7 +2957,7 @@
   "classes": [
    "NewCampPartsHint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsItem.cpp",
@@ -2982,7 +2992,7 @@
   "classes": [
    "NewCampPartsTop"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampTask.cpp",
@@ -3062,7 +3072,7 @@
   "classes": [
    "Event::ActionActorBehavior"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionActorPosition.cpp",
@@ -3181,14 +3191,14 @@
   "classes": [
    "ShopColor"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopIdentify.cpp",
   "classes": [
    "ShopIdentify"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopUpGrade.cpp",
@@ -3300,7 +3310,7 @@
   "classes": [
    "atn::net::Manager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DwcAllocator_unk.cpp",
@@ -3568,7 +3578,7 @@
  {
   "name": "game/MapInstance_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapPartsFactory.cpp",
@@ -3595,7 +3605,7 @@
   "classes": [
    "Event::Channel"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Cut.cpp",

@@ -204,7 +204,8 @@ DWCRnkState DWC_RnkGetState(void) {
     return sRnkCnt.state;
 }
 
-static DWCRnkError DWCi_RnkResGetHeader(DWCiRnkResHeader* header) {
+// inferred: the size is also returned on its own (the target keeps it in a register in GetRow)
+static DWCRnkError DWCi_RnkResGetHeader(DWCiRnkResHeader* header, int* size) {
     const char* data;
 
     if (DWCi_IsError()) {
@@ -214,7 +215,8 @@ static DWCRnkError DWCi_RnkResGetHeader(DWCiRnkResHeader* header) {
         return DWC_RNK_ERROR_NOTCOMPLETED;
     }
     data = DWCi_RankingGetResponse(&header->size);
-    if (header->size == 0) {
+    *size = header->size;
+    if (*size == 0) {
         return DWC_RNK_ERROR_EMPTY_RESPONSE;
     }
     header->mode = *(const u32*)data;
@@ -222,19 +224,16 @@ static DWCRnkError DWCi_RnkResGetHeader(DWCiRnkResHeader* header) {
     return DWC_RNK_SUCCESS;
 }
 
-// NONMATCHING: ~94% - the target keeps header.size in a register from the check in
-// DWCi_RnkResGetHeader and loads it into r5 there; tried several bound expressions, a local
-// copy of the size or of the end pointer, a separate size local passed to the header helper
-// (2- and 3-word header structs, then the header is kept in registers), the helper written out
 DWCRnkError DWC_RnkResGetRow(DWCRnkData* out, u32 index) {
     DWCiRnkResHeader header;
+    int size;
     DWCRnkError err;
     u8* row;
 
     if (DWCi_IsError()) {
         return DWC_RNK_IN_ERROR;
     }
-    err = DWCi_RnkResGetHeader(&header);
+    err = DWCi_RnkResGetHeader(&header, &size);
     if (err != DWC_RNK_SUCCESS) {
         return err;
     }
@@ -251,7 +250,7 @@ DWCRnkError DWC_RnkResGetRow(DWCRnkData* out, u32 index) {
     while (index-- != 0) {
         row = row + ((DWCRnkData*)row)->size + 0x18;
     }
-    if (row + ((DWCRnkData*)row)->size + 0x18 > header.size + (u8*)header.body) {
+    if (row + ((DWCRnkData*)row)->size + 0x18 > size + (u8*)header.body) {
         return DWC_RNK_ERROR_INVALID_PARAMETER;
     }
     *out = *(DWCRnkData*)row;
@@ -261,12 +260,13 @@ DWCRnkError DWC_RnkResGetRow(DWCRnkData* out, u32 index) {
 
 DWCRnkError DWC_RnkResGetRowCount(u32* count) {
     DWCiRnkResHeader header;
+    int size;
     DWCRnkError err;
 
     if (DWCi_IsError()) {
         return DWC_RNK_IN_ERROR;
     }
-    err = DWCi_RnkResGetHeader(&header);
+    err = DWCi_RnkResGetHeader(&header, &size);
     if (err != DWC_RNK_SUCCESS) {
         return err;
     }

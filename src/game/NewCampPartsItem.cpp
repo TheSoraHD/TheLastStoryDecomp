@@ -317,18 +317,22 @@ void NewCampPartsItem::vf28() {
     m96 = 0;
 }
 
-// NONMATCHING: offset and entry registers swapped (r6/r7) in the loop; tried the forms of
-// NewCampPartsHint/Status/Option::vf3C
+// inferred: entry of the model table (name invented)
+static inline NewCampPartsEntry_unk* EntryAt_unk(NewCampPartsEntry_unk* entries, int i) {
+    return &entries[i];
+}
+
 void NewCampPartsItem::vf3C(int show) {
     for (int i = 0; i < m4C; i++) {
-        NewCampPartsEntry_unk* entry = &m50[i];
-        if (entry->m3C != 0) {
-            if (entry->mAnime != 0) {
-                entry->mAnime->mVisible = show;
-            }
-            if (m50[i].mModel != 0) {
-                m50[i].mModel->mHidden = show == 0;
-            }
+        if (EntryAt_unk(m50.mData, i)->m3C == 0) {
+            continue;
+        }
+        NewCampPartsEntry_unk* entry = EntryAt_unk(m50.mData, i);
+        if (entry->mAnime != 0) {
+            entry->mAnime->mVisible = show;
+        }
+        if (EntryAt_unk(m50.mData, i)->mModel != 0) {
+            EntryAt_unk(m50.mData, i)->mModel->mHidden = show == 0;
         }
     }
 }

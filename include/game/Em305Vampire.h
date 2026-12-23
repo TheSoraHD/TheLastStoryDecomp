@@ -16,12 +16,24 @@ struct WarpPoint;
 typedef std::vector<gs::WarpPoint*> RoutePlaceList_unk;
 
 struct VampireDoor_unk {
-    VampireDoor_unk(int a, int b, int c, int d) : m00(a), m04(b), m08(c), m0C(d) {}
     int m00;
     int m04;
     int m08;
     int m0C;
 };
+
+namespace std {
+// inferred: one inline level less than the generic elements, as for pointers (registers and slots of the capacity)
+template <>
+struct __vec_grow_sel_unk<VampireDoor_unk> {
+    static void __alloc_split_unk(vector<VampireDoor_unk>& v, __vec_split_unk<VampireDoor_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+}
+
+// inferred: adds a door (one inline level more than a direct push_back, name invented)
+inline void AddDoor_unk(std::vector<VampireDoor_unk>& list, const VampireDoor_unk& door) { list.push_back(door); }
 
 // inferred from __vt__12Em305Vampire (0x807873E8): vampire (game/Em305Vampire.cpp, not decompiled
 // yet: its members are only declared here). Layout from its constructor (0x802E8580) and from

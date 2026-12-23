@@ -86,23 +86,19 @@ extern "C" void fn_802179FC() {
 }
 
 // inferred: row of a level (the last row whose level is not above it)
-// NONMATCHING: 98.39% - registers only: count - 1 and its offset (count - 1) * 0x14 are swapped
-// between r4 and r5; tried locals for the count, the table and the first level, a row pointer
-// and other comparison orders; also a named last index, unsigned count, pointer/while loops,
-// sEntries + (count - 1).
 extern "C" MemberList_unk* fn_80217D9C(int level) {
-    int count = sCount;
-    int last = sEntries[count - 1].mLevel;
-    if (level <= sEntries[0].mLevel) {
-        return sEntries;
+    MemberList_unk* entries = sEntries;
+    int last = entries[sCount - 1].mLevel;
+    if (level <= entries[0].mLevel) {
+        return entries;
     }
     if (last <= level) {
-        return &sEntries[count - 1];
+        return &entries[sCount - 1];
     }
-    for (int i = 1; i < count; i++) {
-        if (sEntries[i].mLevel > level) {
-            return &sEntries[i - 1];
+    for (int i = 1; i < sCount; i++) {
+        if (entries[i].mLevel > level) {
+            return &entries[i - 1];
         }
     }
-    return sEntries;
+    return entries;
 }

@@ -50,6 +50,23 @@ public:
     void fn_800C755C();
     void fn_800C7568(int row, int col);
 
+    typedef boost::function<void(int, int, const Key&, int, int, const Key&)> MoveFunc_unk;
+    typedef boost::function<void(int, int, const Key&)> KeyFunc_unk;
+    typedef boost::function<void()> Func_unk;
+    typedef boost::function<void(int, int, const Key&, bool)> DrawFunc_unk;
+
+    // inferred: setters, defined in atn/SoftKeyboardU.h (weak copies of src/atn/SoftKeyboardU.cpp)
+    void fn_80503AB8(int, int, const Key&); // inferred: sets a key of the grid
+    void fn_80503B04(unsigned int);         // inferred: maximum length
+    // inferred: callback setters returning the previous callback
+    MoveFunc_unk fn_80503B0C(const MoveFunc_unk&);
+    KeyFunc_unk fn_80503D38(const KeyFunc_unk&);
+    KeyFunc_unk fn_80503F64(const KeyFunc_unk&);
+    Func_unk fn_80504190(const Func_unk&);
+    Func_unk fn_805043BC(const Func_unk&);
+    Func_unk fn_805045E8(const Func_unk&);
+    DrawFunc_unk fn_80504814(const DrawFunc_unk&);
+
     Text_unk<T, 0x400> mText;
     Key mKeys[8][32];
     int m2404; // inferred: buttons enabled

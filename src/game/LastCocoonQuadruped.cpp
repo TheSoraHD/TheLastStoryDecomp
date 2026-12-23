@@ -502,8 +502,9 @@ void LastCocoonQuadruped::vf20() {
     }
     a = mPos;
     b = a;
+    float bodyRadius = 50.0f;
     b.y += 100.0f;
-    SetCapsule_unk(m17A8, a, b, 50.0f);
+    SetCapsule_unk(m17A8, a, b, bodyRadius);
 }
 
 void LastCocoonQuadruped::fn_804617A4() {
@@ -870,8 +871,21 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
 class GimmickManager;
 class GimmickCommon;
 extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
-extern "C" float fn_802A7964(float rad); // inferred: radians to degrees
-extern "C" float fn_802A7910(float deg); // inferred: wraps an angle in degrees
+// inferred: radians to degrees and wrap to [-180, 180] (as in game/Em204MulueMp.cpp; called out of line here: the
+// linker drops these copies, but their constants keep their place in .sdata2)
+extern "C" inline float fn_802A7964(float rad) {
+    return 57.295776f * rad;
+}
+extern "C" inline float fn_802A7910(float deg) {
+    float d = fmod(deg, 360.0);
+    if (d > 180.0f) {
+        d -= 360.0f;
+    }
+    if (d < -180.0f) {
+        d += 360.0f;
+    }
+    return d;
+}
 ColliManager_unk* fn_801404F8();                     // inferred: collision world
 
 void LastCocoonQuadruped::fn_80463174() {
@@ -1283,8 +1297,40 @@ struct QuadShot_unk {
     float m18;
 };
 
-// NONMATCHING: 97.68% - stack slots (the locals of the jump-off branch are laid out in the opposite
-// order) and the scheduling of m15BC in the mode 17 branch
+// inferred: helpers of fn_80465B88 (names invented; the blocks are inline in the original: their locals are under
+// those of the function)
+static inline atn::Vector3 JumpOffStep_unk(const atn::Vector3& v) {
+    float rate = 0.022222223f; // 1 / 45 frames
+    return v * rate;
+}
+static inline void JumpOff_unk(LastCocoonQuadruped* self) {
+    atn::Vector3 v(0.0f, -140.0f, 40.0f);
+    atn::Matrix3x4 m;
+    m.SetRotationY_unk(self->mRot.y);
+    PSMTXMultVec(m.m, &v, &v);
+    self->m15BC = JumpOffStep_unk(v);
+    v.y = 0.0f;
+    v.Normalize_unk();
+    self->mRot = v.ToRotation_unk();
+}
+static inline atn::Vector3 FrontQ_unk(const float& angle) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    atn::Matrix3x4 m;
+    m.SetRotationY_unk(angle);
+    PSMTXMultVec(m.m, &v, &v);
+    return v;
+}
+static inline void SetDive_unk(LastCocoonQuadruped* self, CharaTask* target) {
+    self->m15C8 = target;
+    self->m15BC = target->mPos - self->mPos;
+    self->m15BC.y = -140.0f;
+    float rate = 0.05f;
+    self->m15BC *= rate;
+}
+static inline void StartDive_unk(LastCocoonQuadruped* self, CharaTask* target) {
+    SetDive_unk(self, target);
+}
+
 // inferred: mode 16: on the gimmick 0x455 (the player of mode 15); shoots the homing skill 0x5BA at it
 // every 120 frames, jumps off after 1200 frames (mode 17) or when the gimmick drops it (mode 18)
 // logica revisada 2026-12-23
@@ -1301,14 +1347,7 @@ void LastCocoonQuadruped::fn_80465B88() {
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
-        atn::Vector3 v(0.0f, -140.0f, 40.0f);
-        atn::Matrix3x4 m;
-        m.SetRotationY_unk(mRot.y);
-        PSMTXMultVec(m.m, &v, &v);
-        m15BC = v * 0.022222223f;
-        v.y = 0.0f;
-        v.Normalize_unk();
-        mRot = v.ToRotation_unk();
+        JumpOff_unk(this);
         m1800 = 0;
         return;
     }
@@ -1318,11 +1357,7 @@ void LastCocoonQuadruped::fn_80465B88() {
         }
         if (mMotion.mTracks[3].m08 >= 18.0f) {
             m14BC = 2;
-            atn::Vector3 v(0.0f, 0.0f, 1.0f);
-            atn::Matrix3x4 m;
-            m.SetRotationY_unk(mRot.y);
-            PSMTXMultVec(m.m, &v, &v);
-            atn::Vector3 pos = mPos + v * 20.0f;
+            atn::Vector3 pos = mPos + FrontQ_unk(mRot.y) * 20.0f;
             atn::Vector3 to = m14B8->mPos;
             to.y += 5.0f;
             atn::Vector3 dir = to - pos;
@@ -1352,10 +1387,7 @@ void LastCocoonQuadruped::fn_80465B88() {
         if (lbl_8087F430 != 0) {
             lbl_8087F430->fn_80370AE4(0x8C, 0);
         }
-        m15C8 = target;
-        m15BC = target->mPos - mPos;
-        m15BC.y = -140.0f;
-        m15BC *= 0.05f;
+        StartDive_unk(this, target);
     } else if (m14C0 % 120 == 0) {
         mMotion.fn_80097C08(3, 0x156, 0.0f, 0, 1, 1, 0.1f);
         mMotion.mTracks[3].m0C = 0.4f;
@@ -1498,11 +1530,8 @@ void LastCocoonQuadruped::fn_804678F4() {
     mRot = m1568.GetNormalize().ToRotation_unk();
 }
 
-// NONMATCHING: 86.39% - the store of m15AC is scheduled after the step (one more saved register) and the
-// subtractions are in another order. Tried: m15B0/m15AC order, pos instead of m15B0, a named
-// difference, the scalar on the left.
 // logica revisada 2026-12-23
-void LastCocoonQuadruped::fn_80467C18(CharaTask* target, const atn::Vector3& pos) {
+void LastCocoonQuadruped::fn_80467C18(CharaTask* target, atn::Vector3 pos) {
     SetMode_unk(15);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
@@ -1510,7 +1539,8 @@ void LastCocoonQuadruped::fn_80467C18(CharaTask* target, const atn::Vector3& pos
     mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
     m15AC = target;
     m15B0 = pos;
-    m15BC = (m15B0 - mPos) * 0.2f;
+    float rate = 0.2f;
+    m15BC = (m15B0 - mPos) * rate;
     m15BC.y = 4.6666665f;
     atn::Vector3 dir = m15BC;
     dir.y = 0.0f;

@@ -16,7 +16,7 @@ class Channel : public Node {
 public:
     int fn_80223EC8() { return mActions.size(); } // inferred: weak copy 0x80223EC8
     Channel(Section* section); // 0x8053A4DC
-    virtual ~Channel();        // 0x8053AD50
+    // the destructor (0x8053AD50) is implicit: the original emits it with the inline virtuals, behind get_deleter
     Action* fn_8053A510(int index); // inferred: appends a new action and returns it
     void fn_Stripped_unk(std::string& path); // inferred: stripped by the linker (see Channel.cpp)
     // inferred: index check of the actions (inlined in Event/Sequence.cpp; name invented)

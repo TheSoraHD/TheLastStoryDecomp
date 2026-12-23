@@ -191,7 +191,54 @@ struct HomingParam_unk;
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// NONMATCHING: 98.20% - registers and the order of some blocks (the bodies of cases 14 and 13 as in the jump table)
+// inferred: pieces of vf10 (stack order and saved registers of the original; names invented)
+static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+// inferred: mode 15: falls towards the gimmick m1960
+static inline void Fall_unk(LastCocoonImago* s) {
+    atn::Vector3 g = s->m1960->m6C;
+    float y = s->mPos.y;
+    s->mPos = LerpTo_unk(s->mPos, g, 0.1f);
+    s->mPos.y = y;
+    s->m574.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
+    s->mPos.y += s->m574.y;
+    if (s->mPos.y < -20.0f) {
+        s->mPos.y = -20.0f;
+        s->m574.y = 0.0f;
+    }
+}
+// inferred: mode 11: bullet from the right hand to the hips of the target
+static inline void Throw_unk(LastCocoonImago* s) {
+    atn::Vector3 hand = ((atn::Matrix3x4*)s->mMotion.GetNodeMtx_unk("righthand"))->GetTrans_unk();
+    atn::Vector3 hips = ((atn::Matrix3x4*)s->m14FC->mMotion.GetNodeMtx_unk("hips"))->GetTrans_unk();
+    atn::Vector3 dir;
+    dir = hips - hand;
+    dir.Normalize_unk();
+    Battle_unk()->fn_800F8574(s, fn_80219E6C(0x5B7), &hand, &dir, 0, 0x24, 0, 0.0f, 1.0f);
+}
+// inferred: mode 9: hit around the imago
+static inline void Hit_unk(LastCocoonImago* s) {
+    HitInfo_unk* bullet = fn_80219E6C(0x5B8);
+    s->fn_80144710();
+    lbl_8087F048->fn_800F8C6C(0, 0, s, bullet, s->m590, 0.0f, 30, -1);
+    if (s->m1984 != 0) {
+        lbl_8087EEB0->fn_80063D3C(s->mPos, s->mStatus.mParamB.m28 + bullet->m40, 0.0f, 0xFFFF0000);
+    }
+}
+// inferred: one inline level more than Charge_unk (stack order of the original)
+static inline void StartCharge_unk(LastCocoonImago* s) {
+    s->Charge_unk();
+}
+static inline void UpdateBoth_unk(LastCocoonImago* s) {
+    for (int i = 0; i < 2; i++) {
+        s->fn_8045EDEC(i);
+    }
+}
+
 // inferred: update: finds the gimmicks 0x6D9C (hang point) and 0x6DD8, keeps the target, runs the mode,
 // the arrows of the weak points, the glow, and the fall onto the gimmick m1960
 void LastCocoonImago::vf10() {
@@ -224,100 +271,87 @@ void LastCocoonImago::vf10() {
             Roar_unk();
         }
     } else {
-        switch (m58C) {
-        case 6:
-            Roar_unk();
-            break;
-        case 7:
-            fn_8045E548();
-            break;
-        case 8:
-            if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
-                EndMode_unk();
-            }
-            fn_8045ABB4(m14E0, 0.0f, m568);
-            break;
-        case 9: {
-            mMotion.mTracks[0].m0C = mStatus.fn_8012DB04();
-            float frame = mMotion.mTracks[0].m08;
-            if (frame >= mMotion.fn_80097D7C(0)) {
-                EndMode_unk();
-            } else if (mMotion.mTracks[0].m08 >= 57.0f && mMotion.mTracks[0].m08 <= 65.0f) {
-                HitInfo_unk* bullet = fn_80219E6C(0x5B8);
-                fn_80144710();
-                lbl_8087F048->fn_800F8C6C(0, 0, this, bullet, m590, 0.0f, 30, -1);
-                if (m1984 != 0) {
-                    lbl_8087EEB0->fn_80063D3C(mPos, mStatus.mParamB.m28 + bullet->m40, 0.0f, 0xFFFF0000);
-                }
-            }
-            break;
-        }
-        case 10:
-            fn_8045E780();
-            break;
-        case 11:
-            if (m14BC == 0) {
-                if (mMotion.mTracks[0].m08 >= 104.0f) {
-                    m14BC = 1;
-                    m12CC = 0.4f;
-                    atn::Vector3 hand = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("righthand"))->GetTrans_unk();
-                    atn::Vector3 hips =
-                        ((atn::Matrix3x4*)m14FC->mMotion.GetNodeMtx_unk("hips"))->GetTrans_unk();
-                    atn::Vector3 dir;
-                    dir = hips - hand;
-                    dir.Normalize_unk();
-                    BattleTask* mgr = lbl_8087F048;
-                    mgr->fn_800F8574(this, fn_80219E6C(0x5B7), &hand, &dir, 0, 0x24, 0, 0.0f, 1.0f);
-                }
-            } else {
-                if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
-                    for (int i = 0; i < 11; i++) {
-                        mCapsules[i].m20 = 0;
-                    }
+        if (m14B8 != 0) {
+            switch (m58C) {
+            case 6:
+                Roar_unk();
+                break;
+            case 7:
+                fn_8045E548();
+                break;
+            case 8: {
+                float frame = mMotion.mTracks[0].m08;
+                if (frame >= mMotion.fn_80097D7C(0)) {
                     EndMode_unk();
                 }
+                fn_8045ABB4(m14E0, 0.0f, m568);
+                break;
             }
-            break;
-        case 12:
-            fn_8045D3A4();
-            break;
-        case 14:
-            fn_8045DF34();
-            break;
-        case 13:
-            if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
-                Charge_unk();
+            case 9: {
+                mMotion.mTracks[0].m0C = mStatus.fn_8012DB04();
+                float frame = mMotion.mTracks[0].m08;
+                if (frame >= mMotion.fn_80097D7C(0)) {
+                    EndMode_unk();
+                } else if (mMotion.mTracks[0].m08 >= 57.0f && mMotion.mTracks[0].m08 <= 65.0f) {
+                    Hit_unk(this);
+                }
+                break;
             }
-            break;
-        case 15: {
-            atn::Vector3 g = m1960->m6C;
-            float y = mPos.y;
-            mPos = (g - mPos) * 0.1f + mPos;
-            mPos.y = y;
-            m574.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-            mPos.y += m574.y;
-            if (mPos.y < -20.0f) {
-                mPos.y = -20.0f;
-                m574.y = 0.0f;
+            case 10:
+                fn_8045E780();
+                break;
+            case 11:
+                if (m14BC == 0) {
+                    if (mMotion.mTracks[0].m08 >= 104.0f) {
+                        m14BC = 1;
+                        m12CC = 0.4f;
+                        Throw_unk(this);
+                    }
+                } else {
+                    float frame = mMotion.mTracks[0].m08;
+                    if (frame >= mMotion.fn_80097D7C(0)) {
+                        for (int i = 0; i < 11; i++) {
+                            mCapsules[i].m20 = 0;
+                        }
+                        EndMode_unk();
+                    }
+                }
+                break;
+            case 12:
+                fn_8045D3A4();
+                break;
+            case 14:
+                fn_8045DF34();
+                break;
+            case 13: {
+                float frame = mMotion.mTracks[0].m08;
+                if (frame >= mMotion.fn_80097D7C(0)) {
+                    StartCharge_unk(this);
+                }
+                break;
             }
-            if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
-                EndMode_unk();
+            case 15: {
+                Fall_unk(this);
+                float frame = mMotion.mTracks[0].m08;
+                if (frame >= mMotion.fn_80097D7C(0)) {
+                    EndMode_unk();
+                }
+                break;
             }
-            break;
-        }
-        case 2:
-            vfEC();
-            break;
-        default:
-            if (m55C != 6) {
-                fn_8016E970(3);
-                fn_80170A20(m14B8, -1.0f, 0);
+            case 2:
+                vfEC();
+                break;
+            default:
+                if (m55C != 6) {
+                    fn_8016E970(3);
+                    fn_80170A20(m14B8, -1.0f, 0);
+                }
+                fn_8045B82C();
+                if (m55C != 6) {
+                    fn_8045BFFC();
+                }
+                break;
             }
-            fn_8045B82C();
-            if (m55C != 6) {
-                fn_8045BFFC();
-            }
-            break;
         }
         switch (m18CC) {
         case 1:
@@ -326,9 +360,7 @@ void LastCocoonImago::vf10() {
             }
             break;
         case 2:
-            for (int i = 0; i < 2; i++) {
-                fn_8045EDEC(i);
-            }
+            UpdateBoth_unk(this);
             break;
         }
         fn_8045CB24();
@@ -348,10 +380,10 @@ void LastCocoonImago::vf10() {
     fn_80145334();
     fn_8045F4CC();
     if (m197C == 0 && m18F4 != 0) {
-        atn::Vector3 d(m18F4->mPos.x - mPos.x, 0.0f, m18F4->mPos.z - mPos.z);
+        atn::Vector3 d = m18F4->mPos - mPos;
+        d.y = 0.0f;
         if (d.LengthSq_unk() < 225.0f && m1960->m54 == 2) {
-            GimmickMsg_unk gm;
-            gm.mType = 3;
+            GimmickMsg_unk gm(3);
             m1960->vf40(&gm);
             PlayMode_unk(15, 0x38);
             m197C = 1;
@@ -895,25 +927,32 @@ void LastCocoonImago::fn_8045BFFC() {
     }
 }
 
-// NONMATCHING: 98.2% - stack slots of the rotation and r30/r31 of dir and of the copy
+// inferred: position and rotation (from a direction) of an appearing imago; the whole body of vf80 is an inline
+// as in Em316LastLaser (names invented)
+static inline void SetRotTo_unk(CharaTask* chara, atn::Vector3 v) {
+    v.fn_80139F60();
+    chara->mRot = v;
+}
+static inline void Appear_unk(LastCocoonImago* self, const atn::Vector3& pos, const atn::Vector3& dir) {
+    self->m14BC = 0;
+    self->m14C0 = 0;
+    self->m590 = lbl_8087F048->fn_800F8548();
+    self->m58C = 6;
+    self->fn_8016E970(3);
+    self->mMotion.m34C = 1;
+    self->mMotion.mTracks[0].m20 = 1.0f;
+    self->mMotion.mTracks[0].m0C = 1.0f;
+    self->mMotion.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.025f);
+    self->mPos = pos;
+    self->mMotion.mTracks[0].m08 = 0.0f;
+    SetRotTo_unk(self, dir);
+    self->fn_80144710();
+    self->mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+}
+
 // inferred: placed at pos facing dir, in mode 6 (motion 2)
 void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
-    m14BC = 0;
-    m14C0 = 0;
-    m590 = lbl_8087F048->fn_800F8548();
-    m58C = 6;
-    fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.025f);
-    mPos = pos;
-    mMotion.mTracks[0].m08 = 0.0f;
-    atn::Vector3 rot = dir;
-    rot.fn_80139F60();
-    mRot = rot;
-    fn_80144710();
-    mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+    Appear_unk(this, pos, dir);
 }
 
 extern "C" double sin(double x);
@@ -1068,48 +1107,51 @@ extern "C" double atan(double x);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 #include "atn/Xsca_unk.h"
-// inferred: rotation matrix y * x * z of a vector (as QuarkRotationYXZv_unk of game/EnemyQuarkStand.cpp)
-inline atn::Matrix3x4& ImagoRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
+// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
+static inline const Camera_unk& GameCam_unk(const GameTask* task) {
+    return task->mCamera.mCamera;
+}
+// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// invented)
+static inline void ImagoAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     if (r.y != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
     }
     if (r.x != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
     }
     if (r.z != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
     }
-    return m;
 }
-inline void ImagoRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& ImagoRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
+    rot.SetIdentity();
+    ImagoAxesOf_unk(rot, r);
+    return rot;
+}
+static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, ImagoRotationYXZ_unk(rot, r).m, t);
+    PSMTXConcat(m.m, ImagoRotationOf_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-
-// inferred: the render camera written through a reference accessor (with the member written directly the
-// registers of the Camera_unk copy differ)
-static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+// inferred: PlayEfp_unk with the manager as a parameter (0x8045DCF8 loads it before the constants; name invented)
+static inline void PlayEfpM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    rot.Set_unk(0.0f, 0.0f, 0.0f);
+    pos.Set_unk(0.0f, 0.0f, 0.0f);
+    Color4f_unk color;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
 // blends back and the imago goes to mode 14 (motions 0x2F, 0x30) and tells the gimmick m18F8 (message 3)
-// NONMATCHING: 96.69% - registers of the implicit copies of atn::Camera, the aspect kept in f31 across tan() and
-// the slots of the rotation temporaries (as EnemyQuarkStand::fn_8034DE90)
 // logica revisada 2026-12-23
 void LastCocoonImago::fn_8045D3A4() {
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1964.fn_804786F8())->fn_805BDCBC(0);
@@ -1119,18 +1161,19 @@ void LastCocoonImago::fn_8045D3A4() {
     curve->fn_805BF410(mMotion.mTracks[0].m08, &target.x, 7, 8, 9);
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, mPos.x, mPos.y, mPos.z);
-    ImagoRotateYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+    ImagoTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
     PSMTXMultVec(m.m, &eye, &eye);
     PSMTXMultVec(m.m, &target, &target);
-    atn::Camera camera = lbl_8087F430->mCamera.mCamera;
+    atn::Camera camera(GameCam_unk(lbl_8087F430));
     camera.mPos = eye;
     camera.mTarget = target;
     float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
-    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / camera.mAspect);
+    float aspect = camera.mAspect;
+    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
     camera.fn_8004B378();
     float frame = mMotion.mTracks[0].m08;
     if (frame < mMotion.fn_80097D7C(0)) {
-        CameraRef_unk(atn::RenderManager::instance_) = camera;
+        fn_8008B964()->SetCamera_unk(camera);
     } else {
         LastCocoonImago::vf38(0);
     }
@@ -1144,7 +1187,7 @@ void LastCocoonImago::fn_8045D3A4() {
         (m14BC == 6 && mMotion.mTracks[0].m08 > 220.0f)) {
         m14BC++;
         fn_80232B7C(0, 0);
-        PlayEfp_unk(&m196C, &mMotion);
+        PlayEfpM_unk(lbl_8087F3C0, &m196C, &mMotion);
         if (m14BC % 2 == 0) {
             fn_800C344C("SE_EM206_011", &mPos, 0, -1, 1.0f);
         }

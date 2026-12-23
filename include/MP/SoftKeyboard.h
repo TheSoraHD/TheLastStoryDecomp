@@ -3,14 +3,19 @@
 
 #include "atn/Task.h"
 #include "atn/SoftKeyboardU.h"
-#include "MP/D2AMpMenu_unk.h"
 
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // MP::SoftKeyboard (RTTI/vtable 0x80792D38, src/atn/SoftKeyboardU.cpp): name entry of the multiplayer mode
 // (lbl_8087F860); the text entered is the one of its atn::SoftKeyboardU
+namespace atn {
+class D2A_Task;
+}
+
 namespace MP {
+
+typedef atn::D2A_Task MpD2A_unk; // as in MP/D2AMpMenu_unk.h (it brings ptr_string_base: not included here)
 
 class SoftKeyboard : public atn::Task {
 public:

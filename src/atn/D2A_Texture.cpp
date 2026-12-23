@@ -8,7 +8,7 @@
 #include "math/Vec.h"
 #include "std/string.h"
 #include "atn/DrawHelper.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -392,7 +392,7 @@ int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
         name = fn_8006B174(name);
         name = fn_8006B2D8(name);
         int size = name.size();
-        if (size >= 3 && std::string(name, size - 3, size) == "_jp") {
+        if (size >= 3 && name.substr(size - 3, size) == "_jp") {
             name.replace(size - 3, size - 1, "_xx");
         }
         name += ".texture";
@@ -433,7 +433,7 @@ int atn::D2A_Texture::fn_801FDA20(const char* path, int arg) {
         name = fn_8006B174(name);
         name = fn_8006B2D8(name);
         int size = name.size();
-        if (size >= 3 && std::string(name, size - 3, size) == "_jp") {
+        if (size >= 3 && name.substr(size - 3, size) == "_jp") {
             name.replace(size - 3, size - 1, "_xx");
         }
         name += ".texture";
@@ -618,8 +618,7 @@ void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
     atn::D2A_TextParam_unk** it = (atn::D2A_TextParam_unk**)array->mData;
     while (it != end) {
         if (hash == (*it)->mId) {
-            std::basic_string<wchar_t> copy(value);
-            (*it)->fn_801F25E0(0, copy, 0, 1);
+            (*it)->fn_801F25E0(0, value, 0, 1);
             return;
         }
         it++;
@@ -681,7 +680,7 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
 
 // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 // inferred: degrees to radians, a global of .sdata2 (defined last: the uses above only see the declaration)
 extern "C" {

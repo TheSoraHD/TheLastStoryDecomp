@@ -896,7 +896,7 @@ void D2AMpMenuSetMessage::fn_804CC618() {
     MpRect_unk unused1;
     MpMsgPoint_unk unused2[4];
     for (int i = 0; i < 24; i++) {
-        m74[i]->SetText_unk("string0029(1)", (int)"");
+        m74[i]->SetText_unk("string0029(1)", "");
         SetTaskValue2_unk(m74[i], "col0030", 0, 255.0f);
         if (i <= 21) {
             const wchar_t* text = GetCharaName_unk(i);
@@ -915,7 +915,7 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
     MpRect_unk unused1;
     MpMsgPoint_unk unused2[4];
     for (int i = 0; i < 24; i++) {
-        m74[i]->SetText_unk("string0029(1)", (int)"");
+        m74[i]->SetText_unk("string0029(1)", "");
         if (i < 20) {
             const wchar_t* text = lbl_8087F86C->Get_unk(i + 0x45);
             if (text != 0) {

@@ -6,7 +6,7 @@
 #include "math/Vec.h"
 #include "atn/Vector4_unk.h"
 #include "std/vector_object_unk.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_Manager.h"
 
@@ -369,7 +369,7 @@ extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_st
                 n = sIconDefs[j].mLength - 1;
                 if (n <= length && wcsncmp(line->data() + i, &sIconDefs[j].mName[1], n) == 0) {
                     if (i - 1 - start != 0) {
-                        piece.mText = std::basic_string<wchar_t>(*line, start, i - 1 - start);
+                        piece.mText = line->substr(start, i - 1 - start);
                         piece.mIcon = -1;
                         pieces->push_back(piece);
                     }
@@ -386,7 +386,7 @@ extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_st
         }
     }
     if (start < size) {
-        piece.mText = std::basic_string<wchar_t>(*line, start);
+        piece.mText = line->substr(start);
         piece.mIcon = -1;
         pieces->push_back(piece);
         start += piece.mText.size();
@@ -395,9 +395,8 @@ extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_st
 
 // push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
 // behind fn_801F1658 (after the substring constructor of std::wstring, as in the string pool)
-template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& str,
-                                                  std::basic_string<wchar_t>::size_type pos,
-                                                  std::basic_string<wchar_t>::size_type n);
+template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
+    std::basic_string<wchar_t>::size_type n) const;
 template void std::vector<D2A_MsgPiece_unk>::push_back(const D2A_MsgPiece_unk& x);
 
 // inferred: width of the icon `icon`

@@ -74,14 +74,21 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 96.7% - load order of the flag words and the vector sizes, and the registers of the
-// second std::string constructor (as in game/Em201ZanGurg.cpp)
+// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Vampire(parent, info), m162C(0) {
     mFlag22 = 1;
     mFlag21 = 1;
     mStatus.mParamB.m9C |= 0x10;
-    m14DC.clear();
-    m14E8.clear();
+    ClearList_unk(m14DC);
+    ClearList_unk(m14E8);
     std::string dir("database/chara/special/");
     std::string name("db_em305_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
@@ -104,9 +111,6 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Va
 
 Em305VampireMp::~Em305VampireMp() {}
 
-// NONMATCHING: 98.9% - registers of the inlined std::vector push_back of the two routes (size/capacity
-// loads swapped, known open case)
-inline void AddDoor_unk(std::vector<VampireDoor_unk>& list, const VampireDoor_unk& door) { list.push_back(door); }
 int Em305VampireMp::vf0C() {
     if (m1564.IsLoading() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1570.IsLoading() == 0 &&
         m157C.IsLoading() == 0 && m1588.IsLoading() == 0 && m14D4.fn_80473F50() == 0 &&
@@ -130,7 +134,8 @@ int Em305VampireMp::vf0C() {
                     int b = fn_800DC12C(csv.fn_8005B9CC());
                     int c = fn_800DC12C(csv.fn_8005B9CC());
                     int d = fn_800DC12C(csv.fn_8005B9CC());
-                    AddDoor_unk(m14DC, VampireDoor_unk(a, b, c, d));
+                    VampireDoor_unk door = {a, b, c, d};
+                    AddDoor_unk(m14DC, door);
                 }
                 if (strcmp(key, "weaken_time") == 0) {
                     m15E4[0] = atoi(csv.fn_8005B9CC());

@@ -359,10 +359,6 @@ static inline bool IsRouting_unk(CharaTask* chara) {
     return chara->m140C >= 0 && chara->mFlagB14;
 }
 
-// NONMATCHING: 99.62% - f0/f3 of the two collision radius loads and one dead branch after the radius clamp
-// of kind 4 that the original keeps (tried if/else and else-block forms of the clamp). 97.97 -> 99.62 with the
-// spot of kind 6 read through SpotAt_unk and the index stepped at the end of the loop (regperm + rpmin,
-// espejo-20261210)
 // inferred: element of an array of spots (name invented)
 static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* const& data, unsigned int i) {
     return &data[i];
@@ -404,17 +400,24 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
                 chara->fn_8017039C(m08, 0);
             } else {
                 float dist = PSVECMag(&(player->mPos - chara->mPos));
-                float radius = 3.0f + (chara->m5B0 + player->m5B0);
+                float own = chara->m5B0;
+                float other = player->m5B0;
+                float base = 3.0f + (other + own);
+                float radius;
                 if (chara->mC58.m11C.m1C > 0.0f) {
                     if (m06 < 1) {
                         radius = 0.2f * dist > 30.0f ? 0.2f * dist : 30.0f;
+                    } else {
+                        radius = base;
                     }
                 } else if (m06 < 1) {
                     if (dist < 60.0f) {
-                        radius = 30.0f > radius ? 30.0f : radius;
+                        radius = 30.0f > base ? 30.0f : base;
                     } else {
-                        radius = 0.4f * dist > radius ? 0.4f * dist : radius;
+                        radius = 0.4f * dist > base ? 0.4f * dist : base;
                     }
+                } else {
+                    radius = base;
                 }
                 if (dist < 90.0f) {
                     m20 |= 1;

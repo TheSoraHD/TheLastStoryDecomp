@@ -147,8 +147,17 @@ static inline bool IsBindable_unk(CharaTask* c) {
     return CanMove_unk(c) && IsGrappled_unk(c) == 0;
 }
 
-// NONMATCHING: 98.75% - scheduling of the three inlined clear() (the original loads m1908, m14B0, m14C0 in
-// that order; 6 orders of the calls tried)
+// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) {
+    return v.mSize;
+}
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14D4(0), m14DC(0), m14E0(0), m14E4(0), m14E8(0), m14EC(0), m14F0(0.0f),
       m14F4(0.0f), m14F8(0), m14FC(1), m1500(0), m1504(30.0f), m1508(0x3F2), m150C(0x3F2), m1510(40.0f),
@@ -172,9 +181,9 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m1938.vf0C(path.c_str());
-    m1908.clear();
-    m14B0.clear();
-    m14C0.clear();
+    ClearList_unk(m1908);
+    ClearList_unk(m14B0);
+    ClearList_unk(m14C0);
     m1914.LoadRequest("/effect/ef_bd003.efp");
     m1920.LoadRequest("/effect/ef_uc007.efp");
     m192C.LoadRequest("/effect/ef_sc003_01b.efp");
@@ -192,7 +201,27 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
 
 Em202ForestSpider::~Em202ForestSpider() {}
 
-// NONMATCHING: 97.2% - saved registers of the reading loop (r29 for this in the original)
+// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
+// address of the element comes before the new size (as in game/Em202MothersSpider.cpp)
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        unsigned int size = this->mSize;
+        begin()[size] = x;
+        this->mSize = size + 1;
+    }
+}
+// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
+// address of the element comes before the new size (as in game/Em202MothersSpider.cpp)
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        unsigned int size = this->mSize;
+        begin()[size] = x;
+        this->mSize = size + 1;
+    }
+}
+
 int Em202ForestSpider::vf0C() {
     int loading = 0;
     for (int i = 0; i < 4; i++) {
@@ -1324,9 +1353,44 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
     return 1;
 }
 
-// NONMATCHING: 98.25% - stack slots of the thread vectors and of the rotation temporaries (shoots the thread
-// `index` at chara; flow, calls and constants checked against the original)
-// logica revisada 2026-12-23
+// inferred: rotation z/y/x and scale of a matrix; every step is an inline of its own, as in game/Em206EggMonster.cpp
+// (stack order of the original; names invented)
+static inline void ThreadAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+static inline void ThreadRotate_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    MtxPtr dst = d.m;
+    p->SetIdentity();
+    ThreadAxes_unk(*p, rot);
+    PSMTXConcat(dst, p->m, t.m);
+    d = t;
+}
+static inline void ThreadScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    Mtx r;
+    PSMTXScale(r, s.x, s.y, s.z);
+    atn::Matrix3x4 t;
+    PSMTXConcat(m.m, r, t.m);
+    m = t;
+}
+static inline void ThreadScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    ThreadScaleMul_unk(m, s);
+}
+static inline void ThreadScaleZ_unk(atn::Matrix3x4& m, float z) {
+    ThreadScaleBy_unk(m, atn::Vector3(1.0f, 1.0f, z));
+}
+
+// inferred: shoots the thread `index` at chara (logica revisada 2026-12-23)
 void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 1;
@@ -1343,25 +1407,16 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     PSVECNormalize(&t->m10, &t->m10);
     t->m10 *= 60.0f;
     t->m28.SetIdentity();
-    atn::Vector3 r = t->m10.ToRotation_unk();
-    r.z = 0.0f;
-    t->m28.RotateZYX_unk(r);
+    ThreadRotate_unk(t->m28, t->m10.ToRotation_unk());
     t->m28.fn_801479E4(head);
     atn::Vector3 d = t->m10;
     PSVECNormalize(&d, &d);
-    atn::Vector3 r2 = d;
-    r2.fn_80139F60();
-    r2.z = 0.0f;
+    atn::Vector3 r2 = d.ToRotation_unk();
     float scale = PSVECMag(&d) / 50.0f;
     t->m58.SetIdentity();
     t->m58.fn_801479E4(head);
-    t->m58.RotateZYX_unk(r2);
-    atn::Vector3 sv(1.0f, 1.0f, scale);
-    Mtx sm;
-    PSMTXScale(sm, sv.x, sv.y, sv.z);
-    atn::Matrix3x4 st;
-    PSMTXConcat(t->m58.m, sm, st.m);
-    t->m58 = st;
+    ThreadRotate_unk(t->m58, r2);
+    ThreadScaleZ_unk(t->m58, scale);
     fn_80232B7C(t, 0x65);
     lbl_8087F3C0->fn_8023A680(&t->mB0, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
 }

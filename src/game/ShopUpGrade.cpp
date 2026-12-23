@@ -23,6 +23,21 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 
+namespace std {
+// inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through
+// the vector (the address of the vector is a variable of its own in the original)
+template <>
+inline void vector<ShopUpGradeEntry_unk>::__push_unk(size_type n, const ShopUpGradeEntry_unk& x) {
+    __vec_imp_unk<ShopUpGradeEntry_unk>& base = *this;
+    if (n < base.mCap) {
+        base.__push_fast_unk(n, x);
+        return;
+    }
+    __expand_by_cap_unk(1, this->mCap);
+    __insert_realloc_unk(1, x);
+}
+} // namespace std
+
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" wchar_t* wcsstr(const wchar_t* s, const wchar_t* sub);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
@@ -1149,17 +1164,22 @@ inline It MinElement_unk(It first, It last, Cmp& comp) {
     return result;
 }
 
-// inferred: selection sort of the short ranges (0x8058FAD0)
-// NONMATCHING: 98.69-98.87% (0x8058FAD0, 0x80591504, 0x8059302C) (logica revisada 2026-12-23) - order of the loads of first and last,
-// registers of the swap (MSL __selection_sort)
+// inferred: swap of two elements of the selection sort when they are not the same one (name invented)
+inline void SwapDistinct_unk(ShopUpGradeEntry_unk& a, ShopUpGradeEntry_unk& b) {
+    if (&a != &b) {
+        Swap_unk(a, b);
+    }
+}
+
+// inferred: selection sort of the short ranges (0x8058FAD0, 0x80591504, 0x8059302C; MSL __selection_sort)
 template <class It, class Cmp>
 void SortSelect_unk(It first, It last, Cmp& comp) {
-    if (first != last) {
-        for (It end = last - 1; first != end; ++first) {
+    if (!(first == last)) {
+        It end = last;
+        --end;
+        for (; first != end; ++first) {
             It min = MinElement_unk(first, last, comp);
-            if (min != first) {
-                Swap_unk(*min, *first);
-            }
+            SwapDistinct_unk(*min, *first);
         }
     }
 }
@@ -1278,9 +1298,16 @@ inline void SortList_unk(std::vector<ShopUpGradeEntry_unk>& list, Pred comp) {
     Sort_unk(ShopUpGradeIter_unk(list.begin()), ShopUpGradeIter_unk(list.end()), comp);
 }
 
-// NONMATCHING: 98.84% (logica revisada 2026-12-23) - the original reads the members of the local list through other address forms (lwzx) and repeats the null check of the protector
+// inferred: accessors of the inventory (names invented)
+static inline Inventory* InventoryOf_unk() {
+    return Inventory::instance_;
+}
+static inline Inventory::Equip_unk* EquipOf_unk(int member) {
+    return &Inventory::instance_->mEquip[member];
+}
+// NONMATCHING: 99.37% (logica revisada 2026-12-23) - r0/r4 of the zero of the local list and of the size of mItems.clear()
 void ShopUpGrade::fn_8058DB10() {
-    Inventory* party = Inventory::instance_;
+    Inventory* party = InventoryOf_unk();
     mItems.clear();
     atn::FixedArray_unk<int, 8> members;
     members.push_back(0);
@@ -1320,7 +1347,7 @@ void ShopUpGrade::fn_8058DB10() {
         }
     } else if (mTab == 1) {
         for (unsigned int i = 0; i < members.size(); i++) {
-            Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[MemberAt_unk(members, i)];
+            Inventory::Equip_unk* equip = EquipOf_unk(MemberAt_unk(members, i));
             for (int j = 0; j < 2; j++) {
                 EquipParamEntry_unk* param = fn_8020ED84(j, equip->mProtectors[(unsigned int)j].mId);
                 if (param != 0 && IsTargetOf_unk(mMode, param)) {
@@ -1360,8 +1387,11 @@ void ShopUpGrade::fn_8058DB10() {
     fn_8058AABC();
 }
 
-// NONMATCHING: 99.86% (logica revisada 2026-12-23) - registers of the inlined push_back (POD path of MSL since the class has a trivial
-// copy, see std/vector.h)
+// inferred: price with the discount of the shop, in percent (name invented)
+static inline int Discount_unk(int price, int rate) {
+    return price * (100 - rate) / 100;
+}
+
 void ShopUpGrade::fn_805969D4(int code, int member, int slot, int have) {
     ShopUpGradeEntry_unk entry;
     ItemParamEntry_unk* item = fn_80211480(code);
@@ -1400,7 +1430,7 @@ void ShopUpGrade::fn_805969D4(int code, int member, int slot, int have) {
         } else {
             entry.mPrice = item->m130;
             if (lbl_8087F430 != 0) {
-                entry.mPrice = entry.mPrice * (100 - lbl_8087F430->fn_80370174(0xDB)) / 100;
+                entry.mPrice = Discount_unk(entry.mPrice, lbl_8087F430->fn_80370174(0xDB));
             }
             entry.mCanUpgrade = 1;
         }

@@ -222,6 +222,7 @@ struct EventSphere;
 struct EventBox;
 struct NpcSetPoint;
 } // namespace gs
+struct ScriptFileHeader_unk; // game/GameEventScript.cpp
 
 class GameEventScript : public atn::Task {
 public:
@@ -258,7 +259,7 @@ public:
     virtual void vf10();        // 0x80398704
     virtual void vf14();        // 0x8039BC6C
     // inferred: compiles a script file `index` (data, size)
-    void fn_8039BDB4(int index, const void* data, int size);
+    void fn_8039BDB4(int index, const ScriptFileHeader_unk* header, int size);
     inline int& EventOffset_unk(const int& key); // inferred: mEvents[key] (name invented)
     inline bool& Done_unk(const int& key); // inferred: mDone[key] (name invented)
     int fn_80398530(int event);          // inferred: the event is done
@@ -371,7 +372,7 @@ public:
     void fn_803A0F4C(ScriptResult_unk& result, const ScriptCmd_unk* cmd);
     void fn_803A1B20(ScriptResult_unk& result, const ScriptCmd_unk* cmd);
     void fn_803A1DB0(ScriptResult_unk& result, const ScriptCmd_unk* cmd);
-    void fn_803A26F4(ScriptResult_unk& result, ScriptCmd_unk* cmd);
+    void fn_803A26F4(ScriptResult_unk& result, const ScriptCmd_unk* cmd);
     void fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk* cmd);
     void fn_803A3444(ScriptResult_unk& result, const ScriptCmd_unk* cmd);
     void fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk* cmd);

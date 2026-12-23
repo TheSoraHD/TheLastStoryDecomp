@@ -77,6 +77,19 @@ inline void __vec_split_unk<GimmickCommon*>::__push_front_unk(GimmickCommon** fi
 }
 }
 
+// inferred: element of the reallocation buffer by index (names invented): the address of the start of the buffer is
+// computed before the index, as in game/Em301LShade.cpp
+static inline GimmickCommon** BufAt_unk(std::__vec_split_unk<GimmickCommon*>* b, unsigned int i) {
+    return b->begin() + i;
+}
+template <>
+inline void std::__vec_split_unk<GimmickCommon*>::__append_copies_unk(unsigned int n, GimmickCommon* const& x) {
+    for (; n != 0; n--) {
+        *BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+
 // inferred: a random armor stand that is free (names invented)
 inline GimmickCommon* PickArmorStand_unk() {
     std::vector<GimmickCommon*> list;
@@ -85,24 +98,6 @@ inline GimmickCommon* PickArmorStand_unk() {
             std::vector<GimmickCommon*>& stands = list;
             GimmickCommon* const& stand = g;
             stands.push_back(stand);
-        }
-    }
-    GimmickCommon* result;
-    if (list.size() == 0) {
-        result = 0;
-    } else {
-        result = list[rand() % list.size()];
-    }
-    return result;
-}
-
-// inferred: the same search for fn_80546B84, which is not matched yet (the references above lower it 0.3); to be
-// merged with PickArmorStand_unk when that function is done
-inline GimmickCommon* PickArmorStand2_unk() {
-    std::vector<GimmickCommon*> list;
-    for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
-        if (g->mId == 0x1391 && g->m54 == 2) {
-            list.push_back(g);
         }
     }
     GimmickCommon* result;
@@ -255,10 +250,11 @@ void Np131LivingArmor::vfC0(void* draw) {
     }
 }
 
-// NONMATCHING: 96.4% - as vf10 (push_back), and `this` is kept in r18 in the original
+// NONMATCHING: 99.9% - registers of the move of the old elements in the inlined push_back (`&buf` r21 and the size in
+// bytes r20, swapped here)
 void Np131LivingArmor::fn_80546B84() {
     if (m14DC != 0 && m14DC->m54 != 2) {
-        m14DC = PickArmorStand2_unk();
+        m14DC = PickArmorStand_unk();
     }
     if (m14DC == 0) {
         m14E0 = 1;
@@ -270,8 +266,8 @@ void Np131LivingArmor::fn_80546B84() {
     atn::Vector3 target;
     target.Assign_unk(m14DC->m6C);
     target.y += 10.0f;
-    atn::Vector3 d(target.x - mPos.x, target.y - mPos.y, target.z - mPos.z);
-    if (d.x * d.x + d.z * d.z > 625.0f) {
+    atn::Vector3 d = target - mPos;
+    if (d.LengthSqXZ_unk() > 625.0f) {
         d.y = 0.0f;
     }
     if (d.Length_unk() < 4.0f) {
@@ -302,11 +298,12 @@ void Np131LivingArmor::fn_80546B84() {
     mRot = d.ToRotation_unk();
     fn_80144710();
     fn_80145334();
-    atn::Vector3 top(mPos);
-    top.y += 0.1f;
-    mColli.m3C = mPos;
-    mColli.m48 = top;
-    mColli.m54 = 3.0f;
+    atn::ColliCapsuleShape_unk shape;
+    shape.mStart = mPos;
+    shape.mEnd = mPos;
+    shape.mEnd.y += 0.1f;
+    shape.mRadius = 3.0f;
+    *mColli.fn_80315644() = shape;
     m624.mData[0].m04.mCenter = mPos;
     m624.mData[0].m04.mRadius = 3.0f;
 }

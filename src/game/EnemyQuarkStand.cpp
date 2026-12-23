@@ -877,12 +877,6 @@ inline atn::Matrix3x4& QuarkRotationYXZv_unk(atn::Matrix3x4& m, const atn::Vecto
     }
     return m;
 }
-inline void QuarkRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    Mtx t;
-    atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, QuarkRotationYXZv_unk(rot, r).m, t);
-    __MtxCopy(m.m, t);
-}
 inline void QuarkRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
@@ -1050,24 +1044,16 @@ void EnemyQuarkStand::fn_803494AC() {
     }
 }
 
-// inferred: the character can be targeted (CharaTask::CanAct_unk with the tests materialised as in the
-// original; name invented)
-inline bool QuarkCanTarget_unk(CharaTask* c) {
-    bool ok = false;
-    bool off = false;
-    if ((c->mFlags & 4) == 4 || (c->mFlags & 1) == 1) {
-        off = true;
-    }
-    if (!off && (c->mStatus.m0C & 0x20) != 0x20) {
-        bool grabbed = false;
-        if (c->m55C == 6 && c->m560 == 28) {
-            grabbed = true;
-        }
-        if (!grabbed) {
-            ok = true;
-        }
-    }
-    return ok;
+// inferred: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
+// zero of the original: li r6, 0; mr r5, r6 at 0x80349C84; names invented)
+inline int QuarkIsOff_unk(CharaTask* c) {
+    return (c->mFlags & 4) == 4 || (c->mFlags & 1) == 1;
+}
+inline int QuarkIsGrabbed_unk(CharaTask* c) {
+    return c->m55C == 6 && c->m560 == 28;
+}
+inline int QuarkCanTarget_unk(CharaTask* c) {
+    return QuarkIsOff_unk(c) == 0 && (c->mStatus.m0C & 0x20) != 0x20 && QuarkIsGrabbed_unk(c) == 0;
 }
 
 // inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
@@ -1090,7 +1076,6 @@ static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& 
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 99.50% - the flags of QuarkCanTarget_unk (li r6, 0; mr r5, r6 in the original); ~25 forms
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
@@ -1102,7 +1087,8 @@ void EnemyQuarkStand::fn_80349BA0() {
             } else {
                 for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                     if (QuarkCanTarget_unk(p)) {
-                        targets.PushBack_unk(p);
+                        CharaTask* const& item = p;
+                        targets.PushBack_unk(item);
                     }
                 }
             }
@@ -1549,10 +1535,23 @@ void EnemyQuarkStand::fn_8034CF48() {
     }
 }
 
+// inferred: as QuarkFront_unk, with the angle by reference (0x8034D6C8 reads it after the vector); names invented
+static inline atn::Vector3 QuarkFrontA_unk(const float& rotY) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', rotY);
+    PSMTXMultVec(m, &dir, &dir);
+    return dir;
+}
+static inline void QuarkCopy_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+static inline void QuarkSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
+    dst = a + b;
+}
+
 // inferred: queues the thunder waves: four around Quark (50-100 units away), one in front of each player
 // that is the leader or the target and two more around each player
-// NONMATCHING: 96.01% - the original keeps the wave in one stack temporary per loop (0x50/0x08/0x2C) and
-// reloads &m1A28 each time; ours shares one local and the slots move; ~3 forms (inline push, locals)
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034D450() {
     QuarkWave_unk w;
@@ -1561,27 +1560,34 @@ void EnemyQuarkStand::fn_8034D450() {
         Mtx m;
         PSMTXRotRad(m, 'y', QuarkRand_unk(-3.1415927f, 6.2831855f));
         PSMTXMultVec(m, &v, &v);
-        w.m00 = mPos + v;
+        QuarkCopy_unk(w.m00, mPos + v);
         w.m0C = QuarkRandDelay_unk();
         w.m10 = 0;
         w.m11 = m1CBC++;
-        m1A28.TryPushBack_unk(w);
+        if (!m1A28.full()) {
+            m1A28.PushBack_unk(w);
+        }
     }
     for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
-        atn::Vector3 base = p->mPos + QuarkFront_unk(p->mRot.y) * 0.1f;
+        atn::Vector3 base = p->mPos + QuarkFrontA_unk(p->mRot.y) * 0.1f;
         if (p->mType == 0 || p == m14B0) {
-            w.m00 = base + QuarkFront_unk(p->mRot.y) * 0.1f;
+            w.m00 = base + QuarkFrontA_unk(p->mRot.y) * 0.1f;
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
-            m1A28.TryPushBack_unk(w);
+            if (!m1A28.full()) {
+                m1A28.PushBack_unk(w);
+            }
         }
         for (int j = 0; j < 2; j++) {
-            w.m00 = base + atn::Vector3(QuarkRand_unk(-90.0f, 180.0f), 0.0f, QuarkRand_unk(-90.0f, 180.0f));
+            atn::Vector3 off(QuarkRand_unk(-90.0f, 180.0f), 0.0f, QuarkRand_unk(-90.0f, 180.0f));
+            QuarkSum_unk(w.m00, base, off);
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
-            m1A28.TryPushBack_unk(w);
+            if (!m1A28.full()) {
+                m1A28.PushBack_unk(w);
+            }
         }
     }
 }
@@ -1609,15 +1615,45 @@ void EnemyQuarkStand::fn_8034DA0C() {
     }
 }
 
-// inferred: the render camera written through a reference accessor (with the member written directly the
-// registers of the Camera_unk copy differ)
-static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+// inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
+static inline const Camera_unk& GameCam_unk(const GameTask* task) {
+    return task->mCamera.mCamera;
+}
+// inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
+// invented)
+static inline void QuarkAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    if (r.y != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
+    }
+    if (r.x != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
+    }
+    if (r.z != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
+    }
+}
+static inline atn::Matrix3x4& QuarkRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
+    rot.SetIdentity();
+    QuarkAxesOf_unk(rot, r);
+    return rot;
+}
+static inline void QuarkTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    Mtx t;
+    atn::Matrix3x4 rot;
+    PSMTXConcat(m.m, QuarkRotationOf_unk(rot, r).m, t);
+    __MtxCopy(m.m, t);
+}
+// inferred: accessors of the frame of a track and of the end of the curves (names invented)
+static inline float FrameOf_unk(const atn::Model* model, int track) {
+    return model->mTracks[track].m08;
+}
+static inline float EndOf_unk(const XsfCurveSet_unk* curve) {
+    return curve->mEnd;
+}
 
 // inferred: state 13 (Quark loses the sword): the camera follows the xsca curves ("cm000_em211_00" around
 // Quark, "cm000_em211_01" around the character when it thrusts) until they end; then the field camera
 // blends back. Quark faces m16F8 and follows the speed of the thrust
-// NONMATCHING: 96.91% - register numbering of the implicit copies of Camera_unk (in and out) and of the
-// last compare, the slots of the rotation temporaries; ~5 forms (rotation helpers, test of the end)
 void EnemyQuarkStand::fn_8034DE90() {
     int done = 0;
     if (m14B4 == 0) {
@@ -1650,17 +1686,18 @@ void EnemyQuarkStand::fn_8034DE90() {
         }
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, base->x, base->y, base->z);
-        QuarkRotateYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
+        QuarkTurn_unk(m, atn::Vector3(0.0f, mRot.y, 0.0f));
         PSMTXMultVec(m.m, &eye, &eye);
         PSMTXMultVec(m.m, &target, &target);
-        Camera_unk camera = lbl_8087F430->mCamera.mCamera;
+        Camera_unk camera(GameCam_unk(lbl_8087F430));
         camera.mPos = eye;
         camera.mTarget = target;
         float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
-        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / camera.mAspect);
+        float aspect = camera.mAspect;
+        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
         camera.fn_8004B378();
-        CameraRef_unk(atn::RenderManager::instance_) = camera;
-        if (done != 0 || mMotion.mTracks[0].m08 >= curve->mEnd) {
+        fn_8008B964()->SetCamera_unk(camera);
+        if (done != 0 || FrameOf_unk(&mMotion, 0) >= EndOf_unk(curve)) {
             lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.05f);
             m1714 = 0;
         }

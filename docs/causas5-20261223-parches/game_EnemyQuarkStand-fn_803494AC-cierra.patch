@@ -1,0 +1,28 @@
+diff --git a/src/game/EnemyQuarkStand.cpp b/src/game/EnemyQuarkStand.cpp
+index 4e44e1c..138c524 100644
+--- a/src/game/EnemyQuarkStand.cpp
++++ b/src/game/EnemyQuarkStand.cpp
+@@ -1016,9 +1016,12 @@ void EnemyQuarkStand::fn_803494AC() {
+     } else if (m14B4 == 2) {
+         float t = QS_MIN_unk(1.0f, QS_MAX_unk(0.0f, (mMotion.mTracks[0].m08 - 45.0f) / 4.0f));
+         mPos.y = (sSonicTo_unk - sSonicFrom_unk) * t + sSonicFrom_unk;
++        float now = mMotion.mTracks[0].m08;
+         GameTask* field = lbl_8087F430;
+-        if (mMotion.mTracks[0].m08 >= 49.0f) {
++        if (now >= 49.0f) {
+             m14B4++;
++            // inferred: local that nobody reads (its three stores are in the original)
++            atn::Vector3 unused(0.0f, 0.0f, 90.0f);
+             field->mCamera.mShake.mFrame %= 2;
+             field->mCamera.mShake.mLength = 10;
+             field->mCamera.mShake.mWidth = 7.0f;
+@@ -1037,7 +1040,8 @@ void EnemyQuarkStand::fn_803494AC() {
+     } else {
+         float t = QS_MIN_unk(1.0f, QS_MAX_unk(0.0f, (mMotion.mTracks[0].m08 - 45.0f) / 4.0f));
+         mPos.y = (sSonicEndTo_unk - sSonicEndFrom_unk) * t + sSonicEndFrom_unk;
+-        if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
++        float frame = mMotion.mTracks[0].m08;
++        if (frame >= mMotion.fn_80097D7C(0)) {
+             fn_8034F41C();
+             mPos.y = 0.0f;
+         }

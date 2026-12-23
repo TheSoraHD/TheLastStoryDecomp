@@ -14,7 +14,7 @@
 #include "atn/ModelCamera_unk.h"
 #include "atn/Csv.h"
 #include "std/string.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 #include "Event/Manager.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
@@ -178,7 +178,8 @@ void CharaEquip_unk::fn_80564190() {
 namespace chr {
 
 // NONMATCHING: 98.1% - the original keeps the "is long" flag of `material` in r27 for the second
-// c_str() of each "MODEL"/"MODEL_LOD" row (cntlzw chain); here it is tested again
+// c_str() of each "MODEL"/"MODEL_LOD" row (cntlzw chain); here it is tested again (closes with a view of the words of
+// std::string, not accepted: docs/causas5-20261223-parches/chr_CharaEquip_unk-fn_80564340.patch)
 void CharaEquip_unk::fn_80564340() {
     atn::CsvTab csv(m418.fn_80470580(), m418.fn_8047059C());
     std::string model;
@@ -376,7 +377,7 @@ void CharaEquip_unk::fn_80565568() {
     }
     {
         atn::Model* model = chara->GetModel_unk();
-        std::string prefix(fn_8006B174(std::string(model->fn_8008B130())), 0, 6);
+        std::string prefix = fn_8006B174(std::string(model->fn_8008B130())).substr(0, 6);
         model->fn_80093EEC(1);
         for (int i = 0; i < m430->mBaseHideCount; i++) {
             int show = 1;
@@ -402,7 +403,7 @@ void CharaEquip_unk::fn_80565568() {
 // (the linker drops the copy), as in atn/FileList.cpp
 } // namespace chr
 
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
 
 namespace chr {
 

@@ -1,0 +1,59 @@
+--- a/src/game/Em316LaserSphere.cpp
++++ b/src/game/Em316LaserSphere.cpp
+@@ -537,6 +537,11 @@
+     return r;
+ }
+ 
++namespace std {
++template <>
++Em316LaserSphere** vector<Em316LaserSphere*>::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x, const bool& flag);
++}
++static inline Em316LaserSphere** CopyW_unk(Em316LaserSphere** f, Em316LaserSphere** l, Em316LaserSphere** r) { unsigned int n = l - f; memmove(r, f, n * sizeof(void*)); return r + n; }
+ // inferred: shares the targets between the laser spheres (called once per frame): sorts the active spheres
+ // by the id of their target and gives each one its index (m14C8) and the size of its group (m14CC)
+ // inferred: derived from std::vector: its destructor tests the vector once more (name invented)
+@@ -609,6 +614,44 @@
+     }
+ }
+ 
++namespace std {
++template <>
++Em316LaserSphere** vector<Em316LaserSphere*>::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x, const bool& flag) {
++    
++    std::vector<Em316LaserSphere*>& base = *this;
++    if (base.mSize < base.mCap || __expand_by_unk(1)) {
++        Em316LaserSphere** last = this->mData + this->mSize;
++        Em316LaserSphere* const* px = &x;
++        if (pos <= px && px < last) {
++            px++;
++        }
++        this->mSize++;
++        {
++            unsigned int n = last - pos;
++            Em316LaserSphere** result = last + 1;
++            result -= n;
++            memmove(result, pos, n * sizeof(void*));
++        }
++        *pos = *px;
++    } else {
++        Em316LaserSphere** old = this->mData;
++        size_type idx = pos - old;
++        size_type cap = __grow_cap_unk(1);
++        Em316LaserSphere** p = __vec_alloc_sel_unk<Em316LaserSphere*>::alloc(cap);
++        this->mData = p;
++        this->mCap = cap;
++        p[idx] = x;
++        if (old != 0) {
++            Em316LaserSphere** dst = CopyW_unk(old, old + idx, this->mData);
++            CopyW_unk(old + idx, old + this->mSize, dst + 1);
++            ::operator delete(old);
++        }
++        this->mSize++;
++        pos = this->mData + idx;
++    }
++    return pos;
++}
++}
+ void Em316LaserSphere::fn_80317EA0() {
+     CharaTask* leader = lbl_8087F8A0->mHead;
+     if (leader->mFlag28) {

@@ -11,14 +11,16 @@
 
 // inferred: owning handle to a debug menu folder (atn::Model::m210, debug menu group)
 struct ResHandle {
-    // inferred: 45 empty asserts: the LastCocoonChrysalis constructor (0x80452710) calls this
-    // constructor out of line and is over the inline budget (docs/inlining.md, R3); with 38-54 it is
-    // over and NewTitleTask's constructor is not
+    // inferred: 38 empty asserts: the LastCocoonChrysalis constructor (0x80452710) calls this
+    // constructor out of line and is over the inline budget (docs/inlining.md, R3) with 38 or more;
+    // NewTitleTask's constructor (0x80531F44) is over it with 39
     ResHandle() : mRes(0) {
         RESHANDLE_ASSERT10_UNK(mRes == 0);
         RESHANDLE_ASSERT10_UNK(mRes == 0);
         RESHANDLE_ASSERT10_UNK(mRes == 0);
-        RESHANDLE_ASSERT10_UNK(mRes == 0);
+        RESHANDLE_ASSERT_UNK(mRes == 0);
+        RESHANDLE_ASSERT_UNK(mRes == 0);
+        RESHANDLE_ASSERT_UNK(mRes == 0);
         RESHANDLE_ASSERT_UNK(mRes == 0);
         RESHANDLE_ASSERT_UNK(mRes == 0);
         RESHANDLE_ASSERT_UNK(mRes == 0);

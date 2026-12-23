@@ -37,7 +37,7 @@ LoadMotion::LoadMotion(const char* path) : LoadCore(path) {
     std::string name(path);
     std::string::size_type pos = name.rfind('/');
     if (pos != std::string::npos) {
-        name = std::string(name, pos + 1);
+        name = name.substr(pos + 1);
     }
     pos = name.rfind('.');
     if (pos != std::string::npos) {

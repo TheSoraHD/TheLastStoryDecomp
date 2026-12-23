@@ -1310,9 +1310,6 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
 
 // inferred: state 12 (drains Arganan: every AbsorbTime seconds a damage is applied to him and a
 // homing magic is fired from his head; m162C counts the drains)
-// NONMATCHING: 99.2% - the original calls ~CharaStatusBase out of line at the end of the block (inline and
-// empty in our header: defining it in game/CharaStatus.cpp gives 99.19 but renumbers the @N of ~260 units);
-// order of two stores of the DaemonHoming_unk
 void Em203GreaterDaemon::fn_8028D5C8() {
     int done = 1;
     if (m162C < m19AC) {
@@ -1326,7 +1323,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             // back with memcpy and destroys the copy
             CharaStatusBase& current = m1630->mStatus;
             CharaStatusBase status(current);
-            status.m04 -= (float)damage.mDamage;
+            status.SubHp_unk(damage.mDamage);
             memcpy(&current, &status, sizeof(CharaStatusBase));
             lbl_8087F048->fn_80108C10(&damage, m1630->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, m1630, 0, 0);
             atn::Vector3 head = ((atn::Matrix3x4*)m1630->mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
@@ -1334,8 +1331,9 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             atn::Vector3 dir = spine - head;
             RotateZ_unk(dir, 0.7853982f);
             DaemonHoming_unk param;
-            param.mAccel = 0.3f;
             param.mTarget = this;
+            param.mDelay = 5.0f;
+            param.mAccel = 0.3f;
             param.mMaxSpeed = m199C;
             param.mTime = (float)m14CC->m5C;
             param.mTurn = atn::DegToRad_unk(m19A0);

@@ -1,0 +1,60 @@
+diff --git a/src/game/BattleCharaTask.cpp b/src/game/BattleCharaTask.cpp
+index 21b324d..0944cd9 100644
+--- a/src/game/BattleCharaTask.cpp
++++ b/src/game/BattleCharaTask.cpp
+@@ -506,12 +506,53 @@ static inline bool IsFlag6_unk(const CharaTask* c) {
+ // inferred: drops the lock-on target when it can no longer be targeted (name invented)
+ // inferred: the reload of the global in fn_800E4278 (config is also in a local there)
+ static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
++static inline int F31i_unk(const CharaTask* c) { return c->mFlag31; }
++static inline bool F31b_unk(const CharaTask* c) { return c->mFlag31 != 0; }
++static inline int F6i_unk(const CharaTask* c) { return c->mFlag6; }
++static inline bool F6b_unk(const CharaTask* c) { return c->mFlag6 != 0; }
++static inline int F5i_unk(const CharaTask* c) { return c->mFlag5; }
++static inline bool F5b_unk(const CharaTask* c) { return c->mFlag5 != 0; }
++static inline int F3i_unk(const CharaTask* c) { return c->mFlag3; }
++static inline bool F3b_unk(const CharaTask* c) { return c->mFlag3 != 0; }
++static inline int AcI_unk(CharaTask* c) { int r = 0; if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) { r = 1; } return r; }
++static inline int FrI_unk(CharaTask* c) { int r = 0; if (IsActiveB_unk(c) && (c->mStatus.m0C & 0x20) != 0x20) { r = 1; } return r; }
++static inline int FrI2_unk(CharaTask* c) { return FrI_unk(c); }
++static inline bool StI_unk(CharaTask* c) { return (c->mStatus.m0C & 0x20) == 0x20; }
++static inline bool FrS_unk(CharaTask* c) { bool r = false; if (IsActiveB_unk(c) && !StI_unk(c)) { r = true; } return r; }
++static inline bool FrR_unk(CharaTask* c) { return IsActiveB_unk(c) && !StI_unk(c); }
++static inline bool CaA_unk(CharaTask* c) { bool r = false; if (FrI_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool CaB_unk(CharaTask* c) { bool r = false; if (FrI2_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool CaC_unk(CharaTask* c) { bool r = false; if (FrS_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool CaD_unk(CharaTask* c) { bool r = false; if (FrR_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool CaE_unk(CharaTask* c) { bool r = false; bool a = false; unsigned int f = c->mFlags; if ((f & 4) != 4 && (f & 1) != 1) { a = true; } bool g = false; if (a && (c->mStatus.m0C & 0x20) != 0x20) { g = true; } if (g && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool CaF_unk(CharaTask* c) { return c->CanAct_unk(); }
++static inline bool CaG_unk(CharaTask* c) { return FrI_unk(c) && !IsGrappledB_unk(c); }
++static inline bool AcH_unk(CharaTask* c) { return (c->mFlags & 4) != 4 && (c->mFlags & 1) != 1; }
++static inline bool FrH_unk(CharaTask* c) { bool r = false; if (AcH_unk(c) && (c->mStatus.m0C & 0x20) != 0x20) { r = true; } return r; }
++static inline bool CaH_unk(CharaTask* c) { bool r = false; if (FrH_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool CanStart_unk(const CharaTask* c) { return c->m1208 == 0 && !c->mFlag3 && c->mF54 == 0; }
++static inline bool Busy_unk(const CharaTask* c) { return c->m1208 != 0 || c->mFlag3 || c->mF54 != 0; }
++static inline bool Hid_unk(CharaTask* c) { return (c->m54C & 0x2000) == 0x2000; }
++static inline bool FrJ_unk(CharaTask* c) { bool r = false; if (IsActiveB_unk(c) && !c->mStatus.IsState_unk(0x20)) { r = true; } return r; }
++static inline bool CaJ_unk(CharaTask* c) { bool r = false; if (FrJ_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool F4_unk(CharaTask* c) { return (c->mFlags & 4) == 4; }
++static inline bool F1_unk(CharaTask* c) { return (c->mFlags & 1) == 1; }
++static inline bool AcL_unk(CharaTask* c) { bool r = false; if (!F4_unk(c) && !F1_unk(c)) { r = true; } return r; }
++static inline bool FrL_unk(CharaTask* c) { bool r = false; if (AcL_unk(c) && !c->mStatus.IsState_unk(0x20)) { r = true; } return r; }
++static inline bool CaL_unk(CharaTask* c) { bool r = false; if (FrL_unk(c) && !IsGrappledB_unk(c)) { r = true; } return r; }
++static inline bool No1208_unk(const CharaTask* c) { return c->m1208 == 0; }
++static inline bool NoF54_unk(const CharaTask* c) { return c->mF54 == 0; }
++static inline bool Has1208_unk(const CharaTask* c) { return c->m1208 != 0; }
++static inline bool HasF54_unk(const CharaTask* c) { return c->mF54 != 0; }
++static inline int Is1208_unk(const CharaTask* c) { int v = (int)c->m1208; return v; }
++static inline int IsF54_unk(const CharaTask* c) { int v = (int)c->mF54; return v; }
++
+ static inline void ReleaseTarget_unk(CharaTask* self) {
+     CharaTask* target = self->mFC4;
+     if (target != 0) {
+-        if (!CanActB_unk(target) || self->mFlag31 || self->mFlag6 || (target->m54C & 0x2000) == 0x2000) {
++        if (!CanActB_unk(target) || F31b_unk(self) || F6b_unk(self) || Hid_unk(target)) {
+             self->fn_8016DC14(0, 0);
+-        } else if (!self->mFlag5 && Config_unk()->mInput.fn_801240B4(0x11)) {
++        } else if (!F5b_unk(self) && Config_unk()->mInput.fn_801240B4(0x11)) {
+             self->fn_8016DC14(0, 0);
+         } else if (self->m55C == 6 && self->m560 == 0x1D) {
+             self->fn_8016DC14(0, 0);

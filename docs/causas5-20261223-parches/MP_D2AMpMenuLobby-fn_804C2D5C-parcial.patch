@@ -1,0 +1,100 @@
+diff --git a/src/MP/D2AMpMenuLobby.cpp b/src/MP/D2AMpMenuLobby.cpp
+index 4ecb777..46d8d59 100644
+--- a/src/MP/D2AMpMenuLobby.cpp
++++ b/src/MP/D2AMpMenuLobby.cpp
+@@ -1684,51 +1684,55 @@ int D2AMpMenuLobby::fn_804C2C14() {
+ // inferred: shows `text` in the balloon of the player `member` (kind 0: first balloon, 1: second one) for
+ // frames + 30 frames (90 when no time is given), clearing the old text and opening the balloon
+ // NONMATCHING: 98.3% - the bounds test of the index (blt + b in the original); registers
++static inline void SetBalloon_unk(D2AMpMenuLobby* lobby, int index, const wchar_t* text, int frames, int kind) {
++    if (!(index < 6)) {
++        return;
++    }
++    if (kind == 0) {
++        SetPaneText_unk(LayoutOf_unk(lobby->mPlayers[index].mTasks[3]), "string0007(1)", L"");
++        lobby->mPlayers[index].mTasks[3]->mFrame = 0.0f;
++    } else {
++        SetPaneText_unk(LayoutOf_unk(lobby->mPlayers[index].mTasks[4]), "string0007(1)", L"");
++        lobby->mPlayers[index].mTasks[4]->mFrame = 0.0f;
++    }
++    lobby->mPlayers[index].m20 = frames > 0 ? frames + 30 : 90;
++    lobby->mPlayers[index].m24 = 0;
++    lobby->mPlayers[index].m28 = kind;
++    fn_800DD3FC((wchar_t*)&lobby->mPlayers[index].m2C, text);
++    if (kind == 0) {
++        MpD2A_unk* task = lobby->mPlayers[index].mTasks[3];
++        if (task != 0) {
++            task->fn_800D246C(0);
++            task->mSpeed = 1.0f;
++            task->mRepeat = 0;
++        }
++        MpD2A_unk* other = lobby->mPlayers[index].mTasks[4];
++        if (other != 0) {
++            other->fn_800D246C(1);
++            other->mSpeed = -1.0f;
++            other->mFrame = 0.0f;
++        }
++    } else {
++        MpD2A_unk* task = lobby->mPlayers[index].mTasks[4];
++        if (task != 0) {
++            task->fn_800D246C(0);
++            task->mSpeed = 1.0f;
++            task->mRepeat = 0;
++        }
++        MpD2A_unk* other = lobby->mPlayers[index].mTasks[3];
++        if (other != 0) {
++            other->fn_800D246C(1);
++            other->mSpeed = -1.0f;
++            other->mFrame = 0.0f;
++        }
++    }
++}
+ void D2AMpMenuLobby::fn_804C2D5C(PPPlayer_unk* member, const wchar_t* text, int frames, int kind) {
+     int index = GetAidIndex_unk(member->mAid);
+     if (index < 0) {
+         return;
+     }
+-    if (index < 6) {
+-        if (kind == 0) {
+-            SetPaneText_unk(&mPlayers[index].mTasks[3]->mData.m10, "string0007(1)", L"");
+-            mPlayers[index].mTasks[3]->mFrame = 0.0f;
+-        } else {
+-            SetPaneText_unk(&mPlayers[index].mTasks[4]->mData.m10, "string0007(1)", L"");
+-            mPlayers[index].mTasks[4]->mFrame = 0.0f;
+-        }
+-        mPlayers[index].m20 = frames > 0 ? frames + 30 : 90;
+-        mPlayers[index].m24 = 0;
+-        mPlayers[index].m28 = kind;
+-        fn_800DD3FC((wchar_t*)&mPlayers[index].m2C, text);
+-        if (kind == 0) {
+-            MpD2A_unk* task = mPlayers[index].mTasks[3];
+-            if (task != 0) {
+-                task->fn_800D246C(0);
+-                task->mSpeed = 1.0f;
+-                task->mRepeat = 0;
+-            }
+-            task = mPlayers[index].mTasks[4];
+-            if (task != 0) {
+-                task->fn_800D246C(1);
+-                task->mSpeed = -1.0f;
+-                task->mFrame = 0.0f;
+-            }
+-        } else {
+-            MpD2A_unk* task = mPlayers[index].mTasks[4];
+-            if (task != 0) {
+-                task->fn_800D246C(0);
+-                task->mSpeed = 1.0f;
+-                task->mRepeat = 0;
+-            }
+-            task = mPlayers[index].mTasks[3];
+-            if (task != 0) {
+-                task->fn_800D246C(1);
+-                task->mSpeed = -1.0f;
+-                task->mFrame = 0.0f;
+-            }
+-        }
+-    }
++    SetBalloon_unk(this, index, text, frames, kind);
+ }
+ 
+ void D2AMpMenuLobby::fn_804C2F98() { fn_800D2338(this); }

@@ -104,19 +104,24 @@ static inline float FromHalf_unk(short h) {
     if (h == 0) {
         return 0.0f;
     }
+    int e = ((h >> 10) & 0x1F) + 0x70;
     unsigned int bits = (h << 16) & 0x80000000;
     bits |= (h << 13) & 0x007FE000;
-    bits |= ((((h >> 10) & 0x1F) + 0x70) << 23) & 0x7F800000;
+    bits |= (e << 23) & 0x7F800000;
     return *(float*)&bits;
+}
+
+// inferred: position of the replay data, three half floats (name invented)
+static inline void HalfPos_unk(atn::Vector3& v, const short* p) {
+    v.Set_unk(FromHalf_unk(p[0]), FromHalf_unk(p[1]), FromHalf_unk(p[2]));
 }
 
 // inferred: poses `model` from the recorded data: matrix `mtx`, the `count` motion tracks of `tracks` (frames and
 // weights from `blend` when it is set), the pose of the "reference" node and the upper body turned by `angle`;
 // the callbacks of the model are kept and put back
-// NONMATCHING: ~99% - the z of the three columns are loaded after the matrix copy (the original loads them
-// between the paired-single copies), the store of the flag of the track and the registers of the second loop
-extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, ReplayTrack_unk* tracks, int count, Mtx mtx,
-                                                 ReplayBlend_unk* blend, ReplayChara_unk* entry, float angle) {
+extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, const ReplayTrack_unk* tracks, int count,
+                                                 const Mtx mtx, ReplayBlend_unk* blend, ReplayChara_unk* entry,
+                                                 float angle) {
     atn::ModelNodeCallback_unk nodeCallback = model->mB8;
     boost::function<void(atn::MotionBuffer*, int)> poseCallback = model->m35C;
     if (entry != 0 && entry->m07 != 0) {
@@ -126,6 +131,7 @@ extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, ReplayTrack_
     }
     fn_8031F2A4(model, boost::function<void(atn::MotionBuffer*, int)>());
     __MtxCopy(model->mMtx.m, mtx);
+    atn::Vector3 pos;
     atn::Vector3 ax;
     atn::Vector3 ay;
     atn::Vector3 az;
@@ -137,16 +143,17 @@ extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, ReplayTrack_
     float sx = PSVECMag(&ax);
     atn::Vector3 scale(sx, sy, sz);
     model->m54 = REPLAY_MAX(scale.x, REPLAY_MAX(scale.y, scale.z));
-    ReplayTrack_unk* src = tracks;
-    for (int i = 0; i < count; i++, src++) {
+    const ReplayTrack_unk* src;
+    for (int i = 0; i < count; i++) {
+        src = &tracks[i];
         atn::Model::Track_unk t;
         t.m00 = src->mId;
         t.m04 = src->mMotion;
         t.m08 = FromHalf_unk(src->mFrame);
         t.m0C = 0.0f;
+        t.m18 = src->mFlag != 0;
         t.m10 = FromByte_unk(src->m11);
         t.m14 = 0.0f;
-        t.m18 = src->mFlag != 0;
         t.m1C = FromByte_unk(src->m13);
         t.m20 = FromByte_unk(src->m14);
         t.m24 = src->mPrev;
@@ -164,7 +171,7 @@ extern "C" __declspec(noinline) void fn_8056A9E4(atn::Model* model, ReplayTrack_
         atn::Model::Node_unk* nodes = model->m21C.mData;
         atn::Model::Node_unk* node = &nodes[model->GetNodeNoByName("reference", 0)];
         node->m00 = (unsigned short)entry->mRefFlags;
-        atn::Vector3 pos(FromHalf_unk(entry->mRefPos[0]), FromHalf_unk(entry->mRefPos[1]), FromHalf_unk(entry->mRefPos[2]));
+        HalfPos_unk(pos, entry->mRefPos);
         node->mPos = pos;
     }
     model->CalcMatrixStack(atn::ModelNodeCallback_unk());
@@ -637,7 +644,7 @@ void ReplayBuffer::fn_8056D8C8(int frame, int restore, int replay) {
     }
 }
 
-// NONMATCHING: 94% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the matrices and blends (the original puts the ones of the blended path
+// NONMATCHING: 94% (logica revisada 2026-12-23) - stack slots of the matrices and blends (the original puts the ones of the blended path
 // highest), registers, and the order of two float products by 0.5
 // inferred: puts the frame `frame` / 2 frames back: the characters and the gimmick models; an even frame is
 // halfway to the next one (the matrices, the upper body angle and the tracks of the same motion are averaged)
@@ -864,7 +871,7 @@ static inline HomingBullet* HomingOf_unk(int i) {
     return &homings[i];
 }
 
-// NONMATCHING: 90.1% (logica comparada con audit/emupath.py 2026-12-23) - registers of the frame index, and the average: the original evaluates the twelve sums from
+// NONMATCHING: 90.1% (logica revisada 2026-12-23) - registers of the frame index, and the average: the original evaluates the twelve sums from
 // the last one (twelve arguments, see docs/causas2-20261217-parches)
 // inferred: puts the homing bullets of the frame `frame` / 2 frames back; an even frame is halfway to the next one
 // (the matrices are averaged)
@@ -933,7 +940,7 @@ void ReplayBuffer::fn_8056F2F8(int frames) {
     }
 }
 
-// NONMATCHING: 92.48% - copy order of the event (colour and vectors); offset of the message in the pool
+// NONMATCHING: 92.48% (logica revisada 2026-12-23) - copy order of the event (colour and vectors); offset of the message in the pool
 // ("reference" of fn_8056A9E4 missing)
 void ReplayBuffer::vf08(EffectEvent_unk* event) {
     if (m5BDB0 != 0) {

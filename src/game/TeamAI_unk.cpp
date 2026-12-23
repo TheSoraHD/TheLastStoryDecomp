@@ -450,11 +450,9 @@ int TeamAI_unk::fn_805AEC4C(CharaTask** list, int count) {
     return count;
 }
 
-// NONMATCHING: 97.97% - the original keeps the point in r3 and the counter in r4 (registers swapped); same code
-// otherwise (three instantiations); the switch has its own default return besides the one after it (two
-// li r3, -1 in the original)
+// inferred: the switch has its own default return besides the one after it (two li r3, -1 in the original)
 template <class P>
-int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
+int TeamAI_unk::SelectPoint_unk(int index, P* const* points, int mode) {
     int count = 0;
     while (count < 32 && points[count] != 0) {
         count++;
@@ -468,9 +466,8 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
             int k = (start + i) % count;
             if (m21C[k] <= m23C / count) {
                 m21C[k]++;
-                P* point = points[k];
                 m23C++;
-                return point->mId;
+                return points[k]->mId;
             }
         }
         break;
@@ -491,9 +488,8 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
             }
         }
         m21C[found]++;
-        P* point = points[found];
         m23C++;
-        return point->mId;
+        return points[found]->mId;
     }
     default:
         return -1;
@@ -517,13 +513,13 @@ static inline bool CanMove_unk(CharaTask* chara) {
     return ok;
 }
 
-// NONMATCHING: 99.9% - in the second loop the end node of `points` takes r31 (r23 in the original: it has one
-// neighbour less) and the load of list->mPoints[i] for the pair is scheduled one cycle later
+// NONMATCHING: 99.96% - in the second loop the end node of `points` takes r31 (r23 in the original: its number would be
+// above the one of the lis of `% 1001` and it would have two neighbours less)
 // inferred: sends the team as a whole (mode 3: across the line from the members to the points, mode 4:
 // along it): the members and the points are sorted by their position on the line and paired in order
 // (three instantiations; names invented)
 template <class P>
-void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int flags, int mode) {
+void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned int flags, int mode) {
     atn::Vector3 center(0.0f, 0.0f, 0.0f);
     int members = 0;
     for (unsigned int i = 0; i < mNumMembers; i++) {
@@ -616,7 +612,6 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
     }
 }
 
-// NONMATCHING: 98.7% - this/move/character in r27/r28/r29 in the original (r28/r29/r27 here)
 void TeamAI_unk::fn_805AED74(TeamMove_unk* move) {
     if (!(m23E & 1)) {
         if (move->m0A == 3 || move->m0A == 4) {
@@ -939,8 +934,6 @@ void TeamAI_unk::fn_805B228C(TeamGetParam_unk* order) {
     }
 }
 
-// NONMATCHING: 97.9% - the original loads mHead again for the index of Last_unk (and in the member
-// count of the inlined fn_805AE7B4 the counter is r5, r4 here)
 void TeamAI_unk::fn_805B2560() {
     for (TeamCmd_unk* cmd = m10.Back_unk(); cmd != 0; cmd = m10.Back_unk()) {
         switch (cmd->m00) {
@@ -976,7 +969,11 @@ void TeamAI_unk::fn_805B2560() {
     }
 }
 
-// NONMATCHING: 98.4% - registers, and the original walks the members of a team with a pointer
+// inferred: type of a team (name invented)
+static inline int TypeOf_unk(const TeamAI_unk* t) {
+    return t->mType;
+}
+
 // inferred: target rates of the members toward the characters of the other teams (BattleChara_unk::m128):
 // by the order of the target control (0: by mTargetType, 1: the leader is left alone)
 void TeamAI_unk::fn_805B27A0() {
@@ -984,6 +981,8 @@ void TeamAI_unk::fn_805B27A0() {
         return;
     }
     m378 = 0;
+    TeamAIManager* mgr;
+    TeamAI_unk* team;
     BattleChara_unk* charas = lbl_8087F048->mCharas;
     if (charas == 0) {
         return;
@@ -994,15 +993,16 @@ void TeamAI_unk::fn_805B27A0() {
         rates[i] = 1.0f;
         enemies[i] = 0;
     }
-    TeamAIManager* mgr = lbl_8087FA00;
+    mgr = lbl_8087FA00;
     for (int t = 0; t < mgr->mTeams.mSize; t++) {
-        TeamAI_unk* team = &mgr->mTeams.mData[t];
-        if (mType == team->mType) {
+        team = &mgr->mTeams.mData[(unsigned int)t];
+        if (TypeOf_unk(this) == TypeOf_unk(team)) {
             continue;
         }
         if (team->fn_805AE7B4() > 0) {
+            CharaTask* const* members = team->mMembers;
             for (int i = 0; i < team->mNumMembers; i++) {
-                int index = lbl_8087F048->fn_80102890(team->mMembers[i]);
+                int index = lbl_8087F048->fn_80102890(members[i]);
                 if (index >= 0) {
                     enemies[index] = 1;
                 }
@@ -1028,9 +1028,12 @@ void TeamAI_unk::fn_805B27A0() {
             float best = 1e16f;
             int found = -1;
             for (int i = 0; i < 0x48; i++) {
-                if (enemies[i] != 0 && charas[i].mChara->mStatus.m04 < best) {
-                    best = charas[i].mChara->mStatus.m04;
-                    found = i;
+                if (enemies[i] != 0) {
+                    CharaTask* chara = charas[i].mChara;
+                    if (chara->mStatus.m04 < best) {
+                        best = chara->mStatus.m04;
+                        found = i;
+                    }
                 }
             }
             if (found >= 0) {
@@ -1051,9 +1054,12 @@ void TeamAI_unk::fn_805B27A0() {
             float best = 0.0f;
             int found = -1;
             for (int i = 0; i < 0x48; i++) {
-                if (enemies[i] != 0 && charas[i].mChara->mStatus.m04 > best) {
-                    best = charas[i].mChara->mStatus.m04;
-                    found = i;
+                if (enemies[i] != 0) {
+                    CharaTask* chara = charas[i].mChara;
+                    if (chara->mStatus.m04 > best) {
+                        best = chara->mStatus.m04;
+                        found = i;
+                    }
                 }
             }
             if (found >= 0) {
@@ -1073,9 +1079,10 @@ void TeamAI_unk::fn_805B27A0() {
             // inferred: the leaders of the teams
             for (int i = 0; i < 0x48; i++) {
                 if (enemies[i] != 0) {
+                    CharaTask* chara = charas[i].mChara;
                     rates[i] = 0.5f;
                     for (int t = 0; t < mgr->mTeams.mSize; t++) {
-                        if (charas[i].mChara == mgr->mTeams.mData[t].GetLeader_unk()) {
+                        if (chara == mgr->mTeams[t].GetLeader_unk()) {
                             rates[i] = 2.0f;
                             break;
                         }

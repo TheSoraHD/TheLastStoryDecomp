@@ -716,11 +716,21 @@ void NewCampTask::fn_80530174() {
     fn_8052DEEC(0);
 }
 
-// NONMATCHING: 78.41% (logica revisada 2026-12-23) - the original loads both vector sizes before clearing them (same as
-// Event::EffectLists_unk::Clear_unk)
+// inferred: empties the two vectors of a curve; the original reads both sizes before the first store
+static inline void ClearCurve_unk(Event::EffectLists_unk& curve) {
+    unsigned int& points = curve.mPoints.mSize;
+    unsigned int& lengths = curve.mLengths.mSize;
+    unsigned int n = points;
+    unsigned int m = lengths;
+    points -= n;
+    curve.m0C = 0.0f;
+    lengths -= m;
+    curve.m1C = 0;
+}
+
 void NewCampTask::fn_8053032C(atn::Vector3 pos, atn::Vector3 rot) {
     m12AC = 0;
-    m12B0.Clear_unk();
+    ClearCurve_unk(m12B0);
     m12D4 = pos;
     m12E0 = rot;
 }

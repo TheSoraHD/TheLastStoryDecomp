@@ -19,7 +19,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
-#include "std/string_members.h"
+#include "std/string_substr.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -66,9 +66,6 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int lbl_8087D990;
 int lbl_8087D990 = -1;
 
-// inferred: separators of atn::CsvU (declared in atn/Csv.h)
-extern "C" wchar_t lbl_8077A0A8[3] = L" \t";
-
 
 MenuSaveTask* MenuSaveTask::sInstance;
 MenuLoadTask* MenuLoadTask::sInstance;
@@ -98,6 +95,9 @@ void MenuSaveTask::vf20() {
     lbl_8087D990 = m150 != 0 ? m128 : -1;
 }
 
+// inferred: defined after the constructor (its literal follows "load_select" in the pool)
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent);
+
 MenuLoadTask* MenuLoadTask::fn_80117914(atn::Task* parent, GameLoadTask* data, GameLoadBackground* bg) {
     if (sInstance == 0) {
         sInstance = new ((MemoryTag)1, "", "", 0) MenuLoadTask(parent, data);
@@ -111,19 +111,36 @@ MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* data) : CampSaveLoad
     (m70 = fn_801F3FF8(this, "/data/d2anime/load_select.d2a", 0))->fn_800D246C(1);
     m50 = data;
     if (data == 0) {
-        // inferred: a 2-byte literal (0x80736B4D: 00 00), not merged with ""
-        GameLoadTask::Option arg("\0", 1);
-        m50 = GameLoadTask::fn_803B27F8(this, arg);
+        m50 = StartLoad_unk(this);
     } else if (data->mD60 == 0) {
         data->fn_803B8758(-1);
     }
     m50->mD64 = 0;
 }
 
+// inferred: creates the task that loads the save data; name invented
+static inline GameLoadTask* StartLoad_unk(atn::Task* parent) {
+    // inferred: a 2-byte literal (00 00), not merged with ""
+    GameLoadTask::Option arg("\0", 1);
+    return GameLoadTask::fn_803B27F8(parent, arg);
+}
+
 MenuLoadTask::~MenuLoadTask() {
     if (sInstance != 0) {
         sInstance = 0;
     }
+}
+
+// inferred: d2animes of a save slot; name invented
+static inline void LoadSlot_unk(CampSaveLoad* self, int i, const char* clearPath) {
+    self->m74[i] = 0;
+    self->m94[i] = fn_801F3FF8(self, "/data/d2anime/save_select_icon.d2a", 0);
+    self->m94[i]->fn_800D246C(1);
+    self->mB4[i] = fn_801F3FF8(self, "/data/d2anime/save_select_nodata.d2a", 0);
+    self->mB4[i]->fn_800D246C(1);
+    self->mF4[i] = D2A_TaskInstance32_unk::Create(self, clearPath);
+    self->mF4[i]->fn_800D246C(1);
+    self->mD4[i] = 0;
 }
 
 CampSaveLoad::CampSaveLoad(atn::Task* parent)
@@ -148,13 +165,8 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
     (mArrows[1].mTask = fn_801F3FF8(this, "/data/d2anime/save_arrow_r.d2a", 0))->fn_800D246C(1);
     mArrows[1].mPressed = 0;
     (m6C = fn_801F3FF8(this, "/data/d2anime/camp_cursor.d2a", 0))->fn_800D246C(1);
-    const char* clearPath = "/data/d2anime/save_select_clear.d2a";
     for (int i = 0; i < 8; i++) {
-        m74[i] = 0;
-        (m94[i] = fn_801F3FF8(this, "/data/d2anime/save_select_icon.d2a", 0))->fn_800D246C(1);
-        (mB4[i] = fn_801F3FF8(this, "/data/d2anime/save_select_nodata.d2a", 0))->fn_800D246C(1);
-        (mF4[i] = D2A_TaskInstance32_unk::Create(this, clearPath))->fn_800D246C(1);
-        mD4[i] = 0;
+        LoadSlot_unk(this, i, "/data/d2anime/save_select_clear.d2a");
     }
     (m114 = fn_801F3FF8(this, "/data/d2anime/save_select_icon2.d2a", 0))->fn_800D246C(1);
     m4B8.vf0C("database/saveload/story_log_message_xx.u16");
@@ -815,9 +827,9 @@ void CampSaveLoad::fn_80119F0C() {
         }
         fn_800DD3FC(text, L"%s %2d:%02d", date, save->m10, save->m0C);
         SetLayoutText_unk(&m5C->mData.m10, "day", text);
-        m5C->SetText_unk("time", (int)"");
+        m5C->SetText_unk("time", "");
         float hour = save->m10; // inferred: unused (the original keeps the dead int to float conversion)
-        m5C->SetText_unk("ampm", (int)"");
+        m5C->SetText_unk("ampm", "");
         int sec = save->m70 / 30;
         int min = sec / 60;
         fn_800DD3FC(text, L"%d:%02d:%02d", min / 60, min % 60, sec % 60);
@@ -836,7 +848,7 @@ void CampSaveLoad::fn_80119F0C() {
         SetLayoutText_unk(&m5C->mData.m10, "time", L"0:00");
         // inferred: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
         SetText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
-        m5C->SetText_unk("playTime", (int)"0:00:00");
+        m5C->SetText_unk("playTime", "0:00:00");
     }
     } else {
         m5C->mSpeed = -2.0f;
@@ -1163,4 +1175,4 @@ int CampSaveLoad::fn_8011BBD0(int slot) {
 
 // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
-template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;

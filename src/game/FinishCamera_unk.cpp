@@ -339,7 +339,7 @@ inline float FovY_unk(float aspect, float fovx) {
     return 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fovx)) / aspect);
 }
 
-// NONMATCHING: 95.41% - stack slots and float registers of the temporaries (the original keeps the curve matrices
+// NONMATCHING: 95.41% (logica revisada 2026-12-23) - stack slots and float registers of the temporaries (the original keeps the curve matrices
 // in r29), five more saved gprs here
 void FinishCamera_unk::fn_803792F0() {
     if (m00 == 0) {

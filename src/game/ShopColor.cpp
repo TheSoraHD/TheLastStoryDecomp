@@ -191,9 +191,27 @@ void ShopColor::vf14() {
     }
 }
 
-// NONMATCHING: 99.38% - inlined std::vector::push_back: the original loads the size before the capacity
-// (known issue of std/vector.h) and keeps the max() temporaries in other stack slots; the pointers of the
-// inlined __push_front_unk are swapped
+namespace std {
+// inferred: the two paths of push_back of the entries (0x80587624), one inline level below the capacity test;
+// names invented
+static inline void __push_color_fast_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
+    v.__push_fast_unk(v.mSize, x);
+}
+static inline void __push_color_slow_unk(vector<ShopColorEntry_unk>& v, const ShopColorEntry_unk& x) {
+    v.__expand_by_cap_unk(1, v.mCap);
+    v.__insert_realloc_unk(1, x);
+}
+template <>
+inline void vector<ShopColorEntry_unk>::push_back(const ShopColorEntry_unk& x) {
+    vector<ShopColorEntry_unk>& list = *this;
+    if (list.mSize < list.mCap) {
+        __push_color_fast_unk(*this, x);
+    } else {
+        __push_color_slow_unk(*this, x);
+    }
+}
+} // namespace std
+
 void ShopColor::vf38(const char* data, int size) {
     mColors.clear();
     atn::Csv csv;

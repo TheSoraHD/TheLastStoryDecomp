@@ -1,0 +1,25 @@
+--- a/src/game/Em302Kraken.cpp
++++ b/src/game/Em302Kraken.cpp
+@@ -1370,11 +1370,20 @@
+ // inferred: local list of party members (derived from std::vector like the other lists; name invented)
+ typedef std::vector<CharaTask*> KrakenCharaList_unk;
+ 
++// inferred: as the generic one of std/vector.h, with the size in bytes in a local (0x802DCC9C)
++template <>
++inline void std::__vec_split_unk<CharaTask*>::__push_front_unk(CharaTask** first, CharaTask** last) {
++    unsigned int bytes;
++    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(CharaTask*);
++    mStart -= n;
++    bytes = n * sizeof(CharaTask*);
++    memcpy(this->mData + mStart, first, bytes);
++    memset(first, 0, bytes);
++    this->mSize += n;
++}
+ // inferred: reinforcements of the party: up to `count` members (alive, not held, not hidden) are taken
+ // in a fixed order starting at a random slot; state 2 stops them, state 0 stuns them for 900 frames,
+ // state 3 binds them (names invented)
+-// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
+-// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em302Kraken-fn_802DCA34-cierra.patch
+ void Em302Kraken::fn_802DCA34(int state, int count) {
+     static const int sOrder_unk[] = {1, 3, 0, 2, 4, 0};
+     KrakenCharaList_unk party;

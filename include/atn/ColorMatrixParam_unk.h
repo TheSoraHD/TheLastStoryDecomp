@@ -30,6 +30,9 @@ struct ColorMatrixParam_unk {
         mRows[2] = RsVector4_unk(0.0f, 0.0f, 1.0f, 0.0f);
         mRows[3] = RsVector4_unk(0.0f, 0.0f, 0.0f, 0.0f);
     }
+    // inferred: identity matrix, turned on or off (defined in game/GameTask.cpp, its only user; without parameter names
+    // so that the other users of this header are not renumbered)
+    ColorMatrixParam_unk(int);
     // inferred: the matrix of `o` turned on or off (game/CharaTask: fn_80167F1C with mono 1, and its restore)
     ColorMatrixParam_unk(int enabled, const ColorMatrixParam_unk& o, int mono = 0) : mEnabled(enabled) {
         mRows[0] = o.mRows[0];
