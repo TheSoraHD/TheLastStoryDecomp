@@ -2068,11 +2068,13 @@ void EnemyQuarkStand::fn_80350F64() {
     StandSetJump_unk(this, pos);
 }
 
+// inferred: speed of an effect (name invented)
+static inline void QuarkEffectSpeed_unk(atn::EfpFile* efp, float speed) {
+    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(efp, 0, speed);
+}
+
 // inferred: starts attack 12 / 7 (state 19, motion 0x143): warps in front of the target (at "ShortRange" - 10
 // when `near`, else "LongRange" - 10) and plays "ef_bs080a.efp" at the speed of the motion
-// NONMATCHING: 94.20% - order of the products of dir * dist and the stack slots of the aim (as
-// fn_80350070); ~5 forms
-// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80351480(int near) {
     fn_8034F384();
     fn_8016E970(3);
@@ -2091,24 +2093,18 @@ void EnemyQuarkStand::fn_80351480(int near) {
     atn::Vector3 dir = m160C - target->mPos;
     dir.y = 0.0f;
     if (PSVECSquareMag(&dir) < 0.0001f) {
-        dir = QuarkFrontOf_unk(m14B0);
+        QuarkSetPos_unk(dir, QuarkFrontOf_unk(m14B0));
     } else {
         PSVECNormalize(&dir, &dir);
     }
     // inferred: the landing point is at the height of the centre (m160C.y), not of the target
-    atn::Vector3 d = dir * dist;
-    atn::Vector3 pos;
-    pos = atn::Vector3(m14B0->mPos.x + d.x, m160C.y, m14B0->mPos.z + d.z);
-    m15DC.SetTarget_unk(pos);
-    m15DC.mRot = (pos - mPos).ToRotationZ_unk();
-    m15DC.mDir = pos - mPos;
-    m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&m15DC.mDir, &m15DC.mDir);
-    m15DC.mStart = mPos;
-    m570 = 0.0f;
+    CharaTask* chara = m14B0;
+    atn::Vector3 pos = chara->mPos + dir * dist;
+    pos.y = m160C.y;
+    StandSetJump_unk(this, pos);
     fn_80232B7C(&m16B4, 0);
     QuarkPlayEffect_unk(&m16B4, &mMotion);
-    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m16B4, 0, mMotion.mTracks[0].m0C);
+    QuarkEffectSpeed_unk(&m16B4, mMotion.mTracks[0].m0C);
 }
 
 // inferred: state 20 (motion 0x144)
