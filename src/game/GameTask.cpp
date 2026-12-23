@@ -318,11 +318,24 @@ atn::Task* fn_80365708(atn::Task* parent, const GameTask::Option& option) {
     return lbl_8087F430;
 }
 
+// inferred: identity color matrix; the offsets are set through a helper (registers of the original in GameTask::GameTask;
+// names invented)
+static inline void SetRow_unk(RsVector4_unk& row, const RsVector4_unk& v) {
+    row = v;
+}
+inline ColorMatrixParam_unk::ColorMatrixParam_unk(int enabled)
+    : mEnabled(enabled), mPriority(0), mMono(0), mMonoRate(1.0f) {
+    mRows[0] = RsVector4_unk(1.0f, 0.0f, 0.0f, 0.0f);
+    mRows[1] = RsVector4_unk(0.0f, 1.0f, 0.0f, 0.0f);
+    mRows[2] = RsVector4_unk(0.0f, 0.0f, 1.0f, 0.0f);
+    SetRow_unk(mRows[3], RsVector4_unk(0.0f, 0.0f, 0.0f, 0.0f));
+}
+
 GameTask::GameTask(atn::Task* parent, const Option& option)
     : atn::Task(parent), mOption(option), m10D0(0), m10D4(0), m10D8(0), m10DC(0), m10E0(0), m54E4(0), m54E8(15),
       m54EC(0), m54F0(0), m555C(0), m5560(0), m5564(0), m5568(0), m556C(0),
       m558C(new ((MemoryTag)1, "", "", 0) ReplayRecorder_unk), m5590(0), m5594(0), m5598(0), m55B0(0), m55B4(0),
-      m55B8(0), m55BC(0), m5618(2), m561C(2), m5620(0), m5624(0),
+      m55B8(0), m55BC(0), m55C4(0), m5618(2), m561C(2), m5620(0), m5624(0),
       m5628(new ((MemoryTag)1, "", "", 0) GameSaveParty_unk), m5638(1), m563C(-1), m5640(0), m5644(0), m5648(0),
       m564C(0), m5650(0), m5654(0), m5658(0.0f), m565C(0), m5660(0), m5664(1), m5668(0), m566C(0), m5670(0),
       m5674(1), m567C(0), m5680(0), m5684(0), m5688(-1), m568C(-1), m5694(0), m5698(0), m569C(0), m56A0(0),
