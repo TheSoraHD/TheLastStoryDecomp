@@ -250,7 +250,7 @@ static u8 WUDiExistedDevice(void);
 static u8 WUDiUnknownDevice(void);
 static u8 WUDiTryConnecting(void);
 static int WUDiSetPinCode(BD_ADDR addr);
-static BOOL WUDiIsFinishLinkKeyCmd(void);
+static BOOL WUDiIsBusyLinkKeyCmd(void);
 static BOOL WUDiIsBusyScCmd(void);
 static u8 WUDiSaveDeviceToNand(void);
 static void WUDiSaveFlush(void);
@@ -1002,8 +1002,15 @@ static int WUDiSetPinCode(BD_ADDR addr) {
     return 0;
 }
 
-static BOOL WUDiIsFinishLinkKeyCmd(void) {
-    return _wcb.linkKeyState == WUD_STATE_LINK_KEY_START ? TRUE : FALSE;
+// inferred: version of 2010, tests for busy
+static BOOL WUDiIsBusyLinkKeyCmd(void) {
+    BOOL busy = FALSE;
+
+    if (_wcb.linkKeyState != WUD_STATE_LINK_KEY_START) {
+        busy = TRUE;
+    }
+
+    return busy;
 }
 
 // inferred: version of 2010 tests for busy (Swiftshine/key __wudIsBusyScCmd)
@@ -1124,8 +1131,13 @@ static u8 WUDiStoredLinkKey(void) {
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
 
-    if (!WUDiIsFinishLinkKeyCmd()) {
+    if (WUDiIsBusyLinkKeyCmd()) {
         return WUD_STATE_SYNC_STORED_LINK_KEY_TO_EEPROM;
+    }
+
+    // inferred: version of 2010, the key of the balance board is not written to the controller (0x8066FB38)
+    if (WUDIsLinkedWBC() && WUD_DEV_NAME_IS_WBC(_work.conf.devName)) {
+        return WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
     }
 
     pInfo = WUDiGetDevInfo(_work.devAddr);
@@ -1152,13 +1164,13 @@ static u8 WUDiStoredLinkKey(void) {
 }
 
 static u8 WUDiWaitFinishStoring(void) {
-    return WUDiIsFinishLinkKeyCmd() ? WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND : WUD_STATE_SYNC_WAIT_FOR_STORING;
+    return WUDiIsBusyLinkKeyCmd() ? WUD_STATE_SYNC_WAIT_FOR_STORING : WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
 }
 
 static u8 WUDiWaitFinishReading(void) {
     WUDSyncState nextState = WUD_STATE_SYNC_WAIT_FOR_READING;
 
-    if (WUDiIsFinishLinkKeyCmd()) {
+    if (!WUDiIsBusyLinkKeyCmd()) {
         nextState = WUD_STATE_SYNC_VIRGIN_STANDARD;
         WUDiRemoveDevice(_wcb.pairAddr);
     }

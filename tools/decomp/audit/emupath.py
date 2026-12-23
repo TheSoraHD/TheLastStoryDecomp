@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""emupath.py <unit> <symbol> [--seeds N] [--time S] [--v] | --list file (unit|x|symbol): emu.py with forced paths. MIT licence.
+"""emupath.py <unit> <symbol> [--seeds N] [--seed0 K] [--time S] [--v] | --list file (unit|x|symbol): emu.py with forced paths. MIT licence.
 
 emu.py only covers what random values reach.  This one runs it first, then for every block of the original not yet
 executed finds a path from the entry, forces each conditional branch (and switch) on it the first time it is met,
@@ -13,6 +13,7 @@ import emu, symex
 
 INV = {'beq': 'bne', 'bne': 'beq', 'blt': 'bge', 'bge': 'blt', 'bgt': 'ble', 'ble': 'bgt', 'bso': 'bns', 'bns': 'bso', 'bun': 'bnu', 'bnu': 'bun', 'bdnz': 'bdz', 'bdz': 'bdnz'}
 PLAN = [None]
+EDGE = set()
 Base = emu.Cpu
 
 class PCpu(Base):
@@ -39,6 +40,12 @@ class PCpu(Base):
         Base.call(self, name, ptr)
 
     def step(self, off, mn, ops, rel):
+        q = self.step_(off, mn, ops, rel)
+        if self.depth == 0 and off < 0xA0000000 and mn[0] == 'b' and (mn.rstrip('.+-') in emu.BR or mn[:3] == 'bdn'):
+            EDGE.add((off - self.base, int(q is not None)))
+        return q
+
+    def step_(self, off, mn, ops, rel):
         b = mn.rstrip('.+-')
         if b in ('lwarx', 'stwcx'):
             # interlocked count: a plain load, and a store that always succeeds
@@ -281,6 +288,7 @@ def main():
             i = a.index(n); x = a[i + 1]; del a[i:i + 2]; return x
         return d
     seeds = int(opt('--seeds', 3)); budget = float(opt('--time', 60)); lst = opt('--list', None); first = float(opt('--first', 15)); steps = int(opt('--steps', 6000))
+    emu.SEED0 = int(opt('--seed0', 0))
     INTO = opt('--into', None)
     emu.INTO = re.compile(INTO) if INTO else None
     jobs = [(l.rstrip('\n').split('|')[0], l.rstrip('\n').split('|')[-1]) for l in open(lst)] if lst else [(a[0], a[1])]
@@ -314,7 +322,7 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     c = cons(O, s)
     emu.consts = lambda o, sym: c
     PLAN[0] = None
-    SHARED.clear()
+    SHARED.clear(); EDGE.clear()
     t0 = time.time()
     R = emu.compare(O, U, s, 60, 12000, v, None, first)
     miss = set(R['miss'])
@@ -358,11 +366,13 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     unp = {}
     PAIR[0] = pr; COND.clear()
     skip = set(); runs = okr = 0; unreach = []; failed = {}
-    order = sorted(miss)
-    for tgt in order:
-        if tgt not in miss or tgt in skip: continue
+    # first the blocks nobody reached, then the sides of the branches nobody took
+    order = [(t, None) for t in sorted(miss)] + [(o, d) for o in sorted(G) if mo[o] != 'bctr' for t, d in G[o] if d is not None]
+    for tgt, side in order:
+        if side is None and (tgt not in miss or tgt in skip) or side is not None and (tgt, side) in EDGE: continue
         if time.time() - t0 > budget: break
         P = path(G, tgt)
+        if P is not None and side is not None: P[tgt] = side
         if P is None:
             unreach.append(tgt); skip.add(tgt); continue
         Q = {}
@@ -375,7 +385,7 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
                 un.append(o)
         PLAN[0] = (P, Q)
         for k in range(seeds):
-            R = emu.compare(O, U, s, 1, steps, v, 1000 + k, 8)
+            R = emu.compare(O, U, s, 1, steps, v, emu.SEED0 + 1000 + k, 8)
             runs += 1; okr += R['ok']
             miss &= set(R['miss'])
             if R['bad']:
@@ -390,7 +400,7 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     found = {k: q for k, q in found.items() if q[2][2] != 'r3'}
     if r3: found['r3'] = [sum(q[0] for q in r3)] + r3[0][1:]
     strong = [q for q in found.values() if 'weak' not in q[2][3] and 'nobody' not in q[2][3]]
-    print('%s %s %s  %.0f%% -> %.0f%%, %d forced runs (%d equal), %.0fs%s' % ('==' if strong else 'ok', u, s, c0, 100.0 * (n - len(miss)) / n, runs, okr, time.time() - t0, ' failed %s' % {k: '%X' % x for k, x in list(failed.items())[:5]} if failed else ''))
+    print('%s %s %s  %.0f%% -> %.0f%%, %d forced runs (%d equal), edges %d/%d, %.0fs%s' % ('==' if strong else 'ok', u, s, c0, 100.0 * (n - len(miss)) / n, runs, okr, len(EDGE), sum(1 for o in G if mo[o] != 'bctr' for t, d in G[o] if d is not None), time.time() - t0, ' failed %s' % {k: '%X' % x for k, x in list(failed.items())[:5]} if failed else ''))
     for q in sorted(found.values(), key=lambda q: ('nobody' in q[2][3], 'weak' in q[2][3], q[2][0]))[:60 if v else 15]:
         print('   %4s/%-4s x%-3d %s | %s: %s' % ('%X' % q[2][0] if q[2][0] >= 0 else '-', '%X' % q[2][1] if q[2][1] >= 0 else '-', q[0], q[1], q[2][2][:60], q[2][3][:170]))
     for pc, c in sorted(COND.items()):

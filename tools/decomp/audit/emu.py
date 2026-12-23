@@ -1423,6 +1423,7 @@ def combos(ints, seed):
             out.append(v)
     return out
 
+SEED0 = 0
 def compare(O, U, sym, seeds=40, steps=12000, verbose=False, only=None, budget=60):
     import time
     regs('')
@@ -1434,7 +1435,7 @@ def compare(O, U, sym, seeds=40, steps=12000, verbose=False, only=None, budget=6
     ok = bad = lim = 0
     tried = {}
     n = 0
-    for seed in ([only] if only is not None else range(seeds)):
+    for seed in ([only] if only is not None else range(SEED0, SEED0 + seeds)):
         if time.time() - t0 > budget:
             break
         n += 1
