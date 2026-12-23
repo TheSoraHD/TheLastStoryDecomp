@@ -764,7 +764,7 @@
    "chr::ControlCannonThrow",
    "chr::ControlCannonLift"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlCaught.cpp",
