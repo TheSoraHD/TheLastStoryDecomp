@@ -96,6 +96,24 @@ inline GimmickCommon* PickArmorStand_unk() {
     return result;
 }
 
+// inferred: the same search for fn_80546B84, which is not matched yet (the references above lower it 0.3); to be
+// merged with PickArmorStand_unk when that function is done
+inline GimmickCommon* PickArmorStand2_unk() {
+    std::vector<GimmickCommon*> list;
+    for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
+        if (g->mId == 0x1391 && g->m54 == 2) {
+            list.push_back(g);
+        }
+    }
+    GimmickCommon* result;
+    if (list.size() == 0) {
+        result = 0;
+    } else {
+        result = list[rand() % list.size()];
+    }
+    return result;
+}
+
 // inferred: linear interpolation (name invented)
 inline float LerpF_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
@@ -240,7 +258,7 @@ void Np131LivingArmor::vfC0(void* draw) {
 // NONMATCHING: 96.4% - as vf10 (push_back), and `this` is kept in r18 in the original
 void Np131LivingArmor::fn_80546B84() {
     if (m14DC != 0 && m14DC->m54 != 2) {
-        m14DC = PickArmorStand_unk();
+        m14DC = PickArmorStand2_unk();
     }
     if (m14DC == 0) {
         m14E0 = 1;
