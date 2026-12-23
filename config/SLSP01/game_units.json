@@ -1121,7 +1121,7 @@
   "classes": [
    "atn::D2A_Task"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_TaskInstanceBase_64_8.cpp",
