@@ -1018,7 +1018,8 @@ static BOOL WUDiIsBusyScCmd(void) {
     return SCCheckStatus() == SC_STATUS_BUSY;
 }
 
-// NONMATCHING: the original unrolls the loop of the inlined WUDiGetNewDevInfo (10 entries)
+// NONMATCHING: 72.09% (logica revisada 2026-12-23) - the original unrolls the loop of the inlined
+// WUDiGetNewDevInfo (10 entries)
 static u8 WUDiVirginStandardSync(void) {
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
@@ -1389,6 +1390,8 @@ static u8 WUDiSyncDone(void) {
     return WUD_STATE_SYNC_START;
 }
 
+// NONMATCHING: 86.31% (logica revisada 2026-12-23) - the original unrolls the loop of the inlined WUDiGetNewDevInfo
+// and keeps the result of the busy test of the link key as 0/1
 static void SyncHandler(void) {
     WUDCB* p = &_wcb;
 
@@ -1589,7 +1592,7 @@ static WUDDeleteState WUDiTerminateDevice(void) {
     return WUD_STATE_DELETE_CLEANUP_DATABASE;
 }
 
-// NONMATCHING: 64% - loop addressing of stdDevs/smpDevs and the inlined WUDiSetWbcInfo (the original
+// NONMATCHING: 72.90% (logica revisada 2026-12-23) - loop addressing of stdDevs/smpDevs and the inlined WUDiSetWbcInfo (the original
 // keeps a dead memcpy for the NULL arguments)
 static WUDDeleteState WUDiDeleteDevice(void) {
     int i;
@@ -2079,7 +2082,7 @@ static void fn_80670C50(u32 result) {
 #define WUD_RP_HEALTH_SIZE 0x4B000
 #define WUD_RP_HEALTH_WBC_OFFSET 0x4AF18
 
-// NONMATCHING: 71% - the original switch on _nandStep is a compare tree (ours a linear chain) and the
+// NONMATCHING: 71% (logica revisada 2026-12-23) - the original switch on _nandStep is a compare tree (ours a linear chain) and the
 // RPHealth checksum loop is unrolled x4 (ours x8)
 static WUDInitState fn_80670C70(void) {
     const char* path = WUD_RP_HEALTH_PATH;
