@@ -164,6 +164,43 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
+// inferred: the event manager by reference and its time step (the original reads the global again between the
+// step and the call of the curve). Names invented.
+static inline Manager* const& EvMgr_unk() { return lbl_8087F540; }
+static inline const float& StepOf_unk(const Manager* manager) { return manager->mB4; }
+
+// inferred: start, length and fade times of an action, read together. Name invented.
+static inline void GetTimes_unk(const Action* arg, int& start, int& length, int& fadeIn, int& fadeOut) {
+    int begin, count, out, in;
+    begin = arg->m10;
+    count = arg->m14 - begin;
+    in = arg->m18;
+    out = arg->m1C;
+    start = begin;
+    length = count;
+    fadeIn = in;
+    fadeOut = out;
+}
+
+// inferred: positions of two nodes (translation of their matrices), read together. Name invented.
+static inline void SetNodePos_unk(atn::Vector3& a, atn::Vector3& b, MtxPtr mtxA, MtxPtr mtxB) {
+    a.Set_unk(mtxA[0][3], mtxA[1][3], mtxA[2][3]);
+    b.Set_unk(mtxB[0][3], mtxB[1][3], mtxB[2][3]);
+}
+
+// inferred: copy of a position. Name invented.
+static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst = src; }
+
+// inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
+static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
+    for (int i = 0; i < (int)manager->m164.size(); i++) {
+        if (id == manager->m164[(unsigned int)i].m14) {
+            return &manager->m164[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+
 // inferred: step of `cur` towards `goal` in `frames` frames (name invented)
 static inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
     return (goal - cur) * (1.0f / frames) + cur;
@@ -904,9 +941,40 @@ int ActionActorEyes::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.3% (logica comparada con audit/semev.py 2026-12-23) - registers of the start of phase 0 (the original loads m18 and the size of the
-// parameters before the lookup and keeps a dead test of m18) and stack slots of the node positions (as
-// ActionActorHeading::vf0C)
+// inferred: the search of FindActorAt_unk over the list of actors. Name invented.
+static inline Actor* FindInList_unk(EventManager_unk* manager, int id) {
+    DataList_unk<Actor>* list = manager->GetActors_unk();
+    for (int i = 0; i < (int)list->size(); i++) {
+        if (id == (*list)[i].m14) {
+            return &(*list)[i];
+        }
+    }
+    return 0;
+}
+
+// inferred: integer parameter `n` of an action. Name invented.
+static inline int ParamInt_unk(Action* arg, int n) { return arg->GetParam_unk(n)->m04.i; }
+
+// inferred: height of a node over another one. Name invented.
+static inline float NodeHeight_unk(MtxPtr ref, MtxPtr node) {
+    atn::Vector3 refPos(ref[0][3], ref[1][3], ref[2][3]);
+    atn::Vector3 nodePos(node[0][3], node[1][3], node[2][3]);
+    return nodePos.y - refPos.y;
+}
+
+// inferred: distance between two points. Name invented.
+static inline float PointDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
+    return PSVECMag(&d);
+}
+
+// inferred: moves a point 10 units along the direction of an actor. Names invented.
+static inline void AddAhead_unk(atn::Vector3& pos, const atn::Vector3& dir) { pos += dir * 10.0f; }
+static inline void MoveAhead_unk(atn::Vector3& pos, const Actor* actor) { AddAhead_unk(pos, actor->fn_800112E0()); }
+
+// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) only the dead test of m18 before the second search is
+// missing: with a `speed` that nobody reads it closes (rule 2:
+// docs/causas5-20261223-parches/Event_ActionActorPosition-ActionActorEyes_vf0C.patch)
 // inferred: eyes of an actor; phase 0 sets the point they look at (at the height of the right eye above the
 // reference node, in front of the actor) unless parameter 9 is set, phases 2 and 3 end the eye movement
 int ActionActorEyes::vf0C(Action* arg, int phase) {
@@ -918,9 +986,9 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         int length = arg->m18;
         // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1
-        Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
+        Actor* target = FindInList_unk(manager, arg->GetParam_unk(0)->m04.i);
         int node = arg->GetParam_unk(1)->m04.i;
-        int fixed = arg->GetParam_unk(9)->m04.i;
+        int fixed = ParamInt_unk(arg, 9);
         if (length > 0) {
             int curve = arg->GetParam_unk(15)->m04.i;
             actor->m138 = lbl_8087F540->fn_8048B3B8(curve);
@@ -937,15 +1005,16 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
                 MtxPtr eye = actor->fn_8001296C()->GetNodeMtx_unk("eye_R");
                 MtxPtr ref = actor->fn_8001296C()->GetNodeMtx_unk("reference");
                 if (eye != 0 && ref != 0) {
-                    const atn::Vector3& refPos = atn::Vector3(ref[0][3], ref[1][3], ref[2][3]);
-                    const atn::Vector3& eyePos = atn::Vector3(eye[0][3], eye[1][3], eye[2][3]);
-                    float height = eyePos.y - refPos.y;
-                    atn::Vector3 head(refPos.x, refPos.y + height, refPos.z);
-                    (head - pos).Length_unk();
-                    pos = head;
+                    atn::Vector3 head;
+                    float height = NodeHeight_unk(ref, eye);
+                    head.x = ref[0][3];
+                    head.z = ref[2][3];
+                    head.y = ref[1][3] + height;
+                    PointDistance_unk(head, pos);
+                    SetPos_unk(pos, head);
                 }
             }
-            pos += actor->fn_800112E0() * 10.0f;
+            MoveAhead_unk(pos, actor);
             actor->m100 = pos;
             actor->m145 = 0;
             actor->m18C.m28 = pos;
@@ -996,32 +1065,56 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
 
 // inferred: applies a pose: the node keys of the pose data (parameter 0) replace or are added to a copy of the
 // node edits saved by the actor (Actor::fn_8000F1EC), then set on the model
-// NONMATCHING: 98.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the two lookups (actor r27 and pose r26 in the original) and the copy loop
-// of the saved keys (the original adds the offset to the source before each load)
+// inferred: hash of a pose, read into a local. Name invented.
+static inline int PoseId_unk(const PoseData& pose) {
+    int id = pose.m14;
+    return id;
+}
+
+// inferred: pose `id` of the list of the event manager. Name invented.
+static inline PoseData* FindPose_unk(EventManager_unk* manager, int id) {
+    for (int i = 0; i < (int)manager->m134.size(); i++) {
+        if (id == PoseId_unk(manager->m134[(unsigned int)i])) {
+            return &manager->m134[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+
+// inferred: resize of a list of node keys (one inline level above Resize_unk). Name invented.
+static inline void ResizeKeys_unk(atn::SimpleVector<PoseKey_unk>& keys, unsigned int n) { keys.Resize_unk(n); }
+
+// inferred: searches the node of `key` in the list from `p`: `found` gets its index `j`. Name invented.
+static inline void FindKey_unk(atn::SimpleVector<PoseKey_unk>& keys, PoseKey_unk* p, const PoseKey_unk& key, int& found,
+                               int& j) {
+    for (j = 0; j < (int)keys.size(); p++, j++) {
+        if (key.m00 == p->m00) {
+            found = j;
+            break;
+        }
+    }
+}
+
 int ActionActorPose::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
-        PoseData* pose = manager->m134.Find_unk(arg->GetParam_unk(0)->m04.i);
+        Actor* actor = FindActorAt_unk(manager, section->m10);
+        PoseData* pose = FindPose_unk(manager, arg->GetParam_unk(0)->m04.i);
         atn::Model* model = actor->fn_8001296C();
         if (model != 0) {
             atn::SimpleVector<PoseKey_unk> keys;
             atn::SimpleVector<PoseKey_unk>& saved = actor->m24.m00;
-            keys.Resize_unk(saved.size());
+            ResizeKeys_unk(keys, saved.size());
             for (unsigned int k = 0; k < keys.size(); k++) {
-                keys[k] = saved[k];
+                const PoseKey_unk& src = saved.mData[k];
+                keys.mData[k] = src;
             }
             for (int i = 0; i < (int)pose->m1C->size(); i++) {
                 PoseKey_unk& key = (*pose->m1C)[i];
                 int found = -1;
-                PoseKey_unk* p = &keys[0];
-                for (int j = 0; j < (int)keys.size(); j++, p++) {
-                    if (key.m00 == p->m00) {
-                        found = j;
-                        break;
-                    }
-                }
+                int j;
+                FindKey_unk(keys, &keys[0], key, found, j);
                 if (found >= 0) {
                     keys[found] = key;
                 } else {
@@ -1123,9 +1216,6 @@ int ActionActorHeading::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) stack slots of the node positions of phase 0 (the original puts the reference position lowest
-// and the head point highest; tried the positions as temporaries and the head point first) and the
-// registers of the parameter of phase 6
 // inferred: heading of an actor; phase 0 sets the point it looks at (in front of its head, or of its
 // position when the head is far from the reference node)
 int ActionActorHeading::vf0C(Action* arg, int phase) {
@@ -1146,12 +1236,16 @@ int ActionActorHeading::vf0C(Action* arg, int phase) {
             MtxPtr neck = actor->fn_8001296C()->GetNodeMtx_unk("neck");
             MtxPtr ref = actor->fn_8001296C()->GetNodeMtx_unk("reference");
             if (neck != 0 && ref != 0) {
-                atn::Vector3 refPos(ref[0][3], ref[1][3], ref[2][3]);
-                atn::Vector3 neckPos(neck[0][3], neck[1][3], neck[2][3]);
+                atn::Vector3 head;
+                atn::Vector3 neckPos;
+                atn::Vector3 refPos;
+                SetNodePos_unk(refPos, neckPos, ref, neck);
                 float height = neckPos.y - refPos.y;
-                atn::Vector3 head(refPos.x, refPos.y + height, refPos.z);
+                head.x = ref[0][3];
+                head.z = ref[2][3];
+                head.y = ref[1][3] + height;
                 if ((head - pos).Length_unk() <= height) {
-                    pos = head;
+                    SetPos_unk(pos, head);
                 }
             }
         }
@@ -1657,8 +1751,17 @@ int ActionActorSetting::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) float registers (the constant of the int conversions in f6 in the original, the clamps of
-// the kind 9); tried the weight read after the conversions, Clamp_unk and the clamps written out
+// inferred: float value of a parameter, read into a local. Name invented.
+static inline float ParamF_unk(const ActionParam_unk* param) {
+    float value = param->m04.f;
+    return value;
+}
+
+// inferred: float maximum, minimum and clamp by value (Clamp_unk gives other registers). Names invented.
+static inline float MaxF_unk(float a, float b) { return a >= b ? a : b; }
+static inline float MinF_unk(float a, float b) { return a <= b ? a : b; }
+static inline float ClampF_unk(float x, float lo, float hi) { return MaxF_unk(lo, MinF_unk(hi, x)); }
+
 // inferred: per frame part of the settings: kind 3 starts a blink of the character, kind 9 moves its
 // counter mF94 towards zero or towards mF98 over the frames left
 int ActionActorSetting::vf08(Action* arg) {
@@ -1680,7 +1783,7 @@ int ActionActorSetting::vf08(Action* arg) {
         float fadeOut = (float)arg->m18;
         float fadeIn = (float)arg->m1C;
         float total = (float)length;
-        float weight = param->m04.f;
+        float weight = ParamF_unk(param);
         if ((fadeOut >= 1.0f || fadeIn >= 1.0f) && total >= 1.0f) {
             chara->m1188.StartBlink(weight, 1.0f, total, fadeOut, fadeIn);
             chara->m1188.m78 = 1;
@@ -1701,23 +1804,18 @@ int ActionActorSetting::vf08(Action* arg) {
         if (chara == 0) {
             break;
         }
+        float time;
         float max = (float)chara->mF98;
-        float cur = (float)chara->mF94;
-        cur = max <= cur ? max : cur;
-        float lo = 0.0f;
-        cur = lo >= cur ? lo : cur;
-        float left = (float)arg->m14 - manager->m198;
+        float cur = ClampF_unk((float)chara->mF94, 0.0f, max);
+        time = manager->m198;
+        float left = (float)arg->m14 - time;
         float next;
         if (down != 0) {
             next = cur - cur / left;
         } else {
             next = cur + (max - cur) / left;
         }
-        float top = max - 1.0f;
-        next = top <= next ? top : next;
-        float lo2 = 0.0f;
-        next = lo2 >= next ? lo2 : next;
-        chara->mF94 = (int)next;
+        chara->mF94 = (int)ClampF_unk(next, 0.0f, max - 1.0f);
         break;
     }
     }
@@ -1746,8 +1844,6 @@ int ActionActorWind::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-// NONMATCHING: 99.4% (logica comparada con audit/semev.py 2026-12-23) - saved registers (actor/fade lengths/resource permuted) and the event manager kept in
-// a register for the curve (the original reloads it); tried the declaration orders
 // inferred: per frame part of a material change: shows the material (parameter 0: name hash, 1: shown)
 // and fades its colour from the saved one to the colour of the action (parameters 2-5: alpha, red, green,
 // blue) over m18 frames, and back over the last m1C frames (to the colour saved at the start or at the
@@ -1756,18 +1852,17 @@ int ActionActorMaterial::vf08(Action* arg) {
     arg->fn_805381C8();
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    int length;
     int start;
+    int length;
     int fadeIn;
     int fadeOut;
     Actor* actor;
-    actor = manager->FindActor_unk(section->m10);
-    start = arg->m10;
-    length = arg->m14 - start;
-    fadeIn = arg->m18;
-    fadeOut = arg->m1C;
-    atn::Model* model = actor->fn_8001296C();
-    atn::Model::Res_unk* res = model->GetRes_unk();
+    atn::Model::Res_unk* res;
+    atn::Model* model;
+    actor = FindActorAt_unk(manager, section->m10);
+    GetTimes_unk(arg, start, length, fadeIn, fadeOut);
+    model = actor->fn_8001296C();
+    res = model->GetRes_unk();
     int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
     if (index >= 0) {
     int shown = arg->GetParam_unk(1)->m04.i;
@@ -1793,7 +1888,7 @@ int ActionActorMaterial::vf08(Action* arg) {
         int fadeStart = arg->m10;
         float cur = arg->fn_805381C8()->m198;
         float end = (float)(fadeStart + fadeEnd);
-        float min = lbl_8087F540->mB4;
+        float min = StepOf_unk(EvMgr_unk());
         float left = end - cur;
         if (left < min) {
             left = 0.0f;
@@ -1847,19 +1942,50 @@ int ActionActorMaterial::vf08(Action* arg) {
     }
     return 0;
 }
-// NONMATCHING: 96.1% (logica comparada con audit/semev.py 2026-12-23) - stack slots of the colours (the frame of the original is 0x10 bytes larger) and saved
-// registers permuted
+// inferred: colour of a material in floats (as in Event/Puppeteer_CharaTask). Name invented.
+static inline ColorF_unk MatColor_unk(GXColor c) { return ColorF_unk(c); }
+
+// inferred: saves the colour (and the visibility) of a material of the actor. Names invented.
+static inline void SetSavedColor_unk(Actor* actor, int index, ColorF_unk color) { actor->m170[index] = color; }
+static inline void SetSaved_unk(Actor* actor, int index, ColorF_unk color, int shown) {
+    actor->m170[index] = color;
+    actor->m17C[index] = shown;
+}
+
+// inferred: atn::Color::ToU32 with the channels by reference (by value the first one changes its register).
+// Names invented.
+static inline unsigned int ChannelToU8_unk(const float& f) {
+    unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
+    return u;
+}
+static inline unsigned int ColorToU32_unk(const ColorF_unk& c) {
+    unsigned int ur = ChannelToU8_unk(c.r);
+    unsigned int ug = ChannelToU8_unk(c.g);
+    unsigned int ub = ChannelToU8_unk(c.b);
+    unsigned int ua = ChannelToU8_unk(c.a);
+    return (ua << 24) | (ur << 16) | (ug << 8) | ub;
+}
+
+// inferred: length and fade in of an action, read together (as GetTimes_unk). Name invented.
+static inline void GetLength_unk(const Action* arg, int& length, int& fadeIn) {
+    int count, in;
+    count = arg->m14 - arg->m10;
+    in = arg->m18;
+    length = count;
+    fadeIn = in;
+}
+
 // inferred: material change of an actor; phase 0 sets the colour of the action at once (without fades),
 // phases 3 and 4 (end) restore the colour saved at the start (parameter 6) or at the load of the actor
 // (parameter 7), or save the current one
 int ActionActorMaterial::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
-        int length = arg->m14 - arg->m10;
-        int fadeIn = arg->m18;
+        int length, fadeIn;
+        GetLength_unk(arg, length, fadeIn);
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
+        Actor* actor = FindInList_unk(manager, section->m10);
         atn::Model* model = actor->fn_8001296C();
         atn::Model::Res_unk* res = model->GetRes_unk();
         int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
@@ -1880,11 +2006,7 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
                 target.r = arg->GetParam_unk(3)->m04.f;
                 target.g = arg->GetParam_unk(4)->m04.f;
                 target.b = arg->GetParam_unk(5)->m04.f;
-                GXColor ambientGX = material->m1C;
-                ColorF_unk ambient(ambientGX);
-                GXColor thirdGX = material->m20;
-                ColorF_unk third(thirdGX);
-                model->fn_80094958(*name, &target, &third, &ambient);
+                model->fn_80094958(*name, &target, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
             }
         }
         break;
@@ -1893,7 +2015,7 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
     case 4: {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
+        Actor* actor = FindInList_unk(manager, section->m10);
         atn::Model* model = actor->fn_8001296C();
         atn::Model::Res_unk* res = model->GetRes_unk();
         int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
@@ -1905,32 +2027,22 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
         int done = 0;
         if (arg->GetParam_unk(6)->m04.i != 0) {
             ColorF_unk saved = actor->m170[index];
-            GXColor ambientGX = material->m1C;
-            ColorF_unk ambient(ambientGX);
-            GXColor thirdGX = material->m20;
-            ColorF_unk third(thirdGX);
-            model->fn_80094958(*name, &saved, &third, &ambient);
+            model->fn_80094958(*name, &saved, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
             model->fn_80093D98(*name, actor->m17C[index]);
             done = 1;
         }
         if (arg->GetParam_unk(7)->m04.i != 0) {
             ColorF_unk loaded = actor->m158[index];
-            GXColor ambientGX = material->m1C;
-            ColorF_unk ambient(ambientGX);
-            GXColor thirdGX = material->m20;
-            ColorF_unk third(thirdGX);
-            model->fn_80094958(*name, &loaded, &third, &ambient);
+            model->fn_80094958(*name, &loaded, &MatColor_unk(material->m20), &MatColor_unk(material->m1C));
             model->fn_80093D98(*name, actor->m164[index]);
-            actor->m170[index] = loaded;
-            atn::Color color(loaded.r, loaded.g, loaded.b, loaded.a);
-            actor->m17C[index] = color.ToU32();
+            SetSavedColor_unk(actor, index, loaded);
+            actor->m17C[index] = ColorToU32_unk(loaded);
             done = 1;
         }
         if (done == 0) {
             ColorF_unk diffuse((model->fn_80094B6C(*name))->fn_8000DD98());
             int shown = model->fn_80093E90(fn_800DC6B4(*name));
-            actor->m170[index] = diffuse;
-            actor->m17C[index] = shown;
+            SetSaved_unk(actor, index, diffuse, shown);
         }
         break;
     }

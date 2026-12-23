@@ -1,0 +1,36 @@
+diff --git a/src/Event/ActionActorPosition.cpp b/src/Event/ActionActorPosition.cpp
+index 4602adb..f0beeae 100644
+--- a/src/Event/ActionActorPosition.cpp
++++ b/src/Event/ActionActorPosition.cpp
+@@ -877,6 +877,9 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int
+ 
+ // NONMATCHING: 99.0% (logica comparada con audit/semev.py 2026-12-23) - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
+ // volatile registers of the inlined lookups; the else branch has its own return (two returns in the original)
++static inline int GetInt_unk(const int& v) { int n = v; return n; }
++static inline float TimeL_unk(const EventManager_unk* m) { float t = m->m198; return t; }
++struct Count_unk { int n; };
+ int ActionActorEyes::vf08(Action* arg) {
+     float now = arg->fn_805381C8()->m198;
+     float frames = arg->GetParam_unk(12)->m04.f;
+@@ -887,8 +890,10 @@ int ActionActorEyes::vf08(Action* arg) {
+     Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
+     int start = arg->m10;
+     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
+-    int length = arg->m14 - start;
+-    if (arg->m1C > 0 && (float)arg->m14 - manager->m198 < (float)arg->m1C) {
++    Count_unk length;
++    length.n = arg->m14 - start;
++    int fadeOut = arg->m1C;
++    if (fadeOut > 0 && (float)arg->m14 - TimeL_unk(manager) < (float)fadeOut) {
+         return 0;
+     }
+     if (camera != 0) {
+@@ -926,7 +931,7 @@ int ActionActorEyes::vf08(Action* arg) {
+         if (left < min) {
+             left = 0.0f;
+         }
+-        fn_80554088(arg, length, &actor->m18C.m1C, mode, left, now);
++        fn_80554088(arg, length.n, &actor->m18C.m1C, mode, left, now);
+         return 0;
+     }
+     return 0;
