@@ -1240,17 +1240,27 @@ static inline float FrameOf_unk(const atn::Model& model) {
 static inline void QuarkHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
     lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
 }
+// inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
+static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
+    self->m15DC.mTarget = t;
+    self->m15DC.mTarget.y = 0.0f;
+    self->m15DC.mRot = (t - self->mPos).ToRotationZ_unk();
+    self->m15DC.mDir = t - self->mPos;
+    self->m15DC.mDir.y = 0.0f;
+    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
+    self->m15DC.mStart = self->mPos;
+    self->m570 = 0.0f;
+}
+
 // inferred: state 11 (attack 3, motion 0x142): turns, then at frame 24 aims 50 units short of the target and
 // dashes there (frames 24-30, "TackleSkillID" at 30), then 10 more units in front (frames 30-39, the second
 // tackle at 39)
-// NONMATCHING: 99.77% - stack slots of the locals of AimAt_unk (the original keeps the copy of the target
-// and its temporaries at the top of the frame; AimAt_unk written out or in two levels: worse); the frame
-// reads through FrameOf_unk
 void EnemyQuarkStand::fn_8034AE48() {
     if (m14B4 == 0) {
         TurnTo_unk(1.0f);
         if (mMotion.mTracks[0].m08 >= 24.0f) {
-            AimAt_unk();
+            atn::Vector3 target = m14B0->mPos;
+            StandSetJump_unk(this, target);
             atn::Vector3 off(0.0f, 0.0f, 50.0f);
             Mtx m;
             PSMTXRotRad(m, 'y', m15DC.mRot.y);
@@ -1891,19 +1901,6 @@ void EnemyQuarkStand::fn_8034F53C() {
     fn_800C31F4("SE_EM211_009_1", 0, -1, 1.0f);
 }
 
-// inferred: aims the attack at the target (names invented)
-inline void EnemyQuarkStand::AimAt_unk() {
-    CharaTask* target = m14B0;
-    atn::Vector3 pos = target->mPos;
-    m15DC.SetTarget_unk(pos);
-    m15DC.mRot = (pos - mPos).ToRotationZ_unk();
-    m15DC.mDir = pos - mPos;
-    m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&m15DC.mDir, &m15DC.mDir);
-    m15DC.mStart = mPos;
-    m570 = 0.0f;
-}
-
 // inferred: aims a dash from `from` toward `pos` (name invented)
 static inline void AimDir_unk(EnemyQuarkStand* self, const atn::Vector3& pos) {
     self->m15DC.mRot = (pos - self->mPos).ToRotationZ_unk();
@@ -1911,18 +1908,6 @@ static inline void AimDir_unk(EnemyQuarkStand* self, const atn::Vector3& pos) {
     self->m15DC.mDir.y = 0.0f;
     PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
     self->m15DC.mStart = self->mPos;
-}
-
-// inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
-static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
-    self->m15DC.mTarget = t;
-    self->m15DC.mTarget.y = 0.0f;
-    self->m15DC.mRot = (t - self->mPos).ToRotationZ_unk();
-    self->m15DC.mDir = t - self->mPos;
-    self->m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
-    self->m15DC.mStart = self->mPos;
-    self->m570 = 0.0f;
 }
 
 // inferred: starts attack 10 (state 7, motion 0x13F): flies to the centre of the arena; frees the character
