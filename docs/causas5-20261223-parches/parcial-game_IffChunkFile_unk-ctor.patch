@@ -1,0 +1,28 @@
+diff --git a/src/game/IffChunkFile_unk.cpp b/src/game/IffChunkFile_unk.cpp
+index 3a3d92b..22bb697 100644
+--- a/src/game/IffChunkFile_unk.cpp
++++ b/src/game/IffChunkFile_unk.cpp
+@@ -15,7 +15,13 @@ static inline unsigned int Swap32_unk(unsigned int x) {
+ }
+ 
+ static inline void SwapInPlace_unk(unsigned int* p) {
+-    *p = Swap32_unk(*p);
++    void* q = p;
++    *(unsigned int*)q = Swap32_unk(*(unsigned int*)q);
++}
++// inferred: same swap with the store intrinsic (chunk types)
++static inline void SwapType_unk(unsigned int* p) {
++    unsigned int v = *p;
++    __stwbrx(v, p, 0);
+ }
+ 
+ // inferred: file header (8 words; m14 is the self-relative offset of the chunk table)
+@@ -99,7 +105,7 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
+         SwapInPlace_unk(&m10->m04);
+         Chunk* c = m10->mChunks;
+         for (unsigned int i = 0; i < m10->mCount; i++, c++) {
+-            SwapInPlace_unk((unsigned int*)&c->mType);
++            SwapType_unk((unsigned int*)&c->mType);
+             SwapInPlace_unk(&c->mSize);
+         }
+         SwapInPlace_unk((unsigned int*)m18);

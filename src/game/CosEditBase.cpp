@@ -331,8 +331,11 @@ void CosEditBase::fn_801CD648() {
     }
 }
 
-// NONMATCHING: 99.83% - only the loop: the pointer into mItems gets r27 and the task r28 in the original
-// (one task variable for both lookups; entry before base; regperm + reduction)
+// inferred: 2D task of an animation (name invented)
+static inline atn::D2A_Task* AnimeTask_unk(const atn::D3Anime* anime) {
+    return anime->GetTask();
+}
+
 void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
     if (list->mBase) {
         list->mBase->mVisible = 0;
@@ -365,21 +368,21 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                 fn_805112A8(entry, scroll, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (scroll->GetTask()) {
                     sprintf(name, "scroll_point");
-                    task = base->GetTask();
+                    task = AnimeTask_unk(base);
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
                     scroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
                 }
             }
             for (int i = 0; i < 13; i++) {
                 if (i >= list->mRows) {
-                    break;
+                    continue;
                 }
                 atn::D3AnimeInstance* item = list->mItems[i];
                 item->mVisible = 1;
                 fn_805112A8(entry, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (item->GetTask()) {
                     sprintf(name, "camp_list%d", i + 1);
-                    task = base->GetTask();
+                    task = AnimeTask_unk(base);
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
                     item->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
                 }
