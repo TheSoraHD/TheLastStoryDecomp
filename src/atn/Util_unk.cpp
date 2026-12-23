@@ -11,8 +11,6 @@ extern "C" char* itoa(int value, char* buf, int radix);
 
 // inferred: string to int (spaces skipped, optional '-'); 0 if it does not start with a number.
 // A template: each wrapper below is a `b` to its instance, emitted right after it (0x800DC130, 0x800DC1E0)
-// NONMATCHING: 92.7% (logica comparada con audit/emu.py 2026-12-23) (StrToInt_unk<wchar_t>) - the digit test of the loop condition reads through a second pointer
-// register (the original indexes s with the byte offset in both reads)
 template <typename T>
 int StrToInt_unk(const T* s) {
     if (s == 0) {
@@ -31,7 +29,7 @@ int StrToInt_unk(const T* s) {
         sign = -1;
         i = 1;
     }
-    while ((s[i] >= (T)'0' && s[i] <= (T)'9')) {
+    while (s[(unsigned int)i] >= (T)'0' && s[(unsigned int)i] <= (T)'9') {
         value *= 10;
         value += s[i++] - '0';
     }
