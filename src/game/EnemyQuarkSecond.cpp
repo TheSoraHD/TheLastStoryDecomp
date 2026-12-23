@@ -1263,8 +1263,8 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
 
 // inferred: burst (state 14): a bullet and a ring of homing bullets at the party (as fn_802692B4 of
 // game/Em201ZanGurgFinal.cpp)
-// NONMATCHING: 98.04% - stack slots (the original frame is 0x10 smaller and keeps the target array 4 bytes higher)
-// and register allocation; the front through an inline as Em201ZanGurgFinal::fn_802692B4 (96.8 -> 98.0)
+// NONMATCHING: 99.90% - only r3/r7 of the flags word and of `free` in IsBurstTarget_unk (as
+// Em201ZanGurgFinal::fn_802692B4; ~35 forms)
 // inferred: forward direction of the rotation (as FrontR_unk of game/Em201ZanGurgFinal.cpp; name invented)
 static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
@@ -1272,6 +1272,28 @@ static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
     PSMTXRotRad(m, 'y', rot.y);
     PSMTXMultVec(m, &v, &v);
     return v;
+}
+
+// inferred: the bullets of the burst (as in game/Em201ZanGurgFinal.cpp). The matrix is returned by reference and the front vector
+// and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
+static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
+    PSMTXRotRad(m.m, 'y', rad);
+    return m;
+}
+static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
+    dir = QFrontR_unk(rot);
+    PSMTXMultVec(m.m, &dir, &dir);
+}
+static inline void FireBurst_unk(BattleTask* mgr, EnemyQuarkSecond* self, const atn::Vector3& dir,
+                                 const HomingParam_unk& param) {
+    atn::Vector3 pos = self->fn_801781B0();
+    mgr->fn_800F8574(self, fn_80219E6C(self->m14CC->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
+}
+static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
+    if (n < least) {
+        n = least;
+    }
+    return n;
 }
 
 void EnemyQuarkSecond::fn_8033DB8C() {
@@ -1287,29 +1309,25 @@ void EnemyQuarkSecond::fn_8033DB8C() {
                     targets.PushBack_unk(p);
                 }
             }
-            unsigned int n = targets.mSize;
-            if (n < 7) {
-                n = 7;
-            }
+            unsigned int n = AtLeast_unk(targets.size(), 7);
             int id = lbl_8087F048->fn_800F8548();
             for (int i = 0; i < (int)n; i++) {
-                Mtx m;
+                HomingParam_unk param;
+                atn::Matrix3x4 m;
                 atn::Vector3 dir;
-                PSMTXRotRad(m, 'y', (float)i * (6.2831855f / (float)(int)n));
-                atn::Vector3 front;
-                front = QFrontR_unk(mRot);
-                dir = front;
-                PSMTXMultVec(m, &dir, &dir);
+                SetBurstDir_unk(dir, BurstRotation_unk(m, (float)i * (6.2831855f / (float)(int)n)), mRot);
                 dir.y += 0.4f;
-                if (targets.mSize != 0) {
-                    QuarkHoming_unk param;
-                    param.mTarget = targets[i % targets.mSize];
+                if (!targets.empty()) {
+                    param.mAccel = 0.0f;
+                    param.m08 = -1.0f;
+                    param.mMaxSpeed = 10.0f;
+                    param.mTime = 300.0f;
+                    param.mNode = 0;
+                    param.mTarget = targets[i % targets.size()];
                     param.mTurn = 1.2566371f;
                     param.mDelay = 0.0f;
                     param.mCount = id;
-                    BattleTask* mgr2 = lbl_8087F048;
-                    atn::Vector3 pos = fn_801781B0();
-                    mgr2->fn_800F8574(this, fn_80219E6C(m14CC->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
+                    FireBurst_unk(lbl_8087F048, this, dir, param);
                 }
             }
         }

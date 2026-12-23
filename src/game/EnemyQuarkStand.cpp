@@ -1090,7 +1090,7 @@ static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& 
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 99.8% - the flags of QuarkCanTarget_unk (li r6, 0; mr r5, r6 in the original); ~25 forms
+// NONMATCHING: 99.50% - the flags of QuarkCanTarget_unk (li r6, 0; mr r5, r6 in the original); ~25 forms
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {

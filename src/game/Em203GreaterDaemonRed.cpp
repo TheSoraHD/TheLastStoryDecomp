@@ -415,7 +415,7 @@ static inline void Land_unk(Em203GreaterDaemonRed* e) {
     }
 }
 
-// NONMATCHING: 99.94% - r28/r29 of the array and the offset of the hover point chosen by SelectHover_unk inside
+// NONMATCHING: 99.96% - r28/r29 of the array and the offset of the hover point chosen by SelectHover_unk inside
 // StartState13_unk (docs/causas4-20261222-qH.md)
 void Em203GreaterDaemonRed::vf10() {
     if (lbl_8087F430->fn_80370A78(0xE6) == 1) {
@@ -755,7 +755,7 @@ float Em203GreaterDaemonRed::Stripped1_unk() {
 
 // inferred: chooses the next skill: the first high hover point (state 4/5 of m14C4), FlySkill or
 // GroundSkill
-// NONMATCHING: 98.76% - skill selection; register allocation of the hover search
+// NONMATCHING: 99.97% - as vf10 (the pair of registers of SelectHover_unk inside StartState13_unk)
 // logica comparada con audit/semev.py 2026-12-23
 void Em203GreaterDaemonRed::fn_80296268() {
     if (m14B0 == 0) {
