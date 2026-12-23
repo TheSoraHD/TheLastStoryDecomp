@@ -784,7 +784,7 @@
    "chr::ControlChargeAttackBase",
    "chr::ControlCharge"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlChaseCaught.cpp",
