@@ -132,11 +132,21 @@ inline unsigned int CrowdByte_unk(float x) {
     return x >= 1.0f ? 255 : (x <= 0.0f ? 0 : (unsigned int)(255.0f * x + 0.5f));
 }
 inline unsigned int CrowdRGBA_unk(const CrowdColor_unk& c) {
-    return (CrowdByte_unk(c.a) << 24) | (CrowdByte_unk(c.r) << 16) | (CrowdByte_unk(c.g) << 8) | CrowdByte_unk(c.b);
+    unsigned int r = CrowdByte_unk(c.r);
+    unsigned int g = CrowdByte_unk(c.g);
+    unsigned int b = CrowdByte_unk(c.b);
+    unsigned int a = CrowdByte_unk(c.a);
+    return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-// NONMATCHING: 96% - CrowdSimulation::sInstance is reloaded in the loop body in the original, the colour test is
-// scheduled after the float arguments, stack slots of the locals.
+// inferred: number of walkers, and the simulation (names invented; the loop reads the simulation again)
+static inline int NumOf_unk(const CrowdSimulation* s) {
+    return s->mWalkers.mSize;
+}
+static inline CrowdSimulation* const& Sim_unk() {
+    return CrowdSimulation::sInstance;
+}
+
 // inferred: debug display of the ranges and the walkers
 void CrowdManager::vf14() {
     if (mDebug == 0) {
@@ -145,28 +155,23 @@ void CrowdManager::vf14() {
     lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mInner, 100.0f, 0x6600FF00);
     lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mOuter, 100.0f, 0x66FFFF00);
     lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mKill, 100.0f, 0x66FF0000);
-    for (int i = 0; i < (int)CrowdSimulation::sInstance->mWalkers.mSize; i++) {
+    for (int i = 0; i < NumOf_unk(Sim_unk()); i++) {
         wchar_t wtext[0x100];
         char text[0x100];
-        CrowdWalker_unk* walker = &CrowdSimulation::sInstance->mWalkers.mData[i];
+        CrowdWalker_unk* walker = &CrowdSimulation::sInstance->mWalkers[i];
         if (walker->mChara == 0) {
-            unsigned int color = 0x6600FF00;
-            if (walker->mPoint == walker->mDest) {
-                color = 0x66FFFF00;
-            }
-            lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f, color);
-            lbl_8087EEB0->fn_80063764(walker->mPos, walker->mNext, 0.0f, -1);
-            atn::Vector3 tip = walker->mPos + walker->mDir * 10.0f;
-            lbl_8087EEB0->fn_80063764(walker->mPos, tip, 0.0f, 0xFF0000FF);
-        } else {
-            CrowdColor_unk color(1.0f, 0.0f, 0.0f, 1.0f);
             lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f,
-                        CrowdRGBA_unk(color));
+                                      walker->mPoint == walker->mDest ? 0x66FFFF00 : 0x6600FF00);
+            lbl_8087EEB0->fn_80063764(walker->mPos, walker->mNext, 0.0f, -1);
+            lbl_8087EEB0->fn_80063764(walker->mPos, walker->mPos + walker->mDir * 10.0f, 0.0f, 0xFF0000FF);
+        } else {
+            lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f,
+                        CrowdRGBA_unk(CrowdColor_unk(1.0f, 0.0f, 0.0f, 1.0f)));
         }
         if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - walker->mPos) < 1600.0f) {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(walker->mPos);
+            float y = screen.y;
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                float y = screen.y;
                 sprintf(text, "Point: %3d to %3d", walker->mPoint, walker->mDest);
                 lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                 lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1, 1, 0,
@@ -220,8 +225,7 @@ static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: spawns an NPC on a random free walker between mInner and mKill from the camera (anywhere inside
 // mKill while m78 is set)
-// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped); closes
-// with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_CrowdManager-fn_801EB188-cierra.patch
+// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped)
 void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
