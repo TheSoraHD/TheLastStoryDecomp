@@ -633,7 +633,17 @@ void Em202MothersSpider::vf180() {
     mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
 }
 
-// NONMATCHING: 96% - register allocation of the spit out loop
+// inferred: position of a node of the model (name invented)
+static inline atn::Vector3 NodeP_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+// inferred: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
+static inline void ClearB9_unk(CharaTask* const& chara) {
+    chara->mFlagB9 = 0;
+}
+static inline void ClearF1C_unk(CharaTask* const& chara) {
+    chara->mF1C = 0;
+}
 void Em202MothersSpider::vf184() {
     for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
     }
@@ -671,15 +681,12 @@ void Em202MothersSpider::vf184() {
             atn::Vector3 fwd = FrontDir_unk(mRot);
             atn::Model* model = &mMotion;
             MtxPtr m = model->GetNodeMtx_unk("hips");
-            atn::Vector3 pos;
-            atn::Vector3 off = fwd * 10.0f;
-            pos.x = m[0][3] + off.x;
-            pos.y = m[1][3] + off.y;
-            pos.z = m[2][3] + off.z;
+            atn::Vector3 pos = NodeP_unk(m);
+            pos += fwd * 10.0f;
             if (m1908.size() != 0) {
                 for (unsigned int i = 0; i < m1908.size(); i++) {
-                    m1908[i]->mFlagB9 = 0;
-                    m1908[i]->mF1C = 0;
+                    ClearB9_unk(m1908[i]);
+                    ClearF1C_unk(m1908[i]);
                     m1908[i]->mPos = pos;
                     m1908[i]->mStatus.fn_8012F440(0x8000, 300, 0, 0, 0, 0, 1);
                     m1908[i]->fn_8016EB48(0, 0, 0);
