@@ -1934,21 +1934,44 @@ U16Table_unk::U16Table_unk() {
 }
 
 
+typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;
+
+// inferred: a group is shown at this time of the day (IsShown_unk with the condition and the scene in locals:
+// register order of fn_803CA0F4; name invented)
+static inline bool IsGroupShown_unk(const NpcGroup_unk& g) {
+    int when;
+    GameTask* game;
+    when = g.m9C;
+    if (when != 0 && (game = lbl_8087F430) != 0) {
+        if (game->m5694 == 0) {
+            return when & 1;
+        }
+        return (when >> 1) & 1;
+    }
+    return true;
+}
+// inferred: element of the list of groups being filled (name invented)
+static inline gs::SceneGroup_unk& GroupAt_unk(atn::SimpleArray<gs::SceneGroup_unk>& list, int i) {
+    return list.mData[(unsigned int)i];
+}
+
 void GameScene::fn_803CA0F4() {
-int k = 0; int n = 0;
+    int k = 0;
+    int n = 0;
     for (unsigned int i = 0; i < m170.size(); i++) {
         if (IsShown_unk(m170[i].m9C)) {
             n++;
         }
     }
     m148.Resize_unk(n, 3);
-
+    NpcGroup_unk* group;
     for (unsigned int i = 0; i < m170.size(); i++) {
-        gs::CharaGroup<gs::NpcSetPoint>& g = m170[i];
-        if (!IsShown_unk(g.m9C)) {
+        group = &m170.mData[i];
+        NpcGroup_unk& g = *group;
+        if (!IsGroupShown_unk(g)) {
             continue;
         }
-        gs::SceneGroup_unk& e = m148.mData[(unsigned int)k];
+        gs::SceneGroup_unk& e = GroupAt_unk(m148, k);
         e.mType = 3;
         e.mId = g.mId;
         memset(e.mCharas, 0, sizeof(e.mCharas));
@@ -1979,26 +2002,30 @@ int k = 0; int n = 0;
         m148.mData[0].mCharas[0] = leader;
         m148.mData[0].mLeader = leader;
     }
-k = 0;n = 0;    for (unsigned int i = 0; i < m178.size(); i++) {
+    k = 0;
+    n = 0;
+    for (unsigned int i = 0; i < m178.size(); i++) {
         if (IsShown_unk(m178[i].m9C)) {
             n++;
         }
     }
     m150.Resize_unk(n, 3);
     for (unsigned int i = 0; i < m178.size(); i++) {
-        gs::CharaGroup<gs::NpcSetPoint>& g = m178[i];
-        if (!IsShown_unk(g.m9C)) {
+        group = &m178.mData[i];
+        NpcGroup_unk& g = *group;
+        if (!IsGroupShown_unk(g)) {
             continue;
         }
-        gs::SceneGroup_unk& e = m150.mData[(unsigned int)k];
+        gs::SceneGroup_unk& e = GroupAt_unk(m150, k);
         e.mType = 2;
         e.mId = g.mId;
         memset(e.mCharas, 0, sizeof(e.mCharas));
         for (unsigned int j = 0; g.mPoints[j] != 0; j++) {
             e.mCharas[j] = EnemyManager::sInstance->Find_unk(g.mPoints[j]->mId);
         }
-        if (g.m94 != 0) {
-            e.mLeader = EnemyManager::sInstance->Find_unk(g.m94->mId);
+        gs::NpcSetPoint* leader = g.m94;
+        if (leader != 0) {
+            e.mLeader = EnemyManager::sInstance->Find_unk(leader->mId);
         } else {
             e.mLeader = 0;
         }
