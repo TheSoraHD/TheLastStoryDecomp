@@ -1105,9 +1105,10 @@ struct QuarkTargets_unk {
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 95.28% - register numbering of the loop (r20-r31) and the stack layout of the rotation
+// NONMATCHING: 95.35% - register numbering of the loop (r20-r31) and the stack layout of the rotation
 // matrices, of the homing parameters and of the target list (the original keeps the list at 0x1A4, ours
 // at 0x1A8); ~6 forms (rotation helpers, order of the locals)
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
@@ -1475,9 +1476,10 @@ inline float QuarkRandDelay_unk() {
 // inferred: state 7 (sword rain, from fn_8034F788): flies to the centre, then (motion 0x14D) the effect
 // "ef_bs051b.eff" grows in front for 20 frames while four "RainSkill" bullets fall around each player per
 // frame, and the motion ends with the landing (0x141)
-// NONMATCHING: 95.39% - the original loads lbl_8087F048 before the rand() of the bullet, builds dir without a
+// NONMATCHING: 95.79% - the original loads lbl_8087F048 before the rand() of the bullet, builds dir without a
 // temporary and saves one FPR less; the points are Vector3 sums (mPos + off, at + dir * len, pos += (dx, dy, dz)):
 // with the components written out MWCC contracts them into fmadds
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034C714() {
     if (m14B4 == 0) {
         mPos.y += 120.0f / mMotion.fn_80097D7C(0);
@@ -1542,6 +1544,7 @@ void EnemyQuarkStand::fn_8034C714() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             fn_8034F41C();
+            mPos.y = 0.0f;
         }
     }
 }
@@ -1565,8 +1568,9 @@ void EnemyQuarkStand::fn_8034CF48() {
 
 // inferred: queues the thunder waves: four around Quark (50-100 units away), one in front of each player
 // that is the leader or the target and two more around each player
-// NONMATCHING: 95.81% - the original keeps the wave in one stack temporary per loop (0x50/0x08/0x2C) and
+// NONMATCHING: 96.01% - the original keeps the wave in one stack temporary per loop (0x50/0x08/0x2C) and
 // reloads &m1A28 each time; ours shares one local and the slots move; ~3 forms (inline push, locals)
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034D450() {
     QuarkWave_unk w;
     for (int i = 0; i < 4; i++) {
@@ -2091,6 +2095,7 @@ void EnemyQuarkStand::fn_80350F64() {
 // when `near`, else "LongRange" - 10) and plays "ef_bs080a.efp" at the speed of the motion
 // NONMATCHING: 94.20% - order of the products of dir * dist and the stack slots of the aim (as
 // fn_80350070); ~5 forms
+// logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80351480(int near) {
     fn_8034F384();
     fn_8016E970(3);

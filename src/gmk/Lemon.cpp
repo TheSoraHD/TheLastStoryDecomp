@@ -192,10 +192,11 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
     return m54;
 }
 
-// NONMATCHING: 81.3% - register allocation and scheduling: the original copies the second vector of
+// NONMATCHING: 81.29% - register allocation and scheduling: the original copies the second vector of
 // the (unused) segment through its own address register (0xB4) and computes the reflected velocity
 // in another order; tried two named vectors, the segment before/after the gravity and other
 // forms of the negated projection
+// logica revisada 2026-12-23
 void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
@@ -223,8 +224,9 @@ void Lemon::fn_80415F6C() {
     }
 }
 
-// NONMATCHING: 85.7% - stack layout and register allocation: the original has three dead float
+// NONMATCHING: 85.74% - stack layout and register allocation: the original has three dead float
 // stores (0x98, 0xC, 0x1C) of unknown temporaries and a 16-byte bigger frame
+// logica revisada 2026-12-23
 int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const atn::Vector3* vel, float radius) {
     int hit = 0;
     int count = 0;

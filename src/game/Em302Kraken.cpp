@@ -860,8 +860,9 @@ void Em302Kraken::fn_802DA174() {
 }
 
 // inferred: state 4 (shades): marks the ground under the target at frame 15 and fires at frame 65
-// NONMATCHING: 90.2% - the original rounds x/z with frsp after the +0.3 (double somewhere) and keeps
+// NONMATCHING: 90.31% - the original rounds x/z with frsp after the +0.3 (double somewhere) and keeps
 // the constants of the two effects in saved registers; stack slots of the fire position
+// logica revisada 2026-12-23
 void Em302Kraken::fn_802DA718() {
     HitInfo_unk* skill = fn_80219E6C(m14F8);
     if (m14C4 > 120) {
@@ -1421,6 +1422,7 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
 // inferred: calls the reinforcement enemies: a random share of "reinforce_chara" (range of `level`)
 // appears at the "reinforce_point" places (names invented)
 // NONMATCHING: draft - the two push_back of the local vectors are inlined (known open family)
+// logica revisada 2026-12-23
 void Em302Kraken::fn_802DD1B4(int level) {
     static const float sRange_unk[3][2] = {{0.25f, 0.5f}, {0.3f, 0.75f}, {0.7f, 1.0f}};
     if (level < 0 || level >= 3) {

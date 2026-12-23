@@ -176,8 +176,9 @@ void SkillEffect::fn_805991E0() {
     mCallback.clear();
 }
 
-// NONMATCHING: 94.6% - stack slots of the sphere/light temporaries, argument scheduling of the effect
+// NONMATCHING: 95.03% - stack slots of the sphere/light temporaries, argument scheduling of the effect
 // calls, the bool test of fn_8059A298 and the matrices of RotateZYX_unk (as fn_805989A4)
+// logica revisada 2026-12-23
 void SkillEffect::fn_80599454(int pause) {
     if (m00 == 0) {
         m00 = 1;

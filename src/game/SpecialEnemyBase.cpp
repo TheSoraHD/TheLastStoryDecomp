@@ -8,6 +8,7 @@
 #include "game/CharaManager.h"
 #include "game/EnemyManager.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 
@@ -86,7 +87,8 @@ namespace atn {
 struct Camera;
 }
 typedef atn::Camera Camera_unk;
-extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
+// inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
@@ -321,6 +323,7 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 // NONMATCHING: written from the asm
+// logica revisada 2026-12-23
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
     if (aim->mNode == 0 || aim->mRadius <= 0.0f || aim->mEnabled == 0) {
         return 0;
@@ -328,12 +331,13 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
     GameTask* field = lbl_8087F430;
     int mode = field->mCamera.m7FC;
     if (mode == 3 || mode == 1 || mode == 4) {
-        atn::Vector3 eye = field->mCamera.mCamera.mPos;
-        atn::Vector3 ray = field->mCamera.mCamera.mTarget;
-        ray -= eye;
-        PSVECNormalize(&ray, &ray);
-        ray *= 800.0f;
-        ray += eye;
+        Segment_unk line;
+        line.mStart = field->mCamera.mCamera.mPos;
+        line.mEnd = field->mCamera.mCamera.mTarget;
+        line.mEnd -= line.mStart;
+        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd *= 800.0f;
+        line.mEnd += line.mStart;
         atn::Sphere target(atn::Vector3(aim->mNode[0][3] + aim->mOffset.x, aim->mNode[1][3] + aim->mOffset.y,
                                         aim->mNode[2][3] + aim->mOffset.z),
                            aim->mRadius);
@@ -361,12 +365,12 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         size.x = 0.5f * atn::Abs_unk(a.x - b.x);
         size.x += 12.0f;
         size.y += 12.0f;
-        if (fn_80051B70(&eye, &target.mCenter) != 0 && fn_803ABE54(&eye, &target.mCenter, target.mRadius) != 0) {
+        if (fn_80051B70(&line, &target.mCenter) != 0 && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
             lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
             fn_800C31F4(sSound, 0, -1, 1.0f);
             return 1;
         }
-        if (dist < 800.0f && fn_803ABE54(&eye, &target.mCenter, target.mRadius) != 0) {
+        if (dist < 800.0f && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
             lbl_8087F490->fn_803E3050(sphere.mCenter, atn::Vector3(cx, cy, a.z), size, dist);
         }
     }

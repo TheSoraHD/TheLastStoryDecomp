@@ -646,9 +646,10 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-// NONMATCHING: 96% - float registers (dt, speed, move) and stack slots
+// NONMATCHING: 96.28% - float registers (dt, speed, move) and stack slots
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
+// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float speed) {
     if (m197C != 0) {
         move = 0.0f;
@@ -921,10 +922,11 @@ static inline float ImagoGlow_unk(const int& frame, float speed) {
     return 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (speed * frame)) + 0.5f) + 0.2f;
 }
 
-// NONMATCHING: 97.0% - registers of the three channels (set from b: b = glow; g = b; r = b, so MWCC keeps
+// NONMATCHING: 97.01% - registers of the three channels (set from b: b = glow; g = b; r = b, so MWCC keeps
 // three registers and multiplies each one)
 // inferred: colours of the body parts: pulsing glow, faded in and out by the frame of the motion in the
 // modes 9, 10 and 12
+// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045CB24() {
     float b = ImagoGlow_unk(m1978, 4.0f);
     float g = b;
@@ -1106,8 +1108,9 @@ static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view-
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
 // blends back and the imago goes to mode 14 (motions 0x2F, 0x30) and tells the gimmick m18F8 (message 3)
-// NONMATCHING: 96.61% - registers of the implicit copies of atn::Camera, the aspect kept in f31 across tan() and
+// NONMATCHING: 96.69% - registers of the implicit copies of atn::Camera, the aspect kept in f31 across tan() and
 // the slots of the rotation temporaries (as EnemyQuarkStand::fn_8034DE90)
+// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045D3A4() {
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1964.fn_804786F8())->fn_805BDCBC(0);
     atn::Vector3 eye;
@@ -1399,9 +1402,10 @@ inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk&
 // inferred: arrow of the weak point `index` (sphere of m624): when the field camera looks around and the sphere is
 // in front of it and visible, the UI shows the target (and the hint of the attack once); otherwise, when it is
 // near (800) and visible, the UI shows it too
-// NONMATCHING: 73.6% - the original stores -1/0 at the start in seven dead stack words (an 0xA8-byte object at
+// NONMATCHING: 73.62% - the original stores -1/0 at the start in seven dead stack words (an 0xA8-byte object at
 // 0xF0 with -1 at +4 and +0x24 and 0 at +0x44..+0xA4, and -1 at 0x1E0: locals of an inline not identified) and
 // keeps the copies of the segment and of the sphere in other slots; 3 variants
+// logica revisada 2026-12-23
 void LastCocoonImago::fn_8045EDEC(int index) {
     GameTask* field = (GameTask*)lbl_8087F430;
     CharaTask::Sphere_unk ball = m624.mData[index].m04;

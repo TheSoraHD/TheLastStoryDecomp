@@ -195,6 +195,7 @@ void CharaPathMove::vf20() {
 // them vf20 goes over it and calls every helper out of line, as the original)
 #define CPM_ASSERT_UNK(x) ((void)0)
 // NONMATCHING: 83.52% - register numbers of the four clears.
+// logica revisada 2026-12-23
 inline void PathData_unk::fn_8043E07C() {
     CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
     CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);

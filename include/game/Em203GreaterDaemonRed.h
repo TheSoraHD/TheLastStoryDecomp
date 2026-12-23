@@ -87,7 +87,7 @@ public:
     inline void StartState12_unk();
     inline void StartState13_unk();
     inline void StartState22_unk();
-    inline void StartSkill_unk(int state);
+    inline void StartSkill_unk(int state, float);
     inline int Chant_unk();
     inline int SelectHover_unk();
     inline void AdjustHeight_unk();

@@ -16,6 +16,7 @@
 #include "game/PlayerManager.h"
 #include "game/FriendManager.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 #include "game/BattleTask.h"
@@ -48,8 +49,8 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: segment against capsule test
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
+// inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
@@ -275,8 +276,9 @@ int Em202ForestSpider::vf0C() {
 }
 
 
-// NONMATCHING: 92.2% - the original keeps the address of each capsule member in its own saved register (r19-r30)
+// NONMATCHING: 96.74% - the original keeps the address of each capsule member in its own saved register (r19-r30)
 // and orders the sight temporaries differently on the stack (flow, calls and constants checked)
+// logica revisada 2026-12-23
 void Em202ForestSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
@@ -304,10 +306,11 @@ void Em202ForestSpider::vf10() {
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
+                            pos.y = 0.0f;
                             atn::Vector3 b(hm[0][3], 0.0f, hm[2][3]);
-                            atn::ColliCapsuleShape_unk seg(a, b, 0.0f);
-                            atn::ColliCapsuleShape_unk cap(pos, pos, radius);
-                            if (fn_80051B70(&seg, &cap) != 0) {
+                            Segment_unk seg(a, b);
+                            atn::ColliSphereShape_unk ball(pos, radius);
+                            if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
                             }
                         }
@@ -395,8 +398,10 @@ void Em202ForestSpider::vf10() {
     if (m14E0 > 0) {
         m14E0--;
     }
-    atn::Vector3 top(mPos.x, mPos.y + m5B0, mPos.z);
-    mColli.m3C = mPos;
+    atn::Vector3 bottom = mPos;
+    atn::Vector3 top = mPos;
+    top.y += m5B0;
+    mColli.m3C = bottom;
     mColli.m48 = top;
     mColli.m54 = m5B0;
     m1500++;
@@ -1327,6 +1332,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
 
 // NONMATCHING: 98.25% - stack slots of the thread vectors and of the rotation temporaries (shoots the thread
 // `index` at chara; flow, calls and constants checked against the original)
+// logica revisada 2026-12-23
 void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 1;

@@ -142,9 +142,10 @@ int DropItem::vf0C() {
 // inferred: the item waits on the ground until the player (or one of its bullets) touches it
 // The blocked test of a shot is its own if with a continue (inside the || of the other tests the inline
 // bool is kept in a register); IsFree_unk is written !(... == 8) (the original computes the bool).
-// NONMATCHING: 94.07% - register allocation (the original keeps the player in r22 and uses r16-r31), the
+// NONMATCHING: 94.84% - register allocation (the original keeps the player in r22 and uses r16-r31), the
 // segment of the shot (the original builds the end, m08 + m20, and copies it before it reads m08/m20
 // again for the start) and order of the stores of the touch test locals
+// logica revisada 2026-12-23
 void DropItem::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);

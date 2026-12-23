@@ -936,8 +936,9 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
 }
 
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
-// NONMATCHING: 89.5% - the original frame is 0x10 bytes smaller (as in Red fn_8029795C) and the
+// NONMATCHING: 93.60% - the original frame is 0x10 bytes smaller (as in Red fn_8029795C) and the
 // registers of the inlined push_back differ
+// logica revisada 2026-12-23
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
     if (m14D8 == 0) {
         float end = mMotion.mTracks[0].m08;

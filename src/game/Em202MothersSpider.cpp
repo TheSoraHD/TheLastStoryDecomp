@@ -8,6 +8,7 @@
 #include "game/EnemyManager.h"
 #include "game/PlayerManager.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 
@@ -34,8 +35,8 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-// inferred: segment against capsule test
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
+// inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -202,7 +203,7 @@ int Em202MothersSpider::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 92% - capsule test and collision temporaries (as Em202ForestSpider::vf10)
+// NONMATCHING: 96.22% - capsule test temporaries (as Em202ForestSpider::vf10); logica revisada 2026-12-23
 void Em202MothersSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
@@ -227,11 +228,13 @@ void Em202MothersSpider::vf10() {
                             MtxPtr m = model->GetNodeMtx_unk("spine");
                             atn::Vector3 a(m[0][3], m[1][3], m[2][3]);
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
+                            atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
+                            pos.y = 0.0f;
                             atn::Vector3 b(hm[0][3], 0.0f, hm[2][3]);
-                            atn::ColliCapsuleShape_unk seg(a, b, 0.0f);
-                            atn::ColliCapsuleShape_unk cap(head->mPos, head->mPos, radius);
-                            if (fn_80051B70(&seg, &cap) != 0) {
+                            Segment_unk seg(a, b);
+                            atn::ColliSphereShape_unk ball(pos, radius);
+                            if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
                             }
                         }
@@ -328,8 +331,11 @@ void Em202MothersSpider::vf10() {
     if (m14E0 > 0) {
         m14E0--;
     }
-    atn::Vector3 top(mPos.x, mPos.y + m5B0, mPos.z);
-    mColli.m48 = mPos;
+    atn::Vector3 bottom = mPos;
+    atn::Vector3 top = mPos;
+    top.y += m5B0;
+    mColli.m3C = bottom;
+    mColli.m48 = top;
     mColli.m54 = m5B0;
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {

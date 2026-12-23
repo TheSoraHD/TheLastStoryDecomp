@@ -1283,10 +1283,11 @@ struct QuadShot_unk {
     float m18;
 };
 
-// NONMATCHING: 97.6% - stack slots (the locals of the jump-off branch are laid out in the opposite
+// NONMATCHING: 97.68% - stack slots (the locals of the jump-off branch are laid out in the opposite
 // order) and the scheduling of m15BC in the mode 17 branch
 // inferred: mode 16: on the gimmick 0x455 (the player of mode 15); shoots the homing skill 0x5BA at it
 // every 120 frames, jumps off after 1200 frames (mode 17) or when the gimmick drops it (mode 18)
+// logica revisada 2026-12-23
 void LastCocoonQuadruped::fn_80465B88() {
     GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(0x455, (int)m15AC);
     if (g->vf5C() == 0 || m18E8 != 0) {
@@ -1497,9 +1498,10 @@ void LastCocoonQuadruped::fn_804678F4() {
     mRot = m1568.GetNormalize().ToRotation_unk();
 }
 
-// NONMATCHING: 86% - the store of m15AC is scheduled after the step (one more saved register) and the
+// NONMATCHING: 86.39% - the store of m15AC is scheduled after the step (one more saved register) and the
 // subtractions are in another order. Tried: m15B0/m15AC order, pos instead of m15B0, a named
 // difference, the scalar on the left.
+// logica revisada 2026-12-23
 void LastCocoonQuadruped::fn_80467C18(CharaTask* target, const atn::Vector3& pos) {
     SetMode_unk(15);
     mMotion.m34C = 1;

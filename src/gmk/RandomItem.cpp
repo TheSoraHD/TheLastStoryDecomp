@@ -325,10 +325,11 @@ void RandomItem::fn_8043465C() {
     }
 }
 
-// NONMATCHING: 93.5% - stack layout of the temporaries of the look test (state 2) and scheduling
+// NONMATCHING: 93.76% - stack layout of the temporaries of the look test (state 2) and scheduling
 // inferred: update of the item by state: 1 waits, 2 is shown (looked at through the camera it is found:
 // the HUD frames it and it goes to 3), 3 is picked up near the player (item, popup and effect), until
 // the count of the entry is reached (4)
+// logica revisada 2026-12-23
 void RandomItem::fn_804348C4() {
     if (m144 == 0 || m54 == 0) {
         if (m11C != 0) {

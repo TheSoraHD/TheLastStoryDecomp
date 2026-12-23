@@ -942,9 +942,10 @@ void EnemyJill::fn_803317F4() {
     }
 }
 
-// NONMATCHING: 53.9% - interpolation of the color matrix toward m1660[m1574]: the original keeps the four rows
+// NONMATCHING: 57.45% - interpolation of the color matrix toward m1660[m1574]: the original keeps the four rows
 // of the current matrix and of the step in FPRs (f15-f31, r27-r31 saved) with a different schedule (2 variants:
 // loop, unrolled rows)
+// logica revisada 2026-12-23
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {

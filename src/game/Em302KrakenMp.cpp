@@ -852,8 +852,9 @@ int Em302KrakenMp::fn_802E0890() {
 
 // inferred: state 4 (shades): marks the ground under the target at frame 15 (and fires a bullet there),
 // fires the shades at frame 65 (as Em302Kraken::fn_802DA718)
-// NONMATCHING: 81.8% - same open case as Em302Kraken::fn_802DA718 (frsp of x/z after the +0.3, constants of
+// NONMATCHING: 82.83% - same open case as Em302Kraken::fn_802DA718 (frsp of x/z after the +0.3, constants of
 // the effect kept in saved registers)
+// logica revisada 2026-12-23
 void Em302KrakenMp::fn_802E094C() {
     HitInfo_unk* skill = fn_80219E6C(m1500);
     if (m14E8 > 120) {

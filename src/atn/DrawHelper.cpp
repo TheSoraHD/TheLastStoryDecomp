@@ -940,8 +940,9 @@ void DrawHelper::fn_80061AE4(const wchar_t* text, unsigned int color, int a, int
 
 // inferred: window frame of 9 parts drawn with a corner texture (tex0) masked by tex1: the 4 corners
 // keep the size of the texture (scaled, at most half the window) and the 4 edges are stretched between them
-// NONMATCHING: 94.8% - same instructions; float/int register allocation differs from the start (z, the
+// NONMATCHING: 94.82% - same instructions; float/int register allocation differs from the start (z, the
 // scales and the sizes) and the ready flag of the texture checks is li instead of mr
+// logica revisada 2026-12-23
 void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsigned int color, void* tex0, void* tex1,
                              int arg, float offsetX, float offsetY, float scaleX, float scaleY) {
     ComDrawWindow* cmd = m04.New_unk<ComDrawWindow>();

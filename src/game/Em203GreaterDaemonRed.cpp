@@ -331,7 +331,6 @@ inline void Em203GreaterDaemonRed::AdjustHeight_unk() {
 
 // inferred: starts state 13 (takes off to the high hover point farthest from the target)
 inline void Em203GreaterDaemonRed::StartState13_unk() {
-    m14C4 = 5;
     ResetState_unk();
     m58C = 13;
     PlayMotion_unk(10, 0, 0, 1.0f);
@@ -488,6 +487,7 @@ void Em203GreaterDaemonRed::vf10() {
             break;
         case 12:
             if ((mStatus.m0C & 4) != 4 && m14C8 == 0) {
+                m14C4 = 5;
                 StartState13_unk();
             } else {
                 fn_80296B8C(1);
@@ -741,7 +741,8 @@ float Em203GreaterDaemonRed::Stripped1_unk() {
 
 // inferred: chooses the next skill: the first high hover point (state 4/5 of m14C4), FlySkill or
 // GroundSkill
-// NONMATCHING: 97.77% - skill selection; register allocation of the hover search
+// NONMATCHING: 98.76% - skill selection; register allocation of the hover search
+// logica comparada con audit/semev.py 2026-12-23
 void Em203GreaterDaemonRed::fn_80296268() {
     if (m14B0 == 0) {
         return;
@@ -767,11 +768,11 @@ void Em203GreaterDaemonRed::fn_80296268() {
             case 1:
                 m15B4 = m14F4[m14C8];
                 if (m15B4 != 0) {
-                    StartSkill_unk(8);
+                    StartSkill_unk(8, 1.5f);
                 }
                 break;
             case 3:
-                StartSkill_unk(9);
+                StartSkill_unk(9, 1.5f);
                 m14B4 = 0;
                 m15B4 = m14D4[m14C8];
                 m638 = m15B4;
@@ -780,7 +781,7 @@ void Em203GreaterDaemonRed::fn_80296268() {
                 fn_8029A788();
                 break;
             case 4:
-                StartSkill_unk(10);
+                StartSkill_unk(10, 1.0f);
                 m15B4 = m14FC[m14C8];
                 m638 = m15B4;
                 break;
@@ -808,14 +809,14 @@ void Em203GreaterDaemonRed::fn_80296268() {
 }
 
 // inferred: starts a flying skill (name invented)
-inline void Em203GreaterDaemonRed::StartSkill_unk(int state) {
+inline void Em203GreaterDaemonRed::StartSkill_unk(int state, float speed) {
     m58C = state;
     ResetState_unk();
     fn_8016E970(6);
     m560 = 29;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.5f;
+    mMotion.mTracks[0].m0C = speed;
     mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
 }
 
@@ -1052,7 +1053,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
 }
 
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
-// NONMATCHING: 89.76% - thunder bolts; inlined vector push_back and register allocation
+// NONMATCHING: 91.82% - thunder bolts; inlined vector push_back and register allocation; logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
         fn_802953C8();
@@ -1071,63 +1072,65 @@ void Em203GreaterDaemonRed::fn_8029795C() {
             }
             m14B4 = 1;
         }
-    } else if (m14B4 == 1) {
-        if (m14C4 == 6 || mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
-            fn_8016E970(6);
-            m15D4.mSize -= m15D4.mSize;
-            m560 = 4;
-            m14B4 = 2;
-            m14B8 = 0;
-        }
-    } else if (m14B4 == 2) {
-        if (m14B8 >= m1698) {
-            m14B4 = 3;
-            m14B8 = 0;
-        }
-    } else if (m14B4 == 3) {
-        if (m1690 * m1694 >= (int)m15D4.mSize && m14B8 % m16A0 == 0) {
-            DaemonThunder_unk thunder;
-            if (m15D4.mSize == 0) {
-                thunder.mPos = m14B0->mPos;
-                thunder.mFrame = m15E0;
-            } else {
-                float step = 2.0f * m168C / 6.0f;
-                int x = rand() % (int)(2.0f * m168C / step);
-                int z = rand() % (int)(2.0f * m168C / step);
-                atn::Vector3 target = m14B0->mPos;
-                atn::Vector3 mid = target + (lbl_8087F430->mCamera.mCamera.mTarget - target) * 0.5f;
-                atn::Vector3 pos(step * (float)x + (mid.x - m168C), 0.0f, step * (float)z + (mid.z - m168C));
-                thunder.mPos = pos;
-                thunder.mFrame = m15E0;
-                fn_80232B7C(this, m15D4.mSize + 999);
-                Color4f_unk color;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
-                fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
+    } else {
+        if (m14B4 == 1) {
+            if (m14C4 == 6 || mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
+                fn_8016E970(6);
+                m15D4.mSize -= m15D4.mSize;
+                m560 = 4;
+                m14B4 = 2;
+                m14B8 = 0;
             }
-            m15D4.push_back(thunder);
-        }
-        if (m15D4.mSize != 0 && m1690 % m15D4.mSize == 0 && m14B8 > m16A0) {
-            m14B8 = 0;
-            m14B4 = 2;
-        }
-    }
-    if (mMotion.mTracks[0].m00 == 0x14D || mMotion.mTracks[0].m00 == 0x13F) {
-        float end = mMotion.mTracks[0].m08;
-        if (end >= mMotion.fn_80097D7C(0)) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            if (m14C4 == 6) {
-                mMotion.fn_80097C08(0, 0x153, 0.0f, 1, 0, 1, 0.1f);
-            } else {
-                mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
+        } else if (m14B4 == 2) {
+            if (m14B8 >= m1698) {
+                m14B4 = 3;
+                m14B8 = 0;
             }
-        } else if (mMotion.mTracks[0].m08 >= 30.0f && m14C4 == 6) {
-            mMotion.mTracks[0].m0C = 0.65f;
+        } else if (m14B4 == 3) {
+            if (m1690 * m1694 >= (int)m15D4.mSize && m14B8 % m16A0 == 0) {
+                DaemonThunder_unk thunder;
+                if (m15D4.mSize == 0) {
+                    thunder.mPos = m14B0->mPos;
+                    thunder.mFrame = m15E0;
+                } else {
+                    float step = 2.0f * m168C / 6.0f;
+                    int x = rand() % (int)(2.0f * m168C / step);
+                    int z = rand() % (int)(2.0f * m168C / step);
+                    atn::Vector3 target = m14B0->mPos;
+                    atn::Vector3 mid = target + (lbl_8087F430->mCamera.mCamera.mTarget - target) * 0.5f;
+                    atn::Vector3 pos(step * (float)x + (mid.x - m168C), 0.0f, step * (float)z + (mid.z - m168C));
+                    thunder.mPos = pos;
+                    thunder.mFrame = m15E0;
+                    fn_80232B7C(this, m15D4.mSize + 999);
+                    Color4f_unk color;
+                    color.r = 1.0f;
+                    color.g = 1.0f;
+                    color.b = 1.0f;
+                    color.a = 1.0f;
+                    lbl_8087F3C0->fn_8023A8B4(&m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
+                    fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
+                }
+                m15D4.push_back(thunder);
+            }
+            if (m15D4.mSize != 0 && m1690 % m15D4.mSize == 0 && m14B8 > m16A0) {
+                m14B8 = 0;
+                m14B4 = 2;
+            }
+        }
+        if (mMotion.mTracks[0].m00 == 0x14D || mMotion.mTracks[0].m00 == 0x13F) {
+            float end = mMotion.mTracks[0].m08;
+            if (end >= mMotion.fn_80097D7C(0)) {
+                mMotion.m34C = 1;
+                mMotion.mTracks[0].m20 = 1.0f;
+                mMotion.mTracks[0].m0C = 1.0f;
+                if (m14C4 == 6) {
+                    mMotion.fn_80097C08(0, 0x153, 0.0f, 1, 0, 1, 0.1f);
+                } else {
+                    mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
+                }
+            } else if (mMotion.mTracks[0].m08 >= 30.0f && m14C4 == 6) {
+                mMotion.mTracks[0].m0C = 0.65f;
+            }
         }
     }
     for (unsigned int i = 0; i < m15D4.mSize; i++) {
@@ -1721,7 +1724,8 @@ struct RedHoming_unk : public HomingParam_unk {
 };
 
 // inferred: fires the homing lasers at every free party member, from the spine
-// NONMATCHING: 92.0% - homing lasers; register allocation and stack slots
+// NONMATCHING: 92.04% - homing lasers; register allocation and stack slots
+// logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029BE7C() {
     if (m14D4 == 0) {
         return;

@@ -104,9 +104,10 @@ int Chain::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 95.74% - the inlined std::vector<ChainJoint_unk>::push_back (growth of include/std/vector.h,
+// NONMATCHING: 97.80% - the inlined std::vector<ChainJoint_unk>::push_back (growth of include/std/vector.h,
 // draft) and the copy loop of mJoints2
 // inferred: places the model, then collects the "joint1".."joint10" nodes into the two joint arrays
+// logica revisada 2026-12-23
 void Chain::fn_8043B9E0() {
     atn::Vector3 pos(m6C.x, m6C.y - 1.4f, m6C.z);
     atn::Matrix3x4 mtx;
@@ -260,7 +261,8 @@ void Chain::fn_8043CA58() {
     delete[] tmp;
 }
 
-// NONMATCHING: 91.0% - stack layout of the vector/quaternion temporaries (declaration order).
+// NONMATCHING: 91.04% - stack layout of the vector/quaternion temporaries (declaration order).
+// logica revisada 2026-12-23
 void Chain::fn_8043CF58() {
     atn::Matrix3x4 rot;
     for (int i = 0; i < mNumJoints - 1; i++) {
