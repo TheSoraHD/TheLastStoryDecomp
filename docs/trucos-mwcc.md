@@ -2310,3 +2310,7 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas4-20261222) Un cambio de `std/string.h` puede romper una funcion cerrada el mismo dia por otra cola: medir el arbol entero tras cada integracion; con el `compare` natural, `s == nombre` sin ayudantes.
 - (causas4-20261222) `audit/emu.py` encuentra errores que la lectura no ve (structs de la pila por puntero, restas cambiadas); pasarlo a toda funcion que se cierre o se toque.
 - (causas4-20261222) Las cadenas `@unnamed@<fichero>_cpp@` del .dol dan el nombre real del fichero fuente.
+- (causas5-20261223) MWCC planifica distinto la PRIMERA funcion que emite un fichero: est 1-5 solo de orden en ella = delante habia otra (split mal cortado o funcion que quito el enlazador).
+- (causas5-20261223) Orden de las debiles: inlines y plantillas de funcion libres por primer uso, miembros de plantillas de clase definidos dentro, y los definidos fuera en orden INVERSO a la declaracion de sus plantillas.
+- (causas5-20261223) Una vtable delante de constantes de funcion en `.data` = son dos ficheros.
+- (causas5-20261223) Tres lecturas con efecto como argumentos (`Vector3(csv(), csv(), csv())`): MWCC las evalua de derecha a izquierda y clang al reves. Escribirlas en locales; `tools/decomp/audit/ast/run.sh order` las busca.

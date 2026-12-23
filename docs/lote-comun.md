@@ -1,4 +1,4 @@
-# Reglas comunes de los agentes (lote causas4-20261222)
+# Reglas comunes de los agentes (lote causas5-20261223)
 
 Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no preguntes, decide y apuntalo. Notas en espanol (ASCII en el codigo). **Objetivo: bytes de codigo al 100 %.** Subir el fuzzy sin cerrar no cuenta.
 
@@ -29,7 +29,7 @@ Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no pre
 **push_back (V):** elemento con ctor/dtor -> `include/std/vector_object_unk.h` (y `vector_string_push_unk.h`, `vector_wstring_push_unk.h`). POD: no se insiste. `include/std/vector.h` no se toca.
 
 ## Formas raras (regla 2)
-Si una funcion CIERRA al 100 % solo con una forma que la regla 2 no admite (local muerto, inline que devuelve su argumento, sentencia sin efecto) y la logica es identica: NO la commitees en el fuente. Guarda el parche minimo en `docs/causas4-20261222-parches/<unidad con _>-<funcion>.patch` y apuntala en tus notas en una tabla (unidad, funcion, bytes, forma, por que no es natural, formas naturales probadas). 10 min extra como mucho. Nunca `asm`, `#pragma`, `volatile` ni tipos que cambien el resultado.
+Si una funcion CIERRA al 100 % solo con una forma que la regla 2 no admite (local muerto, inline que devuelve su argumento, sentencia sin efecto) y la logica es identica: NO la commitees en el fuente. Guarda el parche minimo en `docs/causas5-20261223-parches/<unidad con _>-<funcion>.patch` y apuntala en tus notas en una tabla (unidad, funcion, bytes, forma, por que no es natural, formas naturales probadas). 10 min extra como mucho. Nunca `asm`, `#pragma`, `volatile` ni tipos que cambien el resultado.
 
 ## Commits
 - **Commit en cuanto cierre algo** (lo que no este en un commit se puede perder): `tools/decomp/precommit.sh --pd <unidades> | tail -8` hasta `PRECOMMIT OK`; luego `lbl_8087D6E8`/`lbl_8087D6EC` y `sInstance` (0x8087EE78) como estaban en `symbols.txt` si cambiaron. Mensaje `Match Clase::metodo (0x<dir>)`.
@@ -40,7 +40,7 @@ Si una funcion CIERRA al 100 % solo con una forma que la regla 2 no admite (loca
 - No toques unidades de otras colas.
 
 ## Notas y final
-- `docs/causas4-20261222-qX.md`: hora de inicio; por funcion, `est`/`raw` antes -> despues, forma, o motivo del descarte en una linea, con la direccion ENTERA; formas raras; **Para el port**; formas nuevas (una linea cada una, sintoma -> forma); decisiones.
+- `docs/causas5-20261223-qX.md`: hora de inicio; por funcion, `est`/`raw` antes -> despues, forma, o motivo del descarte en una linea, con la direccion ENTERA; formas raras; **Para el port**; formas nuevas (una linea cada una, sintoma -> forma); decisiones.
 - Tope: el de tu prompt (`date`). Corte a 1 h: si no has cerrado nada, pasa a otro grupo de tu lista. No termines antes si quedan funciones sin mirar de los grupos 0 y 2 (o, en una cola V, de tu lista).
 - Al acabar: todo en commits, `git status` limpio, y escribe `/home/claude/agentes/fin-X` (funciones y bytes cerrados en una linea). Responde solo con un resumen de 10 lineas como mucho, con las formas nuevas.
 
@@ -61,7 +61,7 @@ Objetivo: que la funcion HAGA lo mismo que el original, aunque no suba el porcen
 2. Lee el asm original ENTERO, por tramos con `fasm.py`, frente al fuente. Comprueba por este orden: llamadas y orden de sus argumentos; constantes y signos; condiciones y sentido de los saltos; tablas de `switch` y `break`; mascaras y bits; que se escribe, donde y en que rama.
 3. Orden: primero lo que mueve cosas (camara, posicion, angulos, colision, dano), por bytes; despues el resto.
 4. **Un error solo es real si el asm lo demuestra.** En las notas: direccion y las dos o tres instrucciones que lo prueban. «Parece raro» va a una lista aparte, sin tocar el fuente.
-5. Arreglalo si nada baja. Si baja algun porcentaje, pasa antes `precommit.sh --pd` (a veces es solo la numeracion `@N`); si sigue bajando, parche en `docs/causas4-20261222-parches/` y a «Decisiones pendientes» de tus notas.
+5. Arreglalo si nada baja. Si baja algun porcentaje, pasa antes `precommit.sh --pd` (a veces es solo la numeracion `@N`); si sigue bajando, parche en `docs/causas5-20261223-parches/` y a «Decisiones pendientes» de tus notas.
 6. Busca el mismo error en las gemelas y hermanas (tambien en las que estan al 100 % por otra via).
 7. Si al arreglarla queda cerca de cerrar, 20 min con el metodo de cierre.
 8. Actualiza el porcentaje de su `NONMATCHING` si esta desfasado y anade `logica revisada 2026-12-23`. Solo si la has leido ENTERA.
@@ -83,3 +83,18 @@ Un commit por error de logica (o por funcion), con mensaje `Logica Clase::metodo
 - `tools/decomp/audit/emu.py <unidad> <simbolo>` ejecuta el original y lo nuestro y compara. Pasalo a cada funcion que toques antes del commit: la forma que cierra tiene que hacer lo mismo, y ha encontrado errores que la lectura no vio.
 - Cola Z cerro 40 KB partiendo de los parches PISTA/parciales de `docs/causas3-20261218-parches/` y de las formas de las demas colas: lo «ya visto» con parche, primero.
 - `audit/semtext.py` (V4a): efectos en el orden del texto, con bucles y structs de la pila. En `emu.py`, las lineas `(weak)` con `rN+off` dentro del struct son errores de verdad.
+
+## Anadidos de causas5 (mandan sobre todo lo anterior)
+- Notas de `docs/causas4-20261222-q*.md` y `docs/causas4-20261222-parches/`: tampoco se repite lo que digan «descartada» o «igual o peor» sin una idea nueva. Una forma aparecida DESPUES de esa nota (formas.md) si es una idea nueva. Antes de cada funcion, `grep` de su direccion en `docs/`.
+- **Tope: 1 h 45 min por cola de cierre** (o la hora de tu prompt). Corte a 1 h: si no has cerrado nada, otro grupo de tu lista.
+- Orden de la lista: parche PISTA o parcial; forma candidata; est 0-10 por bytes; est 11-40 por bytes. No queda nada nuevo: todo son segundas pasadas, lo que cambia el resultado son las formas nuevas. No fuerces formas para llegar a una cifra.
+- **`audit/emu.py` a cada funcion que cierres**, y `audit/emupath.py` si `emu.py` ejecuta menos del 90 %.
+- **Formas raras** (regla 2: local muerto, `((void)0)`, copia que nadie lee, referencia a una constante): parche aparte en `docs/causas5-20261223-parches/`, nunca en el fuente. Las excepciones del 2026-12-23 en `CLAUDE.md` valen solo donde dice, no como precedente. Funciones muertas con cadenas (D4): admitidas con sus condiciones.
+- **Bajadas** (sustituye a «Ninguna bajada»): se admite en la rama solo si se cumple TODO: la que baja no estaba al 100 %; baja 1 punto como mucho y solo por registros o pila (su `est` no sube y `emu.py` da lo mismo); los bytes que se cierran superan a los de las que bajan; y queda en una tabla de tus notas (funcion, antes -> despues, que se cerro a cambio). Si no, parche y «Decisiones pendientes».
+- `DrawHelper fn_8006F17C` se queda como esta.
+- `std/string.h`, `std/string_members.h`, `std/vector.h` no se tocan: si hacen falta, parche y aviso en tus notas; lo mide la sesion principal.
+- Una unidad, una sola cola: no toques unidades que no esten en tu lista.
+- Notas en `docs/causas5-20261223-qX.md`, con la direccion entera de cada funcion, y las secciones «Formas nuevas» (una linea cada una) y «Para el port».
+- Si encuentras una forma nueva que haya cerrado algo, escribela en cuanto la tengas en `/home/claude/agentes/nueva-X.md` (una linea por forma); la sesion principal la reparte. Si te llega un mensaje con formas nuevas, pruebalas en lo que te quede.
+- **Antes de cada funcion nueva**, `cat /home/claude/agentes/nueva-*.md` (es corto): son las formas que las demas colas acaban de encontrar.
+- Especializaciones de `std::vector` en un `.cpp`: la de `__push_front_unk` solo esta aprobada en Np131LivingArmor -> PARCHE. Las demas (`__push_unk`, `push_back`, `__append_copies_unk`, `__append_n_unk`, `__insert_one_unk`, `__vec_grow_sel_unk`) tienen precedente en main: valen si hacen lo mismo que la generica, con `// inferred:`, y van a una tabla «Especializaciones» de tus notas (unidad, funcion, bytes) para que el usuario las revise.
