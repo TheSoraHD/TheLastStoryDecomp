@@ -1050,24 +1050,16 @@ void EnemyQuarkStand::fn_803494AC() {
     }
 }
 
-// inferred: the character can be targeted (CharaTask::CanAct_unk with the tests materialised as in the
-// original; name invented)
-inline bool QuarkCanTarget_unk(CharaTask* c) {
-    bool ok = false;
-    bool off = false;
-    if ((c->mFlags & 4) == 4 || (c->mFlags & 1) == 1) {
-        off = true;
-    }
-    if (!off && (c->mStatus.m0C & 0x20) != 0x20) {
-        bool grabbed = false;
-        if (c->m55C == 6 && c->m560 == 28) {
-            grabbed = true;
-        }
-        if (!grabbed) {
-            ok = true;
-        }
-    }
-    return ok;
+// inferred: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
+// zero of the original: li r6, 0; mr r5, r6 at 0x80349C84; names invented)
+inline int QuarkIsOff_unk(CharaTask* c) {
+    return (c->mFlags & 4) == 4 || (c->mFlags & 1) == 1;
+}
+inline int QuarkIsGrabbed_unk(CharaTask* c) {
+    return c->m55C == 6 && c->m560 == 28;
+}
+inline int QuarkCanTarget_unk(CharaTask* c) {
+    return QuarkIsOff_unk(c) == 0 && (c->mStatus.m0C & 0x20) != 0x20 && QuarkIsGrabbed_unk(c) == 0;
 }
 
 // inferred: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
@@ -1090,7 +1082,6 @@ static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& 
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 99.50% - the flags of QuarkCanTarget_unk (li r6, 0; mr r5, r6 in the original); ~25 forms
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
@@ -1102,7 +1093,8 @@ void EnemyQuarkStand::fn_80349BA0() {
             } else {
                 for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                     if (QuarkCanTarget_unk(p)) {
-                        targets.PushBack_unk(p);
+                        CharaTask* const& item = p;
+                        targets.PushBack_unk(item);
                     }
                 }
             }
