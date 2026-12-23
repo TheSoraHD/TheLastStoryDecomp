@@ -229,7 +229,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
 
 // inferred: shuffles the values of the 16 rows of `pairs` (fields +4/+8, stopping at the first one
 // that is not positive) into `out`; returns 0 if there were none.
-// NONMATCHING: 94.5% - the original loads each value once into r5 before the size check and keeps
+// NONMATCHING: 94.47% (logica revisada 2026-12-23) - the original loads each value once into r5 before the size check and keeps
 // an unused counter in r7; registers of the erase loop (tried value locals, index/pointer loops,
 // pair struct forms: 10 attempts)
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs) {

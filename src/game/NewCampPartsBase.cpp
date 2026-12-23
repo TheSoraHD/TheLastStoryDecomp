@@ -722,7 +722,7 @@ void NewCampPartsBase::vf2C() {}
 
 void NewCampPartsBase::vf20() {}
 
-// NONMATCHING: 92.6% - frame 0x40 bigger (one more matrix temporary) and the `entry->mModel` test
+// NONMATCHING: 92.60% (logica revisada 2026-12-23) - frame 0x40 bigger (one more matrix temporary) and the `entry->mModel` test
 // branches the other way
 void NewCampPartsBase::fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime,
                                    const atn::Vector3& pos, const atn::Vector3& scale, const char* node) {
@@ -755,7 +755,7 @@ void NewCampPartsBase::fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeIns
     }
 }
 
-// NONMATCHING: 92.6% - see fn_80512028
+// NONMATCHING: 92.60% (logica revisada 2026-12-23) - see fn_80512028
 void NewCampPartsBase::fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, const atn::Vector3& pos,
                                    const atn::Vector3& scale, const char* node) {
     if (anime != 0) {

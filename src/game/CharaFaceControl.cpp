@@ -62,7 +62,7 @@ static inline atn::Quaternion_unk ToQuat_unk(const atn::Vector3& rot) {
     return q;
 }
 
-// NONMATCHING: 88.77% - scheduling and stack slots of the Vector3 temporaries of the three edit loops
+// NONMATCHING: 88.78% (logica revisada 2026-12-23) - scheduling and stack slots of the Vector3 temporaries of the three edit loops
 // (the original keeps fewer FPRs and three more GPRs); the code shape is the same
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
     fn_8011E200(&m04[!m5C], &m44[!m5C], -1.0f);

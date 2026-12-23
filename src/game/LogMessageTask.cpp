@@ -93,7 +93,7 @@ inline unsigned int ToRGBA_unk(const LogColor_unk& c) {
     return (ToByte_unk(c.a) << 24) | (ToByte_unk(c.r) << 16) | (ToByte_unk(c.g) << 8) | ToByte_unk(c.b);
 }
 
-// NONMATCHING: 87.7% - stack slots of the colour temporaries and the scheduling of the lerps, constants of the
+// NONMATCHING: 87.99% (logica revisada 2026-12-23) - stack slots of the colour temporaries and the scheduling of the lerps, constants of the
 // mode 2 loop are reloaded instead of kept in saved registers.
 // inferred: draws the last eight lines (mode 1, sliding and flashing) or every line (mode 2)
 void LogMessageTask::vf14() {
@@ -166,7 +166,7 @@ inline const wchar_t* CStr_unk(const wchar_t* s) {
 }
 
 
-// NONMATCHING: 92.0% - the parameters take r25-r28 in the original (loop registers above them), and the
+// NONMATCHING: 91.97% (logica revisada 2026-12-23) - the parameters take r25-r28 in the original (loop registers above them), and the
 // c_str checks of the temporary text are not CSE-d there (pointer kept in r24).
 void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int level) {
     if (lbl_8087F0A8->m06C > 0 && level >= lbl_8087F0A8->mLogMessageLimitLevel && text != 0) {

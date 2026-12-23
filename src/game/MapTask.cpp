@@ -838,7 +838,7 @@ void MapTask::fn_804A0F58(int index, float t, float speed) {
     }
 }
 
-// NONMATCHING: 5% - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
+// NONMATCHING: 5.24% (logica revisada 2026-12-23) - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
 // is called, while the original inlines them all (with the (b - a), * t and + a temporaries on the stack)
 // inferred: blends the scenes of the area list in use (mNextArea) from the previous list (m10C)
 // to the current one (mAreaIndex) by m110, then the rain of the areas

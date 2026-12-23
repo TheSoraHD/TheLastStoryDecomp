@@ -656,6 +656,7 @@ inline void SetUV_unk(MenuLayout_unk* layout, const char* name, const MenuUV_unk
 }
 
 // inferred: sets the face icon of an item on a d2anime
+// NONMATCHING: 94.82% (logica revisada 2026-12-23) - registers and scheduling of the inlined uv computation
 extern "C" void fn_804A4AEC(MenuD2A_unk* menuAnime, CharaIdEntry_unk* item, int cols, int rows) {
     atn::D2A_Task* anime = (atn::D2A_Task*)menuAnime;
     MenuUV_unk uv = GetIconUV_unk(item, cols, rows);

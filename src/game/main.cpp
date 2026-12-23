@@ -183,7 +183,7 @@ int main() {
 }
 
 // inferred: start-up
-// NONMATCHING: 76.1% - the original inlines the boost::function constructors and calls only
+// NONMATCHING: 76.16% (logica revisada 2026-12-23) - the original inlines the boost::function constructors and calls only
 // SimpleVector::push_back; with the push_back calls in RegistFrameCallbacks_unk the strings, ResRef_unk,
 // SoundCategory_unk and OSInitFastCast are inlined as in the original, but the three boost::function
 // constructors stay out of line (push_back takes a const reference: see its weak copy 0x80138A50).

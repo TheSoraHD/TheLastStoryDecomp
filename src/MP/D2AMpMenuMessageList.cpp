@@ -217,7 +217,7 @@ void D2AMpMenuMessageList::vf10() {
     }
 }
 
-// NONMATCHING: the original materialises the direction conditions as booleans (same open problem
+// NONMATCHING: 88.06% (logica revisada 2026-12-23) - the original materialises the direction conditions as booleans (same open problem
 // as CampSaveLoad::fn_8011B3D8)
 int D2AMpMenuMessageList::fn_804C4150(int count) {
     int result = 0;

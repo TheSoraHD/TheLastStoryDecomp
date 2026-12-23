@@ -495,7 +495,7 @@ void D2AMpMenuResult::fn_804C7408() {
     }
 }
 
-// NONMATCHING: 93.99% - register allocation: the original indexes the ranking with a byte offset and keeps
+// NONMATCHING: 94.57% (logica revisada 2026-12-23) - register allocation: the original indexes the ranking with a byte offset and keeps
 // session + slot * 0x34 (folding 0x368 into the uses)
 void D2AMpMenuResult::fn_804C76EC() {
     char name[0x40] = {0};
@@ -589,7 +589,7 @@ void D2AMpMenuResult::fn_804C7C34(int value, int, int) {
     layout->fn_801FEE08(fn_800DC6B4(pane), str);
 }
 
-// NONMATCHING: 92.86% - same register/addressing differences as fn_804C76EC
+// NONMATCHING: 93.57% (logica revisada 2026-12-23) - same register/addressing differences as fn_804C76EC
 void D2AMpMenuResult::fn_804C7D7C() {
     char name[0x40] = {0};
     wchar_t text[0x100];

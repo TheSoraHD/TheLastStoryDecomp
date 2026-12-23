@@ -151,7 +151,7 @@ static inline void MiniMapSetAlpha_unk(Material_unk* material, float alpha) {
 
 #define MINIMAP_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// NONMATCHING: 94.2% - float register allocation in the marker loop (the original keeps the centre in f30/f31
+// NONMATCHING: 94.32% (logica revisada 2026-12-23) - float register allocation in the marker loop (the original keeps the centre in f30/f31
 // and the constants in f24-f29) and scheduling around the draw calls; the leader check is a bne/b pair in the
 // original
 // inferred: per frame: fades the house/line/road layers out while the leader is in the "LOWER_LAYER" box,

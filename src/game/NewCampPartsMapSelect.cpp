@@ -167,7 +167,7 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 93.01% - the arrays of the points and routes are not peeled in the original (first element
+// NONMATCHING: 93.01% (logica revisada 2026-12-23) - the arrays of the points and routes are not peeled in the original (first element
 // stored before the loop here), the float temporaries and the colours
 NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     : NewCampPartsBase(parent), mD4(0), mD5(0), mD6(0), mD7(0), mD8(0), mDC(1), m198C(0), m1990(0),
@@ -1406,7 +1406,7 @@ inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
 // map from chapter 401000 on is larger)
-// NONMATCHING: 91.7% - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
+// NONMATCHING: 91.84% (logica revisada 2026-12-23) - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
 void NewCampPartsMapSelect::fn_805212BC() {
     atn::Vector3 move;
     move.x = fn_800A56A8(lbl_8087EF70, 0, 0, 0);

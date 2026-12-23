@@ -2931,7 +2931,7 @@ inline const wchar_t* GetSkillName_unk(SkillGrowth_unk* s) {
 // inferred: per-frame update of the HUD (called by game/GameTask): hides every part, then the icons over the
 // nearest enemies, the magic point gauges, the hate lines of the tactical view, the aim lines, the skill icons,
 // the notices, the counters, the target marker and the level-up marker
-// NONMATCHING: written from the asm
+// NONMATCHING: 89.27% (logica revisada 2026-12-23) - written from the asm
 void GameUI::fn_803D83A8() {
     if (mDC8 != 0) {
         if (lbl_8087F430->fn_80370174(0x6A) == 1) {
@@ -5351,6 +5351,7 @@ struct GameUINamed_unk {
 // inferred: button prompt of an action: the item part, the button glyph (by the icon kind of the action, the
 // pad, the attack type and the gathering type of the settings), the arrows of the cross pad on `arrows` and
 // the name and icon of the action (sButtonHelp2_unk for kind 6, else sButtonHelp_unk)
+// NONMATCHING: 91.11% (logica revisada 2026-12-23) - registers and stack slots
 void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1C_unk* button, int force) {
     if (lbl_8087F0A8->mUI.mShowActionIcon == 0) {
         return;

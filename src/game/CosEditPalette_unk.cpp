@@ -563,7 +563,7 @@ void CosEditProtector::fn_801D6AB0() {
     }
 }
 
-// NONMATCHING: 91.0% - one more saved register: the address of the UV argument copy is hoisted
+// NONMATCHING: 92.13% (logica revisada 2026-12-23) - one more saved register: the address of the UV argument copy is hoisted
 // out of the loop and `list` does not share its register with the item offset
 void CosEditProtector::fn_801D6C1C(int cursor) {
     atn::FixedArray_unk<CosEditPart_unk, 128>* list = &mPartLists[0];

@@ -714,7 +714,7 @@ void NewCampTask::fn_80530174() {
     fn_8052DEEC(0);
 }
 
-// NONMATCHING: 90% - the original loads both vector sizes before clearing them (same as
+// NONMATCHING: 78.41% (logica revisada 2026-12-23) - the original loads both vector sizes before clearing them (same as
 // Event::EffectLists_unk::Clear_unk)
 void NewCampTask::fn_8053032C(atn::Vector3 pos, atn::Vector3 rot) {
     m12AC = 0;
@@ -769,7 +769,7 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values
-// NONMATCHING: 80% - the inlined push_back of sElems_unk: the original copies the record word by word and
+// NONMATCHING: 80.62% (logica revisada 2026-12-23) - the inlined push_back of sElems_unk: the original copies the record word by word and
 // reports the allocation error with lbl_80793868 (another vector variant than std/vector.h)
 void NewCampTask::fn_805305D0() {
     atn::Csv csv;

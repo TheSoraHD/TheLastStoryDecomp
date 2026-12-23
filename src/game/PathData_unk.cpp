@@ -160,7 +160,7 @@ inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) {
 } // namespace Event
 
 // inferred: world position at `t` (0..1) along the path
-// NONMATCHING: 91.9% - order of the z store in the Vector3 copies (paired-single helper of
+// NONMATCHING: 91.94% (logica revisada 2026-12-23) - order of the z store in the Vector3 copies (paired-single helper of
 // math/Vec.h) and the reload of the segment count; the spline read through PathSpline_unk::GetPos_unk as in
 // the twin Actor::GetPathPos_unk (Event/ActionActorPosition; 90.3 -> 91.9)
 atn::Vector3 Event::Path::fn_8054856C(float t) {

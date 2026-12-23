@@ -95,7 +95,7 @@ void GameSoundControl::fn_803CDC48() {
     }
 }
 
-// NONMATCHING: 93.0% - the second test of FADE_ENDING is compiled as a branch (tried: bool local/inline, == false,
+// NONMATCHING: 93.00% (logica revisada 2026-12-23) - the second test of FADE_ENDING is compiled as a branch (tried: bool local/inline, == false,
 // != 1, bitfields, ternary); the original computes the unsigned
 // comparison as a value (xor/cntlzw/slw idiom) and uses other registers
 void GameSoundControl::vf10() {

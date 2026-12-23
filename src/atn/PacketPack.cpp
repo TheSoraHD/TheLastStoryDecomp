@@ -1099,7 +1099,7 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 } // namespace net
 } // namespace atn
 
-// NONMATCHING: 94.11% - registers, construction of the table m2A50, stack frame and the unreferenced "" of
+// NONMATCHING: 94.23% (logica revisada 2026-12-23) - registers, construction of the table m2A50, stack frame and the unreferenced "" of
 // @stringBase0 after "%d" (see docs/cierre99-20261115-qG2.md)
 // inferred: MP::Manager2 ctor: creates the network singletons, the debug menu "Multiplayer", the menus and
 // the managers of the multiplayer mode
@@ -3841,7 +3841,7 @@ CharaTask* PPManager2_unk::fn_804DD3F0() {
     return 0;
 }
 
-// NONMATCHING: 91.80% - offsets of the tables from the base of .rodata (0x47C bytes of .rodata before them are
+// NONMATCHING: 94.20% (logica revisada 2026-12-23) - offsets of the tables from the base of .rodata (0x47C bytes of .rodata before them are
 // not written yet), registers of the search loops and the loop over the players is not turned into a ctr loop
 // inferred: chooses the stage (slot value mB0) of the player `aid`: one that no player (and no entry of m998C)
 // has yet, else any one, from the order of the game mode (for a team player, of the side 4/8 of m5B4); with
@@ -5787,7 +5787,7 @@ inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     gimmick->vf40(msg);
     fn_8014F8F4()->mEnabled = enabled;
 }
-// NONMATCHING: 86.98% - the original materializes the server test (cntlzw) before the branch, keeps the manager,
+// NONMATCHING: 86.98% (logica revisada 2026-12-23) - the original materializes the server test (cntlzw) before the branch, keeps the manager,
 // the loop offset and the zeros on the stack (register pressure) and builds the messages in another order
 // inferred: drops the players that left: a slot whose player is not connected any more is cleared (m10 = 2);
 // its character is disabled and, on the server, the cannonballs it carried fall (message 3) and the items it held
@@ -5926,7 +5926,7 @@ static inline int GetHostIndex_unk(unsigned char aid) {
     return -1;
 }
 
-// NONMATCHING: 72.02% - the push_back of the new entry copies the words 0x34-0xAF as a block (a loop) in the
+// NONMATCHING: 72.12% (logica revisada 2026-12-23) - the push_back of the new entry copies the words 0x34-0xAF as a block (a loop) in the
 // original, here member by member; a struct for them (with a declared constructor) gives 95.6% but turns the copy
 // fn_804E7434 into a block copy too (100 -> 0%)
 // inferred: rebuilds the character list m5F0 from the enemies that are not the character of a player (the
@@ -8725,7 +8725,7 @@ static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara) {
     }
     return n;
 }
-// NONMATCHING: 93.87% - the original does not fold the halving of the constant 10 (li 10; srawi) and reloads
+// NONMATCHING: 94.21% (logica revisada 2026-12-23) - the original does not fold the halving of the constant 10 (li 10; srawi) and reloads
 // lbl_8087F610 and m564
 // inferred: message 0x34: the player `data[0]` defeated the player `data[1]` (not of its side): 10 points (5 for a
 // team player of a machine, doubled in the last minute) and 5 more for each player that the team of the victim

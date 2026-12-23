@@ -143,7 +143,7 @@ ShopUpGrade* ShopUpGrade::fn_8058ABF4(atn::Task* parent, int a, int b, int mode)
     return sInstance;
 }
 
-// NONMATCHING: 94.66% - inside the inlined WeaponParamEntry_unk/EquipParamEntry_unk constructors the original keeps this + 0x20000 in a saved register across memset
+// NONMATCHING: 94.66% (logica revisada 2026-12-23) - inside the inlined WeaponParamEntry_unk/EquipParamEntry_unk constructors the original keeps this + 0x20000 in a saved register across memset
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int a, int b, int mode)
     : ShopBase(parent, 2, a, b), mMode(mode), m26070(0), mTopCursor(0), m26078(0), m2607C(0), m26080(-1),
       mSortOrder(0), mTab(0), mReloadNum(0), m26108(-1), m2610C(-1), m26110(-1) {
