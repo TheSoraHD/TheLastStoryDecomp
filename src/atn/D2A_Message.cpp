@@ -62,7 +62,7 @@ D2A_Message::D2A_Message(D2A_Data* owner, unsigned short id)
     mText.mValue[0] = fn_801F0758(&mText.mTables[0], 0);
 }
 
-// NONMATCHING: 67.6% - the original copies a short string word 1, word 0, word 2 and keeps the
+// NONMATCHING: 67.6% (logica comparada con audit/emu.py 2026-12-23) - the original copies a short string word 1, word 0, word 2 and keeps the
 // copy address in r31 (one more saved register); same copy constructor as std/string.h otherwise
 __declspec(noinline) void D2A_TextParam_unk::fn_801F25E0(int key, const std::basic_string<wchar_t>& value, int index, int arg) {
     ((void)0);
@@ -102,7 +102,7 @@ template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_
 
 namespace atn {
 
-// NONMATCHING: 91.29% - same code shape; register allocation differs (this in r21 instead of r31)
+// NONMATCHING: 91.29% (logica revisada 2026-12-23) - same code shape; register allocation differs (this in r21 instead of r31)
 // and the reserve keeps the new storage in a register instead of the buffer
 void D2A_Message::vf18() {
     D2A_DrawRect rect;

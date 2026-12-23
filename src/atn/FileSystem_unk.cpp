@@ -240,7 +240,7 @@ void* PfsArchive_unk::fn_8046FD2C(int index) {
     return (char*)((PfsHandle_unk*)&mData)->fn_80470564() + mEntries[index].mOffset;
 }
 
-// NONMATCHING: 92.3% - register allocation (the original keeps the string pool base and copies of
+// NONMATCHING: 92.3% (logica comparada con audit/emu.py 2026-12-23) - register allocation (the original keeps the string pool base and copies of
 // the table pointers in saved registers) and the pool starts with an unused "pfs" here missing.
 int PfsArchive_unk::fn_8046FD7C(atn::FileList* out, const char* dir, const char* ext, int flags) {
     atn::FileList* list = out;

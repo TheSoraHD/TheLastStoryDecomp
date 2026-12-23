@@ -179,7 +179,7 @@ TexStage_unk& TexStage_unk::operator=(const TexStage_unk& o) {
     return *this;
 }
 
-// NONMATCHING: 91.7% - float registers and load order of the UV setters (the original keeps the next value in f27 before the store; tried direct Uv()-> stores, const& setters)
+// NONMATCHING: 91.7% (logica comparada con audit/emu.py 2026-12-23) - float registers and load order of the UV setters (the original keeps the next value in f27 before the store; tried direct Uv()-> stores, const& setters)
 void TexStage_unk::fn_8007AB38(atn::ShaderDesc_unk* desc, int index) {
     const char* name = desc->mA4C[index];
     mId = FindName_unk(sTexNames, name, strlen(name));
@@ -433,7 +433,7 @@ TexAnim_unk::TexAnim_unk()
 
 #include "atn/ColorF_unk.h"
 
-// NONMATCHING: 90.6% - instruction scheduling of the three white ToGX conversions (the original keeps
+// NONMATCHING: 90.6% (logica comparada con audit/emu.py 2026-12-23) - instruction scheduling of the three white ToGX conversions (the original keeps
 // 255 * 1.0 in f0 and converts into f1, and saves r30 as well)
 Material_unk::Material_unk(ShaderTex_unk* shader)
     : m00(0), m04(0), m08(shader), m0C(0), m10(0), mColor(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()),

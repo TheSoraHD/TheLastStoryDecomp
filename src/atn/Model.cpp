@@ -1031,7 +1031,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
 
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
-// NONMATCHING: 92.3% - scheduling of the inlined sphere (fn_80094F98)
+// NONMATCHING: 92.3% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the inlined sphere (fn_80094F98)
 void ModelBase::vf10(RenderManager* view) {
     if (m20C_31_24 == 8 && mFlag6_unk) {
         int lod = mMtx.m48;
@@ -1184,7 +1184,7 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
 // inferred: adds to `out` the world boxes of the joints of the tree from `node` (and its next siblings) whose
 // bounding sphere is in the frustum; `arg` (the view matrix of vf14) is passed down unused. fn_8008F5F8 is inline (the original
 // expands it here and keeps its weak copy right after this function)
-// NONMATCHING: 89.3% - copies of the box corners (the original copies the box to the scaled one in place) and
+// NONMATCHING: 89.3% (logica comparada con audit/emu.py 2026-12-23) - copies of the box corners (the original copies the box to the scaled one in place) and
 // registers of the inlined fn_8008F5F8
 void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
     using namespace atn;
@@ -1375,7 +1375,7 @@ inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
 }
 
 // inferred: out[i] = mats[a] * wa + mats[b] * wb for each weight
-// NONMATCHING: 85.4% - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
+// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
 // matrices and weights are not const (with const pointers MWCC moves the loads of the second matrix above the
 // stores of the first one: 45%)
 extern "C" void fn_800909B0(atn::Matrix3x4* out, atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
@@ -1412,7 +1412,7 @@ struct SkinWeight4_unk {
 };
 
 // inferred: **out = mats[a] * wa + mats[b] * wb + mats[c] * wc for each weight, advancing *out
-// NONMATCHING: 85.4% - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
+// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
 // the third matrix between the stores of the sum, 17 saved float registers)
 extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     for (int i = 0; i < n; i++) {
@@ -1425,7 +1425,7 @@ extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 }
 
 // inferred: same with four joints
-// NONMATCHING: 82.5% - as fn_80090C58 (float registers of the scaled temporaries and the sums)
+// NONMATCHING: 82.5% (logica comparada con audit/emu.py 2026-12-23) - as fn_80090C58 (float registers of the scaled temporaries and the sums)
 extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n) {
     for (int i = 0; i < n; i++) {
         **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);

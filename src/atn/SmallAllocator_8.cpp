@@ -80,7 +80,7 @@ atn::MemoryManager* atn::MemoryManager::Instance() {
 static MEMAllocatorFunc_unk sMem1Func = {fn_80081E54, fn_800820BC};
 static MEMAllocatorFunc_unk sMem2Func = {fn_80082260, fn_800820BC};
 
-// NONMATCHING: 85.6% - register allocation (the original uses r25-r31 and shares r31 between the
+// NONMATCHING: 85.6% (logica comparada con audit/emu.py 2026-12-23) - register allocation (the original uses r25-r31 and shares r31 between the
 // arena end and the buffer pointer)
 // inferred: lays out the heaps in the arenas and the small allocators
 void atn::MemoryManager::fn_80082CAC() {

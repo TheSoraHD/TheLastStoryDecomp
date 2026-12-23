@@ -217,7 +217,7 @@ Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
     return cam;
 }
 
-// NONMATCHING: 22.90% - over the inline budget: the camera copies, the frustum copy and the vector
+// NONMATCHING: 22.90% (logica comparada con audit/emu.py 2026-12-23) - over the inline budget: the camera copies, the frustum copy and the vector
 // helpers are called out of line (weak copies), while the original inlines all of them
 void LayerShadow::vf10(void* arg) {
     if (arg == 0) {
@@ -312,7 +312,7 @@ void LayerShadow::vf10(void* arg) {
     }
 }
 
-// NONMATCHING: 89.27% - registers and scheduling of the clear color conversion (the camera written
+// NONMATCHING: 89.27% (logica comparada con audit/emu.py 2026-12-23) - registers and scheduling of the clear color conversion (the camera written
 // through CameraRef_unk: 86.69 -> 89.27)
 void LayerShadow::vf1C() {
     atn::RenderConfig* s = lbl_8087EFA8;

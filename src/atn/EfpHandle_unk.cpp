@@ -18,7 +18,7 @@ struct Swap64_unk {
     unsigned long long mValue[1];
 };
 
-// NONMATCHING: 74.74% - the 16/32-bit swap expressions are recognised as sthbrx/stwbrx and the
+// NONMATCHING: 74.74% (logica comparada con audit/emu.py 2026-12-23) - the 16/32-bit swap expressions are recognised as sthbrx/stwbrx and the
 // loops are unrolled as in the original (while (count-- > 0)), but the 16-bit loop uses lhzu
 // (update form) instead of offsets + separate addresses, the 64-bit body schedules differently
 // and the saved registers are shifted by one (r26-r31 vs r25-r31 in the original)

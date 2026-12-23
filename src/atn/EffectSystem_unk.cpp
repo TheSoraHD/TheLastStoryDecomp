@@ -794,7 +794,7 @@ static inline Vector3 CatmullRom_unk(const Vector3& a, const Vector3& b, const V
     return (a * c0 + b * c1 + c * c2 + d * c3) * 0.5f;
 }
 
-// NONMATCHING: 81% - frame 0x90 bytes larger (stack slots of the matrix temporaries), the angles of the
+// NONMATCHING: 81% (logica revisada 2026-12-23) - frame 0x90 bytes larger (stack slots of the matrix temporaries), the angles of the
 // rotations kept in registers (the original reloads them from the slot), registers and scheduling of the
 // index arithmetic of the trail ring
 // inferred: draws a slot of an instance: culled by the camera distance (param->m25C bit 1); the

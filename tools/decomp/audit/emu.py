@@ -1439,6 +1439,8 @@ def compare(O, U, sym, seeds=40, steps=12000, verbose=False, only=None, budget=6
         if not ds:
             ok += 1
         for q in ds[:8]:
+            if a.uninit and b.uninit:
+                q = q[:3] + (q[3] + ' (both read stack nobody wrote)',)
             key = (q[0], q[2], q[3].split(' ')[0] if q[2] != 'mem' else '')
             e = found.setdefault(key, [0, seed, q])
             e[0] += 1
