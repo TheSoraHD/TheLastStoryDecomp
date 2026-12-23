@@ -650,7 +650,7 @@ int Manager::fn_8047E964(int id, int queue) {
     return 1;
 }
 
-// NONMATCHING: 98.8% - the original reloads the ring count in every test of the erase loop
+// NONMATCHING: 98.8% (logica revisada 2026-12-23) - the original reloads the ring count in every test of the erase loop
 // inferred: starts the sequence `id` (the cut list and the queue are reset for the in-game kinds 1
 // and 3); names invented
 int Manager::fn_8047EA34(int id, atn::Vector3 pos, int arg, float rot) {
@@ -1179,7 +1179,7 @@ std::string fn_804805CC(int area, int map, int part) {
     return fn_800DC980("map\\tw%02d\\tw%02d_%02d_%02d.map", area, area, map, part);
 }
 
-// NONMATCHING: 96.2% - registers (map loop keeps base+offset, push_back of m1A60, string temps)
+// NONMATCHING: 96.4% (logica revisada 2026-12-23) - registers (map loop keeps base+offset, push_back of m1A60, string temps)
 // inferred: loads what the sequence needs (flags: 0x10 scene, 0x100 maps, 0x200 keep the maps, 0x2000
 // party, 0x1000 npcs/enemies/friends, 0x4000 only the characters the sequence uses, 0x10000000 same
 // map). Names invented.
@@ -1229,7 +1229,8 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
             m1A60[0]->mType = area;
             m1A60[0]->mId = map;
             m1A60[0]->mSubId = part;
-            for (int i = 0; i < (int)seq->m5C.size(); i++) {
+            // inferred: m5C holds pairs (part, map)
+            for (int i = 0; i < (int)(seq->m5C.size() / 2); i++) {
                 file = fn_804805CC(map, seq->m5C[i * 2 + 1], seq->m5C[i * 2]);
                 m1A60.push_back(MapTask::SetTask(this, file.c_str()));
             }
@@ -1466,7 +1467,7 @@ void SceneSetting_unk::Get_unk(atn::Scene* scene) {
     mLight = *scene->GetLight(0);
 }
 
-// NONMATCHING: 96.0% - registers and stack slots; same shape as the original with include/std/vector.h (fast path
+// NONMATCHING: 96.0% (logica revisada 2026-12-23) - registers and stack slots; same shape as the original with include/std/vector.h (fast path
 // inlined, weak copies construct 0x80482400, __expand_by_unk 0x8049003C and __insert_realloc_unk 0x80490098)
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {
@@ -1522,7 +1523,7 @@ struct ColorMatrixBlend_unk {
     float mRate;                  // 0x60
 };
 
-// NONMATCHING: 97.1% - float registers of the blend (1 - t in f10, not f6)
+// NONMATCHING: 97.4% (logica revisada 2026-12-23) - float registers of the blend (1 - t in f10, not f6)
 // inferred: blends the next color matrix with the target and gives it to a map area (callback)
 void fn_80482B54(MapArea* area, void* arg) {
     ColorMatrixBlend_unk* blend = (ColorMatrixBlend_unk*)arg;
@@ -1589,7 +1590,7 @@ inline MapTask* GetCurrentMap_unk() {
     return map;
 }
 
-// NONMATCHING: 97.8% - scheduling of the default damage constants and registers of m110.clear()
+// NONMATCHING: 98.3% (logica revisada 2026-12-23) - scheduling of the default damage constants and registers of m110.clear()
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
 void Manager::fn_80482ED8() {
@@ -1695,7 +1696,7 @@ ColorMatrixParam_unk* Manager::fn_80483F70() {
     }
     return dst;
 }
-// NONMATCHING: 95.1% - growth path of std::vector::push_back (see docs/msl_cpp.md)
+// NONMATCHING: 94.5% (logica revisada 2026-12-23) - growth path of std::vector::push_back (see docs/msl_cpp.md)
 // inferred: blends the color matrices of the light settings of the map areas with `target`
 void Manager::fn_80484088(ColorMatrixParam_unk* target, float rate) {
     ColorMatrixBlend_unk blend(rate);
@@ -2185,7 +2186,7 @@ inline bool IsCharaActor_unk(const Actor& actor) {
     return actor.m20 == 1 || actor.m20 == 7;
 }
 
-// NONMATCHING: 97.5% - the first actor loop reloads the size each iteration in the original; stack slot
+// NONMATCHING: 97.5% (logica revisada 2026-12-23) - the first actor loop reloads the size each iteration in the original; stack slot
 // of the iterator tag of the string assignment
 // inferred: starts the music `name` of the sequence; the flags (or those already set) say what is
 // done once: stop the BGM, the environment sounds, the characters of the sequence or their sounds
@@ -2785,7 +2786,7 @@ void Curve_unk::fn_80489D08(int type) {
 }
 
 // inferred: adds a time curve of type `type` with the next free id
-// NONMATCHING: 97.36% - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
+// NONMATCHING: 97.8% (logica revisada 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
 // growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B048(int type) {
     int id = 1;
@@ -2805,7 +2806,7 @@ int Manager::fn_8048B048(int type) {
 }
 
 // inferred: adds a move curve of type `type` with the next free id
-// NONMATCHING: 97.36% - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
+// NONMATCHING: 97.8% (logica revisada 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
 // growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B3B8(int type) {
     int id = 1;
@@ -2826,7 +2827,7 @@ int Manager::fn_8048B3B8(int type) {
 
 // inferred: value at `t` of a curve: integral over [0, t] of the curve (and of the second one), or the
 // height of the curve path where its first coordinate is `t` (bisection, ten steps)
-// NONMATCHING: 89.4% - scheduling and stack slots of the inlined Bezier point (the original evaluates the
+// NONMATCHING: 89.4% (logica revisada 2026-12-23) - scheduling and stack slots of the inlined Bezier point (the original evaluates the
 // third control point first); the parameter t is reused as the bisection step (kept on the stack)
 float Manager::fn_8048B720(Curve_unk* curve, float t) {
     float v = t;
@@ -2886,7 +2887,7 @@ float Manager::fn_8048BD04(int id, float t) {
 }
 
 // inferred: releases the time curve `id` and removes it from the list
-// NONMATCHING: 33.12% - delete of the atn::Curve: depth of the inlined ~scoped_ptr -> checked_delete ->
+// NONMATCHING: 33.12% (logica revisada 2026-12-23) - delete of the atn::Curve: depth of the inlined ~scoped_ptr -> checked_delete ->
 // ~Curve recursion (same blocker as the weak copies of atn/Curve.h)
 void Manager::fn_8048BD64(int id) {
     for (int i = 0; i < (int)m23A0.size(); i++) {
@@ -2910,7 +2911,7 @@ void Manager::fn_8048BD64(int id) {
 }
 
 // inferred: releases the move curve `id` and removes it from the list
-// NONMATCHING: 33.12% - delete of the atn::Curve: depth of the inlined ~scoped_ptr -> checked_delete ->
+// NONMATCHING: 33.12% (logica revisada 2026-12-23) - delete of the atn::Curve: depth of the inlined ~scoped_ptr -> checked_delete ->
 // ~Curve recursion (same blocker as the weak copies of atn/Curve.h)
 void Manager::fn_8048C884(int id) {
     for (int i = 0; i < (int)m2394.size(); i++) {
@@ -2995,7 +2996,7 @@ __declspec(noinline) void Manager::fn_8048DE54(int index) {
 
 
 // inferred: releases every curve and empties both lists
-// NONMATCHING: 62.28% - the original also calls size and clear (weak copies 0x8048B3B0 and 0x8048E994): it
+// NONMATCHING: 62.28% (logica revisada 2026-12-23) - the original also calls size and clear (weak copies 0x8048B3B0 and 0x8048E994): it
 // is over the inline budget because fn_8048D3A4 is a large candidate there (ours is called through
 // __declspec(noinline), see the ~Curve recursion blocker in fn_8048BD64)
 void Manager::fn_8048E904() {

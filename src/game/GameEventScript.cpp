@@ -545,7 +545,7 @@ inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scr
     return 0;
 }
 
-// NONMATCHING: 93.1% - the loops of HasEventInRange_unk become ctr loops here (the original keeps the
+// NONMATCHING: 93.1% (logica revisada 2026-12-23) - the loops of HasEventInRange_unk become ctr loops here (the original keeps the
 // counter and reloads the size) and registers
 // inferred: picks the script of every point of the scene: characters (npcs, enemies, friends), then event
 // boxes and spheres; with `check` (towns) the points without an event in range are disabled (flag 0x10)
@@ -757,7 +757,7 @@ inline int GameEventScript::HasPointEvent_unk(const gs::NpcSetPoint& point) {
     return 0;
 }
 
-// NONMATCHING: 98.5% (each copy) - registers (the original keeps the point in r21 and the event in r20;
+// NONMATCHING: 98.9% (logica revisada 2026-12-23) (each copy) - registers (the original keeps the point in r21 and the event in r20;
 // a zero is kept on the stack for m58C) and cmpwi of the flags
 // inferred: picks the script of every character point (npcs, enemies or friends: `kind` 1-3) and starts,
 // moves or stops its character; the friend `keep` is never stopped
@@ -1255,7 +1255,7 @@ void GameEventScript::TalkCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcS
     }
 }
 
-// NONMATCHING: 96.0% (each copy) - registers: the zero of the marker and the loop counter share one register
+// NONMATCHING: 96.5% (logica revisada 2026-12-23) (each copy) - registers: the zero of the marker and the loop counter share one register
 // inferred: the talk markers of the character points within 170 units of the leader (over the head node, or
 // 15 units over the position; dimmed beyond 150; for the icon 2, highlighted when the character is down)
 template <class Manager>
@@ -1609,7 +1609,7 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 // inferred: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
 // look tests are written in place: as inline helpers the function goes over the inline budget (R3).
-// NONMATCHING: 90.1% - registers and stack slots
+// NONMATCHING: 90.4% (logica revisada 2026-12-23) - registers and stack slots
 void GameEventScript::fn_80399734() {
     m98 = 0;
     m9C = 4;
@@ -1828,7 +1828,7 @@ void GameEventScript::fn_80399734() {
                             }
                         }
                         if (!seen && dist < 1200.0f) {
-                            if (fn_803ABE54(&segment.mStart, &bounds.mCenter, bounds.mRadius) ||
+                            if (fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius) ||
                                 (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
                                 lbl_8087F490->fn_803E3050(bounds.mCenter, atn::Vector3(center.x, center.y, p1.z), size,
                                                           dist);
@@ -1932,7 +1932,7 @@ extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b); // infer
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" int fn_80051CD8(const atn::Sphere* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 
-// NONMATCHING: 34.5% - as fn_8039B7B0 (extra saved registers shift the whole body)
+// NONMATCHING: 34.9% (logica revisada 2026-12-23) - as fn_8039B7B0 (extra saved registers shift the whole body)
 // inferred: the talk markers of the event boxes near the leader (as fn_8039B7B0)
 void GameEventScript::fn_8039B2BC() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -2015,7 +2015,7 @@ static inline bool CanLook_unk() {
     return false;
 }
 
-// NONMATCHING: 95.3% (each copy) - registers and stack slots (the original frame keeps more temporaries of
+// NONMATCHING: 95.9% (logica revisada 2026-12-23) (each copy) - registers and stack slots (the original frame keeps more temporaries of
 // the examined capsule)
 // inferred: the events of the character points that start by approach: first the camera event (kind 7) of
 // the character the camera looks at (the nearest to the camera among the first eight, kept in mF8), then
@@ -2294,7 +2294,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     return v->second;
 }
 
-// NONMATCHING: 92.9% - more saved registers here (zeros and counters) and stack slots
+// NONMATCHING: 93.5% (logica revisada 2026-12-23) - more saved registers here (zeros and counters) and stack slots
 // inferred: the talk markers of the event spheres near the leader (within 170; dimmed beyond 150 and faded
 // from 30 to 150 units)
 void GameEventScript::fn_8039B7B0() {
@@ -2523,7 +2523,7 @@ int GameEventScript::fn_8039CC24(int id) {
 // inferred: handlers of the commands, by index (member function pointers in .rodata)
 extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
 
-// NONMATCHING: 92.2% - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
+// NONMATCHING: 92.5% (logica revisada 2026-12-23) - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
 // third separate return stops the unrolling of the count loop) and the registers of the recursive call
 // (the original keeps &m94->mCmds and reloads the count)
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
@@ -2677,7 +2677,7 @@ static inline void WarpChara_unk(CharaTask* chara, gs::WarpPoint* warp) {
     }
 }
 
-// NONMATCHING: 98.7% - the warp point takes r31 and cmd/result r30/r29 (original: cmd r31, result r30,
+// NONMATCHING: 98.7% (logica revisada 2026-12-23) - the warp point takes r31 and cmd/result r30/r29 (original: cmd r31, result r30,
 // warp r29)
 // inferred: warps a character (m0C: 0 the leader, 1 the npc, 2 the enemy, 3 the friend with id m10) to
 // the warp point m08 of the scene
@@ -2765,7 +2765,7 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 94.7% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 94.7% (logica revisada 2026-12-23) - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -2820,7 +2820,7 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 96.0% - the inlined fn_8039CCD0 differs as that function does, and the label search
+// NONMATCHING: 96.0% (logica revisada 2026-12-23) - the inlined fn_8039CCD0 differs as that function does, and the label search
 // branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -2920,7 +2920,7 @@ void GameEventScript::fn_8039EACC(ScriptResult_unk& result, const ScriptCmd_unk*
     result = ScriptResult_unk(NextCmd_unk(args), 1);
 }
 
-// NONMATCHING: 95.4% - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 95.4% (logica revisada 2026-12-23) - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits for a yes/no choice of the message window (choice 0: m0C/m10, else m14/m18, as
 // kind/label of fn_8039E328), after mBC frames
 void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -3906,7 +3906,7 @@ extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/Ga
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
-// NONMATCHING: 99.3% - the store of mBC is scheduled after the first flag extraction (the scene comes from the
+// NONMATCHING: 99.5% (logica revisada 2026-12-23) - the store of mBC is scheduled after the first flag extraction (the scene comes from the
 // weak getter GameTask::fn_8013C504 and the warp points from the weak GameScene::FindPlace_unk, as in the
 // original)
 // inferred: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the
@@ -5455,7 +5455,7 @@ struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int mKind;           // inferred: 0 attention point, 1 npc, 2 enemy, 3 player
 };
 
-// NONMATCHING: 94.7% - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
+// NONMATCHING: 94.9% (logica revisada 2026-12-23) - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
 // inside a local inline, as in the original (two levels)
 // inferred: the camera looks at (m14) 0 the attention point m08, 1-3 the npc/enemy/player m08 with the
 // fovy m10 (degrees); m0C bit 0 releases it, bit 1 keeps the blend time
@@ -5511,7 +5511,8 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
                 break;
             }
             case 3: {
-                CharaTask* chara = lbl_8087F8A0 != 0 ? lbl_8087F8A0->Find_unk(args->m08) : 0;
+                // inferred: the friends (the test is on their manager; they are in the party manager)
+                CharaTask* chara = FriendManager::sInstance != 0 ? FindChara_unk(FriendManager::sInstance, args->m08) : 0;
                 if (chara != 0) {
                     field->mCamera.m834 = chara;
                     SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), 0.017453292f * (float)args->mFovy,
@@ -5745,7 +5746,7 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* chara) {
     return front;
 }
 
-// NONMATCHING: 98.0% - scheduling of the vertical ray and the store of `wait` in SetNext_unk
+// NONMATCHING: 98.6% (logica revisada 2026-12-23) - scheduling of the vertical ray and the store of `wait` in SetNext_unk
 // inferred: steps of the use of a gimmick (m18/m1C) by a character (m10/m14): m20 flags 0x1/0x8 place the
 // character in front of it (0x10: walks to the place m24 instead; 0x1 stopped by walls), 0x6 locks the
 // leader, 0x2 waits for the gimmick (vf64(0)); m08 the motion (1-5, distances 11/5/7), m0C the message (2: none)
@@ -5986,7 +5987,7 @@ static inline void HoldLeaderFlag_unk(int hold) {
 }
 extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}}; // inferred: sounds of the start of the swing
 
-// NONMATCHING: 94.3% - the leader takes r31 instead of r27 (shifting this/result/cmd), the leader lookups
+// NONMATCHING: 96.1% (logica revisada 2026-12-23) - the leader takes r31 instead of r27 (shifting this/result/cmd), the leader lookups
 // of flag 0x80 are not reloaded, float registers as fn_803A956C
 // inferred: makes the leader walk to the place m14 (m10: 0x01 no walk), waits for it and for the
 // camera, fades out and swings the camera for mC0 frames (as fn_803A956C, with a cosine)
@@ -6091,7 +6092,7 @@ void GameEventScript::fn_803A9558(ScriptResult_unk& result, const ScriptCmd_unk*
 
 extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}}; // inferred: sounds of the end of the shake
 
-// NONMATCHING: 96.6% - float registers of the shake computation (f3/f4 swapped, zero in f7)
+// NONMATCHING: 98.9% (logica revisada 2026-12-23) - float registers of the shake computation (f3/f4 swapped, zero in f7)
 // inferred: shakes the camera for mC0 frames (m0C: direction, m10 flags: 0x04 no shake, 0x10 no sound,
 // 0x20 vertical, 0x80 holds the leader), then plays the sound m08/m0C
 void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -6841,7 +6842,7 @@ int GameEventScript::fn_803AC230() {
 
 extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
 
-// NONMATCHING: 99.88% - registers of the two loads of the camera modes (m800 in r0 and m7FC in r3 in the
+// NONMATCHING: 99.88% (logica revisada 2026-12-23) - registers of the two loads of the camera modes (m800 in r0 and m7FC in r3 in the
 // original); the line is written even when nothing is hit (as the original)
 // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
 // the action 36 is held (debug input) or the camera mode is stable (with `wait`, for 15 frames)
@@ -6883,7 +6884,7 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
 
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 
-// NONMATCHING: 95.39% - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
+// NONMATCHING: 95.39% (logica revisada 2026-12-23) - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
 // second copy of the camera position at 0x3C) and registers of the loop
 // inferred: the camera looks (80 units ahead) at an event sphere whose picked event is of kind 7 with the
 // flag 8; the event is looked up in the sphere of the group (scene->mEC[group]), as the other sphere loops
