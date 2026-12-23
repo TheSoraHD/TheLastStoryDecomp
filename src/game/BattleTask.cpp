@@ -3773,10 +3773,16 @@ static inline int IsFreeArena_unk() {
 }
 static inline int IsFlatAim_unk() { return IsFreeArena_unk(); }
 
+// inferred: flag of the character and state of the arena read through inlines (names invented)
+static inline bool IsFlagB9_unk(const CharaTask* chara) { return chara->mFlagB9 != 0; }
+static inline int ArenaState_unk(const MP::Manager2* arena) {
+    int state = arena->mStateVar.mValue;
+    return state;
+}
+
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
 // `angle` unless mFlagB9 (then the reference point is 24 lower). called by BattleCharaTask
-// NONMATCHING: 99.2% - only integer registers (`target` is the lowest saved one in the original)
 int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* target = fn_800FFE68(chara, rot, 0, 0, 2.0f * range, 6.2831855f);
@@ -3787,7 +3793,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     int found = -1;
     float best = 2.0f * range;
     center.y += HeightOf_unk(chara);
-    if (chara->mFlagB9) {
+    if (IsFlagB9_unk(chara)) {
         center.y -= 24.0f;
     }
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -3826,7 +3832,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
             d.z = 0.1f;
         }
         PSVECNormalize(&d, &d);
-        if (!chara->mFlagB9) {
+        if (!IsFlagB9_unk(chara)) {
             c = cos(angle);
             if (!(PSVECDotProduct(&d, &dir) > c)) {
                 continue;
@@ -3840,7 +3846,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     if (found < 0) {
         return 0;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mStateVar.mValue != 0x1E) {
+    if (lbl_8087F610 != 0 && ArenaState_unk(lbl_8087F610) != 0x1E) {
         return 0;
     }
     out->mChara = target;
