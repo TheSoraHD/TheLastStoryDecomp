@@ -4816,11 +4816,11 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     if (window->m34 != chara->mStatus.mParamB.m84) {
         window->m50 = 0;
         window->m48 = 0;
-    } else if (chara->mStatus.mParamB.m8C >= 0.0f && (float)(hp - window->m30) >= 1.0f) {
+    } else if (chara->mStatus.mParamB.m8C >= 0.0f && (float)(window->m30 - hp) >= 1.0f) {
         window->m50 = 1;
         window->m48 = 20;
         window->m0C->Rewind_unk();
-    } else if (chara->mStatus.mParamB.m8C <= 0.0f && (float)(window->m30 - hp) >= 1.0f) {
+    } else if (chara->mStatus.mParamB.m8C <= 0.0f && (float)(hp - window->m30) >= 1.0f) {
         window->m50 = 0;
         window->m48 = 20;
         window->m0C->Rewind_unk();
