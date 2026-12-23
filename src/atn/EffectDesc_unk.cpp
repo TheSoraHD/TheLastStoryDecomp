@@ -272,7 +272,7 @@ inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
     lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(tex0));
 }
 
-// NONMATCHING: 95.14% - one saved register more than the original; the flag of the camera is
+// NONMATCHING: 95.14% (logica comparada con audit/emupath.py 2026-12-23) - one saved register more than the original; the flag of the camera is
 // computed with a branch (the original materialises the unsigned compare with orc/subf), the
 // temporaries of the scale are laid out the other way round on the stack, and registers differ
 // inferred: draws the queued models, then the queued strips (deferred ones go to sBuf)

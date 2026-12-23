@@ -115,7 +115,7 @@ Em305Vampire::~Em305Vampire() {
     m15A4.fn_800CB5C8(5, 0);
 }
 
-// NONMATCHING: 98.95% - same as Em305VampireMp::vf0C: the inlined std::vector push_back of the two routes
+// NONMATCHING: 98.95% (logica comparada con audit/emupath.py 2026-12-23) - same as Em305VampireMp::vf0C: the inlined std::vector push_back of the two routes
 // (known open case) and registers
 int Em305Vampire::vf0C() {
     if (m1564.IsLoading() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1570.IsLoading() == 0 &&

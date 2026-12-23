@@ -1439,7 +1439,7 @@ CharaLightData_unk* lbl_8087EEEC; // inferred: projector of the effect of flag b
 
 // inferred: sets up the TEV for a material and the effects of the flags (bit 0: texture coordinates
 // split by type; bits 1-5: effects added after the material). The last setup is cached in the device.
-// NONMATCHING: 99.28% - the original recomputes the row of sTevCosts (mulli) for the coordinate sum of mode 1/2; order of the cache stores
+// NONMATCHING: 99.28% (logica comparada con audit/emupath.py 2026-12-23) - the original recomputes the row of sTevCosts (mulli) for the coordinate sum of mode 1/2; order of the cache stores
 void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int flags, CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow) {
     if (lbl_8087EFA8->m204 != 0 && this->mShaderDesc != 0 && this->mShaderDesc == desc && this->mShaderFlags == flags &&
         (!(flags & 8) || lbl_8087EEEC == light2) && (!(flags & 4) || lbl_8087EEE8 == light) &&

@@ -91,7 +91,7 @@ static inline void __ReadName_unk(std::string& name, XsfChunk_unk* chunk) {
     delete[] buf;
 }
 
-// NONMATCHING: 99.09% - the inlined push_back loads the capacity before the size (the original
+// NONMATCHING: 99.09% (logica comparada con audit/emupath.py 2026-12-23) - the inlined push_back loads the capacity before the size (the original
 // the other way round, same open case as the push_back of std/vector.h), the two temporaries of
 // the inlined growth helper are swapped on the stack, and the loop strides take other registers.
 // inferred: reads the chunk list: one entry and one name per curve set

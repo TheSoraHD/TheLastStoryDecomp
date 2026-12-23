@@ -251,7 +251,7 @@ inline void NewCampPartsHint::ReadList_unk() {
     fn_80516544();
 }
 
-// NONMATCHING: 99.52% - register allocation of the category loop, and the inlined push_back (fast path
+// NONMATCHING: 99.52% (logica comparada con audit/emupath.py 2026-12-23) - register allocation of the category loop, and the inlined push_back (fast path
 // loads the capacity before the size, see std/vector.h; the allocation message is a weak @STRING@ here)
 void NewCampPartsHint::vf20() {
     if (!m96) {
@@ -437,7 +437,7 @@ void NewCampPartsHint::fn_80515F28(int mode) {
     }
 }
 
-// NONMATCHING: 96.94% - the inlined push_back (see vf20); the saved registers of the whole function are
+// NONMATCHING: 96.94% (logica comparada con audit/emupath.py 2026-12-23) - the inlined push_back (see vf20); the saved registers of the whole function are
 // assigned in another order
 void NewCampPartsHint::fn_80516004() {
     int category = mCategory;

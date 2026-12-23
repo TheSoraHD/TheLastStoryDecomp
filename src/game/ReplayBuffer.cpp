@@ -637,7 +637,7 @@ void ReplayBuffer::fn_8056D8C8(int frame, int restore, int replay) {
     }
 }
 
-// NONMATCHING: 94% - stack slots of the matrices and blends (the original puts the ones of the blended path
+// NONMATCHING: 94% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the matrices and blends (the original puts the ones of the blended path
 // highest), registers, and the order of two float products by 0.5
 // inferred: puts the frame `frame` / 2 frames back: the characters and the gimmick models; an even frame is
 // halfway to the next one (the matrices, the upper body angle and the tracks of the same motion are averaged)
@@ -864,7 +864,7 @@ static inline HomingBullet* HomingOf_unk(int i) {
     return &homings[i];
 }
 
-// NONMATCHING: 90.1% - registers of the frame index, and the average: the original evaluates the twelve sums from
+// NONMATCHING: 90.1% (logica comparada con audit/emupath.py 2026-12-23) - registers of the frame index, and the average: the original evaluates the twelve sums from
 // the last one (twelve arguments, see docs/causas2-20261217-parches)
 // inferred: puts the homing bullets of the frame `frame` / 2 frames back; an even frame is halfway to the next one
 // (the matrices are averaged)

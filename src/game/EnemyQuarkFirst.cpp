@@ -327,7 +327,7 @@ inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
     mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
 }
 
-// NONMATCHING: 95.34% - draft: the stack slots of the rotation temporaries and the inlined turn
+// NONMATCHING: 95.34% (logica comparada con audit/emupath.py 2026-12-23) - draft: the stack slots of the rotation temporaries and the inlined turn
 // (TurnTo_unk) differ, and the .sdata2 pool is not in the original order (pi comes after 0.1 here)
 void EnemyQuarkFirst::vf100(int state) {
     m14BC = 0;
@@ -643,7 +643,7 @@ inline bool EnemyQuarkFirst::TurnToCheck_unk(float rate) {
 
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8
-// NONMATCHING: 95.6% - register and stack allocation; the original keeps the dead 57.3 * angle test
+// NONMATCHING: 95.6% (logica comparada con audit/emupath.py 2026-12-23) - register and stack allocation; the original keeps the dead 57.3 * angle test
 // of the turn of state 2 (TurnToCheck_unk) and allocates the counter-attack control before its
 // direction
 void EnemyQuarkFirst::vf108() {

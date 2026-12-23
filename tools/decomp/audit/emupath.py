@@ -209,10 +209,39 @@ def path(G, tgt, bad=()):
         tgt = o
     return P
 
+LOOSE = [False]
+_compare = emu.compare
+def loose(a, b):
+    """--loose: the two lists of events aligned by name; what is only in one of them is dropped (a call that the
+    other side has inline, or in another order), so that the rest is still compared"""
+    import difflib
+    ka = [e[1] if isinstance(e[1], str) else 'hw' for e in a]; kb = [e[1] if isinstance(e[1], str) else 'hw' for e in b]
+    ka = ['ptr' if k.startswith('ptr:') else k for k in ka]; kb = ['ptr' if k.startswith('ptr:') else k for k in kb]
+    x, y = [], []
+    for t, i, j, k, l in difflib.SequenceMatcher(None, ka, kb, False).get_opcodes():
+        if t == 'equal':
+            x += a[i:j]; y += b[k:l]
+        else:
+            for e in ka[i:j]: ONLY.setdefault(('orig', e), 0); ONLY[('orig', e)] += 1
+            for e in kb[k:l]: ONLY.setdefault(('ours', e), 0); ONLY[('ours', e)] += 1
+    return x, y
+ONLY = {}
+_run = PCpu.run
+def run2(self):
+    q = _run(self)
+    if LOOSE[0] and self.depth == 0:
+        if self.o.base < 0xA0000000: LOOSE.append(self)
+        else:
+            a = LOOSE.pop()
+            a.ev, self.ev = loose(a.ev, self.ev)
+    return q
+PCpu.run = run2
+
 def main():
     a = sys.argv[1:]
     v = '--v' in a
     if v: a.remove('--v')
+    if '--loose' in a: a.remove('--loose'); LOOSE[0] = True
     def opt(n, d):
         if n in a:
             i = a.index(n); x = a[i + 1]; del a[i:i + 2]; return x
@@ -329,6 +358,8 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     print('%s %s %s  %.0f%% -> %.0f%%, %d forced runs (%d equal), %.0fs%s' % ('==' if strong else 'ok', u, s, c0, 100.0 * (n - len(miss)) / n, runs, okr, time.time() - t0, ' failed %s' % {k: '%X' % x for k, x in list(failed.items())[:5]} if failed else ''))
     for q in sorted(found.values(), key=lambda q: ('nobody' in q[2][3], 'weak' in q[2][3], q[2][0]))[:60 if v else 15]:
         print('   %4s/%-4s x%-3d %s | %s: %s' % ('%X' % q[2][0] if q[2][0] >= 0 else '-', '%X' % q[2][1] if q[2][1] >= 0 else '-', q[0], q[1], q[2][2][:60], q[2][3][:170]))
+    if LOOSE[0]:
+        print('   only in one side: ' + ', '.join('%s %s x%d' % (k[0], k[1][:60], n) for k, n in ONLY.items())); ONLY.clear()
     if miss:
         g, m = [], sorted(miss)
         a = b = m[0]

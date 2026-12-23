@@ -1077,7 +1077,7 @@ static inline HitInfo_unk* TacViewInfoHit_unk(HitInfo_unk* hit, const TacViewSel
 // inferred: moves the cursor of the view with the stick `move` (mode 1: to the nearest slot in that direction, or
 // along the links of the current one; `reset` forces it), or, in modes 0 and 4 with the hints on (`free`), shows
 // the info window of the effect or enemy nearest to `pos`
-// NONMATCHING: 97.4% - register allocation (best distance f0/f9, r31/r25) and the scheduling of the first
+// NONMATCHING: 97.4% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (best distance f0/f9, r31/r25) and the scheduling of the first
 // distance of the effect loop
 void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int reset) {
     if (mA78 == 0 || mA78 == 4) {

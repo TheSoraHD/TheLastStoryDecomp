@@ -1415,7 +1415,7 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
     shake->m978 = b;
 }
 
-// NONMATCHING: 97.0% - stack slots of the temporaries and matrices, FPR/GPR numbering, the dead read of m15C8 at
+// NONMATCHING: 97.0% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the temporaries and matrices, FPR/GPR numbering, the dead read of m15C8 at
 // the start and the scheduling of the wall ray test; ~6 variants
 // inferred: update of state 10: rolls (m15D8, "DamageRollingSpeed"/"DamageRollingRot") and bounces on the walls
 // (from the fifth bounce the direction turns towards m1608); after five bounces near m1608 it jumps back into
