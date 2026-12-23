@@ -197,15 +197,31 @@ void CrowdManager::fn_801EB078() {
 // inferred: one more destructor level than std::vector (three null checks of the address); name invented
 typedef std::vector<CrowdWalker_unk*> CrowdWalkerList_unk;
 
+// inferred: element of the reallocation buffer by index (names invented); in fn_801EB188 the address of the start of
+// the buffer is computed before the index, as in game/Em301LShade.cpp
+static inline CrowdWalker_unk** BufAt_unk(std::__vec_split_unk<CrowdWalker_unk*>* b, unsigned int i) {
+    return b->begin() + i;
+}
+template <>
+inline void std::__vec_split_unk<CrowdWalker_unk*>::__append_copies_unk(unsigned int n, CrowdWalker_unk* const& x) {
+    for (; n != 0; n--) {
+        *BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
 inline ColliManager_unk* GetWorld_unk() {
     return lbl_8087EE98;
 }
 
-// NONMATCHING: 98.7% - register numbering: the original gives the loop walker r31 (here the lowest saved
-// register); tried the vf10 loop form (unsigned index through operator[]), reference/indexed walker,
-// walker declared first.
+// inferred: squared distance (name invented)
+static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return LengthSq_unk(a - b);
+}
+
 // inferred: spawns an NPC on a random free walker between mInner and mKill from the camera (anywhere inside
 // mKill while m78 is set)
+// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped); closes
+// with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_CrowdManager-fn_801EB188-cierra.patch
 void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
@@ -214,7 +230,7 @@ void CrowdManager::fn_801EB188() {
         if (walker->mChara != 0) {
             continue;
         }
-        float distSq = LengthSq_unk(walker->mPos - mCenter);
+        float distSq = DistSq1_unk(walker->mPos, mCenter);
         float kill = mKill * mKill;
         bool ok = distSq <= kill;
         if (m78 == 0 && ok) {
@@ -225,7 +241,8 @@ void CrowdManager::fn_801EB188() {
             }
         }
         if (ok) {
-            walkers.push_back(walker);
+            CrowdWalkerList_unk& list = walkers;
+            list.push_back(walker);
         }
     }
     if (walkers.size() != 0) {
