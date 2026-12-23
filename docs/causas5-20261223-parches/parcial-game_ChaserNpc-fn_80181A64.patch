@@ -1,0 +1,22 @@
+diff --git a/src/game/ChaserNpc.cpp b/src/game/ChaserNpc.cpp
+index 4139c1d..7ed03b9 100644
+--- a/src/game/ChaserNpc.cpp
++++ b/src/game/ChaserNpc.cpp
+@@ -332,13 +332,14 @@ void ChaserNpc::fn_80181A64() {
+     unsigned int i = rand() % m14B4.size();
+     float bestAngle = 0.0f;
+     while (found == -1) {
+-        gs::WarpPoint* place = table->FindPlace_unk(m14B4[i]);
++        int id = m14B4[i];
++        gs::WarpPoint* place = table->FindPlace_unk(id);
+         int dest = ((GameScene*)table)->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+         bool ok = true;
+         count++;
+         int next = table->mA0.mData[point - 1].fn_803CD958(dest - 1);
+-        atn::Vector3 dir = (table->m98.mData[next - 1].mPos - mPos).GetNormalize();
+-        float angle = acos(PSVECDotProduct(&dir, &away));
++        atn::Vector3 to = table->m98.mData[next - 1].mPos - mPos;
++        float angle = acos(PSVECDotProduct(&to.GetNormalize(), &away));
+         while (next != 0 && next != dest) {
+             if (next == playerPoint) {
+                 ok = false;
