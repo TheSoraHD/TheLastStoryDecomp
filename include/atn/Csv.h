@@ -49,7 +49,7 @@ public:
     // inferred: current field (weak copy 0x800422CC in game/AreaEffConfig.cpp; name invented)
     const T* GetField_unk() { return mField; }
     int fn_8005BBF8(); // inferred: moves to the next line, 0 at the end (comma 0x8005B5F8)
-    void fn_8005BCE8(const T* separators); // inferred (tab 0x8005BCE8, comma 0x8005B6E8)
+    void fn_8005BCE8(const T*); // inferred: separators (tab 0x8005BCE8, comma 0x8005B6E8)
 
     const T* m04; // inferred: text being read
     int m08;
@@ -97,7 +97,6 @@ public:
         fn_8005BCE8(lbl_8087DB20);
     }
 };
-extern "C" wchar_t lbl_8077A0A8[3]; // inferred: L" \t"
 extern "C" wchar_t lbl_807830B8[3]; // inferred: L" \t"
 // inferred: the text starts with a byte order mark, which is skipped (constructor inlined at
 // 0x8011B8D4, SetData weak copy at 0x8011BB90)
@@ -105,7 +104,7 @@ class CsvU : public CsvBase<wchar_t, ',', '\r', '"'> {
 public:
     CsvU(const wchar_t* text, int length)
         : CsvBase<wchar_t, ',', '\r', '"'>(length != 0 ? text + 1 : text, length != 0 ? length - 1 : length) {
-        fn_8005BCE8(lbl_8077A0A8);
+        fn_8005BCE8(L" \t"); // weak string 0x8077A0A8 (first copy: game/CampSaveLoad)
     }
     // inferred: without text (inlined at 0x8021AAB8, db/SkillGrowth_unk; another copy of L" \t":
     // lbl_807830B8, also used by MP/Text, MapLink_unk, SpText_unk)
