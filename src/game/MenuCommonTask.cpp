@@ -421,7 +421,6 @@ struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_
 
 
 // inferred: shows a description (up to three lines) in the info bar
-// NONMATCHING: 99.41% (logica revisada 2026-12-23) - registers and scheduling of the inlined vector<wstring>::push_back
 void MenuCommonTask::fn_804A3C24(const wchar_t* text, int id) {
     if (text == 0) {
         return;
@@ -429,7 +428,7 @@ void MenuCommonTask::fn_804A3C24(const wchar_t* text, int id) {
     std::vector<std::basic_string<wchar_t> > lines;
     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
     while (lines.size() < 3) {
-        AddLine_unk(std::basic_string<wchar_t>(L""), &lines);
+        lines.push_back(std::basic_string<wchar_t>(L""));
     }
     fn_804A5D34(0, lines[0].data(), lines[1].data(), lines[2].data());
     m1C4 = id;
