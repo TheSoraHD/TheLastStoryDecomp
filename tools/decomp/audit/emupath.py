@@ -19,10 +19,24 @@ class PCpu(Base):
     def __init__(self, obj, sym, orc, other, steps):
         Base.__init__(self, obj, sym, orc, other, steps)
         self.jt = None
+        self.nat = {}; self.cv = {}
         self.plan = dict(PLAN[0][0 if obj.base < 0xA0000000 else 1]) if PLAN[0] else {}
 
+    def cmpset(self, cr, a, b):
+        self.cv[cr] = (a, b)
+        Base.cmpset(self, cr, a, b)
+
     def call(self, name, ptr=None):
-        Base.call(self, _canon(name), ptr)
+        name = _canon(name)
+        if emu.INTO and emu.INTO.search(name) and name not in self.o.funcs and name in self.other.funcs and self.depth < 4:
+            # only the other object has the body: run that one
+            mine, self.o = self.o, self.other
+            try:
+                self.sub(name)
+            finally:
+                self.o = mine
+            return
+        Base.call(self, name, ptr)
 
     def step(self, off, mn, ops, rel):
         b = mn.rstrip('.+-')
@@ -50,6 +64,9 @@ class PCpu(Base):
                     self.ctr = (self.ctr - 1) & emu.M32
                     return int(ops.split(',')[-1], 16) if d else None
                 else:
+                    q = ops.split(','); cr = int(q[0][2:]) if q[0].startswith('cr') else 0
+                    bit, want = emu.BR[b]
+                    self.nat[pc] = (int(self.cr[cr][bit] == want), d, self.cv.get(cr))
                     if not d:
                         return None
                     return 'ret' if b.endswith('lr') else int(ops.split(',')[-1], 16)
@@ -227,8 +244,25 @@ def loose(a, b):
     return x, y
 ONLY = {}
 _run = PCpu.run
+COND = {}
+PAIR = [{}]
+NATO = [None]
 def run2(self):
     q = _run(self)
+    if self.depth == 0 and PLAN[0]:
+        # the forced branches: would both sides have gone the same way?
+        if self.o.base < 0xA0000000: NATO[0] = self.nat
+        elif NATO[0] is not None:
+            for pc, (n, d, v) in NATO[0].items():
+                z = PAIR[0].get(pc)
+                w = self.nat.get(z[0]) if z else None
+                if w:
+                    c = COND.setdefault(pc, [0, 0, None])
+                    c[0] += 1
+                    if (n == d) != (w[0] == w[1]):
+                        c[1] += 1
+                        c[2] = c[2] or (v, w[2])
+            NATO[0] = None
     if LOOSE[0] and self.depth == 0:
         if self.o.base < 0xA0000000: LOOSE.append(self)
         else:
@@ -322,6 +356,7 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
                     same = 1 if d1 < d2 else 0
             pr[x] = (z, same); break
     unp = {}
+    PAIR[0] = pr; COND.clear()
     skip = set(); runs = okr = 0; unreach = []; failed = {}
     order = sorted(miss)
     for tgt in order:
@@ -358,6 +393,10 @@ def one(O, U, u, s, seeds, budget, first, steps, v, cons):
     print('%s %s %s  %.0f%% -> %.0f%%, %d forced runs (%d equal), %.0fs%s' % ('==' if strong else 'ok', u, s, c0, 100.0 * (n - len(miss)) / n, runs, okr, time.time() - t0, ' failed %s' % {k: '%X' % x for k, x in list(failed.items())[:5]} if failed else ''))
     for q in sorted(found.values(), key=lambda q: ('nobody' in q[2][3], 'weak' in q[2][3], q[2][0]))[:60 if v else 15]:
         print('   %4s/%-4s x%-3d %s | %s: %s' % ('%X' % q[2][0] if q[2][0] >= 0 else '-', '%X' % q[2][1] if q[2][1] >= 0 else '-', q[0], q[1], q[2][2][:60], q[2][3][:170]))
+    for pc, c in sorted(COND.items()):
+        if c[1] and not (c[2][0] and c[2][1] and set(c[2][0]) == set(c[2][1])):
+            f = lambda v: '?' if v is None else '%s,%s' % tuple('%.5g' % x if isinstance(x, float) else '%x' % (x & 0xFFFFFFFF) for x in v)
+            print('   cond %X %s: %d of %d the other way: %s | %s' % (pc, mo[pc], c[1], c[0], f(c[2][0]), f(c[2][1])))
     if LOOSE[0]:
         print('   only in one side: ' + ', '.join('%s %s x%d' % (k[0], k[1][:60], n) for k, n in ONLY.items())); ONLY.clear()
     if miss:
