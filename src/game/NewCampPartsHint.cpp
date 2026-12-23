@@ -47,16 +47,12 @@ struct NewCampHintCategory_unk {
     int mMsg;
 };
 
-// inferred: the empty name of the table is the "" at 0x80887838 (.sdata2, inside the split of
-// game/NewCampPartsGmk.cpp)
-extern "C" const char lbl_80887838[];
-
 static const NewCampPartsFile_unk sFiles[12] = {
     {"shop_board01_0001", "hint_logo.d2a", 0},
-    {"item_board01_0001", lbl_80887838, 0},
-    {"shop_board03_1001", lbl_80887838, 0},
-    {"protector_in_board18_1001", lbl_80887838, 0},
-    {"protector_in_board18_1002", lbl_80887838, 0},
+    {"item_board01_0001", "", 0},
+    {"shop_board03_1001", "", 0},
+    {"protector_in_board18_1001", "", 0},
+    {"protector_in_board18_1002", "", 0},
     {"shop_board04_1001", "item_menu.d2a", 0},
     {"shop_board04_1002", "item_menu.d2a", 0},
     {"shop_board04_1003", "item_menu.d2a", 0},
