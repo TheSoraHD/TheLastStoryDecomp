@@ -26,6 +26,8 @@
 #include "game/MapPartsFactory.h"
 #include "atn/Plane_unk.h"
 #include "atn/Lerp_unk.h"
+#include "atn/RenderReset_unk.h"
+
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
@@ -474,9 +476,8 @@ static inline int Deferred_unk(int type, int id, int sub) {
     }
     return 1;
 }
-// NONMATCHING: 98.28% - registers and scheduling: the original stores m054.mEnabled once more before building the
-// default bloom, and the zeros at 0x204/0x208 of the stack go later (the god ray colour of atn::PostFxManager is
-// cleared through a reference, lbl_8087EF8C + 0x2EC; the deferred flag by an inline with type/id/sub by value)
+// NONMATCHING: 99.7% - one instruction: the original stores m054.mEnabled = 1 once more before the default bloom (as
+// ~GameTask does); written here, that store moves the scheduling windows of the whole block by one instruction
 // inferred: resets the render settings to their defaults (the map file sets them again) and creates the
 // parts of the map file
 void MapTask::fn_8049ED90() {
@@ -487,7 +488,7 @@ void MapTask::fn_8049ED90() {
         lbl_8087EFA8->ResetPostFx_unk();
         lbl_8087EFA8->m3DC.mEnable = 0;
         lbl_8087EFA8->ResetShadow_unk();
-        lbl_8087EFA8->m03C = RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f);
+        lbl_8087EFA8->SetClearColor(RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f));
         lbl_8087EFA8->m134 = fn_8049D2E4(mType, mId, mSubId);
         lbl_8087EFA8->m398 = Deferred_unk(mType, mId, mSubId);
         // inferred: the current god ray color is cleared

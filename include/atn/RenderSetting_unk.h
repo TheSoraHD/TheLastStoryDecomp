@@ -135,7 +135,7 @@ public:
     RenderConfig();
     // inferred: weak copies of game/GameTask.cpp (0x80366D40-0x80366E08, 0x80373100); names invented except
     // SetColorMatrix (RSO)
-    inline void SetColorMatrix(const ColorMatrixParam_unk& p);
+    void SetColorMatrix(const ColorMatrixParam_unk& p) { m324 = p; }
     void SetClearColor(const RsColor_unk& color) { m03C = color; } // weak copy 0x804D0304 (atn/PacketPack.cpp)
     inline DamageEffectParam_unk* GetDamage_unk();
     inline void SetDamage_unk(DamageEffectParam_unk p);
@@ -144,14 +144,11 @@ public:
     inline ColorMatrixParam_unk* GetColorMatrix_unk();
     // inferred: frame speed m3A4 (defined inline by the units that read it through an accessor)
     inline float GetFrameSpeed_unk() const;
-    // inferred: default post effects (inlined in MapTask::fn_8049ED90: its temporaries are laid out as
-    // in an inlined call; name invented)
-    void ResetPostFx_unk() {
-        m054 = BloomParam_unk();
-        mDof = DofParam_unk();
-        m264 = GodRay();
-        m324 = ColorMatrixParam_unk();
-    }
+    // inferred: accessors of the post effect blocks, used like SetColorMatrix by ResetPostFx_unk (names invented)
+    inline void SetBloom_unk(const BloomParam_unk& p); // atn/RenderReset_unk.h
+    DofParam_unk* GetDof_unk() { return &mDof; }
+    void SetGodRay_unk(const GodRay& p) { m264 = p; }
+    inline void ResetPostFx_unk(); // inferred: default post effects (atn/RenderReset_unk.h; name invented)
     // inferred: default shadow (inlined in MapTask::fn_8049ED90; name invented)
     void ResetShadow_unk() { m104 = ShadowParam_unk(); }
 

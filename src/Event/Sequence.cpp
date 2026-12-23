@@ -273,9 +273,6 @@ static inline GameScene* GetScene_unk() {
 inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
-inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
-    m324 = p;
-}
 namespace Event {
 
 // inferred: start of the event: stops the characters and the managers the event hides
