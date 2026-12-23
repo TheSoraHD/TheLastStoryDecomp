@@ -68,37 +68,33 @@ static inline bool IsHeld_unk(CharaTask* chara) {
     }
     return ret;
 }
-static inline bool CanTarget_unk(CharaTask* chara) {
-    bool ok = false;
-    bool disabled = false;
-    if (chara->IsFlag_unk(4) || chara->IsFlag_unk(1)) {
-        disabled = true;
-    }
-    if (!disabled && (chara->mStatus.m0C & 0x20) != 0x20) {
-        bool held = false;
-        if (chara->m55C == 6 && chara->m560 == 28) {
-            held = true;
-        }
-        if (!held) {
-            ok = true;
-        }
-    }
-    return ok;
+// inferred: flags of a word read by reference (name invented)
+static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
+    return (word & bits) == bits;
+}
+template <class T> static inline int IsDown_unk(T* chara) {
+    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
+}
+static inline int IsTargetHeld_unk(CharaTask* chara) {
+    return chara->m55C == 6 && chara->m560 == 28;
+}
+template <class T> static inline bool CanTarget_unk(T* chara) {
+    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsTargetHeld_unk(chara);
 }
 // inferred: list of characters (16 entries; names invented)
 struct ArrowTargets_unk : public atn::FixedArrayBase_unk {
     ArrowTargets_unk(); // 0x804180B0: weak copy
+    void push_back(CharaTask* const& c) {
+        new (&mData[mSize]) CharaTask*(c);
+        mSize++;
+    }
     CharaTask** At_unk(unsigned int i); // 0x804180BC: weak copy
-    // NONMATCHING: 96.1% - register allocation (the loop pointer reuses r4 in the original)
     template <class T>
     void Collect_unk(CharaManager<T>* manager) {
         for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
             if (CanTarget_unk(chara)) {
-                CharaTask** slot = &mData[mSize];
-                if (slot != 0) {
-                    *slot = chara;
-                }
-                if (++mSize >= 16) {
+                push_back(chara);
+                if (size() >= 16) {
                     return;
                 }
             }
