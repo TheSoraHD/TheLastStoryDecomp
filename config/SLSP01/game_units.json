@@ -911,7 +911,7 @@
    "chr::ControlAlleyWay",
    "chr::ControlLadder"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlLookAround.cpp",

@@ -63,13 +63,26 @@ static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3&
     return (b - a) * t + a;
 }
 
+// inferred: -v component by component (name invented)
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+
 // inferred: front of the character (z axis turned by its yaw; name invented)
 static inline atn::Vector3 Front_unk(CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', chara->mRot.y);
+    m.SetRotationY_unk(chara->mRot.y);
     PSMTXMultVec(m.m, &v, &v);
     return v;
+}
+
+// inferred: setters of the position and of the rotation of a character (names invented)
+static inline void SetPos_unk(CharaTask* c, const atn::Vector3& v) {
+    c->mPos = v;
+}
+static inline void SetRot_unk(CharaTask* c, const atn::Vector3& v) {
+    c->mRot = v;
 }
 
 // inferred: plays the climbing voice (always for the player, half of the time for the others)
@@ -79,9 +92,6 @@ static inline void ClimbVoice_unk(ControlBase* control) {
     }
 }
 
-// NONMATCHING: 98.0% - stack layout: the original has a 4-byte hole above the first vector of state 0
-// and a slot of its own for the result of the state 2 interpolation (here it shares the one of a
-// spine position); tried a named result, a named difference, a function-level frame.
 // inferred: 0 gets on (motion 0x55/0x56), 1 climbs with the stick (players) or straight on (others),
 // 2 gets off (0x59 at the top, 0x5A at the bottom). Two climbers whose spines touch push the hips
 // apart (m4C, used by vf40).
@@ -95,7 +105,7 @@ int ControlLadder::vf0C() {
             if (m->mTracks[0].m00 == 0x55) {
                 atn::Vector3 rot = mChara->mRot;
                 rot.y = atn::WrapAngle_unk(3.1415927f + rot.y);
-                mChara->mRot = rot;
+                SetRot_unk(mChara, rot);
             }
             m->fn_80097C08(0, 0x58, 1.0f, 1, 0, 1, 0.1f);
             mChara->fn_80176DFC(0, 0, 0);
@@ -125,22 +135,26 @@ int ControlLadder::vf0C() {
                     m3C = end;
                     atn::Vector3 rot = mChara->mRot;
                     rot.y = atn::WrapAngle_unk(3.1415927f + rot.y);
-                    mChara->mRot = rot;
+                    SetRot_unk(mChara, rot);
                     mChara->fn_80176DFC(0, 0, 0);
                     ClimbVoice_unk(this);
                 }
             }
-            mChara->mPos = pos;
+            SetPos_unk(mChara, pos);
         }
         break;
     }
     case 1: {
+        bool up = mDir.y > 0.0f;
         float speed = 0.0f;
-        int up = mDir.y > 0.0f;
         if (mChara->mType == 0 && !mChara->mFlag0) {
             float stick = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
             if (atn::Abs_unk(stick) > 0.4f) {
-                speed = stick > 0.0f ? 0.3f : -0.3f;
+                if (stick > 0.0f) {
+                    speed = 0.3f;
+                } else {
+                    speed = -0.3f;
+                }
                 speed *= (atn::Abs_unk(stick) - 0.4f) / 0.6f;
                 mUp = stick > 0.0f;
             }
@@ -167,7 +181,7 @@ int ControlLadder::vf0C() {
                 ClimbVoice_unk(this);
             }
         } else if (speed < 0.0f) {
-            atn::Vector3 bottom = up ? mStart : mEnd;
+            atn::Vector3 bottom = !up ? mEnd : mStart;
             if (bottom.y - pos.y > -18.0f) {
                 m2C = 2;
                 m->fn_80097C08(0, 0x5A, 0.0f, 0, 0, 1, 0.1f);
@@ -187,16 +201,17 @@ int ControlLadder::vf0C() {
             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                 pos.x = result.m04.x;
                 pos.z = result.m04.z;
-                atn::Vector3 n(-result.m28.x, -result.m28.y, -result.m28.z);
-                rot = n.ToRotationZ_unk();
+                rot = Neg_unk(result.m28).ToRotation_unk();
             }
         }
-        mChara->mPos = pos;
-        mChara->mRot = rot;
+        SetPos_unk(mChara, pos);
+        SetRot_unk(mChara, rot);
         int hit = 0;
-        atn::ColliSphereShape_unk self(
-            m->GetNodeMtx_unk("spine") != 0 ? ((atn::Matrix3x4*)m->GetNodeMtx_unk("spine"))->GetTrans_unk() : pos,
-            9.0f);
+        atn::ColliSphereShape_unk self;
+        self.mCenter = m->GetNodeMtx_unk("spine") != 0
+                           ? ((atn::Matrix3x4*)m->GetNodeMtx_unk("spine"))->GetTrans_unk()
+                           : pos;
+        self.mRadius = 9.0f;
         atn::ColliSphereShape_unk other;
         other.mRadius = 9.0f;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
@@ -204,9 +219,8 @@ int ControlLadder::vf0C() {
                 continue;
             }
             if (p->CanAct_unk() && p->IsFlag_unk(2) && p->m55C == 6 && p->m560 == 0x54) {
-                Motion_unk* pm = &p->mMotion;
-                other.mCenter = pm->GetNodeMtx_unk("spine") != 0
-                                    ? ((atn::Matrix3x4*)pm->GetNodeMtx_unk("spine"))->GetTrans_unk()
+                other.mCenter = p->GetModel_unk()->GetNodeMtx_unk("spine") != 0
+                                    ? ((atn::Matrix3x4*)p->GetModel_unk()->GetNodeMtx_unk("spine"))->GetTrans_unk()
                                     : p->mPos;
                 if (fn_80051A88(&self, &other)) {
                     hit = 1;
@@ -224,7 +238,8 @@ int ControlLadder::vf0C() {
     case 2: {
         if (m->mTracks[0].m00 == 0x5A) {
             float t = MIN(1.0f, 1.1f * MotionRate_unk(m));
-            mChara->mPos = LerpTo_unk(m30, m3C, t);
+            atn::Vector3 pos = LerpTo_unk(m30, m3C, t);
+            SetPos_unk(mChara, pos);
         }
         float frame = m->mTracks[0].m08;
         if (frame >= m->fn_80097D7C(0)) {
@@ -272,8 +287,6 @@ atn::Vector3 ControlLadder::vf14() const {
     return mChara->mPos;
 }
 
-// NONMATCHING: 97.2% - offset of "hips" in the string pool: "spine" comes first in the original (it is
-// used by vf0C/vf14, not written yet)
 // inferred: the hips node follows the climb offset (opposite sign for the enemies)
 void ControlLadder::vf40() {
     if (m2C == 1) {
