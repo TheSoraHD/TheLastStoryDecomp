@@ -3602,7 +3602,7 @@
   "classes": [
    "Event::Cut"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Label.cpp",
@@ -3616,7 +3616,7 @@
   "classes": [
    "Event::Section"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/EventLoader_unk.cpp",
