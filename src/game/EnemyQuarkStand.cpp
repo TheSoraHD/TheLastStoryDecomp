@@ -1096,60 +1096,52 @@ inline bool QuarkCanTarget_unk(CharaTask* c) {
     return ok;
 }
 
-// inferred: up to eight targets of the homing attack: the target when it is grabbed (flag 28), else the
-// players that can be hit (names invented)
-struct QuarkTargets_unk {
-    int mCount;
-    CharaTask* mTargets[8];
+// inferred: homing parameters with the default values of the original (as in game/EnemyQuarkSecond.cpp)
+struct QuarkHoming_unk : public HomingParam_unk {
+    QuarkHoming_unk() {
+        mTarget = 0;
+        mAccel = 0.0f;
+        m08 = -1.0f;
+        mMaxSpeed = 10.0f;
+        mTime = 300.0f;
+        mDelay = 5.0f;
+        mNode = 0;
+        mCount = -1;
+    }
 };
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
-// NONMATCHING: 95.35% - register numbering of the loop (r20-r31) and the stack layout of the rotation
-// matrices, of the homing parameters and of the target list (the original keeps the list at 0x1A4, ours
-// at 0x1A8); ~6 forms (rotation helpers, order of the locals)
+// NONMATCHING: 98.04% - stack order of the rotation matrices and of the locals of the loop
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_80349BA0() {
     if (m14B4 == 0) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
-            QuarkTargets_unk targets;
-            targets.mCount = 0;
+            FixedArray_unk<CharaTask*, 8> targets;
             CharaTask* target = m14B0;
             if (target->mFlag28) {
-                CharaTask** slot = &targets.mTargets[0];
-                if (slot != 0) {
-                    *slot = target;
-                }
-                targets.mCount++;
+                targets.PushBack_unk(target);
             } else {
                 for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                     if (QuarkCanTarget_unk(p)) {
-                        CharaTask** slot = &targets.mTargets[targets.mCount];
-                        if (slot != 0) {
-                            *slot = p;
-                        }
-                        targets.mCount++;
+                        targets.PushBack_unk(p);
                     }
                 }
             }
             for (int i = 0; i < 8; i++) {
+                CharaTask* t = targets[i % targets.mSize];
                 atn::Vector3 dir(0.0f, 1.0f, 0.0f);
-                atn::Vector3 rot(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) * 0.125f) - 1.5707964f);
-                CharaTask* t = targets.mTargets[i % (unsigned int)targets.mCount];
+                atn::Vector3 rot(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f);
                 atn::Matrix3x4 m;
                 QuarkRotationYXZ_unk(m, rot);
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
-                HomingParam_unk param;
+                QuarkHoming_unk param;
                 param.mTarget = t;
-                param.mAccel = 12.0f;
-                param.m08 = -1.0f;
-                param.mMaxSpeed = 0.3f;
+                param.mAccel = 0.3f;
+                param.mMaxSpeed = 8.0f;
                 param.mTurn = 0.62831855f;
-                param.mTime = 300.0f;
-                param.mDelay = 8.0f;
-                param.mNode = 0;
-                param.mCount = -1;
+                param.mDelay = 12.0f;
                 param.mCount = lbl_8087F048->fn_800F8548();
                 lbl_8087F048->fn_800F8574(this, m1540, &pos, &dir, &param, 0x104, 0, 0.0f, 1.0f);
             }
