@@ -153,7 +153,7 @@ inline void SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 // inferred: places the character on the matrix m54 while the sequence plays (states 10-12): the matrix the
 // character follows (CharaTask::mF1C) is m88 = m54 (with the position of the character unless mB8, the
 // rotation of the character unless mB9) * m58
-// NONMATCHING: 93.0% - saved registers (r27-r31 here, r29-r31 in the original), the block of m54 placed after
+// NONMATCHING: 93.0% (logica revisada 2026-12-23) - saved registers (r27-r31 here, r29-r31 in the original), the block of m54 placed after
 // the call (the original branches over it) and the copies of the translations through stack temporaries
 template <>
 void Puppeteer<CharaTask>::vf10() {
@@ -1104,7 +1104,7 @@ atn::Vector3 Actor::fn_80010B68() const {
 }
 
 // inferred: places the actor on the matrix `mtx`, optionally relative to the node matrix `node`
-// NONMATCHING: 58.8% (logica comparada con audit/semev.py 2026-12-23) - the original keeps the compares of the empty cases 2 and 4 and copies the matrix
+// NONMATCHING: 58.8% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - the original keeps the compares of the empty cases 2 and 4 and copies the matrix
 // with the six loads first and the stores to the stack temporary interleaved with those to m58
 void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& mtx) {
     switch (m20) {
@@ -1296,7 +1296,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
 }
 
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23) the original jumps to the end when the kind is not 7 or 1 (no null character) and
+// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) the original jumps to the end when the kind is not 7 or 1 (no null character) and
 // schedules the bool arguments differently; tried the check of the kind first and nested ifs
 // inferred: plays the facial motion `face` (the motions 239-318 are copied from the motion data of the
 // sequence first)

@@ -780,7 +780,7 @@ void ActionActorEyes::fn_80553DC8(Action* arg, atn::Vector3* cur, const atn::Vec
 // inferred: eyes while the wandering window is closed: with `mode` towards the angles of the parameters 6-8,
 // otherwise towards the node of the target actor moved by the parameters 2-4; for `left` > 0 the eyes ease
 // from the last goal (actor->mF4 / actor->m100) along the curve of the actor (`length`, `v` and `now` unused)
-// NONMATCHING: 95.2% (logica comparada con audit/semev.py 2026-12-23) - stack frame 0x10 smaller here (slots of the vectors), volatile registers of the two
+// NONMATCHING: 95.2% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack frame 0x10 smaller here (slots of the vectors), volatile registers of the two
 // actor lookups and the order of the loads of arg->m18 and of the event manager
 void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int mode, float left, float now) {
     Section* section = arg->fn_805381A0();

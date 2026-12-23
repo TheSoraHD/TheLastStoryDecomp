@@ -58,7 +58,7 @@ namespace Event {
 // inferred: sets the camera of the section (phase 0, modes 0-5: eye and target on actors, orbit, look at,
 // free, two paths and along a path), releases its curves (phases 3 and 4) and holds the kind 6 actors
 // (phase 6). Names invented. The offsets of the actors of kind 6 are converted by the sequence.
-// NONMATCHING: 91.3% (logica comparada con audit/semev.py 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
+// NONMATCHING: 91.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
 // the original passes the two shorts of fn_80112918 without extsh
 int ActionCameraMode::vf0C(Action* arg, int phase) {
     switch (phase) {
