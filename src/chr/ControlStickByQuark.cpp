@@ -162,7 +162,7 @@ struct SwordParam_unk {
 };
 class SwordAttack_unk {
 public:
-    virtual void vf08();
+    virtual ~SwordAttack_unk(); // inferred: it is a Bullet (vf0C(int, int), shot at 0x5C: game/Bullet.h)
     virtual void vf0C(int a, int b);
     unsigned char m04[0x5C - 0x04];
     SwordParam_unk mParam; // 0x5C

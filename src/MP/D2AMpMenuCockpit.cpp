@@ -17,7 +17,7 @@
 // CharaTask of game/CharaTask.h its inline vf58 would be emitted here, which the original does not have)
 // inferred: character of a multiplayer player (only the virtual used here)
 struct MpChara_unk {
-    virtual void vf08();
+    virtual ~MpChara_unk(); // inferred: 0x08: the real object starts with its virtual destructor
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

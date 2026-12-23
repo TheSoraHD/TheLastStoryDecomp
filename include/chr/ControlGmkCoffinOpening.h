@@ -44,7 +44,7 @@ public:
 
 // inferred: gimmick object used by ControlGmkBreakArmor (class unknown)
 struct GmkTarget_unk {
-    virtual void vf08();
+    virtual ~GmkTarget_unk(); // inferred: 0x08: the real object starts with its virtual destructor
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
