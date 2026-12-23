@@ -2812,7 +2812,7 @@
   "classes": [
    "MP::D2ACommonDialog"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/CryptMP.cpp",
