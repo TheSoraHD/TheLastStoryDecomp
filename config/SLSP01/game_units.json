@@ -2171,7 +2171,7 @@
   "classes": [
    "gmk::HealPoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/FallingTower.cpp",
