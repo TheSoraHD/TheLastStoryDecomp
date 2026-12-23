@@ -163,8 +163,7 @@ public:
     void fn_803EBBCC(CharaTask* chara);  // inferred: forgets the character in the requests
     int fn_803EBC04(const char* name);   // inferred: the voice `name` exists
 
-    void StopInvalid_unk();
-    void CheckPrepared_unk(GameVoiceChannel_unk* channel, const char* name); // inferred: inlined, removed by the linker // inferred: inlined in fn_803EB7E4, removed by the linker
+    void CheckPrepared_unk(GameVoiceChannel_unk* channel, const char* name); // inferred: inlined, removed by the linker
 
     GameVoiceChannel_unk mChannels[4]; // 0x48
     int m108;

@@ -1,0 +1,57 @@
+diff --git a/src/game/GameTask.cpp b/src/game/GameTask.cpp
+index aa1d204..3c1ff08 100644
+--- a/src/game/GameTask.cpp
++++ b/src/game/GameTask.cpp
+@@ -631,6 +631,29 @@ inline int GameTask::IsDungeonCleared_unk(int type, int id, int sub) {
+     return cleared;
+ }
+ 
++// inferred: as GameTask::IsDungeonCleared_unk, with the result in a value type of one field (the original keeps it in a
++// register of its own in vf0C; names invented)
++struct Cleared_unk {
++    int mValue;
++};
++static inline Cleared_unk DungeonCleared_unk(GameTask* game, int type, int id, int sub) {
++    Cleared_unk cleared;
++    cleared.mValue = 0;
++    MapId_unk* map = fn_8021771C(type, id, sub);
++    if (map != 0 && map->mType == 2 && IsDungeonListed_unk((map->mId))) {
++        const DungeonFlag_unk* flag = FindDungeonFlag_unk((map->mId));
++        if (flag == 0) {
++            ChapterEntry_unk* chapter = fn_802085E0(2, map->mMap);
++            if (chapter != 0 && chapter->mNext != 0) {
++                cleared.mValue = game->m10D0 >= chapter->mNext->m04;
++            }
++        } else {
++            cleared.mValue = game->fn_80370174(flag->mFlag) >= flag->mValue;
++        }
++    }
++    return cleared;
++}
++
+ int GameTask::vf0C() {
+     if (lbl_8087F438 == 0) {
+         lbl_8087F438 = 1;
+@@ -696,7 +719,7 @@ int GameTask::vf0C() {
+         } else if (m5694 != 0) {
+             m5698 = m5694;
+         } else {
+-            int cleared = IsDungeonCleared_unk(mOption.mType, mOption.mMap, mOption.mSub);
++            int cleared = DungeonCleared_unk(this, mOption.mType, mOption.mMap, mOption.mSub).mValue;
+             m5694 = cleared;
+             m5698 = cleared;
+         }
+@@ -790,8 +813,12 @@ int GameTask::vf0C() {
+     m5620->mActive = 1;
+     m54F0 = 2;
+     m5760 = 4;
+-    lbl_8087F534->mTimer4.Stop_unk();
++    HeapInfo_unk* info = lbl_8087F534;
++    OSTime_unk end = OSGetTime();
++    info->mTimer4.mEnd = end;
++    OSTime_unk elapsed = end - info->mTimer4.mStart;
+     lbl_8087F438 = 0;
++    info->mTimer4.mElapsed = elapsed;
+     if (sGameTaskStatic_unk.m00 != 0) {
+         sGameTaskStatic_unk.m00 = 0;
+     }

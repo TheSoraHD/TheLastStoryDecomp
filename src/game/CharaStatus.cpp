@@ -153,9 +153,22 @@ CharaStatus::CharaStatus()
 
 CharaStatus::~CharaStatus() {}
 
-// NONMATCHING: 97.6% - only the scheduling of the fn_8012C6D4 arguments differs (the original starts the
-// mChara->m5C->mC8 chain before reading m0C). Tried: argument locals, an inline for the third
-// argument, other sums for the second.
+// inferred: level of the character (base, or the part added by m1A8) in a value type of one field (the original
+// computes the arguments of fn_8012C6D4 one by one, the last one first; names invented)
+struct StatusLevel_unk {
+    int mValue;
+};
+static inline StatusLevel_unk AddedLevel_unk(float level) {
+    StatusLevel_unk r;
+    r.mValue = (int)level;
+    return r;
+}
+static inline StatusLevel_unk BaseLevel_unk(const CharaStatus* status) {
+    StatusLevel_unk r;
+    r.mValue = status->mParamA.m78;
+    return r;
+}
+
 void CharaStatus::fn_8012B3E8() {
     if (mChara == 0 || mChara->m5C == 0) {
         return;
@@ -180,8 +193,10 @@ void CharaStatus::fn_8012B3E8() {
     if (lbl_8087F430 != 0 && mChara->mType == 2) {
         bonus += lbl_8087F430->fn_80375B78(1);
     }
-    fn_8012C6D4(&mParamA, (int)m1A8.m08 + (bonus + mParamA.m78), m1C - ((m0C & 0x400) ? 3 : 0),
-                mChara->m5C->mC8);
+    int no = mChara->m5C->mC8;
+    int level = (bonus + BaseLevel_unk(this).mValue) + AddedLevel_unk(m1A8.m08).mValue;
+    int add = m1C - ((m0C & 0x400) ? 3 : 0);
+    fn_8012C6D4(&mParamA, level, add, no);
     mParamA.m84 += (int)m1A8.m0C;
     mParamA.m00 += m1A8.m10 + extra;
     mParamA.m04 += m1A8.m14 + extra;
@@ -348,9 +363,27 @@ inline void CharaStatus::ClearBit_unk(int bit) {
     }
 }
 
-// NONMATCHING: 99.1% - only the registers of the inlined set/clear of a bit differ (same problem as
-// fn_80134674: the constant 1 and the word index). The clear tests through the const TestBit_unk, as the set
-// does (the original reloads the word before the store).
+// inferred: sets (as fn_80134674) or clears one of the 128 bits, if it changes; the helpers take the words (names
+// invented)
+static inline void PutBit_unk(unsigned int* bits, int bit) {
+    if ((unsigned int)bit > 127) {
+        return;
+    }
+    if (!TestBit_unk(bits, bit)) {
+        unsigned int old = bits[bit / 32];
+        bits[bit / 32] = old | (1u << (bit % 32));
+    }
+}
+static inline void TakeBit_unk(unsigned int* bits, int bit) {
+    if ((unsigned int)bit > 127) {
+        return;
+    }
+    if (TestBit_unk(bits, bit)) {
+        unsigned int old = bits[bit / 32];
+        bits[bit / 32] = old & ~(1u << (bit % 32));
+    }
+}
+
 void CharaStatus::fn_8012CE4C(int kind) {
     PlayerParam_unk* set = fn_80219160(kind, mParamA.m78);
     if (set == 0) {
@@ -405,11 +438,11 @@ void CharaStatus::fn_8012CE4C(int kind) {
             }
         }
         if (allowed && set->mSkills[i] != 0 && !fn_801346C8(i)) {
-            fn_80134674(i);
+            PutBit_unk(m1A8.mBits, i);
         }
         if (!allowed || set->mSkills[i] == 0) {
             if (fn_801346C8(i)) {
-                ClearBit_unk(i);
+                TakeBit_unk(m1A8.mBits, i);
             }
         }
     }

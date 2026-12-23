@@ -7075,10 +7075,27 @@ int BattleTask::fn_8010CD3C(int kind, CharaTask* chara, CharaTask* other) {
 
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 
+// inferred: the three steps of the knock back (kind 5) of fn_8010CF28: the push away from the front of the
+// character, the effect 0x2331 on its model and the position of its sound (names invented)
+static inline void PushBack_unk(CharaTask* chara) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', chara->mRot.y);
+    PSMTXMultVec(m, &dir, &dir);
+    atn::Vector3 back(-dir.x, -dir.y, -dir.z);
+    chara->fn_8015E1B8(back * 0.2f);
+}
+static inline void PlayPushBack_unk(BattleTask* battle, CharaTask* chara) {
+    EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+    battle->fn_801070C8(0x2331, 0, 0, chara->GetModel_unk(), &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
+}
+static inline const atn::Vector3* PlaceOf_unk(const CharaTask* chara) {
+    return &chara->mPos;
+}
+
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
 // and item notice), 5 knocks `chara` back with an effect, 7/8/0x2E/0x2F only show the message (not for the
 // player). called by HomingBullet and CharaTask
-// NONMATCHING: 94.72% - stack slots of the knock back vectors and the color, registers of the manager and the kind
 // logica revisada 2026-12-23
 void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
     switch (kind) {
@@ -7095,9 +7112,10 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         if (entry == 0 || entry->m92E != 0) {
             break;
         }
+        int num = fn_8021E48C(item, 1);
         int got = 0;
         int count = 0;
-        if (!(Inventory::instance_)->fn_80444020(item, 0, fn_8021E48C(item, 1), 0, 0, &got, &count, 0)) {
+        if (!(Inventory::instance_)->fn_80444020(item, 0, num, 0, 0, &got, &count, 0)) {
             break;
         }
         if (got <= 0 || count <= 0) {
@@ -7132,14 +7150,9 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         if (chara == 0) {
             break;
         }
-        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', chara->mRot.y);
-        PSMTXMultVec(m, &dir, &dir);
-        chara->fn_8015E1B8(atn::Vector3(-dir.x, -dir.y, -dir.z) * 0.2f);
-        EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-        fn_801070C8(0x2331, 0, 0, chara->GetModel_unk(), &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
-        fn_80107208(0x2331, &chara->mPos, 1.0f);
+        PushBack_unk(chara);
+        PlayPushBack_unk(this, chara);
+        fn_80107208(0x2331, PlaceOf_unk(chara), 1.0f);
         fn_801092C8(0xE, chara, kind, 0);
         break;
     }
