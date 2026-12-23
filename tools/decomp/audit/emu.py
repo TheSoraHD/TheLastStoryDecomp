@@ -386,6 +386,12 @@ def _(c):
         n += 1
     c.r[3] = n
 
+@mathf('SinCosFIdx__Q24nw4r4mathFPfPff')
+def _(c):
+    x = c.f0(1) * math.pi / 128
+    vput(c, c.r[3], [math.sin(x)])
+    vput(c, c.r[4], [math.cos(x)])
+
 def m1(f):
     def g(c):
         try:
@@ -741,11 +747,13 @@ class Cpu:
                     if base != '0' and base[0] == 'r':
                         # lis (symbol@ha) + this: the high part holds the whole address already
                         a = (R[g(base)] + 0) & M32 if False else val + self.hioff.get(g(base), 0) if hasattr(self, 'hioff') else val
+                    if up:
+                        ra0 = g(base)
                     base = '0'
                 else:
                     base = base if base[0] == 'r' else '0'
                     a = self.ea(R[g(base)], g(base), int(m.group(1), 0)) if base != '0' else int(m.group(1), 0) & M32
-                ra = g(base) if base[0] == 'r' else None
+                ra = g(base) if base[0] == 'r' else ra0 if up and val is not None else None
             else:
                 kind, w, st = LSX[b]
                 x, y = p[1], p[2]
@@ -1265,7 +1273,7 @@ def arity(name):
 MARG = {'PSVECMag': (1, 0), 'PSVECSquareMag': (1, 0), 'PSVECNormalize': (2, 0), 'PSVECScale': (2, 1), 'PSVECDotProduct': (2, 0), 'PSMTXRotRad': (2, 1), 'PSMTXScale': (1, 3), 'PSMTXTrans': (1, 3),
         'PSMTXConcat': (3, 0), 'PSMTXMultVec': (3, 0), 'PSMTXMultVecSR': (3, 0), 'PSMTXCopy': (2, 0), 'PSMTXIdentity': (1, 0), 'PSVECAdd': (3, 0), 'PSVECSubtract': (3, 0), 'PSVECCrossProduct': (3, 0),
         'PSMTXRotAxisRad': (2, 1), 'PSMTXMultVecArray': (4, 0), 'memcpy': (3, 0), 'memset': (3, 0), 'strlen': (1, 0), 'strcmp': (2, 0), 'strncmp': (3, 0), 'PSMTXInverse': (2, 0), 'PSMTXTranspose': (2, 0), 'PSMTX44MultVec': (3, 0),
-        '__cvt_fp2unsigned': (0, 1), 'atan2': (0, 2), 'sin': (0, 1), 'cos': (0, 1), 'tan': (0, 1), 'OSGetTick': (0, 0), 'rand': (0, 0), '__dl__FPv': (1, 0)}
+        'SinCosFIdx__Q24nw4r4mathFPfPff': (2, 1), '__cvt_fp2unsigned': (0, 1), 'atan2': (0, 2), 'sin': (0, 1), 'cos': (0, 1), 'tan': (0, 1), 'OSGetTick': (0, 0), 'rand': (0, 0), '__dl__FPv': (1, 0)}
 OUTONLY = {'PSMTXConcat': 5, 'PSMTXMultVec': 5, 'PSMTXMultVecSR': 5, 'PSVECCrossProduct': 5, 'PSVECNormalize': 4, 'PSVECAdd': 5, 'PSVECSubtract': 5, 'PSVECScale': 4, 'PSMTXRotRad': 3, 'PSMTXScale': 3, 'PSMTXTrans': 3, 'PSMTXIdentity': 3, 'PSMTXCopy': 4, 'PSMTXInverse': 4, 'PSMTXMultVecArray': 5, 'PSMTXRotAxisRad': 3, 'PSMTX44MultVec': 5}
 
 def show(v):
@@ -1295,7 +1303,7 @@ def cmpev(a, b):
             continue
         if use is None and not ar and (r not in a[4] or r not in b[4]):
             continue
-        if OUTONLY.get(a[1]) == i + 3:
+        if OUTONLY.get(a[1]) == i + 3 or a[1].startswith('SinCosFIdx'):
             if isinstance(x, tuple) and isinstance(y, tuple):
                 continue
         if isinstance(x, tuple) and isinstance(y, tuple) and x[0] == y[0]:
