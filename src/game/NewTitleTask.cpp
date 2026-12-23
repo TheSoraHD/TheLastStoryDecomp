@@ -1354,8 +1354,22 @@ void NewTitleTask::vf14() {
     SetPaneValue_unk(&mMenu->mData.m10, "isMultiPlay", multi != 0 ? 1.0f : 0.0f);
 }
 
+namespace std {
+// inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers (0x80536CA8)
+template <>
+struct __vec_grow_sel_unk<TitleGimmick_unk> {
+    static void __alloc_split_unk(vector<TitleGimmick_unk>& v, __vec_split_unk<TitleGimmick_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+} // namespace std
+
+// inferred: adds a gimmick to the list (name invented)
+static inline void AddGimmick_unk(std::vector<TitleGimmick_unk>& list, const TitleGimmick_unk& gimmick) {
+    list.push_back(gimmick);
+}
+
 // inferred: reads the title_param csv (camera keys, map, BGM, layout, damage effect, gimmicks and map areas)
-// NONMATCHING: 99.80% (logica revisada 2026-12-23) - registers of the inlined vector push_back (known std::vector family)
 void NewTitleTask::fn_80536CA8() {
     mGimmicks.clear();
     atn::Csv csv;
@@ -1424,7 +1438,7 @@ void NewTitleTask::fn_80536CA8() {
                 e.mIndex = fn_800DC12C(name + 10);
                 e.mState = fn_800DC12C(csv.fn_8005B9CC());
                 e.mMsg = fn_800DC12C(csv.fn_8005B9CC());
-                mGimmicks.push_back(e);
+                AddGimmick_unk(mGimmicks, e);
             }
         } else if (strcmp(key, "MapArea") == 0) {
             TitleMapArea_unk area;
