@@ -295,7 +295,7 @@ void EffectParticle_unk::fn_80238218(float dt) {
     }
 }
 
-// NONMATCHING: 78.1% - scheduling of the copies (the original stores m04/m08 before loading the matrix).
+// NONMATCHING: 78.1% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the copies (the original stores m04/m08 before loading the matrix).
 // The definition is const (its loads move above the stores to this) and its data is read again for the
 // call (no local)
 int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, const EffectInst_unk* def, int index) {

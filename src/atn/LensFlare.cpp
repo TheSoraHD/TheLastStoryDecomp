@@ -185,7 +185,7 @@ void LensFlare::vf10(RenderManager* arg) {
 
 } // namespace atn
 
-// NONMATCHING: 75.3% - same size and instructions, but the original finishes each vertex before
+// NONMATCHING: 75.3% (logica comparada con audit/emu.py 2026-12-23) - same size and instructions, but the original finishes each vertex before
 // starting the next (ours hoists the position sums) and needs one saved register less
 // inferred: draws one flare element as a fan of 8 triangles around center
 extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& right, const atn::Vector3& up,
@@ -215,7 +215,7 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
 
 namespace atn {
 
-// NONMATCHING: 77.7% - scheduling of the sun quad (dead code: built and not drawn, as in the original) and
+// NONMATCHING: 77.7% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the sun quad (dead code: built and not drawn, as in the original) and
 // of the camera axes
 // inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)

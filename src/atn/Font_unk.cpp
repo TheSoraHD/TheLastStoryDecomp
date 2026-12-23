@@ -85,8 +85,16 @@ Font_unk::Font_unk() {
 
 } // namespace atn
 
+// inferred: loads the conversion table of `dir` (inlined in fn_8006CABC); name invented
+static inline void LoadTable_unk(Font_unk* self, const std::string& dir) {
+    std::string tbl = dir + "/";
+    tbl += lbl_8087D730;
+    LH_Binary bin;
+    bin.fn_80473FCC(tbl.c_str());
+    self->fn_8006F684(bin.fn_80470580(), bin.fn_8047059C());
+}
+
 // inferred: loads the font textures and glyph tables of `dir` and the conversion table
-// NONMATCHING: 93% - stack slots of the string temporaries and saved register allocation
 int Font_unk::fn_8006CABC(const std::string& dir) {
     std::string path;
     for (int style = 0; style < 2; style++) {
@@ -99,24 +107,21 @@ int Font_unk::fn_8006CABC(const std::string& dir) {
                     path = "data/texture/";
                     path += name;
                 }
-                if (fn_8006AA20(path.c_str())) {
-                    this->mTextures[font][style][size].fn_800D594C(path.c_str());
-                    if (lbl_8087F518 != 0 && lbl_8087F518->fn_8046D184() == 0) {
-                        path = dir + "/" + name;
-                    }
-                    fn_8006AD24(path, std::string("gly"));
-                    LH_Binary bin;
-                    bin.fn_80473FCC(path.c_str());
-                    fn_8006D54C(font, style, size, bin.fn_80470580(), bin.fn_8047059C());
+                if (!fn_8006AA20(path.c_str())) {
+                    break; // the sizes after a missing one are not loaded
                 }
+                this->mTextures[font][style][size].fn_800D594C(path.c_str());
+                if (lbl_8087F518 != 0 && lbl_8087F518->fn_8046D184() == 0) {
+                    path = dir + "/" + name;
+                }
+                fn_8006AD24(path, std::string("gly"));
+                LH_Binary bin;
+                bin.fn_80473FCC(path.c_str());
+                fn_8006D54C(font, style, size, bin.fn_80470580(), bin.fn_8047059C());
             }
         }
     }
-    std::string tbl = dir + "/";
-    tbl += lbl_8087D730;
-    LH_Binary bin;
-    bin.fn_80473FCC(tbl.c_str());
-    fn_8006F684(bin.fn_80470580(), bin.fn_8047059C());
+    LoadTable_unk(this, dir);
     return 1;
 }
 
@@ -179,7 +184,7 @@ int Font_unk::fn_8006D3F8() {
     return 0;
 }
 
-// NONMATCHING: 43% - instruction scheduling of the header conversions
+// NONMATCHING: 43% (logica comparada con audit/emu.py 2026-12-23) - instruction scheduling of the header conversions
 // inferred: reads a glyph table
 int Font_unk::fn_8006D54C(int font, int style, int size, const void* data, int dataSize) {
     FontInfo_unk& info = this->mInfos[font][style][size];
@@ -608,7 +613,7 @@ int Font_unk::fn_8006F5E8(std::string& dst, const wchar_t* src) {
 }
 
 // inferred: reads "cp932_unicode.tbl" (pairs of SJIS and unicode codes, ended by 0xFFFF)
-// NONMATCHING: 67% - the original computes both table addresses before the test and keeps dead
+// NONMATCHING: 67% (logica revisada 2026-12-23) - the original computes both table addresses before the test and keeps dead
 // code after the first store (some if/else shape not found)
 int Font_unk::fn_8006F684(const void* data, unsigned int dataSize) {
     if (data == 0) {

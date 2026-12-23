@@ -103,7 +103,7 @@ XsfFile_unk::XsfFile_unk(void* data) {
 
 XsfFile_unk::~XsfFile_unk() {}
 
-// NONMATCHING: 94.6% - register allocation of the magic addresses and of the swap loop
+// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - register allocation of the magic addresses and of the swap loop
 void XsfFile_unk::fn_805BEB54() {
     unsigned int magic = *(unsigned int*)sMagic;
     unsigned int swapped = *(unsigned int*)sMagicSwapped;

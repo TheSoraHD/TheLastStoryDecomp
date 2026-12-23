@@ -248,7 +248,7 @@ void ModelInstance::vf10(RenderManager* view) {
     DrawModel_unk(model, camera);
 }
 
-// NONMATCHING: 91.7% - scheduling of the box corners in the inlined fn_8008F5F8 (the original reuses the copied
+// NONMATCHING: 91.7% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the box corners in the inlined fn_8008F5F8 (the original reuses the copied
 // max.z for the first corner and reloads it for the others, as in atn/Model fn_8008EEDC)
 // inferred: the box of the loaded data, transformed by the instance matrix (fn_8008F5F8 inlined) and scaled
 void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {

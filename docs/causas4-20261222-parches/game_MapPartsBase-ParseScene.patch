@@ -1,0 +1,15 @@
+diff --git a/src/game/MapPartsBase.cpp b/src/game/MapPartsBase.cpp
+index 782526cbf..ba00be29a 100644
+--- a/src/game/MapPartsBase.cpp
++++ b/src/game/MapPartsBase.cpp
+@@ -317,7 +317,9 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
+     } else if (strcmp(key, "COLOR_MATRIX") == 0) {
+         ColorMatrixParam_unk matrix;
+         matrix.fn_800BBFE8(&csv);
+-        scene->SetColorMatrix_unk(matrix);
++        if (matrix.mEnabled != 0) {
++            scene->SetColorMatrix_unk(matrix);
++        }
+     } else if (strcmp(key, "RAIN") == 0) {
+         RainParam_unk rain;
+         rain.fn_800BB994(&csv);

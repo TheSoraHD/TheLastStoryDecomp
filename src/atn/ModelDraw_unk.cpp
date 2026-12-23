@@ -861,7 +861,7 @@ static inline int IsShadowB_unk(DrawEntry_unk* entry, atn::Scene* lens) {
     return (lens->mLightMask & 2) == 2 && (entry->m04 & 8) == 8;
 }
 
-// NONMATCHING: 94.6% - the queue capacity test (orc/srwi idiom of an
+// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - the queue capacity test (orc/srwi idiom of an
 // unsigned >= materialized as a value) not reproduced, register allocation
 void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, int visible) {
     int index;
