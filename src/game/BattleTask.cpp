@@ -3755,10 +3755,28 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
 }
 
 
+// inferred: the session is a multiplayer battle in mode 0 or 1, without the arena pointer (as in CharaStatus: the
+// registers of the original need the two inline levels; names invented)
+static inline int IsFreeMode_unk(const MP::Manager2* arena) {
+    int result = 1;
+    if (arena->mMode != 0 && arena->mMode != 1) {
+        result = 0;
+    }
+    return result;
+}
+static inline int IsFreeArena_unk() {
+    int result = 0;
+    if (lbl_8087F610 != 0 && IsFreeMode_unk(lbl_8087F610)) {
+        result = 1;
+    }
+    return result;
+}
+static inline int IsFlatAim_unk() { return IsFreeArena_unk(); }
+
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
 // `angle` unless mFlagB9 (then the reference point is 24 lower). called by BattleCharaTask
-// NONMATCHING: 98.9% - only integer registers (`target` is the lowest saved one in the original)
+// NONMATCHING: 99.2% - only integer registers (`target` is the lowest saved one in the original)
 int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* target = fn_800FFE68(chara, rot, 0, 0, 2.0f * range, 6.2831855f);
@@ -3767,8 +3785,8 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     }
     atn::Vector3 center = chara->mPos;
     int found = -1;
-    center.y += HeightOf_unk(chara);
     float best = 2.0f * range;
+    center.y += HeightOf_unk(chara);
     if (chara->mFlagB9) {
         center.y -= 24.0f;
     }
@@ -3781,14 +3799,10 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
             continue;
         }
         atn::Vector3 d = target->m624[i].m04.mCenter - center;
-        bool flat = false;
-        if (lbl_8087F610 != 0 && lbl_8087F610->IsFreeMode_unk()) {
-            flat = true;
-        }
         float c;
         float dist;
         bool inside;
-        if (flat) {
+        if (IsFlatAim_unk()) {
             atn::Vector3 v(d.x, 0.0f, d.z);
             dist = PSVECMag(&v);
             dist -= target->m624[i].m04.mRadius;
@@ -4250,19 +4264,20 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
+static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
+static inline int CountOf_unk(const MP::Manager2* arena) { return arena->m50C; }
 inline bool IsReticleShown_unk(MP::Manager2* arena) {
-    bool r = false;
-    if (arena->mStateVar.mValue == 0x1E && arena->m50C < 5) {
-        r = true;
-    }
-    return r;
+    return StateOf_unk(arena) == 0x1E && CountOf_unk(arena) < 5;
 }
+
+// inferred: assignment of a 2D vector and layout of a task (names invented)
+static inline void V2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) { dst = src; }
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 
 // inferred: reticle of the camera (mCB30, mCB60): color and blink by the target under the cursor, the outer rings
 // follow the right stick (scaled by ReticleBlur), the center moves toward the opposite of the stick (ReticleCenterOfs,
 // ReticleCenterLerp). In multiplayer only while playing (m4FC 0x1E) with m50C below 5. called by
 // BattleCharaTask
-// NONMATCHING: 99.0% - volatile registers permuted (flag of the arena test, screen size, copies of the center)
 void BattleTask::fn_8010220C(int) {
     if (lbl_8087F610 != 0 && !IsReticleShown_unk(lbl_8087F610)) {
         return;
@@ -4306,7 +4321,7 @@ void BattleTask::fn_8010220C(int) {
         stick.x = -fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         stick.y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     }
-    SetPaneValue_unk(&mCB30->mData.m10, "posOuter2", 0,
+    SetPaneValue_unk(LayoutOf_unk(mCB30), "posOuter2", 0,
                                    mCB40.x + (0.75f * (mCB38.x * m3E3A0) + (stick.x * m3E3A0 + cx)));
     SetPaneValue_unk(&mCB30->mData.m10, "posOuter2", 1,
                                    mCB40.y + (0.75f * (mCB38.y * m3E3A0) + (stick.y * m3E3A0 + cy)));
@@ -4319,7 +4334,7 @@ void BattleTask::fn_8010220C(int) {
     } else {
         mCB50 = stick * -m3E3A8;
     }
-    mCB48 = atn::Lerp2_unk(mCB48, mCB50, m3E3A4);
+    V2Assign_unk(mCB48, atn::Lerp2_unk(mCB48, mCB50, m3E3A4));
     SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 0, mCB48.x);
     SetPaneValue_unk(&mCB30->mData.m10, "centerPos", 1, mCB48.y);
     SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 0, 320.0f + mCB48.x);
