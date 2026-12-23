@@ -3609,7 +3609,7 @@
   "classes": [
    "Event::Label"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Section.cpp",

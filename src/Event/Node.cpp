@@ -9,7 +9,7 @@
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-extern "C" Event::ParamDef_unk* fn_80008210(int id, int* count, int variant); // inferred: attributes of a command
+extern "C" const Event::ParamDef_unk* fn_80008210(int id, int* count, int variant); // inferred: attributes of a command
 
 namespace Event {
 
@@ -34,14 +34,14 @@ void Action::fn_805377F0(int id, int variant) {
     mKeys.clear();
     m38 = 0;
     int count;
-    ParamDef_unk* defs = fn_80008210(id, &count, variant);
+    const ParamDef_unk* defs = fn_80008210(id, &count, variant);
     if (defs == 0 || count == 0) {
         return;
     }
     m0C = id;
     mParams.resize(count);
     for (int i = 0; i < count; i++) {
-        mParams[i].m04.i = defs[i].mDefault.mValue;
+        mParams[i].m04.i = defs[i].mDefault;
         mParams[i].m00 = defs[i].mType;
     }
     ActionKey_unk start;
@@ -234,7 +234,7 @@ int Action::fn_805391E4(unsigned int hash) {
     ((void)0);
     ((void)0);
     ((void)0);
-    ParamDef_unk* params = def->mParams;
+    const ParamDef_unk* params = def->mParams;
     for (int i = 0; i < def->mParamCount; i++) {
         if (def->mVariantParam >= 0 && i >= def->mVariantParam) {
             params = def->mVariants[GetParamAt_unk(def->mVariantParam)->m04.i];

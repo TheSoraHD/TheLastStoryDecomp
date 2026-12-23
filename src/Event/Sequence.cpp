@@ -121,10 +121,20 @@ inline void vector<boost::shared_ptr<Event::Cut> >::__push_unk(size_type n, cons
     }
     __vec_sp_unk<boost::shared_ptr<Event::Cut> >::__push_slow_unk(*this, x);
 }
-// inferred: destroy loop of ~vector<shared_ptr<Cut>> (0x8053D4D0) as that of the reallocation buffer
+// inferred: destroy loop of ~vector<shared_ptr<Cut>> (0x8053D4D0), as that of the reallocation buffer. The count is
+// used through a reference: it lives in memory until the back end rewrites it, and the original keeps `this` in r25
+static inline void __destroy_cuts_unk(boost::shared_ptr<Event::Cut>* p, unsigned int& size, unsigned int newSize) {
+    unsigned int n = size - newSize;
+    size -= n;
+    unsigned int& count = n;
+    for (; count != 0; count--) {
+        --p;
+        p->~shared_ptr();
+    }
+}
 template <>
 inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsigned int newSize) {
-    __vec_sp_unk<boost::shared_ptr<Event::Cut> >::__destroy_back_unk(this->mData + this->mSize, this->mSize, newSize);
+    __destroy_cuts_unk(this->mData + this->mSize, this->mSize, newSize);
 }
 } // namespace std
 
@@ -162,34 +172,34 @@ static const ParamEnum_unk sMapTypes_unk[5] = {
 
 // inferred: attributes of the sequence (read from the event file; only the table and its __sinit are
 // left)
-static ParamDef_unk sSequenceParams_unk[27] = {
-    {"name", fn_800DC880("name"), 0x1C, ""},
-    {"type", fn_800DC880("type"), 0x1F, 1, 4, sTypeNames_unk},
-    {"wait_mode", fn_800DC880("wait_mode"), 0x1F, 0, 3, sWaitModes_unk},
-    {"map_type", fn_800DC880("map_type"), 0x24, 2, 5, sMapTypes_unk},
-    {"map_id", fn_800DC880("map_id"), 0x25, 0},
-    {"map_sub", fn_800DC880("map_sub"), 0x26, 0},
-    {"msg_file", fn_800DC880("msg_file"), 0x23, ""},
-    {"start_cut", fn_800DC880("start_cut"), 0x1A, 0},
-    {"hands", fn_800DC880("hands"), 2, 1},
-    {"fov", fn_800DC880("fov"), 2, 1},
-    {"origin_x", fn_800DC880("origin_x"), 4, 0.0f},
-    {"origin_y", fn_800DC880("origin_y"), 5, 0.0f},
-    {"origin_z", fn_800DC880("origin_z"), 6, 0.0f},
-    {"pos_x", fn_800DC880("pos_x"), 4, 0.0f},
-    {"pos_y", fn_800DC880("pos_y"), 5, 0.0f},
-    {"pos_z", fn_800DC880("pos_z"), 6, 0.0f},
-    {"angle_y", fn_800DC880("angle_y"), 3, 0.0f},
-    {"cut_num", fn_800DC880("cut_num"), 0, 0},
-    {"cam_pos_x", fn_800DC880("cam_pos_x"), 4, 0.0f},
-    {"cam_pos_y", fn_800DC880("cam_pos_y"), 5, 0.0f},
-    {"cam_pos_z", fn_800DC880("cam_pos_z"), 6, 0.0f},
-    {"cam_tar_x", fn_800DC880("cam_tar_x"), 4, 0.0f},
-    {"cam_tar_y", fn_800DC880("cam_tar_y"), 5, 0.0f},
-    {"cam_tar_z", fn_800DC880("cam_tar_z"), 6, 0.0f},
-    {"bgm", fn_800DC880("bgm"), 2, 1},
-    {"c-event", fn_800DC880("c-event"), 2, 0},
-    {"backup_loc", fn_800DC880("backup_loc"), 2, 0},
+static const ParamDef_unk sSequenceParams_unk[27] = {
+    {"name", fn_800DC880("name"), 0x1C, ParamDefault_unk("")},
+    {"type", fn_800DC880("type"), 0x1F, ParamDefault_unk(1), 4, sTypeNames_unk},
+    {"wait_mode", fn_800DC880("wait_mode"), 0x1F, ParamDefault_unk(0), 3, sWaitModes_unk},
+    {"map_type", fn_800DC880("map_type"), 0x24, ParamDefault_unk(2), 5, sMapTypes_unk},
+    {"map_id", fn_800DC880("map_id"), 0x25, ParamDefault_unk(0)},
+    {"map_sub", fn_800DC880("map_sub"), 0x26, ParamDefault_unk(0)},
+    {"msg_file", fn_800DC880("msg_file"), 0x23, ParamDefault_unk("")},
+    {"start_cut", fn_800DC880("start_cut"), 0x1A, ParamDefault_unk(0)},
+    {"hands", fn_800DC880("hands"), 2, ParamDefault_unk(1)},
+    {"fov", fn_800DC880("fov"), 2, ParamDefault_unk(1)},
+    {"origin_x", fn_800DC880("origin_x"), 4, ParamDefault_unk(0.0f)},
+    {"origin_y", fn_800DC880("origin_y"), 5, ParamDefault_unk(0.0f)},
+    {"origin_z", fn_800DC880("origin_z"), 6, ParamDefault_unk(0.0f)},
+    {"pos_x", fn_800DC880("pos_x"), 4, ParamDefault_unk(0.0f)},
+    {"pos_y", fn_800DC880("pos_y"), 5, ParamDefault_unk(0.0f)},
+    {"pos_z", fn_800DC880("pos_z"), 6, ParamDefault_unk(0.0f)},
+    {"angle_y", fn_800DC880("angle_y"), 3, ParamDefault_unk(0.0f)},
+    {"cut_num", fn_800DC880("cut_num"), 0, ParamDefault_unk(0)},
+    {"cam_pos_x", fn_800DC880("cam_pos_x"), 4, ParamDefault_unk(0.0f)},
+    {"cam_pos_y", fn_800DC880("cam_pos_y"), 5, ParamDefault_unk(0.0f)},
+    {"cam_pos_z", fn_800DC880("cam_pos_z"), 6, ParamDefault_unk(0.0f)},
+    {"cam_tar_x", fn_800DC880("cam_tar_x"), 4, ParamDefault_unk(0.0f)},
+    {"cam_tar_y", fn_800DC880("cam_tar_y"), 5, ParamDefault_unk(0.0f)},
+    {"cam_tar_z", fn_800DC880("cam_tar_z"), 6, ParamDefault_unk(0.0f)},
+    {"bgm", fn_800DC880("bgm"), 2, ParamDefault_unk(1)},
+    {"c-event", fn_800DC880("c-event"), 2, ParamDefault_unk(0)},
+    {"backup_loc", fn_800DC880("backup_loc"), 2, ParamDefault_unk(0)},
 };
 
 // inferred: the assertions put the constructor over the inlining budget, as in the original

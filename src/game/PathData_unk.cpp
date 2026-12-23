@@ -187,9 +187,9 @@ void Event::Path::fn_8054875C() {
     }
 
 // inferred: keys of a path point
-static Event::ParamDef_unk sParamDefs_unk[] = {
-    {"pos_x", fn_800DC880("pos_x"), 4, 0.0f},
-    {"pos_y", fn_800DC880("pos_y"), 5, 0.0f},
-    {"pos_z", fn_800DC880("pos_z"), 6, 0.0f},
-    {"rot_y", fn_800DC880("rot_y"), 3, 0.0f},
+static const Event::ParamDef_unk sParamDefs_unk[] = {
+    {"pos_x", fn_800DC880("pos_x"), 4, Event::ParamDefault_unk(0.0f)},
+    {"pos_y", fn_800DC880("pos_y"), 5, Event::ParamDefault_unk(0.0f)},
+    {"pos_z", fn_800DC880("pos_z"), 6, Event::ParamDefault_unk(0.0f)},
+    {"rot_y", fn_800DC880("rot_y"), 3, Event::ParamDefault_unk(0.0f)},
 };
