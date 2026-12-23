@@ -264,30 +264,22 @@ static inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
 
 
 // inferred: names invented
-inline bool ShadeInactive_unk(CharaTask* c) {
-    bool r = false;
-    if ((c->mFlags & 4) == 4 || (c->mFlags & 1) == 1) {
-        r = true;
-    }
-    return r;
+// inferred: flags of a word read by reference (name invented)
+static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
+    return (word & bits) == bits;
 }
-inline bool ShadeGrabbed_unk(CharaTask* c) {
-    bool r = false;
-    if (c->m55C == 6 && c->m560 == 0x1C) {
-        r = true;
-    }
-    return r;
+static inline int IsDown_unk(CharaTask* chara) {
+    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
+}
+static inline int IsHeld_unk(CharaTask* chara) {
+    return chara->m55C == 6 && chara->m560 == 28;
+}
+static inline bool ShadeFree_unk(CharaTask* chara) {
+    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 // inferred: random index below `n` (the count is read before rand)
 inline unsigned int ShadeRand_unk(unsigned int n) {
     return rand() % n;
-}
-inline bool ShadeFree_unk(CharaTask* c) {
-    bool r = false;
-    if (!ShadeInactive_unk(c) && !c->mStatus.IsState_unk(0x20) && !ShadeGrabbed_unk(c)) {
-        r = true;
-    }
-    return r;
 }
 
 // inferred: starts the absorb effect of element `kind` (names invented)
@@ -1401,8 +1393,6 @@ void Em301LShade::fn_802D57B8() {
     mRot.y = rot.y;
 }
 
-// NONMATCHING: 96.66% - registers: the original keeps a copy of the character in r3 from the loop test to
-// fn_8016E484, reads the list count twice before rand and keeps the index (not index * 4) in r31
 // inferred: reinforcement kind 0 seals the first party member of kind 2, kind 1 seals one to three
 // random members (sets the status flag 0x100)
 void Em301LShade::fn_802D5D18(int kind) {
@@ -1422,7 +1412,7 @@ void Em301LShade::fn_802D5D18(int kind) {
         break;
     case 1: {
         FixedArray_unk<CharaTask*, 16> list;
-        for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+        for (PlayerTask* c = static_cast<PlayerTask*>(FriendManager::sInstance->fn_8036554C()); c != 0; c = c->mNext) {
             if ((c->mStatus.m0C & 0x100) == 0x100 || (c->mStatus.m0C & 0x40) == 0x40) {
                 continue;
             }
@@ -1437,8 +1427,8 @@ void Em301LShade::fn_802D5D18(int kind) {
             count = rand() % 100 < 60;
         }
         for (int i = 0; i < count; i++) {
-            if (list.mSize != 0) {
-                unsigned int index = ShadeRand_unk(list.mSize);
+            if (!list.empty()) {
+                unsigned int index = ShadeRand_unk(list.size());
                 list.mData[index]->mStatus.fn_8013310C(0x100, 0);
                 list.mData[index]->fn_80166D3C(1);
                 list.erase(&list[index]);
