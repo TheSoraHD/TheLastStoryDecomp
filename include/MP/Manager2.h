@@ -297,7 +297,7 @@ void __vec_pp_unk<T>::__append_n_unk(__vec_split_unk<T>& buf, unsigned int n) {
     }
 }
 
-// NONMATCHING: 97.96% - registers of the member copy
+// NONMATCHING: 97.96% (logica revisada 2026-12-23) - registers of the member copy
 template <class T>
 void __vec_pp_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* last) {
     T* p = buf.begin();

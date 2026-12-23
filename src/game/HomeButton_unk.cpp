@@ -249,7 +249,7 @@ int HBMRsoCalc(HBMControllerData& con) {
 }
 
 // inferred: draws the menu
-// NONMATCHING: 84.5% - the original stores the high words (0x4330) of the two int->float conversions
+// NONMATCHING: 84.54% (logica revisada 2026-12-23) - the original stores the high words (0x4330) of the two int->float conversions
 // at the start of the function; here they are stored next to the conversion (tried named locals,
 // function-scope matrix, an inline returning the matrix).
 void HBMRsoDraw() {

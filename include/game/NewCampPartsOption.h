@@ -132,7 +132,7 @@ public:
     void fn_80525800();             // inferred: input of the pages
     void fn_80525A08(int count, int ofs); // inferred: input of a list of options
     void fn_80525F08();             // inferred: input of the button swap
-    void SetInfo_unk(atn::D3Anime* anime, int index); // inferred: removed by the linker
+    void SetInfo_unk(int i, int attack); // inferred: removed by the linker
 
     float mD4;    // inferred: scroll of the boards
     int mD8;      // inferred: mode

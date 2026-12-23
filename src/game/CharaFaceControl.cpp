@@ -62,7 +62,7 @@ static inline atn::Quaternion_unk ToQuat_unk(const atn::Vector3& rot) {
     return q;
 }
 
-// NONMATCHING: 88.77% - scheduling and stack slots of the Vector3 temporaries of the three edit loops
+// NONMATCHING: 88.78% (logica revisada 2026-12-23) - scheduling and stack slots of the Vector3 temporaries of the three edit loops
 // (the original keeps fewer FPRs and three more GPRs); the code shape is the same
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
     fn_8011E200(&m04[!m5C], &m44[!m5C], -1.0f);
@@ -149,7 +149,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
 #define FACE_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define FACE_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// NONMATCHING: 97.36% - register allocation (the original keeps the motion, the node and the entry
+// NONMATCHING: 97.36% (logica revisada 2026-12-23) - register allocation (the original keeps the motion, the node and the entry
 // in r28-r31 and only five name hashes in registers); same instructions otherwise
 void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::PoseKey_unk>* edits,
                                    float weight) {
@@ -288,7 +288,7 @@ template <class A>
 static inline void SetKeys_unk(A& dst, const A& src) {
     dst = src;
 }
-// NONMATCHING: 99.52% - registers of the inlined SimpleArray copy (counter, source and destination rotated)
+// NONMATCHING: 99.52% (logica revisada 2026-12-23) - registers of the inlined SimpleArray copy (counter, source and destination rotated)
 void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& keys, bool eyes, bool head,
                                    float speed, float weight) {
     if (m04[m5C].IsActive_unk()) {

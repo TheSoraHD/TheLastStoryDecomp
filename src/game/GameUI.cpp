@@ -1478,7 +1478,7 @@ struct GameUITarget_unk {
     CharaTask* mChara;
 };
 
-// NONMATCHING: 97.0% - written from the asm; the original is over the inlining budget and calls every inline
+// NONMATCHING: 97.02% (logica revisada 2026-12-23) - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -2931,7 +2931,7 @@ inline const wchar_t* GetSkillName_unk(SkillGrowth_unk* s) {
 // inferred: per-frame update of the HUD (called by game/GameTask): hides every part, then the icons over the
 // nearest enemies, the magic point gauges, the hate lines of the tactical view, the aim lines, the skill icons,
 // the notices, the counters, the target marker and the level-up marker
-// NONMATCHING: written from the asm
+// NONMATCHING: 89.27% (logica revisada 2026-12-23) - written from the asm
 void GameUI::fn_803D83A8() {
     if (mDC8 != 0) {
         if (lbl_8087F430->fn_80370174(0x6A) == 1) {
@@ -3630,7 +3630,7 @@ inline atn::ColliBase* GetCursorTarget_unk() {
 // inferred: windows of the overlook view: the rings under the enemies (fn_803DCA84), the windows of the
 // enemies sorted by their screen height (m1014), the party window of each one (fn_803DCD34) and the
 // description window of the enemy under the cursor (m1140..m1148, text cut in five lines)
-// NONMATCHING: 97.9% - stack slots of the vectors of the overlook loop; the original reloads lbl_8087F048 for
+// NONMATCHING: 97.94% (logica revisada 2026-12-23) - stack slots of the vectors of the overlook loop; the original reloads lbl_8087F048 for
 // m3E2E0 and computes mF94[m1014[i]] for vfBC
 // after its argument (ours keeps the first load and hoists the object above the argument); the else branch
 // of the text lines keeps its literal in a register
@@ -4735,7 +4735,7 @@ inline float GetMpRate_unk(CharaTask* c) {
 // inferred: party window `index` of a character (-1: the leader): name, level, hit points (the shown value
 // follows the real one over 20 frames), experience, magic points, the time bar, the face of its job and the
 // level-up and lives marks; static: the original takes the character in r3 (no this)
-// NONMATCHING: 93.5% - the texture
+// NONMATCHING: 96.47% (logica revisada 2026-12-23) - the texture
 // rectangle of the face is copied with paired singles in the original (a UV type with a psq copy, as
 // ShopUV_unk), `--lives` keeps a ble/b pair and the m560 29/30 check is joined in a subi/cmplwi range here.
 // The rate of the chant is computed and left unused, as in the original (its fcmpo is followed by no use of
@@ -5351,6 +5351,7 @@ struct GameUINamed_unk {
 // inferred: button prompt of an action: the item part, the button glyph (by the icon kind of the action, the
 // pad, the attack type and the gathering type of the settings), the arrows of the cross pad on `arrows` and
 // the name and icon of the action (sButtonHelp2_unk for kind 6, else sButtonHelp_unk)
+// NONMATCHING: 91.11% (logica revisada 2026-12-23) - registers and stack slots
 void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1C_unk* button, int force) {
     if (lbl_8087F0A8->mUI.mShowActionIcon == 0) {
         return;
@@ -5954,7 +5955,7 @@ static inline atn::Vector3 LerpB_unk(const atn::Vector3& a, const atn::Vector3& 
 // inferred: position of an icon over a character: above the head (or the neck, or the collision centre),
 // moved 3 units towards the camera, turned towards the camera, scaled by its distance between the limits
 // m2670..m2674 (scales m266C..m2668)
-// NONMATCHING: 99.3% - float registers (f10/f11 swapped in two places) and the store of the flags of
+// NONMATCHING: 99.37% (logica revisada 2026-12-23) - float registers (f10/f11 swapped in two places) and the store of the flags of
 // MeltTask is scheduled one instruction later
 void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, atn::Vector3* pos, int) {
     GameTask* field = lbl_8087F430;

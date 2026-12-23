@@ -143,7 +143,7 @@ ShopUpGrade* ShopUpGrade::fn_8058ABF4(atn::Task* parent, int a, int b, int mode)
     return sInstance;
 }
 
-// NONMATCHING: 94.66% - inside the inlined WeaponParamEntry_unk/EquipParamEntry_unk constructors the original keeps this + 0x20000 in a saved register across memset
+// NONMATCHING: 94.66% (logica revisada 2026-12-23) - inside the inlined WeaponParamEntry_unk/EquipParamEntry_unk constructors the original keeps this + 0x20000 in a saved register across memset
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int a, int b, int mode)
     : ShopBase(parent, 2, a, b), mMode(mode), m26070(0), mTopCursor(0), m26078(0), m2607C(0), m26080(-1),
       mSortOrder(0), mTab(0), mReloadNum(0), m26108(-1), m2610C(-1), m26110(-1) {
@@ -1150,7 +1150,7 @@ inline It MinElement_unk(It first, It last, Cmp& comp) {
 }
 
 // inferred: selection sort of the short ranges (0x8058FAD0)
-// NONMATCHING: 98.69-98.87% (0x8058FAD0, 0x80591504, 0x8059302C) - order of the loads of first and last,
+// NONMATCHING: 98.69-98.87% (0x8058FAD0, 0x80591504, 0x8059302C) (logica revisada 2026-12-23) - order of the loads of first and last,
 // registers of the swap (MSL __selection_sort)
 template <class It, class Cmp>
 void SortSelect_unk(It first, It last, Cmp& comp) {
@@ -1278,7 +1278,7 @@ inline void SortList_unk(std::vector<ShopUpGradeEntry_unk>& list, Pred comp) {
     Sort_unk(ShopUpGradeIter_unk(list.begin()), ShopUpGradeIter_unk(list.end()), comp);
 }
 
-// NONMATCHING: 94.41% - the original reads the members of the local list through other address forms (lwzx) and repeats the null check of the protector
+// NONMATCHING: 98.84% (logica revisada 2026-12-23) - the original reads the members of the local list through other address forms (lwzx) and repeats the null check of the protector
 void ShopUpGrade::fn_8058DB10() {
     Inventory* party = Inventory::instance_;
     mItems.clear();
@@ -1360,7 +1360,7 @@ void ShopUpGrade::fn_8058DB10() {
     fn_8058AABC();
 }
 
-// NONMATCHING: 99.7% - registers of the inlined push_back (POD path of MSL since the class has a trivial
+// NONMATCHING: 99.86% (logica revisada 2026-12-23) - registers of the inlined push_back (POD path of MSL since the class has a trivial
 // copy, see std/vector.h)
 void ShopUpGrade::fn_805969D4(int code, int member, int slot, int have) {
     ShopUpGradeEntry_unk entry;

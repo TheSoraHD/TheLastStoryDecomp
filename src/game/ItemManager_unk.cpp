@@ -86,7 +86,7 @@ inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
     m90 = 0;
 }
 
-// NONMATCHING: 96.6% - registers (the original keeps a dead k * 4 in the last loop and adds the offset of the
+// NONMATCHING: 96.59% (logica revisada 2026-12-23) - registers (the original keeps a dead k * 4 in the last loop and adds the offset of the
 // player before the one of the array)
 Inventory::Inventory()
     : mLoaded(1), mDB0C(1), mDB10(1), mDB14(0), mDB18(-1), mDB1C(-1), mDB20(-1), mDB24(0), mDB28(0) {
@@ -336,7 +336,7 @@ extern "C" int fn_80444EFC(CharaTask* chara);
 // inferred: gets the entry `index` (drawn when negative) of the drop table `table`: the items used at once
 // (kind 3 or flag 0x100) are applied to the leader, the money is added and the other items go to the bag;
 // `message` shows the message of the battle. Returns 0 without a table or an entry (game/BattleTask)
-// NONMATCHING: 90.2% - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
+// NONMATCHING: 90.21% (logica revisada 2026-12-23) - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
 // function (stack frame 0x80); the found entry is handled inside `if (i >= 0)` with one `return 1`
 int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, int arg, int* outCode, int* outCount, int* outAdded) {
     TreasureBox_unk* t = fn_8021E444(table);
@@ -912,7 +912,7 @@ struct EquipCandidateLess_unk {
     }
 };
 
-// NONMATCHING: 94.4% - the id ranges and the kind test of the protectors fold into one unsigned compare
+// NONMATCHING: 94.42% (logica revisada 2026-12-23) - the id ranges and the kind test of the protectors fold into one unsigned compare
 // (the original keeps two compares) and the early returns are not shared
 // inferred: candidates of the random code `code` (weapons, protectors, items or money) that can be found in
 // the current place (fn_80448B80); the halves of the sorted list are dropped by codes and flags
@@ -1328,7 +1328,7 @@ struct ExpOrderLess_unk {
     }
 };
 
-// NONMATCHING: registers (r26-r30 rotated) and the place of the experience reads; the entries are built with
+// NONMATCHING: 92.19% (logica revisada 2026-12-23) - registers (r26-r30 rotated) and the place of the experience reads; the entries are built with
 // the constructor of ExpEntry_unk (game/InventoryExp_unk.h) as in the original
 // inferred: shares the experience of the battle (m6014/m6018) among the party members that can act and
 // adds it to the list of the last battle (sorted for game/BattleResult)

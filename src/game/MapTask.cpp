@@ -474,7 +474,7 @@ static inline int Deferred_unk(int type, int id, int sub) {
     }
     return 1;
 }
-// NONMATCHING: 98.28% - registers and scheduling: the original stores m054.mEnabled once more before building the
+// NONMATCHING: 98.28% (logica revisada 2026-12-23) - registers and scheduling: the original stores m054.mEnabled once more before building the
 // default bloom, and the zeros at 0x204/0x208 of the stack go later (the god ray colour of atn::PostFxManager is
 // cleared through a reference, lbl_8087EF8C + 0x2EC; the deferred flag by an inline with type/id/sub by value)
 // inferred: resets the render settings to their defaults (the map file sets them again) and creates the
@@ -838,7 +838,7 @@ void MapTask::fn_804A0F58(int index, float t, float speed) {
     }
 }
 
-// NONMATCHING: 5% - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
+// NONMATCHING: 5.24% (logica revisada 2026-12-23) - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
 // is called, while the original inlines them all (with the (b - a), * t and + a temporaries on the stack)
 // inferred: blends the scenes of the area list in use (mNextArea) from the previous list (m10C)
 // to the current one (mAreaIndex) by m110, then the rain of the areas

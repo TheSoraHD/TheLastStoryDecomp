@@ -42,7 +42,7 @@ extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, f
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow
 struct ShadowObj_unk {
-    virtual void vf08();
+    virtual ~ShadowObj_unk(); // inferred: 0x08: the real object (atn/IRender.h) starts with its virtual destructor
     virtual void vf0C();
     virtual void vf10();
     virtual int vf14(const atn::Matrix3x4* view, const atn::Vector3* pos, const Frustum_unk* frustum,

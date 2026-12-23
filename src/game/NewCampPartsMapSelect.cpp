@@ -167,7 +167,7 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 93.01% - the arrays of the points and routes are not peeled in the original (first element
+// NONMATCHING: 93.01% (logica revisada 2026-12-23) - the arrays of the points and routes are not peeled in the original (first element
 // stored before the loop here), the float temporaries and the colours
 NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     : NewCampPartsBase(parent), mD4(0), mD5(0), mD6(0), mD7(0), mD8(0), mDC(1), m198C(0), m1990(0),
@@ -416,7 +416,7 @@ inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int i
 
 // inferred: frame of the map: blinks the marks, raises the boards of the open points of the area under the cursor,
 // shows the name and the revisit level of the point under the cursor and places the cursor on the screen
-// NONMATCHING: 94.9% - the loop over the points keeps the index (stfsu)
+// NONMATCHING: 95.27% (logica revisada 2026-12-23) - the loop over the points keeps the index (stfsu)
 void NewCampPartsMapSelect::vf10() {
     m19BC += 1.0f;
     if (m19BC > 35.0f) {
@@ -954,7 +954,7 @@ void NewCampPartsMapSelect::vf28() {
     }
 }
 
-// NONMATCHING: 95.8% - scheduling of the inlined SetCursorPoint_unk (same as vf30)
+// NONMATCHING: 97.11% (logica revisada 2026-12-23) - scheduling of the inlined SetCursorPoint_unk (same as vf30)
 void NewCampPartsMapSelect::vf2C() {
     if (fn_80521010()) {
         return;
@@ -1217,7 +1217,7 @@ int NewCampPartsMapSelect::fn_805201EC(int* point) {
     return 1;
 }
 
-// NONMATCHING: 99% - only the offsets of ";" and "%s" in @stringBase0 (the strings of vf10/vf14, not written
+// NONMATCHING: 99.97% (logica revisada 2026-12-23) - only the offsets of ";" and "%s" in @stringBase0 (the strings of vf10/vf14, not written
 // yet, go before them)
 void NewCampPartsMapSelect::fn_80520634() {
     atn::Csv csv;
@@ -1252,7 +1252,7 @@ void NewCampPartsMapSelect::fn_80520634() {
     mParam.fn_80473F88();
 }
 
-// NONMATCHING: 97.8% - same code, other registers (the original gives r31-r25 to the variables of the route block and
+// NONMATCHING: 97.85% (logica revisada 2026-12-23) - same code, other registers (the original gives r31-r25 to the variables of the route block and
 // r24-r20 to chapter, flag, i, id and this); tried other declaration orders and an inline helper
 void NewCampPartsMapSelect::fn_80520B04() {
     mRoutes.clear();
@@ -1406,7 +1406,7 @@ inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
 // map from chapter 401000 on is larger)
-// NONMATCHING: 91.7% - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
+// NONMATCHING: 91.84% (logica revisada 2026-12-23) - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
 void NewCampPartsMapSelect::fn_805212BC() {
     atn::Vector3 move;
     move.x = fn_800A56A8(lbl_8087EF70, 0, 0, 0);

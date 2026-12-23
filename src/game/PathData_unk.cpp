@@ -98,7 +98,7 @@ inline void Event::PathSpline_unk::Clear_unk() {
 }
 
 // inferred: removes the point `point` and rebuilds the path
-// NONMATCHING: 95.7% - same differences as fn_8054875C (inlined here) plus the register of the
+// NONMATCHING: 95.86% (logica revisada 2026-12-23) - same differences as fn_8054875C (inlined here) plus the register of the
 // erase loop.
 void Event::Path::fn_80547EA0(PathPoint_unk* point) {
     int index = -1;
@@ -160,7 +160,7 @@ inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) {
 } // namespace Event
 
 // inferred: world position at `t` (0..1) along the path
-// NONMATCHING: 91.9% - order of the z store in the Vector3 copies (paired-single helper of
+// NONMATCHING: 91.94% (logica revisada 2026-12-23) - order of the z store in the Vector3 copies (paired-single helper of
 // math/Vec.h) and the reload of the segment count; the spline read through PathSpline_unk::GetPos_unk as in
 // the twin Actor::GetPathPos_unk (Event/ActionActorPosition; 90.3 -> 91.9)
 atn::Vector3 Event::Path::fn_8054856C(float t) {
@@ -171,7 +171,7 @@ atn::Vector3 Event::Path::fn_8054856C(float t) {
 }
 
 // inferred: rebuilds the path from its points (also inlined by fn_80547EA0)
-// NONMATCHING: 97.8% - the original rebuilds the address of the default Vector3 of the
+// NONMATCHING: 97.64% (logica revisada 2026-12-23) - the original rebuilds the address of the default Vector3 of the
 // vector(n, value) constructor after the allocation (here kept in r29) and saves r27-r31.
 void Event::Path::fn_8054875C() {
         if (this->mPoints.mSize >= 2) {
