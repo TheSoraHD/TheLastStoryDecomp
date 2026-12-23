@@ -132,28 +132,19 @@ static inline bool IsTargetable_unk(CharaTask* c) {
     return ok;
 }
 
-// inferred: other form of IsTargetable_unk used by vf110 (inactive flags in a bool, then the 0x20 status and
-// the grapple; as ShadeFree_unk in game/Em301LShade.cpp); names invented
-static inline bool IsInactive_unk(CharaTask* c) {
-    bool r = false;
-    if (c->IsFlag_unk(4) || c->IsFlag_unk(1)) {
-        r = true;
-    }
-    return r;
+// inferred: other form of IsTargetable_unk used by vf110 (the flags and the grapple as int tests that return the
+// expression: the original copies the 0 of one flag to the other); names invented
+static inline int IsInactive_unk(CharaTask* c) {
+    return c->IsFlag_unk(4) || c->IsFlag_unk(1);
 }
-static inline bool IsGrappled_unk(CharaTask* c) {
-    bool r = false;
-    if (c->m55C == 6 && c->m560 == 28) {
-        r = true;
-    }
-    return r;
+static inline bool CanMove_unk(CharaTask* c) {
+    return !IsInactive_unk(c) && !c->mStatus.IsState_unk(0x20);
+}
+static inline int IsGrappled_unk(CharaTask* c) {
+    return c->m55C == 6 && c->m560 == 28;
 }
 static inline bool IsBindable_unk(CharaTask* c) {
-    bool ok = false;
-    if (!IsInactive_unk(c) && !c->mStatus.IsState_unk(0x20) && !IsGrappled_unk(c)) {
-        ok = true;
-    }
-    return ok;
+    return CanMove_unk(c) && IsGrappled_unk(c) == 0;
 }
 
 // NONMATCHING: 98.75% - scheduling of the three inlined clear() (the original loads m1908, m14B0, m14C0 in
@@ -706,8 +697,6 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
     PlayEffect_unk(&self->m1538[idx].mD4, &self->m1538[idx].m88->mMotion);
 }
 
-// NONMATCHING: 99.89% - one instruction: the original copies `ok` (li r4, 0; mr r3, r4) for the inactive
-// flag of IsInactive_unk where we load 0 twice
 void Em202ForestSpider::vf110() {
     if (m14D8 == 0) {
         atn::Vector3 d = m18E8->mPos - mPos;

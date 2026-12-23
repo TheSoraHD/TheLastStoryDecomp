@@ -516,10 +516,17 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-// NONMATCHING: 98.03% - the original reaches the camera target with lbzu from the field register (field and the
-// target pointer share r6); the mode by `const&` closes the copy of the parameters
+// inferred: as GameCamera::fn_8026610C, on the target itself (the original keeps its address for every field)
+static inline void LookAt_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, float fovy, int keep) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = fovy;
+    t.m04 = keep != 0 ? t.m08 : 0;
+}
+
 void EnemyTrista::fn_8035D294() {
-    GameTask* field = lbl_8087F430;
+    GameCamera* camera = &lbl_8087F430->mCamera;
     switch (m55C) {
     case 6:
         if (m560 == 13) {
@@ -529,9 +536,9 @@ void EnemyTrista::fn_8035D294() {
             atn::Vector3 pos = mPos;
             pos.y += 15.0f;
             if (m14D8 == 0) {
-                GameCameraModeParam_unk* const& mode = &field->mCamera.m46C;
-                GameCameraParam_unk param = field->mCamera.m51C;
-                field->mCamera.m834 = this;
+                GameCameraModeParam_unk* const& mode = &camera->m46C;
+                GameCameraParam_unk param = camera->m51C;
+                camera->m834 = this;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
@@ -539,11 +546,11 @@ void EnemyTrista::fn_8035D294() {
                 mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                field->mCamera.fn_8026610C(look, 0.0f, 0);
+                LookAt_unk(camera->mTarget, look, 0.0f, 0);
                 m14D8 = 1;
             } else {
-                field->mCamera.m834 = this;
-                field->mCamera.mTarget.mPos = pos;
+                camera->m834 = this;
+                camera->mTarget.mPos = pos;
             }
             break;
         }

@@ -1526,13 +1526,15 @@ void Em201ZanGurgFinal::fn_80269168() {
 }
 
 inline bool IsTarget2_unk(CharaTask* c) {
-    bool active;
     bool free;
+    bool active;
     bool r;
+    unsigned int flags;
     r = false;
     active = false;
     free = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
+    flags = c->mFlags;
+    if ((flags & 4) != 4 && (flags & 1) != 1) {
         free = true;
     }
     if (free && (c->mStatus.m0C & 0x20) != 0x20) {
@@ -1572,7 +1574,6 @@ static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
     return n;
 }
 
-// NONMATCHING: 99.8% - only r3/r7 of the flags word and of `free` in IsTarget2_unk (~35 forms)
 void Em201ZanGurgFinal::fn_802692B4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
