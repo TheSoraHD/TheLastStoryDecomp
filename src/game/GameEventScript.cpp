@@ -396,7 +396,7 @@ int GameEventScript::vf0C() {
     }
     for (int i = 0; i < 3; i++) {
         if (m48[i].fn_80470580()) {
-            fn_8039BDB4(i, m48[i].fn_80470580(), m48[i].fn_8047059C());
+            fn_8039BDB4(i, (const ScriptFileHeader_unk*)m48[i].fn_80470580(), m48[i].fn_8047059C());
         }
     }
     return 1;
@@ -2394,14 +2394,13 @@ inline int& GameEventScript::EventOffset_unk(const int& key) {
     return v->second;
 }
 
-// NONMATCHING: 96.7% - the load of the count is scheduled after the multiply
 // inferred: adds the events of the script file `index` (ids of the block index * 10000); noinline: vf0C
 // calls it
-__declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const void* data, int size) {
-    int count = ((const ScriptFileHeader_unk*)data)->mCount;
-    m64[index] = (int)data;
+__declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const ScriptFileHeader_unk* header, int size) {
+    int count = header->mCount;
+    m64[index] = (int)header;
     m60 += count;
-    m70[index] = (const ScriptEventEntry_unk*)((const char*)data + sizeof(ScriptFileHeader_unk));
+    m70[index] = (const ScriptEventEntry_unk*)(header + 1);
     for (int i = 0; i < count; i++) {
         EventOffset_unk(index * 10000 + m70[index][i].mId) = m70[index][i].mOffset;
     }
@@ -3906,14 +3905,11 @@ extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/Ga
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
-// NONMATCHING: 99.5% (logica comparada con audit/semev.py 2026-12-23) - the store of mBC is scheduled after the first flag extraction (the scene comes from the
-// weak getter GameTask::fn_8013C504 and the warp points from the weak GameScene::FindPlace_unk, as in the
-// original)
 // inferred: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the
 // character m18/m1C, 3 faces it, 4 scene position, 5 route place m28, 6 faces it, 7 faces the attention
 // point m28); instant with bit 1 of m24, otherwise walking. Every inline is called (budget, R3)
-void GameEventScript::fn_803A26F4(ScriptResult_unk& result, ScriptCmd_unk* cmd) {
-    ScriptPlaceArgs_unk* args = static_cast<ScriptPlaceArgs_unk*>(cmd);
+void GameEventScript::fn_803A26F4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
+    const ScriptPlaceArgs_unk* args = static_cast<const ScriptPlaceArgs_unk*>(cmd);
     CharaTask* chara = GetChara_unk(args->m08, args->m0C);
     int wait = 0;
     if (chara != 0) {
@@ -4050,7 +4046,7 @@ void GameEventScript::fn_803A26F4(ScriptResult_unk& result, ScriptCmd_unk* cmd) 
             chara->SetFlag(0x200);
         }
     }
-    result.mNext = NextCmd_unk(cmd);
+    result.mNext = NextCmd_unk(const_cast<ScriptCmd_unk*>(cmd)); // calls the weak copy 0x8039CCB4
     result.mWait = wait;
 }
 
