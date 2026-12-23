@@ -1225,7 +1225,11 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 
-// NONMATCHING: 99.65% - float registers of the hoisted constants (0.0f, pi/2 and the epsilon; mwregs)
+// inferred: z of a vector by value (the original reads the z of the offset again; name invented)
+static inline float SpiderZOf_unk(const atn::Vector3& v) {
+    return v.z;
+}
+
 void Em202ForestSpider::fn_80277DC4() {
     int count = 0;
     atn::Vector3 off(0.0f, 0.0f, 40.0f);
@@ -1235,7 +1239,8 @@ void Em202ForestSpider::fn_80277DC4() {
             atn::Matrix3x4 m;
             m.SetRotationY_unk(1.5707964f);
             PSMTXMultVec(m.m, &off, &off);
-            atn::Vector3 pos = mPos + off;
+            float z = mPos.z;
+            atn::Vector3 pos(mPos.x + off.x, mPos.y + off.y, z + SpiderZOf_unk(off));
             atn::Vector3 rot(0.0f, off.ToRotation_unk().y, 0.0f);
             e->mFlag15 = 0;
             e->mFlags &= ~4;
