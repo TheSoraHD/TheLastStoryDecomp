@@ -1065,32 +1065,56 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
 
 // inferred: applies a pose: the node keys of the pose data (parameter 0) replace or are added to a copy of the
 // node edits saved by the actor (Actor::fn_8000F1EC), then set on the model
-// NONMATCHING: 98.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the two lookups (actor r27 and pose r26 in the original) and the copy loop
-// of the saved keys (the original adds the offset to the source before each load)
+// inferred: hash of a pose, read into a local. Name invented.
+static inline int PoseId_unk(const PoseData& pose) {
+    int id = pose.m14;
+    return id;
+}
+
+// inferred: pose `id` of the list of the event manager. Name invented.
+static inline PoseData* FindPose_unk(EventManager_unk* manager, int id) {
+    for (int i = 0; i < (int)manager->m134.size(); i++) {
+        if (id == PoseId_unk(manager->m134[(unsigned int)i])) {
+            return &manager->m134[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+
+// inferred: resize of a list of node keys (one inline level above Resize_unk). Name invented.
+static inline void ResizeKeys_unk(atn::SimpleVector<PoseKey_unk>& keys, unsigned int n) { keys.Resize_unk(n); }
+
+// inferred: searches the node of `key` in the list from `p`: `found` gets its index `j`. Name invented.
+static inline void FindKey_unk(atn::SimpleVector<PoseKey_unk>& keys, PoseKey_unk* p, const PoseKey_unk& key, int& found,
+                               int& j) {
+    for (j = 0; j < (int)keys.size(); p++, j++) {
+        if (key.m00 == p->m00) {
+            found = j;
+            break;
+        }
+    }
+}
+
 int ActionActorPose::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
-        PoseData* pose = manager->m134.Find_unk(arg->GetParam_unk(0)->m04.i);
+        Actor* actor = FindActorAt_unk(manager, section->m10);
+        PoseData* pose = FindPose_unk(manager, arg->GetParam_unk(0)->m04.i);
         atn::Model* model = actor->fn_8001296C();
         if (model != 0) {
             atn::SimpleVector<PoseKey_unk> keys;
             atn::SimpleVector<PoseKey_unk>& saved = actor->m24.m00;
-            keys.Resize_unk(saved.size());
+            ResizeKeys_unk(keys, saved.size());
             for (unsigned int k = 0; k < keys.size(); k++) {
-                keys[k] = saved[k];
+                const PoseKey_unk& src = saved.mData[k];
+                keys.mData[k] = src;
             }
             for (int i = 0; i < (int)pose->m1C->size(); i++) {
                 PoseKey_unk& key = (*pose->m1C)[i];
                 int found = -1;
-                PoseKey_unk* p = &keys[0];
-                for (int j = 0; j < (int)keys.size(); j++, p++) {
-                    if (key.m00 == p->m00) {
-                        found = j;
-                        break;
-                    }
-                }
+                int j;
+                FindKey_unk(keys, &keys[0], key, found, j);
                 if (found >= 0) {
                     keys[found] = key;
                 } else {
