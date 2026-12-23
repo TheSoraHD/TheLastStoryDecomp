@@ -5091,14 +5091,22 @@ PowerPC_EABI_Support/src/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_sqrt.
 PowerPC_EABI_Support/src/MSL_C/MSL_Common/extras.c:
 	.text       start:0x8068B104 end:0x8068B39C
 
+PowerPC_EABI_Support/src/MSL_C++/ios.cpp:
+	extab       start:0x80006720 end:0x800067F4
+	extabindex  start:0x80007C60 end:0x80007C90
+	.text       start:0x8068B39C end:0x8068B730
+	.rodata     start:0x807661C0 end:0x80766208
+	.data       start:0x807BBB08 end:0x807BBB30
+	.sdata      start:0x8087EC18 end:0x8087EC20
+
 PowerPC_EABI_Support/src/MSL_C++/iostream.cpp:
-	extab       start:0x80006720 end:0x80007684
-	extabindex  start:0x80007C60 end:0x80007F9C
-	.text       start:0x8068B39C end:0x80691E50
-	.rodata     start:0x807661C0 end:0x80766538
-	.data       start:0x807BBB08 end:0x807BBDE0
+	extab       start:0x800067F4 end:0x80007684
+	extabindex  start:0x80007C90 end:0x80007F9C
+	.text       start:0x8068B730 end:0x80691E50
+	.rodata     start:0x80766208 end:0x80766538
+	.data       start:0x807BBB30 end:0x807BBDE0
 	.bss        start:0x808327C0 end:0x80832C38
-	.sdata      start:0x8087EC18 end:0x8087EC80
+	.sdata      start:0x8087EC20 end:0x8087EC80
 	.sbss       start:0x80880378 end:0x80880390
 
 PowerPC_EABI_Support/src/MSL_C++/locale.cpp:

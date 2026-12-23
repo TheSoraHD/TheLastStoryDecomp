@@ -63,9 +63,13 @@ inline Metrowerks::recursive_mutex& __locale_mutex_unk() {
     return __locale_mutex_get_unk();
 }
 
-// NONMATCHING: 99.98% - stack slots of the two inlined placement news of the locale mutex are swapped
+// inferred: one inline level more than classic() (stack slots of the two inlined placement news)
+inline Metrowerks::recursive_mutex& __locale_imp_mutex_unk() {
+    return __locale_mutex_unk();
+}
+
 __locale_imp::~__locale_imp() throw() {
-    Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_mutex_unk());
+    Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_imp_mutex_unk());
     size_t n = facets_.size();
     for (size_t i = 0; i < n; ++i) {
         locale::facet* f = facets_[i];
@@ -179,6 +183,72 @@ ctype<wchar_t>::ctype(size_t refs) : locale::facet(refs) {
 }
 
 ctype<wchar_t>::~ctype() {}
+
+// NONMATCHING: 95.5% - registers of the search
+const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, mask* vec) const {
+    for (; low < high; ++low, ++vec) {
+        *vec = __range_map_unk<mask>::find(table_, *low);
+    }
+    return high;
+}
+
+// inferred: the class of the character in a local, then the and with the mask as a mask
+const wchar_t* ctype<wchar_t>::do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const {
+    for (; low < high; ++low) {
+        mask v = __range_map_unk<mask>::find(table_, *low);
+        if ((mask)(v & m)) {
+            break;
+        }
+    }
+    return low;
+}
+
+const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const {
+    for (; low < high; ++low) {
+        mask v = __range_map_unk<mask>::find(table_, *low);
+        if (!(mask)(v & m)) {
+            break;
+        }
+    }
+    return low;
+}
+
+// NONMATCHING: 95.4% - registers of the search
+const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* low, const wchar_t* high) const {
+    for (; low < high; ++low) {
+        *low = __range_map_unk<wchar_t>::find(upper_, *low);
+    }
+    return high;
+}
+
+// NONMATCHING: 95.4% - registers of the search
+const wchar_t* ctype<wchar_t>::do_tolower(wchar_t* low, const wchar_t* high) const {
+    for (; low < high; ++low) {
+        *low = __range_map_unk<wchar_t>::find(lower_, *low);
+    }
+    return high;
+}
+
+const char* ctype<wchar_t>::do_widen(const char* low, const char* high, wchar_t* to) const {
+    for (; low < high; ++low, ++to) {
+        *to = ctype<wchar_t>::do_widen(*low);
+    }
+    return high;
+}
+
+const wchar_t* ctype<wchar_t>::do_narrow(const wchar_t* low, const wchar_t* high, char dfault, char* to) const {
+    while (low < high) {
+        *to++ = do_narrow(*low++, dfault);
+    }
+    return high;
+}
+
+char ctype<wchar_t>::do_narrow(wchar_t c, char dfault) const {
+    if (c > 0xFF) {
+        return dfault;
+    }
+    return (char)c;
+}
 
 codecvt<char, char, int>::codecvt(size_t refs) : locale::facet(refs) {}
 
@@ -318,72 +388,6 @@ int codecvt<wchar_t, char, int>::do_length(int& state, const char* from, const c
 
 int codecvt<char, char, int>::do_length(int& state, const char* from, const char* end, size_t max) const {
     return min((int)(end - from), (int)max);
-}
-
-char ctype<wchar_t>::do_narrow(wchar_t c, char dfault) const {
-    if (c > 0xFF) {
-        return dfault;
-    }
-    return (char)c;
-}
-
-// NONMATCHING: 95.5% - registers of the search
-const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, mask* vec) const {
-    for (; low < high; ++low, ++vec) {
-        *vec = __range_map_unk<mask>::find(table_, *low);
-    }
-    return high;
-}
-
-// inferred: the class of the character in a local, then the and with the mask as a mask
-const wchar_t* ctype<wchar_t>::do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
-        mask v = __range_map_unk<mask>::find(table_, *low);
-        if ((mask)(v & m)) {
-            break;
-        }
-    }
-    return low;
-}
-
-const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
-        mask v = __range_map_unk<mask>::find(table_, *low);
-        if (!(mask)(v & m)) {
-            break;
-        }
-    }
-    return low;
-}
-
-// NONMATCHING: 95.4% - registers of the search
-const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
-        *low = __range_map_unk<wchar_t>::find(upper_, *low);
-    }
-    return high;
-}
-
-// NONMATCHING: 95.4% - registers of the search
-const wchar_t* ctype<wchar_t>::do_tolower(wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
-        *low = __range_map_unk<wchar_t>::find(lower_, *low);
-    }
-    return high;
-}
-
-const char* ctype<wchar_t>::do_widen(const char* low, const char* high, wchar_t* to) const {
-    for (; low < high; ++low, ++to) {
-        *to = ctype<wchar_t>::do_widen(*low);
-    }
-    return high;
-}
-
-const wchar_t* ctype<wchar_t>::do_narrow(const wchar_t* low, const wchar_t* high, char dfault, char* to) const {
-    while (low < high) {
-        *to++ = do_narrow(*low++, dfault);
-    }
-    return high;
 }
 
 // inferred: the facet ids (0x808803C0-0x808803CC, .sbss); their (empty) initialization sets the guards
