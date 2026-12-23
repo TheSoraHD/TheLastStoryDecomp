@@ -50,22 +50,6 @@ static const AttackLevel_unk sAttackLevel[6] = {
     {0.0f, 1.0f}, {0.0f, 1.1f}, {0.0f, 1.2f}, {0.0f, 1.3f}, {0.0f, 1.4f}, {0.0f, 1.5f},
 };
 
-// inferred: automatic attack setting of the player (name invented)
-static inline bool IsAutoAttack_unk(CharaTask* chara) {
-    bool on = false;
-    if (chara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
-        on = true;
-    }
-    if (chara->m50 == 0xAAE76 || chara->m50 == 0xAAE77) {
-        on = false;
-    }
-    bool result = false;
-    if (on && chara->m64C == 0) {
-        result = true;
-    }
-    return result;
-}
-
 // inferred: manual attack setting (name invented)
 static inline bool IsManualAttack_unk() {
     return SetConfig::sInstance->mControl.mAttackType == 0;
@@ -87,6 +71,14 @@ static inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
     m.SetRotationY_unk(rot.y);
     PSMTXMultVec(m.m, &v, &v);
     return v;
+}
+
+// inferred: front direction for a rotation around y, set in place (name invented)
+static inline void SetFrontV_unk(atn::Vector3& v, const atn::Vector3& rot) {
+    v.Set_unk(0.0f, 0.0f, 1.0f);
+    atn::Matrix3x4 m;
+    m.SetRotationY_unk(rot.y);
+    PSMTXMultVec(m.m, &v, &v);
 }
 
 // inferred: range test (name invented)
@@ -260,7 +252,8 @@ enum {
     kAttackKind20_unk = 20,
 };
 
-// NONMATCHING: 99.7% - stack slot of the front vector of the mFlag31 branch.
+// NONMATCHING: 99.9% - only the register of the constant of m94 / 100 (r3; ours r0, as in ControlAttackNext):
+// the optimizer keeps the loaded m94 in a variable; it does not when parts of the function are removed
 ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : ControlAttackBase(chara, dir) {
     chara->m560 = 4;
     Motion_unk* motion = &mChara->mMotion;
@@ -269,30 +262,41 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     motion->mTracks[0].m0C = vf60();
     Chara_unk* self = mChara;
     int id = self->m484[19];
+    atn::Vector3 rot;
+    atn::Vector3 front;
     if (self->mFlag31) {
         id = self->m484[24];
-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
+        atn::Vector3 v(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 m;
         m.SetRotationY_unk(self->mRot.y);
-        PSMTXMultVec(m.m, &front, &front);
-        mDir = front;
+        PSMTXMultVec(m.m, &v, &v);
+        mDir = v;
     } else {
-        atn::Vector3 rot = self->mRot;
-        atn::Vector3 front = GetFront_unk(self->mRot);
+        rot = self->mRot;
+        SetFrontV_unk(front, self->mRot);
         float dot = PSVECDotProduct(&dir, &front);
         float front35 = cos(atn::DegToRad_unk(35.0f));
         float back70 = cos(atn::DegToRad_unk(70.0f));
         if (motion->fn_80097D40(0x158) != 0) {
             if (dot > front35) {
                 int kind = rand() % 2 == 0 ? kAttackKind19_unk : kAttackKind20_unk;
-                if (IsAutoAttack_unk(mChara)) {
+                Chara_unk* player = mChara;
+                bool on = false;
+                if (player->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
+                    on = true;
+                }
+                if (player->m50 == 0xAAE76 || player->m50 == 0xAAE77) {
+                    on = false;
+                }
+                if (UseAuto_unk(on, player)) {
                     id = 0x162;
                 } else {
-                    id = mChara->m484[kind];
+                    id = player->m484[kind];
                 }
             } else if (dot < -back70) {
                 atn::Vector3 r = dir.ToRotation_unk();
-                float angle = atn::WrapAngle_unk(r.y - rot.y);
+                float y = r.y;
+                float angle = atn::WrapAngle_unk(y - rot.y);
                 if (angle > 0.0f) {
                     id = 0x15A;
                 } else {
@@ -300,7 +304,8 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
                 }
             } else {
                 atn::Vector3 r = dir.ToRotation_unk();
-                float angle = atn::WrapAngle_unk(r.y - rot.y);
+                float y = r.y;
+                float angle = atn::WrapAngle_unk(y - rot.y);
                 if (angle > 0.0f) {
                     id = 0x158;
                 } else {
