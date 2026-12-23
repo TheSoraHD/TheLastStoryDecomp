@@ -1550,8 +1550,29 @@ inline bool IsTarget2_unk(CharaTask* c) {
     return r;
 }
 
-// NONMATCHING: register allocation and stack layout of the bullet loop (the original keeps the vectors and the
-// target array in r19/r25-r27 and uses a 0x220 frame; 10 variants)
+// inferred: the bullets of the burst (as in game/EnemyQuarkSecond.cpp). The matrix is returned by reference and the front vector
+// and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
+static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
+    PSMTXRotRad(m.m, 'y', rad);
+    return m;
+}
+static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
+    dir = FrontR_unk(rot);
+    PSMTXMultVec(m.m, &dir, &dir);
+}
+static inline void FireBurst_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* data, const atn::Vector3& dir,
+                                 const HomingParam_unk& param) {
+    atn::Vector3 pos = self->fn_801781B0();
+    mgr->fn_800F8574(self, fn_80219E6C(data->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
+}
+static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
+    if (n < least) {
+        n = least;
+    }
+    return n;
+}
+
+// NONMATCHING: 99.8% - only r3/r7 of the flags word and of `free` in IsTarget2_unk (~35 forms)
 void Em201ZanGurgFinal::fn_802692B4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1567,29 +1588,25 @@ void Em201ZanGurgFinal::fn_802692B4() {
                 targets.PushBack_unk(p);
             }
         }
-        unsigned int n = targets.mSize;
-        if (n < 7) {
-            n = 7;
-        }
+        unsigned int n = AtLeast_unk(targets.size(), 7);
         int id = lbl_8087F048->fn_800F8548();
         for (int i = 0; i < (int)n; i++) {
-            Mtx m;
+            HomingParam_unk param;
+            atn::Matrix3x4 m;
             atn::Vector3 dir;
-            PSMTXRotRad(m, 'y', (float)i * (6.2831855f / (float)(int)n));
-            atn::Vector3 front;
-            front = FrontR_unk(mRot);
-            dir = front;
-            PSMTXMultVec(m, &dir, &dir);
+            SetBurstDir_unk(dir, BurstRotation_unk(m, (float)i * (6.2831855f / (float)(int)n)), mRot);
             dir.y += 0.4f;
-            if (targets.mSize != 0) {
-                ZanHoming_unk param;
-                param.mTarget = targets[i % targets.mSize];
+            if (!targets.empty()) {
+                param.mAccel = 0.0f;
+                param.m08 = -1.0f;
+                param.mMaxSpeed = 10.0f;
+                param.mTime = 300.0f;
+                param.mNode = 0;
+                param.mTarget = targets[i % targets.size()];
                 param.mTurn = 1.2566371f;
                 param.mDelay = 0.0f;
                 param.mCount = id;
-                BattleTask* mgr = lbl_8087F048;
-                atn::Vector3 pos = fn_801781B0();
-                mgr->fn_800F8574(this, fn_80219E6C(data->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
+                FireBurst_unk(lbl_8087F048, this, data, dir, param);
             }
         }
     }

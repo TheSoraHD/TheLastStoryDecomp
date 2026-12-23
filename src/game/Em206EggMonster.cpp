@@ -182,10 +182,26 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
     m14A8 |= 0x80000000;
 }
 
-// NONMATCHING: 99% - stack slots of the node positions
-// inferred: the node position through the matrix accessor (name invented)
-inline atn::Vector3 NodeTrans_unk(MtxPtr m) {
-    return GetNodePos_unk(m);
+// inferred: shapes set from the nodes of the model (names invented)
+static inline void SetSphere_unk(atn::ColliSphere& s, const atn::Vector3& center, float radius) {
+    s.mSphere.mCenter = center;
+    s.mSphere.mRadius = radius;
+}
+static inline void SetCapsule_unk(atn::ColliCapsule& s, const atn::Vector3& a, const atn::Vector3& b, float radius) {
+    s.m3C = a;
+    s.m48 = b;
+    s.m54 = radius;
+}
+// inferred: neck, tail and eye of the monster (the same block in vf0C and vf10; name invented)
+static inline void UpdateColli_unk(Em206EggMonster* e) {
+    atn::Vector3 neck = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("neck"));
+    SetSphere_unk(e->m1600, neck, 20.0f);
+    atn::Vector3 a = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("tail1"));
+    atn::Vector3 b = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("tail3"));
+    SetCapsule_unk(e->m164C, a, b, 15.0f);
+    atn::Vector3 eye = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("ef_eye"));
+    atn::VecAssign_unk(e->m148C, eye);
+    e->m1498 = 0.01f;
 }
 
 int Em206EggMonster::vf0C() {
@@ -203,15 +219,7 @@ int Em206EggMonster::vf0C() {
         m164C.mFlags |= 3;
         m164C.m0C = this;
         m164C.mFlags &= ~0x80000000;
-        m1600.mSphere.mCenter = NodeTrans_unk(mMotion.GetNodeMtx_unk("neck"));
-        m1600.mSphere.mRadius = 20.0f;
-        atn::Vector3 a = NodeTrans_unk(mMotion.GetNodeMtx_unk("tail1"));
-        atn::Vector3 b = NodeTrans_unk(mMotion.GetNodeMtx_unk("tail3"));
-        m164C.m3C = a;
-        m164C.m48 = b;
-        m164C.m54 = 15.0f;
-        m148C = NodeTrans_unk(mMotion.GetNodeMtx_unk("ef_eye"));
-        m1498 = 0.01f;
+        UpdateColli_unk(this);
         mRoute.mA0 = 1;
         m56C = 0.03f;
         return 1;
@@ -232,20 +240,85 @@ static const EggWave_unk sWaves_unk[3] = {
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// inferred: scale matrix and matrix product by value (names invented, as in gmk/Leaf.cpp)
-static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    PSMTXScale(r.m, s.x, s.y, s.z);
-    return r;
+// inferred: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
+// each step in order of appearance, so every step is an inline of its own (docs/causas4-20261222-qH.md)
+static inline void RotY_unk(atn::Matrix3x4& m, float rad) {
+    atn::Matrix3x4::RotateAxis_unk(m, 'y', rad);
 }
-static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
+static inline void ScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    Mtx r;
+    Mtx t;
+    PSMTXScale(r, s.x, s.y, s.z);
+    PSMTXConcat(m.m, r, t);
+    __MtxCopy(m.m, t);
+}
+static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    ScaleMul_unk(m, s);
+}
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+static inline void RotateAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+// inferred: Matrix3x4::RotateZYX_unk with the three axes in an inline of their own
+static inline void RotateZYX2_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    MtxPtr dst = d.m;
+    p->SetIdentity();
+    RotateAxes_unk(*p, rot);
+    PSMTXConcat(dst, p->m, t.m);
+    d = t;
 }
 
-// NONMATCHING: 98.1% - stack slots of the throw vectors (target, hand, rotation) and of the node
-// positions (as in vf0C); registers of the wave loop
+// inferred: first player of the list (name invented)
+static inline CharaTask* HeadPlayer_unk() {
+    return (CharaTask*)lbl_8087F8A0->mHead;
+}
+
+// inferred: state 3, throws the egg to the point `target` (names invented)
+static inline void Throw_unk(Em206EggMonster* e, atn::Vector3 target, CharaTask* chara) {
+    lbl_8087F3C0->fn_80239DAC(e, 0x65, 1);
+    e->m14D4 = 0;
+    e->m14D8 = 150;
+    atn::Vector3 hand = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("righthand"));
+    e->m1524 = chara;
+    atn::Vector3 dir = target - hand;
+    e->m14DC = dir;
+    e->m14DC *= 0.15f;
+    e->m14F4.SetIdentity();
+    atn::Vector3 rot = e->m14DC.ToRotationZ_unk();
+    RotateZYX2_unk(e->m14F4, rot);
+    ScaleBy_unk(e->m14F4, sEffectScale_unk);
+    e->m14F4.fn_801479E4(hand);
+    fn_80232B7C(e, 0x65);
+    atn::EffectManager* mgr = lbl_8087F3C0;
+    mgr->fn_8023A680(&e->m156C, -1, 5, &e->m14F4, 0, 0, 0, 0, -1, 1, 1.0f);
+}
+static inline void StartThrow_unk(Em206EggMonster* e) {
+    e->m14D0 = 1;
+    Throw_unk(e, e->m14C4, e->m1528);
+}
+
+// inferred: state 11, length of the direction to the target (the original normalizes it before, so it is always 1;
+// name invented)
+static inline float TargetDist_unk(Em206EggMonster* e) {
+    atn::Vector3 d;
+    d = e->m1584->mPos - e->mPos;
+    PSVECNormalize(&d, &d);
+    return PSVECMag(&d);
+}
+
 void Em206EggMonster::vf10() {
     m500 = 0.03f;
     if (m15F0 == 0) {
@@ -290,25 +363,7 @@ void Em206EggMonster::vf10() {
             } else if ((frame = mMotion.mTracks[0].m08, 90.0f <= frame) && frame <= 95.0f) {
                 m14C4 = m1528->mColli.m3C;
             } else if (mMotion.mTracks[0].m08 >= 102.1f && mMotion.mTracks[0].m08 <= 103.0f) {
-                m14D0 = 1;
-                atn::Vector3 target = m14C4;
-                CharaTask* t = m1528;
-                lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
-                m14D4 = 0;
-                m14D8 = 150;
-                atn::Vector3 hand = GetNodePos_unk(mMotion.GetNodeMtx_unk("righthand"));
-                m14DC = target - hand;
-                m14DC *= 0.15f;
-                m1524 = t;
-                m14F4.SetIdentity();
-                atn::Vector3 rot = m14DC.ToRotation_unk();
-                m14F4.RotateZYX_unk(rot);
-                atn::Matrix3x4* mtx = &m14F4;
-                *mtx = MtxMul_unk(*mtx, ScaleMtx_unk(sEffectScale_unk));
-                m14F4.fn_801479E4(hand);
-                fn_80232B7C(this, 0x65);
-                atn::EffectManager* mgr = lbl_8087F3C0;
-                mgr->fn_8023A680(&m156C, -1, 5, mtx, 0, 0, 0, 0, -1, 1, 1.0f);
+                StartThrow_unk(this);
             }
             break;
         }
@@ -379,10 +434,7 @@ void Em206EggMonster::vf10() {
             turn = 1;
             break;
         case 11: {
-            atn::Vector3 d;
-            d = m1584->mPos - mPos;
-            PSVECNormalize(&d, &d);
-            if (PSVECMag(&d) < 70.0f || (CharaTask*)lbl_8087F8A0->mHead == m1584) {
+            if (TargetDist_unk(this) < 70.0f || m1584 == HeadPlayer_unk()) {
                 m58C = 0;
                 if (m55C == 6 && m560 == 4) {
                     fn_8016E970(3);
@@ -429,15 +481,7 @@ void Em206EggMonster::vf10() {
     fn_8014C540();
     fn_80145334();
     fn_802C1FEC();
-    m1600.mSphere.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
-    m1600.mSphere.mRadius = 20.0f;
-    atn::Vector3 a = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail1"));
-    atn::Vector3 b = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail3"));
-    m164C.m3C = a;
-    m164C.m48 = b;
-    m164C.m54 = 15.0f;
-    m148C = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_eye"));
-    m1498 = 0.01f;
+    UpdateColli_unk(this);
     fn_802C6DF4();
     if (fn_802C69BC() != 0 && m1594 != 2) {
         m16BC = 0;
@@ -1316,7 +1360,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
 
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
-// NONMATCHING: 98.35% - stack slots of the local vectors and matrices
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground
 // logica revisada 2026-12-23
@@ -1328,7 +1371,8 @@ void Em206EggMonster::fn_802C6DF4() {
         atn::Vector3 pos = m14F4.GetTrans_unk();
         if (m1524 != 0) {
             pos = m1524->mPos;
-            pos += FrontDir_unk(m1524->mRot);
+            atn::Vector3 front = FrontDir_unk(m1524->mRot);
+            pos += front;
         }
         HitInfo_unk* data;
         if (m1700 != 0) {
@@ -1350,25 +1394,20 @@ void Em206EggMonster::fn_802C6DF4() {
     }
     if (m14D4 != 0) {
         if (m1524 != 0) {
-            atn::Matrix3x4* mtx = &m14F4;
             m14F4.SetIdentity();
-            atn::Matrix3x4::RotateAxis_unk(m14F4, 'y', 3.1415927f);
-            *mtx = MtxMul_unk(*mtx, ScaleMtx_unk(sEffectScale_unk));
-            atn::Vector3 off(3.0f, 0.0f, 0.0f);
-            m14F4.fn_801479E4(off);
-            atn::Matrix3x4 node(m1524->mMotion.GetNodeMtx_unk("spine"));
+            RotY_unk(m14F4, 3.1415927f);
+            ScaleBy_unk(m14F4, sEffectScale_unk);
+            m14F4.fn_801479E4(atn::Vector3(3.0f, 0.0f, 0.0f));
+            atn::Matrix3x4 node(m1524->GetModel_unk()->GetNodeMtx_unk("spine"));
             PSMTXConcat(node.m, m14F4.m, m14F4.m);
         } else {
             atn::Vector3 rot = m14DC.ToRotation_unk();
             m14F4.SetIdentity();
-            rot.z = 0.0f;
-            atn::Matrix3x4* mtx = &m14F4;
-            *mtx = MtxMul_unk(*mtx, ScaleMtx_unk(sEffectScale_unk));
-            atn::Vector3 off(3.0f, 0.0f, 0.0f);
-            m14F4.fn_801479E4(off);
+            ScaleBy_unk(m14F4, sEffectScale_unk);
+            m14F4.fn_801479E4(atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 r;
             r.SetIdentity();
-            r.RotateZYX_unk(rot);
+            RotateZYX2_unk(r, rot);
             r.fn_801479E4(m14E8);
             PSMTXConcat(r.m, m14F4.m, m14F4.m);
         }
@@ -1399,8 +1438,7 @@ void Em206EggMonster::fn_802C6DF4() {
                 } else {
                     data = fn_80219E6C(0x579);
                 }
-                atn::Vector3 pos = m14F4.GetTrans_unk();
-                lbl_8087F048->fn_800FDB20(this, m1524, 0, data, 10000, &pos, &m14DC, 30, 0.0f);
+                lbl_8087F048->fn_800FDB20(this, m1524, 0, data, 10000, &m14F4.GetTrans_unk(), &m14DC, 30, 0.0f);
                 if ((m1524->mStatus.m0C & 0x20) != 0x20) {
                     m1524->fn_8015E4B0(dir, 0x33);
                 }
@@ -1409,10 +1447,8 @@ void Em206EggMonster::fn_802C6DF4() {
             m14D4 = 1;
             m14D8 = 10;
             m1524 = 0;
-            atn::Vector3 back(-m14DC.x, -m14DC.y, -m14DC.z);
             m14E8 = result.m10;
-            atn::Vector3 rot = back.ToRotation_unk();
-            rot.z = 0.0f;
+            atn::Vector3 rot = Neg_unk(m14DC).ToRotation_unk();
             lbl_8087F048->fn_80101434(&result.m10, &rot, 1, 2);
         }
     } else {
