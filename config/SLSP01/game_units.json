@@ -601,7 +601,7 @@
    "CharaC58_unk",
    "CharaD74_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaFaceControl.cpp",
