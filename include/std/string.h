@@ -271,11 +271,10 @@ public:
     // those files (a definition here would renumber the @N of every file that includes this header)
     basic_string& operator=(T);
     // inferred: inlined in operator==(const basic_string&, const T*) (0x8000EB8C, char)
-    // inferred: matches the weak copy 0x8000EB8C: n2 copied to a local that stays in a register
-    // (n2 itself is passed by address to __min), the first __min takes the size first, and the
-    // tail returns directly
-    int compare(size_type pos1, size_type n1, const T* s, size_type n2) const {
-        size_type len = n2;
+    // inferred: matches the weak copy 0x8000EB8C: n2 is const and passed by address to __min (a
+    // constant n2 stays folded and a strlen result stays in its register: game/CharaTask 0x8013CB68),
+    // the first __min takes the size first, and the tail returns directly
+    int compare(size_type pos1, size_type n1, const T* s, const size_type n2) const {
         const T* p;
         size_type sz;
         if (!is_long()) {
@@ -291,9 +290,9 @@ public:
         size_type rlen = __min(sz - pos1, n1);
         int r = memcmp(p + pos1, s, __min(rlen, n2) * sizeof(T));
         if (r == 0) {
-            if (rlen < len) {
+            if (rlen < n2) {
                 return -1;
-            } else if (rlen == len) {
+            } else if (rlen == n2) {
                 return 0;
             } else {
                 return 1;
@@ -301,7 +300,7 @@ public:
         }
         return r;
     }
-    int compare(const T* s) const { return compare(0, size(), s, strlen(s)); }
+    int compare(const T* s) const { return compare(0, size(), s, Traits::length(s)); }
     // inferred: inlined in operator== (atn/MaterialParser_unk 0x8007DAA4)
     int compare(const basic_string& str) const {
         const T* p;
@@ -313,7 +312,8 @@ public:
             p = str.mLong.mData;
             n = str.mLong.mSize;
         }
-        return compare(0, size(), p, n);
+        const size_type len = n;
+        return compare(0, size(), p, len);
     }
 
     // inferred: inlined in boost::char_separator (0x800EC7F0)
