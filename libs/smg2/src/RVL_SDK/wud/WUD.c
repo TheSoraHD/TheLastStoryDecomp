@@ -2840,8 +2840,8 @@ static void write_patch_cb(tBTM_VSC_CMPL* p1) {
 
 static void WUDiWritePatch(void) {
     u8 buf[WUD_PATCH_BUFFER_SIZE];
-    u8 length;
     int i;
+    u8 length;
 
     length = MIN(size - offset, WUD_PATCH_BUFFER_SIZE - sizeof(u32));
 
