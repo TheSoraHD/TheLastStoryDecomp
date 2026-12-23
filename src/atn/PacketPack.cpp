@@ -360,9 +360,6 @@ extern "C" int fn_804D0140(int arg) {
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
-inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
-    m324 = p;
-}
 
 // inferred: sets a row of the color matrix member by member
 inline void SetRow_unk(RsVector4_unk& row, float x, float y, float z, float w) {

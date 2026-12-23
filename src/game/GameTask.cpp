@@ -64,6 +64,7 @@
 #include "game/SkillEffectManager.h"
 #include "game/LogMessageTask.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/RenderReset_unk.h"
 #include "atn/Keyboard.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -479,9 +480,6 @@ GameMessage::~GameMessage() {}
 
 extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
 
-// NONMATCHING: 98.6% - float registers and store order of the inlined ResetPostFx_unk (the depth of field
-// block; MapTask::fn_8049ED90 has the same differences). The weak RenderConfig::SetColorMatrix after this
-// function (0x80366D40) comes out behind it because fn_803729B4 calls it out of line
 // inferred: the field is deleted: releases the managers and restores the render settings (the bloom is
 // switched on before the reset, as in the original: two stores to 0x54)
 GameTask::~GameTask() {
@@ -4269,9 +4267,6 @@ inline GameMessageWindow* GameUI::GetMessageWindow_unk() {
 }
 inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
     return m2640;
-}
-inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
-    m324 = p;
 }
 inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
     return &m374;

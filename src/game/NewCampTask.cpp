@@ -299,6 +299,8 @@ void NewCampTask::vf14() {
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 #include "atn/PostFxManager.h"
+#include "atn/RenderReset_unk.h"
+
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
 extern "C" PlayerManager* lbl_8087F8A0;
