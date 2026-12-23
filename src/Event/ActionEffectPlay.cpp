@@ -837,7 +837,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
         break;
     }
     case 2: {
-        bool stop = arg->GetParam_unk(10)->m04.i == 0 && arg->m38 != 0;
+        int noKeep = IntL_unk(arg->GetParam_unk(10));
+        const int& handle = arg->m38;
+        bool stop = noKeep == 0 && handle != 0;
         if (stop) {
             atn::SoundRef sound;
             sound = (atn::SoundObject*)arg->m38;
@@ -960,8 +962,7 @@ inline bool HasSound_unk(const char* name) {
 
 // inferred: plays the voice of an actor: with lip sync on its character (or on the balloon head when
 // the event shows dialog heads, flag 0x00800000), or without when it has none
-// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23) - arg in r27 (r28 in the original) and registers; the name is read through
-// CommonData::GetName_unk (the long-string test is then made again by c_str())
+// inferred: the name is read through CommonData::GetName_unk (the long-string test is then made again by c_str())
 int ActionVoicePlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -981,8 +982,8 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
         float volume = arg->GetParam_unk(7)->m04.f;
         float range = arg->GetParam_unk(8)->m04.f;
         float pitch = arg->GetParam_unk(9)->m04.f;
-        int noKeep = arg->GetParam_unk(10)->m04.i;
-        int lipSync = arg->GetParam_unk(11)->m04.i;
+        int noKeep = IntL_unk(arg->GetParam_unk(10));
+        const int& lipSync = Int_unk(arg->GetParam_unk(11));
         if (lbl_8087F498->fn_803EB2A4(entry->GetName_unk().c_str()) == 0) {
             lbl_8087F540->fn_80489A2C();
         }
@@ -1019,7 +1020,9 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
         break;
     }
     case 2: {
-        bool stop = arg->GetParam_unk(10)->m04.i == 0 && arg->m38 != 0;
+        int noKeep = IntL_unk(arg->GetParam_unk(10));
+        const int& handle = arg->m38;
+        bool stop = noKeep == 0 && handle != 0;
         if (stop) {
             atn::SoundRef sound;
             sound = (atn::SoundObject*)arg->m38;

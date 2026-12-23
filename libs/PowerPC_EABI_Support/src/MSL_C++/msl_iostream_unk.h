@@ -1567,6 +1567,39 @@ protected:
         }
         return 0;
     }
+    // inferred: the same for the path without the saved character (the order of its locals and the level more come
+    // from the registers and the stack of the second loop of pbackfail, 0x8068ECF4)
+    int __unget_plain_unk(C ch) {
+        C c = ch;
+        char* p;
+        char buf[12];
+        const C* from_next;
+        char* to_next;
+        std::size_t i;
+        std::size_t n;
+        switch (a_codecvt_->out(state_, &c, &c + 1, from_next, buf, buf + 12, to_next)) {
+        case std::codecvt_base::partial:
+        case std::codecvt_base::error:
+            return -1;
+        case std::codecvt_base::noconv:
+            n = sizeof(C);
+            memcpy(buf, &c, n);
+            break;
+        case std::codecvt_base::ok:
+            n = to_next - buf;
+            break;
+        }
+        p = buf;
+        for (i = 0; i < n; ++p, ++i) {
+            if (ungetc(*p, file_) == -1) {
+                return -1;
+            }
+        }
+        return 0;
+    }
+    int __unget_char_unk(C ch) {
+        return __unget_plain_unk(ch);
+    }
     int_type __get_char_unk(bool consume);
     // inferred: caches the codecvt facet of loc and its properties (constructor and imbue); not inline (its literal is in @stringBase0)
     void __set_cvt_unk(const std::locale& loc);
@@ -2078,7 +2111,6 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::uflow() {
     return c;
 }
 
-// NONMATCHING: 99.65% - registers of the second unget loop (the one of the unbuffered path)
 template <class C, class T>
 typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_type c) {
     if (buffered_) {
@@ -2104,7 +2136,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_
         if (T::eq_int_type(c, T::eof())) {
             return c;
         }
-        if (__unget_unk(T::to_char_type(c)) < 0) {
+        if (__unget_char_unk(T::to_char_type(c)) < 0) {
             return T::eof();
         }
     }
