@@ -1128,49 +1128,65 @@ static inline float DistSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
-// inferred: index wrapped into [0, n) (name invented)
-inline int WrapIndex_unk(int i, int n) {
+// inferred: pieces of fn_80281F88 (registers and order of the original; names invented)
+static inline int RayBy_unk(atn::ColliResult_unk& result, const atn::Vector3& from, atn::Vector3& to, const atn::Vector3& d) {
+    to = d;
+    to += from;
+    return lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0);
+}
+static inline void SetWall_unk(atn::Vector3& wall, const atn::ColliResult_unk& result) {
+    wall = result.m10;
+}
+static inline void Wrap_unk(int& i, int n) {
     if (i < 0) {
         i = n - 1;
     }
     if (i >= n) {
         i = 0;
     }
-    return i;
+}
+// inferred: middle point of the party
+static inline atn::Vector3 PartyCenter_unk() {
+    atn::Vector3 center;
+    atn::VecAssign_unk(center, lbl_807C7030);
+    int count = 1;
+    center = lbl_8087F8A0->mHead->mPos;
+    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+        if ((c->mStatus.m0C & 0x20) != 0x20) {
+            count++;
+            center += c->mPos;
+        }
+    }
+    float inv = 1.0f / count;
+    center *= inv;
+    return center;
 }
 
 // inferred: starts state 8: finds the wall at the left or the right (whichever is nearer), the outer
 // point nearest to it and the two needle points around it (m14F4), and runs to the outer point
-// NONMATCHING: 97.51% - r29/r30 of this and the temporaries, stack slots of the distance temporaries (the
-// original keeps them at the bottom of the frame); 4 variants (local order, FrontDir_unk, named vectors)
 void Em202Spider::fn_80281F88() {
     int outer = 0;
     atn::ColliResult_unk left;
     atn::ColliResult_unk right;
     atn::Vector3 to;
     atn::Vector3 wall;
-    to = atn::Vector3(1000.0f * -FrontDir_unk(this).x, 0.0f, 0.0f);
-    to += mPos;
-    int hitLeft = lbl_8087EE98->fn_8004ED34(&left, &mPos, &to, 0x80000000, 0, 0);
+    int hitLeft = RayBy_unk(left, mPos, to, atn::Vector3(1000.0f * -FrontDir_unk(this).x, 0.0f, 0.0f));
     if (hitLeft != 0 && (left.m38->mFlags & 4) != 4) {
         hitLeft = 0;
     }
-    to = atn::Vector3(0.0f, 0.0f, 1000.0f * -FrontDir_unk(this).z);
-    to += mPos;
-    int hitRight = lbl_8087EE98->fn_8004ED34(&right, &mPos, &to, 0x80000000, 0, 0);
+    int hitRight = RayBy_unk(right, mPos, to, atn::Vector3(0.0f, 0.0f, 1000.0f * -FrontDir_unk(this).z));
     if (hitRight != 0 && (right.m38->mFlags & 4) != 4) {
         hitRight = 0;
     }
     if (hitLeft != 0 && hitRight != 0) {
-        wall = left.m10;
-        float dist = DistSq_unk(mPos - left.m10);
-        if (DistSq_unk(mPos - right.m10) < dist) {
-            wall = right.m10;
+        SetWall_unk(wall, left);
+        if ((mPos - right.m10).LengthSq_unk() < (mPos - left.m10).LengthSq_unk()) {
+            SetWall_unk(wall, right);
         }
     } else if (hitLeft != 0) {
-        wall = left.m10;
+        SetWall_unk(wall, left);
     } else if (hitRight != 0) {
-        wall = right.m10;
+        SetWall_unk(wall, right);
     } else {
         return;
     }
@@ -1182,22 +1198,14 @@ void Em202Spider::fn_80281F88() {
             outer = i;
         }
     }
-    atn::Vector3 center = lbl_807C7030;
-    int count = 1;
-    center = lbl_8087F8A0->mHead->mPos;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
-        if ((c->mStatus.m0C & 0x20) != 0x20) {
-            count++;
-            center += c->mPos;
-        }
-    }
-    float inv = 1.0f / count;
-    center *= inv;
-    int n = m14C0.size();
+    atn::Vector3 center = PartyCenter_unk();
     int needle;
+    int n = m14C0.size();
     if (outer % 2 == 1) {
-        int a = WrapIndex_unk(outer / 2 - 1, n);
-        int b = WrapIndex_unk(outer / 2 + 1, n);
+        int a = outer / 2 - 1;
+        Wrap_unk(a, n);
+        int b = outer / 2 + 1;
+        Wrap_unk(b, n);
         float da = DistSq_unk(center - m14C0[a]->mPos);
         if (da > DistSq_unk(center - m14C0[b]->mPos)) {
             needle = a;
@@ -1208,8 +1216,10 @@ void Em202Spider::fn_80281F88() {
         needle = outer / 2;
     }
     m14F4[0] = m14C0[needle]->mId;
-    int a = WrapIndex_unk(needle - 1, n);
-    int b = WrapIndex_unk(needle + 1, n);
+    int a = needle - 1;
+    Wrap_unk(a, n);
+    int b = needle + 1;
+    Wrap_unk(b, n);
     float da = DistSq_unk(center - m14C0[a]->mPos);
     if (da > DistSq_unk(center - m14C0[b]->mPos)) {
         m14F4[1] = m14C0[a]->mId;
