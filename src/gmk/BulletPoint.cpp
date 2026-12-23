@@ -28,46 +28,45 @@ static inline float Gravity_unk() {
 // inferred: scale of the shot (an inline function: its constant goes before 1.0f in the pool)
 inline float ShotScale_unk() { return 0.1f; }
 // inferred: names invented (same checks as gmk/FlamingArrow)
-static inline bool CanTarget_unk(CharaTask* chara) {
-    bool ok = false;
-    bool disabled = false;
-    if (chara->IsFlag_unk(4) || chara->IsFlag_unk(1)) {
-        disabled = true;
-    }
-    if (!disabled && (chara->mStatus.m0C & 0x20) != 0x20) {
-        bool held = false;
-        if (chara->m55C == 6 && chara->m560 == 28) {
-            held = true;
-        }
-        if (!held) {
-            ok = true;
-        }
-    }
-    return ok;
+// inferred: flags of a word read by reference (name invented)
+static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
+    return (word & bits) == bits;
+}
+template <class T> static inline int IsDown_unk(T* chara) {
+    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
+}
+static inline int IsHeld_unk(CharaTask* chara) {
+    return chara->m55C == 6 && chara->m560 == 28;
+}
+template <class T> static inline bool CanTarget_unk(T* chara) {
+    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 // inferred: list of characters (16 entries; names invented)
-struct BulletTargets_unk {
-    BulletTargets_unk() { mCount = 0; }
+struct BulletTargets_unk : public atn::FixedArrayBase_unk {
+    BulletTargets_unk() { }
+    void push_back(CharaTask* const& c) {
+        new (&mData[mSize]) CharaTask*(c);
+        mSize++;
+    }
     template <class T>
     void Collect_unk(CharaManager<T>* manager) {
         for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
             if (CanTarget_unk(chara)) {
-                CharaTask** slot = &mData[mCount];
-                if (slot != 0) {
-                    *slot = chara;
-                }
-                if (++mCount >= 16) {
+                push_back(chara);
+                if (size() >= 16) {
                     return;
                 }
             }
         }
     }
-    bool IsEmpty_unk() { return mCount == 0; }
-    unsigned int Size_unk() { return mCount; }
     CharaTask** At_unk(unsigned int i) { return &mData[i]; }
-    unsigned int mCount;
     CharaTask* mData[16];
 };
+
+// inferred: current scene (name invented)
+static inline GameScene* SceneOf_unk() {
+    return lbl_8087F430->m10D8;
+}
 
 namespace gmk {
 
@@ -91,13 +90,7 @@ int BulletPoint::vf0C() {
 void BulletPoint::Start() {}
 
 // inferred: fires a bullet every desc->m28 frames at a place or at a random character
-// NONMATCHING: 98.5% - (1) the original reloads the target count from the stack for the empty test
-// and again into r26 (here one load in r26); (2) the 0.1f/1.0f constants of the shot are in the
-// other order in .sdata2; (3) registers of the inlined Collect_unk (as in gmk/FlamingArrow).
-// Tried: IsEmpty/Size/At helpers and free functions, count before/after the test, a bool
-// temporary, the shot set up in a constructor/inline helper/with a scale local (before or after
-// the other fields), CanTarget_unk with int/bool locals and an IsDisabled_unk helper. The table and
-// id locals before FindPlace_unk fix most of the place loop registers.
+// Pending to link the unit: the original has 0.1f before 1.0f in .sdata2 (here the other way round)
 void BulletPoint::vf10() {
     if (vf60() == 0) {
         return;
@@ -111,9 +104,7 @@ void BulletPoint::vf10() {
         return;
     }
     HitInfo_unk* skill = fn_80219E6C(mDesc->m20);
-    GameScene* table = lbl_8087F430->m10D8;
-    int id = mDesc->m24;
-    gs::WarpPoint* place = table->FindPlace_unk(id);
+    gs::WarpPoint* place = SceneOf_unk()->FindPlace_unk(mDesc->m24);
     atn::Vector3 target;
     if (place != 0) {
         target = place->mPos;
@@ -124,11 +115,10 @@ void BulletPoint::vf10() {
         } else {
             list.Collect_unk(lbl_8087F8A0);
         }
-        if (list.IsEmpty_unk()) {
+        if (list.empty()) {
             return;
         }
-        unsigned int count = list.Size_unk();
-        target = (*list.At_unk(rand() % count))->mPos;
+        target = (*list.At_unk(rand() % list.size()))->mPos;
     }
     atn::Vector3 offset(0.0f, 0.0f, mDesc->m40 * (rand() % 1001 / 1000.0f));
     atn::Matrix3x4 rot;
