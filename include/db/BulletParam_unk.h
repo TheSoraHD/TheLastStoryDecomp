@@ -12,16 +12,16 @@ struct BulletParam_unk {
     void fn_80219F84(atn::Csv*, int, char*, wchar_t*, int*, int*);
     void fn_8021A5F8(atn::CsvU*, int, char*, wchar_t*, int*, int*);
     int fn_8021A684();
-    bool fn_8021A77C();
-    bool fn_8021A7A0();
-    bool fn_8021A888();
-    bool fn_8021A8D0();
-    bool fn_8021A918();
-    bool fn_8021A960();
-    bool fn_8021A984();
-    bool fn_8021A9A8();
-    bool fn_8021A9CC();
-    bool fn_8021AA48();
+    int fn_8021A77C();
+    int fn_8021A7A0();
+    int fn_8021A888();
+    int fn_8021A8D0();
+    int fn_8021A918();
+    int fn_8021A960();
+    int fn_8021A984();
+    int fn_8021A9A8();
+    int fn_8021A9CC();
+    int fn_8021AA48();
     BulletParam_unk(); // 0x8021A4E0
 
     unsigned char m00;
