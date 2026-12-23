@@ -1997,7 +1997,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
                 break;
             }
         }
-        if (lod->m10[i] == -1 && lodName == joint->m10) {
+        if (lod->m10[i] == -1 && lodName == (const char*)joint->m10) {
             lod->m10[i] = root;
         }
         if (lod->m10[i] == -1) {
