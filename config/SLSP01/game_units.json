@@ -1366,7 +1366,7 @@
  {
   "name": "db/ParseUtil_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/MapEnvSeTable_unk.cpp",
@@ -3715,7 +3715,7 @@
    "atn::ColliObject",
    "atn::ColliTree"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ColliCalc_unk.cpp",
