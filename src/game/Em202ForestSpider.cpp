@@ -395,8 +395,10 @@ void Em202ForestSpider::vf10() {
     if (m14E0 > 0) {
         m14E0--;
     }
-    atn::Vector3 top(mPos.x, mPos.y + m5B0, mPos.z);
-    mColli.m3C = mPos;
+    atn::Vector3 bottom = mPos;
+    atn::Vector3 top = mPos;
+    top.y += m5B0;
+    mColli.m3C = bottom;
     mColli.m48 = top;
     mColli.m54 = m5B0;
     m1500++;

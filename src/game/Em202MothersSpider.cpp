@@ -202,7 +202,7 @@ int Em202MothersSpider::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 92% - capsule test and collision temporaries (as Em202ForestSpider::vf10)
+// NONMATCHING: 93.2% - capsule test temporaries (as Em202ForestSpider::vf10); logica revisada 2026-12-23
 void Em202MothersSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
@@ -328,8 +328,11 @@ void Em202MothersSpider::vf10() {
     if (m14E0 > 0) {
         m14E0--;
     }
-    atn::Vector3 top(mPos.x, mPos.y + m5B0, mPos.z);
-    mColli.m48 = mPos;
+    atn::Vector3 bottom = mPos;
+    atn::Vector3 top = mPos;
+    top.y += m5B0;
+    mColli.m3C = bottom;
+    mColli.m48 = top;
     mColli.m54 = m5B0;
     m1500++;
     if (m1500 > 10 && (m58C == 6 || m58C == 16)) {
