@@ -1353,9 +1353,44 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
     return 1;
 }
 
-// NONMATCHING: 98.25% - stack slots of the thread vectors and of the rotation temporaries (shoots the thread
-// `index` at chara; flow, calls and constants checked against the original)
-// logica revisada 2026-12-23
+// inferred: rotation z/y/x and scale of a matrix; every step is an inline of its own, as in game/Em206EggMonster.cpp
+// (stack order of the original; names invented)
+static inline void ThreadAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+static inline void ThreadRotate_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    MtxPtr dst = d.m;
+    p->SetIdentity();
+    ThreadAxes_unk(*p, rot);
+    PSMTXConcat(dst, p->m, t.m);
+    d = t;
+}
+static inline void ThreadScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    Mtx r;
+    PSMTXScale(r, s.x, s.y, s.z);
+    atn::Matrix3x4 t;
+    PSMTXConcat(m.m, r, t.m);
+    m = t;
+}
+static inline void ThreadScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    ThreadScaleMul_unk(m, s);
+}
+static inline void ThreadScaleZ_unk(atn::Matrix3x4& m, float z) {
+    ThreadScaleBy_unk(m, atn::Vector3(1.0f, 1.0f, z));
+}
+
+// inferred: shoots the thread `index` at chara (logica revisada 2026-12-23)
 void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 1;
@@ -1372,25 +1407,16 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     PSVECNormalize(&t->m10, &t->m10);
     t->m10 *= 60.0f;
     t->m28.SetIdentity();
-    atn::Vector3 r = t->m10.ToRotation_unk();
-    r.z = 0.0f;
-    t->m28.RotateZYX_unk(r);
+    ThreadRotate_unk(t->m28, t->m10.ToRotation_unk());
     t->m28.fn_801479E4(head);
     atn::Vector3 d = t->m10;
     PSVECNormalize(&d, &d);
-    atn::Vector3 r2 = d;
-    r2.fn_80139F60();
-    r2.z = 0.0f;
+    atn::Vector3 r2 = d.ToRotation_unk();
     float scale = PSVECMag(&d) / 50.0f;
     t->m58.SetIdentity();
     t->m58.fn_801479E4(head);
-    t->m58.RotateZYX_unk(r2);
-    atn::Vector3 sv(1.0f, 1.0f, scale);
-    Mtx sm;
-    PSMTXScale(sm, sv.x, sv.y, sv.z);
-    atn::Matrix3x4 st;
-    PSMTXConcat(t->m58.m, sm, st.m);
-    t->m58 = st;
+    ThreadRotate_unk(t->m58, r2);
+    ThreadScaleZ_unk(t->m58, scale);
     fn_80232B7C(t, 0x65);
     lbl_8087F3C0->fn_8023A680(&t->mB0, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
 }
