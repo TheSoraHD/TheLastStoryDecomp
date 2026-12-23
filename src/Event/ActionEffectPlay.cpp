@@ -1,3 +1,4 @@
+#include "atn/Segment_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
@@ -108,7 +109,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
 extern "C" int fn_803CE160(int a, int b, int c);
 
-extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
+extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
 extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
@@ -418,9 +419,12 @@ union CheckState_unk {
     } s;
 };
 
-// NONMATCHING: 94.05% (logica comparada con audit/semev.py 2026-12-23) - equivalent (checked against the whole asm); scheduling of the screen size of the sphere
-// (the original stores 0.0f into d1.z again after the first PSVECMag), of the eye and direction copies and of
-// the copy of the sphere into m4C (through a temporary at 0x8 in the original)
+// inferred: a + (b - a) * t (the value is read again for the sum); name invented
+static inline float Lerp_unk(const float& a, const float& b, float t) {
+    return (b - a) * t + a;
+}
+// NONMATCHING: 99.22% (logica revisada 2026-12-23) - the original clears d1.z again after the second difference (no effect,
+// not written: rule 2) and the registers of that difference (f5/f6)
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -436,23 +440,26 @@ int ActionCheck::vf08(Action* arg) {
         atn::Vector3 center = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter);
         atn::Vector3 top = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, sphere.mRadius, 0.0f));
         atn::Vector3 bottom = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, -sphere.mRadius, 0.0f));
-        atn::Vector3 d1(center.x - top.x, center.y - top.y, 0.0f);
+        atn::Vector3 d1 = center - top;
+        d1.z = 0.0f;
         float size = PSVECMag(&d1);
         atn::Vector3 d2 = center - bottom;
         if (size > PSVECMag(&d2)) {
             size = PSVECMag(&d2);
         }
-        sphere.mRadius += 0.8f * (50.0f * sphere.mRadius / size - sphere.mRadius);
+        sphere.mRadius = Lerp_unk(sphere.mRadius, 50.0f * sphere.mRadius / size, 0.8f);
         lbl_8087F540->m1EA8 = 0;
         lbl_8087F540->fn_80481800(1);
         lbl_8087F540->m1E94 = sphere;
         atn::RenderManager::instance_->m54964 = 1;
-        atn::Vector3 eye;
-        eye.Assign_unk(lbl_8087F540->mCameras[lbl_8087F540->m1A38].mPos);
-        atn::Vector3 dir = lbl_8087F540->mCameras[lbl_8087F540->m1A38].mTarget - eye;
-        PSVECNormalize(&dir, &dir);
-        dir = dir * 800.0f + eye; // inferred: unused (only the stores are left)
-        if (fn_80051B70(&eye, &sphere.mCenter) == 0 && lbl_8087F540->m2448 == 0) {
+        Segment_unk line; // inferred: view line of the event camera (800 units)
+        line.mStart = lbl_8087F540->GetCamera_unk()->mPos;
+        line.mEnd = lbl_8087F540->GetCamera_unk()->mTarget;
+        line.mEnd -= line.mStart;
+        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd *= 800.0f;
+        line.mEnd += line.mStart;
+        if (fn_80051B70(&line, &sphere) == 0 && lbl_8087F540->m2448 == 0) {
             break;
         }
         lbl_8087F540->m1EA8 = 1;
@@ -471,7 +478,8 @@ int ActionCheck::vf08(Action* arg) {
                 manager->fn_8054136C(arg->GetParam_unk(1)->m04.i);
                 lbl_8087F540->fn_804817D4();
                 lbl_8087F540->fn_80481800(0);
-                lbl_8087F540->m4C = sphere;
+                lbl_8087F540->m4C.mCenter = atn::Vector3(sphere.mCenter);
+                lbl_8087F540->m4C.mRadius = sphere.mRadius;
                 lbl_8087F540->m23B4 = 1;
                 return 1;
             }
