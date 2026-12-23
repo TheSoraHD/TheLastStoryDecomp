@@ -2398,24 +2398,31 @@ void EnemyQuarkStand::fn_80353370() {
 static inline void QuarkSetKnock_unk(chr::ControlKnockdown* control, const boost::function<void()>& f) {
     control->m24 = f;
 }
+// inferred: horizontal distance and position (the original reads the height of the enemy again for the second
+// distance; names invented)
+static inline float QuarkOffsetXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
+    atn::Vector3 d = to - from;
+    return sqrt(d.x * d.x + d.z * d.z);
+}
+static inline const atn::Vector3& QuarkPosOf_unk(const CharaTask* c) {
+    return c->mPos;
+}
+
 // inferred: picks the character stuck by the sword: the target when it can be stuck (control 0x17), else the
 // nearest stuck player within 380 of the arena centre and 30 in height; the stuck control gets
 // fn_8016C7D8 bound to this as its end action; the effect weights favour that character
-// NONMATCHING: 99.34% - stack slots of the two distance vectors swapped (0x28/0x34; the original recomputes
-// p.y - mPos.y for `e`) and of the bind temporary (0x90); ~12 forms
 void EnemyQuarkStand::fn_8035359C() {
     if (m17E4 == 0) {
         if (m14BC == 0 && m14B0 != 0 && !m14B0->mFlag28) {
             float best = 1e16f;
             for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                 if (p->m560 == 0x17 && p->CanAct_unk()) {
-                    atn::Vector3 d(p->mPos.x - m160C.x, p->mPos.y - m160C.y, p->mPos.z - m160C.z);
-                    if (!((float)sqrt(d.x * d.x + d.z * d.z) >= 380.0f)) {
+                    if (!(QuarkOffsetXZ_unk(p->mPos, m160C) >= 380.0f)) {
                         if (m14B0 == p) {
                             m17E4 = p;
                             break;
                         }
-                        if (atn::Abs_unk(p->mPos.y - mPos.y) < 30.0f) {
+                        if (atn::Abs_unk(p->mPos.y - QuarkPosOf_unk(this).y) < 30.0f) {
                             atn::Vector3 e(p->mPos.x - mPos.x, p->mPos.y - mPos.y, p->mPos.z - mPos.z);
                             float dist = sqrt(e.x * e.x + e.z * e.z);
                             if (dist < best) {
@@ -2428,8 +2435,7 @@ void EnemyQuarkStand::fn_8035359C() {
             }
         }
         if (m17E4 != 0 && m17E4->mControl.get() != 0) {
-            boost::function<void()> f = boost::bind(&CharaTask::fn_8016C7D8, m17E4, this);
-            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()), f); // inferred: control 0x17
+            QuarkSetKnock_unk(static_cast<chr::ControlKnockdown*>(m17E4->mControl.get()), boost::bind(&CharaTask::fn_8016C7D8, m17E4, this));
         }
     } else {
         CharaTask* stuck = m17E4;
