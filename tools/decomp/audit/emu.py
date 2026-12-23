@@ -1204,7 +1204,8 @@ def same(a, b):
 
 _glob = [False]
 
-CACHE = '/tmp/emu-arity-%d.pickle' % os.getuid()
+CACHE = '/tmp/emu-arity3-%d.pickle' % os.getuid()
+EXTENT = {}
 SRC = re.compile(r'\b([rf]\d+)\b')
 
 def scan(ins):
@@ -1237,20 +1238,59 @@ def scan(ins):
             break
     return use, live, None
 
+WID = {'lwz': 4, 'lbz': 1, 'lhz': 2, 'lha': 2, 'lfs': 4, 'lfd': 8, 'stw': 4, 'stb': 1, 'sth': 2, 'stfs': 4, 'stfd': 8, 'psq_l': 8, 'psq_st': 8}
+
+def extent(ins):
+    """argument register -> bytes that the callee reads or writes through it (what it hands to others: not seen)"""
+    al = {'r%d' % i: 'r%d' % i for i in range(3, 11)}
+    out, pas, calls = {}, set(), []
+    for off, mn, ops, rel in ins:
+        b = mn.rstrip('.+-')
+        p = ops.split(',')
+        m = re.match(r'^(-?\d+)\((r\d+)\)$', p[1]) if len(p) > 1 else None
+        if m and m.group(2) in al and b in WID and rel is None:
+            w = 4 if b.startswith('psq') and p[2] == '1' else WID[b]
+            a = al[m.group(2)]
+            out[a] = max(out.get(a, 0), int(m.group(1)) + w)
+        if b == 'mr' and p[1] in al:
+            al[p[0]] = al[p[1]]
+            continue
+        if b in ('addi', 'add') and any(x in al for x in p[1:]) or b.endswith('x') and any(x in al for x in p[1:]):
+            pas |= set(al[x] for x in p[1:] if x in al)
+        if b in ('bl', 'bctrl') and not (rel and NOCALL.match(symex._plain(rel[1]))):
+            for i in range(3, 13):
+                x = 'r%d' % i
+                if x in al:
+                    calls.append((symex._plain(rel[1]) if rel and b == 'bl' else None, x, al[x]))
+                    del al[x]
+            continue
+        if p and p[0] in al and not b.startswith(('st', 'psq_st', 'cmp', 'mt', 'b')):
+            del al[p[0]]
+    return out, pas, calls
+
 def arities():
     import pickle, glob
     if os.path.exists(CACHE):
-        return pickle.load(open(CACHE, 'rb'))
+        out, e = pickle.load(open(CACHE, 'rb'))
+        EXTENT.update(e)
+        return out
     raw = {}
     for f in glob.glob('build/SLSP01/obj/**/*.o', recursive=True):
         for n, (b, ins) in symex.disasm(f).items():
-            raw.setdefault(n, scan(ins))
+            if n not in raw:
+                raw[n] = scan(ins)
+                EXTENT[n] = extent(ins)
     out = {n: set(v[0]) for n, v in raw.items()}
     for _ in range(3):
         for n, (u, live, c) in raw.items():
             if c in out:
                 out[n] |= out[c] & live
-    pickle.dump(out, open(CACHE, 'wb'))
+    for n, (e, pas, calls) in list(EXTENT.items()):
+        for c, x, a in calls:
+            if c is None or c not in out or x in out[c]:
+                pas.add(a)
+        EXTENT[n] = (e, pas)
+    pickle.dump((out, EXTENT), open(CACHE, 'wb'))
     return out
 
 def regs(name):
@@ -1313,14 +1353,16 @@ def cmpev(a, b):
                     continue
                 out.append('%s %s | %s' % (r, show(x), show(y)))
                 continue
+            e, pas = EXTENT.get(a[1], ({}, ()))
+            known = e.get(r, 0)
             n = 12 if a[1].startswith('PSVEC') or i == 1 and a[1] in ('PSMTXMultVec', 'PSMTXMultVecSR', 'PSMTX44MultVec', 'PSMTXRotAxisRad') else 48 if a[1].startswith('PSMTX') else 64
             for j, (p, q) in enumerate(zip(x[1], y[1])):
-                if 4 * j >= n:
+                if 4 * j >= n or known and 4 * j >= known and r not in pas:
                     break
                 if p is None and q is None:
                     break
                 if p is None or q is None or not same(p, q):
-                    out.append('%s+%x %s | %s%s' % (r, 4 * j, show(p), show(q), ' (weak)' if j and n == 64 else ' (unset)' if p is None or q is None else ''))
+                    out.append('%s+%x %s | %s%s' % (r, 4 * j, show(p), show(q), ' (weak)' if j and n == 64 and 4 * j >= known else ' (unset)' if p is None or q is None else ''))
                     break
         elif isinstance(x, tuple) or isinstance(y, tuple) or not same(x, y):
             out.append('%s %s | %s%s' % (r, show(x), show(y), '' if ar or use is not None else ' (weak)'))
