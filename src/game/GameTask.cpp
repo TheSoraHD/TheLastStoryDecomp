@@ -2,6 +2,7 @@
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
 #include "game/TransMtx_unk.h"
+#include "math/VecAssign_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
@@ -3938,9 +3939,39 @@ inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s);
 extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx);
 extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 
-// NONMATCHING: 99.15% - the stack frame (0x10 bytes more in the original: the matrices of RotateYXZ_unk and the
-// ray matrix sit elsewhere) and the copy of mDF30 (the original reloads mChara); the local copy of the party is
-// built with the constructor of ExpEntry_unk (game/InventoryExp_unk.h) as in the original
+// inferred: *this = *this * rot_y * rot_x * rot_z, with the three turns in an inline of their own (as
+// Matrix3x4::RotateZYX_unk; names invented)
+static inline void TurnAxes_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+    }
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+    }
+}
+static inline void TurnYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    p->SetIdentity();
+    TurnAxes_unk(p, rot);
+    PSMTXConcat(mtx.m, p->m, t.m);
+    mtx = t;
+}
+// inferred: turns a vector by a matrix (name invented)
+static inline void TurnMtx_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
+    PSMTXMultVec(m.m, &v, &v);
+}
+
+// inferred: entry of the finishing skill of the inventory (name invented)
+static inline InventoryFinish_unk* Finish_unk() {
+    Inventory* inventory = Inventory::instance_;
+    return &inventory->mDF30;
+}
+
 // inferred: victory pose after a battle (field state 9): every party member that won a level (or the one of the
 // finishing skill, Inventory::mDF30) is turned towards a free direction at its nearest move point, plays the
 // victory motion (0x177 when it learnt a skill) and is added to the finish camera with the number of skills
@@ -3948,15 +3979,16 @@ extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_
 // party of the battle is cleared.
 void GameTask::fn_80371790() {
     Inventory* inv = Inventory::instance_;
-    int count = 0;
     atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>* party = &inv->mExpEntries;
+    int count = 0;
     CharaTask* first = 0;
     mFinish.fn_803786F0();
     atn::FixedArray_unk<Inventory::ExpEntry_unk, 8> entries;
     for (unsigned int i = 0; i < party->size(); i++) {
         entries.push_back(party->begin()[i]);
     }
-    if (Inventory::instance_->mDF30.mChara != 0) {
+    CharaTask* const& finisher = Inventory::instance_->mDF30.mChara;
+    if (finisher != 0) {
         // inferred: the first 0x90 bytes of the finishing skill entry have the layout of ExpEntry_unk
         entries.push_back(*(Inventory::ExpEntry_unk*)&Inventory::instance_->mDF30);
     }
@@ -3971,7 +4003,7 @@ void GameTask::fn_80371790() {
     }
     for (unsigned int i = 0; i < entries.size(); i++) {
         Inventory::ExpEntry_unk* e = &entries[i];
-        if (e->mLevelUp <= 0 && e->mChara != Inventory::instance_->mDF30.mChara) {
+        if (e->mLevelUp <= 0 && e->mChara != Finish_unk()->mChara) {
             continue;
         }
         CharaTask* c = e->mChara;
@@ -3988,12 +4020,11 @@ void GameTask::fn_80371790() {
             atn::Vector3 pos = m10D8->m98.mData[point - 1].mPos;
             atn::Vector3 rot = c->mRot;
             for (int k = 0; k < 4; k++) {
-                atn::Vector3 from(pos);
+                atn::Vector3 from;
+                atn::VecAssign_unk(from, pos);
                 from.y += 5.0f;
                 atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 m;
-                m.SetRotationY_unk(rot.y);
-                PSMTXMultVec(m.m, &dir, &dir);
+                TurnMtx_unk(dir, atn::Matrix3x4::fn_8013A13C(rot.y));
                 atn::Vector3 to = from + dir * 20.0f;
                 if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
                     break;
@@ -4018,9 +4049,9 @@ void GameTask::fn_80371790() {
                     }
                 }
             }
+            int kind = fn_80219558(c->m50);
             int skillCount = 0;
-            PlayerParam_unk* skills =
-                fn_80219160(fn_80219558(c->m50), c->mStatus.mParamA.m78 - (*party)[i].mLevelUp);
+            PlayerParam_unk* skills = fn_80219160(kind, c->mStatus.mParamA.m78 - (*party)[i].mLevelUp);
             if (skills != 0) {
                 for (int bit = 0; bit < 128; bit++) {
                     if (skills->mSkills[bit] == 0 && c->mStatus.fn_801346C8(bit, 0)) {
@@ -4046,7 +4077,7 @@ void GameTask::fn_80371790() {
             c->GetModel_unk()->fn_8013C554(0, 1.0f);
             c->GetModel_unk()->SetMotionSpeed(0, 1.0f);
             atn::Matrix3x4 mtx = fn_800F80A8(&pos);
-            RotateYXZ_unk(mtx, rot);
+            TurnYXZ_unk(mtx, rot);
             Scale_unk(mtx, *c->GetScale_unk());
             fn_80316E38(c->GetModel_unk(), &mtx);
             c->GetModel_unk()->fn_80097E80(1);
