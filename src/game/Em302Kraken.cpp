@@ -1388,11 +1388,20 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
 // inferred: local list of party members (derived from std::vector like the other lists; name invented)
 typedef std::vector<CharaTask*> KrakenCharaList_unk;
 
+// inferred: as the generic one of std/vector.h, with the size in bytes in a local (0x802DCC9C)
+template <>
+inline void std::__vec_split_unk<CharaTask*>::__push_front_unk(CharaTask** first, CharaTask** last) {
+    unsigned int bytes;
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(CharaTask*);
+    mStart -= n;
+    bytes = n * sizeof(CharaTask*);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
 // inferred: reinforcements of the party: up to `count` members (alive, not held, not hidden) are taken
 // in a fixed order starting at a random slot; state 2 stops them, state 0 stuns them for 900 frames,
 // state 3 binds them (names invented)
-// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
-// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em302Kraken-fn_802DCA34-cierra.patch
 void Em302Kraken::fn_802DCA34(int state, int count) {
     static const int sOrder_unk[] = {1, 3, 0, 2, 4, 0};
     KrakenCharaList_unk party;
@@ -1468,10 +1477,19 @@ inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned i
         this->mSize++;
     }
 }
+// inferred: as the generic one, with the size in bytes in a local
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
+    unsigned int bytes;
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
+    mStart -= n;
+    bytes = n * sizeof(EnemyTask*);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
 // inferred: calls the reinforcement enemies: a random share of "reinforce_chara" (range of `level`)
 // appears at the "reinforce_point" places (names invented)
-// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped);
-// closes with a specialization of __push_front_unk: docs/causas5-20261223-parches/game_Em302Kraken-fn_802DD1B4-cierra.patch
 void Em302Kraken::fn_802DD1B4(int level) {
     static const float sRange_unk[3][2] = {{0.25f, 0.5f}, {0.3f, 0.75f}, {0.7f, 1.0f}};
     if (level < 0 || 3 <= level) {

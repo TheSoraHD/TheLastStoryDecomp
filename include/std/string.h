@@ -129,12 +129,18 @@ public:
 
     basic_string() { mLong.mCap = 0; mLong.mSize = 0; mLong.mData = 0; }
     // inferred: inlined at 0x80476220 (strlen, reserve, then the range replace)
+#ifdef STD_STRING_CTOR_OUT_UNK
+    // inferred: in MSL it is defined out of the class (its copy 0x8003E4A4 goes with the last functions of
+    // AI/AI_archer_attack01, the first user in the DOL); only that file asks for it, the others do not change
+    basic_string(const T* s);
+#else
     basic_string(const T* s) {
         __zero();
         size_type n = Traits::length(s);
         reserve(n);
         do_replace(0, 0, s, s + n, random_access_iterator_tag());
     }
+#endif
     // inferred: inlined in atn/MaterialParser_unk (0x8007DA64): zeroed words, reserve, range replace
     basic_string(const T* s, size_type n) {
         __zero();
@@ -510,6 +516,16 @@ basic_string<T, Tr, A> operator+(const basic_string<T, Tr, A>& lhs, const basic_
 }
 
 typedef basic_string<char> string;
+
+#ifdef STD_STRING_CTOR_OUT_UNK
+template <class T, class Traits, class Alloc>
+basic_string<T, Traits, Alloc>::basic_string(const T* s) {
+    __zero();
+    size_type n = Traits::length(s);
+    reserve(n);
+    do_replace(0, 0, s, s + n, random_access_iterator_tag());
+}
+#endif
 
 } // namespace std
 

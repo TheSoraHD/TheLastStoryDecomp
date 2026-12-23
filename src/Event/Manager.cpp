@@ -558,14 +558,7 @@ Manager::Manager(atn::Task* parent)
 // NONMATCHING: 97.6% - registers only (original: this in r29, the index in r31)
 Manager::~Manager() {
     lbl_8087F540 = 0;
-    for (int i = 0; i < (int)m23A0.size(); i++) {
-        fn_8048D3A4(i);
-    }
-    for (int i = 0; i < (int)m2394.size(); i++) {
-        fn_8048DE54(i);
-    }
-    m23A0.clear();
-    m2394.clear();
+    fn_8048E904();
     fn_8054F380();
 }
 
@@ -2887,58 +2880,29 @@ float Manager::fn_8048BD04(int id, float t) {
 }
 
 // inferred: releases the time curve `id` and removes it from the list
-// NONMATCHING: 33.26% (logica revisada 2026-12-23: with Wii/1.5 only registers differ) - delete of the atn::Curve: depth of the inlined ~scoped_ptr -> checked_delete ->
-// ~Curve recursion (same blocker as the weak copies of atn/Curve.h)
 void Manager::fn_8048BD64(int id) {
     for (int i = 0; i < (int)m23A0.size(); i++) {
         if (id == m23A0[i].mId) {
-            if (m23A0[i].m04 != 0) {
-                delete m23A0[i].m04;
-                m23A0[i].m04 = 0;
-            }
-            if (m23A0[i].m08 != 0) {
-                delete m23A0[i].m08;
-                m23A0[i].m08 = 0;
-            }
-            if (m23A0[i].m0C != 0) {
-                delete m23A0[i].m0C;
-                m23A0[i].m0C = 0;
-            }
-            m23A0.erase(&m23A0[i]);
+            fn_8048D3A4(i);
+            m23A0.erase(m23A0.begin() + i);
             return;
         }
     }
 }
 
 // inferred: releases the move curve `id` and removes it from the list
-// NONMATCHING: 33.26% (logica revisada 2026-12-23: with Wii/1.5 only registers differ) - delete of the atn::Curve: depth of the inlined ~scoped_ptr -> checked_delete ->
-// ~Curve recursion (same blocker as the weak copies of atn/Curve.h)
 void Manager::fn_8048C884(int id) {
     for (int i = 0; i < (int)m2394.size(); i++) {
         if (id == m2394[i].mId) {
-            if (m2394[i].m04 != 0) {
-                delete m2394[i].m04;
-                m2394[i].m04 = 0;
-            }
-            if (m2394[i].m08 != 0) {
-                delete m2394[i].m08;
-                m2394[i].m08 = 0;
-            }
-            if (m2394[i].m0C != 0) {
-                delete m2394[i].m0C;
-                m2394[i].m0C = 0;
-            }
-            m2394.erase(&m2394[i]);
+            fn_8048DE54(i);
+            m2394.erase(m2394.begin() + i);
             return;
         }
     }
 }
 
 // inferred: releases the curves of the time curve `index` (the entry stays in the list)
-// NONMATCHING: 30.93% (logica revisada 2026-12-23: with Wii/1.5 this source gives the same code) - depth of the inlined ~Curve recursion (see fn_8048BD64)
-// inferred: noinline: called by ~Manager and fn_8048E904 (MWCC inlines it here because its ~Curve chain is
-// shallower than in the original)
-__declspec(noinline) void Manager::fn_8048D3A4(int index) {
+void Manager::fn_8048D3A4(int index) {
     if (m23A0[index].m04 != 0) {
         delete m23A0[index].m04;
         m23A0[index].m04 = 0;
@@ -2954,10 +2918,7 @@ __declspec(noinline) void Manager::fn_8048D3A4(int index) {
 }
 
 // inferred: releases the curves of the move curve `index` (the entry stays in the list)
-// NONMATCHING: 30.93% (logica revisada 2026-12-23: with Wii/1.5 this source gives the same code) - depth of the inlined ~Curve recursion (see fn_8048BD64)
-// inferred: noinline: called by ~Manager and fn_8048E904 (MWCC inlines it here because its ~Curve chain is
-// shallower than in the original)
-__declspec(noinline) void Manager::fn_8048DE54(int index) {
+void Manager::fn_8048DE54(int index) {
     if (m2394[index].m04 != 0) {
         delete m2394[index].m04;
         m2394[index].m04 = 0;
@@ -2996,9 +2957,6 @@ __declspec(noinline) void Manager::fn_8048DE54(int index) {
 
 
 // inferred: releases every curve and empties both lists
-// NONMATCHING: 62.28% (logica revisada 2026-12-23) - the original also calls size and clear (weak copies 0x8048B3B0 and 0x8048E994): it
-// is over the inline budget because fn_8048D3A4 is a large candidate there (ours is called through
-// __declspec(noinline), see the ~Curve recursion blocker in fn_8048BD64)
 void Manager::fn_8048E904() {
     for (int i = 0; i < (int)m23A0.size(); i++) {
         fn_8048D3A4(i);

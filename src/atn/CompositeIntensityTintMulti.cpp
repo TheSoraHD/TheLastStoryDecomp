@@ -78,6 +78,22 @@ void CompositeCacheHandle_unk::Release_unk() {
     }
 }
 
+// inferred: stripped by the linker (no callers): the pool has "CompositeTexture", "BaseTextureIntensity", "" and 0.0f
+// before the 1.0f of vf14, and the original emits the weak copies of the inline helpers
+// (0x800D8808-0x800D8C14) here, so a function between Release_unk and the constructor used them (a compositor of a
+// single layer?). Name and body invented; it uses them in the order of the copies.
+void CompositeSingle_unk(CompositeCacheHandle_unk& handle, Texture_unk* base, Texture_unk* intensity,
+                         TextureComposite& comp) {
+    Texture_unk* target = handle.fn_800D8808();
+    Color4f_unk color(0.0f, 0.0f, 0.0f, 1.0f);
+    target->fn_800D5B58(fn_800D8828(base), fn_800D884C(base), 0xE, fn_800D8870(base), "CompositeTexture");
+    intensity->fn_800D5B58(fn_800D8828(base), fn_800D884C(base), 1, fn_800D8870(base), "BaseTextureIntensity");
+    comp.Request_unk(target, -1);
+    comp.fn_800D8894(new ((MemoryTag)6, "", "", 0) TextureCompositeCopy(base, color));
+    comp.fn_800D8894(new ((MemoryTag)6, "", "", 0) TextureCompositeCopyAlpha(base, color));
+    comp.fn_800D8C0C(target);
+}
+
 inline ITextureCompositor::ITextureCompositor() : m08(0) {}
 inline ITextureCompositor::~ITextureCompositor() {}
 

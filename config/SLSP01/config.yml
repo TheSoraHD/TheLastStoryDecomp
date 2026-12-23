@@ -50,3 +50,58 @@ block_relocations:
   # NETAES: T tables (values that look like addresses)
   - source: .rodata:0x80766840
     end: .rodata:0x80767260
+
+# (optional) Relocations that dtk does not detect: lis/addi of a vtable whose upper half goes through the stack
+# (lis r0; stw r0, N(r1); lwz r3, N(r1); addi r3, r3, lo). Approved 2026-12-23 only for these (docs/decisiones-20261223b.md)
+add_relocations:
+  # atn/BoneCalc_unk fn_8009A5CC
+  - source: .text:0x8009A618
+    type: ha
+    target: __vt__Q23std13runtime_error
+  - source: .text:0x8009A640
+    type: l
+    target: __vt__Q23std13runtime_error
+  - source: .text:0x8009A620
+    type: ha
+    target: "__vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>"
+  - source: .text:0x8009A658
+    type: l
+    target: "__vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>"
+  # atn/BoneCalc_unk fn_8009ADA4
+  - source: .text:0x8009ADF0
+    type: ha
+    target: __vt__Q23std13runtime_error
+  - source: .text:0x8009AE18
+    type: l
+    target: __vt__Q23std13runtime_error
+  - source: .text:0x8009ADF8
+    type: ha
+    target: "__vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>"
+  - source: .text:0x8009AE30
+    type: l
+    target: "__vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>"
+  # atn/Model fn_800991D0
+  - source: .text:0x80099254
+    type: ha
+    target: "@27636!.data:0x80778870"
+  - source: .text:0x80099280
+    type: l
+    target: "@27636!.data:0x80778870"
+  - source: .text:0x8009925C
+    type: ha
+    target: "__ptmf_null!.rodata:0x80766768"
+  - source: .text:0x800992A0
+    type: l
+    target: "__ptmf_null!.rodata:0x80766768"
+  - source: .text:0x8009926C
+    type: ha
+    target: __vt__Q23std13runtime_error
+  - source: .text:0x800992BC
+    type: l
+    target: __vt__Q23std13runtime_error
+  - source: .text:0x8009927C
+    type: ha
+    target: "__vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>"
+  - source: .text:0x800992D4
+    type: l
+    target: "__vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>"

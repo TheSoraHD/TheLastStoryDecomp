@@ -6,7 +6,7 @@ struct ScriptTreeFind_unk {
     static Node* FindInsertPos_unk(void* tree, const Key* key, Node** parent, bool* insertLeft, bool* insertFirst);
 };
 
-#include "std/string.h"
+#define STD_STRING_CTOR_OUT_UNK // std/string.h: std::string(const char*) out of the class
 #include "std/msl_size.h"
 #include "db/BulletParam_unk.h"
 #include "game/CharaTask.h"

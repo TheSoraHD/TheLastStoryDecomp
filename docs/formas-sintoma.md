@@ -273,3 +273,6 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (pila) `stfs` muertos sueltos cada 16 o 20 bytes -> vector o color local sin usar: forma rara, a parche.
 - (enlace) Orden de debiles: inlines y plantillas de funcion libres (primer uso), luego miembros de plantillas de clase definidos dentro, luego los de fuera, en orden INVERSO a la DECLARACION de sus plantillas. Vtables, RTTI y sus cadenas, en orden inverso a la definicion de las clases: reordenar los `#include`.
 - (cabeceras) Cambiar una cabecera muy incluida sin renumerar: cada parametro con nombre gasta 1 `@N`, un accesor inline 4, `virtual ~X() {}` 7. Compensar, o llevar los cuerpos a otra cabecera; comprobarlo en 4 unidades antes de compilar todo.
+- (presupuesto) Si al cambiar de compilador se pierden muchas copias debiles, mirar quien las llama: si es una sola funcion, basta con dejarla fuera del presupuesto (dos asserts en una inline que solo use ella). Event/Manager con Wii/1.5.
+- (presupuesto) Funciones hermanas «por id» y «por indice»: la primera llama a la segunda y MWCC la mete en linea (Event/Manager fn_8048BD64).
+- (presupuesto) `lfs` del mismo simbolo a los dos lados y aun asi distinto -> float a cero en `.sdata`: `explicit_zero_data`.
