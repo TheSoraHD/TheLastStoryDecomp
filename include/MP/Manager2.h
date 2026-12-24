@@ -454,36 +454,6 @@ struct PPRequest_unk {
     unsigned char m15;
     unsigned char m16[0x18 - 0x16];
 };
-// inferred: element of the arrays new[]-ed by the entries of MP::Manager2::m2A50 (only its empty
-// destructor is known: weak copy 0x804D1478)
-struct PPTableItem_unk {
-    ~PPTableItem_unk() {}
-    unsigned char m00[4];
-};
-// inferred: entry of the table m2A50 (12 bytes; ctor 0x804D13FC, dtor 0x804D1410); names invented
-struct PPTableEntry_unk {
-    PPTableEntry_unk() : m00(0), m04(0), m08(0) {}
-    ~PPTableEntry_unk() {
-        if (m08 != 0) {
-            delete[] m08;
-        }
-    }
-    int m00;
-    int m04;
-    PPTableItem_unk* m08;
-};
-// inferred: table of MP::Manager2 at 0x2A50 (21 entries and a buffer); names invented
-struct PPTable_unk {
-    PPTable_unk() : mFC(0) {}
-    ~PPTable_unk() {
-        if (mFC != 0) {
-            delete[] mFC;
-        }
-        mFC = 0;
-    }
-    PPTableEntry_unk mEntries[21];
-    unsigned char* mFC;
-};
 // inferred: MP::Manager2 (lbl_8087F610), only the members used here; names invented
 #define MP2_ASSERT_UNK(x) ((void)0)
 namespace MP {
@@ -636,7 +606,7 @@ struct Manager2 : public atn::Task {
     // inferred: names invented (inline accessors of the units that read the session)
     // inferred: the message table m2A50 as the table of MP/MpMessage_unk.h (MP/D2AMpMenuMessageList,
     // MP/D2AMpMenuSetMessage); the real element type is not known yet (see PPTable_unk)
-    MpMessageTable_unk& Messages_unk() { return *(MpMessageTable_unk*)&m2A50; }
+    MpMessageTable_unk& Messages_unk() { return m2A50; }
     // inferred: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
     bool IsWaiting_unk() const {
         bool r = false;
@@ -949,7 +919,7 @@ struct Manager2 : public atn::Task {
     int m60C;
     MpLevelTable_unk m610;             // inferred: object given to fn_805076F8
     MpRewardTable_unk m69C;           // inferred: rewards (read by fn_805061C8)
-    PPTable_unk m2A50;                // inferred: destroyed by the destructor (entries 0x804D1410)
+    MpMessageTable_unk m2A50;                // inferred: destroyed by the destructor (entries 0x804D1410)
     atn::LH_Binary m2B50;             // inferred: resources loaded in state 3
     atn::LH_Binary m2B58;
     atn::LH_Binary m2B60;

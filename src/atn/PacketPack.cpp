@@ -2869,8 +2869,8 @@ void PPManager2_unk::fn_804D8910() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-// NONMATCHING: 95.38% (logica revisada 2026-12-23) - the original reloads lbl_8087F610 for each inlined search of the queue (here reused) and
-// registers
+// NONMATCHING: 97% - registers and the address of the sequence of an aid (the original adds the index to the manager
+// before the high half of the offset)
 // inferred: answers of the other players to the requests of their sequence m99F4 (per aid): a request that timed
 // out (-2) or failed (-1) closes the room with the error 158, an answered one (1) is freed and marked -2; when
 // every other player answered, m9A74[1] is set
@@ -2891,11 +2891,11 @@ void PPManager2_unk::fn_804D90E0() {
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == -1) {
-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == 1) {
-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
                 *seq = -2;
             }
         }
@@ -3130,9 +3130,27 @@ static inline unsigned int PPOtherTeam_unk(PPManager2_unk* mgr) {
 }
 static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team);
 
-// NONMATCHING: 98.78% (logica revisada 2026-12-23) - registers (the original keeps m564 of the first fn_804DB408 in a saved register)
 // inferred: rewards of the end of the game: an item by the rank of the own player (another set when less than a
 // minute was left) and, in the team mode, two items when the own team had fewer players and lost by 40 or more
+// inferred: as PPTeamScore_unk, over a reference to the ranking (0x804DAEF0, 0x804DB100); name invented
+static inline int PPRankScore_unk(const PPManager2_unk* mgr, int team) {
+    int score[3];
+    memset(score, 0, sizeof(score));
+    const PPRanking_unk& list = mgr->m2B80.m08;
+    for (unsigned int i = 0; i < list.size(); i++) {
+        const PPPlayer_unk& p = list.mData[i];
+        score[p.mFlags.m22] += p.mDCScore;
+    }
+    return score[team];
+}
+// inferred: seconds left of the time limit (-1 without one), the limit read before the division (0x804DA854); name invented
+static inline int PPTimeLeft_unk(const PPManager2_unk* mgr) {
+    if (mgr->m564 >= 0) {
+        long long t = OSGetTime() - mgr->mStartTime;
+        return mgr->m564 - (int)(t / (*(unsigned int*)0x800000F8 / 4));
+    }
+    return -1;
+}
 void PPManager2_unk::fn_804DA690() {
     if (lbl_8087F490 == 0 || Inventory::instance_ == 0 || fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
         return;
@@ -3141,7 +3159,7 @@ void PPManager2_unk::fn_804DA690() {
     int rank = fn_804E4B44(fn_804DD158(lbl_8087F628->GetMyAid_unk()));
     int code = 0;
     int count = 0;
-    bool last = fn_804DB408() >= 0 && fn_804DB408() < 60;
+    bool last = PPTimeLeft_unk(this) >= 0 && PPTimeLeft_unk(this) < 60;
     if (!last) {
         if (0 <= rank && rank < 2) {
             (Inventory::instance_)->fn_80444020(0x1E79, 0, -1, 0, 1, &code, &count, 0);
@@ -3177,8 +3195,8 @@ void PPManager2_unk::fn_804DA690() {
     if (own >= other) {
         return;
     }
-    int ownScore = PPTeamScore_unk(this, PPOwnTeam_unk(this));
-    if (PPTeamScore_unk(this, PPOtherTeam_unk(this)) - ownScore >= 40) {
+    int ownScore = PPRankScore_unk(this, PPOwnTeam_unk(this));
+    if (PPRankScore_unk(this, PPOtherTeam_unk(this)) - ownScore >= 40) {
         (Inventory::instance_)->fn_80444020(0x1C23, 0, -1, 0, 0, 0, 0, 0);
         (Inventory::instance_)->fn_80444020(0x1C26, 0, -1, 0, 0, 0, 0, 0);
     }
@@ -4434,7 +4452,6 @@ int PPManager2_unk::fn_804DF404() {
 struct PPScoreLess_unk {
     bool operator()(const PPPlayer_unk& a, const PPPlayer_unk& b) const { return a.mD58 > b.mD58; }
 };
-// NONMATCHING: 98.06% (logica revisada 2026-12-23) - registers of the inlined copy constructor of PPPlayer_unk (the equipment loops)
 // inferred: ranking of the game: copies the slots in use to m2B8C, their score (team bonus of 1000 for the
 // winning team in mode 1) and sorts them by score (not in mode 2)
 void PPManager2_unk::fn_804DF4B8() {
@@ -5622,8 +5639,6 @@ struct PPMsgVoice_unk {
     unsigned int mVoice;
     int m04;
 };
-// NONMATCHING: 96.05% (logica revisada 2026-12-23) - the categories of m2A50 addressed from the table and not from the manager (as fn_804F50DC),
-// registers
 // inferred: says the quick message `slot` of the page shown by the message list: category 20 is the message of
 // the own character with the same id (m04) in the category of its stage (table); plays its voice and, with a
 // slot of its own, sends the voice (message 0x1030), shows it (fn_804F50DC) and sends it (message 0x103E).
@@ -5645,15 +5660,15 @@ int PPManager2_unk::fn_804E82C4(int slot) {
         &lbl_8087F628->mFriendList.mSave.mMessages[MP::D2AMpMenuMessageList::sPage * 10 + slot];
     int category = ref->mCategory;
     int index = ref->mIndex;
-    MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
+    MpMessage_unk* msg = this->m2A50.fn_804C54FC(category, index);
     if (category == 20) {
         int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 12, 18, 18, 0, 13, 19, 0, 0};
         PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             MpMessage_unk* found = 0;
             category = table[own->mB0];
-            for (unsigned int i = 0; i < this->Messages_unk().GetCount_unk(category); i++) {
-                MpMessage_unk* other = this->Messages_unk().fn_804C54FC(category, i);
+            for (unsigned int i = 0; i < this->m2A50.GetCount_unk(category); i++) {
+                MpMessage_unk* other = this->m2A50.fn_804C54FC(category, i);
                 if (other != 0 && (unsigned char)other->m04 == (unsigned char)msg->m04) {
                     found = other;
                     index = i;
@@ -6537,8 +6552,7 @@ struct PPEventDamage_unk {
     int m1C;
     unsigned int m20;
 };
-// NONMATCHING: 97.04% (logica revisada 2026-12-23) - the halving of the constant 10 (li 10; srawi, as fn_804F3EEC), stack slots of the messages,
-// the status effects copied through the status (base 0x7D4) and reloads of the slot count and of lbl_8087F610
+// NONMATCHING: 97.6% - 16 bytes of stack frame, registers and the mode read again by the third team size
 // inferred: listener of the characters (registered by the constructor of MP::Manager2), only in the game (state 30):
 // 5 a character is knocked down (the countdown of the own side, a quick message, a voice and a sound), 6 and 7 a
 // hit computed here (the score of the one that knocked down a character, fn_804E8BF4, the hate and messages 0x1021
@@ -6546,6 +6560,17 @@ struct PPEventDamage_unk {
 // (message 0x103F), 11 a message for a gimmick (message 0x1027; a cannonball or a dropped item ask the server
 // first), 12 a shot (messages 0x1024 and 0x1025), 14 a hit received (message 0x102E) and 15 a hit dealt (messages
 // 0x102F and 0x1049)
+// inferred: the player is of the team of the own one: the slot is computed before the search (0x804EBE74); name invented
+static inline int PPIsMate_unk(PPPlayer_unk* player, PPManager2_unk* mgr) {
+    return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
+}
+// inferred: the slot exists and is of a team player (name invented)
+static inline int PPIsBot_unk(PPPlayer_unk* player) {
+    if (player != 0) {
+        return IsTeamPlayer_unk(player);
+    }
+    return 0;
+}
 extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
     PPManager2_unk* mgr = fn_800F7F90();
     if (mgr->mStateVar.mValue != 30) {
@@ -6591,7 +6616,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                     continue;
                 }
                 if (player->mFlags.m30 != 1 &&
-                    !IsSameTeam_unk(&mgr->mPlayers[i], mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()))) {
+                    !PPIsMate_unk(&mgr->mPlayers[i], mgr)) {
                     continue;
                 }
                 if (player->mRef.mChara != ev->mAttacker || ev->mAttacker == 0) {
@@ -6602,12 +6627,12 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 }
                 mgr = fn_800F7F90();
                 int points = 10;
-                if (IsTeamPlayer_unk(FindByChara_unk(mgr, ev->mTarget))) {
-                    points >>= 1;
+                if (PPIsBot_unk(FindByChara_unk(mgr, ev->mTarget))) {
+                    points /= 2;
                 }
-                bool last = !(GetRemain_unk(mgr) < 0);
+                bool last = !(PPRemain_unk(mgr) < 0);
                 if (last) {
-                    last = GetRemain_unk(mgr) < 60;
+                    last = PPRemain_unk(mgr) < 60;
                 }
                 if (last) {
                     points <<= 1;
@@ -6615,11 +6640,12 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 int more = PPTeamSize_unk(fn_800F7F90(), ev->mTarget) -
                                    PPTeamSize_unk(fn_800F7F90(), ev->mAttacker) >
                                0
-                               ? PPTeamSize_unk(fn_800F7F90(), ev->mTarget) -
-                                     PPTeamSize_unk(fn_800F7F90(), ev->mAttacker)
+                               ? PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mTarget) -
+                                     PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker)
                                : 0;
                 int old = player->mDCScore;
-                (fn_800F7F90())->fn_804DB1C4(player->mRef.mChara, points + more * 5);
+                points += more * 5;
+                PPManager2Ref_unk()->fn_804DB1C4(player->mRef.mChara, points);
                 if (old < player->mDCScore) {
                     player->mE0++;
                 }
@@ -6628,14 +6654,14 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 }
                 break;
             }
-            for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {
-                PPManager2_unk* list = fn_800F7F90();
+            PPManager2_unk* list;
+            for (int i = 0; i < (int)(list = fn_800F7F90())->mPlayers.size(); i++) {
                 PPPlayer_unk* player = PPSlot_unk(list, i);
                 if (!player->mFlags.mActive || player->mRef.mChara == 0) {
                     continue;
                 }
                 if (player->mFlags.m30 != 1 &&
-                    !IsSameTeam_unk(&list->mPlayers[i], list->fn_804DD158(lbl_8087F628->GetMyAid_unk()))) {
+                    !PPIsMate_unk(&list->mPlayers[i], list)) {
                     continue;
                 }
                 if ((player->mRef.mChara == ev->mAttacker || player->mRef.mChara == ev->mTarget) &&
@@ -6650,7 +6676,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
             lbl_8087F048->fn_801031D0(ev->mAttacker, ev->mTarget, 0);
         }
         // inferred: the slot of the own player is searched and not used
-        (fn_800F7F90())->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+        PPOwnPlayer_unk(fn_800F7F90());
         NetMsgI_unk<PPMsgAttack_unk, 0x8C> msg(0);
         if (id == 7) {
             id = 0x1022;
@@ -6663,8 +6689,8 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         msg.mData.mRate = ev->mRate;
         msg.mData.mCombo = ev->mTarget != 0 ? ev->mTarget->mFE4 : 1;
         if (ev->mAttacker != 0) {
-            for (unsigned int i = 0; i < ev->mAttacker->mStatus.mEntries.mSize; i++) {
-                msg.mData.mEntries[i] = ev->mAttacker->GetStatus_unk()->mEntries[i];
+            for (unsigned int i = 0; i < ev->mAttacker->GetStatus_unk()->mEntries.mSize; i++) {
+                msg.mData.mEntries[i] = ev->mAttacker->GetStatus_unk()->mEntries.mData[i];
             }
         }
         unsigned short attacker = (fn_800F7F90())->fn_804EAEE0(ev->mAttacker) >> 16;
@@ -6704,7 +6730,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         int* data = &msg.mData;
         *data = -1;
         PPManager2_unk* list = fn_800F7F90();
-        for (unsigned int i = 0; i < list->mCharas.size(); i++) {
+        for (int i = 0; i < list->mCharas.size(); i++) {
             if (list->mCharas[i].mRef.mChara == (CharaTask*)arg) {
                 *data = i;
                 break;
@@ -6806,7 +6832,8 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 ((gmk::DropItem*)gimmick)->m2A0 = -2;
                 fn_804AE3BC()->fn_8050E094(-1, 0x1027, data, 1);
             } else {
-                data->m1E = GetMyPlayer_unk()->m0D52++;
+                unsigned char seq = GetMyPlayer_unk()->m0D52++;
+                data->m1E = seq;
                 if (PPAddRequestM_unk(lbl_8087F628->GetServerAid_unk(), 150, data->m1E) ==
                     1) {
                     ((gmk::DropItem*)gimmick)->m2A0 = data->m1E;
@@ -6823,7 +6850,8 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 }
                 fn_804AE3BC()->fn_8050E094(-1, 0x1027, data, 1);
             } else {
-                data->m1E = GetMyPlayer_unk()->m0D52++;
+                unsigned char seq = GetMyPlayer_unk()->m0D52++;
+                data->m1E = seq;
                 if (PPAddRequestM_unk(lbl_8087F628->GetServerAid_unk(), 150, data->m1E) ==
                     1) {
                     cannon->m524 = data->m1E;
@@ -8775,33 +8803,49 @@ static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara) {
     }
     return n;
 }
-// NONMATCHING: 94.21% (logica revisada 2026-12-23) - the original does not fold the halving of the constant 10 (li 10; srawi) and reloads
-// lbl_8087F610 and m564
+// NONMATCHING: 97% - the third team size reads the mode again (the original keeps it and reloads lbl_8087F610),
+// registers
 // inferred: message 0x34: the player `data[0]` defeated the player `data[1]` (not of its side): 10 points (5 for a
 // team player of a machine, doubled in the last minute) and 5 more for each player that the team of the victim
 // has more; the score of the winner changes (fn_804DB1C4, inlined), m0E0 counts its defeats, and the own player
 // says the quick message 3
+// inferred: slot of a network id, the count kept and the global read again as in PPSlotOf_unk (0x804F3FDC); name invented
+static inline PPPlayer_unk* PPSlotOfAid_unk(unsigned int aid) {
+    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &PPManager2Ref_unk()->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
+// inferred: adds points to a player and counts the defeated character (name invented)
+static inline void PPAddScore_unk(PPPlayer_unk* p, int points) {
+    int old = p->mDCScore;
+    PPManager2Ref_unk()->fn_804DB1C4(p->mRef.mChara, points);
+    if (old < p->mDCScore) {
+        p->mE0++;
+    }
+}
 extern "C" void fn_804F3EEC() {
     if (PP_NO_DATA_UNK) {
         return;
     }
     const unsigned char* data = (const unsigned char*)fn_804AE3BC()->GetWorkBuffer_unk();
-    PPPlayer_unk* winner = PPFindSlot_unk(fn_800F7F90(), data[0]);
-    PPPlayer_unk* loser = PPFindSlot_unk(fn_800F7F90(), data[1]);
-    if (winner == 0 || loser == 0 || winner->mRef.mChara == 0 || loser->mRef.mChara == 0) {
-        return;
-    }
+    PPPlayer_unk* winner = PPSlotOfAid_unk(data[0]);
+    PPPlayer_unk* loser = PPSlotOfAid_unk(data[1]);
+    if (winner != 0 && loser != 0 && winner->mRef.mChara != 0 && loser->mRef.mChara != 0) {
     if (winner->mRef.mChara->fn_8016F3D0(loser->mRef.mChara, 1)) {
         return;
     }
     int points = 10;
     if (IsTeamPlayer_unk(loser)) {
-        points >>= 1;
+        points /= 2;
     }
     PPManager2_unk* mgr = fn_800F7F90();
-    bool last = !(GetRemain_unk(mgr) < 0);
+    bool last = !(PPRemain_unk(mgr) < 0);
     if (last) {
-        last = GetRemain_unk(mgr) < 60;
+        last = PPRemain_unk(mgr) < 60;
     }
     if (last) {
         points <<= 1;
@@ -8809,16 +8853,14 @@ extern "C" void fn_804F3EEC() {
     int more = PPTeamSize_unk(fn_800F7F90(), loser->mRef.mChara) -
                    PPTeamSize_unk(fn_800F7F90(), winner->mRef.mChara) >
                        0
-                   ? PPTeamSize_unk(fn_800F7F90(), loser->mRef.mChara) -
-                         PPTeamSize_unk(fn_800F7F90(), winner->mRef.mChara)
+                   ? PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), loser->mRef.mChara) -
+                         PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), winner->mRef.mChara)
                    : 0;
-    int old = winner->mDCScore;
-    (fn_800F7F90())->fn_804DB1C4(winner->mRef.mChara, points + more * 5);
-    if (old < winner->mDCScore) {
-        winner->mE0++;
-    }
+    points += more * 5;
+    PPAddScore_unk(winner, points);
     if (winner == GetMyPlayer_unk()) {
         (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
+    }
     }
 }
 
@@ -8983,12 +9025,20 @@ extern "C" void fn_804F50C4(unsigned int aid) {
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "game/LogMessageTask.h"
-// NONMATCHING: 96.36% (logica revisada 2026-12-23) - the original addresses the categories of m2A50 from the manager (the table typed as
-// MpMessageTable_unk inside MP::Manager2; here a cast of PPTable_unk), aid/offset of the inlined own-slot searches swapped, the color as a select instead of two branches and the
-// state test of the lobby (2, 3-6) merged into one range
 // inferred: shows a message of a player: in the lobby (state 12) as a balloon over the member (a message of the
 // table, or with category 0xFFFF one of the texts 0xDF-0xE5), in the game in the log (a message of the table
 // with the name of the sender, or the defeat messages 22-24 with the two names packed in `index`)
+// inferred: state 3-6 of the lobby (name invented)
+static inline bool PPInRoom_unk(int s) {
+    switch (s) {
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        return true;
+    }
+    return false;
+}
 int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, unsigned short index) {
     if (this->mStateVar.mValue != 12) {
         if (category == -1 || player == 0) {
@@ -8999,14 +9049,15 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
         }
         wchar_t buf[256];
         buf[0] = 0;
-        MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
+        MpMessage_unk* msg = this->m2A50.fn_804C54FC(category, index);
         if (msg != 0) {
             atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(player->mAid);
             if (info != 0) {
                 fn_800DD3FC(buf, L"%s: %s\0", info->mName, msg->mText != 0 ? msg->mText : MP::lbl_808813D0);
                 buf[63] = 0;
-                LogMessageTask::sInstance->fn_8047961C(
-                    buf, player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? (int)0xAAFFFFAA : -1, 0, 9);
+                // inferred: the color does not fit in an int: the original keeps the two branches of the select (0x804F538C-
+                // 0x804F5398), as with a long long constant
+                LogMessageTask::sInstance->fn_8047961C(buf, (int)(player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? 0xAAFFFFAAll : -1), 0, 9);
             }
         } else {
             int type = category - 22;
@@ -9031,17 +9082,21 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
             } else if (type == 1) {
                 PPPlayer_unk* a = this->fn_804DD158((index >> 8) & 0xFF);
                 PPCharaEntry_unk* b = &this->mCharas[index & 0xFF];
-                if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
-                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), a->mRef.mChara->GetInfo_unk()->mName,
-                                b->mRef.mChara->GetInfo_unk()->mName);
+                CharaTask* cb;
+                CharaTask* ca;
+                if (a != 0 && b != 0 && (ca = a->mRef.mChara) != 0 && (cb = b->mRef.mChara) != 0) {
+                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), ca->GetInfo_unk()->mName,
+                                cb->GetInfo_unk()->mName);
                 }
             } else if (type == 2) {
                 PPCharaEntry_unk* a = &this->mCharas[(index >> 8) & 0xFF];
                 PPPlayer_unk* b = this->fn_804DD158(index & 0xFF);
                 kind = 1;
-                if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
-                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), a->mRef.mChara->GetInfo_unk()->mName,
-                                b->mRef.mChara->GetInfo_unk()->mName);
+                CharaTask* cb;
+                CharaTask* ca;
+                if (a != 0 && b != 0 && (ca = a->mRef.mChara) != 0 && (cb = b->mRef.mChara) != 0) {
+                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), ca->GetInfo_unk()->mName,
+                                cb->GetInfo_unk()->mName);
                 }
             }
             if (buf[0] != 0) {
@@ -9053,11 +9108,11 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
         if (lobby == 0) {
             return 0;
         }
-        if (lobby->mD88 != 2 && !(lobby->mD88 >= 3 && lobby->mD88 <= 6)) {
+        if (lobby->mD88 != 2 && !PPInRoom_unk(lobby->mD88)) {
             return 0;
         }
         if (category != 0xFFFF) {
-            MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
+            MpMessage_unk* msg = this->m2A50.fn_804C54FC(category, index);
             if (msg == 0) {
                 return 0;
             }
