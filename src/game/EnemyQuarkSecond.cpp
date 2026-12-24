@@ -1640,6 +1640,25 @@ extern "C" int rand();
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
+namespace std {
+// inferred: number of bytes of the elements that are moved (name invented)
+struct __vec_bytes_unk {
+    unsigned int mValue;
+};
+// inferred: same as the generic one for pointers with the number of bytes in an object: registers of the size (r18) and
+// of the old storage (r17) of the push_back of fn_803405C0 (0x80340A50-0x80340AA8)
+template <>
+inline void __vec_split_unk<PlayerTask*>::__push_front_unk(PlayerTask** first, PlayerTask** last) {
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(PlayerTask*);
+    mStart -= n;
+    __vec_bytes_unk bytes;
+    bytes.mValue = n * sizeof(PlayerTask*);
+    memcpy(this->mData + mStart, first, bytes.mValue);
+    memset(first, 0, bytes.mValue);
+    this->mSize += n;
+}
+} // namespace std
+
 // inferred: scale of the rain sphere while it grows (frames 0-35 of motion 0x14D) and while it shrinks (.sdata of
 // the unit, names invented)
 static float sGrowFrom_unk = 0.1f;
@@ -1853,7 +1872,6 @@ static inline float RandomOffset_unk() { return 10.0f * ((float)rand() / 32767.0
 
 // inferred: stick attack (state 16): rises, pulls the bullets of the field to the head and throws the kept ones
 // back at the party
-// NONMATCHING: 99.9% - r17/r18 of the array and of its size in the copy of push_back
 void EnemyQuarkSecond::fn_803405C0() {
     if (m14B4 == 0) {
         fn_8033E8D4(this, 1, &m1598, 90.0f);
