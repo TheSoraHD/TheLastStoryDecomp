@@ -718,10 +718,12 @@ static inline PlayerTask* FirstChara_unk(FriendManager* manager) {
 }
 // inferred: the character of a point by its id (the friends are in the party manager; names invented)
 static inline NpcTask* FindChara_unk(NpcManager* manager, int id) {
-    return manager->Find_unk(id);
+    NpcTask* chara = manager->Find_unk(id);
+    return chara;
 }
 static inline EnemyTask* FindChara_unk(EnemyManager* manager, int id) {
-    return manager->Find_unk(id);
+    EnemyTask* chara = manager->Find_unk(id);
+    return chara;
 }
 static inline PlayerTask* FindChara_unk(FriendManager* manager, int id) {
     return lbl_8087F8A0->Find_unk(id);
@@ -1280,26 +1282,25 @@ void GameEventScript::TalkCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcS
     }
 }
 
-// NONMATCHING: 97% (the copy of FriendManager; the other two match) - registers: the character goes after the leader
 // inferred: the talk markers of the character points within 170 units of the leader (over the head node, or
 // 15 units over the position; dimmed beyond 150; for the icon 2, highlighted when the character is down)
 template <class Manager>
 void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::NpcSetPoint>& points,
                                        atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind) {
     typedef typename PointChara_unk<Manager>::Chara Chara;
-    PlayerTask* leader = lbl_8087F8A0->mHead;
+    PlayerTask* leader = Leader_unk();
     for (unsigned int i = 0; i < points.size(); i++) {
         gs::NpcSetPoint& point = points.mData[i];
         if (flags[i].m00 < 0) {
             continue;
         }
-        Chara* found = FindChara_unk(manager, point.mId);
-        // inferred: read through a reference (the original keeps the zero of the marker apart from the counter)
-        Chara* const& chara = found;
+        Chara* chara = FindChara_unk(manager, point.mId);
         if (chara == 0 || chara->IsFlag_unk(4)) {
             continue;
         }
-        const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
+        const ScriptEventConds_unk* found = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
+        // inferred: read through a reference (the zeros of the marker stay apart from the counter)
+        const ScriptEventConds_unk* const& e = found;
         if (e == 0 || (m8C != 0 && e->m0C == 0)) {
             continue;
         }
