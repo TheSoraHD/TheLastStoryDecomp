@@ -818,8 +818,17 @@ void ActionActorEyes::fn_80553DC8(Action* arg, atn::Vector3* cur, const atn::Vec
 // inferred: eyes while the wandering window is closed: with `mode` towards the angles of the parameters 6-8,
 // otherwise towards the node of the target actor moved by the parameters 2-4; for `left` > 0 the eyes ease
 // from the last goal (actor->mF4 / actor->m100) along the curve of the actor (`length`, `v` and `now` unused)
-// NONMATCHING: 95.2% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack frame 0x10 smaller here (slots of the vectors), volatile registers of the two
-// actor lookups and the order of the loads of arg->m18 and of the event manager
+// inferred: value of a curve of the manager, copy and scale of a vector (names invented)
+static inline float CurveAt_unk(int curve, float t) {
+    Manager* manager = lbl_8087F540;
+    return manager->fn_8048BD04(curve, t);
+}
+static inline void StoreVec_unk(atn::Vector3& d, const atn::Vector3& v) { d = v; }
+static inline atn::Vector3 ScaledVec_unk(const atn::Vector3& v, float k) { return v * k; }
+// inferred: translation of a node matrix by value (name invented)
+static inline atn::Vector3 NodeTrans_unk(MtxPtr m) { return atn::Vector3(m[0][3], m[1][3], m[2][3]); }
+
+// logica comparada con audit/semev.py 2026-12-23
 void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int mode, float left, float now) {
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -827,24 +836,27 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     float weight = 1.0f;
     Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
     int node = arg->GetParam_unk(1)->m04.i;
+    int fade = arg->m18;
     float t = 1.0f;
     if (left > 0.0f) {
-        t -= left / (float)arg->m18;
-        t = lbl_8087F540->fn_8048BD04(actor->m138, t);
+        t -= left / (float)fade;
+        t = CurveAt_unk(actor->m138, t);
     }
     if (mode != 0) {
         atn::Vector3 angles;
         angles.x = atn::DegToRad_unk(arg->GetParam_unk(6)->m04.f);
         angles.y = atn::DegToRad_unk(arg->GetParam_unk(7)->m04.f);
         angles.z = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
-        atn::Vector3 goal(lbl_807C7030);
+        atn::Vector3 goal;
+        StoreVec_unk(goal, lbl_807C7030);
         goal += angles;
         if (t == 1.0f) {
             goal = angles;
-            actor->mF4 = goal;
+            actor->mF4 = angles;
         } else {
             atn::Vector3 prev = actor->mF4;
-            goal = prev + (goal - prev) * t;
+            atn::Vector3 d = goal - prev;
+            StoreVec_unk(goal, prev + ScaledVec_unk(d, t));
         }
         actor->fn_80012D34(target, node, goal, mode, lbl_807C7030, 0, weight, 0.0f);
         return;
@@ -858,7 +870,7 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     if (target->fn_8001296C() != 0) {
         MtxPtr mtx = GetNodeMtxByHash_unk(target->fn_8001296C(), node);
         if (mtx != 0) {
-            pos = atn::Vector3(mtx[0][3], mtx[1][3], mtx[2][3]);
+            StoreVec_unk(pos, NodeTrans_unk(mtx));
         }
     }
     pos += offset;
@@ -867,20 +879,22 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
         if (PSVECMag(&dir) > 0.0f) {
             PSVECNormalize(&dir, &dir);
             // inferred: turn between the eyes and the front of the actor (computed and not used)
-            atn::Vector3 rot = dir.ToRotationZ_unk();
-            rot -= actor->fn_800112E0().ToRotationZ_unk();
+            atn::Vector3 rot = dir.ToRotation_unk();
+            atn::Vector3 g = actor->fn_800112E0().ToRotation_unk();
+            rot -= g;
         }
-        pos = offset;
+        StoreVec_unk(pos, offset);
         actor->m100 = pos;
     } else {
-        atn::Vector3 d = pos - prev;
+        atn::Vector3 from = actor->m100;
+        atn::Vector3 d = pos - from;
         float dist = PSVECMag(&d);
         if (dist > 0.0f) {
             dist *= t;
             PSVECNormalize(&d, &d);
         }
-        prev = prev + d * dist;
-        pos = prev;
+        StoreVec_unk(pos, from + ScaledVec_unk(d, dist));
+        prev = pos;
     }
     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
 }
@@ -1140,16 +1154,6 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
-// inferred: value of a curve of the manager, copy and scale of a vector (names invented)
-static inline float CurveAt_unk(int curve, float t) {
-    Manager* manager = lbl_8087F540;
-    return manager->fn_8048BD04(curve, t);
-}
-static inline void StoreVec_unk(atn::Vector3& d, const atn::Vector3& v) { d = v; }
-static inline atn::Vector3 ScaledVec_unk(const atn::Vector3& v, float k) { return v * k; }
-// inferred: translation of a node matrix by value (name invented)
-static inline atn::Vector3 NodeTrans_unk(MtxPtr m) { return atn::Vector3(m[0][3], m[1][3], m[2][3]); }
 
 // inferred: turns the head of the actor: towards the angles of the parameters 5-7 (from the neck), or
 // towards the node of the target actor moved by the parameters 2-4; eases from the last goal (actor->mDC /
