@@ -733,13 +733,15 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     return pos;
 }
 
-// NONMATCHING: 96.70% - the original frame is 0x30 bytes larger and stores three 0.0f early (0x98, 0xC, 0x1C:
-// more temporaries of a rotation inline not identified); ~5 variants
+// inferred: turns towards "spine1" of the target. Nobody reads `zero`: the original keeps its three dead stores of 0.0f
+// (0x8031876C at 0x98, 0x8031877C at 0xC and 0x80318784 at 0x1C of the stack) and its frame of 0x150 bytes
 // logica revisada 2026-12-23
 void Em316LaserSphere::fn_80318720() {
     CharaTask* target = m14B8;
     if (target != 0) {
-        atn::Vector3 d = fn_80318648(target) - mPos;
+        atn::Vector3 zero(0.0f, 0.0f, 0.0f);
+        atn::Vector3 pos = fn_80318648(target);
+        atn::Vector3 d = pos - mPos;
         PSVECNormalize(&d, &d);
         mRot = d.ToRotation_unk();
     }

@@ -1829,7 +1829,7 @@
   "classes": [
    "EnemyJill"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyLizerdBlade.cpp",

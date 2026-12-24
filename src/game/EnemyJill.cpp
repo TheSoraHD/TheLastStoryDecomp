@@ -949,21 +949,32 @@ void EnemyJill::fn_803317F4() {
     }
 }
 
-// NONMATCHING: 57.45% - interpolation of the color matrix toward m1660[m1574]: the original keeps the four rows
-// of the current matrix and of the step in FPRs (f15-f31, r27-r31 saved) with a different schedule (2 variants:
-// loop, unrolled rows)
+// inferred: rows of a colour matrix (names invented)
+static inline const atn::Vector4_unk& MatrixRow_unk(const ColorMatrixParam_unk& matrix, int i) {
+    return matrix.mRows[i];
+}
+static inline const atn::Vector4_unk& RowOf_unk(const ColorMatrixParam_unk& matrix, int i) {
+    return MatrixRow_unk(matrix, i);
+}
+// inferred: moves the colour matrix of the render settings a tenth of the way to the matrix `index` of the
+// character. Two functions: the temporaries of the original are in the order of a second inline (names invented)
+static inline void BlendColorMatrix_unk(atn::RenderConfig* params, EnemyJill* jill, int index) {
+    ColorMatrixParam_unk cur(params->m324);
+    cur.mRows[0] = atn::Lerp_unk(RowOf_unk(cur, 0), jill->m1660[index].mRows[0], 0.1f);
+    cur.mRows[1] = atn::Lerp_unk(RowOf_unk(cur, 1), jill->m1660[index].mRows[1], 0.1f);
+    cur.mRows[2] = atn::Lerp_unk(RowOf_unk(cur, 2), jill->m1660[index].mRows[2], 0.1f);
+    cur.mRows[3] = atn::Lerp_unk(RowOf_unk(cur, 3), jill->m1660[index].mRows[3], 0.1f);
+    params->m324 = cur;
+}
+static inline void UpdateColorMatrix_unk(atn::RenderConfig* params, EnemyJill* jill) {
+    BlendColorMatrix_unk(params, jill, jill->m1574);
+}
+
 // logica revisada 2026-12-23
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {
-            atn::RenderConfig* params = lbl_8087EFA8;
-            ColorMatrixParam_unk cur(params->m324);
-            ColorMatrixParam_unk& dst = m1660[m1574];
-            cur.mRows[0] = cur.mRows[0] + (dst.mRows[0] - cur.mRows[0]) * 0.1f;
-            cur.mRows[1] = cur.mRows[1] + (dst.mRows[1] - cur.mRows[1]) * 0.1f;
-            cur.mRows[2] = cur.mRows[2] + (dst.mRows[2] - cur.mRows[2]) * 0.1f;
-            cur.mRows[3] = cur.mRows[3] + (dst.mRows[3] - cur.mRows[3]) * 0.1f;
-            params->m324 = cur;
+            UpdateColorMatrix_unk(lbl_8087EFA8, this);
         }
     } else {
         lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
