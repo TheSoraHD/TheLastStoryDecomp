@@ -110,6 +110,15 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     return v;
 }
 
+// inferred: position of a node (name invented)
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+// inferred: vector copy, destination first (name invented)
+static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
+    d = s;
+}
+
 // inferred: difference on the ground plane (name invented, as in game/Em202Spider.cpp)
 static inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
     v.z = z;
@@ -296,9 +305,6 @@ int Em202ForestSpider::vf0C() {
 }
 
 
-// NONMATCHING: 96.74% - the original keeps the address of each capsule member in its own saved register (r19-r30)
-// and orders the sight temporaries differently on the stack (flow, calls and constants checked)
-// logica revisada 2026-12-23
 void Em202ForestSpider::vf10() {
     vfF8();
     if (mStatus.IsState_unk(4)) {
@@ -318,17 +324,19 @@ void Em202ForestSpider::vf10() {
                     for (int i = 0; i < 4; i++) {
                         SpiderThread_unk* t = &m1538[i];
                         if (t->m00 != 0) {
-                            atn::Model* model = &t->m88->mMotion;
                             float radius = 0.7f * head->m638->m58;
+                            atn::Model* model = t->m88->GetModel_unk();
                             MtxPtr m = model->GetNodeMtx_unk("spine");
-                            atn::Vector3 a;
-                            a = atn::Vector3(m[0][3], m[1][3], m[2][3]);
+                            atn::Vector3 a = NodePos_unk(m);
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
+                            atn::Vector3 b = NodePos_unk(hm);
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
+                            b.y = 0.0f;
                             pos.y = 0.0f;
-                            atn::Vector3 b(hm[0][3], 0.0f, hm[2][3]);
-                            Segment_unk seg(a, b);
+                            Segment_unk seg;
+                            Assign_unk(seg.mStart, a);
+                            Assign_unk(seg.mEnd, b);
                             atn::ColliSphereShape_unk ball(pos, radius);
                             if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
@@ -342,9 +350,7 @@ void Em202ForestSpider::vf10() {
                         }
                         m18EC = 0;
                         m14E0 = 600;
-                        for (int i = 0; i < 4; i++) {
-                            fn_802790A0(i);
-                        }
+                        fn_80279054();
                         vf150();
                     }
                 }
@@ -419,8 +425,8 @@ void Em202ForestSpider::vf10() {
         m14E0--;
     }
     atn::Vector3 bottom = mPos;
-    atn::Vector3 top = mPos;
-    top.y += m5B0;
+    atn::Vector3 top = bottom;
+    top.y = mPos.y + m5B0;
     mColli.m3C = bottom;
     mColli.m48 = top;
     mColli.m54 = m5B0;
