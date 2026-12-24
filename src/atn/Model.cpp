@@ -759,7 +759,14 @@ void Model::fn_8008C850(MaterialSet_unk* list) {
     }
 }
 
-// NONMATCHING: 97.3% - the "" of the pool is at 0xA in the original, and the minimum z of the radius is rounded (frsp)
+// inferred: size of a box: the differences go through locals (y first); name invented
+static inline atn::Vector3 BoxSize_unk(const atn::Vector3& max, const atn::Vector3& min) {
+    float y = max.y - min.y;
+    float x = max.x - min.x;
+    float z = max.z - min.z;
+    return atn::Vector3(x, y, z);
+}
+
 void ModelBase::fn_8008C950() {
     ModelLod_unk* lod = &mLods[0];
     Res_unk* res = (Res_unk*)lod->m08;
@@ -783,7 +790,7 @@ void ModelBase::fn_8008C950() {
     m90 = lod->mHandle.fn_80476130();
     res = (Res_unk*)lod->m08;
     mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
-    mSphere.mRadius = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
+    mSphere.mRadius = BoxSize_unk(res->GetMax_unk(), res->GetMin_unk()).Length_unk() * 0.5f;
     CalcMatrixStack(0, ModelNodeCallback_unk());
 }
 
@@ -1156,7 +1163,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
     } else {
         entry.m4C = mF4.mData;
     }
-    SetDrawNodes_unk(entry, (short*)lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
+    SetDrawNodes_unk(entry, lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
     if (lod == &m1C4) {
         entry.m58 = 1;
     }
