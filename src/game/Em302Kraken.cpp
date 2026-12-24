@@ -238,8 +238,6 @@ static inline void ClearList_unk(V& v) {
     v.mSize = SizeOf_unk(v) - n;
 }
 
-// NONMATCHING: 98% - registers of the second std::string constructor (r26/r27, as in
-// game/Em201ZanGurg.cpp) and the load order of the eight vector clears
 Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(2), m14BC(2), m14C0(0), m14C4(0), m14C8(0),
       m14CC(-70.0f), m14D0(0), m14D4(0), m14D8(10), m14DC(-1), m14F8(0x450), m1514(0.5f), m1518(0.0f, 0.0f, 0.0f),
@@ -280,6 +278,9 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     m1618.LoadRequest("/effect/ef_bs081b.efp");
     m1624.LoadRequest("/effect/ef_bs049c.efp");
     ClearList_unk(m1554);
+    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    // register after the size of the first list only (li r9; the store at the end is the only one left)
+    m1698 = 0;
     ClearList_unk(m163C);
     ClearList_unk(m1648);
     ClearList_unk(m1660);

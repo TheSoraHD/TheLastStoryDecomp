@@ -204,7 +204,6 @@ static inline void ClearList_unk(V& v) {
     v.mSize = SizeOf_unk(v) - n;
 }
 
-// NONMATCHING: draft - registers of the second std::string constructor (as in game/Em201ZanGurg.cpp)
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
@@ -235,6 +234,9 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m157C.LoadRequest("/effect/ef_bs029c.efp");
     m15CC.LoadRequest("/effect/ef_bd005.efp");
     ClearList_unk(m15E8);
+    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    // register after the size of the first list only (li r7; the store at the end is the only one left)
+    m1644 = 0;
     ClearList_unk(m15F4);
     ClearList_unk(m1624);
     ClearList_unk(m160C);
