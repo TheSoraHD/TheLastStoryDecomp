@@ -6542,7 +6542,7 @@ struct PPEventDamage_unk {
     int m1C;
     unsigned int m20;
 };
-// NONMATCHING: 97.6% - 16 bytes of stack frame, registers and the mode read again by the third team size
+// NONMATCHING: 99% - est 0, registers: old (r28) has to be given out after the slot of the second loop and before mgr
 // inferred: listener of the characters (registered by the constructor of MP::Manager2), only in the game (state 30):
 // 5 a character is knocked down (the countdown of the own side, a quick message, a voice and a sound), 6 and 7 a
 // hit computed here (the score of the one that knocked down a character, fn_804E8BF4, the hate and messages 0x1021
@@ -6554,14 +6554,6 @@ struct PPEventDamage_unk {
 static inline int PPIsMate_unk(PPPlayer_unk* player, PPManager2_unk* mgr) {
     return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
-// inferred: adds points to the player of `chara` and counts the defeat if its score grows (name invented)
-static inline void PPAddScoreTo_unk(PPManager2_unk* mgr, PPPlayer_unk* p, CharaTask* chara, int points) {
-    int old = p->mDCScore;
-    mgr->fn_804DB1C4(chara, points);
-    if (old < p->mDCScore) {
-        p->mE0++;
-    }
-}
 // inferred: the slot exists and is of a team player (name invented)
 static inline int PPIsBot_unk(PPPlayer_unk* player) {
     if (player != 0) {
@@ -6571,7 +6563,7 @@ static inline int PPIsBot_unk(PPPlayer_unk* player) {
 }
 extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     int id = kind;
-    PPManager2_unk* now;
+    int old;
     PPManager2_unk* mgr = fn_800F7F90();
     if (mgr->mStateVar.mValue != 30) {
         return;
@@ -6642,8 +6634,13 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
                                PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker)
                                : 0;
                 points += more * 5;
-                now = PPManager2Ref_unk();
-                PPAddScoreTo_unk(now, player, player->mRef.mChara, points);
+                CharaTask* who = player->mRef.mChara;
+                old = player->mDCScore;
+                mgr = PPManager2Ref_unk();
+                mgr->fn_804DB1C4(who, points);
+                if (old < player->mDCScore) {
+                    player->mE0++;
+                }
                 if (player == own) {
                     (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
                 }
