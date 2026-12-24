@@ -2734,13 +2734,28 @@ static inline void WarpChara_unk(CharaTask* chara, gs::WarpPoint* warp) {
     }
 }
 
-// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - the warp point takes r31 and cmd/result r30/r29 (original: cmd r31, result r30,
-// warp r29)
+// inferred: warp point returned by the search (as an iterator: one pointer; name invented)
+struct WarpRef_unk {
+    WarpRef_unk(gs::WarpPoint* warp) : mWarp(warp) {}
+    gs::WarpPoint* mWarp;
+};
+
+// inferred: FindWarpIn_unk returning the point in a one-field struct. The original gives r31/r30 to `cmd` and
+// `result` and r29 to the point (mr r31, r5; mr r30, r4; add r29, r3, r0); a pointer always takes r31
+static inline WarpRef_unk FindWarpRef_unk(GameScene* scene, int id) {
+    for (unsigned int i = 0; i < scene->m78.size(); i++) {
+        if (id == scene->m78[i].mId) {
+            return WarpRef_unk(&scene->m78[i]);
+        }
+    }
+    return WarpRef_unk(0);
+}
+
 // inferred: warps a character (m0C: 0 the leader, 1 the npc, 2 the enemy, 3 the friend with id m10) to
 // the warp point m08 of the scene
 void GameEventScript::fn_8039D4C4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    gs::WarpPoint* warp = FindWarpIn_unk(mScene, args->m08);
+    gs::WarpPoint* warp = FindWarpRef_unk(mScene, args->m08).mWarp;
     if (args->m0C == 0) {
         CharaTask* leader = lbl_8087F8A0->mHead;
         WarpChara_unk(leader, warp);
