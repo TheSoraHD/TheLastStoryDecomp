@@ -621,7 +621,7 @@
   "classes": [
    "MotionCommand_unk"
   ],
-  "matching": true
+  "matching": false
  },
  {
   "name": "game/CharaManager_PlayerTask.cpp",
@@ -3876,6 +3876,6 @@
   "classes": [
    "Event::DebugInfo_unk"
   ],
-  "matching": true
+  "matching": false
  }
 ]

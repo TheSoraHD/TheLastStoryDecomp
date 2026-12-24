@@ -3,107 +3,36 @@
 // names; the linker drops the copies): std/string_members.h. The original pool also ends with 5 unreferenced
 // NUL bytes after "Face" (not reproduced).
 #include "std/string.h"
-#include "std/vector.h"
-
-namespace Event {
-
-// inferred: name of the state of a sequence (inline with external linkage: its literals go to .data, in
-// reverse order; before the vectors, whose length messages come first in .data)
-inline const char* GetSequenceStateName_unk(int state) {
-    switch (state) {
-    case 0:
-        return "error";
-    case 1:
-        return "created";
-    case 2:
-        return "loading xml";
-    case 3:
-        return "loading bin";
-    case 4:
-        return "loaded";
-    case 5:
-        return "unprepared";
-    case 6:
-        return "preparing";
-    case 7:
-        return "stop";
-    case 8:
-        return "ready";
-    case 9:
-        return "play";
-    case 10:
-        return "playing";
-    case 11:
-        return "pause";
-    case 12:
-        return "paused";
-    case 13:
-        return "finish";
-    case 14:
-        return "finished";
-    }
-    return 0;
-}
-
-// inferred: name of the kind of a sequence (m50)
-inline const char* GetSequenceTypeName_unk(int type) {
-    switch (type) {
-    case 1:
-        return "main";
-    case 2:
-        return "background";
-    case 3:
-        return "in_game";
-    }
-    return 0;
-}
-
-} // namespace Event
+#include "std/vector_object_unk.h"
 
 namespace std {
 
-// inferred: storage of vector<string>: in clear and in the destructor the end pointer is taken before the count (weak copy
-// 0x80223EE0). Before Event/DebugInfo_unk.h, whose inline functions use them. A partial specialization of the class and
-// not specializations of the members: the weak copy of clear has to come out with those of the templates (after
-// 0x80223ED8), not with the plain inline functions.
-template <class C, class R, class A>
-struct __vec_storage_unk<basic_string<C, R, A> > {
-    typedef basic_string<C, R, A> T;
-    __vec_storage_unk() : mData(0), mSize(0), mCap(0) {}
-    ~__vec_storage_unk() {
-        if (mData != 0) {
-            __shrink_unk(0);
-            ::operator delete(mData);
-        }
+// inferred: clear and destructor of vector<string>: the end pointer is taken before the count (weak copy
+// 0x80223EE0). Before Event/DebugInfo_unk.h, whose inline functions use them.
+template <>
+inline void __vec_storage_unk<string>::clear() {
+    string* p = mData + mSize;
+    unsigned int n = mSize;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
     }
-    void clear() {
-        T* p = mData + mSize;
-        unsigned int n = mSize;
-        unsigned int& size = mSize;
-        size -= n;
-        for (; n != 0; n--) {
-            --p;
-            p->~T();
-        }
+}
+template <>
+inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    string*& data = mData;
+    string* p = data + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
     }
-    void __shrink_unk(unsigned int newSize) {
-        unsigned int size = mSize;
-        T*& data = mData;
-        T* p = data + size;
-        unsigned int n = size - newSize;
-        unsigned int& r = mSize;
-        r -= n;
-        for (; n != 0; n--) {
-            --p;
-            p->~T();
-        }
-    }
-    __vec_allocator_unk<T>& __alloc_unk() { return *(__vec_allocator_unk<T>*)&mCap; }
-
-    T* mData;
-    unsigned int mSize;
-    unsigned int mCap;
-};
+}
 
 } // namespace std
 
@@ -111,223 +40,25 @@ struct __vec_storage_unk<basic_string<C, R, A> > {
 
 namespace std {
 
-// inferred: vector of elements with a constructor and a destructor of their own (algorithm of std/vector_object_unk.h) for
-// the rows of the tables. A copy, not that header: the weak copies of the unit come out in the order of the original
-// only when the constructor and the destructor of the element are called from members of a class template defined out of
-// the class and not `inline` (MWCC inlines them all the same, but they do not count as the first use of ~T and T(const T&),
-// which would be emitted before 0x8022051C). Names invented.
-template <class T>
-struct __vec_row_elem_unk {
-    static void destroy(T* p);
-};
-template <class T>
-void __vec_row_elem_unk<T>::destroy(T* p) {
-    p->~T();
-}
-
-// inferred: storage of the buffer: the size is cleared before the end of the range is computed
-template <class T>
-struct __vec_row_buf_base_unk {
-    __vec_row_buf_base_unk(void* alloc) {
-        unsigned int* w = (unsigned int*)this;
-        w[0] = 0;
-        w[1] = 0;
-        w[2] = 0;
-        mAlloc = alloc;
-    }
-    ~__vec_row_buf_base_unk() {
-        if (mData != 0) {
-            __free_unk(mSize);
-            ::operator delete(mData);
-        }
-    }
-    void __free_unk(unsigned int n) {
-        T* p = mData + n;
-        mSize = 0;
-        for (; n != 0; n--) {
-            --p;
-            __vec_row_elem_unk<T>::destroy(p);
-        }
-    }
-    T* mData;
-    unsigned int mSize;
-    unsigned int mCap;
-    void* mAlloc;
-};
-
-// inferred: buffer of the reallocation: the elements start at mStart
-template <class T>
-struct __vec_row_buf_unk : public __vec_row_buf_base_unk<T> {
-    __vec_row_buf_unk(__vec_allocator_unk<T>& alloc) : __vec_row_buf_base_unk<T>(&alloc), mStart(0) {}
-    ~__vec_row_buf_unk() {
-        T* first = this->mData + mStart;
-        T* last = first + this->mSize;
-        while (last > first) {
-            __vec_row_elem_unk<T>::destroy(--last);
-        }
-        this->mSize = 0;
-    }
-    unsigned int mStart;
-};
-
-template <class T>
-struct __vec_row_unk {
-    static __vec_allocator_unk<T>& __alloc_ref_unk(vector<T>& v) { return *(__vec_allocator_unk<T>*)&v.mCap; }
-    static void __construct_unk(T* p, const T& x);
-    // inferred: allocation in three levels out of the class (instantiated after the reserve of std::string: the order of
-    // their "Memory allocation failure" messages in .data)
-    static T* __allocate2_unk(unsigned int n);
-    static T* __allocate3_unk(unsigned int n);
-    static T* __allocate_unk(unsigned int n);
-
-    static void __push_fast_unk(vector<T>& v, unsigned int n, const T& x);
-
-    // inferred: growth of the capacity for n more elements; dead code in push_back (it stays in the elements copied
-    // with the asm of math/Vec.h: 0x802AD3D4, ParseDUID_unk)
-    static void __recommend_grow_unk(vector<T>& v, const unsigned int& n) {
-        unsigned int cap = v.mCap;
-        if (cap < v.max_size() / 3) {
-            cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
-        } else if (cap < v.max_size() / 3 * 2) {
-            cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
-        } else {
-            cap = v.max_size();
-        }
-    }
-    static void __recommend_unk(vector<T>& v, const unsigned int& n) { __recommend_grow_unk(v, n); }
-    static bool __expand_by_unk(vector<T>& v, unsigned int n);
-
-    static void __alloc_buf_unk(vector<T>& v, __vec_row_buf_unk<T>& buf, unsigned int n) {
-        unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
-        buf.mData = __allocate_unk(cap);
-        buf.mCap = cap;
-        buf.mStart = v.mSize;
-    }
-    static void __reserve_buf_unk(vector<T>& v, __vec_row_buf_unk<T>& buf, unsigned int n) {
-        __alloc_buf_unk(v, buf, n);
-    }
-
-    static void __append_n_unk(__vec_row_buf_unk<T>& buf, unsigned int n, const T& x) {
-        T* p = buf.mStart + buf.mData + buf.mSize;
-        for (; n != 0; n--, p++) {
-            __construct_unk(p, x);
-            buf.mSize++;
-        }
-    }
-    static void __append_copies_unk(__vec_row_buf_unk<T>& buf, unsigned int n, const T& x) {
-        __append_n_unk(buf, n, x);
-    }
-    // inferred: moves [first, last) in front of the stored elements, last one first
-    static void __push_front_unk(__vec_row_buf_unk<T>& buf, T* first, T* last) {
-        T* p = buf.mStart + buf.mData;
-        while (first < last) {
-            --p;
-            --last;
-            __construct_unk(p, *last);
-            buf.mStart--;
-            buf.mSize++;
-        }
-    }
-    static void __swap_unk(vector<T>& v, __vec_row_buf_unk<T>& buf) {
-        __vec_swap_unk(v.mCap, buf.mCap);
-        __vec_swap_unk(v.mData, buf.mData);
-        __vec_swap_unk(v.mSize, buf.mSize);
-    }
-    static void __swap_out_unk(vector<T>& v, __vec_row_buf_unk<T>& buf) {
-        __push_front_unk(buf, v.mData, v.mData + v.mSize);
-        // inferred: elements without a destructor are forgotten before the swap (0x800C08DC); the buffer destroys
-        // the others
-        if (__builtin_trivial_members(T) & 1) {
-            v.mSize = 0;
-        }
-        __swap_unk(v, buf);
-    }
-    static void __realloc_unk(vector<T>& v, unsigned int n, const T& x) {
-        __vec_row_buf_unk<T> buf(__alloc_ref_unk(v));
-        __reserve_buf_unk(v, buf, n);
-        __append_copies_unk(buf, n, x);
-        __swap_out_unk(v, buf);
-    }
-
-    // inferred: expand_by reads the capacity again (0x802AD3D4); it never grows in place
-    static void __push_row_unk(vector<T>& v, const T& x) {
-        unsigned int n = v.mSize;
-        if (n < v.mCap) {
-            __push_fast_unk(v, n, x);
-        } else if (!__expand_by_unk(v, 1)) {
-            __realloc_unk(v, 1, x);
-        }
-    }
-    static void __push_unk(vector<T>& v, unsigned int, const T& x) { __push_row_unk(v, x); }
-    static void push_back(vector<T>& v, const T& x) { __push_unk(v, v.size(), x); }
-    static void __clear_objects_unk(__vec_storage_unk<T>& v);
-    static void __clear_unk(__vec_storage_unk<T>& v) { __clear_objects_unk(v); }
-    // inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed into the
-    // new storage and the old ones destroyed with it, not moved as raw bytes
-    static void __reserve_objects_unk(vector<T>& v, unsigned int n) {
-        if (n > v.mCap) {
-            __vec_storage_unk<T> buf;
-            v.__check_length_unk(n);
-            buf.mData = __allocate_unk(n);
-            buf.mCap = n;
-            T* last = v.mData + v.mSize;
-            T* dst = buf.mData + buf.mSize;
-            for (T* p = v.mData; p < last; ++p, ++dst) {
-                __construct_unk(dst, *p);
-                ++buf.mSize;
-            }
-            __vec_swap_unk(v.mCap, buf.mCap);
-            __vec_swap_unk(v.mData, buf.mData);
-            __vec_swap_unk(v.mSize, buf.mSize);
-        }
-    }
-};
-
-// inferred: out of the class so that its message goes to the file pool (as in std/vector.h)
-template <class T>
-bool __vec_row_unk<T>::__expand_by_unk(vector<T>& v, unsigned int n) {
-    if (n > v.max_size() - v.mCap) {
-        __msl_error("vector length error");
-    }
-    __recommend_unk(v, n);
-    return false;
-}
-
-template <class T>
-void __vec_row_unk<T>::__push_fast_unk(vector<T>& v, unsigned int n, const T& x) {
-    new (v.mData + n) T(x);
-    v.mSize++;
-}
-template <class T>
-T* __vec_row_unk<T>::__allocate3_unk(unsigned int n) { return vector<T>::__allocate(n); }
-template <class T>
-T* __vec_row_unk<T>::__allocate2_unk(unsigned int n) { return __allocate3_unk(n); }
-template <class T>
-T* __vec_row_unk<T>::__allocate_unk(unsigned int n) { return __allocate2_unk(n); }
-template <class T>
-void __vec_row_unk<T>::__construct_unk(T* p, const T& x) { new (p) T(x); }
-// inferred: clear: the pointer is declared first and used through a reference (registers of 0x80220168 and of the weak
-// copy 0x8022492C)
-template <class T>
-void __vec_row_unk<T>::__clear_objects_unk(__vec_storage_unk<T>& v) {
-    T* end;
-    T*& p = end;
-    unsigned int n = v.mSize;
-    p = v.mData + n;
-    unsigned int& size = v.mSize;
+// inferred: clear of the columns: the pointer is declared first and used through a reference (registers of the
+// weak copy Event::DebugInfoTable_unk::fn_8022492C)
+template <>
+inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::clear() {
+    Event::DebugInfoColumn_unk* end;
+    Event::DebugInfoColumn_unk*& p = end;
+    unsigned int n = mSize;
+    p = mData + n;
+    unsigned int& size = mSize;
     size -= n;
     for (; n != 0; n--) {
         --p;
-        p->~T();
+        p->~DebugInfoColumn_unk();
     }
 }
 
 // inferred: destroy of the allocator and the destroy loop of the columns (one inline level per element: registers of
 // 0x80220168)
-template <>
-inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::clear() {
-    __vec_row_unk<Event::DebugInfoColumn_unk>::__clear_unk(*this);
-}
+inline void __destroy_column_unk(Event::DebugInfoColumn_unk* p) { p->~DebugInfoColumn_unk(); }
 template <>
 inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned int newSize) {
     Event::DebugInfoColumn_unk* p = mData + mSize;
@@ -336,7 +67,7 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned
     size -= n;
     for (; n != 0; n--) {
         --p;
-        __vec_row_elem_unk<Event::DebugInfoColumn_unk>::destroy(p);
+        __destroy_column_unk(p);
     }
 }
 } // namespace std
@@ -455,20 +186,6 @@ inline void __append_strings_unk(vector<string>& v, const string* first, const s
     __append_range_unk(v, first, last);
 }
 
-// inferred: clear inlined in the assignment. Not `inline`, so that it does not count as the first use of clear (its weak
-// copy comes out after 0x80223ED8, not after 0x80220660)
-template <class T>
-void __clear_strings_unk(vector<T>& v) {
-    T* p = v.mData + v.mSize;
-    unsigned int n = v.mSize;
-    unsigned int& size = v.mSize;
-    size -= n;
-    for (; n != 0; n--) {
-        --p;
-        p->~T();
-    }
-}
-
 // inferred: assignment (inlined in the weak copy of Event::DebugInfoColumn_unk::operator=, 0x80220660):
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
@@ -502,7 +219,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             }
             return *this;
         }
-        __clear_strings_unk(*this);
+        this->clear();
         if (this->mData != 0) {
             ::operator delete(this->mData);
             this->mData = 0;
@@ -539,6 +256,61 @@ inline vector<string>::vector(const vector<string>& x) {
     }
 }
 
+// inferred: buffer of push_back: its elements are destroyed one inline level deeper than in std/vector_object_unk.h
+// (registers of 0x80220AE4)
+inline void __free_columns_unk(__vec_object_buf_base_unk<Event::DebugInfoColumn_unk>& b, unsigned int n) {
+    Event::DebugInfoColumn_unk* p = b.mData + n;
+    b.mSize = 0;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_column_unk(p);
+    }
+}
+template <>
+inline __vec_object_buf_base_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_base_unk() {
+    if (mData != 0) {
+        __free_columns_unk(*this, mSize);
+        ::operator delete(mData);
+    }
+}
+template <>
+inline __vec_object_buf_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_unk() {
+    Event::DebugInfoColumn_unk* first = this->mData + mStart;
+    Event::DebugInfoColumn_unk* last = first + this->mSize;
+    while (last > first) {
+        __destroy_column_unk(--last);
+    }
+    this->mSize = 0;
+}
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+template <>
+inline void vector<Event::DebugInfoColumn_unk>::__push_unk(size_type, const Event::DebugInfoColumn_unk& x) {
+    __vec_object_unk<Event::DebugInfoColumn_unk>::__push_unk(*this, x);
+}
+
+inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) { new (p) Event::DebugInfoColumn_unk(x); }
+
+// inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed
+// into the new storage and the old ones destroyed with it, not moved as raw bytes
+template <>
+inline void vector<Event::DebugInfoColumn_unk>::reserve(size_type n) {
+    if (n > this->mCap) {
+        __vec_storage_unk<Event::DebugInfoColumn_unk> buf;
+        __check_length_unk(n);
+        buf.mData = __vec_alloc_sel_unk<Event::DebugInfoColumn_unk>::alloc(n);
+        buf.mCap = n;
+        Event::DebugInfoColumn_unk* last = this->mData + this->mSize;
+        Event::DebugInfoColumn_unk* dst = buf.mData + buf.mSize;
+        for (Event::DebugInfoColumn_unk* p = this->mData; p < last; ++p, ++dst) {
+            __construct_column_unk(dst, *p);
+            ++buf.mSize;
+        }
+        __vec_swap_unk(this->mCap, buf.mCap);
+        __vec_swap_unk(this->mData, buf.mData);
+        __vec_swap_unk(this->mSize, buf.mSize);
+    }
+}
+
 } // namespace std
 
 namespace Event {
@@ -546,7 +318,7 @@ namespace Event {
 // inferred: as in Event/Sequence.cpp (inline, defined there)
 inline Cut* Sequence::FindCutByIndex_unk(int index) {
     for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->fn_80221E00()) {
+        if (index == mB8[i]->mIndex) {
             return mB8[i].get();
         }
     }
@@ -558,8 +330,8 @@ inline Cut* Sequence::FindCutByIndex_unk(int index) {
 __declspec(noinline) void DebugInfoTable_unk::fn_80220168(const DebugInfoColumnDef_unk* defs, int count, int rows) {
     m00 = defs;
     m04 = count;
-    std::__vec_row_unk<DebugInfoColumn_unk>::__clear_objects_unk(mColumns);
-    std::__vec_row_unk<DebugInfoColumn_unk>::__reserve_objects_unk(mColumns, count);
+    mColumns.clear();
+    mColumns.reserve(count);
     m14 = rows;
 }
 
@@ -583,7 +355,7 @@ int DebugInfoTable_unk::fn_8022051C(const DebugInfoColumn_unk& column) {
     if (fn_80220620()) {
         mColumns.back() = column;
     } else {
-        std::__vec_row_unk<DebugInfoColumn_unk>::push_back(mColumns, column);
+        mColumns.push_back(column);
     }
     for (int i = mColumns.size() - 1; i > 0; i--) {
         DebugInfoColumn_unk tmp(mColumns[i - 1]);
@@ -772,7 +544,7 @@ void fn_80221FA4(DebugInfo_unk* info) {
     text = fn_800DC980("Cut Number  : %d\n", fn_80221CF8(cut->mIndex));
     DrawInfoLine_unk(x, y, text);
     y += 13.0f;
-    text = fn_800DC980("Cut Name    : %s\n", cut->fn_80222A24());
+    text = fn_800DC980("Cut Name    : %s\n", cut->mName.c_str());
     DrawInfoLine_unk(x, y, text);
     y += 13.0f;
     text = fn_800DC980("Cut Frame   : %.02f / %.02f\n", frame, (float)cut->m2C);
@@ -801,6 +573,57 @@ void fn_80221FA4(DebugInfo_unk* info) {
     text = fn_800DC980("Fps         : %.02f\n", GetFps_unk(fn_8000DB1C()));
     DrawInfoLine_unk(x, y, text);
     lbl_8087F0A8->mDrawSystemInfo = 2;
+}
+
+// inferred: name of the state of a sequence (inline with external linkage: its literals go to .data, in
+// reverse order)
+inline const char* GetSequenceStateName_unk(int state) {
+    switch (state) {
+    case 0:
+        return "error";
+    case 1:
+        return "created";
+    case 2:
+        return "loading xml";
+    case 3:
+        return "loading bin";
+    case 4:
+        return "loaded";
+    case 5:
+        return "unprepared";
+    case 6:
+        return "preparing";
+    case 7:
+        return "stop";
+    case 8:
+        return "ready";
+    case 9:
+        return "play";
+    case 10:
+        return "playing";
+    case 11:
+        return "pause";
+    case 12:
+        return "paused";
+    case 13:
+        return "finish";
+    case 14:
+        return "finished";
+    }
+    return 0;
+}
+
+// inferred: name of the kind of a sequence (m50)
+inline const char* GetSequenceTypeName_unk(int type) {
+    switch (type) {
+    case 1:
+        return "main";
+    case 2:
+        return "background";
+    case 3:
+        return "in_game";
+    }
+    return 0;
 }
 
 // inferred: origin and position of the event (copied by value)
@@ -1013,8 +836,8 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     if (seq == 0) {
         return 0;
     }
-    int start = action->fn_802239F8();
-    int end = action->fn_80223A00();
+    int start = action->m10;
+    int end = action->m14;
     int length = end - start;
     if (start == 0 && length == 0) {
         end = 1;
@@ -1038,7 +861,7 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
             return 1;
         }
         case 1: {
-            int type = action->fn_80223A08();
+            int type = action->m0C;
             if (type == 0x21 || type == 0x25 || type == 0x20) {
                 return 1;
             }
@@ -1120,7 +943,17 @@ inline int Section::fn_80224618() {
 inline DataList_unk<Actor>* Sequence::fn_80224620() {
     return &this->m164;
 }
-extern "C" inline Actor* fn_802249EC(DataList_unk<Actor>* actors, int id);
+// inferred: actor of the given id (weak copy 0x802249EC)
+extern "C" inline Actor* fn_802249EC(DataList_unk<Actor>* actors, int id) {
+    for (int i = 0; i < (int)actors->mSize; i++) {
+        Actor* actor = &actors->mData[(unsigned int)i];
+        if (id == actor->m14) {
+            return actor;
+        }
+    }
+    return 0;
+}
+
 
 extern "C" const char* fn_80218218(int motion);           // inferred: motion name
 // inferred: channel of the action (defined as extern "C" in Event/Node.cpp)
@@ -1297,17 +1130,6 @@ void fn_80224638(DebugInfo_unk* info) {
         info->m44.fn_8022051C(column);
     }
     info->m44.fn_802219CC(info->m04, info->m08, info->m0C, 3);
-}
-
-// inferred: actor of the given id (weak copy 0x802249EC)
-extern "C" inline Actor* fn_802249EC(DataList_unk<Actor>* actors, int id) {
-    for (int i = 0; i < (int)actors->mSize; i++) {
-        Actor* actor = &actors->mData[(unsigned int)i];
-        if (id == actor->m14) {
-            return actor;
-        }
-    }
-    return 0;
 }
 
 } // namespace Event

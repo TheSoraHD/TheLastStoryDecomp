@@ -3,61 +3,9 @@
 
 namespace std {
 
-// inferred: std::vector<std::string> with push_back defined in the class (the members used here, as in std/vector.h, which
-// defines it out of the class): its weak copy 0x801207D4 comes out between those of size and empty, as in the original,
-// and keeps its name (the other units use this copy)
-template <class C, class R, class A>
-class vector<basic_string<C, R, A> > : public __vec_imp_unk<basic_string<C, R, A> > {
-public:
-    typedef basic_string<C, R, A> T;
-    typedef unsigned int size_type;
-    vector() {}
-    vector(const vector& x);
-    ~vector() {}
-    vector& operator=(const vector&);
-    T* begin() { return this->mData; }
-    T* end() { return this->mData + this->mSize; }
-    size_type size() const { return this->mSize; }
-    size_type capacity() const { return this->mCap; }
-    bool empty() const { return this->mSize == 0; }
-    T& operator[](size_type i) { return this->mData[i]; }
-    const T& operator[](size_type i) const { return this->mData[i]; }
-    size_type max_size() const { return size_type(-1) / sizeof(T); }
-    void push_back(const T& x) {
-        size_type n = size();
-        this->__push_unk(n, x);
-    }
-    void __push_unk(size_type, const T&);
-    void __swap_out_unk(__vec_split_unk<T>&);
-    size_type __grow_cap_unk(size_type n);
-    static T* __allocate(size_type n) {
-        T* p = (T*)::operator new(n * sizeof(T));
-        if (p == 0) {
-            __msl_error("Memory allocation failure");
-        }
-        return p;
-    }
-};
-
-template <class C, class R, class A>
-unsigned int vector<basic_string<C, R, A> >::__grow_cap_unk(size_type n) {
-    if (n > max_size() - this->mCap) {
-        __msl_error("vector length error");
-    }
-    size_type cap = this->mCap;
-    if (cap < max_size() / 3) {
-        cap += __vec_max_unk(size_type((cap + 1) * 3 / 5), n);
-    } else if (cap < max_size() / 3 * 2) {
-        cap += __vec_max_unk(size_type((cap + 1) / 2), n);
-    } else {
-        cap = max_size();
-    }
-    if (cap > max_size()) {
-        __msl_error("vector length error");
-    }
-    return cap;
-}
-
+// inferred: the original emits this weak copy among the out-of-line inlines of fn_8011FFF8 (0x801207D4);
+// its "vector length error" opens the string pool
+template void vector<string>::push_back(const string& x);
 } // namespace std
 
 #include "atn/RenderSetting_unk.h"
