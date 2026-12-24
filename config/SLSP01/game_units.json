@@ -3533,7 +3533,7 @@
   "classes": [
    "atn::CompositeCache_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxDof.cpp",
