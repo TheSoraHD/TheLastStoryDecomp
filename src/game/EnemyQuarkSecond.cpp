@@ -1036,24 +1036,6 @@ inline void QuarkRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 // inferred: plays an effect bound to a matrix (kind 5: `target` is a Matrix3x4; as gmk/PlayEffect.cpp, which
 // passes a model)
 
-// inferred: rotation matrix z, y, x with the angle compared on the right (as RotateZYX_unk of math/Vec.h, without
-// the product; names invented)
-inline void QuarkRotate_unk(Mtx m, char axis, float rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m, r, t);
-        __MtxCopy(m, t);
-    }
-}
-inline void QuarkRotZYX2_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    QuarkRotate_unk(m.m, 'z', rot.z);
-    QuarkRotate_unk(m.m, 'y', rot.y);
-    QuarkRotate_unk(m.m, 'x', rot.x);
-}
-
 // inferred: turns toward `t` by 12 degrees at most (names invented; the two inline levels keep the stack order)
 static inline void QuarkTurnBy12_unk(EnemyQuarkSecond* self, CharaTask* t) {
     float target = (t->mPos - self->mPos).ToRotationZ_unk().y;
@@ -1515,30 +1497,50 @@ static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* ta
     self->mPos.y += height / self->mMotion.fn_80097D7C(0);
 }
 
-// inferred: party member that can be targeted, with the tests nested (name invented)
-inline bool IsSwordTarget_unk(CharaTask* c) {
-    bool r = false;
-    bool busy = false;
-    if ((c->mFlags & 4) == 4 || (c->mFlags & 1) == 1) {
-        busy = true;
+// inferred: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
+// zero of the original: li r6, 0; mr r5, r6 at 0x8033F24C; names invented)
+inline int QuarkIsOff_unk(CharaTask* c) {
+    return (c->mFlags & 4) == 4 || (c->mFlags & 1) == 1;
+}
+inline int QuarkIsGrabbed_unk(CharaTask* c) {
+    return c->m55C == 6 && c->m560 == 28;
+}
+inline int QuarkCanTarget_unk(CharaTask* c) {
+    return QuarkIsOff_unk(c) == 0 && (c->mStatus.m0C & 0x20) != 0x20 && QuarkIsGrabbed_unk(c) == 0;
+}
+
+// inferred: rotation z * y * x with the three axes in an inline of their own (as game/EnemyQuarkStand.cpp; names invented)
+static inline void QuarkAxesZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    if (0.0f != r.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
     }
-    if (!busy && (c->mStatus.m0C & 0x20) != 0x20) {
-        bool grappled = false;
-        if (c->m55C == 6 && c->m560 == 28) {
-            grappled = true;
-        }
-        if (!grappled) {
-            r = true;
-        }
+    if (0.0f != r.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
     }
-    return r;
+    if (0.0f != r.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
+    }
+}
+static inline void QuarkRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    m.SetIdentity();
+    QuarkAxesZYX_unk(m, r);
+}
+
+// inferred: matrix and position of the node `name` (names invented; the index by reference keeps the address of the
+// targets in r22 in fn_8033EF90)
+static inline const atn::Matrix3x4* QuarkNodeAt_unk(const atn::SimpleArray<atn::Matrix3x4>& nodes, const int& index) {
+    return index < 0 ? 0 : &nodes[index];
+}
+static inline const atn::Matrix3x4* QuarkNode_unk(const atn::Model& model, const char* name) {
+    return QuarkNodeAt_unk(model.mMtx.mNodes, model.GetNodeNoByName(name, 0));
+}
+static inline atn::Vector3 QuarkTransOf_unk(const atn::Matrix3x4* m) {
+    return atn::Vector3(m->m[0][3], m->m[1][3], m->m[2][3]);
 }
 
 // inferred: sword attack (state 8): jumps to the centre of the arena, chants the sword skill (mFB8/mFBC: chant time),
 // then fires five homing swords from the spine in a fan at the target (or at the targetable party members) and
 // comes down
-// NONMATCHING: 97.2% - the original frame is 0x50 bytes larger (it stores 1.0f in four dead slots 0x14 apart before
-// the target array: an inline not identified) and keeps the locals of the loop in other slots; 3 variants
 void EnemyQuarkSecond::fn_8033EF90() {
     if (m14B4 == 0) {
         fn_8033E8D4(this, 1, &m1598, 90.0f);
@@ -1571,31 +1573,37 @@ void EnemyQuarkSecond::fn_8033EF90() {
     } else if (m14B4 == 3) {
         if (mMotion.mTracks[0].m08 >= 35.0f) {
             FixedArray_unk<CharaTask*, 4> targets;
-            CharaTask* t = m14B0;
-            if (t->mFlag28) {
-                targets.PushBack_unk(t);
+            // inferred: never read (the original keeps its four stores of 1.0f: 0x8033F1FC-0x8033F218)
+            Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+            CharaTask* target = m14B0;
+            if (target->mFlag28) {
+                targets.PushBack_unk(target);
             } else {
-                for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
-                    if (IsSwordTarget_unk(p)) {
-                        targets.PushBack_unk(p);
+                for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
+                    if (QuarkCanTarget_unk(p)) {
+                        CharaTask* const& item = p;
+                        targets.PushBack_unk(item);
                     }
                 }
             }
             if (targets.mSize != 0) {
                 for (int i = 0; i < 5; i++) {
-                    CharaTask* target = targets[i % targets.mSize];
+                    CharaTask* t = targets[i % targets.mSize];
                     atn::Vector3 dir(0.0f, 1.0f, 0.0f);
-                    atn::Vector3 rot(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 5.0f) - 1.5707964f);
+                    HomingParam_unk param;
                     atn::Matrix3x4 m;
-                    QuarkRotZYX2_unk(m, rot);
+                    QuarkRotationZYX_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 5.0f) - 1.5707964f));
                     PSMTXMultVec(m.m, &dir, &dir);
-                    atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
-                    QuarkHoming_unk param;
-                    param.mTarget = target;
+                    atn::Vector3 pos = QuarkTransOf_unk(QuarkNode_unk(mMotion, "spine"));
+                    param.m08 = -1.0f;
+                    param.mNode = 0;
+                    param.mCount = -1;
+                    param.mTarget = t;
+                    param.mDelay = 6.0f;
                     param.mAccel = 0.3f;
                     param.mMaxSpeed = 8.0f;
+                    param.mTime = 300.0f;
                     param.mTurn = 0.62831855f;
-                    param.mDelay = 6.0f;
                     param.mCount = lbl_8087F048->fn_800F8548();
                     lbl_8087F048->fn_800F8574(this, m14DC, &pos, &dir, &param, 0x104, 0, 0.0f, 1.0f);
                 }
