@@ -51,7 +51,7 @@ struct Light {
     void fn_80079280(float frame);  // inferred: reads the scene tracks
     void fn_800795DC();             // inferred: debug drawing
     void fn_800798D8(float* a, float* b, float* c); // inferred: distance attenuation coefficients
-    void fn_80079994(GXLightObj* obj, Mtx viewMtx); // inferred: GX light in view space
+    void fn_80079994(GXLightObj* obj, Mtx viewMtx) const; // inferred: GX light in view space
     void fn_80079BC8(atn::MindowsFolder* menu);   // inferred: debug menu
     // inferred: weak copies 0x8047CDE8-0x8047CE28 (Event/Manager.cpp); SetColor is the RSO name
     void SetDir_unk(const atn::Vector3& dir) { mDir = dir; }

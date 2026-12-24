@@ -291,15 +291,20 @@ void ModelInstance::vf10(RenderManager* view) {
     DrawModel_unk(model, camera);
 }
 
-// NONMATCHING: 91.7% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the box corners in the inlined fn_8008F5F8 (the original reuses the copied
-// max.z for the first corner and reloads it for the others, as in atn/Model fn_8008EEDC)
+// NONMATCHING: 91.9% - corners of the inlined fn_8008F5F8: without locals in AABBTransform_unk.h this one gives 99.46% (est 1), but
+// the copy of atn/Model loses its 100% (docs/causas7-20261224-parches/atn_ModelInstance-fn_8009EE30-PISTA.patch)
 // inferred: the box of the loaded data, transformed by the instance matrix (fn_8008F5F8 inlined) and scaled
+// inferred: length of a column of a matrix; name invented
+static inline float ColLen_unk(const Matrix3x4& m, int i) {
+    return PSVECMag(&Vector3(m.m[0][i], m.m[1][i], m.m[2][i]));
+}
+
 void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
     Matrix3x4& m = mMtx;
     m = mtx;
-    double sz = PSVECMag(&Vector3(m.m[0][2], m.m[1][2], m.m[2][2]));
-    double sy = PSVECMag(&Vector3(m.m[0][1], m.m[1][1], m.m[2][1]));
-    Vector3 scale(PSVECMag(&Vector3(m.m[0][0], m.m[1][0], m.m[2][0])), sy, sz);
+    double sz = ColLen_unk(m, 2);
+    double sy = ColLen_unk(m, 1);
+    Vector3 scale(ColLen_unk(m, 0), sy, sz);
     float maxYZ = ((float)sy > (float)sz) ? (float)sy : (float)sz;
     float maxScale;
     if (scale.x > maxYZ) {

@@ -75,21 +75,34 @@ inline atn::MindowsFolder* LensCreateGroup_unk(ResHandle& handle, atn::MindowsFo
 }
 
 // inferred: one vertex of the flare quad fan (position, ARGB color, uv)
-inline unsigned int LensToByte_unk(float f) {
+// inferred: vertex writes of the GX library (GXPosition3f32, GXColor1u32, GXTexCoord2f32); names invented
+inline void LensPos_unk(float x, float y, float z) {
+    GXWGFifo.f = x;
+    GXWGFifo.f = y;
+    GXWGFifo.f = z;
+}
+inline void LensCol_unk(unsigned int c) {
+    GXWGFifo.u = c;
+}
+inline void LensUV_unk(float x, float y) {
+    GXWGFifo.f = x;
+    GXWGFifo.f = y;
+}
+inline unsigned int LensToByte_unk(const float& f) {
     return f >= 1.0f ? 0xFF : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
+}
+
+// inferred: ARGB value of a color; name invented
+inline unsigned int LensPack_unk(const LensColor_unk& color) {
+    unsigned int r = LensToByte_unk(color.r);
+    unsigned int g = LensToByte_unk(color.g);
+    unsigned int b = LensToByte_unk(color.b);
+    unsigned int a = LensToByte_unk(color.a);
+    return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
 struct LensVertex_unk {
     LensVertex_unk() {}
-    LensVertex_unk(const atn::Vector3& pos, const LensColor_unk& color, const atn::Vector2_unk& uv) {
-        unsigned int r = LensToByte_unk(color.r);
-        unsigned int g = LensToByte_unk(color.g);
-        unsigned int b = LensToByte_unk(color.b);
-        unsigned int a = LensToByte_unk(color.a);
-        mPos = pos;
-        mColor = (a << 24) | (r << 16) | (g << 8) | b;
-        mUV = uv;
-    }
     LensVertex_unk(const atn::Vector3& pos, unsigned int color, const atn::Vector2_unk& uv)
         : mPos(pos), mColor(color), mUV(uv) {}
     atn::Vector3 mPos;
@@ -185,38 +198,33 @@ void LensFlare::vf10(RenderManager* arg) {
 
 } // namespace atn
 
-// NONMATCHING: 75.3% (logica comparada con audit/emu.py 2026-12-23) - same size and instructions, but the original finishes each vertex before
-// starting the next (ours hoists the position sums) and needs one saved register less
 // inferred: draws one flare element as a fan of 8 triangles around center
 extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& right, const atn::Vector3& up,
                             const LensColor_unk& color) {
     LensVertex_unk v[10] = {
-        LensVertex_unk(center, color, atn::Vector2_unk(0.0f, 1.0f)),
-        LensVertex_unk(center + right, color, atn::Vector2_unk(0.0f, 0.0f)),
-        LensVertex_unk(center + right + up, color, atn::Vector2_unk(1.0f, 0.0f)),
-        LensVertex_unk(center + up, color, atn::Vector2_unk(1.0f, 1.0f)),
-        LensVertex_unk(center - right + up, color, atn::Vector2_unk(1.0f, 0.0f)),
-        LensVertex_unk(center - right, color, atn::Vector2_unk(0.0f, 0.0f)),
-        LensVertex_unk(center - right - up, color, atn::Vector2_unk(1.0f, 0.0f)),
-        LensVertex_unk(center - up, color, atn::Vector2_unk(1.0f, 1.0f)),
-        LensVertex_unk(center + right - up, color, atn::Vector2_unk(1.0f, 0.0f)),
-        LensVertex_unk(center + right, color, atn::Vector2_unk(0.0f, 0.0f)),
+        LensVertex_unk(center, LensPack_unk(color), atn::Vector2_unk(0.0f, 1.0f)),
+        LensVertex_unk(center + right, LensPack_unk(color), atn::Vector2_unk(0.0f, 0.0f)),
+        LensVertex_unk(center + right + up, LensPack_unk(color), atn::Vector2_unk(1.0f, 0.0f)),
+        LensVertex_unk(center + up, LensPack_unk(color), atn::Vector2_unk(1.0f, 1.0f)),
+        LensVertex_unk(center - right + up, LensPack_unk(color), atn::Vector2_unk(1.0f, 0.0f)),
+        LensVertex_unk(center - right, LensPack_unk(color), atn::Vector2_unk(0.0f, 0.0f)),
+        LensVertex_unk(center - right - up, LensPack_unk(color), atn::Vector2_unk(1.0f, 0.0f)),
+        LensVertex_unk(center - up, LensPack_unk(color), atn::Vector2_unk(1.0f, 1.0f)),
+        LensVertex_unk(center + right - up, LensPack_unk(color), atn::Vector2_unk(1.0f, 0.0f)),
+        LensVertex_unk(center + right, LensPack_unk(color), atn::Vector2_unk(0.0f, 0.0f)),
     };
     GXBegin(0xA0, 0, 10);
     for (int i = 0; i < 10; i++) {
-        GXWGFifo.f = v[i].mPos.x;
-        GXWGFifo.f = v[i].mPos.y;
-        GXWGFifo.f = v[i].mPos.z;
-        GXWGFifo.u = (v[i].mColor << 8) | (v[i].mColor >> 24);
-        GXWGFifo.f = v[i].mUV.x;
-        GXWGFifo.f = v[i].mUV.y;
+        LensPos_unk(v[i].mPos.x, v[i].mPos.y, v[i].mPos.z);
+        LensCol_unk((v[i].mColor << 8) | (v[i].mColor >> 24));
+        LensUV_unk(v[i].mUV.x, v[i].mUV.y);
     }
 }
 
 namespace atn {
 
-// NONMATCHING: 77.7% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the sun quad (dead code: built and not drawn, as in the original) and
-// of the camera axes
+// NONMATCHING: 89.7% (causas7: axisX/axisY are the camera rows reused as the screen axes; est 147 -> 53) - scheduling of
+// the sun quad (dead code: built and not drawn, as in the original): ours adds the sums before storing the products
 // inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
 void LensFlare::fn_80078938(float alpha) {
@@ -224,18 +232,15 @@ void LensFlare::fn_80078938(float alpha) {
     Light* light = rm->mScene->GetLight(0);
     Vector3 dir(-light->mDir.x, -light->mDir.y, -light->mDir.z);
     Vector3 sun = rm->mCamera.mPos + dir * 800.0f;
-    {
-        Vector3 right =
-            Vector3(rm->mCamera.mView.m[0][0], rm->mCamera.mView.m[0][1], rm->mCamera.mView.m[0][2]) * 50.0f;
-        Vector3 up = Vector3(rm->mCamera.mView.m[1][0], rm->mCamera.mView.m[1][1], rm->mCamera.mView.m[1][2]) * 50.0f;
-        unsigned int color = 0xFFFFFFFF;
-        LensVertex_unk v[4] = {
-            LensVertex_unk(sun + up - right, color, atn::Vector2_unk(1.0f, 0.0f)),
-            LensVertex_unk(sun + up + right, color, atn::Vector2_unk(0.0f, 1.0f)),
-            LensVertex_unk(sun - up - right, color, atn::Vector2_unk(1.0f, 1.0f)),
-            LensVertex_unk(sun - up + right, color, atn::Vector2_unk(0.0f, 0.0f)),
-        };
-    }
+    Vector3 axisX(rm->mCamera.mView.m[0][0], rm->mCamera.mView.m[0][1], rm->mCamera.mView.m[0][2]);
+    Vector3 axisY(rm->mCamera.mView.m[1][0], rm->mCamera.mView.m[1][1], rm->mCamera.mView.m[1][2]);
+    unsigned int color = 0xFFFFFFFF;
+    LensVertex_unk v[4] = {
+        LensVertex_unk(sun + axisY * 50.0f - axisX * 50.0f, color, atn::Vector2_unk(0.0f, 0.0f)),
+        LensVertex_unk(sun + axisY * 50.0f + axisX * 50.0f, color, atn::Vector2_unk(1.0f, 0.0f)),
+        LensVertex_unk(sun - axisY * 50.0f - axisX * 50.0f, color, atn::Vector2_unk(0.0f, 1.0f)),
+        LensVertex_unk(sun - axisY * 50.0f + axisX * 50.0f, color, atn::Vector2_unk(1.0f, 1.0f)),
+    };
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
@@ -262,10 +267,10 @@ void LensFlare::fn_80078938(float alpha) {
     screen.z = 0.0f;
     float width = lbl_8087EEE0->mWidth;
     float height = lbl_8087EEE0->mHeight;
-    Vector3 axisY(0.0f, 1.0f, 0.0f);
-    Vector3 axisX(1.0f, 0.0f, 0.0f);
     Vector3 center(0.5f * width, 0.5f * height, 1.0f);
     Vector3 toSun(screen.x - center.x, screen.y - center.y, 0.0f);
+    axisY = Vector3(0.0f, 1.0f, 0.0f);
+    axisX = Vector3(1.0f, 0.0f, 0.0f);
     lbl_8087EEE0->fn_800761A8();
     for (unsigned int i = 0; i < mElems.mCount; i++) {
         LensFlareElem* e = &mElems[i];
@@ -274,9 +279,8 @@ void LensFlare::fn_80078938(float alpha) {
             float aspect = height / width;
             Vector3 right(axisY.x * e->m04, axisY.y * e->m04 * aspect, axisY.z * e->m04);
             Vector3 up = axisX * e->m04;
-            LensColor_unk color(e->m0C, e->m10, e->m14, alpha);
-            Vector3 pos = Vector3(0.5f * width, 0.5f * height, 0.0f) + toSun * e->m08;
-            fn_8007786C(pos, right, up, color);
+            fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + toSun * e->m08, right, up,
+                        LensColor_unk(e->m0C, e->m10, e->m14, alpha));
         }
     }
 }

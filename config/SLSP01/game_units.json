@@ -2831,7 +2831,7 @@
   "classes": [
    "MP::CryptMP"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenu.cpp",
@@ -3377,7 +3377,7 @@
   "classes": [
    "Light_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxBloom.cpp",
@@ -3751,7 +3751,7 @@
   "classes": [
    "atn::ColliBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/EventCommandDef_unk.cpp",

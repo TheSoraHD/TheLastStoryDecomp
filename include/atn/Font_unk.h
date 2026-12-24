@@ -99,7 +99,7 @@ public:
     int fn_8006CABC(const std::string&);
     void fn_8006D0C8(int);
     int fn_8006D3F8();
-    int fn_8006D54C(int, int, int, const void*, int);
+    int fn_8006D54C(int, int, int, const FontGlyphHeader_unk*, int);
     int fn_8006D680(unsigned int, float, int, FontGlyphRef_unk*);
     void fn_8006D7B0(void*, float, float, float, float, const wchar_t*, int, unsigned int, int, float, unsigned int, float, float);
     int fn_8006F684(const void*, unsigned int);

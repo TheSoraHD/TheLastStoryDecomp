@@ -18,7 +18,7 @@ public:
     int fn_800A0548(MotionPose_unk*, unsigned int, short*, float);
     int fn_800A05AC(unsigned int, int) const;
     void fn_800A05FC(MotionPose_unk*, int, short*, float);
-    void fn_800A0610(MotionPose_unk*, MotionNode_unk*, short*, float);
+    void fn_800A0610(MotionPose_unk*, const MotionNode_unk*, const short*, float);
     float fn_800A08D4();
     LH_Motion();                         // inferred: inline in atn/Motion_unk.cpp (see MotionSlot_unk)
     virtual void vf0C(const char* path); // 0x80476664

@@ -1,0 +1,42 @@
+commit 604c498ea3c9248fa192ede2d75ca68f76ef4ab2
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 24 15:49:19 2026 +0000
+
+    Avance ModelInstance::fn_8009EE30 (est 47 -> 1)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
+diff --git a/include/atn/AABBTransform_unk.h b/include/atn/AABBTransform_unk.h
+index d8bc34d..d31e81b 100644
+--- a/include/atn/AABBTransform_unk.h
++++ b/include/atn/AABBTransform_unk.h
+@@ -9,21 +9,15 @@ extern "C" void PSMTXMultVecArray(const Mtx, const atn::Vector3*, atn::Vector3*,
+ 
+ // inferred: bounding box of `box` transformed by `m` (its eight corners)
+ inline atn::AABB_unk fn_8008F5F8(const atn::AABB_unk& box, const atn::Matrix3x4& m) {
+-    float maxZ = box.mMax.z;
+-    float maxY = box.mMax.y;
+-    float maxX = box.mMax.x;
+-    float minX = box.mMin.x;
+-    float minY = box.mMin.y;
+-    float minZ = box.mMin.z;
+     atn::Vector3 corners[8];
+-    corners[0] = atn::Vector3(maxX, maxY, maxZ);
+-    corners[1] = atn::Vector3(minX, maxY, maxZ);
+-    corners[2] = atn::Vector3(maxX, minY, maxZ);
+-    corners[3] = atn::Vector3(minX, minY, maxZ);
+-    corners[4] = atn::Vector3(maxX, maxY, minZ);
+-    corners[5] = atn::Vector3(minX, maxY, minZ);
+-    corners[6] = atn::Vector3(maxX, minY, minZ);
+-    corners[7] = atn::Vector3(minX, minY, minZ);
++    corners[0] = atn::Vector3(box.mMax.x, box.mMax.y, box.mMax.z);
++    corners[1] = atn::Vector3(box.mMin.x, box.mMax.y, box.mMax.z);
++    corners[2] = atn::Vector3(box.mMax.x, box.mMin.y, box.mMax.z);
++    corners[3] = atn::Vector3(box.mMin.x, box.mMin.y, box.mMax.z);
++    corners[4] = atn::Vector3(box.mMax.x, box.mMax.y, box.mMin.z);
++    corners[5] = atn::Vector3(box.mMin.x, box.mMax.y, box.mMin.z);
++    corners[6] = atn::Vector3(box.mMax.x, box.mMin.y, box.mMin.z);
++    corners[7] = atn::Vector3(box.mMin.x, box.mMin.y, box.mMin.z);
+     PSMTXMultVecArray(m.m, corners, corners, 8);
+     atn::Vector3 max(corners[0]);
+     atn::Vector3 min(corners[0]);

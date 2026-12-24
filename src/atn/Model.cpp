@@ -1426,7 +1426,7 @@ inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
 // NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
 // matrices and weights are not const (with const pointers MWCC moves the loads of the second matrix above the
 // stores of the first one: 45%)
-extern "C" void fn_800909B0(atn::Matrix3x4* out, atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
+extern "C" void fn_800909B0(atn::Matrix3x4* out, const atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
     for (int i = 0; i < n; i++) {
         *out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
         AddMtx_unk(*out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));

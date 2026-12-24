@@ -228,30 +228,22 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     }
 }
 
-// NONMATCHING: 67.3% (logica comparada con audit/emu.py 2026-12-23) - values interpolated into locals and stored at the end (the original loads every
-// field of a/b before storing the colour, the speeds and the direction); left: scheduling and spills of
-// the float registers, the dead `cmpw` of the two counts and 0x20 bytes more of stack in the original
-void Rain::fn_800B28F8(Rain* a, Rain* b, float t) {
+// NONMATCHING: 72.1% (causas7: const en a/b, marco y huecos de pila iguales, est 197 -> 133) - left: the dead `cmpw` of
+// the two counts at the start (`if (a > b) num++;` with a dead num gives it) and the order of the loads/spills of the
+// float registers from the speeds on
+void Rain::fn_800B28F8(const Rain* a, const Rain* b, float t) {
     int count = (int)Lerp_unk((float)a->mCount, (float)b->mCount, t);
     mCount = count;
     mCount = (count < (int)mDrops.mCapacity) ? count : (int)mDrops.mCapacity;
     mArea.mMin = Lerp_unk<Vector3>(a->mArea.mMin, b->mArea.mMin, t);
-    Vector3 max = Lerp_unk<Vector3>(a->mArea.mMax, b->mArea.mMax, t);
-    RainColor_unk color = Lerp_unk(a->mColor, b->mColor, t);
-    float minSpeed = Lerp_unk(a->mMinSpeed, b->mMinSpeed, t);
-    float maxSpeed = Lerp_unk(a->mMaxSpeed, b->mMaxSpeed, t);
-    float size = Lerp_unk(a->mSize, b->mSize, t);
-    float length = Lerp_unk(a->mLength, b->mLength, t);
-    float lengthVar = Lerp_unk(a->mLengthVar, b->mLengthVar, t);
-    Vector3 dir = Lerp_unk<Vector3>(a->mDirection, b->mDirection, t);
-    mArea.mMax = max;
-    mColor = color;
-    mMinSpeed = minSpeed;
-    mMaxSpeed = maxSpeed;
-    mSize = size;
-    mLength = length;
-    mLengthVar = lengthVar;
-    mDirection = dir;
+    mArea.mMax = Lerp_unk<Vector3>(a->mArea.mMax, b->mArea.mMax, t);
+    mColor = Lerp_unk(a->mColor, b->mColor, t);
+    mMinSpeed = Lerp_unk(a->mMinSpeed, b->mMinSpeed, t);
+    mMaxSpeed = Lerp_unk(a->mMaxSpeed, b->mMaxSpeed, t);
+    mSize = Lerp_unk(a->mSize, b->mSize, t);
+    mLength = Lerp_unk(a->mLength, b->mLength, t);
+    mLengthVar = Lerp_unk(a->mLengthVar, b->mLengthVar, t);
+    mDirection = Lerp_unk<Vector3>(a->mDirection, b->mDirection, t);
 }
 
 void Rain::fn_800B2D2C() {

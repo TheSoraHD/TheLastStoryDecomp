@@ -13,7 +13,6 @@ template <class UIntType, int w, int n, int m, int r, UIntType a, int u, int s, 
 class mersenne_twister {
 public:
     explicit mersenne_twister(unsigned long value) { seed(value); }
-    mersenne_twister(const mersenne_twister& other) { *this = other; }
 
     void seed(unsigned long value) {
         x[0] = value;
@@ -93,41 +92,39 @@ public:
     RealType mMax;
 };
 
-// inferred: engine adapter giving values in [0, 1)
+// inferred: boost::random::detail::pass_through_engine (Boost 1.3x; same copies of the engine as the original)
 template <class Engine>
-class __engine_holder_unk {
+class pass_through_engine {
 public:
-    __engine_holder_unk(Engine e) : mEng(e) {}
+    explicit pass_through_engine(Engine e) : mEng(e) {}
+    unsigned long min() const { return mEng.min(); }
+    unsigned long max() const { return mEng.max(); }
+    unsigned long operator()() { return mEng(); }
 
     Engine mEng;
 };
 
+// inferred: boost::uniform_01, engine adapter giving values in [0, 1)
 template <class Engine>
-class __engine_holder2_unk : public __engine_holder_unk<Engine> {
+class uniform_01 {
 public:
-    __engine_holder2_unk(Engine e) : __engine_holder_unk<Engine>(e) {}
-};
-
-template <class Engine>
-class __engine_wrapper_unk : public __engine_holder2_unk<Engine> {
-public:
-    __engine_wrapper_unk(Engine e) : __engine_holder2_unk<Engine>(e) {
-        mFactor = 1.0 / (1.0 + (double)(this->mEng.max() - this->mEng.min()));
-    }
-    double operator()() { return mFactor * (double)this->mEng(); }
+    explicit uniform_01(Engine e)
+        : mEng(e), mFactor(1.0 / ((double)(mEng.max() - mEng.min()) + 1.0)) {}
+    double operator()() { return mFactor * (double)mEng(); }
     double min() const { return 0.0; }
     double max() const { return 1.0; }
 
+    Engine mEng;
     double mFactor;
 };
 
 template <class Engine, class Distribution>
 class variate_generator {
 public:
-    variate_generator(Engine e, Distribution d) : mEng(e), mDist(d) {}
+    variate_generator(Engine e, Distribution d) : mEng(pass_through_engine<Engine>(e)), mDist(d) {}
     double operator()() { return mDist(mEng); }
 
-    __engine_wrapper_unk<Engine> mEng;
+    uniform_01<pass_through_engine<Engine> > mEng;
     Distribution mDist;
 };
 
