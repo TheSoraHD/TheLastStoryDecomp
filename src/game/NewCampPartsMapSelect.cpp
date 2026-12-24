@@ -1398,24 +1398,51 @@ int NewCampPartsMapSelect::fn_80521010() {
 
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
-// inferred: position of the model of a point (relative to m4800)
+// inferred: position of the model of a point (relative to m4800); two forms: the loop of fn_805212BC reads the
+// translation first, the block of the point found subtracts in place (and tests the model the other way round)
 inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector3& origin) {
-    return GetModel_unk(point->m18->mModel)->mMtx.GetTrans_unk() - origin;
+    const atn::Matrix3x4& m = GetModel_unk(point->m18->mModel)->mMtx;
+    float x;
+    float y;
+    float z;
+    x = m.m[0][3];
+    y = m.m[1][3];
+    z = m.m[2][3];
+    return atn::Vector3(x - origin.x, y - origin.y, z - origin.z);
+}
+static inline atn::ModelInstance* PointModel_unk(NewCampPartsModel_unk* model) {
+    return model == 0 ? 0 : static_cast<atn::ModelInstance*>(model);
+}
+static inline atn::Vector3 GetFoundPos_unk(MapSelectPoint_unk* point, const atn::Vector3& origin) {
+    const atn::Matrix3x4& m = PointModel_unk(point->m18->mModel)->mMtx;
+    atn::Vector3 pos = m.GetTrans_unk();
+    pos.x -= origin.x;
+    pos.y -= origin.y;
+    pos.z -= origin.z;
+    return pos;
+}
+
+// inferred: squared length in the plane of the map (its argument is a temporary in fn_805212BC); name invented
+static inline float LengthSqXY_unk(const atn::Vector3& v) {
+    return v.x * v.x + v.y * v.y;
+}
+// inferred: Vector3 copy through one more inline level (as RotAssign_unk below)
+static inline void DirAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
 }
 
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
 // map from chapter 401000 on is larger)
-// NONMATCHING: 91.84% (logica revisada 2026-12-23) - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
 void NewCampPartsMapSelect::fn_805212BC() {
     atn::Vector3 move;
     move.x = fn_800A56A8(lbl_8087EF70, 0, 0, 0);
     move.y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     move.z = 0.0f;
-    if ((float)__fabs(move.x) < 0.3f) {
+    if (atn::Abs_unk(move.x) < 0.3f) {
         move.x = 0.0f;
     }
-    if ((float)__fabs(move.y) < 0.3f) {
+    if (atn::Abs_unk(move.y) < 0.3f) {
         move.y = 0.0f;
     }
     MapSelectPoint_unk* cur = FindPoint_unk(m19A4);
@@ -1423,11 +1450,10 @@ void NewCampPartsMapSelect::fn_805212BC() {
     float best = 1e16f;
     MapSelectPoint_unk* found = 0;
     for (int i = 0; i < m4C; i++) {
-        MapSelectPoint_unk* point = &mPoints.mData[i];
+        MapSelectPoint_unk* point = &mPoints[(unsigned int)i];
         if (FindRoute_unk(point->m00) != 0 && m19A8 == point->m10) {
             atn::Vector3 pos = GetPointPos_unk(point, m4800);
-            atn::Vector3 diff = m480C - pos;
-            float dist = diff.x * diff.x + diff.y * diff.y;
+            float dist = LengthSqXY_unk(m480C - pos);
             if (!(dist >= m481C * m481C) && dist < best) {
                 best = dist;
                 m19A4 = point->m00;
@@ -1439,9 +1465,9 @@ void NewCampPartsMapSelect::fn_805212BC() {
         fn_80117228(3);
     }
     if (found != 0) {
-        atn::Vector3 pos = GetPointPos_unk(found, m4800);
         atn::Vector3 dir;
-        dir = pos - m480C;
+        atn::Vector3 pos = GetFoundPos_unk(found, m4800);
+        DirAssign_unk(dir, pos - m480C);
         float len = dir.x * dir.x + dir.y * dir.y;
         if (len > 0.1f) {
             if (len > 3.0f * m4818) {
