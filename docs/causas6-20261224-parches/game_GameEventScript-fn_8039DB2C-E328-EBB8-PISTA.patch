@@ -1,0 +1,52 @@
+diff --git a/src/game/GameEventScript.cpp b/src/game/GameEventScript.cpp
+index 60233cd..9d19051 100644
+--- a/src/game/GameEventScript.cpp
++++ b/src/game/GameEventScript.cpp
+@@ -2597,6 +2597,20 @@ static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* d
+     return end;
+ }
+ 
++// inferred: the window is open or closed, not moving (name invented)
++static inline bool IsReady_unk(const GameMessageWindow* window) {
++    return window->IsShown_unk() || window->mState == 0;
++}
++static inline ScriptCmd_unk* FindIn_unk(GameEventScript* self, ScriptData_unk* data, int id) {
++    ScriptCmd_unk* cmd = &data->mCmds;
++    for (unsigned int i = 0; i < data->mCmdCount; i++) {
++        if (cmd->mCmd == 9 && (cmd->m04 & 1) != 1 && static_cast<ScriptArgs_unk*>(cmd)->m08 == id) {
++            return cmd;
++        }
++        cmd = self->NextCmd_unk(cmd);
++    }
++    return 0;
++}
+ // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
+ // GameConfig_unk::m0B8)
+ int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
+@@ -2869,7 +2883,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
+         }
+     } else if (mB4 >= args->m10) {
+         result.mNext = NextCmd_unk(cmd);
+-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
++        result.mWait = !IsReady_unk(window);
+     } else {
+         result.SetNext_unk(cmd, 1);
+         if (++mB4 >= args->m10) {
+@@ -2940,7 +2954,7 @@ void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk*
+         }
+     } else {
+         result.mNext = mAC;
+-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
++        result.mWait = !IsReady_unk(window);
+     }
+ }
+ 
+@@ -3036,7 +3050,7 @@ void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk*
+         } else if (mC0 == 1) {
+             result.mNext = 0;
+         } else {
+-            result.mNext = FindLabel_unk(mC4);
++            result.mNext = FindIn_unk(this, m94, mC4);
+         }
+         if (lbl_8087F0A8->m0B8 != 0) {
+             if (!fn_8039CCD0(result.mNext)) {
