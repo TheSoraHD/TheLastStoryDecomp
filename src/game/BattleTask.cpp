@@ -4748,16 +4748,23 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // characters that cannot act; for the others, the timer of the "IgnoreLongHate" settings, the distance (m24C),
 // the hate by distance (m36C), the bonus of the ranged attackers (m48C/m5AC) and of the AI orders (m80C), the
 // chosen target (fn_8017A5D8, hate-attract level) and the smoothed visibility m248
-// NONMATCHING: 98.34% - registers of the CanAct_unk flags at the top of the loop, the count of mCharas reloaded by
-// the inlined FindChara_unk, order of the loads of the linked character (rotation)
+// NONMATCHING: 99.26% - registers of the CanAct_unk flags at the top of the loop, m138C loaded before m930/mFD8 in
+// the two comparisons, stack slots of `d` and `v`, `redirect` in r16
 // logica comparada con audit/semev.py 2026-12-23
+static inline void TurnY_unk(atn::Vector3& v, float rad) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', rad);
+    PSMTXMultVec(m, &v, &v);
+}
+static inline bool IsPlayable_unk(const CharaTask* c) { return c->mType != 2; }
+static inline const int& CountOf_unk(const BattleTask* t) { return t->mCharaCount; }
 void BattleTask::fn_80103FD4() {
     HateConfig_unk* hate = lbl_8087F0A8->fn_800F8098();
     fn_80210220(lbl_8087F0A8->mParamIndex);
     if (m363B4 > 0) {
         m363B4--;
     }
-    for (int i = 0; i < mCharaCount; i++) {
+    for (int i = 0; i < CountOf_unk(this); i++) {
         CharaTask* target = 0;
         CharaTask* guard = 0;
         BattleChara_unk* entry = &mCharas[i];
@@ -4874,7 +4881,7 @@ void BattleTask::fn_80103FD4() {
                 } else {
                     entry->m36C[j] = 0;
                 }
-                if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && entry->m930 < (unsigned int)other->m138C) {
+                if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && (unsigned int)other->m138C > entry->m930) {
                     guard = other;
                 }
                 TeamAI_unk* link = entry->mChara->mC58.mD4;
@@ -4883,9 +4890,7 @@ void BattleTask::fn_80103FD4() {
                     (entry->mChara->mC58.m114 == 3 || entry->mChara->mC58.m114 == 1)) {
                     atn::Vector3 v(0.0f, 0.0f, 25.0f);
                     atn::Vector3 pos = linked->mPos;
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', linked->mRot.y);
-                    PSMTXMultVec(m, &v, &v);
+                    TurnY_unk(v, linked->mRot.y);
                     pos += v;
                     atn::Vector3 e = pos - other->mPos;
                     float s = PSVECMag(&e) - 50.0f;
@@ -4945,7 +4950,7 @@ void BattleTask::fn_80103FD4() {
                 }
                 if (entry->mChara->mC58.mMode == 0x11 && entry->mChara->mC58.mCC != 0 &&
                     entry->mChara->mC58.mCC == other->mC58.mC4) {
-                    entry->m24C[j] = entry->m24C[j] * 0.5f;
+                    entry->m24C[j] *= 0.5f;
                 }
                 entry->m80C[j] = 0;
                 if (entry->mChara->mType == 3) {
@@ -4994,7 +4999,7 @@ void BattleTask::fn_80103FD4() {
                 }
             }
             if (target != 0 && guard != 0 && entry->mChara->mType == 2) {
-                if ((unsigned int)target->mFD8 < (unsigned int)guard->m138C) {
+                if ((unsigned int)guard->m138C > (unsigned int)target->mFD8) {
                     int idx = FindChara_unk(target);
                     target = 0;
                     entry->m36C[idx] = 0;
@@ -5035,7 +5040,7 @@ void BattleTask::fn_80103FD4() {
                 entry->m930 = target->mFD8;
             }
         }
-        if (entry->mChara->mType != 2 && entry->mChara->mFlag31 && !entry->mChara->HasC48_unk()) {
+        if (IsPlayable_unk(entry->mChara) && entry->mChara->mFlag31 && !entry->mChara->HasC48_unk()) {
             entry->m248 = MIN(MAX(entry->m248 - (1.0f / 15.0f), 0.0f), 1.0f);
         } else if (entry->mChara->mType == 0 && entry->mChara->m55C == 5) {
             entry->m248 = MIN(MAX(entry->m248 - 0.013333335f, 0.0f), 1.0f);
