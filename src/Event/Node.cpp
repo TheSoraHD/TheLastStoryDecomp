@@ -7,6 +7,43 @@
 #include "atn/Model_unk.h"
 #include "game/MslSort_unk.h"
 namespace std {
+// inferred: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but
+// its copies have the destination in r6 and the source in r5, and the push_back of fn_805393F8 (0x805393F8), which is
+// the generic one, has them the other way round: two instances that no single form of std::vector gives (names
+// invented). In front of the resize of the attributes: the messages of __allocate go to .data in the inverse order of
+// their first use (0x80793AF0 attributes, 0x80793B0C keys)
+static inline void __front_keys_unk(__vec_split_unk<Event::ActionKey_unk>& buf, Event::ActionKey_unk* first,
+                                    Event::ActionKey_unk* last) {
+    Event::ActionKey_unk* p = buf.mStart + buf.mData;
+    while (last > first) {
+        --p;
+        --last;
+        new (p) Event::ActionKey_unk(*last);
+        buf.mStart--;
+        buf.mSize++;
+    }
+}
+static inline void __swap_out_keys_unk(vector<Event::ActionKey_unk>& v, __vec_split_unk<Event::ActionKey_unk>& buf) {
+    __front_keys_unk(buf, v.mData, v.mData + v.mSize);
+    v.mSize = 0;
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    __vec_swap_unk(v.mSize, buf.mSize);
+}
+static inline void __push_first_key_unk(vector<Event::ActionKey_unk>& v, const Event::ActionKey_unk& x) {
+    unsigned int n = v.size();
+    unsigned int c = v.mCap;
+    if (n < c) {
+        v.__push_fast_unk(n, x);
+        return;
+    }
+    v.__expand_by_cap_unk(1, c);
+    __vec_split_unk<Event::ActionKey_unk> buf(&v.mCap);
+    __vec_grow_sel_unk<Event::ActionKey_unk>::__alloc_split_unk(v, buf, 1);
+    buf.__append_copies_unk(1, x);
+    __swap_out_keys_unk(v, buf);
+}
+
 // inferred: resize of the attributes of an action (Event::Action::fn_805377F0, 0x805377F0), specialized here because
 // the new elements are {0x28, 0} (0x80537910: li 40; the header leaves ActionParam_unk without a constructor: one there
 // renumbers the 12 units that include it) and the value is only built when n != 0. Same algorithm as
@@ -112,40 +149,6 @@ inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
         }
     }
     __swap_out_params_unk(*this, buf);
-}
-// inferred: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but its
-// copies have the destination in r6 and the source in r5, and the push_back of fn_805393F8 (0x805393F8), which is the
-// generic one, has them the other way round: two instances that no single form of std::vector gives (names invented)
-static inline void __front_keys_unk(__vec_split_unk<Event::ActionKey_unk>& buf, Event::ActionKey_unk* first,
-                                    Event::ActionKey_unk* last) {
-    Event::ActionKey_unk* p = buf.mStart + buf.mData;
-    while (last > first) {
-        --p;
-        --last;
-        new (p) Event::ActionKey_unk(*last);
-        buf.mStart--;
-        buf.mSize++;
-    }
-}
-static inline void __swap_out_keys_unk(vector<Event::ActionKey_unk>& v, __vec_split_unk<Event::ActionKey_unk>& buf) {
-    __front_keys_unk(buf, v.mData, v.mData + v.mSize);
-    v.mSize = 0;
-    __vec_swap_unk(v.mCap, buf.mCap);
-    __vec_swap_unk(v.mData, buf.mData);
-    __vec_swap_unk(v.mSize, buf.mSize);
-}
-static inline void __push_first_key_unk(vector<Event::ActionKey_unk>& v, const Event::ActionKey_unk& x) {
-    unsigned int n = v.size();
-    unsigned int c = v.mCap;
-    if (n < c) {
-        v.__push_fast_unk(n, x);
-        return;
-    }
-    v.__expand_by_cap_unk(1, c);
-    __vec_split_unk<Event::ActionKey_unk> buf(&v.mCap);
-    __vec_grow_sel_unk<Event::ActionKey_unk>::__alloc_split_unk(v, buf, 1);
-    buf.__append_copies_unk(1, x);
-    __swap_out_keys_unk(v, buf);
 }
 } // namespace std
 
@@ -406,7 +409,11 @@ float Action::fn_805393A4(int frame) const {
     return (float)(frame - m10) / (float)(m14 - m10);
 }
 
-bool KeyLess_unk(const ActionKey_unk& a, const ActionKey_unk& b);
+// inferred: comparator of the curve keys (its address is passed to std::sort by fn_805393F8); inline: its copy
+// (0x80539858) comes behind its user and in front of the instances of the sort
+inline bool KeyLess_unk(const ActionKey_unk& a, const ActionKey_unk& b) {
+    return a.mTime < b.mTime;
+}
 
 // inferred: clamp of a key component to [lo, hi]
 inline float KeyClamp_unk(float v, float lo, float hi) {
@@ -450,11 +457,6 @@ int Action::fn_805393F8(const ActionKey_unk& key) {
         }
     }
     return -1;
-}
-
-// inferred: comparator of the curve keys (its address is passed to std::sort by fn_805393F8)
-bool KeyLess_unk(const ActionKey_unk& a, const ActionKey_unk& b) {
-    return a.mTime < b.mTime;
 }
 
 // inferred: const accessor of the curve of an action (fn_8053A2E8 reads the keys through it in its loop test:
