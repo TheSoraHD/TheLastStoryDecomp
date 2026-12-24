@@ -1598,8 +1598,8 @@ void ModelBase::fn_80091A90(const Mtx m) {
     }
 }
 
-// NONMATCHING: 98.1% - the joint pointer is kept in r12 in the original
 void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
+    const Matrix3x4* s;
     Res_unk* data = (Res_unk*)mLods[0].m08;
     for (int i = 0; i < data->m44; i++) {
         int index = map[i];
@@ -1609,7 +1609,7 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
                 mMtx.mNodes.mData[joint->m18].SetIdentity();
             }
         } else {
-            const Matrix3x4* s = (index < 0) ? 0 : &src->mMtx.mNodes[index];
+            if (index < 0) s = 0; else s = &src->mMtx.mNodes[index];
             mMtx.mNodes.mData[joint->m18] = *s;
         }
     }
@@ -1649,8 +1649,9 @@ inline int FindEdit_unk(const SimpleVector<Model::NodeEdit_unk>& v, unsigned int
 }
 
 // inferred: removes an element, moving the next ones down (name invented)
-inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_unk* it) {
-    if (it != v.mData + v.mSize) {
+inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_unk* const& it) {
+    Model::NodeEdit_unk* end = v.mData + v.mSize;
+    if (it != end) {
         for (unsigned int k = it - v.mData; k < v.mSize - 1; k++) {
             v.mData[k] = v.mData[k + 1];
         }
@@ -2220,7 +2221,6 @@ void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
     }
 }
 
-// NONMATCHING: 99.7% - r3/r4 of the end of the inlined EraseEdit_unk
 void Model::fn_80094778(const char* name) {
     int index = FindEdit_unk(mD8, fn_800DC6B4(name));
     if (index >= 0) {
@@ -2698,10 +2698,22 @@ float Model::fn_80097D7C(int track) {
     return 0.0f;
 }
 
-// NONMATCHING: 99.3% - r10/r11 of the inlined node search
+// inferred: node index by name hash in the first LOD (the model reads its resource in every use); name invented
+static inline int FindNodeOf_unk(ModelBase* model, unsigned int hash) {
+    if (model->GetRes_unk() == 0) {
+        return -1;
+    }
+    for (int i = 0; i < model->GetRes_unk()->m44; i++) {
+        if (hash == model->GetRes_unk()->m48[i]->m14) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void Model::fn_80097D9C(Model* src) {
     for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
-        int j = FindNodeRes_unk(src->GetRes_unk(), GetRes_unk()->m48[i]->m14);
+        int j = FindNodeOf_unk(src, GetRes_unk()->m48[i]->m14);
         if (j >= 0) {
             m21C[i] = src->m21C[j];
         }
