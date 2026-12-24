@@ -456,6 +456,7 @@ struct PPRequest_unk {
 };
 // inferred: MP::Manager2 (lbl_8087F610), only the members used here; names invented
 #define MP2_ASSERT_UNK(x) ((void)0)
+struct PPMsgCharaRef_unk; // inferred: defined in atn/PacketPack.cpp
 namespace MP {
 struct Manager2;
 }
@@ -536,7 +537,7 @@ struct Manager2 : public atn::Task {
     void fn_804EAA5C(int);
     void fn_804EAA68(int);
     void fn_804EAA84(CharaTask*, int, int);
-    unsigned int fn_804EAEE0(CharaTask*);
+    PPMsgCharaRef_unk fn_804EAEE0(CharaTask*); // inferred: 2 bytes returned in the high half of r3 (srwi r0, r3, 16; sth)
     int fn_804EAFD0();
     int fn_804EB010(CharaTask*);
     int fn_804DBD08(int);

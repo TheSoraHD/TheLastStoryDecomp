@@ -193,6 +193,13 @@ inline void vector<PPPlayer_unk>::resize(size_type n) {
 }
 } // namespace std
 
+// inferred: character named in a message: kind 1 none, 2 player (network id mIndex), 3 character mIndex of the list;
+// names invented
+struct PPMsgCharaRef_unk {
+    unsigned char mKind;
+    unsigned char mIndex;
+};
+
 typedef MP::Manager2 PPManager2_unk;
 
 // inferred: packs the state of a character (mFB8/mFBC through the const getters of CharaTask: one shared fctiwz slot)
@@ -212,7 +219,7 @@ extern "C" void fn_804CF468(PackedChara_unk* out, CharaTask* task) {
     out->m12_2 = chara->mFlagsB_unk >> 1;
     out->m12_0 = (chara->mFlagsA_unk >> 31) && chara->mC48 != 0;
     out->m12_1 = 0;
-    unsigned short id = ((PPManager2_unk*)lbl_8087F610)->fn_804EAEE0(chara->mC58.mC4) >> 16;
+    PPMsgCharaRef_unk id = ((PPManager2_unk*)lbl_8087F610)->fn_804EAEE0(chara->mC58.mC4);
     out->m10 = *(PPId_unk*)&id;
     out->m13_7 = chara->mStatus.m0C >> 19;
     out->m13_6 = chara->mStatus.m0C >> 2;
@@ -4835,6 +4842,10 @@ static inline int PPRemain_unk(const PPManager2_unk* mgr) {
     }
     return -1;
 }
+// inferred: less than a minute left (name invented)
+static inline bool PPIsLastMinute_unk(const PPManager2_unk* mgr) {
+    return PPRemain_unk(mgr) >= 0 && PPRemain_unk(mgr) < 60;
+}
 // inferred: the player is of the team of the own player: the slot is computed first (0x804E4FD0-0x804E4FE4); name invented
 static inline int PPIsMySlot_unk(PPPlayer_unk* player) {
     return IsSameTeam_unk(player, GetMyPlayer_unk());
@@ -6185,36 +6196,29 @@ void PPManager2_unk::fn_804EAA84(CharaTask* chara, int keep, int b) {
     chara->fn_8015495C(1, 1, 1, 1);
 }
 
-// inferred: kind (1 none, 2 player, 3 character of the list) and index of a character, in the high half
-union PPCharaId_unk {
-    struct {
-        unsigned char mKind;
-        unsigned char mIndex;
-    } m;
-    unsigned short mRaw;
-};
-unsigned int PPManager2_unk::fn_804EAEE0(CharaTask* chara) {
-    PPCharaId_unk id;
-    id.m.mKind = 0;
-    id.m.mIndex = 0;
+// inferred: kind (1 none, 2 player, 3 character of the list) and index of a character
+PPMsgCharaRef_unk PPManager2_unk::fn_804EAEE0(CharaTask* chara) {
+    PPMsgCharaRef_unk id;
+    id.mKind = 0;
+    id.mIndex = 0;
     if (chara == 0) {
-        id.m.mKind = 1;
-        return id.mRaw << 16;
+        id.mKind = 1;
+        return id;
     }
     PPPlayer_unk* player = fn_804EB7C4(chara);
     if (player != 0) {
-        id.m.mKind = 2;
-        id.m.mIndex = player->mAid;
-        return id.mRaw << 16;
+        id.mKind = 2;
+        id.mIndex = player->mAid;
+        return id;
     }
     for (int i = 0; i < (int)this->mCharas.size(); i++) {
         if (this->mCharas[i].mRef.mChara == chara) {
-            id.m.mKind = 3;
-            id.m.mIndex = i;
-            return id.mRaw << 16;
+            id.mKind = 3;
+            id.mIndex = i;
+            return id;
         }
     }
-    return id.mRaw << 16;
+    return id;
 }
 
 // inferred: number of the player slots in use
@@ -6427,13 +6431,6 @@ PPPlayer_unk* PPManager2_unk::fn_804EB870() {
     return 0;
 }
 
-// inferred: character named in a message: kind 1 none, 2 player (network id mIndex), 3 character mIndex of the list;
-// names invented
-struct PPMsgCharaRef_unk {
-    unsigned char mKind;
-    unsigned char mIndex;
-};
-
 // inferred: data of messages 8 and 64 (a hit dealt by another player); names invented
 struct PPMsgHit_unk {
     int mHitId;              // 0x00: inferred: id of the hit data (fn_80219E6C)
@@ -6472,6 +6469,7 @@ struct PPMsgGimmick_unk {
 #include "game/BattleCalc_unk.h"
 #include "game/HitInfo_unk.h"
 static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara);
+static inline int PPTeamSizeNow_unk(PPManager2_unk* mgr, CharaTask* chara);
 // inferred: data of messages 10 and 11 (a hit of a character on another one, computed here; sent as 0x1022 and 0x1021 by fn_804EB934); names invented
 struct PPMsgAttack_unk {
     int mHitId;                       // 0x00: inferred: hit data (message 10) or item code (message 11)
@@ -6556,6 +6554,14 @@ struct PPEventDamage_unk {
 static inline int PPIsMate_unk(PPPlayer_unk* player, PPManager2_unk* mgr) {
     return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
+// inferred: adds points to the player of `chara` and counts the defeat if its score grows (name invented)
+static inline void PPAddScoreTo_unk(PPManager2_unk* mgr, PPPlayer_unk* p, CharaTask* chara, int points) {
+    int old = p->mDCScore;
+    mgr->fn_804DB1C4(chara, points);
+    if (old < p->mDCScore) {
+        p->mE0++;
+    }
+}
 // inferred: the slot exists and is of a team player (name invented)
 static inline int PPIsBot_unk(PPPlayer_unk* player) {
     if (player != 0) {
@@ -6563,7 +6569,9 @@ static inline int PPIsBot_unk(PPPlayer_unk* player) {
     }
     return 0;
 }
-extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
+extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
+    int id = kind;
+    PPManager2_unk* now;
     PPManager2_unk* mgr = fn_800F7F90();
     if (mgr->mStateVar.mValue != 30) {
         return;
@@ -6601,8 +6609,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         HitEvent_unk* ev = (HitEvent_unk*)arg;
         if (ev->mFlag31 != 0) {
             PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
-            PPPlayerArray_unk& players = mgr->mPlayers;
-            for (int i = 0; i < (int)players.size(); i++) {
+            for (int i = 0; i < (int)(mgr = fn_800F7F90())->mPlayers.size(); i++) {
                 PPPlayer_unk* player = PPSlot_unk(mgr, i);
                 if (player->mRef.mChara == 0) {
                     continue;
@@ -6629,18 +6636,14 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 if (last) {
                     points <<= 1;
                 }
-                int more = PPTeamSize_unk(fn_800F7F90(), ev->mTarget) -
-                                   PPTeamSize_unk(fn_800F7F90(), ev->mAttacker) >
-                               0
-                               ? PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mTarget) -
-                                     PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker)
+                int more = PPTeamSizeNow_unk(((PPManager2_unk*)lbl_8087F610), ev->mTarget) -
+                               PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker) > 0
+                               ? PPTeamSizeNow_unk(((PPManager2_unk*)lbl_8087F610), ev->mTarget) -
+                               PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker)
                                : 0;
-                int old = player->mDCScore;
                 points += more * 5;
-                PPManager2Ref_unk()->fn_804DB1C4(player->mRef.mChara, points);
-                if (old < player->mDCScore) {
-                    player->mE0++;
-                }
+                now = PPManager2Ref_unk();
+                PPAddScoreTo_unk(now, player, player->mRef.mChara, points);
                 if (player == own) {
                     (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
                 }
@@ -6685,17 +6688,15 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 msg.mData.mEntries[i] = ev->mAttacker->GetStatus_unk()->mEntries.mData[i];
             }
         }
-        unsigned short attacker = (fn_800F7F90())->fn_804EAEE0(ev->mAttacker) >> 16;
-        msg.mData.mAttacker = *(PPMsgCharaRef_unk*)&attacker;
-        unsigned short target = (fn_800F7F90())->fn_804EAEE0(ev->mTarget) >> 16;
-        msg.mData.mTarget = *(PPMsgCharaRef_unk*)&target;
+        msg.mData.mAttacker = (fn_800F7F90())->fn_804EAEE0(ev->mAttacker);
+        msg.mData.mTarget = (fn_800F7F90())->fn_804EAEE0(ev->mTarget);
         fn_804AE3BC()->fn_8050E094(-1, id, &msg.mData, 1);
         break;
     }
     case 8: {
         BattleCalcParam_unk* calc = (BattleCalcParam_unk*)arg;
-        unsigned short attacker = mgr->fn_804EAEE0(calc->m00) >> 16;
-        unsigned short target = (fn_800F7F90())->fn_804EAEE0(calc->m04) >> 16;
+        PPMsgCharaRef_unk attacker = mgr->fn_804EAEE0(calc->m00);
+        PPMsgCharaRef_unk target = (fn_800F7F90())->fn_804EAEE0(calc->m04);
         NetMsgI_unk<PPMsgCalc_unk, 15> msg(0x1023);
         PPMsgCalc_unk* data = &msg.mData;
         data->mHitId = calc->m08->mId;
@@ -6704,8 +6705,8 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         data->m08_1 = calc->m3C;
         data->m08_2 = calc->m40;
         data->m08_3 = calc->m48;
-        data->mAttacker = *(PPMsgCharaRef_unk*)&attacker;
-        data->mTarget = *(PPMsgCharaRef_unk*)&target;
+        data->mAttacker = attacker;
+        data->mTarget = target;
         fn_804AE3BC()->fn_8050E094(-1, 0x1023, data, 1);
         break;
     }
@@ -6739,8 +6740,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         if (ev->m24 == 0) {
             NetMsgI_unk<PPMsgShot_unk, 0x26> msg(0x1024);
             PPMsgShot_unk* data = &msg.mData;
-            unsigned short shooter = (fn_800F7F90())->fn_804EAEE0(ev->mChara) >> 16;
-            data->mShooter = *(PPMsgCharaRef_unk*)&shooter;
+            data->mShooter = (fn_800F7F90())->fn_804EAEE0(ev->mChara);
             data->mHitId = ev->m04;
             data->m04 = ev->m08;
             data->m10 = ev->m14;
@@ -6749,14 +6749,12 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         } else {
             NetMsgI_unk<PPMsgShotTarget_unk, 0x44> msg(0x1025);
             PPMsgShotTarget_unk* data = &msg.mData;
-            unsigned short shooter = (fn_800F7F90())->fn_804EAEE0(ev->mChara) >> 16;
-            data->mShooter = *(PPMsgCharaRef_unk*)&shooter;
+            data->mShooter = (fn_800F7F90())->fn_804EAEE0(ev->mChara);
             data->mHitId = ev->m04;
             data->m04 = ev->m08;
             data->m10 = ev->m14;
             data->mFlags = ev->m20;
-            unsigned short target = (fn_800F7F90())->fn_804EAEE0(ev->m24->mChara) >> 16;
-            data->mTarget = *(PPMsgCharaRef_unk*)&target;
+            data->mTarget = (fn_800F7F90())->fn_804EAEE0(ev->m24->mChara);
             data->m28[0] = ev->m24->m04[0];
             data->m28[1] = ev->m24->m04[1];
             data->m28[2] = ev->m24->m04[2];
@@ -6772,8 +6770,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         PPEventDamage_unk* ev = (PPEventDamage_unk*)arg;
         NetMsgI_unk<PPMsgDamage_unk, 0x26> msg(0x102E);
         PPMsgDamage_unk* data = &msg.mData;
-        unsigned short target = (fn_800F7F90())->fn_804EAEE0(chara) >> 16;
-        data->mTarget = *(PPMsgCharaRef_unk*)&target;
+        data->mTarget = (fn_800F7F90())->fn_804EAEE0(chara);
         data->mHitId = ev->mHitId;
         data->m00 = ev->m04;
         data->m0C = ev->m10;
@@ -6797,8 +6794,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         }
         NetMsgI_unk<PPMsgHit_unk, 0x1F> msg(msgId);
         PPMsgHit_unk* data = &msg.mData;
-        unsigned short attacker = (fn_800F7F90())->fn_804EAEE0(chara) >> 16;
-        data->mAttacker = *(PPMsgCharaRef_unk*)&attacker;
+        data->mAttacker = (fn_800F7F90())->fn_804EAEE0(chara);
         data->mHitId = ev->mHitId;
         data->m04 = ev->m04;
         data->m10 = ev->m10;
@@ -6817,8 +6813,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         data->m04 = ev->m04;
         data->m08 = ev->m08;
         data->mVec = ev->mVec;
-        unsigned short sender = (fn_800F7F90())->fn_804EAEE0((CharaTask*)ev->m10) >> 16;
-        *(PPMsgCharaRef_unk*)&data->mSender = *(PPMsgCharaRef_unk*)&sender;
+        *(PPMsgCharaRef_unk*)&data->mSender = (fn_800F7F90())->fn_804EAEE0((CharaTask*)ev->m10);
         if (gimmick->m50 == 0x12 && ev->mType == 5) {
             if (IsServer_unk() == 1) {
                 ((gmk::DropItem*)gimmick)->m2A0 = -2;
@@ -8785,8 +8780,8 @@ static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara) {
     if (player == 0) {
         return 0;
     }
-    int n = 0;
     unsigned int team = player->mFlags.m22;
+    int n = 0;
     for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
         PPPlayer_unk* other = &mgr->mPlayers[i];
         if (other->mFlags.mActive && other->mRef.mChara != 0 && other->mFlags.m22 == team) {
@@ -8795,26 +8790,53 @@ static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara) {
     }
     return n;
 }
-// NONMATCHING: 97% - the third team size reads the mode again (the original keeps it and reloads lbl_8087F610),
-// registers
+// inferred: the same with the mode read from the instance (the third size of fn_804F3EEC keeps the mode of the first
+// and loads lbl_8087F610 again, 0x804F42F0); name invented
+static inline int PPTeamSizeNow_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    if (((PPManager2_unk*)lbl_8087F610)->mMode == 0) {
+        return 1;
+    }
+    PPPlayer_unk* player = FindByChara_unk(mgr, chara);
+    if (player == 0) {
+        return 0;
+    }
+    unsigned int team = player->mFlags.m22;
+    int n = 0;
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        PPPlayer_unk* other = &mgr->mPlayers[i];
+        if (other->mFlags.mActive && other->mRef.mChara != 0 && other->mFlags.m22 == team) {
+            n++;
+        }
+    }
+    return n;
+}
 // inferred: message 0x34: the player `data[0]` defeated the player `data[1]` (not of its side): 10 points (5 for a
 // team player of a machine, doubled in the last minute) and 5 more for each player that the team of the victim
 // has more; the score of the winner changes (fn_804DB1C4, inlined), m0E0 counts its defeats, and the own player
 // says the quick message 3
-// inferred: slot of a network id, the count kept and the global read again as in PPSlotOf_unk (0x804F3FDC); name invented
+// inferred: slot of a network id (name invented)
 static inline PPPlayer_unk* PPSlotOfAid_unk(unsigned int aid) {
-    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &PPManager2Ref_unk()->mPlayers[i];
-        if (player->mFlags.mActive == 1 && aid == player->mAid) {
-            return player;
+    for (int i = 0; i < (int)PPManager2Ref_unk()->mPlayers.size(); i++) {
+        if (PPManager2Ref_unk()->mPlayers[i].mFlags.mActive == 1 && aid == PPManager2Ref_unk()->mPlayers[i].mAid) {
+            return &PPManager2Ref_unk()->mPlayers[i];
+        }
+    }
+    return 0;
+}
+// inferred: the same with the slots read from the instance directly: the original keeps the count of the first search and
+// loads lbl_8087F610 again (0x804F3FE8); name invented
+static inline PPPlayer_unk* PPSlotOfAidNow_unk(unsigned int aid) {
+    for (int i = 0; i < (int)PPManager2Ref_unk()->mPlayers.size(); i++) {
+        if (((PPManager2_unk*)lbl_8087F610)->mPlayers[i].mFlags.mActive == 1 && aid == ((PPManager2_unk*)lbl_8087F610)->mPlayers[i].mAid) {
+            return &((PPManager2_unk*)lbl_8087F610)->mPlayers[i];
         }
     }
     return 0;
 }
 // inferred: adds points to a player and counts the defeated character (name invented)
-static inline void PPAddScore_unk(PPPlayer_unk* p, int points) {
+static inline void PPAddScore_unk(PPManager2_unk* mgr, PPPlayer_unk* p, int points) {
     int old = p->mDCScore;
-    PPManager2Ref_unk()->fn_804DB1C4(p->mRef.mChara, points);
+    mgr->fn_804DB1C4(p->mRef.mChara, points);
     if (old < p->mDCScore) {
         p->mE0++;
     }
@@ -8824,33 +8846,32 @@ extern "C" void fn_804F3EEC() {
         return;
     }
     const unsigned char* data = (const unsigned char*)fn_804AE3BC()->GetWorkBuffer_unk();
+    PPManager2_unk* mgr;
     PPPlayer_unk* winner = PPSlotOfAid_unk(data[0]);
-    PPPlayer_unk* loser = PPSlotOfAid_unk(data[1]);
+    PPPlayer_unk* loser = PPSlotOfAidNow_unk(data[1]);
     if (winner != 0 && loser != 0 && winner->mRef.mChara != 0 && loser->mRef.mChara != 0) {
     if (winner->mRef.mChara->fn_8016F3D0(loser->mRef.mChara, 1)) {
         return;
     }
+    PPManager2_unk* now;
     int points = 10;
     if (IsTeamPlayer_unk(loser)) {
         points /= 2;
     }
-    PPManager2_unk* mgr = fn_800F7F90();
-    bool last = !(PPRemain_unk(mgr) < 0);
-    if (last) {
-        last = PPRemain_unk(mgr) < 60;
-    }
-    if (last) {
+    if (PPIsLastMinute_unk(fn_800F7F90())) {
         points <<= 1;
     }
-    int more = PPTeamSize_unk(fn_800F7F90(), loser->mRef.mChara) -
+    int more = PPTeamSizeNow_unk(fn_800F7F90(), loser->mRef.mChara) -
                    PPTeamSize_unk(fn_800F7F90(), winner->mRef.mChara) >
                        0
-                   ? PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), loser->mRef.mChara) -
-                         PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), winner->mRef.mChara)
+                   ? PPTeamSizeNow_unk(fn_800F7F90(), loser->mRef.mChara) -
+                         PPTeamSize_unk(fn_800F7F90(), winner->mRef.mChara)
                    : 0;
     points += more * 5;
-    PPAddScore_unk(winner, points);
-    if (winner == GetMyPlayer_unk()) {
+    mgr = PPManager2Ref_unk();
+    PPAddScore_unk(mgr, winner, points);
+    now = PPManager2Ref_unk();
+    if (winner == now->fn_804DD158(lbl_8087F628->GetMyAid_unk())) {
         (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
     }
     }
