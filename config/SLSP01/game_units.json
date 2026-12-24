@@ -2861,7 +2861,7 @@
   "classes": [
    "MP::D2AMpMenuLobby"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuMessageList.cpp",

@@ -1,5 +1,4 @@
-// MP/D2AMpMenuLobby.cpp (0x804BBBA0-0x804C2FF8): lobby of a multiplayer game. All the functions are written;
-// see the NONMATCHING notes.
+// MP/D2AMpMenuLobby.cpp (0x804BBBA0-0x804C2FF8): lobby of a multiplayer game. complete.
 #include "db/CharaIdTable_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
