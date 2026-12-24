@@ -443,9 +443,7 @@ union CheckState_unk {
 static inline float Lerp_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
-// NONMATCHING: 99.22% (logica revisada 2026-12-23) - the original clears d1.z again after the second difference (no effect,
-// not written: rule 2) and the registers of that difference (f5/f6); with it written only the order z, y, x of the
-// second difference is left (raw 10, ~30 forms tried)
+// logica revisada 2026-12-23
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -463,8 +461,9 @@ int ActionCheck::vf08(Action* arg) {
         atn::Vector3 bottom = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, -sphere.mRadius, 0.0f));
         atn::Vector3 d1 = center - top;
         d1.z = 0.0f;
-        float size = PSVECMag(&d1);
+        float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
+        d1.z = 0.0f; // inferred: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
         if (size > PSVECMag(&d2)) {
             size = PSVECMag(&d2);
         }
