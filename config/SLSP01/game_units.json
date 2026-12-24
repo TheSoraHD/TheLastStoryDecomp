@@ -3377,7 +3377,7 @@
   "classes": [
    "Light_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxBloom.cpp",

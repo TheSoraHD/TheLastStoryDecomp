@@ -223,8 +223,8 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
 
 namespace atn {
 
-// NONMATCHING: 77.7% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the sun quad (dead code: built and not drawn, as in the original) and
-// of the camera axes
+// NONMATCHING: 89.7% (causas7: axisX/axisY are the camera rows reused as the screen axes; est 147 -> 53) - scheduling of
+// the sun quad (dead code: built and not drawn, as in the original): ours adds the sums before storing the products
 // inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
 void LensFlare::fn_80078938(float alpha) {

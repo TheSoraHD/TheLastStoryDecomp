@@ -243,7 +243,7 @@ static inline atn::Quaternion_unk EulerToQuat_unk(const atn::Vector3& rot) {
     return q;
 }
 
-void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, MotionNode_unk* node, short* keys, float frame) {
+void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, const MotionNode_unk* node, const short* keys, float frame) {
     int track = 0;
     int key = 0;
     if (node->m18 & 4) {
