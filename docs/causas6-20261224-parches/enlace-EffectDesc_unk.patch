@@ -1,0 +1,42 @@
+diff --git a/config/SLSP01/game_units.json b/config/SLSP01/game_units.json
+index ec51b32..8bf9942 100644
+--- a/config/SLSP01/game_units.json
++++ b/config/SLSP01/game_units.json
+@@ -1430,7 +1430,7 @@
+  {
+   "name": "atn/EffectDesc_unk.cpp",
+   "classes": [],
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "atn/EffectRes_unk.cpp",
+diff --git a/src/atn/EffectDesc_unk.cpp b/src/atn/EffectDesc_unk.cpp
+index 5d1ad16..780fd36 100644
+--- a/src/atn/EffectDesc_unk.cpp
++++ b/src/atn/EffectDesc_unk.cpp
+@@ -250,10 +250,6 @@ static inline GXColor Black_unk() {
+     return c;
+ }
+ // inferred: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
+-static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
+-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
+-    return PSVECMag(&v);
+-}
+ static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
+     return atn::Vector3(Mag_unk(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])), Mag_unk(atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])), Mag_unk(atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+ }
+@@ -545,6 +541,13 @@ static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
+     return item->mFlags;
+ }
+ 
++// inferred: dead function (no calls; the linker removes it): the original has 999999.0f and -999999.0f in .sdata2 (0x80883128)
++// before the 255.0f of fn_80235BF8, so something that reset the depth range stood here; name invented
++extern "C" void fn_EffectDepthReset_unk() {
++    sStripNear = 999999.0f;
++    sStripFar = -999999.0f;
++}
++
+ // inferred: transparent black by value (its stack slot is the one of a temporary); name invented
+ 
+ // inferred: four weights as a temporary (stack slot below the screen positions); name invented
