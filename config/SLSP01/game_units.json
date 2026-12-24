@@ -2746,7 +2746,7 @@
  {
   "name": "game/main.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapPartsLocatorSet.cpp",

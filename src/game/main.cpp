@@ -5,7 +5,7 @@
 #include "atn/ColliManager_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/AudioDevice.h"
-#include "atn/Array_unk.h"
+#include "atn/FrameCallbacks_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 #include "atn/SoundManager.h"
@@ -89,9 +89,6 @@ inline void atn::RenderManager::fn_8047A158(boost::function<void(void*)> func, i
     m8C8 = FrameCallbackEntry(func, arg);
 }
 
-typedef atn::SimpleVector<boost::function<void()> > FrameCallbacks_unk;
-extern "C" FrameCallbacks_unk* lbl_8087EE94;
-
 // inferred: creates the list of per-frame callbacks (name invented)
 inline void CreateFrameCallbacks_unk() {
     if (lbl_8087EE94 == 0) {
@@ -99,26 +96,10 @@ inline void CreateFrameCallbacks_unk() {
     }
 }
 
-// inferred: atn::SimpleVector::Add_unk (include/atn/Array_unk.h), weak copy 0x8047AEBC
-template <class T>
-void atn::SimpleVector<T>::Add_unk(const T& value) {
-    push_back(value);
-}
-
-// inferred: registers the per-frame callbacks of the reset/shutdown and error handlers (name invented).
-// As an inline helper it rejects its own candidates (the three push_back) and is inlined raw into
-// fn_8047A4C8, which then inlines its other candidates as the original does (39.7% -> 76%).
-inline void RegistFrameCallbacks_unk() {
-    CreateFrameCallbacks_unk();
-    lbl_8087EE94->Add_unk(boost::bind(&ResetShutdown::fn_80570CF8, lbl_8087F9A0));
-    lbl_8087EE94->Add_unk(boost::bind(&ErrorManager::fn_80363DBC, lbl_8087F420));
-    lbl_8087EE94->Add_unk(boost::bind(&ErrorManager::fn_803646C4, lbl_8087F420));
-}
-
 extern "C" HeapInfo_unk* lbl_8087F534;
-HeapInfo_unk* lbl_8087F534; // .sbss of this unit
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
 atn::Task* lbl_8087F530; // .sbss of this unit
+HeapInfo_unk* lbl_8087F534; // .sbss of this unit
 
 void fn_8047A4C8();
 
@@ -183,10 +164,6 @@ int main() {
 }
 
 // inferred: start-up
-// NONMATCHING: 76.16% (logica revisada 2026-12-23) - the original inlines the boost::function constructors and calls only
-// SimpleVector::push_back; with the push_back calls in RegistFrameCallbacks_unk the strings, ResRef_unk,
-// SoundCategory_unk and OSInitFastCast are inlined as in the original, but the three boost::function
-// constructors stay out of line (push_back takes a const reference: see its weak copy 0x80138A50).
 void fn_8047A4C8() {
     OSInit();
     OSInitFastCast();
@@ -211,9 +188,11 @@ void fn_8047A4C8() {
     fn_80089620(lbl_8087F530);
     fn_800B95C4();
     fn_80363CE4();
-    lbl_8087F420->m18 = 1;
-    lbl_8087F420->m1C = 1;
-    RegistFrameCallbacks_unk();
+    lbl_8087F420->SetLoading_unk(1);
+    CreateFrameCallbacks_unk();
+    lbl_8087EE94->Add_unk(boost::bind(&ResetShutdown::fn_80570CF8, lbl_8087F9A0));
+    lbl_8087EE94->Add_unk(boost::bind(&ErrorManager::fn_80363DBC, lbl_8087F420));
+    lbl_8087EE94->Add_unk(boost::bind(&ErrorManager::fn_803646C4, lbl_8087F420));
     OSReport("0.1\n");
     GameConfig_unk::fn_80185AD4();
     SetConfig::fn_8057E8C4();
@@ -269,6 +248,5 @@ void fn_8047A4C8() {
     HomeButtonMenu::fn_804405F8(lbl_8087F530);
     fn_80207F80();
     boot.fn_80470528();
-    lbl_8087F420->m18 = 0;
-    lbl_8087F420->m1C = 0;
+    lbl_8087F420->SetLoading_unk(0);
 }
