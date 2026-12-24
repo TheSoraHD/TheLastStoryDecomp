@@ -1,0 +1,217 @@
+diff --git a/src/game/CharaTask.cpp b/src/game/CharaTask.cpp
+index 3f30549..2a5a817 100644
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -5675,11 +5675,10 @@ inline bool CharaTask::IsLedgeLocked_unk() {
+ 
+ // inferred: bullet of a hit with flags 0x440000
+ inline HitInfo_unk* CharaTask::FindHitBullet_unk() {
+-    CharaHit_unk* hits = m12D0.mData;
+     for (unsigned int i = 0; i < m12D0.mSize; i++) {
+-        HitInfo_unk* hit = hits[i].mHit;
+-        if ((hit->mAC & 0x440000) == 0x440000 && hit->mId > 0) {
+-            return fn_80219E6C(hit->mId);
++        const CharaHit_unk* hit = &m12D0.mData[i];
++        if ((hit->mHit->mAC & 0x440000) == 0x440000 && hit->mHit->mId > 0) {
++            return fn_80219E6C(hit->mHit->mId);
+         }
+     }
+     return 0;
+@@ -5687,14 +5686,18 @@ inline HitInfo_unk* CharaTask::FindHitBullet_unk() {
+ 
+ // inferred: `other` is on the same side as this character
+ inline bool CharaTask::IsSameSide_unk(CharaTask* other) {
+-    if (other != this && ((lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) || (other->mStatus.m0C & 2) == 2 ||
+-                          (mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0)) {
+-        return false;
++    if (other != this) {
++        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
++            return false;
++        }
++        if ((other->mStatus.m0C & 2) == 2 || (mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
++            return false;
++        }
+     }
+     if (other->mF14 >= 0 && mF14 >= 0) {
+-        return mF14 == other->mF14;
++        return (mF14 - other->mF14) == 0;
+     }
+-    return other->mType == mType || (other->mType == 0 && mType == 3) || (other->mType == 3 && mType == 0);
++    return mType == other->mType || (other->mType == 0 && mType == 3) || (other->mType == 3 && mType == 0);
+ }
+ 
+ void CharaTask::fn_8014C468() {
+@@ -5728,6 +5731,76 @@ void CharaTask::fn_8014C468() {
+ // "hide" condition are scheduled differently. The bullet loop bodies are written in place because
+ // a helper put the caller over the inline budget (nothing was inlined).
+ // inferred: per-frame update of the character state (called by the derived classes)
++inline bool IsArenaModeOf2_unk(const MP::Manager2* arena) {
++    bool result = true;
++    if (arena->mMode != 0 && arena->mMode != 1) {
++        result = false;
++    }
++    return result;
++}
++inline bool IsArenaBattle2_unk() {
++    bool result = false;
++    if (lbl_8087F610 != 0 && IsArenaModeOf2_unk(lbl_8087F610)) {
++        result = true;
++    }
++    return result;
++}
++inline bool IsArena012_unk() {
++    return IsArenaBattle2_unk();
++}
++inline MP::Manager2* const& Arena_unk() { return lbl_8087F610; }
++inline bool IsMode1_unk(int m) { return m == 1; }
++inline bool IsMode1Of_unk(const MP::Manager2* a) {
++    bool result = false;
++    if (a != 0 && IsMode1_unk(a->mMode)) {
++        result = true;
++    }
++    return result;
++}
++inline bool IsArenaMode1_unk() { return IsMode1Of_unk(Arena_unk()); }
++inline GameTask* const& Scene8_unk() { return lbl_8087F430; }
++inline bool IsScene8_unk(const GameTask* task) {
++    bool result = false;
++    if (task != 0 && task->m54E4 == 8) {
++        result = true;
++    }
++    return result;
++}
++inline bool IsEventScene_unk() {
++    bool result = false;
++    if (IsScene8_unk(Scene8_unk()) && lbl_8087F540 != 0) {
++        result = true;
++    }
++    return result;
++}
++struct LocalResult_unk {
++    LocalResult_unk() {}
++    atn::ColliResult_unk mResult;
++};
++static inline void Axes_unk(atn::Matrix3x4* p, const atn::Vector3& rot0) {
++    p->SetIdentity();
++    if (0.0f != rot0.y) {
++        Rotate_unk(*p, 'y', rot0.y);
++    }
++    if (0.0f != rot0.x) {
++        Rotate_unk(*p, 'x', rot0.x);
++    }
++    if (0.0f != rot0.z) {
++        Rotate_unk(*p, 'z', rot0.z);
++    }
++}
++static inline void MulRot_unk(atn::Matrix3x4* mtx, const atn::Vector3& rot0) {
++    Mtx r;
++    atn::Matrix3x4 rot;
++    atn::Matrix3x4* p = &rot;
++    Axes_unk(p, rot0);
++    PSMTXConcat(mtx->m, p->m, r);
++    __MtxCopy(mtx->m, r);
++}
++static void StartStone_unk(CharaTask* c) {
++    c->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCdnStone(c, 0));
++}
++static inline int TypeOf_unk(const CharaTask* c) { return c->mType; }
+ void CharaTask::fn_8014C540() {
+     if (lbl_8087F430 != 0 && lbl_8087F430->m56D4 == 0 && lbl_8087F430->m54E4 != 8) {
+         mStatus.fn_8012E540();
+@@ -5736,7 +5809,7 @@ void CharaTask::fn_8014C540() {
+     fn_80178BFC();
+     mFlagB31 = 0;
+     mFlagB30 = 0;
+-    if (mType == 2) {
++    if (TypeOf_unk(this) == 2) {
+         for (CharaHit_unk* hit = m12D0.begin(); hit != m12D0.end(); hit++) {
+             if ((hit->m0C & 2) == 2) {
+                 if (lbl_8087F0A8->mPlayer.mCircleComboType == 0) {
+@@ -5756,8 +5829,7 @@ void CharaTask::fn_8014C540() {
+         mFB4 = 0;
+     }
+     if (lbl_8087F430 != 0 && lbl_8087F430->m56D4 == 0 && mF94 > 0 && !mFlag23 && --mF94 == 0) {
+-        chr::ControlCdnStone* control = new ((MemoryTag)0, "", "", 0) chr::ControlCdnStone(this, 0);
+-        fn_80178208(control);
++        StartStone_unk(this);
+     }
+     if (mFlag8 && mF9C > 0) {
+         mF9C--;
+@@ -5806,13 +5878,23 @@ void CharaTask::fn_8014C540() {
+         emote = 0;
+     }
+     if (mFlagB28) {
+-        SetEmoteMtx_unk();
++        atn::Vector3 pos(mPos);
++        pos.y = -GetLens_unk()->mPlane.mDist * GetLens_unk()->mPlane.mNormal.y + 0.01f;
++        Mtx t;
++        PSMTXTrans(t, pos.x, pos.y, pos.z);
++        __MtxCopy(mF20.m, t);
++        MulRot_unk(&mF20, mRot);
+         if (!emote) {
+             lbl_8087F3C0->fn_80239DAC(&mF20, 0, 0);
+             mFlagB28 = 0;
+         }
+     } else if (emote) {
+-        SetEmoteMtx_unk();
++        atn::Vector3 pos(mPos);
++        pos.y = -GetLens_unk()->mPlane.mDist * GetLens_unk()->mPlane.mNormal.y + 0.01f;
++        Mtx t;
++        PSMTXTrans(t, pos.x, pos.y, pos.z);
++        __MtxCopy(mF20.m, t);
++        MulRot_unk(&mF20, mRot);
+         atn::RenderManager* camera = atn::RenderManager::instance_;
+         atn::Scene* info = camera->fn_800C122C(mMotion.fn_80094F98());
+         EffectColor_unk color;
+@@ -5823,15 +5905,16 @@ void CharaTask::fn_8014C540() {
+         atn::EffFile* res = ColliAttrManager::sInstance->fn_801840D8(m634, 0);
+         if (res != 0) {
+             fn_80232B7C(&mF20, 0);
+-            lbl_8087F3C0->fn_8023A680(res, -1, 5, &mF20, 0, 0, &color, 0, -1, 1, 1.0f);
++            atn::EffectManager* effects = lbl_8087F3C0;
++            effects->fn_8023A680(res, -1, 5, &mF20, 0, 0, &color, 0, -1, 1, 1.0f);
+             mFlagB28 = 1;
+         }
+     }
+     if (mFlag31 && !IsLedgeLocked_unk()) {
+         if (++mC4C > 30) {
+             mStatus.mParamB.m8C += mStatus.fn_80134168(0x38, -1) / 100.0f;
+-            if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
+-                mStatus.mParamB.m8C += (lbl_8087F610 != 0 && lbl_8087F610->mMode == 1) ? 0.1f : 0.15f;
++            if (IsArena012_unk()) {
++                mStatus.mParamB.m8C += IsArenaMode1_unk() ? 0.1f : 0.15f;
+             }
+         }
+     } else {
+@@ -5848,7 +5931,7 @@ void CharaTask::fn_8014C540() {
+     }
+     if (lbl_8087F048 != 0) {
+         int hide = 0;
+-        if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8 && lbl_8087F540 != 0 && lbl_8087F540->fn_80481654() != 0) {
++        if (IsEventScene_unk() && lbl_8087F540->fn_80481654() != 0) {
+             hide = 1;
+         }
+         lbl_8087F048->fn_8010C00C(this);
+@@ -5868,18 +5951,16 @@ void CharaTask::fn_8014C540() {
+             atn::Model::Sphere_unk sphere;
+             sphere.mCenter = mPos;
+             sphere.mRadius = bullet->m58;
+-            HitInfo_unk* data;
+             int id = bullet->m70 + 100000;
+-            int unused[4] = {0, 0, 0, 0}; // inferred: cleared but not used
+-            data = fn_80219E6C(bullet->m70);
+-            CharaTask* chara;
+-            for (chara = (lbl_8087F8A0 != 0) ? lbl_8087F8A0->mHead : 0; chara != 0; chara = NextChara_unk(chara)) {
++            LocalResult_unk result;
++            HitInfo_unk* data = fn_80219E6C(bullet->m70);
++            for (CharaTask* chara = (lbl_8087F8A0 != 0) ? lbl_8087F8A0->mHead : 0; chara != 0; chara = NextChara_unk(chara)) {
+                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
+                     !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
+                     lbl_8087F048->fn_800FC410(this, chara, 0, data, id, 30);
+                 }
+             }
+-            for (chara = (EnemyManager::sInstance != 0) ? (CharaTask*)EnemyManager::sInstance->mHead : 0; chara != 0;
++            for (CharaTask* chara = (EnemyManager::sInstance != 0) ? (CharaTask*)EnemyManager::sInstance->mHead : 0; chara != 0;
+                  chara = NextChara_unk(chara)) {
+                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
+                     !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
