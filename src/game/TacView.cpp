@@ -92,8 +92,31 @@ static const int sTexts[6] = {0x1B0, 0x1B1, 0x1B2, 0x1B3, 0x1B4, 0x1B5};
 static const int sNames2[6] = {0x135, 0x136, 0x137, 0x138, -1, -1};
 static const int sTexts2[6] = {0x139, 0x13A, 0x13B, 0x13C, -1, -1};
 
+// inferred: slot cleared by its constructor (built on the stack by fn_805AB828); name invented
+struct TacViewNewSlot_unk : public TacViewSlot_unk {
+    TacViewNewSlot_unk() {
+        mSel.mState = 2;
+        mSel.m04 = 0;
+        mSel.mTarget = 0;
+        memset(this, 0, sizeof(*this));
+    }
+};
+
+inline TacViewSlots_unk::TacViewSlots_unk() {
+    TacViewSlot_unk* end;
+    TacViewSlot_unk* p;
+    p = mData;
+    end = mData + 64;
+    do {
+        p->mSel.mState = 2;
+        p->mSel.m04 = 0;
+        p->mSel.mTarget = 0;
+        memset(p, 0, sizeof(*p));
+        p++;
+    } while (p < end);
+}
+
 // inferred: whole aiming block cleared (TacView constructor), radius -1
-// NONMATCHING: 99.5% - register coloring of the constants 0/2 and of the end of the mSlots loop
 TacView::TacView(atn::Task* parent)
     : atn::Task(parent), mA70(0), mA74(0), mA78(6), mA7C(0), mA80(0), mA84(0),
       m158C(0), m1590(0), m1594(0), m1598(0), m15A8(0), m15AC(0), m15D4(0) {
@@ -206,7 +229,7 @@ static inline bool IsDirPressed_unk(int a, int b) {
 inline void TacViewSelectSlot_unk(TacView* v) {
     int index = v->m158C;
     if (index >= 0 && index < (int)v->mSlots.size()) {
-        v->m48 = v->mSlots[index].mSel;
+        static_cast<TacViewSel_unk&>(v->m48) = v->mSlots[index].mSel;
     } else {
         v->m48.mState = 2;
         v->m48.m04 = 0;
@@ -319,14 +342,14 @@ void TacView::vf10() {
                 TacViewSlot_unk* it = mSlots.begin();
                 unsigned int n = mSlots.size();
                 for (unsigned int i = 0; i < n; i++, it++) {
-                    const TacViewCursor_unk& s = it->mSel;
+                    const TacViewSel_unk& s = it->mSel;
                     if (s.mState == 0 && s.m04 == target) {
-                        m48 = s;
+                        static_cast<TacViewSel_unk&>(m48) = s;
                         break;
                     }
                 }
             } else if ((int)mSlots.size() > 0) {
-                m48 = mSlots[0].mSel;
+                static_cast<TacViewSel_unk&>(m48) = mSlots[0].mSel;
             } else {
                 m48.mState = 2;
                 m48.m04 = 0;
@@ -397,7 +420,7 @@ void TacView::vf10() {
             } else if (cancel != 0) {
                 if (--m158C >= 0) {
                     if (m158C < (int)mSlots.size()) {
-                        m48 = mSlots[m158C].mSel;
+                        static_cast<TacViewSel_unk&>(m48) = mSlots[m158C].mSel;
                     } else {
                         m48.mState = 2;
                         m48.m04 = 0;
@@ -1002,7 +1025,7 @@ void TacView::fn_805AA4E4() {
         chara->mStatus.fn_8012D180();
     }
     if (m158C >= 0 && m158C < (int)mSlots.size()) {
-        m48 = mSlots[m158C].mSel;
+        static_cast<TacViewSel_unk&>(m48) = mSlots[m158C].mSel;
     } else {
         m48.mState = 2;
         m48.m04 = 0;
@@ -1183,7 +1206,7 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                 }
                 TacViewSlot_unk* slot = nearest[sector];
                 if (slot != 0) {
-                    m48 = slot->mSel;
+                    static_cast<TacViewSel_unk&>(m48) = slot->mSel;
                     mA80 = 10;
                     fn_805A70D4(8, 1.0f);
                 }
@@ -1207,7 +1230,7 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                             TacViewSlot_unk* next = slot->mNear[order[k]];
                             if (next != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
                                                ((CharaTask*)m54.mType)->fn_8016F3D0(next->mSel.m04, 1))) {
-                                m48 = next->mSel;
+                                static_cast<TacViewSel_unk&>(m48) = next->mSel;
                                 mA80 = 10;
                                 fn_805A70D4(8, 1.0f);
                                 return;
@@ -1302,7 +1325,7 @@ void TacView::fn_805AB828(int mode) {
                 head->fn_800F530C()->mB4 != chara->fn_800F530C()->mB4) {
                 continue;
             }
-            TacViewSlot_unk slot;
+            TacViewNewSlot_unk slot;
             slot.fn_805AB1B0(chara);
             mSlots.push_back(slot);
         }
@@ -1311,7 +1334,7 @@ void TacView::fn_805AB828(int mode) {
              chara = fn_801A03EC(chara)) {
             if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && chara->fn_800F530C()->mC0 != 0 &&
                 static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {
-                TacViewSlot_unk slot;
+                TacViewNewSlot_unk slot;
                 slot.fn_805AB1B0(chara);
                 mSlots.push_back(slot);
             }
