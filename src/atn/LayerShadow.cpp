@@ -317,8 +317,13 @@ void LayerShadow::vf10(void* arg) {
     }
 }
 
-// NONMATCHING: 89.27% (logica comparada con audit/emu.py 2026-12-23) - registers and scheduling of the clear color conversion (the camera written
-// through CameraRef_unk: 86.69 -> 89.27)
+// inferred: accessor (name invented)
+static inline void SetCamera_unk(atn::RenderManager* view, const Camera_unk& c) {
+    CameraRef_unk(view) = c;
+}
+
+// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-23) - order of the constant 0xFFFFFF and of the conversion
+// of the clear color (est 11, raw 22; causas6 K2)
 void LayerShadow::vf1C() {
     atn::RenderConfig* s = lbl_8087EFA8;
     int w = s->m158;
@@ -329,7 +334,7 @@ void LayerShadow::vf1C() {
     GXInitTexObjLOD(&mTex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXInitTexObj(&mDepthTex, atn::RenderManager::instance_->m79C, w, h, 3, 0, 0, 0);
     GXInitTexObjLOD(&mDepthTex, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    CameraRef_unk(atn::RenderManager::instance_) = mLightCamera;
+    SetCamera_unk(atn::RenderManager::instance_, mLightCamera);
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     rs->fn_80071E04();
     rs->fn_80076760(6, 2);
@@ -339,10 +344,9 @@ void LayerShadow::vf1C() {
     rs->fn_80076760(10, 1);
     GXSetViewport(0.0f, 0.0f, lbl_8087EFA8->m158, lbl_8087EFA8->m15C, 0.0f, 1.0f);
     ShadowColorF_unk clear(lbl_8087EEE0->mClearColor);
-    ShadowColorF_unk black(0.0f, 0.0f, 0.0f, 1.0f);
-    GXColor black8 = black.ToGX_unk();
     GXColor clear8 = clear.ToGX_unk();
-    GXSetCopyClear(black8, 0xFFFFFF);
+    ShadowColorF_unk black(0.0f, 0.0f, 0.0f, 1.0f);
+    GXSetCopyClear(black.ToGX_unk(), 0xFFFFFF);
     CopyHalf_unk(w, h);
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
@@ -361,10 +365,6 @@ static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
 static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 
 // inferred: accessors (names invented)
-static inline void SetCamera_unk(atn::RenderManager* view, const Camera_unk& c) {
-    CameraRef_unk(view) = c;
-}
-
 static inline int ConfigDepth_unk() {
     return lbl_8087EFA8->m134;
 }
