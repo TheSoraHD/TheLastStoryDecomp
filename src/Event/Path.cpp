@@ -35,6 +35,15 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 #include "atn/Xsca_unk.h"
+#include "std/vector_object_cap_unk.h"
+
+namespace std {
+// inferred: push_back of the points of the paths (as in Event/EventParser_unk.cpp)
+template <>
+inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::PathPoint_unk& x) {
+    __vec_object_cap_unk<Event::PathPoint_unk>::__push_unk(*this, x);
+}
+} // namespace std
 
 extern "C" int rand();
 extern "C" double sin(double x);
@@ -212,8 +221,12 @@ atn::Vector3 EventCamera_unk::fn_80112A00(const CameraTarget_unk& target, float 
     return base + offset;
 }
 
-// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23) - push_back of the path points: the store of the size is scheduled after the capacity check
-void EventCamera_unk::fn_80112B64(const atn::Vector3& pos, Path path, int keep) {
+// inferred: adds a point and rebuilds the curve (name invented)
+static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
+    path->mPoints.push_back(point);
+    path->fn_8054875C();
+}
+void EventCamera_unk::fn_80112B64(atn::Vector3 pos, Path path, int keep) {
     Sequence* owner = lbl_8087F540->fn_80112F54();
     if (owner == 0) {
         return;
@@ -228,8 +241,7 @@ void EventCamera_unk::fn_80112B64(const atn::Vector3& pos, Path path, int keep) 
     PathPoint_unk point;
     point.mPos = pos;
     point.mRotY = 0.0f;
-    path.mPoints.push_back(point);
-    path.fn_8054875C();
+    AddPoint_unk(&path, point);
     if ((int)path.mPoints.size() > 2) {
         path.fn_80547EA0(&path.mPoints[0]);
     }

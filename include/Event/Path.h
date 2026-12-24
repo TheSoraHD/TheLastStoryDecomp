@@ -72,7 +72,7 @@ public:
     void fn_801129B4();
     void fn_801129C0(float t);
     static atn::Vector3 fn_80112A00(const CameraTarget_unk& target, float t); // inferred: world position
-    void fn_80112B64(const atn::Vector3& pos, Path path, int keep);
+    void fn_80112B64(atn::Vector3 pos, Path path, int keep);
     void fn_80112F5C(const CameraTarget_unk& eye, const CameraTarget_unk& at, int resetAngles, int keep, int id,
                      float roll);
     void fn_8011375C(const CameraTarget_unk& eye, int reset, float a, float b, float c);
