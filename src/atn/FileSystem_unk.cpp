@@ -42,17 +42,18 @@ inline void __CopyName_unk(char* dst, const char* src) {
     }
 }
 
-// NONMATCHING: 98.3% - temporaries of the loop take other volatile registers
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a.mNode != b.mNode;
+}
 PfsArchive_unk* Loader::fn_8046F460(const char* path) {
     if (*path == '/') {
         path++;
     }
     unsigned int hash = fn_800DC6B4(path);
-    const std::list<PfsArchive_unk*>& archives = mArchives;
-    for (std::list<PfsArchive_unk*>::const_iterator it = archives.begin(); it != archives.end(); ++it) {
-        PfsArchive_unk* archive = *it;
-        if (hash == archive->mHash) {
-            return archive;
+    for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
+        if (hash == (*it)->mHash) {
+            return *it;
         }
     }
     return 0;

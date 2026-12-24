@@ -298,6 +298,12 @@ inline int IsPending_unk(const Loader* loader, LoadCore* core) {
     }
     return 0;
 }
+// inferred: comparison of two iterators taken by value (0x8046E3F0)
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a.mNode != b.mNode;
+}
+
 // NONMATCHING: 99.74% - registers: the end of the mList search goes in r0 and the next node of the first loop in r26
 void Loader::vf10() {
     std::list<LoadCore*>::iterator end;
@@ -343,11 +349,6 @@ void Loader::vf10() {
             ++p;
         }
     }
-}
-// inferred: comparison of two iterators taken by value (0x8046E3F0)
-template <class A, class B>
-static inline bool IterNe_unk(A a, B b) {
-    return a.mNode != b.mNode;
 }
 
 void Loader::vf14() {
