@@ -21,7 +21,7 @@ typedef IntVector_unk QuarkTable_unk; // inferred: a range table ("ShortRangeTab
 // inferred: jump of the boss (0x30 bytes at 0x1568, empty constructor: weak copy 0x80338D04): target on
 // the ground, rotation towards it, horizontal direction and start position. Names invented.
 struct QuarkJump_unk {
-    QuarkJump_unk() {}
+    inline QuarkJump_unk(); // inferred: defined in the .cpp (its only user)
     atn::Vector3 mTarget;
     atn::Vector3 mRot;
     atn::Vector3 mDir;
@@ -31,7 +31,11 @@ struct QuarkJump_unk {
 // inferred: hits received in the stick attack: a count and 32 words (constructor fn_80338D08 clears the
 // count); names invented
 struct QuarkHits_unk {
-    QuarkHits_unk() : mCount(0) {}
+    inline QuarkHits_unk(); // inferred: defined in the .cpp (its only user)
+    // inferred: names invented; they also keep the @N labels of the units that include this header (the constructors are
+    // defined in the .cpp)
+    unsigned int GetCount_unk() const { return mCount; }
+    bool IsEmpty_unk() const { return mCount == 0; }
     unsigned int mCount;
     int mData[32];
 };
@@ -83,7 +87,7 @@ public:
     void fn_8034315C();
     void fn_803435B8();
     void fn_80343B0C();
-    inline void fn_80344BB4(); // inferred: releases the field camera
+    void fn_80344BB4(); // inferred: releases the field camera
     inline void StartDown_unk();
     inline void Fall_unk();
     inline bool IsMotionEnd_unk();
@@ -98,7 +102,7 @@ public:
     void fn_8034441C(int motion, int loop, float speed); // inferred: plays a motion (track 0)
     void fn_80344454(int msg, int notify, float radius, float angle); // inferred: gimmicks in a cone in front
     int fn_803446BC(const atn::Vector3& pos); // inferred: `pos` is far from the centre
-    inline void fn_8034472C(int index, int value); // inferred: sets an event flag once
+    void fn_8034472C(int index, int value); // inferred: sets an event flag once
     void fn_80344780(); // inferred: debug menu
     void fn_803449AC(); // inferred: aggro rates of the party
     void fn_80344DF4(); // inferred: starts the stick attack

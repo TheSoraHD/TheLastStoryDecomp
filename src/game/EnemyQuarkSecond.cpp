@@ -66,6 +66,15 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 // inferred: atn::Model member of another unit (sets a value of the model, weak copy 0x80288E30 of
 // game/Em203GreaterDaemon.cpp)
 
+// inferred: flag of the collision capsule (weak copy 0x80338CDC; also called by EnemyQuarkStand)
+inline void atn::ColliBase::fn_80338CDC(int upright) {
+    if (upright) {
+        this->mFlags |= 0x80000000;
+    } else {
+        this->mFlags &= ~0x80000000;
+    }
+}
+
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0),
       m14D8(0), m1558(0), m155C(0), m1560(0), m1564(0), m1628(0), m1644(0), m1648(0.0f), m165C(0),
@@ -106,14 +115,9 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
     mFlag24 = 0;
 }
 
-// inferred: flag of the collision capsule (weak copy 0x80338CDC; also called by EnemyQuarkStand)
-void atn::ColliBase::fn_80338CDC(int upright) {
-    if (upright) {
-        this->mFlags |= 0x80000000;
-    } else {
-        this->mFlags &= ~0x80000000;
-    }
-}
+// inferred: weak copies 0x80338D04 and 0x80338D08 (defined after the constructor that uses them: order of the .dol)
+inline QuarkJump_unk::QuarkJump_unk() {}
+inline QuarkHits_unk::QuarkHits_unk() : mCount(0) {}
 
 // inferred: reads a list of ids into `table` until a zero id (not a member: it gets no `this`)
 static void fn_80338D14(QuarkTable_unk* table, atn::Csv* csv) {
@@ -258,6 +262,14 @@ extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"
+
+namespace atn {
+// inferred: same as the generic one (weak copy 0x80339F24 between those of vf10, in order of use)
+template <>
+inline EquipItemData*& FixedArray_unk<EquipItemData*, 4>::operator[](int i) {
+    return mData[i];
+}
+} // namespace atn
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
@@ -312,31 +324,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-// inferred: weak copies of this file (also called by game/EnemyQuarkStand.cpp and others); names keep
-// the addresses
-
-// inferred: releases the field camera (inline: expanded in vf40, weak copy 0x80344BB4)
-inline void EnemyQuarkSecond::fn_80344BB4() {
-    GameTask* field = lbl_8087F430;
-    if (field->mCamera.m834 != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
-    }
-}
-
-// inferred: sets the event flag `index` once (inline: expanded in vf3C, weak copy 0x8034472C called by
-// the functions over the inline budget)
-inline void EnemyQuarkSecond::fn_8034472C(int index, int value) {
-    if (lbl_8087F430->fn_80370A78(index) == 0) {
-        lbl_8087F430->fn_80370AE4(index, value);
-    }
-}
-
-// NONMATCHING: the original is over the inline budget and calls all the accessors (fn_80339F04 ...,
-// fn_8000D9E8, fn_80121F00, CharaTask::GetStatus_unk ...) out of line; this compile inlines them. With
-// an artificial 400-statement inline candidate the body is within 87 lines of the original (same open
-// case as LoadSeTableTask::vf0C, docs/inlining.md); not added (no invented functions).
 void EnemyQuarkSecond::vf10() {
     if (m16B4 != 0) {
         if (mMotion.GetMotionFrame(0) < 6.0f) {
@@ -2349,6 +2336,13 @@ int EnemyQuarkSecond::fn_803446BC(const atn::Vector3& pos) {
     return (float)sqrt(d.x * d.x + d.z * d.z) >= 380.0f;
 }
 
+// inferred: sets the event flag `index` once
+void EnemyQuarkSecond::fn_8034472C(int index, int value) {
+    if (lbl_8087F430->fn_80370A78(index) == 0) {
+        lbl_8087F430->fn_80370AE4(index, value);
+    }
+}
+
 void EnemyQuarkSecond::fn_80344780() {
     atn::MindowsFolder* group = m175C.Load("Quark");
     group->fn_80087994("DebugDisp", &m1760, 0, 0);
@@ -2400,6 +2394,16 @@ int EnemyQuarkSecond::vf78() {
         }
     }
     return 0;
+}
+
+// inferred: releases the field camera
+void EnemyQuarkSecond::fn_80344BB4() {
+    GameTask* field = lbl_8087F430;
+    if (field->mCamera.m834 != 0) {
+        field->mCamera.m834 = 0;
+        field->mCamera.m46C.mMode = 0;
+        field->mCamera.mTarget.m00 = 0;
+    }
 }
 
 int EnemyQuarkSecond::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
