@@ -303,11 +303,9 @@ void D2AMpMenuMessageList::vf14() {
     }
 }
 
-// NONMATCHING: 95.54% (logica revisada 2026-12-23) - the original evaluates the float arguments of fn_80061AE4 (pos.x - off, 17.0f,
-// -100.0f) before the branch of the text argument; the float registers of scale/width differ
 void D2AMpMenuMessageList::fn_804C50C0() {
     float scale = 0.05f;
-    float speed = 1.5f;
+    float scroll = 1.5f;
     float width = 220.0f;
     m48->mFlags &= ~4;
     m48->SetNumber_unk("page", sPage + 1, 0);
@@ -322,11 +320,10 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     cursor.z = -19.0f;
     m4C->fn_801F4728("cursor_pos", &cursor);
     m4C->mFlags &= ~4;
-    float scroll;
     if ((mB0 += 1.0f) < 50.0f) {
         scroll = 0.0f;
     } else {
-        scroll = (mB0 - 50.0f) * speed;
+        scroll = (mB0 - 50.0f) * scroll;
     }
     MpSaveData_unk* save = &lbl_8087F628->mFriendList.mSave;
     for (int i = 0; i < 10; i++) {
@@ -340,8 +337,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
             const wchar_t* text = msg->mText != 0 ? msg->mText : lbl_808813D0;
             if (text != 0) {
                 float off = i == mAC ? scroll : 0.0f;
-                float y = pos.y;
-                lbl_8087EEB0->fn_80061AE4(msg->mText != 0 ? msg->mText : lbl_808813D0, -1, 1, 1, 0, 1, 0xFF000000, pos.x - off, y, -100.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
+                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -100.0f, 17.0f, 17.0f, msg->mText != 0 ? msg->mText : lbl_808813D0, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
                 if (i == mAC) {
                     float w = fn_8006EF48(lbl_8087EEC8, 17.0f, msg->mText != 0 ? msg->mText : lbl_808813D0, 1, 1, 0.0f);
                     if (scroll > w) {

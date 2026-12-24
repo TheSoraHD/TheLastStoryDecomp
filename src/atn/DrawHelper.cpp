@@ -901,8 +901,8 @@ void DrawHelper::fn_80061824(float x, float y, float z, float w, float h, float 
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-void DrawHelper::fn_80061AE4(const wchar_t* text, unsigned int color, int a, int b, int c, int d, unsigned int color2,
-                             float x, float y, float z, float w, float h, float f6, float f7, float f8, float clipX,
+void DrawHelper::fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
+                             int a, int b, int c, int d, unsigned int color2, float f6, float f7, float f8, float clipX,
                              float clipW, float clipScale) {
     DRAW_FONT_BODY(ComDrawFontSideFade)
     cmd->m70 = clipX;

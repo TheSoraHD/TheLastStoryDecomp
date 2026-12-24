@@ -2854,7 +2854,7 @@
   "classes": [
    "MP::D2AMpMenuFriendRoom"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuLobby.cpp",
@@ -2868,7 +2868,7 @@
   "classes": [
    "MP::D2AMpMenuMessageList"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuResult.cpp",
