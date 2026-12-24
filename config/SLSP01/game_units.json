@@ -3392,7 +3392,7 @@
   "classes": [
    "atn::PostFxColorMatrix"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/FileUtil_unk.cpp",
