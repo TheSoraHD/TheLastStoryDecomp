@@ -1639,47 +1639,54 @@ static float sGrowTo_unk = 4.0f;
 static float sShrinkFrom_unk = 4.0f;
 static float sShrinkTo_unk = 0.01f;
 
-// inferred: matrix translated to `pos` and scaled by `scale` (the scale is kept in a local vector); name
-// invented
-inline void QuarkTransScale_unk(atn::Matrix3x4& m, const atn::Vector3& pos, float scale) {
-    Mtx t;
-    PSMTXTrans(t, pos.x, pos.y, pos.z);
-    __MtxCopy(m.m, t);
-    atn::Vector3 s(scale, scale, scale);
-    Mtx sm;
-    PSMTXScale(sm, s.x, s.y, s.z);
-    Mtx r;
-    PSMTXConcat(m.m, sm, r);
-    __MtxCopy(m.m, r);
-}
-
-// inferred: Front_unk reading the rotation after the forward vector is set (name invented)
-inline atn::Vector3 QuarkFront_unk(const atn::Vector3& rot, float dist) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
-    return atn::Vector3(dir.x * dist, dir.y * dist, dir.z * dist);
-}
-
 // inferred: random value in [lo, lo + range] (name invented)
 static inline float QuarkRand_unk(float range, float lo) {
     return range * ((float)rand() / 32767.0f) + lo;
 }
 
+// inferred: forward vector of a rotation (name invented)
+static inline atn::Vector3 QuarkForward_unk(const atn::Vector3& rot) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', rot.y);
+    PSMTXMultVec(m, &dir, &dir);
+    return dir;
+}
+
+// inferred: m = m * scale(f) (name invented)
+static inline void QuarkScaleMtx_unk(atn::Matrix3x4& m, float f) {
+    atn::Vector3 s(f, f, f);
+    atn::Matrix3x4 scale;
+    PSMTXScale(scale.m, s.x, s.y, s.z);
+    atn::Matrix3x4 r;
+    PSMTXConcat(m.m, scale.m, r.m);
+    m = r;
+}
+
+static inline BattleTask* QuarkBattle_unk() {
+    return lbl_8087F048;
+}
+
+// inferred: shoots one of the two rain bullets (name invented)
+static inline void QuarkRainShot_unk(EnemyQuarkSecond* self, const atn::Vector3& from, const atn::Vector3& dir) {
+    BattleTask* mgr = QuarkBattle_unk();
+    mgr->fn_800F8574(self, self->m14E4[rand() % 2], &from, &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
+}
+
 // inferred: rain attack (state 15): jumps to the centre of the arena, chants the rain skill (mFB8/mFBC) with a sphere
 // in front of it, then grows the sphere and rains three bullets on each party member while it shrinks, and comes down
-// NONMATCHING: 97.7% - the constant scale 0.1 is kept in f20 across PSMTXTrans (the original loads it after) and
-// stack slots of the matrices; 4 variants
 void EnemyQuarkSecond::fn_8033F7FC() {
     if (m14B4 == 0) {
         fn_8033E8D4(this, 1, &m1598, 90.0f);
         if (mMotion.mTracks[0].m00 == 0x141) {
             m14B4++;
             mMotion.fn_80097C08(0, 0x16B, 0.0f, 0, 0, 1, 0.1f);
-            atn::Vector3 pos = mPos + QuarkFront_unk(mRot, 35.0f);
+            atn::Vector3 pos = mPos + QuarkForward_unk(mRot) * 35.0f;
             pos.y += 30.0f;
-            QuarkTransScale_unk(m15E0, pos, 0.1f);
+            atn::Matrix3x4 t;
+            PSMTXTrans(t.m, pos.x, pos.y, pos.z);
+            m15E0 = t;
+            QuarkScaleMtx_unk(m15E0, 0.1f);
             fn_80232B7C(this, 0x3EF);
             lbl_8087F3C0->fn_8023A680(&m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_8016E970(6);
@@ -1701,18 +1708,23 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
             mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
-            atn::Vector3 pos = mPos + QuarkFront_unk(mRot, 35.0f);
+            atn::Vector3 pos = mPos + QuarkForward_unk(mRot) * 35.0f;
             pos.y += 30.0f;
-            QuarkTransScale_unk(m15E0, pos, 0.1f);
+            atn::Matrix3x4 t;
+            PSMTXTrans(t.m, pos.x, pos.y, pos.z);
+            m15E0 = t;
+            QuarkScaleMtx_unk(m15E0, 0.1f);
             fn_80232B7C(this, 0x3EF);
             lbl_8087F3C0->fn_8023A680(&m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
         }
     } else if (m14B4 == 3) {
         fn_8016E970(3);
-        atn::Vector3 pos = mPos + QuarkFront_unk(mRot, 35.0f);
+        atn::Vector3 pos = mPos + QuarkForward_unk(mRot) * 35.0f;
         pos.y += 30.0f;
+        float rate;
         float frame = mMotion.mTracks[0].m08;
-        float scale = frame / 35.0f * (sGrowTo_unk - sGrowFrom_unk) + sGrowFrom_unk;
+        rate = frame / 35.0f;
+        float scale = rate * (sGrowTo_unk - sGrowFrom_unk) + sGrowFrom_unk;
         if (frame >= 35.0f) {
             scale = (frame - 35.0f) / 35.0f * (sShrinkTo_unk - sShrinkFrom_unk) + sShrinkFrom_unk;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
@@ -1722,9 +1734,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
                                            QuarkRand_unk(40.0f, -20.0f));
                     atn::Vector3 dir = target - pos;
                     PSVECNormalize(&dir, &dir);
-                    atn::Vector3 from = pos + dir * QuarkRand_unk(30.0f, -10.0f);
-                    BattleTask* mgr = lbl_8087F048;
-                    mgr->fn_800F8574(this, m14E4[rand() % 2], &from, &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
+                    QuarkRainShot_unk(this, pos + dir * QuarkRand_unk(30.0f, -10.0f), dir);
                 }
             }
             if (mMotion.mTracks[0].m08 >= 70.0f) {
@@ -1732,7 +1742,10 @@ void EnemyQuarkSecond::fn_8033F7FC() {
                 lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             }
         }
-        QuarkTransScale_unk(m15E0, pos, scale);
+        atn::Matrix3x4 t;
+        PSMTXTrans(t.m, pos.x, pos.y, pos.z);
+        m15E0 = t;
+        QuarkScaleMtx_unk(m15E0, scale);
     } else if (m14B4 == 4) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0) - 1.0f) {
