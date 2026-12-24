@@ -369,20 +369,29 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
     }
 }
 
-// NONMATCHING: 95.85% - inlined vector<int>::push_back and the loop registers
+// inferred: friend list of the network manager
+static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
+    return &m->mFriendList;
+}
+// inferred: adds a room to the list (one more inline level: order of the two temporaries of the growth)
+static inline void PushRoom_unk(std::vector<int>& v, int room) {
+    v.push_back(room);
+}
 void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
     if (refresh != 0) {
         mFC.clear();
-        MpFriendList_unk* list = &lbl_8087F628->mFriendList;
+        MpFriendList_unk* list = FriendListOf_unk(lbl_8087F628);
         int room = list->fn_8050F5A8(0);
-        while (room != -1) {
-            if (list->fn_8050F868(room) != 0 && lbl_8087F610->fn_804DC114(room) != -1) {
-                mFC.push_back(room);
+        const int& id = room;
+        while (id != -1) {
+            if (list->fn_8050F868(id) != 0 && lbl_8087F610->fn_804DC114(id) != -1) {
+                PushRoom_unk(mFC, id);
             }
             room = list->fn_8050F664(0);
         }
         mB4 = 0;
-        for (unsigned int i = 0; i < mFC.size(); i++) {
+        int i;
+        for (i = 0; (unsigned int)i < mFC.size(); i++) {
             if (lbl_8087F610->fn_804DC114(mFC[i]) >= 0) {
                 mB4++;
             }
@@ -400,10 +409,10 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             mAC = n > 0 ? n : 0;
         }
     }
-    int nulls[10] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
     char name[0x40] = {0};
     MpRect_unk rect;
-    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
+    int nulls[10] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
+    MpFriendList_unk* list = FriendListOf_unk(lbl_8087F628);
     for (int i = 0; i < 10; i++) {
         unsigned int index = i + m94;
         sprintf(name, "null_00%02d(1)", nulls[i]);
@@ -414,7 +423,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             float frame = 10.0f;
             if (state >= 0) {
                 list->fn_8050F764(mFC[index]);
-                SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", list->fn_8050F724(mFC[index]));
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0028(1)", list->fn_8050F724(mFC[index]));
                 int msg;
                 if (state == 1) {
                     int members = lbl_8087F610->fn_804DC7C0(mFC[index]);
@@ -427,33 +436,33 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
                 } else {
                     msg = state == 5 ? 0x123 : state + 0x11B;
                 }
-                SetPaneText_unk(&m50[i]->mData.m10, "string0006(1)", lbl_8087F86C->Get_unk(msg));
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0006(1)", lbl_8087F86C->Get_unk(msg));
             } else {
-                SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", L"");
-                SetPaneText_unk(&m50[i]->mData.m10, "string0006(1)", L"");
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0028(1)", L"");
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0006(1)", L"");
             }
             m50[i]->mSpeed = 0.0f;
             m50[i]->mFrame = frame;
             if (state == 1) {
                 wchar_t text[16];
                 fn_800DD3FC(text, L"%d", lbl_8087F610->fn_804DC7C0(mFC[index]));
-                SetPaneText_unk(&m50[i]->mData.m10, "string0027(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0027(1)", text);
                 fn_800DD3FC(text, L"/");
-                SetPaneText_unk(&m50[i]->mData.m10, "string0010(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0010(1)", text);
                 fn_800DD3FC(text, L"%d", lbl_8087F610->fn_804DC80C(mFC[index]));
-                SetPaneText_unk(&m50[i]->mData.m10, "string0011(1)", text);
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0011(1)", text);
             } else {
-                SetPaneText_unk(&m50[i]->mData.m10, "string0027(1)", L"");
-                SetPaneText_unk(&m50[i]->mData.m10, "string0010(1)", L"");
-                SetPaneText_unk(&m50[i]->mData.m10, "string0011(1)", L"");
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0027(1)", L"");
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0010(1)", L"");
+                SetPaneText_unk(LayoutOf_unk(m50[i]), "string0011(1)", L"");
             }
         } else {
-            SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50[i]), "string0028(1)", L"");
             // inferred: the original passes the address of "" as the text id
             m50[i]->SetText_unk("string0006(1)", "");
-            SetPaneText_unk(&m50[i]->mData.m10, "string0027(1)", L"");
-            SetPaneText_unk(&m50[i]->mData.m10, "string0010(1)", L"");
-            SetPaneText_unk(&m50[i]->mData.m10, "string0011(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50[i]), "string0027(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50[i]), "string0010(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50[i]), "string0011(1)", L"");
             m50[i]->mSpeed = 0.0f;
             m50[i]->mFrame = 0.0f;
         }
