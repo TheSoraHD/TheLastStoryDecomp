@@ -1,0 +1,25 @@
+diff --git a/src/atn/Model.cpp b/src/atn/Model.cpp
+index 47ceb5f..7119d52 100644
+--- a/src/atn/Model.cpp
++++ b/src/atn/Model.cpp
+@@ -1276,9 +1276,9 @@ namespace atn {
+ // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
+ // NONMATCHING: 99.4% - only registers: the original keeps the level of detail in r31 (above the parameters)
+ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
+-    ModelLod_unk* lod;
++    ModelBase* lod;
+     Sphere sphere;
+-    lod = &mLods[mMtx.m48];
++    lod = (ModelBase*)((char*)this + mMtx.m48 * sizeof(ModelLod_unk));
+     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
+         sphere = ShadowSphere_unk(this);
+     } else {
+@@ -1298,7 +1298,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
+             box.mMax = sphere.mCenter + Vector3(r, r, r);
+             *bounds = box;
+         } else {
+-            NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
++            NodeRes_unk* root = ((Res_unk*)lod->mLods[0].m08)->m48[0];
+             bounds->mMin = Vector3(1e16f, 1e16f, 1e16f);
+             bounds->mMax = Vector3(-1e16f, -1e16f, -1e16f);
+             fn_8008EEDC(root, view, frustum, bounds);

@@ -403,25 +403,64 @@ void atn::RenderManager::AddRender(atn::IRender* render, int pass, float order) 
 
 // inferred: converts a color channel to a byte (inlined four times by fn_800BDBC8)
 static inline unsigned int ColorChannel_unk(float value) {
-    if (value >= 1.0f) {
-        return 0xFF;
+    return value >= 1.0f ? 0xFF : (value <= 0.0f ? 0 : (unsigned int)(255.0f * value + 0.5f));
+}
+
+// inferred: graphics device (name invented)
+static inline atn::GraphicsDevice_unk* Device_unk() {
+    return lbl_8087EEE0;
+}
+
+// inferred: same as fn_800BDB40 but testing the stored scene (inlined in fn_800BDBC8; name invented)
+static inline void ResetScene_unk(atn::RenderManager* manager, atn::Scene* scene) {
+    manager->mScene = scene;
+    if (manager->mScene == 0) {
+        manager->mScene = lbl_8087EFB8;
     }
-    if (value <= 0.0f) {
-        return 0;
+}
+
+static inline void SetProjection3_unk(atn::RenderManager* manager, const atn::Matrix3x4& mtx) {
+    manager->m7A0[3] = mtx;
+}
+
+// inferred: texture projections of the frame (an inline: its matrices are laid out in declaration order in
+// the stack of fn_800BDBC8); name invented
+static inline void SetTexProjections_unk(atn::RenderManager* manager) {
+    using namespace atn;
+    Matrix3x4 view;
+    Matrix3x4 view2;
+    Matrix3x4 work;
+    Matrix3x4 result;
+    Matrix3x4 inv;
+    fn_800D5F68(work.m, 1, -1, -1, 0);
+    manager->m7A0[2] = work;
+    if (manager->m554 != 0) {
+        view = manager->mCamera.mInvView;
+        view.m[0][3] = 0.0f;
+        view.m[1][3] = 0.0f;
+        view.m[2][3] = 0.0f;
+        view2 = manager->m558.mView;
+        view2.m[0][3] = 0.0f;
+        view2.m[1][3] = 0.0f;
+        view2.m[2][3] = 0.0f;
+        PSMTXConcat(view2.m, view.m, inv.m);
+        PSMTXConcat(manager->m7A0[2].m, inv.m, result.m);
+        manager->m7A0[2] = result;
     }
-    return (unsigned int)(255.0f * value + 0.5f);
+    Matrix3x4 work2;
+    fn_800D5F68(work2.m, 2, -1, -1, 0);
+    manager->m7A0[0] = work2;
+    Matrix3x4 work3;
+    fn_800D5F68(work3.m, 3, -1, -1, 0);
+    manager->m7A0[1] = work3;
+    Matrix3x4 work4;
+    fn_800D5F68(work4.m, 4, -1, -1, 0);
+    SetProjection3_unk(manager, work4);
 }
 
 // inferred: draws the frame: sorts the draw lists of the passes, then lets each layer queue and draw them.
-// The layers are called through their vtables (slots 0x10/0x14/0x18 take the draw list): the local copies
-// of IRenderLayer in atn/LayerShadow.cpp and atn/LayerOcclusionCPU.cpp disagree on those signatures.
-// NONMATCHING: 98.4% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (stack slot of the vector, the wide lines, the reset block). The
-// safe-area values are computed at run time (float locals, not folded) and the white frame is drawn with
-// mA0 = 0x13 as the yellow one (the order was wrong before)
 void atn::RenderManager::fn_800BDBC8() {
-    typedef void (*LayerCall)(IRenderLayer*);
-    typedef void (*LayerListCall)(IRenderLayer*, RenderEntry_unk*);
-    atn::GraphicsDevice_unk* device = lbl_8087EEE0;
+    atn::GraphicsDevice_unk* device = Device_unk();
 
     {
         atn::SimpleVector<atn::RenderEntry_unk*> entries;
@@ -448,12 +487,14 @@ void atn::RenderManager::fn_800BDBC8() {
     }
 
     if (lbl_8087EFA8->m01C != 0 && device->mWide != 0) {
+        float extent;
+        float safe = 514.2857f;
         float w = 640.0f;
-        float top = 0.0f;
-        float bottom = 448.0f;
-        float extent = w - 514.2857f;
+        extent = w - safe;
         float left = w - 0.5f * extent;
         float right = 0.5f * extent;
+        float top = 0.0f;
+        float bottom = 448.0f;
         lbl_8087EEB0->mA0 = 0x13;
         lbl_8087EEB0->fn_8006144C(left, top, left, bottom, 0xFFFF0000, 0.0f);
         lbl_8087EEB0->fn_8006144C(right, bottom, right, top, 0xFFFF0000, 0.0f);
@@ -461,8 +502,8 @@ void atn::RenderManager::fn_800BDBC8() {
     }
 
     if (lbl_8087EFA8->m018 != 0) {
-        float mx = 0.07800001f;
         float my = 0.095999986f;
+        float mx = 0.07800001f;
         float left = 640.0f * mx;
         float top = 448.0f * my;
         float right = 640.0f * (1.0f - mx);
@@ -495,7 +536,7 @@ void atn::RenderManager::fn_800BDBC8() {
     device->mClearColor = (alpha << 24) | (red << 16) | (green << 8) | blue;
     device->fn_8007192C();
 
-    fn_800BDB40(0);
+    ResetScene_unk(this, 0);
     if (m8B0.mFunc != 0) {
         m8B0.mFunc((void*)m8B0.mArg);
     }
@@ -515,37 +556,11 @@ void atn::RenderManager::fn_800BDBC8() {
         m2F8 = pass;
         IRenderLayer* layer = mLayers[pass];
         if (layer != 0 && layer->m04 != 0) {
-            ((LayerListCall)(*(void***)layer)[4])(layer, mPassHeads[pass]);
+            layer->vf10(mPassHeads[pass]);
         }
     }
 
-    Matrix3x4 work;
-    fn_800D5F68(work.m, 1, -1, -1, 0);
-    m7A0[2] = work;
-    if (m554 != 0) {
-        Matrix3x4 view = mCamera.mInvView;
-        view.m[0][3] = 0.0f;
-        view.m[1][3] = 0.0f;
-        view.m[2][3] = 0.0f;
-        Matrix3x4 view2 = m558.mView;
-        view2.m[0][3] = 0.0f;
-        view2.m[1][3] = 0.0f;
-        view2.m[2][3] = 0.0f;
-        Matrix3x4 inv;
-        Matrix3x4 result;
-        PSMTXConcat(view2.m, view.m, inv.m);
-        PSMTXConcat(m7A0[2].m, inv.m, result.m);
-        m7A0[2] = result;
-    }
-    Matrix3x4 work2;
-    fn_800D5F68(work2.m, 2, -1, -1, 0);
-    m7A0[0] = work2;
-    Matrix3x4 work3;
-    fn_800D5F68(work3.m, 3, -1, -1, 0);
-    m7A0[1] = work3;
-    Matrix3x4 work4;
-    fn_800D5F68(work4.m, 4, -1, -1, 0);
-    m7A0[3] = work4;
+    SetTexProjections_unk(this);
     m7A0[4].SetIdentity();
 
     LCEnable();
@@ -562,14 +577,14 @@ void atn::RenderManager::fn_800BDBC8() {
             mKeys.mSize = 0;
             mCmds.mSize = 0;
             mLayers[pass]->vf1C();
-            ((LayerListCall)(*(void***)mLayers[pass])[5])(mLayers[pass], mPassHeads[pass]);
+            mLayers[pass]->vf14(mPassHeads[pass]);
             if (lbl_8087EFA8->m39C != 0 && mCmds.mSize != 0) {
                 mKeys.mData->fn_800BECF0(mKeys.mSize);
             }
             for (unsigned int i = 0; i < mCmds.mSize; ++i) {
                 fn_8009DE60(&mCmds.mData[mKeys.mData[i].mIndex], 0.0f);
             }
-            ((LayerListCall)(*(void***)mLayers[pass])[6])(mLayers[pass], mPassHeads[pass]);
+            mLayers[pass]->vf18(mPassHeads[pass]);
             mLayers[pass]->vf20();
         }
         for (unsigned int i = 0; i < mResolveCount; ++i) {
