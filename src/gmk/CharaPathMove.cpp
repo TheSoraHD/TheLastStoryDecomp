@@ -25,6 +25,17 @@ static inline void Clear_unk(std::vector<T>& v) {
     v.__shrink_unk(0);
 }
 
+// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) {
+    return v.mSize;
+}
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 namespace gmk {
 
 GimmickCommon* CharaPathMove::fn_8043D594(atn::Task* parent, int id, int arg) {
@@ -47,11 +58,11 @@ void CharaPathMove::DeleteAll_unk() {
     }
 }
 
-// NONMATCHING: 99.44% - register numbers of the delete loop and of the two clears.
+// NONMATCHING: 99.72% (causas6, 0/6) - registers of the counter and the offset of the delete loop (r28, r27).
 CharaPathMove::~CharaPathMove() {
     DeleteAll_unk();
     Clear_unk(mCharas);
-    Clear_unk(mPoints);
+    ClearList_unk(mPoints);
 }
 
 // inferred: address of the indexed character pointer.
@@ -194,7 +205,6 @@ void CharaPathMove::vf20() {
 // inferred: asserts of the debug build, empty in release: they only count for the inline budget (with
 // them vf20 goes over it and calls every helper out of line, as the original)
 #define CPM_ASSERT_UNK(x) ((void)0)
-// NONMATCHING: 83.52% - register numbers of the four clears.
 // logica revisada 2026-12-23
 inline void PathData_unk::fn_8043E07C() {
     CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
@@ -276,10 +286,10 @@ inline void PathData_unk::fn_8043E07C() {
     m04 = 0.0f;
     m08 = lbl_807C7030;
     m14 = lbl_807C7030;
-    Clear_unk(m20);
-    Clear_unk(m2C);
-    Clear_unk(m38);
-    Clear_unk(m44);
+    ClearList_unk(m20);
+    ClearList_unk(m2C);
+    ClearList_unk(m38);
+    ClearList_unk(m44);
 }
 
 inline PathChara_unk::PathChara_unk(CharaPathMove* owner)
