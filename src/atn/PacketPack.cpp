@@ -137,6 +137,62 @@ struct Manager2;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
 MP::Manager2* lbl_8087F610; // .sbss of this unit
 #include "MP/Manager2.h"
+
+namespace std {
+// inferred: buffer of the player slots: zeroed by member initializers (the original passes `&buf` again to every helper
+// of resize, 0x804D7FC0-0x804D7FFC, instead of keeping it in a register), and freed without a destroy loop (r4 = 0 and
+// r0 = the storage in the weak copy 0x804FC9C0)
+template <>
+inline __vec_split_gbase_unk<PPPlayer_unk>::__vec_split_gbase_unk(void* alloc)
+    : mData(0), mSize(0), mCap(0), mAlloc(alloc) {}
+template <>
+inline __vec_split_gbase_unk<PPPlayer_unk>::~__vec_split_gbase_unk() {
+    if (mData != 0) {
+        mSize = 0;
+        ::operator delete(mData);
+    }
+}
+template <>
+__declspec(noinline) inline __vec_split_unk<PPPlayer_unk>::~__vec_split_unk() {
+    __destroy_front_unk();
+}
+
+// inferred: resize of the player slots (weak copy 0x804D6688, called by MP::Manager2::vf10): the new slots are
+// copies of default constructed ones; the reallocation calls the helpers of __vec_pp_unk (out of line in the original)
+template <>
+inline void vector<PPPlayer_unk>::__append_realloc_unk(size_type n) {
+    size_type m = n - this->mSize;
+    if (m > this->mCap || this->mSize > this->mCap - m) {
+        this->__check_grow_unk(__vec_sum_unk(this, m) - this->mCap);
+        this->__recommend_cap_unk(size() + m);
+    } else {
+        PPPlayer_unk* p = this->mData + this->mSize;
+        for (; m != 0; m--, p++) {
+            __pp_construct_unk(p, PPPlayer_unk());
+            this->mSize++;
+        }
+        return;
+    }
+    __vec_split_unk<PPPlayer_unk> buf(&this->mCap);
+    size_type cap = __vec_pp_unk<PPPlayer_unk>::__grow_by_unk(*this, this->mSize + m - this->mCap);
+    __vec_pp_unk<PPPlayer_unk>::__reserve_unk(buf, this->mSize + m, cap);
+    buf.mStart = this->mSize;
+    __vec_pp_unk<PPPlayer_unk>::__append_n_unk(buf, m);
+    __vec_pp_unk<PPPlayer_unk>::__push_front_unk(buf, this->mData, this->mData + this->mSize);
+    __vec_swap_unk(this->mCap, buf.mCap);
+    __vec_swap_unk(this->mData, buf.mData);
+    __vec_swap_unk(this->mSize, buf.mSize);
+}
+template <>
+inline void vector<PPPlayer_unk>::resize(size_type n) {
+    if (n > this->mSize) {
+        __append_realloc_unk(n);
+    } else if (n < this->mSize) {
+        this->__shrink_unk(n);
+    }
+}
+} // namespace std
+
 typedef MP::Manager2 PPManager2_unk;
 
 // inferred: packs the state of a character (mFB8/mFBC through the const getters of CharaTask: one shared fctiwz slot)
@@ -180,8 +236,7 @@ static inline BattleTask* fn_8013A194() {
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
 static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
-// NONMATCHING: 98.42% (logica revisada 2026-12-23) - scheduling of the two float values, a branch of the flags and reloads of lbl_8087F610 in
-// the inlined searches
+// NONMATCHING: 99.64% - registers of the manager in the inlined searches of the targets
 // inferred: applies the packed state of a character (fn_804CF468): part, state, values mFB8/mFBC, hit, flags,
 // the status bits of m13 (each one with its effect of the battle), the motion mode and the targets
 extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
@@ -196,9 +251,9 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
         }
     }
     chara->fn_8016E970((unsigned short)in->m04);
+    chara->m560 = (unsigned short)in->m06;
     chara->mFB8 = in->m08;
     chara->mFBC = in->m0A;
-    chara->m560 = (unsigned short)in->m06;
     chara->SetHit_unk(in->m0C > 0 ? fn_80219E6C(in->m0C) : 0);
     if (!chara->mStatus.IsState_unk(0x20)) {
         chara->mFlag5 = in->m12_7 == 1;
@@ -2623,13 +2678,6 @@ void MP::Manager2::vf10() {
 // inferred: defined after its first use, so the static of __NetMsgStatic_unk registers it (weak copy 0x804D8188)
 inline NetMsgStatic_unk::~NetMsgStatic_unk() {}
 
-// inferred: the slot holds a player of a team (team in the high nibble of the aid byte)
-static inline int IsTeamPlayer_unk(PPPlayer_unk* player) {
-    if (player != 0 && player->mAid != 0xFF && (player->mAid & 0xF0) != 0) {
-        return 1;
-    }
-    return 0;
-}
 
 
 // inferred: this machine is the server (inline of fn_804EB1AC)
@@ -2730,17 +2778,6 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
     }
 }
 
-// inferred: the search of fn_804DD158 written with a local for the slot (inlined in fn_804D90E0, fn_804EB010 and
-// fn_804F3EEC, whose registers differ from the inlined copies of fn_804DD158); name invented
-static inline PPPlayer_unk* PPFindSlot_unk(PPManager2_unk* mgr, unsigned int aid) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
-        if (player->mFlags.mActive == 1 && aid == player->mAid) {
-            return player;
-        }
-    }
-    return 0;
-}
 // inferred: flushes the packer; the server goes on with fn_804D824C (mode 1), a client starts the timer m99B8
 void PPManager2_unk::fn_804D8610() {
     fn_804AE3BC()->fn_8050DE34();
@@ -3091,17 +3128,6 @@ static inline unsigned int PPOtherTeam_unk(PPManager2_unk* mgr) {
     }
     return 3;
 }
-// inferred: players in use of the team `team`; names invented
-static inline int PPCountTeam_unk(PPManager2_unk* mgr, unsigned int team) {
-    int count = 0;
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
-        if (player->mFlags.mActive && player->mRef.mChara != 0 && player->mFlags.m22 == team) {
-            count++;
-        }
-    }
-    return count;
-}
 static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team);
 
 // NONMATCHING: 98.78% (logica revisada 2026-12-23) - registers (the original keeps m564 of the first fn_804DB408 in a saved register)
@@ -3161,21 +3187,9 @@ void PPManager2_unk::fn_804DA690() {
 #include "game/PopupTask.h"
 static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* chara);
 
-// inferred: slot of the player of `chara`
-static inline PPPlayer_unk* PPSlotOfChara_unk(PPManager2_unk* mgr, CharaTask* chara) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        if (mgr->mPlayers[i].mFlags.mActive == 1 && mgr->mPlayers[i].mRef.mChara == chara) {
-            return &mgr->mPlayers[i];
-        }
-    }
-    return 0;
-}
 // inferred: the score before the change (read again in the original)
 static inline int PPReadScore_unk(const int& score) {
     return score;
-}
-static inline int PPScoreOf_unk(const PPPlayer_unk* player) {
-    return player->mDCScore;
 }
 // inferred: adds `points` to the score of the player of `chara` (not below 0); for the own player out of mode 2
 // a popup over the character shows the change (called by gmk::DropItem when an item is picked up)
@@ -3574,10 +3588,6 @@ struct PPMsgCpuTable_unk {
 // get a computer player: a side (mode 1: the one with fewer players, at random when even), a host of the other
 // side that has none yet (or the one with fewest) in m9984 (index + 1 in the high nibble), the side in m9994
 // and a stage from fn_804DD574 in m998C; the tables go to everybody (message 0x1034)
-// inferred: the player is of the team `team` (inlined in fn_804DCA54)
-static inline bool PPInTeam_unk(PPPlayer_unk* player, unsigned int team) {
-    return player->mFlags.m22 == team;
-}
 // inferred: players of each team in use (inlined in fn_804DCA54)
 static inline void PPCountTeams_unk(int* counts) {
     PPManager2_unk* mgr2 = (PPManager2_unk*)lbl_8087F610;
@@ -4103,13 +4113,6 @@ int PPManager2_unk::fn_804DE2F8(int mode) {
     return 1;
 }
 
-// inferred: slot `index` of the manager, 0 out of range (body of the weak copy fn_804D5F0C, inlined here)
-static inline PPPlayer_unk* PPSlot_unk(PPManager2_unk* mgr, int index) {
-    if (index >= 0 && index < (int)mgr->mPlayers.size()) {
-        return &mgr->mPlayers[index];
-    }
-    return 0;
-}
 #include "game/EnemyTask.h"
 namespace MP {
 // inferred: character of the multiplayer session (__vt__Q22MP17Chara<9EnemyTask> 0x80791570, only the
@@ -4449,7 +4452,8 @@ void PPManager2_unk::fn_804DF4B8() {
         if (this->mMode == 1) {
             int team = fn_804E4C5C();
             for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
-                if (team == this->m2B80.m08[(unsigned int)i].mFlags.m22) {
+                const PPPlayer_unk& player = this->m2B80.m08[(unsigned int)i];
+                if (player.mFlags.m22 == team) {
                     this->m2B80.m08[(unsigned int)i].mD58 += 1000;
                 }
             }
@@ -4665,16 +4669,6 @@ int PPManager2_unk::fn_804E4C34() {
     return -1;
 }
 
-// inferred: score of the team `team` (sum over the ranking m2B8C)
-static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team) {
-    int score[3];
-    memset(score, 0, sizeof(score));
-    for (unsigned int i = 0; i < mgr->m2B80.m08.size(); i++) {
-        const PPPlayer_unk& player = mgr->m2B80.m08.mData[i];
-        score[player.mFlags.m22] += player.mDCScore;
-    }
-    return score[team];
-}
 
 // inferred: winning team of the game (3 = none or draw)
 int PPManager2_unk::fn_804E4C5C() const {
@@ -4810,9 +4804,6 @@ __declspec(noinline) inline atn::Vector3* CharaTask::fn_804E81C4() {
     return &this->mFA4;
 }
 // inferred: copy of an entry of the character list (weak copy, as fn_804D8078)
-__declspec(noinline) inline void PPCharaEntry_unk::fn_804E7434(const PPCharaEntry_unk* src) {
-    *this = *src;
-}
 extern "C" int fn_804E650C(CharaTask* chara);
 extern "C" int fn_804CF424(atn::Model* model);
 extern "C" void fn_804CF374(PackedMotion_unk* out, atn::Model* model, int index);
@@ -4827,8 +4818,20 @@ struct PPMsgDown_unk {
     unsigned char mDown;
     unsigned char mValue;
 };
-// NONMATCHING: 99.02% (logica revisada 2026-12-23) - the original loads m564 twice in the inlined fn_804D64C8 and computes the slot of the team
-// test before the search of the own player
+// inferred: the limit is read again after its test (0x804E51E4 and 0x804E5214); name invented
+static inline const int& TimeLimit_unk(const PPManager2_unk* mgr) { return mgr->m564; }
+static inline int PPRemain_unk(const PPManager2_unk* mgr) {
+    if (TimeLimit_unk(mgr) >= 0) {
+        return mgr->m564 - (int)((OSGetTime() - mgr->mStartTime) / (*(unsigned int*)0x800000F8 / 4));
+    }
+    return -1;
+}
+// inferred: the player is of the team of the own player: the slot is computed first (0x804E4FD0-0x804E4FE4); name invented
+static inline int PPIsMySlot_unk(PPPlayer_unk* player) {
+    return IsSameTeam_unk(player, GetMyPlayer_unk());
+}
+// NONMATCHING: 99.8% - registers of the slot and the manager in the team test, of the slot in the inlined fn_804DB1C4,
+// and the stack slots of three messages
 // inferred: knocked down players (state 0x20) of the own machine (the own slot or the team players of the own
 // player): at the start of the countdown mD38[4] (the respawn time m5C4, a third out of game mode 2) the hit
 // points are restored (out of mode 2 and without m5A8), message 0x103B tells the others, the down count mE4 grows
@@ -4845,7 +4848,7 @@ void PPManager2_unk::fn_804E4EB0() {
             continue;
         }
         if (player != this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
-            IsSameTeam_unk(&this->mPlayers[i], GetMyPlayer_unk()) != 1) {
+            PPIsMySlot_unk(&this->mPlayers[i]) != 1) {
             continue;
         }
         CharaTask* chara = player->mRef.mChara;
@@ -4866,9 +4869,9 @@ void PPManager2_unk::fn_804E4EB0() {
             player->mE4++;
             int points = -5;
             PPManager2_unk* mgr2 = fn_800F7F90();
-            bool last = !(GetRemain_unk(mgr2) < 0);
+            bool last = !(PPRemain_unk(mgr2) < 0);
             if (last) {
-                last = GetRemain_unk(mgr2) < 60;
+                last = PPRemain_unk(mgr2) < 60;
             }
             if (last) {
                 points = -10;
@@ -5513,9 +5516,8 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 99.19% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
-// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original copies the entry with a
-// copy constructor, fn_804E7434: 99.74 with it, but fn_804E9C64 loses 0.3) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
+// NONMATCHING: 99.74% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// is called with bl; left: own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
 // causas2-20261217: references, an inline of the block or of the getter: equal or worse)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
@@ -5576,8 +5578,7 @@ void PPManager2_unk::fn_804E7AC0() {
         fn_804AE3BC()->fn_8050E094(-1, 0x101E, data, 0);
     }
     for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
-        PPCharaEntry_unk entry;
-        entry.fn_804E7434(fn_804D64A4(&this->mCharas, i));
+        PPCharaEntry_unk entry = *fn_804D64A4(&this->mCharas, i);
         CharaTask*& chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
             continue;
@@ -5711,15 +5712,6 @@ static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* char
     return 0;
 }
 
-// inferred: index of a character in the list m5F0 (-1 when it is not there)
-static inline int FindCharaIndex_unk(PPManager2_unk* mgr, CharaTask* chara) {
-    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-        if (mgr->mCharas[i].mRef.mChara == chara) {
-            return i;
-        }
-    }
-    return -1;
-}
 
 // inferred: player slot of the own aid
 static inline PPPlayer_unk* GetMyPlayer_unk() {
@@ -5904,6 +5896,34 @@ void PPManager2_unk::fn_804E9360() {
 
 #include "game/EnemyManager.h"
 
+namespace std {
+// inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers, and the
+// old entries are moved by the loop itself, without the dispatch of the generic member (0x804E9C64: r18 = the
+// buffer, r19 = the storage, r20 = the capacity; r3 = destination and r4 = source in the loop 0x804EA19C)
+template <>
+struct __vec_grow_sel_unk<PPCharaEntry_unk> {
+    static void __alloc_split_unk(vector<PPCharaEntry_unk>& v, __vec_split_unk<PPCharaEntry_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+template <>
+inline void __vec_split_unk<PPCharaEntry_unk>::__push_front_unk(PPCharaEntry_unk* first, PPCharaEntry_unk* last) {
+    PPCharaEntry_unk* p = mStart + this->mData;
+    while (first < last) {
+        --p;
+        --last;
+        new (p) PPCharaEntry_unk(*last);
+        mStart--;
+        this->mSize++;
+    }
+}
+} // namespace std
+
+// inferred: adds an entry to the character list (name invented)
+static inline void AddChara_unk(PPCharaArray_unk& list, const PPCharaEntry_unk& entry) {
+    list.push_back(entry);
+}
+
 // inferred: index of the network id `aid` among the hosts of the session (0 in local play, -1 when it is not
 // there); name invented
 static inline int GetHostIndex_unk(unsigned char aid) {
@@ -5920,9 +5940,6 @@ static inline int GetHostIndex_unk(unsigned char aid) {
     return -1;
 }
 
-// NONMATCHING: 72.12% (logica revisada 2026-12-23) - the push_back of the new entry copies the words 0x34-0xAF as a block (a loop) in the
-// original, here member by member; a struct for them (with a declared constructor) gives 95.6% but turns the copy
-// fn_804E7434 into a block copy too (100 -> 0%)
 // inferred: rebuilds the character list m5F0 from the enemies that are not the character of a player (the
 // enemies 0xAAE60-0xAAE79 are left out); the enemies are shared out among the hosts in turn: the ones of this
 // machine are taken over (control state 2, reset, special enemies started), the others wait for the network
@@ -5942,14 +5959,14 @@ void PPManager2_unk::fn_804E9C64() {
         int mine = count++ % hosts == myIndex;
         PPCharaEntry_unk entry;
         entry.mRef.mChara = 0;
-        memset(&entry.m04[12], 0, 0xB0 - 0x34); // inferred: the words 0x34-0xAF are cleared, 0x04-0x33 are not
+        memset(&entry.m34, 0, 0xB0 - 0x34); // inferred: the words 0x34-0xAF are cleared, 0x04-0x33 are not
         entry.mRef.mChara = enemy;
         entry.mActive = mine != 0;
-        this->mCharas.push_back(entry);
+        AddChara_unk(this->mCharas, entry);
         if (enemy->mStatus.IsState_unk(0x20) && enemy->GetFlag22_unk() == 1) {
             continue;
         }
-        if (mine && enemy->mFlag2) {
+        if (mine && enemy->IsFlag2_unk()) {
             enemy->mFlag2 = 0;
             enemy->m1454 = 1;
             if (enemy->CanAct_unk()) {
@@ -5958,7 +5975,7 @@ void PPManager2_unk::fn_804E9C64() {
                 if (enemy->mFlag31) {
                     enemy->fn_801539E0();
                 }
-                if (enemy->mFlag5) {
+                if (enemy->IsFlag5_unk()) {
                     enemy->mFlag5 = 0;
                 }
                 if (enemy->mFlag6) {
@@ -7555,15 +7572,6 @@ extern "C" void fn_804EED7C() {
     }
 }
 
-// inferred: character of the player of network id `aid` (slots in use only)
-static inline CharaTask* PPCharaOfAid_unk(PPManager2_unk* mgr, const unsigned char& aid) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        if (mgr->mPlayers[i].mFlags.mActive == 1 && aid == mgr->mPlayers[i].mAid) {
-            return mgr->mPlayers.begin()[i].mRef.mChara;
-        }
-    }
-    return 0;
-}
 // inferred: character named by a packed id (1 none, 2 the player of aid m01, 3 the entry m01 of the list)
 static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id) {
     switch (id->m00) {
@@ -7578,18 +7586,43 @@ static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id
     }
 }
 // inferred: target of a character that is not down (the previous one kept in mC8)
-static inline void PPSetTarget_unk(CharaTask* chara, const PackedChara_unk* in) {
-    if (chara != 0 && ((BattleCharaTask*)chara)->m1454 != 1) {
-        chara->mC58.mC8 = (int)chara->mC58.mC4;
-        chara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
+static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
+    if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
+        ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
+        ref->mChara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
     }
 }
-static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
-    if (FindByChara_unk((PPManager2_unk*)lbl_8087F610, chara) != 0) {
-        PPSetTarget_unk(FindByChara_unk((PPManager2_unk*)lbl_8087F610, chara)->mRef.mChara, in);
+// inferred: slot of the player of a character; the count is kept and the global read again for the slots (0x804F0F28-
+// 0x804F0F90, 0x804CFDC8); name invented
+static inline PPPlayer_unk* PPSlotOf_unk(CharaTask* chara) {
+    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &PPManager2Ref_unk()->mPlayers[i];
+        if (player->mFlags.mActive == 1 && player->mRef.mChara == chara) {
+            return player;
+        }
     }
-    if (((PPManager2_unk*)lbl_8087F610)->fn_804EB814(chara) != 0) {
-        PPSetTarget_unk(((PPManager2_unk*)lbl_8087F610)->fn_804EB814(chara)->mRef.mChara, in);
+    return 0;
+}
+// inferred: index and entry of a character in the list m5F0, read as in PPSlotOf_unk (0x804CFEE4, 0x804CFF48); names
+// invented
+static inline int PPIndexOf_unk(CharaTask* chara) {
+    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mCharas.size(); i++) {
+        if (PPManager2Ref_unk()->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
+    int index = PPIndexOf_unk(chara);
+    return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
+}
+static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
+    if (PPSlotOf_unk(chara) != 0) {
+        PPSetTarget_unk(&PPSlotOf_unk(chara)->mRef, in);
+    }
+    if (PPEntryOf_unk(chara) != 0) {
+        PPSetTarget_unk(&PPEntryOf_unk(chara)->mRef, in);
     }
 }
 // inferred: payload of the answers 0x1035 (9 bytes): the sequence byte of the request and, by message, the gimmick
@@ -7818,8 +7851,8 @@ static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// NONMATCHING: 99.38% (logica revisada 2026-12-23) - stack slots of the matrices and vectors, the status effects added through the status
-// (base 0x7D4 in the original) and reloads of lbl_8087F610 in the inlined searches
+// NONMATCHING: 99.9% - registers of the manager and the victim (r30/r29) in the last searches, order of the two
+// increments of the loop of the status effects
 // inferred: messages 10 and 11 (only in the game, state 30): a hit of a character on another one. The hate of the
 // target is updated, the status effects of the attacker are replaced by the ones of the message and the listeners
 // are off meanwhile; message 10 runs the damage of the hit data (a guarded hit, the heal of the status 0x23 of the
@@ -7827,6 +7860,25 @@ static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
 // popup), message 11 the damage of an item. A character left in state 0x20 falls; when the target is a player of
 // the own side (or a used character entry) and the hit knocked it down, fn_804E8BF4 counts it and message 0x1011
 // tells the machine of the attacker
+// inferred: turns a vector round the y axis, and the front of a character (names invented)
+static inline void PPTurnY_unk(atn::Vector3& v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, &v, &v);
+}
+static inline atn::Vector3 PPFront_unk(CharaTask* target) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    PPTurnY_unk(v, target->mRot.y);
+    return v;
+}
+// inferred: the character is down (states 0x80000 and 0x1000000); name invented
+static inline bool PPIsDown_unk(CharaTask* chara) {
+    return (chara->mStatus.m0C & 0x80000) == 0x80000 || (chara->mStatus.m0C & 0x1000000) == 0x1000000;
+}
+// inferred: entry of a character (name invented)
+static inline PPCharaEntry_unk* PPEntry_unk(CharaTask* chara) {
+    return PPManager2Ref_unk()->fn_804EB814(chara);
+}
 void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 10) {
         return;
@@ -7836,7 +7888,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     }
     const PPMsgAttack_unk* data = (const PPMsgAttack_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
     CharaTask* attacker = GetHitChara_unk((PPManager2_unk*)lbl_8087F610, &data->mAttacker);
-    CharaTask* target = GetHitChara_unk((PPManager2_unk*)lbl_8087F610, &data->mTarget);
+    CharaTask* target = GetHitChara_unk(PPManager2Ref_unk(), &data->mTarget);
     if (target == 0) {
         return;
     }
@@ -7848,9 +7900,10 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if (attacker != 0) {
         attacker->mStatus.mEntries.mSize = 0;
         for (unsigned int i = 0; i < fn_804F1060(); i++) {
+            const ArmsCond_unk* e = &data->mEntries[i];
             if (data->mEntries[i].mId != 0) {
                 PPAddEntry_unk(attacker->GetStatus_unk(), data->mEntries[i]);
-                fn_8013A194()->fn_80109864((SpEffect_unk*)&data->mEntries[i], attacker);
+                fn_8013A194()->fn_80109864((SpEffect_unk*)e, attacker);
             }
         }
     }
@@ -7861,7 +7914,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
             unsigned int flags = data->mFlags;
             if (target != 0 && target->IsPlayer()) {
                 if ((flags & 8) != 8 && target->mFlag5) {
-                    if (!target->IsDown_unk() && (flags & 0x400000) != 0x400000) {
+                    if (!PPIsDown_unk(target) && (flags & 0x400000) != 0x400000) {
                         flags |= 8;
                     }
                 }
@@ -7945,11 +7998,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                 }
             }
             if ((hit->m90.mFlags & 0x4000u) == 0x4000u && target->mStatus.IsState_unk(0x4000)) {
-                atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                Mtx m;
-                PSMTXRotRad(m, 'y', target->mRot.y);
-                PSMTXMultVec(m, &front, &front);
-                target->fn_801681B0(atn::Vector3(-front.x, -front.y, -front.z), 0, (hit->mAC >> 9) & 1);
+                target->fn_801681B0(PPNeg_unk(PPFront_unk(target)), 0, (hit->mAC >> 9) & 1);
             }
             if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->mKind != 6 && hit->mKind != 5 &&
                 hit->mKind != 3 && hit->mId != 0x1774 && hit->mId != 0x4FCC) {
@@ -7970,14 +8019,12 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
         target->vf44();
     }
     PPPlayer_unk* victim = FindByChara_unk((PPManager2_unk*)lbl_8087F610, target);
-    int index = FindCharaIndex_unk((PPManager2_unk*)lbl_8087F610, target);
-    PPCharaEntry_unk* entry = index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
+    PPCharaEntry_unk* entry = PPEntry_unk(target);
     if ((victim != 0 && (victim->mFlags.m30 == 1 || IsSameTeam_unk(victim, GetMyPlayer_unk()))) ||
         (entry != 0 && entry->mActive == 1)) {
         if (result.mFlag31) {
             ((PPManager2_unk*)lbl_8087F610)->fn_804E8BF4(attacker, target);
-            if (FindByChara_unk((PPManager2_unk*)lbl_8087F610, attacker) != 0 &&
-                FindByChara_unk((PPManager2_unk*)lbl_8087F610, target) != 0) {
+            if (PPSlotOf_unk(attacker) != 0 && PPSlotOf_unk(target) != 0) {
                 NetMsgI_unk<PPId_unk> msg(0x1011);
                 PPId_unk* ids = &msg.mData;
                 ids->m00 = data->mAttacker.mIndex;
@@ -8091,16 +8138,6 @@ struct PPMsgSlot_unk {
     signed char mStages[8];
 };
 
-// inferred: player slot of an aid (as PPFindSlot_unk, compiled at its own place); name invented
-static inline PPPlayer_unk* PPListSlot_unk(PPManager2_unk* mgr, unsigned int aid) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
-        if (player->mFlags.mActive == 1 && aid == player->mAid) {
-            return player;
-        }
-    }
-    return 0;
-}
 // inferred: teams and stages of the slots from a message (fn_804F1564, fn_804F47FC)
 static inline void PPSetAll_unk(const unsigned char* teams, const signed char* stages) {
     for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {

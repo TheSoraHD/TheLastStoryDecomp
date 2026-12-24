@@ -93,8 +93,10 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 // inferred: wide name of an equipment (32 characters): the assignment copies the text (wcslen + wmemcpy when
 // the buffers differ, as the wide atn::static_string of game/PopupTask.h), the copy constructor the whole
-// buffer, no destructor (layout from the swap 0x804E0CE4); name invented
+// buffer (layout from the swap 0x804E0CE4); its declared destructor and the direct base PPEquipBase_unk give the member
+// copies of the original (0x804D16F8, 0x804FE2DC, 0x804DF4B8, 0x804E291C); name invented
 struct PPWideName_unk {
+    ~PPWideName_unk() {}
     PPWideName_unk() { mStr[0] = 0; }
     PPWideName_unk& operator=(const PPWideName_unk& o) {
         const wchar_t* str = o.mStr;
@@ -116,21 +118,20 @@ struct PPEquipSlot_unk {
     float m0C;
     float m10;
 };
-// inferred: the entries of an equipment (assigned as one block); names invented
-struct PPEquipSlots_unk {
-    PPEquipSlot_unk m[32];
-};
 // inferred: second part of an equipment (from 0x4C; the swap 0x804E0CE4 assigns it through its own source
 // pointer); names invented
 struct PPEquipBody_unk {
     PPEquipBody_unk() : m00(-1), m284(0) {}
     int m00;
-    PPEquipSlots_unk m04;
+    PPEquipSlot_unk m04[32];
     int m284;
     PPWideName_unk m288;
 };
-struct PPEquip_unk : PPEquipHead_unk {
+// inferred: data of an equipment, below its methods (one more level in the copy); name invented
+struct PPEquipBase_unk : PPEquipHead_unk {
     PPEquipBody_unk m4C;
+};
+struct PPEquip_unk : PPEquipBase_unk {
     // inferred: copies the part sent by message 0x1C
     void Set_unk(const PPEquipHead_unk& head) {
         m00 = head.m00;
@@ -170,6 +171,7 @@ struct PPPlayer_unk;
 // inferred: player slot of MP::Manager2 (0xD5C bytes, array at +0x5E4); names invented
 struct PPPlayer_unk {
     unsigned char fn_804D64B4();
+    // inferred: implicit destructor (weak copy 0x804D1FD8, from the one of PPWideName_unk)
     // inferred: weak copy 0x804D16F8 (construction of the array m2B8C in the constructor of MP::Manager2)
     PPPlayer_unk() {
         for (int i = 0; i < 4; i++) {
@@ -177,7 +179,6 @@ struct PPPlayer_unk {
         }
         fn_804D1F6C();
     }
-    ~PPPlayer_unk() {} // inferred: weak copy 0x804D1FD8 (destruction of m2B8C in the destructor of MP::Manager2)
     void fn_804D1F6C();
     unsigned int fn_804EE4F0(const void*);
     void fn_804EE834();
@@ -262,7 +263,7 @@ struct __vec_pp_unk {
 
 // inferred: growth without the length check of the new capacity
 template <class T>
-unsigned int __vec_pp_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n) {
+__declspec(noinline) unsigned int __vec_pp_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n) {
     if (n > v.max_size() - v.mCap) {
         __msl_error("vector length error");
     }
@@ -278,7 +279,7 @@ unsigned int __vec_pp_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n) {
 }
 
 template <class T>
-void __vec_pp_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap) {
+__declspec(noinline) void __vec_pp_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap) {
     if (cap > (unsigned int)-1 / sizeof(T)) {
         __msl_error("vector length error");
     }
@@ -286,20 +287,24 @@ void __vec_pp_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsig
     buf.mCap = cap;
 }
 
-// NONMATCHING: 94.80% - registers and order of the address computation of the inlined constructor
-// inferred: each new slot is a copy of a default constructed one
 template <class T>
-void __vec_pp_unk<T>::__append_n_unk(__vec_split_unk<T>& buf, unsigned int n) {
+static inline void __pp_construct_unk(T* p, const T& x) { new (p) T(x); }
+// inferred: n new slots at the end, each a copy of a default constructed one (names invented)
+template <class T>
+static inline void __pp_fill_unk(__vec_split_unk<T>& buf, unsigned int n) {
     T* p = buf.begin() + buf.mSize;
     for (; n != 0; n--, p++) {
-        new (p) T(T());
+        __pp_construct_unk(p, T());
         buf.mSize++;
     }
 }
-
-// NONMATCHING: 97.96% (logica revisada 2026-12-23) - registers of the member copy
 template <class T>
-void __vec_pp_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* last) {
+__declspec(noinline) void __vec_pp_unk<T>::__append_n_unk(__vec_split_unk<T>& buf, unsigned int n) {
+    __pp_fill_unk(buf, n);
+}
+
+template <class T>
+__declspec(noinline) void __vec_pp_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* last) {
     T* p = buf.begin();
     while (last > first) {
         --p;
@@ -307,40 +312,6 @@ void __vec_pp_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* las
         new (p) T(*last);
         buf.mStart--;
         buf.mSize++;
-    }
-}
-
-// NONMATCHING: 4.40% - the original inlines the new slot (constructor and copy) and calls only the helpers of the
-// reallocation; ours is over the inlining budget and calls everything (an inline helper for the reallocation
-// takes the growth, the storage and the move inline and leaves an extra weak function)
-// inferred: resize of the player slots (weak copy 0x804D6688, called by MP::Manager2::vf10): the new slots are
-// copies of default constructed ones; the reallocation calls the helpers of __vec_pp_unk
-template <>
-inline void vector<PPPlayer_unk>::resize(size_type n) {
-    if (n > this->mSize) {
-        size_type m = n - this->mSize;
-        if (m > this->mCap || this->mSize > this->mCap - m) {
-            __check_grow_unk(__vec_sum_unk(this, m) - this->mCap);
-            __recommend_cap_unk(size() + m);
-        } else {
-            PPPlayer_unk* p = this->mData + this->mSize;
-            for (; m != 0; m--, p++) {
-                new (p) PPPlayer_unk(PPPlayer_unk());
-                this->mSize++;
-            }
-            return;
-        }
-        __vec_split_unk<PPPlayer_unk> buf(&this->mCap);
-        size_type cap = __vec_pp_unk<PPPlayer_unk>::__grow_by_unk(*this, this->mSize + m - this->mCap);
-        __vec_pp_unk<PPPlayer_unk>::__reserve_unk(buf, this->mSize + m, cap);
-        buf.mStart = this->mSize;
-        __vec_pp_unk<PPPlayer_unk>::__append_n_unk(buf, m);
-        __vec_pp_unk<PPPlayer_unk>::__push_front_unk(buf, this->mData, this->mData + this->mSize);
-        __vec_swap_unk(this->mCap, buf.mCap);
-        __vec_swap_unk(this->mData, buf.mData);
-        __vec_swap_unk(this->mSize, buf.mSize);
-    } else if (n < this->mSize) {
-        this->__shrink_unk(n);
     }
 }
 
@@ -366,23 +337,29 @@ inline PPPlayer_unk* PPFindTeam_unk(PPPlayerArray_unk* players, unsigned int aid
 // inferred: character information copied from the character (0x30 bytes, fn_804D8078)
 struct PPCharaInfo_unk {
     PPCharaInfo_unk* fn_804D8078(const PPCharaInfo_unk*);
+    PPCharaInfo_unk() {} // inferred: declared (the copy constructor of an entry goes member by member, 0x804E7434)
     int m[12];
 };
-struct PPCharaEntry_unk {
-    void fn_804E7434(const PPCharaEntry_unk*);
-    PPCharaEntry_unk() {} // inferred: declared (the copy of an entry goes member by member, fn_804E6DD0)
-    MpCharaRef_unk mRef;
-    int m04[14];                  // inferred: layout from the copies fn_804E7434 and fn_804E6DD0 (words, floats,
-    float m3C;                    // words)
+// inferred: words 0x34-0xAF of an entry: cleared together (0x804E9C64) and assigned as a block by push_back (loop
+// 0x804E9F04), copied member by member by the copy constructor (layout from 0x804E7434); name invented
+struct PPCharaWork_unk {
+    int m34;
+    int m38;
+    float m3C;
     float m40;
     float m44;
     float m48;
     float m4C;
     float m50;
-    int m54[9];
-    int m78;
-    int m7C;
+    int m54;
+    int m58[8];
+    int m78[2];
     PPCharaInfo_unk m80;
+};
+struct PPCharaEntry_unk {
+    MpCharaRef_unk mRef;
+    int m04[12];
+    PPCharaWork_unk m34;
     union {
         struct {
             unsigned int mActive : 1; // 0xB0: inferred: the entry is used (fn_804E7AC0)
@@ -1037,5 +1014,98 @@ struct Manager2 : public atn::Task {
     unsigned char m9A80;
 };
 } // namespace MP
+
+// inferred: searches over the lists of MP::Manager2 (atn/PacketPack.cpp)
+// inferred: the slot holds a player of a team (team in the high nibble of the aid byte)
+static inline int IsTeamPlayer_unk(PPPlayer_unk* player) {
+    if (player != 0 && player->mAid != 0xFF && (player->mAid & 0xF0) != 0) {
+        return 1;
+    }
+    return 0;
+}
+// inferred: the search of fn_804DD158 written with a local for the slot (inlined in fn_804D90E0, fn_804EB010 and
+// fn_804F3EEC, whose registers differ from the inlined copies of fn_804DD158); name invented
+static inline PPPlayer_unk* PPFindSlot_unk(MP::Manager2* mgr, unsigned int aid) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
+// inferred: players in use of the team `team`; names invented
+static inline int PPCountTeam_unk(MP::Manager2* mgr, unsigned int team) {
+    int count = 0;
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive && player->mRef.mChara != 0 && player->mFlags.m22 == team) {
+            count++;
+        }
+    }
+    return count;
+}
+// inferred: slot of the player of `chara`
+static inline PPPlayer_unk* PPSlotOfChara_unk(MP::Manager2* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        if (mgr->mPlayers[i].mFlags.mActive == 1 && mgr->mPlayers[i].mRef.mChara == chara) {
+            return &mgr->mPlayers[i];
+        }
+    }
+    return 0;
+}
+// inferred: slot `index` of the manager, 0 out of range (body of the weak copy fn_804D5F0C, inlined here)
+static inline PPPlayer_unk* PPSlot_unk(MP::Manager2* mgr, int index) {
+    if (index >= 0 && index < (int)mgr->mPlayers.size()) {
+        return &mgr->mPlayers[index];
+    }
+    return 0;
+}
+// inferred: score of the team `team` (sum over the ranking m2B8C)
+static inline int PPTeamScore_unk(const MP::Manager2* mgr, int team) {
+    int score[3];
+    memset(score, 0, sizeof(score));
+    for (unsigned int i = 0; i < mgr->m2B80.m08.size(); i++) {
+        const PPPlayer_unk& player = mgr->m2B80.m08.mData[i];
+        score[player.mFlags.m22] += player.mDCScore;
+    }
+    return score[team];
+}
+// inferred: index of a character in the list m5F0 (-1 when it is not there)
+static inline int FindCharaIndex_unk(MP::Manager2* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
+        if (mgr->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+// inferred: player slot of an aid (as PPFindSlot_unk, compiled at its own place); name invented
+static inline PPPlayer_unk* PPListSlot_unk(MP::Manager2* mgr, unsigned int aid) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
+// inferred: character of the player of network id `aid` (slots in use only)
+static inline CharaTask* PPCharaOfAid_unk(MP::Manager2* mgr, const unsigned char& aid) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        if (mgr->mPlayers[i].mFlags.mActive == 1 && aid == mgr->mPlayers[i].mAid) {
+            return mgr->mPlayers.begin()[i].mRef.mChara;
+        }
+    }
+    return 0;
+}
+// inferred: name invented
+static inline int PPScoreOf_unk(const PPPlayer_unk* player) {
+    return player->mDCScore;
+}
+// inferred: the player is of the team `team` (inlined in fn_804DCA54)
+static inline bool PPInTeam_unk(PPPlayer_unk* player, unsigned int team) {
+    return player->mFlags.m22 == team;
+}
 
 #endif
