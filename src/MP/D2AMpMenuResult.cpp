@@ -677,7 +677,11 @@ bool D2AMpMenuResult::fn_804C8204() {
     return result;
 }
 
-// NONMATCHING: 98.9% - est 0: only the register of `rank` (r30, here r16; it lacks one neighbour) and the shift it causes
+// inferred: the session manager through a reference: the second read of the global is not a common subexpression of
+// the first one (register of `rank`)
+static inline MP::Manager2*& SessionRef_unk() {
+    return *(MP::Manager2**)&lbl_8087F610;
+}
 void D2AMpMenuResult::fn_804C822C() {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};
@@ -701,7 +705,7 @@ void D2AMpMenuResult::fn_804C822C() {
                     item = result->m6AF4;
                 }
                 int rank = lbl_8087F610->fn_804E4B44(player);
-                if (lbl_8087F610->mMode == 2 || lbl_8087F610->fn_804E4C34() == 0) {
+                if (lbl_8087F610->mMode == 2 || SessionRef_unk()->fn_804E4C34() == 0) {
                     SetPaneText_unk(LayoutOf_unk(mA0[i]), "string0006(1)", L"");
                 } else {
                     mA0[i]->SetNumber_unk("string0006(1)", rank + 1, 0);
