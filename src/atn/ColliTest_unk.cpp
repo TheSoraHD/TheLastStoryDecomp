@@ -208,7 +208,7 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
 // inferred: on which side of the segments the two points are (bits 1/2: first point past the
 // start/end side of segA, 4/8: second point for segB); the points and ends are taken by value
 // (name invented)
-inline int Side_unk(Vector3 p0, Vector3 p1, Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1) {
+inline int Side2_unk(const Vector3& p0, const Vector3& p1, const Vector3& a0, const Vector3& a1, const Vector3& b0, const Vector3& b1) {
     int flags = 0;
     Vector3 v0 = p0 - a0;
     Vector3 v1 = p0 - a1;
@@ -236,13 +236,16 @@ inline int Side_unk(Vector3 p0, Vector3 p1, Vector3 a0, Vector3 a1, Vector3 b0, 
     }
     return flags;
 }
+inline int Side_unk(Vector3 p0, Vector3 p1, Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1) {
+    return Side2_unk(p0, p1, a0, a1, b0, b1);
+}
 
 extern "C" double sqrt(double x);
 
 // inferred: contact of two segments at the given distance (radius); pts: in, the closest points of
 // the segments, moved back along lineA; -1 when they are parallel or too far, else the side flags
-// NONMATCHING: 90.09% - stack order of the side test locals and of the negated direction
-// logica revisada 2026-12-23
+// NONMATCHING: 99.72% - only the stack slot of the negated direction (the original keeps it below the locals of
+// Side2_unk, at r1+8)
 extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, const ColliLine_unk* lineA,
                            const ColliCapsuleShape_unk* segB, const ColliLine_unk* lineB, float radius) {
     Vector3 dirA = lineA->mDir;
@@ -263,7 +266,8 @@ extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, cons
         return -1;
     }
     float h = sqrt(rr - dist);
-    pts[0] -= lineA->mDir * h;
+    Vector3& p = pts[0];
+    p -= lineA->mDir * h;
     return Side_unk(pts[0], pts[1], segA->mStart, segA->mEnd, segB->mStart, segB->mEnd);
 }
 
@@ -649,32 +653,33 @@ extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, Co
 }
 
 // inferred: sphere against a triangle of a mesh placed by mtx (the bounding radius scaled by scale)
-// NONMATCHING: 79.07% - the original realigns the stack to 64 bytes (some local is over-aligned)
-// logica revisada 2026-12-23
-extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, ColliTriangle_unk* tri,
+extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliTriangle_unk* tri,
                            const Matrix3x4* mtx, float scale) {
     if (r) {
         r->m00 = 0;
     }
     float rs = s->mRadius;
-    Vector3 c = tri->Center_unk();
+    Vector3 c = *(const Vector3*)tri->mCenter;
     PSMTXMultVec(mtx->m, &c, &c);
-    float rt = tri->mRadius * scale;
+    // inferred: cache aligned local read through a reference: the original realigns the stack to 64 bytes
+    // (clrlwi r11, r1, 26 at 0x8005339C) and no object of the frame needs it
+    float rtAligned __attribute__((aligned(64))) = tri->mRadius * scale;
+    float& rt = rtAligned;
     Vector3 d = c - s->mCenter;
     if (d.LengthSq_unk() > (rs + rt) * (rs + rt)) {
         return 0;
     }
     Matrix3x4 rot = mtx->GetRotation_unk();
-    Vector3 n = tri->Normal_unk();
+    Vector3 n = *(const Vector3*)tri->mNormal;
     PSMTXMultVec(rot.m, &n, &n);
     n.Normalize_unk();
     float dist = Dot_unk(n, s->mCenter - c);
     if (dist * dist > rs * rs) {
         return 0;
     }
-    Vector3 p0 = tri->Vertex_unk(0);
-    Vector3 p1 = tri->Vertex_unk(1);
-    Vector3 p2 = tri->Vertex_unk(2);
+    Vector3 p0 = *(const Vector3*)tri->mVertex[0];
+    Vector3 p1 = *(const Vector3*)tri->mVertex[1];
+    Vector3 p2 = *(const Vector3*)tri->mVertex[2];
     PSMTXMultVec(mtx->m, &p0, &p0);
     PSMTXMultVec(mtx->m, &p1, &p1);
     PSMTXMultVec(mtx->m, &p2, &p2);
@@ -1368,19 +1373,17 @@ extern "C" int fn_8005691C(ColliResult_unk* r, const ColliCapsuleShape_unk* b, C
 
 // inferred: swept sphere against a triangle of a mesh placed by mtx (the bounding radius scaled by
 // scale)
-// NONMATCHING: 87.46% - order of the loads and stores in the vertex copies
-// logica revisada 2026-12-23
-extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, ColliTriangle_unk* tri,
+extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, const ColliTriangle_unk* tri,
                            const Matrix3x4* mtx, float scale) {
     if (r) {
         r->m00 = 0;
     }
     float rb = b->mRadius;
     const Vector3* end = &b->mEnd;
-    Vector3 c = tri->Center_unk();
+    Vector3 c = *(const Vector3*)tri->mCenter;
     PSMTXMultVec(mtx->m, &c, &c);
-    Vector3 move = *end - b->mStart;
     float rt = tri->mRadius * scale;
+    Vector3 move = *end - b->mStart;
     Vector3 dir;
     atn::VecAssign_unk(dir, move);
     dir.Normalize_unk();
@@ -1391,14 +1394,14 @@ extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, C
         return 0;
     }
     Matrix3x4 rot = mtx->GetRotation_unk();
-    Vector3 n = tri->Normal_unk();
+    Vector3 n = *(const Vector3*)tri->mNormal;
     PSMTXMultVec(rot.m, &n, &n);
     n.Normalize_unk();
-    Vector3 p0 = tri->Vertex_unk(0);
+    Vector3 p0 = *(const Vector3*)tri->mVertex[0];
     PSMTXMultVec(mtx->m, &p0, &p0);
-    Vector3 p1 = tri->Vertex_unk(1);
+    Vector3 p1 = *(const Vector3*)tri->mVertex[1];
     PSMTXMultVec(mtx->m, &p1, &p1);
-    Vector3 p2 = tri->Vertex_unk(2);
+    Vector3 p2 = *(const Vector3*)tri->mVertex[2];
     PSMTXMultVec(mtx->m, &p2, &p2);
     if (fn_80055C40(r, b, end, &move, &dir, &p0, &p1, &p2, &n, &c, rb)) {
         if (r) {
