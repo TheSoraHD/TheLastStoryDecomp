@@ -7863,8 +7863,6 @@ static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// NONMATCHING: 99.9% - registers of the manager and the victim (r30/r29) in the last searches, order of the two
-// increments of the loop of the status effects
 // inferred: messages 10 and 11 (only in the game, state 30): a hit of a character on another one. The hate of the
 // target is updated, the status effects of the attacker are replaced by the ones of the message and the listeners
 // are off meanwhile; message 10 runs the damage of the hit data (a guarded hit, the heal of the status 0x23 of the
@@ -7912,10 +7910,9 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if (attacker != 0) {
         attacker->mStatus.mEntries.mSize = 0;
         for (unsigned int i = 0; i < fn_804F1060(); i++) {
-            const ArmsCond_unk* e = &data->mEntries[i];
             if (data->mEntries[i].mId != 0) {
                 PPAddEntry_unk(attacker->GetStatus_unk(), data->mEntries[i]);
-                fn_8013A194()->fn_80109864((SpEffect_unk*)e, attacker);
+                fn_8013A194()->fn_80109864((SpEffect_unk*)&data->mEntries[i], attacker);
             }
         }
     }
@@ -8030,7 +8027,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
         }
         target->vf44();
     }
-    PPPlayer_unk* victim = FindByChara_unk((PPManager2_unk*)lbl_8087F610, target);
+    PPPlayer_unk* victim = PPSlotOfChara_unk(fn_800F7F90(), target);
     PPCharaEntry_unk* entry = PPEntry_unk(target);
     if ((victim != 0 && (victim->mFlags.m30 == 1 || IsSameTeam_unk(victim, GetMyPlayer_unk()))) ||
         (entry != 0 && entry->mActive == 1)) {
