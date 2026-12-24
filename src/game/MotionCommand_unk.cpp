@@ -57,13 +57,14 @@ extern "C" int fn_8011FF78(const char* name, const char* const* table, int count
     return -1;
 }
 
-// NONMATCHING: 99.86% - registers: the size parameter and the line count take r24/r27 instead of
-// r25/r24 (tried locals for the text/size, signed/unsigned count, loop forms). Like the original it
-// is over the inlining budget and calls the inlines out of line (weak copies 0x8012044C-0x80120F4C)
+// inferred: over the inlining budget: like the original it calls the inlines out of line (weak copies 0x8012044C-0x80120F4C).
+// The locals declared at the top and the unsigned count give the registers of the original
 extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size) {
-    const char* text = (const char*)buffer;
-    atn::Csv csv(text, size);
-    int count = 0;
+    unsigned int index;
+    const char* res;
+    const char* field;
+    atn::Csv csv((const char*)buffer, size);
+    unsigned int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() == ';') {
             continue;
@@ -77,10 +78,10 @@ extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size
     std::vector<std::string> effects;
     std::vector<std::string> efps;
     std::vector<std::string> names;
-    csv.SetData(text, size);
-    unsigned int index = 0;
+    csv.SetData((const char*)buffer, size);
+    index = 0;
     while (csv.fn_8005BBF8() != 0) {
-        const char* field = csv.fn_8005B9CC();
+        field = csv.fn_8005B9CC();
         if (*field == ';') {
             continue;
         }
@@ -95,7 +96,7 @@ extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size
         entry.mFrame = atoi(csv.fn_8005B9CC());
         entry.mType = fn_8011FF78(csv.fn_8005B9CC(), sTypeNames, 8);
         entry.mArea = fn_8011FF78(csv.fn_8005B9CC(), sAreaNames, 3);
-        const char* res = csv.fn_8005B9CC();
+        res = csv.fn_8005B9CC();
         switch (entry.mType) {
         case 1:
             entry.mIndex = effects.size();
