@@ -4810,9 +4810,6 @@ __declspec(noinline) inline atn::Vector3* CharaTask::fn_804E81C4() {
     return &this->mFA4;
 }
 // inferred: copy of an entry of the character list (weak copy, as fn_804D8078)
-__declspec(noinline) inline void PPCharaEntry_unk::fn_804E7434(const PPCharaEntry_unk* src) {
-    *this = *src;
-}
 extern "C" int fn_804E650C(CharaTask* chara);
 extern "C" int fn_804CF424(atn::Model* model);
 extern "C" void fn_804CF374(PackedMotion_unk* out, atn::Model* model, int index);
@@ -5513,9 +5510,8 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 99.19% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
-// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original copies the entry with a
-// copy constructor, fn_804E7434: 99.74 with it, but fn_804E9C64 loses 0.3) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
+// NONMATCHING: 99.75% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// is called with bl; left: own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
 // causas2-20261217: references, an inline of the block or of the getter: equal or worse)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
@@ -5576,8 +5572,7 @@ void PPManager2_unk::fn_804E7AC0() {
         fn_804AE3BC()->fn_8050E094(-1, 0x101E, data, 0);
     }
     for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
-        PPCharaEntry_unk entry;
-        entry.fn_804E7434(fn_804D64A4(&this->mCharas, i));
+        PPCharaEntry_unk entry = *fn_804D64A4(&this->mCharas, i);
         CharaTask*& chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
             continue;
@@ -5904,6 +5899,34 @@ void PPManager2_unk::fn_804E9360() {
 
 #include "game/EnemyManager.h"
 
+namespace std {
+// inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers, and the
+// old entries are moved by the loop itself, without the dispatch of the generic member (0x804E9C64: r18 = the
+// buffer, r19 = the storage, r20 = the capacity; r3 = destination and r4 = source in the loop 0x804EA19C)
+template <>
+struct __vec_grow_sel_unk<PPCharaEntry_unk> {
+    static void __alloc_split_unk(vector<PPCharaEntry_unk>& v, __vec_split_unk<PPCharaEntry_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+template <>
+inline void __vec_split_unk<PPCharaEntry_unk>::__push_front_unk(PPCharaEntry_unk* first, PPCharaEntry_unk* last) {
+    PPCharaEntry_unk* p = mStart + this->mData;
+    while (first < last) {
+        --p;
+        --last;
+        new (p) PPCharaEntry_unk(*last);
+        mStart--;
+        this->mSize++;
+    }
+}
+} // namespace std
+
+// inferred: adds an entry to the character list (name invented)
+static inline void AddChara_unk(PPCharaArray_unk& list, const PPCharaEntry_unk& entry) {
+    list.push_back(entry);
+}
+
 // inferred: index of the network id `aid` among the hosts of the session (0 in local play, -1 when it is not
 // there); name invented
 static inline int GetHostIndex_unk(unsigned char aid) {
@@ -5920,9 +5943,6 @@ static inline int GetHostIndex_unk(unsigned char aid) {
     return -1;
 }
 
-// NONMATCHING: 72.12% (logica revisada 2026-12-23) - the push_back of the new entry copies the words 0x34-0xAF as a block (a loop) in the
-// original, here member by member; a struct for them (with a declared constructor) gives 95.6% but turns the copy
-// fn_804E7434 into a block copy too (100 -> 0%)
 // inferred: rebuilds the character list m5F0 from the enemies that are not the character of a player (the
 // enemies 0xAAE60-0xAAE79 are left out); the enemies are shared out among the hosts in turn: the ones of this
 // machine are taken over (control state 2, reset, special enemies started), the others wait for the network
@@ -5942,14 +5962,14 @@ void PPManager2_unk::fn_804E9C64() {
         int mine = count++ % hosts == myIndex;
         PPCharaEntry_unk entry;
         entry.mRef.mChara = 0;
-        memset(&entry.m04[12], 0, 0xB0 - 0x34); // inferred: the words 0x34-0xAF are cleared, 0x04-0x33 are not
+        memset(&entry.m34, 0, 0xB0 - 0x34); // inferred: the words 0x34-0xAF are cleared, 0x04-0x33 are not
         entry.mRef.mChara = enemy;
         entry.mActive = mine != 0;
-        this->mCharas.push_back(entry);
+        AddChara_unk(this->mCharas, entry);
         if (enemy->mStatus.IsState_unk(0x20) && enemy->GetFlag22_unk() == 1) {
             continue;
         }
-        if (mine && enemy->mFlag2) {
+        if (mine && enemy->IsFlag2_unk()) {
             enemy->mFlag2 = 0;
             enemy->m1454 = 1;
             if (enemy->CanAct_unk()) {
@@ -5958,7 +5978,7 @@ void PPManager2_unk::fn_804E9C64() {
                 if (enemy->mFlag31) {
                     enemy->fn_801539E0();
                 }
-                if (enemy->mFlag5) {
+                if (enemy->IsFlag5_unk()) {
                     enemy->mFlag5 = 0;
                 }
                 if (enemy->mFlag6) {

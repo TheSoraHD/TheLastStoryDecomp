@@ -366,23 +366,29 @@ inline PPPlayer_unk* PPFindTeam_unk(PPPlayerArray_unk* players, unsigned int aid
 // inferred: character information copied from the character (0x30 bytes, fn_804D8078)
 struct PPCharaInfo_unk {
     PPCharaInfo_unk* fn_804D8078(const PPCharaInfo_unk*);
+    PPCharaInfo_unk() {} // inferred: declared (the copy constructor of an entry goes member by member, 0x804E7434)
     int m[12];
 };
-struct PPCharaEntry_unk {
-    void fn_804E7434(const PPCharaEntry_unk*);
-    PPCharaEntry_unk() {} // inferred: declared (the copy of an entry goes member by member, fn_804E6DD0)
-    MpCharaRef_unk mRef;
-    int m04[14];                  // inferred: layout from the copies fn_804E7434 and fn_804E6DD0 (words, floats,
-    float m3C;                    // words)
+// inferred: words 0x34-0xAF of an entry: cleared together (0x804E9C64) and assigned as a block by push_back (loop
+// 0x804E9F04), copied member by member by the copy constructor (layout from 0x804E7434); name invented
+struct PPCharaWork_unk {
+    int m34;
+    int m38;
+    float m3C;
     float m40;
     float m44;
     float m48;
     float m4C;
     float m50;
-    int m54[9];
-    int m78;
-    int m7C;
+    int m54;
+    int m58[8];
+    int m78[2];
     PPCharaInfo_unk m80;
+};
+struct PPCharaEntry_unk {
+    MpCharaRef_unk mRef;
+    int m04[12];
+    PPCharaWork_unk m34;
     union {
         struct {
             unsigned int mActive : 1; // 0xB0: inferred: the entry is used (fn_804E7AC0)
