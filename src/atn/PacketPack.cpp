@@ -4449,7 +4449,8 @@ void PPManager2_unk::fn_804DF4B8() {
         if (this->mMode == 1) {
             int team = fn_804E4C5C();
             for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
-                if (team == this->m2B80.m08[(unsigned int)i].mFlags.m22) {
+                const PPPlayer_unk& player = this->m2B80.m08[(unsigned int)i];
+                if (player.mFlags.m22 == team) {
                     this->m2B80.m08[(unsigned int)i].mD58 += 1000;
                 }
             }
