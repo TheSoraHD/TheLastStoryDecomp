@@ -2026,7 +2026,7 @@
   "classes": [
    "GameScene"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSoundControl.cpp",

@@ -116,7 +116,7 @@ struct HideLink2_unk {
 // inferred: link between two hide points (0x18 bytes). The indices are a struct of their own: its copy goes word
 // pair by word pair in the reallocation of std::vector<HideLink_unk>::push_back (0x803C95EC)
 struct HideLink_unk : public HideLink2_unk {
-    HideLink_unk() {}
+    const atn::Vector3& GetMid_unk() const { return mMid; } // inferred: name invented
     atn::Vector3 mMid; // inferred: middle of the two points
 };
 
