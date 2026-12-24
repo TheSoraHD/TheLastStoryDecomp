@@ -55,15 +55,13 @@ extern "C" GameTask* fn_80121F00();
 
 // inferred: route tables of the field (as in gmk/FlamingArrow.cpp)
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
+// inferred: element `i` of a vector (weak copy 0x802DEE18, emitted after its definition below vf0C); name invented
+template <class T>
+T* At_unk(std::vector<T>* v, unsigned int i);
 // inferred: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
 extern "C" bool fn_800E0AB0(const Count4_unk* c);
-// inferred: element `i` of a vector (weak copies 0x802D8550/0x802DEE18); names invented
-template <class T>
-T* At_unk(std::vector<T>* v, unsigned int i) {
-    return &v->mData[i];
-}
 // inferred: clears flags of the model (weak copy 0x802D8540 of game/Em302Kraken.cpp); name invented
 inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
     model->mFlags &= ~flag;
@@ -105,7 +103,7 @@ struct KrakenMpCommandName_unk {
     int mId;
 };
 // inferred: static vector of the file built by the __sinit (offset of the thunder)
-static atn::Vector3 sOffset_unk(0.0f, 6.0f, 0.0f);
+static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 
 static const KrakenMpCommandName_unk sCommands_unk[] = {
     {"swing", 8}, {"pound", 9}, {"wait", 10}, {"", -1},
@@ -264,7 +262,7 @@ int Em302KrakenMp::vf0C() {
                             }
                         } while (id != 0);
                         if (!fn_800E0AB0((const Count4_unk*)&m15E8)) {
-                            m15E0 = *At_unk(&m15E8, m15E4);
+                            m15E0 = m15E8[m15E4];
                         }
                     } else if (strcmp(key, "pillar_id") == 0) {
                         int id = 0;
@@ -363,6 +361,11 @@ int Em302KrakenMp::vf0C() {
 // inferred: the original emits these copies right after vf0C (0x802DE80C/0x802DEB00), before vf10
 template void std::vector<Em303KrakenFootMp*>::push_back(Em303KrakenFootMp* const& x);
 template void std::vector<KrakenMpCommand_unk>::push_back(const KrakenMpCommand_unk& x);
+template <class T>
+T* At_unk(std::vector<T>* v, unsigned int i) {
+    return &v->mData[i];
+}
+template Em303KrakenFootMp** At_unk(std::vector<Em303KrakenFootMp*>* v, unsigned int i);
 
 // inferred: sends message 2 to every raised pillar except the one of the current point (as in
 // game/Em302Kraken.cpp; names invented)
@@ -861,10 +864,13 @@ int Em302KrakenMp::fn_802E0890() {
     return 1;
 }
 
+// inferred: the battle manager by an accessor (name invented): it is read before the skill of the call
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+
 // inferred: state 4 (shades): marks the ground under the target at frame 15 (and fires a bullet there),
 // fires the shades at frame 65 (as Em302Kraken::fn_802DA718)
-// NONMATCHING: 82.83% - same open case as Em302Kraken::fn_802DA718 (frsp of x/z after the +0.3, constants of
-// the effect kept in saved registers)
 // logica revisada 2026-12-23
 void Em302KrakenMp::fn_802E094C() {
     HitInfo_unk* skill = fn_80219E6C(m1500);
@@ -885,18 +891,20 @@ void Em302KrakenMp::fn_802E094C() {
         }
         m1504.x += 0.3f;
         m1504.z += 0.3f;
-        atn::Vector3 pos;
-        pos = m1504 + sOffset_unk;
-        BattleTask* mgr = lbl_8087F048;
-        mgr->fn_800FAB80(this, fn_80219E6C(0x716), 0, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-        PlayEffectAt_unk(this, 500, &m152C, m1504, 1.0f);
+        for (int i = 0; i < 1; i++) {
+            atn::Vector3 pos = m1504 + sOffset_unk[i];
+            Battle_unk()->fn_800FAB80(this, fn_80219E6C(0x716), 0, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+            PlayEffectAt_unk(this, 500, &m152C, m1504, 1.0f);
+        }
     }
     if (m14E8 == 30) {
         lbl_8087F3C0->fn_80239DAC(this, 500, 1);
     }
     if (m14E8 == 65) {
-        atn::Vector3 pos = m1504 + sOffset_unk;
-        lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        for (int i = 0; i < 1; i++) {
+            atn::Vector3 pos = m1504 + sOffset_unk[i];
+            lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        }
         fn_800C344C("SE_EM301_002", &m1504, 0, -1, 1.0f);
     }
 }
@@ -1153,5 +1161,3 @@ atn::Vector3 Em302KrakenMp::vfAC() {
     atn::Vector3 offset(0.0f, 15.0f, 0.0f);
     return m624.mData[0].m04.mCenter + offset;
 }
-
-Em302KrakenMp::~Em302KrakenMp() {}

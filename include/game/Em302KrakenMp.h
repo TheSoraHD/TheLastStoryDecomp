@@ -42,7 +42,7 @@ typedef std::vector<Em303KrakenFootMp*> KrakenMpFootList_unk;
 class Em302KrakenMp : public SpecialEnemyBase {
 public:
     Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info);
-    virtual ~Em302KrakenMp();
+    virtual ~Em302KrakenMp() {} // inferred: inline (weak copy 0x802E1DF0, after the other inline virtuals)
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
@@ -53,11 +53,6 @@ public:
     virtual void vf40(HitMsg_unk* hit);
     virtual void vf50();
     virtual void vf54();
-    virtual float vf90() { return 1.3f; } // inferred: inline (weak copy 0x802E1D48)
-    virtual atn::Vector3 vf94() { return atn::Vector3(0.0f, 50.0f, 0.0f); } // inferred: weak copy 0x802E1D30
-    // inferred: position above the first damage sphere (0x802E1CA0)
-    virtual atn::Vector3 vfAC();
-    // inferred: inline (weak copy 0x802E1D50): position of the "head" node
     virtual atn::Vector3 GetTacViewPosition() const {
         MtxPtr m = mMotion.GetNodeMtx_unk("head");
         // inferred: the original loads the translation from the last row up (z, y, x)
@@ -66,6 +61,11 @@ public:
         float x = m[0][3];
         return atn::Vector3(x, y, z) + m5A4;
     }
+    virtual float vf90() { return 1.3f; } // inferred: inline (weak copy 0x802E1D48)
+    virtual atn::Vector3 vf94() { return atn::Vector3(0.0f, 50.0f, 0.0f); } // inferred: weak copy 0x802E1D30
+    // inferred: position above the first damage sphere (0x802E1CA0)
+    virtual atn::Vector3 vfAC();
+    // inferred: inline (weak copy 0x802E1D50): position of the "head" node
     virtual void vfEC();
     virtual void vfFC();
     virtual void vf100(int state);
