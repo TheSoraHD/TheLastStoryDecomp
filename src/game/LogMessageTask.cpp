@@ -10,6 +10,13 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
+// inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
+// of the other files that include the header do not move
+template <int N>
+inline const wchar_t* FixedWString_unk<N>::c_str() const {
+    return mText;
+}
+
 // inferred: colours of the message kinds (names invented)
 struct LogColor_unk {
     LogColor_unk() {}
@@ -54,8 +61,6 @@ inline float Min_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// NONMATCHING: 97.71% (logica revisada 2026-12-23) - callee-saved registers of the update/erase loop are assigned differently (this in r27 in the
-// target); tried for/while forms, erase returning the iterator, while-based erase
 void LogMessageTask::vf10() {
     LogEntry_unk* entry = mEntries.begin();
     while (entry != mEntries.end()) {
@@ -160,19 +165,11 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
 extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
-// inferred: text of a wide buffer, the empty text for null (names invented)
-inline const wchar_t* CStr_unk(const wchar_t* s) {
-    return s != 0 ? s : lbl_808813D0;
-}
-
-
-// NONMATCHING: 91.97% (logica revisada 2026-12-23) - the parameters take r25-r28 in the original (loop registers above them), and the
-// c_str checks of the temporary text are not CSE-d there (pointer kept in r24).
 void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int level) {
     if (lbl_8087F0A8->m06C > 0 && level >= lbl_8087F0A8->mLogMessageLimitLevel && text != 0) {
         if (HasFlag_unk(flags, 2) && mAlpha > 0.25f) {
             bool same = mEntries.size() != 0 &&
-                        mEntries.mData[mEntries.mSize - 1].mText == text;
+                        mEntries[mEntries.mSize - 1].mText == text;
             if (same) {
                 return;
             }
@@ -191,15 +188,26 @@ void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int l
     }
 }
 
+// inferred: length of a wide text (name invented)
+static inline unsigned long TextLength_unk(const wchar_t* s) {
+    return wcslen(s);
+}
+// inferred: reference to a wide text, the empty text for null (0x804796DC); names invented
+struct WTextRef_unk {
+    WTextRef_unk(const wchar_t* s) : mText(s) {}
+    const wchar_t* c_str() const { return mText != 0 ? mText : lbl_808813D0; }
+    unsigned long size() const { return wcslen(c_str()); }
+    const wchar_t* mText;
+};
 // inferred: not inline; auto-inlined in fn_8047961C (defined after it, so the address of the temporary is
 // kept in a register)
 template <int N>
 bool FixedWString_unk<N>::operator==(const wchar_t* s) const {
     FixedWString_unk<N> o(s);
     const wchar_t* a = mText;
-    const wchar_t* b = o.mText;
-    unsigned long n = MAX(wcslen(CStr_unk(b)), wcslen(a));
-    return wmemcmp(CStr_unk(b), a, n) == 0;
+    WTextRef_unk b(o.mText);
+    unsigned long n = MAX(b.size(), TextLength_unk(a));
+    return wmemcmp(b.c_str(), a, n) == 0;
 }
 
 // inferred: not inline (auto-inlined in vf14, which is defined before them)
