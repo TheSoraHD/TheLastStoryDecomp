@@ -3221,13 +3221,12 @@ void PPManager2_unk::fn_804DB1C4(CharaTask* chara, int points) {
             int old = PPReadScore_unk(player->mDCScore);
             player->mDC.fn_80501288((CharaTask*)(score > 0 ? score : 0));
             if (this->mMode != 2 && player == fn_804DD158(lbl_8087F628->GetMyAid_unk())) {
-                int now = PPScoreOf_unk(player);
-                if (old != now) {
+                if (old != player->mDCScore) {
                     PopupTask* popup = lbl_8087F8A8;
                     if (popup != 0) {
                         // inferred: the address of the returned position is passed as is (MWCC accepts it): with a
                         // named local the function is not auto-inlined by fn_804E4EB0, fn_804EB934 and fn_804F3EEC
-                        popup->fn_8054D794(8, L"", &player->mRef.mChara->vf58(), now - old, 0, 1, 0, 0, 0, 1, -1, -1);
+                        popup->fn_8054D794(8, L"", &player->mRef.mChara->vf58(), player->mDCScore - old, 0, 1, 0, 0, 0, 1, -1, -1);
                     }
                 }
             }
@@ -4867,7 +4866,6 @@ static inline void PPSendUp_unk(PPPlayer_unk* player) {
     upMsg.mData.m01 = 1;
     fn_804AE3BC()->fn_8050E094(-1, 0x103A, &upMsg.mData, 1);
 }
-// NONMATCHING: 99.9% - only the slot and the new score (r20/r19) of the inlined fn_804DB1C4
 // inferred: knocked down players (state 0x20) of the own machine (the own slot or the team players of the own
 // player): at the start of the countdown mD38[4] (the respawn time m5C4, a third out of game mode 2) the hit
 // points are restored (out of mode 2 and without m5A8), message 0x103B tells the others, the down count mE4 grows
