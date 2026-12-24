@@ -89,7 +89,7 @@ struct TexStage_unk {
     void SetIndRot(float v) { IndUv()->mRot = v; }
     void SetIndTransU(float v) { IndUv()->mTransU = v; }
     void SetIndTransV(float v) { IndUv()->mTransV = v; }
-    void fn_8007AB38(atn::ShaderDesc_unk* desc, int index); // inferred: setup from a shader description
+    void fn_8007AB38(const atn::ShaderDesc_unk* desc, int index); // inferred: setup from a shader description
     void fn_8007B100();                                   // inferred: applies wrap and filter modes
     const char* fn_8007B260(const char* path, Material_unk* mat, const char* p); // inferred: reads a stage block
     void fn_8007C018(const char* path, int mode);           // inferred: loads the texture

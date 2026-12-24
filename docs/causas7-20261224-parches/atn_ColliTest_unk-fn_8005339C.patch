@@ -1,0 +1,25 @@
+diff --git b/src/atn/ColliTest_unk.cpp a/src/atn/ColliTest_unk.cpp
+index 4422e18..e0b9d7d 100644
+--- b/src/atn/ColliTest_unk.cpp
++++ a/src/atn/ColliTest_unk.cpp
+@@ -652,8 +652,6 @@ extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, Co
+     return 0;
+ }
+ 
+-// NONMATCHING: the original realigns the stack to 64 bytes (clrlwi r11, r1, 26): with a cache aligned `rt` it is 100%
+-// (docs/causas7-20261224-parches/atn_ColliTest_unk-fn_8005339C.patch, pending approval)
+ // inferred: sphere against a triangle of a mesh placed by mtx (the bounding radius scaled by scale)
+ extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliTriangle_unk* tri,
+                            const Matrix3x4* mtx, float scale) {
+@@ -663,7 +661,10 @@ extern "C" int fn_8005339C(ColliResult_unk* r, const ColliSphereShape_unk* s, co
+     float rs = s->mRadius;
+     Vector3 c = *(const Vector3*)tri->mCenter;
+     PSMTXMultVec(mtx->m, &c, &c);
+-    float rt = tri->mRadius * scale;
++    // inferred: cache aligned local read through a reference: the original realigns the stack to 64 bytes
++    // (clrlwi r11, r1, 26 at 0x8005339C) and no object of the frame needs it
++    float rtAligned __attribute__((aligned(64))) = tri->mRadius * scale;
++    float& rt = rtAligned;
+     Vector3 d = c - s->mCenter;
+     if (d.LengthSq_unk() > (rs + rt) * (rs + rt)) {
+         return 0;

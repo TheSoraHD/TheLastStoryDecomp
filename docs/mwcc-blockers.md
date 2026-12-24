@@ -1042,3 +1042,11 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - PopupTask vf14 (0x8054B324, 9328 B, 0/2): dos destinos de salto de la prueba del principio (0x8054B3F4, 0x8054B3FC); ~95 formas.
 - Huecos 8/16 de las conversiones int -> float: alternan por cada conversion escrita, tambien las que el optimizador quita. ActionActorEyes vf08 y Em203GreaterDaemon fn_80290AB4 solo casan con una conversion muerta mas (parches P4 y P7).
 - D3AnimeInstance SetMatrix (504 formas), PassBoard vf0C (462), LibraryTask fn_80469D60 (649), D2A_Texture ctor (289), THPPlayer fn_805B6120: sin mejora en la cola W y L.
+
+## causas7 (2026-12-24)
+
+- **Ya no son bloqueos:** MiniMapTask vf14, PopupTask vf14, GameUI 0x803D2A6C y 0x803E5200, la ordenacion de PacketPack 0x804E291C, 0x804CF198, 0x804EFF74, CharaTask 0x8014C540.
+- **Abierto, un mismo sintoma en tres:** puntero que el original colorea antes que los temporales de alrededor: NewTitleTask vf14 (0x805363F4), GameTask 0x8036CA60 y los restos de GameTask vf10 (0x80368280, 99,96 %). No sirven accesor, `T* const&`, local, declaracion en la condicion ni bloque en inline.
+- GameEventScript 0x8039E328, 0x8039DB2C y 0x8039EBB8 comparten un solo cruce: el parametro `cmd` de fn_8039CCD0 en linea frente al `data` de `EndCmd_unk`.
+- SmallAllocator_8 0x80084684 y 0x80084110: la forma que da el tamano exacto quita el 100 % a otras tres (~3000 formas).
+- Un barrido de formas sueltas (limite sin signo, `r++`, `return a && b`, divisor en un local...) sobre 160 funciones no dio ninguna mejora: solas no bastan.

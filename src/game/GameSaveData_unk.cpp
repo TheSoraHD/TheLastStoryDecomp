@@ -132,8 +132,8 @@ static inline bool IsKeptFlag_unk(int flag) {
     return false;
 }
 
-// inferred: MSL map::operator[] of the finished events (as in game/GameEventScript.cpp)
-inline bool& GameEventScript::Done_unk(const int& key) {
+// inferred: MSL map::operator[] of the finished events (GameEventScript::Done_unk in game/GameEventScript.cpp), over the tree
+static inline bool& DoneAt_unk(ScriptTree_unk<ScriptDoneNode_unk>& mDone, const int& key) {
     ScriptDoneNode_unk* pred;
     bool left;
     bool leftmost;
@@ -325,38 +325,55 @@ void GameSaveFlags_unk::fn_803B9C98() {
     }
 }
 
-// NONMATCHING: 92.41% (logica revisada 2026-12-23) - the original guards the loop of the finished events with a signed test and keeps the
-// map in a saved register; the chase manager is loaded into saved registers before the flag reads
+// inferred: empties the finished events (name invented)
+static inline void ClearDone_unk(GameEventScript* script) {
+    ScriptTree_unk<ScriptDoneNode_unk>* done = &script->mDone;
+    if (done->mRoot != 0) {
+        done->Destroy_unk(done->mRoot);
+        done->mSize = 0;
+        done->mRoot = 0;
+        done->mFirst = done->End_unk();
+    }
+}
+// inferred: marks an event as finished (name invented)
+static inline void SetDone_unk(ScriptTree_unk<ScriptDoneNode_unk>& tree, unsigned short key) {
+    DoneAt_unk(tree, key) = true;
+}
+// inferred: restores the finished events, the leader, the chase and the route flags of the script (`i` counts for
+// the caller, as in SaveDone_unk; name invented)
+static inline void RestoreScript_unk(GameSaveFlags_unk* self, GameTask* field, GameEventScript* script, int& i) {
+    ChaseManager* chase;
+    ClearDone_unk(script);
+    i = 0;
+    if ((int)self->mSpotCount > 0) {
+        ScriptTree_unk<ScriptDoneNode_unk>& spots = script->mDone;
+        for (; i < self->mSpotCount; i++) {
+            SetDone_unk(spots, self->mSpots[i]);
+        }
+    }
+    if (self->mLeader != -1 && lbl_8087F8A0->Find_unk(self->mLeader) != 0) {
+        PlayerManager* players = lbl_8087F8A0;
+        players->fn_8054A09C(players->Find_unk(self->mLeader), 0);
+    }
+    chase = lbl_8087F098;
+    if (chase != 0) {
+        chase->fn_80183618(field->fn_80370174(0x397));
+        chase = lbl_8087F098;
+        chase->fn_80183774(field->fn_80370174(0x398));
+    }
+    memcpy(script->m154, self->m4D18, sizeof(self->m4D18));
+}
 // inferred: restores the work values, the finished events, the leader, the chase and the draw flags of the
 // map parts
 void GameSaveFlags_unk::fn_803B9D78() {
+    GameScene* scene;
     GameTask* field = lbl_8087F430;
     for (int i = 0; i < 0x100; i++) {
         field->fn_80370AE4(i, mWork[i]);
     }
-    GameScene* scene = field->m10D8;
-    GameEventScript* script = scene->m134;
-    ScriptTree_unk<ScriptDoneNode_unk>& done = script->mDone;
-    if (done.mRoot != 0) {
-        done.Destroy_unk(done.mRoot);
-        done.mSize = 0;
-        done.mRoot = 0;
-        done.mFirst = done.End_unk();
-    }
-    if (mSpotCount > 0) {
-        for (int i = 0; i < mSpotCount; i++) {
-            script->Done_unk(mSpots[i]) = true;
-        }
-    }
-    if (mLeader != -1 && lbl_8087F8A0->Find_unk(mLeader) != 0) {
-        PlayerManager* players = lbl_8087F8A0;
-        players->fn_8054A09C(players->Find_unk(mLeader), 0);
-    }
-    if (lbl_8087F098 != 0) {
-        lbl_8087F098->fn_80183618(field->fn_80370174(0x397));
-        lbl_8087F098->fn_80183774(field->fn_80370174(0x398));
-    }
-    memcpy(script->m154, m4D18, sizeof(m4D18));
+    scene = field->m10D8;
+    int i;
+    RestoreScript_unk(this, field, scene->m134, i);
     for (int i = 0; i < 0x40; i++) {
         if (m4D18[i].m00 == 0) {
             break;
@@ -724,9 +741,11 @@ void GameSaveGimmicks_unk::fn_803BB248() {
     }
 }
 
-// NONMATCHING: 97.25% (logica revisada 2026-12-23) - the original compares the array end once (cr0 reused after the first element)
-MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1), m00C(-1) {
-    m290 = 0;
+// NONMATCHING: 98.8% (est 0) - registers of the loop over the parts (begin r7, end r6, end of the rest r5 in the original)
+inline MP::SaveElemBParts_unk::SaveElemBParts_unk() : m00(-1) {
+    m284 = 0;
+}
+MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1) {
     m294 = 0;
 }
 
@@ -735,32 +754,24 @@ MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1), m00C(-1) {
 static inline Inventory::Equip_unk& AsEquip_unk(GameSaveEquipExtra_unk& e) {
     return *(Inventory::Equip_unk*)&e;
 }
-// inferred: view of the parts of an upgraded equipment, copied whole by the assignment of MP::SaveElemB_unk
-struct SaveBlock280_unk {
-    MP::SaveElemBPart_unk m[32];
-};
-
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
+// inferred: the game task (name invented)
+static inline GameTask* const& Game_unk() { return lbl_8087F430; }
 // inferred: assignment of an upgraded equipment (MP::SaveElemB_unk::operator= in the original: the name at
 // 0x294 is a static wide string, copied with wcslen + wmemcpy)
 static inline void CopyUpgrade_unk(MP::SaveElemB_unk& dst, const MP::SaveElemB_unk& src) {
     dst.m000 = src.m000;
     dst.m004 = src.m004;
     dst.m008 = src.m008;
-    dst.m00C = src.m00C;
-    *(SaveBlock280_unk*)dst.m010 = *(const SaveBlock280_unk*)src.m010;
-    dst.m290 = src.m290;
+    dst.m00C = *(const MP::SaveElemBParts_unk*)&src.m00C;
     const wchar_t* name = (const wchar_t*)&src.m294;
-    wchar_t* to = (wchar_t*)&dst.m294;
-    if (name != to) {
-        wmemcpy(to, name, wcslen(name) + 1);
+    if (name != (wchar_t*)&dst.m294) {
+        wmemcpy((wchar_t*)&dst.m294, name, wcslen(name) + 1);
     }
 }
 
-// NONMATCHING: 94.37% (logica revisada 2026-12-23) - register allocation (two more saved registers: r22-r31 against r24-r31) and
-// the addressing of the equipment copies
 // inferred: collects the inventory: money, bag, costume sets, shown equipment, upgraded equipment,
 // equipment, items to identify, party order and the play time
 void GameSaveInventory_unk::fn_803BB584() {
@@ -776,13 +787,14 @@ void GameSaveInventory_unk::fn_803BB584() {
         }
     }
     for (int i = 0; i < 16; i++) {
-        AsEquip_unk(m0004[i]) = inv->mEquipSetA[i];
+        m0004[i] = *(const GameSaveEquipExtra_unk*)&inv->mEquipSetA[i];
     }
     for (int i = 0; i < 7; i++) {
         AsEquip_unk(mExtras[i]) = inv->mEquipShown[i];
     }
     for (int i = 0; i < 28; i++) {
-        CopyUpgrade_unk(mUpgrades[i], inv->mUpgrades[i]);
+        const MP::SaveElemB_unk* src = &inv->mUpgrades[i];
+        CopyUpgrade_unk(mUpgrades[i], *src);
     }
     for (int i = 0; i < 7; i++) {
         mEquips[i] = inv->mEquip[i];
@@ -790,23 +802,18 @@ void GameSaveInventory_unk::fn_803BB584() {
     for (int i = 0; i < 0x100; i++) {
         mIdentify[i] = inv->fn_8044D530(i) - 100000;
     }
-    // inferred: the order is the 19 words of Inventory::mOrder
-    const int* order = inv->mOrder;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 6; j++) {
-            mOrder[i][j] = order[i * 6 + j];
-        }
+    // inferred: the order is the 19 words of Inventory::mOrder (the last one in mOrder18)
+    for (int i = 0; i < 19; i++) {
+        mOrder[0][i] = inv->mOrder[i];
     }
-    mOrder18 = order[18];
-    if (lbl_8087F430 != 0) {
-        m94C8 = lbl_8087F430->m5744;
+    if (Game_unk() != 0) {
+        m94C8 = Game_unk()->m5744;
     }
 }
 
 extern "C" void fn_80212790();                                     // inferred: clears the found items
 
-// NONMATCHING: 87.31% (logica revisada 2026-12-23) - register allocation and addressing of the copies (the bag loops keep pointers
-// in other registers)
+// NONMATCHING: 99.97% (est 0, raw 3) - the address of the old bag (`addi r0, r31, 24820; lwzx r4, r22, r0`) goes to r0 in the original
 // inferred: restores the inventory: money, bag (format 10: 8-byte items, older: 0xC-byte items), and from
 // format 3 the costume sets, the shown equipment and the upgraded equipment; then the equipment (the
 // slots of unknown protectors and weapons are given back as items), the items to identify, the party
@@ -829,8 +836,9 @@ void GameSaveInventory_unk::fn_803BC2D4() {
     if (lbl_8087DD64 < 10) {
         for (int i = 0; i < 0x500; i++) {
             if (i < 0x400) {
-                const GameSaveItemOld_unk* old = &((const GameSaveItemOld_unk*)mItems)[i];
-                Inventory::Item_unk* item = inv->fn_80444744(old->mCode);
+                const GameSaveItemOld_unk* items = (const GameSaveItemOld_unk*)mItems;
+                const GameSaveItemOld_unk* old = &items[i];
+                Inventory::Item_unk* item = inv->fn_80444744(items[i].mCode);
                 if (item != 0) {
                     item->mCount = old->mCount;
                     item->m08 = old->m06;
@@ -854,7 +862,8 @@ void GameSaveInventory_unk::fn_803BC2D4() {
                 item->m08 = mItems[i].mAge;
                 item->m0C = mItems[i].m05;
             } else if (mItems[i].mCode >= 1000000) {
-                int code = (fn_80211480(mItems[i].mCode % 1000000))->fn_80211940(mItems[i].mCode / 1000000);
+                ItemParamEntry_unk* param = fn_80211480(mItems[i].mCode % 1000000);
+                int code = param->fn_80211940(mItems[i].mCode / 1000000);
                 if (code > 0) {
                     Inventory::Item_unk* slot = inv->fn_80444804(fn_8021150C(code));
                     if (slot != 0) {
@@ -869,33 +878,36 @@ void GameSaveInventory_unk::fn_803BC2D4() {
     }
     if (lbl_8087DD64 >= 3) {
         for (int i = 0; i < 16; i++) {
-            static_cast<Inventory::Equip_unk&>(inv->mEquipSetA[i]) = AsEquip_unk(m0004[i]);
+            GameSaveEquipExtra_unk& dst = *(GameSaveEquipExtra_unk*)&inv->mEquipSetA[i];
+            dst = m0004[i];
         }
         for (int i = 0; i < 7; i++) {
             static_cast<Inventory::Equip_unk&>(inv->mEquipShown[i]) = AsEquip_unk(mExtras[i]);
         }
         for (int i = 0; i < 28; i++) {
-            CopyUpgrade_unk(inv->mUpgrades[i], mUpgrades[i]);
+            MP::SaveElemB_unk* dst = &inv->mUpgrades[i];
+            CopyUpgrade_unk(*dst, mUpgrades[i]);
         }
         for (int i = 0; i < 28; i++) {
-            CopyUpgrade_unk(inv->mUpgrades[i], mUpgrades[i]);
+            MP::SaveElemB_unk* dst = &inv->mUpgrades[i];
+            CopyUpgrade_unk(*dst, mUpgrades[i]);
         }
     }
     for (int i = 0; i < 7; i++) {
         for (int j = 0; j < 4; j++) {
             mEquips[i].mProtectors[j].m04 = i * 4 + j;
         }
-        inv->mEquip[i] = mEquips[i];
-        // inferred: four weapon slots (the last two in m30)
-        const Inventory::EquipSlot_unk* weapons = mEquips[i].mWeapons;
+        Inventory::Equip_unk* dst = &inv->mEquip[i];
+        *dst = mEquips[i];
+        // inferred: four weapon slots (the last two unused)
         for (int j = 0; j < 4; j++) {
-            int id = mEquips[i].mProtectors[j].mId;
-            if (id >= 1000 && fn_8020ED84(j, id) == 0) {
-                (fn_80211480((fn_8020ED84(j, id % 1000))->fn_8020EF80()))->fn_80211940(mEquips[i].mProtectors[j].mId / 1000);
+            if (mEquips[i].mProtectors[j].mId >= 1000 && fn_8020ED84(j, mEquips[i].mProtectors[j].mId) == 0) {
+                ItemParamEntry_unk* param = fn_80211480((fn_8020ED84(j, mEquips[i].mProtectors[j].mId % 1000))->fn_8020EF80());
+                param->fn_80211940(mEquips[i].mProtectors[j].mId / 1000);
             }
-            id = weapons[j].mId;
-            if (id >= 1000 && fn_80206B14(0, id) == 0) {
-                (fn_80211480((fn_80206B14(0, id % 1000))->fn_80206BE4()))->fn_80211940(weapons[j].mId / 1000);
+            if (mEquips[i].mWeapons[j].mId >= 1000 && fn_80206B14(0, mEquips[i].mWeapons[j].mId) == 0) {
+                ItemParamEntry_unk* param = fn_80211480((fn_80206B14(0, mEquips[i].mWeapons[j].mId % 1000))->fn_80206BE4());
+                param->fn_80211940(mEquips[i].mWeapons[j].mId / 1000);
             }
         }
     }
@@ -904,13 +916,9 @@ void GameSaveInventory_unk::fn_803BC2D4() {
         int code = mIdentify[i] + 100000;
         inv->fn_8044D404(code);
     }
-    int* order = inv->mOrder;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 6; j++) {
-            order[i * 6 + j] = mOrder[i][j];
-        }
+    for (int i = 0; i < 19; i++) {
+        inv->mOrder[i] = mOrder[0][i];
     }
-    order[18] = mOrder18;
     if (lbl_8087F430 != 0) {
         lbl_8087F430->m5744 = m94C8;
     }
@@ -925,7 +933,7 @@ bool GameSaveInventory_unk::fn_803BD0FC(GameSavePacketEquip_unk* equip, int char
         equip->mValid = 0;
         int upgrade = equipment.mProtectors[slot].m04;
         if (upgrade >= 0) {
-            equip->m0C = mUpgrades[upgrade].m00C;
+            equip->m0C = mUpgrades[upgrade].m00C.m00;
             equip->mExtra = mExtras[index];
             equip->mValid = 1;
         }

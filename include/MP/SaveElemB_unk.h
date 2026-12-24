@@ -15,6 +15,17 @@ struct SaveElemBPart_unk {
     float m0C;
     float m10;
 };
+// inferred: list of the parts, a struct of its own (the constructor of SaveElemB_unk loops over it); name invented
+struct SaveElemBList_unk {
+    SaveElemBPart_unk m[32];
+};
+// inferred: block of SaveElemB_unk at 0x0C (Inventory::fn_8044D034 returns its address); names invented
+struct SaveElemBParts_unk {
+    inline SaveElemBParts_unk(); // defined in game/GameSaveData_unk.cpp
+    int m00;
+    SaveElemBList_unk m04;
+    int m284;
+};
 // inferred: element type destroyed by ~SaveLoad; 28 of them are in the save data (upgraded
 // equipment, GameSaveInventory_unk::mUpgrades); constructor in game/GameSaveData_unk.cpp
 struct SaveElemB_unk {
@@ -23,9 +34,7 @@ struct SaveElemB_unk {
     int m000;
     int m004;
     int m008;
-    int m00C;
-    SaveElemBPart_unk m010[32];
-    int m290;
+    SaveElemBParts_unk m00C;
     short m294;
     unsigned char m296[0x2D4 - 0x296];
 };

@@ -413,13 +413,13 @@ int GameBgm::fn_8037D4C0(int id, float volume, int fade, int b, int c) {
     return 0;
 }
 
-void GameBgm::fn_8037D684(int a, int b) {
+void GameBgm::fn_8037D684(int type, int id, int sub) {
     if (lbl_8087F430 == 0 || lbl_8087F430->GetCurrentMap() == 0) {
         return;
     }
     if (m84 == 0 && mReq.mId > 0) {
         MapTask* info = lbl_8087F430->GetCurrentMap();
-        if ((a != info->mType || b != info->mId) && m84 == 0 && (mReq.mId == 0x191 || mReq.mId == 0x1F5)) {
+        if ((type != info->mType || id != info->mId) && m84 == 0 && (mReq.mId == 0x191 || mReq.mId == 0x1F5)) {
             fn_8037D4C0(0, 1.0f, 45, 1, 0);
         }
     }

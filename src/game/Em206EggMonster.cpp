@@ -507,7 +507,7 @@ void Em206EggMonster::fn_802C1FEC() {
     float rarm;
     float larm;
     if (m1700 != 0) {
-        body = 0.2f * MIN(1.0f, 0.2f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.8f) + 0.8f;
+        body = 0.2f * MIN(1.0f, 0.2f * (float)Sin_unk(atn::DegToRad_unk(4.0f * m15FC)) + 0.8f) + 0.8f;
         rarm = body;
         larm = body;
     } else {
@@ -1187,12 +1187,12 @@ extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
-// inferred: half size and centre of the mark on the screen (as SpecialRect_unk in game/SpecialEnemyBase.cpp)
-struct EggRect_unk {
-    atn::Vector2_unk mSize;
-    float mX;
-    float mY;
-};
+#include "game/AimResult_unk.h"
+
+// inferred: distance between two points (as in gmk/WindyItem.cpp; name invented)
+static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
 
 // inferred: screen position of `pos` (name invented)
 static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
@@ -1200,15 +1200,15 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     return r;
 }
 
-// NONMATCHING: 91.06% - stack slots (eye/ray above seven unknown -1/0 initialised slots at 0xE8-0x1A8 of the
-// original), the size of the mark is copied for fn_803E3050
 // inferred: aim of the crossbow at the egg (as SpecialEnemyBase::fn_805A4A54): marks it on the HUD and,
 // when it is hit, makes the camera look at the neck for 45 frames
 // logica revisada 2026-12-23
 void Em206EggMonster::fn_802C5F5C() {
+    GameCamera* cam;
     if (lbl_8087F430->fn_80370A78(0xFF) == 0 && m15B0 == 0) {
         GameTask* field = lbl_8087F430;
-        CharaTask::Sphere_unk sphere = m624.mData[1].m04;
+        CharaTask::Sphere_unk sphere = m624[1].m04;
+        AimResult_unk result;
         int prev = field->mCamera.m800;
         int mode = field->mCamera.m7FC;
         if (mode == prev && (mode == 3 || mode == 1 || mode == 4)) {
@@ -1220,8 +1220,8 @@ void Em206EggMonster::fn_802C5F5C() {
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
             CharaTask::Sphere_unk aim = sphere;
-            aim.mRadius = sphere.mRadius * 1.4f;
-            float dist = PSVECMag(&(aim.mCenter - field->mCamera.mCamera.mPos));
+            aim.mRadius *= 1.4f;
+            float dist = AimDistance_unk(aim.mCenter, field->mCamera.mCamera.mPos);
             atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
             atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
             Mtx m;
@@ -1236,35 +1236,33 @@ void Em206EggMonster::fn_802C5F5C() {
             atn::Vector3 b = sphere.mCenter + hi;
             b = ToScreen_unk(b);
             int hit = 0;
-            EggRect_unk rect;
-            rect.mY = 0.5f * (a.y + b.y);
-            rect.mX = 0.5f * (a.x + b.x);
-            rect.mSize.y = 0.5f * atn::Abs_unk(a.y - b.y);
-            rect.mSize.x = 0.5f * atn::Abs_unk(a.x - b.x);
+            atn::Vector2_unk center(0.5f * (a.x + b.x), 0.5f * (a.y + b.y));
+            atn::Vector2_unk size(0.5f * atn::Abs_unk(a.x - b.x), 0.5f * atn::Abs_unk(a.y - b.y));
             if (fn_80051B70(&line, &aim.mCenter) != 0 && fn_803ABE54(&line.mStart, &aim.mCenter, aim.mRadius) != 0) {
                 hit = 1;
                 lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
                 lbl_8087F430->fn_80370AE4(0xFF, 1);
                 m15CC = 45;
-                GameCamera* cam = &lbl_8087F430->mCamera;
+                cam = &lbl_8087F430->mCamera;
                 atn::Vector3 neck = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
-                ((GameCamera*)cam)->fn_8037F6D8(&neck);
+                cam->fn_8037F6D8(&neck);
                 fn_800C31F4("SE_UICOM_011", 0, -1, 1.0f);
             }
             if (hit == 0 && dist < 800.0f) {
-                lbl_8087F490->fn_803E3050(sphere.mCenter, atn::Vector3(rect.mX, rect.mY, a.z), rect.mSize, dist);
+                atn::Vector3 at(center.x, center.y, a.z);
+                lbl_8087F490->fn_803E3050(sphere.mCenter, at, size, dist);
             }
         }
     }
     if (m15CC >= 0) {
         m15CC--;
-        GameCamera* cam = &lbl_8087F430->mCamera;
+        cam = &lbl_8087F430->mCamera;
         if (m15CC < 0) {
             cam->m858 = 0;
             cam->m838 = 0;
         } else {
             atn::Vector3 neck = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
-            ((GameCamera*)cam)->fn_8037F724(&neck);
+            cam->fn_8037F724(&neck);
         }
     }
 }

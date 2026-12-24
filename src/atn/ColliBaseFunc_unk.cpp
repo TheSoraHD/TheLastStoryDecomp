@@ -8,6 +8,7 @@
 #include "atn/ColliData_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "math/Vec.h"
+#include "math/VecAssign_unk.h"
 #include "std/new.h"
 
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
@@ -53,10 +54,9 @@ void ColliManager_unk::fn_8004CBB0(ColliBase* colli) {
 // inferred: sphere query: hits of the enabled shapes in the cells of the sphere
 int ColliManager_unk::fn_8004CCA0(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
-    const ColliTreeBounds_unk* grid = &this->mBounds;
-    float size = grid->mCellSize;
+    float size = this->mBounds.mCellSize;
     float inv = 1.0f / size;
-    Vector3 c = sphere->mCenter - grid->mMin;
+    Vector3 c = sphere->mCenter - this->mBounds.mMin;
     c *= inv;
     cell.x = (int)c.x;
     cell.z = (int)c.z;
@@ -237,17 +237,17 @@ void ColliBase::vf18(int a, int b, int c, int d) {
 
 } // namespace atn
 
-// inferred: segment query in the grid cells covered by the segment (inlined; same form as
-// fn_8004CCA0; name invented)
-inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
+// inferred: segment query in the grid cells covered by the segment (same form as fn_8004CCA0; name invented).
+// Not `inline`: its own copy, without callers left, is stripped by the linker, but its 0.5f stays before the 0.0f of
+// fn_8004D388 in .sdata2
+int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
                             unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
-    const ColliTreeBounds_unk* grid = &mgr->mBounds;
-    Vector3 a = s.mStart - grid->mMin;
-    Vector3 b = s.mEnd - grid->mMin;
+    Vector3 a = s.mStart - mgr->mBounds.mMin;
+    Vector3 b = s.mEnd - mgr->mBounds.mMin;
     Vector3 c = (b + a) * 0.5f;
     float r = (s.mStart - s.mEnd).Length_unk() * 0.5f;
-    float size = grid->mCellSize;
+    float size = mgr->mBounds.mCellSize;
     float inv = 1.0f / size;
     c *= inv;
     cell.x = (int)c.x;
@@ -306,8 +306,65 @@ extern "C" double sqrt(double x);
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
 #define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))
 
-// NONMATCHING: 92.50% - deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
-// de suelo); quedan registros, pila y planificacion (m00 se compara sin signo: cmplwi)
+// inferred: flags of the object of a hit (the original reads the pointer again after its null test); name invented
+static inline unsigned int BaseFlags_unk(ColliBase* const& b) {
+    return b->mFlags;
+}
+
+// inferred: flags of the attribute of a hit; name invented
+static inline unsigned int HitFlags_unk(ColliResult_unk* hit, const Vector3& dir, Vector3& point, int land) {
+    ColliAttr_unk* a = (ColliAttr_unk*)hit->m34;
+    unsigned int fl = 0;
+    if (a != 0) {
+        if ((a->mFlags & 0x100) == 0x100) {
+            fl |= 4;
+            if (land != 0) {
+                fl |= 1;
+            }
+            if (Dot_unk(hit->m28, dir) < -0.8660254f) {
+                fl |= 8;
+            }
+        }
+        if ((AttrFlags_unk(hit) & 0x200) == 0x200) {
+            fl |= 0x10;
+        }
+        if ((AttrFlags_unk(hit) & 0x1000) == 0x1000) {
+            fl |= 0x40;
+            point = hit->m04;
+        }
+        if ((AttrFlags_unk(hit) & 0x2000) == 0x2000) {
+            fl |= 0x80;
+            point = hit->m04;
+        }
+        if ((AttrFlags_unk(hit) & 0x4000) == 0x4000) {
+            fl |= 0x200;
+            point = hit->m04;
+        }
+        if ((AttrFlags_unk(hit) & 0x8000) == 0x8000) {
+            fl |= 0x400;
+        }
+        if ((AttrFlags_unk(hit) & 0x40000) == 0x40000) {
+            fl |= 0x800;
+        }
+    }
+    return fl;
+}
+
+// inferred: step back along v, at most half the radius; name invented
+static inline Vector3 Back_unk(const Vector3& n, float radius, float len) {
+    return Vector3(n.x * COLLI_MIN_UNK(0.95f * len, 0.5f * radius), n.y * COLLI_MIN_UNK(0.95f * len, 0.5f * radius),
+                   n.z * COLLI_MIN_UNK(0.95f * len, 0.5f * radius));
+}
+
+// inferred: squared length and squared distance; names invented
+inline float SquareMag_unk(const Vector3& v) {
+    return PSVECSquareMag(&v);
+}
+
+inline float DistSq_unk(const Vector3& a, const Vector3& b) {
+    return SquareMag_unk(a - b);
+}
+
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
 // logica revisada 2026-12-23
@@ -315,29 +372,30 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
     if (radius <= 0.0f) {
         return 0;
     }
-    Vector3 mv = *move;
     ColliResult_unk* results = this->mResults;
-    ColliSphereShape_unk sphere(*pos, radius);
+    ColliSphereShape_unk sphere;
+    Vector3 mv = *move;
+    sphere.mCenter = *pos;
+    sphere.mRadius = radius;
+    int maxHits;
+    int steps;
     int hit = 0;
     void* hitAttr = 0;
     Vector3 up(0.0f, 1.0f, 0.0f);
-    float moveSq = PSVECSquareMag(&mv);
     unsigned int flags = 0;
+    float moveSq = PSVECSquareMag(&mv);
     Vector3 dir = moveSq > 0.0001f ? mv.GetNormalize() : up;
     ColliBase* hitObj = 0;
     ColliResult_unk local[8];
     Vector3 special(0.0f, 0.0f, 0.0f);
     if (moveSq > 0.25f * (radius * radius)) {
         ColliResult_unk ray;
-        Vector3 to = sphere.mCenter + mv;
+        Vector3 to = mv + *pos;
         if (fn_8004ED34(&ray, pos, &to, mask | 0x800000, ignore, attr) != 0) {
             mv = ray.m04 - *pos;
             float len = mv.Length_unk();
             if (len > 0.01f) {
-                Vector3 n = mv.GetNormalize();
-                Vector3 back(n.x * COLLI_MIN_UNK(0.5f * radius, 0.95f * len), n.y * COLLI_MIN_UNK(0.5f * radius, 0.95f * len),
-                             n.z * COLLI_MIN_UNK(0.5f * radius, 0.95f * len));
-                mv -= back;
+                mv -= Back_unk(mv.GetNormalize(), radius, len);
             }
             if (Dot_unk(ray.m28, up) > 0.70710677f) {
                 if (ray.m34 != 0) {
@@ -357,47 +415,13 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 flags |= 2;
                 hitObj = ray.m38;
             }
-            unsigned int fl = 0;
-            if (ray.m34 != 0) {
-                if ((AttrFlags_unk(&ray) & 0x100) == 0x100) {
-                    fl |= 4;
-                    if (this->m9034 != 0) {
-                        fl |= 1;
-                    }
-                    if (Dot_unk(ray.m28, dir) < -0.8660254f) {
-                        fl |= 8;
-                    }
-                }
-                if ((AttrFlags_unk(&ray) & 0x200) == 0x200) {
-                    fl |= 0x10;
-                }
-                if ((AttrFlags_unk(&ray) & 0x1000) == 0x1000) {
-                    fl |= 0x40;
-                    special = ray.m04;
-                }
-                if ((AttrFlags_unk(&ray) & 0x2000) == 0x2000) {
-                    fl |= 0x80;
-                    special = ray.m04;
-                }
-                if ((AttrFlags_unk(&ray) & 0x4000) == 0x4000) {
-                    fl |= 0x200;
-                    special = ray.m04;
-                }
-                if ((AttrFlags_unk(&ray) & 0x8000) == 0x8000) {
-                    fl |= 0x400;
-                }
-                if ((AttrFlags_unk(&ray) & 0x40000) == 0x40000) {
-                    fl |= 0x800;
-                }
-            }
-            flags |= fl;
+            flags |= HitFlags_unk(&ray, dir, special, this->m9034);
         }
     }
-    int maxHits = 4;
+    maxHits = 4;
     if ((mask & 0x20) == 0x20) {
         maxHits = 8;
     }
-    int steps;
     if ((mask & 0x01000000) == 0x01000000) {
         steps = COLLI_MIN_UNK(COLLI_MAX_UNK((int)(mv.Length_unk() / (0.2f * radius)), 1), 8);
     } else {
@@ -405,68 +429,53 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
     }
     float stepScale = 1.0f / (float)steps;
     Vector3 stepMove = mv * stepScale;
-    double floorLimit = -0.8660254f;
     for (int s = 0; s < steps; s++) {
         mv = stepMove;
         int n = 0;
         while (n < maxHits) {
             Vector3 prev = sphere.mCenter;
             sphere.mCenter += mv;
-            ColliCell_unk cell;
-            const ColliTreeBounds_unk* grid = &this->mBounds;
-            float size = grid->mCellSize;
-            float inv = 1.0f / size;
-            Vector3 c = sphere.mCenter - grid->mMin;
-            c *= inv;
-            cell.x = (int)c.x;
-            cell.z = (int)c.z;
-            cell.size = (int)(sphere.mRadius / size) + 1;
-            int k = fn_8004CD5C(results, 0x100, &sphere, mask, ignore, attr, &cell);
+            int k = fn_8004CCA0(results, 0x100, &sphere, mask, ignore, attr);
             if (k == 0) {
                 break;
             }
             float best = 1e16f;
             int bi = -1;
             unsigned int prio = 4;
-            ColliResult_unk* r = results;
-            for (int i = 0; i < k; i++, r++) {
-                if ((AttrFlags_unk(r) & 0x400) == 0x400) {
+            for (int i = 0; i < k; i++) {
+                if ((AttrFlags_unk(&results[i]) & 0x400) == 0x400) {
                     flags |= 4;
                     continue;
                 }
-                if (prio < (unsigned int)r->m00) {
+                if (prio < (unsigned int)results[i].m00) {
                     continue;
                 }
-                Vector3 d = prev - r->m04;
-                float dist = PSVECSquareMag(&d);
+                float dist = DistSq_unk(prev, results[i].m04);
                 for (int j = 0; j < n; j++) {
-                    if (local[j].m40 == r->m40) {
+                    if (local[j].m40 == results[i].m40) {
                         dist += 4.0f * (radius * radius);
                     }
                 }
-                if (prio > (unsigned int)r->m00 || best > dist) {
+                if (prio > (unsigned int)results[i].m00 || best > dist) {
                     best = dist;
-                    prio = r->m00;
+                    prio = results[i].m00;
                     bi = i;
                 }
             }
             if (bi < 0) {
                 break;
             }
-            ColliResult_unk* h = &results[bi];
             float cosv = 0.0f;
             float best2 = 1e16f;
-            int b2 = -1;
             int corner = 0;
-            r = results;
-            for (int i = 0; i < k; i++, r++) {
-                if ((AttrFlags_unk(r) & 0x400) == 0x400 || i == bi || r->m00 != 1) {
+            int b2 = -1;
+            for (int i = 0; i < k; i++) {
+                if ((AttrFlags_unk(&results[i]) & 0x400) == 0x400 || i == bi || results[i].m00 != 1u) {
                     continue;
                 }
-                Vector3 d = prev - r->m04;
-                float dist = PSVECSquareMag(&d);
-                if (best2 > dist && Dot_unk(r->m28, up) < 0.25881904f) {
-                    float cs = Dot_unk(h->m28, r->m28);
+                float dist = DistSq_unk(prev, results[i].m04);
+                if (best2 > dist && Dot_unk(results[i].m28, up) < 0.25881904f) {
+                    float cs = Dot_unk(results[bi].m28, results[i].m28);
                     if (cs > -0.9659258f && cs < 0.9659258f) {
                         best2 = dist;
                         b2 = i;
@@ -474,8 +483,8 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                     }
                 }
             }
-            float hitUp = Dot_unk(h->m28, up);
-            local[n] = *h;
+            float hitUp = Dot_unk(results[bi].m28, up);
+            local[n] = results[bi];
             int found = -1;
             for (int j = 0; j < n; j++) {
                 if (local[j].m40 == local[n].m40) {
@@ -484,13 +493,12 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 }
             }
             if (found >= 0) {
-                if (results[bi].m00 == 1) {
+                if (results[bi].m00 == 1u) {
                     if (hitUp < 0.25881904f && n >= 2) {
                         int w = -1;
-                        ColliResult_unk* l = local;
-                        for (int j = 0; j < n; j++, l++) {
-                            if (l->m00 == 1 && l->m40 != h->m40 && Dot_unk(l->m28, up) < 0.25881904f) {
-                                float cs = Dot_unk(h->m28, l->m28);
+                        for (int j = 0; j < n; j++) {
+                            if (local[j].m00 == 1u && local[j].m40 != results[bi].m40 && Dot_unk(local[j].m28, up) < 0.25881904f) {
+                                float cs = Dot_unk(results[bi].m28, local[j].m28);
                                 if (cs > -0.9659258f && cs < 0.9659258f) {
                                     cosv = cs;
                                     w = j;
@@ -511,7 +519,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
             hit = 1;
             int slide = 1;
             n++;
-            if (b2 >= 0 && results[bi].m00 == 1 && hitUp < 0.25881904f) {
+            if (b2 >= 0 && results[bi].m00 == 1u && hitUp < 0.25881904f) {
                 float half = (float)cos(0.5f * (float)acos(cosv));
                 Vector3 bis = results[bi].m28 + results[b2].m28;
                 if (PSVECSquareMag(&bis) > 0.00001f) {
@@ -539,11 +547,10 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                                 float t = (sphere.mRadius + 0.01f) / half;
                                 Vector3 np = bis * t + mid;
                                 np.y = sphere.mCenter.y;
-                                Vector3 dd = sphere.mCenter - np;
-                                if (PSVECSquareMag(&dd) < sphere.mRadius * sphere.mRadius) {
+                                if (SquareMag_unk(sphere.mCenter - np) < sphere.mRadius * sphere.mRadius) {
                                     slide = 0;
                                     sphere.mCenter = np;
-                                    mv.x = mv.y = mv.z = 0.0f;
+                                    mv.Set_unk(0.0f, 0.0f, 0.0f);
                                 }
                             }
                         }
@@ -552,19 +559,23 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
             }
             if (slide != 0) {
                 if (hitUp > 0.5f && results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) != 2 &&
-                    results[bi].m00 == 1) {
+                    results[bi].m00 == 1u) {
                     float dist = (float)sqrt(best);
                     float f = dist / hitUp;
-                    sphere.mCenter.y += radius * f / dist - f + 1e-7f;
+                    float lift = radius * f / dist - f;
+                    lift += 1e-7f;
+                    sphere.mCenter.y += lift;
                     if (sphere.mCenter.y < results[bi].m10.y + 0.001f) {
                         sphere.mCenter.y = results[bi].m10.y + 0.001f;
                     }
-                    mv.x = mv.y = mv.z = 0.0f;
+                    mv.Set_unk(0.0f, 0.0f, 0.0f);
                 } else {
                     ColliResult_unk* b = &results[bi];
                     mv = sphere.mCenter - b->m10;
-                    sphere.mCenter = b->m10 + b->m1C * 0.001f;
-                    mv -= b->m1C * Dot_unk(mv, b->m1C);
+                    Vector3 push = b->m1C * 0.001f;
+                    sphere.mCenter = b->m10 + push;
+                    Vector3 proj = b->m1C * Dot_unk(mv, b->m1C);
+                    mv -= proj;
                 }
             }
             if (hitUp > 0.70710677f) {
@@ -581,45 +592,11 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
             } else if (results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) != 2) {
                 flags |= 0x20;
             }
-            if (results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) == 2) {
+            if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) == 2) {
                 flags |= 2;
                 hitObj = results[bi].m38;
             }
-            unsigned int fl = 0;
-            ColliResult_unk* hr = &results[bi];
-            if (hr->m34 != 0) {
-                if ((AttrFlags_unk(hr) & 0x100) == 0x100) {
-                    fl |= 4;
-                    if (this->m9034 != 0) {
-                        fl |= 1;
-                    }
-                    if (Dot_unk(hr->m28, dir) < floorLimit) {
-                        fl |= 8;
-                    }
-                }
-                if ((AttrFlags_unk(hr) & 0x200) == 0x200) {
-                    fl |= 0x10;
-                }
-                if ((AttrFlags_unk(hr) & 0x1000) == 0x1000) {
-                    fl |= 0x40;
-                    special = hr->m04;
-                }
-                if ((AttrFlags_unk(hr) & 0x2000) == 0x2000) {
-                    fl |= 0x80;
-                    special = hr->m04;
-                }
-                if ((AttrFlags_unk(hr) & 0x4000) == 0x4000) {
-                    fl |= 0x200;
-                    special = hr->m04;
-                }
-                if ((AttrFlags_unk(hr) & 0x8000) == 0x8000) {
-                    fl |= 0x400;
-                }
-                if ((AttrFlags_unk(hr) & 0x40000) == 0x40000) {
-                    fl |= 0x800;
-                }
-            }
-            flags |= fl;
+            flags |= HitFlags_unk(&results[bi], dir, special, this->m9034);
         }
     }
     int probed = 0;
@@ -629,7 +606,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
         ColliResult_unk ray;
         Vector3 to = sphere.mCenter + total * radius;
         if (fn_8004ED34(&ray, pos, &to, mask | 0x80000000, ignore, attr) != 0) {
-            sphere.mCenter = ray.m04 + ray.m1C * radius;
+            atn::VecAssign_unk(sphere.mCenter, ray.m04 + ray.m1C * radius);
             if (Dot_unk(ray.m28, up) > 0.70710677f) {
                 if (ray.m34 != 0) {
                     hitAttr = ray.m34;
@@ -648,40 +625,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 flags |= 2;
                 hitObj = ray.m38;
             }
-            unsigned int fl = 0;
-            if (ray.m34 != 0) {
-                if ((AttrFlags_unk(&ray) & 0x100) == 0x100) {
-                    fl |= 4;
-                    if (this->m9034 != 0) {
-                        fl |= 1;
-                    }
-                    if (Dot_unk(ray.m28, dir) < -0.8660254f) {
-                        fl |= 8;
-                    }
-                }
-                if ((AttrFlags_unk(&ray) & 0x200) == 0x200) {
-                    fl |= 0x10;
-                }
-                if ((AttrFlags_unk(&ray) & 0x1000) == 0x1000) {
-                    fl |= 0x40;
-                    special = ray.m04;
-                }
-                if ((AttrFlags_unk(&ray) & 0x2000) == 0x2000) {
-                    fl |= 0x80;
-                    special = ray.m04;
-                }
-                if ((AttrFlags_unk(&ray) & 0x4000) == 0x4000) {
-                    fl |= 0x200;
-                    special = ray.m04;
-                }
-                if ((AttrFlags_unk(&ray) & 0x8000) == 0x8000) {
-                    fl |= 0x400;
-                }
-                if ((AttrFlags_unk(&ray) & 0x40000) == 0x40000) {
-                    fl |= 0x800;
-                }
-            }
-            flags |= fl;
+            flags |= HitFlags_unk(&ray, dir, special, this->m9034);
         }
         probed = 1;
     }
@@ -730,12 +674,12 @@ int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vecto
     return 0;
 }
 
-// NONMATCHING: 93.25% - numeracion de GPR salvados, forma de la referencia a hit->m38 en los flags de lado
-// y planificacion del bloque de atributos
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
 // logica revisada 2026-12-23
 int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
-    Segment_unk seg(*from, *to);
+    Segment_unk seg;
+    seg.mStart = *from;
+    seg.mEnd = *to;
     Vector3 dir = *to - *from;
     ColliResult_unk* results = this->mResults;
     float len2 = PSVECSquareMag(&dir);
@@ -757,12 +701,11 @@ int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, 
         if (n != 0) {
             float best = 1e16f;
             int bi = -1;
-            ColliResult_unk* r = results;
-            for (int i = 0; i < n; i++, r++) {
-                if (this->m9030 != 0 && r->m10.y > this->m902C) {
+            for (int i = 0; i < n; i++) {
+                if (this->m9030 != 0 && results[i].m10.y > this->m902C) {
                     continue;
                 }
-                float dist = Distance_unk(seg.mStart, r->m04);
+                float dist = Distance_unk(seg.mStart, results[i].m04);
                 if (best > dist) {
                     best = dist;
                     bi = i;
@@ -770,67 +713,30 @@ int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, 
             }
             if (bi != -1) {
                 if (result != 0) {
+                    *result = results[bi];
                     ColliResult_unk* hit = &results[bi];
-                    ColliResult_unk& h = *hit;
-                    *result = *hit;
-                    float dot = Dot_unk(hit->m28, Vector3(0.0f, 1.0f, 0.0f));
+                    float dot = Dot_unk(results[bi].m28, Vector3(0.0f, 1.0f, 0.0f));
                     if (dot > 0.70710677f) {
-                        if (hit->m38 != 0 && (h.m38->mFlags & 2) != 2) {
+                        if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) != 2) {
                             result->m3C |= 1;
                         }
                     } else if (dot < -0.70710677f) {
-                        if (hit->m38 != 0 && (h.m38->mFlags & 2) != 2) {
+                        if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) != 2) {
                             result->m3C |= 0x100;
                         }
                     } else {
-                        if (hit->m38 != 0 && (h.m38->mFlags & 2) != 2) {
+                        if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) != 2) {
                             result->m3C |= 0x20;
                         }
                     }
-                    if (h.m38 != 0 && (results[bi].m38->mFlags & 2) == 2) {
+                    if (results[bi].m38 != 0 && (results[(unsigned int)bi].m38->mFlags & 2) == 2) {
                         result->m3C |= 2;
-                        result->m38 = h.m38;
+                        result->m38 = results[bi].m38;
                     }
-                    ColliAttr_unk* a = (ColliAttr_unk*)hit->m34;
-                    int land = this->m9034;
-                    unsigned int fl = 0;
-                    if (a != 0) {
-                        if ((a->mFlags & 0x100) == 0x100) {
-                            fl |= 4;
-                            if (land != 0) {
-                                fl |= 1;
-                            }
-                            if (Dot_unk(hit->m28, dir) < -0.8660254f) {
-                                fl |= 8;
-                            }
-                        }
-                        if ((AttrFlags_unk(hit) & 0x200) == 0x200) {
-                            fl |= 0x10;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x1000) == 0x1000) {
-                            fl |= 0x40;
-                            result->m44 = hit->m04;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x2000) == 0x2000) {
-                            fl |= 0x80;
-                            result->m44 = hit->m04;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x4000) == 0x4000) {
-                            fl |= 0x200;
-                            result->m44 = hit->m04;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x8000) == 0x8000) {
-                            fl |= 0x400;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x40000) == 0x40000) {
-                            fl |= 0x800;
-                        }
-                    }
-                    result->m3C |= fl;
-                    float lim = 10000.0f + len2;
-                    if (!((result->m04.x - from->x) * (result->m04.x - from->x) < lim &&
-                          (result->m04.y - from->y) * (result->m04.y - from->y) < lim &&
-                          (result->m04.z - from->z) * (result->m04.z - from->z) < lim)) {
+                    result->m3C |= HitFlags_unk(hit, dir, result->m44, this->m9034);
+                    if (!((result->m04.x - from->x) * (result->m04.x - from->x) < 10000.0f + len2 &&
+                          (result->m04.y - from->y) * (result->m04.y - from->y) < 10000.0f + len2 &&
+                          (result->m04.z - from->z) * (result->m04.z - from->z) < 10000.0f + len2)) {
                         return 0;
                     }
                 }

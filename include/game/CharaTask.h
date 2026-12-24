@@ -676,14 +676,14 @@ public:
     void fn_801698E4(const atn::Vector3& rot);
     int fn_80171F3C(const atn::Vector3* pos, const atn::Vector3* dest); // inferred: nonzero if fn_8036DBC0 accepts the move
     int fn_801720AC(atn::Vector3* pos, atn::Vector3* vel); // inferred: nonzero keeps the rotation (fn_80140588)
-    int fn_801725EC(atn::Vector3* pos, atn::Vector3* vel, CharaTask** out); // inferred: climbs onto another character
+    int fn_801725EC(const atn::Vector3* pos, const atn::Vector3* vel, CharaTask** out); // inferred: climbs onto another character
     int fn_801749EC(atn::Vector3* pos, atn::Vector3* vel);
     // inferred: also called by fn_801720AC and BattleCharaTask (other: the character hit, may be 0)
-    int fn_8017380C(atn::Vector3* pos, atn::Vector3* move);
+    int fn_8017380C(const atn::Vector3* pos, const atn::Vector3* move);
     void fn_8016BBCC(const atn::Vector3* dir, int a, int b);
     // inferred: weak copy 0x800F7F80 (name invented)
     bool IsPlayer() const { return mType == 0; }
-    void fn_80141674(void* target, float a, float b);
+    void fn_80141674(const atn::Vector3* target, float a, float b);
     void fn_80140588(const atn::Vector3* target, float a, float b);
     void fn_801426A4(const atn::Vector3* target, float a, float b);
     // inferred: inlined in vf34 (names invented)
@@ -1219,7 +1219,7 @@ public:
     SkillEffect* m120C[4]; // inferred: cleared with memset; filled by fn_8017639C
     boost::scoped_ptr<atn::EfpFile> m121C;
     MotionCommand_unk m1220;
-    int m1254;
+    unsigned int m1254;
     float m1258;
     FixedArray_unk<CharaPair_unk, 8> m125C;
     int m12A0;

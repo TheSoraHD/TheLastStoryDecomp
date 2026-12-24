@@ -120,16 +120,10 @@ struct SceneSetting_unk {
     HazeParam_unk mHaze;                // 0x10C
     int m148;                           // 0x148
     atn::Light mLight;                  // 0x14C
+    int mId;                            // 0x190: inferred: id of the area (MapArea::mHash)
 };
 
-// inferred: light settings with their id (0x194 bytes; fn_80481B9C adds one per area of the map,
-// fn_804827D8 blends the scene towards one)
-struct SceneSettingEntry_unk {
-    SceneSetting_unk mSetting;
-    int mId; // 0x190: inferred: id of the area (MapArea::mHash)
-};
-
-// inferred: settings of the event at 0x1AB0 of the manager (0x120 bytes). Names invented.
+// inferred: settings of the event at 0x1AB0 of the manager (0x2B0 bytes). Names invented.
 struct EventConfig_unk {
     EventConfig_unk();
     unsigned char m00; // inferred: the render settings below were saved (fn_80482ED8)
@@ -141,8 +135,9 @@ struct EventConfig_unk {
     MotionBlurParam_unk mB8; // inferred: motion blur of the event (restored by fn_8047FCC0)
     DamageEffectParam_unk mDC;     // inferred: damage effect of the render settings (+ 0x374)
     RainParam_unk m100;      // inferred: rain of the render settings (+ 0x2AC)
-    std::vector<SceneSettingEntry_unk> m110; // inferred: light settings of the map
+    std::vector<SceneSetting_unk> m110; // inferred: light settings of the map
     CharaLightData_unk* m11C; // inferred: light of the render scene (atn::Scene::m074, fn_80482ED8)
+    SceneSetting_unk m120;    // inferred: light settings of the event (inside: order of the temporaries of 0x8047CF7C)
 };
 
 // inferred: curve of the manager (0x10 bytes; created by fn_8048B048 and fn_8048B3B8): a curve and an
@@ -158,6 +153,45 @@ struct Curve_unk {
 };
 
 
+
+// inferred: the next five are members with their own constructor: each one moves the scheduling window of the
+// constants of the manager constructor (0x8047CF7C)
+// inferred: debug menu switches of the manager (Manager::m1A40); name invented
+struct EventDebugShow_unk {
+    EventDebugShow_unk();
+    int mCamera; // inferred: debug menu "DebugCamera"
+    int mInfo; // inferred: debug menu "DebugInfoDisplay"
+    int mInfoOld; // inferred: last value of mInfo
+};
+
+// inferred: three values of the manager (Manager::m1A4C); name invented
+struct EventPad_unk {
+    EventPad_unk();
+    int m00;
+    int m04;
+    int m08;
+};
+
+// inferred: state of the damage effect of an event and the frame when it started (Manager::m1A84); name invented
+struct EventWait_unk {
+    EventWait_unk();
+    float mTime;
+    int mState;
+};
+
+// inferred: delay and state of the black mask m1A7C (Manager::m1A8C); name invented
+struct EventMaskState_unk {
+    EventMaskState_unk();
+    int mDelay; // inferred: frames left (-1: the mask is removed)
+    int mOn; // inferred: a change of the mask is pending
+};
+
+// inferred: camera copied into one of the manager (Manager::m1A94); name invented
+struct EventCameraCopy_unk {
+    EventCameraCopy_unk();
+    Camera_unk* mCamera; // inferred: camera copied into camera mIndex (PostSequence::vf10)
+    int mIndex;
+};
 
 // inferred: event manager (Event/Manager.cpp, vtable __vt__Q25Event7Manager; instance lbl_8087F540).
 // Partial: only what Event/Sequence.cpp uses; member and method names are invented.
@@ -302,12 +336,8 @@ public:
     EventCamera_unk mCameras[4]; // 0xC8
     int m1A38; // inferred: current camera
     int m1A3C;
-    int m1A40; // inferred: debug menu "DebugCamera"
-    int m1A44; // inferred: debug menu "DebugInfoDisplay"
-    int m1A48;
-    int m1A4C;
-    int m1A50;
-    int m1A54;
+    EventDebugShow_unk m1A40;
+    EventPad_unk m1A4C;
     float m1A58; // inferred: debug menu "FastForwardSpeed"
     ResHandle m1A5C; // inferred: debug menu folder "Event"
     MapList_unk m1A60; // inferred: map of the event (first entry) when not empty
@@ -315,20 +345,15 @@ public:
     CharaList_unk m1A70; // inferred: characters created for the event (fn_8047FF70)
     atn::D2A_Task* m1A7C; // inferred: "ui_c_black_mask.d2a" (frozen by fn_8048169C)
     atn::D2A_Task* m1A80; // inferred: "ui_event_start_flash.d2a" (frozen by fn_804817D4)
-    float m1A84;
-    int m1A88;
-    int m1A8C;
-    int m1A90;
-    Camera_unk* m1A94; // inferred: camera copied into camera m1A98 (PostSequence::vf10)
-    int m1A98;
+    EventWait_unk m1A84;
+    EventMaskState_unk m1A8C;
+    EventCameraCopy_unk m1A94;
     atn::FadeCapture* m1A9C;
     int m1AA0; // inferred: state (0, 1, 2, 3)
     int m1AA4;
     atn::FadeColor* m1AA8;
     int m1AAC;
-    EventConfig_unk m1AB0; // inferred: settings of the event (0x120 bytes)
-    SceneSetting_unk m1BD0; // inferred: light settings of the event
-    int m1D60;
+    EventConfig_unk m1AB0; // inferred: settings of the event (0x2B0 bytes)
     int m1D64;   // inferred: BGM playing when the settings were saved (fn_80482ED8)
     float m1D68; // inferred: its volume
     int m1D6C;   // inferred: MapTask::m104 of the current map

@@ -48,9 +48,16 @@ static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 static inline float MaxAxis_unk(const atn::Vector3& v) {
     return MAX_UNK(v.x, MAX_UNK(v.y, v.z));
 }
+// inferred: scale of one axis and of the three (two levels: order of the stack slots of the columns; names invented)
+static inline float AxisScale_unk(const atn::Matrix3x4& m, int i) {
+    return Col_unk(m, i).Length_unk();
+}
+static inline atn::Vector3 AxisScales_unk(const atn::Matrix3x4& m) {
+    return atn::Vector3(AxisScale_unk(m, 0), AxisScale_unk(m, 1), AxisScale_unk(m, 2));
+}
 // inferred: largest scale of the axes of a matrix (name invented)
 static inline float MaxScale_unk(const atn::Matrix3x4& m) {
-    return MaxAxis_unk(atn::Vector3(Col_unk(m, 0).Length_unk(), Col_unk(m, 1).Length_unk(), Col_unk(m, 2).Length_unk()));
+    return MaxAxis_unk(AxisScales_unk(m));
 }
 
 namespace gmk {
@@ -326,28 +333,26 @@ void MapLift::vf70(int state) {
     fn_8042AE60(state);
 }
 
-// NONMATCHING: 88.73% - stack slots of the three column temporaries are in the opposite order
-// and the first block is scheduled differently (tried named/temporary scale and helpers).
-// logica revisada 2026-12-23
-void MapLift::fn_8042AB58(const atn::Vector3* pos, const atn::Vector3* prev) {
+// inferred: the pointers are not const (the original loads the vectors after the stores)
+void MapLift::fn_8042AB58(atn::Vector3* pos, atn::Vector3* prev) {
     for (unsigned int i = 0; i < mEntries.mSize; i++) {
         Entry_unk& e = mEntries.mData[i];
         if (e.mType == 0) {
-            atn::Model* model = (atn::Model*)e.mObject;
+            atn::Model* const& model = (atn::Model*)e.mObject;
             atn::Matrix3x4& mtx = *(atn::Matrix3x4*)model->mMtx.m;
             atn::Matrix3x4 m(mtx);
             SetTrans_unk(m, e.mPos + *pos);
             mtx = m;
             model->m54 = MaxScale_unk(m);
         } else if (e.mType == 1) {
-            atn::ModelInstance* obj = (atn::ModelInstance*)e.mObject;
-            atn::Matrix3x4 m(obj->mMtx);
+            atn::Matrix3x4 m(((atn::ModelInstance*)e.mObject)->mMtx);
             SetTrans_unk(m, e.mPos + *pos);
-            obj->fn_8009EE30(m);
+            ((atn::ModelInstance*)e.mObject)->fn_8009EE30(m);
         } else if (e.mType == 2) {
             ((GimmickCommon*)e.mObject)->m6C = e.mPos + *pos;
         } else if (e.mType == 3) {
-            ((MapPartsGimmickLoc*)e.mObject)->fn_8049994C(*pos - *prev, lbl_807C7030);
+            atn::Vector3 move = *pos - *prev;
+            ((MapPartsGimmickLoc*)e.mObject)->fn_8049994C(move, lbl_807C7030);
         }
     }
 }

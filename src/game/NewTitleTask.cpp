@@ -650,8 +650,83 @@ inline int Trig_unk(int button) {
     return fn_800A555C(lbl_8087EF70, 0, button);
 }
 
+// inferred: accessors of the camera and of its key and the two blends (the scheduling windows of the camera block of
+// vf10 only fall where the original has them with these levels); names invented
+static inline atn::Vector3 CameraPos_unk(const atn::Camera& camera) {
+    return camera.mPos;
+}
+static inline atn::Vector3 CameraTarget_unk(const atn::Camera& camera) {
+    return camera.mTarget;
+}
+static inline void SetCameraPos_unk(atn::Camera& camera, const atn::Vector3& pos) {
+    camera.mPos = pos;
+}
+static inline void SetCameraTarget_unk(atn::Camera& camera, const atn::Vector3& target) {
+    camera.mTarget = target;
+}
+static inline const atn::Vector3& KeyPos_unk(const TitleCameraKey_unk* key) {
+    return key->mPos;
+}
+static inline const atn::Vector3& KeyTarget_unk(const TitleCameraKey_unk* key) {
+    return key->mTgt;
+}
+static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline float LerpF_unk(float a, float b, float t) {
+    return (b - a) * t + a;
+}
+
+// inferred: starts an effect of the title with the usual arguments
+static inline void PlayEfpAt_unk(atn::EffectManager* manager, atn::EfpFile* efp, const atn::Vector3& pos,
+                                 const atn::Vector3& rot) {
+    manager->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+}
+static inline void PlayEfp_unk(atn::EffectManager* manager, atn::EfpFile* efp) {
+    PlayEfpAt_unk(manager, efp, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f));
+}
+static inline void SetButtonUv_unk(NewTitleTask* t) {
+    t->mPushOp->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(0));
+    t->mPushOp->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(0));
+    t->mPushLoop->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(0));
+    t->mPushLoop->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(0));
+}
+
+// inferred: more accessors of vf10 and the render settings of the title view; names invented
+static inline const atn::Camera& ViewCamera_unk(const NewTitleTask* task) {
+    return task->mCamera;
+}
+static inline void SetClearColor_unk(atn::RenderConfig* config, const TitleView_unk& view) {
+    config->m03C = view.mClearColor;
+}
+static inline void SetDof_unk(atn::RenderConfig* config, const TitleView_unk& view) {
+    config->mDof = view.mDof;
+}
+static inline void SetBloom_unk(atn::RenderConfig* config, const TitleView_unk& view) {
+    config->m054 = view.mBloom;
+}
+static inline void SetShadow_unk(atn::RenderConfig* config, const TitleView_unk& view) {
+    config->m104 = view.mShadow;
+}
+static inline void SetColorMatrix_unk(atn::RenderConfig* config, const TitleView_unk& view) {
+    config->m324 = view.mColorMatrix;
+}
+static inline void SetGamma_unk(atn::RenderConfig* config, const TitleView_unk& view) {
+    config->m3DC = view.mGamma;
+}
+static inline void ApplyView_unk(const TitleView_unk& view) {
+    SetClearColor_unk(lbl_8087EFA8, view);
+    SetDof_unk(lbl_8087EFA8, view);
+    SetBloom_unk(lbl_8087EFA8, view);
+    SetShadow_unk(lbl_8087EFA8, view);
+    SetColorMatrix_unk(lbl_8087EFA8, view);
+    SetGamma_unk(lbl_8087EFA8, view);
+}
+static inline GameSaveBanner* const& SaveBanner_unk() {
+    return GameSaveBanner::sInstance;
+}
+
 // inferred: update: the state machine of the title, the "Push A" layouts and the camera
-// NONMATCHING: 94.7% (logica revisada 2026-12-23) - register allocation of the state machine and of the camera lerp
 void NewTitleTask::vf10() {
     GameConfig_unk* cfg = lbl_8087F0A8;
     mLogo->FreezeTask();
@@ -685,7 +760,7 @@ void NewTitleTask::vf10() {
                 mFrame = cfg->mTitle.mPushAFadeStart;
                 mLogo->SetEnd_unk();
                 mLogoNm->mFrame = 29.0f;
-                mFade->mFrame = mFade->mDelay + (mFade->mWait + mFade->mDuration);
+                mFade->mFrame = mFade->mWait + (mFade->mDuration + mFade->mDelay);
             }
         }
         if (mBgmStarted == 0 && mFrame >= cfg->mTitle.mBgmStart && mBgm.mSound.mPtr != 0) {
@@ -717,21 +792,13 @@ void NewTitleTask::vf10() {
             mWhiteMap->FreezeTask();
             mMap->MeltTask();
             *atn::RenderManager::instance_->fn_800C16B4() = mView.mScene;
-            lbl_8087EFA8->m03C = mView.mClearColor;
-            lbl_8087EFA8->mDof = mView.mDof;
-            lbl_8087EFA8->m054 = mView.mBloom;
-            lbl_8087EFA8->m104 = mView.mShadow;
-            lbl_8087EFA8->m324 = mView.mColorMatrix;
-            lbl_8087EFA8->m3DC = mView.mGamma;
+            ApplyView_unk(mView);
             if (atn::RenderManager::instance_->mLayers[4] != 0) {
                 atn::RenderManager::instance_->mLayers[4]->m04 = mView.m4BC;
             }
             lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             fn_80232B7C(this, 1);
-            atn::Vector3 pos(0.0f, 0.0f, 0.0f);
-            atn::Vector3 rot(0.0f, 0.0f, 0.0f);
-            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            lbl_8087F3C0->fn_8023A8B4(&mEfp1, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            PlayEfp_unk(lbl_8087F3C0, &mEfp1);
         } else {
             mLogoCl->MeltTask();
             mLogoCl->mSpeed = 0.0f;
@@ -772,7 +839,8 @@ void NewTitleTask::vf10() {
         mLogoCl->mSpeed = 0.0f;
         mLogoCl->mFrame = 0.0f;
         if (Trig_unk(4) != 0) {
-            if (mNoSave == 0 && ((Unk_803CE3B8*)mHeader)->fn_803CE44C() != 0) {
+            const Unk_803CE3B8* header = (Unk_803CE3B8*)mHeader;
+            if (mNoSave == 0 && header->fn_803CE44C() != 0) {
                 fn_80533BDC(6);
                 if (lbl_8087F420 != 0) {
                     lbl_8087F420->fn_80364E7C(12);
@@ -1169,8 +1237,9 @@ void NewTitleTask::vf10() {
     }
     case 21:
         if (GameSaveBanner::sInstance == 0 || GameSaveBanner::sInstance->IsFlag_unk(2)) {
-            if (GameSaveBanner::sInstance != 0) {
-                GameSaveBanner::sInstance->fn_803B9638();
+            GameSaveBanner* banner;
+            if ((banner = SaveBanner_unk()) != 0) {
+                banner->fn_803B9638();
             }
             fn_80533BDC(22);
         }
@@ -1263,10 +1332,7 @@ void NewTitleTask::vf10() {
     }
     mPushOp->FreezeTask();
     mPushLoop->FreezeTask();
-    mPushOp->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(0));
-    mPushOp->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(0));
-    mPushLoop->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(0));
-    mPushLoop->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(0));
+    SetButtonUv_unk(this);
     if (push != 0) {
         if (mPushOp->IsEnd_unk()) {
             mPushLoop->MeltTask();
@@ -1284,21 +1350,18 @@ void NewTitleTask::vf10() {
         mCam.mCameraTarget = mCamera.mTarget;
     } else {
         TitleCameraKey_unk* key = mKey;
-        atn::Vector3 prev = mCamera.mPos;
-        atn::Vector3 pos = mCamera.mPos;
-        atn::Vector3 tgt = mCamera.mTarget;
+        atn::Vector3 prev = CameraPos_unk(mCamera);
+        atn::Vector3 pos = CameraPos_unk(mCamera);
+        atn::Vector3 tgt = CameraTarget_unk(mCamera);
         float fovy = mCamera.mFovy;
-        float rate = key->mRate;
-        atn::Vector3 newPos = (key->mPos - pos) * rate + pos;
-        atn::Vector3 newTgt = (key->mTgt - tgt) * rate + tgt;
-        fovy = (key->mAngle - fovy) * rate + fovy;
-        pos = newPos;
-        tgt = newTgt;
-        mCamera.mPos = pos;
-        mCamera.mTarget = tgt;
+        pos = LerpV_unk(pos, KeyPos_unk(key), key->mRate);
+        tgt = LerpV_unk(tgt, KeyTarget_unk(key), key->mRate);
+        fovy = LerpF_unk(fovy, key->mAngle, key->mRate);
+        SetCameraPos_unk(mCamera, pos);
+        SetCameraTarget_unk(mCamera, tgt);
         mCamera.mFovy = fovy;
         MotionBlurParam_unk blur = lbl_8087EFA8->m240;
-        if ((prev - pos).LengthSq_unk() < 0.01f && mState != 15 && mState != 25) {
+        if (PSVECSquareMag(&(prev - pos)) < 0.01f && mState != 15 && mState != 25) {
             blur.mEnabled = 0;
         } else {
             blur.mEnabled = 1;
@@ -1306,7 +1369,7 @@ void NewTitleTask::vf10() {
         lbl_8087EFA8->m240 = blur;
     }
     mCamera.fn_8004B378();
-    atn::RenderManager::instance_->SetCamera_unk(mCamera);
+    atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
 }
 
 // inferred: 0..1 to 0..255 (rounded)
@@ -1320,9 +1383,21 @@ static inline unsigned int ToU8_unk(float c) {
     return (unsigned int)(255.0f * c + 0.5f);
 }
 
+// inferred: colour packed as ARGB (0..255 each)
+static inline unsigned int PackColor_unk(const atn::Color& c) {
+    unsigned int r = ToU8_unk(c.r);
+    unsigned int g = ToU8_unk(c.g);
+    unsigned int b = ToU8_unk(c.b);
+    unsigned int a = ToU8_unk(c.a);
+    unsigned int w = a << 24 | r << 16;
+    w = g << 8 | w;
+    w = b | w;
+    return w;
+}
+
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
-// NONMATCHING: 96.00% (logica revisada 2026-12-23) - register allocation and the inlined colour conversion (the sizes of the voice menu are
-// locals of the whole function: the original loads them before the state test)
+// NONMATCHING: 99.7% (logica revisada 2026-12-23) - est 0: the string bases and the text colour take a register before the pointers (r27/r28/r29
+// rotated) and two int to float slots swapped
 // inferred: the blend of the area lists of the map is over (bool helper: the result goes through mfcr)
 inline bool IsAreaBlendDone_unk(const MapTask* map) {
     return map->m110 >= 1.0f;
@@ -1343,40 +1418,47 @@ void NewTitleTask::vf14() {
     DamageEffectParam_unk* target = mDamage;
     if (target != 0) {
         DamageEffectParam_unk damage = lbl_8087EFA8->m374;
-        damage.mEnabled = target->mEnabled;
-        damage.mColor = target->mColor;
         damage.mZoom = 0.15f * (target->mZoom - damage.mZoom) + damage.mZoom;
+        damage.mColor = target->mColor;
+        damage.mEnabled = target->mEnabled;
         lbl_8087EFA8->SetDamage_unk(damage);
     }
     if (mAreaIndex != 0 && IsAreaBlendDone_unk(mMap)) {
-        if ((int)mAreas.size() <= ++m2E0) {
+        m2E0++;
+        if ((int)mAreas.size() <= m2E0) {
             m2E0 = 0;
         }
-        mMap->fn_804A0F58(mAreas.begin()[m2E0].mArea, 0.0f, mAreas.begin()[m2E0].mTime);
+        mMap->fn_804A0F58(mAreas[m2E0].mArea, 0.0f, mAreas[m2E0].mTime);
     }
     int wide = lbl_8087EEE0->mWide;
     SetPaneValue_unk(&mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
     SetPaneValue_unk(&mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
     SetPaneValue_unk(&mLogoNm->mData.m10, "aspectSD", 0.0f);
-    float size = 18.0f;
-    float space = 3.0f;
-    float z = -20.0f;
+    float size;
+    float z;
+    float x;
+    float y;
+    float tw;
+    float space;
+    size = 18.0f;
+    space = 3.0f;
+    z = -20.0f;
     int state = mState;
     if (state == 25) {
         state = mPrevState;
     }
     if (state == 14) {
-        static wchar_t sVoiceSelect[] = L"Voice Select";
+        const wchar_t* title = L"Voice Select";
         float height = 3.0f * (size + space);
-        float w = fn_8006EF48(lbl_8087EEC8, size, sVoiceSelect, 1, 1, 0.0f);
+        float w = fn_8006EF48(lbl_8087EEC8, size, title, 1, 1, 0.0f);
         dh->fn_80061824(0.5f * lbl_8087EEE0->mWidth - 0.5f * w, 0.5f * (lbl_8087EEE0->mHeight - height), z, size, size,
-                        0.0f, 0.0f, 0.0f, sVoiceSelect, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
+                        0.0f, 0.0f, 0.0f, title, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             lbl_8087EEC8->fn_8006F2F0(text, lbl_80793940[i].mName, 0x100);
-            float tw = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
-            float x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
-            float y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
+            tw = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
+            x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
+            y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
             dh->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
             if (i == mCursorPos) {
                 dh->fn_8006144C(x, y + size, x + tw, y + size, 0x96FFFA96, z);
@@ -1402,11 +1484,7 @@ void NewTitleTask::vf14() {
     atn::D2A_Task* menu = mMenu;
     menu->GetDrawParams_unk(fn_800DC6B4(name), &rect, &color, &extra, work);
     mCursor->fn_801F4728("base_pos", &rect);
-    unsigned int r = ToU8_unk(color.r);
-    unsigned int g = ToU8_unk(color.g);
-    unsigned int b = ToU8_unk(color.b);
-    unsigned int a = ToU8_unk(color.a);
-    mCursor->SetColor_unk("col0001", (a << 24) | (r << 16) | (g << 8) | b);
+    mCursor->SetColor_unk("col0001", PackColor_unk(color));
     for (int i = 0; i < 3; i++) {
         sprintf(name, "select%02d", i);
         SetPaneValue_unk(&mMenu->mData.m10, name, i == select ? 1.0f : 0.0f);

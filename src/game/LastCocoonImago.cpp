@@ -678,7 +678,15 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-// NONMATCHING: 96.28% - float registers (dt, speed, move) and stack slots
+// inferred: helpers of the walk (names invented)
+static inline float FrameTime_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
+    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
+                        v.z * MIN(1.0f, 0.19999999f * dt));
+}
+
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
 // logica revisada 2026-12-23
@@ -690,12 +698,18 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     atn::Vector3 rot = mRot;
     m14C8 = 0;
     float d = atn::WrapAngle_unk(target.y - rot.y);
-    float dt = lbl_8087EFA8->m3A4;
-    float step = d * (m56C * (1.0f + 0.75f * atn::Abs_unk(d / 3.1415927f)));
+    float dt = FrameTime_unk();
+    float k = atn::Abs_unk(d / 3.1415927f);
+    k *= 0.75f;
+    float rate = m56C;
+    rate *= 1.0f + k;
+    float step = d * rate;
+    float yaw = rot.y;
+    yaw += step;
     if (step < 0.034906585f) {
         m14C8 = 1;
     }
-    rot.y += step;
+    rot.y = yaw;
     atn::Vector3 vel(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(rot.y);
@@ -714,10 +728,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     vel.x += m6B8.x * MIN(1.0f, dt);
     vel.z += m6B8.z * MIN(1.0f, dt);
     vel.y += m6B8.y;
-    atn::Vector3 friction(m6B8.x * MIN(1.0f, 0.19999999f * dt), m6B8.y * MIN(1.0f, 0.19999999f * dt),
-                          m6B8.z * MIN(1.0f, 0.19999999f * dt));
-    m6B8.x -= friction.x;
-    m6B8.z -= friction.z;
+    m6B8 -= Friction_unk(m6B8, dt);
     m6B8.y = 0.0f;
     if (m6B8.Length_unk() < 0.1f) {
         m6B8.x = 0.0f;
@@ -732,7 +743,9 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     Sphere_unk sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
-    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    unsigned int mask = 0x80000000;
+    mask |= fn_80179D44();
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -743,7 +756,8 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
         lean = atn::WrapAngle_unk(moved.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
-    m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f) * 0.9f;
+    m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
+    m584 *= 0.9f;
     mPos = pos;
     mRot = rot;
     mRot.x = atn::WrapAngle_unk(mRot.x);
@@ -1426,18 +1440,26 @@ extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk
 inline bool ImagoLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
+#include "game/AimResult_unk.h"
+// inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
+static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
+    d = v;
+}
 // inferred: the sphere can be seen from `eye` (as CanSee_unk of gmk/WindyItem.cpp, other mask; name invented)
-inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk& sphere) {
+static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk& sphere) {
     atn::Vector3 line[2];
-    line[0] = eye;
+    VecPut_unk(line[0], eye);
     line[1] = sphere.mCenter;
-    atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
     float radius = sphere.mRadius;
-    if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        line[1] = line[1] - line[0];
+    float len = AimDistance_unk(line[1], line[0]);
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
+        line[1] -= line[0];
         PSVECNormalize(&line[1], &line[1]);
-        line[1] = line[1] * (len - radius) + line[0];
+        line[1] *= len - radius;
+        line[1] += line[0];
     }
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000000, 0, 0) == 0;
 }
@@ -1445,25 +1467,22 @@ inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk&
 // inferred: arrow of the weak point `index` (sphere of m624): when the field camera looks around and the sphere is
 // in front of it and visible, the UI shows the target (and the hint of the attack once); otherwise, when it is
 // near (800) and visible, the UI shows it too
-// NONMATCHING: 73.62% - the original stores -1/0 at the start in seven dead stack words (an 0xA8-byte object at
-// 0xF0 with -1 at +4 and +0x24 and 0 at +0x44..+0xA4, and -1 at 0x1E0: locals of an inline not identified) and
-// keeps the copies of the segment and of the sphere in other slots; 3 variants
 // logica revisada 2026-12-23
 void LastCocoonImago::fn_8045EDEC(int index) {
     GameTask* field = (GameTask*)lbl_8087F430;
     CharaTask::Sphere_unk ball = m624.mData[index].m04;
+    AimResult_unk result;
     if (field->mCamera.m7FC == 3 || field->mCamera.m7FC == 1 || field->mCamera.m7FC == 4) {
         atn::Vector3 line[2];
         line[0] = field->mCamera.mCamera.mPos;
         line[1] = field->mCamera.mCamera.mTarget;
         line[1] -= line[0];
         PSVECNormalize(&line[1], &line[1]);
-        line[1] = line[1] * 800.0f + line[0];
-        CharaTask::Sphere_unk item;
-        item.mCenter = ball.mCenter;
-        item.mRadius = ball.mRadius * 1.4f;
-        atn::Vector3 toItem = item.mCenter - field->mCamera.mCamera.mPos;
-        float dist = PSVECMag(&toItem);
+        line[1] *= 800.0f;
+        line[1] += line[0];
+        CharaTask::Sphere_unk item = ball;
+        item.mRadius *= 1.4f;
+        float dist = AimDistance_unk(item.mCenter, field->mCamera.mCamera.mPos);
         atn::Vector3 lo(-ball.mRadius, -ball.mRadius, 0.0f);
         atn::Vector3 hi(ball.mRadius, ball.mRadius, 0.0f);
         atn::Matrix3x4 view = field->mCamera.mCamera.mInvView;
@@ -1476,12 +1495,13 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
         atn::Vector3 p2 = ball.mCenter + hi;
         p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
-        atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
         atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
+        atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
         int shown = 0;
         if (fn_80051B70(line, &item) != 0 && ImagoCanSee_unk(line[0], item)) {
             shown = 1;
-            lbl_8087F490->fn_803E3050(ball.mCenter, atn::Vector3(center.x, center.y, p1.z), size, dist);
+            atn::Vector3 at(center.x, center.y, p1.z);
+            lbl_8087F490->fn_803E3050(ball.mCenter, at, size, dist);
             int held;
             if (lbl_8087F0A8->m0B0 != 0) {
                 held = lbl_8087F0A8->mInput.fn_801240B4(0x24);
@@ -1494,7 +1514,8 @@ void LastCocoonImago::fn_8045EDEC(int index) {
             }
         }
         if (shown == 0 && dist < 800.0f && ImagoCanSee_unk(line[0], item)) {
-            lbl_8087F490->fn_803E3050(ball.mCenter, atn::Vector3(center.x, center.y, p1.z), size, dist);
+            atn::Vector3 at(center.x, center.y, p1.z);
+            lbl_8087F490->fn_803E3050(ball.mCenter, at, size, dist);
         }
     }
 }

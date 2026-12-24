@@ -581,8 +581,15 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
-// NONMATCHING: 96.25% - float registers and stack slots (as LastCocoonImago::fn_8045ABB4, the same walk
-// without the m197C test)
+// inferred: helpers of the walk (names invented)
+static inline float FrameTime_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
+    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
+                        v.z * MIN(1.0f, 0.19999999f * dt));
+}
+
 // inferred: turns towards `target` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
 void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float speed) {
@@ -590,13 +597,18 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     atn::Vector3 rot = mRot;
     m14E8 = 0;
     float d = atn::WrapAngle_unk(target.y - rot.y);
-    float dt = lbl_8087EFA8->m3A4;
-    float k = 0.75f * atn::Abs_unk(d / 3.1415927f);
-    float step = d * (m56C * (1.0f + k));
+    float dt = FrameTime_unk();
+    float k = atn::Abs_unk(d / 3.1415927f);
+    k *= 0.75f;
+    float rate = m56C;
+    rate *= 1.0f + k;
+    float step = d * rate;
+    float yaw = rot.y;
+    yaw += step;
     if (step < 0.034906585f) {
         m14E8 = 1;
     }
-    rot.y += step;
+    rot.y = yaw;
     atn::Vector3 vel(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(rot.y);
@@ -615,10 +627,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     vel.x += m6B8.x * MIN(1.0f, dt);
     vel.z += m6B8.z * MIN(1.0f, dt);
     vel.y += m6B8.y;
-    atn::Vector3 friction(m6B8.x * MIN(1.0f, 0.19999999f * dt), m6B8.y * MIN(1.0f, 0.19999999f * dt),
-                          m6B8.z * MIN(1.0f, 0.19999999f * dt));
-    m6B8.x -= friction.x;
-    m6B8.z -= friction.z;
+    m6B8 -= Friction_unk(m6B8, dt);
     m6B8.y = 0.0f;
     if (m6B8.Length_unk() < 0.1f) {
         m6B8.x = 0.0f;
@@ -633,7 +642,9 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     Sphere_unk sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
-    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    unsigned int mask = 0x80000000;
+    mask |= fn_80179D44();
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -644,7 +655,8 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
         lean = atn::WrapAngle_unk(moved.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
-    m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f) * 0.9f;
+    m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
+    m584 *= 0.9f;
     mPos = pos;
     mRot = rot;
     mRot.x = atn::WrapAngle_unk(mRot.x);
@@ -1091,8 +1103,21 @@ void Em206CocoonMp::fn_802BEAEC() {
     }
 }
 
-// NONMATCHING: 97.34% - the original keeps the speed test `1.0f > 1.0f` (not folded here) and builds
-// 0x80000000 in a saved register before fn_80179D44; stack slots of the temporaries
+// inferred: helpers of the roll (names invented)
+static inline float Sin_unk(float a) {
+    return sin(a);
+}
+static inline float Cos_unk(float a) {
+    return cos(a);
+}
+static inline atn::Vector3 FrontOf_unk(const atn::Vector3& rot) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    atn::Matrix3x4 m;
+    m.SetRotationY_unk(rot.y);
+    PSMTXMultVec(m.m, &v, &v);
+    return v;
+}
+
 // inferred: state 13 (rolls straight ahead): speeds up the roll (m570), falls with gravity, sweeps the
 // collision and hits in front; after 60 frames goes to state 14 when the target is no longer ahead (or
 // after 180 frames)
@@ -1100,33 +1125,36 @@ void Em206CocoonMp::fn_802BEE44() {
     atn::Vector3 dir = m14F8.ToRotation_unk();
     atn::Vector3 pos = mPos;
     atn::Vector3 rot = mRot;
-    float t = lbl_8087EFA8->m3A4 * mMotion.m350;
-    float t2 = 2.0f * t;
+    float dt = lbl_8087EFA8->m3A4;
+    float rate = mMotion.m350;
+    float t = dt * rate;
+    float speed = 1.0f;
+    float t2 = 2.0f;
+    t2 *= t;
     m570 *= 0.85f;
     if (m570 < 0.001f) {
         m570 = 0.0f;
     }
-    float speed = 1.0f;
     if (speed > 1.0f) {
         speed = 1.0f;
     }
-    float accel;
     if (speed > 0.4f) {
-        accel = (speed - 0.4f) / 0.6f * t2;
-        if (accel < 0.0f) {
-            accel = 0.0f;
+        speed = (speed - 0.4f) / 0.6f;
+        speed *= t2;
+        if (speed < 0.0f) {
+            speed = 0.0f;
         }
     } else {
-        accel = 0.0f;
+        speed = 0.0f;
     }
-    m570 += 0.26f * accel - 0.125f * m570;
+    m570 += 0.26f * speed - 0.125f * m570;
     m574.LengthSq_unk();
     m574.x -= m574.x * MIN(1.0f, 0.7f * t);
     m574.z -= m574.z * MIN(1.0f, 0.7f * t);
     atn::Vector3 vel;
-    vel.x = m570 * (float)sin(rot.y);
+    vel.x = m570 * Sin_unk(rot.y);
     vel.y = 0.0f;
-    vel.z = m570 * (float)cos(rot.y);
+    vel.z = m570 * Cos_unk(rot.y);
     vel.x *= MIN(1.0f, t);
     vel.y *= MIN(1.0f, t);
     vel.z *= MIN(1.0f, t);
@@ -1141,8 +1169,11 @@ void Em206CocoonMp::fn_802BEE44() {
     }
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(pos);
-    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
-    pos = result.m10;
+    unsigned int mask = 0x80000000;
+    mask |= fn_80179D44();
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
+    const atn::Vector3& at = result.m10;
+    pos = at;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
     m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
@@ -1150,11 +1181,7 @@ void Em206CocoonMp::fn_802BEE44() {
     mRot = rot;
     m574 = vel;
     atn::Vector3 saved = mPos;
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(mRot.y);
-    PSMTXMultVec(m.m, &front, &front);
-    mPos -= front * 5.0f;
+    mPos -= FrontOf_unk(mRot) * 5.0f;
     int id = m590;
     lbl_8087F048->fn_800F8C6C(0, 0, this, fn_80219E6C(0x5C0), id, 0.0f, 60, -1);
     mPos = saved;
@@ -1168,11 +1195,7 @@ void Em206CocoonMp::fn_802BEE44() {
         } else {
             to.Normalize_unk();
         }
-        atn::Vector3 ahead(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 r;
-        r.SetRotationY_unk(mRot.y);
-        PSMTXMultVec(r.m, &ahead, &ahead);
-        if (PSVECDotProduct(&to, &ahead) < 0.70710677f || m1504 > 180) {
+        if (PSVECDotProduct(&to, &FrontOf_unk(mRot)) < 0.70710677f || m1504 > 180) {
             SetState_unk(14);
             m1504 = 0;
             mMotion.m34C = 1;
@@ -1183,14 +1206,31 @@ void Em206CocoonMp::fn_802BEE44() {
     }
 }
 
-// NONMATCHING: 95.4% - stack slots and one saved GPR more in the original (the clamps are written as ifs on
-// the variables, as the original compares them in place)
+// inferred: helpers of the turn (names invented)
+static inline float MotionRate_unk(const Em206CocoonMp* self) {
+    return self->mMotion.m350;
+}
+static inline gs::WarpPoint* FindRoutePlace_unk(int id) {
+    GameScene* table = lbl_8087F430->m10D8;
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
+        gs::WarpPoint* places = table->m78.mData;
+        if (places[i].mId == id) {
+            return &places[i];
+        }
+    }
+    return 0;
+}
+static inline void CopyTo_unk(atn::Vector3* const& dst, const atn::Vector3& src) {
+    *dst = src;
+}
+
 // inferred: state 14 (turns towards the target while rolling, slower when the turn is wide); after 30
 // frames, when the target is ahead (or after 90 frames), jumps to the route point 500 (state 16) after
 // 1200 frames of ice mode, otherwise rolls again (state 13)
 void Em206CocoonMp::fn_802BF5C0() {
     CharaTask* target = mC58.mC4;
-    atn::Vector3 to(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+    atn::Vector3 to = target->mPos - mPos;
+    to.y = 0.0f;
     if (to.LengthSq_unk() < 0.0001f) {
         to.x = 0.0f;
         to.y = 0.0f;
@@ -1204,10 +1244,16 @@ void Em206CocoonMp::fn_802BF5C0() {
     float speed = 1.0f;
     float turn = 0.01f;
     float d = atn::WrapAngle_unk(goal.y - rot.y);
-    float t = lbl_8087EFA8->m3A4 * mMotion.m350;
-    float k = 0.75f * atn::Abs_unk(d / 3.1415927f);
-    float step = d * (0.1f * (1.0f + k));
-    rot.y += step;
+    float t = lbl_8087EFA8->m3A4 * MotionRate_unk(this);
+    turn *= t;
+    float k = atn::Abs_unk(d / 3.1415927f);
+    k *= 0.75f;
+    float rate = 0.1f;
+    rate *= 1.0f + k;
+    float step = d * rate;
+    float yaw = rot.y;
+    yaw += step;
+    rot.y = yaw;
     m570 *= 0.0085f;
     if (m570 < 0.001f) {
         m570 = 0.0f;
@@ -1215,7 +1261,6 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (speed > 1.0f) {
         speed = 1.0f;
     }
-    turn *= t;
     speed *= turn;
     float wide = 0.25f;
     if (m570 < 0.5f) {
@@ -1225,7 +1270,8 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (over < 0.0f) {
         over = 0.0f;
     }
-    speed *= 1.0f - 1.5f * (over / (1.0f - wide));
+    over /= 1.0f - wide;
+    speed *= 1.0f - 1.5f * over;
     if (speed < 0.0f) {
         speed = 0.0f;
     }
@@ -1234,9 +1280,9 @@ void Em206CocoonMp::fn_802BF5C0() {
     m574.x -= m574.x * MIN(1.0f, 0.04f * t);
     m574.z -= m574.z * MIN(1.0f, 0.04f * t);
     atn::Vector3 vel;
-    vel.x = m570 * (float)sin(rot.y);
+    vel.x = m570 * Sin_unk(rot.y);
     vel.y = 0.0f;
-    vel.z = m570 * (float)cos(rot.y);
+    vel.z = m570 * Cos_unk(rot.y);
     vel.x *= MIN(1.0f, t);
     vel.y *= MIN(1.0f, t);
     vel.z *= MIN(1.0f, t);
@@ -1249,9 +1295,14 @@ void Em206CocoonMp::fn_802BF5C0() {
     if (vel.y < -6.0f) {
         vel.y = -6.0f;
     }
+    // inferred: copy that nobody reads (as the one of fn_802BC4EC, which does): the original writes it at 0xD8 of the
+    // stack before fn_80176548 (0x802BFB3C, 0x802BFB44, 0x802BFB50)
+    atn::Vector3 oldPos = pos;
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(pos);
-    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    unsigned int mask = 0x80000000;
+    mask |= fn_80179D44();
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -1260,11 +1311,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     mRot = rot;
     m574 = vel;
     if (++m1504 > 30) {
-        atn::Vector3 ahead(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 m;
-        m.SetRotationY_unk(mRot.y);
-        PSMTXMultVec(m.m, &ahead, &ahead);
-        if (PSVECDotProduct(&to, &ahead) > 0.9659258f || m1504 > 90) {
+        if (PSVECDotProduct(&to, &FrontOf_unk(mRot)) > 0.9659258f || m1504 > 90) {
             if (m14F4 > 1200) {
                 SetState_unk(16);
                 mMotion.m34C = 1;
@@ -1272,7 +1319,7 @@ void Em206CocoonMp::fn_802BF5C0() {
                 mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
                 mMotion.mTracks[0].m0C = 1.0f;
                 m1508 = mPos;
-                m1514 = lbl_8087F430->m10D8->FindPlace_unk(500)->mPos;
+                CopyTo_unk(&m1514, FindRoutePlace_unk(500)->mPos);
                 return;
             }
             StartRoll_unk();

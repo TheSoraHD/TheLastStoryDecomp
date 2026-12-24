@@ -117,7 +117,7 @@ protected:
     virtual iter_type do_put(iter_type out, ios_base& str, char_type fill, unsigned long long v) const;
     virtual iter_type do_put(iter_type out, ios_base& str, char_type fill, double v) const;
     virtual iter_type do_put(iter_type out, ios_base& str, char_type fill, long double v) const;
-    virtual iter_type do_put(iter_type out, ios_base& str, char_type fill, const void* v) const;
+    virtual iter_type do_put(iter_type out, ios_base& str, char_type fill, const void*) const;
 };
 
 template <class C, class O>
@@ -310,6 +310,19 @@ inline void __install_unk(const locale& loc) {
     Facet* f = new Facet;
     imp->replace(f, Facet::id.get());
 }
+// inferred: use_facet with the table of the locale read before the facet is built, as in the numpunct one (0x8023BC48)
+template <class Facet>
+const Facet& __use_facet_unk(const locale& loc) {
+    const tr1::__shared_ptr_base_unk<__locale_imp>& sp = loc.mImp;
+    size_t i = Facet::id.get();
+    const locale::facet* f;
+    if (i >= sp.mPtr->facets_.size() || (f = sp.mPtr->facets_[i]) == 0) {
+        __install_unk<Facet>(loc);
+        f = sp.mPtr->facets_[i];
+    }
+    return *(const Facet*)f;
+}
+
 template <class C>
 inline const numpunct<C>& __use_numpunct_unk(const locale& loc) {
     const tr1::__shared_ptr_base_unk<__locale_imp>& sp = loc.mImp;
@@ -741,23 +754,23 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
 
 // inferred: integer output (weak copy 0x8023BA10): octal and hexadecimal go through the unsigned long put;
 // a failed put sets badbit and failbit
-// NONMATCHING: 27% - the original inlines the sentry constructor and destructor (and the flush of the tied stream
-// down to an out of line sentry), here they are called (std/ostream.h, defined in atn/WordWrap_unk)
+// inferred: the fill goes through int (lbz r4; extsb r6,r4 at 0x8023BC74); the sentry is inlined with the bodies of
+// std/ostream_sentry_unk.h
 template <class C, class T>
 basic_ostream<C, T>& basic_ostream<C, T>::operator<<(int n) {
     sentry s(*this);
     if (s.mOk) {
         typedef num_put<C, ostreambuf_iterator<C, T> > facet_type;
-        const facet_type& np = use_facet<facet_type>(this->getloc());
+        const facet_type& np = __use_facet_unk<facet_type>(this->getloc());
         bool failed;
         unsigned short base = this->flags() & __basefield_unk;
         if (base == __oct_unk || base == __hex_unk) {
-            failed = np.put(ostreambuf_iterator<C, T>(*this), *this, this->mFill, (unsigned long)n).failed();
+            failed = np.put(ostreambuf_iterator<C, T>(*this), *this, (int)this->mFill, (unsigned long)n).failed();
         } else {
-            failed = np.put(ostreambuf_iterator<C, T>(*this), *this, this->mFill, (long)n).failed();
+            failed = np.put(ostreambuf_iterator<C, T>(*this), *this, (int)this->mFill, (long)n).failed();
         }
         if (failed) {
-            this->clear((ios_base::iostate)(this->mState | ios_base::badbit | ios_base::failbit));
+            this->setstate((ios_base::iostate)(ios_base::badbit | ios_base::failbit));
         }
     }
     return *this;

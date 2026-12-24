@@ -26,7 +26,7 @@ public:
     T* GetTarget_unk() { return m48; } // inferred: weak copy 0x8000DE3C for CharaTask
     void SetFlag0_unk(int on) { m4C_0 = on ? 1 : 0; } // inferred: inlined in Event::Actor::fn_8001256C
     // inferred: inlined in Event::Actor::fn_8001122C (names invented)
-    void SetMtx_unk(const atn::Matrix3x4& mtx) { m58 = atn::Matrix3x4(mtx); }
+    void SetMtx_unk(atn::Matrix3x4 mtx) { m58 = mtx; }
     void SetNode_unk(MtxPtr node, int keepPos, int keepRot) {
         m54 = (atn::Matrix3x4*)node;
         mB8 = keepPos;

@@ -3,6 +3,7 @@
 
 // inferred: one message of the multiplayer message table (0x1C bytes)
 struct MpMessage_unk {
+    ~MpMessage_unk() {} // inferred: weak copy 0x804D1478
     unsigned int mVoice;  // inferred: sound id played when it is selected (0 = none)
     unsigned int m04;     // inferred: bits 8+: categories of the lobby list where the message appears
     unsigned int m08;     // inferred: top byte: character of the message (19 = generic, 20+ = cannot be chosen)
@@ -14,6 +15,12 @@ struct MpMessage_unk {
 };
 // inferred: categories of the message table (0xC bytes each)
 struct MpMessageCategory_unk {
+    MpMessageCategory_unk() : mCount(0), m04(0), mData(0) {}
+    ~MpMessageCategory_unk() {
+        if (mData != 0) {
+            delete[] mData;
+        }
+    }
     unsigned int mCount;
     int m04;
     MpMessage_unk* mData;
@@ -22,6 +29,13 @@ struct MpMessageCategory_unk {
 // inline: MP/D2AMpMenuSetMessage expands it (and its recursive call) in place and
 // MP/D2AMpMenuMessageList emits the out-of-line copy after its first user
 struct MpMessageTable_unk {
+    MpMessageTable_unk() : mFC(0) {}
+    ~MpMessageTable_unk() {
+        if (mFC != 0) {
+            delete[] mFC;
+        }
+        mFC = 0;
+    }
     // inferred: message `index` of `category` (21 = every category in a row)
     MpMessage_unk* fn_804C54FC(int category, int index) {
         if (category < 0 || 21 < category) {
@@ -60,6 +74,7 @@ struct MpMessageTable_unk {
         return count;
     }
     MpMessageCategory_unk mCategories[21];
+    unsigned char* mFC; // inferred: text buffer
 };
 
 #endif

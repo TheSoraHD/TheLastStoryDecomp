@@ -2320,3 +2320,7 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas6) La clase de estructura (est 41-130) cierra al ritmo de las demas: leer el asm entero con `audit/rd.py` y reescribir el trozo; despues `mwregs/solve.py` y `lv.py`. Formas: `docs/formas-causas6.md`.
 - (causas6) Unidad con `add_relocations` a un `@N` (atn/Model): al re-emparejar hay que cambiar a la vez el nombre en `config/SLSP01/config.yml`.
 - (causas6) Orden de enlace de una copia debil de `operator[]`: instanciacion explicita (`template T& SimpleArray<T>::operator[](unsigned int) const;`), no una especializacion ni una inline sin usar.
+- (causas7) Un parametro `const T*`/`const T&` o un metodo `const` deja a MWCC subir sus cargas por encima de stores a otros objetos y del prologo; sin `const` (o por valor) no. `tools/decomp/constadd.py` lo prueba solo.
+- (causas7) MWCC no pliega locales float ni parametros de inline reasignados: `fsubs f,f0,f0` o `li rN,7; cmpw` del original salen de `t = 1.0f - t` o `n--` dentro de una inline.
+- (causas7) Bloque largo con las mismas instrucciones en otro orden = ventana de planificacion corrida: faltan nodos invisibles delante (accesores por valor, setters, un nivel de struct), no otra formula.
+- (causas7) Las estructuras grandes se cierran en una hora con `harfn.py` (cientos de formas por compilacion) y una tabla de trozos; no hace falta dejarlas para el final.

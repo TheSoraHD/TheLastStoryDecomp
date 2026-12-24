@@ -938,7 +938,7 @@
    "chr::ControlMagic",
    "chr::ControlChant"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlOneMotion.cpp",
@@ -1654,7 +1654,7 @@
   "classes": [
    "Em206EggMonster"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em208Queen.cpp",
@@ -1829,7 +1829,7 @@
   "classes": [
    "EnemyJill"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyLizerdBlade.cpp",
@@ -2363,7 +2363,7 @@
   "classes": [
    "gmk::MapLift"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/RainDrops.cpp",
@@ -2746,7 +2746,7 @@
  {
   "name": "game/main.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapPartsLocatorSet.cpp",
@@ -2831,7 +2831,7 @@
   "classes": [
    "MP::CryptMP"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenu.cpp",
@@ -2950,7 +2950,7 @@
   "classes": [
    "NewCampPartsBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsGmk.cpp",
@@ -3072,7 +3072,7 @@
   "classes": [
    "PopupTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionActorBehavior.cpp",
@@ -3103,7 +3103,7 @@
    "Event::ActionCameraEffect",
    "Event::ActionCameraMode"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionEffectPlay.cpp",
@@ -3154,7 +3154,7 @@
   "classes": [
    "ReplayBuffer"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SelectMember.cpp",
@@ -3377,7 +3377,7 @@
   "classes": [
    "Light_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxBloom.cpp",
@@ -3751,7 +3751,7 @@
   "classes": [
    "atn::ColliBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/EventCommandDef_unk.cpp",
@@ -3827,7 +3827,7 @@
   "classes": [
    "FinishCamera_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/DamageCalc_unk.cpp",

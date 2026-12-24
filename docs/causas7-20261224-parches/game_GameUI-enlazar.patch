@@ -1,0 +1,206 @@
+diff --git a/include/MP/Manager2.h b/include/MP/Manager2.h
+index a1986be..667439b 100644
+--- a/include/MP/Manager2.h
++++ b/include/MP/Manager2.h
+@@ -610,7 +610,7 @@ struct Manager2 : public atn::Task {
+     // inferred: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
+     bool IsWaiting_unk() const {
+         bool r = false;
+-        if (mStateVar.mValue == 30 && m50C < 5) {
++        if (mStateVar.mValue == 30 && GetM50C_unk() < 5) {
+             r = true;
+         }
+         return r;
+diff --git a/include/game/GameUI.h b/include/game/GameUI.h
+index 710e4fa..399557a 100644
+--- a/include/game/GameUI.h
++++ b/include/game/GameUI.h
+@@ -434,27 +434,7 @@ public:
+         atn::D3AnimeInstance* m18;
+         atn::D3AnimeInstance* m1C;
+     } mB38[8];
+-    // inferred: count and markers (names invented)
+-    struct MarkerList_unk {
+-        MarkerList_unk() : mCount(0) {}
+-        // inferred: same members as FixedArray_unk (game/CharaStatus.h)
+-        bool full() const { return mCount >= 8; }
+-        GameUIMarker_unk& operator[](unsigned int i) { return m[i]; } // inferred: weak copy 0x803D73A4
+-        void insert(GameUIMarker_unk* it, const GameUIMarker_unk& x) {
+-            unsigned int pos = it - m;
+-            for (unsigned int i = mCount; i > pos; i--) {
+-                m[i] = m[i - 1];
+-            }
+-            m[pos] = x;
+-            mCount++;
+-        }
+-        void PushBack_unk(const GameUIMarker_unk& x) {
+-            new (&m[mCount]) GameUIMarker_unk(x);
+-            mCount++;
+-        }
+-        unsigned int mCount;
+-        GameUIMarker_unk m[8];
+-    } mC38;                                    // 0xC38
++    atn::FixedArray_unk<GameUIMarker_unk, 8> mC38; // 0xC38: inferred: markers (size and operator[] called out of line)
+     int mD3C;                                  // 0xD3C
+     GameUIMarker_unk mD40;                     // 0xD40
+     atn::Vector3 mD60; // inferred: screen position of the action menu (fn_803D2A6C)
+diff --git a/src/game/GameUI.cpp b/src/game/GameUI.cpp
+index 5363f05..e313649 100644
+--- a/src/game/GameUI.cpp
++++ b/src/game/GameUI.cpp
+@@ -345,7 +345,7 @@ void GameUICounter_unk::fn_803CF734() {
+ }
+ 
+ void GameUI::fn_803CF740() {
+-    mC38.mCount = 0;
++    mC38.mSize = 0;
+ }
+ 
+ void GameUI::fn_803CF74C() {
+@@ -358,6 +358,10 @@ void GameUI::fn_803CF74C() {
+     mD3C = 0;
+ }
+ 
++void GameUI_ClearVoices_unk(GameUI* ui) {
++    ui->m30C.clear();
++}
++
+ GameUI::~GameUI() {
+     lbl_8087F490 = 0;
+ }
+@@ -372,23 +376,23 @@ int GameUI::vf0C() {
+ 
+ void GameUI::vf10() {
+     fn_803E668C();
+-    if (m840 != 0 && !m840->IsFlag_unk(4) && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 &&
++    if (m840 != 0 && !m840->IsFrozen_unk() && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 &&
+         lbl_8087F430->m10D8->IsFlag_unk(2) && ((GameScene*)lbl_8087F430->m10D8)->fn_803CC900() > 0) {
+         if (mSeState == 0) {
+-            if (m840->mFrame >= 4.0f) {
++            if (m840->GetFrame_unk() >= 4.0f) {
+                 fn_800C31F4(lbl_80750618[4], 0, -1, 0.6f);
+                 mSeState++;
+             }
+         } else if (mSeState % 2 == 1) {
+-            if (m840->mFrame < 4.0f) {
++            if (m840->GetFrame_unk() < 4.0f) {
+                 mSeState = (mSeState + 1) % 14;
+             }
+         } else if (mSeState % 2 == 0) {
+-            if (m840->mFrame >= 4.0f) {
++            if (m840->GetFrame_unk() >= 4.0f) {
+                 mSeState = (mSeState + 1) % 14;
+             }
+         }
+-    } else if (m83C == 0 || m83C->IsFlag_unk(4)) {
++    } else if (m83C == 0 || m83C->IsFrozen_unk()) {
+         mSeState = 0;
+     }
+     for (GameUIEntry_unk* e = m3F0.begin(); e != m3F0.end();) {
+@@ -1449,7 +1453,8 @@ struct GameUITarget_unk {
+     CharaTask* mChara;
+ };
+ // inferred: returns the target by value (weak copy 0x803D71DC; name invented)
+-inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, CharaTask* chara) {
++template <class A, class B>
++inline GameUITarget_unk MakeTarget_unk(A pos, B chara) {
+     return GameUITarget_unk(pos, chara);
+ }
+ 
+@@ -2179,7 +2184,7 @@ void GameUI::fn_803D2A6C() {
+                 for (int i = 0; i < 8; i++) {
+                     atn::D3AnimeInstance* open = 0;
+                     atn::D3AnimeInstance* loop = 0;
+-                    if (i < (int)((atn::FixedArrayBase_unk*)&mC38)->size()) {
++                    if (i < (int)mC38.size()) {
+                         GameUIMarker_unk* mk = &mC38[i];
+                         float frame = 0.0f;
+                         atn::Vector3 dir = *fn_80121F00()->fn_80122550()->GetCamera_unk()->GetPosition_unk() - mk->mPos;
+@@ -2245,8 +2250,8 @@ void GameUI::fn_803D2A6C() {
+                                 if (mk->m00 != 5 && open->GetTask()->GetFrame_unk() > frame) {
+                                     open->GetTask()->Rewind_unk();
+                                 }
+-                                unsigned int active = ((atn::FixedArrayBase_unk*)&mC38)->size();
+-                                for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
++                                unsigned int active = mC38.size();
++                                for (unsigned int j = 0; j < mC38.size(); j++) {
+                                     if (mC38[j].m18 != 0) {
+                                         active--;
+                                     }
+@@ -2315,8 +2320,8 @@ void GameUI::fn_803D2A6C() {
+                     }
+                 }
+             }
+-            mD6C = ((atn::FixedArrayBase_unk*)&mC38)->size();
+-            for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
++            mD6C = mC38.size();
++            for (unsigned int j = 0; j < mC38.size(); j++) {
+                 if (mC38[j].m18 != 0) {
+                     mD6C--;
+                 }
+@@ -2706,7 +2711,7 @@ void GameUI::fn_803D2A6C() {
+ }
+ 
+ // inferred: the copy of push_back (and its "vector length error") follows the weak copies of fn_803D2A6C
+-template void std::vector<std::basic_string<wchar_t> >::push_back(const std::basic_string<wchar_t>& x);
++//PB
+ 
+ // inferred: centre and radius of a character for the hate lines (the battle collision when bit C31 of
+ // BattleCharaTask::m14A8 is set; names invented)
+@@ -5677,20 +5682,20 @@ void GameUI::fn_803E3C78(const GameUIMarker_unk& marker) {
+     }
+     int index = -1;
+     float dist = (marker.mPos - player->mPos).LengthSq_unk();
+-    for (unsigned int i = 0; i < mC38.mCount; i++) {
+-        GameUIMarker_unk* it = &mC38.m[i];
++    for (unsigned int i = 0; i < mC38.mSize; i++) {
++        GameUIMarker_unk* it = &mC38.mData[i];
+         if (dist < (it->mPos - player->mPos).LengthSq_unk()) {
+             if (mC38.full()) {
+-                mC38.mCount--;
++                mC38.mSize--;
+             }
+-            mC38.insert(&mC38.m[i], marker);
++            mC38.insert(&mC38.mData[i], marker);
+             index = i;
+             break;
+         }
+     }
+     if (index < 0 && !mC38.full()) {
+         mC38.PushBack_unk(marker);
+-        index = mC38.mCount - 1;
++        index = mC38.mSize - 1;
+     }
+     if (index >= 0 && marker.m14 != 0) {
+         for (int i = 0; i < index; i++) {
+@@ -5699,16 +5704,16 @@ void GameUI::fn_803E3C78(const GameUIMarker_unk& marker) {
+                 break;
+             }
+         }
+-        for (unsigned int i = index + 1; i < mC38.mCount; i++) {
+-            GameUIMarker_unk* m = &mC38.m[i];
++        for (unsigned int i = index + 1; i < mC38.mSize; i++) {
++            GameUIMarker_unk* m = &mC38.mData[i];
+             if (m->m14 != 0) {
+                 m->m14 = 0;
+             }
+         }
+     }
+-    for (unsigned int i = 0; i < mC38.mCount; i++) {
+-        if (mC38.m[i].m14 != 0) {
+-            mD40 = mC38.m[i];
++    for (unsigned int i = 0; i < mC38.mSize; i++) {
++        if (mC38.mData[i].m14 != 0) {
++            mD40 = mC38.mData[i];
+             mD3C = 1;
+             return;
+         }
+@@ -5870,7 +5875,7 @@ void GameUI::fn_803E454C() {
+     m2620 = 0;
+     m2624 = 0;
+     m3F0.mSize = 0;
+-    mC38.mCount = 0;
++    mC38.mSize = 0;
+     fn_803CF74C();
+     fn_803E4510();
+     if (mD8C == 1) {

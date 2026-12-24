@@ -497,17 +497,29 @@ extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model*
 // as seed
 typedef std::tr1::variate_generator<std::tr1::mt19937, std::tr1::uniform_real<double> > Random_unk;
 extern "C" unsigned long OSGetTick();
+// inferred: range of the values (two doubles in .data; the zero one needs explicit_zero_data)
+#pragma push
+#pragma explicit_zero_data on
 static double sRandMin_unk = 0.0;
+#pragma pop
 static double sRandMax_unk = 1.0;
-static Random_unk* sRandom_unk;
 
-// NONMATCHING: 83.4% (logica comparada con audit/emu.py 2026-12-23) - the original builds the engine before the distribution and keeps the temporaries in
-// ascending order (same as MP/CryptMP vf0C); MWCC evaluates the distribution first here. The range doubles are in
-// .data in the original (0x807789C8 = 0.0, 0x807789D0 = 1.0); here the zero one goes to .bss.
-extern "C" Random_unk* fn_800A2664() {
+// inferred: owner of the generator: its constructor takes only the seed (the original builds the engine
+// temporary before the distribution one)
+class RandomGen_unk {
+public:
+    RandomGen_unk(unsigned long seed)
+        : mGen(std::tr1::mt19937(seed), std::tr1::uniform_real<double>(sRandMin_unk, sRandMax_unk)) {}
+    double Get_unk() { return mGen(); }
+
+    Random_unk mGen;
+};
+
+static RandomGen_unk* sRandom_unk;
+
+extern "C" RandomGen_unk* fn_800A2664() {
     if (sRandom_unk == 0) {
-        sRandom_unk = new ((MemoryTag)1, "", "", 0)
-            Random_unk(std::tr1::mt19937(OSGetTick()), std::tr1::uniform_real<double>(sRandMin_unk, sRandMax_unk));
+        sRandom_unk = new ((MemoryTag)1, "", "", 0) RandomGen_unk(OSGetTick());
     }
     return sRandom_unk;
 }

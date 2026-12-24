@@ -452,28 +452,50 @@ inline atn::Vector4_unk EggAdd4_unk(const atn::Vector4_unk& a, const atn::Vector
     return atn::Vector4_unk(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w);
 }
 
-// NONMATCHING: 62.30% - scheduling and stack slots of the colour matrix rows (the bloom part matches)
-// inferred: blends the current post effect (m2630) towards the one of the phase m2558 and applies it
+// inferred: from a to b (names invented)
+static inline atn::Color EggLerpColor_unk(const atn::Color& a, const atn::Color& b, float t) {
+    return (b - a) * t + a;
+}
+static inline atn::Vector4_unk EggLerp4_unk(const atn::Vector4_unk& a, const atn::Vector4_unk& b, float t) {
+    atn::Vector4_unk d = EggMul4_unk(EggSub4_unk(b, a), t);
+    return EggAdd4_unk(d, a);
+}
+// inferred: accessors of the post effect settings (names invented)
+static inline const atn::Color& BloomColorOf_unk(const BloomParam_unk& bloom) {
+    return bloom.mColor[0];
+}
+static inline const atn::Vector4_unk& RowOf_unk(const ColorMatrixParam_unk& matrix, int i) {
+    return matrix.mRows[i];
+}
+static inline ColorMatrixParam_unk& ColorMatrixOf_unk(LastCocoonEgg* egg) {
+    return egg->m2630.mColorMatrix;
+}
+static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatrixParam_unk& matrix) {
+    config->m324 = matrix;
+}
+// inferred: blends the current post effect (m2630) towards the one of the phase m2558 and applies it. A function
+// of its own: the temporaries of the original are in the order of an inline (name invented)
+static inline void BlendPostFx_unk(LastCocoonEgg* egg) {
+    egg->m2630.mBloom.mEnabled = 1;
+    egg->m2630.mBloom.mColor[0] =
+        EggLerpColor_unk(BloomColorOf_unk(egg->m2630.mBloom), BloomColorOf_unk(egg->m2700[egg->m2558].mBloom), egg->m255C);
+    lbl_8087EFA8->m054 = egg->m2630.mBloom;
+    LastCocoonEggPostFx_unk& cur = egg->m2630;
+    egg->m2630.mColorMatrix.mEnabled = 1;
+    ColorMatrixOf_unk(egg).mRows[0] = EggLerp4_unk(
+        RowOf_unk(cur.mColorMatrix, 0), RowOf_unk(egg->m2700[egg->m2558].mColorMatrix, 0), egg->m255C);
+    ColorMatrixOf_unk(egg).mRows[1] = EggLerp4_unk(
+        RowOf_unk(cur.mColorMatrix, 1), RowOf_unk(egg->m2700[egg->m2558].mColorMatrix, 1), egg->m255C);
+    ColorMatrixOf_unk(egg).mRows[2] = EggLerp4_unk(
+        RowOf_unk(cur.mColorMatrix, 2), RowOf_unk(egg->m2700[egg->m2558].mColorMatrix, 2), egg->m255C);
+    SetColorMatrix_unk(lbl_8087EFA8, egg->m2630.mColorMatrix);
+}
+
 // logica revisada 2026-12-23
 void LastCocoonEgg::vf14() {
     fn_80149A30();
     if (mC58.mC0 == 1) {
-        float t;
-        m2630.mBloom.mEnabled = 1;
-        t = m255C;
-        m2630.mBloom.mColor[0] = (m2700[m2558].mBloom.mColor[0] - m2630.mBloom.mColor[0]) * t + m2630.mBloom.mColor[0];
-        lbl_8087EFA8->m054 = m2630.mBloom;
-        m2630.mColorMatrix.mEnabled = 1;
-        m2630.mColorMatrix.mRows[0] = EggAdd4_unk(
-            EggMul4_unk(EggSub4_unk(m2700[m2558].mColorMatrix.mRows[0], m2630.mColorMatrix.mRows[0]), m255C),
-            m2630.mColorMatrix.mRows[0]);
-        m2630.mColorMatrix.mRows[1] = EggAdd4_unk(
-            EggMul4_unk(EggSub4_unk(m2700[m2558].mColorMatrix.mRows[1], m2630.mColorMatrix.mRows[1]), m255C),
-            m2630.mColorMatrix.mRows[1]);
-        m2630.mColorMatrix.mRows[2] = EggAdd4_unk(
-            EggMul4_unk(EggSub4_unk(m2700[m2558].mColorMatrix.mRows[2], m2630.mColorMatrix.mRows[2]), m255C),
-            m2630.mColorMatrix.mRows[2]);
-        lbl_8087EFA8->m324 = m2630.mColorMatrix;
+        BlendPostFx_unk(this);
     }
 }
 

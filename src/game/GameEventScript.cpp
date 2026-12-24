@@ -14,6 +14,7 @@
 #include "atn/SoundRef.h"
 #include "atn/Segment_unk.h"
 #include "game/GameEventScript.h"
+#include "math/VecAssign_unk.h"
 #include "game/GameChoiceWindow.h"
 #include "game/GameUI.h"
 #include "Event/Manager.h"
@@ -5525,8 +5526,23 @@ void GameEventScript::fn_803A6F90(ScriptResult_unk& result, const ScriptCmd_unk*
 
 // inferred: the camera blends its target to `pos` with the fovy `fovy` (as fn_8026610C of
 // game/Em201ZanGurgFinal.cpp; name invented)
-static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, float fovy, int keep) {
-    camera->fn_8026610C(pos, fovy, keep);
+static inline void SetTarget_unk(GameCamera* camera, const atn::Vector3& pos, float fovy, int keep) {
+    GameCameraTarget_unk& t = camera->mTarget;
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    camera->mTarget.m24 = fovy;
+    t.m04 = keep != 0 ? t.m08 : 0;
+}
+
+// inferred: the same with the fovy in degrees (name invented)
+static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, int fovy, int keep) {
+    SetTarget_unk(camera, pos, 0.017453292f * (float)fovy, keep);
+}
+
+// inferred: scene of the field (name invented)
+static inline GameScene* SceneOf_unk(GameTask* field) {
+    return field->m10D8;
 }
 
 // inferred: arguments of the look command (names invented)
@@ -5537,8 +5553,6 @@ struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int mKind;           // inferred: 0 attention point, 1 npc, 2 enemy, 3 player
 };
 
-// NONMATCHING: 94.9% (logica revisada 2026-12-23) - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
-// inside a local inline, as in the original (two levels)
 // inferred: the camera looks at (m14) 0 the attention point m08, 1-3 the npc/enemy/player m08 with the
 // fovy m10 (degrees); m0C bit 0 releases it, bit 1 keeps the blend time
 void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -5553,20 +5567,12 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
             field->mCamera.m834 = 0;
             mE4 = 0;
         } else {
-            GameScene* scene = field->m10D8;
+            GameScene* scene = SceneOf_unk(field);
             switch (args->mKind) {
             case 0: {
-                gs::AttentionPoint* point = 0;
-                if (scene != 0) {
-                    for (unsigned int i = 0; i < scene->mFC.size(); i++) {
-                        if (args->m08 == scene->mFC[i].mId) {
-                            point = &scene->mFC[i];
-                            break;
-                        }
-                    }
-                }
+                gs::AttentionPoint* point = scene != 0 ? FindAttention_unk(scene, args->m08) : 0;
                 if (point != 0) {
-                    SetCameraTarget_unk(&field->mCamera, point->mPos, 0.017453292f * (float)args->mFovy,
+                    SetCameraTarget_unk(&field->mCamera, point->mPos, args->mFovy,
                                         (args->mFlags & 2) == 2);
                     mE4 = 0;
                 }
@@ -5576,7 +5582,7 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
                 CharaTask* chara = NpcManager::sInstance != 0 ? NpcManager::sInstance->Find_unk(args->m08) : 0;
                 if (chara != 0) {
                     field->mCamera.m834 = chara;
-                    SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), 0.017453292f * (float)args->mFovy,
+                    SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), args->mFovy,
                                         (args->mFlags & 2) == 2);
                     mE4 = chara;
                 }
@@ -5586,7 +5592,7 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
                 CharaTask* chara = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->Find_unk(args->m08) : 0;
                 if (chara != 0) {
                     field->mCamera.m834 = chara;
-                    SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), 0.017453292f * (float)args->mFovy,
+                    SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), args->mFovy,
                                         (args->mFlags & 2) == 2);
                     mE4 = chara;
                 }
@@ -5597,7 +5603,7 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
                 CharaTask* chara = FriendManager::sInstance != 0 ? FindChara_unk(FriendManager::sInstance, args->m08) : 0;
                 if (chara != 0) {
                     field->mCamera.m834 = chara;
-                    SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), 0.017453292f * (float)args->mFovy,
+                    SetCameraTarget_unk(&field->mCamera, LookPos_unk(chara), args->mFovy,
                                         (args->mFlags & 2) == 2);
                     mE4 = chara;
                 }
@@ -5828,7 +5834,6 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* chara) {
     return front;
 }
 
-// NONMATCHING: 98.6% (logica comparada con audit/semev.py 2026-12-23) - scheduling of the vertical ray and the store of `wait` in SetNext_unk
 // inferred: steps of the use of a gimmick (m18/m1C) by a character (m10/m14): m20 flags 0x1/0x8 place the
 // character in front of it (0x10: walks to the place m24 instead; 0x1 stopped by walls), 0x6 locks the
 // leader, 0x2 waits for the gimmick (vf64(0)); m08 the motion (1-5, distances 11/5/7), m0C the message (2: none)
@@ -5853,7 +5858,8 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
                 Mtx m2;
                 PSMTXRotRad(m2, 'y', gimmick->m78.y);
                 PSMTXMultVec(m2, &side, &side);
-                atn::Vector3 dir(chara->mPos.x - gimmick->m6C.x, 0.0f, chara->mPos.z - gimmick->m6C.z);
+                atn::Vector3 dir = chara->mPos - gimmick->m6C;
+                dir.y = 0.0f;
                 if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-07f)) {
                     PSVECNormalize(&dir, &dir);
                 }
@@ -5876,21 +5882,19 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
                 atn::ColliResult_unk hit;
                 atn::Vector3 up(0.0f, 5.0f, 0.0f);
                 if (((unsigned int)args->m20 & 1) == 1) {
-                    atn::Vector3 base = gimmick->m6C + up;
-                    atn::Vector3 ahead = gimmick->m6C + front * 12.0f + up;
-                    if (lbl_8087EE98->fn_8004ED34(&hit, &ahead, &base, 0x80000000, 0, 0)) {
-                        pos = hit.m10 + front * dist;
+                    if (lbl_8087EE98->fn_8004ED34(&hit, &(gimmick->m6C + front * 12.0f + up), &(gimmick->m6C + up), 0x80000000,
+                                                  0, 0)) {
+                        atn::VecAssign_unk(pos, hit.m10 + front * dist);
                     }
                     pos.y = chara->mPos.y;
                 } else {
                     pos = chara->mPos;
                 }
                 pos += side;
-                atn::Vector3 height(0.0f, 12.0f, 0.0f);
-                atn::Vector3 top = pos + height;
-                atn::Vector3 bottom = pos - height * 2.0f;
-                if (lbl_8087EE98->fn_8004ED34(&hit, &top, &bottom, 0x80000000, 0, 0)) {
-                    pos = hit.m10;
+                up.Set_unk(0.0f, 12.0f, 0.0f);
+                if (lbl_8087EE98->fn_8004ED34(&hit, &(pos + up), &(pos - up * 2.0f), 0x80000000, 0, 0)) {
+                    const atn::Vector3& at = hit.m10;
+                    pos = at;
                 }
                 float rot = gimmick->m78.y;
                 if (!facing) {
@@ -5913,10 +5917,7 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
             mBC++;
             atn::Vector3 d = chara->mRoute.m30 - chara->mPos;
             if (0.0f < PSVECSquareMag(&d) && PSVECSquareMag(&d) < 25.0f) {
-                atn::Vector3 n = d;
-                PSVECNormalize(&n, &n);
-                float step = chara->m570 < 0.5f ? chara->m570 : 0.5f;
-                chara->mPos = chara->mPos + n * step;
+                chara->mPos = chara->mPos + d.GetNormalize() * (chara->m570 < 0.5f ? chara->m570 : 0.5f);
             }
             if (mBC < 90) {
                 break;

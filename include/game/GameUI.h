@@ -310,7 +310,7 @@ public:
     void fn_803DF5B4();
     // inferred: icon over a character (0x803E4E58: colour and frame; 0x803E5200: position)
     void fn_803E4E58(atn::D3AnimeInstance*, CharaTask*, atn::Vector3*, int);
-    void fn_803E5200(atn::D3AnimeInstance*, CharaTask*, atn::Vector3*, int);
+    void fn_803E5200(atn::D3AnimeInstance*, CharaTask*, const atn::Vector3*, int);
     void fn_803DF648(int arg);
     void fn_803E0D4C();
     void fn_803E0D84();

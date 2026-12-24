@@ -146,34 +146,6 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - `addi` del destino antes que el del temporal -> inline `Turn_unk(d, m, v) { d = v; MultVec }`. Objetivo de camara sin plegar -> parametro `GameCameraTarget_unk* const&`.
 - `push_back`: cuenta leida una vez y conservada -> pasarla por valor. `<iostream>` incluido despues de la inline con el static -> orden de `.bss`.
 
-## Nuevas de causas2 (D)
-- Constante o variable con 29 vecinos justos en una inline expandida -> en otra inline del bloque, `const T* const& p = a.mData[i];` (un vecino menos).
-- `set` de un bit con mascara e indice cruzados -> `unsigned int old = w[i]; w[i] = old | (1u << n);`. `lis; addi` de una mascara guardada -> `group + 0x20`, no `|`.
-- `fctiwz` de una inline en otro hueco (marco 16 mayor) -> `int v = (int)(..); return v;`.
-- `v -= Vector3(v.x * k, ..)` que relee `v.x` -> `v -= Friction_unk(v, dt)` (por valor). Miembro leido pronto y sumado al final -> `float y = rot.y;` antes.
-- Copia de matriz r3/r4 cruzados -> struct de un puntero pasado por VALOR. `addi` solo para la ultima fila -> filas por `const T&` a `SetRows_unk(dst, r0, r1, r2, r3)`.
-- Banderas `bool` anidadas con la del medio en r0 -> solo la mas interna `return a && b;`, las de fuera con `bool r = false; if (..) r = true;`.
-- `mover vN a 0` en mwregs sobre un `rlwinm` de bandera -> la prueba directa `(m & F) == F`.
-- Temporales de vector en orden de aparicion en la zona baja -> la expresion entera como argumento.
-- `tools/decomp/har.py`: cientos de formas de una funcion en una compilacion.
-
-## Nuevas de causas2 (C, R, HJ, Q, cierre)
-- Pruebas de `switch` 7, 3, 1 -> `default: if (x != 1) break; case 7:`. Parametro que gana a su contador -> copiarlo a un local declarado el primero y reutilizar el parametro.
-- Puntero de `clear()` que debe ganar -> `T* end; T*& p = end;` antes de la cuenta. Temporizador por rama -> un solo local declarado arriba.
-- Palabra releida tras un campo de bits -> inline con `const unsigned int&`. Array pequeno a cero -> bucle.
-- Desplazamiento y puntero de elemento cruzados -> accesor con el indice por `const int&`. `lfs` de un vector parametro que no cruza un `stw`, o llamadores con `&Vector3(..)` -> el parametro es un `Vector3` por valor.
-- `""` en otro sitio del pool -> `"\0"`. Segunda condicion que salta al `else if` -> un solo `if (a && b)`.
-- Matrices con el hueco en orden de aparicion -> `TurnMtx_unk(v, RotZ_unk(a))` (una inline la devuelve, otra la aplica por `const&`).
-- `PSVECNormalize` sobre un temporal y luego se usa el original -> `v.GetNormalize();` con el resultado descartado (asi es el original: cambia la logica).
-- Float leido una vez que gana al local de otra inline -> accesor que lo guarda en un local y lo devuelve. `&this->mPos` izada que sale al final -> `const T& o = PosOf_unk(this);` DENTRO del bucle. Constante izada que sale la primera -> argumento de una inline.
-- Gestor cargado entre `cmplwi` y el salto -> gestor como parametro de la inline; `li 0; b` primero -> `i >= N ? 0 : &a[i]`.
-- `li rX, 0` del desplazamiento antes de la prueba del bucle desenrollado -> `p[(unsigned long)i]` (`(unsigned int)i` no lo da).
-- Puntero miembro leido dos veces (prueba y escritura) -> accesor `T* const&` Y `bool IsSet_unk(T* const&)` en la prueba.
-- Argumentos calculados juntos antes de un bloque grande -> el bloque entero es un metodo inline; una variable suya que va detras de los `@N` -> local de la funcion pasado por `int&`.
-- `0x80000000` en las bases de un RTTI -> herencia privada. Las `@STRING@` de `.sdata` salen al reves que la definicion de sus inline.
-- Valor de un solo uso repetido en comparaciones que va detras de los `@N` -> guardado en un struct de un campo y leido por un accesor `const int& Get_unk() const` (D2AMpMenuFriend fn_804B83F4).
-- Variable que se reutiliza como acumulador y sale en otro orden en la pila -> el valor leido en su propio local y el acumulador `float m = a;` aparte (LayerOcclusionCPU fn_800B3978).
-
 ## causas3-20261218 (sintoma -> forma; cola entre parentesis, detalle en docs/causas3-20261218-q<cola>.md)
 
 - (AT) bool calculado justo tras la llamada -> `c ? true : false`. Dos punteros iguales calculados por separado -> `p = buf; p += len;` y el otro `buf + len`. Puntero de direccion tomada cargado una vez -> bloque en una inline que lo recibe por parametro. Store de miembro intercalado en la construccion de un Vector3 -> asignar ese miembro antes.
@@ -294,3 +266,21 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (estructura) `T& e = arr.mData[j]` -> `arr[j]` entero en cada uso. Global releido con el puntero vivo -> hay un store por referencia antes.
 - (pila) `stfs` muertos cada 0x2C/0x1C -> `Matrix3x4` identidad sin usar. Matrices en orden ascendente -> todo el bloque en una inline. Huecos 8/16 de int -> float: alternan por conversion ESCRITA (la muerta, a parche).
 - (enlace) Debiles: grupo A, inlines normales y especializaciones por primera referencia; grupo B, plantillas. Fijar el orden con instanciaciones explicitas (`template T& SimpleArray<T>::operator[](unsigned int) const;`), no con inlines sin usar. Vtable de la base detras de las `@STRING@` = son dos ficheros.
+
+## causas7-20261224 (lo que mas cerro; todas, por cola, en `docs/formas-causas7.md`: grep ahi por el sintoma)
+
+- **Cargas adelantadas al prologo o a stores a otro objeto** -> `const T*`/`const T&` en la FIRMA de cada puntero que solo se lee, o metodo `const`. Lo contrario (el original adelanta stores o relee): quitar el `const` o pasar `Vector3` por valor. Las dos pruebas las hace sola `tools/decomp/constadd.py` (y con `--quita`); repetirlas cuando el cuerpo ya esta bien.
+- **Bucle de N <= 25 desenrollado de otra forma** (huecos que alternan, `0x4330` izado, `addis; addi r8,r8,4` sin plegar, `stwbrx` x4) -> limite SIN signo: `i < 24u` (AiTarget, PacketPack vf10 215 -> 35, HColliData).
+- **Bloque largo sin saltos con las MISMAS instrucciones desordenadas (est 70+)** = ventana de planificacion corrida: no tocar la formula. Accesores por valor, setters, `atn::VecAssign_unk(v, expr)` en cada asignacion seguida de Vector3, constructor en structs pequenos; los stores muertos dicen cuantos nodos faltan (`tools/decomp/harfn.py` y `estw.py`).
+- **Pila:** arriba y en orden de aparicion = temporal de la expresion escrita en el sitio (`f(&(a + b), &(a + c))`, `target += Turned(Curve(..), RotationY(a))`, la matriz el ultimo argumento); con nombre = al reves. Cada nivel de inline o de struct con constructor invierte el orden.
+- **Stores muertos sueltos cada 0x10/0x20 y marco mayor** = un objeto pequeno que nadie lee (`Vector3(0, 0, x)`, siete `int`): MWCC da a cada campo su copia. Regla 2: con su rastro.
+- **Constante calculada en ejecucion** (`fsubs f29,f0,f0`; `li rN,7; cmpw`) -> PARAMETRO de inline reasignado dentro (`t = 1.0f - t; return t;`, `n--;`): MWCC no pliega locales float ni parametros reasignados.
+- **Global releido pero su campo conservado** (o al reves) -> MWCC solo une cargas alcanzadas por la MISMA expresion: barrer `lbl->`, accesor, `T* const&` y parametro en cada uso; con asignacion en la condicion, `if ((now = Ref_unk())->m != 0)`.
+- **Argumentos releidos en cada llamada de una inline larga** -> parametros `T* const&` (GameUI 0x803D83A8, est -100). Miembro releido tras probarlo -> la prueba por `const T&` o por una inline con el objeto.
+- **FPR o GPR salvados repartidos tarde** -> declararlos SIN valor en el bloque exterior, en el orden de los registros, y una variable por bucle. Todos corridos uno -> una variable tiene 29 vecinos o mas (`ORD=1 mwregs.py`, `lv2.py`): accesor de una linea en las pruebas de al lado, o una relectura que falta.
+- **Funcion que mete todo en linea menos un `bl`** -> ese metodo recibe por VALOR un tipo con destructor, o es `__declspec(noinline)`; est de 1600 = los ayudantes que el original llama eran candidatos nuestros (PacketPack `resize`).
+- **Banderas anidadas** (r4/r5 al reves) -> dos niveles de inline, valores por valor y `return a && b && c;`; para «puede actuar», el metodo real `CharaTask::CanAct_unk()`.
+- **Struct:** copia en bloque al asignar y miembro a miembro al construir -> sub-struct sin constructor con un miembro de constructor declarado; pila invertida o `addi` de mas en un constructor -> sobra (o falta) un nivel de struct.
+- **Vista `extern` de literales anchos** (`lbl_8078C638[41]`) que MWCC pliega -> los literales `L""` de verdad en toda la unidad y `@wstringBase0`.
+- `lwz r3,144; bl X` con el resultado escrito en `g(..)->m = v[i].m` -> dos sentencias; `add` repetido de `a[i]` -> `a[(int)i]` o `begin()[(unsigned long)i]`; dos `int` parejos que corren media funcion -> `int links[2]`.
+- **Enlazar:** `.sdata2` cruzado por `0.0174f * (4.0f * x)` -> `atn::DegToRad_unk(4.0f * x)` (Em206EggMonster); vtables al reves -> orden de las clases en la cabecera (ActionCameraMode).

@@ -1,6 +1,7 @@
 // Event/Puppeteer_CharaTask.cpp (0x8000CBD0-0x800142C4): Event::Puppeteer<CharaTask>, Event::Puppeteer<atn::Model>
 // and Event::Actor, the actors of an event sequence.
 #include "Event/Puppeteer.h"
+#include "math/VecAssign_unk.h"
 #include "Event/Actor.h"
 #include "Event/Sequence.h"
 #include "game/CharaTask.h"
@@ -130,31 +131,37 @@ inline bool IsPlayState_unk(int state) {
     return r;
 }
 
-// inferred: replaces the rotation of `m` by the rotation of the angles `rot` (y, x then z), keeping its
-// translation (inlined; name invented)
-inline void SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    atn::Vector3 t(m.m[0][3], m.m[1][3], m.m[2][3]);
+// inferred: rotation matrix from angles, applied in the order y, x, z (as MakeRotYXZ_unk of ActionActorPosition)
+static inline atn::Matrix3x4 MakeRot_unk(const atn::Vector3& rot) {
     atn::Matrix3x4 r;
-    atn::Matrix3x4* p = &r;
-    p->SetIdentity();
+    r.SetIdentity();
     if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+        atn::Matrix3x4::RotateAxis_unk(r, 'y', rot.y);
     }
     if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+        atn::Matrix3x4::RotateAxis_unk(r, 'x', rot.x);
     }
     if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+        atn::Matrix3x4::RotateAxis_unk(r, 'z', rot.z);
     }
-    m = *p;
-    m.fn_801479E4(t);
+    return r;
+}
+
+// inferred: rotation of the character (name invented)
+static inline const atn::Vector3& RotOf_unk(const CharaTask* chara) {
+    return chara->mRot;
+}
+
+// inferred: a * b by value (name invented)
+static inline atn::Matrix3x4 Concat_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+    atn::Matrix3x4 m;
+    PSMTXConcat(a.m, b.m, m.m);
+    return m;
 }
 
 // inferred: places the character on the matrix m54 while the sequence plays (states 10-12): the matrix the
 // character follows (CharaTask::mF1C) is m88 = m54 (with the position of the character unless mB8, the
 // rotation of the character unless mB9) * m58
-// NONMATCHING: 93.0% (logica revisada 2026-12-23) - saved registers (r27-r31 here, r29-r31 in the original), the block of m54 placed after
-// the call (the original branches over it) and the copies of the translations through stack temporaries
 template <>
 void Puppeteer<CharaTask>::vf10() {
     if (m50 == 0) {
@@ -165,27 +172,31 @@ void Puppeteer<CharaTask>::vf10() {
         return;
     }
     CharaTask* chara = m48;
-    if (chara == 0 || chara->m55C != 8 || !chara->IsFlag_unk(4)) {
-        return;
-    }
-    if (m54 != 0) {
-        atn::Matrix3x4 mtx(*m54);
-        if (mB8 == 0) {
-            mtx.fn_801479E4(chara->mPos);
-            m58.m[0][3] = m58.m[1][3] = m58.m[2][3] = 0.0f;
+    if (chara != 0 && chara->m55C == 8 && chara->IsFlag_unk(4)) {
+        atn::Matrix3x4* node = m54;
+        if (node != 0) {
+            atn::Matrix3x4 mtx(*node);
+            if (mB8 == 0) {
+                mtx.fn_801479E4(chara->mPos);
+                m58.m[0][3] = 0.0f;
+                m58.m[1][3] = 0.0f;
+                m58.m[2][3] = 0.0f;
+            }
+            if (mB9 == 0) {
+                atn::Vector3 t = mtx.GetTrans_unk();
+                mtx = MakeRot_unk(RotOf_unk(m48));
+                mtx.fn_801479E4(t);
+                atn::VecAssign_unk(t, m58.GetTrans_unk());
+                m58 = MakeRot_unk(lbl_807C7030);
+                m58.fn_801479E4(t);
+            }
+            m88 = Concat_unk(mtx, m58);
+            m48->mF1C = (int)&m88;
         }
-        if (mB9 == 0) {
-            SetRotYXZ_unk(mtx, m48->mRot);
-            SetRotYXZ_unk(m58, lbl_807C7030);
+        m48->fn_80145334();
+        if (m54 != 0) {
+            m48->mF1C = 0;
         }
-        atn::Matrix3x4 m;
-        PSMTXConcat(mtx.m, m58.m, m.m);
-        m88 = m;
-        m48->mF1C = (int)&m88;
-    }
-    m48->fn_80145334();
-    if (m54 != 0) {
-        m48->mF1C = 0;
     }
 }
 
@@ -1104,9 +1115,8 @@ atn::Vector3 Actor::fn_80010B68() const {
 }
 
 // inferred: places the actor on the matrix `mtx`, optionally relative to the node matrix `node`
-// NONMATCHING: 58.8% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - the original keeps the compares of the empty cases 2 and 4 and copies the matrix
-// with the six loads first and the stores to the stack temporary interleaved with those to m58
-void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& mtx) {
+// inferred: `mtx` without const (its loads stay between the stores) and by value in SetMtx_unk; the empty cases return
+void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, atn::Matrix3x4& mtx) {
     switch (m20) {
     case 7:
     case 1: {
@@ -1115,12 +1125,12 @@ void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& m
         break;
     }
     case 2:
-        break;
+        return;
     case 3:
         ((Puppeteer<atn::Model>*)m1C)->SetNode_unk(node, arg2, arg3);
         break;
     case 4:
-        break;
+        return;
     }
 }
 
