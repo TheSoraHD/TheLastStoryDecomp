@@ -478,7 +478,7 @@
   "classes": [
    "atn::Task"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/TaskBase.cpp",
