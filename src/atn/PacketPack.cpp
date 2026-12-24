@@ -43,7 +43,10 @@ extern "C" long long fn_804CF194() {
     return OSGetTime();
 }
 
-// NONMATCHING: 99.37% (logica revisada 2026-12-23) - FPRs of the two frame differences
+// inferred: a byte as 0-1 (name invented)
+static inline float PPToUnit_unk(unsigned char value) {
+    return value / 255.0f;
+}
 // inferred: applies a packed motion state to slot `index` of a model
 extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int index) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 10) {
@@ -56,8 +59,8 @@ extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int i
     if (in->mMotion != prev || (!in->mLoop && (float)__fabs(frame - model->mTracks[index].m08) > 8.0f * speed)) {
         model->mTracks[index].m08 = frame;
     } else if (!in->mLoop) {
-        float d = frame - model->mTracks[index].m08;
-        if ((float)__fabs(d) > 4.0f * speed) {
+        const float& d = frame - model->mTracks[index].m08;
+        if (atn::Abs_unk(d) > 4.0f * speed) {
             if (d > 4.0f * speed) {
                 model->mTracks[index].m08 = 2.0f * speed + model->mTracks[index].m08;
             } else {
@@ -66,9 +69,9 @@ extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int i
         }
     }
     model->mTracks[index].m0C = speed;
-    model->mTracks[index].m10 = in->m04 / 255.0f;
-    model->mTracks[index].m14 = in->m05 / 255.0f;
-    model->mTracks[index].m20 = in->m06 / 255.0f;
+    model->mTracks[index].m10 = PPToUnit_unk(in->m04);
+    model->mTracks[index].m14 = PPToUnit_unk(in->m05);
+    model->mTracks[index].m20 = PPToUnit_unk(in->m06);
 }
 
 // inferred: packs the motion state of slot `index` of a model
@@ -243,7 +246,6 @@ static inline BattleTask* fn_8013A194() {
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
 static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
-// NONMATCHING: 99.64% - registers of the manager in the inlined searches of the targets
 // inferred: applies the packed state of a character (fn_804CF468): part, state, values mFB8/mFBC, hit, flags,
 // the status bits of m13 (each one with its effect of the battle), the motion mode and the targets
 extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
@@ -259,7 +261,8 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
     }
     chara->fn_8016E970((unsigned short)in->m04);
     chara->m560 = (unsigned short)in->m06;
-    chara->mFB8 = in->m08;
+    float now = in->m08;
+    chara->mFB8 = now;
     chara->mFBC = in->m0A;
     chara->SetHit_unk(in->m0C > 0 ? fn_80219E6C(in->m0C) : 0);
     if (!chara->mStatus.IsState_unk(0x20)) {
@@ -3218,13 +3221,12 @@ void PPManager2_unk::fn_804DB1C4(CharaTask* chara, int points) {
             int old = PPReadScore_unk(player->mDCScore);
             player->mDC.fn_80501288((CharaTask*)(score > 0 ? score : 0));
             if (this->mMode != 2 && player == fn_804DD158(lbl_8087F628->GetMyAid_unk())) {
-                int now = PPScoreOf_unk(player);
-                if (old != now) {
+                if (old != player->mDCScore) {
                     PopupTask* popup = lbl_8087F8A8;
                     if (popup != 0) {
                         // inferred: the address of the returned position is passed as is (MWCC accepts it): with a
                         // named local the function is not auto-inlined by fn_804E4EB0, fn_804EB934 and fn_804F3EEC
-                        popup->fn_8054D794(8, L"", &player->mRef.mChara->vf58(), now - old, 0, 1, 0, 0, 0, 1, -1, -1);
+                        popup->fn_8054D794(8, L"", &player->mRef.mChara->vf58(), player->mDCScore - old, 0, 1, 0, 0, 0, 1, -1, -1);
                     }
                 }
             }
@@ -4864,7 +4866,6 @@ static inline void PPSendUp_unk(PPPlayer_unk* player) {
     upMsg.mData.m01 = 1;
     fn_804AE3BC()->fn_8050E094(-1, 0x103A, &upMsg.mData, 1);
 }
-// NONMATCHING: 99.9% - only the slot and the new score (r20/r19) of the inlined fn_804DB1C4
 // inferred: knocked down players (state 0x20) of the own machine (the own slot or the team players of the own
 // player): at the start of the countdown mD38[4] (the respawn time m5C4, a third out of game mode 2) the hit
 // points are restored (out of mode 2 and without m5A8), message 0x103B tells the others, the down count mE4 grows
@@ -7605,11 +7606,27 @@ static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id
         return 0;
     }
 }
+// inferred: character of a packed id; the size of the list and the entry are read from the instance (0x804CFEB4); name
+// invented
+static inline CharaTask* PPTargetOfId_unk(PPManager2_unk* mgr, const PPId_unk* id) {
+    switch (id->m00) {
+    case 1:
+        return 0;
+    case 2:
+        return PPCharaOfAid_unk(mgr, id->m01);
+    case 3:
+        return ((PPManager2_unk*)lbl_8087F610)->mCharas.size() > id->m01
+                   ? ((PPManager2_unk*)lbl_8087F610)->mCharas[id->m01].mRef.mChara
+                   : 0;
+    default:
+        return 0;
+    }
+}
 // inferred: target of a character that is not down (the previous one kept in mC8)
 static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
     if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
         ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
-        ref->mChara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
+        ref->mChara->mC58.mC4 = PPTargetOfId_unk(fn_800F7F90(), &in->m10);
     }
 }
 // inferred: slot of the player of a character; the count is kept and the global read again for the slots (0x804F0F28-
@@ -7637,12 +7654,49 @@ static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
     int index = PPIndexOf_unk(chara);
     return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
 }
-static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
-    if (PPSlotOf_unk(chara) != 0) {
-        PPSetTarget_unk(&PPSlotOf_unk(chara)->mRef, in);
+// inferred: slot of a character, the slots read again from the instance (0x804CFDC8); name invented
+static inline PPPlayer_unk* PPSlotOfAgain_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        if (PPManager2Ref_unk()->mPlayers[i].mFlags.mActive == 1 && PPManager2Ref_unk()->mPlayers[i].mRef.mChara == chara) {
+            return &PPManager2Ref_unk()->mPlayers[i];
+        }
     }
-    if (PPEntryOf_unk(chara) != 0) {
-        PPSetTarget_unk(&PPEntryOf_unk(chara)->mRef, in);
+    return 0;
+}
+// inferred: index of a character in the list (names invented)
+static inline int PPIndexIn_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
+        if (mgr->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+static inline int PPIndexAgain_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
+        if (((PPManager2_unk*)lbl_8087F610)->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+// inferred: entry of a character in the list, all through the same manager (0x804CFEE4); name invented
+static inline PPCharaEntry_unk* PPEntryIn_unk(CharaTask* chara) {
+    PPManager2_unk* mgr = PPManager2Ref_unk();
+    int index = PPIndexIn_unk(mgr, chara);
+    return index >= 0 ? &mgr->mCharas[index] : 0;
+}
+// inferred: the same with the entries read again from the instance (0x804CFF48); name invented
+static inline PPCharaEntry_unk* PPEntryAgain_unk(CharaTask* chara) {
+    int index = PPIndexAgain_unk(PPManager2Ref_unk(), chara);
+    return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
+}
+static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
+    if (PPSlotOfAgain_unk(PPManager2Ref_unk(), chara) != 0) {
+        PPSetTarget_unk(&PPSlotOfAgain_unk(PPManager2Ref_unk(), chara)->mRef, in);
+    }
+    if (PPEntryIn_unk(chara) != 0) {
+        PPSetTarget_unk(&PPEntryAgain_unk(chara)->mRef, in);
     }
 }
 // inferred: payload of the answers 0x1035 (9 bytes): the sequence byte of the request and, by message, the gimmick
