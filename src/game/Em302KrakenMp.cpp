@@ -105,8 +105,10 @@ struct KrakenMpCommandName_unk {
 // inferred: static vector of the file built by the __sinit (offset of the thunder)
 static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 
+// inferred: the last entry is {{0, -1}} in the original (both values go to the name, bytes 00 FF, and mId is 0):
+// the search does not stop there; every name of the files is in the table
 static const KrakenMpCommandName_unk sCommands_unk[] = {
-    {"swing", 8}, {"pound", 9}, {"wait", 10}, {"", -1},
+    {"swing", 8}, {"pound", 9}, {"wait", 10}, {{0, -1}},
 };
 
 // inferred: id of the command `name`, -1 if unknown
@@ -202,8 +204,6 @@ static inline void ClearList_unk(V& v) {
     v.mSize = SizeOf_unk(v) - n;
 }
 
-// NONMATCHING: registers of the zero of m1644 (li before the size of the second list): 100% only with a dead reset
-// after the first list, docs/causas6-20261224-parches/game_Em302Kraken-KrakenMp-ctor-y-terminador.patch
 Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
@@ -234,6 +234,9 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m157C.LoadRequest("/effect/ef_bs029c.efp");
     m15CC.LoadRequest("/effect/ef_bd005.efp");
     ClearList_unk(m15E8);
+    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    // register after the size of the first list only (li r7; the store at the end is the only one left)
+    m1644 = 0;
     ClearList_unk(m15F4);
     ClearList_unk(m1624);
     ClearList_unk(m160C);
