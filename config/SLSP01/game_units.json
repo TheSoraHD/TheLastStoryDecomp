@@ -2652,7 +2652,7 @@
   "classes": [
    "LogMessageTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Manager.cpp",
