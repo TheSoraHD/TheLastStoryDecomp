@@ -137,6 +137,62 @@ struct Manager2;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
 MP::Manager2* lbl_8087F610; // .sbss of this unit
 #include "MP/Manager2.h"
+
+namespace std {
+// inferred: buffer of the player slots: zeroed by member initializers (the original passes `&buf` again to every helper
+// of resize, 0x804D7FC0-0x804D7FFC, instead of keeping it in a register), and freed without a destroy loop (r4 = 0 and
+// r0 = the storage in the weak copy 0x804FC9C0)
+template <>
+inline __vec_split_gbase_unk<PPPlayer_unk>::__vec_split_gbase_unk(void* alloc)
+    : mData(0), mSize(0), mCap(0), mAlloc(alloc) {}
+template <>
+inline __vec_split_gbase_unk<PPPlayer_unk>::~__vec_split_gbase_unk() {
+    if (mData != 0) {
+        mSize = 0;
+        ::operator delete(mData);
+    }
+}
+template <>
+__declspec(noinline) inline __vec_split_unk<PPPlayer_unk>::~__vec_split_unk() {
+    __destroy_front_unk();
+}
+
+// inferred: resize of the player slots (weak copy 0x804D6688, called by MP::Manager2::vf10): the new slots are
+// copies of default constructed ones; the reallocation calls the helpers of __vec_pp_unk (out of line in the original)
+template <>
+inline void vector<PPPlayer_unk>::__append_realloc_unk(size_type n) {
+    size_type m = n - this->mSize;
+    if (m > this->mCap || this->mSize > this->mCap - m) {
+        this->__check_grow_unk(__vec_sum_unk(this, m) - this->mCap);
+        this->__recommend_cap_unk(size() + m);
+    } else {
+        PPPlayer_unk* p = this->mData + this->mSize;
+        for (; m != 0; m--, p++) {
+            __pp_construct_unk(p, PPPlayer_unk());
+            this->mSize++;
+        }
+        return;
+    }
+    __vec_split_unk<PPPlayer_unk> buf(&this->mCap);
+    size_type cap = __vec_pp_unk<PPPlayer_unk>::__grow_by_unk(*this, this->mSize + m - this->mCap);
+    __vec_pp_unk<PPPlayer_unk>::__reserve_unk(buf, this->mSize + m, cap);
+    buf.mStart = this->mSize;
+    __vec_pp_unk<PPPlayer_unk>::__append_n_unk(buf, m);
+    __vec_pp_unk<PPPlayer_unk>::__push_front_unk(buf, this->mData, this->mData + this->mSize);
+    __vec_swap_unk(this->mCap, buf.mCap);
+    __vec_swap_unk(this->mData, buf.mData);
+    __vec_swap_unk(this->mSize, buf.mSize);
+}
+template <>
+inline void vector<PPPlayer_unk>::resize(size_type n) {
+    if (n > this->mSize) {
+        __append_realloc_unk(n);
+    } else if (n < this->mSize) {
+        this->__shrink_unk(n);
+    }
+}
+} // namespace std
+
 typedef MP::Manager2 PPManager2_unk;
 
 // inferred: packs the state of a character (mFB8/mFBC through the const getters of CharaTask: one shared fctiwz slot)
@@ -2622,13 +2678,6 @@ void MP::Manager2::vf10() {
 // inferred: defined after its first use, so the static of __NetMsgStatic_unk registers it (weak copy 0x804D8188)
 inline NetMsgStatic_unk::~NetMsgStatic_unk() {}
 
-// inferred: the slot holds a player of a team (team in the high nibble of the aid byte)
-static inline int IsTeamPlayer_unk(PPPlayer_unk* player) {
-    if (player != 0 && player->mAid != 0xFF && (player->mAid & 0xF0) != 0) {
-        return 1;
-    }
-    return 0;
-}
 
 
 // inferred: this machine is the server (inline of fn_804EB1AC)
@@ -2729,17 +2778,6 @@ void PPManager2_unk::fn_804D824C(PPPlayer_unk* player, int mode) {
     }
 }
 
-// inferred: the search of fn_804DD158 written with a local for the slot (inlined in fn_804D90E0, fn_804EB010 and
-// fn_804F3EEC, whose registers differ from the inlined copies of fn_804DD158); name invented
-static inline PPPlayer_unk* PPFindSlot_unk(PPManager2_unk* mgr, unsigned int aid) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
-        if (player->mFlags.mActive == 1 && aid == player->mAid) {
-            return player;
-        }
-    }
-    return 0;
-}
 // inferred: flushes the packer; the server goes on with fn_804D824C (mode 1), a client starts the timer m99B8
 void PPManager2_unk::fn_804D8610() {
     fn_804AE3BC()->fn_8050DE34();
@@ -3090,17 +3128,6 @@ static inline unsigned int PPOtherTeam_unk(PPManager2_unk* mgr) {
     }
     return 3;
 }
-// inferred: players in use of the team `team`; names invented
-static inline int PPCountTeam_unk(PPManager2_unk* mgr, unsigned int team) {
-    int count = 0;
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
-        if (player->mFlags.mActive && player->mRef.mChara != 0 && player->mFlags.m22 == team) {
-            count++;
-        }
-    }
-    return count;
-}
 static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team);
 
 // NONMATCHING: 98.78% (logica revisada 2026-12-23) - registers (the original keeps m564 of the first fn_804DB408 in a saved register)
@@ -3160,21 +3187,9 @@ void PPManager2_unk::fn_804DA690() {
 #include "game/PopupTask.h"
 static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* chara);
 
-// inferred: slot of the player of `chara`
-static inline PPPlayer_unk* PPSlotOfChara_unk(PPManager2_unk* mgr, CharaTask* chara) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        if (mgr->mPlayers[i].mFlags.mActive == 1 && mgr->mPlayers[i].mRef.mChara == chara) {
-            return &mgr->mPlayers[i];
-        }
-    }
-    return 0;
-}
 // inferred: the score before the change (read again in the original)
 static inline int PPReadScore_unk(const int& score) {
     return score;
-}
-static inline int PPScoreOf_unk(const PPPlayer_unk* player) {
-    return player->mDCScore;
 }
 // inferred: adds `points` to the score of the player of `chara` (not below 0); for the own player out of mode 2
 // a popup over the character shows the change (called by gmk::DropItem when an item is picked up)
@@ -3573,10 +3588,6 @@ struct PPMsgCpuTable_unk {
 // get a computer player: a side (mode 1: the one with fewer players, at random when even), a host of the other
 // side that has none yet (or the one with fewest) in m9984 (index + 1 in the high nibble), the side in m9994
 // and a stage from fn_804DD574 in m998C; the tables go to everybody (message 0x1034)
-// inferred: the player is of the team `team` (inlined in fn_804DCA54)
-static inline bool PPInTeam_unk(PPPlayer_unk* player, unsigned int team) {
-    return player->mFlags.m22 == team;
-}
 // inferred: players of each team in use (inlined in fn_804DCA54)
 static inline void PPCountTeams_unk(int* counts) {
     PPManager2_unk* mgr2 = (PPManager2_unk*)lbl_8087F610;
@@ -4102,13 +4113,6 @@ int PPManager2_unk::fn_804DE2F8(int mode) {
     return 1;
 }
 
-// inferred: slot `index` of the manager, 0 out of range (body of the weak copy fn_804D5F0C, inlined here)
-static inline PPPlayer_unk* PPSlot_unk(PPManager2_unk* mgr, int index) {
-    if (index >= 0 && index < (int)mgr->mPlayers.size()) {
-        return &mgr->mPlayers[index];
-    }
-    return 0;
-}
 #include "game/EnemyTask.h"
 namespace MP {
 // inferred: character of the multiplayer session (__vt__Q22MP17Chara<9EnemyTask> 0x80791570, only the
@@ -4665,16 +4669,6 @@ int PPManager2_unk::fn_804E4C34() {
     return -1;
 }
 
-// inferred: score of the team `team` (sum over the ranking m2B8C)
-static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team) {
-    int score[3];
-    memset(score, 0, sizeof(score));
-    for (unsigned int i = 0; i < mgr->m2B80.m08.size(); i++) {
-        const PPPlayer_unk& player = mgr->m2B80.m08.mData[i];
-        score[player.mFlags.m22] += player.mDCScore;
-    }
-    return score[team];
-}
 
 // inferred: winning team of the game (3 = none or draw)
 int PPManager2_unk::fn_804E4C5C() const {
@@ -5718,15 +5712,6 @@ static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* char
     return 0;
 }
 
-// inferred: index of a character in the list m5F0 (-1 when it is not there)
-static inline int FindCharaIndex_unk(PPManager2_unk* mgr, CharaTask* chara) {
-    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-        if (mgr->mCharas[i].mRef.mChara == chara) {
-            return i;
-        }
-    }
-    return -1;
-}
 
 // inferred: player slot of the own aid
 static inline PPPlayer_unk* GetMyPlayer_unk() {
@@ -7587,15 +7572,6 @@ extern "C" void fn_804EED7C() {
     }
 }
 
-// inferred: character of the player of network id `aid` (slots in use only)
-static inline CharaTask* PPCharaOfAid_unk(PPManager2_unk* mgr, const unsigned char& aid) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        if (mgr->mPlayers[i].mFlags.mActive == 1 && aid == mgr->mPlayers[i].mAid) {
-            return mgr->mPlayers.begin()[i].mRef.mChara;
-        }
-    }
-    return 0;
-}
 // inferred: character named by a packed id (1 none, 2 the player of aid m01, 3 the entry m01 of the list)
 static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id) {
     switch (id->m00) {
@@ -8162,16 +8138,6 @@ struct PPMsgSlot_unk {
     signed char mStages[8];
 };
 
-// inferred: player slot of an aid (as PPFindSlot_unk, compiled at its own place); name invented
-static inline PPPlayer_unk* PPListSlot_unk(PPManager2_unk* mgr, unsigned int aid) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
-        if (player->mFlags.mActive == 1 && aid == player->mAid) {
-            return player;
-        }
-    }
-    return 0;
-}
 // inferred: teams and stages of the slots from a message (fn_804F1564, fn_804F47FC)
 static inline void PPSetAll_unk(const unsigned char* teams, const signed char* stages) {
     for (int i = 0; i < (int)fn_800F7F90()->mPlayers.size(); i++) {
