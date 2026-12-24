@@ -2831,7 +2831,7 @@
   "classes": [
    "MP::CryptMP"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenu.cpp",

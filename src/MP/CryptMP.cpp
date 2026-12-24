@@ -115,15 +115,14 @@ int CryptMP::vf14(unsigned char* dst, unsigned int dstSize, const unsigned char*
     return 1;
 }
 
-// NONMATCHING: 94% - the original calls fn_804AE3BC out of line (weak copy emitted after this
-// function); here it is inlined and the u8 narrowing of the vf0C result moves
 int CryptMP::vf18(unsigned char* data, int maxLen) {
     if (lbl_8087F628 == 0) {
         return 0;
     }
     unsigned char* p = data;
     while (true) {
-        unsigned char end = fn_804AE3BC()->vf0C();
+        atn::net::PacketPack* pack = fn_804AE3BC();
+        unsigned char end = pack->vf0C();
         unsigned char c = (fn_804AE3BC())->fn_8050E410(&p, 0);
         if (c == end) {
             break;
