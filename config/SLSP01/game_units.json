@@ -1654,7 +1654,7 @@
   "classes": [
    "Em206EggMonster"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em208Queen.cpp",
