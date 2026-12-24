@@ -19,6 +19,10 @@ inline CharaTask* GetBattleChara_unk(BattleChara_unk* charas, int i) {
     BattleChara_unk* s = charas;
     return s[i].mChara;
 }
+inline CharaTask* const& At_unk(BattleChara_unk* charas, int i) {
+    BattleChara_unk* s = charas;
+    return s[i].mChara;
+}
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;     // inferred: player manager
@@ -78,19 +82,48 @@ inline bool HasLabelFlag_unk(const CharaD74_unk* label, unsigned int flag) {
     return (label->m20 & flag) == flag;
 }
 
+inline float RadiusOf_unk(const CharaTask* c) {
+    return c->m5B0;
+}
+// inferred: small helpers of vf10 (levels of inline from the stack of the original; names invented)
+inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECSquareMag(&(a - b));
+}
+inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+    m.m[0][3] = v.x;
+    m.m[1][3] = v.y;
+    m.m[2][3] = v.z;
+}
+inline void Lift1_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
+    SetTrans_unk(m, p + atn::Vector3(0.0f, y, 0.0f));
+}
+inline void Lift_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
+    Lift1_unk(m, p, y);
+}
+// inferred: the enemy calls the others when it has lost the player for 45 frames or is near (the result is not used;
+// the original repeats the test of m04); name invented
+inline bool Lose_unk(CharaD74_unk* label, CharaTask* c, bool near) {
+    label->m04++;
+    if (!(label->m04 >= 45 || (label->m04 < 45 && near))) {
+        return false;
+    }
+    label->fn_8011CD84(c, 1);
+    return true;
+}
+inline int SeenIn_unk(const int* row, int k) {
+    return row[k] & 1;
+}
+inline bool Is45_unk(int k) {
+    return 4 <= k && k <= 5;
+}
 inline void RotateY_unk(Mtx m, float rad) {
+    Mtx t;
     Mtx r;
     PSMTXRotRad(r, 'y', rad);
-    Mtx t;
     PSMTXConcat(m, r, t);
     __MtxCopy(m, t);
 }
 
-// NONMATCHING: 96.5% (logica comparada con audit/emupath.py 2026-12-23) - register allocation of the second loop (the original keeps i*0x120 in r14 and spills
-// wasSafe/near/detect to the stack); `n = min(count, 72)` (bge/b/li in the original) comes out right only
-// with a local list pointer (`l->mCount < 72 ? l->mCount : 72`), which shifts other registers; the player
-// sub-state test `== 6 || == 7` uses two cmpwi in the original only because r0 is live there (bool of
-// fn_8011D21C), here it is folded into a range check.
 // inferred: every frame, builds m4C (which enemy sees which character) and updates the alert label of every
 // enemy (CharaD74_unk) from what it sees, its safe/unsafe areas and the player
 void PickTask::vf10() {
@@ -110,13 +143,16 @@ void PickTask::vf10() {
     }
     bool onLedge = GetFlag31_unk(player) == 1;
     memset(m4C, 0, sizeof(m4C));
-    int n = lbl_8087F048->mCharaCount;
-    if (n >= 0x48) {
+    BattleTask* battle = lbl_8087F048;
+    int n;
+    if (battle->mCharaCount < 0x48) {
+        n = battle->mCharaCount;
+    } else {
         n = 0x48;
     }
     int numSeers = 0;
     for (int i = 0; i < n; i++) {
-        CharaTask* a = GetBattleChara_unk(lbl_8087F048->mCharas, i);
+        CharaTask* a = At_unk(lbl_8087F048->mCharas, i);
         if (a != 0 && a->mType == 2 && a->CanAct_unk() && (a->m54C & 0x2000) != 0x2000 && a->fn_800F530C()->mC0 > 0 &&
             a->mC58.m11C.fn_8011D1FC()) {
             float warn = a->mC58.m11C.m18;
@@ -125,7 +161,7 @@ void PickTask::vf10() {
                 if (i == j) {
                     continue;
                 }
-                CharaTask* b = GetBattleChara_unk(lbl_8087F048->mCharas, j);
+                CharaTask* b = At_unk(lbl_8087F048->mCharas, j);
                 if (b == 0 || (b->mType != 2 && b->mType != 0)) {
                     continue;
                 }
@@ -141,12 +177,7 @@ void PickTask::vf10() {
                     PSVECNormalize(&d, &d);
                 }
                 if (distSq < sight * sight) {
-                    atn::Vector3 dirA(0.0f, 0.0f, 1.0f);
-                    Mtx rotA;
-                    PSMTXRotRad(rotA, 'y', a->mRot.y);
-                    PSMTXMultVec(rotA, &dirA, &dirA);
-                    if (PSVECDotProduct(&d, &dirA) >= 0.5f &&
-                        (!b->mFlag31 || FacingDot_unk(b, &d) > 0.0f) &&
+                    if (FacingDot_unk(a, &d) >= 0.5f && (!b->mFlag31 || FacingDot_unk(b, &d) > 0.0f) &&
                         lbl_8087EE98->fn_8004ECC0(0, &a->mColli.m48, &b->mColli.m48, 0x80000000, 0, 0) == 0) {
                         m4C[i][j] |= 1;
                     }
@@ -174,8 +205,8 @@ void PickTask::vf10() {
         }
         int prev = label->m01;
         bool safe = false;
+        int wasSafe = HasLabelFlag_unk(label, 2);
         label->m01 = label->m00;
-        bool wasSafe = HasLabelFlag_unk(label, 2);
         if (label->m1C > 0.0f) {
             safe = true;
             for (int k = 0; k < n; k++) {
@@ -197,11 +228,7 @@ void PickTask::vf10() {
                         PickBox_unk box;
                         box.mMtx.SetIdentity();
                         RotateY_unk(box.mMtx.m, area->m14);
-                        atn::Vector3 off(0.0f, area->mSize.y, 0.0f);
-                        atn::Vector3 pos = area->mPos + off;
-                        box.mMtx.m[0][3] = pos.x;
-                        box.mMtx.m[1][3] = pos.y;
-                        box.mMtx.m[2][3] = pos.z;
+                        Lift_unk(box.mMtx, area->mPos, area->mSize.y);
                         box.mSize = area->mSize;
                         box.mSize.y += 10.0f;
                         if (fn_80051CD8(sphere, &box)) {
@@ -221,8 +248,7 @@ void PickTask::vf10() {
             }
         }
         if (!safe && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xD8) == 1 && numSeers == 1) {
-            atn::Vector3 d = player->mPos - c->mPos;
-            if (PSVECSquareMag(&d) < 4900.0f) {
+            if (DistSq_unk(player->mPos, c->mPos) < 4900.0f) {
                 safe = true;
             }
         }
@@ -263,22 +289,17 @@ void PickTask::vf10() {
         if (distSq > 0.0f) {
             PSVECNormalize(&d, &d);
         }
-        float radius = 5.0f + (c->m5B0 + player->m5B0);
+        float radius = 5.0f + (RadiusOf_unk(c) + RadiusOf_unk(player));
         bool special = label->fn_8011D21C() == 1;
-        bool kind46 = false;
-        if (4 <= label->m00 && label->m00 <= 6) {
-            kind46 = true;
-        }
-        bool kind45 = false;
-        if (4 <= label->m00 && label->m00 <= 5) {
-            kind45 = true;
-        }
+        bool kind46 = 4 <= label->m00 && label->m00 <= 6;
+        bool kind45 = Is45_unk(label->m00);
         bool near = distSq < radius * radius;
         bool detect = distSq < label->m14 * label->m14;
+        int seen = SeenIn_unk((const int*)m4C[i], playerIndex);
         bool alert = false;
         bool lost = false;
-        int seen = m4C[i][playerIndex] & 1;
-        if (player->m55C == 6 && (player->m560 == 6 || player->m560 == 7)) {
+        int mode = player->m55C;
+        if (mode == 6 && !(player->m560 != 6 && player->m560 != 7)) {
             onLedge = true;
             seen = 0;
             near = false;
@@ -290,7 +311,7 @@ void PickTask::vf10() {
                 lost = true;
             } else if (!kind45) {
                 for (int k = 0; k < n; k++) {
-                    CharaTask* o = GetBattleChara_unk(lbl_8087F048->mCharas, k);
+                    CharaTask* o = At_unk(lbl_8087F048->mCharas, k);
                     int kind = o->mC58.m11C.m00;
                     if (c == o) {
                         continue;
@@ -378,10 +399,7 @@ void PickTask::vf10() {
             break;
         }
         if (label->m00 != 1 && lost) {
-            if (++label->m04 < 45 && !near) {
-                continue;
-            }
-            label->fn_8011CD84(c, 1);
+            Lose_unk(label, c, near);
         }
     }
 }
