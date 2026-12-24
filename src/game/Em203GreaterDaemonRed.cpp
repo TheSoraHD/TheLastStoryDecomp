@@ -1721,70 +1721,59 @@ atn::Vector3 Em203GreaterDaemonRed::vf58() {
     return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")) + atn::Vector3(0.0f, 0.0f, 0.0f);
 }
 
-// inferred: homing parameters with their defaults; name invented
-struct RedHoming_unk : public HomingParam_unk {
-    RedHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
+// inferred: default homing parameters (name invented)
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
 
 // inferred: fires the homing lasers at every free party member, from the spine
-// NONMATCHING: 92.04% - homing lasers; register allocation and stack slots
-// logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029BE7C() {
     if (m14D4 == 0) {
         return;
     }
+    atn::Model* model;
+    PlayerTask* leader;
     int i = 0;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        atn::Model* model = &mMotion;
+        HomingParam_unk param;
+        model = &mMotion;
         atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        PSMTXMultVec(fn_800109E0(mRot).m, &offset, &offset);
-        atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("spine"));
+        atn::Matrix3x4 turn = fn_800109E0(mRot);
+        PSMTXMultVec(turn.m, &offset, &offset);
+        atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
         m.m[0][3] = 0.0f;
         m.m[1][3] = 0.0f;
         m.m[2][3] = 0.0f;
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
+        float step = 360.0f / (float)lbl_8087F8A0->mCount;
         atn::Vector3 dir(0.0f, 0.0f, 10.0f);
         Mtx ry;
         PSMTXRotRad(ry, 'y', 1.5707964f);
-        float step = 360.0f / (float)lbl_8087F8A0->mCount;
         PSMTXMultVec(ry, &dir, &dir);
         Mtx rz;
         PSMTXRotRad(rz, 'z', 0.017453292f * (step * (float)i));
         PSMTXMultVec(rz, &dir, &dir);
-        PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
-        RedHoming_unk param;
-        PlayerTask* leader = lbl_8087F8A0->mHead;
+        atn::Matrix3x4 turn2 = fn_800109E0(mRot);
+        PSMTXMultVec(turn2.m, &dir, &dir);
+        InitHoming_unk(param);
+        leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28) {
             if (p != leader) {
                 continue;
             }
             param.mTarget = p;
         } else {
-            bool ok = false;
-            bool alive = false;
-            if ((p->mFlags & 4) != 4 && (p->mFlags & 1) != 1) {
-                alive = true;
-            }
-            bool free = false;
-            if (alive && (p->mStatus.m0C & 0x20) != 0x20) {
-                free = true;
-            }
-            if (free && !p->IsGrappled_unk()) {
-                ok = true;
-            }
-            param.mTarget = ok ? (CharaTask*)p : (CharaTask*)leader;
+            param.mTarget = p->CanAct_unk() ? (CharaTask*)p : (CharaTask*)leader;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;

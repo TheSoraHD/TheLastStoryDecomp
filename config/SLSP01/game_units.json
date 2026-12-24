@@ -1569,14 +1569,14 @@
   "classes": [
    "Em202ForestSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202MothersSpider.cpp",
   "classes": [
    "Em202MothersSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202Spider.cpp",

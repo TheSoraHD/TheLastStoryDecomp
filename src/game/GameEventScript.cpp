@@ -2580,26 +2580,39 @@ int GameEventScript::fn_8039CC24(int id) {
 // inferred: handlers of the commands, by index (member function pointers in .rodata)
 extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
 
-// NONMATCHING: 92.5% (logica revisada 2026-12-23) - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
-// third separate return stops the unrolling of the count loop) and the registers of the recursive call
-// (the original keeps &m94->mCmds and reloads the count)
+// inferred: the script that runs and its first command (names invented)
+static inline ScriptData_unk* RunningData_unk(const GameEventScript* self) {
+    return self->m94;
+}
+static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
+    return &data->mCmds;
+}
+
+// inferred: the end of the commands of `data` (walks all of them from `first`; name invented)
+static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* data, ScriptCmd_unk* first) {
+    ScriptCmd_unk* end = first;
+    for (unsigned int i = 0; i < data->mCmdCount; i++) {
+        end = self->NextCmd_unk(end);
+    }
+    return end;
+}
+
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
 int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
-    if (cmd != 0) {
-        ScriptCmd_unk* end = &m94->mCmds;
-        for (unsigned int i = 0; i < m94->mCmdCount; i++) {
-            end = (ScriptCmd_unk*)((char*)end + lbl_8074ED24[end->mCmd]);
-        }
-        if (cmd < end) {
-            if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
-                return fn_8039CCD0((const ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]));
-            }
-            if (cmd->mCmd - 7 <= 1) {
-                return 1;
-            }
-            return lbl_8087F0A8->m0B8 != 0 && cmd->mCmd == 15;
-        }
+    if (cmd == 0 || cmd >= EndCmd_unk(this, RunningData_unk(this), FirstCmd_unk(m94))) {
+        return 0;
+    }
+    if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
+        const ScriptCmd_unk* next = NextCmd_unk(cmd);
+        return fn_8039CCD0(next);
+    }
+    if (cmd->mCmd == 7 || cmd->mCmd == 8) {
+        return 1;
+    }
+    GameConfig_unk* config = lbl_8087F0A8;
+    if (config->m0B8 != 0 && cmd->mCmd == 15) {
+        return 1;
     }
     return 0;
 }
