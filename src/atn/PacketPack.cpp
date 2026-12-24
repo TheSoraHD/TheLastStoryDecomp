@@ -246,7 +246,6 @@ static inline BattleTask* fn_8013A194() {
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
 static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
-// NONMATCHING: 99.64% - registers of the manager in the inlined searches of the targets
 // inferred: applies the packed state of a character (fn_804CF468): part, state, values mFB8/mFBC, hit, flags,
 // the status bits of m13 (each one with its effect of the battle), the motion mode and the targets
 extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
@@ -262,7 +261,8 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
     }
     chara->fn_8016E970((unsigned short)in->m04);
     chara->m560 = (unsigned short)in->m06;
-    chara->mFB8 = in->m08;
+    float now = in->m08;
+    chara->mFB8 = now;
     chara->mFBC = in->m0A;
     chara->SetHit_unk(in->m0C > 0 ? fn_80219E6C(in->m0C) : 0);
     if (!chara->mStatus.IsState_unk(0x20)) {
@@ -7608,11 +7608,27 @@ static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id
         return 0;
     }
 }
+// inferred: character of a packed id; the size of the list and the entry are read from the instance (0x804CFEB4); name
+// invented
+static inline CharaTask* PPTargetOfId_unk(PPManager2_unk* mgr, const PPId_unk* id) {
+    switch (id->m00) {
+    case 1:
+        return 0;
+    case 2:
+        return PPCharaOfAid_unk(mgr, id->m01);
+    case 3:
+        return ((PPManager2_unk*)lbl_8087F610)->mCharas.size() > id->m01
+                   ? ((PPManager2_unk*)lbl_8087F610)->mCharas[id->m01].mRef.mChara
+                   : 0;
+    default:
+        return 0;
+    }
+}
 // inferred: target of a character that is not down (the previous one kept in mC8)
 static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
     if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
         ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
-        ref->mChara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
+        ref->mChara->mC58.mC4 = PPTargetOfId_unk(fn_800F7F90(), &in->m10);
     }
 }
 // inferred: slot of the player of a character; the count is kept and the global read again for the slots (0x804F0F28-
@@ -7640,12 +7656,49 @@ static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
     int index = PPIndexOf_unk(chara);
     return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
 }
-static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
-    if (PPSlotOf_unk(chara) != 0) {
-        PPSetTarget_unk(&PPSlotOf_unk(chara)->mRef, in);
+// inferred: slot of a character, the slots read again from the instance (0x804CFDC8); name invented
+static inline PPPlayer_unk* PPSlotOfAgain_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        if (PPManager2Ref_unk()->mPlayers[i].mFlags.mActive == 1 && PPManager2Ref_unk()->mPlayers[i].mRef.mChara == chara) {
+            return &PPManager2Ref_unk()->mPlayers[i];
+        }
     }
-    if (PPEntryOf_unk(chara) != 0) {
-        PPSetTarget_unk(&PPEntryOf_unk(chara)->mRef, in);
+    return 0;
+}
+// inferred: index of a character in the list (names invented)
+static inline int PPIndexIn_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
+        if (mgr->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+static inline int PPIndexAgain_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
+        if (((PPManager2_unk*)lbl_8087F610)->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+// inferred: entry of a character in the list, all through the same manager (0x804CFEE4); name invented
+static inline PPCharaEntry_unk* PPEntryIn_unk(CharaTask* chara) {
+    PPManager2_unk* mgr = PPManager2Ref_unk();
+    int index = PPIndexIn_unk(mgr, chara);
+    return index >= 0 ? &mgr->mCharas[index] : 0;
+}
+// inferred: the same with the entries read again from the instance (0x804CFF48); name invented
+static inline PPCharaEntry_unk* PPEntryAgain_unk(CharaTask* chara) {
+    int index = PPIndexAgain_unk(PPManager2Ref_unk(), chara);
+    return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
+}
+static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
+    if (PPSlotOfAgain_unk(PPManager2Ref_unk(), chara) != 0) {
+        PPSetTarget_unk(&PPSlotOfAgain_unk(PPManager2Ref_unk(), chara)->mRef, in);
+    }
+    if (PPEntryIn_unk(chara) != 0) {
+        PPSetTarget_unk(&PPEntryAgain_unk(chara)->mRef, in);
     }
 }
 // inferred: payload of the answers 0x1035 (9 bytes): the sequence byte of the request and, by message, the gimmick
