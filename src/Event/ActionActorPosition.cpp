@@ -505,11 +505,15 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
 extern "C" void fn_8032B7F0(PathSpline_unk* spline, const float* y, PathCubic_unk* out); // inferred: solve
 extern "C" float fn_8032C1EC(PathSpline_unk* spline, int i);                         // inferred: segment length
 
+// inferred: id of a path, read into a local (as PoseId_unk). Name invented.
+static inline int PathId_unk(const Path& path) {
+    int id = path.m14;
+    return id;
+}
 inline Path* EventManager_unk::FindPath_unk(int id) {
     for (int i = 0; i < (int)m154.size(); i++) {
-        Path* path = &m154[(unsigned int)i];
-        if (id == path->m14) {
-            return path;
+        if (id == PathId_unk(m154[(unsigned int)i])) {
+            return &m154[(unsigned int)i];
         }
     }
     return 0;
@@ -525,9 +529,9 @@ inline void PathSpline_unk::Build_unk(const atn::Vector3* pts, int n) {
     PathLengths_unk ys(n);
     PathLengths_unk zs(n);
     for (int i = 0; i < n; i++) {
-        xs.begin()[i] = pts[i].x;
-        ys.begin()[i] = pts[i].y;
-        zs.begin()[i] = pts[i].z;
+        xs.begin()[(unsigned long)i] = pts[i].x;
+        ys.begin()[(unsigned long)i] = pts[i].y;
+        zs.begin()[(unsigned long)i] = pts[i].z;
     }
     fn_8032B7F0(this, xs.begin(), mX.begin());
     fn_8032B7F0(this, ys.begin(), mY.begin());
@@ -542,18 +546,27 @@ inline void PathSpline_unk::Build_unk(const atn::Vector3* pts, int n) {
     }
 }
 
+// inferred: hands the points to the spline (as game/PathData_unk.cpp)
+static inline void BuildSpline_unk(PathSpline_unk& s, std::vector<atn::Vector3>& pts) {
+    int n = pts.size();
+    s.Build_unk(&pts[0], n);
+}
 // inferred: the path of the actor follows the points of an event path
 inline void Actor::SetPath_unk(Path* path) {
     std::vector<atn::Vector3> pts(path->mPoints.size());
     for (int i = 0; i < (int)path->mPoints.size(); i++) {
         pts[i] = path->mPoints[i].mPos;
     }
-    mPath.Build_unk(pts.begin(), pts.size());
+    BuildSpline_unk(mPath, pts);
 }
 
-// NONMATCHING: 97.5% (logica comparada con audit/semev.py 2026-12-23) - saved registers: the original keeps arg in r26 and the count of the points in r31
-// (ours r31/r30); the register of the frame step in the inlined vf08 (tried ~14 forms: shared locals, switch
-// on the mode, members/free inlines for the path, locals for the points)
+// inferred: integer parameter `n` of an action. Name invented.
+static inline int ParamInt_unk(Action* arg, int n) { return arg->GetParam_unk(n)->m04.i; }
+
+// inferred: frames that the action takes to reach its goal. Name invented.
+static inline int GetLength_unk(const Action* arg) { return arg->m18; }
+
+// logica comparada con audit/semev.py 2026-12-23
 int ActionActorPosition::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -561,7 +574,7 @@ int ActionActorPosition::vf0C(Action* arg, int phase) {
         if (mode == 0) {
             Section* section = arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
-            Actor* actor = manager->FindActor_unk(section->m10);
+            Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
             arg->fn_80538CE0(14, actor->fn_80010B68());
             if (arg->GetParam_unk(12)->m04.i != 0) {
                 actor->fn_800119C0(0, arg->GetParam_unk(13)->m04.i, 1, 10, manager, 0, 1, 1.0f, 0.0f);
@@ -574,7 +587,7 @@ int ActionActorPosition::vf0C(Action* arg, int phase) {
             Section* section = arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
             Actor* actor = manager->FindActor_unk(section->m10);
-            int id = arg->GetParam_unk(1)->m04.i;
+            int id = ParamInt_unk(arg, 1);
             if (id != -1) {
                 Path* path = manager->FindPath_unk(id);
                 if (path != 0) {
@@ -648,13 +661,12 @@ int ActionActorPosition::vf0C(Action* arg, int phase) {
 }
 
 int ActionActorPosition::vf08(Action* arg) {
-    int length = arg->m18;
+    int length = GetLength_unk(arg);
     int start = arg->m10;
     EventManager_unk* manager = arg->fn_805381C8();
     float now = manager->m198;
-    float end = (float)(start + length);
+    float left = (float)(start + length) - now;
     float min = lbl_8087F540->mB4;
-    float left = end - now;
     if (left < min) {
         left = 0.0f;
     }
@@ -979,9 +991,6 @@ static inline Actor* FindInList_unk(EventManager_unk* manager, int id) {
     }
     return 0;
 }
-
-// inferred: integer parameter `n` of an action. Name invented.
-static inline int ParamInt_unk(Action* arg, int n) { return arg->GetParam_unk(n)->m04.i; }
 
 // inferred: height of a node over another one. Name invented.
 static inline float NodeHeight_unk(MtxPtr ref, MtxPtr node) {
