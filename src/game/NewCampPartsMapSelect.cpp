@@ -32,6 +32,19 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+static inline atn::ModelInstance* ModelOf_unk(NewCampPartsModel_unk* m) {
+    return m == 0 ? 0 : static_cast<atn::ModelInstance*>(m);
+}
+// inferred: accessors of the panes and the model (levels of inline from the original; names invented)
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* d) {
+    return &d->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* t) {
+    return LayoutOf1_unk(&t->mData);
+}
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
@@ -414,14 +427,12 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                                  // inferred: font used to measure the text
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 #include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
-static wchar_t sNoName_unk[] = L"???"; // inferred: name of a point without text (lbl_80793590)
 inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 // inferred: frame of the map: blinks the marks, raises the boards of the open points of the area under the cursor,
 // shows the name and the revisit level of the point under the cursor and places the cursor on the screen
-// NONMATCHING: 95.27% (logica revisada 2026-12-23) - the loop over the points keeps the index (stfsu)
 void NewCampPartsMapSelect::vf10() {
     m19BC += 1.0f;
     if (m19BC > 35.0f) {
@@ -436,13 +447,13 @@ void NewCampPartsMapSelect::vf10() {
         shown = 1;
     }
     for (int i = 0; i < m4C; i++) {
-        MapSelectPoint_unk* point = &mPoints.mData[i];
-        if (FindRoute_unk(point->m00) == 0 || m1998 == 4 || m1998 == 5 || m19A8 != point->m10 || !shown) {
-            point->m28 -= 0.075f;
+        MapSelectPoint_unk& point = mPoints[(unsigned int)i];
+        if (FindRoute_unk(point.m00) == 0 || m1998 == 4 || m1998 == 5 || m19A8 != point.m10 || !shown) {
+            mPoints[(unsigned int)i].m28 -= 0.075f;
         } else {
-            point->m28 += 0.075f;
+            mPoints[(unsigned int)i].m28 += 0.075f;
         }
-        point->m28 = MIN(1.0f, MAX(0.0f, point->m28));
+        mPoints[(unsigned int)i].m28 = MIN(1.0f, MAX(0.0f, mPoints[(unsigned int)i].m28));
     }
     if (shown) {
         if (m1998 == 5) {
@@ -456,8 +467,9 @@ void NewCampPartsMapSelect::vf10() {
     m19B8 = MIN(1.0f, MAX(0.0f, m19B8));
     MapSelectPoint_unk* cur = FindPoint_unk(m19A4);
     if (cur != 0 && m1998 == 0) {
-        atn::Task* name = mMapName;
-        int level = 0;
+        int level;
+        atn::D2A_Task* name = (atn::D2A_Task*)mMapName;
+        level = 0;
         MapSelectRoute_unk* route = FindRoute_unk(cur->m00);
         int visits = lbl_8087F430->fn_80370174(cur->m04);
         if (route != 0) {
@@ -488,9 +500,9 @@ void NewCampPartsMapSelect::vf10() {
                 }
             }
         }
-        SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "battle", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(name), "battle", 0.0f);
         if (cur->m08 > 0) {
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "battle", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(name), "battle", 1.0f);
         }
         if (name != 0) {
             int chapter = lbl_8087F430->m10D0;
@@ -505,41 +517,41 @@ void NewCampPartsMapSelect::vf10() {
                         text = fn_802168BC(0x1F8);
                     }
                 }
-                (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), text);
+                SetPaneText_unk(LayoutOf_unk(name), "mapName01", text);
                 m1900 = fn_8006EF48(lbl_8087EEC8, 16.0f, text, 1, 1, 0.0f);
             } else {
-                (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), sNoName_unk);
+                SetPaneText_unk(LayoutOf_unk(name), "mapName01", L"???");
                 m1900 = 48.0f;
             }
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "msgLength", m1900);
+            SetPaneFloat_unk(LayoutOf_unk(name), "msgLength", m1900);
             if (cur->m08 != 0) {
                 m1900 += 18.0f;
             }
             if (level >= 1) {
-                SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "revisitLevel", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(name), "revisitLevel", 1.0f);
             } else {
-                SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "revisitLevel", 0.0f);
+                SetPaneFloat_unk(LayoutOf_unk(name), "revisitLevel", 0.0f);
             }
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv1", 1.0f);
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv2", 0.0f);
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv3", 0.0f);
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv4", 0.0f);
-            SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv5", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(name), "lv1", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(name), "lv2", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(name), "lv3", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(name), "lv4", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(name), "lv5", 0.0f);
             if (level >= 5) {
-                SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv5", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(name), "lv5", 1.0f);
             }
             if (level >= 4) {
-                SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv4", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(name), "lv4", 1.0f);
             }
             if (level >= 3) {
-                SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv3", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(name), "lv3", 1.0f);
             }
             if (level >= 2) {
-                SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "lv2", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(name), "lv2", 1.0f);
             }
         }
         m18FC += 0.2f;
-        m18F0 = GetModel_unk(cur->m18->mModel)->mMtx.GetTrans_unk();
+        m18F0 = ModelOf_unk(cur->m18->mModel)->mMtx.GetTrans_unk();
         m18F0 += atn::Vector3(-10.0f * m18FC, 0.0f, 0.0f);
     } else {
         m18FC -= 0.2f;
@@ -558,9 +570,10 @@ void NewCampPartsMapSelect::vf10() {
     } else {
         ((atn::D2A_Task*)mUiCursor)->mSpeed = -1.0f;
     }
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m480C + m4800);
-    SetPaneItem_unk(&((atn::D2A_Task*)mUiCursor)->mData.m10, "base_pos", 0, screen.x);
-    SetPaneItem_unk(&((atn::D2A_Task*)mUiCursor)->mData.m10, "base_pos", 1, screen.y);
+    atn::Vector3 pos = m480C + m4800;
+    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
+    SetPaneItem_unk(LayoutOf_unk((atn::D2A_Task*)mUiCursor), "base_pos", 0, screen.x);
+    SetPaneItem_unk(LayoutOf_unk((atn::D2A_Task*)mUiCursor), "base_pos", 1, screen.y);
 }
 
 // inferred: ranges of the background boards (m1910): area of the cursor and chapters (GameTask::m10D0) in which

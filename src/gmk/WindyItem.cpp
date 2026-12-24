@@ -171,13 +171,44 @@ static inline bool IsLookMode_unk(int mode) {
 }
 
 // inferred: the item can be seen from `eye` (as in gmk/RandomItem.cpp; name invented)
+// inferred: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
+inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
+    d = v;
+}
+inline void SetSource_unk(Inventory* inv, int set, int type, int map, int point) {
+    inv->mDB14 = set;
+    inv->mDB18 = type;
+    inv->mDB1C = map;
+    inv->mDB20 = point;
+    inv->mDB24 = 0;
+    inv->mDB28 = 0;
+}
+static inline bool IsLook2_unk(int m) {
+    int mode = m;
+    return mode == 3 || mode == 1 || mode == 4;
+}
+static inline atn::Vector3 Front_unk(const CharaTask* chara) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx rot;
+    PSMTXRotRad(rot, 'y', chara->mRot.y);
+    PSMTXMultVec(rot, &dir, &dir);
+    return dir;
+}
+static inline void UpdateSlots_unk(WindyItem* self) {
+    for (int i = 0; i < 8; i++) {
+        self->fn_8043A08C(&self->mSlots[i]);
+    }
+}
 inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
     atn::Vector3 line[2];
-    line[0] = eye;
+    VecPut_unk(line[0], eye);
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
     float radius = sphere.mRadius;
+    float len = PSVECMag(&d);
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
         PSVECNormalize(&line[1], &line[1]);
@@ -189,15 +220,13 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
 
 // inferred: update: finds the area of the player, runs the gusts and the blown items; looked at through
 // the camera during a gust an item is caught (the player plays motion 100), then it is given with a popup
-// NONMATCHING: 95.94% - stack temporaries and registers differ (frame 0x20 bytes bigger). The source
-// of the inventory is written field by field: with the SetSource_unk inline of gmk/RandomItem the
-// function goes over the inline budget (R3) and calls every inline with bl
-// logica revisada 2026-12-23
 void WindyItem::vf10() {
     if (m54 == 0) {
         if (mActive > 0) {
-            for (int i = 0; i < 8; i++) {
-                WindySlot_unk& slot = mSlots[i];
+            int i;
+            WindySlot_unk* p;
+            for (p = mSlots, i = 0; i < 8; i++, p++) {
+                WindySlot_unk& slot = *p;
                 if (slot.mState != 0) {
                     slot.mState = 0;
                     if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(&slot, 0) != 0) {
@@ -224,8 +253,9 @@ void WindyItem::vf10() {
         sphere.mRadius = 5.0f;
     }
     for (int i = 0; i < mAreas.size(); i++) {
-        if (fn_80051CD8(&sphere, &mAreas[i].mHalf)) {
-            mArea = &mAreas[i];
+        WindyArea_unk& area = mAreas[i];
+        if (fn_80051CD8(&sphere, &area.mHalf)) {
+            mArea = &area;
             break;
         }
     }
@@ -245,19 +275,13 @@ void WindyItem::vf10() {
             ResetWait_unk();
         }
     }
-    for (int i = 0; i < 8; i++) {
-        fn_8043A08C(&mSlots[i]);
-    }
+    UpdateSlots_unk(this);
     player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
     GameTask* field = lbl_8087F430;
-    if (field != 0 && player != 0 && IsLookMode_unk(field->mCamera.m7FC)) {
+    if (field != 0 && player != 0 && IsLook2_unk(field->mCamera.m7FC)) {
         float range = 600.0f;
         if (mArea != 0) {
-            atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Mtx rot;
-            PSMTXRotRad(rot, 'y', player->mRot.y);
-            PSMTXMultVec(rot, &front, &front);
-            if (PSVECDotProduct(&mArea->mDir, &front) < 0.0f) {
+            if (PSVECDotProduct(&mArea->mDir, &Front_unk(player)) < 0.0f) {
                 range = 200.0f;
             }
         }
@@ -274,12 +298,11 @@ void WindyItem::vf10() {
             PSVECNormalize(&line[1], &line[1]);
             line[1] *= range;
             line[1] += line[0];
-            WindySphere_unk ball;
-            ball.mCenter = Eval_unk(slot.mPath, slot.mPath.mT);
-            ball.mRadius = mEF4;
-            WindySphere_unk item = ball;
-            atn::Vector3 toItem = ball.mCenter - camera.mCamera.mPos;
-            float dist = PSVECMag(&toItem);
+            WindySphere_unk item;
+            item.mCenter = Eval_unk(slot.mPath, slot.mPath.mT);
+            item.mRadius = mEF4;
+            WindySphere_unk ball = item;
+            float dist = Distance_unk(ball.mCenter, camera.mCamera.mPos);
             atn::Vector3 lo(-item.mRadius, -item.mRadius, 0.0f);
             atn::Vector3 hi(item.mRadius, item.mRadius, 0.0f);
             atn::Matrix3x4 view = camera.mCamera.mInvView;
@@ -292,10 +315,10 @@ void WindyItem::vf10() {
             p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
             atn::Vector3 p2 = item.mCenter + hi;
             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
-            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
+            atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
+            atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
             size.x += 12.0f;
             size.y += 12.0f;
-            atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
             if (mGust <= 0) {
                 continue;
             }
@@ -306,7 +329,8 @@ void WindyItem::vf10() {
                 player->mMotion.mTracks[3].m0C = 1.5f;
             }
             if (dist < 600.0f && CanSee_unk(line[0], ball)) {
-                lbl_8087F490->fn_803E3050(item.mCenter, atn::Vector3(center.x, center.y, p1.z), size, dist);
+                atn::Vector3 at(center.x, center.y, p1.z);
+                lbl_8087F490->fn_803E3050(item.mCenter, at, size, dist);
             }
         }
     }
@@ -326,7 +350,8 @@ void WindyItem::vf10() {
                 if (mEE4 >= 5) {
                     e.m84 = 100;
                 }
-                e.m04 = e.m94->mTask->mData.mEndFrame;
+                PopupAnime_unk* anime = e.m94;
+                e.m04 = anime->mTask->mData.mEndFrame;
                 e.m60 = Eval_unk(slot->mPath, slot->mPath.mT);
                 e.m84 = mEE4;
                 lbl_8087F8A8->fn_8054E0FC(&e);
@@ -345,22 +370,10 @@ void WindyItem::vf10() {
                     int map = -1;
                     int point = -1;
                     if (fn_80216AFC(name, &type, &map, &point)) {
-                        Inventory* inv = Inventory::instance_;
-                        inv->mDB14 = 1;
-                        inv->mDB18 = type;
-                        inv->mDB1C = map;
-                        inv->mDB20 = point;
-                        inv->mDB24 = 0;
-                        inv->mDB28 = 0;
+                        SetSource_unk(Inventory::instance_, 1, type, map, point);
                     }
                     (Inventory::instance_)->fn_80445130(&id, &count, 0);
-                    Inventory* inv = Inventory::instance_;
-                    inv->mDB14 = 0;
-                    inv->mDB18 = -1;
-                    inv->mDB1C = -1;
-                    inv->mDB20 = -1;
-                    inv->mDB24 = 0;
-                    inv->mDB28 = 0;
+                    SetSource_unk(Inventory::instance_, 0, -1, -1, -1);
                 }
                 ItemParamEntry_unk* data = fn_80211480(id);
                 if (data != 0) {
@@ -369,8 +382,7 @@ void WindyItem::vf10() {
                     if (chance > rand() % 100) {
                         rare = 1;
                     }
-                    atn::Vector3 pos = Eval_unk(slot->mPath, slot->mPath.mT);
-                    slot->mAnime.fn_8044E418(&pos, 25, 25, data, count, rare, 0);
+                    slot->mAnime.fn_8044E418(&Eval_unk(slot->mPath, slot->mPath.mT), 25, 25, data, count, rare, 0);
                     if (slot->mAnime.fn_8044E610() != 0) {
                         if (first != 0) {
                             slot->mAnime.fn_8044E644();
@@ -386,7 +398,8 @@ void WindyItem::vf10() {
             }
         }
     } else if (mED0 == 1) {
-        if (motion.mTracks[3].m08 >= motion.fn_80097D7C(3) || motion.mTracks[3].m00 != 100) {
+        float frame = motion.mTracks[3].m08;
+        if (frame >= motion.fn_80097D7C(3) || motion.mTracks[3].m00 != 100) {
             motion.mTracks[3].m0C = 1.0f;
             motion.fn_80097CCC(3, 0.0f);
             mED0 = 2;
