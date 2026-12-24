@@ -587,8 +587,8 @@ extern const int sDungeonIds_unk[];
 
 static inline int IsDungeonListed_unk(const char* id) {
     int dungeon = GetDungeonId_unk(id);
-    for (const int* p = sDungeonIds_unk; *p > 0; p++) {
-        if (dungeon == *p) {
+    for (int i = 0; sDungeonIds_unk[i] > 0; i++) {
+        if (dungeon == sDungeonIds_unk[i]) {
             return 1;
         }
     }
@@ -1139,6 +1139,12 @@ static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* 
     }
     return last;
 }
+static inline void EraseRange_unk(atn::SimpleVector<unsigned int>& v, int index, int count) {
+    for (unsigned int i = index; i < v.mSize - count; i++) {
+        v.mData[i] = v.mData[i + count];
+    }
+    v.mSize = v.mSize - count;
+}
 static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
     unsigned int* last = v.mData + v.mSize;
     unsigned int* it = AdjacentFind_unk(v.mData, last);
@@ -1150,13 +1156,10 @@ static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
         }
         it++;
     }
-    if (it != v.mData + v.mSize) {
-        int index = it - v.mData;
-        int count = (v.mData + v.mSize) - it;
-        for (unsigned int i = index; i < v.mSize - count; i++) {
-            v.mData[i] = v.mData[i + count];
-        }
-        v.mSize = v.mSize - count;
+    unsigned int* first = v.mData;
+    unsigned int* end = first + v.mSize;
+    if (it != end) {
+        EraseRange_unk(v, it - first, end - it);
     }
 }
 static inline bool IsFadeEnd_unk(const atn::FadeColor* p) {
@@ -1237,9 +1240,97 @@ static inline void SkipFrames_unk(GameTask* t, int frames) {
     t->fn_800D246C(flag);
 }
 
-// NONMATCHING: 98.73% (est 1 + the call below) - registers (the dungeon helpers shared with fn_803754F0, UniqueErase_unk, the fade of m5624/m5620, some locals) and two positions: the third argument of
-// GameBgm::fn_8037D684 (the original loads m550C.mSub in r6) and the address of the upgrades in the delete of lbl_8087F460
-// (logica comparada con audit/emupath.py 2026-12-24)
+// inferred: dungeons that do not count (lbl_8074DB70)
+extern const int sDungeonExcluded_unk[];
+
+static inline int IsDungeonExcluded_unk(const char* id) {
+    int dungeon = GetDungeonId_unk(id);
+    for (int i = 0; sDungeonExcluded_unk[i] > 0; i++) {
+        if (dungeon == sDungeonExcluded_unk[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// inferred: file name of the map (accessor used by vf10 only; name invented)
+static inline const char* NameOf_unk(const MapId_unk* map) {
+    return map->mId;
+}
+static inline int IsFieldCleared_unk(GameTask* task, int type, int id, int sub) {
+    int cleared = 0;
+    MapId_unk* map = fn_8021771C(type, id, sub);
+    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(NameOf_unk(map))) {
+        const DungeonFlag_unk* flag = FindDungeonFlag_unk(NameOf_unk(map));
+        if (flag == 0) {
+            ChapterEntry_unk* chapter = fn_802085E0(2, map->mMap);
+            if (chapter != 0 && chapter->mNext != 0) {
+                cleared = task->m10D0 >= chapter->mNext->m04;
+            }
+        } else {
+            cleared = task->fn_80370174(flag->mFlag) >= flag->mValue;
+        }
+    }
+    return cleared;
+}
+static inline int IsFieldClearedAndCounts_unk(GameTask* task, int type, int id, int sub) {
+    int cleared = 0;
+    MapId_unk* map = fn_8021771C(type, id, sub);
+    if (map != 0 && map->mType == 2) {
+        cleared = IsFieldCleared_unk(task, type, id, sub);
+        if (cleared) {
+            cleared = !IsDungeonExcluded_unk(NameOf_unk(map));
+        }
+    }
+    return cleared;
+}
+static inline int InClearedField_unk(GameTask* task) {
+    if (task->m5694 != 0 && task->GetCurrentMap() != 0) {
+        int sub, id, type;
+        type = task->GetCurrentMap()->mType;
+        id = task->GetCurrentMap()->mId;
+        sub = task->GetCurrentMap()->mSubId;
+        if (IsFieldClearedAndCounts_unk(task, type, id, sub)) {
+            if (type == 2 && id == 9) {
+                return 0;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+static inline void SetFieldCleared_unk(GameTask* self) {
+    int cleared = IsFieldCleared_unk(self, self->mOption.mType, self->mOption.mMap, self->mOption.mSub);
+    self->m5694 = cleared;
+    self->m5698 = cleared;
+}
+
+static inline float CurrentFrameSpeed_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+static inline GameSaveData_unk* SavedData_unk() {
+    return (GameSaveData_unk*)lbl_8087F460;
+}
+static inline void DeleteSavedData_unk(GameSaveData_unk* data) {
+    if (data != 0) {
+        delete data;
+        lbl_8087F460 = 0;
+    }
+}
+
+static inline void RotateY_unk(atn::Vector3& v, float a) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', a);
+    PSMTXMultVec(m, &v, &v);
+}
+static inline void DisableMotionBlur_unk() {
+    MotionBlurParam_unk blur = lbl_8087EFA8->m240;
+    blur.mEnabled = 0;
+    lbl_8087EFA8->m240 = blur;
+}
+
+// NONMATCHING: 99.95% - registers of the size and the data in UniqueErase_unk (twice) and of the leader in the test of HasC48_unk,
+// and the address of the upgrades in the delete of lbl_8087F460 (from the object in the original, from the inventory here)
 void GameTask::vf10() {
     m5744++;
     m5744 = m5744 < 107999970 ? m5744 : 107999970;
@@ -1466,7 +1557,7 @@ void GameTask::vf10() {
                 if (lbl_8087F418 == 0 || !lbl_8087F418->fn_80360A2C()) {
                     if (lbl_8087F8A0->mHead->IsFlag_unk(2) && !lbl_8087F8A0->mHead->fn_800EBE84() &&
                         !NpcManager::sInstance->fn_80547B54()) {
-                        if (IsDungeonCleared_unk(m550C.mType, m550C.mId, m550C.mSub)) {
+                        if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
                             PlayerTask* leader = PartyLeader_unk();
                             if (leader != 0) {
                                 MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
@@ -1505,7 +1596,7 @@ void GameTask::vf10() {
         case 8: {
             lbl_8087F518->fn_8046ECDC(1);
             if (m550C.m30 != 0) {
-                SetCleared_unk(this);
+                SetFieldCleared_unk(this);
             }
             m550C.mScene = GameScene::fn_803BEBAC(this, m550C.mType, m550C.mId, m550C.mSub);
             if (m550C.m30 != 0) {
@@ -1563,9 +1654,7 @@ void GameTask::vf10() {
                 if (second != 0) {
                     if ((second->mPos - pos).Length_unk() > 20.0f) {
                         atn::Vector3 offset(-5.0f, 0.0f, -5.0f);
-                        Mtx m;
-                        PSMTXRotRad(m, 'y', YawOf_unk(rot));
-                        PSMTXMultVec(m, &offset, &offset);
+                        RotateY_unk(offset, rot.y);
                         atn::Vector3 target(pos.x + offset.x, pos.y + offset.y, pos.z + offset.z);
                         int index = m10D8->fn_803C1560(&target, 0x80000000, 0, 0, 1, -1.0f);
                         if (index != 0) {
@@ -1577,7 +1666,7 @@ void GameTask::vf10() {
                     }
                 }
             }
-            if (IsDungeonCleared_unk(m550C.mType, m550C.mId, m550C.mSub)) {
+            if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
                 PlayerTask* leader = PartyLeader_unk();
                 if (leader != 0) {
                     MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
@@ -1597,10 +1686,7 @@ void GameTask::vf10() {
             m550C.m30 = 0;
             m550C.m14 = 0;
             m550C.m34 = 0;
-            if (lbl_8087F460 != 0) {
-                delete lbl_8087F460;
-                lbl_8087F460 = 0;
-            }
+            DeleteSavedData_unk(SavedData_unk());
             m5624->mFrame = 0;
             m5624->mWait = 0;
             m5624->mDelay = 2;
@@ -1625,7 +1711,7 @@ void GameTask::vf10() {
                 }
             }
             m5668 = 0;
-            if (fn_803754F0() && fn_80370174(0x1C0) == 0) {
+            if (InClearedField_unk(this) && fn_80370174(0x1C0) == 0) {
                 fn_80370320(0x1C0, 1, 0);
             }
             m54EC = 0;
@@ -1770,7 +1856,7 @@ void GameTask::vf10() {
                     m56A8 = blur;
                     blur.mEnabled = 1;
                     SetMotionBlur_unk(lbl_8087EFA8, blur);
-                    m56CC = FrameSpeedOf_unk(lbl_8087EFA8);
+                    m56CC = CurrentFrameSpeed_unk();
                     lbl_8087EFA8->m3A4 = 0.2f;
                 }
             } else if (--m56A4 <= 0) {
@@ -1958,9 +2044,7 @@ void GameTask::vf10() {
         mFinish.fn_803792F0();
         if (mFinish.m358 > 150 && m54E4 == 10) {
             m54E4 = 11;
-            MotionBlurParam_unk blur = lbl_8087EFA8->m240;
-            blur.mEnabled = 0;
-            lbl_8087EFA8->m240 = blur;
+            DisableMotionBlur_unk();
         }
         break;
     case 12:
@@ -3750,17 +3834,21 @@ void GameTask::fn_80370B78(unsigned int color, int frames, int arg, float speed)
     m5620->mActive = 1;
 }
 
+static inline atn::FadeCommon* FadeOf_unk(const GameTask* t) {
+    return t->m5620;
+}
 void GameTask::fn_80370BD0(int frames, float speed, int arg) {
-    unsigned int color = m5620->mColor1;
+    unsigned int color = FadeOf_unk(this)->mColor1;
+    unsigned int clear = color & 0xFFFFFF;
     m54F0 = 2;
-    m5620->mFrame = 1;
-    m5620->mColor0 = color;
-    m5620->mColor1 = color & 0xFFFFFF;
-    m5620->mDelay = arg;
-    m5620->mWait = 0;
-    m5620->mDuration = frames;
-    m5620->mZ = speed;
-    m5620->mActive = 1;
+    FadeOf_unk(this)->mFrame = 1;
+    FadeOf_unk(this)->mColor0 = color;
+    FadeOf_unk(this)->mColor1 = clear;
+    FadeOf_unk(this)->mDelay = arg;
+    FadeOf_unk(this)->mWait = 0;
+    FadeOf_unk(this)->mDuration = frames;
+    FadeOf_unk(this)->mZ = speed;
+    FadeOf_unk(this)->mActive = 1;
 }
 
 // inferred: 1 once the fade has gone past its delay and duration (or when it is not active)
@@ -5235,18 +5323,6 @@ int GameTask::fn_803754C4() {
     return 0;
 }
 
-// inferred: dungeons that do not count (lbl_8074DB70)
-extern const int sDungeonExcluded_unk[];
-
-static inline int IsDungeonExcluded_unk(const char* id) {
-    int dungeon = GetDungeonId_unk(id);
-    for (const int* p = sDungeonExcluded_unk; *p > 0; p++) {
-        if (dungeon == *p) {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 // inferred: the current map is a cleared dungeon (not the one of type 2, map 9)
 int GameTask::fn_803754F0() {
