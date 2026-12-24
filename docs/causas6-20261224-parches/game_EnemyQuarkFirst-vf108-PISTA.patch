@@ -1,0 +1,27 @@
+diff --git a/src/game/EnemyQuarkFirst.cpp b/src/game/EnemyQuarkFirst.cpp
+index d3349f7..d9b0dc6 100644
+--- a/src/game/EnemyQuarkFirst.cpp
++++ b/src/game/EnemyQuarkFirst.cpp
+@@ -791,9 +791,7 @@ void EnemyQuarkFirst::vf108() {
+                     mPos = (m14EC - m14F8) * t + m14F8;
+                 } else {
+                     mPos = m14F8;
+-                    if (m14E4 != 0) {
+-                        TurnTo_unk(0.2f);
+-                    }
++                    QuarkTurnOnly_unk(this, 0.2f);
+                 }
+                 float cur = mMotion.mTracks[0].m08;
+                 if (cur >= 21.0f && cur <= 25.0f) {
+@@ -824,10 +822,7 @@ void EnemyQuarkFirst::vf108() {
+                     mPos.y = 0.0f;
+                     mPos.z = 0.0f;
+                     m14E4 = lbl_8087F8A0->mHead;
+-                    if (m14E4 != 0) {
+-                        if (TurnToCheck_unk(1.0f)) {
+-                        }
+-                    }
++                    QuarkTurn_unk(this, 1.0f, 0.0f);
+                     lbl_8087F430->fn_80370AE4(0xCE, 1);
+                     EnemyQuarkSecond* second = (EnemyQuarkSecond*)m1540;
+                     second->fn_80344DF4();

@@ -281,7 +281,10 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 // inferred: damage result of fn_8003EA3C (0x20 bytes, as in game/Em302KrakenMp.cpp); names invented
 struct QuarkDamage_unk {
-    QuarkDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1), m18(-1) { mFlags = 0; }
+    QuarkDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
+        mFlags = 0;
+        m18 = -1;
+    }
     int m00;
     int m04;
     int m08;
@@ -327,8 +330,73 @@ inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
     mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
 }
 
-// NONMATCHING: 95.34% (logica comparada con audit/emupath.py 2026-12-23) - draft: the stack slots of the rotation temporaries and the inlined turn
-// (TurnTo_unk) differ, and the .sdata2 pool is not in the original order (pi comes after 0.1 here)
+// inferred: angle `a` moved towards `b` by `rate` of the difference, the short way (name invented)
+static inline float QuarkLerpAngle_unk(float a, float b, float rate) {
+    float d = b - a;
+    float y;
+    if (d > 3.1415927f) {
+        y = rate * (d - 6.2831855f) + a;
+    } else if (d < -3.1415927f) {
+        y = rate * (6.2831855f + d) + a;
+    } else {
+        y = rate * d + a;
+    }
+    return y;
+}
+
+// inferred: turns towards m14E4 by `rate` of the difference; true if the turn reaches `limit` degrees (always with 0:
+// the original keeps the dead comparison, 0x80335EC4-0x80335EC8); name invented
+static inline bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
+    if (self->m14E4 != 0) {
+        atn::Vector3 dir = self->m14E4->mPos - self->mPos;
+        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+            PSVECNormalize(&dir, &dir);
+        }
+        atn::Vector3 rot = dir.ToRotation_unk();
+        float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
+        float diff = atn::WrapAngle_unk(y - self->mRot.y);
+        self->mRot.y = y;
+        atn::WrapAngle_unk(self->mRot.y);
+        if ((float)__fabs(57.295776f * diff) >= limit) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// inferred: the same turn without the test (state 11); name invented
+static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
+    if (self->m14E4 != 0) {
+        atn::Vector3 dir = self->m14E4->mPos - self->mPos;
+        if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+            PSVECNormalize(&dir, &dir);
+        }
+        atn::Vector3 rot = dir.ToRotation_unk();
+        float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
+        atn::WrapAngle_unk(y - self->mRot.y);
+        self->mRot.y = y;
+        atn::WrapAngle_unk(self->mRot.y);
+    }
+}
+
+// inferred: plays `efp` on `model` at the origin (name invented)
+static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+    Color4f_unk color;
+    atn::Vector3 rot;
+    atn::Vector3 pos;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
 void EnemyQuarkFirst::vf100(int state) {
     m14BC = 0;
     m14C0 = 0;
@@ -370,7 +438,8 @@ void EnemyQuarkFirst::vf100(int state) {
         m59E = 0;
         m14E4 = mC58.mC4;
         if (!m14E4->mFlag5 && m14E4->vfC4()) {
-            atn::Vector3 dir(m14E4->mPos.x - mPos.x, 0.0f, m14E4->mPos.z - mPos.z);
+            atn::Vector3 dir = m14E4->mPos - mPos;
+            dir.y = 0.0f;
             dir.Normalize_unk();
             fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlAttackLastOne(this, dir, m14E4, 9, m1514));
         } else {
@@ -381,10 +450,11 @@ void EnemyQuarkFirst::vf100(int state) {
     case 8:
         m14E4 = mC58.mC4;
         mFlag5 = 0;
-        if (m14E4 != 0) {
-            TurnTo_unk(1.0f);
+        QuarkTurn_unk(this, 1.0f, 0.0f);
+        {
+            atn::Vector3 pos = m14E4->mPos;
+            fn_8016D74C(m151C, 0, &pos);
         }
-        fn_8016D74C(m151C, 0, &m14E4->mPos);
         break;
     case 9: {
         int mode = m14DC;
@@ -421,20 +491,7 @@ void EnemyQuarkFirst::vf100(int state) {
         mFlag30 = 1;
         if (m58C == 10) {
             fn_80232B7C(this, 0);
-            Color4f_unk color;
-            atn::Vector3 rot;
-            atn::Vector3 pos;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = 0.0f;
-            pos.z = 0.0f;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            QuarkPlayEffect_unk(&m1528, &mMotion);
         }
         break;
     case 11:
@@ -448,9 +505,7 @@ void EnemyQuarkFirst::vf100(int state) {
         m5A0 = 1.0f;
         mFlag5 = 0;
         m14E4 = mC58.mC4;
-        if (m14E4 != 0) {
-            TurnTo_unk(1.0f);
-        }
+        QuarkTurnOnly_unk(this, 1.0f);
         PlayMotion_unk(0x14A, 0);
         mMotion.mTracks[0].m08 = 0.0f;
         break;
@@ -460,7 +515,6 @@ void EnemyQuarkFirst::vf100(int state) {
         // inferred: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 0x36, 0.0f, 0, 1, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         if (lbl_8087F498 != 0) {

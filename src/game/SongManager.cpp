@@ -48,20 +48,6 @@ inline void SongInterp_unk<T>::Start_unk(const T& to, float duration, float spee
         Finish_unk();
     }
 }
-// inferred: interpolation in two steps (names invented)
-template <class T>
-inline T SongInterp_unk<T>::Part_unk(const T& a, const T& b, float t) {
-    return t * (b - a);
-}
-template <class T>
-inline T SongInterp_unk<T>::Mix_unk(const T& a, const T& b, float t) {
-    return Part_unk(a, b, t) + a;
-}
-template <class T>
-inline void SongInterp_unk<T>::SetCur_unk(const T& cur) {
-    mDelta = cur - mCur;
-    mCur = cur;
-}
 template <class T>
 inline void SongInterp_unk<T>::Update_unk() {
     if (mActive) {
@@ -71,8 +57,10 @@ inline void SongInterp_unk<T>::Update_unk() {
                 mCur = mFrom;
                 mTime = 0.0f;
             } else if (mTime < mDuration) {
-                T cur = Mix_unk(mFrom, mTo, mTime / mDuration);
-                SetCur_unk(cur);
+                float t = mTime / mDuration;
+                T cur = T((mTo - mFrom) * t) + mFrom;
+                mDelta = cur - mCur;
+                mCur = cur;
             } else {
                 Finish_unk();
             }
@@ -80,8 +68,10 @@ inline void SongInterp_unk<T>::Update_unk() {
             if (mTime < 0.0f) {
                 Finish_unk();
             } else if (mTime < mDuration) {
-                T cur = Mix_unk(mFrom, mTo, mTime / mDuration);
-                SetCur_unk(cur);
+                float t = mTime / mDuration;
+                T cur = T((mTo - mFrom) * t) + mFrom;
+                mDelta = cur - mCur;
+                mCur = cur;
             } else {
                 mCur = mTo;
                 mTime = mDuration;
@@ -157,8 +147,6 @@ SongManager::~SongManager() {
     sInstance = 0;
 }
 
-// NONMATCHING: 99.7% - stack slots of two temporaries of the vector interpolation (the product and the difference
-// are swapped; with one more inline level they are right and the float registers are not).
 void SongManager::vf10() {
     if (mBgm == 0) {
         return;
