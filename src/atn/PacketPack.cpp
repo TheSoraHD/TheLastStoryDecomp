@@ -3130,9 +3130,27 @@ static inline unsigned int PPOtherTeam_unk(PPManager2_unk* mgr) {
 }
 static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team);
 
-// NONMATCHING: 98.78% (logica revisada 2026-12-23) - registers (the original keeps m564 of the first fn_804DB408 in a saved register)
 // inferred: rewards of the end of the game: an item by the rank of the own player (another set when less than a
 // minute was left) and, in the team mode, two items when the own team had fewer players and lost by 40 or more
+// inferred: as PPTeamScore_unk, over a reference to the ranking (0x804DAEF0, 0x804DB100); name invented
+static inline int PPRankScore_unk(const PPManager2_unk* mgr, int team) {
+    int score[3];
+    memset(score, 0, sizeof(score));
+    const PPRanking_unk& list = mgr->m2B80.m08;
+    for (unsigned int i = 0; i < list.size(); i++) {
+        const PPPlayer_unk& p = list.mData[i];
+        score[p.mFlags.m22] += p.mDCScore;
+    }
+    return score[team];
+}
+// inferred: seconds left of the time limit (-1 without one), the limit read before the division (0x804DA854); name invented
+static inline int PPTimeLeft_unk(const PPManager2_unk* mgr) {
+    if (mgr->m564 >= 0) {
+        long long t = OSGetTime() - mgr->mStartTime;
+        return mgr->m564 - (int)(t / (*(unsigned int*)0x800000F8 / 4));
+    }
+    return -1;
+}
 void PPManager2_unk::fn_804DA690() {
     if (lbl_8087F490 == 0 || Inventory::instance_ == 0 || fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
         return;
@@ -3141,7 +3159,7 @@ void PPManager2_unk::fn_804DA690() {
     int rank = fn_804E4B44(fn_804DD158(lbl_8087F628->GetMyAid_unk()));
     int code = 0;
     int count = 0;
-    bool last = fn_804DB408() >= 0 && fn_804DB408() < 60;
+    bool last = PPTimeLeft_unk(this) >= 0 && PPTimeLeft_unk(this) < 60;
     if (!last) {
         if (0 <= rank && rank < 2) {
             (Inventory::instance_)->fn_80444020(0x1E79, 0, -1, 0, 1, &code, &count, 0);
@@ -3177,8 +3195,8 @@ void PPManager2_unk::fn_804DA690() {
     if (own >= other) {
         return;
     }
-    int ownScore = PPTeamScore_unk(this, PPOwnTeam_unk(this));
-    if (PPTeamScore_unk(this, PPOtherTeam_unk(this)) - ownScore >= 40) {
+    int ownScore = PPRankScore_unk(this, PPOwnTeam_unk(this));
+    if (PPRankScore_unk(this, PPOtherTeam_unk(this)) - ownScore >= 40) {
         (Inventory::instance_)->fn_80444020(0x1C23, 0, -1, 0, 0, 0, 0, 0);
         (Inventory::instance_)->fn_80444020(0x1C26, 0, -1, 0, 0, 0, 0, 0);
     }
