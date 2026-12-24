@@ -1,0 +1,68 @@
+diff --git a/src/Event/Puppeteer_CharaTask.cpp b/src/Event/Puppeteer_CharaTask.cpp
+index 7a9df11..1517467 100644
+--- a/src/Event/Puppeteer_CharaTask.cpp
++++ b/src/Event/Puppeteer_CharaTask.cpp
+@@ -132,23 +132,15 @@ inline bool IsPlayState_unk(int state) {
+ 
+ // inferred: replaces the rotation of `m` by the rotation of the angles `rot` (y, x then z), keeping its
+ // translation (inlined; name invented)
+-inline void SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+-    atn::Vector3 t(m.m[0][3], m.m[1][3], m.m[2][3]);
++static inline atn::Matrix3x4 MakeRot_unk(const atn::Vector3& rot) {
+     atn::Matrix3x4 r;
+-    atn::Matrix3x4* p = &r;
+-    p->SetIdentity();
+-    if (0.0f != rot.y) {
+-        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+-    }
+-    if (0.0f != rot.x) {
+-        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+-    }
+-    if (0.0f != rot.z) {
+-        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+-    }
+-    m = *p;
+-    m.fn_801479E4(t);
++    r.SetIdentity();
++    if (0.0f != rot.y) { atn::Matrix3x4::RotateAxis_unk(r, 'y', rot.y); }
++    if (0.0f != rot.x) { atn::Matrix3x4::RotateAxis_unk(r, 'x', rot.x); }
++    if (0.0f != rot.z) { atn::Matrix3x4::RotateAxis_unk(r, 'z', rot.z); }
++    return r;
+ }
++static inline void RotateKeep_unk(atn::Matrix3x4& m, const atn::Vector3& rot, const atn::Vector3& t) { atn::Matrix3x4 r = MakeRot_unk(rot); m = r; m.fn_801479E4(t); }
+ 
+ // inferred: places the character on the matrix m54 while the sequence plays (states 10-12): the matrix the
+ // character follows (CharaTask::mF1C) is m88 = m54 (with the position of the character unless mB8, the
+@@ -165,18 +157,18 @@ void Puppeteer<CharaTask>::vf10() {
+         return;
+     }
+     CharaTask* chara = m48;
+-    if (chara == 0 || chara->m55C != 8 || !chara->IsFlag_unk(4)) {
+-        return;
+-    }
++    if (chara != 0 && chara->m55C == 8 && chara->IsFlag_unk(4)) {
+     if (m54 != 0) {
+         atn::Matrix3x4 mtx(*m54);
+         if (mB8 == 0) {
+             mtx.fn_801479E4(chara->mPos);
+-            m58.m[0][3] = m58.m[1][3] = m58.m[2][3] = 0.0f;
++            m58.m[0][3] = 0.0f;
++            m58.m[1][3] = 0.0f;
++            m58.m[2][3] = 0.0f;
+         }
+         if (mB9 == 0) {
+-            SetRotYXZ_unk(mtx, m48->mRot);
+-            SetRotYXZ_unk(m58, lbl_807C7030);
++            atn::Vector3 t = mtx.GetTrans_unk(); RotateKeep_unk(mtx, m48->mRot, t);
++            t = m58.GetTrans_unk(); RotateKeep_unk(m58, lbl_807C7030, t);
+         }
+         atn::Matrix3x4 m;
+         PSMTXConcat(mtx.m, m58.m, m.m);
+@@ -187,6 +179,7 @@ void Puppeteer<CharaTask>::vf10() {
+     if (m54 != 0) {
+         m48->mF1C = 0;
+     }
++    }
+ }
+ 
+ template <>
