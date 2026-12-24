@@ -1328,8 +1328,22 @@ struct ExpOrderLess_unk {
     }
 };
 
-// NONMATCHING: 92.19% (logica revisada 2026-12-23) - registers (r26-r30 rotated) and the place of the experience reads; the entries are built with
-// the constructor of ExpEntry_unk (game/InventoryExp_unk.h) as in the original
+// inferred: sums a level up result (inline from the address of mResult kept apart from the entry; name invented)
+static inline void AddResult_unk(LevelUpResult_unk& a, const LevelUpResult_unk& b) {
+    a.m00 += b.m00;
+    a.m04 += b.m04;
+    a.m08 += b.m08;
+    a.m0C += b.m0C;
+    a.m10 += b.m10;
+    a.m14 += b.m14;
+    a.m18 += b.m18;
+    a.m1C += b.m1C;
+    a.m20 += b.m20;
+    a.m44[0] |= b.m44[0];
+    a.m44[1] |= b.m44[1];
+    a.m44[2] |= b.m44[2];
+    a.m44[3] |= b.m44[3];
+}
 // inferred: shares the experience of the battle (m6014/m6018) among the party members that can act and
 // adds it to the list of the last battle (sorted for game/BattleResult)
 void Inventory::fn_80449ABC(CharaTask* killer, int level) {
@@ -1345,58 +1359,48 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
     }
     int expA = m6014;
     int expB = m6018;
-    for (unsigned int i = 0; i < party.size(); i++) {
-        party[i].mExpA = expA;
-        party[i].mExpB = expB;
-        if (lbl_8087F0A8->mPlayer.mExpKillBounus != 0 && party[i].mChara == killer) {
-            party[i].mExpA = (int)(1.2f * party[i].mExpA);
-            party[i].mExpB = (int)(1.2f * party[i].mExpB);
+    int i = 0;
+    if (party.size() != 0) {
+        for (; i < party.size(); i++) {
+            party[i].mExpA = expA;
+            party[i].mExpB = expB;
+            if (lbl_8087F0A8->mPlayer.mExpKillBounus != 0 && party[i].mChara == killer) {
+                party[i].mExpA = (int)(1.2f * party[i].mExpA);
+                party[i].mExpB = (int)(1.2f * party[i].mExpB);
+            }
         }
     }
     int top = lbl_8087F430->fn_80375D0C();
     if (level > top && lbl_8087F0A8->mCurrentLevel == 3) {
         top = level;
     }
-    for (unsigned int i = 0; i < party.size(); i++) {
-        ExpEntry_unk& e = party[i];
-        fn_80449448(&e.mExpA, &e.mExpB, e.mChara->mStatus.mParamA.m78, top);
-        e.mExp = e.mExpA + e.mExpB;
-        e.mLevelUp = e.mChara->mStatus.fn_8013354C(e.mExp, &e.mResult);
+    for (int k = 0; k < party.size(); k++) {
+        fn_80449448(&party[k].mExpA, &party[k].mExpB, party[k].mChara->mStatus.mParamA.m78, top);
+        party[k].mExp = party[k].mExpA + party[k].mExpB;
+        party[k].mLevelUp = party[k].mChara->mStatus.fn_8013354C(party[k].mExp, &party[k].mResult);
     }
+    atn::FixedArray_unk<ExpEntry_unk, 8>& list = party; // inferred: the original takes the address of the entries again
     unsigned int count = mExpEntries.size();
-    for (unsigned int i = 0; i < party.size(); i++) {
-        ExpEntry_unk& e = party[i];
+    for (int i = 0; i < list.size(); i++) {
         ExpEntry_unk* p = 0;
-        for (unsigned int j = 0; j < mExpEntries.size(); j++) {
-            if (mExpEntries[j].mChara == e.mChara) {
-                p = &mExpEntries[j];
+        for (int j = 0; j < mExpEntries.size(); j++) {
+            if (mExpEntries[j].mChara == list[i].mChara) {
+                p = &mExpEntries[(unsigned int)j];
                 break;
             }
         }
         if (p == 0 && mExpEntries.size() < 8) {
             ExpEntry_unk added;
-            added.mChara = e.mChara;
+            added.mChara = list[i].mChara;
             mExpEntries.push_back(added);
             p = &mExpEntries[mExpEntries.size() - 1];
         }
         if (p != 0) {
-            p->mExpA += e.mExpA;
-            p->mExpB += e.mExpB;
-            p->mExp += e.mExp;
-            p->mLevelUp += e.mLevelUp;
-            p->mResult.m00 += e.mResult.m00;
-            p->mResult.m04 += e.mResult.m04;
-            p->mResult.m08 += e.mResult.m08;
-            p->mResult.m0C += e.mResult.m0C;
-            p->mResult.m10 += e.mResult.m10;
-            p->mResult.m14 += e.mResult.m14;
-            p->mResult.m18 += e.mResult.m18;
-            p->mResult.m1C += e.mResult.m1C;
-            p->mResult.m20 += e.mResult.m20;
-            p->mResult.m44[0] |= e.mResult.m44[0];
-            p->mResult.m44[1] |= e.mResult.m44[1];
-            p->mResult.m44[2] |= e.mResult.m44[2];
-            p->mResult.m44[3] |= e.mResult.m44[3];
+            p->mExpA += list[i].mExpA;
+            p->mExpB += list[i].mExpB;
+            p->mExp += list[i].mExp;
+            p->mLevelUp += list[i].mLevelUp;
+            AddResult_unk(p->mResult, list[i].mResult);
         }
     }
     if (count != mExpEntries.size()) {
