@@ -1,0 +1,24 @@
+diff --git a/include/Event/Manager.h b/include/Event/Manager.h
+index 60e6d83..1fbe37c 100644
+--- a/include/Event/Manager.h
++++ b/include/Event/Manager.h
+@@ -150,6 +150,7 @@ struct EventConfig_unk {
+ // the sequence (types 8+). POD (pushed with the POD path of push_back). Names invented.
+ struct Curve_unk {
+     void fn_80489D08(int type); // inferred: sets the type
++    Curve_unk(); // inferred: with a default constructor the copy goes word by word
+ 
+     int mId;
+     atn::Curve* m04;
+diff --git a/src/Event/Manager.cpp b/src/Event/Manager.cpp
+index 14872b7..d675dc2 100644
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -2794,6 +2794,7 @@ void Curve_unk::fn_80489D08(int type) {
+ // inferred: adds a time curve of type `type` with the next free id
+ // NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
+ // growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
++inline Curve_unk::Curve_unk() {}
+ int Manager::fn_8048B048(int type) {
+     int id = 1;
+     for (int i = 0; i < (int)m23A0.size(); i++) {
