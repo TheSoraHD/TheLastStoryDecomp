@@ -6017,12 +6017,15 @@ static inline atn::Vector3 LerpB_unk(const atn::Vector3& a, const atn::Vector3& 
     return (b - a) * t + a;
 }
 
+// inferred: extra height of the icons over a character (name invented)
+static inline float IconHeight_unk(const CharaTask* chara) {
+    return static_cast<const BattleCharaTask*>(chara)->m149C;
+}
+
 // inferred: position of an icon over a character: above the head (or the neck, or the collision centre),
 // moved 3 units towards the camera, turned towards the camera, scaled by its distance between the limits
 // m2670..m2674 (scales m266C..m2668)
-// NONMATCHING: 99.37% (logica revisada 2026-12-23) - float registers (f10/f11 swapped in two places) and the store of the flags of
-// MeltTask is scheduled one instruction later
-void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, atn::Vector3* pos, int) {
+void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, const atn::Vector3* pos, int) {
     GameTask* field = lbl_8087F430;
     MtxPtr head = chara->GetModel_unk()->GetNodeMtx_unk("head");
     MtxPtr neck = chara->GetModel_unk()->GetNodeMtx_unk("neck");
@@ -6030,7 +6033,7 @@ void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, atn::Vect
                      : neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk()
                                  : chara->mColli.m48);
     top.y += 5.0f;
-    top.y += static_cast<BattleCharaTask*>(chara)->m149C;
+    top.y += IconHeight_unk(chara);
     atn::Vector3 dir = field->mCamera.mCamera.mPos - top;
     float dist = dir.Length_unk();
     dir.Normalize_unk();
@@ -6050,8 +6053,8 @@ void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, atn::Vect
     float d = m2670 > (m2674 < dist ? m2674 : dist) ? m2670 : (m2674 < dist ? m2674 : dist);
     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
     scale = LerpB_unk(small, large, d / (m2674 - m2670));
-    icon->SetPosition_unk(base + *pos);
     icon->MeltTask();
+    icon->SetPosition_unk(base + *pos);
     atn::Matrix3x4 mtx;
     mtx.SetRotationY_unk(rot.y);
     icon->SetRotation_unk(mtx);
