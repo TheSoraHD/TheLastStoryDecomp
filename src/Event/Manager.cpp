@@ -2189,8 +2189,6 @@ inline bool IsCharaActor_unk(const Actor& actor) {
     return actor.m20 == 1 || actor.m20 == 7;
 }
 
-// NONMATCHING: 97.5% (logica comparada con audit/semev.py 2026-12-23) - the first actor loop reloads the size each iteration in the original; stack slot
-// of the iterator tag of the string assignment
 // inferred: starts the music `name` of the sequence; the flags (or those already set) say what is
 // done once: stop the BGM, the environment sounds, the characters of the sequence or their sounds
 void Manager::fn_804881B8(Sequence* seq, const char* name, int fade, int stopBgm, int a, int b, int c,
@@ -2236,9 +2234,14 @@ void Manager::fn_804881B8(Sequence* seq, const char* name, int fade, int stopBgm
     }
     if (!(flags & 8) && c != 0) {
         bool ready = true;
-        for (int i = 0; i < (int)seq->m164.size() && ready; i++) {
-            if (seq->m164[i].m20 == 0) {
+        // inferred: the element through an alias: the original reads the size again in every test
+        Actor* element;
+        Actor*& actor = element;
+        for (int i = 0; i < (int)seq->m164.size(); i++) {
+            actor = &seq->m164[i];
+            if (actor->m20 == 0) {
                 ready = false;
+                break;
             }
         }
         if (ready) {
