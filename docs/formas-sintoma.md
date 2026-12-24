@@ -276,3 +276,21 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (presupuesto) Si al cambiar de compilador se pierden muchas copias debiles, mirar quien las llama: si es una sola funcion, basta con dejarla fuera del presupuesto (dos asserts en una inline que solo use ella). Event/Manager con Wii/1.5.
 - (presupuesto) Funciones hermanas «por id» y «por indice»: la primera llama a la segunda y MWCC la mete en linea (Event/Manager fn_8048BD64).
 - (presupuesto) `lfs` del mismo simbolo a los dos lados y aun asi distinto -> float a cero en `.sdata`: `explicit_zero_data`.
+
+## causas6-20261224 (lo que mas cerro; todas, por cola, en `docs/formas-causas6.md`: grep ahi por el sintoma)
+- (metodo) Las de est 41-100 SI cierran (65 KB en tres colas): `audit/rd.py` entero, reescribir el trozo que no casa, y con est < 10 pasar a registros. `mwregs/solve.py` (varios movimientos), `lv.py`/`lv2.py` (vecinos vivos: 29 en GPR), `beamsweep.py`, `varsweep.py`, `formcomb.py`, `har.py` (barridos en segundos).
+- (cero izado) `li` de un cero sacado del bucle, o a un hueco de pila, con copias `asm` de Vector3 -> UN puntero local del bucle leido por `T* const&` (GameEventScript UpdatePoints, ApproachCharas).
+- (cero izado) Constantes y direcciones izadas sin motivo y `frsp` de mas -> bucle de UNA vuelta sobre una tabla estatica de un elemento (Em302Kraken).
+- (listas) Bucles de `std::list`: `it(l.begin())` + `IterNe(it, ((const list&)l).end())` con los dos iteradores POR VALOR + `(*it)` sin local; purga: `while (cur = it, IterNe(it, l.end()))` + `erase(cur)`. Con `erase` de vector: `T*& next = it; next = v.erase(it);`.
+- (constructores) Bucle de un array miembro con el fin detras del inicio y del cero -> clase derivada del array con constructor `inline` en el `.cpp`: `T* end; T* p; p = mData; end = mData + N; do {..; p++;} while (p < end);`.
+- (constructores) Menus: dos sentencias con el miembro entero en cada una, `m[i].x = Create(..); m[i].x->f(1);`, en TODOS los bucles.
+- (registros) Puntero de una busqueda inlinada que le quita r31 a los parametros -> la busqueda devuelve un struct de un campo. Puntero de elemento compartido por dos bucles -> UN `T* out;` declarado el primero de la funcion.
+- (registros) Todos los registros altos corridos -> quitar el nombre a los valores (accesor con local, `operator[]` real en vez de `.mData[i]`, `bool b = x && y;`). `this` delante de los contadores -> punteros de dentro del bucle declarados arriba sin valor.
+- (registros) Global que debe ir detras de las direcciones de copia -> accesor con el gestor en un local. Gestor que debe ganar a dos copias -> sin local, y cada copia por una inline `CopyTo(dst, src)`.
+- (orden) `cmpw rId, rCampo` con el campo cargado primero -> campo por `const int&`. Argumentos de `sprintf` del ultimo al primero -> cada campo por un accesor. Dos cargas al reves -> tipo real `const T*` en la FIRMA.
+- (firmas) Un puntero en r4 que nadie usa antes de un `bl` es un argumento que falta. `addi rX, r1, local` directo donde copiamos un struct -> el parametro es `const T&`. Orden real de floats y texto: `DrawHelper::fn_80061AE4`.
+- (saltos) `li B; bne; li A` que convertimos en aritmetica -> constantes de un `enum`. `cmplwi` fundido -> `0 <= x && x < N`. `bne; b` -> inline `bool` cuyo resultado no se usa.
+- (estructura) `lwzu` tras `FindInsertPos` de un map -> comparacion por una inline. Codigo muerto en cadena -> bucle de dos vueltas con `if (k == 0)`. Recursion: el numero de instrucciones dice cuantas veces se expande.
+- (estructura) `T& e = arr.mData[j]` -> `arr[j]` entero en cada uso. Global releido con el puntero vivo -> hay un store por referencia antes.
+- (pila) `stfs` muertos cada 0x2C/0x1C -> `Matrix3x4` identidad sin usar. Matrices en orden ascendente -> todo el bloque en una inline. Huecos 8/16 de int -> float: alternan por conversion ESCRITA (la muerta, a parche).
+- (enlace) Debiles: grupo A, inlines normales y especializaciones por primera referencia; grupo B, plantillas. Fijar el orden con instanciaciones explicitas (`template T& SimpleArray<T>::operator[](unsigned int) const;`), no con inlines sin usar. Vtable de la base detras de las `@STRING@` = son dos ficheros.

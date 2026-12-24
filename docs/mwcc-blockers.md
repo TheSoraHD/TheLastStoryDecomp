@@ -1035,3 +1035,10 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - (causas5-20261223) `basic_string(const T*)` fuera de la clase para todos: enlaza AI_archer_attack01 pero rompe `main.dol` en otras unidades.
 - (causas5-20261223) Bucle de `PPEquipSlot_unk m[32]` de PacketPack (~18 KB de funciones): ~25 formas sin exito (cola N).
 - (causas5-20261223) Event/Manager, las cuatro que borran `Curve` (0x8048BD64, 0x8048C884, 0x8048D3A4, 0x8048DE54): casan con Wii/1.5, no con Wii/1.3. **RESUELTO para Event/Manager en decisiones-20261223b (Wii/1.5 y asserts en `Ring_unk`).**
+
+## causas6-20261224
+- **Ya no son bloqueos:** el cero izado con copias `asm` de Vector3 (GameEventScript `UpdatePoints_unk`: `T* const&`), el puntero de una busqueda inlinada en r31 por delante de los parametros (struct de un campo), el bucle del constructor de un array miembro (clase derivada con `do/while`), las constantes izadas de Em302Kraken (bucle de una vuelta).
+- MiniMapTask vf14 (0x804A894C, 5368 B, 0/4): orden de operandos del primer `or` de un color, cuatro veces; ~450 formas.
+- PopupTask vf14 (0x8054B324, 9328 B, 0/2): dos destinos de salto de la prueba del principio (0x8054B3F4, 0x8054B3FC); ~95 formas.
+- Huecos 8/16 de las conversiones int -> float: alternan por cada conversion escrita, tambien las que el optimizador quita. ActionActorEyes vf08 y Em203GreaterDaemon fn_80290AB4 solo casan con una conversion muerta mas (parches P4 y P7).
+- D3AnimeInstance SetMatrix (504 formas), PassBoard vf0C (462), LibraryTask fn_80469D60 (649), D2A_Texture ctor (289), THPPlayer fn_805B6120: sin mejora en la cola W y L.

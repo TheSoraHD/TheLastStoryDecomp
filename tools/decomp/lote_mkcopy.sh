@@ -1,4 +1,5 @@
 #!/bin/bash
+export LOTE=${LOTE:-causas6-20261224}
 # mkcopy.sh X: copia de la rama de integracion para la cola X, sin recompilar nada (ninja_deps_mv.py); el arbol de origen tiene que estar al dia
 set -e
 X=$1; R=/home/claude/thelaststorydecomp; W=/home/claude/work-$X
