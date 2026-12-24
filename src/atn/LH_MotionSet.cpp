@@ -21,6 +21,32 @@ struct MotionSetLine_unk {
 typedef int (*MotionSetCallback_unk)(const char* name); // inferred: motion name to id
 
 
+#include "std/vector_object_unk.h"
+
+namespace std {
+// inferred: push_back of the lines (as __vec_object_unk of std/vector_object_unk.h) with the size read once: the
+// growth uses the one of push_back (0x80477094). Names invented.
+static inline void LineAlloc_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) {
+    unsigned int cap = v.__grow_cap_unk(size + n - v.mCap);
+    buf.mData = __vec_alloc_sel_unk<MotionSetLine_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+}
+static inline void LineAlloc2_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) { LineAlloc_unk(v, buf, size, n); }
+template <>
+inline void vector<MotionSetLine_unk>::__push_unk(size_type n, const MotionSetLine_unk& x) {
+    if (n < this->mCap) {
+        this->__push_fast_unk(n, x);
+        return;
+    }
+    __expand_by_unk(1);
+    __vec_object_buf_unk<MotionSetLine_unk> buf(__vec_object_unk<MotionSetLine_unk>::__alloc_ref_unk(*this));
+    LineAlloc2_unk(*this, buf, n, 1);
+    __vec_object_unk<MotionSetLine_unk>::__append_copies_unk(buf, 1, x);
+    __vec_object_unk<MotionSetLine_unk>::__swap_out_unk(*this, buf);
+}
+} // namespace std
+
 // inferred: motion of the set (0x10 bytes)
 struct MotionSetEntry_unk {
     ~MotionSetEntry_unk();
@@ -40,7 +66,6 @@ public:
     LoadMotionSet(const char* path) : LoadCore(path), mCallback(0), mParsed(0), m70(0) {}
     virtual ~LoadMotionSet();
     virtual void vf0C();
-    // NONMATCHING: 95.6% - see the definition
     void fn_80476ED4();
 
     SimpleArray<MotionSetEntry_unk> mEntries; // 0x5C
@@ -77,12 +102,11 @@ void LoadMotionSet::vf0C() {
 }
 
 // inferred: reads the CSV of the set ("MOTION <path> <name>" and "PACK <name>" lines).
-// NONMATCHING: 95.6% - in the inlined std::vector::push_back the size is loaded after the capacity
-// and reloaded in the slow path (the original keeps it in r16), and the copy loop that moves the old
-// elements decrements the source pointer inside the copy instead of before the null check.
 void LoadMotionSet::fn_80476ED4() {
     std::vector<MotionSetLine_unk> lines;
-    CsvTab csv((const char*)m54, (int)m50);
+    int size = (int)m50;
+    const char* text = (const char*)m54;
+    CsvTab csv(text, size);
     csv.fn_8005BCE8(lbl_8087D710);
     do {
         const char* field = csv.fn_8005B9CC();
@@ -94,7 +118,8 @@ void LoadMotionSet::fn_80476ED4() {
             line.mPath = csv.fn_8005B9CC();
             line.mId = mCallback(csv.fn_8005B9CC());
             if (line.mId >= 0) {
-                lines.push_back(line);
+                std::vector<MotionSetLine_unk>& list = lines;
+                list.push_back(line);
             }
         } else if (strcmp(field, "PACK") == 0) {
             if (m70 == 0) {
