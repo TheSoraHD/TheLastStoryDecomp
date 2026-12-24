@@ -57,19 +57,15 @@ struct __vec_split_unk<U16RunPair_unk> : public __vec_split_base_unk<U16RunPair_
     unsigned int mStart;
 };
 
-// inferred: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity read before the growth travels
-// in a one-field struct (r27 in the original, 0x803CD67C, ahead of the constants of the loop: with a plain local or a
-// reference it goes behind them; same form as vector<int> in db/ArrowSet_unk). Same steps as __alloc_split_unk of
-// std/vector.h
-struct __run_cap_unk {
-    unsigned int mCap;
-};
+// inferred: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
+// passed by value to the growth (r27 in the original, 0x803CD67C, ahead of the constants of the loop: with a plain
+// local it goes behind them). Same steps as __alloc_split_unk of std/vector.h
 static inline unsigned int __run_max_unk() { return (unsigned int)-1 / sizeof(U16RunPair_unk); }
-static inline unsigned int __run_grow_unk(__run_cap_unk old, unsigned int n) {
-    if (n > __run_max_unk() - old.mCap) {
+static inline unsigned int __run_grow_unk(unsigned int old, unsigned int n) {
+    if (n > __run_max_unk() - old) {
         __msl_error("vector length error");
     }
-    unsigned int cap = old.mCap;
+    unsigned int cap = old;
     if (cap < __run_max_unk() / 3) {
         cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
     } else if (cap < __run_max_unk() / 3 * 2) {
@@ -84,9 +80,8 @@ static inline unsigned int __run_grow_unk(__run_cap_unk old, unsigned int n) {
 }
 
 static inline void __run_alloc_unk(vector<U16RunPair_unk>& v, __vec_split_unk<U16RunPair_unk>& buf, unsigned int n) {
-    __run_cap_unk old;
-    old.mCap = v.mCap;
-    unsigned int cap = __run_grow_unk(old, v.mSize + n - old.mCap);
+    const unsigned int& old = v.mCap;
+    unsigned int cap = __run_grow_unk(old, v.mSize + n - old);
     buf.mData = __vec_alloc_sel_unk<U16RunPair_unk>::alloc(cap);
     buf.mCap = cap;
     buf.mStart = v.mSize;

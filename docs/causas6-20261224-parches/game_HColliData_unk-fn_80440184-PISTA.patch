@@ -1,0 +1,39 @@
+diff --git a/src/game/HColliData_unk.cpp b/src/game/HColliData_unk.cpp
+index fccc908..3c43b17 100644
+--- a/src/game/HColliData_unk.cpp
++++ b/src/game/HColliData_unk.cpp
+@@ -385,17 +385,28 @@ void ColliTreeData_unk::fn_8043FEE8() {
+ // NONMATCHING: 77.79% - the byte swap forms of the original are not all found (see the
+ // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+ // logica revisada 2026-12-23
++inline int SwI_unk(int v) { v = (v << 24) | (((u32_unk)v >> 8) & 0xFF00) | ((u32_unk)v >> 24) | ((v << 8) & 0xFF0000); return v; }
++inline int SwIr_unk(int v) { return (v << 24) | (((u32_unk)v >> 8) & 0xFF00) | ((u32_unk)v >> 24) | ((v << 8) & 0xFF0000); }
++inline void SwZ_unk(void* p) { int& r = *(int*)p; r = SwI_unk(r); }
++inline void SwT_unk(void* p) { u32_unk v = *(u32_unk*)p; v = (v >> 24) | (v << 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000); *(u32_unk*)p = v; }
++inline void PutC_unk(void* dst, int v) { __stwbrx(v, dst, 0); }
++inline void SwC_unk(int& p) { PutC_unk(&p, p); }
+ void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
+-    SwapU32x_unk(&node->mCount);
++    SwT_unk(&node->mCount);
+     for (int k = 0; k < 3; k++) {
+-        SwapF32x_unk(&node->m04[k]);
+-        SwapF32x_unk(&node->m10[k]);
++        SwapF32p_unk(node->m04[k]);
++        SwapF32p_unk(node->m10[k]);
+     }
+     if (m2C) {
+-        for (int k = 0; k < 8; k++) {
+-            SwapU32_unk(&node->mChildren[k]);
++        struct Q_unk { int m[4]; };
++        Q_unk* q = (Q_unk*)node->mChildren;
++        for (int k = 0; k < 2; k++, q++) {
++            SwC_unk(q->m[0]);
++            SwC_unk(q->m[1]);
++            SwC_unk(q->m[2]);
++            SwC_unk(q->m[3]);
+         }
+-        SwapU32_unk(&node->m3C);
++        SwZ_unk(&node->m3C);
+     }
+ }
+ 
