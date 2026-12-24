@@ -912,8 +912,21 @@ struct EquipCandidateLess_unk {
     }
 };
 
-// NONMATCHING: 94.42% (logica revisada 2026-12-23) - the id ranges and the kind test of the protectors fold into one unsigned compare
-// (the original keeps two compares) and the early returns are not shared
+// inferred: adds a candidate while there is room (names of the two inlines invented)
+static inline void AddCandidate_unk(ItemCandidates_unk* list, short num, int id, void* item) {
+    if (list->size() < 0x180) {
+        list->push_back(ItemCandidate_unk(id, num, 10, item));
+    }
+}
+static inline bool IsArmor_unk(const EquipParamEntry_unk* equip) {
+    if (equip == 0) {
+        return false;
+    }
+    if (equip->mKind != 0 && equip->mKind != 1) {
+        return false;
+    }
+    return true;
+}
 // inferred: candidates of the random code `code` (weapons, protectors, items or money) that can be found in
 // the current place (fn_80448B80); the halves of the sorted list are dropped by codes and flags
 int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int arg) {
@@ -929,10 +942,10 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
                 continue;
             }
             if (IsRareHere_unk(weapon->fn_80206BE4()) &&
-                !(weapon->mKind == 0 && weapon->mId >= 617 && weapon->mId <= 620)) {
+                !(weapon->mKind == 0 && 617 <= weapon->mId && weapon->mId <= 620)) {
                 int have = fn_80444564(weapon->fn_80206BE4());
                 int max = 2;
-                if (weapon->mKind == 0 && weapon->mId >= 434 && weapon->mId <= 461) {
+                if (weapon->mKind == 0 && 434 <= weapon->mId && weapon->mId <= 461) {
                     max = 1;
                 }
                 if (have >= max && lbl_8087F430 != 0 && lbl_8087F430->m5694 == 0 &&
@@ -941,9 +954,7 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
                 }
             }
             int c = weapon->fn_80206BE4();
-            if (list->size() < 0x180) {
-                list->push_back(ItemCandidate_unk(c, 1, 10, weapon));
-            }
+            AddCandidate_unk(list, 1, c, weapon);
         }
         if (code == 0x2718) {
             int found = 0;
@@ -983,19 +994,9 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
         int n = fn_8020EE58();
         for (int i = 0; i < n; i++) {
             EquipParamEntry_unk* equip = fn_8020EE60(i);
-            bool ok;
-            if (equip == 0) {
-                ok = false;
-            } else if (equip->mKind == 0 || equip->mKind == 1) {
-                ok = true;
-            } else {
-                ok = false;
-            }
-            if (ok && fn_80448B80(equip->mC0.c_str(), equip->mD0.c_str()) != 0) {
+            if (IsArmor_unk(equip) && fn_80448B80(equip->mC0.c_str(), equip->mD0.c_str()) != 0) {
                 int c = equip->fn_8020EF80();
-                if (list->size() < 0x180) {
-                    list->push_back(ItemCandidate_unk(c, 1, 10, equip));
-                }
+                AddCandidate_unk(list, 1, c, equip);
             }
         }
         if (code == 0x2716) {
@@ -1027,32 +1028,34 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
                 continue;
             }
             if (fn_80448B80(item->mCC.c_str(), item->mDC.c_str()) != 0) {
-                short num = (signed char)item->mC3 > 0 ? (signed char)item->mC3 : 1;
-                if (list->size() < 0x180) {
-                    list->push_back(ItemCandidate_unk(item->mId, num, 10, item));
+                int id = item->mId;
+                short num = 1;
+                if ((signed char)item->mC3 > 0) {
+                    num = (signed char)item->mC3;
                 }
+                AddCandidate_unk(list, num, id, item);
             }
         }
         break;
     }
     case 0x2714:
-        if (fn_80211480(code) == 0) {
-            return 0;
-        }
+        if (fn_80211480(code) != 0) {
+        short money;
         for (int i = 0; i < 5; i++) {
-            short money = fn_80444EFC(0);
+            money = fn_80444EFC(0);
             ItemParamEntry_unk* item = fn_80211480(code);
-            if (list->size() < 0x180) {
-                list->push_back(ItemCandidate_unk(code, money, 10, item));
-            }
+            AddCandidate_unk(list, money, code, item);
+        }
+        } else {
+            return 0;
         }
         break;
     default:
-        if (fn_80211480(code) == 0) {
+        if (fn_80211480(code) != 0) {
+        short num = count;
+            AddCandidate_unk(list, num, code, fn_80211480(code));
+        } else {
             return 0;
-        }
-        if (list->size() < 0x180) {
-            list->push_back(ItemCandidate_unk(code, count, 10, fn_80211480(code)));
         }
         break;
     }
@@ -1062,10 +1065,12 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
             if (arg != 0 || code == 0x2713 || code == 0x2717) {
                 ItemParamEntry_unk* item = fn_80211480(0x143);
                 if (item != 0) {
-                    short num = (signed char)item->mC3 > 0 ? (signed char)item->mC3 : 1;
-                    if (list->size() < 0x180) {
-                        list->push_back(ItemCandidate_unk(item->mId, num, 10, item));
-                    }
+                    int id = item->mId;
+short num = 1;
+if ((signed char)item->mC3 > 0) {
+num = (signed char)item->mC3;
+}
+AddCandidate_unk(list, num, id, item);
                 }
             }
         }
