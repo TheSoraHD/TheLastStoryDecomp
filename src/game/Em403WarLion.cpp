@@ -1720,7 +1720,6 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* next) {
 // Event/ActionActorPosition.cpp, gmk/WindyItem.cpp and game/LastCocoonQuadruped.cpp call them); defined
 // at the end of this file in the order of the DOL.
 extern "C" void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
-// NONMATCHING: 87.22% - register allocation of the unrolled back substitution and of the three vectors
 extern "C" void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out); // inferred: solve
 extern "C" float fn_8032C1EC(WarLionPath_unk* path, int i);                 // inferred: segment length
 
@@ -1767,13 +1766,24 @@ extern "C" inline void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vecto
     WarLionBuild_unk(path, *list);
 }
 
+// inferred: number of points of the path, and the coefficients of a segment set at once (names invented)
+static inline unsigned int PathCount_unk(const WarLionPath_unk* path) {
+    return path->m00;
+}
+static inline void SetCubic_unk(WarLionCubic_unk* cubic, float a, float b, float c, float d) {
+    cubic->m0 = a;
+    cubic->m1 = b;
+    cubic->m2 = c;
+    cubic->m3 = d;
+}
+
 // inferred: natural cubic spline with unit spacing: tridiagonal system for the first derivatives `c`, then
 // the coefficients of each segment (a + b u + c u^2 + d u^3)
 // logica revisada 2026-12-23
 extern "C" inline void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out) {
-    std::vector<float> mu(path->m00);
-    std::vector<float> z(path->m00);
-    std::vector<float> c(path->m00);
+    Event::PathLengths_unk mu(PathCount_unk(path));
+    Event::PathLengths_unk z(PathCount_unk(path));
+    Event::PathLengths_unk c(PathCount_unk(path));
     mu[0] = 0.5f;
     for (int i = 1; i < path->m00 - 1; i++) {
         mu[i] = 1.0f / (4.0f - mu[i - 1]);
@@ -1786,13 +1796,12 @@ extern "C" inline void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLio
     z[path->m00 - 1] = (3.0f * (y[path->m00 - 1] - y[path->m00 - 2]) - z[path->m00 - 2]) * mu[path->m00 - 1];
     c[path->m00 - 1] = z[path->m00 - 1];
     for (int i = path->m00 - 2; i >= 0; i--) {
-        c[i] = z[i] - mu[i] * c[i + 1];
+        c.begin()[(unsigned long)i] =
+            z.begin()[(unsigned long)i] - mu.begin()[(unsigned long)i] * c[i + 1];
     }
     for (int i = 0; i < path->m00 - 1; i++) {
-        out->m0 = y[0];
-        out->m1 = c[i];
-        out->m2 = 3.0f * (y[1] - y[0]) - 2.0f * c[i] - c[i + 1];
-        out->m3 = 2.0f * (y[0] - y[1]) + c[i] + c[i + 1];
+        SetCubic_unk(out, y[0], c[i], 3.0f * (y[1] - y[0]) - 2.0f * c[i] - c[i + 1],
+                     2.0f * (y[0] - y[1]) + c[i] + c[i + 1]);
         y++;
         out++;
     }
