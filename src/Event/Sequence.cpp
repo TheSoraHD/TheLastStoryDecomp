@@ -1204,15 +1204,31 @@ void Sequence::fn_80541F18() {
     }
 }
 
-// inferred: adds the curve `id` to the list at 0x184 (a copy of the points of `lists`, lengths recomputed)
-// NONMATCHING: 98.52% (logica comparada con audit/emupath.py 2026-12-23) - the inlined reallocation of points.push_back moves the old elements comparing
-// first < last (ours last > first, __push_front_resize_unk of std/vector.h) and loads them with psq_l; the
+}
+namespace std {
+// inferred: the buffer of the push_back of the points is reserved through the member of the vector, as the one of
+// pointers, int and float (Event::Sequence::fn_8054204C, 0x8054204C)
+template <>
+struct __vec_grow_sel_unk<atn::Vector3> {
+    static void __alloc_split_unk(vector<atn::Vector3>& v, __vec_split_unk<atn::Vector3>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+}
+namespace Event {
+
+// inferred: adds a point to a list (name invented)
+static inline void AddPoint_unk(std::vector<atn::Vector3>& points, const atn::Vector3& p) {
+    points.push_back(p);
+}
+
+// inferred: adds the curve `id` to the list at 0x184 (a copy of the points of `lists`, lengths recomputed); the
 // construct and the reallocation of m184.push_back are called as in the original (Event/EventVector_unk.h)
 void Sequence::fn_8054204C(int id, const EffectLists_unk& lists) {
     EffectEntry24_unk entry;
     std::vector<atn::Vector3> points;
     for (int i = 0; i < lists.GetCount_unk(); i++) {
-        points.push_back(lists.GetPoint_unk(i));
+        AddPoint_unk(points, lists.GetPoint_unk(i));
     }
     if (points.size() != 0) {
         entry.m04.Set_unk(points);
