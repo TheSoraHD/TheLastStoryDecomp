@@ -1066,32 +1066,42 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
 }
 
 
+// inferred: the bounding sphere is computed and dropped (as in the original; name invented)
+static inline void CalcSphere_unk(ModelBase* model) {
+    model->GetModel_unk()->fn_80094F98();
+}
+
+// inferred: reflection matrix of the scene of the model (name invented)
+static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
+    return SceneOr_unk(model->m1DC)->mReflect;
+}
+
+// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
+// reflection pass) and update of the skinning matrices with it; name invented
+static inline void UpdateView_unk(ModelBase* model, RenderManager* view) {
+    Matrix3x4 mtx = view->mCamera.mView;
+    if ((model->mFlags & 0x400) == 0x400 && view->GetPass_unk() == 4) {
+        mtx = MulMtx_unk(ReflectOf_unk(model), mtx);
+    }
+    if (view->GetPass_unk() != 10) {
+        model->fn_80091A90(mtx.m);
+    }
+}
+
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
-// NONMATCHING: 92.3% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the inlined sphere (fn_80094F98)
 void ModelBase::vf10(RenderManager* view) {
     if (m20C_31_24 == 8 && mFlag6_unk) {
         int lod = mMtx.m48;
-        Sphere sphere = GetModel_unk()->fn_80094F98();
+        CalcSphere_unk(this);
         if (view->GetPass_unk() == 3 || view->GetPass_unk() == 4) {
-            mMtx.m48 += lbl_8087EFA8->m178;
+            int bias = lbl_8087EFA8->m178;
+            mMtx.m48 += bias;
             if (mMtx.m48 >= m20C_23_16) {
                 mMtx.m48 = m20C_23_16 - 1;
             }
         }
-        Matrix3x4 mtx = view->mCamera.mView;
-        if ((mFlags & 0x400) == 0x400 && view->GetPass_unk() == 4) {
-            Scene* scene = m1DC;
-            if (scene == 0) {
-                scene = RenderManager::instance_->mScene;
-            }
-            Matrix3x4 t;
-            PSMTXConcat(mtx.m, scene->mReflect.m, t.m);
-            mtx = t;
-        }
-        if (view->GetPass_unk() != 10) {
-            fn_80091A90(mtx.m);
-        }
+        UpdateView_unk(this, view);
         fn_8008E818(view);
         const int* remap = mLods[mMtx.m48].m10.mData;
         if (view->GetPass_unk() == 10) {
@@ -1121,13 +1131,22 @@ static inline float ClampRef_unk(float v, const float& lo, const float& hi) {
 }
 
 // inferred: colour from four floats in [0, 1] (name invented)
-static inline GXColor ToGXColor_unk(float r, float g, float b, float a) {
+static inline GXColor ToGXColor_unk(const atn::Color& color) {
     GXColor c;
-    c.r = (unsigned char)(255.0f * r);
-    c.g = (unsigned char)(255.0f * g);
-    c.b = (unsigned char)(255.0f * b);
-    c.a = (unsigned char)(255.0f * a);
+    c.r = (unsigned char)(255.0f * color.r);
+    c.g = (unsigned char)(255.0f * color.g);
+    c.b = (unsigned char)(255.0f * color.b);
+    c.a = (unsigned char)(255.0f * color.a);
     return c;
+}
+static inline void SetMatColor_unk(Material_unk* material, const GXColor& color) {
+    material->mColor = color;
+}
+
+// inferred: node and "op_" visibility of a draw state (name invented)
+static inline void SetNodeShow_unk(DrawEntry_unk& entry, unsigned char* show, int opaque) {
+    entry.m44 = show;
+    entry.m48 = opaque;
 }
 
 // inferred: nodes to draw of a draw state (name invented)
@@ -1138,47 +1157,45 @@ static inline void SetDrawNodes_unk(DrawEntry_unk& entry, short* nodes, unsigned
 
 // inferred: draws the meshes of the model: level of detail (the shadow model in the shadow pass), materials
 // of the pass, world matrix and bounding sphere, then the draw state DrawEntry_unk (atn/ModelDraw_unk.cpp)
-// NONMATCHING: 94.5% - the original reads m50 and the colour m40 through the matrix block (GetMtx_unk + 0x48 /
-// + 0x38, as fn_80091684), the store of the blink value is scheduled after the colour and the order of the
-// stack arguments of the constructor
+// NONMATCHING: 99.8% - only the place of the store of sBlink_unk (two instructions earlier in the original)
 namespace atn {
 void ModelBase::fn_8008E818(RenderManager* view) {
+    int* remap;
     ModelBase::Mtx_unk* mtx = GetMtx_unk();
-    ModelLod_unk* lod = &mLods[mMtx.m48];
+    ModelLod_unk* lod = &mLods[mtx->m48];
     if (mFlag5_unk && mFlag4_unk && fn_8008B964()->GetPass_unk() == 3) {
         lod = &m1C4;
     }
-    int* remap = lod->m10.mData;
+    remap = lod->m10.mData;
     if (view->GetPass_unk() == 10) {
         float v = sBlinkStep_unk * sBlinkDir_unk + sBlink_unk;
         if (v > 1.0f || v < 0.0f) {
             sBlinkDir_unk *= -1.0f;
         }
-        sBlink_unk = ClampRef_unk(v, 0.0f, 1.0f);
-        m15C->mMaterials[0]->mColor =
-            ToGXColor_unk(m14C, m150, m154, m158);
+        float blink = ClampRef_unk(v, 0.0f, 1.0f);
+        GXColor color = ToGXColor_unk(*(const Color*)&m14C);
+        Material_unk*& material = m15C->mMaterials[0];
+        sBlink_unk = blink;
+        SetMatColor_unk(material, color);
     }
     MaterialSet_unk* mats = &m104;
-    SimpleArray<int>* matRemap = &m104.m08[mMtx.m48];
+    SimpleArray<int>* matRemap = &m104.m08[mtx->m48];
     if (m138 != 0) {
         mats = m138;
-        matRemap = &m138->m08[mMtx.m48];
+        matRemap = &m138->m08[mtx->m48];
     }
     if (view->GetPass_unk() == 5) {
         mats = m160;
-        matRemap = &m160->m08[mMtx.m48];
+        matRemap = &m160->m08[mtx->m48];
     } else if (view->GetPass_unk() == 10) {
         mats = m15C;
-        matRemap = &m15C->m08[mMtx.m48];
+        matRemap = &m15C->m08[mtx->m48];
     }
-    Sphere sphere = GetModel_unk()->fn_80094F98();
-    DrawCallback_unk cb = mCallback;
-    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mMtx.m38,
-                        (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
-                        m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
-                        (int)m208.get(), &cb);
-    entry.m44 = mEC.mData;
-    entry.m48 = m20C_7;
+    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mtx->m38,
+                        (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &GetModel_unk()->fn_80094F98(), remap, mFlags,
+                        SceneOr_unk(m1DC),
+                        (int)m208.get(), &DrawCallback_unk(mCallback));
+    SetNodeShow_unk(entry, mEC.mData, m20C_7);
     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
         entry.m4C = 0;
     } else {
@@ -1253,18 +1270,11 @@ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const 
 
 namespace atn {
 
-// inferred: sets both corners of a box (name invented)
-static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3& max) {
-    box->mMin = min;
-    box->mMax = max;
-}
-
 // inferred: shadow caster test of atn/LayerShadow.cpp: bounding sphere of the model in world space (the one
 // of the shadow model in the shadow pass), culled by the frustum and by the shadow distance from the camera
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
-// NONMATCHING: 98.98% - registers (the original keeps the level of detail in r31 and this in r26), the address
-// registers of the inlined matrix of fn_80094F98 and the stack slot of the copy of the shadow sphere center
+// NONMATCHING: 99.4% - only registers: the original keeps the level of detail in r31 (above the parameters)
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelLod_unk* lod;
     Sphere sphere;
@@ -1277,19 +1287,20 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
     if (!frustum->fn_8004FF58(&sphere)) {
         return 0;
     }
-    if ((*pos - sphere.mCenter).Length_unk() > lbl_8087EFA8->m104.mCullDist) {
+    if (Distance_unk(*pos, sphere.mCenter) > lbl_8087EFA8->m104.mCullDist) {
         return 0;
     }
     if (bounds != 0) {
         if (sphere.mRadius < 15.0f * mAC) {
             float r = sphere.mRadius;
             AABB_unk box;
-            box.mMin = sphere.mCenter - Vector3(r, r, r);
+            VecAssign_unk(box.mMin, sphere.mCenter - Vector3(r, r, r));
             box.mMax = sphere.mCenter + Vector3(r, r, r);
             *bounds = box;
         } else {
             NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
-            SetBox_unk(bounds, Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
+            bounds->mMin = Vector3(1e16f, 1e16f, 1e16f);
+            bounds->mMax = Vector3(-1e16f, -1e16f, -1e16f);
             fn_8008EEDC(root, view, frustum, bounds);
         }
     }
@@ -2338,7 +2349,7 @@ Model::Sphere_unk Model::fn_80094F98() {
         if (mB4 >= 0) {
             mtx = MtxScale_unk(MtxAdd_unk(mMtx.mNodes[mB0], mMtx.mNodes[mB4]), 0.5f);
         } else {
-            mtx = mMtx.mNodes.mData[mB0];
+            mtx = mMtx.mNodes[mB0];
         }
     }
     float scale = m54 * mAC;
