@@ -3028,6 +3028,9 @@ void Model::fn_80098DD8(int advance) {
 }
 } // namespace atn
 
+// inferred: stores a rotation in a pose (registers of fn_800991D0)
+inline void SetRot_unk(MotionPose_unk* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
+
 // inferred: completes a pose with the bind pose of the joint (the parts the motion did not set)
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
     if ((pose->m00 & 1) != 1) {
@@ -3035,7 +3038,7 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
         pose->m00 |= 1;
     }
     if ((pose->m00 & 2) != 2) {
-        pose->m10 = EulerToQuat_unk(joint->GetRot_unk());
+        SetRot_unk(pose, EulerToQuat_unk(joint->GetRot_unk()));
         pose->m00 |= 2;
     }
     if ((pose->m00 & 4) != 4) {
@@ -3049,10 +3052,9 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
 // the motion replaces the node poses, else it is blended in with the track weight m10 (and the previous motion
 // m24 with its weight m2C while it fades out); the parts the motion does not set come from the bind pose of the
 // joint (fn_80099010). After track 4 the node pose callback m370 runs.
-// NONMATCHING: 99.6% - registers of the index and of the inlined fn_80099010 (r23/r22 in the original) and the
-// loop invariant stack addresses kept in saved registers
 namespace atn {
 void Model::fn_800991D0(int advance) {
+    Node_unk* out;
     const int* remap;
     ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[mMtx.m48].m08;
     remap = mLods[mMtx.m48].m10.mData;
@@ -3089,7 +3091,8 @@ void Model::fn_800991D0(int advance) {
                 if (motion->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m08) == 0) {
                     continue;
                 }
-                fn_80099010(&m21C.mData[index], joint);
+                out = &m21C.mData[index];
+                fn_80099010(out, joint);
                 fn_80099010(&pose, joint);
                 if (t->m24 != 0 && t->m2C > 0.0f) {
                     prev.m00 = 0;
@@ -3122,13 +3125,15 @@ void Model::fn_800991D0(int advance) {
                 if (t->m24->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m28) == 0) {
                     continue;
                 }
-                fn_80099010(&m21C.mData[index], joint);
+                out = &m21C.mData[index];
+                fn_80099010(out, joint);
                 fn_80099010(&pose, joint);
                 fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, t->m2C);
             }
         }
         if (i == 4 && m370) {
-            m370((MotionBuffer*)m21C.mData, GetRes_unk()->m44);
+            MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+            m370(buffer, GetRes_unk()->m44);
         }
     }
 }
