@@ -1,0 +1,56 @@
+diff --git a/src/Event/ActionActorPosition.cpp b/src/Event/ActionActorPosition.cpp
+index f9837dc..67c766b 100644
+--- a/src/Event/ActionActorPosition.cpp
++++ b/src/Event/ActionActorPosition.cpp
+@@ -525,9 +525,9 @@ inline void PathSpline_unk::Build_unk(const atn::Vector3* pts, int n) {
+     PathLengths_unk ys(n);
+     PathLengths_unk zs(n);
+     for (int i = 0; i < n; i++) {
+-        xs.begin()[i] = pts[i].x;
+-        ys.begin()[i] = pts[i].y;
+-        zs.begin()[i] = pts[i].z;
++        xs.begin()[(unsigned long)i] = pts[i].x;
++        ys.begin()[(unsigned long)i] = pts[i].y;
++        zs.begin()[(unsigned long)i] = pts[i].z;
+     }
+     fn_8032B7F0(this, xs.begin(), mX.begin());
+     fn_8032B7F0(this, ys.begin(), mY.begin());
+@@ -543,12 +543,17 @@ inline void PathSpline_unk::Build_unk(const atn::Vector3* pts, int n) {
+ }
+ 
+ // inferred: the path of the actor follows the points of an event path
++// inferred: hands the points to the spline (as game/PathData_unk.cpp)
++static inline void BuildSpline_unk(PathSpline_unk& s, std::vector<atn::Vector3>& pts) {
++    int n = pts.size();
++    s.Build_unk(&pts[0], n);
++}
+ inline void Actor::SetPath_unk(Path* path) {
+     std::vector<atn::Vector3> pts(path->mPoints.size());
+     for (int i = 0; i < (int)path->mPoints.size(); i++) {
+         pts[i] = path->mPoints[i].mPos;
+     }
+-    mPath.Build_unk(pts.begin(), pts.size());
++    BuildSpline_unk(mPath, pts);
+ }
+ 
+ // NONMATCHING: 97.5% (logica comparada con audit/semev.py 2026-12-23) - saved registers: the original keeps arg in r26 and the count of the points in r31
+@@ -561,7 +566,7 @@ int ActionActorPosition::vf0C(Action* arg, int phase) {
+         if (mode == 0) {
+             Section* section = arg->fn_805381A0();
+             EventManager_unk* manager = arg->fn_805381C8();
+-            Actor* actor = manager->FindActor_unk(section->m10);
++            Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
+             arg->fn_80538CE0(14, actor->fn_80010B68());
+             if (arg->GetParam_unk(12)->m04.i != 0) {
+                 actor->fn_800119C0(0, arg->GetParam_unk(13)->m04.i, 1, 10, manager, 0, 1, 1.0f, 0.0f);
+@@ -652,9 +657,8 @@ int ActionActorPosition::vf08(Action* arg) {
+     int start = arg->m10;
+     EventManager_unk* manager = arg->fn_805381C8();
+     float now = manager->m198;
+-    float end = (float)(start + length);
++    float left = (float)(start + length) - now;
+     float min = lbl_8087F540->mB4;
+-    float left = end - now;
+     if (left < min) {
+         left = 0.0f;
+     }

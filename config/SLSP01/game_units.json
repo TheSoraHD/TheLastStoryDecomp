@@ -1947,7 +1947,7 @@
   "classes": [
    "GameOverTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameBgm.cpp",

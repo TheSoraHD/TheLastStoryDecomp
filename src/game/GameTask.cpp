@@ -631,6 +631,28 @@ inline int GameTask::IsDungeonCleared_unk(int type, int id, int sub) {
     return cleared;
 }
 
+// inferred: keeps the cleared flag of the dungeon of the game (name invented)
+static inline void SetCleared_unk(GameTask* self) {
+    int cleared = self->IsDungeonCleared_unk(self->mOption.mType, self->mOption.mMap, self->mOption.mSub);
+    self->m5694 = cleared;
+    self->m5698 = cleared;
+}
+// inferred: end of the loading: stops its timer and drops the flag (name invented)
+static inline void StopLoadTimer_unk(HeapInfo_unk* info) {
+    OSTime_unk end = OSGetTime();
+    info->mTimer4.mEnd = end;
+    OSTime_unk elapsed = end - info->mTimer4.mStart;
+    lbl_8087F438 = 0;
+    info->mTimer4.mElapsed = elapsed;
+}
+// inferred: the kinds 3 and 4 fight with magic (name invented)
+static inline int UsesMagic_unk(int kind) {
+    int magic = 0;
+    if (kind == 3 || kind == 4) {
+        magic = 1;
+    }
+    return magic;
+}
 int GameTask::vf0C() {
     if (lbl_8087F438 == 0) {
         lbl_8087F438 = 1;
@@ -660,10 +682,7 @@ int GameTask::vf0C() {
                 }
                 if (data != 0) {
                     int kind = data->m11C;
-                    int magic = 0;
-                    if (kind == 3 || kind == 4) {
-                        magic = 1;
-                    }
+                    int magic = UsesMagic_unk(kind);
                     int weapon = fn_80214394(level + data->mParam.m78 - 4, magic);
                     (Inventory::instance_)->fn_8044D184(0, weapon, 0, i);
                     if (kind == 2) {
@@ -683,8 +702,8 @@ int GameTask::vf0C() {
             int value = sGameTaskStatic_unk.m30;
             m5694 = value;
             m5698 = value;
-            GameTaskStaticEntry_unk* entry = sGameTaskStatic_unk.mEntries;
-            for (int i = 0; i < 8; i++, entry++) {
+            for (int i = 0; i < 8; i++) {
+                GameTaskStaticEntry_unk* entry = &sGameTaskStatic_unk.mEntries[i];
                 if (entry->m00 != -1) {
                     if (entry->m00 == 1) {
                         fn_80370320(entry->m04, entry->m08, 1);
@@ -696,9 +715,7 @@ int GameTask::vf0C() {
         } else if (m5694 != 0) {
             m5698 = m5694;
         } else {
-            int cleared = IsDungeonCleared_unk(mOption.mType, mOption.mMap, mOption.mSub);
-            m5694 = cleared;
-            m5698 = cleared;
+            SetCleared_unk(this);
         }
         fn_80218268(mOption.mType, mOption.mMap, mOption.mSub);
         lbl_8087F8A0->fn_80549F14(mOption.mType);
@@ -790,8 +807,7 @@ int GameTask::vf0C() {
     m5620->mActive = 1;
     m54F0 = 2;
     m5760 = 4;
-    lbl_8087F534->mTimer4.Stop_unk();
-    lbl_8087F438 = 0;
+    StopLoadTimer_unk(lbl_8087F534);
     if (sGameTaskStatic_unk.m00 != 0) {
         sGameTaskStatic_unk.m00 = 0;
     }

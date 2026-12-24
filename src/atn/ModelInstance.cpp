@@ -224,21 +224,36 @@ void ModelInstance::fn_8009EB20() {
     }
 }
 
+// inferred: setters of the callback and of the level of detail of a model (names invented)
+typedef void (*ModelCallbackFn_unk)(void*, void*);
+static inline void SetModelCallback_unk(ModelBase* model, ModelCallbackFn_unk a, ModelCallbackFn_unk b, void* p, void* q) {
+    model->mCallback = ModelCallback_unk(a, b, p, q);
+}
+static inline void SetModelLod_unk(ModelBase* model, int lod) { model->mMtx.m48 = lod; }
 // inferred: draws the shared model with this instance (inline, name invented)
 inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera) {
     if (model->m20C_31_24 == 8) {
         int flags = mFlags;
         model->mFlags |= flags;
         static_cast<Matrix3x4&>(model->mMtx) = mMtx;
-        model->mCallback = ModelCallback_unk((void (*)(void*, void*))fn_8009F444, (void (*)(void*, void*))fn_8009F448,
-                                            this, model);
-        model->mMtx.m48 = mLod;
+        SetModelCallback_unk(model, (ModelCallbackFn_unk)fn_8009F444, (ModelCallbackFn_unk)fn_8009F448, this, model);
+        SetModelLod_unk(model, mLod);
         int count = model->m20C_23_16;
         if (model->mMtx.m48 >= count) {
             model->mMtx.m48 = count - 1;
         }
         if (model == &mData->mModel) {
-            SetupLens_unk(model);
+            atn::Scene* lens = model->m1DC;
+            atn::Scene* screen = m64;
+            if (lens == 0) {
+                lens = atn::RenderManager::instance_->mScene;
+            }
+            mLens = lens;
+            if (screen == 0) {
+                screen = atn::RenderManager::instance_->fn_800C122C(mSphere);
+                m64 = screen;
+            }
+            model->m1DC = screen;
         }
     }
     model->vf10(camera);
@@ -246,12 +261,12 @@ inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera
     if (model == &mData->mModel) {
         model->m1DC = mLens;
     }
-    int flags = mFlags;
-    model->mFlags &= ~flags;
+    unsigned int keep = mFlags;
+    keep = ~keep;
+    model->mFlags &= keep;
 }
 
-// NONMATCHING: 98.84% - r4/r5 for the two callbacks and the stack slots of the callback and lens
-// temporaries; the draw part is an inline (its camera parameter gives the saved registers)
+// inferred: the draw part is an inline (its camera parameter gives the saved registers)
 void ModelInstance::vf10(RenderManager* view) {
     RenderManager* camera = view;
     ModelBase* model = &mData->mModel;
