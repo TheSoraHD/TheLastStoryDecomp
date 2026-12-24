@@ -33,7 +33,7 @@ extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
@@ -587,8 +587,11 @@ inline int IsGuest_unk(CharaTask* chara) {
     return chara != 0 && !chara->IsPartyMember_unk();
 }
 
-// NONMATCHING: 99% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of some Vector3 temporaries, registers, the dye flags of mNaked and the last
-// argument of fn_80511ADC computed after the call to GetTask (before it in the original)
+// inferred: costume set of an inventory (name invented; the index goes by value: order of the increments of the loop)
+static inline Inventory::EquipSet_unk* EquipSetAt_unk(Inventory* inv, int i) {
+    return &inv->mEquipSetA[i];
+}
+
 // inferred: places the boards, the lists, the palettes and the cursors of the costume menu every frame
 void CosEditProtector::vf64() {
     atn::Vector3 target = lbl_807C7030;
@@ -634,8 +637,8 @@ void CosEditProtector::vf64() {
     mLists[2].m40 = -1;
     mB8C = -1;
     for (int i = 0; i < m4C; i++) {
-        NewCampPartsEntry_unk* entry = &m50[i];
-        NewCampPartsMotion_unk* motion = &m54[i];
+        NewCampPartsEntry_unk* entry = m50.mData + i;
+        NewCampPartsMotion_unk* motion = m54.mData + i;
         float step = -1.0f;
         if (i == 1) {
             entry->mAnime = 0;
@@ -716,8 +719,8 @@ void CosEditProtector::vf64() {
         }
         vf60(entry, motion, 7, step);
         if (entry->GetInstance_unk() != 0 && sBoardAnimes[i].m10 != 0) {
-            atn::Matrix3x4& m = entry->GetInstance_unk()->mMtx;
-            atn::Vector3 pos(m.m[0][3] + m1B84.x, m.m[1][3] + m1B84.y, m.m[2][3] + m1B84.z);
+            atn::Vector3 pos = entry->GetInstance_unk()->mMtx.GetTrans_unk();
+            pos += m1B84;
             atn::Matrix3x4 mtx = entry->GetInstance_unk()->mMtx;
             mtx.m[0][3] = pos.x;
             mtx.m[1][3] = pos.y;
@@ -946,7 +949,7 @@ void CosEditProtector::vf64() {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 1.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->mEquipSetA[i].mProtectors[0].mId, mBB8[i], &m50[mB8C],
+                fn_801D77A0(&EquipSetAt_unk(Inventory::instance_, i)->mProtectors[0].mId, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], -1);
             }
         } else {
@@ -973,7 +976,12 @@ void CosEditProtector::vf64() {
     }
     mCharaSelect->mFlags |= 4;
     mCharaSelect2->mFlags |= 4;
-    int count = m1E0 == 0 ? ((NewCampTask*)m48)->m1224.size() : ((NewCampTask*)m48)->m1268.size();
+    int count;
+    if (m1E0 == 0) {
+        count = ((NewCampTask*)m48)->m1224.size();
+    } else {
+        count = ((NewCampTask*)m48)->m1268.size();
+    }
     if (((NewCampTask*)m48)->m11F0 == this && ((NewCampTask*)m48)->m11F8 != 1 && count > 1) {
         if (m1E0 == 0) {
             mCharaSelect->mFlags &= ~4;
@@ -1024,11 +1032,10 @@ void CosEditProtector::vf64() {
         mSort->mFlags |= 4;
         if ((unsigned int)(m7C - 2) <= 1) {
             atn::D2A_DrawRect pos;
+            pos.z = 0.0f;
             pos.x = 515.0f;
             pos.y = 360.0f;
-            pos.w = 1.0f;
-            pos.h = 1.0f;
-            pos.z = 0.0f;
+            pos.w = pos.h = 1.0f;
             ((atn::D2A_Task*)mSort)->fn_801F4728("basePos", &pos);
             if (m7C == 3) {
                 if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
@@ -1106,7 +1113,7 @@ void CosEditProtector::vf64() {
 
 // inferred: places the cursor of the current state (select, list or palette cursor) and the icon
 // cursor of the palettes
-// NONMATCHING: 97.2% (logica comparada con audit/emupath.py 2026-12-23) - the original keeps dead stores of 0.0f/1.0f in twelve stack temporaries at the start
+// NONMATCHING: 97.2% - dead stores of 0.0f/1.0f in twelve stack temporaries at the start
 void CosEditProtector::fn_801D3DF4() {
     mIconCursor->mVisible = 0;
     if (((NewCampTask*)m48)->m11F0 != this) {
