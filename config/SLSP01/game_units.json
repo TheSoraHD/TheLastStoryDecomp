@@ -1576,7 +1576,7 @@
   "classes": [
    "Em202MothersSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202Spider.cpp",
@@ -1689,14 +1689,14 @@
   "classes": [
    "Em302Kraken"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em302KrakenMp.cpp",
   "classes": [
    "Em302KrakenMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em303KrakenFoot.cpp",
@@ -2026,7 +2026,7 @@
   "classes": [
    "GameScene"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSoundControl.cpp",

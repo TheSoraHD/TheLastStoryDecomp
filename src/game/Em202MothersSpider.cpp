@@ -514,7 +514,10 @@ void Em202MothersSpider::vfFC() {
         }
         dir = TargetOf_unk(this)->mPos - mPos;
         dir.y = 0.0f;
-        float dist = PSVECMag(&dir);
+        // inferred: first value overwritten at once: the original keeps 1.0e16 in .sdata2 (0x8088391C) between the constants
+        // of this function (-1.5707964 and 2.5), before those of vf170 (the only one that reads it)
+        float dist = 1.0e16f;
+        dist = PSVECMag(&dir);
         PSVECNormalize(&dir, &dir);
         dir.fn_80139F60();
         float yaw = dir.y;
