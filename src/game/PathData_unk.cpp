@@ -22,6 +22,17 @@ inline void ClearVec_unk(std::vector<T>& v) {
     size -= n;
 }
 
+// inferred: size of a list through a reference, and clear() with it (as in gmk/CharaPathMove.cpp)
+template <class V>
+static inline const unsigned int& SizeOf_unk(const V& v) {
+    return v.mSize;
+}
+template <class V>
+static inline void ClearList_unk(V& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 // inferred: std::vector layout (data, size, capacity)
 template <class T>
 struct PathVec_unk {
@@ -98,9 +109,35 @@ static inline PathPoint_unk* Move_unk(PathPoint_unk* src, PathPoint_unk* end, Pa
     return dst;
 }
 
+// inferred: hands the points to the spline (inlined at 0x80548860; name invented)
+static inline void BuildSpline_unk(Event::PathSpline_unk& s, std::vector<atn::Vector3>& pts) {
+    int n = pts.size();
+    s.Build_unk(&pts[0], n);
+}
+
+// inferred: rebuilds the path from its points (the body of fn_8054875C; here the sizes of the cleared lists are
+// read by reference: r0, r4, r0, r8 in fn_80547EA0 and r4, r0, r4, r0 in the function itself; name invented)
+static inline void Rebuild_unk(Event::Path* path) {
+    if (path->mPoints.mSize >= 2) {
+        std::vector<atn::Vector3> pts(path->mPoints.mSize);
+        for (int i = 0; i < (int)path->mPoints.mSize; i++) {
+            pts[i] = path->mPoints.mData[i].mPos;
+        }
+        BuildSpline_unk(path->mSpline, pts);
+    } else {
+        PathSpline_unk& spline = path->mSpline;
+        spline.mNumSegments = 0;
+        spline.mLength = 0.0f;
+        spline.mStart = lbl_807C7030;
+        spline.mEnd = lbl_807C7030;
+        ClearList_unk(spline.mX);
+        ClearList_unk(spline.mY);
+        ClearList_unk(spline.mZ);
+        ClearList_unk(spline.mLengths);
+    }
+}
+
 // inferred: removes the point `point` and rebuilds the path
-// NONMATCHING: 98.98% (causas6, 3/9) - only the sizes of the four vectors cleared at the end (inlined fn_8054875C,
-// which matches): r0, r4, r0, r8 in the original, r4, r0, r4, r0 here
 void Event::Path::fn_80547EA0(PathPoint_unk* point) {
     int index = FindPoint_unk(this, point);
     PathPoint_unk* dst = &this->mPoints.mData[index];
@@ -109,7 +146,7 @@ void Event::Path::fn_80547EA0(PathPoint_unk* point) {
         Move_unk(dst + 1, end, dst);
     }
     this->mPoints.mSize = this->mPoints.mSize - 1;
-    fn_8054875C();
+    Rebuild_unk(this);
 }
 
 namespace Event {
@@ -163,13 +200,7 @@ atn::Vector3 Event::Path::fn_8054856C(float t) {
     return this->m04->fn_80541BD8(this->mSpline.GetPos_unk(t));
 }
 
-// inferred: hands the points to the spline (inlined at 0x80548860; name invented)
-static inline void BuildSpline_unk(Event::PathSpline_unk& s, std::vector<atn::Vector3>& pts) {
-    int n = pts.size();
-    s.Build_unk(&pts[0], n);
-}
-
-// inferred: rebuilds the path from its points (also inlined by fn_80547EA0)
+// inferred: rebuilds the path from its points
 void Event::Path::fn_8054875C() {
         if (this->mPoints.mSize >= 2) {
             std::vector<atn::Vector3> pts(this->mPoints.mSize);
