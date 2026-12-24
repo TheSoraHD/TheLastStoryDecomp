@@ -138,11 +138,10 @@ CosEditProtector* CosEditProtector::fn_801CFD68(atn::Task* parent) {
 // inferred: reset as boost::scoped_array does it: the old array goes to a temporary pointer that deletes it at the end
 // (0x801D0284: the old pointer in r0, moved to r3 for __destroy_new_array). Specialized for the motions: the generic
 // Reset_unk of atn/ArrayPtr_unk.h is used by many units
-template <>
-inline void ArrayPtr_unk<NewCampPartsMotion_unk>::Reset_unk(NewCampPartsMotion_unk* data) {
+static inline void ResetMotions_unk(ArrayPtr_unk<NewCampPartsMotion_unk>& motions, NewCampPartsMotion_unk* data) {
     ArrayPtr_unk<NewCampPartsMotion_unk> old;
-    old.mData = mData;
-    mData = data;
+    old.mData = motions.mData;
+    motions.mData = data;
 }
 
 CosEditProtector::CosEditProtector(atn::Task* parent)
@@ -153,7 +152,7 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     m4C = 11;
     if (m4C > 0) {
         m50.Reset_unk(new ((MemoryTag)1, "", "", 0) NewCampPartsEntry_unk[11]);
-        m54.Reset_unk(new ((MemoryTag)1, "", "", 0) NewCampPartsMotion_unk[13]);
+        ResetMotions_unk(m54, new ((MemoryTag)1, "", "", 0) NewCampPartsMotion_unk[13]);
         fn_8050FB38(11, m50.mData, sFiles, 1, 0);
         fn_8050FC04(13, m54.mData, sMotions);
     }

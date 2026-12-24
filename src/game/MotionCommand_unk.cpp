@@ -55,18 +55,6 @@ extern "C" GameTask* lbl_8087F430;
 static const char* const sTypeNames[8] = {"EFF_ATR", "EFF", "EFP", "EFP_LOOP", "SE_ATR", "SE", "SE_LOOP", "SHAKE"};
 static const char* const sAreaNames[3] = {"ALL", "TOWN", "DUNGEON"};
 
-// inferred: explicit specialization with the body of atn/static_string.h: its weak copy 0x8012044C is the first one
-// after fn_8011FFF8, before those of the templates
-namespace atn {
-template <>
-inline static_string<32>& static_string<32>::operator=(const char* str) {
-    if (str != mStr) {
-        memcpy(mStr, str, strlen(str) + 1);
-    }
-    return *this;
-}
-} // namespace atn
-
 // inferred: index of `name` in `table`, -1 if missing
 extern "C" int fn_8011FF78(const char* name, const char* const* table, int count) {
     for (int i = 0; i < count; i++) {

@@ -143,27 +143,6 @@ template gs::MovePoint& SimpleArray<gs::MovePoint>::operator[](unsigned int) con
 template gs::HidePoint& SimpleArray<gs::HidePoint>::operator[](unsigned int) const;
 } // namespace atn
 
-// inferred: assignment of the lists of ints of the points (inlined in the Grow_unk of NpcSetPoint, EventBox and
-// EventSphere): it calls the Resize_unk of three arguments (literals of 0x8087D6E8/EC)
-// Resize not in its class: the weak copy of Resize_unk comes out after the Grow_unk of EventBox, not after 0x803C3894.
-namespace atn {
-template <class T>
-struct IntList_unk {
-    static void Resize(SimpleArray<T>& list, int n);
-};
-template <class T>
-void IntList_unk<T>::Resize(SimpleArray<T>& list, int n) {
-    list.Resize_unk(n, 0, 0);
-}
-template <>
-inline SimpleArray<int>& SimpleArray<int>::operator=(const SimpleArray<int>& o) {
-    IntList_unk<int>::Resize(*this, o.mSize);
-    for (unsigned int i = 0; i < mSize; i++) {
-        mData[i] = o[i];
-    }
-    return *this;
-}
-} // namespace atn
 
 // inferred: paths of the scene script and of the message table of a map (inline: "li r0, 1" before the
 // test; names invented)
