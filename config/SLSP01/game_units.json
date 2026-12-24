@@ -1766,7 +1766,7 @@
   "classes": [
    "Em310Gargoyle"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em312DarkServant.cpp",
