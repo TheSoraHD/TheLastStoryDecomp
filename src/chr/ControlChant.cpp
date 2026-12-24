@@ -147,16 +147,6 @@ inline float CastFrame_unk(int motion) {
     return 0.0f;
 }
 
-// inferred: a point around `center`, behind it along `dir`, at a random angle around `angle` and
-// a random distance (names invented)
-inline atn::Vector3 SpreadTarget_unk(const atn::Vector3& center, const atn::Vector3& dir, float angle) {
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', angle - 1.3962634f * ((rand() % 1001) / 1000.0f));
-    atn::Vector3 off(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f));
-    PSMTXMultVec(mtx, &off, &off);
-    return center - dir * 30.0f + off;
-}
-
 // inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
 static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
@@ -487,21 +477,61 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
     }
 }
 
-// NONMATCHING: 95.0% - the stack frame is 0x30 bytes bigger in the original (slots of the bullet
-// parameters, the four targets and the matrices), one more saved register (the matrix address of the
-// spread targets stays in r15), the copy of the spread offset (named temporary + copy gives it but
-// moves the yaw sums), and mChara is loaded again for the motion id. The kinds are an if chain (the
-// original compares 2, 1, 6, 9, then 8) and the bullet id a switch (range 0x179B-0x179E first).
+// inferred: one-line helpers of ControlMagic::vf0C (names invented)
+static inline CharaTask* const& CharaRef_unk(ControlMagic* control) {
+    return control->mChara;
+}
+static inline float FrameOf_unk(const Motion_unk* motion) {
+    return motion->mTracks[0].m08;
+}
+static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
+    unsigned int flags = chara->mFlags;
+    return flags;
+}
+// inferred: CharaTask::CanAct_unk with the second flag read by value (register order of the original)
+static inline bool IsRunning_unk(CharaTask* chara) {
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1;
+}
+static inline bool IsAwake_unk(CharaTask* chara) {
+    return IsRunning_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20;
+}
+static inline bool IsTarget_unk(CharaTask* chara) {
+    return IsAwake_unk(chara) && !chara->IsGrappled_unk();
+}
+template <class List>
+static inline unsigned int CountOf_unk(const List& list) {
+    return list.mSize;
+}
+static inline atn::Matrix3x4 RotationY_unk(float angle) {
+    atn::Matrix3x4 m;
+    PSMTXRotRad(m.m, 'y', angle);
+    return m;
+}
+static inline atn::Matrix3x4 RotationAxis_unk(const atn::Vector3& axis, float angle) {
+    atn::Matrix3x4 m;
+    PSMTXRotAxisRad(m.m, &axis, angle);
+    return m;
+}
+static inline atn::Vector3 Turned_unk(const atn::Vector3& v, const atn::Matrix3x4& m) {
+    atn::Vector3 r(v);
+    PSMTXMultVec(m.m, &r, &r);
+    return r;
+}
+// inferred: `yaw` plus `add`, less a random angle up to 80 degrees
+static inline float SpreadYaw_unk(float yaw, float add) {
+    return yaw + add - 1.3962634f * ((rand() % 1001) / 1000.0f);
+}
+
 // inferred: casts the magic at the release frame of the motion and fires its bullets or applies
 // its damage; returns 1 when the motion ends
 int ControlMagic::vf0C() {
-    HitInfo_unk* hit = mChara->m638;
     Motion_unk* model = &mChara->mMotion;
+    HitInfo_unk* hit = mChara->m638;
     int result = 0;
     int cast = 0;
     if (!m1D) {
-        float end = CastFrame_unk(mChara->mMotion.mTracks[0].m00);
-        if (model->mTracks[0].m08 >= end) {
+        float end = CastFrame_unk(CharaRef_unk(this)->mMotion.mTracks[0].m00);
+        if (FrameOf_unk(model) >= end) {
             cast = 1;
         }
     } else {
@@ -561,9 +591,18 @@ int ControlMagic::vf0C() {
                 atn::Vector3 targets[4];
                 if (m1E) {
                     targets[3] = m08;
-                    targets[0] = SpreadTarget_unk(targets[3], flat, yaw + 2.6179938f);
-                    targets[1] = SpreadTarget_unk(targets[3], flat, yaw + 0.6981317f);
-                    targets[2] = SpreadTarget_unk(targets[3], flat, yaw - 1.2217305f);
+                    atn::VecAssign_unk(targets[0],
+                                       targets[3] - flat * 30.0f +
+                                           Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
+                                                      RotationY_unk(SpreadYaw_unk(yaw, 2.6179938f))));
+                    atn::VecAssign_unk(targets[1],
+                                       targets[3] - flat * 30.0f +
+                                           Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
+                                                      RotationY_unk(SpreadYaw_unk(yaw, 0.6981317f))));
+                    atn::VecAssign_unk(targets[2],
+                                       targets[3] - flat * 30.0f +
+                                           Turned_unk(atn::Vector3(0.0f, 0.0f, 10.0f * ((rand() % 1001) / 1000.0f) + 20.0f),
+                                                      RotationY_unk(yaw - 1.2217305f - 1.3962634f * ((rand() % 1001) / 1000.0f))));
                 } else {
                     m14->vfCC(targets, dir);
                 }
@@ -598,7 +637,7 @@ int ControlMagic::vf0C() {
             if ((unsigned int)(hit->mId - 0x179A) <= 4) {
                 FixedArray_unk<CharaTask*, 16> enemies;
                 for (EnemyTask* e = EnemyManager::sInstance->mHead; e; e = e->mNext) {
-                    if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
+                    if (IsTarget_unk(e) && (e->m54C & 0x2000) != 0x2000) {
                         enemies.PushBack_unk(e);
                         if (enemies.full()) {
                             break;
@@ -608,35 +647,31 @@ int ControlMagic::vf0C() {
                 atn::Vector3 up = FrontDir_unk(mChara->mRot);
                 up.y += 3.0f;
                 PSVECNormalize(&up, &up);
-                int count = 4;
-                if (hit->mId == 0x179A) {
-                    count = 6;
-                }
+                int count = hit->mId == 0x179A ? 6 : 4;
                 const char* nodes[6] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
                 for (int i = 0; i < count; i++) {
                     MagicHoming_unk param;
                     CharaTask* target;
-                    if (enemies.mSize == 0) {
+                    if (CountOf_unk(enemies) == 0) {
                         target = lbl_8087F8A0->mHead;
                     } else {
-                        target = enemies[rand() % enemies.mSize];
+                        target = enemies[rand() % CountOf_unk(enemies)];
                     }
                     param.mTarget = target;
-                    float t = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     param.mTurn = 0.31415927f;
-                    atn::Vector3 shot(up);
-                    atn::Vector3 axis = FrontDir_unk(mChara->mRot);
-                    Mtx mtx;
-                    PSMTXRotAxisRad(mtx, &axis, 0.7853982f * t);
-                    PSMTXMultVec(mtx, &shot, &shot);
+                    float t = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
+                    atn::Vector3 shot;
+                    atn::VecAssign_unk(shot, up);
+                    PSMTXMultVec(RotationAxis_unk(FrontDir_unk(mChara->mRot), 0.7853982f * t).m, &shot, &shot);
                     param.mDelay = rand() % 5 + 15;
                     param.mNode = fn_800DC6B4(nodes[i]);
                     lbl_8087F048->fn_800F8574(mChara, hit, &from, &shot, &param, 2, 0, 0.0f, 1.0f);
                 }
                 if (hit->mId == 0x179A) {
                     atn::Vector3 pos = m1E ? m08 : m14->mPos;
-                    lbl_8087F048->fn_800FAB80(mChara, fn_80219E6C(0x17A1), lbl_8087F048->fn_800F8548(), &pos,
-                                &chr::lbl_807C7030, 0, 30, -1, -1, 0.0f, 1.0f);
+                    BattleTask* battle = lbl_8087F048;
+                    battle->fn_800FAB80(mChara, fn_80219E6C(0x17A1), battle->fn_800F8548(), &pos, &chr::lbl_807C7030, 0,
+                                        30, -1, -1, 0.0f, 1.0f);
                     model->mTracks[0].m0C = 0.5f;
                 }
             } else {
@@ -646,7 +681,8 @@ int ControlMagic::vf0C() {
             }
         } else {
             if (hit->mId == 0x177F) {
-                lbl_8087F048->fn_800FB4B0(mChara, hit, lbl_8087F048->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
+                BattleTask* battle = lbl_8087F048;
+                battle->fn_800FB4B0(mChara, hit, battle->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
             } else if (hit->mId == 0x179F) {
                 CharaTask* player = lbl_8087F8A0->mHead;
                 DamageResult_unk damage;
@@ -677,8 +713,7 @@ int ControlMagic::vf0C() {
                     lbl_8087F048->fn_80108C10(&damage, m14->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), mChara, m14, 0,
                                 1);
                 } else {
-                    atn::Vector3 pos(m08);
-                    fn_8003F030(&damage, hit, mChara, &pos, &mChara->mRot, 0);
+                    fn_8003F030(&damage, hit, mChara, &atn::Vector3(m08), &mChara->mRot, 0);
                 }
                 if (hit->mB0) {
                     lbl_8087F048->fn_801070C8(hit->mB0, 0, 0, 0, &mChara->mPos, &mChara->mRot,
@@ -735,7 +770,7 @@ int ControlMagic::vf0C() {
         }
         mChara->mFlagB10 = 0;
     } else {
-        float frame = model->mTracks[0].m08;
+        float frame = FrameOf_unk(model);
         if (frame >= model->fn_80097D7C(0)) {
             if (hit->mC0 <= 0) {
                 if ((unsigned int)(mChara->mType - 2) <= 1) {
