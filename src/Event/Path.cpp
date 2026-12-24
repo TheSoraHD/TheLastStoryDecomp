@@ -348,6 +348,10 @@ inline float LerpDof_unk(const float& from, const float& to, float t) {
 
 void EventCamera_unk::fn_801144A8() {
     if (lbl_8087EFA8 && m420) {
+        float a;
+        float b;
+        float c;
+        float d;
         float t;
         if (m43C > 0) {
             t = 1.0f / m43C--;
@@ -355,10 +359,6 @@ void EventCamera_unk::fn_801144A8() {
             t = 1.0f;
         }
         atn::RenderConfig* gs = lbl_8087EFA8;
-        float a;
-        float b;
-        float c;
-        float d;
         float nearClip = mNear;
         float farClip = mFar;
         a = LerpDof_unk(gs->mDof.mStart, m424, t);
