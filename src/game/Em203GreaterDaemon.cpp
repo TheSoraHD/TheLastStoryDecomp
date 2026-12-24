@@ -1214,9 +1214,8 @@ void Em203GreaterDaemon::fn_8028CB38() {
     }
 }
 
-// inferred: end of state 11: faces the centre and goes back to state 6 (name invented)
+// inferred: end of state 11: goes back to state 6 (name invented)
 static inline void EndAbsorb_unk(Em203GreaterDaemon* self) {
-    self->FaceCenter_unk();
     lbl_8087F3C0->fn_80239DAC(self, 0, 1);
     self->ResetState_unk();
     self->m58C = 6;
@@ -1225,16 +1224,28 @@ static inline void EndAbsorb_unk(Em203GreaterDaemon* self) {
     lbl_8087F3C0->fn_80239DAC(self, -2, 1);
 }
 
+// inferred: white colour and effect of the absorption (names invented)
+static inline Color4f_unk White_unk() {
+    Color4f_unk color;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    return color;
+}
+static inline void PlayAbsorb_unk(Em203GreaterDaemon* self, const atn::Vector3& pos) {
+    lbl_8087F3C0->fn_8023A8B4(&self->m15B8, &self->mMotion, 0, pos, lbl_807C7030, White_unk(), -1, -1, 1, 2.0f);
+}
+
 // inferred: state 11 (absorbs: m14B4 0 rises, then hovers and drains the target)
-// NONMATCHING: 95.04% - stack slots: the original frame is 0x20 larger (dead 400 / frames local and two
-// zeros) and keeps the effect colour and the move below the temporaries of FaceCenter_unk (94.44 -> 95.04 with
-// the end of the state through EndAbsorb_unk, mirrorscan, espejo-20261210)
 // logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_8028CFE0() {
     if (m14B4 != 0) {
         return;
     }
-    if (mMotion.mTracks[0].m08 > mMotion.fn_80097D7C(0) - 1.0f) {
+    float frame = mMotion.mTracks[0].m08;
+    if (frame > mMotion.fn_80097D7C(0) - 1.0f) {
+        mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
         EndAbsorb_unk(this);
         return;
     }
@@ -1246,12 +1257,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
     if (mMotion.mTracks[0].m08 >= 32.0f && mMotion.mTracks[0].m08 < 33.0f) {
         atn::Vector3 pos(0.0f, 0.0f, 30.0f);
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m15B8, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
+        PlayAbsorb_unk(this, pos);
     }
     if (mMotion.mTracks[0].m08 >= 212.0f && mMotion.mTracks[0].m08 < 213.0f) {
         fn_8016E970(6);
@@ -1260,24 +1266,28 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
-        float rate = 400.0f / mMotion.fn_80097D7C(0);
-        mRot.y += 0.06283186f;
-        atn::Vector3 move = m151C * 0.02f;
-        mPos += move;
-        (void)rate;
+        // inferred: vector that nobody reads: the original has its three dead stores (0x8028D45C: 0.0f at
+        // 0xB0, 0x8028D468: 0.0f at 0x14, 0x8028D46C: 400.0f / frames at 0x24 of the stack)
+        atn::Vector3 step(0.0f, 0.0f, 400.0f / mMotion.fn_80097D7C(0));
+        float turn = 0.06283186f;
+        mRot.y += turn;
+        float rate = 0.02f;
+        mPos += m151C * rate;
     } else if (mMotion.mTracks[0].m08 >= 50.0f) {
         fn_802913B0();
     }
     if (mMotion.mTracks[0].m08 >= 20.0f && mMotion.mTracks[0].m08 <= 32.0f) {
+        float step = -15.833333f;
         if (mPos.y > 30.0f) {
-            mPos.y += -15.833333f;
+            mPos.y += step;
         } else {
             mPos.y = 30.0f;
         }
     }
     if (mMotion.mTracks[0].m08 >= 40.0f && mMotion.mTracks[0].m08 <= 55.0f) {
+        float step = 12.666667f;
         if (mPos.y < 220.0f) {
-            mPos.y += 12.666667f;
+            mPos.y += step;
         } else {
             mPos.y = 220.0f;
         }
