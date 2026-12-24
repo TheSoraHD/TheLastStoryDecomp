@@ -3103,7 +3103,7 @@
    "Event::ActionCameraEffect",
    "Event::ActionCameraMode"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionEffectPlay.cpp",
