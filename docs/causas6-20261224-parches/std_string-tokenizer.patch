@@ -1,0 +1,24 @@
+diff --git a/include/std/string.h b/include/std/string.h
+index 2f7061b..d46c47b 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -37,7 +37,8 @@ public:
+         return tmp;
+     }
+     T* base() const { return mPtr; }
+-    friend bool operator==(const __string_iterator_unk& a, const __string_iterator_unk& b) { return a.mPtr == b.mPtr; }
++    // inferred: through operator* (0x800ED4E0 reuses the token start in `next == end` instead of reloading it)
++    friend bool operator==(const __string_iterator_unk& a, const __string_iterator_unk& b) { return &*a == &*b; }
+     friend bool operator!=(const __string_iterator_unk& a, const __string_iterator_unk& b) { return a.mPtr != b.mPtr; }
+ 
+     T* mPtr;
+@@ -222,7 +223,8 @@ public:
+     // inferred: boost::char_separator (0x800EC7F0) assigns with replace(0, size(), first, last)
+     template <class Iterator>
+     basic_string& assign(Iterator first, Iterator last) {
+-        return replace(0, size(), first, last);
++        size_type n = size(); // inferred: a local (0x800EC7F0, 0x800ED4E0: the iterators go straight to r6/r7)
++        return replace(0, n, first, last);
+     }
+     template <class Iterator>
+     basic_string& replace(size_type pos, size_type n1, Iterator j1, Iterator j2) {
