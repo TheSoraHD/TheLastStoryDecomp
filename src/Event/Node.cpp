@@ -6,6 +6,148 @@
 #include "Event/Cut.h"
 #include "atn/Model_unk.h"
 #include "game/MslSort_unk.h"
+namespace std {
+// inferred: resize of the attributes of an action (Event::Action::fn_805377F0, 0x805377F0), specialized here because
+// the new elements are {0x28, 0} (0x80537910: li 40; the header leaves ActionParam_unk without a constructor: one there
+// renumbers the 12 units that include it) and the value is only built when n != 0. Same algorithm as
+// std/vector.h; names invented
+template <>
+inline void __vec_imp_unk<Event::ActionParam_unk>::__append_n_unk(unsigned int n) {
+    Event::ActionParam_unk* p = this->mData + this->mSize;
+    if (n != 0) {
+        Event::ActionParam_unk x;
+        x.m00 = 0x28;
+        x.m04.i = 0;
+        for (; n != 0; n--, p++) {
+            new (p) Event::ActionParam_unk(x);
+            this->mSize++;
+        }
+    }
+}
+
+// inferred: copy member by member (lwz; stw; lwz; stw at 0x80537B54: the element has a constructor)
+static inline void __construct_param_unk(Event::ActionParam_unk* p, const Event::ActionParam_unk& x) {
+    if (p != 0) {
+        p->m00 = x.m00;
+        p->m04.i = x.m04.i;
+    }
+}
+static inline void __push_front_params_unk(__vec_split_unk<Event::ActionParam_unk>& buf, Event::ActionParam_unk* first,
+                                           Event::ActionParam_unk* last) {
+    Event::ActionParam_unk* p = buf.begin();
+    while (last > first) {
+        --p;
+        --last;
+        __construct_param_unk(p, *last);
+        buf.mStart--;
+        buf.mSize++;
+    }
+}
+static inline void __swap_out_params_unk(vector<Event::ActionParam_unk>& v,
+                                         __vec_split_unk<Event::ActionParam_unk>& buf) {
+    __push_front_params_unk(buf, v.mData, v.mData + v.mSize);
+    v.mSize = 0;
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    __vec_swap_unk(v.mSize, buf.mSize);
+}
+static inline void __check_params_unk(vector<Event::ActionParam_unk>& v, unsigned int n, unsigned int cap) {
+    if (n > v.max_size() - cap) {
+        __msl_error("vector length error");
+    }
+}
+static inline unsigned int __recommend_params_unk(vector<Event::ActionParam_unk>& v, unsigned int cap, unsigned int n) {
+    if (cap < v.max_size() / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < v.max_size() / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = v.max_size();
+    }
+    return cap;
+}
+// inferred: __grow_cap_unk with the new capacity in a local of the caller
+static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned int n, unsigned int& cap) {
+    if (n > v.max_size() - v.mCap) {
+        __msl_error("vector length error");
+    }
+    cap = v.mCap;
+    if (cap < v.max_size() / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < v.max_size() / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = v.max_size();
+    }
+    if (cap > v.max_size()) {
+        __msl_error("vector length error");
+    }
+}
+template <>
+inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
+    size_type cap;
+    size_type old; // inferred: declared after cap (r31 and r27)
+    if (n > capacity() || this->mSize > capacity() - n) {
+        // inferred: expand_by of MSL (its growth is dead code)
+        old = this->mCap;
+        __check_params_unk(*this, __vec_sum_unk(this, n) - capacity(), old);
+        __recommend_params_unk(*this, old, n);
+    } else {
+        this->__append_n_unk(n);
+        return;
+    }
+    __vec_split_unk<Event::ActionParam_unk> buf(&this->mCap);
+    __grow_params_unk(*this, this->mSize + n - this->mCap, cap);
+    buf.mData = __vec_alloc_sel_unk<Event::ActionParam_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    Event::ActionParam_unk* p = buf.mStart + buf.mData + buf.mSize;
+    if (n != 0) {
+        Event::ActionParam_unk x;
+        x.m00 = 0x28;
+        x.m04.i = 0;
+        for (; n != 0; n--, p++) {
+            new (p) Event::ActionParam_unk(x);
+            buf.mSize++;
+        }
+    }
+    __swap_out_params_unk(*this, buf);
+}
+// inferred: push_back of the two first keys of a curve (0x80537C2C, 0x80537EE0): same algorithm as std/vector.h, but its
+// copies have the destination in r6 and the source in r5, and the push_back of fn_805393F8 (0x805393F8), which is the
+// generic one, has them the other way round: two instances that no single form of std::vector gives (names invented)
+static inline void __front_keys_unk(__vec_split_unk<Event::ActionKey_unk>& buf, Event::ActionKey_unk* first,
+                                    Event::ActionKey_unk* last) {
+    Event::ActionKey_unk* p = buf.mStart + buf.mData;
+    while (last > first) {
+        --p;
+        --last;
+        new (p) Event::ActionKey_unk(*last);
+        buf.mStart--;
+        buf.mSize++;
+    }
+}
+static inline void __swap_out_keys_unk(vector<Event::ActionKey_unk>& v, __vec_split_unk<Event::ActionKey_unk>& buf) {
+    __front_keys_unk(buf, v.mData, v.mData + v.mSize);
+    v.mSize = 0;
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    __vec_swap_unk(v.mSize, buf.mSize);
+}
+static inline void __push_first_key_unk(vector<Event::ActionKey_unk>& v, const Event::ActionKey_unk& x) {
+    unsigned int n = v.size();
+    unsigned int c = v.mCap;
+    if (n < c) {
+        v.__push_fast_unk(n, x);
+        return;
+    }
+    v.__expand_by_cap_unk(1, c);
+    __vec_split_unk<Event::ActionKey_unk> buf(&v.mCap);
+    __vec_grow_sel_unk<Event::ActionKey_unk>::__alloc_split_unk(v, buf, 1);
+    buf.__append_copies_unk(1, x);
+    __swap_out_keys_unk(v, buf);
+}
+} // namespace std
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
@@ -23,9 +165,6 @@ Action::Action(Channel* channel, int index)
 
 // inferred: sets the action to the command `id` (its variant `variant`): the attributes take their defaults
 // and the curve goes from (0, 1) to (1, 1)
-// NONMATCHING: 94.2% (logica comparada con audit/emupath.py 2026-12-23) - the inlined resize of the attributes: the original fills the new elements with
-// {0x28, 0} (a constructor of ActionParam_unk; with it in Event/Action.h: 92.1%, not kept) and lays out its
-// stack temporaries in 8 bytes less
 void Action::fn_805377F0(int id, int variant) {
     m0C = 0;
     m10 = 0;
@@ -47,11 +186,11 @@ void Action::fn_805377F0(int id, int variant) {
     ActionKey_unk start;
     start.mTime = 0.0f;
     start.mValue = 1.0f;
-    mKeys.push_back(start);
+    std::__push_first_key_unk(mKeys, start);
     ActionKey_unk end;
     end.mTime = 1.0f;
     end.mValue = 1.0f;
-    mKeys.push_back(end);
+    std::__push_first_key_unk(mKeys, end);
 }
 
 Section* Action::fn_805381A0() {
