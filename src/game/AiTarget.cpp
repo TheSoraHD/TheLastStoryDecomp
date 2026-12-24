@@ -1,5 +1,5 @@
 // AI manager (AIManager, lbl_8087EE68) and its targets (AiTarget).
-// Every function is written, but several are not at 100% yet (vf14, the AI script steps fn_80017128/fn_8001794C,
+// Every function is written, but several are not at 100% yet (the AI script steps fn_80017128/fn_8001794C,
 // the route search 0x80018D5C-0x8001A228), so the unit is not linked. The unit ends with the weak
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
@@ -159,8 +159,16 @@ void AIManager::vf10() {
     fn_80018834();
 }
 
-// NONMATCHING: 93% - register allocation of the pointers (this/chara/scene/res...), argument order of the
-// flag words of "Task"/"Action" and the load of the cone angle
+// inferred: values shown by the debug view, read through accessors (the original loads them from the last
+// argument to the first; names invented)
+static inline int CtrlMode_unk(const CharaTask* c) { return c->m55C; }
+static inline int OldCtrlMode_unk(const CharaTask* c) { return c->m564; }
+static inline int CtrlSub_unk(const CharaTask* c) { return c->m560; }
+static inline int IsHiding_unk(const CharaTask* c) { return c->mFlag31; }
+static inline int IsCrouching_unk(const CharaTask* c) { return c->mFlag6; }
+static inline int IsGuarding_unk(const CharaTask* c) { return c->mFlag5; }
+static inline float DegToRadShown_unk(float d) { return d * 0.017453292f; }
+
 // inferred: debug view of the AI (DebugMode): the keys of the USB keyboard pick a character of the kind m78
 // and its AI state is drawn in a panel, with its route points and its view cone; DrawHate lists its hate
 // toward the characters of the battle. The third flag (m58) shows the values kept by the AI scripts.
@@ -284,6 +292,9 @@ void AIManager::vf14() {
     }
 
     if (m50 != 0) {
+        CharaC58_unk* ai;
+        CharaRes_unk* res;
+        chr::CharaData_unk* data;
         atn::DrawHelper* dh = lbl_8087EEB0;
         GameScene* scene = TableOf_unk(lbl_8087F430);
         if (dh == 0 || scene == 0) {
@@ -324,9 +335,9 @@ void AIManager::vf14() {
         dh->fn_800616C0(x0, y, z - 1.0f, size, size, sKindNames_unk[m78], 0xFFFFFFFF, 0.0f, 1, 1, 0);
         y += step;
         if (chara != 0) {
-            chr::CharaData_unk* data = chara->m5C;
-            CharaRes_unk* res = chara->m64;
-            CharaC58_unk* ai = &chara->mC58;
+            data = chara->m5C;
+            res = chara->m64;
+            ai = &chara->mC58;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "CharaID", 0xD0FFFFAA, 0.0f, 1, 1, 0);
             sprintf(buf, "%s\0", chara->fn_8017C904());
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
@@ -451,15 +462,16 @@ void AIManager::vf14() {
             }
             y += 5.0f;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Task", 0xD0FFFFAA, 0.0f, 1, 1, 0);
-            sprintf(buf, "Q:%d P:%d F:%d\0", chara->IsFlag_unk(2), chara->IsFlag_unk(1), chara->IsFlag_unk(4));
+            sprintf(buf, "Q:%d P:%d F:%d\0", chara->IsFlag_unk(2) ? 1 : 0, chara->IsFlag_unk(1) ? 1 : 0,
+                    chara->IsFlag_unk(4) ? 1 : 0);
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "CtrlMode", 0xD0FFFFAA, 0.0f, 1, 1, 0);
-            sprintf(buf, "Now:%d Old:%d Sub:%d\0", chara->m55C, chara->m564, chara->m560);
+            sprintf(buf, "Now:%d Old:%d Sub:%d\0", CtrlMode_unk(chara), OldCtrlMode_unk(chara), CtrlSub_unk(chara));
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Action", 0xD0FFFFAA, 0.0f, 1, 1, 0);
-            sprintf(buf, "Hide:%d Crouch:%d Guard:%d\0", chara->mFlag31, chara->mFlag6, chara->mFlag5);
+            sprintf(buf, "Hide:%d Crouch:%d Guard:%d\0", IsHiding_unk(chara), IsCrouching_unk(chara), IsGuarding_unk(chara));
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Comment", 0xD0FFFFAA, 0.0f, 1, 1, 0);
@@ -483,11 +495,12 @@ void AIManager::vf14() {
                 dh->fn_80062C8C(12, p->mPos.x, 2.0f + p->mPos.y, p->mPos.z, 0.0f, 3.0f, 1.0f, 0xFFFFFF99);
             }
             atn::Vector3 top = chara->mPos;
-            top.y += 17.0f;
+            float up = 17.0f;
+            top.y += up;
             dh->fn_800638B0(0.0f, 7.0f, top + atn::Vector3(0.0f, 15.0f, 0.0f), top, 0xFF00FFFF);
             if (data != 0 && res != 0) {
                 atn::Vector3 pos = chara->mPos;
-                float angle = 0.017453292f * res->m50;
+                float angle = DegToRadShown_unk(res->m50);
                 atn::Vector3 rot = chara->mRot;
                 dh->fn_80063484(12, pos.x, 3.0f + pos.y, pos.z, rot.y, z, res->m4C, angle, 0xFFFFFF00);
                 dh->fn_80063200(12, 0xFFFF9900, pos.x, 3.0f + pos.y, pos.z, z, res->m58);
@@ -501,15 +514,17 @@ void AIManager::vf14() {
                 x0 += width;
                 dh->fn_800616C0(x0, step, z, size, size, "Hate", labelColor, 0.0f, 1, 1, 0);
                 y = step + step;
-                BattleChara_unk* other = lbl_8087F048->mCharas;
+                int i;
+                CharaTask* c;
+                BattleChara_unk* charas = lbl_8087F048->mCharas;
+                BattleChara_unk* other = charas;
                 int index = lbl_8087F048->fn_80102890(chara);
                 if (index >= 0) {
-                    BattleChara_unk* self = &other[index];
-                    for (int i = 0; i < lbl_8087F048->mCharaCount; i++, other++) {
-                        int hate = self->fn_801083D8(i);
-                        sprintf(buf, "%s: %d, %.2f, %.2f\0", other->mChara->fn_8017C904(), hate, self->m128[i],
-                                other->m248);
-                        CharaTask* c = other->mChara;
+                    const BattleChara_unk* self = &charas[index];
+                    for (i = 0; i < lbl_8087F048->mCharaCount; other++, i++) {
+                        sprintf(buf, "%s: %d, %.2f, %.2f\0", other->mChara->fn_8017C904(),
+                                charas[index].fn_801083D8(i), self->m128[i], other->m248);
+                        c = other->mChara;
                         if (c->CanAct_unk() && (c->mType == 0 || c->mC58.mC0 != 0)) {
                             unsigned int color = 0xFFFFFFFF;
                             if (chara->fn_8016F3D0(c, 1)) {
@@ -532,10 +547,11 @@ void AIManager::vf14() {
         if (dh != 0) {
             char buf[256];
             float z = -100.0f;
-            float x = 10.0f;
-            float y = 330.0f;
-            float step = 14.0f;
-            float size = 13.0f;
+            float step, size, x, y;
+            x = 10.0f;
+            y = 330.0f;
+            step = 14.0f;
+            size = 13.0f;
             dh->fn_80060D58(x, y, z, 320.0f, 120.0f, 0x44000000);
             x += 5.0f;
             y += 5.0f;
