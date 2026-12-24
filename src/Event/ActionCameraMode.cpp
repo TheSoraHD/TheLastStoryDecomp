@@ -41,8 +41,9 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
 
 // inferred: lookup of a path by id (as in Event/ActionActorPosition.cpp)
 inline Path* EventManager_unk::FindPath_unk(int id) {
-    for (int i = 0; i < (int)m154.size(); i++) {
-        Path* path = &m154[(unsigned int)i];
+    std::vector<Path>& list = m154;
+    for (int i = 0; i < (int)list.size(); i++) {
+        Path* path = &list[(unsigned int)i];
         if (id == path->m14) {
             return path;
         }
@@ -55,11 +56,68 @@ inline Path* EventManager_unk::FindPath_unk(int id) {
 
 namespace Event {
 
+// inferred: constructor with the node
+inline CameraTarget_unk::CameraTarget_unk(Actor* actor, int node, atn::Vector3 offset, Path* path)
+    : mActor(actor), mNode(node), mOffset(offset), mPath(path) {}
+inline void EventCamera_unk::SetFront_unk(atn::Vector3 dir) {
+    m274 = dir;
+}
+
+// inferred: matrix of the node `name` of the model of an actor (name invented)
+static inline MtxPtr ActorNodeMtx_unk(Actor* actor, const char* name) {
+    return actor->fn_8001296C()->GetNodeMtx_unk(name);
+}
+// inferred: integer value of a parameter (as in Event/ActionEffectPlay.cpp)
+static inline int IntL_unk(const ActionParam_unk* param) {
+    int v = param->m04.i;
+    return v;
+}
+
+// inferred: helpers of ActionCameraMode::vf0C (names invented): values of the parameters, id of an entry, camera of
+// the section, value per frame of the action, and the searches by id (as in Event/ActionEffectPlay.cpp)
+static inline int ParamValue_unk(const ActionParam_unk* p) {
+    return p->m04.i;
+}
+static inline float FloatL_unk(const ActionParam_unk* param) {
+    float v = param->m04.f;
+    return v;
+}
+static inline int IsPos_unk(int n) {
+    return n > 0;
+}
+static inline int IdOf_unk(const CommonData& d) {
+    return d.m14;
+}
+static inline EventCamera_unk* CameraOf_unk(const Section* section) {
+    Manager* m = lbl_8087F540;
+    return &m->mCameras[section->m10];
+}
+static inline float Div_unk(const Action* a, float v) {
+    int n = a->m14 - a->m10;
+    return v / n;
+}
+static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
+    std::vector<Actor>& list = m->m164;
+    for (int i = 0; i < (int)list.size(); i++) {
+        if (id == IdOf_unk(list[(unsigned int)i])) {
+            return &list[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+static inline Path* FindPath2_unk(EventManager_unk* m, int id) {
+    std::vector<Path>& list = m->m154;
+    for (int i = 0; i < (int)list.size(); i++) {
+        if (id == IdOf_unk(list[(unsigned int)i])) {
+            return &list[(unsigned int)i];
+        }
+    }
+    return 0;
+}
+
 // inferred: sets the camera of the section (phase 0, modes 0-5: eye and target on actors, orbit, look at,
 // free, two paths and along a path), releases its curves (phases 3 and 4) and holds the kind 6 actors
 // (phase 6). Names invented. The offsets of the actors of kind 6 are converted by the sequence.
-// NONMATCHING: 91.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
-// the original passes the two shorts of fn_80112918 without extsh
 int ActionCameraMode::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -68,13 +126,13 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
         int mode = arg->GetParam_unk(0)->m04.i;
         int a = arg->GetParam_unk(1)->m04.i;
         int b = arg->GetParam_unk(2)->m04.i;
-        EventCamera_unk* camera = GetCamera_unk(section);
+        EventCamera_unk* camera = CameraOf_unk(section);
         camera->fn_80112918(a, arg->m18, b);
         if (mode != 1) {
             lbl_8087F540->fn_80481818();
         }
         if (mode == 0) {
-            Actor* eyeActor = manager->FindActor_unk(arg->GetParam_unk(3)->m04.i);
+            Actor* eyeActor = FindActor2_unk(manager, arg->GetParam_unk(3)->m04.i);
             int eyeNode = arg->GetParam_unk(4)->m04.i;
             atn::Vector3 eyeOffset;
             eyeOffset.x = arg->GetParam_unk(5)->m04.f;
@@ -83,7 +141,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             if (eyeActor->m20 == 6) {
                 eyeOffset = manager->fn_80541BD8(eyeOffset);
             }
-            Actor* atActor = manager->FindActor_unk(arg->GetParam_unk(8)->m04.i);
+            Actor* atActor = FindActor2_unk(manager, arg->GetParam_unk(8)->m04.i);
             int atNode = arg->GetParam_unk(9)->m04.i;
             atn::Vector3 atOffset;
             atOffset.x = arg->GetParam_unk(10)->m04.f;
@@ -92,16 +150,15 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             if (atActor->m20 == 6) {
                 atOffset = manager->fn_80541BD8(atOffset);
             }
-            float roll = 0.017453292f * arg->GetParam_unk(13)->m04.f;
+            float roll = atn::DegToRad_unk(arg->GetParam_unk(13)->m04.f);
             int reset = arg->GetParam_unk(14)->m04.i;
             int id = arg->GetParam_unk(15)->m04.i;
-            CameraTarget_unk eye(eyeActor, eyeOffset);
-            eye.mNode = eyeNode;
-            CameraTarget_unk at(atActor, atOffset);
-            at.mNode = atNode;
-            camera->fn_80112F5C(eye, at, reset == 0, arg->m18 > 0, id, roll);
+            int keep = IsPos_unk(arg->m18);
+            CameraTarget_unk eye(eyeActor, eyeNode, eyeOffset);
+            CameraTarget_unk at(atActor, atNode, atOffset);
+            camera->fn_80112F5C(eye, at, reset == 0, keep, id, roll);
         } else if (mode == 1) {
-            Actor* eyeActor = manager->FindActor_unk(arg->GetParam_unk(3)->m04.i);
+            Actor* eyeActor = FindActor2_unk(manager, arg->GetParam_unk(3)->m04.i);
             int eyeNode = arg->GetParam_unk(4)->m04.i;
             atn::Vector3 offset;
             offset.x = arg->GetParam_unk(5)->m04.f;
@@ -110,32 +167,32 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             if (eyeActor->m20 == 6) {
                 offset = manager->fn_80541BD8(offset);
             }
-            float yaw = 0.017453292f * arg->GetParam_unk(8)->m04.f;
-            float pitch = 0.017453292f * arg->GetParam_unk(9)->m04.f;
-            int keep = arg->GetParam_unk(10)->m04.i;
+            float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
+            float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
+            int keep = ParamValue_unk(arg->GetParam_unk(10));
+            // inferred: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
+            int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             int head = arg->GetParam_unk(13)->m04.i;
-            CameraTarget_unk eye(eyeActor, offset);
-            eye.mNode = eyeNode;
+            CameraTarget_unk eye(eyeActor, eyeNode, offset);
             camera->fn_8011375C(eye, reset == 0, yaw, pitch, 0.035f);
             camera->m640 = head;
             if (head != 0) {
                 atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                atn::Model* model = eyeActor->fn_8001296C();
-                atn::Matrix3x4 m(*(atn::Matrix3x4*)model->GetNodeMtx_unk("head"));
+                atn::Matrix3x4 m(*(atn::Matrix3x4*)ActorNodeMtx_unk(eyeActor, "head"));
                 m.m[0][3] = 0.0f;
                 m.m[1][3] = 0.0f;
                 m.m[2][3] = 0.0f;
                 PSMTXMultVec(m.m, &dir, &dir);
-                camera->m274 = dir;
+                camera->SetFront_unk(dir);
             } else {
-                camera->m274 = eyeActor->fn_800112E0();
+                camera->SetFront_unk(eyeActor->fn_800112E0());
             }
             if (keep == 0) {
                 lbl_8087F540->fn_804816F4();
             }
         } else if (mode == 2) {
-            Actor* atActor = manager->FindActor_unk(arg->GetParam_unk(3)->m04.i);
+            Actor* atActor = FindActor2_unk(manager, arg->GetParam_unk(3)->m04.i);
             int atNode = arg->GetParam_unk(4)->m04.i;
             atn::Vector3 offset;
             offset.x = arg->GetParam_unk(5)->m04.f;
@@ -144,27 +201,26 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             if (atActor->m20 == 6) {
                 offset = manager->fn_80541BD8(offset);
             }
-            float roll = 0.017453292f * arg->GetParam_unk(8)->m04.f;
+            float roll = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float dist = arg->GetParam_unk(9)->m04.f;
             if (dist < 0.01f) {
                 dist = 0.01f;
             }
             int reset = arg->GetParam_unk(10)->m04.i;
-            CameraTarget_unk at(atActor, offset);
-            at.mNode = atNode;
+            CameraTarget_unk at(atActor, atNode, offset);
             camera->fn_801139E4(at, reset == 0, dist, roll);
         } else if (mode == 3) {
             camera->fn_801129B4();
         } else if (mode == 4) {
-            Path* eyePath = manager->FindPath_unk(arg->GetParam_unk(3)->m04.i);
+            Path* eyePath = FindPath2_unk(manager, arg->GetParam_unk(3)->m04.i);
             if (eyePath == 0) {
                 break;
             }
-            Path* atPath = manager->FindPath_unk(arg->GetParam_unk(4)->m04.i);
+            Path* atPath = FindPath2_unk(manager, arg->GetParam_unk(4)->m04.i);
             if (atPath == 0) {
                 break;
             }
-            Actor* atActor = manager->FindActor_unk(arg->GetParam_unk(5)->m04.i);
+            Actor* atActor = FindActor2_unk(manager, arg->GetParam_unk(5)->m04.i);
             int atNode = arg->GetParam_unk(6)->m04.i;
             atn::Vector3 offset;
             offset.x = arg->GetParam_unk(7)->m04.f;
@@ -173,25 +229,23 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             if (atActor->m20 == 6) {
                 offset = manager->fn_80541BD8(offset);
             }
-            float roll = 0.017453292f * arg->GetParam_unk(10)->m04.f;
+            float roll = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
             int id = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             CameraTarget_unk eye;
             eye.mPath = eyePath;
-            CameraTarget_unk at(atActor, offset);
-            at.mNode = atNode;
-            at.mPath = atPath;
+            CameraTarget_unk at(atActor, atNode, offset, atPath);
             camera->fn_80113CD4(eye, at, id, reset == 0, roll);
         } else if (mode == 5) {
-            Path* path = manager->FindPath_unk(arg->GetParam_unk(3)->m04.i);
+            Path* path = FindPath2_unk(manager, arg->GetParam_unk(3)->m04.i);
             if (path == 0) {
                 break;
             }
-            Path* atPath = manager->FindPath_unk(arg->GetParam_unk(4)->m04.i);
+            Path* atPath = FindPath2_unk(manager, arg->GetParam_unk(4)->m04.i);
             if (atPath == 0) {
                 break;
             }
-            Actor* atActor = manager->FindActor_unk(arg->GetParam_unk(5)->m04.i);
+            Actor* atActor = FindActor2_unk(manager, arg->GetParam_unk(5)->m04.i);
             int atNode = arg->GetParam_unk(6)->m04.i;
             atn::Vector3 offset;
             offset.x = arg->GetParam_unk(7)->m04.f;
@@ -200,14 +254,12 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             if (atActor->m20 == 6) {
                 offset = manager->fn_80541BD8(offset);
             }
-            float roll = 0.017453292f * arg->GetParam_unk(10)->m04.f;
+            float roll = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
             int id = arg->GetParam_unk(11)->m04.i;
-            float speed = arg->GetParam_unk(12)->m04.f / (float)(arg->m14 - arg->m10);
+            float speed = Div_unk(arg, FloatL_unk(arg->GetParam_unk(12)));
             float t = arg->GetParam_unk(13)->m04.f;
             int reset = arg->GetParam_unk(14)->m04.i;
-            CameraTarget_unk at(atActor, offset);
-            at.mNode = atNode;
-            at.mPath = atPath;
+            CameraTarget_unk at(atActor, atNode, offset, atPath);
             camera->fn_801140A0(path, at, id, reset == 0, speed, t, roll);
         }
         break;
@@ -228,20 +280,20 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
     }
     case 6: {
         EventManager_unk* manager = arg->fn_805381C8();
-        int mode = arg->GetParam_unk(0)->m04.i;
+        int mode = IntL_unk(arg->GetParam_unk(0));
         if (mode == 0) {
-            if (manager->FindActor_unk(arg->GetParam_unk(3)->m04.i)->m20 == 6) {
+            if (FindActor2_unk(manager, arg->GetParam_unk(3)->m04.i)->m20 == 6) {
                 arg->fn_80538DC4(5);
             }
-            if (manager->FindActor_unk(arg->GetParam_unk(8)->m04.i)->m20 == 6) {
+            if (FindActor2_unk(manager, arg->GetParam_unk(8)->m04.i)->m20 == 6) {
                 arg->fn_80538DC4(10);
             }
         } else if (mode == 1) {
-            if (manager->FindActor_unk(arg->GetParam_unk(3)->m04.i)->m20 == 6) {
+            if (FindActor2_unk(manager, arg->GetParam_unk(3)->m04.i)->m20 == 6) {
                 arg->fn_80538DC4(5);
             }
         } else if (mode == 2) {
-            if (manager->FindActor_unk(arg->GetParam_unk(3)->m04.i)->m20 == 6) {
+            if (FindActor2_unk(manager, arg->GetParam_unk(3)->m04.i)->m20 == 6) {
                 arg->fn_80538DC4(5);
             }
         }

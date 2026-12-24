@@ -1,0 +1,35 @@
+diff --git a/include/Event/Sequence.h b/include/Event/Sequence.h
+index 697c674..33aa148 100644
+--- a/include/Event/Sequence.h
++++ b/include/Event/Sequence.h
+@@ -214,6 +214,15 @@ struct EffectLists_unk {
+         }
+         return lbl_807C7030;
+     }
++    atn::Vector3 At_unk(int segment, float t) const {
++        atn::Vector3 v;
++        v = GetCurvePoint_unk(segment, t);
++        return v;
++    }
++    void GetAt_unk(atn::Vector3& d, int segment, float t) const {
++        atn::Vector3 v = GetCurvePoint_unk(segment, t);
++        d = v;
++    }
+     // inferred: length of a segment, sampled 64 times (weak copy 0x8048A968)
+     // NONMATCHING: 82.69% - the original frame is 0x20 bytes larger (one more copy of the points) and it keeps
+     // 1/64 and the int-to-float constant on the stack
+@@ -221,11 +230,11 @@ struct EffectLists_unk {
+         float length = 0.0f;
+         float t = 0.0f;
+         atn::Vector3 prev;
+-        prev = GetCurvePoint_unk(segment, t);
++        atn::Vector3 p;
++        prev = At_unk(segment, t);
+         for (int i = 0; i < 64; i++) {
+             t = (float)(i + 1) * 0.015625f;
+-            atn::Vector3 p;
+-            p = GetCurvePoint_unk(segment, t);
++            p = At_unk(segment, t);
+             length += (p - prev).Length_unk();
+             prev = p;
+         }

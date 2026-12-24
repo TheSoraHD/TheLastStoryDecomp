@@ -207,36 +207,6 @@ public:
 
 // Event/ActionCameraMode.cpp
 
-class ActionCameraInertia : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraInertia> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionCameraMotion : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraMotion> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionCameraFocus : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraFocus> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionCameraSetting : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraSetting> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionCameraShake : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraShake> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
 class ActionCameraMode : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraMode> {
 public:
     virtual int vf08(Action* arg);
@@ -249,6 +219,36 @@ public:
     virtual int vf0C(Action* arg, int phase);
     void fn_8055BB08(MapArea* area, const void* arg); // inferred: fog of a map area (bound with boost::bind)
     void fn_8055BC5C(MapArea* area, void* arg);       // inferred: haze of a map area (bound with boost::bind)
+};
+
+class ActionCameraShake : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraShake> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionCameraSetting : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraSetting> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionCameraFocus : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraFocus> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionCameraMotion : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraMotion> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionCameraInertia : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraInertia> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
 };
 
 // Event/ActionActorPosition.cpp
