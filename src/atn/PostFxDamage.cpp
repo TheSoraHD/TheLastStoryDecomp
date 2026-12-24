@@ -134,16 +134,37 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXInvalidateTexAll();
 }
 
-// inferred: scale shift of the TEV stage for a color up to 4.0
-inline int Shift_unk(float mx) {
+// inferred: 8-bit color of the tint
+static inline GXColor ToGX_unk(const DamageColor_unk& c) {
+    GXColor k = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
+                 (unsigned char)(255.0f * c.a)};
+    return k;
+}
+
+// inferred: texture matrix that scales by 1 + zoom around the center of the screen
+static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
+    float one = 1.0f;
+    float scale = one + zoom;
+    float off = scale - one;
+    m[0][1] = m[0][2] = m[1][0] = m[1][2] = m[2][0] = m[2][1] = m[2][3] = 0.0f;
+    m[2][2] = one;
+    m[1][1] = m[0][0] = scale;
+    m[1][3] = m[0][3] = -(float)(off * 0.5);
+}
+
+// inferred: scale of a TEV stage (GXTevScale of the SDK). An enum: with an int MWCC turns the last comparison into
+// mfcr/rlwinm.
+enum TevScale_unk { TEV_SCALE_1_unk, TEV_SCALE_2_unk, TEV_SCALE_4_unk };
+
+// inferred: scale of the TEV stage for a color up to 4.0
+static inline TevScale_unk ScaleOf_unk(float mx) {
     if (mx > 2.0f) {
-        return 2;
+        return TEV_SCALE_4_unk;
     }
-    int s = 0;
     if (mx > 1.0f) {
-        s = 1;
+        return TEV_SCALE_2_unk;
     }
-    return s;
+    return TEV_SCALE_1_unk;
 }
 
 namespace atn {
@@ -151,8 +172,6 @@ namespace atn {
 
 PostFxDamage::PostFxDamage() {}
 
-// NONMATCHING: 98.11% - registers of the sizes/images at the start (w/h in r23/r22 in the original), the shift
-// of the tint is computed with mfcr instead of branches and the K color slots are swapped (~12 variants)
 void PostFxDamage::vf10(RenderManager* view) {
     static int sLoaded;
     static Texture_unk sEdge;
@@ -162,23 +181,20 @@ void PostFxDamage::vf10(RenderManager* view) {
     }
     int fullW = lbl_8087EEE0->mWidth;
     int fullH = lbl_8087EEE0->mHeight;
+    void* image0;
     int w = fullW / 8;
     int h = fullH / 8;
-    void* image0 = lbl_8087EF8C->fn_800A96AC(w, h, 6);
+    image0 = lbl_8087EF8C->fn_800A96AC(w, h, 6);
     static GXTexObj sBlur;
     GXInitTexObj(&sBlur, image0, w, h, 6, 0, 0, 0);
     GXInitTexObjLOD(&sBlur, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    int halfW = fullW / 2;
-    int halfH = fullH / 2;
-    void* image1 = lbl_8087EF8C->fn_800A96AC(halfW, halfH, 6);
+    void* image1 = lbl_8087EF8C->fn_800A96AC(fullW / 2, fullH / 2, 6);
     GXTexObj half;
-    GXInitTexObj(&half, image1, halfW, halfH, 6, 0, 0, 0);
+    GXInitTexObj(&half, image1, fullW / 2, fullH / 2, 6, 0, 0, 0);
     GXInitTexObjLOD(&half, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    int w2 = w * 2;
-    int h2 = h * 2;
-    void* image2 = lbl_8087EF8C->fn_800A96AC(w2, h2, 6);
+    void* image2 = lbl_8087EF8C->fn_800A96AC(w * 2, h * 2, 6);
     GXTexObj save;
-    GXInitTexObj(&save, image2, w2, h2, 6, 0, 0, 0);
+    GXInitTexObj(&save, image2, w * 2, h * 2, 6, 0, 0, 0);
     // inferred: saves the corner of the frame buffer that the passes draw over
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
     GXSetTexCopyDst((unsigned short)w * 2, (unsigned short)h * 2, 6, 0);
@@ -197,7 +213,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 0xFF);
-    lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
+    lbl_8087EEE0->fn_80075F58(0, 0, w * 2, h * 2);
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
     GXSetTexCopyDst(w, h, 6, 1);
@@ -215,7 +231,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
     GXSetTevDirect(0);
-    lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
+    lbl_8087EEE0->fn_80075F58(0, 0, w * 2, h * 2);
     atn::RenderManager::instance_->fn_800BFB70();
     // inferred: draws the blurred frame through the edge texture with the tint
     GXSetNumTexGens(2);
@@ -228,25 +244,19 @@ void PostFxDamage::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_800763FC(&sBlur, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
-    float scale = 1.0f + lbl_8087EFA8->m374.mZoom;
     float m[3][4];
-    m[0][1] = m[0][2] = m[1][0] = m[1][2] = m[2][0] = m[2][1] = m[2][3] = 0.0f;
-    m[2][2] = 1.0f;
-    m[1][1] = m[0][0] = scale;
-    m[1][3] = m[0][3] = -((scale - 1.0f) * 0.5);
+    SetZoomMtx_unk(m, lbl_8087EFA8->m374.mZoom);
     GXLoadTexMtxImm(m, 0x1E, 1);
     DamageColor_unk c = lbl_8087EFA8->m374.mColor;
     float mx = c.r > (c.b > c.g ? c.b : c.g) ? c.r : (c.b > c.g ? c.b : c.g);
-    int shift = Shift_unk(mx);
+    int shift = ScaleOf_unk(mx);
 
     float inv = 1.0f / (1 << shift);
     c.a = 1.0f;
     c.r *= inv;
     c.g *= inv;
     c.b *= inv;
-    GXColor k = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
-                 (unsigned char)(255.0f * c.a)};
-    GXSetTevKColor(0, k);
+    GXSetTevKColor(0, ToGX_unk(c));
     GXSetTevKColorSel(0, 0xC);
     GXSetTevColorIn(0, 0xF, 8, 0xE, 0xF);
     GXSetTevColorOp(0, 0, 0, shift, 1, 0);
