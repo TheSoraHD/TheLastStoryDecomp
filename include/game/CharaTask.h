@@ -1219,7 +1219,7 @@ public:
     SkillEffect* m120C[4]; // inferred: cleared with memset; filled by fn_8017639C
     boost::scoped_ptr<atn::EfpFile> m121C;
     MotionCommand_unk m1220;
-    int m1254;
+    unsigned int m1254;
     float m1258;
     FixedArray_unk<CharaPair_unk, 8> m125C;
     int m12A0;

@@ -3778,16 +3778,6 @@ inline void __SetFloat4_unk(atn::Model::Float4_unk& d, const atn::Model::Float4_
     d.m0C = v.m0C;
 }
 
-// inferred: sets four floats through a local block (name invented)
-inline void __SetFloat4_unk(atn::Model::Float4_unk& d, float a, float b, float c, float e) {
-    atn::Model::Float4_unk v;
-    v.m00 = a;
-    v.m04 = b;
-    v.m08 = c;
-    v.m0C = e;
-    __SetFloat4_unk(d, v);
-}
-
 // inferred: rotation matrix z * y * x (same as __MakeRotation_unk in GimmickCommon.cpp)
 static inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
@@ -3814,22 +3804,97 @@ static inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& 
     }
 }
 
-// NONMATCHING: ~87% (ignoring stack offsets: 336/2500 lines differ; 2471 vs 2473 instructions) -
-// stack layout, float/GPR register assignment (scale/extra/maxDist, node/reset), the inlined
-// ToRotation_unk (see fn_80144710), `mType != 3` folded away, the sphere radius (target converts the
-// constant with frsp), mF50 read once instead of twice, 
-// .data/.rodata pool references (ptmf constants, strings, the 2*pi double) shift until the earlier
-// functions exist. Tried: decl orders of the floats, Float4 assignment forms (kept the local block),
-// helper inlines for the distance checks, WrapAngle with a float period (kept), several `mType` forms.
+// inferred: one-line helpers of fn_80145334 (names invented); the original compares the ids one by one and
+// reads mF94, mF50 and m48 again after the test
+static inline bool __IsValue_unk(int value, int id) {
+    return value == id;
+}
+static inline bool __HasF94_unk(const CharaTask* chara) {
+    return chara->mF94 > 0;
+}
+static inline bool __IsDragged_unk(const CharaTask* chara) {
+    return chara->mF50 != 0;
+}
+static inline const int& __LevelOf_unk(const atn::Model& model) {
+    return model.mMtx.m48;
+}
+static inline void __SetNodePos_unk(atn::Model::Node_unk& node, const atn::Vector3& pos) {
+    node.mPos = pos;
+}
+static inline bool __IsPlayer_unk(const CharaTask* chara) {
+    return chara->mType == 0;
+}
+static inline void __SetSum_unk(atn::Vector3& d, const atn::Vector3& a, const atn::Vector3& b) {
+    d = a + b;
+}
+// counts down the timers of the list and removes the finished ones
+template <class List>
+static inline void __UpdateTimers_unk(List& list) {
+    for (CharaPair8_unk* it = list.begin(); it != list.end();) {
+        if (--it->m04 <= 0) {
+            list.erase(it);
+        } else {
+            it++;
+        }
+    }
+}
+static inline float __FadeHeight_unk(CharaTask* chara) {
+    float height = chara->m1420;
+    if (__HasF94_unk(chara)) {
+        height *= MIN(0.75f, MAX(chara->GetF94Rate_unk(), 0.01f));
+    }
+    return height;
+}
+static inline float __RiseHeight_unk(CharaTask* chara) {
+    float height = 50.0f;
+    height *= MAX(1.0f - (float)chara->mF9C / (float)chara->mFA0, 0.01f);
+    return height;
+}
+static inline atn::Matrix3x4 __MakeRotationZYX_unk(const atn::Vector3& r) {
+    atn::Matrix3x4 m;
+    __MakeRotationZYX_unk(m, r);
+    return m;
+}
+static inline atn::Matrix3x4 __RotationZYX_unk(const atn::Vector3& r) {
+    return __MakeRotationZYX_unk(r);
+}
+static inline void __Turn_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
+    PSMTXMultVec(m.m, &v, &v);
+}
+static inline atn::Matrix3x4 __RotationOf_unk(const atn::Quaternion_unk& q) {
+    atn::Matrix3x4 m;
+    PSMTXQuat(m.m, &q);
+    return m;
+}
+template <class T>
+static inline float __Damping_unk(const T* t) {
+    return t->m5C8;
+}
+static inline atn::Vector3 __Offset_unk(CharaTask* chara) {
+    return chara->mF88;
+}
+static inline void __MoveBy_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+    m.fn_801479E4(m.GetTrans_unk() + v);
+}
+static inline int __Id_unk(CharaTask* chara) {
+    return chara->mId;
+}
+static inline int __Count_unk(CharaTask* chara) {
+    return chara->m1390;
+}
+static inline int __Series_unk(int id) {
+    return id % 1000 / 10;
+}
+
 // inferred: per-frame update of the character (position fixes, model matrix, visibility by distance,
 // motion update, effects, timers)
 void CharaTask::fn_80145334() {
     float maxDist = 10.0f;
-    float extra = 0.0f;
     float scale = 0.0f;
+    float extra = 0.0f;
     bool check = false;
     bool forward = false;
-    if (mType == 0) {
+    if (__IsPlayer_unk(this)) {
         if (m55C == 6) {
             switch (m560) {
             case 4:
@@ -3838,7 +3903,7 @@ void CharaTask::fn_80145334() {
                 check = true;
                 break;
             case 14:
-                if (m50 == 700022 || m50 == 700023) {
+                if (__IsValue_unk(m50, 700022) || __IsValue_unk(m50, 700023)) {
                     extra = 2.0f;
                     check = true;
                     maxDist = 20.0f;
@@ -3853,7 +3918,8 @@ void CharaTask::fn_80145334() {
                 break;
             }
         } else if (m55C == 1) {
-            if (mFlag6) {
+            unsigned int battle = mFlag6;
+            if (battle) {
                 if (m674 >= 0) {
                     scale = 7.0f;
                     check = true;
@@ -3869,36 +3935,34 @@ void CharaTask::fn_80145334() {
         bool keep = true;
         atn::Vector3 dir;
         if (forward) {
-            dir = fn_8014052C() * scale;
+            atn::VecAssign_unk(dir, fn_8014052C() * scale);
         } else {
             atn::Vector3 from = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(m524))->GetTrans_unk();
             atn::Vector3 to = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(m520))->GetTrans_unk();
-            dir = to - from;
+            atn::VecAssign_unk(dir, to - from);
         }
         dir.y = 0.0f;
         if (PSVECSquareMag(&dir) > 0.01f) {
-            atn::Vector3 n = dir.GetNormalize();
-            atn::Vector3 front = fn_8014052C();
-            if (PSVECDotProduct(&n, &front) > 0.5f) {
+            if (PSVECDotProduct(&dir.GetNormalize(), &fn_8014052C()) > 0.5f) {
                 atn::ColliResult_unk result;
                 unsigned int mask = fn_80179D44() | 0x80000000;
                 Sphere_unk sphere;
                 sphere.mCenter = m614;
                 sphere.mRadius = m620;
-                sphere.mCenter = mPos + m5A4;
+                __SetSum_unk(sphere.mCenter, mPos, m5A4);
                 if (mStatus.mParamB.fn_801404E0(0x40)) {
                     sphere.mCenter.y -= sphere.mRadius;
                 } else {
                     sphere.mCenter.y += sphere.mRadius;
                 }
-                sphere.mRadius = (mFlag6 ? 4.0f : 3.0f) + extra;
+                sphere.mRadius = mFlag6 ? 4.0f : 3.0f;
+                sphere.mRadius += extra;
                 if (lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &dir, mask, &mColli, 0, sphere.mRadius)) {
-                    atn::Vector3 end = sphere.mCenter + dir;
-                    atn::Vector3 back(result.m10.x - end.x, 0.0f, result.m10.z - end.z);
+                    atn::Vector3 back = result.m10 - (sphere.mCenter + dir);
+                    back.y = 0.0f;
                     if (PSVECSquareMag(&back) > 0.01f) {
-                        atn::Vector3 n1 = dir.GetNormalize();
-                        atn::Vector3 n2 = back.GetNormalize();
-                        if (PSVECDotProduct(&n1, &n2) < -0.5f && ((unsigned int)result.m3C & 4) != 4) {
+                        if (PSVECDotProduct(&dir.GetNormalize(), &back.GetNormalize()) < -0.5f &&
+                            ((unsigned int)result.m3C & 4) != 4) {
                             m588 = MIN(maxDist, back.Length_unk());
                             keep = false;
                         }
@@ -3933,8 +3997,9 @@ void CharaTask::fn_80145334() {
     if (lbl_8087EFA8->m410 != 0) {
         if (mMotion.IsFlag5_unk()) {
             mMotion.mFlag4_unk = 1;
+            unsigned int i = 0;
             chr::CharaEquip_unk** equips = m680;
-            for (unsigned int i = 0; i < 8; i++, equips++) {
+            for (; i < 8; i++, equips++) {
                 chr::CharaEquip_unk* equip = *equips;
                 if (equip != 0) {
                     equip->fn_805663F8();
@@ -3943,21 +4008,16 @@ void CharaTask::fn_80145334() {
         }
     } else if (mMotion.IsFlag5_unk()) {
         mMotion.mFlag4_unk = 0;
+        unsigned int i = 0;
         chr::CharaEquip_unk** equips = m680;
-        for (unsigned int i = 0; i < 8; i++, equips++) {
+        for (; i < 8; i++, equips++) {
             chr::CharaEquip_unk* equip = *equips;
             if (equip != 0) {
                 equip->fn_80566408();
             }
         }
     }
-    for (CharaPair8_unk* it = m6D0.begin(); it != m6D0.end();) {
-        if (--it->m04 <= 0) {
-            m6D0.erase(it);
-        } else {
-            it++;
-        }
-    }
+    __UpdateTimers_unk(m6D0);
     if (mFlag5) {
         mF5C = 0;
         mF58++;
@@ -3966,17 +4026,15 @@ void CharaTask::fn_80145334() {
         mF5C++;
     }
     if ((mStatus.m0C & 0x40) == 0x40 || mFlag23) {
-        float height = m1420;
-        if (mF94 > 0) {
-            height *= MIN(0.75f, MAX(GetF94Rate_unk(), 0.01f));
-        }
+        float height = __FadeHeight_unk(this);
         fn_80144F4C(0, 0, mPos.y + height, mPos.y);
     } else if (mFlag8) {
-        float height = 50.0f;
-        height *= MAX(1.0f - (float)mF9C / (float)mFA0, 0.01f);
+        float height = __RiseHeight_unk(this);
         fn_80144F4C(3, 0, mPos.y, mPos.y + height);
     } else if (mFlagB1) {
-        fn_80144F4C(1, &lbl_8087EEB0->m70, 20.0f + mPos.y, 20.0f + mPos.y + 60.0f);
+        float height = 60.0f;
+        float bottom = 20.0f + mPos.y;
+        fn_80144F4C(1, &lbl_8087EEB0->m70, bottom, bottom + height);
     } else {
         mMotion.mFlags &= ~0x80000;
         for (int i = 0; i < 8; i++) {
@@ -3990,19 +4048,17 @@ void CharaTask::fn_80145334() {
         mMotion.mTracks[0].m10 = 1.0f;
     }
     if ((mStatus.m0C & 0x100) == 0x100) {
-        __SetFloat4_unk(mMotion.mMtx.m38, 0.1f, 0.1f, 0.1f, 1.0f);
+        __SetFloat4_unk(mMotion.mMtx.m38, atn::Model::Float4_unk(0.1f, 0.1f, 0.1f, 1.0f));
     } else {
-        __SetFloat4_unk(mMotion.mMtx.m38, 1.0f, 1.0f, 1.0f, 1.0f);
+        __SetFloat4_unk(mMotion.mMtx.m38, atn::Model::Float4_unk(1.0f, 1.0f, 1.0f, 1.0f));
     }
     m1154.fn_8007A7BC(&mMotion);
-    if (mF50 != 0) {
+    if (__IsDragged_unk(this)) {
         CharaTask* other = (CharaTask*)mF50; // inferred: mF50 holds the character dragging this one
         mPos = other->mPos;
         mRot = other->mRot;
         atn::Vector3 offset(0.0f, 0.0f, 12.0f);
-        atn::Matrix3x4 rot;
-        __MakeRotationZYX_unk(rot, mRot);
-        PSMTXMultVec(rot.m, &offset, &offset);
+        __Turn_unk(offset, __RotationZYX_unk(mRot));
         mPos += offset;
         mRot.y += 3.1415927f;
     }
@@ -4015,8 +4071,8 @@ void CharaTask::fn_80145334() {
             fn_80144710();
             mMotion.fn_8009076C(inv.m);
             gmk::Ocean* id = fn_80418318();
-            float dy = node[1][3] - mPos.y;
-            atn::Vector3 pos = id->fn_804188A0(&Segment_unk(mPos, ((atn::Matrix3x4*)node)->GetTrans_unk()).mStart);
+            float dy = ((atn::Matrix3x4*)node)->GetTrans_unk().y - mPos.y;
+            atn::Vector3 pos = id->fn_804188A0(&atn::Vector3(mPos));
             pos.y -= dy;
             pos.y = (pos.y + (m13B8[0].y + m13B8[1].y)) / 3.0f;
             mPos = pos;
@@ -4028,7 +4084,7 @@ void CharaTask::fn_80145334() {
             m13D8 *= lbl_8087F610->m5C8;
             mRot.y += MIN(MAX(m13E4, -0.2617994f), 0.2617994f);
             mRot.y = __WrapAngleF_unk(mRot.y);
-            m13E4 *= lbl_8087F610->m5C8;
+            m13E4 *= __Damping_unk(lbl_8087F610);
             m13E4 = __WrapAngleF_unk(m13E4);
         } else {
             mFlag1 = 0;
@@ -4043,7 +4099,7 @@ void CharaTask::fn_80145334() {
     atn::Matrix3x4 inv(prev);
     PSMTXInverse(inv.m, inv.m);
     fn_80144710();
-    int oldNode = mMotion.mMtx.m48;
+    int oldNode = __LevelOf_unk(mMotion);
     if (m55C == 8) {
         mMotion.m20C_15_8 = mMotion.mMtx.m48;
         mMotion.mMtx.m48 = 0;
@@ -4055,12 +4111,10 @@ void CharaTask::fn_80145334() {
         moved = true;
     }
     if ((mStatus.m0C & 0x40) == 0x40 && mF94 == 0) {
-        atn::Vector3 offset = mF88;
-        atn::Matrix3x4* mtx = (atn::Matrix3x4*)mMotion.mMtx.m;
-        mtx->fn_801479E4(mtx->GetTrans_unk() + offset);
+        __MoveBy_unk(*(atn::Matrix3x4*)mMotion.mMtx.m, __Offset_unk(this));
     }
-    atn::Model::Node_unk* node = &mMotion.m21C.mData[m524];
     bool reset = false;
+    atn::Model::Node_unk* node = &mMotion.m21C.mData[m524];
     atn::Vector3 nodePos;
     atn::Vector3 nodeRot;
     if (m1254 != 0) {
@@ -4078,9 +4132,7 @@ void CharaTask::fn_80145334() {
         nodeRot.Set_unk(0.0f, 0.0f, 1.0f);
         if (!(atn::Abs_unk(node->m10.x) < 1.1920929e-7f && atn::Abs_unk(node->m10.y) < 1.1920929e-7f &&
               atn::Abs_unk(node->m10.z) < 1.1920929e-7f && atn::Abs_unk(node->m10.w) < 1.1920929e-7f)) {
-            Mtx m;
-            PSMTXQuat(m, &node->m10);
-            PSMTXMultVec(m, &nodeRot, &nodeRot);
+            PSMTXMultVec(__RotationOf_unk(node->m10).m, &nodeRot, &nodeRot);
         }
         nodeRot.fn_80139F60();
     }
@@ -4114,7 +4166,7 @@ void CharaTask::fn_80145334() {
             if (m55C == 8) {
                 dist *= 15.0f;
             }
-            if (distSq > dist * dist && (m1390 + mId) % lbl_8087EFA8->m220 != 0) {
+            if (distSq > dist * dist && (__Count_unk(this) + __Id_unk(this)) % lbl_8087EFA8->m220 != 0) {
                 update = false;
             }
         }
@@ -4134,7 +4186,7 @@ void CharaTask::fn_80145334() {
         if (distSq > 10000.0f) {
             command = false;
         }
-    } else if (mType != 3 && mType == 2 && mFlag22 != 1 && distSq > 90000.0f) {
+    } else if (!__IsValue_unk(mType, 3) && __IsValue_unk(mType, 2) && mFlag22 != 1 && distSq > 90000.0f) {
         command = false;
     }
     if (command) {
@@ -4144,7 +4196,7 @@ void CharaTask::fn_80145334() {
         fn_80175B18(distSq);
         mLook.fn_80129A6C();
         chr::CharaEquip_unk* coat = m680[0];
-        if (coat != 0 && coat->m004 % 1000 / 10 == 46) {
+        if (coat != 0 && __Series_unk(coat->m004) == 46) {
             if (m648 != 0 || m55C == 8) {
                 mMotion.fn_80093F1C("leftcoat1", chr::lbl_807C7030, chr::lbl_807C7030, atn::Vector3(1.0f, 1.0f, 1.0f),
                                     8);
@@ -4169,22 +4221,19 @@ void CharaTask::fn_80145334() {
             vf28();
         }
         if (mFlag2) {
-            mMotion.m21C.mData[m524].mPos = m13E8;
+            __SetNodePos_unk(mMotion.m21C.mData[m524], m13E8);
         }
         if (!reset && m1254 != 0) {
             if ((m1254 & 1) == 1 && (node->m00 & 1) == 1) {
                 atn::Vector3 move = node->mPos - nodePos;
-                atn::Matrix3x4 rot = ((atn::Matrix3x4*)mMotion.mMtx.m)->GetRotation_unk();
-                PSMTXMultVec(rot.m, &move, &move);
+                PSMTXMultVec(((atn::Matrix3x4*)mMotion.mMtx.m)->GetRotation_unk().m, &move, &move);
                 mPos += move;
                 node->m00 &= ~1;
             }
             if ((m1254 & 2) == 2 && (node->m00 & 2) == 2) {
                 mRot -= nodeRot;
                 atn::Vector3 v(0.0f, 0.0f, 1.0f);
-                Mtx m;
-                PSMTXQuat(m, &node->m10);
-                PSMTXMultVec(m, &v, &v);
+                PSMTXMultVec(__RotationOf_unk(node->m10).m, &v, &v);
                 v.fn_80139F60();
                 mRot += v;
                 node->m00 &= ~2;
@@ -4350,7 +4399,8 @@ void CharaTask::fn_80145334() {
                 if (m674 == 0) {
                     fn_8014DEE4(0, 0, 0);
                 }
-                fn_8014F8F4()->fn_8014F860(9, this, 0);
+                CharaListeners_unk* listeners = fn_8014F8F4();
+                listeners->fn_8014F860(9, this, 0);
             }
             if (lbl_8087F048 != 0) {
                 lbl_8087F048->fn_80106728(0, &mMotion);

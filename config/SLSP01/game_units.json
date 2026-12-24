@@ -938,7 +938,7 @@
    "chr::ControlMagic",
    "chr::ControlChant"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlOneMotion.cpp",
