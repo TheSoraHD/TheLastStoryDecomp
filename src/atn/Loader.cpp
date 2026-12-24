@@ -290,26 +290,24 @@ static inline int IsLoaded_unk(PfsArchive_unk* archive) {
 }
 
 // inferred: `core` waits for an archive index
-inline int IsPending_unk(Loader* loader, LoadCore* core) {
-    for (std::list<PendingLoad_unk>::iterator p = loader->mPending.begin(); p != loader->mPending.end(); ++p) {
+inline int IsPending_unk(const Loader* loader, LoadCore* core) {
+    for (std::list<PendingLoad_unk>::const_iterator p = loader->mPending.begin(); p != loader->mPending.end(); ++p) {
         if ((*p).mCore == core) {
             return 1;
         }
     }
     return 0;
 }
+// inferred: comparison of two iterators taken by value (0x8046E3F0)
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a.mNode != b.mNode;
+}
 
-// NONMATCHING: 98.0% - registers (this r28, end r29 in the original; the locals declared first with the
-// resource last give r26/r27 to it/core as the original). The named
-// end of the first loop gives the loop guard (begin != end) of the original; tried while/for loops,
-// the pending search as goto, as inline helper and over const_iterator, the end of the second loop
-// named, the resource assigned apart.
+// NONMATCHING: 99.74% - registers: the end of the mList search goes in r0 and the next node of the first loop in r26
 void Loader::vf10() {
     std::list<LoadCore*>::iterator end;
     std::list<LoadCore*>::iterator it;
-    int count;
-    std::list<PendingLoad_unk>::iterator p;
-    PfsArchive_unk* archive;
     LoadCore* core;
     fn_8046C1C8();
     end = mList.end();
@@ -333,17 +331,18 @@ void Loader::vf10() {
             ++it;
         }
     }
-    count = 0;
-    for (p = mPending.begin(); p != mPending.end();) {
-        archive = (*p).mArchive;
-        if (IsLoaded_unk(archive)) {
+    int count = 0;
+    std::list<PendingLoad_unk>::const_iterator e(((const std::list<PendingLoad_unk>&)mPending).end());
+    for (std::list<PendingLoad_unk>::const_iterator p(((const std::list<PendingLoad_unk>&)mPending).begin()); p != e;) {
+        if (IsLoaded_unk((*p).mArchive)) {
             fn_8046C2D4((*p).mArchive, (*p).mCore, (*p).mPath.m, (*p).mIndex);
             p = mPending.erase(p);
             if (++count > 0x30) {
                 break;
             }
         } else if ((*p).mCore->mRefCount <= 0) {
-            mList.erase(__find_if_unk(mList.begin(), mList.end(), __HashIs_unk((*p).mCore->m48)));
+            const std::list<LoadCore*>& cl = mList;
+            mList.erase(__find_if_unk(cl.begin(), cl.end(), __HashIs_unk((*p).mCore->m48)));
             delete (*p).mCore;
             p = mPending.erase(p);
         } else {
@@ -352,24 +351,6 @@ void Loader::vf10() {
     }
 }
 
-// inferred: a pending load uses the archive (name invented)
-static inline int IsPending_unk(Loader* loader, PfsArchive_unk* archive) {
-    int pending;
-    std::list<PendingLoad_unk>::iterator p;
-    std::list<PendingLoad_unk>::iterator e;
-    pending = 0;
-    e = loader->mPending.end();
-    for (p = loader->mPending.begin(); p != e; ++p) {
-        if ((*p).mArchive == archive) {
-            pending = 1;
-            break;
-        }
-    }
-    return pending;
-}
-
-// NONMATCHING: 98.59% - registers of the pane block (pool base/layout in r29/r30 in the original) and
-// of the pending loop (end in r4, flag in r6)
 void Loader::vf14() {
     if (m3EE0 != 0 && m3EE0->IsFlag_unk(2)) {
         if (m3EF4 == 0) {
@@ -415,14 +396,23 @@ void Loader::vf14() {
         fn_8046E410();
     }
     std::list<PfsArchive_unk*>::iterator it = mArchives.begin();
-    std::list<PfsArchive_unk*>::iterator end = mArchives.end();
-    while (it != end) {
+    std::list<PfsArchive_unk*>::iterator cur;
+    std::list<PfsArchive_unk*>::const_iterator end(((const std::list<PfsArchive_unk*>&)mArchives).end());
+    while (cur = it, IterNe_unk(it, end)) {
         PfsArchive_unk* archive = *it;
         if (archive->mRefCount <= 0) {
-            int pending = IsPending_unk(this, archive);
+            std::list<PendingLoad_unk>::const_iterator e(((const std::list<PendingLoad_unk>&)mPending).end());
+            std::list<PendingLoad_unk>::const_iterator p(((const std::list<PendingLoad_unk>&)mPending).begin());
+            int pending = 0;
+            for (; p != e; ++p) {
+                if ((*p).mArchive == archive) {
+                    pending = 1;
+                    break;
+                }
+            }
             if (pending == 0) {
                 if (archive->m74 != 0) {
-                    it = mArchives.erase(it);
+                    it = mArchives.erase(cur);
                     delete archive;
                 } else {
                     if (IsLoaded_unk(archive)) {
@@ -440,7 +430,6 @@ void Loader::vf14() {
         }
     }
 }
-
 } // namespace atn
 
 // inferred: comparison of the cached resources (path hash)
@@ -583,30 +572,39 @@ void Sort_unk(T* first, T* last, Compare comp) {
 
 namespace atn {
 
-// NONMATCHING: 99.10% - registers of the two loops (p/items in the first, count/pointer in the erase);
-// size() in the test and begin() + n as the position make the erase reload mCount as the original
+// inferred: removes n elements from i (moves the following ones by one only; name invented)
+static inline void EraseN_unk(LoadCache_unk& c, int i, int n) {
+    for (; i < c.mCount - 1; i++) {
+        if (i + n > c.mCount) {
+            break;
+        }
+        c.mItems[i] = c.mItems[i + 1];
+    }
+    c.mCount -= n;
+}
+
 void Loader::fn_8046E410() {
     if (m48.mCount == 0) {
         return;
     }
-    LoadCore** p = m48.begin();
     LoadCore** back = &m48.mItems[m48.mCount - 1];
     unsigned int last = m48.mCount - 1;
     unsigned int i = 0;
     while (i < last) {
         LoadCore* core = m48.mItems[i];
         if (core->mRefCount == 0) {
-            Swap_unk(*back, *p);
+            Swap_unk(*back, m48.begin()[i]);
             delete core;
             back--;
             last--;
         } else {
-            p++;
             i++;
         }
     }
     if (last < m48.size() - 1) {
-        m48.erase(m48.begin() + (last + 1));
+        LoadCore** first = m48.begin() + (last + 1);
+        int n = m48.end() - m48.begin() - (first - m48.begin());
+        EraseN_unk(m48, first - m48.begin(), n);
     }
     Sort_unk(m48.begin(), m48.end(), LoadCoreLess_unk());
 }

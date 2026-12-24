@@ -3533,7 +3533,7 @@
   "classes": [
    "atn::CompositeCache_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxDof.cpp",
@@ -3560,7 +3560,7 @@
  {
   "name": "atn/TextureDraw_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxDamage.cpp",

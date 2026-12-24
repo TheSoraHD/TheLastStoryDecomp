@@ -109,10 +109,17 @@ inline void SetBias_unk(atn::Matrix3x4& m) {
 static inline void CopyMtx_unk(const Mtx src, Mtx dst) {
     __MtxCopy(dst, src);
 }
-// inferred: view direction of a camera (not normalized)
-inline atn::Vector3 ViewDir_unk(const Camera_unk& c) {
-    atn::Vector3 d = c.mTarget - c.mPos;
-    return d;
+// inferred: view direction of a camera (not normalized), assigned to a vector
+static inline void GetViewDir_unk(atn::Vector3& d, const Camera_unk& c) {
+    d = c.mTarget - c.mPos;
+}
+// inferred: assignment of a product through an inline (0x800D6204: source in r4, destination in r3)
+static inline void CopyVec_unk(atn::Vector3& d, const atn::Vector3& s) {
+    d = s;
+}
+// inferred: the view matrices are read from the manager at each copy (0x800D609C)
+static inline void CopyTo_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
+    CopyMtx_unk(s.m, d.m);
 }
 // inferred: projection parameters of a camera (names invented)
 static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
@@ -135,14 +142,6 @@ inline void ClearTrans_unk(atn::Matrix3x4& m) {
 
 // inferred: texture projection matrix of a pass: 1 screen, 2 light 0 direction, 3 half vector of
 // light 0 and the view, 4 camera `camera` of the scene or an orthographic view of `bounds` from above
-// NONMATCHING: 98.0% - register allocation only: the original keeps one more saved GPR (camera r26,
-// bounds r27, c r28; here the scene shares a register with bounds and c takes r30), loads the view
-// pointer into r3 for the matrix copies of cases 2/3 (r6 here; compiled alone, case 2 gives r3), swaps
-// r3/r4 in the copy of the second cross product (docs/mwcc-blockers.md, 3) and places the temporary of
-// the eye vector of case 3 last in the frame. Found: the bias matrix is cleared with a chained
-// assignment, the view/inverse copies use the PSMTXCopy argument order, the cross products are copied
-// from a temporary, -dir is built in the statement of the third row, the projection parameters go
-// through getters (arguments loaded right to left) and fn_800D5D00/fn_800D5E18 are not inlined.
 extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn::Sphere* bounds) {
     atn::Scene* scene;
     atn::Matrix3x4& m = *(atn::Matrix3x4*)out;
@@ -157,21 +156,20 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         break;
     }
     case 2: {
-        atn::RenderManager* v = atn::RenderManager::instance_;
         atn::Matrix3x4 bias;
         SetBias_unk(bias);
         atn::Matrix3x4 camView;
-        CopyMtx_unk(v->mCamera.mView.m, camView.m);
         atn::Matrix3x4 camInv;
-        CopyMtx_unk(v->mCamera.mInvView.m, camInv.m);
-        atn::Vector3 dir = v->mScene->GetLight(0)->mDir;
+        CopyTo_unk(camView, atn::RenderManager::instance_->mCamera.mView);
+        CopyTo_unk(camInv, atn::RenderManager::instance_->mCamera.mInvView);
+        atn::Vector3 dir = atn::RenderManager::instance_->mScene->GetLight(0)->mDir;
         atn::Vector3 up;
         UpFor_unk(dir, up);
         atn::Vector3 right;
         right = Cross_unk(dir, up);
         PSVECNormalize(&right, &right);
         atn::Vector3 up2;
-        up2 = Cross_unk(right, dir);
+        CopyVec_unk(up2, Cross_unk(right, dir));
         atn::Matrix3x4 look;
         look.m[0][3] = look.m[1][3] = look.m[2][3] = 0.0f;
         SetRow_unk(look, 0, right);
@@ -190,17 +188,16 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         bias.m[1][3] = 0.5f;
         bias.m[2][2] = 0.0f;
         bias.m[2][3] = 1.0f;
-        atn::RenderManager* v = atn::RenderManager::instance_;
         atn::Matrix3x4 camView;
-        CopyMtx_unk(v->mCamera.mView.m, camView.m);
         atn::Matrix3x4 camInv;
-        CopyMtx_unk(v->mCamera.mInvView.m, camInv.m);
-        atn::Vector3 dir = v->mScene->GetLight(0)->mDir;
+        CopyTo_unk(camView, atn::RenderManager::instance_->mCamera.mView);
+        CopyTo_unk(camInv, atn::RenderManager::instance_->mCamera.mInvView);
+        atn::Vector3 dir = atn::RenderManager::instance_->mScene->GetLight(0)->mDir;
         if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
             dir.y = -1.0f;
         }
         atn::Vector3 eye;
-        eye = ViewDir_unk(atn::RenderManager::instance_->mCamera);
+        GetViewDir_unk(eye, atn::RenderManager::instance_->mCamera);
         PSVECNormalize(&eye, &eye);
         atn::Vector3 sum = dir + eye;
         if (sum.x == 0.0f && sum.y == 0.0f && sum.z == 0.0f) {
@@ -233,13 +230,17 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
                 c = &sCamera;
                 c->mPos = bounds->mCenter + atn::Vector3(0.0f, 2.0f * bounds->mRadius, 0.0f);
                 c->mTarget = bounds->mCenter;
+                float top = bounds->mCenter.y + 2.0f * bounds->mRadius;
+                float right = bounds->mCenter.x - 2.0f * bounds->mRadius;
+                float bottom = bounds->mCenter.y - 2.0f * bounds->mRadius;
+                float left = bounds->mCenter.x + 2.0f * bounds->mRadius;
                 c->mUp.x = 0.0f;
                 c->mUp.y = 0.0f;
                 c->mUp.z = 1.0f;
-                c->mTop = bounds->mCenter.y + 2.0f * bounds->mRadius;
-                c->mBottom = bounds->mCenter.y - 2.0f * bounds->mRadius;
-                c->mLeft = bounds->mCenter.x + 2.0f * bounds->mRadius;
-                c->mRight = bounds->mCenter.x - 2.0f * bounds->mRadius;
+                c->mTop = top;
+                c->mBottom = bottom;
+                c->mRight = right;
+                c->mLeft = left;
                 c->fn_8004B378();
             } else {
                 scene = atn::RenderManager::instance_->mScene;
