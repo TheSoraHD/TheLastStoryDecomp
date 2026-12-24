@@ -1,3 +1,65 @@
+#include "std/string.h"
+#include "std/vector.h"
+
+namespace std {
+
+// inferred: std::vector<std::string> with push_back defined in the class (the members used here, as in std/vector.h, which
+// defines it out of the class): its weak copy 0x801207D4 comes out between those of size and empty, as in the original,
+// and keeps its name (the other units use this copy)
+template <class C, class R, class A>
+class vector<basic_string<C, R, A> > : public __vec_imp_unk<basic_string<C, R, A> > {
+public:
+    typedef basic_string<C, R, A> T;
+    typedef unsigned int size_type;
+    vector() {}
+    vector(const vector& x);
+    ~vector() {}
+    vector& operator=(const vector&);
+    T* begin() { return this->mData; }
+    T* end() { return this->mData + this->mSize; }
+    size_type size() const { return this->mSize; }
+    size_type capacity() const { return this->mCap; }
+    bool empty() const { return this->mSize == 0; }
+    T& operator[](size_type i) { return this->mData[i]; }
+    const T& operator[](size_type i) const { return this->mData[i]; }
+    size_type max_size() const { return size_type(-1) / sizeof(T); }
+    void push_back(const T& x) {
+        size_type n = size();
+        this->__push_unk(n, x);
+    }
+    void __push_unk(size_type, const T&);
+    void __swap_out_unk(__vec_split_unk<T>&);
+    size_type __grow_cap_unk(size_type n);
+    static T* __allocate(size_type n) {
+        T* p = (T*)::operator new(n * sizeof(T));
+        if (p == 0) {
+            __msl_error("Memory allocation failure");
+        }
+        return p;
+    }
+};
+
+template <class C, class R, class A>
+unsigned int vector<basic_string<C, R, A> >::__grow_cap_unk(size_type n) {
+    if (n > max_size() - this->mCap) {
+        __msl_error("vector length error");
+    }
+    size_type cap = this->mCap;
+    if (cap < max_size() / 3) {
+        cap += __vec_max_unk(size_type((cap + 1) * 3 / 5), n);
+    } else if (cap < max_size() / 3 * 2) {
+        cap += __vec_max_unk(size_type((cap + 1) / 2), n);
+    } else {
+        cap = max_size();
+    }
+    if (cap > max_size()) {
+        __msl_error("vector length error");
+    }
+    return cap;
+}
+
+} // namespace std
+
 #include "atn/RenderSetting_unk.h"
 #include "atn/SoundRef.h"
 #include "game/CharaTask.h"
@@ -8,8 +70,6 @@
 #include "db/MotionCommandCommon.h"
 #include "atn/Csv.h"
 #include "atn/LH_Motion.h"
-#include "std/vector.h"
-#include "std/string.h"
 #include "std/vector_string.h"
 #include "std/vector_string_push_unk.h"
 #include "std/string_members.h"
@@ -47,6 +107,18 @@ extern "C" GameTask* lbl_8087F430;
 static const char* const sTypeNames[8] = {"EFF_ATR", "EFF", "EFP", "EFP_LOOP", "SE_ATR", "SE", "SE_LOOP", "SHAKE"};
 static const char* const sAreaNames[3] = {"ALL", "TOWN", "DUNGEON"};
 
+// inferred: explicit specialization with the body of atn/static_string.h: its weak copy 0x8012044C is the first one
+// after fn_8011FFF8, before those of the templates
+namespace atn {
+template <>
+inline static_string<32>& static_string<32>::operator=(const char* str) {
+    if (str != mStr) {
+        memcpy(mStr, str, strlen(str) + 1);
+    }
+    return *this;
+}
+} // namespace atn
+
 // inferred: index of `name` in `table`, -1 if missing
 extern "C" int fn_8011FF78(const char* name, const char* const* table, int count) {
     for (int i = 0; i < count; i++) {
@@ -57,13 +129,14 @@ extern "C" int fn_8011FF78(const char* name, const char* const* table, int count
     return -1;
 }
 
-// NONMATCHING: 99.86% - registers: the size parameter and the line count take r24/r27 instead of
-// r25/r24 (tried locals for the text/size, signed/unsigned count, loop forms). Like the original it
-// is over the inlining budget and calls the inlines out of line (weak copies 0x8012044C-0x80120F4C)
+// inferred: over the inlining budget: like the original it calls the inlines out of line (weak copies 0x8012044C-0x80120F4C).
+// The locals declared at the top and the unsigned count give the registers of the original
 extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size) {
-    const char* text = (const char*)buffer;
-    atn::Csv csv(text, size);
-    int count = 0;
+    unsigned int index;
+    const char* res;
+    const char* field;
+    atn::Csv csv((const char*)buffer, size);
+    unsigned int count = 0;
     while (csv.fn_8005BBF8() != 0) {
         if (*csv.fn_8005B9CC() == ';') {
             continue;
@@ -77,10 +150,10 @@ extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size
     std::vector<std::string> effects;
     std::vector<std::string> efps;
     std::vector<std::string> names;
-    csv.SetData(text, size);
-    unsigned int index = 0;
+    csv.SetData((const char*)buffer, size);
+    index = 0;
     while (csv.fn_8005BBF8() != 0) {
-        const char* field = csv.fn_8005B9CC();
+        field = csv.fn_8005B9CC();
         if (*field == ';') {
             continue;
         }
@@ -95,7 +168,7 @@ extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size
         entry.mFrame = atoi(csv.fn_8005B9CC());
         entry.mType = fn_8011FF78(csv.fn_8005B9CC(), sTypeNames, 8);
         entry.mArea = fn_8011FF78(csv.fn_8005B9CC(), sAreaNames, 3);
-        const char* res = csv.fn_8005B9CC();
+        res = csv.fn_8005B9CC();
         switch (entry.mType) {
         case 1:
             entry.mIndex = effects.size();
@@ -148,9 +221,6 @@ extern "C" void fn_8011FFF8(atn::MotionCommandData* data, void* buffer, int size
     }
 }
 
-// inferred: the original emits this weak copy among the out-of-line inlines of fn_8011FFF8 (0x801207D4);
-// its "vector length error" opens the string pool
-template void std::vector<std::string>::push_back(const std::string& x);
 
 MotionCommand_unk::MotionCommand_unk()
     : mChara(0), m0C(0), m10(1), m11(1), m12(1), m20(0), m24(0), m2C(0), m30(0) {}

@@ -621,7 +621,7 @@
   "classes": [
    "MotionCommand_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaManager_PlayerTask.cpp",
@@ -1993,7 +1993,7 @@
   "classes": [
    "GameVoice"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSaveBackground.cpp",
@@ -2026,7 +2026,7 @@
   "classes": [
    "GameScene"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSoundControl.cpp",
@@ -2810,7 +2810,7 @@
   "classes": [
    "MenuCommonTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MiniMapTask.cpp",
@@ -3679,7 +3679,7 @@
  {
   "name": "db/SpText_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/MapLink_unk.cpp",
@@ -3876,6 +3876,6 @@
   "classes": [
    "Event::DebugInfo_unk"
   ],
-  "matching": false
+  "matching": true
  }
 ]
