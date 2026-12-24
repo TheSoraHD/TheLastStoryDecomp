@@ -51,6 +51,7 @@ public:
 struct CameraTarget_unk {
     CameraTarget_unk(Actor* actor = 0, atn::Vector3 offset = lbl_807C7030)
         : mActor(actor), mNode(0), mOffset(offset), mPath(0) {}
+    CameraTarget_unk(Actor*, int, atn::Vector3, Path* = 0); // inferred: with the node (Event/ActionCameraMode.cpp)
     Actor* mActor;    // 0x00
     int mNode;            // 0x04: inferred: node name hash
     atn::Vector3 mOffset; // 0x08
@@ -67,7 +68,8 @@ public:
     void fn_80112784(); // inferred: reset (Event/Sequence.cpp)
     void fn_80112840(); // inferred: aspect, clip planes and fovy from the game
     void fn_801128C4(int resetAngles);
-    void fn_80112918(short a, short b, int id);
+    void fn_80112918(int a, int b, int id);
+    void SetFront_unk(atn::Vector3); // inferred: sets m274 (inlined by ActionCameraMode::vf0C; name invented)
     void fn_80112974(int on, float a, float b);
     void fn_801129B4();
     void fn_801129C0(float t);

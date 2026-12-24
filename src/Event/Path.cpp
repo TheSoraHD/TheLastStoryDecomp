@@ -180,7 +180,7 @@ void EventCamera_unk::fn_801128C4(int resetAngles) {
     }
 }
 
-void EventCamera_unk::fn_80112918(short a, short b, int id) {
+void EventCamera_unk::fn_80112918(int a, int b, int id) {
     m284 = a;
     m286 = b;
     m28C = lbl_8087F540->fn_8048B3B8(id);
