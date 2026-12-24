@@ -1453,7 +1453,7 @@ inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, CharaTask* chara) {
     return GameUITarget_unk(pos, chara);
 }
 
-// NONMATCHING: est 0, raw 38 (registers only: the callee-saved FPRs of d, limit, range and t; m814 is really four arrays of two) - written from the asm; the original is over the inlining budget and calls every inline
+// NONMATCHING: est 0, raw 38 (registers only: the callee-saved FPRs of d, limit, range and t, and the GPRs of resultShown and from; m814 is really four arrays of two) - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
