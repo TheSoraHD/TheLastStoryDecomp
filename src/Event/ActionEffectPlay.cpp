@@ -1461,7 +1461,17 @@ void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     *dst = *(ColorMatrixParam_unk*)arg;
 }
 
-// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - only registers: rate is the first FPR in the original
+// inferred: `a` and `b` mixed by the part `t` of `a`. Name invented.
+static inline float Mix_unk(float a, float b, float t) {
+    return a * t + b * (1.0f - t);
+}
+
+// inferred: copy of a color matrix through a setter. Name invented.
+static inline void CopyMatrix_unk(ColorMatrixParam_unk* dst, const ColorMatrixParam_unk& src) {
+    *dst = src;
+}
+
+// logica comparada con audit/semev.py 2026-12-23
 int ActionColorMatrix::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     if (manager == 0) {
@@ -1499,9 +1509,9 @@ int ActionColorMatrix::vf08(Action* arg) {
     int type = arg->GetParam_unk(0)->m04.i;
     if (type == 0) {
         for (int i = 0; i < 4; i++) {
-            float x = arg->GetParamAt_unk(i * 3 + 1)->m04.f;
-            float y = arg->GetParamAt_unk(i * 3 + 2)->m04.f;
-            float z = arg->GetParamAt_unk(i * 3 + 3)->m04.f;
+            float x = Float_unk(arg->GetParamAt_unk(i * 3 + 1));
+            float y = Float_unk(arg->GetParamAt_unk(i * 3 + 2));
+            float z = Float_unk(arg->GetParamAt_unk(i * 3 + 3));
             dst.mRows[i] = RsVector4_unk(x, y, z, 1.0f);
         }
     } else if (type == 1) {
@@ -1512,16 +1522,15 @@ int ActionColorMatrix::vf08(Action* arg) {
             dst.mRows[i] = sColorMatrices_unk[type - 1][i];
         }
     }
-    float inv = 1.0f - rate;
     for (int i = 0; i < 4; i++) {
-        dst.mRows[i].x = dst.mRows[i].x * rate + src.mRows[i].x * inv;
-        dst.mRows[i].y = dst.mRows[i].y * rate + src.mRows[i].y * inv;
-        dst.mRows[i].z = dst.mRows[i].z * rate + src.mRows[i].z * inv;
-        dst.mRows[i].w = dst.mRows[i].w * rate + src.mRows[i].w * inv;
+        dst.mRows[i].x = Mix_unk(dst.mRows[i].x, src.mRows[i].x, rate);
+        dst.mRows[i].y = Mix_unk(dst.mRows[i].y, src.mRows[i].y, rate);
+        dst.mRows[i].z = Mix_unk(dst.mRows[i].z, src.mRows[i].z, rate);
+        dst.mRows[i].w = Mix_unk(dst.mRows[i].w, src.mRows[i].w, rate);
     }
     atn::Scene* target = atn::RenderManager::instance_->fn_800C16B4();
     ColorMatrixParam_unk* out = target->mColorMatrixSet != 0 ? &target->mColorMatrix : &lbl_8087EFA8->m324;
-    *out = dst;
+    CopyMatrix_unk(out, dst);
     MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B50, this, _1, _2), &dst);
     return 0;
 }
