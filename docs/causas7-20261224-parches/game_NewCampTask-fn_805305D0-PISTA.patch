@@ -1,0 +1,69 @@
+--- a/src/game/NewCampTask.cpp
++++ b/src/game/NewCampTask.cpp
+@@ -78,6 +78,66 @@
+     ElemColor_unk mBase;  // 0x24
+     ElemColor_unk mAfter; // 0x44
+ };
++namespace std {
++static inline unsigned int ElemGrow_unk(vector<NewCampElem_unk>& v, unsigned int cap, unsigned int n) {
++    if (n > v.max_size() - cap) {
++        __msl_error("vector length error");
++    }
++    if (cap < v.max_size() / 3) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
++    } else if (cap < v.max_size() / 3 * 2) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
++    } else {
++        cap = v.max_size();
++    }
++    if (cap > v.max_size()) {
++        __msl_error("vector length error");
++    }
++    return cap;
++}
++static inline void ES_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf) {
++    buf.__push_front_unk(v.mData, v.mData + v.mSize);
++    if (__vec_split_unk<NewCampElem_unk>::__clear_src_unk) {
++        v.mSize = 0;
++    }
++    __vec_swap_unk(v.mCap, buf.mCap);
++    __vec_swap_unk(v.mData, buf.mData);
++    if (__vec_split_unk<NewCampElem_unk>::__clear_src_unk) {
++        v.mSize = buf.mSize;
++        buf.mSize = 0;
++    } else {
++        __vec_swap_unk(v.mSize, buf.mSize);
++    }
++}
++static inline void EA0_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf, unsigned int size, unsigned int n) {
++    unsigned int cap = v.mCap;
++    cap = ElemGrow_unk(v, cap, size + n - cap);
++    buf.mData = __vec_alloc_sel_unk<NewCampElem_unk>::alloc(cap);
++    buf.mCap = cap;
++    buf.mStart = v.mSize;
++}
++static inline void EA1_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf, unsigned int size, unsigned int n) { EA0_unk(v, buf, size, n); }
++static inline void EA2_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf, unsigned int size, unsigned int n) { EA1_unk(v, buf, size, n); }
++static inline void ER0_unk(vector<NewCampElem_unk>& v, unsigned int size, unsigned int n, const NewCampElem_unk& x) {
++    __vec_split_unk<NewCampElem_unk> buf(&v.mCap);
++    EA0_unk(v, buf, size, n);
++    buf.__append_copies_unk(n, x);
++    ES_unk(v, buf);
++}
++static inline void ER1_unk(vector<NewCampElem_unk>& v, unsigned int size, unsigned int n, const NewCampElem_unk& x) { ER0_unk(v, size, n, x); }
++template <>
++inline void vector<NewCampElem_unk>::__push_unk(size_type n, const NewCampElem_unk& x) {
++    if (n < this->mCap) {
++        this->__push_fast_unk(n, x);
++        return;
++    }
++    __expand_by_cap_unk(1, this->mCap);
++    __vec_split_unk<NewCampElem_unk> buf(&this->mCap);
++    EA0_unk(*this, buf, n, 1);
++    buf.__append_copies_unk(1, x);
++    ES_unk(*this, buf);
++}
++}
+ static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the constructor
+ static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
+ 

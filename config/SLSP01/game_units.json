@@ -2363,7 +2363,7 @@
   "classes": [
    "gmk::MapLift"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/RainDrops.cpp",
@@ -2950,7 +2950,7 @@
   "classes": [
    "NewCampPartsBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsGmk.cpp",
@@ -3154,7 +3154,7 @@
   "classes": [
    "ReplayBuffer"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SelectMember.cpp",
