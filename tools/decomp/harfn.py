@@ -26,7 +26,7 @@ class X:
             r=subprocess.run(u.cmd,shell=True,capture_output=True,text=True)
             if not os.path.exists(u.W+'/t.o'):
                 if n>1: R+=s.batch(vs[k:k+n],1)
-                else: R.append((9999,9999,vs[k][0],(r.stdout+r.stderr)[-300:]))
+                else: R.append((9999,9999,vs[k][0],(r.stdout+r.stderr)[-420:].replace('\n',' ')[60:200]))
                 continue
             o=V.Obj(u.W+'/t.o'); u.T.other,o.other=o,u.T
             for q,(nm,subs,h) in enumerate(vs[k:k+n]):

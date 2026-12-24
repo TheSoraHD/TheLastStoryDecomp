@@ -2021,43 +2021,62 @@ void Em203GreaterDaemon::fn_802914F8() {
     }
 }
 
+// inferred: matrices of the hate lines (names invented): *this = rot_z * rot_y * rot_x, m = m * rot, m = m * scale
+static inline atn::Matrix3x4& SetRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+    return m;
+}
+static inline void MulRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 r;
+    PSMTXConcat(m.m, SetRotZYX_unk(r, rot).m, t.m);
+    m = t;
+}
+static inline void MulScaleV_unk(atn::Matrix3x4& m, const atn::Vector3& scale) {
+    Mtx t;
+    Mtx s;
+    PSMTXScale(s, scale.x, scale.y, scale.z);
+    PSMTXConcat(m.m, s, t);
+    __MtxCopy(m.m, t);
+}
+static inline void MulScale_unk(atn::Matrix3x4& m, float x, float y, float z) {
+    MulScaleV_unk(m, atn::Vector3(x, y, z));
+}
+static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+    m.m[0][3] = v.x;
+    m.m[1][3] = v.y;
+    m.m[2][3] = v.z;
+}
+
 // inferred: sets the hate line `index` from the spine of the daemon to the head of `chara` (kind:
 // nonzero for the red line) and starts its effects
-// NONMATCHING: 89.67% - hate line matrices; stack slots and register allocation
 // logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
-    atn::Vector3 target = GetNodePos_unk(chara->mMotion.GetNodeMtx_unk("spine1"));
+    atn::Vector3 target = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("spine1"));
     m1674[index].m70 = chara;
     m1674[index].m00 = target - head;
     PSVECNormalize(&m1674[index].m00, &m1674[index].m00);
     m1674[index].m00 *= 30.0f;
     m1674[index].m0C.SetIdentity();
-    atn::Vector3 rot;
-    rot = m1674[index].m00.ToRotation_unk();
-    atn::Matrix3x4 r = fn_800109E0(rot);
-    Mtx t;
-    PSMTXConcat(m1674[index].m0C.m, r.m, t);
-    __MtxCopy(m1674[index].m0C.m, t);
-    m1674[index].m0C.m[0][3] = target.x;
-    m1674[index].m0C.m[1][3] = target.y;
-    m1674[index].m0C.m[2][3] = target.z;
+    MulRotZYX_unk(m1674[index].m0C, m1674[index].m00.ToRotation_unk());
+    SetTrans_unk(m1674[index].m0C, target);
     atn::Vector3 dir = target - head;
-    atn::Vector3 rot2 = dir.ToRotation_unk();
+    atn::Vector3 rot = dir.ToRotationZ_unk();
     float len = dir.Length_unk();
     m1674[index].m3C.SetIdentity();
-    m1674[index].m3C.m[0][3] = head.x;
-    m1674[index].m3C.m[1][3] = head.y;
-    m1674[index].m3C.m[2][3] = head.z;
-    atn::Matrix3x4 r2 = fn_800109E0(rot2);
-    Mtx t2;
-    PSMTXConcat(m1674[index].m3C.m, r2.m, t2);
-    __MtxCopy(m1674[index].m3C.m, t2);
-    Mtx s;
-    PSMTXScale(s, 1.0f, 1.0f, len);
-    Mtx t3;
-    PSMTXConcat(m1674[index].m3C.m, s, t3);
-    __MtxCopy(m1674[index].m3C.m, t3);
+    SetTrans_unk(m1674[index].m3C, head);
+    MulRotZYX_unk(m1674[index].m3C, rot);
+    MulScale_unk(m1674[index].m3C, 1.0f, 1.0f, len);
     fn_80232B7C(m1674, 0);
     if (kind != 0) {
         lbl_8087F3C0->fn_8023A680(&m1944.m0C, -1, 5, &m1674[index].m0C, 0, 0, 0, 0, -1, 1, 1.0f);
@@ -2095,58 +2114,37 @@ void Em203GreaterDaemon::fn_8029207C() {
 
 // inferred: updates the hate lines (matrices from the head to each character, effects shown while
 // vfE4 is set)
-// NONMATCHING: 86.05% - hate line matrices; stack slots and register allocation
 // logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_802921F8() {
-    int arg[5];
-    arg[0] = 0;
-    arg[1] = 0;
-    arg[2] = 0;
-    arg[3] = 0;
-    arg[4] = 0;
     for (unsigned int i = 0; i < 6; i++) {
         if (m1674[i].m70 == 0) {
             continue;
         }
         atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
         atn::Vector3 target = GetNodePos_unk(m1674[i].m70->mMotion.GetNodeMtx_unk("spine1"));
+        m1674[i].m00 = target - head;
         atn::Vector3 dir = target - head;
-        m1674[i].m00 = dir;
-        atn::Vector3 rot = dir.ToRotation_unk();
+        atn::Vector3 rot = dir.ToRotationZ_unk();
         float len = dir.Length_unk() / 50.0f;
         m1674[i].m0C.SetIdentity();
-        atn::Matrix3x4 r = fn_800109E0(m1674[i].m00.ToRotation_unk());
-        Mtx t;
-        PSMTXConcat(m1674[i].m0C.m, r.m, t);
-        __MtxCopy(m1674[i].m0C.m, t);
-        m1674[i].m0C.m[0][3] = target.x;
-        m1674[i].m0C.m[1][3] = target.y;
-        m1674[i].m0C.m[2][3] = target.z;
+        MulRotZYX_unk(m1674[i].m0C, m1674[i].m00.ToRotation_unk());
+        SetTrans_unk(m1674[i].m0C, target);
         m1674[i].m3C.SetIdentity();
-        m1674[i].m3C.m[0][3] = head.x;
-        m1674[i].m3C.m[1][3] = head.y;
-        m1674[i].m3C.m[2][3] = head.z;
-        atn::Matrix3x4 r2 = fn_800109E0(rot);
-        Mtx t2;
-        PSMTXConcat(m1674[i].m3C.m, r2.m, t2);
-        __MtxCopy(m1674[i].m3C.m, t2);
-        Mtx s;
-        PSMTXScale(s, 3.0f, 3.0f, len);
-        Mtx t3;
-        PSMTXConcat(m1674[i].m3C.m, s, t3);
-        __MtxCopy(m1674[i].m3C.m, t3);
+        SetTrans_unk(m1674[i].m3C, head);
+        MulRotZYX_unk(m1674[i].m3C, rot);
+        MulScale_unk(m1674[i].m3C, 3.0f, 3.0f, len);
         if (vfE4()) {
             if (m1674[i].m6C == 0) {
                 lbl_8087F3C0->mSystem.mReplaying = 1;
                 fn_80232B7C(&m1674[i], 0);
-                lbl_8087F3C0->fn_8023A680(&m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, arg[0], -1, 1, 1.0f);
-                lbl_8087F3C0->fn_8023A680(&m195C.m0C, -1, 5, &m1674[i].m0C, 0, 0, 0, arg[1], -1, 1, 2.0f);
-                lbl_8087F3C0->fn_8023A680(&m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, arg[2], -1, 1, 1.0f);
-                lbl_8087F3C0->mSystem.mReplaying = arg[3];
+                lbl_8087F3C0->fn_8023A680(&m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&m195C.m0C, -1, 5, &m1674[i].m0C, 0, 0, 0, 0, -1, 1, 2.0f);
+                lbl_8087F3C0->fn_8023A680(&m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->mSystem.mReplaying = 0;
             }
             m1674[i].m6C = 1;
         } else {
-            m1674[i].m6C = arg[4];
+            m1674[i].m6C = 0;
         }
     }
 }
