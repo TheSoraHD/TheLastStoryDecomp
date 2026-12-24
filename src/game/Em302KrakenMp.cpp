@@ -105,8 +105,10 @@ struct KrakenMpCommandName_unk {
 // inferred: static vector of the file built by the __sinit (offset of the thunder)
 static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 
+// inferred: the last entry is {{0, -1}} in the original (both values go to the name, bytes 00 FF, and mId is 0):
+// the search does not stop there; every name of the files is in the table
 static const KrakenMpCommandName_unk sCommands_unk[] = {
-    {"swing", 8}, {"pound", 9}, {"wait", 10}, {"", -1},
+    {"swing", 8}, {"pound", 9}, {"wait", 10}, {{0, -1}},
 };
 
 // inferred: id of the command `name`, -1 if unknown

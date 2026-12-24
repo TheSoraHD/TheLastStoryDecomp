@@ -110,8 +110,10 @@ struct KrakenCommandName_unk {
 // inferred: static table of one vector, built by the __sinit (offset of the shades effect, fn_802DA718)
 static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 
+// inferred: the last entry is {{0, -1}} in the original (both values go to the name, bytes 00 FF, and mId is 0):
+// the search does not stop there; every name of the files is in the table
 static const KrakenCommandName_unk sCommands_unk[] = {
-    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {"", -1},
+    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {{0, -1}},
 };
 
 // inferred: id of the command `name`, -1 if unknown
