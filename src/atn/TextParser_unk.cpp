@@ -78,7 +78,7 @@ basic_streambuf<C, T>::~basic_streambuf() {}
 // destructor and flush inline each other a fixed number of levels: the instantiation of ~sentry goes first
 template <class C, class T>
 basic_ostream<C, T>::sentry::sentry(basic_ostream<C, T>& os) : mOk(false), mNested_unk(false), mOs(&os) {
-    if (os.good()) {
+    if (mOs->good()) {
         if (os.tie() != 0) {
             os.tie()->flush();
         }
@@ -96,12 +96,11 @@ basic_ostream<C, T>::sentry::sentry(basic_ostream<C, T>& os) : mOk(false), mNest
 template <class C, class T>
 basic_ostream<C, T>::sentry::~sentry() {
     if (!mOs->fail() && (mOs->flags() & ios_base::unitbuf) != 0 && !mNested_unk) {
-        mOs->flush();
+        basic_ostream<C, T>& os = *mOs;
+        os.flush();
     }
 }
 
-// NONMATCHING: 88% - the innermost ~sentry is a call in the original and is inlined here (the flush of the
-// tied stream and the one of ~sentry)
 template <class C, class T>
 basic_ostream<C, T>& basic_ostream<C, T>::flush() {
     sentry s(*this);
