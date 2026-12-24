@@ -1426,19 +1426,7 @@ extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk
 inline bool ImagoLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
-// inferred: result of a query (28 bytes: three -1 and four 0) that fn_8045EDEC builds and never reads: the original
-// keeps its seven dead stores (0x8045EE5C-0x8045EE74: -1 at 0x1E0, 0xF4, 0x114 and 0 at 0x134, 0x154, 0x174, 0x194 of
-// the stack) and the frame of 0x280 bytes. The same object is in Em206EggMonster::fn_802C5F5C. Names invented
-struct AimResult_unk {
-    AimResult_unk() : m00(-1), m04(-1), m08(-1), m0C(0), m10(0), m14(0), m18(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-};
+#include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECMag(&(a - b));

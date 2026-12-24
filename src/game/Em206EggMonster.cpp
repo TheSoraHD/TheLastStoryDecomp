@@ -1187,19 +1187,7 @@ extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
-// inferred: result of a query (28 bytes: three -1 and four 0) that fn_802C5F5C builds and never reads: the original
-// keeps its seven dead stores (0x802C5FD4-0x802C5FEC: -1 at 0x1A8, 0xEC, 0x10C and 0 at 0x12C, 0x14C, 0x16C, 0x18C of
-// the stack) and the frame of 0x220 bytes. The same object is in LastCocoonImago::fn_8045EDEC. Names invented
-struct AimResult_unk {
-    AimResult_unk() : m00(-1), m04(-1), m08(-1), m0C(0), m10(0), m14(0), m18(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-};
+#include "game/AimResult_unk.h"
 
 // inferred: distance between two points (as in gmk/WindyItem.cpp; name invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
