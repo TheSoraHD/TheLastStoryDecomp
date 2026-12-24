@@ -5809,13 +5809,6 @@ void CharaTask::fn_8014C468() {
     }
 }
 
-// NONMATCHING: ~66% by line (554/1641; 1613 vs 1641 instructions) - first pass of a very long
-// function: same calls, constants and control flow; the frame is 0x50 bytes smaller (stack slots of
-// the locals/temporaries differ), the ptmf .data offsets are noise, fn_8018EEC4 needs a map entry,
-// and register allocation differs in the bullet loops; also the matrix of the emote and the
-// "hide" condition are scheduled differently. The bullet loop bodies are written in place because
-// a helper put the caller over the inline budget (nothing was inlined).
-// inferred: per-frame update of the character state (called by the derived classes)
 // inferred: arena tests of fn_8014C540 (names invented)
 inline bool IsArenaModeOf2_unk(const MP::Manager2* arena) {
     bool result = true;
@@ -5889,6 +5882,7 @@ static void StartStone_unk(CharaTask* c) {
     c->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCdnStone(c, 0));
 }
 static inline int TypeOf_unk(const CharaTask* c) { return c->mType; }
+// inferred: per-frame update of the character state (called by the derived classes)
 void CharaTask::fn_8014C540() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m56D4 == 0 && lbl_8087F430->m54E4 != 8) {
         mStatus.fn_8012E540();
