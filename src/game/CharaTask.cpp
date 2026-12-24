@@ -4438,19 +4438,20 @@ inline const atn::Vector3& MultVec2_unk(Mtx m, const atn::Vector3& v) {
     PSMTXMultVec(m, &v, (atn::Vector3*)&v);
     return v;
 }
-static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
+// inferred: test of mFlag13 (the original reads the flag word again after it); name invented
+static inline int Flag13Of_unk(const CharaTask* c) { return c->mFlag13; }
+
+// inferred: front direction of the character (name invented)
+static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
+    atn::Matrix3x4 m;
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &v, &v);
+    m.SetRotationY_unk(c->mRot.y);
+    PSMTXMultVec(m.m, &v, &v);
     return v;
 }
 
-// NONMATCHING: 67% (objdiff 94.9%) - instruction scheduling and register allocation; the
-// original also reloads the flag word after the store to m620. Tried: accessors for the flags,
-// helpers for the rotated offsets, declaration orders.
-void CharaTask::vf20() {
-    m620 = m5B0;
-    if (mFlag13) {
+void CharaTask::vf20() {    m620 = m5B0;
+    if (Flag13Of_unk(this)) {
         if (m648 != 0) {
             if (!fn_8013C3A8() && !(m55C == 6 && m560 == 0)) {
                 m620 += 2.0f;
@@ -4471,21 +4472,21 @@ void CharaTask::vf20() {
         m614.y += m620;
     }
     atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
-    if (fn_8013C3A8()) {
+    if (mFlag31) {
         switch (mC48) {
         case 1: {
             atn::Vector3 offset(-5.0f, 0.0f, 0.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &offset, &offset);
+            atn::Matrix3x4 m;
+            m.SetRotationY_unk(mRot.y);
+            PSMTXMultVec(m.m, &offset, &offset);
             a += offset;
             break;
         }
         case 2: {
             atn::Vector3 offset(5.0f, 0.0f, 0.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &offset, &offset);
+            atn::Matrix3x4 m;
+            m.SetRotationY_unk(mRot.y);
+            PSMTXMultVec(m.m, &offset, &offset);
             a += offset;
             break;
         }
@@ -4504,28 +4505,27 @@ void CharaTask::vf20() {
         MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
         MtxPtr hips = mMotion.GetNodeMtx_unk("hips");
         if (left != 0 && right != 0) {
-            a = (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f;
+            float half = 0.5f;
+            atn::VecAssign_unk(a, (GetNodePos_unk(left) + GetNodePos_unk(right)) * half);
         } else if (hips != 0) {
-            a = GetNodePos_unk(hips);
+            atn::VecAssign_unk(a, GetNodePos_unk(hips));
         }
     }
     float radius = m620;
     atn::Vector3 b;
     if (m520 >= 0) {
-        b = GetNodePos_unk(mMotion.GetNodeMtx_unk(m520));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk(m520)));
         b.y -= 1.0f;
         if (mType == 0 && fn_8013C3A8() && mC48 == 0) {
-            radius -= 0.5f;
             b.x = a.x;
             b.z = a.z;
-            Mtx m;
-            a += GetFront_unk(m, mRot.y) * 2.0f;
-            Mtx m2;
-            b += GetFront_unk(m2, mRot.y) * 2.0f;
+            radius -= 0.5f;
+            a += FrontOf_unk(this) * 2.0f;
+            b += FrontOf_unk(this) * 2.0f;
 
         }
     } else {
-        b = a;
+        atn::VecAssign_unk(b, a);
         b.y += m5B4 - 2.0f * radius;
     }
     if ((m137C & 0x4000) == 0x4000) {
