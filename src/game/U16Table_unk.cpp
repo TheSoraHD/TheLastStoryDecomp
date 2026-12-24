@@ -57,12 +57,40 @@ struct __vec_split_unk<U16RunPair_unk> : public __vec_split_base_unk<U16RunPair_
     unsigned int mStart;
 };
 
-// inferred: realloc of push_back inlined in fn_803CCF68/fn_803CD598 with the stack slots of __grow_cap_unk of
-// the pointer elements (see __vec_grow_sel_unk)
+// inferred: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
+// passed by value to the growth (r27 in the original, 0x803CD67C, ahead of the constants of the loop: with a plain
+// local it goes behind them). Same steps as __alloc_split_unk of std/vector.h
+static inline unsigned int __run_max_unk() { return (unsigned int)-1 / sizeof(U16RunPair_unk); }
+static inline unsigned int __run_grow_unk(unsigned int old, unsigned int n) {
+    if (n > __run_max_unk() - old) {
+        __msl_error("vector length error");
+    }
+    unsigned int cap = old;
+    if (cap < __run_max_unk() / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < __run_max_unk() / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = __run_max_unk();
+    }
+    if (cap > __run_max_unk()) {
+        __msl_error("vector length error");
+    }
+    return cap;
+}
+
+static inline void __run_alloc_unk(vector<U16RunPair_unk>& v, __vec_split_unk<U16RunPair_unk>& buf, unsigned int n) {
+    const unsigned int& old = v.mCap;
+    unsigned int cap = __run_grow_unk(old, v.mSize + n - old);
+    buf.mData = __vec_alloc_sel_unk<U16RunPair_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+}
+
 template <>
 struct __vec_grow_sel_unk<U16RunPair_unk> {
     static void __alloc_split_unk(vector<U16RunPair_unk>& v, __vec_split_unk<U16RunPair_unk>& buf, unsigned int n) {
-        v.__alloc_split_unk(buf, n);
+        __run_alloc_unk(v, buf, n);
     }
 };
 
@@ -115,7 +143,6 @@ void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count)
     }
 }
 
-// NONMATCHING: 90.00% (logica revisada 2026-12-23) - same push_back problem as fn_803CCF68 (the run appended through PushRun_unk)
 // inferred: builds the table from "value,count" pairs of a CSV
 void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
     if (count == 0) {

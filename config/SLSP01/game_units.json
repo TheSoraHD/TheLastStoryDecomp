@@ -2741,7 +2741,7 @@
   "classes": [
    "ChunkFile_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/main.cpp",
@@ -3499,7 +3499,7 @@
  {
   "name": "game/U16Table_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Cannon.cpp",

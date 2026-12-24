@@ -179,20 +179,26 @@ inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 
-// NONMATCHING: 99.46% (logica revisada 2026-12-23) - r5/r6/r7 of the motion blur and damage copies swapped
+// inferred: accessor of the render settings by reference (the original reads the global again for each effect)
+static inline atn::RenderConfig*& RenderRef_unk() {
+    return lbl_8087EFA8;
+}
+// inferred: writes the damage effect of the render settings; name invented
+static inline void PutDamage_unk(atn::RenderConfig* rs, DamageEffectParam_unk p) {
+    rs->m374 = p;
+}
+
 NewTitleTask::~NewTitleTask() {
     if (mState != 25) {
         fn_800D2338(mFade);
     }
-    MotionBlurParam_unk blur;
-    atn::RenderConfig* rs = lbl_8087EFA8;
-    blur = rs->m240;
+    MotionBlurParam_unk blur = RenderRef_unk()->m240;
     blur.mEnabled = 0;
     blur.mEndBlend = 0;
-    rs->m240 = blur;
-    DamageEffectParam_unk damage = lbl_8087EFA8->m374;
+    RenderRef_unk()->m240 = blur;
+    DamageEffectParam_unk damage = RenderRef_unk()->m374;
     damage.mEnabled = 0;
-    lbl_8087EFA8->SetDamage_unk(damage);
+    PutDamage_unk(RenderRef_unk(), damage);
     lbl_8087EE90->fn_8004895C();
     lbl_8087EFE8->fn_800CE368();
     if (lbl_8087F3C0 != 0) {
