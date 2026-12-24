@@ -1414,9 +1414,6 @@ int MP::Manager2::vf0C() {
 }
 
 // inferred: MP::Manager2::vf10 (vtable 0x807916E0): update of the multiplayer mode
-// NONMATCHING: 95.75% (logica revisada 2026-12-23) - registers and stack slots; the three arrays of -1 at 0x99F4 are stored through advancing
-// pointers in the original and the 60/80 rest of mode 0-2 shares its store (checked against the whole original:
-// field offsets, constants, calls and branches; escribir-20261116 qG3)
 void MP::Manager2::vf10() {
     PPManager2_unk* mgr = this;
     if (mgr->mStateVar.fn_804D5F04() == 30 && mgr->GetM50C_unk() == 0) {
@@ -1666,12 +1663,9 @@ void MP::Manager2::vf10() {
             ready = 0;
         }
         if (ready != 0) {
-            int size = mgr->m2B60.fn_8047059C();
-            mgr->m69C.fn_805061C8((const char*)mgr->m2B60.fn_80470580(), size);
-            size = mgr->m2B68.fn_8047059C();
-            fn_80506D94(&mgr->m2A50, mgr->m2B68.fn_80470580(), size);
-            size = mgr->m2B50.fn_8047059C();
-            mgr->m610.fn_80507310((const char*)mgr->m2B50.fn_80470580(), size);
+            mgr->m69C.fn_805061C8((const char*)mgr->m2B60.fn_80470580(), mgr->m2B60.fn_8047059C());
+            fn_80506D94(&mgr->m2A50, mgr->m2B68.fn_80470580(), mgr->m2B68.fn_8047059C());
+            mgr->m610.fn_80507310((const char*)mgr->m2B50.fn_80470580(), mgr->m2B50.fn_8047059C());
             mgr->m2B58.fn_80473F88();
             mgr->m2B60.fn_80473F88();
             mgr->m2B68.fn_80473F88();
@@ -1867,8 +1861,8 @@ void MP::Manager2::vf10() {
                     if ((fn_804D1694())->fn_804D6190() == 1) {
                         mgr->fn_804DC450(1);
                     }
-                    mgr->m504 = hosts;
                 }
+                mgr->m504 = hosts;
             }
             if (fn_804D5FC0() != 0 && mgr->m508 != -1) {
                 fn_804D5FC0()->fn_804C2268(mgr->m508 / 30);
@@ -2045,8 +2039,7 @@ void MP::Manager2::vf10() {
                             for (int j = 0; j < 5; j++) {
                                 if (player->mRef.mChara->fn_804D63D8()->m108[j] >= 0 &&
                                     player->mRef.mChara->GetProtector(j) != 0) {
-                                    EquipParamEntry_unk* id = fn_8020ED84(j, player->mRef.mChara->fn_804D63D8()->m108[j]);
-                                    (player->mRef.mChara->GetProtector(j))->fn_804D63F8(id);
+                                    (player->mRef.mChara->GetProtector(j))->fn_804D63F8(fn_8020ED84(j, player->mRef.mChara->fn_804D63D8()->m108[j]));
                                 }
                             }
                         }
@@ -2285,7 +2278,8 @@ void MP::Manager2::vf10() {
             } else if (result == 1) {
                 long long now = fn_804CF194();
                 long long half = (now - mgr->m9A78) / 2;
-                mgr->mStartTime = now - (*(const long long*)mgr->fn_804F5B08(mgr->m9A80) + half); // inferred: the reply holds the OSGetTime of the host
+                long long sent = *(const long long*)mgr->fn_804F5B08(mgr->m9A80); // inferred: the reply holds the OSGetTime of the host
+                mgr->mStartTime = now - (sent + half);
                 (fn_800F7F90())->fn_804F5C9C(mgr->m9A80);
                 mgr->m9A77 = 1;
             }
@@ -2595,9 +2589,8 @@ void MP::Manager2::vf10() {
     case 35:
         if (fn_804D6680()->fn_8050C840(3) == 1) {
             MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
-            void* data = list->fn_804D6048();
-            wchar_t* name = list->fn_804D60E4();
-            fn_804D6680()->fn_8050CCD0(0, ((int*)data)[2], name, 0x20);
+            void* const& data = list->fn_804D6048();
+            fn_804D6680()->fn_8050CCD0(0, ((int*)data)[2], list->fn_804D60E4(), 0x20);
         } else {
             (fn_804D6680())->fn_804D65DC(5);
         }
