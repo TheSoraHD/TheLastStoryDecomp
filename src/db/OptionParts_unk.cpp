@@ -322,10 +322,10 @@ static OptionSetTable_unk* sSets;
 
 extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot);
 
-// inferred: index of a slot name ("UPPER", ...), 0 if none
-static inline int FindSlotName_unk(const char* name) {
+// inferred: index of a slot name ("UPPER", ...), 0 if none; `slot` is the last name compared
+static inline int FindSlotName_unk(const char*& slot, const char* name) {
     for (int i = 0; i < 4; i++) {
-        const char* slot = sSlotNames[i];
+        slot = sSlotNames[i];
         if (strncmp(slot, name, strlen(slot)) == 0) {
             return i;
         }
@@ -334,12 +334,11 @@ static inline int FindSlotName_unk(const char* name) {
 }
 
 // inferred: loads database/cosedit/option/option_parts.csv and its names
-// NONMATCHING: 99.89% - the original keeps the slot name in r25 and the slot pointer of the inlined
-// search in r22 (swapped here)
 extern "C" void fn_8020D688() {
     if (sLevels == 0) {
         sLevels = new ((MemoryTag)1, "", "", 0) OptionLevelTable_unk;
     }
+    const char* slotName;
     unsigned long size;
     void* data = lbl_8087F518->fn_8046DC5C("database/cosedit/option/option_parts.csv", &size, 0x20);
     int textSize;
@@ -357,8 +356,7 @@ extern "C" void fn_8020D688() {
             continue;
         }
         int letter = fn_8020F064(field);
-        field = csv.fn_8005B9CC();
-        int slot = FindSlotName_unk(field);
+        int slot = FindSlotName_unk(slotName, csv.fn_8005B9CC());
         if (!(0 <= letter && letter < 11 && 0 <= slot && slot < 4)) {
             continue;
         }
