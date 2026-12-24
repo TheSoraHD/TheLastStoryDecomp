@@ -277,13 +277,17 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* 
 // inferred: message of the online lobby (0x1C bytes; constructor 0x805072C4, which clears the whole
 // object after constructing the string member). Same object as MpMessage_unk (MP/MpMessage_unk.h),
 // with the bit fields written by the reader.
-struct MpTextEntry_unk {
-    MpTextEntry_unk();
-    unsigned int mVoice;       // 0x00: inferred: sound id of the name
+// inferred: the two bit field words are copied as a pair (their own struct)
+struct MpTextBits_unk {
     unsigned int mLists : 24;  // 0x04: inferred: lists of the lobby where the message appears
     unsigned int m04 : 8;
     unsigned int mCategory : 8; // 0x08
     unsigned int m08 : 24;
+};
+struct MpTextEntry_unk {
+    MpTextEntry_unk();
+    unsigned int mVoice;       // 0x00: inferred: sound id of the name
+    MpTextBits_unk mBits;
     short m0C;                 // inferred: id of the name (fn_8021F3E8)
     int m10;                   // inferred: character id of the speaker
     atn::ptr_string_base<wchar_t, 0> mText; // 0x14
@@ -304,7 +308,7 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// NONMATCHING: 95.61% (logica revisada 2026-12-23) - order of the copies of the two bit field words in the inlined push_back, register
+// NONMATCHING: 97% (logica revisada 2026-12-23) - second address of the list in the inlined push_back, register
 // allocation, and the "" of new[] (the original has it after "RAID")
 // inferred: reads the message table of the lobby (message_table_xx.u16: an empty first field, the
 // sound name, the category (1-21), the text, 20 list flags, a value and the speaker)
@@ -335,7 +339,7 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         font->fn_8006F420(name, csv.fn_8005B9CC(), 0x100);
         e.mVoice = lbl_8087EE90->fn_80049B74(name);
         int category = fn_800DC1DC(csv.fn_8005B9CC());
-        e.mCategory = category - 1;
+        e.mBits.mCategory = category - 1;
         if (--category < 0 || category >= 21) {
             continue;
         }
@@ -343,13 +347,13 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         fn_800DD3FC(table->mText + pos, L"%s", text);
         e.mText.mPtr = table->mText + pos;
         pos += wcslen(text) + 1;
-        e.mLists = 0;
+        e.mBits.mLists = 0;
         for (int i = 0; i < 20; i++) {
             if (*csv.fn_8005B9CC() != 0) {
-                e.mLists |= 1 << i;
+                e.mBits.mLists |= 1 << i;
             }
         }
-        e.m04 = fn_800DC1DC(csv.fn_8005B9CC());
+        e.mBits.m04 = fn_800DC1DC(csv.fn_8005B9CC());
         e.m10 = fn_80209184(csv.fn_8005B9CC());
         e.m0C = fn_8021F3E8(name);
         table->mCategories[category].push_back(e);

@@ -2875,7 +2875,7 @@
   "classes": [
    "MP::D2AMpMenuResult"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuSetMessage.cpp",

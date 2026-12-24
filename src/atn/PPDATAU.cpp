@@ -198,7 +198,6 @@ void PacketPack::fn_8050DEA8() {
     }
 }
 
-template <class A, class B> static inline bool IterNe_unk(A a, B b) { return a.mNode != b.mNode; }
 // NONMATCHING: 96.4% (logica comparada con audit/emupath.py 2026-12-23) - same instructions, register allocation differs: the original gives the
 // outer loop (iterator r22, end r14, message r20) the low registers and the scan of the queue the
 // high ones; here it is the other way round.

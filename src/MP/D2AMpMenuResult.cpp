@@ -265,8 +265,6 @@ void D2AMpMenuResult::fn_804C6888(int) {
     SetTaskText_unk(m48, "string0002(1)(1)", L"");
 }
 
-// NONMATCHING: 98.26% - loop registers (index/pointer/task) and stack slots of the rect temporaries in
-// states 5-7 (tried the index declared first, a task local, the direct call)
 // inferred: current frame of an anime
 static inline float FrameOf_unk(MpD2A_unk* task) {
     return task->mFrame;
@@ -367,8 +365,6 @@ void D2AMpMenuResult::vf10() {
     }
 }
 
-// NONMATCHING: 99.91% - the original loads x (319) before y (42) with the same registers (tried the six
-// declaration orders and a precomputed shadow x)
 void D2AMpMenuResult::vf14() {
     for (unsigned int i = 0; i < mTasks.size(); i++) {
         mTasks[i]->mFlags |= 4;
