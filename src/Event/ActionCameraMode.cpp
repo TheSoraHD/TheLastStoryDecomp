@@ -56,6 +56,7 @@ inline Path* EventManager_unk::FindPath_unk(int id) {
 
 namespace Event {
 
+// inferred: constructor with the node
 inline CameraTarget_unk::CameraTarget_unk(Actor* actor, int node, atn::Vector3 offset, Path* path)
     : mActor(actor), mNode(node), mOffset(offset), mPath(path) {}
 inline void EventCamera_unk::SetFront_unk(atn::Vector3 dir) {
@@ -72,49 +73,24 @@ static inline int IntL_unk(const ActionParam_unk* param) {
     return v;
 }
 
-// inferred: sets the camera of the section (phase 0, modes 0-5: eye and target on actors, orbit, look at,
-// free, two paths and along a path), releases its curves (phases 3 and 4) and holds the kind 6 actors
-// (phase 6). Names invented. The offsets of the actors of kind 6 are converted by the sequence.
-// NONMATCHING: 91.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - saved registers (the original keeps arg in r31), stack slots of the offsets, and
-// the original passes the two shorts of fn_80112918 without extsh
-static inline int IsPos_unk(int n) { return n > 0; }
+// inferred: helpers of ActionCameraMode::vf0C (names invented): values of the parameters, id of an entry, camera of
+// the section, value per frame of the action, and the searches by id (as in Event/ActionEffectPlay.cpp)
+static inline int ParamValue_unk(const ActionParam_unk* p) {
+    return p->m04.i;
+}
+static inline float FloatL_unk(const ActionParam_unk* param) {
+    float v = param->m04.f;
+    return v;
+}
+static inline int IsPos_unk(int n) {
+    return n > 0;
+}
 static inline int IdOf_unk(const CommonData& d) {
     return d.m14;
 }
 static inline EventCamera_unk* CameraOf_unk(const Section* section) {
     Manager* m = lbl_8087F540;
     return &m->mCameras[section->m10];
-}
-static inline float FloatL_unk(const ActionParam_unk* param) {
-    float v = param->m04.f;
-    return v;
-}
-static inline int ParamInt_unk(Action* arg, int n) {
-    return arg->GetParam_unk(n)->m04.i;
-}
-static inline int ParamIntL_unk(Action* arg, int n) {
-    int v = arg->GetParam_unk(n)->m04.i;
-    return v;
-}
-static inline float ParamFloat_unk(Action* arg, int n) {
-    return arg->GetParam_unk(n)->m04.f;
-}
-static inline float ParamFloatL_unk(Action* arg, int n) {
-    float v = arg->GetParam_unk(n)->m04.f;
-    return v;
-}
-struct ParamVal_unk {
-    int v;
-};
-static inline float Speed_unk(Action* arg, float v) {
-    return v / (arg->m14 - arg->m10);
-}
-static inline float Speed2_unk(Action* arg, int n) {
-    return arg->GetParam_unk(n)->m04.f / (arg->m14 - arg->m10);
-}
-static inline float Speed3_unk(Action* arg, int n) {
-    int length = arg->m14 - arg->m10;
-    return arg->GetParam_unk(n)->m04.f / length;
 }
 static inline float Div_unk(const Action* a, float v) {
     int n = a->m14 - a->m10;
@@ -129,10 +105,6 @@ static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
     }
     return 0;
 }
-static inline Actor* FindActor3_unk(EventManager_unk* m, int id) {
-    Actor* found = m->FindActor_unk(id);
-    return found;
-}
 static inline Path* FindPath2_unk(EventManager_unk* m, int id) {
     std::vector<Path>& list = m->m154;
     for (int i = 0; i < (int)list.size(); i++) {
@@ -142,10 +114,10 @@ static inline Path* FindPath2_unk(EventManager_unk* m, int id) {
     }
     return 0;
 }
-static inline Path* FindPath3_unk(EventManager_unk* m, int id) {
-    Path* found = m->FindPath_unk(id);
-    return found;
-}
+
+// inferred: sets the camera of the section (phase 0, modes 0-5: eye and target on actors, orbit, look at,
+// free, two paths and along a path), releases its curves (phases 3 and 4) and holds the kind 6 actors
+// (phase 6). Names invented. The offsets of the actors of kind 6 are converted by the sequence.
 int ActionCameraMode::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
@@ -197,8 +169,8 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             }
             float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
-            int keep = ParamInt_unk(arg, 10);
-            // inferred: read and never used (the original compares the count with 11 and has no branch)
+            int keep = ParamValue_unk(arg->GetParam_unk(10));
+            // inferred: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
             int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             int head = arg->GetParam_unk(13)->m04.i;
