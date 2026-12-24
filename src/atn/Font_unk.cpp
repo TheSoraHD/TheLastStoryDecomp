@@ -117,7 +117,7 @@ int Font_unk::fn_8006CABC(const std::string& dir) {
                 fn_8006AD24(path, std::string("gly"));
                 LH_Binary bin;
                 bin.fn_80473FCC(path.c_str());
-                fn_8006D54C(font, style, size, bin.fn_80470580(), bin.fn_8047059C());
+                fn_8006D54C(font, style, size, (const FontGlyphHeader_unk*)bin.fn_80470580(), bin.fn_8047059C());
             }
         }
     }
@@ -174,7 +174,7 @@ int Font_unk::fn_8006D3F8() {
     for (int style = 0; style < 2; style++) {
         for (int size = 1; size < 4; size++) {
             if (this->mInfos[1][style][size].mGlyphs == 0 && this->mBinaries[1][style][size].fn_80470580() != 0) {
-                fn_8006D54C(1, style, size, this->mBinaries[1][style][size].fn_80470580(),
+                fn_8006D54C(1, style, size, (const FontGlyphHeader_unk*)this->mBinaries[1][style][size].fn_80470580(),
                             this->mBinaries[1][style][size].fn_8047059C());
                 this->mBinaries[1][style][size].fn_80473F88();
             }
@@ -184,23 +184,23 @@ int Font_unk::fn_8006D3F8() {
     return 0;
 }
 
-// NONMATCHING: 43% (logica comparada con audit/emu.py 2026-12-23) - instruction scheduling of the header conversions
 // inferred: reads a glyph table
-int Font_unk::fn_8006D54C(int font, int style, int size, const void* data, int dataSize) {
+int Font_unk::fn_8006D54C(int font, int style, int size, const FontGlyphHeader_unk* h, int dataSize) {
     FontInfo_unk& info = this->mInfos[font][style][size];
-    const FontGlyphHeader_unk* h = (const FontGlyphHeader_unk*)data;
-    float f04 = (unsigned int)h->m02;
-    float f08 = h->m04 / 32767.0f;
-    float f0C = h->m06 / 32767.0f;
-    float f14 = h->m08 / 32767.0f;
     info.mCount = h->mCount;
-    info.m04 = f04;
-    info.m08 = f08;
-    info.m0C = f0C;
-    info.m14 = f14;    info.mGlyphs = new ((MemoryTag)6, "", "", 0) FontGlyph_unk[info.mCount];
-    memcpy(info.mGlyphs, h + 1, info.mCount * sizeof(FontGlyph_unk));
+    info.m04 = h->m02;
+    info.m08 = h->m04 / 32767.0f;
+    info.m0C = h->m06 / 32767.0f;
+    info.m14 = h->m08 / 32767.0f;
+    int count = info.mCount;
+    FontGlyph_unk* glyphs = new ((MemoryTag)6, "", "", 0) FontGlyph_unk[count];
+    info.mGlyphs = glyphs;
+    const void* src = h + 1;
+    int bytes = info.mCount * sizeof(FontGlyph_unk);
+    memcpy(info.mGlyphs, src, bytes);
     info.mFirst = info.mGlyphs[0].mCode;
-    info.mLast = info.mGlyphs[info.mCount - 1].mCode;
+    int last = info.mCount - 1;
+    info.mLast = info.mGlyphs[last].mCode;
     return 1;
 }
 

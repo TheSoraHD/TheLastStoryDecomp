@@ -33,28 +33,37 @@ __declspec(noinline) inline atn::net::PacketPack* fn_804AE3BC() {
 #include "std/tr1_random.h"
 
 typedef std::tr1::variate_generator<std::tr1::mt19937, std::tr1::uniform_real<double> > Random_unk;
-// inferred: engine random generator (global)
-extern "C" Random_unk* fn_800A2664();
 
-// inferred: range of the key characters (two doubles in .data)
+// inferred: range of the key characters (two doubles in .data; the zero one needs explicit_zero_data)
+#pragma push
+#pragma explicit_zero_data on
 static double sRandMin_unk = 0.0;
+#pragma pop
 static double sRandMax_unk = 1.0;
+
+// inferred: owner of the generator: its constructor takes only the seed (the original builds the engine
+// temporary before the distribution one)
+class RandomGen_unk {
+public:
+    RandomGen_unk(unsigned long seed)
+        : mGen(std::tr1::mt19937(seed), std::tr1::uniform_real<double>(sRandMin_unk, sRandMax_unk)) {}
+    double Get_unk() { return mGen(); }
+
+    Random_unk mGen;
+};
+
+// inferred: engine random generator (global)
+extern "C" RandomGen_unk* fn_800A2664();
 
 namespace MP {
 
-// NONMATCHING: 95.2% - stack slots of the temporary engine/distribution copies (the original
-// keeps them in ascending order from the first one, here the first one is placed last) and
-// register choice in the last loop. Also the original keeps both range doubles in .data
-// (0x807908C0 = 0.0, 0x807908C8 = 1.0); MWCC always puts a zero double in .bss (tried struct,
-// array, static uniform_real, template statics, folded initializers).
 char* CryptMP::vf0C() {
-    __alloca(0); // inferred: the frame is addressed through r31 (only function of the DOL like this)
     if (m10 == 0) {
-        Random_unk gen(std::tr1::mt19937(0xFC06A148),
-                       std::tr1::uniform_real<double>(sRandMin_unk, sRandMax_unk));
+        RandomGen_unk gen(0xFC06A148);
+        RandomGen_unk& rand = gen;
         unsigned int k;
         for (k = 0; k < vf10() * 2; k++) {
-            m14[k] = (int)(93.0 * gen()) + 0x21;
+            m14[k] = (int)(93.0 * rand.Get_unk()) + 0x21;
         }
         m14[k] = 0;
         m10 = 1;
@@ -66,11 +75,14 @@ char* CryptMP::vf0C() {
             m18[j++] = m14[k];
         }
     }
+    int pos = 0;
     m18[j] = 0;
     unsigned long key = fn_806B3C20();
     for (unsigned int n = 0; n < vf10() / 4; n++) {
-        key = ((unsigned long*)m18)[n] ^ key;
-        ((unsigned long*)m18)[n] = key;
+        unsigned long& word = *(unsigned long*)(m18 + pos);
+        word ^= key;
+        key = word;
+        pos += sizeof(unsigned long);
     }
     return m18;
 }
@@ -86,7 +98,7 @@ unsigned char* CryptMP::vf1C(int flag, unsigned char* buf, int len) {
         result = buf + len;
         unsigned char* p = result;
         for (k = 0; k < 16; k++) {
-            *p++ = (int)(93.0 * (*fn_800A2664())()) + 0x21;
+            *p++ = (int)(93.0 * fn_800A2664()->Get_unk()) + 0x21;
         }
     } else {
         result = &buf[len - 16];
