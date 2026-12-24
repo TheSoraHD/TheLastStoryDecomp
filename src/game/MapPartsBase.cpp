@@ -27,10 +27,15 @@
 #include "atn/Plane_unk.h"
 #include "atn/SceneColorMatrix_unk.h"
 #include "std/vector_object_unk.h"
+#include "math/VecAssign_unk.h"
 
 namespace std {
 
 // inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
+    __vec_object_unk<atn::Light>::__push_unk(*this, x);
+}
 template <>
 inline void vector<atn::AABB_unk>::__push_unk(size_type, const atn::AABB_unk& x) {
     __vec_object_unk<atn::AABB_unk>::__push_unk(*this, x);
@@ -150,10 +155,11 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
-// NONMATCHING: 34% (logica comparada con audit/emupath.py 2026-12-23) - over the inlining budget: our build calls the Vector_unk, string and Scene accessors out of
-// line (the original inlines them) and the inlined AddLight_unk (std::vector growth) does not match (known
-// blocker). Checked against the original: same sequence of csv reads, strcmp keys and engine calls (only the
-// inlined PSVECNormalize of GetNormalize and the operator new of the vector growth are calls of inlines here)
+// inferred: assignment through an inline (name invented; the addresses of the copy are computed as in the original)
+static inline void Vec2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) {
+    dst = src;
+}
+
 // inferred: reads one scene setting of an area (the key is the current field of the csv): ambient colour, floor
 // light (COVERAGEMAP), character light (CLOUDMAP), fog, lights, reflection, god ray, colour matrix, rain, haze
 // and shadow of the area (RSO name)
@@ -175,10 +181,11 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
             min.y = fn_800DC288(csv.fn_8005B9CC());
             max.x = fn_800DC288(csv.fn_8005B9CC());
             max.y = fn_800DC288(csv.fn_8005B9CC());
-            pos = (min + max) * 0.5f;
-            size = max - min;
+            Vec2Assign_unk(pos, (min + max) * 0.5f);
+            Vec2Assign_unk(size, max - min);
         }
-        std::string path(csv.fn_8005B9CC());
+        const char* name = csv.fn_8005B9CC();
+        std::string path(name);
         if (fn_8006AC08(path) == "") {
             path += ".texture";
         }
@@ -220,15 +227,14 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                     float x = fn_800DC288(csv.fn_8005B9CC());
                     float y = fn_800DC288(csv.fn_8005B9CC());
                     float z = fn_800DC288(csv.fn_8005B9CC());
-                    atn::Vector3 dir(x, y, z);
-                    if (PSVECSquareMag(&dir) > 0.0001f) {
+                    if (atn::Vector3(x, y, z).LengthSq_unk() > 0.0001f) {
                         scene->GetLight_unk()->mDir = atn::Vector3(x, y, z).GetNormalize();
                     } else {
                         scene->GetLight_unk()->mDir = atn::Vector3(0.0f, 0.0f, 0.0f);
                     }
                 } else if (strcmp(option, "SPEED") == 0) {
                     float x = fn_800DC288(csv.fn_8005B9CC());
-                    speed = atn::Vector2_unk(x, fn_800DC288(csv.fn_8005B9CC()));
+                    Vec2Assign_unk(speed, atn::Vector2_unk(x, fn_800DC288(csv.fn_8005B9CC())));
                 } else if (strcmp(option, "ROT") == 0) {
                     scene->GetLight_unk()->m1C = fn_800DC288(csv.fn_8005B9CC());
                     scene->GetLight_unk()->m20 = fn_800DC288(csv.fn_8005B9CC());
@@ -243,7 +249,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                     scene->GetLight_unk()->m48 = frames;
                     for (int i = 0; i < count; i++) {
                         const char* path = csv.fn_8005B9CC();
-                        scene->GetLight_unk()->mTextures.mData[i].fn_800D5908(path);
+                        scene->GetLight_unk()->mTextures[i].fn_800D5908(path);
                     }
                 }
             }
@@ -326,7 +332,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         float y = fn_800DC288(csv.fn_8005B9CC());
         float z = fn_800DC288(csv.fn_8005B9CC());
         Plane_unk plane;
-        plane.mNormal = atn::Vector3(x, y, z);
+        atn::VecAssign_unk(plane.mNormal, atn::Vector3(x, y, z));
         plane.mDist = fn_800DC288(csv.fn_8005B9CC());
         if (strcmp(csv.fn_8005B9CC(), "OFF") == 0) {
             scene->mReflectChara = 0;
