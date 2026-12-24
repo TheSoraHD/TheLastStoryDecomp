@@ -942,9 +942,6 @@ static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
 }
 
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
-// NONMATCHING: 93.60% - the original frame is 0x10 bytes smaller (as in Red fn_8029795C) and the
-// registers of the inlined push_back differ
-// logica revisada 2026-12-23
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
     if (m14D8 == 0) {
         float end = mMotion.mTracks[0].m08;
@@ -989,8 +986,9 @@ thunder.mFrame = m160C;
             m14D8 = 1;
         }
     }
-    for (unsigned int i = 0; i < m1600.mSize; i++) {
-        DaemonThunder_unk& bolt = m1600[(int)i];
+    std::vector<DaemonThunder_unk>& bolts = m1600;
+    for (unsigned int i = 0; i < bolts.mSize; i++) {
+        DaemonThunder_unk& bolt = bolts[i];
         if (m160C == m16C4 + bolt.mFrame) {
             BattleTask* effect = lbl_8087F048;
             int id = effect->fn_800F8548();
