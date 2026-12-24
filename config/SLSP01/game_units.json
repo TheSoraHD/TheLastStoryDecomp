@@ -3253,7 +3253,7 @@
   "classes": [
    "SpecialEnemyBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/StrapTask.cpp",
