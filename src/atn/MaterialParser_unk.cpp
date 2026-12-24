@@ -1146,19 +1146,6 @@ TexStage_unk* Material_unk::fn_80080528(int id) const {
 // inferred: copy of another material (the stages get their own UV transforms)
 // NONMATCHING: 95.9% (logica comparada con audit/emupath.py 2026-12-23) - scheduling of the field copies (m34/m00 loads) and register allocation
 void Material_unk::fn_80080584(const Material_unk& o) {
-    mTevColor[0].r = o.mTevColor[0].r;
-    mTevColor[0].b = o.mTevColor[0].b;
-    mTevColor[0].a = o.mTevColor[0].a;
-    mTevColor[1].r = o.mTevColor[1].r;
-    mTevColor[1].g = o.mTevColor[1].g;
-    mTevColor[1].b = o.mTevColor[1].b;
-    mTevColor[1].a = o.mTevColor[1].a;
-    mTevColor[2].r = o.mTevColor[2].r;
-    mTevColor[2].g = o.mTevColor[2].g;
-    mTevColor[2].b = o.mTevColor[2].b;
-    mTevColor[2].a = o.mTevColor[2].a;
-    m4D = o.m4D;
-    m34 = o.m34;
     m00 = o.m00;
     m4E = o.m4E;
     m4F = o.m4F;
@@ -1176,8 +1163,21 @@ void Material_unk::fn_80080584(const Material_unk& o) {
     m20.g = o.m20.g;
     m20.b = o.m20.b;
     m20.a = o.m20.a;
+    mTevColor[0].r = o.mTevColor[0].r;
     mTevColor[0].g = o.mTevColor[0].g;
+    mTevColor[0].b = o.mTevColor[0].b;
+    mTevColor[0].a = o.mTevColor[0].a;
+    mTevColor[1].r = o.mTevColor[1].r;
+    mTevColor[1].g = o.mTevColor[1].g;
+    mTevColor[1].b = o.mTevColor[1].b;
+    mTevColor[1].a = o.mTevColor[1].a;
+    mTevColor[2].r = o.mTevColor[2].r;
+    mTevColor[2].g = o.mTevColor[2].g;
+    mTevColor[2].b = o.mTevColor[2].b;
+    mTevColor[2].a = o.mTevColor[2].a;
     m30 = o.m30;
+    m4D = o.m4D;
+    m34 = o.m34;
     m4C = o.m4C;
     m4A = o.m4A;
     m0C = new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
