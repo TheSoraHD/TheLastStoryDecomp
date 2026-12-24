@@ -1880,18 +1880,28 @@ void Em203GreaterDaemon::fn_80290674() {
     rot = (PosOf_unk(m14B0) - from).ToRotationZ_unk();
 }
 
+// inferred: default homing parameters, as the constructor of DaemonHoming_unk (name invented)
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
+
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
-// NONMATCHING: 94.26% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
-// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original;
-// the angle as a local, the target by CanAct_unk and no second zeroing of param as Em101LittleZesya (91.3 -> 94.3)
-// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
     }
-    int i = 0;
     const atn::Model& model = mMotion;
+    int i = 0;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+        HomingParam_unk param;
         atn::Vector3 pos = ((atn::Matrix3x4*)model.GetNodeMtx_unk("spine"))->GetTrans_unk();
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         atn::Matrix3x4 m(model.GetNodeMtx_unk("spine"));
@@ -1900,21 +1910,25 @@ void Em203GreaterDaemon::fn_80290AB4() {
         m.m[2][3] = 0.0f;
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
-        float angle = 360.0f / lbl_8087F8A0->mCount * i;
+        int count = lbl_8087F8A0->mCount;
+        // inferred: first value overwritten at once: the int to float slots of the stack alternate (0x208, 0x210) with every
+        // conversion written, and the original uses 0x208, 0x210, 0x210: one more was written here
+        float angle = count;
+        angle = 360.0f / count * i;
         atn::Vector3 dir(10.0f, 0.0f, 2.0f);
         Mtx rz;
         PSMTXRotRad(rz, 'z', 0.017453292f * angle);
         PSMTXMultVec(rz, &dir, &dir);
-        PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
-        DaemonHoming_unk param;
-        PlayerTask* leader = lbl_8087F8A0->mHead;
-        if (leader->mFlag28) {
-            if (p != leader) {
+        atn::Matrix3x4 turn = fn_800109E0(mRot);
+        PSMTXMultVec(turn.m, &dir, &dir);
+        InitHoming_unk(param);
+        if (lbl_8087F8A0->mHead->mFlag28) {
+            if (p != lbl_8087F8A0->mHead) {
                 continue;
             }
-            param.mTarget = leader;
+            param.mTarget = lbl_8087F8A0->mHead;
         } else {
-            param.mTarget = p->CanAct_unk() ? p : leader;
+            param.mTarget = p->CanAct_unk() ? p : lbl_8087F8A0->mHead;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;
