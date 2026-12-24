@@ -317,6 +317,19 @@ struct ColliTreeData_unk {
             RelocTop_unk(root);
         }
     }
+    // inferred: byte swaps the entries of chunk 0x204 (name invented)
+    void Swap204_unk(void* data, u32_unk n) {
+        char* p = (char*)data;
+        u32_unk count = n;
+        if (p != 0 && m30) {
+            for (u32_unk j = 0; j < count; j++) {
+                SwapU32x_unk(p);
+                SwapU32x_unk(p + 8);
+                SwapU32x_unk(p + 4);
+                p += 0x20;
+            }
+        }
+    }
     void SetEntries_unk(char* p, u32_unk n) {
         if (p != 0) {
             if (m30) {
@@ -330,6 +343,48 @@ struct ColliTreeData_unk {
             }
         }
     }
+    // inferred: relocates the tree and its entries (the entries in locals of this inline: their registers), one level
+    // under the constructor; names invented
+    void Reloc_unk() {
+        u32_unk n;
+        char* p;
+        ChunkFile_unk::Chunk* c;
+        if (m20 != 0) {
+            ColliTreeRoot_unk* root = m20;
+            if (root != 0) {
+                if (m30) {
+                    SwapRoot_unk(root);
+                }
+                if (root->mTop != 0) {
+                    root->mTop = (int)RelTo_unk(&root->mTop, root->mTop);
+                    fn_80440360((ColliTreeNode_unk*)root->mTop);
+                }
+            }
+            c = mFile.FindChunk(0x203, 0);
+            if (c != 0) {
+                p = (char*)c->mData;
+                m24 = p;
+                n = c->mSize / 0x48;
+                m28 = n;
+                if (p != 0) {
+                    if (m30) {
+                        fn_80440280(p, n);
+                    }
+                    for (u32_unk k = 0; k < n; k++) {
+                        if (*(u32_unk*)p != 1) {
+                            *(int*)p = (int)Rel_unk(p);
+                        }
+                        p += 0x48;
+                    }
+                }
+            }
+            c = mFile.FindChunk(0x204, 0);
+            if (c != 0) {
+                Swap204_unk((char*)c->mData, c->mSize >> 5);
+            }
+        }
+    }
+    void Reloc1_unk() { Reloc_unk(); }
     ChunkFile_unk mFile;
     ColliTreeRoot_unk* m20; // the collision tree
     void* m24;              // inferred: chunk 0x203 (0x48-byte entries)
@@ -338,9 +393,6 @@ struct ColliTreeData_unk {
     int m30;                // inferred: the file is byte swapped
 };
 
-// NONMATCHING: 99.4% - only registers: the entries of chunk 0x203 go to r27 (r29 in the original, before the top node and
-// the inner counter: mwregs, one move)
-// logica revisada 2026-12-23
 ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)sTreeMagic) {
     m20 = 0;
     m24 = 0;
@@ -354,33 +406,7 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
     if (c != 0) {
         m20 = (ColliTreeRoot_unk*)c->mData;
     }
-    if (m20 != 0) {
-        ColliTreeRoot_unk* root = m20;
-        if (root != 0) {
-            if (m30) {
-                SwapRoot_unk(root);
-            }
-            if (root->mTop != 0) {
-                root->mTop = (int)RelTo_unk(&root->mTop, root->mTop);
-                fn_80440360((ColliTreeNode_unk*)root->mTop);
-            }
-        }
-        c = mFile.FindChunk(0x203, 0);
-        if (c != 0) {
-            m24 = c->mData;
-            m28 = c->mSize / 0x48;
-            SetEntries_unk((char*)m24, m28);
-
-        }
-        c = mFile.FindChunk(0x204, 0);
-        if (c != 0) {
-            u32_unk n = c->mSize >> 5;
-            void* p = c->mData;
-            if (p != 0 && m30) {
-                SwapEntries_unk(p, n);
-            }
-        }
-    }
+    Reloc1_unk();
 }
 
 ColliTreeData_unk::~ColliTreeData_unk() {}
