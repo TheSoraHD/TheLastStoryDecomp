@@ -2009,7 +2009,7 @@
    "atn::CsvBase<wchar_t, 9, 13, 34>",
    "GameSaveBanner"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSaveData_unk.cpp",
