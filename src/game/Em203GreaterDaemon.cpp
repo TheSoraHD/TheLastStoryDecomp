@@ -1894,6 +1894,8 @@ static inline void InitHoming_unk(HomingParam_unk& p) {
 }
 
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
+// NONMATCHING: stack slots of the int -> float conversions: 100% with one more conversion that nobody reads,
+// docs/causas6-20261224-parches/game_Em203GreaterDaemon-fn_80290AB4.patch
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
@@ -1911,10 +1913,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
         int count = lbl_8087F8A0->mCount;
-        // inferred: first value overwritten at once: the int to float slots of the stack alternate (0x208, 0x210) with every
-        // conversion written, and the original uses 0x208, 0x210, 0x210: one more was written here
-        float angle = count;
-        angle = 360.0f / count * i;
+        float angle = 360.0f / count * i;
         atn::Vector3 dir(10.0f, 0.0f, 2.0f);
         Mtx rz;
         PSMTXRotRad(rz, 'z', 0.017453292f * angle);
