@@ -52,6 +52,7 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "game/GameConfig_unk.h"
 #include "game/FriendManager.h"
 #include "game/BattleCharaTask.h"
+#include "game/PlayerManager.h"
 #include "game/Arms.h"
 #include "std/vector.h"
 #include "math/VecAssign_unk.h"
@@ -88,35 +89,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t lbl_808813D0[2];
 #include "atn/TextTable_unk.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: state checks of CharaTask written with a result flag (as in game/BattleCharaTask.cpp)
-static inline bool IsActiveB_unk(CharaTask* c) {
-    bool r = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
-        r = true;
-    }
-    return r;
-}
-static inline bool IsFreeB_unk(CharaTask* c) {
-    bool r = false;
-    if (IsActiveB_unk(c) && (c->mStatus.m0C & 0x20) != 0x20) {
-        r = true;
-    }
-    return r;
-}
-static inline bool IsGrappledB_unk(CharaTask* c) {
-    bool r = false;
-    if (c->m55C == 6 && c->m560 == 28) {
-        r = true;
-    }
-    return r;
-}
-static inline bool CanActB_unk(CharaTask* c) {
-    bool r = false;
-    if (IsFreeB_unk(c) && !IsGrappledB_unk(c)) {
-        r = true;
-    }
-    return r;
-}
 // inferred: item data of an id, null for 0 (name invented)
 inline ItemParamEntry_unk* GetItem_unk(int id) {
     return id > 0 ? fn_80211480(id) : 0;
@@ -1472,12 +1444,16 @@ inline float SinF_unk(float x) { // inferred: weak copy 0x803D6E7C
 // inferred: candidate target of the aimed bow (16 bytes); names invented
 struct GameUITarget_unk {
     GameUITarget_unk() : mChara(0) {}
-    GameUITarget_unk(atn::Vector3 pos, CharaTask* chara) : mPos(pos), mChara(chara) {}
+    GameUITarget_unk(const atn::Vector3& pos, CharaTask* chara) : mPos(pos), mChara(chara) {}
     atn::Vector3 mPos;
     CharaTask* mChara;
 };
+// inferred: returns the target by value (weak copy 0x803D71DC; name invented)
+inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, CharaTask* chara) {
+    return GameUITarget_unk(pos, chara);
+}
 
-// NONMATCHING: 97.81% (est 54; logica revisada 2026-12-23; m814 is really four arrays of two, m814[0/2/4/6]) - written from the asm; the original is over the inlining budget and calls every inline
+// NONMATCHING: est 0, raw 38 (registers only: the callee-saved FPRs of d, limit, range and t, and the GPRs of resultShown and from; m814 is really four arrays of two) - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -1526,7 +1502,7 @@ void GameUI::fn_803D2A6C() {
         mB0[i].m20->FreezeTask();
         mB0[i].m2C->FreezeTask();
         for (int j = 0; j < 5; j++) {
-            m318[i].mInst[j]->FreezeTask();
+            m318[(int)i].mInst[j]->FreezeTask();
         }
     }
     for (int i = 0; i < 8; i++) {
@@ -1627,7 +1603,8 @@ void GameUI::fn_803D2A6C() {
         if (fn_80121F00()->GetState_unk() == 8 && (fn_8000DB1C() == 0 || fn_8000DB1C()->fn_80481654() == 0)) {
             eventShown = true;
         }
-        CharaTask* leader = fn_8000DCF4(fn_8000D9E8());
+        bool changed2;
+        CharaTask* leader = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
         GameCamera* input = fn_80121F00()->fn_80122550();
         if (resultShown) {
             fn_803E4100();
@@ -1672,8 +1649,8 @@ void GameUI::fn_803D2A6C() {
                 float wave = SinF_unk(6.2831855f * (m48 / 60.0f));
                 fog.mAngle = atn::DegToRad_unk(0.05f * wave + 1.6f);
                 fog.mColor.Set_unk(0.0f, 0.3f, 0.3f, 1.0f);
-                fog.mScale = 0.0f;
                 fog.mZoom = 0.05f * wave + m4C;
+                fog.mScale = 0.0f;
                 fn_802F0990()->SetDamage_unk(fog);
             }
 
@@ -1689,8 +1666,8 @@ void GameUI::fn_803D2A6C() {
                         c->GetFlag26_unk() && c->fn_8013A158()) {
                         atn::Vector3 pos(*leader->fn_8013C38C());
                         pos.y += leader->fn_8013C42C();
-                        float best = 1e16f;
                         atn::SimpleVector<CharaTask::Item14_unk>* spheres = c->GetSpheres_unk();
+                        float best = 1e16f;
                         int bestSphere = -1;
                         for (unsigned int j = 0; j < spheres->size(); j++) {
                             atn::Vector3 d = (*spheres)[j].m04.mCenter - pos;
@@ -1766,7 +1743,7 @@ void GameUI::fn_803D2A6C() {
                     m814[m764.m18]->Rewind_unk();
                 }
             }
-            bool changed2 = false;
+            changed2 = false;
             if (m7C0.m00 != m7F8.m00) {
                 changed2 = true;
                 memcpy(&m7DC, &m7F8, sizeof(GameUIElem1C_unk));
@@ -1784,8 +1761,8 @@ void GameUI::fn_803D2A6C() {
                             if (fn_80121F00() != 0 && fn_80121F00()->fn_8013C504() != 0 &&
                                 (fn_80121F00()->fn_8013C504())->fn_80244CA0() &&
                                 fn_80121F00()->fn_8013C504()->fn_803CC900() > 0) {
-                                mSeState = 1;
                                 mSeMask |= 0x10;
+                                mSeState = 1;
                             }
                         }
                         m83C->MeltTask();
@@ -1855,7 +1832,7 @@ void GameUI::fn_803D2A6C() {
                         if (c->CanAct_unk()) {
                             atn::Vector3 pos;
                             if (c->vfB0(&pos)) {
-                                targets.PushBack_unk(GameUITarget_unk(atn::Vector3(pos), c));
+                                targets.PushBack_unk(MakeTarget_unk(pos, c));
                             }
                             if (targets.full()) {
                                 break;
@@ -1945,12 +1922,11 @@ void GameUI::fn_803D2A6C() {
             // inferred: gauge over the leader
             atn::Vector3 head;
             atn::Vector3 headScreen;
-            CharaTask* player = fn_8000DCF4(fn_8000D9E8());
+            CharaTask* player = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
             MtxPtr mtx = player->GetModel_unk()->GetNodeMtx_unk("head");
             head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (player->GetColli_unk())->fn_80315644()->mEnd;
             head.y += 5.0f;
-            atn::Vector3 tmp = fn_8008B964()->GetScreenPosition(head);
-            headScreen = tmp;
+            headScreen = fn_8008B964()->GetScreenPosition(head);
             if ((!player->GetStatus_unk()->fn_80139F4C() || player->CanAct_unk()) && player->HasPart648_unk() &&
                 GetSetConfig_unk()->GetPlayerHpBarShow_unk() != 0) {
                 m5B8->MeltTask();
@@ -1981,37 +1957,37 @@ void GameUI::fn_803D2A6C() {
                     fn_803E0E10(c, m2F0[i], i);
                     if (fn_800F7F90() != 0 &&
                         (fn_800F7F90()->GetM50C_unk() != 0 || !fn_800F7F90()->IsState30_unk())) {
-                        if (m318[i].m1C >= 0) {
-                            m318[i].mInst[m318[i].m1C]->SetEnd_unk();
-                            m318[i].m1C = -1;
+                        if (m318[(int)i].m1C >= 0) {
+                            m318[(int)i].mInst[m318[(int)i].m1C]->SetEnd_unk();
+                            m318[(int)i].m1C = -1;
                         }
                     } else {
-                        if (c->GetStatus_unk()->fn_80139F4C() && m318[i].m1C >= 0) {
-                            if (!m318[i].mInst[1]->IsEnd_unk()) {
-                                m318[i].mInst[1]->SetEnd_unk();
-                                m318[i].m1C = -1;
+                        if (c->GetStatus_unk()->fn_80139F4C() && m318[(int)i].m1C >= 0) {
+                            if (!m318[(int)i].mInst[1]->IsEnd_unk()) {
+                                m318[(int)i].mInst[1]->SetEnd_unk();
+                                m318[(int)i].m1C = -1;
                             }
-                            if (!m318[i].mInst[0]->IsEnd_unk()) {
-                                m318[i].mInst[0]->SetEnd_unk();
-                                m318[i].m1C = -1;
+                            if (!m318[(int)i].mInst[0]->IsEnd_unk()) {
+                                m318[(int)i].mInst[0]->SetEnd_unk();
+                                m318[(int)i].m1C = -1;
                             }
                         }
                         if (fn_800F52F8()->GetFlags_unk()->mShowPlayerUI != 0) {
-                            int msg = m318[i].m1C;
+                            int msg = m318[(int)i].m1C;
                             if (msg >= 0) {
-                                GameUIInst_unk* inst = m318[i].mInst[msg];
+                                GameUIInst_unk* inst = m318[(int)i].mInst[msg];
                                 inst->MeltTask();
                                 inst->SetValue0_unk("line", (float)(int)i);
                                 if (msg == 0) {
                                     int time = (int)(c->GetFBC_unk() - c->GetFB8_unk());
                                     int sec = fn_803CE8A8(time);
-                                    int min = fn_803CE854(time);
-                                    if (min < 0) {
-                                        min = 0;
+                                    time = fn_803CE854(time);
+                                    if (time < 0) {
+                                        time = 0;
                                     }
-                                    inst->SetNumber_unk("num", min, 0);
-                                    inst->SetNumber_unk("num01", min, 0);
-                                    inst->SetNumber_unk("num02", min, 0);
+                                    inst->SetNumber_unk("num", time, 0);
+                                    inst->SetNumber_unk("num01", time, 0);
+                                    inst->SetNumber_unk("num02", time, 0);
                                     float frame = inst->GetFrame_unk();
                                     float end = inst->GetEndFrame();
                                     if (c->GetFB8_unk() <= 0.0f && frame < end) {
@@ -2021,22 +1997,22 @@ void GameUI::fn_803D2A6C() {
                                     }
                                 }
                                 if (inst->IsEnd_unk()) {
-                                    m318[i].m1C = -1;
+                                    m318[(int)i].m1C = -1;
                                 }
                             }
                             for (unsigned int j = 0; j < m30C.size(); j++) {
                                 if (m30C[j].m04 == c) {
                                     int k = m30C[j].m00;
-                                    m318[i].m1C = k;
-                                    m318[i].mInst[k]->Rewind_unk();
-                                    m318[i].mInst[k]->SetText_unk("voiceMsg", GetMsgTable_unk()->GetPair_unk(k + 0xE3));
+                                    m318[(int)i].m1C = k;
+                                    m318[(int)i].mInst[k]->Rewind_unk();
+                                    m318[(int)i].mInst[k]->SetText_unk("voiceMsg", GetMsgTable_unk()->GetPair_unk(k + 0xE3));
                                     if (k == 1) {
                                         mSeMask |= 0x40;
                                     }
                                 }
                             }
                         } else {
-                            m318[i].m1C = -1;
+                            m318[(int)i].m1C = -1;
                         }
                         if (e->m04 != 0) {
                             e->m00 = e->m00 + 1 < 20 ? e->m00 + 1 : 20;
@@ -2058,14 +2034,16 @@ void GameUI::fn_803D2A6C() {
                 for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     CharaStatus* st = c->GetStatus_unk();
                     float rate = st->m04 / (float)st->mParamB.m84;
+                    // inferred: never read (the original loads m88 and compares it with 0 without a branch, 0x803D46A8)
+                    float mpRate = st->mParamB.m88 > 0 ? st->m08 / (float)st->mParamB.m88 : 0.0f;
                     if (c->GetFlag22_unk()) {
                         bool show = true;
                         if (c->IsFrozen_unk() || c->GetStatus_unk()->fn_80139F4C() || c->GetFlag54C13_unk() ||
                             c->fn_800F530C()->mC0 == 0) {
                             show = false;
                         }
-                        if (!show && static_cast<BattleCharaTask*>(c)->m146C == 5 && fn_80121F00() != 0) {
-                            if (fn_8000D9F8(c) == 0x49A85 &&
+                        if (!show && static_cast<BattleCharaTask*>(c)->GetM146C_unk() == 5 && fn_80121F00() != 0) {
+                            if (c->GetCharaNo_unk() == 0x49A85 &&
                                 (fn_80121F00()->fn_80370174(0x4BA) == 30 || fn_80121F00()->fn_80370174(0x4C2) == 14)) {
                                 show = true;
                             }
@@ -2163,8 +2141,7 @@ void GameUI::fn_803D2A6C() {
                 mD70->SetParam2_unk("btnUvMask", uv);
                 mD74->SetParam2_unk("btnUv", uv);
                 mD74->SetParam2_unk("btnUvMask", uv);
-                float end = ((GameUIDuration_unk*)mD74)->fn_803CFC6C() - 1.0f;
-                if (mD74->GetFrame_unk() >= end) {
+                if (mD74->GetFrame_unk() >= ((GameUIDuration_unk*)mD74)->fn_803CFC6C() - 1.0f) {
                     mD74->Rewind_unk();
                     mD78++;
                 }
@@ -2196,9 +2173,9 @@ void GameUI::fn_803D2A6C() {
             // inferred: access points
             if (input->GetMode_unk() != 6 && input->GetMode_unk() != 5) {
                 for (int i = 0; i < 8; i++) {
-                    if (i < (int)fn_80372574(&mC38)) {
-                        atn::D3AnimeInstance* open = 0;
-                        atn::D3AnimeInstance* loop = 0;
+                    atn::D3AnimeInstance* open = 0;
+                    atn::D3AnimeInstance* loop = 0;
+                    if (i < (int)((atn::FixedArrayBase_unk*)&mC38)->size()) {
                         GameUIMarker_unk* mk = &mC38[i];
                         float frame = 0.0f;
                         atn::Vector3 dir = *fn_80121F00()->fn_80122550()->GetCamera_unk()->GetPosition_unk() - mk->mPos;
@@ -2231,7 +2208,6 @@ void GameUI::fn_803D2A6C() {
                             break;
                         }
                         if (open != 0 && loop != 0) {
-                            GameUIInst_unk* openInst = open->GetTask();
                             if (mk->m18 != 0) {
                                 if (mk->m00 == 5) {
                                     loop->GetTask()->SetLoop_unk(0);
@@ -2265,8 +2241,8 @@ void GameUI::fn_803D2A6C() {
                                 if (mk->m00 != 5 && open->GetTask()->GetFrame_unk() > frame) {
                                     open->GetTask()->Rewind_unk();
                                 }
-                                unsigned int active = fn_80372574(&mC38);
-                                for (unsigned int j = 0; j < fn_80372574(&mC38); j++) {
+                                unsigned int active = ((atn::FixedArrayBase_unk*)&mC38)->size();
+                                for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
                                     if (mC38[j].m18 != 0) {
                                         active--;
                                     }
@@ -2284,14 +2260,12 @@ void GameUI::fn_803D2A6C() {
                                     loop->MeltTask();
                                 }
                             }
-                            (void)openInst;
                         }
                         atn::Vector3 pos = mk->mPos + dir * 3.0f;
                         dir.y = 0.0f;
                         dir.Normalize_unk();
                         if (loop != 0) {
-                            atn::Matrix3x4* rotm = loop->GetRotation_unk();
-                            atn::Vector3 up = atn::Vector3(0.0f, 0.0f, 1.0f).Transform_unk(*rotm);
+                            atn::Vector3 up = atn::Vector3(0.0f, 0.0f, 1.0f).Transform_unk(*loop->GetRotation_unk());
                             dir = up + dir;
                             dir.Normalize_unk();
                             dir = up + dir;
@@ -2306,8 +2280,7 @@ void GameUI::fn_803D2A6C() {
                         scale = atn::Lerp_unk<atn::Vector3>(far, near, t);
                         if (open != 0) {
                             open->SetPosition_unk(pos);
-                            atn::Matrix3x4 m = atn::Matrix3x4::fn_8013A13C(rot.y);
-                            open->SetRotation_unk(m);
+                            open->SetRotation_unk(atn::Matrix3x4::fn_8013A13C(rot.y));
                             open->SetScale_unk(scale);
                             open->GetTask()->SetValue1_unk("basePos", 0, 0.0f);
                             open->GetTask()->SetValue1_unk("basePos", 1, 0.0f);
@@ -2317,8 +2290,7 @@ void GameUI::fn_803D2A6C() {
                         }
                         if (loop != 0) {
                             loop->SetPosition_unk(pos);
-                            atn::Matrix3x4 m = atn::Matrix3x4::fn_8013A13C(rot.y);
-                            loop->SetRotation_unk(m);
+                            loop->SetRotation_unk(atn::Matrix3x4::fn_8013A13C(rot.y));
                             loop->SetScale_unk(scale);
                             loop->GetTask()->SetValue1_unk("basePos", 0, 0.0f);
                             loop->GetTask()->SetValue1_unk("basePos", 1, 0.0f);
@@ -2338,8 +2310,8 @@ void GameUI::fn_803D2A6C() {
                     }
                 }
             }
-            mD6C = fn_80372574(&mC38);
-            for (unsigned int j = 0; j < fn_80372574(&mC38); j++) {
+            mD6C = ((atn::FixedArrayBase_unk*)&mC38)->size();
+            for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
                 if (mC38[j].m18 != 0) {
                     mD6C--;
                 }
@@ -2453,16 +2425,17 @@ void GameUI::fn_803D2A6C() {
             // inferred: gauges over the nearest characters
             if (GetSetConfig_unk() == 0 || GetSetConfig_unk()->GetBattleDraw_unk()[1] != 0) {
                 atn::Vector3 base;
-                if (fn_8000DCF4(fn_8000D9E8()) != 0) {
-                    base = *fn_8000DCF4(fn_8000D9E8())->fn_8013C38C();
+                if (((PlayerManager*)fn_8000D9E8())->GetHead_unk() != 0) {
+                    base = *((PlayerManager*)fn_8000D9E8())->GetHead_unk()->fn_8013C38C();
                 }
                 float dist[8];
                 CharaTask* nearChara[8];
+                int slot = 0;
+                float limit = 1e16f;
                 for (int i = 0; i < 8; i++) {
-                    dist[i] = 1e16f;
+                    dist[i] = limit;
                     nearChara[i] = 0;
                 }
-                int slot = 0;
                 for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && !c->GetFlag54C13_unk() &&
                         c->fn_800F530C()->mC0 != 0 && c->GetFlag26_unk() && !c->GetFlag22_unk() &&
@@ -2482,7 +2455,7 @@ void GameUI::fn_803D2A6C() {
                                 show = true;
                             }
                         }
-                        if (show && d < 1e16f) {
+                        if (show && d < limit) {
                             dist[slot] = d;
                             nearChara[slot] = c;
                             slot = 7;
@@ -2509,7 +2482,7 @@ void GameUI::fn_803D2A6C() {
                                 show = true;
                             }
                         }
-                        if (show && d < 1e16f) {
+                        if (show && d < limit) {
                             dist[slot] = d;
                             nearChara[slot] = c;
                             slot = 7;
@@ -2528,8 +2501,7 @@ void GameUI::fn_803D2A6C() {
                         MtxPtr mtx = nearChara[i]->GetModel_unk()->GetNodeMtx_unk("head");
                         head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (nearChara[i]->GetColli_unk())->fn_80315644()->mEnd;
                         head.y += 5.0f;
-                        atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(head);
-                        screen = tmp2;
+                        screen = fn_8008B964()->GetScreenPosition(head);
                         if (0.0f < screen.z && screen.z < 1.0f) {
                             m574[i]->MeltTask();
                             m574[i]->SetValue1_unk("base_point", 0, screen.x);
@@ -2574,8 +2546,7 @@ void GameUI::fn_803D2A6C() {
                     if (!c->GetFlag54C13_unk() && c->fn_80139EFC() && !c->IsFrozen_unk()) {
                         hips = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("hips"))->GetTrans_unk();
                         hips.y += 2.0f;
-                        atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(hips);
-                        screen = tmp2;
+                        screen = fn_8008B964()->GetScreenPosition(hips);
                         if (0.0f < screen.z && screen.z < 1.0f) {
                             m6FC[n]->SetValue1_unk("base_point", 0, screen.x);
                             m6FC[n]->SetValue1_unk("base_point", 1, screen.y);
@@ -2608,8 +2579,7 @@ void GameUI::fn_803D2A6C() {
                             c->fn_80139EFC() && !c->IsFrozen_unk()) {
                             hips = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("hips"))->GetTrans_unk();
                             hips.y += 2.0f;
-                            atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(hips);
-                            screen = tmp2;
+                            screen = fn_8008B964()->GetScreenPosition(hips);
                             if (0.0f < screen.z && screen.z < 1.0f) {
                                 m6FC[n]->SetValue1_unk("base_point", 0, screen.x);
                                 m6FC[n]->SetValue1_unk("base_point", 1, screen.y);
@@ -2677,8 +2647,7 @@ void GameUI::fn_803D2A6C() {
                     pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 5.0f, 0.0f)
                                    : *mD40.m10->fn_8013C38C() + atn::Vector3(0.0f, 15.0f, 0.0f);
                 }
-                atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(pos);
-                mD60 = tmp2;
+                mD60 = fn_8008B964()->GetScreenPosition(pos);
             } else {
                 mD60.x = 0.5f * (float)((atn::GraphicsDevice_unk*)GetGraphics_unk())->GetWidth_unk();
                 mD60.y = 0.5f * (float)((atn::GraphicsDevice_unk*)GetGraphics_unk())->GetHeight_unk();
@@ -2701,7 +2670,7 @@ void GameUI::fn_803D2A6C() {
             // inferred: item notices over the leader
             if (mDB8 != 0 && !mDB8->IsEnd_unk()) {
                 mDB8->MeltTask();
-                CharaTask* p = fn_8000D9E8() != 0 ? fn_8000DCF4(fn_8000D9E8()) : 0;
+                CharaTask* p = fn_8000D9E8() != 0 ? ((PlayerManager*)fn_8000D9E8())->GetHead_unk() : 0;
                 if (p != 0) {
                     atn::Vector3 pos = *p->fn_8013C38C() + atn::Vector3(0.0f, 20.0f, 0.0f);
                     if (p->GetPart648_unk() != 0 && p->fn_801479D8()) {
@@ -2716,10 +2685,10 @@ void GameUI::fn_803D2A6C() {
             }
             if (mDBC != 0 && !mDBC->IsEnd_unk()) {
                 mDBC->MeltTask();
-                CharaTask* p = fn_8000D9E8() != 0 ? fn_8000DCF4(fn_8000D9E8()) : 0;
+                CharaTask* p = fn_8000D9E8() != 0 ? ((PlayerManager*)fn_8000D9E8())->GetHead_unk() : 0;
                 if (p != 0) {
-                    atn::Vector3 pos = *p->fn_8013C38C() + atn::Vector3(0.0f, 20.0f, 0.0f);
-                    atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
+                    atn::Vector3 screen =
+                        fn_8008B964()->GetScreenPosition(*p->fn_8013C38C() + atn::Vector3(0.0f, 20.0f, 0.0f));
                     if (0.0f <= screen.z && screen.z <= 1.0f) {
                         mDBC->SetLayoutValue_unk("pos0001(1)", 0, screen.x);
                         mDBC->SetLayoutValue_unk("pos0001(1)", 1, screen.y);
@@ -2864,10 +2833,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" {
 extern const int lbl_80750658[12] = {0x15C, 0x15D, 0x15E, 0x15F, 0x160, 0x161, 0x162, 0x163, 0x164, 0x165, 0x166, 0};
 }
-// inferred: the field is in an event (names invented)
-inline bool IsEventState_unk(GameTask* field) {
-    return field->m54E4 == 8 && lbl_8087F540 != 0;
-}
 inline bool IsNotEvent_unk() {
     bool r = true;
     if (lbl_8087F540 != 0 && lbl_8087F540->fn_80481654() != 0) {
@@ -2882,28 +2847,95 @@ inline bool IsFieldPlaying_unk() {
     }
     return r;
 }
-// inferred: target of an AI target, null for type 4 (name invented)
-inline SkillEffect* GetAimTarget_unk(AiTarget* t) {
-    SkillEffect* r = 0;
-    if (t->m08 != 4) {
-        r = (SkillEffect*)t->m0C; // inferred: a magic circle (scale m28, radius m5C)
+// inferred: text of a message, checked and then read again (names invented)
+static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
+    return table->mStrings[id].mPtr;
+}
+static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+}
+// inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
+static inline int StateOf_unk(const MP::Manager2* m) {
+    return m->mStateVar.mValue;
+}
+static inline int WaitOf_unk(const MP::Manager2* m) {
+    return m->m50C;
+}
+static inline bool IsResultWaiting_unk(const MP::Manager2* m) {
+    return StateOf_unk(m) == 30 && WaitOf_unk(m) < 5;
+}
+// inferred: the field is in an event, with the two values through accessors (names invented)
+static inline int EventState_unk(const GameTask* field) {
+    return field->m54E4;
+}
+static inline Event::Manager* EventMgr_unk() {
+    return lbl_8087F540;
+}
+static inline bool IsEventState_unk(const GameTask* field) {
+    return EventState_unk(field) == 8 && EventMgr_unk() != 0;
+}
+// inferred: colours of the skill icon (names invented): GameUIColor_unk has the members of atn::Color
+static inline const atn::Color& AsColor_unk(const GameUIColor_unk& c) {
+    return *(const atn::Color*)&c;
+}
+static inline atn::Color MulColor_unk(const atn::Color& c, float k) {
+    return atn::Color(c.r * k, c.g * k, c.b * k, c.a * k);
+}
+// inferred: small accessors and helpers of fn_803D83A8 (names invented)
+static inline atn::D2A_Layout_unk* IconLayout_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
+static inline float FrameStep_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+static inline atn::EffectManager* EffectMgr_unk() {
+    return lbl_8087F3C0;
+}
+static inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return atn::Vector3(a.x - b.x, 0.0f, a.z - b.z);
+}
+static inline Inventory* const& Inventory_unk() {
+    return Inventory::instance_;
+}
+static inline atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>& ExpEntries_unk(Inventory* inv) {
+    return inv->mExpEntries;
+}
+// inferred: begin() of the list of skill icons (name invented)
+static inline GameUIElem0C_unk* IconsBegin_unk(GameUI::W2568_unk& list) {
+    return list.m;
+}
+// inferred: removes a skill icon (atn::FixedArray_unk::erase with the index in an int of its own)
+static inline void EraseIcon_unk(GameUI::W2568_unk& list, GameUIElem0C_unk* it) {
+    int first = it - list.m;
+    for (unsigned int i = first; i < list.m00 - 1; i++) {
+        list.m[i] = list.m[i + 1];
     }
-    return r;
+    list.m00 = list.m00 - 1;
 }
-// inferred: colour parameters of the skill icon (names invented)
-inline void SetIconColor_unk(atn::D2A_Task* task, const char* name, const GameUIColor_unk& c) {
-    task->SetColor255_unk(name, atn::Color(c.r, c.g, c.b, c.a));
+// inferred: adds a skill learnt (push_back of m1130/m1134; name invented)
+static inline void AddSkill_unk(GameUI* ui, SkillGrowth_unk* skill) {
+    new (&ui->m1134[ui->m1130]) SkillGrowth_unk*(skill);
+    ui->m1130++;
 }
-inline void SetIconColorHalf_unk(atn::D2A_Task* task, const char* name, const GameUIColor_unk& c) {
-    task->SetColor255_unk(name, atn::Color(c.r * 0.5f, c.g * 0.5f, c.b * 0.5f, c.a * 0.5f));
-}
-// inferred: text of a message id, checked and then read again (name invented)
-inline const wchar_t* GetMsgEntry_unk(int id) {
-    return lbl_8087F1E4->mStrings[id].mPtr != 0 ? lbl_8087F1E4->mStrings[id].mPtr : lbl_808813D0;
+// inferred: part left of a counter, from 0 to 1 (name invented)
+static inline float CounterRate_unk(const GameUIElem10_unk& e) {
+    float rate = 0.0f;
+    if (e.m08 > 0) {
+        float q = 1.0f < (float)e.m04 / (float)e.m08 ? 1.0f : (float)e.m04 / (float)e.m08;
+        if (0.0f > q) {
+            rate = 0.0f;
+        } else if (1.0f < (float)e.m04 / (float)e.m08) {
+            rate = 1.0f;
+        } else {
+            rate = (float)e.m04 / (float)e.m08;
+        }
+    }
+    return rate;
 }
 // inferred: old and new values of the stats of a character that levelled up (names invented)
+// inferred: the task and the character are read again for every number, so both are received by reference
 // inferred: static (its strings are in the pool of the file, @stringBase0, as in the original)
-static inline void SetLevelUp_unk(atn::D2A_Task* task, CharaTask* c, Inventory::ExpEntry_unk* e) {
+static inline void SetLevelUp_unk(atn::D2A_Task* const& task, CharaTask* const& c, Inventory::ExpEntry_unk* e) {
     task->SetNumber_unk("oldLevel", c->mStatus.mParamB.m78 - (int)e->mResult.m08, 0);
     task->SetNumber_unk("nextLevel", c->mStatus.mParamB.m78, 0);
     task->SetNumber_unk("oldHP", c->mStatus.mParamB.m84 - (int)e->mResult.m0C, 0);
@@ -2927,7 +2959,6 @@ inline const wchar_t* GetSkillName_unk(SkillGrowth_unk* s) {
 // inferred: per-frame update of the HUD (called by game/GameTask): hides every part, then the icons over the
 // nearest enemies, the magic point gauges, the hate lines of the tactical view, the aim lines, the skill icons,
 // the notices, the counters, the target marker and the level-up marker
-// NONMATCHING: 89.27% (logica revisada 2026-12-23) - written from the asm
 void GameUI::fn_803D83A8() {
     if (mDC8 != 0) {
         if (lbl_8087F430->fn_80370174(0x6A) == 1) {
@@ -2986,11 +3017,9 @@ void GameUI::fn_803D83A8() {
                         atn::Vector3 offset(0.0f, 1.5f, 0.0f);
                         int n = 0;
                         if (c->mStatus.m430 > 0 && (c->mStatus.m18 & 8) != 8) {
-                            n = 1;
-                            fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][0], c, &offset, 0);
+                            fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], c, &offset, 0);
                             if (c->mStatus.m434 < 180.0f) {
-                                n = 2;
-                                fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][1], m2788.mData[i].mChara, &offset, 0);
+                                fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], m2788.mData[i].mChara, &offset, 0);
                             }
                             if (c->mStatus.m434 < 90.0f) {
                                 fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], m2788.mData[i].mChara, &offset, 0);
@@ -3018,28 +3047,29 @@ void GameUI::fn_803D83A8() {
         if (lbl_8087EE68 != 0) {
             // inferred: hate lines of the tactical view (towards the character under the cursor)
             CharaTask* cursor = 0;
-            for (AiTarget* it = lbl_8087EE68->mE0.begin(); it != lbl_8087EE68->mE0.end(); it++) {
+            AiTargetList_unk& targets = lbl_8087EE68->mE0;
+            for (AiTarget* it = targets.begin(); it != targets.end(); it++) {
                 if (it->m08 == 0) {
-                    CharaTask* c = it->m0C;
-                    if (c != 0 && CanActB_unk(c) && lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 != 0) {
-                        cursor = c;
+                    if (it->m0C != 0 && it->m0C->CanAct_unk() && lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 != 0) {
+                        cursor = it->m0C;
                     }
                 }
             }
-            if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 != 0) {
+            TacView* tac = lbl_8087F9F8;
+            if (tac != 0 && tac->mA70 != 0) {
                 lbl_8087F3C0->mSystem.mLayer = 5;
                 fn_80232B7C(m1554, 0);
                 int index = 0;
                 if (lbl_8087F9F8->m1590 == 1) {
                     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
-                        if (CanActB_unk(c)) {
+                        if (c->CanAct_unk()) {
                             CharaTask* t = c->mC58.mC4;
                             if (t != 0 && c->mC58.m114 != 4) {
                                 if (cursor != 0) {
                                     t = cursor;
                                 }
                                 if (t != 0 && t->IsPartyMember_unk()) {
-                                    fn_803D7850(c, t, index, m15B4 != cursor);
+                                    fn_803D7850(c, t, index, cursor != m15B4);
                                     index++;
                                 }
                             }
@@ -3047,7 +3077,7 @@ void GameUI::fn_803D83A8() {
                     }
                 } else if (lbl_8087F9F8->m1590 == 0) {
                     for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
-                        if (CanActB_unk(c)) {
+                        if (c->CanAct_unk()) {
                             CharaTask* t = c->mC58.mC4;
                             if (t != 0 && c->mC58.m114 != 4) {
                                 if (t != 0 && t->IsPartyMember_unk()) {
@@ -3058,7 +3088,7 @@ void GameUI::fn_803D83A8() {
                         }
                     }
                 }
-                lbl_8087F3C0->mSystem.mLayer = 0;
+                EffectMgr_unk()->mSystem.mLayer = 0;
                 m15B4 = cursor;
                 m15B8 = 1;
             } else {
@@ -3067,17 +3097,19 @@ void GameUI::fn_803D83A8() {
 
             // inferred: aim lines from the head of every player to the target of the AI
             AiTarget* aim = &lbl_8087EE68->m458;
-            SkillEffect* target = GetAimTarget_unk(aim);
+            SkillEffect* target = 0;
+            if (aim->m08 != 4) {
+                target = (SkillEffect*)aim->m0C; // inferred: a magic circle (scale m28, radius m5C)
+            }
             if (target != 0) {
                 if (m1170 != target) {
                     lbl_8087F3C0->mSystem.mLayer = 5;
                     fn_80232B7C(&m1158, 0);
                     int k = 0;
                     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
-                        if (CanActB_unk(c)) {
-                            atn::Vector3 head = GetNodePos_unk(c->mMotion.GetNodeMtx_unk("head"));
-                            atn::Vector3 pos = aim->fn_8003E950();
-                            atn::Vector3 dir(pos.x - head.x, 0.0f, pos.z - head.z);
+                        if (c->CanAct_unk()) {
+                            atn::Vector3 head = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("head"));
+                            atn::Vector3 dir = FlatDiff_unk(aim->fn_8003E950(), head);
                             if (dir.Length_unk() - 0.8f * (target->m5C * target->m28) > 10.0f) {
                                 dir.Normalize_unk();
                                 atn::Vector3 end = aim->fn_8003E950() - dir * (0.7f * (target->m5C * target->m28));
@@ -3088,18 +3120,12 @@ void GameUI::fn_803D83A8() {
                                 atn::Matrix3x4 trans;
                                 PSMTXTrans(trans.m, head.x, head.y, head.z);
                                 m1174[k].m00 = trans;
-                                m1174[k].m00.RotateZYX_unk(rot);
-                                atn::Matrix3x4 scale;
-                                atn::Vector3 size(1.0f, 1.0f, len);
-                                PSMTXScale(scale.m, size.x, size.y, size.z);
-                                atn::Matrix3x4 t;
-                                PSMTXConcat(m1174[k].m00.m, scale.m, t.m);
-                                m1174[k].m00 = t;
-                                atn::Vector3 to = head + dir;
+                                LineRotate_unk(m1174[k].m00, rot);
+                                LineScale_unk(m1174[k].m00, 1.0f, len);
                                 atn::Matrix3x4 trans2;
-                                PSMTXTrans(trans2.m, to.x, to.y, to.z);
+                                LineSetTrans_unk(trans2, head + dir);
                                 m1174[k].m30 = trans2;
-                                m1174[k].m30.RotateZYX_unk(rot);
+                                LineRotate_unk(m1174[k].m30, rot);
                                 if (m1170 == 0) {
                                     lbl_8087F3C0->fn_8023A680(&m1158, -1, 5, (atn::Model*)&m1174[k].m00, 0, 0, 0, 0, -1, 1, 1.0f);
                                     lbl_8087F3C0->fn_8023A680(&m1164, -1, 5, (atn::Model*)&m1174[k].m30, 0, 0, 0, 0, -1, 1, 1.0f);
@@ -3136,43 +3162,40 @@ void GameUI::fn_803D83A8() {
             } else {
                 m2564->mSpeed = 1.0f;
             }
-            SetLayoutText_unk(&m2564->mData.m10, "diffuseType", GetMsgEntry_unk(lbl_80750658[m2568.m[0].m00]));
+            SetLayoutText_unk(IconLayout_unk(m2564), "diffuseType", GetText_unk(lbl_8087F1E4, lbl_80750658[m2568.m[0].m00]));
             switch (m2568.m[0].m00) {
             case 0:
             case 1:
-                SetIconColorHalf_unk(m2564, "diffuseColor", m26E8);
-                SetIconColor_unk(m2564, "diffuseColorSub", m26E8);
+                m2564->SetColor255_unk("diffuseColor", MulColor_unk(AsColor_unk(m26E8), 0.5f));
+                m2564->SetColor255_unk("diffuseColorSub", AsColor_unk(m26E8));
                 break;
             case 2:
             case 3:
-                SetIconColorHalf_unk(m2564, "diffuseColor", m26F8);
-                SetIconColor_unk(m2564, "diffuseColorSub", m26F8);
+                m2564->SetColor255_unk("diffuseColor", MulColor_unk(AsColor_unk(m26F8), 0.5f));
+                m2564->SetColor255_unk("diffuseColorSub", AsColor_unk(m26F8));
                 break;
             case 4:
             case 5:
-                SetIconColorHalf_unk(m2564, "diffuseColor", m2708);
-                SetIconColor_unk(m2564, "diffuseColorSub", m2708);
+                m2564->SetColor255_unk("diffuseColor", MulColor_unk(AsColor_unk(m2708), 0.5f));
+                m2564->SetColor255_unk("diffuseColorSub", AsColor_unk(m2708));
                 break;
             case 6:
             case 7:
-                SetIconColorHalf_unk(m2564, "diffuseColor", m2718);
-                SetIconColor_unk(m2564, "diffuseColorSub", m2718);
+                m2564->SetColor255_unk("diffuseColor", MulColor_unk(AsColor_unk(m2718), 0.5f));
+                m2564->SetColor255_unk("diffuseColorSub", AsColor_unk(m2718));
                 break;
             case 8:
             case 9:
-                SetIconColorHalf_unk(m2564, "diffuseColor", m26D8);
-                SetIconColor_unk(m2564, "diffuseColorSub", m26D8);
+                m2564->SetColor255_unk("diffuseColor", MulColor_unk(AsColor_unk(m26D8), 0.5f));
+                m2564->SetColor255_unk("diffuseColorSub", AsColor_unk(m26D8));
                 break;
             case 10:
-                SetIconColorHalf_unk(m2564, "diffuseColor", m26C8);
-                SetIconColor_unk(m2564, "diffuseColorSub", m26C8);
+                m2564->SetColor255_unk("diffuseColor", MulColor_unk(AsColor_unk(m26C8), 0.5f));
+                m2564->SetColor255_unk("diffuseColorSub", AsColor_unk(m26C8));
                 break;
             }
             if (m2564->IsEnd_unk()) {
-                for (unsigned int i = &m2568.m[0] - m2568.m; i < m2568.m00 - 1; i++) {
-                    m2568.m[i] = m2568.m[i + 1];
-                }
-                m2568.m00 = m2568.m00 - 1;
+                EraseIcon_unk(m2568, IconsBegin_unk(m2568));
                 if (m2568.m00 != 0) {
                     m2564->Rewind_unk();
                     mSeMask |= 0x400;
@@ -3184,7 +3207,7 @@ void GameUI::fn_803D83A8() {
         int notice = m255C;
         if (notice >= 0 && m2568.m00 == 0) {
             if (m2560 >= 0.0f) {
-                m2560 -= lbl_8087EFA8->m3A4;
+                m2560 -= FrameStep_unk();
                 if (m2560 <= 0.0f) {
                     switch (notice) {
                     case 0:
@@ -3210,10 +3233,11 @@ void GameUI::fn_803D83A8() {
         if (m25CC.m00 != 0) {
             for (unsigned int i = 0; i < m25CC.m00; i++) {
                 if (m2610[i] != 0) {
-                    CharaTask* c = m25CC.m[i].m00;
+                    GameUIElem10_unk& e = m25CC.m[i];
+                    CharaTask* c = e.m00;
                     if (c != 0) {
-                        MtxPtr mtx = c->mMotion.GetNodeMtx_unk("head");
-                        atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : c->mColli.m48;
+                        MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
+                        atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : e.m00->mColli.m48;
                         pos.y += 5.0f;
                         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                         if (0.0f < screen.z && screen.z < 1.0f) {
@@ -3222,19 +3246,7 @@ void GameUI::fn_803D83A8() {
                             AsSmallInst_unk(m2610[i])->SetValue1_unk("base_point", 1, screen.y);
                         }
                     }
-                    float rate = 0.0f;
-                    if (m25CC.m[i].m08 > 0) {
-                        float q = (1.0f < (float)m25CC.m[i].m04 / (float)m25CC.m[i].m08)
-                                      ? 1.0f
-                                      : (float)m25CC.m[i].m04 / (float)m25CC.m[i].m08;
-                        if (0.0f > q) {
-                            rate = 0.0f;
-                        } else if (1.0f < (float)m25CC.m[i].m04 / (float)m25CC.m[i].m08) {
-                            rate = 1.0f;
-                        } else {
-                            rate = (float)m25CC.m[i].m04 / (float)m25CC.m[i].m08;
-                        }
-                    }
+                    float rate = CounterRate_unk(e);
                     AsSmallInst_unk(m2610[i])->SetValue0_unk("hpRate", rate);
                 }
             }
@@ -3243,7 +3255,7 @@ void GameUI::fn_803D83A8() {
 
         // inferred: marker over the current target
         bool show = !event;
-        if (lbl_8087F610 != 0 && !lbl_8087F610->IsWaiting_unk()) {
+        if (lbl_8087F610 != 0 && !IsResultWaiting_unk(lbl_8087F610)) {
             show = false;
         }
         if (!show) {
@@ -3254,7 +3266,7 @@ void GameUI::fn_803D83A8() {
         } else {
             CharaTask* t = m2620 != 0 ? m2620 : m2624;
             if (t != 0) {
-                MtxPtr mtx = t->mMotion.GetNodeMtx_unk("spine");
+                MtxPtr mtx = t->GetModel_unk()->GetNodeMtx_unk("spine");
                 atn::Vector3 pos = mtx != 0 ? GetNodePos_unk(mtx) : t->mColli.m48;
                 if (t->m50 == 700104 || t->m50 == 302301 || t->m50 == 304201) {
                     pos = t->mColli.m48;
@@ -3278,14 +3290,16 @@ void GameUI::fn_803D83A8() {
         if (m110C != 0) {
             m1104->MeltTask();
             Inventory* inv = Inventory::instance_;
+            atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>& list = ExpEntries_unk(inv);
             Inventory::ExpEntry_unk* e = 0;
-            for (unsigned int i = 0; i < inv->mExpEntries.size(); i++) {
-                if (inv->mExpEntries[i].mChara == m110C) {
-                    e = &inv->mExpEntries[i];
+            for (unsigned int i = 0; i < list.size(); i++) {
+                if (list.mData[i].mChara == m110C) {
+                    e = &list[i];
                     break;
                 }
             }
-            if (Inventory::instance_->mDF30.mChara != 0) {
+            Inventory* now;
+            if ((now = Inventory_unk())->mDF30.mChara != 0) {
                 // inferred: the finishing skill keeps the stats in the same layout
                 e = (Inventory::ExpEntry_unk*)&inv->mDF30;
             }
@@ -3294,14 +3308,14 @@ void GameUI::fn_803D83A8() {
                 SetLevelUp_unk(m1114, m110C, e);
                 if (m1120 == 0) {
                     if (m110C->fn_8016E484() != 0) {
+                        int member = fn_80219558(m110C->m50);
                         PlayerParam_unk* table =
-                            fn_80219160(fn_80219558(m110C->m50), m110C->mStatus.mParamA.m78 - e->mLevelUp);
+                            fn_80219160(member, m110C->mStatus.mParamA.m78 - e->mLevelUp);
                         if (table != 0 && lbl_8087F0A8->m194 == 0) {
                             int n = 0;
                             for (int i = 0; i < 128; i++) {
                                 if (table->mSkills[i] == 0 && m110C->mStatus.fn_801346C8(i, 0)) {
-                                    new (&m1134[m1130]) SkillGrowth_unk*(fn_8021AF50(i));
-                                    m1130++;
+                                    AddSkill_unk(this, fn_8021AF50(i));
                                     if (++n >= 2) {
                                         break;
                                     }
@@ -3312,8 +3326,7 @@ void GameUI::fn_803D83A8() {
                     if (Inventory::instance_->mDF30.m90 > 0) {
                         SkillGrowth_unk* s = fn_8021AF50(Inventory::instance_->mDF30.m90);
                         if (s != 0) {
-                            new (&m1134[m1130]) SkillGrowth_unk*(s);
-                            m1130++;
+                            AddSkill_unk(this, s);
                             m1104->SetEnd_unk();
                         }
                     }
@@ -3333,7 +3346,7 @@ void GameUI::fn_803D83A8() {
                         if (desc != 0) {
                             mD90.m00 = 1;
                             mD90.m04 = 0;
-                            mD90.m08 = desc;
+                            mD90.m08.assign(desc);
                             mDB0 = 2;
                         }
                         if (m1108->IsEnd_unk() && m1124 + 1 < m1130) {
@@ -3638,16 +3651,6 @@ static inline CursorTarget_unk GetCursorTarget_unk() {
 // inferred: layout of a task (name invented)
 static inline atn::D2A_Layout_unk* LineLayout_unk(atn::D2A_Task* task) {
     return &task->mData.m10;
-}
-// inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
-static inline int StateOf_unk(const MP::Manager2* m) {
-    return m->mStateVar.mValue;
-}
-static inline int WaitOf_unk(const MP::Manager2* m) {
-    return m->m50C;
-}
-static inline bool IsResultWaiting_unk(const MP::Manager2* m) {
-    return StateOf_unk(m) == 30 && WaitOf_unk(m) < 5;
 }
 
 // inferred: windows of the overlook view: the rings under the enemies (fn_803DCA84), the windows of the
@@ -5405,12 +5408,6 @@ static inline void SetPromptText_unk(atn::D2A_Layout_unk* layout, const char* na
 static inline atn::D2A_Layout_unk* PromptLayout_unk(atn::D2A_Task* t) {
     return &t->mData.m10;
 }
-static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
-    return table->mStrings[id].mPtr;
-}
-static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
-    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
-}
 static inline int PromptIcon_unk(GameUIElem1C_unk* button, int kind, int sub) {
     if (button->m00 == 6) {
         return sButtonHelp2_unk[sub].mIcon;
@@ -5910,7 +5907,7 @@ float GameUI::fn_803E4A48() {
 }
 
 // inferred: enemies around the leader that pass `filter`, sorted by distance (farthest first)
-// inferred: the state check is CharaTask::CanAct_unk (the result flags of CanActB_unk come out in other registers)
+// inferred: the state check is CharaTask::CanAct_unk
 void GameUI::fn_803E4A5C(GameUIDistList_unk* list, bool (*filter)(CharaTask*)) {
     atn::Vector3 pos;
     PlayerTask* player = lbl_8087F8A0->mHead;
