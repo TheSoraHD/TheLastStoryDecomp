@@ -1103,8 +1103,21 @@ void Em206CocoonMp::fn_802BEAEC() {
     }
 }
 
-// NONMATCHING: 97.34% - the original keeps the speed test `1.0f > 1.0f` (not folded here) and builds
-// 0x80000000 in a saved register before fn_80179D44; stack slots of the temporaries
+// inferred: helpers of the roll (names invented)
+static inline float Sin_unk(float a) {
+    return sin(a);
+}
+static inline float Cos_unk(float a) {
+    return cos(a);
+}
+static inline atn::Vector3 FrontOf_unk(const atn::Vector3& rot) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    atn::Matrix3x4 m;
+    m.SetRotationY_unk(rot.y);
+    PSMTXMultVec(m.m, &v, &v);
+    return v;
+}
+
 // inferred: state 13 (rolls straight ahead): speeds up the roll (m570), falls with gravity, sweeps the
 // collision and hits in front; after 60 frames goes to state 14 when the target is no longer ahead (or
 // after 180 frames)
@@ -1112,33 +1125,36 @@ void Em206CocoonMp::fn_802BEE44() {
     atn::Vector3 dir = m14F8.ToRotation_unk();
     atn::Vector3 pos = mPos;
     atn::Vector3 rot = mRot;
-    float t = lbl_8087EFA8->m3A4 * mMotion.m350;
-    float t2 = 2.0f * t;
+    float dt = lbl_8087EFA8->m3A4;
+    float rate = mMotion.m350;
+    float t = dt * rate;
+    float speed = 1.0f;
+    float t2 = 2.0f;
+    t2 *= t;
     m570 *= 0.85f;
     if (m570 < 0.001f) {
         m570 = 0.0f;
     }
-    float speed = 1.0f;
     if (speed > 1.0f) {
         speed = 1.0f;
     }
-    float accel;
     if (speed > 0.4f) {
-        accel = (speed - 0.4f) / 0.6f * t2;
-        if (accel < 0.0f) {
-            accel = 0.0f;
+        speed = (speed - 0.4f) / 0.6f;
+        speed *= t2;
+        if (speed < 0.0f) {
+            speed = 0.0f;
         }
     } else {
-        accel = 0.0f;
+        speed = 0.0f;
     }
-    m570 += 0.26f * accel - 0.125f * m570;
+    m570 += 0.26f * speed - 0.125f * m570;
     m574.LengthSq_unk();
     m574.x -= m574.x * MIN(1.0f, 0.7f * t);
     m574.z -= m574.z * MIN(1.0f, 0.7f * t);
     atn::Vector3 vel;
-    vel.x = m570 * (float)sin(rot.y);
+    vel.x = m570 * Sin_unk(rot.y);
     vel.y = 0.0f;
-    vel.z = m570 * (float)cos(rot.y);
+    vel.z = m570 * Cos_unk(rot.y);
     vel.x *= MIN(1.0f, t);
     vel.y *= MIN(1.0f, t);
     vel.z *= MIN(1.0f, t);
@@ -1153,8 +1169,11 @@ void Em206CocoonMp::fn_802BEE44() {
     }
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(pos);
-    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
-    pos = result.m10;
+    unsigned int mask = 0x80000000;
+    mask |= fn_80179D44();
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
+    const atn::Vector3& at = result.m10;
+    pos = at;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
     m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
@@ -1162,11 +1181,7 @@ void Em206CocoonMp::fn_802BEE44() {
     mRot = rot;
     m574 = vel;
     atn::Vector3 saved = mPos;
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(mRot.y);
-    PSMTXMultVec(m.m, &front, &front);
-    mPos -= front * 5.0f;
+    mPos -= FrontOf_unk(mRot) * 5.0f;
     int id = m590;
     lbl_8087F048->fn_800F8C6C(0, 0, this, fn_80219E6C(0x5C0), id, 0.0f, 60, -1);
     mPos = saved;
@@ -1180,11 +1195,7 @@ void Em206CocoonMp::fn_802BEE44() {
         } else {
             to.Normalize_unk();
         }
-        atn::Vector3 ahead(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 r;
-        r.SetRotationY_unk(mRot.y);
-        PSMTXMultVec(r.m, &ahead, &ahead);
-        if (PSVECDotProduct(&to, &ahead) < 0.70710677f || m1504 > 180) {
+        if (PSVECDotProduct(&to, &FrontOf_unk(mRot)) < 0.70710677f || m1504 > 180) {
             SetState_unk(14);
             m1504 = 0;
             mMotion.m34C = 1;
