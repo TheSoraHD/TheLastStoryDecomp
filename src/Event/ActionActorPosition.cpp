@@ -912,6 +912,8 @@ struct FrameCount_unk {
 };
 // inferred: the eyes of an actor follow a target or wander; the else branch has its own return (two returns in the
 // original)
+// NONMATCHING: 99.9% - only the stack slots 8/16 of the int -> float conversions; 100% with one more conversion that
+// nobody reads: docs/causas6-20261224-parches/Event_ActionActorPosition-Eyes_vf08.patch
 int ActionActorEyes::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
     float frames = arg->GetParam_unk(12)->m04.f;
@@ -924,9 +926,6 @@ int ActionActorEyes::vf08(Action* arg) {
     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
     FrameCount_unk length;
     length.n = arg->m14 - start;
-    // inferred: nobody reads it; the original keeps the stack slot of its conversion (every fctiwz/lfd pair after it
-    // uses the slots 8/16 swapped)
-    float from = (float)start;
     int fadeOut = arg->m1C;
     if (fadeOut > 0 && (float)arg->m14 - TimeOf_unk(manager) < (float)fadeOut) {
         return 0;

@@ -1,0 +1,14 @@
+diff --git b/src/Event/ActionActorPosition.cpp a/src/Event/ActionActorPosition.cpp
+index 55082dc..f9837dc 100644
+--- b/src/Event/ActionActorPosition.cpp
++++ a/src/Event/ActionActorPosition.cpp
+@@ -924,6 +924,9 @@ int ActionActorEyes::vf08(Action* arg) {
+     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
+     FrameCount_unk length;
+     length.n = arg->m14 - start;
++    // inferred: nobody reads it; the original keeps the stack slot of its conversion (every fctiwz/lfd pair after it
++    // uses the slots 8/16 swapped)
++    float from = (float)start;
+     int fadeOut = arg->m1C;
+     if (fadeOut > 0 && (float)arg->m14 - TimeOf_unk(manager) < (float)fadeOut) {
+         return 0;
