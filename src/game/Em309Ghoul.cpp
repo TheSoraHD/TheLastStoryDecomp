@@ -1415,8 +1415,39 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
     shake->m978 = b;
 }
 
-// NONMATCHING: 97.0% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of the temporaries and matrices, FPR/GPR numbering, the dead read of m15C8 at
-// the start and the scheduling of the wall ray test; ~6 variants
+// inferred: small helpers of fn_80302F94 (names invented)
+static inline void RotAxis2_unk(atn::Matrix3x4& m, char axis, const float& angle) {
+    if (0.0f != angle) {
+        Mtx r;
+        Mtx t;
+        PSMTXRotRad(r, axis, angle);
+        PSMTXConcat(m.m, r, t);
+        __MtxCopy(m.m, t);
+    }
+}
+static inline void SetRotZYX2_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    RotAxis2_unk(m, 'z', rot.z);
+    RotAxis2_unk(m, 'y', rot.y);
+    RotAxis2_unk(m, 'x', rot.x);
+}
+static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+static inline void CopyTo_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+static inline const atn::Vector3& Goal_unk(const Em309Ghoul* self) {
+    return self->m1608;
+}
+static inline float Mod2Pi_unk(float angle) {
+    float a = fmod(angle, 6.2831854820251465);
+    return a;
+}
+
 // inferred: update of state 10: rolls (m15D8, "DamageRollingSpeed"/"DamageRollingRot") and bounces on the walls
 // (from the fifth bounce the direction turns towards m1608); after five bounces near m1608 it jumps back into
 // place m1600 (m14F0 1, then fn_803010BC); bullets 0x64D from the hips after "NoHitFrame"
@@ -1425,44 +1456,22 @@ void Em309Ghoul::fn_80302F94() {
     atn::Matrix3x4 m2;
     atn::Matrix3x4 m3;
     Mtx axisRot;
-    Mtx rx1;
-    Mtx tx1;
-    Mtx ry1;
-    Mtx ty1;
-    Mtx rz1;
-    Mtx tz1;
-    Mtx rx2;
-    Mtx tx2;
-    Mtx ry2;
-    Mtx ty2;
-    Mtx rz2;
-    Mtx tz2;
+    float scale;
+    float rotSpeed;
+    float h = 0.0f;
     int roll = 1;
     lbl_8087F430->mCamera.m834 = this;
-    float rotSpeed = m16C0;
-    float h = 0.0f;
+    rotSpeed = m16C0;
+    // inferred: the same value on both sides: the original keeps the test of m15C8 without a branch (0x80303014)
+    if (m15C8 != 0) {
+        rotSpeed = m16C0;
+    }
     if (m14F0 == 0) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             mRot = m15CC;
             m15D8.Set_unk(0.0f, 0.0f, h);
-            atn::Matrix3x4* p1 = &m1;
-            p1->SetIdentity();
-            if (0.0f != mRot.z) {
-                PSMTXRotRad(rz1, 'z', mRot.z);
-                PSMTXConcat(p1->m, rz1, tz1);
-                __MtxCopy(p1->m, tz1);
-            }
-            if (0.0f != mRot.y) {
-                PSMTXRotRad(ry1, 'y', mRot.y);
-                PSMTXConcat(p1->m, ry1, ty1);
-                __MtxCopy(p1->m, ty1);
-            }
-            if (0.0f != mRot.x) {
-                PSMTXRotRad(rx1, 'x', mRot.x);
-                PSMTXConcat(p1->m, rx1, tx1);
-                __MtxCopy(p1->m, tx1);
-            }
+            SetRotZYX2_unk(m1, mRot);
             PSMTXMultVec(m1.m, &m15D8, &m15D8);
             m14F0 = 0;
             mMotion.m34C = 1;
@@ -1471,7 +1480,7 @@ void Em309Ghoul::fn_80302F94() {
             mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
             m14F4 = 0;
         }
-        float scale = 1.0f;
+        scale = 1.0f;
         if (mMotion.mTracks[0].m00 == 0x14A) {
             float a = fmod(m15CC.y - mRot.y, 6.2831854820251465);
             if (a > 3.1415927f) {
@@ -1504,23 +1513,7 @@ void Em309Ghoul::fn_80302F94() {
         }
         m15D8.Set_unk(0.0f, 0.0f, h);
         atn::Vector3 yaw(0.0f, mRot.y, 0.0f);
-        atn::Matrix3x4* p2 = &m2;
-        p2->SetIdentity();
-        if (0.0f != yaw.z) {
-            PSMTXRotRad(rz2, 'z', yaw.z);
-            PSMTXConcat(p2->m, rz2, tz2);
-            __MtxCopy(p2->m, tz2);
-        }
-        if (0.0f != yaw.y) {
-            PSMTXRotRad(ry2, 'y', yaw.y);
-            PSMTXConcat(p2->m, ry2, ty2);
-            __MtxCopy(p2->m, ty2);
-        }
-        if (0.0f != yaw.x) {
-            PSMTXRotRad(rx2, 'x', yaw.x);
-            PSMTXConcat(p2->m, rx2, tx2);
-            __MtxCopy(p2->m, tx2);
-        }
+        SetRotZYX2_unk(m2, yaw);
         PSMTXMultVec(m2.m, &m15D8, &m15D8);
         int hit = 0;
         atn::ColliResult_unk res;
@@ -1528,12 +1521,11 @@ void Em309Ghoul::fn_80302F94() {
         sphere.mCenter = mPos;
         sphere.mCenter.y += 16.0f * (1.0f - scale);
         sphere.mRadius = m16E0;
-        if (lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &m15D8, 0x80000000, &mColli, 0, sphere.mRadius) != 0 && (res.m3C & 0x20) == 0x20) {
+        if (lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &m15D8, 0x80000000, &mColli, 0, sphere.mRadius) != 0 &&
+            (res.m3C & 0x20) == 0x20) {
             fn_800C344C("SE_EM309_016", &res.m10, 0, -1, 1.0f);
             atn::Vector3 dir;
-            atn::Vector3 n = m15D8;
-            n.Normalize_unk();
-            atn::Vector3 to = sphere.mCenter + n * 50.0f;
+            atn::Vector3 to = sphere.mCenter + m15D8.GetNormalize() * 50.0f;
             atn::ColliResult_unk wall;
             if (lbl_8087EE98->fn_8004ED34(&wall, &sphere.mCenter, &to, 0x80000000, 0, 0) != 0) {
                 dir = m15D8;
@@ -1543,53 +1535,32 @@ void Em309Ghoul::fn_80302F94() {
                 dir = atn::Vector3(-dir.x, -dir.y, -dir.z);
                 dir.Normalize_unk();
             } else {
-                dir = res.m10 - (sphere.mCenter + m15D8);
+                atn::Vector3 next = sphere.mCenter + m15D8;
+                dir = res.m10 - next;
                 dir.y = 0.0f;
                 dir.Normalize_unk();
             }
             mPos = res.m10;
             hit = 1;
             mPos.y -= 16.0f * (1.0f - scale);
-            atn::Vector3 home(m1608.x - mPos.x, 0.0f, m1608.z - mPos.z);
+            atn::Vector3 home = m1608 - mPos;
+            home.y = 0.0f;
             home.Normalize_unk();
             if (m15E4 >= 5) {
                 float dot = PSVECDotProduct(&home, &dir);
                 if (dot > 0.9659258f) {
-                    dir = home;
+                    CopyTo_unk(dir, home);
                 } else if (dot < 0.0f) {
-                    dir = atn::Lerp_unk(dir, atn::Vector3(-home.x, -home.y, -home.z), (float)(m15E4 - 5) / 5.0f);
+                    CopyTo_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
                 } else {
-                    dir = atn::Lerp_unk(dir, home, (float)(m15E4 - 5) / 5.0f);
+                    CopyTo_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
                 }
             }
-            atn::Vector3 r = dir.ToRotation_unk();
-            m15CC.y = r.y;
+            m15CC.y = dir.ToRotation_unk().y;
             mRot = m15CC;
             m15CC.y = mRot.y;
             atn::Vector3 yaw3(0.0f, mRot.y, 0.0f);
-            Mtx rx3;
-            Mtx tx3;
-            Mtx ry3;
-            Mtx ty3;
-            Mtx rz3;
-            Mtx tz3;
-            atn::Matrix3x4* p3 = &m3;
-            p3->SetIdentity();
-            if (0.0f != yaw3.z) {
-                PSMTXRotRad(rz3, 'z', yaw3.z);
-                PSMTXConcat(p3->m, rz3, tz3);
-                __MtxCopy(p3->m, tz3);
-            }
-            if (0.0f != yaw3.y) {
-                PSMTXRotRad(ry3, 'y', yaw3.y);
-                PSMTXConcat(p3->m, ry3, ty3);
-                __MtxCopy(p3->m, ty3);
-            }
-            if (0.0f != yaw3.x) {
-                PSMTXRotRad(rx3, 'x', yaw3.x);
-                PSMTXConcat(p3->m, rx3, tx3);
-                __MtxCopy(p3->m, tx3);
-            }
+            SetRotZYX2_unk(m3, yaw3);
             m15D8.Set_unk(0.0f, 0.0f, 25.0f + h);
             PSMTXMultVec(m3.m, &m15D8, &m15D8);
             m1618 = res.m10;
@@ -1601,20 +1572,22 @@ void Em309Ghoul::fn_80302F94() {
             atn::Vector3 d = m1608 - mPos;
             if (fn_801C3910(d) < 30.0f) {
                 m14F4 = 0;
-                atn::Vector3 c = m1608;
+                atn::Vector3 c = Goal_unk(this);
                 atn::Vector3 rr(0.0f, 0.0f, 0.0f);
                 if (m1600 != 0) {
                     rr.Set_unk(rr.x, 3.1415927f + rr.y, rr.z);
                 }
                 m15CC = rr - mRot;
-                float a = fmod(m15CC.y, 6.2831854820251465);
+                float k;
+                float a = Mod2Pi_unk(m15CC.y);
                 if (a > 3.1415927f) {
                     a -= 6.2831855f;
                 }
                 if (a < -3.1415927f) {
                     a += 6.2831855f;
                 }
-                m15D8 = (c - mPos) * 0.04761905f;
+                k = 0.04761905f;
+                CopyTo_unk(m15D8, (c - mPos) * k);
                 m15CC.y = a;
                 m15D8.y = 0.0f;
                 m14F0 = 1;
@@ -1643,10 +1616,11 @@ void Em309Ghoul::fn_80302F94() {
             mgr->fn_800FAB80(this, fn_80219E6C(0x64D), 1000, &pos, &mRot, 0, m16E8, -1, -1, 0.0f, 1.0f);
         }
     } else if (m14F0 == 1) {
+        atn::Vector3& rot = mRot;
+        rot.y = 3.1415927f + m1600->m14;
+        rot.x = 0.0f;
+        rot.z = 0.0f;
         mPos = m1608;
-        mRot.y = 3.1415927f + m1600->m14;
-        mRot.x = 0.0f;
-        mRot.z = 0.0f;
         mPos.y += 16.0f;
         fn_803010BC();
         lbl_8087F3C0->fn_80239DAC(this, 400, 1);

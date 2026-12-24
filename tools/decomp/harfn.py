@@ -35,6 +35,8 @@ class X:
         return R
     def top(s,R,n=12,show=0):
         R=sorted(R,key=lambda r:r[:2])
+        e=[r for r in R if r[0]==9999]; R=[r for r in R if r[0]<9999]+e[:2]
+        if e: print('con error: %d'%len(e))
         for r in R[:n]: print(r[0],r[1],r[2],r[3] if r[0]==9999 else len(r[3]))
         if show and R[0][0]<9999:
             y=R[0][3]; b='\n'
