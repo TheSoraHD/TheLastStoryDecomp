@@ -330,65 +330,73 @@ void Bat::fn_80404064(int i) {
 
 // inferred: random turn and height of the flight (name invented)
 inline void Bat::InitFly_unk(int i) {
-    mBats.mData[i].mAngle = atn::DegToRad_unk(20.0f * Rand_unk() - 10.0f);
-    SetRand_unk(mBats.mData[i].mHeight, 10.0f);
+    mBats[i].mAngle = atn::DegToRad_unk(20.0f * Rand_unk() - 10.0f);
+    SetRand_unk(mBats[i].mHeight, 10.0f);
 }
 
+// inferred: sine and cosine through a float parameter (names invented)
+static inline float SinF_unk(float a) {
+    return sin(a);
+}
+static inline float CosF_unk(float a) {
+    return cos(a);
+}
+// inferred: from the point `p` of the gimmick to `to` (name invented)
+static inline atn::Vector3 ToPoint_unk(const atn::Vector3& to, const atn::Vector3& base, const atn::Vector3& p) {
+    return to - (base + p);
+}
 // inferred: direction of the gimmick on the ground (x = sin, y = cos of the yaw; name invented)
 inline atn::Vector2_unk Bat::Dir_unk() {
-    return atn::Vector2_unk(sin(m78.y), cos(m78.y));
+    return atn::Vector2_unk(SinF_unk(m78.y), CosF_unk(m78.y));
 }
 
 // inferred: control point of the first curve, between the bat and the player (name invented)
 inline void Bat::SetCtrl_unk(int i, const atn::Vector3& cam, float h, atn::Vector2_unk& dir) {
-    atn::Vector3 pos = m6C + mBats.mData[i].mPos;
-    mBats.mData[i].mCtrl = cam - pos;
-    mBats.mData[i].mCtrl *= 0.4f;
-    mBats.mData[i].mCtrl.y = cam.y - m6C.y;
-    mBats.mData[i].mCtrl.x += 3.0f * mBats.mData[i].mAngle;
-    mBats.mData[i].mCtrl.y += h / 2.5f + mBats.mData[i].mHeight;
-    mBats.mData[i].mCtrl.z += 3.0f * mBats.mData[i].mAngle;
-    __Vec2Set_unk(dir, sin(m78.y), cos(m78.y));
-    float len = PSVECMag(&mBats.mData[i].mCtrl);
-    float dx = dir.x * len;
-    float dz = dir.y * len;
-    mBats.mData[i].mCtrl.x = 0.5f * mBats.mData[i].mCtrl.x + 0.5f * dx;
-    mBats.mData[i].mCtrl.z = 0.5f * mBats.mData[i].mCtrl.z + 0.5f * dz;
+    mBats[i].mCtrl = ToPoint_unk(cam, m6C, mBats[i].mPos);
+    mBats[i].mCtrl *= 0.4f;
+    float rise = h / 2.5f;
+    mBats[i].mCtrl.y = cam.y - m6C.y;
+    mBats[i].mCtrl.x += 3.0f * mBats[i].mAngle;
+    mBats[i].mCtrl.y += rise + mBats[i].mHeight;
+    mBats[i].mCtrl.z += 3.0f * mBats[i].mAngle;
+    __Vec2Set_unk(dir, SinF_unk(m78.y), CosF_unk(m78.y));
+    float len = PSVECMag(&mBats[i].mCtrl);
+    mBats[i].mCtrl.x = 0.5f * mBats[i].mCtrl.x + 0.5f * (dir.x * len);
+    mBats[i].mCtrl.z = 0.5f * mBats[i].mCtrl.z + 0.5f * (dir.y * len);
 }
 
 // inferred: end of the first curve, above the player (name invented)
 inline void Bat::SetEnd_unk(int i, atn::Vector3& cam, float h, atn::Vector2_unk& v) {
-    cam.y += h + mBats.mData[i].mHeight;
-    atn::Vector3 pos = m6C + mBats.mData[i].mStart;
-    mBats.mData[i].mEnd = cam - pos;
-    float s = sin(mBats.mData[i].mAngle);
-    BatUnit_unk& b = mBats.mData[i];
+    cam.y += h + mBats[i].mHeight;
+    atn::Vector3 pos = m6C + mBats[i].mStart;
+    mBats[i].mEnd = cam - pos;
+    float s = sin(mBats[i].mAngle);
+    BatUnit_unk& b = mBats[i];
     float c = cos(b.mAngle);
-    mBats.mData[i].mEnd.x = c * mBats.mData[i].mEnd.x - b.mEnd.z * s;
-    s = sin(mBats.mData[i].mAngle);
-    BatUnit_unk& b2 = mBats.mData[i];
+    mBats[i].mEnd.x = c * mBats[i].mEnd.x - b.mEnd.z * s;
+    s = sin(mBats[i].mAngle);
+    BatUnit_unk& b2 = mBats[i];
     c = cos(b2.mAngle);
-    mBats.mData[i].mEnd.z = c * mBats.mData[i].mEnd.z + b2.mEnd.x * s;
+    mBats[i].mEnd.z = c * mBats[i].mEnd.z + b2.mEnd.x * s;
 
-    __Vec2Set_unk(v, mBats.mData[i].mEnd.x, mBats.mData[i].mEnd.z);
+    __Vec2Set_unk(v, mBats[i].mEnd.x, mBats[i].mEnd.z);
     if (v.x * v.x + v.y * v.y < 0.1f) {
-        mBats.mData[i].mEnd.x *= 10.0f;
-        mBats.mData[i].mEnd.z *= 10.0f;
+        mBats[i].mEnd.x *= 10.0f;
+        mBats[i].mEnd.z *= 10.0f;
     }
     float inv = 1.0f / (float)sqrt(v.x * v.x + v.y * v.y);
     v.x *= inv;
     v.y *= inv;
-    mBats.mData[i].mEnd.x += 10.0f * v.x;
-    mBats.mData[i].mEnd.z += 10.0f * v.y;
+    mBats[i].mEnd.x += 10.0f * v.x;
+    mBats[i].mEnd.z += 10.0f * v.y;
     atn::Vector2_unk dir = Dir_unk();
     if (v.x * dir.x + v.y * dir.y < 0.0f) {
-        mBats.mData[i].mEnd.x *= -1.0f;
-        mBats.mData[i].mEnd.z *= -1.0f;
+        mBats[i].mEnd.x *= -1.0f;
+        mBats[i].mEnd.z *= -1.0f;
     }
 }
 
-// NONMATCHING: 88.50% - registers of the control point blend and of the rotation of the end (the
-// original addresses mCtrl through base + offset, not indexed), float register order
+// NONMATCHING: order of the loads of the control point (the player height is read again between them) and registers
 // logica revisada 2026-12-23
 void Bat::fn_80404290(int i) {
     // inferred: empty statements (as empty asserts) so that the function is not inlined in vf40,
@@ -399,11 +407,11 @@ void Bat::fn_80404290(int i) {
     ((void)0);
     ((void)0);
     ((void)0);
-    mBats.mData[i].mStart = mBats.mData[i].mPos;
+    mBats[i].mStart = mBats[i].mPos;
     InitFly_unk(i);
     CharaTask* player = lbl_8087F8A0->mHead;
     atn::Vector3 cam = player->mPos;
-    float h = 25.0f + player->mPos.y;
+    float h = 25.0f + cam.y;
     atn::Vector2_unk v;
     SetCtrl_unk(i, cam, h, v);
     cam = player->mPos;

@@ -503,6 +503,19 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
+// inferred: the same with the manager as a parameter (name invented)
+static inline void PlayEfpM_unk(atn::EffectManager* effects, atn::EfpFile* efp, void* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    rot.Set_unk(0.0f, 0.0f, 0.0f);
+    pos.Set_unk(0.0f, 0.0f, 0.0f);
+    Color4f_unk color;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    effects->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
 // inferred: same, other layout of the locals (names invented)
 static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
     Color4f_unk color;
@@ -929,36 +942,19 @@ struct EggSegment_unk {
     atn::Vector3 mStart;
     atn::Vector3 mEnd;
 };
-// inferred: fires the bullet 0x5AB from 10 above the egg along `dir`; it starts where the 30-long segment first
-// meets the egg's own capsule (name invented)
-inline void EggShoot_unk(LastCocoonEgg* egg, atn::Vector3 dir) {
-    atn::Vector3 from = egg->mPos;
-    from.y += 10.0f;
-    EggSegment_unk seg;
-    seg.mStart = from + dir * 30.0f;
-    seg.mEnd = from;
-    atn::ColliResult_unk result;
-    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
-                    (const atn::ColliCapsuleShape_unk*)&egg->mColli.m3C) != 0) {
-        from = result.m04;
-    }
-    BattleTask* mgr = lbl_8087F048;
-    mgr->fn_800F8574(egg, fn_80219E6C(0x5AB), &from, &dir, 0, 0x24, 0, 0.0f, 1.0f);
+// inferred: start of the shots, 10 above the egg (name invented)
+static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
+    return atn::Vector3(egg->mPos.x, 10.0f + egg->mPos.y, egg->mPos.z);
 }
-// inferred: the same with the 50-long segment of the random fans (50.0f in the original; name invented)
-inline void EggShootFan_unk(LastCocoonEgg* egg, atn::Vector3 dir) {
-    atn::Vector3 from = egg->mPos;
-    from.y += 10.0f;
-    EggSegment_unk seg;
-    seg.mStart = from + dir * 50.0f;
-    seg.mEnd = from;
-    atn::ColliResult_unk result;
-    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
-                    (const atn::ColliCapsuleShape_unk*)&egg->mColli.m3C) != 0) {
-        from = result.m04;
-    }
-    BattleTask* mgr = lbl_8087F048;
-    mgr->fn_800F8574(egg, fn_80219E6C(0x5AB), &from, &dir, 0, 0x24, 0, 0.0f, 1.0f);
+// inferred: `dir` * `len`, with a copy of the direction (name invented)
+static inline atn::Vector3 Along_unk(atn::Vector3 dir, float len) {
+    return atn::Vector3(dir.x * len, dir.y * len, dir.z * len);
+}
+// inferred: turns `v` around y (name invented)
+static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
+    Mtx r;
+    PSMTXRotRad(r, 'y', rad);
+    PSMTXMultVec(r, &v, &v);
 }
 // inferred: rotation matrix z, y, x with the angle compared on the right (as in game/EnemyQuarkSecond.cpp)
 inline void EggRotate2_unk(Mtx m, char axis, float rad) {
@@ -970,14 +966,18 @@ inline void EggRotate2_unk(Mtx m, char axis, float rad) {
         __MtxCopy(m, t);
     }
 }
+// inferred: rotation z, y, x of `rot` from the identity (name invented)
+static inline void EggLook_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+    mtx.SetIdentity();
+    EggRotate2_unk(mtx.m, 'z', rot.z);
+    EggRotate2_unk(mtx.m, 'y', rot.y);
+    EggRotate2_unk(mtx.m, 'x', rot.x);
+}
 
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
 // bullet at each targetable party member ("hips") and six fans of random bullets (count of the skill 0x5AC) around
 // the egg; back to mode 0
-// NONMATCHING: 89.58% - registers of the loop constants and stack slots of the shot locals (start of the shot as
-// mPos with y += 10, not a sum with a zero vector) (the original keeps
-// the segment, the result and the start in other slots and reloads the start through a copy); 4 variants
-// logica revisada 2026-12-23
+// NONMATCHING: 99.9% - only registers: r24/r25 of the direction copied for the fan shots and the order of two addi
 void LastCocoonEgg::fn_804562E4() {
     if (m14BC == 0) {
         if (m14C0 < 60) {
@@ -994,33 +994,38 @@ void LastCocoonEgg::fn_804562E4() {
             m14DC = 1.0f;
         } else {
             lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
-            PlayEfp_unk(&m2538, &mMotion);
+            PlayEfpM_unk(lbl_8087F3C0, &m2538, &mMotion);
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
+            BattleTask* mgr;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
                 if (EggIsTarget_unk(p)) {
-                    atn::Vector3 from = mPos;
-                    from.y += 10.0f;
-                    atn::Vector3 dir = EggNodePos_unk(p->mMotion.GetNodeMtx_unk("hips")) - from;
+                    atn::Vector3 hips = EggNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
+                    atn::Vector3 dir;
+                    atn::VecAssign_unk(dir, hips - EggStart_unk(this));
                     PSVECNormalize(&dir, &dir);
-                    EggShoot_unk(this, dir);
+                    atn::Vector3 from = EggStart_unk(this);
+                    EggSegment_unk seg;
+                    atn::ColliResult_unk result;
+                    atn::VecAssign_unk(seg.mStart, from + Along_unk(dir, 30.0f));
+                    atn::VecAssign_unk(seg.mEnd, from);
+                    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
+                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                        from = result.m04;
+                    }
+                    mgr = lbl_8087F048;
+                    mgr->fn_800F8574(this, fn_80219E6C(0x5AB), &from, &dir, 0, 0x24, 0, 0.0f, 1.0f);
                 }
             }
             for (int i = 0; i < 6; i++) {
                 float angle = 6.2831855f * (float)i / 6.0f;
+                atn::Matrix3x4 m;
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                Mtx r;
-                PSMTXRotRad(r, 'y', mRot.y);
-                PSMTXMultVec(r, &front, &front);
+                EggTurnY_unk(front, mRot.y);
                 Mtx r2;
                 PSMTXRotRad(r2, 'y', angle);
                 PSMTXMultVec(r2, &front, &front);
-                atn::Vector3 rot = front.ToRotation_unk();
-                atn::Matrix3x4 m;
-                m.SetIdentity();
-                EggRotate2_unk(m.m, 'z', rot.z);
-                EggRotate2_unk(m.m, 'y', rot.y);
-                EggRotate2_unk(m.m, 'x', rot.x);
+                EggLook_unk(m, front.ToRotation_unk());
                 HitInfo_unk* data = fn_80219E6C(0x5AC);
                 for (int j = 0; j < data->m48; j++) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -1032,7 +1037,17 @@ void LastCocoonEgg::fn_804562E4() {
                     PSMTXRotRad(rz, 'z', 6.2831855f * ((float)(rand() % 1001) / 1000.0f));
                     PSMTXMultVec(rz, &dir, &dir);
                     PSMTXMultVec(m.m, &dir, &dir);
-                    EggShootFan_unk(this, dir);
+                    atn::Vector3 from = EggStart_unk(this);
+                    EggSegment_unk seg;
+                    atn::ColliResult_unk result;
+                    atn::VecAssign_unk(seg.mStart, from + Along_unk(dir, 50.0f));
+                    atn::VecAssign_unk(seg.mEnd, from);
+                    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
+                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                        from = result.m04;
+                    }
+                    mgr = lbl_8087F048;
+                    mgr->fn_800F8574(this, fn_80219E6C(0x5AB), &from, &dir, 0, 0x24, 0, 0.0f, 1.0f);
                 }
             }
             m12CC = 0.0f;
