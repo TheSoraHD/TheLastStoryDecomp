@@ -643,7 +643,16 @@ int Manager::fn_8047E964(int id, int queue) {
     return 1;
 }
 
-// NONMATCHING: 98.8% (logica comparada con audit/semev.py 2026-12-23) - the original reloads the ring count in every test of the erase loop
+// inferred: adds the sequence in the first free entry (inline: registers of the loop); name invented
+static inline void AddPlaying_unk(Sequence** list, Sequence* seq) {
+    for (int i = 0; i < 16; i++) {
+        if (list[i] == 0) {
+            list[i] = seq;
+            break;
+        }
+    }
+}
+
 // inferred: starts the sequence `id` (the cut list and the queue are reset for the in-game kinds 1
 // and 3); names invented
 int Manager::fn_8047EA34(int id, atn::Vector3 pos, int arg, float rot) {
@@ -716,17 +725,14 @@ int Manager::fn_8047EA34(int id, atn::Vector3 pos, int arg, float rot) {
             m1A90 = 0;
         }
     } else {
-        for (int i = 0; i < 16; i++) {
-            if (m74[i] == 0) {
-                m74[i] = seq;
-                break;
-            }
-        }
+        AddPlaying_unk(m74, seq);
     }
     seq->fn_80541244(seq->fn_80541198(seq->FindCutByIndex_unk(seq->m94)));
     seq->m1AC = arg;
     seq->fn_8054F9DC();
-    for (Ring_unk<QueuedSequence_unk, 8>::iterator it = m23B8.begin(); it != m23B8.end(); ++it) {
+    Ring_unk<QueuedSequence_unk, 8>::iterator first = m23B8.begin();
+    Ring_unk<QueuedSequence_unk, 8>::iterator& it = first;
+    for (; it != m23B8.end(); ++it) {
         if (id == it->mId) {
             m23B8.erase(it);
             break;
@@ -1516,7 +1522,11 @@ struct ColorMatrixBlend_unk {
     float mRate;                  // 0x60
 };
 
-// NONMATCHING: 97.4% (logica comparada con audit/semev.py 2026-12-23) - float registers of the blend (1 - t in f10, not f6)
+// inferred: a at rate t, b at 1 - t
+static inline float Mix_unk(float a, float b, float t) {
+    return a * t + b * (1.0f - t);
+}
+
 // inferred: blends the next color matrix with the target and gives it to a map area (callback)
 void fn_80482B54(MapArea* area, void* arg) {
     ColorMatrixBlend_unk* blend = (ColorMatrixBlend_unk*)arg;
@@ -1525,10 +1535,10 @@ void fn_80482B54(MapArea* area, void* arg) {
         ColorMatrixParam_unk target = blend->mTarget;
         float t = blend->mRate;
         for (int i = 0; i < 4; i++) {
-            cm.mRows[i].x = t * cm.mRows[i].x + (1.0f - t) * target.mRows[i].x;
-            cm.mRows[i].y = t * cm.mRows[i].y + (1.0f - t) * target.mRows[i].y;
-            cm.mRows[i].z = t * cm.mRows[i].z + (1.0f - t) * target.mRows[i].z;
-            cm.mRows[i].w = t * cm.mRows[i].w + (1.0f - t) * target.mRows[i].w;
+            cm.mRows[i].x = Mix_unk(cm.mRows[i].x, target.mRows[i].x, t);
+            cm.mRows[i].y = Mix_unk(cm.mRows[i].y, target.mRows[i].y, t);
+            cm.mRows[i].z = Mix_unk(cm.mRows[i].z, target.mRows[i].z, t);
+            cm.mRows[i].w = Mix_unk(cm.mRows[i].w, target.mRows[i].w, t);
         }
         area->mScene.SetColorMatrix_unk(cm);
         blend->mIndex++;

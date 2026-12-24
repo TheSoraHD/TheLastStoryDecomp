@@ -59,7 +59,7 @@ template <class T, int N>
 struct Ring_unk : public atn::FixedArrayBase_unk {
     struct iterator {
         iterator(Ring_unk* ring, unsigned int index) : mRing(ring), mIndex(index) {}
-        T& operator*() const { return mRing->mData[(mRing->mFirst + mIndex) & (N - 1)]; }
+        T& operator*() const { return (*mRing)[mIndex]; }
         T* operator->() const { return &**this; }
         iterator& operator++() {
             mIndex++;
@@ -72,7 +72,7 @@ struct Ring_unk : public atn::FixedArrayBase_unk {
     Ring_unk() : mFirst(0) {}
     iterator begin() { return iterator(this, 0); }
     iterator end() { return iterator(this, size()); }
-    T& operator[](unsigned int i) { return mData[(mFirst + i) & (N - 1)]; }
+    T& operator[](const unsigned int& i) { return mData[(mFirst + i) & (N - 1)]; }
     void erase(iterator it) {
         for (unsigned int i = it.mIndex; i < mSize - 1; i++) {
             (*this)[i] = (*this)[i + 1];
