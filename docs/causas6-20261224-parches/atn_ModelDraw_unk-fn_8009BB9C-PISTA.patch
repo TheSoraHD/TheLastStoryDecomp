@@ -1,0 +1,105 @@
+diff --git a/src/atn/ModelDraw_unk.cpp b/src/atn/ModelDraw_unk.cpp
+index 8a9d66f..af60ea2 100644
+--- a/src/atn/ModelDraw_unk.cpp
++++ b/src/atn/ModelDraw_unk.cpp
+@@ -404,18 +404,72 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
+     }
+ }
+ 
++static inline TexStage_unk* FindStageB_unk(int& i, Material_unk* mat, DrawTexEntry_unk* const& entry) {
++    int id = entry->mId;
++    for (i = 0; i < mat->m4A && mat->m0C[i].mId < id; i++) {
++    }
++    if (i < mat->m4A && id == mat->m0C[i].mId) {
++        return &mat->m0C[(unsigned int)i];
++    }
++    return entry->mBind;
++}
++static inline TexStage_unk* FindStageC_unk(int& i, Material_unk* mat, int n) {
++    DrawTexEntry_unk* entry = &((DrawShader_unk*)mat->m08)->mTextures[((DrawShader_unk*)mat->m08)->mOrder[n]];
++    int id = entry->mId;
++    for (i = 0; i < mat->m4A && mat->m0C[i].mId < id; i++) {
++    }
++    if (i < mat->m4A && id == mat->m0C[i].mId) {
++        return &mat->m0C[(unsigned int)i];
++    }
++    return entry->mBind;
++}
++static inline TexStage_unk* FindStageA_unk(int& i, Material_unk* mat, DrawTexEntry_unk* entry) {
++    int id = entry->mId;
++    for (i = 0; i < mat->m4A && mat->m0C[i].mId < id; i++) {
++    }
++    if (i < mat->m4A && id == mat->m0C[i].mId) {
++        return &mat->m0C[(unsigned int)i];
++    }
++    return entry->mBind;
++}
++static inline int Lower_unk(Material_unk* mat, int id) { int i; for (i = 0; i < mat->m4A && mat->m0C[i].mId < id; i++) { } return i; }
++static inline int LowerA_unk(TexStage_unk* const& p, Material_unk* mat, int id) { int i; for (i = 0; i < mat->m4A && p[i].mId < id; i++) { } return i; }
++static inline TexStage_unk* Pick_unk(Material_unk* mat, DrawTexEntry_unk* entry, int i) {
++    if (i < mat->m4A && entry->mId == mat->m0C[i].mId) {
++        return &mat->m0C[(unsigned int)i];
++    }
++    return entry->mBind;
++}
++static inline void MtxCpy_unk(atn::Matrix3x4* const& d, const Mtx& s) { __MtxCopy(d->m, s); }
++static inline void MtxCpy2_unk(atn::Matrix3x4* d, const Mtx& s) { __MtxCopy(d->m, s); }
++static inline DrawDesc_unk* DescOf_unk(Material_unk* mat) { return ((DrawShader_unk*)mat->m08)->mDesc; }
++static inline DrawDesc_unk* DescOf2_unk(Material_unk* mat) { DrawDesc_unk* d = ((DrawShader_unk*)mat->m08)->mDesc; return d; }
++static inline void Swap_unk(float& a, float& b) { float t = a; a = b; b = t; }
++static inline void SwapUv_unk(Mtx u) { float t = u[0][2]; u[0][2] = u[0][3]; u[0][3] = t; t = u[1][2]; u[1][2] = u[1][3]; u[1][3] = t; }
++static inline void ClearT_unk(atn::Matrix3x4& m) { m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; }
++static inline atn::Matrix3x4 Rot_unk(const Mtx& s) { atn::Matrix3x4 m(s); m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; return m; }
++static inline void LoadRot_unk(const Mtx& s, int id) { atn::Matrix3x4 m(s); m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; GXLoadTexMtxImm(m.m, id, 0); }
++static inline void LoadRot2_unk(Mtx* mtx, DrawMesh_unk* mesh, DrawTexGen_unk* gen) { atn::Matrix3x4 m(mtx[mesh->m14]); m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; GXLoadTexMtxImm(m.m, gen->m18, 0); }
++static inline void LoadRot3_unk(const Mtx& s, DrawTexGen_unk* gen) { atn::Matrix3x4 m(s); m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; GXLoadTexMtxImm(m.m, gen->m18, 0); }
++static inline void MtxCpyM_unk(atn::Matrix3x4& d, const Mtx& s) { __MtxCopy(d.m, s); }
++static inline atn::Matrix3x4 MtxV_unk(const Mtx& s) { return atn::Matrix3x4(s); }
++static inline void LoadR_unk(const Mtx& s, DrawTexGen_unk* gen) { atn::Matrix3x4 m; atn::Matrix3x4* p0; atn::Matrix3x4*& p = p0; p = &m; MtxCpy_unk(p, s); m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; GXLoadTexMtxImm(m.m, gen->m18, 0); }
++static inline void LoadR2_unk(const Mtx& s, DrawTexGen_unk* gen) { atn::Matrix3x4 m; MtxCpy_unk(&m, s); m.m[0][3] = 0.0f; m.m[1][3] = 0.0f; m.m[2][3] = 0.0f; GXLoadTexMtxImm(m.m, gen->m18, 0); }
+ // NONMATCHING: 98.36% - saved registers (the original keeps the description in the lowest one, r22);
+ // the projected modes (1-4) come after the mode-0 block as in the original
+ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
++    DrawDesc_unk* d0;
++    DrawDesc_unk*& desc = d0;
++    desc = ((DrawShader_unk*)mat->m08)->mDesc;
++    int texMtx = 0x40;
+     int i;
+     DrawTexMtxSrc_unk* src;
+-    int texMtx = 0x40;
+     i = 0;
+-    DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
+     for (; i < desc->mTexGens.mSize; i++) {
++        int k;
+         src = desc->mTexMtxs[i];
+         DrawTexGen_unk* gen = desc->mTexGens[i];
+-        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTextures[((DrawShader_unk*)mat->m08)->mOrder[i]]);
++        TexStage_unk* stage = FindStageA_unk(k, mat, &((DrawShader_unk*)mat->m08)->mTextures[((DrawShader_unk*)mat->m08)->mOrder[i]]);
+         Mtx uvm;
+         UvMtx_unk(uvm, stage->mUv);
+         int mode = src->m10;
+@@ -432,7 +486,7 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
+         } else {
+             if (skinned == 0) {
+                 if (mode != 4) {
+-                    atn::Matrix3x4 m(mtx[mesh->m14]);
++                    atn::Matrix3x4 m; atn::Matrix3x4* p0; atn::Matrix3x4*& p = p0; p = &m; MtxCpy_unk(p, mtx[mesh->m14]);
+                     m.m[0][3] = 0.0f;
+                     m.m[1][3] = 0.0f;
+                     m.m[2][3] = 0.0f;
+@@ -442,13 +496,8 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
+                 }
+             }
+             atn::Matrix3x4 proj = atn::RenderManager::instance_->fn_800C0900(src->m10, src->m14, src->m18, 0);
+-            float t;
+-            t = uvm[0][2];
+-            uvm[0][2] = uvm[0][3];
+-            uvm[0][3] = t;
+-            t = uvm[1][2];
+-            uvm[1][2] = uvm[1][3];
+-            uvm[1][3] = t;
++            Swap_unk(uvm[0][2], uvm[0][3]);
++            Swap_unk(uvm[1][2], uvm[1][3]);
+             Mtx out;
+             PSMTXConcat(uvm, proj.m, out);
+             GXLoadTexMtxImm(out, texMtx, 0);

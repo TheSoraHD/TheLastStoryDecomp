@@ -30,7 +30,7 @@ void Layer3D::vf14(void* arg) {
     }
 }
 
-void Layer3D::vf18() {
+void Layer3D::vf18(void*) {
     void* camera = atn::RenderManager::instance_;
     for (unsigned int i = 0; i < m18; i++) {
         m1C[i]->mObj->vf10(camera);

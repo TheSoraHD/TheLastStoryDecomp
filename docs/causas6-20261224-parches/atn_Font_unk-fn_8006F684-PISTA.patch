@@ -1,0 +1,33 @@
+diff --git a/src/atn/Font_unk.cpp b/src/atn/Font_unk.cpp
+index f0f56dd..639c270 100644
+--- a/src/atn/Font_unk.cpp
++++ b/src/atn/Font_unk.cpp
+@@ -619,21 +619,20 @@ int Font_unk::fn_8006F684(const void* data, unsigned int dataSize) {
+     if (data == 0) {
+         return 0;
+     }
+-    const unsigned short* p = (const unsigned short*)data;
+-    for (unsigned int i = 0; i < dataSize; i += 4, p += 2) {
+-        unsigned short sjis = *p;
++    const char* d = (const char*)data;
++    for (unsigned int i = 0; i < dataSize; i += 4) {
++        unsigned short sjis = *(const unsigned short*)(d + i);
+         if (sjis == 0xFFFF) {
+             break;
+         }
+-        unsigned short uni = *(const unsigned short*)((const char*)data + i + 2);
++        unsigned short uni = *(const unsigned short*)(&((const char*)data)[i + 2]);
+         int hi = (sjis >> 8) & 0xFF;
+         int lo = sjis & 0xFF;
+         int uhi = (uni >> 8) & 0xFF;
+         int ulo = uni & 0xFF;
+-        this->m13260[uhi][ulo] = sjis;
+-        if (hi >= 0x80) {
+-            this->m3260[(unsigned short)(hi - 0x80)][lo] = uni;
+-        }
++for (int k = 0; k < 2; k++) {
++ if (k == 0) { this->m13260[uhi][ulo] = sjis; } else { if (hi >= 0x80) { this->m3260[(unsigned short)(hi - 0x80)][lo] = uni; } }
++ }
+     }
+     return 1;
+ }

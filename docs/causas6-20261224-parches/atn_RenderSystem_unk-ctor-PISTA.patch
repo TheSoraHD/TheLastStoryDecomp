@@ -1,0 +1,168 @@
+diff --git a/include/atn/DrawCmd_unk.h b/include/atn/DrawCmd_unk.h
+index 12237f3..a6bcd44 100644
+--- a/include/atn/DrawCmd_unk.h
++++ b/include/atn/DrawCmd_unk.h
+@@ -54,11 +54,15 @@ struct DrawSortKey_unk {
+ };
+ 
+ template <class T, int N>
+-struct DrawQueue_unk {
+-    DrawQueue_unk() : mSize(0) {} // inferred: 0x800BC874 clears the size before building the elements
+-    inline void push_back(const T& v);
++struct DrawQueueBase_unk {
++    DrawQueueBase_unk() : mSize(0) {}
+     unsigned int mSize;
+     T mData[N];
+ };
++template <class T, int N>
++struct DrawQueue_unk : public DrawQueueBase_unk<T, N> {
++    DrawQueue_unk() {}
++    inline void push_back(const T& v);
++};
+ 
+ #endif
+diff --git a/src/atn/RenderSystem_unk.cpp b/src/atn/RenderSystem_unk.cpp
+index f445e67..8cc727f 100644
+--- a/src/atn/RenderSystem_unk.cpp
++++ b/src/atn/RenderSystem_unk.cpp
+@@ -28,6 +28,59 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
+ #include "atn/MemoryMode_unk.h"
+ #include "atn/Material_unk.h"
+ #include "atn/SceneAddLight_unk.h"
++#include "atn/Light_unk.h"
++namespace std {
++static inline void LightExp1_unk(vector<atn::Light>& v, unsigned int n) { v.__expand_by_unk(n); }
++static inline void LightExp2_unk(vector<atn::Light>& v, unsigned int n) { LightExp1_unk(v, n); }
++static inline void LightGrow_unk(vector<atn::Light>& v, const unsigned int& n) {
++    unsigned int cap = v.mCap;
++    if (cap < v.max_size() / 3) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
++    } else if (cap < v.max_size() / 3 * 2) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
++    } else {
++        cap = v.max_size();
++    }
++}
++static inline void LightExp3_unk(vector<atn::Light>& v, unsigned int n) { if (n > v.max_size() - v.mCap) { __msl_error("vector length error"); } LightGrow_unk(v, n); }
++static inline void LightExp4_unk(vector<atn::Light>& v, unsigned int n) { LightExp3_unk(v, n); }
++static inline void LightRe1_unk(vector<atn::Light>& v, unsigned int n, const atn::Light& x) { v.__insert_realloc_unk(n, x); }
++static inline void LightRe2_unk(vector<atn::Light>& v, unsigned int n, const atn::Light& x) { LightRe1_unk(v, n, x); }
++static inline void LightRe3_unk(vector<atn::Light>& v, unsigned int n, const atn::Light& x) {
++    __vec_split_unk<atn::Light> buf(&v.mCap);
++    unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
++    buf.mData = __vec_alloc_sel_unk<atn::Light>::alloc(cap);
++    buf.mCap = cap;
++    buf.mStart = v.mSize;
++    buf.__append_copies_unk(n, x);
++    buf.__push_front_unk(v.mData, v.mData + v.mSize); v.mSize = 0; __vec_swap_unk(v.mCap, buf.mCap); __vec_swap_unk(v.mData, buf.mData); v.mSize = buf.mSize; buf.mSize = 0;
++}
++static inline void LightRe4_unk(vector<atn::Light>& v, unsigned int n, const atn::Light& x) {
++    __vec_split_unk<atn::Light> buf(&v.mCap);
++    __vec_grow_sel_unk<atn::Light>::__alloc_split_unk(v, buf, n);
++    buf.__append_copies_unk(n, x);
++    buf.__push_front_unk(v.mData, v.mData + v.mSize); v.mSize = 0; __vec_swap_unk(v.mCap, buf.mCap); __vec_swap_unk(v.mData, buf.mData); v.mSize = buf.mSize; buf.mSize = 0;
++}
++static inline void LightGrow1_unk(vector<atn::Light>& v, const unsigned int& n) { LightGrow_unk(v, n); }
++static inline void LightExpR_unk(vector<atn::Light>& v, const unsigned int& n) { if (n > v.max_size() - v.mCap) { __msl_error("vector length error"); } LightGrow_unk(v, n); }
++static inline void LightRe5_unk(vector<atn::Light>& v, unsigned int n, const atn::Light& x) { LightRe3_unk(v, n, x); }
++template <>
++inline void vector<atn::Light>::push_back(const atn::Light& x) {
++    size_type n = this->mSize;
++    if (n < this->mCap) {
++        this->__push_fast_unk(n, x);
++        return;
++    }
++    __expand_by_unk(1);
++        __vec_split_unk<atn::Light> buf(&this->mCap);
++    unsigned int cap = this->__grow_cap_unk(this->mSize + 1 - this->mCap);
++    buf.mData = __vec_alloc_sel_unk<atn::Light>::alloc(cap);
++    buf.mCap = cap;
++    buf.mStart = this->mSize;
++    buf.__append_copies_unk(1, x);
++    buf.__push_front_unk(this->mData, this->mData + this->mSize); this->mSize = 0; __vec_swap_unk(this->mCap, buf.mCap); __vec_swap_unk(this->mData, buf.mData); this->mSize = buf.mSize; buf.mSize = 0;
++}
++}
+ #include "atn/PostFxManager.h"
+ 
+ extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
+@@ -241,12 +294,17 @@ inline void DrawCmd_unk::SetSortKey_unk() {
+     }
+ }
+ 
++static inline DrawCallback_unk NoCb_unk() { return ModelCallback_unk(); }
++static inline DrawColor_unk White_unk() { return DrawColor_unk(1.0f, 1.0f, 1.0f, 1.0f); }
++static inline void AddL_unk(atn::Scene* s, const atn::Light& l) { s->AddLight_unk(l); }
++static inline void AddL2_unk(atn::Scene* s, const atn::Light& l) { s->mLights.push_back(l); }
++static inline atn::Layer2D3D* Off_unk(atn::Layer2D3D* l) { if (l != 0) { l->m14 = 0; } return l; }
+ // inferred: the commands of mCmds are built with the default color and callback as temporaries and
+ // their sort key (0x800BC874)
+ inline DrawCmd_unk::DrawCmd_unk(unsigned int flags = 0, Material_unk* mat = 0, DrawMesh_unk* mesh = 0,
+                                 atn::Scene* lens = 0, Mtx* mtx = 0, void* vtx = 0, DrawArray_unk* arrays = 0,
+                                 DrawColor_unk color = DrawColor_unk(1.0f, 1.0f, 1.0f, 1.0f), void* m34 = 0,
+-                                void* m38 = &lbl_8087D81C, DrawCallback_unk cb = ModelCallback_unk())
++                                void* m38 = &lbl_8087D81C, DrawCallback_unk cb = NoCb_unk())
+     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
+       m38(m38), m3C(cb) {
+     SetSortKey_unk();
+@@ -301,39 +359,37 @@ atn::RenderManager::RenderManager()
+     menuGroup->fn_8008771C("LS G", &mScene->mLS.g, 0.0f, 1.0f, 0.01f, 0, 0);
+     menuGroup->fn_8008771C("LS B", &mScene->mLS.b, 0.0f, 1.0f, 0.01f, 0, 0);
+ 
+-    // The layer pointer table occupies the first 20 words of RenderSystem.
+-    atn::IRenderLayer** layers = (atn::IRenderLayer**)self;
+-    layers[2] = new ((MemoryTag)6, "", "", 0) atn::LayerPrerender();
+-    layers[3] = new ((MemoryTag)6, "", "", 0) atn::LayerShadow();
+-    layers[0] = new ((MemoryTag)6, "", "", 0) atn::LayerOcclusionCPU();
+-    layers[4] = new ((MemoryTag)6, "", "", 0) atn::LayerReflect();
+-    layers[5] = 0;
+-    layers[1] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Composite");
++    mLayers[2] = new ((MemoryTag)6, "", "", 0) atn::LayerPrerender();
++    mLayers[3] = new ((MemoryTag)6, "", "", 0) atn::LayerShadow();
++    mLayers[0] = new ((MemoryTag)6, "", "", 0) atn::LayerOcclusionCPU();
++    mLayers[4] = new ((MemoryTag)6, "", "", 0) atn::LayerReflect();
++    mLayers[5] = 0;
++    mLayers[1] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Composite");
+     // inferred: m14 is 0 in the original for five of the layers (fourth argument of the constructor)
+-    layers[10] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Outline", -1, 1, 0);
+-    layers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
+-    layers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
+-    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1, 0);
+-    layers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
+-    layers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect", -1, -1, 0);
+-    layers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
+-    layers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug", -1, -1, 0);
+-    layers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
+-    layers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
+-    layers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");
++    mLayers[10] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Outline", -1, 1, 0);
++    mLayers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
++    mLayers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
++    mLayers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1, 0);
++    mLayers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
++    mLayers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect", -1, -1, 0);
++    mLayers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
++    mLayers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug", -1, -1, 0);
++    mLayers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
++    mLayers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
++    mLayers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");
+     // inferred: Layer2D3D passes the 0 in its constructor in the original (over the inlining budget here)
+     atn::Layer2D3D* layer2D3D = new ((MemoryTag)6, "", "", 0) atn::Layer2D3D();
+     if (layer2D3D != 0) {
+         layer2D3D->m14 = 0;
+     }
+-    layers[16] = layer2D3D;
+-    layers[17] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
+-    layers[19] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Debug");
++    mLayers[16] = layer2D3D;
++    mLayers[17] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
++    mLayers[19] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Debug");
+ 
+     atn::MindowsFolder* layerMenu = lbl_8087EFA8->m04C->fn_8008937C("Layers");
+     for (int i = 0; i < 20; ++i) {
+-        if (layers[i] != 0) {
+-            layers[i]->vf0C(layerMenu);
++        if (mLayers[i] != 0) {
++            mLayers[i]->vf0C(layerMenu);
+         }
+     }
+ }
