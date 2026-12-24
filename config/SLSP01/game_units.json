@@ -673,7 +673,7 @@
   "classes": [
    "ChaserGuard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaserNpc.cpp",
