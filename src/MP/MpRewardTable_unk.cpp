@@ -101,8 +101,8 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
 
 // inferred: row of the reward table by id
 MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
-    MpRewardRow_unk* row = this->mRows.mData;
-    for (unsigned int i = 0; i < this->mRows.mSize; i++, row++) {
+    for (unsigned int i = 0; i < this->mRows.mSize; i++) {
+        MpRewardRow_unk* row = &this->mRows.mData[i];
         if (row->mId == id) {
             return row;
         }
@@ -134,16 +134,29 @@ inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
     return count;
 }
 
-// NONMATCHING: 95.68% (logica revisada 2026-12-23) - the original recomputes the address of the last list (table + index) at the end of
-// each branch, clears the raid item list earlier and loads its size twice at the end; registers
 // inferred: picks the reward of a match: the first item of the rank rows (shuffled) that the player does
 // not have yet, else a random one of the last row (PVP, mode 0/1); in the raids (mode 2+) a random item of
 // the last row the player does not have, once every item of the step rows is owned
+// inferred: save data of the session
+static inline GameSaveData_unk* SaveOf_unk(MP::Manager2* m) {
+    return m->mSaveLoad->m48;
+}
+// inferred: number of items of a reward row that the player does not have
+static inline int Missing_unk(GameSaveData_unk* save, MpRewardRow_unk* r, int up) {
+    int missing = 0;
+    for (int k = 0; k < 32; k++) {
+        int v = r->mIds.m[k];
+        if (v > 0 && CountItem_unk(save, v, up) <= 0) {
+            missing++;
+        }
+    }
+    return missing;
+}
 int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
-    GameSaveData_unk* save = lbl_8087F610->mSaveLoad->m48;
+    GameSaveData_unk* save = SaveOf_unk(lbl_8087F610);
     if (mode <= 1) {
         unsigned int i = 0;
-        MpRewardRow_unk* row = fn_8050652C(this->mPvp[pvp][0]);
+        MpRewardRow_unk* row = fn_8050652C(this->mPvp[pvp].mData[0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
             fn_80506C10(&out, (MpRewardPair_unk*)row);
@@ -170,7 +183,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
         }
     } else if (pvp == 0) {
         unsigned int i = 0;
-        MpRewardRow_unk* row = fn_8050652C(this->mRaid[raid][0]);
+        MpRewardRow_unk* row = fn_8050652C(this->mRaid[raid].mData[0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
             fn_80506C10(&out, (MpRewardPair_unk*)row);
@@ -198,13 +211,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
         int all = 1;
         for (int t = 0; t < 5; t++) {
             MpRewardRow_unk* r = fn_8050652C(this->mRaid[t][0]);
-            int missing = 0;
-            for (int k = 0; k < 32; k++) {
-                int v = r->mIds.m[k];
-                if (v > 0 && CountItem_unk(save, v, 6) <= 0) {
-                    missing++;
-                }
-            }
+            int missing = Missing_unk(save, r, 6);
             if (missing > 0) {
                 all = 0;
                 break;
@@ -219,9 +226,8 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
                 }
             }
         }
-        unsigned int n = items.size();
         if (items.size() != 0) {
-            return items[rand() % n];
+            return items[rand() % items.size()];
         }
     }
     return 0;
