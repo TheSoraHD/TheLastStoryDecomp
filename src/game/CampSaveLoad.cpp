@@ -459,8 +459,7 @@ void CampSaveLoad::vf14() {
         float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(), 1, 1, 0.0f);
         SetLayoutValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
         unsigned int color2 = work.mColor.ToU32();
-        lbl_8087EEB0->fn_80061AE4(text, color.ToU32(), 1, 1, 0, 1, color2, rect.x - scroll, rect.y, rect.z,
-                                  rect.w, rect.h, 0.0f, work.m00, work.m04, rect.x - width * scale, width, scale);
+        lbl_8087EEB0->fn_80061AE4(rect.x - scroll, rect.y, rect.z, rect.w, rect.h, text, color.ToU32(), 1, 1, 0, 1, color2, 0.0f, work.m00, work.m04, rect.x - width * scale, width, scale);
         if (scroll > fn_8006EF48(lbl_8087EEC8, rect.w, text, 1, 1, 0.0f)) {
             m4C8 = 0.0f;
         }

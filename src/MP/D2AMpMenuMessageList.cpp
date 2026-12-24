@@ -26,7 +26,18 @@ extern "C" GameTask* lbl_8087F430;
 // inferred: debug text drawing
 
 static inline bool IsRepeated_unk(int button) {
-    return lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0;
+    return (lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0) != 0;
+}
+// inferred: direction of the pad, or the stick outside the game (name invented)
+static inline bool IsMenuDir_unk(int a, int b) {
+    bool p = IsRepeated_unk(a);
+    if (!p) {
+        p = lbl_8087F430 == 0;
+        if (p) {
+            p = IsRepeated_unk(b);
+        }
+    }
+    return p;
 }
 static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
@@ -201,8 +212,6 @@ void D2AMpMenuMessageList::vf10() {
     }
 }
 
-// NONMATCHING: 88.06% (logica revisada 2026-12-23) - the original materialises the direction conditions as booleans (same open problem
-// as CampSaveLoad::fn_8011B3D8)
 int D2AMpMenuMessageList::fn_804C4150(int count) {
     int result = 0;
     if (lbl_8087EF70 == 0) {
@@ -210,22 +219,22 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     }
     int cursor = mAC;
     int page = sPage;
-    if (IsRepeated_unk(0) || (lbl_8087F430 == 0 && IsRepeated_unk(0x1A))) {
+    if (IsMenuDir_unk(0, 0x1A)) {
         if (--mAC < 0) {
             mAC += 10;
         }
         (&lbl_8087F0A8->mInput)->fn_80124BFC(0, 1);
-    } else if (IsRepeated_unk(1) || (lbl_8087F430 == 0 && IsRepeated_unk(0x19))) {
+    } else if (IsMenuDir_unk(1, 0x19)) {
         if (++mAC >= 10) {
             mAC -= 10;
         }
         (&lbl_8087F0A8->mInput)->fn_80124BFC(1, 1);
-    } else if (IsRepeated_unk(2) || (lbl_8087F430 == 0 && IsRepeated_unk(0x17))) {
+    } else if (IsMenuDir_unk(2, 0x17)) {
         if (--sPage < 0) {
             sPage += 4;
         }
         (&lbl_8087F0A8->mInput)->fn_80124BFC(2, 1);
-    } else if (IsRepeated_unk(3) || (lbl_8087F430 == 0 && IsRepeated_unk(0x18))) {
+    } else if (IsMenuDir_unk(3, 0x18)) {
         if (++sPage >= 4) {
             sPage -= 4;
         }
@@ -294,11 +303,9 @@ void D2AMpMenuMessageList::vf14() {
     }
 }
 
-// NONMATCHING: 95.54% (logica revisada 2026-12-23) - the original evaluates the float arguments of fn_80061AE4 (pos.x - off, 17.0f,
-// -100.0f) before the branch of the text argument; the float registers of scale/width differ
 void D2AMpMenuMessageList::fn_804C50C0() {
     float scale = 0.05f;
-    float speed = 1.5f;
+    float scroll = 1.5f;
     float width = 220.0f;
     m48->mFlags &= ~4;
     m48->SetNumber_unk("page", sPage + 1, 0);
@@ -313,11 +320,10 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     cursor.z = -19.0f;
     m4C->fn_801F4728("cursor_pos", &cursor);
     m4C->mFlags &= ~4;
-    float scroll;
     if ((mB0 += 1.0f) < 50.0f) {
         scroll = 0.0f;
     } else {
-        scroll = (mB0 - 50.0f) * speed;
+        scroll = (mB0 - 50.0f) * scroll;
     }
     MpSaveData_unk* save = &lbl_8087F628->mFriendList.mSave;
     for (int i = 0; i < 10; i++) {
@@ -331,8 +337,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
             const wchar_t* text = msg->mText != 0 ? msg->mText : lbl_808813D0;
             if (text != 0) {
                 float off = i == mAC ? scroll : 0.0f;
-                float y = pos.y;
-                lbl_8087EEB0->fn_80061AE4(msg->mText != 0 ? msg->mText : lbl_808813D0, -1, 1, 1, 0, 1, 0xFF000000, pos.x - off, y, -100.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
+                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -100.0f, 17.0f, 17.0f, msg->mText != 0 ? msg->mText : lbl_808813D0, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
                 if (i == mAC) {
                     float w = fn_8006EF48(lbl_8087EEC8, 17.0f, msg->mText != 0 ? msg->mText : lbl_808813D0, 1, 1, 0.0f);
                     if (scroll > w) {

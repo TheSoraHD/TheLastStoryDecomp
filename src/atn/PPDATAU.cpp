@@ -201,12 +201,26 @@ void PacketPack::fn_8050DEA8() {
 // NONMATCHING: 96.4% (logica comparada con audit/emupath.py 2026-12-23) - same instructions, register allocation differs: the original gives the
 // outer loop (iterator r22, end r14, message r20) the low registers and the scan of the queue the
 // high ones; here it is the other way round.
+static inline int PPFindQueued_unk(const void* src, unsigned char msgId, FuncMessage* msg, int used, const char* start) {
+    const char* prev;
+    int id = msgId;
+    const char* cur = start;
+    int found = 0;
+    for (;;) {
+        prev = cur;
+        if (prev - start >= (int)used) break;
+        int curId = fn_804AE3BC()->fn_8050E410((unsigned char**)&cur, 0);
+        if ((unsigned char)curId == (unsigned char)fn_804AE3BC()->vf0C()) break;
+        if ((unsigned char)curId == id && msg->vf1C(prev, src) == 1) { found = 1; cur = prev; break; }
+    }
+    return !found ? -1 : cur - start;
+}
 int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
     FuncMessage* msg = vf18(vf14(arg));
     if (msg == 0) {
         return 0;
     }
-    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
+    for (std::list<PPUser_unk>::iterator it(mUsers.begin()); it.mNode != mUsers.end().mNode; ++it) {
         if ((*it).mActive != 1) {
             continue;
         }
@@ -218,40 +232,7 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
         int pos = -1;
         int offset = data->m04;
         if (offset != 0 && msg->vf18() == 1) {
-            int used = data->m04;
-            int msgId = (unsigned char)msg->vf08();
-            const char* start = data->mData;
-            const char* cur = start;
-            int found = 0;
-            for (;;) {
-                const char* prev = cur;
-                if (prev - start >= used) {
-                    break;
-                }
-                PacketPack* pack = fn_804AE3BC();
-                int curId = *(unsigned char*)cur;
-                FuncMessage* m = pack->vf18(curId);
-                if (m == 0) {
-                    curId = pack->vf0C();
-                } else {
-                    void* buf = __GetWorkBuffer_unk();
-                    cur += 4;
-                    m->vf14(buf, 0x1000, &cur, 0);
-                }
-                if ((unsigned char)curId == (unsigned char)fn_804AE3BC()->vf0C()) {
-                    break;
-                }
-                if ((unsigned char)curId == msgId && msg->vf1C(prev, src) == 1) {
-                    found = 1;
-                    cur = prev;
-                    break;
-                }
-            }
-            if (!found) {
-                pos = -1;
-            } else {
-                pos = cur - data->mData;
-            }
+            pos = PPFindQueued_unk(src, msg->vf08(), msg, data->m04, data->mData);
             if (pos != -1) {
                 offset = pos;
             }
