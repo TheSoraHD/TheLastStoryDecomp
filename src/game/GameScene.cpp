@@ -136,10 +136,12 @@ template <class T>
 T& SceneList_unk<T>::At(const atn::SimpleArray<T>& list, unsigned int i) {
     return list[i];
 }
-// inferred: not used in this file (and not emitted): operator[] of these two lists is instantiated before that of the
-// others (their weak copies are the first two after vf14). Names invented.
-inline gs::MovePoint& MovePointAt_unk(const atn::SimpleArray<gs::MovePoint>& list, int i) { return list[i]; }
-inline gs::HidePoint& HidePointAt_unk(const atn::SimpleArray<gs::HidePoint>& list, int i) { return list[i]; }
+// inferred: explicit instantiations: the weak copies of operator[] of these two lists are the first two after vf14
+// (0x803C3664 and 0x803C3674), before that of AttentionPoint, which vf14 uses first
+namespace atn {
+template gs::MovePoint& SimpleArray<gs::MovePoint>::operator[](unsigned int) const;
+template gs::HidePoint& SimpleArray<gs::HidePoint>::operator[](unsigned int) const;
+} // namespace atn
 
 // inferred: assignment of the lists of ints of the points (inlined in the Grow_unk of NpcSetPoint, EventBox and
 // EventSphere): it calls the Resize_unk of three arguments (literals of 0x8087D6E8/EC)
