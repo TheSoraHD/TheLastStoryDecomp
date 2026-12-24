@@ -409,7 +409,10 @@ void EventCamera_unk::fn_8011462C(int on, const atn::Vector3& amp, const atn::Ve
 
 namespace Event {
 
-// NONMATCHING: 81.7% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - one more saved float register (f26) than the original; scheduling of the matrix rows
+// inferred: frame time of the event manager
+inline float Dt_unk() {
+    return lbl_8087F540->mB4;
+}
 void EventCamera_unk::fn_801146A4() {
     if (-1.0f == m3FC) {
         return;
@@ -436,26 +439,22 @@ void EventCamera_unk::fn_801146A4() {
         *curSpeed = 0.0f >= v ? 0.0f : v;
         float s = *curSpeed;
         float a = *curAmp;
-        *out = a * (float)sin(m3FC * s * lbl_8087F540->mB4);
+        *out = a * (float)sin(m3FC * s * Dt_unk());
         amp++;
         curAmp++;
         speed++;
         curSpeed++;
         out++;
     }
-    x = mView.GetRow_unk(0) * shake.x;
-    y = mView.GetRow_unk(1) * shake.y;
-    z = mView.GetRow_unk(2) * shake.z;
-    shake = x + y + z;
+    atn::VecAssign_unk(x, mView.GetRow_unk(0) * shake.x);
+    atn::VecAssign_unk(y, mView.GetRow_unk(1) * shake.y);
+    atn::VecAssign_unk(z, mView.GetRow_unk(2) * shake.z);
+    atn::VecAssign_unk(shake, x + y + z);
     mPos = pos + shake;
     mTarget = target + shake;
     m3FC += 1.0;
 }
 
-// inferred: frame time of the event manager
-inline float Dt_unk() {
-    return lbl_8087F540->mB4;
-}
 inline float CurveEnd_unk(const XsfCurveSet_unk* c) {
     return c->mEnd;
 }
