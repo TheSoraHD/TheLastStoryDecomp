@@ -2899,42 +2899,44 @@ static inline int Flag5Of_unk(const CharaTask* c) {
     return c->mFlag5;
 }
 
-// inferred: name invented
+// inferred: horizontal length (name invented)
 static inline float LengthXZ_unk(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
-// NONMATCHING: 96.98% (logica comparada con audit/emu.py y semtext.py 2026-12-23) - stack slots (named locals 4 bytes higher, temporaries lower) and register
-// order of linkA/linkB/end; the two XZ lengths are written one by an inline and one by hand (both by
-// the inline pass the -ipa inlining budget and every inline here is called out of line, 31%).
-// inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
-static inline float LengthXZ2_unk(const atn::Vector3& v) {
     float sq = v.x * v.x + v.z * v.z;
     return sqrt(sq);
 }
+
+// inferred: motions of the ledge movement to each side with mFlag5; names invented
 enum HangMotion_unk { HANG_L_unk = 0x1B7, HANG_R_unk = 0x1B8 };
+
+// inferred: accessors, names invented (they give the operand order of dt and the registers of the copy of mC14)
+static inline float SpeedOf_unk(const CharaTask* c) { return c->mMotion.m350; }
+static inline const atn::Vector3& DirOf_unk(const CharaTask* c) { return c->mC14; }
+
+// inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
 void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
-    float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
+    float dt = lbl_8087EFA8->m3A4 * SpeedOf_unk(this);
     atn::Vector3 move = DirY_unk(target->y);
     float dot = Dot_unk(move, mC14);
     atn::Vector3 side = Cross_unk(mC14, atn::Vector3(0.0f, 1.0f, 0.0f));
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
-    const atn::Vector3* end = 0;
-    int linkA = 0;
-    int linkB = 0;
+    int links[2];
+    const atn::Vector3* end;
+    end = 0;
+    links[0] = 0;
+    links[1] = 0;
     if (dot < -0.5f) {
-        move = -mC14;
+        atn::VecAssign_unk(move, -mC14);
         end = &mC20;
         mFlag29 = 0;
-        linkA = mC38 - 1;
-        linkB = mC3C - 1;
+        links[0] = mC38 - 1;
+        links[1] = mC3C - 1;
     } else if (dot > 0.5f) {
-        move = mC14;
+        move = DirOf_unk(this);
         end = &mC2C;
         mFlag29 = 1;
-        linkA = mC3C - 1;
-        linkB = mC38 - 1;
+        links[0] = mC3C - 1;
+        links[1] = mC38 - 1;
     } else {
         move.x = 0.0f;
         move.y = 0.0f;
@@ -2945,7 +2947,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
         if (LengthSq_unk(d) < LengthSq_unk(d + move)) {
             GameSceneRoute_unk ledge;
             move = *end - pos;
-            if (lbl_8087F430->fn_8036DB24(&ledge, this, linkA, linkB, &move)) {
+            if (lbl_8087F430->fn_8036DB24(&ledge, this, links[0], links[1], &move)) {
                 ReleaseLedge_unk();
                 fn_80153698(&ledge, 1);
             }
@@ -2993,7 +2995,8 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     m580 = 0.0f;
     m584 = 0.0f;
     rot.y = atn::WrapAngle_unk(side.ToRotation_unk().y);
-    atn::Vector3 vel(move);
+    atn::Vector3 vel;
+    atn::VecAssign_unk(vel, move);
     if (!mStatus.mParamB.fn_801404E0(1) && !fn_8013C404(0x200000)) {
         m574.y += dt * (-98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030));
     }
@@ -3008,7 +3011,8 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     sphere.mCenter -= fwd * 2.5f;
     sphere.mRadius = 3.0f;
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
-    pos = result.m10;
+    const atn::Vector3& hitPos = result.m10;
+    pos = hitPos;
     pos -= sphere.mCenter - start;
     pos.y = start.y;
     vel.y = 0.0f;
@@ -3018,7 +3022,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     sphere.mRadius = mColli.m54;
     sphere.mCenter += fwd * 2.0f;
     if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &atn::Vector3(0.0f, 0.0f, 0.0f), mask, &mColli, 0, sphere.mRadius)) {
-        pos = wall.m10 - fwd * 2.0f;
+        atn::VecAssign_unk(pos, wall.m10 - fwd * 2.0f);
         pos.y = start.y;
     }
     if (hit) {
@@ -3045,12 +3049,11 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     atn::Vector3 closest;
     fn_80050A1C(&mPos, &seg, &closest);
     mPos = closest;
-    float total = LengthXZ2_unk(mC20 - mC2C);
-    float t = LengthXZ_unk(mC20 - closest) / total;
+    float t = LengthXZ_unk(mC20 - closest) / LengthXZ_unk(mC20 - mC2C);
     mPos.y = mC20.y + t * (mC2C.y - mC20.y);
     atn::Vector3 from(mPos);
-    atn::Vector3 to(mPos);
     from.y += 5.0f;
+    atn::Vector3 to(mPos);
     to.y -= 5.0f;
     ColliManager_unk* colli = lbl_8087EE98;
     if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
