@@ -15,7 +15,19 @@ static inline unsigned int Swap32_unk(unsigned int x) {
 }
 
 static inline void SwapInPlace_unk(unsigned int* p) {
-    *p = Swap32_unk(*p);
+    void* q = p;
+    *(unsigned int*)q = Swap32_unk(*(unsigned int*)q);
+}
+
+// inferred: the same swap for signed fields (offsets m14 and m18 of the header, chunk types), written with masks
+// on its own parameter: the original takes the value in r0 and the address in r5 only for those three
+static inline int SwapInt_unk(int v) {
+    v = (v << 24) | (((unsigned int)v >> 8) & 0xFF00) | ((unsigned int)v >> 24) | ((v << 8) & 0xFF0000);
+    return v;
+}
+static inline void SwapIntInPlace_unk(int* p) {
+    int& r = *p;
+    r = SwapInt_unk(r);
 }
 
 // inferred: file header (8 words; m14 is the self-relative offset of the chunk table)
@@ -30,10 +42,6 @@ struct ChunkFileHeader_unk {
     unsigned int m1C;
 };
 
-// NONMATCHING: 99.3% - register allocation of the in-place swaps of the swapped branch only (value and
-// address take r4/r5 or r0/r5 the other way round in the offset-0 swaps, m14, m18 and the chunk loop).
-// The swaps are written as `*p = swap(*p)` (the stwbrx intrinsic gave lwzu). Tried: named offsets, a
-// reference/void*/template helper, int fields, the plain-C mask form of the swap (same code, 99.0%).
 ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
     : mValid(0), mSwapped(0), mMagic(magic), mData(data), m10(0), m14(0), m18(0), m1C(0) {
     int order;
@@ -92,14 +100,14 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m08);
         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m0C);
         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m10);
-        SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m14);
-        SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m18);
+        SwapIntInPlace_unk((int*)&((ChunkFileHeader_unk*)mData)->m14);
+        SwapIntInPlace_unk((int*)&((ChunkFileHeader_unk*)mData)->m18);
         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m1C);
         SwapInPlace_unk(&m10->mCount);
         SwapInPlace_unk(&m10->m04);
         Chunk* c = m10->mChunks;
         for (unsigned int i = 0; i < m10->mCount; i++, c++) {
-            SwapInPlace_unk((unsigned int*)&c->mType);
+            SwapIntInPlace_unk(&c->mType);
             SwapInPlace_unk(&c->mSize);
         }
         SwapInPlace_unk((unsigned int*)m18);
