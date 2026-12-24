@@ -1075,6 +1075,8 @@ static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
 }
 
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
+// NONMATCHING: registers of the clear() of m15D4 (r0/r3 swapped): 100% with m14B8 = 0 also before it,
+// docs/causas6-20261224-parches/game_Em203GreaterDaemonRed-fn_8029795C.patch
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
         fn_802953C8();
@@ -1100,9 +1102,6 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 fn_8016E970(6);
                 m560 = 4;
                 m14B4 = 2;
-                // inferred: assigned again after the clear(); the original gives the 0 r3 and the size r0 (0x80297B24) with
-                // the store of m14B8 behind the one of the size
-                m14B8 = 0;
                 ClearBolts_unk(m15D4);
                 m14B8 = 0;
             }
