@@ -3065,7 +3065,7 @@
   "classes": [
    "PickTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PopupTask.cpp",
