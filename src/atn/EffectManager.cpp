@@ -20,6 +20,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "std/locale_facets_unk.h"
 #include "atn/EfpData_unk.h"
 #include "atn/EfpHandle_unk.h"
+#include "std/ostream_sentry_unk.h"
 
 atn::EffectManager* lbl_8087F3C0; // inferred: the instance (.sbss of this unit, 0x8087F3C0)
 
