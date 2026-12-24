@@ -420,7 +420,7 @@
   "classes": [
    "ShaderManager_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SoftKeyboardBase_wchar_t_0.cpp",
