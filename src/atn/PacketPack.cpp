@@ -4848,10 +4848,23 @@ static inline bool PPIsLastMinute_unk(const PPManager2_unk* mgr) {
 }
 // inferred: the player is of the team of the own player: the slot is computed first (0x804E4FD0-0x804E4FE4); name invented
 static inline int PPIsMySlot_unk(PPPlayer_unk* player) {
-    return IsSameTeam_unk(player, GetMyPlayer_unk());
+    PPManager2_unk* mgr = fn_800F7F90();
+    return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
-// NONMATCHING: 99.8% - registers of the slot and the manager in the team test, of the slot in the inlined fn_804DB1C4,
-// and the stack slots of three messages
+// inferred: sends the new time limit of the room (message 0x1002; name invented)
+static inline void PPSendLimit_unk(int limit) {
+    NetMsgI_unk<int> limitMsg(0x1002);
+    limitMsg.mData = limit;
+    fn_804AE3BC()->fn_8050E094(-1, 0x1002, &limitMsg.mData, 1);
+}
+// inferred: tells the others that the player is up again (message 0x103A; name invented)
+static inline void PPSendUp_unk(PPPlayer_unk* player) {
+    NetMsgI_unk<PPId_unk> upMsg(0x103A);
+    upMsg.mData.m00 = player->mAid;
+    upMsg.mData.m01 = 1;
+    fn_804AE3BC()->fn_8050E094(-1, 0x103A, &upMsg.mData, 1);
+}
+// NONMATCHING: 99.9% - only the slot and the new score (r20/r19) of the inlined fn_804DB1C4
 // inferred: knocked down players (state 0x20) of the own machine (the own slot or the team players of the own
 // player): at the start of the countdown mD38[4] (the respawn time m5C4, a third out of game mode 2) the hit
 // points are restored (out of mode 2 and without m5A8), message 0x103B tells the others, the down count mE4 grows
@@ -4900,9 +4913,7 @@ void PPManager2_unk::fn_804E4EB0() {
             if (this->mMode == 2 && this->m564 < 0 && player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
                 player->mRef.mChara != 0 && player->mRef.mChara->mStatus.m224 <= 0) {
                 int limit = fn_804DB3B4() + 120;
-                NetMsgI_unk<int> limitMsg(0x1002);
-                limitMsg.mData = limit;
-                fn_804AE3BC()->fn_8050E094(-1, 0x1002, &limitMsg.mData, 1);
+                PPSendLimit_unk(limit);
                 this->m564 = limit;
                 if (GameBgm::GetInstance_unk() != 0) {
                     GameBgm::GetInstance_unk()->fn_8037D4C0(0x53D, 0.7f, 15, 1, 0);
@@ -4947,10 +4958,7 @@ void PPManager2_unk::fn_804E4EB0() {
                     }
                 }
                 if (player != 0) {
-                    NetMsgI_unk<PPId_unk> upMsg(0x103A);
-                    upMsg.mData.m00 = player->mAid;
-                    upMsg.mData.m01 = 1;
-                    fn_804AE3BC()->fn_8050E094(-1, 0x103A, &upMsg.mData, 1);
+                    PPSendUp_unk(player);
                     fn_804AE3BC()->fn_8050DDDC(-1, 1);
                 }
                 HitInfo_unk* hit = fn_80219E6C(0x2711);
