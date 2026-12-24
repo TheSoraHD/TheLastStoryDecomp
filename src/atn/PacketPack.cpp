@@ -2891,11 +2891,11 @@ void PPManager2_unk::fn_804D90E0() {
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == -1) {
-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == 1) {
-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
                 *seq = -2;
             }
         }
@@ -5622,8 +5622,6 @@ struct PPMsgVoice_unk {
     unsigned int mVoice;
     int m04;
 };
-// NONMATCHING: 96.05% (logica revisada 2026-12-23) - the categories of m2A50 addressed from the table and not from the manager (as fn_804F50DC),
-// registers
 // inferred: says the quick message `slot` of the page shown by the message list: category 20 is the message of
 // the own character with the same id (m04) in the category of its stage (table); plays its voice and, with a
 // slot of its own, sends the voice (message 0x1030), shows it (fn_804F50DC) and sends it (message 0x103E).
@@ -5645,15 +5643,15 @@ int PPManager2_unk::fn_804E82C4(int slot) {
         &lbl_8087F628->mFriendList.mSave.mMessages[MP::D2AMpMenuMessageList::sPage * 10 + slot];
     int category = ref->mCategory;
     int index = ref->mIndex;
-    MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
+    MpMessage_unk* msg = this->m2A50.fn_804C54FC(category, index);
     if (category == 20) {
         int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 12, 18, 18, 0, 13, 19, 0, 0};
         PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             MpMessage_unk* found = 0;
             category = table[own->mB0];
-            for (unsigned int i = 0; i < this->Messages_unk().GetCount_unk(category); i++) {
-                MpMessage_unk* other = this->Messages_unk().fn_804C54FC(category, i);
+            for (unsigned int i = 0; i < this->m2A50.GetCount_unk(category); i++) {
+                MpMessage_unk* other = this->m2A50.fn_804C54FC(category, i);
                 if (other != 0 && (unsigned char)other->m04 == (unsigned char)msg->m04) {
                     found = other;
                     index = i;
@@ -8983,12 +8981,20 @@ extern "C" void fn_804F50C4(unsigned int aid) {
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "game/LogMessageTask.h"
-// NONMATCHING: 96.36% (logica revisada 2026-12-23) - the original addresses the categories of m2A50 from the manager (the table typed as
-// MpMessageTable_unk inside MP::Manager2; here a cast of PPTable_unk), aid/offset of the inlined own-slot searches swapped, the color as a select instead of two branches and the
-// state test of the lobby (2, 3-6) merged into one range
 // inferred: shows a message of a player: in the lobby (state 12) as a balloon over the member (a message of the
 // table, or with category 0xFFFF one of the texts 0xDF-0xE5), in the game in the log (a message of the table
 // with the name of the sender, or the defeat messages 22-24 with the two names packed in `index`)
+// inferred: state 3-6 of the lobby (name invented)
+static inline bool PPInRoom_unk(int s) {
+    switch (s) {
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        return true;
+    }
+    return false;
+}
 int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, unsigned short index) {
     if (this->mStateVar.mValue != 12) {
         if (category == -1 || player == 0) {
@@ -8999,14 +9005,15 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
         }
         wchar_t buf[256];
         buf[0] = 0;
-        MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
+        MpMessage_unk* msg = this->m2A50.fn_804C54FC(category, index);
         if (msg != 0) {
             atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(player->mAid);
             if (info != 0) {
                 fn_800DD3FC(buf, L"%s: %s\0", info->mName, msg->mText != 0 ? msg->mText : MP::lbl_808813D0);
                 buf[63] = 0;
-                LogMessageTask::sInstance->fn_8047961C(
-                    buf, player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? (int)0xAAFFFFAA : -1, 0, 9);
+                // inferred: the color does not fit in an int: the original keeps the two branches of the select (0x804F538C-
+                // 0x804F5398), as with a long long constant
+                LogMessageTask::sInstance->fn_8047961C(buf, (int)(player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? 0xAAFFFFAAll : -1), 0, 9);
             }
         } else {
             int type = category - 22;
@@ -9031,17 +9038,21 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
             } else if (type == 1) {
                 PPPlayer_unk* a = this->fn_804DD158((index >> 8) & 0xFF);
                 PPCharaEntry_unk* b = &this->mCharas[index & 0xFF];
-                if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
-                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), a->mRef.mChara->GetInfo_unk()->mName,
-                                b->mRef.mChara->GetInfo_unk()->mName);
+                CharaTask* cb;
+                CharaTask* ca;
+                if (a != 0 && b != 0 && (ca = a->mRef.mChara) != 0 && (cb = b->mRef.mChara) != 0) {
+                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), ca->GetInfo_unk()->mName,
+                                cb->GetInfo_unk()->mName);
                 }
             } else if (type == 2) {
                 PPCharaEntry_unk* a = &this->mCharas[(index >> 8) & 0xFF];
                 PPPlayer_unk* b = this->fn_804DD158(index & 0xFF);
                 kind = 1;
-                if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
-                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), a->mRef.mChara->GetInfo_unk()->mName,
-                                b->mRef.mChara->GetInfo_unk()->mName);
+                CharaTask* cb;
+                CharaTask* ca;
+                if (a != 0 && b != 0 && (ca = a->mRef.mChara) != 0 && (cb = b->mRef.mChara) != 0) {
+                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), ca->GetInfo_unk()->mName,
+                                cb->GetInfo_unk()->mName);
                 }
             }
             if (buf[0] != 0) {
@@ -9053,11 +9064,11 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
         if (lobby == 0) {
             return 0;
         }
-        if (lobby->mD88 != 2 && !(lobby->mD88 >= 3 && lobby->mD88 <= 6)) {
+        if (lobby->mD88 != 2 && !PPInRoom_unk(lobby->mD88)) {
             return 0;
         }
         if (category != 0xFFFF) {
-            MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
+            MpMessage_unk* msg = this->m2A50.fn_804C54FC(category, index);
             if (msg == 0) {
                 return 0;
             }
