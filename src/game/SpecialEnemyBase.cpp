@@ -2,6 +2,7 @@
 #include "game/GameTask.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/Csv.h"
+#include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
@@ -320,10 +321,12 @@ static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     return r;
 }
 
+// inferred: name invented
+static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return (a - b).Length_unk();
+}
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
-// NONMATCHING: written from the asm
-// logica revisada 2026-12-23
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
     if (aim->mNode == 0 || aim->mRadius <= 0.0f || aim->mEnabled == 0) {
         return 0;
@@ -338,11 +341,11 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         PSVECNormalize(&line.mEnd, &line.mEnd);
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
-        atn::Sphere target(atn::Vector3(aim->mNode[0][3] + aim->mOffset.x, aim->mNode[1][3] + aim->mOffset.y,
-                                        aim->mNode[2][3] + aim->mOffset.z),
-                           aim->mRadius);
-        atn::Sphere sphere = target;
-        float dist = (target.mCenter - field->mCamera.mCamera.mPos).Length_unk();
+        atn::Sphere sphere;
+        atn::VecAssign_unk(sphere.mCenter, ((const atn::Matrix3x4*)aim->mNode)->GetTrans_unk() + aim->mOffset);
+        sphere.mRadius = aim->mRadius;
+        atn::Sphere target = sphere;
+        float dist = Distance_unk(target.mCenter, field->mCamera.mCamera.mPos);
         atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;
@@ -356,13 +359,8 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         a = ToScreen_unk(a);
         atn::Vector3 b = sphere.mCenter + hi;
         b = ToScreen_unk(b);
-        atn::Vector2_unk size;
-        float cx;
-        float cy;
-        cy = 0.5f * (a.y + b.y);
-        cx = 0.5f * (a.x + b.x);
-        size.y = 0.5f * atn::Abs_unk(a.y - b.y);
-        size.x = 0.5f * atn::Abs_unk(a.x - b.x);
+        atn::Vector2_unk center(0.5f * (a.x + b.x), 0.5f * (a.y + b.y));
+        atn::Vector2_unk size(0.5f * atn::Abs_unk(a.x - b.x), 0.5f * atn::Abs_unk(a.y - b.y));
         size.x += 12.0f;
         size.y += 12.0f;
         if (fn_80051B70(&line, &target.mCenter) != 0 && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
@@ -371,7 +369,8 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
             return 1;
         }
         if (dist < 800.0f && fn_803ABE54(&line.mStart, &target.mCenter, target.mRadius) != 0) {
-            lbl_8087F490->fn_803E3050(sphere.mCenter, atn::Vector3(cx, cy, a.z), size, dist);
+            atn::Vector3 at(center.x, center.y, a.z);
+            lbl_8087F490->fn_803E3050(sphere.mCenter, at, size, dist);
         }
     }
     return 0;

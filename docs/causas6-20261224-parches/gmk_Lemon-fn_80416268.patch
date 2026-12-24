@@ -1,0 +1,10 @@
+--- a/src/gmk/Lemon.cpp
++++ b/src/gmk/Lemon.cpp
+@@ -241,6 +241,7 @@
+     atn::Vector3 v = *vel;
+     sphere.mCenter = *pos;
+     sphere.mRadius = radius;
++    atn::Vector3 up(0.0f, 1.0f, 0.0f);
+     if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
+         atn::ColliResult_unk res;
+         atn::Vector3 to = v + *pos;
