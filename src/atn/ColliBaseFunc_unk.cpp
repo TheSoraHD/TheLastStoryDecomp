@@ -54,10 +54,9 @@ void ColliManager_unk::fn_8004CBB0(ColliBase* colli) {
 // inferred: sphere query: hits of the enabled shapes in the cells of the sphere
 int ColliManager_unk::fn_8004CCA0(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
-    const ColliTreeBounds_unk* grid = &this->mBounds;
-    float size = grid->mCellSize;
+    float size = this->mBounds.mCellSize;
     float inv = 1.0f / size;
-    Vector3 c = sphere->mCenter - grid->mMin;
+    Vector3 c = sphere->mCenter - this->mBounds.mMin;
     c *= inv;
     cell.x = (int)c.x;
     cell.z = (int)c.z;
@@ -238,9 +237,10 @@ void ColliBase::vf18(int a, int b, int c, int d) {
 
 } // namespace atn
 
-// inferred: segment query in the grid cells covered by the segment (inlined; same form as
-// fn_8004CCA0; name invented)
-inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
+// inferred: segment query in the grid cells covered by the segment (same form as fn_8004CCA0; name invented).
+// Not `inline`: its own copy, without callers left, is stripped by the linker, but its 0.5f stays before the 0.0f of
+// fn_8004D388 in .sdata2
+int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
                             unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
     Vector3 a = s.mStart - mgr->mBounds.mMin;
@@ -356,20 +356,7 @@ static inline Vector3 Back_unk(const Vector3& n, float radius, float len) {
                    n.z * COLLI_MIN_UNK(0.95f * len, 0.5f * radius));
 }
 
-// inferred: sphere query in the grid cells it covers (as QuerySegment_unk); name invented
-inline int QuerySphere_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSphereShape_unk& s,
-                           unsigned int mask, const ColliBase* ignore, int attr) {
-    ColliCell_unk cell;
-    float size = mgr->mBounds.mCellSize;
-    float inv = 1.0f / size;
-    Vector3 c = s.mCenter - mgr->mBounds.mMin;
-    c *= inv;
-    cell.x = (int)c.x;
-    cell.z = (int)c.z;
-    cell.size = (int)(s.mRadius / size) + 1;
-    return mgr->fn_8004CD5C(results, max, &s, mask, ignore, attr, &cell);
-}
-
+// inferred: squared length and squared distance; names invented
 inline float SquareMag_unk(const Vector3& v) {
     return PSVECSquareMag(&v);
 }
@@ -448,7 +435,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
         while (n < maxHits) {
             Vector3 prev = sphere.mCenter;
             sphere.mCenter += mv;
-            int k = QuerySphere_unk(this, results, 0x100, sphere, mask, ignore, attr);
+            int k = fn_8004CCA0(results, 0x100, &sphere, mask, ignore, attr);
             if (k == 0) {
                 break;
             }
