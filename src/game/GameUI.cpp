@@ -5348,10 +5348,35 @@ struct GameUINamed_unk {
     const wchar_t* mName;
 };
 
+// inferred: helpers of the button prompt (names invented): the layout of a task is read through an accessor (its
+// address is taken before the hash of the name), the text of the table is checked and read again through one
+static inline void SetPromptValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
+}
+static inline void SetPromptText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+static inline atn::D2A_Layout_unk* PromptLayout_unk(atn::D2A_Task* t) {
+    return &t->mData.m10;
+}
+static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
+    return table->mStrings[id].mPtr;
+}
+static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+}
+static inline int PromptIcon_unk(GameUIElem1C_unk* button, int kind, int sub) {
+    if (button->m00 == 6) {
+        return sButtonHelp2_unk[sub].mIcon;
+    }
+    return sButtonHelp_unk[kind].mIcon;
+}
+static inline int AttackType_unk(SetConfig* config) {
+    return config->mControl.mAttackType;
+}
 // inferred: button prompt of an action: the item part, the button glyph (by the icon kind of the action, the
 // pad, the attack type and the gathering type of the settings), the arrows of the cross pad on `arrows` and
 // the name and icon of the action (sButtonHelp2_unk for kind 6, else sButtonHelp_unk)
-// NONMATCHING: 91.11% (logica revisada 2026-12-23) - registers and stack slots
 void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1C_unk* button, int force) {
     if (lbl_8087F0A8->mUI.mShowActionIcon == 0) {
         return;
@@ -5365,28 +5390,23 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     task->MeltTask();
     int kind = button->m00;
     int sub = button->m04;
-    task->SetLayoutValue_unk("item", sButtonHelp_unk[kind].m00 == 1 ? 1.0f : 0.0f);
+    SetPromptValue_unk(PromptLayout_unk(task), "item", sButtonHelp_unk[kind].m00 == 1 ? 1.0f : 0.0f);
     char num[64];
     // inferred: the original pool has one more NUL after these formats ("%d", the two d2anime paths), as if
     // they were written with a trailing \0
     sprintf(num, "%d\0", button->m08);
     task->SetText_unk("item_num", num);
     if (button->m10 != 0) {
-        SetLayoutText_unk(&task->mData.m10, "item_name", ((GameUINamed_unk*)button->m10)->mName);
+        SetPromptText_unk(PromptLayout_unk(task), "item_name", ((GameUINamed_unk*)button->m10)->mName);
     }
     int glyph = 0;
-    int icon;
-    if (button->m00 == 6) {
-        icon = sButtonHelp2_unk[sub].mIcon;
-    } else {
-        icon = sButtonHelp_unk[kind].mIcon;
-    }
+    int icon = PromptIcon_unk(button, kind, sub);
     int stick = fn_800A58D0(lbl_8087EF70, 0);
     SetConfig* config = SetConfig::sInstance;
     bool tacview = config->mControl.mInTacviewType == 0;
     bool gathering = config->mControl.mGatheringType == 0;
     if (stick == 0) {
-        if (config->mControl.mAttackType == 0) {
+        if (AttackType_unk(config) == 0) {
             switch (icon) {
             case 0:
                 glyph = 0;
@@ -5472,7 +5492,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
             }
         }
     } else {
-        if (config->mControl.mAttackType == 0) {
+        if (AttackType_unk(config) == 0) {
             switch (icon) {
             case 0:
                 glyph = 12;
@@ -5548,47 +5568,45 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     }
     task->SetParam2_unk("btnUv", sButtonGlyphs_unk[glyph].mUv);
     task->SetParam2_unk("btnUvMask", sButtonGlyphs_unk[glyph].mUv);
-    task->SetLayoutValue_unk("crossOn", 0.0f);
+    SetPromptValue_unk(PromptLayout_unk(task), "crossOn", 0.0f);
     if ((unsigned int)(glyph - 8) <= 3) {
-        task->SetLayoutValue_unk("crossOn", 1.0f);
+        SetPromptValue_unk(PromptLayout_unk(task), "crossOn", 1.0f);
         if (arrows != 0) {
             arrows->MeltTask();
-            arrows->SetLayoutValue_unk("arrowU", 0.0f);
-            arrows->SetLayoutValue_unk("arrowD", 0.0f);
-            arrows->SetLayoutValue_unk("arrowL", 0.0f);
-            arrows->SetLayoutValue_unk("arrowR", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowU", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowD", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowL", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowR", 0.0f);
             switch (glyph) {
             case 8:
-                arrows->SetLayoutValue_unk("arrowU", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowU", 1.0f);
                 break;
             case 9:
-                arrows->SetLayoutValue_unk("arrowD", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowD", 1.0f);
                 break;
             case 10:
-                arrows->SetLayoutValue_unk("arrowL", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowL", 1.0f);
                 break;
             case 11:
-                arrows->SetLayoutValue_unk("arrowR", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowR", 1.0f);
                 break;
             }
         }
     }
     if (button->m00 == 6) {
         int msg = sButtonHelp2_unk[sub].mMsg;
-        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetPair_unk(msg));
-        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetPair_unk(msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
         task->SetParam2_unk("icon_uv", sButtonHelp2_unk[sub].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp2_unk[sub].mUv);
     } else {
         int msg = sButtonHelp_unk[kind].mMsg;
-        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetPair_unk(msg));
-        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetPair_unk(msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
         task->SetParam2_unk("icon_uv", sButtonHelp_unk[kind].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp_unk[kind].mUv);
     }
-}
-
-void GameUI::fn_803E3BE8(void* msg, int arg, float time) {
+}void GameUI::fn_803E3BE8(void* msg, int arg, float time) {
     if (msg != 0 && m2640 != 0) {
         m2640->mCount = 0;
         m2640->fn_803B78E8();
@@ -5596,7 +5614,6 @@ void GameUI::fn_803E3BE8(void* msg, int arg, float time) {
         m2658 = 0;
     }
 }
-
 // inferred: the check of the earlier selected markers goes through MarkerList_unk::operator[] (unsigned index:
 // the loop walks an offset)
 void GameUI::fn_803E3C78(const GameUIMarker_unk& marker) {
