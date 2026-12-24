@@ -684,13 +684,16 @@ extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 
 // inferred: the stick s left the direction of one of the last three frames (name invented)
 static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2_unk* last) {
+    int turned = 0;
     for (int i = 0; i < 3; i++) {
         if (s.x * last[i].x + s.y * last[i].y > 0.0f) {
-            continue;
+            turned = 0;
+        } else {
+            turned = 1;
+            break;
         }
-        return true;
     }
-    return false;
+    return turned != 0;
 }
 
 // inferred: default camera behind the leader (mode 0, also 8, 16 and 17; parameters m51C, m6C0 in mode 8, blended
@@ -700,14 +703,54 @@ static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2
 // roll); the right stick (or the buttons 2/3) turns the eye (mA14) and the pitch (mA10 -> mA0C). The eye is then
 // pulled out of the walls (CollisionMode m9F4: 1 = eight sweeps from the target, 2 = the same smoothed over the
 // last eight eyes m98C with a cubic B-spline) and the target moved m0C to the side
-// NONMATCHING: 94.4% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack slots of the inlined temporaries (the frame is 0x10 smaller), two more saved gprs in
-// the original (it keeps the addresses of the sweep temporaries in r21-r25) and the layout of the stick loop
+// inferred: accessors and small helpers of fn_8037F9AC (the scheduling windows and the slots of the temporaries only fall
+// where the original has them with these levels); names invented
+static inline atn::Matrix3x4 TurnY_unk(float a) {
+    atn::Matrix3x4 m;
+    PSMTXRotRad(m.m, 'y', a);
+    return m;
+}
+static inline void TurnBy_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
+    PSMTXMultVec(((atn::Matrix3x4&)m).m, &v, &v);
+}
+
+
+static inline float Length_unk(const atn::Vector2_unk& v) {
+    return (float)sqrt(v.x * v.x + v.y * v.y);
+}
+static inline void Normalize_unk(atn::Vector2_unk& v) {
+    float inv = 1.0f / Length_unk(v);
+    v.x *= inv;
+    v.y *= inv;
+}
+
+static inline bool HasFlag_unk(const int& f, int m) {
+    return ((unsigned int)f & m) == (unsigned int)m;
+}
+
+static inline const atn::Vector3& LastTarget_unk(const GameCamera* c) {
+    return c->m868;
+}
+
+static inline float MoveSpeed_unk(const CharaTask* c) {
+    return c->m570;
+}
+// inferred: a += v * k (order of the operands of the fmadds; name invented)
+static inline void AddScaled_unk(float& a, float v, float k) {
+    a += v * k;
+}
+
+static inline int Flag5_unk(const CharaTask* c) {
+    return c->mFlag5;
+}
+
 void GameCamera::fn_8037F9AC(const CharaTask* chara) {
-    CharaTask* c = const_cast<CharaTask*>(chara);
+    CharaTask* c;
     if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
         fn_80387DE4(chara);
         return;
     }
+    c = const_cast<CharaTask*>(chara);
     const GameCameraParam_unk* param = &m51C;
     if (m7FC == 8) {
         param = &m6C0;
@@ -738,13 +781,15 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         m98C[i] = m98C[i - 1];
     }
     if (m880 > 0) {
-        pos = m978;
+        const atn::Vector3& last = m978;
+        pos = last;
     }
-    atn::Vector3 target(m868);
+    atn::Vector3 target(LastTarget_unk(this));
     atn::Vector3 base;
     atn::Vector3 dir = target - pos;
+    float len0 = dir.Length_unk();
     float fovy = mCamera.mFovy;
-    if (dir.Length_unk() > 0.0001f) {
+    if (len0 > 0.0001f) {
         dir.Normalize_unk();
     } else {
         pos.z += 1.0f;
@@ -753,14 +798,14 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         dir.z = -1.0f;
     }
     atn::Vector3 rot = Negate_unk(dir).ToRotation_unk();
-    float fov = param->m24 * (param->m04 - fovy) + fovy;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    atn::Vector3 head = c->fn_80178088();
+    float fov = param->m24 * (param->m04 - fovy) + fovy;
+    const atn::Vector3& head = c->fn_80178088();
     atn::Vector3 charaRot(chara->mRot);
     target = head;
     target.y += param->m10;
-    m868 = target;
     base = target;
+    m868 = target;
     if (chara->mFlag31 || chara->mMotion.mTracks[0].m00 == 0x55) {
         charaRot.y += 3.1415927f;
     }
@@ -770,16 +815,13 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
 
     atn::Vector3 r(-(param->m08 + mA0C), rot.y, 0.0f);
     atn::Vector3 offset(0.0f, 0.0f, param->m00);
-    {
-        atn::Matrix3x4 m = fn_800109E0(r);
-        PSMTXMultVec(m.m, &offset, &offset);
-    }
+    TurnBy_unk(offset, fn_800109E0(r));
     atn::Vector3 eye;
-    eye = offset + target;
+    atn::VecAssign_unk(eye, offset + target);
 
     float sx = fn_800A56A8(lbl_8087EF70, 0, 0, 0);
     float sy = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
-    if ((float)__fabs(sx) > 0.2f || (float)__fabs(sy) > 0.2f) {
+    if (atn::Abs_unk(sx) > 0.2f || atn::Abs_unk(sy) > 0.2f) {
         if (++m984 >= 40) {
             m984 = 40;
         }
@@ -790,7 +832,8 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     CharaTask* other = chara->mFC4 != 0 ? chara->mFC4 : chara->mFC0;
     if (other != 0 || m834 != 0) {
         CharaTask* look = m834 != 0 ? m834 : other;
-        atn::Vector3 d(look->mPos.x - chara->mPos.x, 0.0f, look->mPos.z - chara->mPos.z);
+        atn::Vector3 d = look->mPos - chara->mPos;
+        d.y = 0.0f;
         float len = d.Length_unk();
         if (len > 0.001f && (float)__fabs(0.5f * param->m0C / len) < 1.0f) {
             d.Normalize_unk();
@@ -800,27 +843,28 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             d.y += a;
             float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + d.y));
             atn::Vector3 e = pos - target;
-            Mtx m;
-            PSMTXRotRad(m, 'y', -r.y);
-            PSMTXMultVec(m, &e, &e);
+            TurnBy_unk(e, TurnY_unk(-r.y));
             float speed = m7F4 != 0 ? param->m28 : param->m30;
             if (m834 != 0) {
                 speed *= 1.5f;
             }
-            mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
+            float delay = SetConfig::sInstance->mCamera.mRotDelay / 10.0f;
+            mCA0.y += 1.0f / delay;
             if (mCA0.y > 3.1415927f) {
                 mCA0.y = 3.1415927f;
             }
             if ((float)__fabs(turn) > mCA0.y) {
-                turn = turn >= 0.0f ? mCA0.y : -mCA0.y;
+                if (turn >= 0.0f) {
+                    turn = mCA0.y;
+                } else {
+                    turn = -mCA0.y;
+                }
             }
             m96C = turn * speed;
             m970 = 0.0f;
             r.y += m96C;
-            Mtx m2;
-            PSMTXRotRad(m2, 'y', r.y);
-            PSMTXMultVec(m2, &e, &e);
-            eye = e + target;
+            TurnBy_unk(e, TurnY_unk(r.y));
+            atn::VecAssign_unk(eye, e + target);
             if (m7F4 != 0 && (float)__fabs(turn) < 0.2f) {
                 m7F4 = 0;
             }
@@ -828,57 +872,64 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     } else if (m7F4 != 0) {
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + m7F8));
         atn::Vector3 e = eye - target;
-        Mtx m;
-        PSMTXRotRad(m, 'y', -r.y);
-        PSMTXMultVec(m, &e, &e);
+        TurnBy_unk(e, TurnY_unk(-r.y));
         mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
         }
         if ((float)__fabs(turn) > mCA0.y) {
-            turn = turn >= 0.0f ? mCA0.y : -mCA0.y;
+            if (turn >= 0.0f) {
+                turn = mCA0.y;
+            } else {
+                turn = -mCA0.y;
+            }
         }
-        m970 = 0.0f;
         m96C = mCA8 * (turn * param->m28);
+        m970 = 0.0f;
         r.y += m96C;
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', r.y);
-        PSMTXMultVec(m2, &e, &e);
-        eye = e + target;
-        if ((float)__fabs(turn) < 0.05f) {
+        TurnBy_unk(e, TurnY_unk(r.y));
+        atn::VecAssign_unk(eye, e + target);
+        if (atn::Abs_unk(turn) < 0.05f) {
             m7F4 = 0;
             mCA0.y = 0.0f;
         }
-    } else if (chara->mFlag5 || chara->mFlag4) {
+    } else if (Flag5_unk(chara) || chara->mFlag4) {
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + charaRot.y));
         atn::Vector3 e = eye - target;
-        Mtx m;
-        PSMTXRotRad(m, 'y', -r.y);
-        PSMTXMultVec(m, &e, &e);
+        TurnBy_unk(e, TurnY_unk(-r.y));
         mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
         }
         if ((float)__fabs(turn) > mCA0.y) {
-            turn = turn >= 0.0f ? mCA0.y : -mCA0.y;
+            if (turn >= 0.0f) {
+                turn = mCA0.y;
+            } else {
+                turn = -mCA0.y;
+            }
         }
-        m970 = 0.0f;
         m96C = turn * param->m30;
+        m970 = 0.0f;
         r.y = r.y + m96C + turn * param->m30;
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', r.y);
-        PSMTXMultVec(m2, &e, &e);
-        eye = e + target;
+        TurnBy_unk(e, TurnY_unk(r.y));
+        atn::VecAssign_unk(eye, e + target);
     } else {
-        m988 = 0.2f * (c->m570 - m988) + m988;
-        float t = (m988 - 0.5f) * 1.6666666f;
+        float roll = 0.0375f;
+        float unit = 0.017453292f;
+        float accel = 0.1f;
+        float speed = MoveSpeed_unk(c);
+        m988 = 0.2f * (speed - m988) + m988;
+        float t = m988 - 0.5f;
+        t *= 1.6666666f;
         t = MAX(0.0f, MIN(1.0f, t));
-        float roll = 0.0375f * (0.5f * t + 0.65f);
-        if (c->m570 < 0.2f) {
+        roll *= 0.5f * t + 0.65f;
+        if (speed < 0.2f) {
             roll = 0.0f;
         }
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + charaRot.y));
-        float dead = 1.0f - 1.0f;
+        float dead = 1.0f;
+        dead = 1.0f - dead;
+        float limit = 30.0f;
         if ((unsigned int)m984 <= 20) {
             roll *= 0.25f;
         }
@@ -894,10 +945,8 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             y = 0.0f;
         }
         atn::Vector2_unk s(x, y);
-        if ((float)sqrt(x * x + y * y) != 0.0f) {
-            float inv = 1.0f / (float)sqrt(s.x * s.x + s.y * s.y);
-            s.x = x * inv;
-            s.y = y * inv;
+        if (Length_unk(s) != 0.0f) {
+            Normalize_unk(s);
         }
         if (!StickTurned_unk(s, mC88)) {
             mCA0.x += 1.0f / SetConfig::sInstance->mCamera.mRotDelay;
@@ -907,14 +956,20 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         if (mCA0.x >= 1.0f) {
             mCA0.x = 1.0f;
         }
-        mC88[2] = mC88[1];
-        mC88[1] = mC88[0];
-        mC88[0] = s;
         roll *= mCA0.x;
-        if ((float)__fabs(turn) < 0.017453292f * (30.0f * dead)) {
+        atn::Vector2_unk* q;
+        const atn::Vector2_unk& from = s;
+        atn::Vector2_unk* p = &mC88[2];
+        for (int i = 1; i >= 0; i--) {
+            q = &mC88[i];
+            *p = *q;
+            p = q;
+        }
+        *p = from;
+        if (atn::Abs_unk(turn) < 0.017453292f * (limit * dead)) {
             turn = 0.0f;
         }
-        if ((float)__fabs(turn) > 0.017453292f * (180.0f - 30.0f)) {
+        if ((float)__fabs(turn) > 0.017453292f * (180.0f - limit)) {
             turn = 0.0f;
         }
         if ((float)__fabs(turn) > (float)__fabs(m974)) {
@@ -923,44 +978,44 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             m974 = 0.4f * (turn - m974) + m974;
         }
         roll *= m974;
-        if ((float)__fabs(m96C) < (float)__fabs(roll)) {
+        if (atn::Abs_unk(m96C) < atn::Abs_unk(roll)) {
             if (roll >= 0.0f) {
-                m970 += 0.1f;
+                m970 += accel;
                 if (m970 > 1.0f) {
                     m970 = 1.0f;
                 }
-                m96C = m970 * 0.017453292f + m96C;
+                m96C = m970 * unit + m96C;
                 if (m96C > roll) {
                     m96C = roll;
                     m970 = 0.0f;
                 }
             } else {
-                m970 -= 0.1f;
+                m970 -= accel;
                 if (m970 < -1.0f) {
                     m970 = -1.0f;
                 }
-                m96C = m970 * 0.017453292f + m96C;
+                m96C = m970 * unit + m96C;
                 if (m96C < roll) {
                     m96C = roll;
                     m970 = 0.0f;
                 }
             }
         } else if (roll >= 0.0f) {
-            m970 -= 0.1f;
+            m970 -= accel;
             if (m970 < -1.0f) {
                 m970 = -1.0f;
             }
-            m96C = m970 * 0.017453292f + m96C;
+            m96C = m970 * unit + m96C;
             if (m96C < roll) {
                 m96C = roll;
                 m970 = 0.0f;
             }
         } else {
-            m970 += 0.1f;
+            m970 += accel;
             if (m970 > 1.0f) {
                 m970 = 1.0f;
             }
-            m96C = m970 * 0.017453292f + m96C;
+            m96C = m970 * unit + m96C;
             if (m96C > roll) {
                 m96C = roll;
                 m970 = 0.0f;
@@ -973,26 +1028,18 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             m96C = -0.07853982f;
         }
         atn::Vector3 e = eye - target;
-        Mtx m;
-        PSMTXRotRad(m, 'y', -r.y);
-        PSMTXMultVec(m, &e, &e);
+        TurnBy_unk(e, TurnY_unk(-r.y));
         r.y += m96C;
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', r.y);
-        PSMTXMultVec(m2, &e, &e);
-        eye = e + target;
+        TurnBy_unk(e, TurnY_unk(r.y));
+        atn::VecAssign_unk(eye, e + target);
     }
 
     if (0.0f != param->m34) {
         atn::Vector3 e = eye - target;
-        Mtx m;
-        PSMTXRotRad(m, 'y', -r.y);
-        PSMTXMultVec(m, &e, &e);
+        TurnBy_unk(e, TurnY_unk(-r.y));
         r.y += param->m34;
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', r.y);
-        PSMTXMultVec(m2, &e, &e);
-        eye = e + target;
+        TurnBy_unk(e, TurnY_unk(r.y));
+        atn::VecAssign_unk(eye, e + target);
     }
 
     float rx = 0.0f;
@@ -1010,17 +1057,19 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     } else if (fn_800A55D4(lbl_8087EF70, 0, 3)) {
         rx += 0.9f;
     }
-    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 2) == 2) {
+    if (HasFlag_unk((const int&)SetConfig::sInstance->mCamera.m10, 2)) {
         rx *= -1.0f;
     }
-    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 1) == 1) {
+    if (HasFlag_unk((const int&)SetConfig::sInstance->mCamera.m10, 1)) {
         ry *= -1.0f;
     }
     float ax = (float)__fabs(rx);
     if (ax > 0.2f) {
-        float v = (rx > 0.0f ? 1.0f : -1.0f) * ((ax - 0.2f) / 0.8f);
-        mA14 = -v * 0.017453292f + mA14;
-        mA14 = MAX(-0.08726646f, MIN(0.08726646f, mA14)) * (float)__fabs(v);
+        float s = rx > 0.0f ? 1.0f : -1.0f;
+        float v = s * ((ax - 0.2f) / 0.8f);
+        AddScaled_unk(mA14, -v, 0.017453292f);
+        mA14 = MAX(-0.08726646f, MIN(0.08726646f, mA14));
+        mA14 *= atn::Abs_unk(v);
     } else {
         mA14 *= 0.7f;
         if ((float)__fabs(mA14) < 0.00017453292f) {
@@ -1029,20 +1078,18 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     }
     if (0.0f != mA14) {
         atn::Vector3 e = eye - target;
-        Mtx m;
-        PSMTXRotRad(m, 'y', -r.y);
-        PSMTXMultVec(m, &e, &e);
+        TurnBy_unk(e, TurnY_unk(-r.y));
         r.y += mA14;
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', r.y);
-        PSMTXMultVec(m2, &e, &e);
-        eye = e + target;
+        TurnBy_unk(e, TurnY_unk(r.y));
+        atn::VecAssign_unk(eye, e + target);
     }
     float ay = (float)__fabs(ry);
     if (ay > 0.2f) {
-        float v = (ry > 0.0f ? 1.0f : -1.0f) * ((ay - 0.2f) / 0.8f);
-        mA10 = -v * 0.013962634f + mA10;
-        mA10 = MAX(-0.06981317f, MIN(0.06981317f, mA10)) * (float)__fabs(v);
+        float s = ry > 0.0f ? 1.0f : -1.0f;
+        float v = s * ((ay - 0.2f) / 0.8f);
+        AddScaled_unk(mA10, -v, 0.013962634f);
+        mA10 = MAX(-0.06981317f, MIN(0.06981317f, mA10));
+        mA10 *= atn::Abs_unk(v);
     } else {
         mA10 *= 0.6f;
         if ((float)__fabs(mA10) < 0.00017453292f) {
@@ -1050,10 +1097,11 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         }
     }
     mA0C += mA10;
-    float pitch = MAX(-0.43633232f, MIN(0.7853982f, param->m08 + mA0C));
+    float pitch = param->m08 + mA0C;
+    pitch = MAX(-0.43633232f, MIN(0.7853982f, pitch));
     if (chara->mFlag3 || (chara->m54C & 0x200000) == 0x200000) {
         if (pitch < 0.08726646f) {
-            pitch = MIN(0.08726646f, pitch + 0.08726646f);
+            pitch = MIN(0.08726646f, atn::DegToRad_unk(5.0f) + pitch);
         }
     }
     mA0C = pitch - param->m08;
@@ -1069,11 +1117,12 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     }
 
     atn::ColliResult_unk result;
-    atn::ColliResult_unk result2;
     if (m9F4 >= 1 && !chara->mFlag5) {
+        atn::ColliResult_unk result2;
         if (lbl_8087EE98->fn_8004ED34(&result, &target, &eye, 0x80000008, 0, 0) && m8F0 == 0 &&
             !lbl_8087EE98->fn_8004ED34(&result2, &pos, &result.m10, 0x80000008, 0, 0)) {
-            eye = result.m10;
+            const atn::Vector3& to = result.m10;
+            eye = to;
             atn::Vector3 d = target - eye;
             if (d.LengthSq_unk() > 0.01f) {
                 eye += d.GetNormalize() * 0.1f;
@@ -1083,43 +1132,39 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             offset.Normalize_unk();
         }
     } else if (lbl_8087EE98->fn_8004ED34(&result, &target, &eye, 0x80000008, 0, 0) && m8F0 == 0) {
-        eye = result.m10;
+        const atn::Vector3& to = result.m10;
+        eye = to;
         atn::Vector3 d = target - eye;
         if (d.LengthSq_unk() > 0.01f) {
             eye += d.GetNormalize() * 0.1f;
         }
     }
 
-    offset = target - eye;
+    atn::VecAssign_unk(offset, target - eye);
     r = Negate_unk(offset).ToRotation_unk();
-    rot.x += (-(param->m08 + mA0C) - rot.x) * param->m20;
+    float dx = -(param->m08 + mA0C) - rot.x;
+    dx *= param->m20;
+    rot.x += dx;
     rot.y = r.y;
-    rot.z = 0.0f;
-    offset = atn::Vector3(0.0f, 0.0f, param->m00);
-    {
-        atn::Matrix3x4 m = fn_800109E0(rot);
-        PSMTXMultVec(m.m, &offset, &offset);
-    }
-    pos = offset + target;
+    rot.z = r.z;
+    dir = atn::Vector3(0.0f, 0.0f, param->m00);
+    TurnBy_unk(dir, fn_800109E0(rot));
+    pos = dir + target;
 
     // inferred: control 75 of state 6 (m958/m95C/m960 set by that control)
     if (chara->m55C == 6 && chara->m560 == 0x4B) {
         atn::Vector3 v(m960);
-        Mtx m;
-        PSMTXRotRad(m, 'y', m958 * 2.6179938f);
-        PSMTXMultVec(m, &v, &v);
-        atn::Vector3 s = v * (0.5f * m958);
-        v.x = v.x + s.x;
-        v.y = -3.0f * m958 + (v.y + s.y);
-        v.z = v.z + s.z;
+        TurnBy_unk(v, TurnY_unk(atn::DegToRad_unk(150.0f) * m958));
+        v += v * (0.5f * m958);
+        v.y += -3.0f * m958;
         pos = target + v * m95C;
     }
 
     m978 = pos;
     if (m9F4 >= 1 && !chara->mFlag5) {
-        atn::Vector3 d = base - pos;
-        float step = d.Length_unk() * 0.125f;
+        float step = (base - pos).Length_unk() / 8.0f;
         atn::Vector3 p(base);
+        atn::Vector3 move;
         int hits = 0;
         for (int i = 1; i <= 8; i++) {
             atn::Vector3 v = pos - p;
@@ -1128,12 +1173,11 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
                 v.y = 0.0f;
                 v.z = 0.1f;
             }
-            atn::Vector3 move;
-            move = v.GetNormalize() * step;
+            atn::VecAssign_unk(move, v.GetNormalize() * step);
             if (lbl_8087EE98->fn_8004D388(&result, &p, &move, 0x80000008, 0, 0, 3.5f)) {
                 hits++;
                 p.x = result.m10.x;
-                p.y = (p.y + result.m10.y) * 0.5f;
+                p.y = (p.y + result.m10.y) / 2.0f;
                 p.z = result.m10.z;
             } else {
                 p = result.m10;
@@ -1142,23 +1186,30 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         pos = p;
         if (m9F4 == 2) {
             m98C[0] = pos;
+            // inferred: both values in two steps: the original keeps the last index in a register (li r4, 7 before the loop
+            // and cmpw r5, r4, 0x80381FC8/0x80381FF8), and loads the first one (li r5, -2) after the hoisted constants
+            int last = 8;
+            last--;
+            int i = 0;
+            i -= 2;
+            float one = 1.0f;
             float x = 0.0f;
             float y = 0.0f;
             float z = 0.0f;
-            for (int i = -2; i < 10; i++) {
+            for (; i < 10; i++) {
                 int idx = i;
                 if (i < 0) {
                     idx = 0;
                 }
-                if (i > 7) {
+                if (i > last) {
                     idx = 7;
                 }
-                float t = 1.0f - (float)i;
+                float t = one - (float)i;
                 if (t < 0.0f) {
                     t = -t;
                 }
                 float w;
-                if (t < 1.0f) {
+                if (t < one) {
                     w = (4.0f + (t * (3.0f * t * t) - 6.0f * t * t)) / 6.0f;
                 } else if (t < 2.0f) {
                     float u = t - 2.0f;
@@ -1176,18 +1227,18 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         } else if (hits > 0) {
             m880 = m9F0;
             if ((pos - cur).LengthSq_unk() > 0.00001f) {
-                pos = (pos - cur) * m9EC + cur;
+                pos = LerpV_unk(cur, pos, m9EC);
             }
         } else if (m880 > 0) {
             m880--;
             if ((pos - cur).LengthSq_unk() > 0.00001f) {
-                pos = (pos - cur) * (1.0f - (float)m880 / (float)m9F0) + cur;
+                pos = LerpV_unk(cur, pos, 1.0f - (float)m880 / (float)m9F0);
             }
         }
-        offset = target - pos;
+        atn::VecAssign_unk(offset, target - pos);
         r = Negate_unk(offset).ToRotation_unk();
         rot.y = r.y;
-        rot.z = 0.0f;
+        rot.z = r.z;
     } else if (lbl_8087EE98->fn_8004ED34(&result, &target, &pos, 0x80000008, 0, 0) && m8F0 == 0) {
         atn::Vector3 d = target - result.m10;
         if (d.LengthSq_unk() > 0.0001f) {
@@ -1195,16 +1246,17 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             pos += (target - pos).GetNormalize() * 0.1f;
             m880 = m9F0;
             if ((pos - cur).LengthSq_unk() > 0.00001f) {
-                pos = (pos - cur) * m9EC + cur;
+                pos = LerpV_unk(cur, pos, m9EC);
             }
         }
         if (lbl_8087EE98->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
-            pos = result.m10;
+            const atn::Vector3& to = result.m10;
+            pos = to;
         }
     } else if (m880 > 0) {
         m880--;
         if ((pos - cur).LengthSq_unk() > 0.00001f) {
-            pos = (pos - cur) * (1.0f - (float)m880 / (float)m9F0) + cur;
+            pos = LerpV_unk(cur, pos, 1.0f - (float)m880 / (float)m9F0);
         }
     }
 
@@ -2210,10 +2262,6 @@ static inline float ViewYaw_unk(const GameCamera* camera) {
     return camera->m8A0;
 }
 
-// inferred: a += v * k (order of the operands of the fmadds; name invented)
-static inline void AddScaled_unk(float& a, float v, float k) {
-    a += v * k;
-}
 // inferred: bird view camera: turns m8A0 towards the leader's yaw while m7F4 is set, turns with the right stick of
 // the classic controller (speed mA14), follows the character over the floor (m8A4, swept on maps with a
 // ceiling) and runs the tactical view camera (fn_80387910)
