@@ -10,6 +10,23 @@
 #include "std/ios_init.h"
 #include "atn/TextParser_unk.h"
 
+namespace std {
+// inferred: rdstate() of MSL
+inline ios_base::iostate __rdstate_unk(const ios_base& ios) {
+    return ios_base::iostate(ios.mState);
+}
+
+// 0x800E0A64. inferred: the two words in locals; with one statement less MWCC inlines it in the nested
+// flush of the sentry (docs/inlining.md, R5), where the original calls it
+void ios_base::setstate(iostate state) {
+    int bits = __rdstate_unk(*this);
+    int add = state;
+    iostate n = iostate(bits | add);
+    clear(n);
+}
+
+} // namespace std
+
 extern "C" {
 
 // inferred: strings of the XML writer that the linker removed; they start this unit's pool (lbl_80735164)
@@ -57,40 +74,30 @@ basic_stringbuf<C, T, A>::~basic_stringbuf() {}
 template <class C, class T>
 basic_streambuf<C, T>::~basic_streambuf() {}
 
-// inferred: flushes the tied stream; the sentry of the tied stream is marked (no flush from its
-// destructor) and a failure sets failbit
-// NONMATCHING: 35.00% (ctor), 38.21% (dtor), 36.12% (flush) - the inlining depth differs: the
-// original keeps the flush call in the inlined ~sentry of the tied stream and inlines
-// setstate(failbit) here (setstate is called out of line elsewhere)
-// (2026-10-29) The target is the natural MSL shape: the ctor calls os.tie()->flush(), flush and
-// ~sentry are mutually recursive inlines expanded a fixed number of levels (ctor -> flush ->
-// ~sentry -> flush call; standalone flush -> ctor -> flush -> ~sentry -> flush -> ~sentry call),
-// and setstate is inlined at the first level only. Written that way MWCC expands further (ctor
-// 0x440 bytes instead of 0x18C) and inlines setstate everywhere; with setstate out of line the
-// ctor drops to 12%. 7 forms tried, see docs/mwcc-blockers.md.
+// inferred: flushes the tied stream; its sentry is marked (no flush from the destructor). The constructor, the
+// destructor and flush inline each other a fixed number of levels: the instantiation of ~sentry goes first
 template <class C, class T>
 basic_ostream<C, T>::sentry::sentry(basic_ostream<C, T>& os) : mOk(false), mNested_unk(false), mOs(&os) {
-    if (os.good()) {
+    if (mOs->good()) {
         if (os.tie() != 0) {
-            sentry s(*os.tie());
-            s.mNested_unk = true;
-            if (os.tie()->rdbuf() != 0 && os.tie()->rdbuf()->pubsync() == -1) {
-                os.tie()->setstate(ios_base::badbit);
-            }
+            os.tie()->flush();
         }
         if (mOs->good()) {
             mOk = true;
-            return;
+        } else {
+            mOs->setstate(ios_base::failbit);
         }
+    } else {
+        os.setstate(ios_base::failbit);
     }
-    mOs->setstate(ios_base::failbit);
 }
 
 // inferred: unitbuf flush
 template <class C, class T>
 basic_ostream<C, T>::sentry::~sentry() {
     if (!mOs->fail() && (mOs->flags() & ios_base::unitbuf) != 0 && !mNested_unk) {
-        mOs->flush();
+        basic_ostream<C, T>& os = *mOs;
+        os.flush();
     }
 }
 
@@ -98,8 +105,14 @@ template <class C, class T>
 basic_ostream<C, T>& basic_ostream<C, T>::flush() {
     sentry s(*this);
     s.mNested_unk = true;
-    if (this->rdbuf() != 0 && this->rdbuf()->pubsync() == -1) {
-        this->setstate(ios_base::badbit);
+    if (this->rdbuf() != 0) {
+        ios_base::iostate err = ios_base::goodbit;
+        if (this->rdbuf()->pubsync() == -1) {
+            err = ios_base::badbit;
+        }
+        if (err != ios_base::goodbit) {
+            this->setstate(ios_base::badbit);
+        }
     }
     return *this;
 }
@@ -632,8 +645,8 @@ void TextParser_unk::fn_800E1374() {
 }
 
 
+template std::basic_ostream<char>::sentry::~sentry();                         // 0x800E1630, first: see the constructor
 template std::basic_ostream<char>::sentry::sentry(std::basic_ostream<char>&); // 0x800E14A4
-template std::basic_ostream<char>::sentry::~sentry();                         // 0x800E1630
 template std::basic_ostream<char>& std::basic_ostream<char>::flush();         // 0x800E1A48
 template int std::basic_streambuf<char>::sync();
 template int std::basic_streambuf<char>::overflow(int);
