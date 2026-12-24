@@ -628,7 +628,38 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
     }
 }
 
-// NONMATCHING: 86.03% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - stack layout of the Vector3 temporaries (frame 0x10 bigger than the original) and float register allocation
+// inferred: helpers of fn_801157DC (names invented): vector over a number of frames, frame time, angle of (x, z)
+inline atn::Vector3 Div_unk(const atn::Vector3& v, float s) {
+    float inv = 1.0f / s;
+    return atn::Vector3(v.x * inv, v.y * inv, v.z * inv);
+}
+inline float Dt_unk() {
+    return lbl_8087F540->mB4;
+}
+inline double AngleOf_unk(double z, double x) {
+    return atan2(z, x);
+}
+// inferred: distance on the floor
+inline float FlatDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    float dz;
+    float dx = a.x - b.x;
+    dz = a.z - b.z;
+    return sqrt(dx * dx + dz * dz);
+}
+// inferred: value moved towards `goal` in `frames` steps (the same code for the points and for the floats of fn_801157DC)
+inline float Approach_unk(const float& from, const float& goal, float frames) {
+    if (frames <= 0.0f) {
+        return goal;
+    }
+    return from + (goal - from) / frames;
+}
+inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& goal, float frames) {
+    if (frames <= 0.0f) {
+        return goal;
+    }
+    return from + Div_unk(goal - from, frames);
+}
+
 void EventCamera_unk::fn_801157DC() {
     if (lbl_8087F540->mB4 <= 0.0f) {
         return;
@@ -647,8 +678,12 @@ void EventCamera_unk::fn_801157DC() {
         mPos = m204;
         m25C.z = m258;
     } else {
-        float posDiv = total - lbl_8087F540->fn_8048BD04(m28C, 1.0f - left / total) * total;
-        float tgtDiv = total - lbl_8087F540->fn_8048BCA4(m290, 1.0f - left / total) * total;
+        float posT = lbl_8087F540->fn_8048BD04(m28C, 1.0f - left / total);
+        float rate = 1.0f - left / total;
+        float posDiv = total - posT * total;
+        // inferred: tgtDiv is computed and clamped but never used (the original keeps its comparison without a branch)
+        float tgtT = lbl_8087F540->fn_8048BCA4(m290, rate);
+        float tgtDiv = total - tgtT * total;
         posDiv /= lbl_8087F540->mB4;
         tgtDiv /= lbl_8087F540->mB4;
         if (posDiv <= 1.0f) {
@@ -657,93 +692,51 @@ void EventCamera_unk::fn_801157DC() {
         if (tgtDiv <= 1.0f) {
             tgtDiv = 0.0f;
         }
-        atn::Vector3 target;
-        if (posDiv <= 0.0f) {
-            target = m228;
-        } else {
-            target = mTarget + (m228 - mTarget) * (1.0f / posDiv);
-        }
+        atn::Vector3 target = Approach_unk(mTarget, m228, posDiv);
         MoveTarget_unk(target);
         atn::Vector3 pos;
         if (m280 == 3) {
-            float d0 = sqrt((mPos.x - mTarget.x) * (mPos.x - mTarget.x) + (mPos.z - mTarget.z) * (mPos.z - mTarget.z));
-            float d1 = sqrt((m204.x - m228.x) * (m204.x - m228.x) + (m204.z - m228.z) * (m204.z - m228.z));
-            if (!(posDiv <= 0.0f)) {
-                d1 = d0 + (d1 - d0) / posDiv;
-            }
-            atn::Vector3 a(mPos.x - mTarget.x, 0.0f, mPos.z - mTarget.z);
+            float d0 = FlatDist_unk(mPos, mTarget);
+            float d1 = FlatDist_unk(m204, m228);
+            d1 = Approach_unk(d0, d1, posDiv);
+            atn::Vector3 a = mPos - mTarget;
+            a.y = 0.0f;
             PSVECNormalize(&a, &a);
-            atn::Vector3 b(m204.x - m228.x, 0.0f, m204.z - m228.z);
+            atn::Vector3 b = m204 - m228;
+            b.y = 0.0f;
             PSVECNormalize(&b, &b);
             // inferred: atan2(z, x), as the asm loads them (f1 = z, f2 = x); the position is rebuilt with x = cos, z = sin
-            float angA = atan2(a.z, a.x);
-            float angB = atan2(b.z, b.x);
-            if (!(posDiv <= 0.0f)) {
-                angB = angA + (angB - angA) / posDiv;
-            }
-            float y;
-            if (posDiv <= 0.0f) {
-                y = m204.y;
-            } else {
-                y = mPos.y + (m204.y - mPos.y) / posDiv;
-            }
+            float angA = AngleOf_unk(a.z, a.x);
+            float angB = AngleOf_unk(b.z, b.x);
+            angB = Approach_unk(angA, angB, posDiv);
+            float y = Approach_unk(mPos.y, m204.y, posDiv);
             pos.x = cos(angB);
             pos.y = 0.0f;
             pos.z = sin(angB);
-            pos.x = pos.x * d1 + target.x;
+            pos *= d1;
+            pos += target;
             pos.y = y;
-            pos.z = pos.z * d1 + target.z;
         } else if (m280 == 2) {
-            float d0 = sqrt((mPos.x - mTarget.x) * (mPos.x - mTarget.x) + (mPos.z - mTarget.z) * (mPos.z - mTarget.z));
-            float d1 = sqrt((m204.x - m228.x) * (m204.x - m228.x) + (m204.z - m228.z) * (m204.z - m228.z));
-            if (!(posDiv <= 0.0f)) {
-                d1 = d0 + (d1 - d0) / posDiv;
-            }
-            float y;
-            if (posDiv <= 0.0f) {
-                y = m204.y;
-            } else {
-                y = mPos.y + (m204.y - mPos.y) / posDiv;
-            }
-            atn::Vector3 a;
-            a = mPos - mTarget;
-            PSVECNormalize(&a, &a);
-            atn::Vector3 b = m204 - m228;
-            PSVECNormalize(&b, &b);
-            atn::Vector3 pa = mTarget + a;
-            atn::Vector3 pb = m228 + b;
-            atn::Vector3 p;
-            if (posDiv <= 0.0f) {
-                p = pb;
-            } else {
-                p = pa + (pb - pa) * (1.0f / posDiv);
-            }
-            pos = p;
+            float d0 = FlatDist_unk(mPos, mTarget);
+            float d1 = FlatDist_unk(m204, m228);
+            d1 = Approach_unk(d0, d1, posDiv);
+            float y = Approach_unk(mPos.y, m204.y, posDiv);
+            pos = Approach_unk(mTarget + (mPos - mTarget).GetNormalize(), m228 + (m204 - m228).GetNormalize(), posDiv);
             pos = pos - target;
             pos.y = 0.0f;
             PSVECNormalize(&pos, &pos);
-            pos.x = pos.x * d1 + target.x;
+            pos *= d1;
+            pos += target;
             pos.y = y;
-            pos.z = pos.z * d1 + target.z;
         } else {
-            atn::Vector3 p;
-            if (posDiv <= 0.0f) {
-                p = m204;
-            } else {
-                p = mPos + (m204 - mPos) * (1.0f / posDiv);
-            }
-            pos = p;
+            pos = Approach_unk(mPos, m204, posDiv);
         }
         mPos = pos;
-        if (posDiv <= 0.0f) {
-            m25C.z = m258;
-        } else {
-            m25C.z = m25C.z + (m258 - m25C.z) / posDiv;
-        }
-        m288 += lbl_8087F540->mB4;
+        m25C.z = Approach_unk(m25C.z, m258, posDiv);
+        m288 += Dt_unk();
     }
-    atn::Vector3 dir = mTarget - mPos;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
+    atn::Vector3 dir = mTarget - mPos;
     if (!(fn_80011220(dir.LengthSq_unk()) < 1.1920929e-7f)) {
         Mtx m;
         PSMTXRotAxisRad(m, &dir, m25C.z);
