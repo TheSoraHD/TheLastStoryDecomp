@@ -571,30 +571,39 @@ void Sort_unk(T* first, T* last, Compare comp) {
 
 namespace atn {
 
-// NONMATCHING: 99.10% - registers of the two loops (p/items in the first, count/pointer in the erase);
-// size() in the test and begin() + n as the position make the erase reload mCount as the original
+// inferred: removes n elements from i (moves the following ones by one only; name invented)
+static inline void EraseN_unk(LoadCache_unk& c, int i, int n) {
+    for (; i < c.mCount - 1; i++) {
+        if (i + n > c.mCount) {
+            break;
+        }
+        c.mItems[i] = c.mItems[i + 1];
+    }
+    c.mCount -= n;
+}
+
 void Loader::fn_8046E410() {
     if (m48.mCount == 0) {
         return;
     }
-    LoadCore** p = m48.begin();
     LoadCore** back = &m48.mItems[m48.mCount - 1];
     unsigned int last = m48.mCount - 1;
     unsigned int i = 0;
     while (i < last) {
         LoadCore* core = m48.mItems[i];
         if (core->mRefCount == 0) {
-            Swap_unk(*back, *p);
+            Swap_unk(*back, m48.begin()[i]);
             delete core;
             back--;
             last--;
         } else {
-            p++;
             i++;
         }
     }
     if (last < m48.size() - 1) {
-        m48.erase(m48.begin() + (last + 1));
+        LoadCore** first = m48.begin() + (last + 1);
+        int n = m48.end() - m48.begin() - (first - m48.begin());
+        EraseN_unk(m48, first - m48.begin(), n);
     }
     Sort_unk(m48.begin(), m48.end(), LoadCoreLess_unk());
 }
