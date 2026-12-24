@@ -126,9 +126,8 @@ typedef EffectData EffectEntry_unk; // inferred: m18 the effect data, m1C its ki
 // inferred: effect `id` of the event (as EventManager_unk::FindActor_unk)
 inline EffectEntry_unk* FindEffect_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->mE4.size(); i++) {
-        EffectEntry_unk* entry = &manager->mE4[(unsigned int)i];
-        if (id == entry->m14) {
-            return entry;
+        if (id == manager->mE4[(unsigned int)i].m14) {
+            return &manager->mE4[(unsigned int)i];
         }
     }
     return 0;
@@ -189,10 +188,30 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 
 namespace Event {
 
-// NONMATCHING: first draft
 // inferred: degrees to radians
 static inline float ToRad_unk(float deg) {
     return 0.017453292f * deg;
+}
+
+// inferred: integer value of a parameter, read into a local. Name invented.
+static inline int IntL_unk(const ActionParam_unk* param) {
+    int value = param->m04.i;
+    return value;
+}
+
+// inferred: integer value of the parameter `n` of an action. Name invented.
+static inline int ParamInt_unk(Action* arg, int n) {
+    return arg->GetParam_unk(n)->m04.i;
+}
+
+// inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
+static inline atn::EffFile* EffOf_unk(const EffectEntry_unk* entry) {
+    atn::EffFile* file = static_cast<atn::EffFile*>(entry->m18);
+    return file;
+}
+static inline atn::EfpFile* EfpOf_unk(const EffectEntry_unk* entry) {
+    atn::EfpFile* file = static_cast<atn::EfpFile*>(entry->m18);
+    return file;
 }
 
 int ActionEffectPlay::vf0C(Action* arg, int phase) {
@@ -200,46 +219,40 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     case 0: {
         EventManager_unk* manager = arg->fn_805381C8();
         int effect = arg->GetParam_unk(0)->m04.i;
-        int actorId = arg->GetParam_unk(1)->m04.i;
+        int actorId = IntL_unk(arg->GetParam_unk(1));
         int node = arg->GetParam_unk(2)->m04.i;
         atn::Vector3 pos;
         pos.x = arg->GetParam_unk(3)->m04.f;
         pos.y = arg->GetParam_unk(4)->m04.f;
         pos.z = arg->GetParam_unk(5)->m04.f;
         float scale = arg->GetParam_unk(6)->m04.f;
-        int follow = arg->GetParam_unk(7)->m04.i;
+        int follow = ParamInt_unk(arg, 7);
         atn::Vector3 rot;
         rot.x = ToRad_unk(arg->GetParam_unk(8)->m04.f);
         rot.y = ToRad_unk(arg->GetParam_unk(9)->m04.f);
         rot.z = ToRad_unk(arg->GetParam_unk(10)->m04.f);
         if (arg->GetParam_unk(12)->m04.i != 0) {
-            ActionParam_unk* keyed = arg->GetParam_unk(13);
-            ActionParam_unk* key = arg->GetParam_unk(14);
-            if (keyed->m04.i != 0) {
+            int keyed = arg->GetParam_unk(13)->m04.i;
+            int key = arg->GetParam_unk(14)->m04.i;
+            if (keyed != 0) {
                 break;
             }
-            manager->fn_805430A0(key->m04.i, effect, arg);
+            manager->fn_805430A0(key, effect, arg);
         }
         EffectEntry_unk* entry = FindEffect_unk(manager, effect);
         Actor* actor = manager->FindActor_unk(actorId);
         if (actor->m20 == 6) {
             pos = manager->fn_80541BD8(pos);
         }
-        atn::Vector3 base = actor->fn_80010374();
+        atn::Vector3 world = actor->fn_80010374() + pos;
         atn::Vector3 angle = lbl_807C7030;
-        angle.x += rot.x;
-        angle.y += rot.y;
-        angle.z += rot.z;
-        atn::Vector3 world;
-        world.x = base.x + pos.x;
-        world.y = base.y + pos.y;
-        world.z = base.z + pos.z;
+        angle += rot;
         atn::Model* model = actor->fn_8001296C();
         MtxPtr mtx = actor->fn_80012AC4(node);
         fn_800DC6B4("[weapon]");
         lbl_8087F3C0->mSystem.mLayer = 4;
         if (entry->m1C == 2) {
-            atn::EffFile* efp = static_cast<atn::EffFile*>(entry->m18);
+            atn::EffFile* efp = EffOf_unk(entry);
             fn_80232B7C(manager, (int)arg);
             if (mtx != 0) {
                 lbl_8087F3C0->fn_8023A680(efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
@@ -247,10 +260,9 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
                 lbl_8087F3C0->fn_8023A680(efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
             }
         } else {
-            atn::EfpFile* data = static_cast<atn::EfpFile*>(entry->m18);
+            atn::EfpFile* data = EfpOf_unk(entry);
             fn_80232B7C(manager, (int)arg);
-            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            lbl_8087F3C0->fn_8023A8B4(data, model, 0, pos, angle, color, -1, -1, 1, scale);
+            lbl_8087F3C0->fn_8023A8B4(data, model, 0, pos, angle, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
         }
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
@@ -258,31 +270,30 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     case 3:
     case 4: {
         EventManager_unk* manager = arg->fn_805381C8();
-        void* owner = arg;
-        int keyed = arg->GetParam_unk(12)->m04.i;
-        int key = arg->GetParam_unk(13)->m04.i;
+        int owner = (int)arg;
+        int keyed = IntL_unk(arg->GetParam_unk(12));
+        int key = IntL_unk(arg->GetParam_unk(13));
         if (keyed != 0) {
             int id = arg->GetParam_unk(14)->m04.i;
             if (key == 0) {
                 break;
             }
-            owner = manager->fn_805430BC(id, arg->GetParam_unk(0)->m04.i);
-            if (owner == (void*)-1) {
+            owner = (int)manager->fn_805430BC(id, arg->GetParam_unk(0)->m04.i);
+            if (owner == -1) {
                 break;
             }
         }
         if ((arg->m14 - arg->m10 > 0 && keyed == 0) || (keyed != 0 && key == 1)) {
             int keep = arg->GetParam_unk(11)->m04.i;
             lbl_8087F3C0->mSystem.mLayer = 4;
-            lbl_8087F3C0->fn_80239DAC(manager, (int)owner, keep == 0);
+            lbl_8087F3C0->fn_80239DAC(manager, owner, keep == 0);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
     }
     case 6: {
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(1)->m04.i;
-        if (manager->FindActor_unk(id)->m20 == 6) {
+        if (manager->FindActor_unk(arg->GetParam_unk(1)->m04.i)->m20 == 6) {
             arg->fn_80538DC4(3);
         }
         break;
@@ -301,10 +312,6 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
 // inferred: accessors of the parameters of an action (order of the loads and of the registers)
 static inline float Float_unk(const ActionParam_unk* param) {
     return param->m04.f;
-}
-static inline int IntL_unk(const ActionParam_unk* param) {
-    int value = param->m04.i;
-    return value;
 }
 static inline int ResultOf_unk(const Action* arg) {
     return arg->m38;
