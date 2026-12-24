@@ -1653,29 +1653,35 @@ inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
     return 0;
 }
 
-// inferred: shows the balloon of an actor (slot of the section); the big balloon when the third
-// parameter is set
-// NONMATCHING: 98.9% (logica comparada con audit/semev.py 2026-12-23) - registers of the parameter count, id and big (r11, r8 and r9)
+// inferred: shows the balloon of the actor of parameter 0 in the dialog of the event; the big balloon when the
+// parameter 2 is set. Name invented.
+static inline void ShowBalloon_unk(Section* const& owner, EventManager_unk* manager, Action* arg) {
+    Dialog* dialog = manager->m280;
+    if (dialog != 0) {
+        int big, id, kind, extra;
+        id = arg->GetParam_unk(0)->m04.i;
+        kind = arg->GetParam_unk(1)->m04.i;
+        big = arg->GetParam_unk(2)->m04.i;
+        extra = arg->GetParam_unk(3)->m04.i;
+        Actor* actor = manager->FindActor_unk(id);
+        if (actor != 0) {
+            int option = arg->GetParam_unk(4)->m04.i;
+            if (big != 0) {
+                dialog->fn_80228AF8(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
+            } else {
+                dialog->fn_80228AF4(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
+            }
+        }
+    }
+}
+
+// inferred: shows the balloon of an actor (slot of the section)
+// logica comparada con audit/semev.py 2026-12-23
 int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         Section* const& owner = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Dialog* dialog = manager->m280;
-        if (dialog != 0) {
-            int id = arg->GetParam_unk(0)->m04.i;
-            int kind = arg->GetParam_unk(1)->m04.i;
-            int big = arg->GetParam_unk(2)->m04.i;
-            int extra = arg->GetParam_unk(3)->m04.i;
-            Actor* actor = manager->FindActor_unk(id);
-            if (actor != 0) {
-                int option = arg->GetParam_unk(4)->m04.i;
-                if (big != 0) {
-                    dialog->fn_80228AF8(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
-                } else {
-                    dialog->fn_80228AF4(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
-                }
-            }
-        }
+        ShowBalloon_unk(owner, manager, arg);
     }
     return 0;
 }
