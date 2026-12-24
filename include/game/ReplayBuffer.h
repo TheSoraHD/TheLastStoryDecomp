@@ -103,7 +103,7 @@ class ReplayBuffer : public atn::EffectManagerCallback {
 public:
     ReplayBuffer(); // 0x8056BF8C
     ~ReplayBuffer();
-    virtual void vf08(EffectEvent_unk* event); // 0x8056F400: inferred: records an effect event
+    virtual void vf08(const EffectEvent_unk* event); // 0x8056F400: inferred: records an effect event
     void fn_8056F2F8(int frames); // inferred: shows the frame `frames` / 2 frames back
     void fn_805706C0(const ReplayEvent_unk* ev); // inferred: records an event (game/Bullet.cpp)
     void fn_8056FC24(int arg);

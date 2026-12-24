@@ -950,9 +950,7 @@ void ReplayBuffer::fn_8056F2F8(int frames) {
     }
 }
 
-// NONMATCHING: 92.48% (logica revisada 2026-12-23) - copy order of the event (colour and vectors); offset of the message in the pool
-// ("reference" of fn_8056A9E4 missing)
-void ReplayBuffer::vf08(EffectEvent_unk* event) {
+void ReplayBuffer::vf08(const EffectEvent_unk* event) {
     if (m5BDB0 != 0) {
         return;
     }
