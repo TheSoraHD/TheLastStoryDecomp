@@ -1065,8 +1065,16 @@ void Em203GreaterDaemonRed::fn_80297474() {
     }
 }
 
+// inferred: empties the list of bolts (size read by reference; name invented)
+static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunder_unk>& v) {
+    return v.mSize;
+}
+static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
+    unsigned int n = BoltCount_unk(v);
+    v.mSize = BoltCount_unk(v) - n;
+}
+
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
-// NONMATCHING: 91.82% - thunder bolts; inlined vector push_back and register allocation; logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
         fn_802953C8();
@@ -1087,11 +1095,15 @@ void Em203GreaterDaemonRed::fn_8029795C() {
         }
     } else {
         if (m14B4 == 1) {
-            if (m14C4 == 6 || mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
+            float end;
+            if (m14C4 == 6 || (end = mMotion.mTracks[0].m08, end >= mMotion.fn_80097D7C(0))) {
                 fn_8016E970(6);
-                m15D4.mSize -= m15D4.mSize;
                 m560 = 4;
                 m14B4 = 2;
+                // inferred: assigned again after the clear(); the original gives the 0 r3 and the size r0 (0x80297B24) with
+                // the store of m14B8 behind the one of the size
+                m14B8 = 0;
+                ClearBolts_unk(m15D4);
                 m14B8 = 0;
             }
         } else if (m14B4 == 2) {
@@ -1110,17 +1122,18 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                     int x = rand() % (int)(2.0f * m168C / step);
                     int z = rand() % (int)(2.0f * m168C / step);
                     atn::Vector3 target = m14B0->mPos;
-                    atn::Vector3 mid = target + (lbl_8087F430->mCamera.mCamera.mTarget - target) * 0.5f;
-                    atn::Vector3 pos(step * (float)x + (mid.x - m168C), 0.0f, step * (float)z + (mid.z - m168C));
-                    thunder.mPos = pos;
-                    thunder.mFrame = m15E0;
+                    GameTask* scene = lbl_8087F430;
+                atn::Vector3 dir = scene->mCamera.mCamera.mTarget - target;
+                    target += dir * 0.5f;
+                    atn::Vector3 pos(target.x - m168C, 0.0f, target.z - m168C);
+                    pos.x += step * (float)x;
+                    pos.z += step * (float)z;
+                    atn::VecAssign_unk(thunder.mPos, pos);
+thunder.mFrame = m15E0;
                     fn_80232B7C(this, m15D4.mSize + 999);
-                    Color4f_unk color;
-                    color.r = 1.0f;
-                    color.g = 1.0f;
-                    color.b = 1.0f;
-                    color.a = 1.0f;
-                    lbl_8087F3C0->fn_8023A8B4(&m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
+                    const atn::Vector3& last = m15D4[m15D4.mSize - 1].mPos;
+                    atn::EffectManager* effects = lbl_8087F3C0;
+                    effects->fn_8023A8B4(&m15E4, 0, 0, last, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
                 }
                 m15D4.push_back(thunder);
@@ -1166,7 +1179,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
             lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
             lbl_8087F3C0->fn_80239DAC(this, i + 1000, 0);
         }
-        m15D4.mSize -= m15D4.mSize;
+        ClearBolts_unk(m15D4);
         if (m14C4 == 6) {
             StartState12_unk();
         } else {
