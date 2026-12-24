@@ -85,9 +85,7 @@ int Em002_01BlackSkelton::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 97.34% - only `this` and `busy` swapped (r31/r30 in the original). The erase goes through
-// a local `l` (the original recomputes the end pointer there) and `busy` is set after fn_8014C540;
-// tried: reference/const local, the loop in an inline, unsigned/bool busy, other orders.
+// inferred: the erase goes through a local `l` (the original recomputes the end pointer there)
 void Em002_01BlackSkelton::vf10() {
     int busy;
     fn_8014C540();
@@ -168,11 +166,13 @@ void Em002_01BlackSkelton::vf10() {
     } else {
         m54C |= 0x2000;
     }
-    CharaTask** it = m14BC.begin();
+    CharaTask** it;
+    CharaTask**& next = it;
+    next = m14BC.begin();
     while (it != m14BC.end()) {
         if (((*it)->mStatus.m0C & 0x20) != 0x20) {
             CharaList_unk* l = &m14BC;
-            l->erase(it);
+            next = l->erase(it);
         } else {
             it++;
         }
