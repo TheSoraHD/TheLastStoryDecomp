@@ -26,6 +26,7 @@
 #include "atn/DrawEntry_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/EulerToQuat_unk.h"
+#include "math/VecAssign_unk.h"
 #include "atn/TextureCompositor_unk.h"
 #include "atn/AABBTransform_unk.h"
 
@@ -945,6 +946,18 @@ static inline Matrix3x4 MtxScale_unk(const Matrix3x4& a, float s) {
                      a.m[1][2] * s, a.m[1][3] * s, a.m[2][0] * s, a.m[2][1] * s, a.m[2][2] * s, a.m[2][3] * s);
 }
 
+// inferred: point through a matrix, by value (name invented)
+static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
+    Vector3 r = v;
+    PSMTXMultVec(m.m, &r, &r);
+    return r;
+}
+
+// inferred: distance between two points (name invented)
+static inline float Distance_unk(const Vector3& a, const Vector3& b) {
+    return (a - b).Length_unk();
+}
+
 // inferred: bounding sphere of the shadow model m1C4 (its box, not scaled) in world space, with the matrix of
 // fn_80094F98 (expanded by the original in vf14); name invented
 static inline Sphere ShadowSphere_unk(ModelBase* model) {
@@ -955,15 +968,13 @@ static inline Sphere ShadowSphere_unk(ModelBase* model) {
     Matrix3x4 mtx = model->mMtx;
     if (model->mB0 >= 0) {
         if (model->mB4 >= 0) {
-            mtx = MtxScale_unk(MtxAdd_unk(model->mMtx.mNodes.mData[model->mB0], model->mMtx.mNodes.mData[model->mB4]),
+            mtx = MtxScale_unk(MtxAdd_unk(model->mMtx.mNodes[model->mB0], model->mMtx.mNodes[model->mB4]),
                                0.5f);
         } else {
             mtx = model->mMtx.mNodes.mData[model->mB0];
         }
     }
-    Vector3 center = sphere.mCenter;
-    PSMTXMultVec(mtx.m, &center, &center);
-    sphere.mCenter = center;
+    sphere.mCenter = MulPoint_unk(mtx, sphere.mCenter);
     return sphere;
 }
 
@@ -974,18 +985,28 @@ static inline int IsVisible_unk(const AABBTree::Handle& handle) {
         valid = 1;
     }
     if (valid) {
-        return handle.mTree->mVisible.mData[handle.mNode->mIndex];
+        const AABBTree::Node* node = handle.mNode;
+        return handle.mTree->mVisible.mData[node->mIndex];
     }
     return 1;
+}
+
+// inferred: flags not set, over the word and over the model (names invented)
+static inline bool LacksFlag_unk(const unsigned int& flags, unsigned int flag) {
+    return (flags & flag) != flag;
+}
+static inline bool LacksFlag_unk(ModelBase* model, unsigned int flag) {
+    return !HasFlag_unk(model, flag);
+}
+
+static inline float Square_unk(float x) {
+    return x * x;
 }
 
 // inferred: visibility of the model for the view (called by vf18; mFlag6_unk is what vf10 and fn_8008E818 draw
 // by): the result of its entry in the map tree (m200), then the frustum test of its bounding sphere (or of the
 // shadow model), the occlusion test or the distance / screen size culling, the reflection pass, and the flags
 // 0x40000 (asks for the screen copy) and 0x400000 (always visible)
-// NONMATCHING: 96.4% - stack layout and registers (the address registers of the inlined matrices), the test of
-// flag 1 is materialized as a value in the original (subfic/or/srwi after reloading mFlags) and the box of the
-// sphere is built in place
 void ModelBase::fn_8008D78C(RenderManager* view) {
     Sphere sphere = GetModel_unk()->fn_80094F98();
     mFlag6_unk = IsVisible_unk(m200);
@@ -999,25 +1020,25 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
         }
     }
     if (mFlag6_unk && !IsReady_unk(this)) {
-        if (lbl_8087EFA8->m1D0 != 0 && view->m2F8 != 0 && (mFlags & 0x2000000) != 0x2000000) {
+        if (lbl_8087EFA8->m1D0 != 0 && view->m2F8 != 0 && LacksFlag_unk(mFlags, 0x2000000)) {
             AABB_unk box;
-            if (!HasFlag_unk(this, 1)) {
-                float r = sphere.mRadius;
-                box = AABB_unk(sphere.mCenter - Vector3(r, r, r), sphere.mCenter + Vector3(r, r, r));
+            if (LacksFlag_unk(this, 1)) {
+                const float& r = sphere.mRadius;
+                VecAssign_unk(box.mMin, sphere.mCenter - Vector3(r, r, r));
+                box.mMax = sphere.mCenter + Vector3(r, r, r);
             } else {
                 box = GetModel_unk()->fn_80095300();
             }
             mFlag6_unk = RenderManager::instance_->fn_800C0A50(&box);
         }
     } else if (mFlag6_unk && IsReady_unk(this)) {
-        if ((view->mCamera.mPos - sphere.mCenter).Length_unk() - sphere.mRadius > lbl_8087EFA8->m1EC) {
+        if (Distance_unk(view->mCamera.mPos, sphere.mCenter) - sphere.mRadius > lbl_8087EFA8->m1EC) {
             mFlag6_unk = 0;
         } else {
-            AABB_unk box = GetModel_unk()->fn_80095300();
             AABB_unk screen;
-            screen.fn_8006FEBC(&box);
-            if ((screen.mMax.x - screen.mMin.x) * (screen.mMax.y - screen.mMin.y) <
-                lbl_8087EFA8->m1F0 * lbl_8087EFA8->m1F0) {
+            screen.fn_8006FEBC(&GetModel_unk()->fn_80095300());
+            float w = screen.mMax.x - screen.mMin.x;
+            if (w * (screen.mMax.y - screen.mMin.y) < Square_unk(lbl_8087EFA8->m1F0)) {
                 mFlag6_unk = 0;
             }
         }
@@ -1028,9 +1049,9 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
             if (scene == 0) {
                 scene = RenderManager::instance_->mScene;
             }
-            Vector3 center = sphere.mCenter;
-            PSMTXMultVec(scene->mReflect.m, &center, &center);
-            Sphere mirrored(center, sphere.mRadius);
+            Sphere mirrored;
+            mirrored.mCenter = MulPoint_unk(scene->mReflect, sphere.mCenter);
+            mirrored.mRadius = sphere.mRadius;
             if (view->mCamera.mFrustum.fn_8004FF58(&mirrored)) {
                 mFlag6_unk = 1;
             }
@@ -2311,12 +2332,6 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
-static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r = v;
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-
 Model::Sphere_unk Model::fn_80094F98() {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
