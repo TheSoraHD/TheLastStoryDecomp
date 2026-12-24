@@ -52,15 +52,31 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: 0x64-byte record of camp_font_conf.csv (list lbl_807C912C, read by vf0C): colours of a font;
 // names invented
+// inferred: the colours are small classes with a constructor of their own (the original copies them word by word when
+// the vector grows and in pairs from the local; names invented)
+struct ElemRgb_unk {
+    ElemRgb_unk() {}
+    int r;
+    int g;
+    int b;
+};
+struct ElemArgb_unk {
+    ElemArgb_unk() {}
+    int a;
+    int r;
+    int g;
+    int b;
+};
+struct ElemColor_unk {
+    int mId;
+    ElemRgb_unk mColor;
+    ElemArgb_unk mShadow;
+};
 struct NewCampElem_unk {
     int m00;
-    char mName[0x20];   // 0x04: inferred: name of the debug menu folder
-    int m24;
-    int mBase[3];       // 0x28: R, G, B
-    int mBaseShadow[4]; // 0x34: A, R, G, B
-    int m44;
-    int mAfter[3];       // 0x48: R, G, B
-    int mAfterShadow[4]; // 0x54: A, R, G, B
+    char mName[0x20];     // 0x04: inferred: name of the debug menu folder
+    ElemColor_unk mBase;  // 0x24
+    ElemColor_unk mAfter; // 0x44
 };
 static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the constructor
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
@@ -186,23 +202,23 @@ int NewCampTask::vf0C() {
                 NewCampElem_unk* elem = &sElems_unk[i];
                 atn::MindowsFolder* folder = group->fn_8008937C(elem->mName);
                 atn::MindowsFolder* base = folder->fn_8008937C("base");
-                base->fn_800874C8("R", &elem->mBase[0], 0, 0xFF, 1, 0, 0);
-                base->fn_800874C8("G", &elem->mBase[1], 0, 0xFF, 1, 0, 0);
-                base->fn_800874C8("B", &elem->mBase[2], 0, 0xFF, 1, 0, 0);
+                base->fn_800874C8("R", &elem->mBase.mColor.r, 0, 0xFF, 1, 0, 0);
+                base->fn_800874C8("G", &elem->mBase.mColor.g, 0, 0xFF, 1, 0, 0);
+                base->fn_800874C8("B", &elem->mBase.mColor.b, 0, 0xFF, 1, 0, 0);
                 atn::MindowsFolder* baseShadow = folder->fn_8008937C("base_sdw");
-                baseShadow->fn_800874C8("A", &elem->mBaseShadow[0], 0, 0xFF, 1, 0, 0);
-                baseShadow->fn_800874C8("R", &elem->mBaseShadow[1], 0, 0xFF, 1, 0, 0);
-                baseShadow->fn_800874C8("G", &elem->mBaseShadow[2], 0, 0xFF, 1, 0, 0);
-                baseShadow->fn_800874C8("B", &elem->mBaseShadow[3], 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("A", &elem->mBase.mShadow.a, 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("R", &elem->mBase.mShadow.r, 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("G", &elem->mBase.mShadow.g, 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("B", &elem->mBase.mShadow.b, 0, 0xFF, 1, 0, 0);
                 atn::MindowsFolder* after = folder->fn_8008937C("after");
-                after->fn_800874C8("R", &elem->mAfter[0], 0, 0xFF, 1, 0, 0);
-                after->fn_800874C8("G", &elem->mAfter[1], 0, 0xFF, 1, 0, 0);
-                after->fn_800874C8("B", &elem->mAfter[2], 0, 0xFF, 1, 0, 0);
+                after->fn_800874C8("R", &elem->mAfter.mColor.r, 0, 0xFF, 1, 0, 0);
+                after->fn_800874C8("G", &elem->mAfter.mColor.g, 0, 0xFF, 1, 0, 0);
+                after->fn_800874C8("B", &elem->mAfter.mColor.b, 0, 0xFF, 1, 0, 0);
                 atn::MindowsFolder* afterShadow = folder->fn_8008937C("after_sdw");
-                afterShadow->fn_800874C8("A", &elem->mAfterShadow[0], 0, 0xFF, 1, 0, 0);
-                afterShadow->fn_800874C8("R", &elem->mAfterShadow[1], 0, 0xFF, 1, 0, 0);
-                afterShadow->fn_800874C8("G", &elem->mAfterShadow[2], 0, 0xFF, 1, 0, 0);
-                afterShadow->fn_800874C8("B", &elem->mAfterShadow[3], 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("A", &elem->mAfter.mShadow.a, 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("R", &elem->mAfter.mShadow.r, 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("G", &elem->mAfter.mShadow.g, 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("B", &elem->mAfter.mShadow.b, 0, 0xFF, 1, 0, 0);
             }
             return 1;
         }
@@ -781,28 +797,29 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values
-// NONMATCHING: 80.62% (logica revisada 2026-12-23) - the inlined push_back of sElems_unk: the original copies the record word by word and
-// reports the allocation error with lbl_80793868 (another vector variant than std/vector.h)
+// NONMATCHING: 94% - only the inlined push_back of sElems_unk: the original keeps the size read by push_back for the growth
+// and one variable for the capacity (est 0 with __push_unk specialized; then &buf must win over this: causas7 qO)
+// logica revisada 2026-12-23
 void NewCampTask::fn_805305D0() {
     atn::Csv csv;
     csv.SetData((const char*)m1344.fn_80470580(), m1344.fn_8047059C());
     NewCampElem_unk elem;
-    elem.m24 = 0;
-    elem.mBase[0] = 0;
-    elem.mBase[1] = 0;
-    elem.mBase[2] = 0;
-    elem.mBaseShadow[0] = 0;
-    elem.mBaseShadow[1] = 0;
-    elem.mBaseShadow[2] = 0;
-    elem.mBaseShadow[3] = 0;
-    elem.m44 = 0;
-    elem.mAfter[0] = 0;
-    elem.mAfter[1] = 0;
-    elem.mAfter[2] = 0;
-    elem.mAfterShadow[0] = 0;
-    elem.mAfterShadow[1] = 0;
-    elem.mAfterShadow[2] = 0;
-    elem.mAfterShadow[3] = 0;
+    elem.mBase.mId = 0;
+    elem.mBase.mColor.r = 0;
+    elem.mBase.mColor.g = 0;
+    elem.mBase.mColor.b = 0;
+    elem.mBase.mShadow.a = 0;
+    elem.mBase.mShadow.r = 0;
+    elem.mBase.mShadow.g = 0;
+    elem.mBase.mShadow.b = 0;
+    elem.mAfter.mId = 0;
+    elem.mAfter.mColor.r = 0;
+    elem.mAfter.mColor.g = 0;
+    elem.mAfter.mColor.b = 0;
+    elem.mAfter.mShadow.a = 0;
+    elem.mAfter.mShadow.r = 0;
+    elem.mAfter.mShadow.g = 0;
+    elem.mAfter.mShadow.b = 0;
     do {
         const char* field = csv.fn_8005B9CC();
         if (*field == 0 || *field == ';') {
@@ -810,22 +827,22 @@ void NewCampTask::fn_805305D0() {
         }
         strcpy(elem.mName, field);
         elem.m00 = fn_800DC12C(csv.fn_8005B9CC());
-        elem.m24 = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBase[0] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBase[1] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBase[2] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBaseShadow[0] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBaseShadow[1] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBaseShadow[2] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mBaseShadow[3] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.m44 = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfter[0] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfter[1] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfter[2] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfterShadow[0] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfterShadow[1] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfterShadow[2] = fn_800DC12C(csv.fn_8005B9CC());
-        elem.mAfterShadow[3] = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mId = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mColor.r = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mColor.g = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mColor.b = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mShadow.a = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mShadow.r = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mShadow.g = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mBase.mShadow.b = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mId = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mColor.r = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mColor.g = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mColor.b = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mShadow.a = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mShadow.r = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mShadow.g = fn_800DC12C(csv.fn_8005B9CC());
+        elem.mAfter.mShadow.b = fn_800DC12C(csv.fn_8005B9CC());
         NewCampAddElem_unk(elem);
     } while (csv.fn_8005BBF8());
     m1344.fn_80473F88();

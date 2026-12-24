@@ -35,7 +35,7 @@ public:
     virtual void vf70(int state);
 
     inline bool HasLocator_unk(const char* name); // inferred
-    void fn_8042AB58(const atn::Vector3* pos, const atn::Vector3* prev); // inferred: moves the entries
+    void fn_8042AB58(atn::Vector3* pos, atn::Vector3* prev); // inferred: moves the entries
     void fn_8042AE60(int state); // inferred: applies the first or last frame of a state
 
     GimmickDesc_unk* mDesc;   // 0xF4

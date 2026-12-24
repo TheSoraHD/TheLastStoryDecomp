@@ -30,7 +30,7 @@ namespace atn {
 // RTTI name (vtable 0x80795834): receives the effect events (the replay, ReplayBuffer)
 class EffectManagerCallback {
 public:
-    virtual void vf08(EffectEvent_unk* event) = 0;
+    virtual void vf08(const EffectEvent_unk* event) = 0;
 };
 } // namespace atn
 

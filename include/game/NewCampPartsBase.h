@@ -185,10 +185,10 @@ public:
                      int b); // inferred: cursor of a model
     void fn_805119C8(atn::Task* task, const char* name, NewCampPartsEntry_unk* entry, const NewCampPartsPoint_unk& pos,
                      int b);
-    void fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime, const atn::Vector3& pos,
-                     const atn::Vector3& scale, const char* node);
-    void fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, const atn::Vector3& pos,
-                     const atn::Vector3& scale, const char* node);
+    void fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime, atn::Vector3 pos,
+                     atn::Vector3 scale, const char* node);
+    void fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, atn::Vector3 pos,
+                     atn::Vector3 scale, const char* node);
 
     atn::Task* m48;                      // inferred: the parent given to the constructor
     int m4C;                             // inferred: number of entries of the derived tables
