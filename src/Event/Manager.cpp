@@ -11,6 +11,7 @@
 #include "Event/SequenceRoot.h"
 #include "Event/PostSequence.h"
 #include "Event/Manager.h"
+#include "math/VecAssign_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/VideoTHP.h"
 #include "macros.h"
@@ -104,7 +105,7 @@ namespace std {
 // slow path stays out of line (Event::fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and the
 // reallocation 0x80490098)
 template <>
-inline void vector<Event::SceneSettingEntry_unk>::push_back(const Event::SceneSettingEntry_unk& x) {
+inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting_unk& x) {
     size_type n = this->mSize;
     if (n < this->mCap) {
         this->__push_fast_unk(n, x);
@@ -115,15 +116,26 @@ inline void vector<Event::SceneSettingEntry_unk>::push_back(const Event::SceneSe
 // inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
 // reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
 template <>
-inline void vector<Event::SceneSettingEntry_unk>::__insert_realloc_unk(size_type n, const Event::SceneSettingEntry_unk& x) {
+inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
     unsigned int* const& a = &this->mCap;
-    __vec_split_unk<Event::SceneSettingEntry_unk> buf(a);
+    __vec_split_unk<Event::SceneSetting_unk> buf(a);
     unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
-    buf.mData = __vec_alloc_sel_unk<Event::SceneSettingEntry_unk>::alloc(cap);
+    buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
     buf.mCap = cap;
     buf.mStart = this->mSize;
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
+}
+// inferred: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
+// the size read directly in the test (it stays in r0 and the buffer &buf in r31, as in the original)
+template <>
+inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& x) {
+    typedef __vec_object_unk<ColorMatrixParam_unk> Impl;
+    if (this->mSize < this->mCap) {
+        Impl::__push_fast_unk(*this, this->mSize, x);
+    } else if (!Impl::__expand_by_unk(*this, 1)) {
+        Impl::__realloc_unk(*this, 1, x);
+    }
 }
 } // namespace std
 
@@ -462,13 +474,15 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
 }
 
 inline EventConfig_unk::EventConfig_unk() {}
+inline EventDebugShow_unk::EventDebugShow_unk() : mCamera(0), mInfo(0), mInfoOld(0) {}
+inline EventPad_unk::EventPad_unk() : m00(1), m04(0x3E), m08(0) {}
+inline EventWait_unk::EventWait_unk() : mTime(0.0f), mState(0) {}
+inline EventMaskState_unk::EventMaskState_unk() : mDelay(5), mOn(0) {}
+inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
-// NONMATCHING: 91% - float constant registers and the stack slots of the atn::Color temporaries
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A40(0), m1A44(0), m1A48(0),
-      m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A84(0.0f), m1A88(0), m1A8C(5), m1A90(0),
-      m1A94(0), m1A98(0), m1A9C(0), m1DC0(),
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
       m1E74(0), m1E78(0), m1E88(0.0f),
       m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
       m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
@@ -500,8 +514,8 @@ Manager::Manager(atn::Task* parent)
     PostSequence::Create_unk(this);
     fn_800D94F8(this);
     atn::MindowsFolder* folder = m1A5C.Load("Event");
-    folder->fn_80087994("DebugCamera", &m1A40, 0, 0);
-    folder->fn_80087994("DebugInfoDisplay", &m1A44, 0, 0);
+    folder->fn_80087994("DebugCamera", &m1A40.mCamera, 0, 0);
+    folder->fn_80087994("DebugInfoDisplay", &m1A40.mInfo, 0, 0);
     folder->fn_80087994("DrawViewEventSphere", &m1E90, 0, 0);
     folder->fn_80087994("SimulateWave", &m2384, 0, 0);
     folder->fn_80087994("FixEventDelay", &m2388, 0, 0);
@@ -519,13 +533,13 @@ Manager::Manager(atn::Task* parent)
     m1EB8.fn_800C1814("/data/texture/gm044_000a.texture");
     m1EB8.m04 = atn::Vector2_unk(0.0f, 0.0f);
     m1EB8.mSize = atn::Vector2_unk(0.0f, 0.0f);
+    m1EB8.m00 = 0;
+    m1F0C = 1;
+    m1D70.mEnabled = 0;
     m1D70.mRows[0] = RsVector4_unk(1.0f, 0.0f, 0.0f, 0.0f);
     m1D70.mRows[1] = RsVector4_unk(0.0f, 1.0f, 0.0f, 0.0f);
     m1D70.mRows[2] = RsVector4_unk(0.0f, 0.0f, 1.0f, 0.0f);
     m1D70.mRows[3] = RsVector4_unk(0.0f, 0.0f, 0.0f, 0.0f);
-    m1EB8.m00 = 0;
-    m1F0C = 1;
-    m1D70.mEnabled = 0;
     mMoviePlaying = 0;
     m2404_1 = 0;
     m2404_2 = 0;
@@ -548,7 +562,7 @@ Manager::Manager(atn::Task* parent)
     m2434 = 0.0f;
     m2438 = fn_801F3FF8(this, "/data/d2anime/ui_seek_arow.d2a", 0);
     m2438->fn_800D246C(1);
-    m243C = atn::Vector3(0.0f, 0.0f, 1.0f);
+    atn::VecAssign_unk(m243C, atn::Vector3(0.0f, 0.0f, 1.0f));
     m23B4 = 0;
     if (lbl_8087F0A8->mPreloadEventMA == 0) {
         m1F60 = 0;
@@ -721,8 +735,8 @@ int Manager::fn_8047EA34(int id, atn::Vector3 pos, int arg, float rot) {
                 cut->mSkip = 0;
             }
         }
-        if (m1A90 != 0) {
-            m1A90 = 0;
+        if (m1A8C.mOn != 0) {
+            m1A8C.mOn = 0;
         }
     } else {
         AddPlaying_unk(m74, seq);
@@ -1178,7 +1192,6 @@ std::string fn_804805CC(int area, int map, int part) {
     return fn_800DC980("map\\tw%02d\\tw%02d_%02d_%02d.map", area, area, map, part);
 }
 
-// NONMATCHING: 96.4% (logica comparada con audit/semev.py 2026-12-23) - registers (map loop keeps base+offset, push_back of m1A60, string temps)
 // inferred: loads what the sequence needs (flags: 0x10 scene, 0x100 maps, 0x200 keep the maps, 0x2000
 // party, 0x1000 npcs/enemies/friends, 0x4000 only the characters the sequence uses, 0x10000000 same
 // map). Names invented.
@@ -1220,7 +1233,7 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
     if ((flags & 0x100) && !(flags & 0x10000000) && areaData != 0 && !(flags & 0x200)) {
         atn::FixedArray_unk<MapTask*, 64>& parts = MapManager::GetInstance_unk()->mMaps;
         for (int i = 0; i < (int)parts.size(); i++) {
-            MapManager::GetInstance_unk()->fn_80491440(parts[i]);
+            MapManager::GetInstance_unk()->fn_80491440(parts[(unsigned int)i]);
         }
         if (area == 1) {
             std::string file = fn_800DC980("database\\map\\tw%02d_%02d.twn", map, part);
@@ -1285,33 +1298,39 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
                 for (int i = 0; i < (int)scene->m80.size(); i++) {
                     if (seq->fn_80541CFC(1, scene->m80[i].mId) != 0) {
                         gs::NpcSetPoint& p = scene->m80[i];
-                        fn_8047FF70(1, p.m20, p.m14, p.mPos)->m58 = scene->m80[i].mId;
+                        CharaTask* c = fn_8047FF70(1, p.m20, p.m14, p.mPos);
+                        c->m58 = scene->m80[i].mId;
                     }
                 }
                 for (int i = 0; i < (int)scene->m88.size(); i++) {
                     if (seq->fn_80541CFC(2, scene->m88[i].mId) != 0) {
                         gs::NpcSetPoint& p = scene->m88[i];
-                        fn_8047FF70(2, p.m20, p.m14, p.mPos)->m58 = scene->m88[i].mId;
+                        CharaTask* c = fn_8047FF70(2, p.m20, p.m14, p.mPos);
+                        c->m58 = scene->m88[i].mId;
                     }
                 }
                 for (int i = 0; i < (int)scene->m90.size(); i++) {
                     if (seq->fn_80541CFC(3, scene->m90[i].mId) != 0) {
                         gs::NpcSetPoint& p = scene->m90[i];
-                        fn_8047FF70(3, p.m20, p.m14, p.mPos)->m58 = scene->m90[i].mId;
+                        CharaTask* c = fn_8047FF70(3, p.m20, p.m14, p.mPos);
+                        c->m58 = scene->m90[i].mId;
                     }
                 }
             } else {
                 for (int i = 0; i < (int)scene->m80.size(); i++) {
                     gs::NpcSetPoint& p = scene->m80[i];
-                    fn_8047FF70(1, p.m20, p.m14, p.mPos)->m58 = scene->m80[i].mId;
+                    CharaTask* c = fn_8047FF70(1, p.m20, p.m14, p.mPos);
+                        c->m58 = scene->m80[i].mId;
                 }
                 for (int i = 0; i < (int)scene->m88.size(); i++) {
                     gs::NpcSetPoint& p = scene->m88[i];
-                    fn_8047FF70(2, p.m20, p.m14, p.mPos)->m58 = scene->m88[i].mId;
+                    CharaTask* c = fn_8047FF70(2, p.m20, p.m14, p.mPos);
+                        c->m58 = scene->m88[i].mId;
                 }
                 for (int i = 0; i < (int)scene->m90.size(); i++) {
                     gs::NpcSetPoint& p = scene->m90[i];
-                    fn_8047FF70(3, p.m20, p.m14, p.mPos)->m58 = scene->m90[i].mId;
+                    CharaTask* c = fn_8047FF70(3, p.m20, p.m14, p.mPos);
+                        c->m58 = scene->m90[i].mId;
                 }
             }
         }
@@ -1329,21 +1348,21 @@ void Manager::fn_804814F8() {
                 m1A7C->MeltTask();
             }
         } else if (cut->mCinematic == 0 && !m1A7C->IsFlag_unk(4)) {
-            if (m1A90 == 0) {
-                m1A90 = 1;
-                m1A8C = 5;
+            if (m1A8C.mOn == 0) {
+                m1A8C.mOn = 1;
+                m1A8C.mDelay = 5;
             }
         }
     }
     if (!m1A7C->IsFlag_unk(4) && m1A7C->mSpeed < 0.0f && m1A7C->mFrame <= 1.0f) {
         m1A7C->FreezeTask();
     }
-    if (m1A90 != 0) {
-        if (m1A8C == -1) {
-            m1A90 = 0;
+    if (m1A8C.mOn != 0) {
+        if (m1A8C.mDelay == -1) {
+            m1A8C.mOn = 0;
             m1A7C->mSpeed = -1.0f;
         } else {
-            m1A8C--;
+            m1A8C.mDelay--;
         }
     }
 }
@@ -1364,15 +1383,15 @@ int Manager::fn_80481668() {
 
 void Manager::fn_8048169C(int arg) {
     if (arg == 0) {
-        if (m1A90 == 0) {
-            m1A90 = 1;
-            m1A8C = 5;
+        if (m1A8C.mOn == 0) {
+            m1A8C.mOn = 1;
+            m1A8C.mDelay = 5;
         }
     } else {
         m1A7C->mFrame = 0.0f;
         m1A7C->FreezeTask();
-        m1A90 = 0;
-        m1A8C = -1;
+        m1A8C.mOn = 0;
+        m1A8C.mDelay = -1;
     }
 }
 
@@ -1395,7 +1414,7 @@ void Manager::fn_804816F4() {
 void Manager::fn_804817D4() {
     if (!m1A80->IsFlag_unk(4)) {
         m1A80->FreezeTask();
-        m1A88 = 1;
+        m1A84.mState = 1;
     }
 }
 
@@ -1407,13 +1426,13 @@ void Manager::fn_80481800(int on) {
 }
 
 void Manager::fn_80481818() {
-    if (m1A88 == 1) {
+    if (m1A84.mState == 1) {
         DamageEffectParam_unk damage = lbl_8087EFA8->m374;
         if (damage.mEnabled == 0) {
-            m1A88 = 0;
+            m1A84.mState = 0;
         } else {
-            m1A88 = 2;
-            m1A84 = m70->m198;
+            m1A84.mState = 2;
+            m1A84.mTime = m70->m198;
             if (m23B4 != 0) {
                 fn_800C31F4("SE_UICOM_011", 0, -1, 1.0f);
                 m48->FreezeTask();
@@ -1434,16 +1453,16 @@ void Manager::fn_80481818() {
     }
 }
 void Manager::fn_80481A20() {
-    if (m1A88 == 2) {
-        float t = m70->m198 - m1A84;
+    if (m1A84.mState == 2) {
+        float t = m70->m198 - m1A84.mTime;
         DamageEffectParam_unk damage = lbl_8087EFA8->m374;
         if (damage.mEnabled == 0) {
-            m1A88 = 0;
+            m1A84.mState = 0;
         } else {
             float r = MIN(MAX(t / 20.0f, 0.0f), 1.0f);
             damage.mZoom = lbl_8087E088 + r * (lbl_8087E08C - lbl_8087E088);
             if (t >= 20.0f) {
-                m1A88 = 0;
+                m1A84.mState = 0;
                 damage.mEnabled = 0;
             }
             DamageEffectParam_unk result = damage;
@@ -1466,13 +1485,11 @@ void SceneSetting_unk::Get_unk(atn::Scene* scene) {
     mLight = *scene->GetLight(0);
 }
 
-// NONMATCHING: 96.0% (logica comparada con audit/semev.py 2026-12-23) - registers and stack slots; same shape as the original with include/std/vector.h (fast path
-// inlined, weak copies construct 0x80482400, __expand_by_unk 0x8049003C and __insert_realloc_unk 0x80490098)
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {
     EventConfig_unk* config = (EventConfig_unk*)arg;
-    SceneSettingEntry_unk entry;
-    entry.mSetting.Get_unk(&area->GetScene_unk());
+    SceneSetting_unk entry;
+    entry.Get_unk(&area->GetScene_unk());
     entry.mId = area->mHash;
     config->m110.push_back(entry);
 }
@@ -1497,9 +1514,9 @@ void fn_804827D8(MapArea* area, void* arg) {
     for (unsigned int i = 0; i < config->m110.size(); i++) {
         if (area->mHash == config->m110[i].mId) {
             if (apply->mBlend) {
-                config->m110[i].mSetting.fn_8047CB74(&area->GetScene_unk(), apply->mRate);
+                config->m110[i].fn_8047CB74(&area->GetScene_unk(), apply->mRate);
             } else {
-                config->m110[i].mSetting.fn_8047C88C(&area->GetScene_unk());
+                config->m110[i].fn_8047C88C(&area->GetScene_unk());
             }
             return;
         }
@@ -1515,7 +1532,7 @@ void fn_80482B24(MapArea* part, void* light) {
 // with and the rate. Names invented.
 struct ColorMatrixBlend_unk {
     // inferred: built by fn_80484088
-    ColorMatrixBlend_unk(float rate) : mIndex(0), mRate(rate) {}
+    ColorMatrixBlend_unk() : mRate(0.0f) { mIndex = 0; }
     std::vector<ColorMatrixParam_unk> mList;
     int mIndex;                   // 0x0C
     ColorMatrixParam_unk mTarget; // 0x10
@@ -1571,7 +1588,7 @@ void fn_80482E28(MapArea* area, void* arg) {
 void fn_80482E4C(MapArea* area, void* arg) {
     SceneApply_unk* it = (SceneApply_unk*)arg;
     if (it->mIndex < (int)it->mConfig->m110.size()) {
-        area->mScene.GetLS_unk() = atn::Color(it->mConfig->m110[it->mIndex].mSetting.mLS);
+        area->mScene.GetLS_unk() = atn::Color(it->mConfig->m110[it->mIndex].mLS);
         it->mIndex++;
     }
 }
@@ -1609,7 +1626,7 @@ void Manager::fn_80482ED8() {
         m1AB0.mDC = rs->m374;
         rs->m374 = DamageEffectParam_unk();
         m1AB0.m100 = rs->m2AC;
-        m1BD0.Get_unk(view->fn_800C16B4());
+        m1AB0.m120.Get_unk(view->fn_800C16B4());
         m1AB0.m110.clear();
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
@@ -1647,7 +1664,7 @@ void Manager::fn_80483714(int a, int b) {
     rs->m2AC = m1AB0.m100;
     bool changed = false;
     m1AB0.m01 = changed;
-    m1BD0.fn_8047C88C(view->fn_800C16B4());
+    m1AB0.m120.fn_8047C88C(view->fn_800C16B4());
     SceneApply_unk apply(&m1AB0);
     MapManager::instance_->fn_80491528(fn_804827D8, &apply);
     MapTask* map = GetCurrentMap_unk();
@@ -1699,14 +1716,14 @@ ColorMatrixParam_unk* Manager::fn_80483F70() {
     }
     return dst;
 }
-// NONMATCHING: 94.5% (logica revisada 2026-12-23) - growth path of std::vector::push_back (see docs/msl_cpp.md)
 // inferred: blends the color matrices of the light settings of the map areas with `target`
 void Manager::fn_80484088(ColorMatrixParam_unk* target, float rate) {
-    ColorMatrixBlend_unk blend(rate);
+    ColorMatrixBlend_unk blend;
+    blend.mRate = rate;
     blend.mTarget = *target;
     blend.mList.clear();
     for (int i = 0; i < (int)m1AB0.m110.size(); i++) {
-        blend.mList.push_back(m1AB0.m110[i].mSetting.mColorMatrix);
+        blend.mList.push_back(m1AB0.m110[i].mColorMatrix);
     }
     MapManager::instance_->fn_80491528(fn_80482B54, &blend);
 }
@@ -1986,12 +2003,12 @@ void Manager::vf10() {
     if (m1AB0.m01 != 0) {
         m1AB0.m04 -= 0.1f;
         if (m1AB0.m04 <= 0.0f) {
-            m1BD0.fn_8047C88C(fn_8008B964()->fn_800C16B4());
+            m1AB0.m120.fn_8047C88C(fn_8008B964()->fn_800C16B4());
             SceneApply_unk apply(&m1AB0);
             MapManager::GetInstance_unk()->fn_80491528(fn_804827D8, &apply);
             m1AB0.m01 = 0;
         } else {
-            m1BD0.fn_8047CB74(fn_8008B964()->fn_800C16B4(), m1AB0.m04);
+            m1AB0.m120.fn_8047CB74(fn_8008B964()->fn_800C16B4(), m1AB0.m04);
             SceneApply_unk apply(&m1AB0, m1AB0.m04);
             MapManager::GetInstance_unk()->fn_80491528(fn_804827D8, &apply);
         }
@@ -2115,12 +2132,12 @@ static inline void SetCamera_unk(Camera_unk& dst, const Camera_unk& src) {
     dst = src;
 }
 
-// inferred: after the sequences: copies the camera m1A94, updates the cameras of a running cut and
+// inferred: after the sequences: copies the camera m1A94.mCamera, updates the cameras of a running cut and
 // the pending changes of the manager
 void PostSequence::vf10() {
-    if (lbl_8087F540->m1A94 != 0) {
-        SetCamera_unk(lbl_8087F540->mCameras[lbl_8087F540->m1A98], *lbl_8087F540->m1A94);
-        lbl_8087F540->mCameras[lbl_8087F540->m1A98].fn_801162A4(1);
+    if (lbl_8087F540->m1A94.mCamera != 0) {
+        SetCamera_unk(lbl_8087F540->mCameras[lbl_8087F540->m1A94.mIndex], *lbl_8087F540->m1A94.mCamera);
+        lbl_8087F540->mCameras[lbl_8087F540->m1A94.mIndex].fn_801162A4(1);
     }
     Sequence* seq = lbl_8087F540->fn_80112F54();
     if (seq != 0 && (seq->m194 == 10 || IsCutState_unk(seq))) {
@@ -2141,14 +2158,14 @@ void PostSequence::vf10() {
 // inferred: draw of the manager (debug information, check sphere)
 void Manager::vf14() {
     if (m70 != 0) {
-        if (m1A44 != 0) {
+        if (m1A40.mInfo != 0) {
             m1DFC.fn_80221F54(m1E74);
         }
-        if (m1A48 != m1A44) {
-            if (m1A48 != 0 && m1A44 == 0) {
+        if (m1A40.mInfoOld != m1A40.mInfo) {
+            if (m1A40.mInfoOld != 0 && m1A40.mInfo == 0) {
                 lbl_8087F0A8->mDrawSystemInfo = 0;
             }
-            m1A48 = m1A44;
+            m1A40.mInfoOld = m1A40.mInfo;
         }
         if (m1E90 != 0 && m1EA4 != 0) {
             lbl_8087EEB0->fn_80063D3C(m1E94.mCenter, m1E94.mRadius, 0.0f, 0xFFFFFF00);
@@ -3171,7 +3188,7 @@ void fn_8048F1DC(MapArea* area, void* arg) {
     for (unsigned int i = 0; i < fix->mConfig->m110.size(); i++) {
         if (area->mHash == fix->mConfig->m110[i].mId) {
             atn::Vector3 dir = fn_8047C1D8(ViewDir_unk(fix->mCamera),
-                            *fix->mConfig->m110[i].mSetting.mLight.GetDir_unk(), fix->mRatio);
+                            *fix->mConfig->m110[i].mLight.GetDir_unk(), fix->mRatio);
             area->GetScene_unk().GetLight(0)->SetDir_unk(dir);
             return;
         }
@@ -3185,10 +3202,10 @@ void fn_8048F844(MapArea* area, void* arg) {
         if (area->mHash == fix->mConfig->m110[i].mId) {
             if (!fix->mFlags.m00 && !fix->mFlags.m01 && !fix->mFlags.m02) {
                 area->GetScene_unk().GetLight(0)
-                    ->SetColor(*fix->mConfig->m110[i].mSetting.mLight.GetColor_unk() * fix->mKey);
+                    ->SetColor(*fix->mConfig->m110[i].mLight.GetColor_unk() * fix->mKey);
             }
             if (!fix->mFlags.m03) {
-                area->mScene.GetAmbientLight() = fix->mConfig->m110[i].mSetting.mAmbient * fix->mAmbient;
+                area->mScene.GetAmbientLight() = fix->mConfig->m110[i].mAmbient * fix->mAmbient;
             }
             return;
         }
@@ -3204,7 +3221,7 @@ void Manager::fn_8048F9B0(Cut* cut) {
         switch (m240C) {
         case 1: {
             EventCamera_unk* camera = fn_8000DB1C()->GetCamera_unk();
-            atn::Vector3 dir = fn_8047C1D8(fn_80383728(camera), *m1BD0.mLight.GetDir_unk(), m2410);
+            atn::Vector3 dir = fn_8047C1D8(fn_80383728(camera), *m1AB0.m120.mLight.GetDir_unk(), m2410);
             GetViewLight_unk(fn_8008B964())->SetDir_unk(dir);
             LightFixDir_unk fix(camera, &m1AB0, m240C, m2410);
             MapManager::GetInstance_unk()->fn_80491528(fn_8048F1DC, &fix);
@@ -3219,10 +3236,10 @@ void Manager::fn_8048F9B0(Cut* cut) {
     }
     if (1.0f != m2414 || 1.0f != m2418) {
         if (!flags.m00 && !flags.m01 && !flags.m02) {
-            GetViewLight_unk(fn_8008B964())->SetColor(*m1BD0.mLight.GetColor_unk() * m2414);
+            GetViewLight_unk(fn_8008B964())->SetColor(*m1AB0.m120.mLight.GetColor_unk() * m2414);
         }
         if (!flags.m03) {
-            fn_8008B964()->fn_800C16B4()->GetAmbientLight() = m1BD0.mAmbient * m2418;
+            fn_8008B964()->fn_800C16B4()->GetAmbientLight() = m1AB0.m120.mAmbient * m2418;
         }
         LightFixIntensity_unk fix(&m1AB0, m2414, m2418, flags);
         MapManager::GetInstance_unk()->fn_80491528(fn_8048F844, &fix);
@@ -3245,7 +3262,7 @@ void Manager::fn_8048FC7C() {
     switch (m240C) {
     case 1: {
         EventCamera_unk* camera = lbl_8087F540->GetCamera_unk();
-        GetViewLight_unk(atn::RenderManager::instance_)->SetDir_unk(*m1BD0.mLight.GetDir_unk());
+        GetViewLight_unk(atn::RenderManager::instance_)->SetDir_unk(*m1AB0.m120.mLight.GetDir_unk());
         LightFixDir_unk fix(camera, &m1AB0, m240C, 0.0f);
         MapManager::instance_->fn_80491528(fn_8048F1DC, &fix);
         break;
