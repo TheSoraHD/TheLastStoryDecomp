@@ -3337,7 +3337,7 @@
  {
   "name": "atn/Bezier_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NetFriend_unk.cpp",
@@ -3573,7 +3573,7 @@
   "classes": [
    "atn::PostFxDamage"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxRain.cpp",
