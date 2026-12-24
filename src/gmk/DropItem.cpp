@@ -39,11 +39,17 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager (bullet pool)
 // inferred: segment and capsule of the touch test (names invented)
 struct DropSegment_unk {
+    DropSegment_unk() {}
+    void SetA_unk(const atn::Vector3& v) { mA = v; }
+    void SetB_unk(const atn::Vector3& v) { mB = v; }
     DropSegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
     atn::Vector3 mA;
     atn::Vector3 mB;
 };
 struct DropCapsule_unk {
+    DropCapsule_unk() {}
+    void SetA_unk(const atn::Vector3& v) { mA = v; }
+    void SetB_unk(const atn::Vector3& v) { mB = v; }
     DropCapsule_unk(const atn::Vector3& a, const atn::Vector3& b, float r) : mA(a), mB(b), mRadius(r) {}
     atn::Vector3 mA;
     atn::Vector3 mB;
@@ -87,6 +93,38 @@ inline bool IsFree_unk(CharaTask* chara) {
 // inferred: the attack can not take items (name invented)
 inline bool IsBlocked_unk(BulletShot_unk attack) {
     return (attack.m0C->mAC & 0x8000) == 0x8000;
+}
+
+// inferred: the shot of the bullet can not take items (name invented)
+inline BulletShot_unk ShotOf_unk(const Bullet* bullet, float speed, atn::EffFile* eff, atn::EfpFile* efp, HitInfo_unk* skill, int kind) {
+    BulletShot_unk attack;
+    attack.m00 = speed;
+    attack.m04 = eff;
+    attack.m08 = efp;
+    attack.m0C = skill;
+    attack.m10 = kind;
+    attack.m14 = bullet->m70;
+    attack.m18 = bullet->m74;
+    return attack;
+}
+
+// inferred: an event is running (names of the inlines of vf10 invented)
+inline bool IsEvent_unk() {
+    int mode;
+    GameTask* t = lbl_8087F430;
+    bool event = false;
+    if (t != 0 && (mode = t->m54E4) == 8) {
+        event = true;
+    }
+    return event;
+}
+
+// inferred: the same with the global by const& (the original copies the 0 of the outer bool); names invented
+static inline bool IsEventOn_unk(GameTask* const& f) {
+    return f != 0 && f->m54E4 == 8;
+}
+static inline bool IsNearNoEvent_unk(float d) {
+    return IsEventOn_unk(lbl_8087F430) == 0 && d < 160000.0f;
 }
 
 extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg) {
@@ -142,10 +180,6 @@ int DropItem::vf0C() {
 // inferred: the item waits on the ground until the player (or one of its bullets) touches it
 // The blocked test of a shot is its own if with a continue (inside the || of the other tests the inline
 // bool is kept in a register); IsFree_unk is written !(... == 8) (the original computes the bool).
-// NONMATCHING: 94.84% - register allocation (the original keeps the player in r22 and uses r16-r31), the
-// segment of the shot (the original builds the end, m08 + m20, and copies it before it reads m08/m20
-// again for the start) and order of the stores of the touch test locals
-// logica revisada 2026-12-23
 void DropItem::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
@@ -172,21 +206,15 @@ void DropItem::vf10() {
         float nearDist = 70.0f;
         float rangeDist = 40.0f;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mType == 1) {
-            rangeDist /= 1.5f;
             nearDist *= 0.5f;
+            rangeDist /= 1.5f;
         }
-        atn::Vector3 d(m6C.x - atn::RenderManager::instance_->mCamera.mPos.x, m6C.y - atn::RenderManager::instance_->mCamera.mPos.y, m6C.z - atn::RenderManager::instance_->mCamera.mPos.z);
-        float camDist = PSVECSquareMag(&d);
-        bool event = false;
-        if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
-            event = true;
-        }
-        if (!event && camDist < 22500.0f) {
+        float camDist = PSVECSquareMag(&(m6C - atn::RenderManager::instance_->mCamera.mPos));
+        if (!IsEvent_unk() && camDist < 22500.0f) {
             atn::Vector3 pos = player->mColli.m3C;
             if (m6C.y - 15.0f < pos.y && pos.y < 15.0f + m6C.y) {
                 pos.y = m6C.y;
-                atn::Vector3 dd(m6C.x - pos.x, m6C.y - pos.y, m6C.z - pos.z);
-                float dist = PSVECSquareMag(&dd);
+                float dist = PSVECSquareMag(&(m6C - pos));
                 if (dist < nearDist * nearDist) {
                     near = 1;
                 }
@@ -196,12 +224,12 @@ void DropItem::vf10() {
                 if (m190 != 0) {
                     if (m198 != 0) {
                         GameUIElem1C_unk tutorial;
-                        tutorial.m00 = 6;
-                        tutorial.m04 = 14;
                         tutorial.m08 = -1;
                         tutorial.m0C = 0;
                         tutorial.m10 = 0;
                         tutorial.m14 = 0;
+                        tutorial.m00 = 6;
+                        tutorial.m04 = 14;
                         tutorial.m18 = 1;
                         if (lbl_8087F490 != 0) {
                             lbl_8087F490->m764 = tutorial;
@@ -219,26 +247,29 @@ void DropItem::vf10() {
             for (int i = 0; i < 256; i++) {
                 Bullet* bullet = &lbl_8087F048->mBullets[i];
                 unsigned int flags = bullet->m04;
-                if (((flags & 0x10000) == 0x10000 || (flags & 0x2000000) == 0x2000000) && bullet->m88 != 0 &&
-                    bullet->m88->mType == 0) {
-                    BulletShot_unk attack;
-                    attack.m00 = bullet->m5C;
-                    attack.m04 = bullet->m60;
-                    attack.m08 = bullet->m64;
-                    attack.m0C = bullet->m68;
-                    attack.m10 = bullet->m6C;
-                    attack.m14 = bullet->m70;
-                    attack.m18 = bullet->m74;
-                    if (attack.m0C != 0) {
-                        if (IsBlocked_unk(attack)) {
+                CharaTask* chara;
+                if (((flags & 0x10000) == 0x10000 || (flags & 0x2000000) == 0x2000000) && (chara = bullet->m88) != 0 &&
+                    chara->mType == 0) {
+                    float speed = bullet->m5C;
+                    atn::EffFile* eff = bullet->m60;
+                    atn::EfpFile* efp = bullet->m64;
+                    HitInfo_unk* skill = bullet->m68;
+                    int kind = bullet->m6C;
+                    const BulletShot_unk* attack = &ShotOf_unk(bullet, speed, eff, efp, skill, kind);
+                    if (skill != 0) {
+                        if (IsBlocked_unk(*attack)) {
                             continue;
                         }
                     }
                     if ((flags & 0x200000) != 0x200000 &&
                         !((float)__fabs(PSVECSquareMag(&bullet->m20)) < 1.1920929e-7f)) {
-                        DropSegment_unk seg(bullet->m08 - bullet->m20, bullet->m08 + bullet->m20);
-                        DropCapsule_unk capsule(m6C + atn::Vector3(0.0f, 3.5f, 0.0f),
-                                                m6C + atn::Vector3(0.0f, 11.0f, 0.0f), 3.5f);
+                        DropSegment_unk seg;
+                        seg.SetB_unk(bullet->m08 + bullet->m20);
+                        seg.SetA_unk(bullet->m08 - bullet->m20);
+                        DropCapsule_unk capsule;
+                        capsule.mRadius = 3.5f;
+                        capsule.SetA_unk(m6C + atn::Vector3(0.0f, 3.5f, 0.0f));
+                        capsule.SetB_unk(m6C + atn::Vector3(0.0f, 11.0f, 0.0f));
                         if (fn_80051BC4(&seg, &capsule) != 0) {
                             touch = 1;
                         }
@@ -302,15 +333,7 @@ void DropItem::vf10() {
             mSlot.mFlag26 = 0;
             mSlot.mFlag25 = 1;
         }
-        bool event2 = false;
-        bool show = false;
-        if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
-            event2 = true;
-        }
-        if (!event2 && camDist < 160000.0f) {
-            show = true;
-        }
-        if (show) {
+        if (IsNearNoEvent_unk(camDist)) {
             if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
                 fn_80232B7C(this, 0);
