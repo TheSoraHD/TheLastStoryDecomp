@@ -132,8 +132,8 @@ static inline bool IsKeptFlag_unk(int flag) {
     return false;
 }
 
-// inferred: MSL map::operator[] of the finished events (as in game/GameEventScript.cpp)
-inline bool& GameEventScript::Done_unk(const int& key) {
+// inferred: MSL map::operator[] of the finished events (GameEventScript::Done_unk in game/GameEventScript.cpp), over the tree
+static inline bool& DoneAt_unk(ScriptTree_unk<ScriptDoneNode_unk>& mDone, const int& key) {
     ScriptDoneNode_unk* pred;
     bool left;
     bool leftmost;
@@ -325,38 +325,55 @@ void GameSaveFlags_unk::fn_803B9C98() {
     }
 }
 
-// NONMATCHING: 92.41% (logica revisada 2026-12-23) - the original guards the loop of the finished events with a signed test and keeps the
-// map in a saved register; the chase manager is loaded into saved registers before the flag reads
+// inferred: empties the finished events (name invented)
+static inline void ClearDone_unk(GameEventScript* script) {
+    ScriptTree_unk<ScriptDoneNode_unk>* done = &script->mDone;
+    if (done->mRoot != 0) {
+        done->Destroy_unk(done->mRoot);
+        done->mSize = 0;
+        done->mRoot = 0;
+        done->mFirst = done->End_unk();
+    }
+}
+// inferred: marks an event as finished (name invented)
+static inline void SetDone_unk(ScriptTree_unk<ScriptDoneNode_unk>& tree, unsigned short key) {
+    DoneAt_unk(tree, key) = true;
+}
+// inferred: restores the finished events, the leader, the chase and the route flags of the script (`i` counts for
+// the caller, as in SaveDone_unk; name invented)
+static inline void RestoreScript_unk(GameSaveFlags_unk* self, GameTask* field, GameEventScript* script, int& i) {
+    ChaseManager* chase;
+    ClearDone_unk(script);
+    i = 0;
+    if ((int)self->mSpotCount > 0) {
+        ScriptTree_unk<ScriptDoneNode_unk>& spots = script->mDone;
+        for (; i < self->mSpotCount; i++) {
+            SetDone_unk(spots, self->mSpots[i]);
+        }
+    }
+    if (self->mLeader != -1 && lbl_8087F8A0->Find_unk(self->mLeader) != 0) {
+        PlayerManager* players = lbl_8087F8A0;
+        players->fn_8054A09C(players->Find_unk(self->mLeader), 0);
+    }
+    chase = lbl_8087F098;
+    if (chase != 0) {
+        chase->fn_80183618(field->fn_80370174(0x397));
+        chase = lbl_8087F098;
+        chase->fn_80183774(field->fn_80370174(0x398));
+    }
+    memcpy(script->m154, self->m4D18, sizeof(self->m4D18));
+}
 // inferred: restores the work values, the finished events, the leader, the chase and the draw flags of the
 // map parts
 void GameSaveFlags_unk::fn_803B9D78() {
+    GameScene* scene;
     GameTask* field = lbl_8087F430;
     for (int i = 0; i < 0x100; i++) {
         field->fn_80370AE4(i, mWork[i]);
     }
-    GameScene* scene = field->m10D8;
-    GameEventScript* script = scene->m134;
-    ScriptTree_unk<ScriptDoneNode_unk>& done = script->mDone;
-    if (done.mRoot != 0) {
-        done.Destroy_unk(done.mRoot);
-        done.mSize = 0;
-        done.mRoot = 0;
-        done.mFirst = done.End_unk();
-    }
-    if (mSpotCount > 0) {
-        for (int i = 0; i < mSpotCount; i++) {
-            script->Done_unk(mSpots[i]) = true;
-        }
-    }
-    if (mLeader != -1 && lbl_8087F8A0->Find_unk(mLeader) != 0) {
-        PlayerManager* players = lbl_8087F8A0;
-        players->fn_8054A09C(players->Find_unk(mLeader), 0);
-    }
-    if (lbl_8087F098 != 0) {
-        lbl_8087F098->fn_80183618(field->fn_80370174(0x397));
-        lbl_8087F098->fn_80183774(field->fn_80370174(0x398));
-    }
-    memcpy(script->m154, m4D18, sizeof(m4D18));
+    scene = field->m10D8;
+    int i;
+    RestoreScript_unk(this, field, scene->m134, i);
     for (int i = 0; i < 0x40; i++) {
         if (m4D18[i].m00 == 0) {
             break;
