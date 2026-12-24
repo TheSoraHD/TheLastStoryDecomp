@@ -1453,7 +1453,7 @@ inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, CharaTask* chara) {
     return GameUITarget_unk(pos, chara);
 }
 
-// NONMATCHING: est 0, raw 38 (registers only: the callee-saved FPRs of d, limit, range and t, and the GPRs of resultShown and from; m814 is really four arrays of two) - written from the asm; the original is over the inlining budget and calls every inline
+// inferred: m814 is really four arrays of two - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -1595,14 +1595,18 @@ void GameUI::fn_803D2A6C() {
     mDBC->FreezeTask();
     mDC0->FreezeTask();
     if (IsNoMenu_unk() && (fn_800F7F90() == 0 || fn_800F7F90()->IsWaiting_unk())) {
-        bool resultShown = false;
-        if (fn_80121F00()->GetState_unk() == 8 && fn_8000DB1C() != 0 && fn_8000DB1C()->fn_80481654() != 0) {
-            resultShown = true;
-        }
+        bool resultShown = fn_80121F00()->GetState_unk() == 8 && fn_8000DB1C() != 0 &&
+                                   fn_8000DB1C()->fn_80481654() != 0
+                               ? true
+                               : false;
         bool eventShown = false;
         if (fn_80121F00()->GetState_unk() == 8 && (fn_8000DB1C() == 0 || fn_8000DB1C()->fn_80481654() == 0)) {
             eventShown = true;
         }
+        // inferred: declared before their use (the order gives f26 and f28 of the original at 0x803D5B58-0x803D5F40)
+        float limit;
+        float enemyDist;
+        float playerDist;
         bool changed2;
         CharaTask* leader = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
         GameCamera* input = fn_80121F00()->fn_80122550();
@@ -1707,8 +1711,7 @@ void GameUI::fn_803D2A6C() {
                 case 10:
                     if (m870 != 0) {
                         m870->MeltTask();
-                        atn::Vector3* from = leader->fn_8013C38C();
-                        atn::Vector3 dir = *m85C[nearestIndex]->fn_8013C38C() - *from;
+                        atn::Vector3 dir = *m85C[nearestIndex]->fn_8013C38C() - *leader->fn_8013C38C();
                         dir.Normalize_unk();
                         dir.fn_80139F60();
                         float rot = fn_80121F00()->fn_80122550()->GetCamera_unk()->GetRot_unk()->y - dir.y;
@@ -2033,7 +2036,8 @@ void GameUI::fn_803D2A6C() {
                 int n = 0;
                 for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     CharaStatus* st = c->GetStatus_unk();
-                    float rate = st->m04 / (float)st->mParamB.m84;
+                    float hp = st->m04;
+                    float rate = hp / (float)st->mParamB.m84;
                     // inferred: never read (the original loads m88 and compares it with 0 without a branch, 0x803D46A8)
                     float mpRate = st->mParamB.m88 > 0 ? st->m08 / (float)st->mParamB.m88 : 0.0f;
                     if (c->GetFlag22_unk()) {
@@ -2274,8 +2278,9 @@ void GameUI::fn_803D2A6C() {
                         atn::Vector3 rot = dir.ToRotation_unk();
                         atn::Vector3 near(m2668, m2668, m2668);
                         atn::Vector3 far(m266C, m266C, m266C);
+                        float t;
                         float range = m2670 > (m2674 < dist ? m2674 : dist) ? m2670 : (m2674 < dist ? m2674 : dist);
-                        float t = range / (m2674 - m2670);
+                        t = range / (m2674 - m2670);
                         atn::Vector3 scale(1.0f, 1.0f, 1.0f);
                         scale = atn::Lerp_unk<atn::Vector3>(far, near, t);
                         if (open != 0) {
@@ -2431,7 +2436,7 @@ void GameUI::fn_803D2A6C() {
                 float dist[8];
                 CharaTask* nearChara[8];
                 int slot = 0;
-                float limit = 1e16f;
+                limit = 1e16f;
                 for (int i = 0; i < 8; i++) {
                     dist[i] = limit;
                     nearChara[i] = 0;
@@ -2440,10 +2445,10 @@ void GameUI::fn_803D2A6C() {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && !c->GetFlag54C13_unk() &&
                         c->fn_800F530C()->mC0 != 0 && c->GetFlag26_unk() && !c->GetFlag22_unk() &&
                         (fn_800F7F90() == 0 || !(fn_800F7F90())->fn_804EB010(c))) {
-                        float d = (base - *c->fn_8013C38C()).LengthSq_unk();
-                        d *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();
+                        enemyDist = (base - *c->fn_8013C38C()).LengthSq_unk();
+                        enemyDist *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();
                         if (fn_803E6C88((unsigned int)c)) {
-                            d = 0.01f;
+                            enemyDist = 0.01f;
                         }
                         bool show = false;
                         if (GetTacView_unk() != 0 && GetTacView_unk()->GetOpen_unk() != 0) {
@@ -2451,12 +2456,12 @@ void GameUI::fn_803D2A6C() {
                                 show = true;
                             }
                         } else if (input->GetMode_unk() != 6 || fn_800F7F90() != 0) {
-                            if (d < 900.0f || (fn_80267B20(c) == 6 && fn_80267B28(c) == 0x16)) {
+                            if (enemyDist < 900.0f || (fn_80267B20(c) == 6 && fn_80267B28(c) == 0x16)) {
                                 show = true;
                             }
                         }
-                        if (show && d < limit) {
-                            dist[slot] = d;
+                        if (show && enemyDist < limit) {
+                            dist[slot] = enemyDist;
                             nearChara[slot] = c;
                             slot = 7;
                             for (int k = 6; k >= 0; k--) {
@@ -2470,20 +2475,20 @@ void GameUI::fn_803D2A6C() {
                 for (CharaTask* c = fn_802A36B0(fn_8000D9E8()); c != 0; c = fn_802A4094(c)) {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && c->fn_80339F04() && c->GetFlag26_unk() &&
                         (fn_800F7F90() == 0 || !(fn_800F7F90())->fn_804EB010(c))) {
-                        float d = (base - *c->fn_8013C38C()).LengthSq_unk();
-                        d *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();
+                        playerDist = (base - *c->fn_8013C38C()).LengthSq_unk();
+                        playerDist *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();
                         bool show = false;
                         if (GetTacView_unk() != 0 && GetTacView_unk()->GetOpen_unk() != 0) {
                             if (*GetTacView_unk()->GetCursor_unk() == 1) {
                                 show = true;
                             }
                         } else if ((input->GetMode_unk() != 6 || fn_800F7F90() != 0) && fn_800F7F90() != 0) {
-                            if (d < 900.0f || (fn_80267B20(c) == 6 && fn_80267B28(c) == 0x16)) {
+                            if (playerDist < 900.0f || (fn_80267B20(c) == 6 && fn_80267B28(c) == 0x16)) {
                                 show = true;
                             }
                         }
-                        if (show && d < limit) {
-                            dist[slot] = d;
+                        if (show && playerDist < limit) {
+                            dist[slot] = playerDist;
                             nearChara[slot] = c;
                             slot = 7;
                             for (int k = 6; k >= 0; k--) {
@@ -2649,8 +2654,8 @@ void GameUI::fn_803D2A6C() {
                 }
                 mD60 = fn_8008B964()->GetScreenPosition(pos);
             } else {
-                mD60.x = 0.5f * (float)((atn::GraphicsDevice_unk*)GetGraphics_unk())->GetWidth_unk();
-                mD60.y = 0.5f * (float)((atn::GraphicsDevice_unk*)GetGraphics_unk())->GetHeight_unk();
+                mD60.x = (float)((atn::GraphicsDevice_unk*)GetGraphics_unk())->GetWidth_unk() / 2.0f;
+                mD60.y = (float)((atn::GraphicsDevice_unk*)GetGraphics_unk())->GetHeight_unk() / 2.0f;
             }
             float offset = 0.0f;
             if (m764.m04 == 12 || m764.m04 == 13) {
