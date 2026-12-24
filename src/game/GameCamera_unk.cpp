@@ -744,6 +744,58 @@ static inline int Flag5_unk(const CharaTask* c) {
     return c->mFlag5;
 }
 
+// inferred: the original computes 1.0f - 1.0f at run time (fsubs f29, f0, f0): the parameter is written again inside the
+// inline (name invented)
+static inline float Inv_unk(float t) {
+    t = 1.0f - t;
+    return t;
+}
+
+// inferred: B-spline over the last positions of the camera, clamped at both ends (name and parameters invented; the
+// original keeps the last index in a register, li r4, 7 and cmpw r5, r4 at 0x80381FC8/0x80381FF8)
+static inline void Smooth_unk(atn::Vector3& out, const atn::Vector3* p, int n, int c, int k) {
+    float w;
+    float z;
+    float u;
+    float y;
+    float x;
+    float one;
+    n--;
+    int i = c;
+    i -= k;
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    one = 1.0f;
+    for (; i < 10; i++) {
+        int idx = i;
+        if (i < 0) {
+            idx = 0;
+        }
+        if (i > n) {
+            idx = n;
+        }
+        float t = one - (float)i;
+        if (t < 0.0f) {
+            t = -t;
+        }
+        if (t < one) {
+            w = (4.0f + (t * (3.0f * t * t) - 6.0f * t * t)) / 6.0f;
+        } else if (t < 2.0f) {
+            u = t - 2.0f;
+            w = (u * (-u * u)) / 6.0f;
+        } else {
+            w = 0.0f;
+        }
+        x = w * p[idx].x + x;
+        y = w * p[idx].y + y;
+        z = w * p[idx].z + z;
+    }
+    out.x = x;
+    out.y = y;
+    out.z = z;
+}
+
 void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     CharaTask* c;
     if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
@@ -927,8 +979,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             roll = 0.0f;
         }
         float turn = -atn::WrapAngle_unk(r.y - atn::WrapAngle_unk(3.1415927f + charaRot.y));
-        float dead = 1.0f;
-        dead = 1.0f - dead;
+        float dead = Inv_unk(1.0f);
         float limit = 30.0f;
         if ((unsigned int)m984 <= 20) {
             roll *= 0.25f;
@@ -1186,44 +1237,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         pos = p;
         if (m9F4 == 2) {
             m98C[0] = pos;
-            // inferred: both values in two steps: the original keeps the last index in a register (li r4, 7 before the loop
-            // and cmpw r5, r4, 0x80381FC8/0x80381FF8), and loads the first one (li r5, -2) after the hoisted constants
-            int last = 8;
-            last--;
-            int i = 0;
-            i -= 2;
-            float one = 1.0f;
-            float x = 0.0f;
-            float y = 0.0f;
-            float z = 0.0f;
-            for (; i < 10; i++) {
-                int idx = i;
-                if (i < 0) {
-                    idx = 0;
-                }
-                if (i > last) {
-                    idx = 7;
-                }
-                float t = one - (float)i;
-                if (t < 0.0f) {
-                    t = -t;
-                }
-                float w;
-                if (t < one) {
-                    w = (4.0f + (t * (3.0f * t * t) - 6.0f * t * t)) / 6.0f;
-                } else if (t < 2.0f) {
-                    float u = t - 2.0f;
-                    w = (u * (-u * u)) / 6.0f;
-                } else {
-                    w = 0.0f;
-                }
-                x = w * m98C[idx].x + x;
-                y = w * m98C[idx].y + y;
-                z = w * m98C[idx].z + z;
-            }
-            pos.x = x;
-            pos.y = y;
-            pos.z = z;
+            Smooth_unk(pos, m98C, 8, 0, 2);
         } else if (hits > 0) {
             m880 = m9F0;
             if ((pos - cur).LengthSq_unk() > 0.00001f) {
