@@ -179,10 +179,10 @@ TexStage_unk& TexStage_unk::operator=(const TexStage_unk& o) {
     return *this;
 }
 
-// NONMATCHING: 91.7% (logica comparada con audit/emu.py 2026-12-23) - float registers and load order of the UV setters (the original keeps the next value in f27 before the store; tried direct Uv()-> stores, const& setters)
-void TexStage_unk::fn_8007AB38(atn::ShaderDesc_unk* desc, int index) {
-    const char* name = desc->mA4C[index];
-    mId = FindName_unk(sTexNames, name, strlen(name));
+extern "C" int fn_8007B078(const char* name);
+
+void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
+    mId = fn_8007B078(desc->mA4C[index]);
     SetScaleU(desc->mTexMtxs[index]->mScaleU);
     SetScaleV(desc->mTexMtxs[index]->mScaleV);
     SetRot(desc->mTexMtxs[index]->mRot);
@@ -1144,7 +1144,8 @@ TexStage_unk* Material_unk::fn_80080528(int id) const {
 }
 
 // inferred: copy of another material (the stages get their own UV transforms)
-// NONMATCHING: 95.9% (logica comparada con audit/emupath.py 2026-12-23) - scheduling of the field copies (m34/m00 loads) and register allocation
+// NONMATCHING: 99.5% (causas7: orden natural de los campos y CopyStage_unk; est 83 -> 0) - only registers: the id of the
+// stage search (r0 in the original) and the offset of the first loop
 static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
     dst.mName = src.mName;
     dst.mId = src.mId;
