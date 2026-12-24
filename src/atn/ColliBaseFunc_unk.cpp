@@ -242,12 +242,11 @@ void ColliBase::vf18(int a, int b, int c, int d) {
 inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
                             unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
-    const ColliTreeBounds_unk* grid = &mgr->mBounds;
-    Vector3 a = s.mStart - grid->mMin;
-    Vector3 b = s.mEnd - grid->mMin;
+    Vector3 a = s.mStart - mgr->mBounds.mMin;
+    Vector3 b = s.mEnd - mgr->mBounds.mMin;
     Vector3 c = (b + a) * 0.5f;
     float r = (s.mStart - s.mEnd).Length_unk() * 0.5f;
-    float size = grid->mCellSize;
+    float size = mgr->mBounds.mCellSize;
     float inv = 1.0f / size;
     c *= inv;
     cell.x = (int)c.x;
@@ -734,8 +733,54 @@ int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vecto
 // y planificacion del bloque de atributos
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
 // logica revisada 2026-12-23
+// inferred: flags of the attribute of a hit; name invented
+static inline unsigned int HitFlags_unk(ColliResult_unk* result, ColliResult_unk* hit, const Vector3& dir, int land) {
+    ColliAttr_unk* a = (ColliAttr_unk*)hit->m34;
+    unsigned int fl = 0;
+    if (a != 0) {
+        if ((a->mFlags & 0x100) == 0x100) {
+            fl |= 4;
+            if (land != 0) {
+                fl |= 1;
+            }
+            if (Dot_unk(hit->m28, dir) < -0.8660254f) {
+                fl |= 8;
+            }
+        }
+        if ((AttrFlags_unk(hit) & 0x200) == 0x200) {
+            fl |= 0x10;
+        }
+        if ((AttrFlags_unk(hit) & 0x1000) == 0x1000) {
+            fl |= 0x40;
+            result->m44 = hit->m04;
+        }
+        if ((AttrFlags_unk(hit) & 0x2000) == 0x2000) {
+            fl |= 0x80;
+            result->m44 = hit->m04;
+        }
+        if ((AttrFlags_unk(hit) & 0x4000) == 0x4000) {
+            fl |= 0x200;
+            result->m44 = hit->m04;
+        }
+        if ((AttrFlags_unk(hit) & 0x8000) == 0x8000) {
+            fl |= 0x400;
+        }
+        if ((AttrFlags_unk(hit) & 0x40000) == 0x40000) {
+            fl |= 0x800;
+        }
+    }
+    return fl;
+}
+
+// inferred: flags of the object of a hit (the original reads the pointer again after its null test); name invented
+static inline unsigned int BaseFlags_unk(ColliBase* const& b) {
+    return b->mFlags;
+}
+
 int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
-    Segment_unk seg(*from, *to);
+    Segment_unk seg;
+    seg.mStart = *from;
+    seg.mEnd = *to;
     Vector3 dir = *to - *from;
     ColliResult_unk* results = this->mResults;
     float len2 = PSVECSquareMag(&dir);
@@ -757,12 +802,11 @@ int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, 
         if (n != 0) {
             float best = 1e16f;
             int bi = -1;
-            ColliResult_unk* r = results;
-            for (int i = 0; i < n; i++, r++) {
-                if (this->m9030 != 0 && r->m10.y > this->m902C) {
+            for (int i = 0; i < n; i++) {
+                if (this->m9030 != 0 && results[i].m10.y > this->m902C) {
                     continue;
                 }
-                float dist = Distance_unk(seg.mStart, r->m04);
+                float dist = Distance_unk(seg.mStart, results[i].m04);
                 if (best > dist) {
                     best = dist;
                     bi = i;
@@ -770,67 +814,30 @@ int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, 
             }
             if (bi != -1) {
                 if (result != 0) {
+                    *result = results[bi];
                     ColliResult_unk* hit = &results[bi];
-                    ColliResult_unk& h = *hit;
-                    *result = *hit;
-                    float dot = Dot_unk(hit->m28, Vector3(0.0f, 1.0f, 0.0f));
+                    float dot = Dot_unk(results[bi].m28, Vector3(0.0f, 1.0f, 0.0f));
                     if (dot > 0.70710677f) {
-                        if (hit->m38 != 0 && (h.m38->mFlags & 2) != 2) {
+                        if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) != 2) {
                             result->m3C |= 1;
                         }
                     } else if (dot < -0.70710677f) {
-                        if (hit->m38 != 0 && (h.m38->mFlags & 2) != 2) {
+                        if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) != 2) {
                             result->m3C |= 0x100;
                         }
                     } else {
-                        if (hit->m38 != 0 && (h.m38->mFlags & 2) != 2) {
+                        if (results[bi].m38 != 0 && (BaseFlags_unk(results[bi].m38) & 2) != 2) {
                             result->m3C |= 0x20;
                         }
                     }
-                    if (h.m38 != 0 && (results[bi].m38->mFlags & 2) == 2) {
+                    if (results[bi].m38 != 0 && (results[(unsigned int)bi].m38->mFlags & 2) == 2) {
                         result->m3C |= 2;
-                        result->m38 = h.m38;
+                        result->m38 = results[bi].m38;
                     }
-                    ColliAttr_unk* a = (ColliAttr_unk*)hit->m34;
-                    int land = this->m9034;
-                    unsigned int fl = 0;
-                    if (a != 0) {
-                        if ((a->mFlags & 0x100) == 0x100) {
-                            fl |= 4;
-                            if (land != 0) {
-                                fl |= 1;
-                            }
-                            if (Dot_unk(hit->m28, dir) < -0.8660254f) {
-                                fl |= 8;
-                            }
-                        }
-                        if ((AttrFlags_unk(hit) & 0x200) == 0x200) {
-                            fl |= 0x10;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x1000) == 0x1000) {
-                            fl |= 0x40;
-                            result->m44 = hit->m04;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x2000) == 0x2000) {
-                            fl |= 0x80;
-                            result->m44 = hit->m04;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x4000) == 0x4000) {
-                            fl |= 0x200;
-                            result->m44 = hit->m04;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x8000) == 0x8000) {
-                            fl |= 0x400;
-                        }
-                        if ((AttrFlags_unk(hit) & 0x40000) == 0x40000) {
-                            fl |= 0x800;
-                        }
-                    }
-                    result->m3C |= fl;
-                    float lim = 10000.0f + len2;
-                    if (!((result->m04.x - from->x) * (result->m04.x - from->x) < lim &&
-                          (result->m04.y - from->y) * (result->m04.y - from->y) < lim &&
-                          (result->m04.z - from->z) * (result->m04.z - from->z) < lim)) {
+                    result->m3C |= HitFlags_unk(result, hit, dir, this->m9034);
+                    if (!((result->m04.x - from->x) * (result->m04.x - from->x) < 10000.0f + len2 &&
+                          (result->m04.y - from->y) * (result->m04.y - from->y) < 10000.0f + len2 &&
+                          (result->m04.z - from->z) * (result->m04.z - from->z) < 10000.0f + len2)) {
                         return 0;
                     }
                 }
