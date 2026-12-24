@@ -1,0 +1,78 @@
+diff --git a/src/game/Em316LastLaser.cpp b/src/game/Em316LastLaser.cpp
+index 3a2b105..eef0f3b 100644
+--- a/src/game/Em316LastLaser.cpp
++++ b/src/game/Em316LastLaser.cpp
+@@ -287,26 +287,28 @@ inline void Em316LastLaser::UpdateColli_unk() {
+     mColli.m54 = m5B0;
+ }
+ 
++static inline atn::Vector3 Sn_unk(CharaTask* target) {
++    MtxPtr mtx = target->GetModel_unk()->GetNodeMtx_unk("spine1"); atn::Vector3 p(0.0f, 0.0f, 0.0f);
++    if (mtx != 0) { p = GetNodePos_unk(mtx); } else { p = target->mPos; p.y += 10.0f; }
++    return p; }
++static inline void Cs_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) { c.m3C = a; c.m48 = b; c.m54 = r; }
++static inline float SpD_unk(const atn::Vector3& pos, CharaTask* target) { atn::Vector3 p = Sn_unk(target); return (pos - p).Length_unk(); }
++static inline atn::Vector3 FL_unk(CharaTask* t, const atn::Vector3& b) { return (CharaPos_unk(t) - b).GetNormalize(); }
++static inline void Up_unk(LaserTrace* t) {
++ if (t->m04 == 0) { if (lbl_8087F3C0->fn_80239D58(t, 0) != 0) { lbl_8087F3C0->fn_80239DAC(t, 0, 0); } t->m38.fn_800CB5C8(10, 0); }
++ LaserIt_unk it; LaserIt_unk& next = it; next = t->m28.begin(); while (it != t->m28.end()) { (*it)->m4C--; if ((*it)->m4C <= 0) { lbl_8087F3C0->fn_80239DAC(*it, 0, 0); delete *it; next = t->m28.erase(it); } else { it++; } } }
++static inline void PK_unk(Em316LastLaser* s) { PlayerTask* p; CharaTask* best = 0; float bestDist = 1e16f; for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) { if (CanTarget_unk(p)) { float d = LengthSq_unk(p->mPos - s->mPos); if (d < bestDist) { best = p; bestDist = d; } } } s->m14B8 = best; }
++static inline void CY_unk(Em316LastLaser* s) { atn::Vector3 a(s->mPos); atn::Vector3 b(a); b.y += 0.1f; Cs_unk(s->mColli, a, b, s->m5B0);  }
+ // NONMATCHING: 95.45% - stack slot of the copy of the target position (the original creates it before the
+ // temporaries of GetNormalized/ToRotation), r28-r31 assignment and the string of "spine1" (@STRING@ of the
+ // inline helper instead of @stringBase0)
+ // inferred: update: picks the nearest free player, runs the state and casts the laser forward
+ // logica revisada 2026-12-23
+ void Em316LastLaser::vf10() {
++    int state = m58C;
+     mC58.mC8 = (int)mC58.mC4;
+-    if (m58C - 7U > 2) {
+-        CharaTask* best = 0;
+-        float bestDist = 1e16f;
+-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+-            if (CanTarget_unk(p)) {
+-                float d = LengthSq_unk(p->mPos - mPos);
+-                if (d < bestDist) {
+-                    best = p;
+-                    bestDist = d;
+-                }
+-            }
+-        }
+-        m14B8 = best;
++    if (state - 7U > 2) {
++        PK_unk(this);
+         m14A8 |= 0x04000000;
+     } else {
+         m14A8 &= ~0x04000000;
+@@ -351,10 +353,10 @@ void Em316LastLaser::vf10() {
+             break;
+         default:
+             if (m14B8 != 0) {
+-                mRot = (CharaPos_unk(m14B8) - mPos).GetNormalize().ToRotation_unk();
++                mRot = FL_unk(m14B8, mPos).ToRotation_unk();
+             }
+             if (CharaTask* target = m14B8) {
+-                SpineDist_unk(mPos, target);
++                SpD_unk(mPos, target);
+                 if (m1530 < 0) {
+                     fn_8031D350();
+                 }
+@@ -364,7 +366,8 @@ void Em316LastLaser::vf10() {
+     }
+     fn_8014C540();
+     fn_80145334();
+-    UpdateColli_unk();
++    CZ_unk(this);
++ CY_unk(this);
+     if (m1538.m04 != 0) {
+         atn::Vector3 dir(0.0f, 0.0f, 10000.0f);
+         atn::Matrix3x4 m;
+@@ -377,7 +380,7 @@ void Em316LastLaser::vf10() {
+             m1538.fn_8031E8BC(to, result.m28);
+         }
+     }
+-    m1538.Update_unk();
++    Up_unk(&m1538);
+ }
+ 
+ void Em316LastLaser::vf14() {
