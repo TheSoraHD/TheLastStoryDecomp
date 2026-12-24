@@ -845,17 +845,16 @@ void Em203GreaterDaemon::fn_8028ADF4() {
     fn_802921F8();
 }
 
+// inferred: point after `from` on the way to `to` (name invented)
+static inline int Next_unk(GameScene* scene, int from, int to) {
+    return scene->mA0[from - 1].fn_803CD958(to - 1);
+}
 // inferred: flies along the route (moving: the spline is followed; otherwise only the passing of
 // the point is tested)
-// NONMATCHING: 85.57% - the original recomputes the offsets of mPaths[cur - 1]; register allocation
-// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     int next = 0;
     float speed;
-    int cur;
-    int prev;
-    int p2;
-    int p3;
+    int ids[4];
     if (m58C == 7) {
         speed = 1.0f / m1994;
     } else {
@@ -866,39 +865,38 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
         int a = ((GameScene*)t1)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         GameScene* t2 = lbl_8087F430->m10D8;
         int b = ((GameScene*)t2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
-        cur = m1504;
-        prev = m1508;
-        p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(b - 1);
-        if (p2 == 0) {
-            p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(a - 1);
+        ids[1] = m1504;
+        ids[0] = m1508;
+        ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
+        if (ids[2] == 0) {
+            ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], a);
         }
-        m150C = p2;
-        p3 = lbl_8087F430->m10D8->mA0.mData[p2 - 1].fn_803CD958(b - 1);
-        if (p3 == 0) {
-            p3 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(a - 1);
+        m150C = ids[2];
+        ids[3] = Next_unk(lbl_8087F430->m10D8, ids[2], b);
+        if (ids[3] == 0) {
+            ids[3] = Next_unk(lbl_8087F430->m10D8, ids[1], a);
         }
     } else if (m58C == 8) {
         GameScene* t3 = lbl_8087F430->m10D8;
         int a = ((GameScene*)t3)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         GameScene* t4 = lbl_8087F430->m10D8;
         int b = ((GameScene*)t4)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
-        cur = m1504;
-        prev = m1508;
-        p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(b - 1);
-        if (p2 == 0) {
-            p2 = a;
+        ids[1] = m1504;
+        ids[0] = m1508;
+        ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
+        if (ids[2] == 0) {
+            ids[2] = a;
         }
-        m150C = p2;
-        p3 = lbl_8087F430->m10D8->mA0.mData[p2 - 1].fn_803CD958(b - 1);
-        if (p3 == 0) {
-            p3 = a;
+        m150C = ids[2];
+        ids[3] = Next_unk(lbl_8087F430->m10D8, ids[2], b);
+        if (ids[3] == 0) {
+            ids[3] = a;
         }
     }
     atn::Vector3 points[4];
-    points[0] = lbl_8087F430->m10D8->m98.mData[prev - 1].mPos;
-    points[1] = lbl_8087F430->m10D8->m98.mData[cur - 1].mPos;
-    points[2] = lbl_8087F430->m10D8->m98.mData[p2 - 1].mPos;
-    points[3] = lbl_8087F430->m10D8->m98.mData[p3 - 1].mPos;
+    for (int i = 0; i < 4; i++) {
+        points[i].Assign_unk(lbl_8087F430->m10D8->m98.mData[ids[i] - 1].mPos);
+    }
     if (moving) {
         (points[2] - points[1]).Length_unk();
         m1510 += speed;
@@ -914,12 +912,13 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     }
     if (next) {
         m1508 = m1504;
-        m1504 = p2;
+        m1504 = ids[2];
         m1510 = 0.0f;
     }
     if (m1990 != 0) {
+        const atn::Vector3* pos = &m14B0->mPos;
         GameScene* t5 = lbl_8087F430->m10D8;
-        int point = ((GameScene*)t5)->fn_803C1560(&m14B0->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int point = ((GameScene*)t5)->fn_803C1560(pos, fn_80179D44(), 0, 1, 1, -1.0f);
         lbl_8087EEB0->fn_80063D3C(lbl_8087F430->m10D8->m98.mData[point - 1].mPos, 10.0f, 10000.0f, 0xFF0000FF);
     }
 }
