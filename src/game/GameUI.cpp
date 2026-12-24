@@ -5292,7 +5292,7 @@ void GameUI::fn_803E2A30(int kind, int frames, atn::Vector3 pos, int count, int 
 
 // inferred: the mark is a local filled member by member (each vector copy gets its own stack address, as in
 // the original; a constructor addresses them from one base)
-void GameUI::fn_803E3050(atn::Vector3 pos, atn::Vector3 screen, atn::Vector2_unk size, float dist) {
+void GameUI::fn_803E3050(atn::Vector3 pos, atn::Vector3 screen, const atn::Vector2_unk& size, float dist) {
     for (GameUIMark24_unk* it = m8D0.begin(); it != m8D0.end(); it++) {
         if (dist < it->mDist) {
             if (m8D0.full()) {

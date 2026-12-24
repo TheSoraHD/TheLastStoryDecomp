@@ -317,7 +317,7 @@ public:
     void fn_803E2110(int arg, CharaTask* chara); // inferred: HUD notice about a character
     void fn_803E32EC();
     // inferred: adds a mark, nearest first (the callers copy the vectors: passed by value)
-    void fn_803E3050(atn::Vector3 pos, atn::Vector3 screen, atn::Vector2_unk size, float dist);
+    void fn_803E3050(atn::Vector3 pos, atn::Vector3 screen, const atn::Vector2_unk& size, float dist);
     void fn_803E3384();
     void fn_803E3C78(const GameUIMarker_unk& marker); // inferred: adds a marker, nearest first
     void fn_803E3BE8(void* msg, int arg, float time);
