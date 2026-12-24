@@ -44,21 +44,20 @@ static inline unsigned int __Swap32_unk(unsigned int x) {
 
 // inferred: byte swap as a C expression (MWCC stores it with stwbrx)
 static inline unsigned int __SwapE_unk(unsigned int v) {
-    return (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
+    v = (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
+    return v;
 }
 
-// inferred: byte swap of three floats
-static inline XsfVec_unk __SwapVec_unk(float x, float y, float z) {
-    XsfVec_unk r;
-    *(unsigned int*)&r.x = __SwapE_unk(*(unsigned int*)&x);
-    *(unsigned int*)&r.y = __SwapE_unk(*(unsigned int*)&y);
-    *(unsigned int*)&r.z = __SwapE_unk(*(unsigned int*)&z);
-    return r;
+// inferred: byte swap of three floats (the three words in locals, then the three stores)
+static inline void __SwapFloats_unk(float& rx, float& ry, float& rz, const float& x, const float& y,
+                                    const float& z) {
+    unsigned int vx = __SwapE_unk(*(const unsigned int*)&x);
+    unsigned int vy = __SwapE_unk(*(const unsigned int*)&y);
+    unsigned int vz = __SwapE_unk(*(const unsigned int*)&z);
+    *(unsigned int*)&rx = vx;
+    *(unsigned int*)&ry = vy;
+    *(unsigned int*)&rz = vz;
 }
-
-
-
-
 
 // inferred: name of the curve set of `chunk` (length and characters after the chunk header), in
 // a file with the other byte order
@@ -222,8 +221,6 @@ XsfCurveSet_unk* Xsca_unk::fn_805BDE48(XscaEntry_unk* entry, const std::string& 
     return curves;
 }
 
-// NONMATCHING: 99.86% - registers of the result addresses of the three byte swaps (r6/r7/r5 in
-// the original); the swaps are the C expression stored with stwbrx (97.02% with __stwbrx)
 // inferred: same as fn_805BDE48 for a file with the other byte order
 XsfCurveSet_unk* Xsca_unk::fn_805BE37C(XscaEntry_unk* entry, const std::string& name) {
     XsfIter_unk it;
@@ -243,9 +240,7 @@ XsfCurveSet_unk* Xsca_unk::fn_805BE37C(XscaEntry_unk* entry, const std::string& 
     x = header[1];
     y = header[2];
     z = header[3];
-    *(unsigned int*)&rx = __SwapE_unk(*(unsigned int*)&x);
-    *(unsigned int*)&ry = __SwapE_unk(*(unsigned int*)&y);
-    *(unsigned int*)&rz = __SwapE_unk(*(unsigned int*)&z);
+    __SwapFloats_unk(rx, ry, rz, x, y, z);
     curves->m04 = rx;
     curves->m08 = ry;
     curves->m0C = rz;
