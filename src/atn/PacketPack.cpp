@@ -1735,13 +1735,13 @@ void MP::Manager2::vf10() {
         for (int i = 0; i < 3;) {
             mgr->m9A74[i++] = 0;
         }
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8u; i++) {
             mgr->m99F4[i] = -1;
         }
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8u; i++) {
             mgr->m9A14[i] = -1;
         }
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8u; i++) {
             mgr->m9A34[i] = -1;
         }
         bool joined = false;
@@ -1751,14 +1751,14 @@ void MP::Manager2::vf10() {
             joined = 1;
             (fn_804D1694())->fn_804D16E4()->fn_8050CF90();
         }
+        bool changed = false;
         int friendRoom = 0;
         if (joined == 1) {
-            joined = 0;
             mgr->mPlayers.resize((fn_804D1694())->fn_804D6200());
             mgr->fn_804DF310();
             mgr->fn_804FB668();
             fn_804D6208(mgr, 0);
-            joined = 1;
+            changed = 1;
             unsigned char aid = (fn_804D1694())->fn_804D6198();
             if (aid >= (unsigned int)fn_804D5F40(&mgr->mPlayers)) {
                 mgr->fn_804FB470(0x9E, 9);
@@ -1797,10 +1797,10 @@ void MP::Manager2::vf10() {
                 fn_800C31F4("SE_UICOM_002", 0, -1, 1.0f);
                 mgr->fn_804DBD08(0);
                 mgr->mStateVar.fn_804D169C(10);
-                joined = 1;
+                changed = 1;
             }
         }
-        if (joined != 0 && (fn_804D1694())->fn_804D6210() == 1) {
+        if (changed != 0 && (fn_804D1694())->fn_804D6210() == 1) {
             if (friendRoom != 0) {
                 fn_804D5FB8()->fn_804BA350(1);
             } else {
@@ -2148,10 +2148,10 @@ void MP::Manager2::vf10() {
         break;
     case 28: {
         mgr->fn_804E9360();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8u; i++) {
             mgr->m99F4[i] = 0;
         }
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8u; i++) {
             mgr->m9A14[i] = 0;
         }
         mgr->mStartTime = fn_804CF194();
@@ -2174,10 +2174,8 @@ void MP::Manager2::vf10() {
             player->mRef.mChara->GetStatus_unk()->m224 = lives;
             if (mgr->m604 != 0) {
                 int hp = player->mRef.mChara->GetStatus_unk()->mParamB.m78;
-                if ((unsigned int)mgr->mMode <= 1) {
-                    player->mRef.mChara->GetStatus_unk()->m1A8.m08 = 60 - hp;
-                } else if (mgr->mMode == 2) {
-                    player->mRef.mChara->GetStatus_unk()->m1A8.m08 = 80 - hp;
+                if (mgr->mMode == 0 || mgr->mMode == 1 || mgr->mMode == 2) {
+                    player->mRef.mChara->GetStatus_unk()->m1A8.m08 = mgr->mMode == 2 ? 80 - hp : 60 - hp;
                 }
                 CharaIdEntry_unk* info = (CharaIdEntry_unk*)fn_804D1694()->vf14(player->mAid);
                 if (info != 0 && mgr->fn_804EB3CC(i) == 0) {
@@ -2207,8 +2205,8 @@ void MP::Manager2::vf10() {
                 player->mRef.mChara->GetStatus_unk()->fn_8012B988();
                 player->mRef.mChara->GetStatus_unk()->fn_8012D8B8();
             }
-            player->mRef.mChara->mC58.mC0 = 1;
-            player->mRef.mChara->mC58.mB4 = 0;
+            player->mRef.mChara->fn_800F530C()->mC0 = 1;
+            player->mRef.mChara->fn_800F530C()->mB4 = 0;
             ((BattleCharaTask*)player->mRef.mChara)->SetFlagC26_unk(0);
             player->mRef.mChara->SetSide_unk(player->mFlags.m22);
             if (player->mB0 == 12 || player->mB0 == 21) {
@@ -2220,7 +2218,8 @@ void MP::Manager2::vf10() {
                         if (route->m2C != 0) {
                             unsigned int team = player->mFlags.m22;
                             if ((team == 1 && route->m24 > 50) || (team == 2 && route->m24 < 50)) {
-                                player->mRef.mChara->mC58.mB8 = route->m24;
+                                const int& area = route->m24;
+                                player->mRef.mChara->fn_800F530C()->mB8 = area;
                                 break;
                             }
                         }
@@ -2253,8 +2252,8 @@ void MP::Manager2::vf10() {
             entry->mRef.mChara->GetStatus_unk()->fn_8012B3E8();
             entry->mRef.mChara->GetStatus_unk()->fn_8012B988();
             entry->mRef.mChara->GetStatus_unk()->fn_8012D8B8();
-            entry->mRef.mChara->mC58.mC0 = 1;
-            entry->mRef.mChara->mC58.mB4 = 0;
+            entry->mRef.mChara->fn_800F530C()->mC0 = 1;
+            entry->mRef.mChara->fn_800F530C()->mB4 = 0;
             entry->mRef.mChara->fn_8014DEE4(0, 0, 0);
             if (entry->mRef.mChara->IsFrozen_unk() == 0) {
                 entry->mRef.mChara->fn_8016E4C4(1);
@@ -2539,13 +2538,13 @@ void MP::Manager2::vf10() {
                 for (int i = 0; i < 3;) {
                     mgr->m9A74[i++] = 0;
                 }
-                for (int i = 0; i < 8; i++) {
+                for (int i = 0; i < 8u; i++) {
                     mgr->m99F4[i] = -1;
                 }
-                for (int i = 0; i < 8; i++) {
+                for (int i = 0; i < 8u; i++) {
                     mgr->m9A14[i] = -1;
                 }
-                for (int i = 0; i < 8; i++) {
+                for (int i = 0; i < 8u; i++) {
                     mgr->m9A34[i] = -1;
                 }
                 for (int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
