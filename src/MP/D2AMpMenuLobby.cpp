@@ -78,11 +78,13 @@ static inline int VersusTextId_unk() {
     }
     return id;
 }
+// inferred: mode chosen in the menu
+static inline int ModeOf_unk(const MP::D2AMpMenu* m) { return m->mC4; }
 // inferred: shows the rules of the session on the base: time limit and healer marks, the number of the rules,
 // the on/off rule and the minutes of the time limit
 static inline void ShowRules_unk(MP::D2AMpMenuLobby* lobby) {
     wchar_t text[32] = {0};
-    int menuMode = MP::D2AMpMenu::sInstance->mC4;
+    int menuMode = ModeOf_unk(MP::D2AMpMenu::sInstance);
     int time = lbl_8087F610->m564;
     unsigned char limit = time != -1 ? 0xFF : 0;
     MP::SetPaneValue2_unk(LayoutOf_unk(lobby->m4C), "time_color", 0, (int)limit);
@@ -100,19 +102,18 @@ static inline int IsServer_unk() {
     return lbl_8087F628->GetMyAid_unk() == lbl_8087F628->GetServerAid_unk();
 }
 
-// inferred: title texts of the menu of the game mode ("$B+" and the name of the mode; cleared in mode 2)
+// inferred: ids of the names of the game modes (as an enum the original evaluates the choice of the id with a branch)
+enum ModeNameId_unk {
+    kModeName_D0_unk = 0xD0,
+    kModeName_D1_unk = 0xD1
+};
 static inline void SetModeText_unk(MP::D2AMpMenuLobby* lobby, int mode) {
     if (mode == 2) {
-        const wchar_t* empty = L"";
-        MP::SetPaneText_unk(&lobby->m64->mData.m10, "string0002(1)", empty);
-        MP::SetPaneText_unk(&lobby->m64->mData.m10, "string0001(1)", empty);
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0002(1)", L"");
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)", L"");
     } else {
-        MP::SetPaneText_unk(&lobby->m64->mData.m10, "string0002(1)", L"$B+");
-        int id = 0xD1;
-        if (mode == 1) {
-            id = 0xD0;
-        }
-        MP::SetPaneText_unk(&lobby->m64->mData.m10, "string0001(1)", lbl_8087F86C->Get_unk(id));
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0002(1)", L"$B+");
+        MP::SetPaneText_unk(LayoutOf_unk(lobby->m64), "string0001(1)", lbl_8087F86C->Get_unk(mode == 1 ? kModeName_D0_unk : kModeName_D1_unk));
     }
 }
 
@@ -261,9 +262,12 @@ int D2AMpMenuLobby::vf0C() {
     return 0;
 }
 
+// inferred: lbl_8087F610 through a reference (the original reloads the global after the time check)
+static inline MP::Manager2*& SessionRef_unk() {
+    return *(MP::Manager2**)&lbl_8087F610;
+}
+
 // inferred: changes the state: leaves the current one (mD8C keeps it) and sets up the parts of the new one
-// NONMATCHING: 95.6% (logica comparada con audit/emupath.py 2026-12-23) - the id of the mode text is a branchless select here (two branches in the original);
-// registers
 void D2AMpMenuLobby::fn_804BC628(int state) {
     if (mD88 == state) {
         return;
@@ -325,7 +329,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
         D2ACommonDialog::sInstance->fn_804ACD10();
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F86C->Get_unk(0xCF), lbl_8087F86C->Get_unk(mode == 1 ? 0xD0 : 0xD1));
+        fn_800DD3FC(text, lbl_8087F86C->Get_unk(0xCF), lbl_8087F86C->Get_unk(mode == 1 ? kModeName_D0_unk : kModeName_D1_unk));
         D2ACommonDialog::sInstance->fn_804AD000(text, 0);
         break;
     }
@@ -336,12 +340,12 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
         mE68 = -1;
         fn_804C18A8();
         fn_804BFB54();
-        SetPaneValue2_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "col0003(1)", 0, 0.0f);
-        SetPaneValue2_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "col0004(1)", 0, 0.0f);
-        SetPaneValue2_unk(&m5C->mData.m10, "col0001(1)", 0, 0.0f);
-        SetPaneValue2_unk(&m5C->mData.m10, "col0004(1)", 0, 0.0f);
-        SetPaneValue_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "pos0010_01(1)(1)", 4, -120.0f);
-        SetPaneValue_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "pos0011_01(1)", 4, -120.0f);
+        SetPaneValue2_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "col0003(1)", 0, 0.0f);
+        SetPaneValue2_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "col0004(1)", 0, 0.0f);
+        SetPaneValue2_unk(LayoutOf_unk(m5C), "col0001(1)", 0, 0.0f);
+        SetPaneValue2_unk(LayoutOf_unk(m5C), "col0004(1)", 0, 0.0f);
+        SetPaneValue_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "pos0010_01(1)(1)", 4, -120.0f);
+        SetPaneValue_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "pos0011_01(1)", 4, -120.0f);
         if (player != 0) {
             player->mFlags.m10 = 1;
             player->mFlags.m28 = 0;
@@ -356,10 +360,10 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
         break;
     case 6:
         mDD0 = 0;
-        SetPaneValue_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "pos0010_01(1)(1)", 4, 200.0f);
-        SetPaneValue_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "pos0011_01(1)", 4, 200.0f);
-        SetPaneText_unk(&m64->mData.m10, "string0002(1)", L"$Ba");
-        SetPaneText_unk(&m64->mData.m10, "string0001(1)", lbl_8087F86C->Get_unk(0xCE));
+        SetPaneValue_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "pos0010_01(1)(1)", 4, 200.0f);
+        SetPaneValue_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "pos0011_01(1)", 4, 200.0f);
+        SetPaneText_unk(LayoutOf_unk(m64), "string0002(1)", L"$Ba");
+        SetPaneText_unk(LayoutOf_unk(m64), "string0001(1)", lbl_8087F86C->Get_unk(0xCE));
         fn_804BF550();
         if (player != 0) {
             player->mFlags.m28 = 1;
@@ -372,18 +376,21 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
         D2ACommonDialog::sInstance->fn_804ACAF8();
         D2ACommonDialog::sInstance->fn_804ACDBC();
         Play_unk(m68, 1, 1.0f);
-        SetPaneText_unk(&m68->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0x102));
-        SetPaneText_unk(&m68->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0x102));
+        SetPaneText_unk(LayoutOf_unk(m68), "cmd01", lbl_8087F86C->Get_unk(0x102));
+        SetPaneText_unk(LayoutOf_unk(m68), "string0003(1)", lbl_8087F86C->Get_unk(0x102));
         mDB8 = 30;
         break;
     case 7: {
         D2ACommonDialog::sInstance->fn_804ACAF8();
         D2ACommonDialog::sInstance->fn_804ACDBC();
+        int i;
         int all = 1;
-        for (int i = 0; i < GetHostCount_unk(); i++) {
-            PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
+        for (i = 0; i < GetHostCount_unk(); i++) {
+            unsigned int aid = GetAid_unk(i);
+            Manager2* session = lbl_8087F610;
+            PPPlayer_unk* member = session->FindMember_unk(aid);
             if (member != 0 && member->mFlags.mActive == 1 &&
-                member->mFlags.m06 != lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode)) {
+                member->mFlags.m06 != session->fn_804EA5DC(SessionRef_unk()->mMode)) {
                 all = 0;
                 break;
             }
@@ -662,11 +669,6 @@ void D2AMpMenuLobby::fn_804BE4A4() {
     } else if (lbl_8087F610->m508 < 90 && GetHostCount_unk() != 1) {
         D2ACommonDialog::sInstance->fn_804AD738();
     }
-}
-
-// inferred: lbl_8087F610 through a reference (the original reloads the global after the time check)
-static inline MP::Manager2*& SessionRef_unk() {
-    return *(MP::Manager2**)&lbl_8087F610;
 }
 
 // inferred: true while a connected player is still loading (guests only)
@@ -1420,12 +1422,10 @@ static inline void StopAt_unk(MP::MpD2A_unk* task, float frame) {
 
 // inferred: refreshes the player slots from the session: empty slots show the wait mark; the others the name,
 // the character, the rank, the voted map, the face (with the team color in versus) and the mark of the host
-// NONMATCHING: 95% - register allocation of the loop; the range check of the character is folded into one
-// unsigned compare here; (mode == 1) of "drawFlg1" is computed after the hash here
 void D2AMpMenuLobby::fn_804C18A8() {
     atn::net::NetPlayerInfo_unk* server = lbl_8087F628->vf14(lbl_8087F628->GetServerAid_unk());
     wchar_t text[64] = {0};
-    int mode = D2AMpMenu::sInstance->mC4;
+    int mode = ModeOf_unk(D2AMpMenu::sInstance);
     for (int i = 0; i < 6; i++) {
         if (i >= GetHostCount_unk()) {
             mPlayers[i].m18 = 1;
@@ -1455,7 +1455,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
             Stop_unk(mPlayers[i].mTasks[5]);
             continue;
         }
-        if ((unsigned int)(mode - 2) <= 1) {
+        if (mode == 2 || mode == 3) {
             mPlayers[i].m1C = 2;
         } else {
             mPlayers[i].m1C = member->mFlags.m22;
@@ -1471,47 +1471,47 @@ void D2AMpMenuLobby::fn_804C18A8() {
             chara = mE6C;
             map = mE5C;
             if (mD88 == 4) {
-                SetPaneValue_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "pos0010_01(1)(1)", 4, 0.0f);
-                SetPaneValue_unk(&mPlayers[mE60].mTasks[0]->mData.m10, "pos0011_01(1)", 4, 0.0f);
+                SetPaneValue_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "pos0010_01(1)(1)", 4, 0.0f);
+                SetPaneValue_unk(LayoutOf_unk(mPlayers[mE60].mTasks[0]), "pos0011_01(1)", 4, 0.0f);
             }
         } else {
-            SetPaneValue_unk(&mPlayers[i].mTasks[0]->mData.m10, "pos0010_01(1)(1)", 4, 200.0f);
-            SetPaneValue_unk(&mPlayers[i].mTasks[0]->mData.m10, "pos0011_01(1)", 4, 200.0f);
-            SetPaneValue2_unk(&mPlayers[i].mTasks[0]->mData.m10, "col0003(1)", 0, 0.0f);
-            SetPaneValue2_unk(&mPlayers[i].mTasks[0]->mData.m10, "col0004(1)", 0, 0.0f);
+            SetPaneValue_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "pos0010_01(1)(1)", 4, 200.0f);
+            SetPaneValue_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "pos0011_01(1)", 4, 200.0f);
+            SetPaneValue2_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "col0003(1)", 0, 0.0f);
+            SetPaneValue2_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "col0004(1)", 0, 0.0f);
         }
         if (wcscmp(info->mName, L"") == 0) {
             const wchar_t* none = lbl_8087F86C->Get_unk(0xCD);
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0027(2)", none);
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0007(1)(1)", L"");
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)(1)", L"");
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)", L"");
-            SetPaneFloat_unk(&mPlayers[i].mTasks[1]->mData.m10, "patternIndex", 0.0f);
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0027(2)", none);
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0007(1)(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0001(1)(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0001(1)", L"");
+            SetPaneFloat_unk(LayoutOf_unk(mPlayers[i].mTasks[1]), "patternIndex", 0.0f);
         } else {
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0027(2)", info->mName);
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0027(2)", info->mName);
             CharaIdEntry_unk* ci = fn_8020924C(chara + 0xAAE60);
             if (chara == -1) {
                 fn_800DD3FC(text, lbl_8087F86C->Get_unk(0x2A));
-            } else if (chara >= 0 && chara < 26) {
+            } else if (0 <= chara && chara < 26) {
                 fn_800DD3FC(text, ci->mName);
             } else {
                 fn_800DD3FC(text, ci != 0 ? ci->mName : L"");
             }
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0007(1)(1)", text);
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)(1)", lbl_8087F610->fn_804FA88C(info->m30));
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)", lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, map));
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0007(1)(1)", text);
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0001(1)(1)", lbl_8087F610->fn_804FA88C(info->m30));
+            SetPaneText_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "string0001(1)", lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, map));
             int pattern = ci != 0 ? ci->mIcon : 0;
-            SetPaneInt_unk(&mPlayers[i].mTasks[1]->mData.m10, "patternIndex", pattern);
-            SetPaneValue2Int_unk(&mPlayers[i].mTasks[1]->mData.m10, "col0006", 0, (unsigned char)(pattern == 0 ? 0xFF : 0));
+            SetPaneInt_unk(LayoutOf_unk(mPlayers[i].mTasks[1]), "patternIndex", pattern);
+            SetPaneValue2Int_unk(LayoutOf_unk(mPlayers[i].mTasks[1]), "col0006", 0, (unsigned char)(pattern == 0 ? 0xFF : 0));
         }
         if (info == server) {
-            SetPaneValue2_unk(&mPlayers[i].mTasks[0]->mData.m10, "col0001", 3, 180.0f);
-            SetPaneValue2_unk(&mPlayers[i].mTasks[0]->mData.m10, "col0027", 3, 180.0f);
+            SetPaneValue2_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "col0001", 3, 180.0f);
+            SetPaneValue2_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "col0027", 3, 180.0f);
         } else {
-            SetPaneValue2_unk(&mPlayers[i].mTasks[0]->mData.m10, "col0001", 3, 255.0f);
-            SetPaneValue2_unk(&mPlayers[i].mTasks[0]->mData.m10, "col0027", 3, 255.0f);
+            SetPaneValue2_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "col0001", 3, 255.0f);
+            SetPaneValue2_unk(LayoutOf_unk(mPlayers[i].mTasks[0]), "col0027", 3, 255.0f);
         }
-        SetPaneInt_unk(&mPlayers[i].mTasks[1]->mData.m10, "drawFlg1", mode == 1);
+        SetPaneInt_unk(LayoutOf_unk(mPlayers[i].mTasks[1]), "drawFlg1", mode == 1 ? 1 : 0);
         if (mode == 1) {
             unsigned int color = 0xFFFFFFFF;
             if (mPlayers[i].m1C == 2) {
@@ -1683,18 +1683,16 @@ int D2AMpMenuLobby::fn_804C2C14() {
 
 // inferred: shows `text` in the balloon of the player `member` (kind 0: first balloon, 1: second one) for
 // frames + 30 frames (90 when no time is given), clearing the old text and opening the balloon
-// NONMATCHING: 98.3% - the bounds test of the index (blt + b in the original); registers
 void D2AMpMenuLobby::fn_804C2D5C(PPPlayer_unk* member, const wchar_t* text, int frames, int kind) {
     int index = GetAidIndex_unk(member->mAid);
-    if (index < 0) {
+    if (!(0 <= index && index < 6)) {
         return;
     }
-    if (index < 6) {
         if (kind == 0) {
-            SetPaneText_unk(&mPlayers[index].mTasks[3]->mData.m10, "string0007(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(mPlayers[index].mTasks[3]), "string0007(1)", L"");
             mPlayers[index].mTasks[3]->mFrame = 0.0f;
         } else {
-            SetPaneText_unk(&mPlayers[index].mTasks[4]->mData.m10, "string0007(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(mPlayers[index].mTasks[4]), "string0007(1)", L"");
             mPlayers[index].mTasks[4]->mFrame = 0.0f;
         }
         mPlayers[index].m20 = frames > 0 ? frames + 30 : 90;
@@ -1702,33 +1700,12 @@ void D2AMpMenuLobby::fn_804C2D5C(PPPlayer_unk* member, const wchar_t* text, int 
         mPlayers[index].m28 = kind;
         fn_800DD3FC((wchar_t*)&mPlayers[index].m2C, text);
         if (kind == 0) {
-            MpD2A_unk* task = mPlayers[index].mTasks[3];
-            if (task != 0) {
-                task->fn_800D246C(0);
-                task->mSpeed = 1.0f;
-                task->mRepeat = 0;
-            }
-            task = mPlayers[index].mTasks[4];
-            if (task != 0) {
-                task->fn_800D246C(1);
-                task->mSpeed = -1.0f;
-                task->mFrame = 0.0f;
-            }
+            Play_unk(mPlayers[index].mTasks[3], 0, 1.0f);
+            Stop_unk(mPlayers[index].mTasks[4]);
         } else {
-            MpD2A_unk* task = mPlayers[index].mTasks[4];
-            if (task != 0) {
-                task->fn_800D246C(0);
-                task->mSpeed = 1.0f;
-                task->mRepeat = 0;
-            }
-            task = mPlayers[index].mTasks[3];
-            if (task != 0) {
-                task->fn_800D246C(1);
-                task->mSpeed = -1.0f;
-                task->mFrame = 0.0f;
-            }
+            Play_unk(mPlayers[index].mTasks[4], 0, 1.0f);
+            Stop_unk(mPlayers[index].mTasks[3]);
         }
-    }
 }
 
 void D2AMpMenuLobby::fn_804C2F98() { fn_800D2338(this); }
