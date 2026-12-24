@@ -741,15 +741,18 @@ atn::Vector3 Em203GreaterDaemon::vf64(int center) {
     return result;
 }
 
+// inferred: scaled vector (one inline more than operator*; name invented)
+static inline atn::Vector3 Scale_unk(const atn::Vector3& v, float s) {
+    return v * s;
+}
+
 // inferred: point of a Catmull-Rom spline through p1 and p2 (weak copy 0x8028AC70; name invented)
-// NONMATCHING: 80.46% - float register allocation of the spline terms (f28 spill)
-// logica revisada 2026-12-23
 extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Vector3& p1, const atn::Vector3& p2,
                                           const atn::Vector3& p3, float t) {
     float t2 = t * t;
     float t3 = t2 * t;
-    return (p0 * (-t3 + 2.0f * t2 - t) + p1 * (3.0f * t3 - 5.0f * t2 + 2.0f) + p2 * (-3.0f * t3 + 4.0f * t2 + t) +
-            p3 * (t3 - t2)) * 0.5f;
+    return (Scale_unk(p0, -t3 + 2.0f * t2 - t) + Scale_unk(p1, 3.0f * t3 - 5.0f * t2 + 2.0f) +
+            Scale_unk(p2, -3.0f * t3 + 4.0f * t2 + t) + Scale_unk(p3, t3 - t2)) * 0.5f;
 }
 
 // inferred: unit vector rotated around y (name invented)
