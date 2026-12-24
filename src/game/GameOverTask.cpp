@@ -19,6 +19,7 @@
 #include "game/GameLoadTask.h"
 #include "game/MenuCommonTask.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/RenderReset_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -189,11 +190,8 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp) {
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 96.23% - scheduling of the dead stores of the bloom and colour matrix temporaries
-// (the last zero of BloomParam_unk::mScale and ColorMatrixParam_unk::mEnabled; mEnabled set at the end of the
-// ColorMatrixParam_unk ctor gives 98.44 but drops LastCocoonEgg/NewCampTask/NewTitleTask; tried named locals,
-// m324 directly, Set_unk of the colours, other orders of the bias/scale zeros). The damage fields are
-// set zoom, colour, enabled (order of the dead stores of the original).
+// inferred: the damage fields are set zoom, colour, enabled (order of the dead stores of the original); the bloom goes
+// through the render config itself and the colour matrix is switched off after its constructor
 int GameOverTask::vf0C() {
     if (fn_800D3FA4() != 0 && mEfp.IsLoading() == 0) {
         fn_80232B7C(this, 0);
@@ -214,8 +212,11 @@ int GameOverTask::vf0C() {
         damage.mEnabled = 1;
         fn_802F0990()->SetDamage_unk(damage);
         fn_802F0990()->m03C = RsColor_unk(0.6f, 0.6f, 0.6f, 1.0f);
-        fn_802F0990()->m054 = BloomParam_unk();
-        fn_802F0990()->SetColorMatrix(ColorMatrixParam_unk());
+        BloomParam_unk bloom;
+        lbl_8087EFA8->SetBloom_unk(bloom);
+        ColorMatrixParam_unk matrix;
+        matrix.mEnabled = 0;
+        fn_802F0990()->SetColorMatrix(matrix);
         fn_80377298();
         return 1;
     }
