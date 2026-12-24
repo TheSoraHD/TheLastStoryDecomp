@@ -107,11 +107,13 @@ struct KrakenCommandName_unk {
     char mName[0x40];
     int mId;
 };
-// inferred: static vector of the file built by the __sinit (offset of the shades effect, fn_802DA718)
-static atn::Vector3 sOffset_unk(0.0f, 6.0f, 0.0f);
+// inferred: static table of one vector, built by the __sinit (offset of the shades effect, fn_802DA718)
+static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
 
+// inferred: the last entry is {{0, -1}} in the original (both values go to the name, bytes 00 FF, and mId is 0):
+// the search does not stop there; every name of the files is in the table
 static const KrakenCommandName_unk sCommands_unk[] = {
-    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {"", -1},
+    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {{0, -1}},
 };
 
 // inferred: id of the command `name`, -1 if unknown
@@ -127,11 +129,9 @@ static int fn_802D73E4(const char* name) {
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" void* fn_8020A81C(const char* name); // inferred: character data by name
-// inferred: element `i` of a vector (weak copies 0x802D8550/0x802D8B6C); names invented
+// inferred: element `i` of a vector (weak copy 0x802D8B6C, emitted after its definition below vf0C); name invented
 template <class T>
-T* At_unk(std::vector<T>* v, unsigned int i) {
-    return &v->mData[i];
-}
+T* At_unk(std::vector<T>* v, unsigned int i);
 // inferred: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);
@@ -238,8 +238,6 @@ static inline void ClearList_unk(V& v) {
     v.mSize = SizeOf_unk(v) - n;
 }
 
-// NONMATCHING: 98% - registers of the second std::string constructor (r26/r27, as in
-// game/Em201ZanGurg.cpp) and the load order of the eight vector clears
 Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(2), m14BC(2), m14C0(0), m14C4(0), m14C8(0),
       m14CC(-70.0f), m14D0(0), m14D4(0), m14D8(10), m14DC(-1), m14F8(0x450), m1514(0.5f), m1518(0.0f, 0.0f, 0.0f),
@@ -280,6 +278,9 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     m1618.LoadRequest("/effect/ef_bs081b.efp");
     m1624.LoadRequest("/effect/ef_bs049c.efp");
     ClearList_unk(m1554);
+    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
+    // register after the size of the first list only (li r9; the store at the end is the only one left)
+    m1698 = 0;
     ClearList_unk(m163C);
     ClearList_unk(m1648);
     ClearList_unk(m1660);
@@ -315,7 +316,7 @@ int Em302Kraken::vf0C() {
                             }
                         } while (id != 0);
                         if (!fn_800E0AB0((const Count4_unk*)&m163C)) {
-                            m1634 = *At_unk(&m163C, m1638);
+                            m1634 = m163C[m1638];
                         }
                     } else if (strcmp(key, "reinforce_point") == 0) {
                         int id;
@@ -425,6 +426,11 @@ int Em302Kraken::vf0C() {
 // inferred: the original emits these copies right after vf0C (0x802D8560/0x802D8854), before vf10
 template void std::vector<Em303KrakenFoot*>::push_back(Em303KrakenFoot* const& x);
 template void std::vector<KrakenCommand_unk>::push_back(const KrakenCommand_unk& x);
+template <class T>
+T* At_unk(std::vector<T>* v, unsigned int i) {
+    return &v->mData[i];
+}
+template Em303KrakenFoot** At_unk(std::vector<Em303KrakenFoot*>* v, unsigned int i);
 
 // inferred: camera target through an accessor (name invented)
 static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
@@ -886,9 +892,8 @@ void Em302Kraken::fn_802DA174() {
     m14C0++;
 }
 
-// inferred: state 4 (shades): marks the ground under the target at frame 15 and fires at frame 65
-// NONMATCHING: 90.31% - the original rounds x/z with frsp after the +0.3 (double somewhere) and keeps
-// the constants of the two effects in saved registers; stack slots of the fire position
+// inferred: state 4 (shades): marks the ground under the target at frame 15 and fires at frame 65, at each
+// offset of the table (only one)
 // logica revisada 2026-12-23
 void Em302Kraken::fn_802DA718() {
     HitInfo_unk* skill = fn_80219E6C(m14F8);
@@ -906,29 +911,20 @@ void Em302Kraken::fn_802DA718() {
         }
         m14FC.x += 0.3f;
         m14FC.z += 0.3f;
-        atn::Vector3 pos = m14FC + sOffset_unk;
-        Color4f_unk color;
-        float one = 1.0f;
-        fn_80232B7C(this, 10);
-        color.r = one;
-        color.g = one;
-        color.b = one;
-        color.a = one;
-        lbl_8087F3C0->fn_8023A8B4(&m1508, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, one);
-        fn_80232B7C(this, 500);
-        Color4f_unk color2;
-        color2.r = one;
-        color2.g = one;
-        color2.b = one;
-        color2.a = one;
-        lbl_8087F3C0->fn_8023A8B4(&m1570, 0, 0, m14FC, lbl_807C7030, color2, -1, -1, 1, one);
+        for (int i = 0; i < 1; i++) {
+            atn::Vector3 pos = m14FC + sOffset_unk[i];
+            PlayEffectAt_unk(this, 10, &m1508, pos, 1.0f);
+            PlayEffectAt_unk(this, 500, &m1570, m14FC, 1.0f);
+        }
     }
     if (m14C4 == 30) {
         lbl_8087F3C0->fn_80239DAC(this, 500, 1);
     }
     if (m14C4 == 65) {
-        atn::Vector3 pos = m14FC + sOffset_unk;
-        lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        for (int i = 0; i < 1; i++) {
+            atn::Vector3 pos = m14FC + sOffset_unk[i];
+            lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        }
         fn_800C344C("SE_EM301_002", &m14FC, 0, -1, 1.0f);
     }
 }

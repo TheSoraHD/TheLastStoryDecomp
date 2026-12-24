@@ -1689,14 +1689,14 @@
   "classes": [
    "Em302Kraken"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em302KrakenMp.cpp",
   "classes": [
    "Em302KrakenMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em303KrakenFoot.cpp",
@@ -1710,7 +1710,7 @@
   "classes": [
    "Em303KrakenFootMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em305Vampire.cpp",

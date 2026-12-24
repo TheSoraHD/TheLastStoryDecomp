@@ -1719,8 +1719,6 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* next) {
 // inline code (C names because gmk/CharaPathMove.cpp, game/PathData_unk.cpp, Event/Manager.cpp,
 // Event/ActionActorPosition.cpp, gmk/WindyItem.cpp and game/LastCocoonQuadruped.cpp call them); defined
 // at the end of this file in the order of the DOL.
-// NONMATCHING: 97.80% - r30/r31 of the points and the count swapped, and the order of the two loads of the
-// points (the PathData_unk.cpp version of this builder has the same residue)
 extern "C" void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
 // NONMATCHING: 87.22% - register allocation of the unrolled back substitution and of the three vectors
 extern "C" void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out); // inferred: solve
@@ -1737,8 +1735,10 @@ template void std::vector<WarLionCubic_unk>::resize(unsigned int);
 
 // inferred: builds the spline through the points (one cubic per segment and axis, then the lengths)
 // inferred: same code as PathSpline_unk::Build_unk of game/PathData_unk.cpp
-inline void WarLionBuild_unk(WarLionPath_unk* path, const atn::Vector3* pts, int n) {
+inline void WarLionBuild_unk(WarLionPath_unk* path, std::vector<atn::Vector3>& list) {
+    int n = list.size();
     path->m00 = n;
+    const atn::Vector3* pts = &list[0];
     path->m20.resize(n - 1);
     path->m2C.resize(n - 1);
     path->m38.resize(n - 1);
@@ -1746,9 +1746,9 @@ inline void WarLionBuild_unk(WarLionPath_unk* path, const atn::Vector3* pts, int
     Event::PathLengths_unk ys(n);
     Event::PathLengths_unk zs(n);
     for (int i = 0; i < n; i++) {
-        xs.begin()[i] = pts[i].x;
-        ys.begin()[i] = pts[i].y;
-        zs.begin()[i] = pts[i].z;
+        xs.begin()[(unsigned long)i] = pts[i].x;
+        ys.begin()[(unsigned long)i] = pts[i].y;
+        zs.begin()[(unsigned long)i] = pts[i].z;
     }
     fn_8032B7F0(path, xs.begin(), path->m20.begin());
     fn_8032B7F0(path, ys.begin(), path->m2C.begin());
@@ -1764,9 +1764,7 @@ inline void WarLionBuild_unk(WarLionPath_unk* path, const atn::Vector3* pts, int
 }
 
 extern "C" inline void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vector3>* list) {
-    int n = list->mSize;
-    const atn::Vector3* p = list->mData;
-    WarLionBuild_unk(path, p, n);
+    WarLionBuild_unk(path, *list);
 }
 
 // inferred: natural cubic spline with unit spacing: tridiagonal system for the first derivatives `c`, then
