@@ -29,3 +29,10 @@ El terminador del original no para la busqueda (`mId` vale 0): con un nombre que
 | P10 | GameScene `FindPlace_unk` | 72 B a cambio de renumerar unas 20 unidades |
 
 No repetirlas sin una forma nueva.
+
+## Comprobado
+Clon limpio de la rama: `main.dol: OK`, 17734 / 18114, 919 unidades, lost 0, `fuzzdrop` 0, labelcheck igual, avisos 502 (501 en main).
+
+## Al 100 % y sin enlazar
+- `Event/ActionActorPosition`: solo cambia el orden de `.sdata2` (0x80887E50 en adelante, 26 simbolos en `linktest.py`); cadenas iguales.
+- `game/Em203GreaterDaemonRed`: a `@stringBase0` le faltan 9 cadenas del original (la primera, "em203_GreaterDaemon", posicion 60).
