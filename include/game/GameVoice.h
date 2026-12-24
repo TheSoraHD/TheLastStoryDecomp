@@ -78,6 +78,7 @@ struct GameVoicePair_unk {
 // its own pointer, so it is a member of its own; name invented)
 struct GameVoiceRequestInfo_unk {
     GameVoiceRequestInfo_unk() : m00(0), m04(0), m08(0), m0C(0), m30(0), mPairCount(0) {}
+    ~GameVoiceRequestInfo_unk() {}
 
     int m00;                          // 0x28 of the request
     int m04;
@@ -108,6 +109,8 @@ struct GameVoiceRequest_unk {
         }
     }
 
+    bool IsDone_unk() const { return mState == 0; } // inferred: name invented
+
     int m00;
     int mState;                       // 0x04: 1 waits for the channel, 2 cancels, 3 plays, 0 done
     CharaTask* mChara;                // 0x08
@@ -122,9 +125,9 @@ struct GameVoiceRequest_unk {
     GameVoicePair_unk mPairs[16];     // 0x60
 };
 
-// inferred: the requests; the destructor of GameVoice destroys them with two inline levels (name invented)
+// inferred: the requests; the destructor of GameVoice destroys them with two inline levels (name invented). Its
+// destructor is implicit: written here, the weak copy of ~GameVoiceRequest_unk comes before the constructor
 struct GameVoiceRequests_unk : public atn::FixedArray_unk<GameVoiceRequest_unk, 32> {
-    ~GameVoiceRequests_unk() {}
 };
 
 // inferred from __vt__9GameVoice (0x8078C690): voice manager (0x1F98 bytes; instance lbl_8087F498)

@@ -232,7 +232,7 @@ void GameVoice::vf10() {
             break;
         }
         }
-        if (request->mState == 0) {
+        if (request->IsDone_unk()) {
             mRequests.erase(request);
         } else {
             request++;
@@ -662,7 +662,7 @@ static inline void WarnInvalid_unk(GameVoiceChannel_unk& channel) {
         char buf[0x100];
         atn::AudioDevice* engine = lbl_8087EE90;
         const char* label = engine->fn_80049CDC(channel.mSound.fn_800CB6F8());
-        sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]", channel.mSound.fn_800CB6F8(), label);
+        sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]\0", channel.mSound.fn_800CB6F8(), label);
         lbl_8087EEB8->fn_800697D8(buf);
     }
 }

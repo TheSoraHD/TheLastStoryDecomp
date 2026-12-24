@@ -1993,7 +1993,7 @@
   "classes": [
    "GameVoice"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSaveBackground.cpp",
