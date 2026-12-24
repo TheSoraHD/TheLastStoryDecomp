@@ -1455,7 +1455,6 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" double sin(double x);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" const wchar_t lbl_8078C638[]; // inferred: wide literals of the file ("[%s]", "??????", "")
 extern "C" int fn_803CE854(int frames); // inferred: minutes of a time
 extern "C" int fn_803CE8A8(int frames); // inferred: seconds of a time
 inline TacView* GetTacView_unk() { // inferred: weak copy 0x803D7184
@@ -1478,7 +1477,7 @@ struct GameUITarget_unk {
     CharaTask* mChara;
 };
 
-// NONMATCHING: 97.02% (logica revisada 2026-12-23) - written from the asm; the original is over the inlining budget and calls every inline
+// NONMATCHING: 97.81% (est 54; logica revisada 2026-12-23; m814 is really four arrays of two, m814[0/2/4/6]) - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -2043,7 +2042,7 @@ void GameUI::fn_803D2A6C() {
                             e->m00 = e->m00 + 1 < 20 ? e->m00 + 1 : 20;
                         } else {
                             int v = e->m00 - 1;
-                            e->m00 = v < 0 ? 0 : v;
+                            e->m00 = v > 0 ? v : 0;
                         }
                         if (e->m04 == 0 && e->m00 <= 0) {
                             e->m08 = 0;
@@ -2390,7 +2389,7 @@ void GameUI::fn_803D2A6C() {
                 case 1:
                     if (mDA4 != 0 && mDA8 != 0) {
                         wchar_t head[0x100];
-                        fn_800DD3FC(head, lbl_8078C638, mDA4->m08);
+                        fn_800DD3FC(head, L"[%s]\0", mDA4->m08);
                         lines.push_back(std::basic_string<wchar_t>(head));
                         text = mDA8->m0C;
                     }
@@ -2398,7 +2397,7 @@ void GameUI::fn_803D2A6C() {
                 case 2:
                     if (mDAC != 0) {
                         if (!mDAC->vfB8(name)) {
-                            fn_800DD3FC(name, lbl_8078C638 + 6);
+                            fn_800DD3FC(name, L"??????\0");
                         }
                         text = name;
                     }
@@ -2407,13 +2406,13 @@ void GameUI::fn_803D2A6C() {
                 if (text != 0) {
                     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
                     while (lines.size() < 3) {
-                        lines.push_back(std::basic_string<wchar_t>(lbl_8078C638 + 14));
+                        lines.push_back(std::basic_string<wchar_t>(L"\0"));
                     }
                     mDB4->SetSpeed_unk(1.0f);
                     mDB4->SetLayoutText_unk("desc0", lines[0].data());
                     mDB4->SetLayoutText_unk("desc1", lines[1].data());
                     mDB4->SetLayoutText_unk("desc2", lines[2].data());
-                    mDB4->SetLayoutText_unk("desc3", lbl_8078C638 + 14);
+                    mDB4->SetLayoutText_unk("desc3", L"\0");
                 }
                 mDB0 = 2;
             } else if (mDB0 > 0) {
@@ -2435,9 +2434,8 @@ void GameUI::fn_803D2A6C() {
             if (m3EC != 0) {
                 for (unsigned int i = 0; i < m3F0.size(); i++) {
                     GameUIEntry_unk* e = &m3F0[i];
-                    CharaTask* c = (CharaTask*)e->m08;
-                    MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                    atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (c->GetColli_unk())->fn_80315644()->mEnd);
+                    MtxPtr mtx = ((CharaTask*)e->m08)->GetModel_unk()->GetNodeMtx_unk("head");
+                    atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (((CharaTask*)e->m08)->GetColli_unk())->fn_80315644()->mEnd);
                     pos.y += 5.0f;
                     atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                     if (0.0f < screen.z && screen.z < 1.0f) {
@@ -2526,10 +2524,9 @@ void GameUI::fn_803D2A6C() {
                 atn::Vector3 head;
                 atn::Vector3 screen;
                 for (int i = 0; i < 8; i++) {
-                    CharaTask* c = nearChara[i];
-                    if (c != 0) {
-                        MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                        head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (c->GetColli_unk())->fn_80315644()->mEnd;
+                    if (nearChara[i] != 0) {
+                        MtxPtr mtx = nearChara[i]->GetModel_unk()->GetNodeMtx_unk("head");
+                        head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (nearChara[i]->GetColli_unk())->fn_80315644()->mEnd;
                         head.y += 5.0f;
                         atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(head);
                         screen = tmp2;
@@ -2538,8 +2535,8 @@ void GameUI::fn_803D2A6C() {
                             m574[i]->SetValue1_unk("base_point", 0, screen.x);
                             m574[i]->SetValue1_unk("base_point", 1, screen.y);
                             m574[i]->SetValue0_unk("leaderOn", 0.0f);
-                            m574[i]->SetValue0_unk("hpRate", c->GetStatus_unk()->m244 / (float)c->GetStatus_unk()->mParamB.m84);
-                            if (c->IsPlayer() || c->fn_80140518()) {
+                            m574[i]->SetValue0_unk("hpRate", nearChara[i]->GetStatus_unk()->m244 / (float)nearChara[i]->GetStatus_unk()->mParamB.m84);
+                            if (nearChara[i]->IsPlayer() || nearChara[i]->fn_80140518()) {
                                 m574[i]->SetValue0_unk("hpColR", 130.0f);
                                 m574[i]->SetValue0_unk("hpColG", 208.0f);
                                 m574[i]->SetValue0_unk("hpColB", 80.0f);
@@ -2547,18 +2544,18 @@ void GameUI::fn_803D2A6C() {
                                 m574[i]->SetValue0_unk("hpColR", 200.0f);
                                 m574[i]->SetValue0_unk("hpColG", 50.0f);
                                 m574[i]->SetValue0_unk("hpColB", 50.0f);
-                                if (c->GetHitFlag7_unk()) {
+                                if (nearChara[i]->GetHitFlag7_unk()) {
                                     m574[i]->SetValue0_unk("leaderOn", 1.0f);
                                 }
                             }
-                            unsigned int heal = c->fn_801799BC();
+                            unsigned int heal = nearChara[i]->fn_801799BC();
                             if ((heal & 1) == 1 || (heal & 4) == 4) {
                                 m574[i]->SetValue0_unk("heal", 1.0f);
                             } else {
                                 m574[i]->Rewind_unk();
                                 m574[i]->SetValue0_unk("heal", 0.0f);
                             }
-                            if (c->GetHitFlag7_unk()) {
+                            if (nearChara[i]->GetHitFlag7_unk()) {
                                 m594[i]->MeltTask();
                                 m594[i]->SetValue1_unk("base_point", 0, screen.x);
                                 m594[i]->SetValue1_unk("base_point", 1, screen.y);
@@ -2644,8 +2641,8 @@ void GameUI::fn_803D2A6C() {
 
             // inferred: action menu
             if (m834 != 0) {
-                fn_803E3468(m814[m79C.m18 + 4], 0, &m79C, 1);
-                if (m814[m79C.m18 + 4]->IsEnd_unk()) {
+                fn_803E3468((&m814[4])[m79C.m18], 0, &m79C, 1);
+                if ((&m814[4])[m79C.m18]->IsEnd_unk()) {
                     m834 = 0;
                     fn_803CF74C();
                 }
@@ -2655,7 +2652,7 @@ void GameUI::fn_803D2A6C() {
                         fn_803E3468(m814[m764.m18], 0, &m764, 1);
                     }
                     if (m814[m764.m18]->GetFrame_unk() >= 6.0f) {
-                        fn_803E3468(m814[m764.m18 + 2], m814[m764.m18 + 6], &m764, 1);
+                        fn_803E3468((&m814[2])[m764.m18], (&m814[6])[m764.m18], &m764, 1);
                     }
                 }
                 if (m780.m00 == 6) {
@@ -2675,11 +2672,10 @@ void GameUI::fn_803D2A6C() {
             mD60.Set_unk(0.0f, 0.0f, 0.0f);
             if (mD3C != 0) {
                 atn::Vector3 pos(mD40.mPos);
-                CharaTask* c = mD40.m10;
-                if (c != 0) {
-                    MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
+                if (mD40.m10 != 0) {
+                    MtxPtr mtx = mD40.m10->GetModel_unk()->GetNodeMtx_unk("head");
                     pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 5.0f, 0.0f)
-                                   : *c->fn_8013C38C() + atn::Vector3(0.0f, 15.0f, 0.0f);
+                                   : *mD40.m10->fn_8013C38C() + atn::Vector3(0.0f, 15.0f, 0.0f);
                 }
                 atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(pos);
                 mD60 = tmp2;
@@ -2693,13 +2689,13 @@ void GameUI::fn_803D2A6C() {
             }
             m814[m764.m18]->SetLayoutValue_unk("basePos", 0, mD60.x);
             m814[m764.m18]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
-            m814[m764.m18 + 2]->SetLayoutValue_unk("basePos", 0, mD60.x);
-            m814[m764.m18 + 2]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
-            m814[m764.m18 + 4]->SetLayoutValue_unk("basePos", 0, mD60.x);
-            m814[m764.m18 + 4]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
-            if (m814[m764.m18 + 6] != 0) {
-                m814[m764.m18 + 6]->SetLayoutValue_unk("basePos", 0, mD60.x);
-                m814[m764.m18 + 6]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
+            (&m814[2])[m764.m18]->SetLayoutValue_unk("basePos", 0, mD60.x);
+            (&m814[2])[m764.m18]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
+            (&m814[4])[m764.m18]->SetLayoutValue_unk("basePos", 0, mD60.x);
+            (&m814[4])[m764.m18]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
+            if ((&m814[6])[m764.m18] != 0) {
+                (&m814[6])[m764.m18]->SetLayoutValue_unk("basePos", 0, mD60.x);
+                (&m814[6])[m764.m18]->SetLayoutValue_unk("basePos", 1, mD60.y + offset);
             }
 
             // inferred: item notices over the leader
@@ -3577,16 +3573,16 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                 memset(button, 0, sizeof(button));
                 switch (m253C) {
                 case 2:
-                    wcscpy(text, lbl_8078C638 + 16);   // "TARGET?"
-                    wcscpy(button, lbl_8078C638 + 24); // "A"
+                    wcscpy(text, L"TARGET?");
+                    wcscpy(button, L"A");
                     break;
                 case 1:
-                    wcscpy(text, lbl_8078C638 + 26); // "RETURN?"
-                    wcscpy(button, lbl_8078C638 + 24);
+                    wcscpy(text, L"RETURN?");
+                    wcscpy(button, L"A");
                     break;
                 case 3:
-                    wcscpy(text, lbl_8078C638 + 34); // "ORDER?"
-                    wcscpy(button, lbl_8078C638 + 24);
+                    wcscpy(text, L"ORDER?");
+                    wcscpy(button, L"A");
                     break;
                 }
                 SetLayoutText_unk(&m2544->mData.m10, "string0001(1)", text);
@@ -3615,25 +3611,48 @@ typedef atn::D2A_TaskInstanceBase<64, 8> GameUIWindow_unk;
 
 // inferred: battle manager accessors used by the windows of the overlook view (BattleTask m3E2E0, m3E2E8,
 // m3E2F0; names invented)
-inline bool HasCursorChara_unk() {
-    bool r = false;
-    if (lbl_8087F048 != 0 && lbl_8087F048->m3E2F0 != 0) {
-        r = true;
-    }
-    return r;
+static inline BattleTask* const& Battle_unk() {
+    return lbl_8087F048;
 }
-// inferred: the atn::ColliBase hit by the cursor ray (flags at 0x08, owner at 0x0C)
-inline atn::ColliBase* GetCursorTarget_unk() {
-    return lbl_8087F048 != 0 ? (atn::ColliBase*)lbl_8087F048->m3E2E8 : 0;
+static inline int CursorFlag_unk(const BattleTask* battle) {
+    return battle->m3E2F0;
+}
+static inline bool HasCursorChara_unk() {
+    return Battle_unk() != 0 && CursorFlag_unk(Battle_unk()) != 0;
+}
+static inline CharaTask* CursorChara_unk() {
+    BattleTask* battle = Battle_unk();
+    return (CharaTask*)battle->m3E2E0;
+}
+// inferred: the atn::ColliBase hit by the cursor ray (flags at 0x08, owner at 0x0C), returned in a handle of one
+// field: in fn_803DBD44 the original loads it (lwz of m3E2E8) before the object mF94[m1014[i]] of the virtual call;
+// returned as a plain pointer MWCC loads the object first
+struct CursorTarget_unk {
+    atn::ColliBase* mColli;
+};
+static inline CursorTarget_unk GetCursorTarget_unk() {
+    CursorTarget_unk target;
+    target.mColli = Battle_unk() != 0 ? (atn::ColliBase*)Battle_unk()->m3E2E8 : 0;
+    return target;
+}
+// inferred: layout of a task (name invented)
+static inline atn::D2A_Layout_unk* LineLayout_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
+// inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
+static inline int StateOf_unk(const MP::Manager2* m) {
+    return m->mStateVar.mValue;
+}
+static inline int WaitOf_unk(const MP::Manager2* m) {
+    return m->m50C;
+}
+static inline bool IsResultWaiting_unk(const MP::Manager2* m) {
+    return StateOf_unk(m) == 30 && WaitOf_unk(m) < 5;
 }
 
 // inferred: windows of the overlook view: the rings under the enemies (fn_803DCA84), the windows of the
 // enemies sorted by their screen height (m1014), the party window of each one (fn_803DCD34) and the
 // description window of the enemy under the cursor (m1140..m1148, text cut in five lines)
-// NONMATCHING: 97.94% (logica revisada 2026-12-23) - stack slots of the vectors of the overlook loop; the original reloads lbl_8087F048 for
-// m3E2E0 and computes mF94[m1014[i]] for vfBC
-// after its argument (ours keeps the first load and hoists the object above the argument); the else branch
-// of the text lines keeps its literal in a register
 void GameUI::fn_803DBD44() {
     if (mDC8 == 0) {
         return;
@@ -3652,7 +3671,7 @@ void GameUI::fn_803DBD44() {
             mE94[i] = 0.0f;
         }
     }
-    if (lbl_8087F610 != 0 && !lbl_8087F610->IsWaiting_unk()) {
+    if (lbl_8087F610 != 0 && !IsResultWaiting_unk(lbl_8087F610)) {
         return;
     }
     if (mDCC < 1) {
@@ -3686,6 +3705,9 @@ void GameUI::fn_803DBD44() {
         }
     }
     if (mDCC < 1) {
+        atn::Vector3 pos;
+        atn::Vector3 screen;
+        atn::Vector3 d;
         CharaTask* leader = lbl_8087F8A0->mHead;
         atn::Vector3 lpos = ((atn::Matrix3x4*)leader->mMotion.mMtx.m)->GetTrans_unk();
         atn::Vector3 lscreen = atn::RenderManager::instance_->GetScreenPosition(lpos);
@@ -3693,17 +3715,14 @@ void GameUI::fn_803DBD44() {
             lscreen *= -1.0f;
         }
         float nearest = 1e16f;
-        atn::Vector3 pos;
-        atn::Vector3 screen;
-        atn::Vector3 d;
         for (int i = 0; i < count; i++) {
             CharaTask* c = mF94[i];
-            pos = ((atn::Matrix3x4*)c->mMotion.mMtx.m)->GetTrans_unk();
+            atn::VecAssign_unk(pos, ((atn::Matrix3x4*)c->mMotion.mMtx.m)->GetTrans_unk());
             screen = atn::RenderManager::instance_->GetScreenPosition(pos);
             if (screen.z > 1.0f) {
                 screen *= -1.0f;
             }
-            d = screen - lscreen;
+            atn::VecAssign_unk(d, screen - lscreen);
             dist[i] = d.y * d.y;
             for (int j = 0; j < 32; j++) {
                 if (m1014[j] < 0 || dist[m1014[j]] > dist[i]) {
@@ -3714,8 +3733,8 @@ void GameUI::fn_803DBD44() {
                     break;
                 }
             }
-            screen.y -= 0.5f * h;
             screen.x -= 0.5f * w;
+            screen.y -= 0.5f * h;
             float len = screen.x * screen.x + screen.y * screen.y;
             if (nearest > len) {
                 nearest = len;
@@ -3737,10 +3756,10 @@ void GameUI::fn_803DBD44() {
     for (int i = 0; i < count; i++) {
         if (windows) {
             bool selected = false;
-            if (HasCursorChara_unk() && (CharaTask*)lbl_8087F048->m3E2E0 == mF94[m1014[i]]) {
+            if (HasCursorChara_unk() && CursorChara_unk() == mF94[m1014[i]]) {
                 selected = true;
             }
-            if (!mF94[m1014[i]]->vfBC(GetCursorTarget_unk())) {
+            if (!mF94[m1014[i]]->vfBC(GetCursorTarget_unk().mColli)) {
                 selected = false;
             }
             if (mDCC < 1 || selected) {
@@ -3823,9 +3842,9 @@ void GameUI::fn_803DBD44() {
                 char name[32];
                 sprintf(name, "text%d", i);
                 if (i < lines.size()) {
-                    SetLayoutText_unk(&m1148->mData.m10, name, lines[i].c_str());
+                    SetLayoutText_unk(LineLayout_unk(m1148), name, lines[i].c_str());
                 } else {
-                    SetLayoutText_unk(&m1148->mData.m10, name, &lbl_8078C638[41]);
+                    SetLayoutText_unk(LineLayout_unk(m1148), name, L"");
                 }
             }
         }
@@ -3958,7 +3977,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int tactical, int selected)
             window->SetText_unk("jobName", (const wchar_t*)skill->mName);
         } else {
             window->SetValue0_unk("showSkill", 0.0f);
-            window->SetText_unk("jobName", lbl_8078C638 + 41);
+            window->SetText_unk("jobName", L"");
         }
     }
 }
@@ -4732,12 +4751,78 @@ inline float GetMpRate_unk(CharaTask* c) {
     return c->mStatus.mParamB.m88 > 0 ? c->mStatus.m08 / (float)c->mStatus.mParamB.m88 : 0.0f;
 }
 
+// inferred: tests of the party windows (names invented): the two levels of each one, the tested values passed by
+// value and the count of IsLed_unk give the registers of the original (each flag before the word it tests)
+static inline bool IsNoMp_unk(MP::Manager2* mp) {
+    return mp == 0;
+}
+static inline bool IsLed_unk(Arms* arms, int flag25) {
+    bool r = false;
+    if (arms != 0 && flag25 == 0) {
+        r++;
+    }
+    return r;
+}
+static inline bool IsPartyShown1_unk(int forced, CharaTask* first, int flag25) {
+    bool r = true;
+    if (forced == 0 && !IsLed_unk(first->m648, flag25)) {
+        r = false;
+    }
+    return r;
+}
+static inline bool IsPartyShown_unk(int forced, CharaTask* first, int flag25) {
+    return IsPartyShown1_unk(forced, first, flag25);
+}
+static inline bool IsWindowShown1_unk(int forced, CharaTask* first, int flag25) {
+    bool r = true;
+    if (!IsPartyShown_unk(forced, first, flag25) && IsNoMp_unk(lbl_8087F610)) {
+        r = false;
+    }
+    return r;
+}
+static inline bool IsWindowShown_unk(int forced, CharaTask* first, int flag25) {
+    return IsWindowShown1_unk(forced, first, flag25);
+}
+static inline bool IsCameraOn_unk(int mode) {
+    bool r = true;
+    if (mode == 6 && IsNoMp_unk(lbl_8087F610)) {
+        r = false;
+    }
+    return r;
+}
+static inline bool IsVisible1_unk(GameTask* field, bool hasJob) {
+    bool r = false;
+    if (hasJob && IsCameraOn_unk(field->mCamera.m7FC)) {
+        r = true;
+    }
+    return r;
+}
+static inline bool IsVisible_unk(GameTask* field, bool hasJob) {
+    return IsVisible1_unk(field, hasJob);
+}
+static inline void SetUv_unk(atn::Vector4_unk& d, const atn::Vector4_unk& s) {
+    d = s;
+}
+static inline float SafeRate_unk(float a, float b) {
+    return a / (1e-5f + b);
+}
+static inline int Lives_unk(CharaTask* c) {
+    int n = c->mStatus.m300;
+    if (0.0f == c->mStatus.m04) {
+        n--;
+        if (n > 0) {
+            return n;
+        }
+        n = 0;
+    }
+    return n;
+}
+static inline bool IsPositive_unk(float x) {
+    return x > 0.0f;
+}
 // inferred: party window `index` of a character (-1: the leader): name, level, hit points (the shown value
 // follows the real one over 20 frames), experience, magic points, the time bar, the face of its job and the
 // level-up and lives marks; static: the original takes the character in r3 (no this)
-// NONMATCHING: 96.47% (logica revisada 2026-12-23) - the texture
-// rectangle of the face is copied with paired singles in the original (a UV type with a psq copy, as
-// ShopUV_unk), `--lives` keeps a ble/b pair and the m560 29/30 check is joined in a subi/cmplwi range here.
 // The rate of the chant is computed and left unused, as in the original (its fcmpo is followed by no use of
 // f3: no missing panel)
 void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) {
@@ -4753,37 +4838,13 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     if (tutorial == 1) {
         if (index != -1 && first != 0) {
             show = 0;
-            bool on = true;
-            if (forced == 0) {
-                bool r = false;
-                if (first->m648 != 0 && flag25 == 0) {
-                    r = true;
-                }
-                if (!r) {
-                    on = false;
-                }
-            }
-            if (on) {
+            if (IsPartyShown_unk(forced, first, flag25)) {
                 show = 1;
             }
         }
     } else if (tutorial != 2 && (lbl_8087F098 == 0 || lbl_8087F098->mState == 0) && first != 0) {
         show = 0;
-        bool on = true;
-        bool party = true;
-        if (forced == 0) {
-            bool r = false;
-            if (first->m648 != 0 && flag25 == 0) {
-                r = true;
-            }
-            if (!r) {
-                party = false;
-            }
-        }
-        if (!party && lbl_8087F610 == 0) {
-            on = false;
-        }
-        if (on) {
+        if (IsWindowShown_unk(forced, first, flag25)) {
             show = 1;
         }
     }
@@ -4792,26 +4853,12 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     if (show != 0 && 0 < job && job <= 26) {
         hasJob = true;
     }
-    bool visible = false;
-    if (hasJob) {
-        bool r = true;
-        if (field->mCamera.m7FC == 6 && lbl_8087F610 == 0) {
-            r = false;
-        }
-        if (r) {
-            visible = true;
-        }
-    }
+    bool visible = IsVisible_unk(field, hasJob);
     int on = 0;
     if (visible && lbl_8087F0A8->mUI.mShowPlayerUI != 0) {
         on = 1;
     }
-    int lives = chara->mStatus.m300;
-    if (0.0f == chara->mStatus.m04) {
-        if (--lives <= 0) {
-            lives = 0;
-        }
-    }
+    int lives = Lives_unk(chara);
     int hp = (int)chara->mStatus.m04;
     if (window->m34 != chara->mStatus.mParamB.m84) {
         window->m50 = 0;
@@ -4829,18 +4876,20 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     window->m30 = hp;
     if (window->m48 > 0) {
         window->m48--;
-        window->m38 = (int)(0.15f * ((float)hp - (float)window->m38) + (float)window->m38);
+        float goal = hp;
+        float now = window->m38;
+        window->m38 = (int)(0.15f * (goal - now) + now);
     } else {
         window->m38 = hp;
     }
     window->m3C = (float)window->m38 / (float)chara->mStatus.mParamB.m84;
     if (window->m14 != 0) {
-        int frames = lives > 0 ? 15 : 20;
+        int frames = lives <= 0 ? 20 : 15;
         if (window->m40 > chara->mStatus.m224) {
-            if (window->m40 - chara->mStatus.m224 == 1) {
-                window->m4C = frames;
-            } else {
+            if (window->m40 - chara->mStatus.m224 != 1) {
                 window->m4C = 0;
+            } else {
+                window->m4C = frames;
             }
         } else if (window->m5C > lives) {
             window->m4C = frames;
@@ -4856,26 +4905,31 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     } else {
         skill = chara->mStatus.m2CC[3].m[0] > 0 ? fn_80219E6C(chara->mStatus.m2CC[3].m[0]) : 0;
     }
+    float frame;
     float tp = 1.0f < chara->mStatus.m228 ? 1.0f : chara->mStatus.m228;
-    if (on != 0 && (tp >= 1.0f || chara->mStatus.m2F4 > 0.0f)) {
+    if (on != 0 && (tp >= 1.0f || IsPositive_unk(chara->mStatus.m2F4))) {
         window->m10->MeltTask();
     }
     window->m44 = tp;
     int count = 0 > (5 < chara->mStatus.m224 ? 5 : chara->mStatus.m224)
                     ? 0
                     : (5 < chara->mStatus.m224 ? 5 : chara->mStatus.m224);
+    bool noFlag;
     int exp = chara->mStatus.m1A8.mExp;
-    float expRate = (float)exp / (float)(exp + chara->mStatus.fn_8012B028());
+    int need = exp + chara->mStatus.fn_8012B028();
+    float expRate = (float)exp / (float)need;
     float join = (float)window->m00 / 20.0f;
     int mp = fn_80219344(chara, 1) != 0;
-    bool noFlag = true;
+    noFlag = true;
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x88) != 0) {
         noFlag = false;
     }
     mp |= noFlag;
     float chant = 0.0f;
-    if (chara->m55C == 6 && (chara->m560 == 29 || chara->m560 == 30)) {
-        chant = chara->mFB8 / chara->mFBC;
+    if (chara->m55C == 6 && !(chara->m560 != 29 && chara->m560 != 30)) {
+        float max = chara->mFBC;
+        float now = chara->mFB8;
+        chant = now / max;
     }
     chant = 1.0f < chant ? 1.0f : chant;
     if (on == 0) {
@@ -4895,8 +4949,8 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         window->m0C->SetNumber_unk("nowHP", window->m38, 0);
         window->m0C->SetNumber_unk("maxHP", chara->mStatus.mParamB.m84, 0);
         if (lbl_8087F610 != 0) {
-            window->m0C->SetText_unk("nowLv", lbl_8078C638 + 41);
-            window->m0C->SetText_unk("string0016", lbl_8078C638 + 41);
+            window->m0C->SetText_unk("nowLv", L"");
+            window->m0C->SetText_unk("string0016", L"");
         }
         if (chara->mStatus.mParamB.m8C > 0.0f && window->m3C < 1.0f) {
             window->m0C->SetValue0_unk("heal", 1.0f);
@@ -4920,15 +4974,15 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         }
         atn::Vector4_unk uv(0.0f, 0.0f, 0.125f, 0.25f);
         if (0 < job && job <= 26) {
-            uv = atn::Vector4_unk(0.125f * (float)(job % 8), 0.25f * (float)(job / 8), 0.125f * (float)(job % 8 + 1),
-                            0.25f * (float)(job / 8 + 1));
+            SetUv_unk(uv, atn::Vector4_unk(0.125f * (float)(job % 8), 0.25f * (float)(job / 8), 0.125f * (float)(job % 8 + 1),
+                            0.25f * (float)(job / 8 + 1)));
         }
         window->m0C->SetValues2_unk("faceUV", uv);
         window->m0C->SetValues2_unk("faceMUV", uv);
         if (skill != 0 && skill->mId > 0 && lbl_8087F610 == 0) {
             window->m0C->SetValue0_unk("tpBarOn", 1.0f);
-            if (chara->mStatus.m2F4 > 0.0f) {
-                window->m0C->SetValue0_unk("tpRate", chara->mStatus.m2F4 / (1e-5f + chara->mStatus.m2F8));
+            if (IsPositive_unk(chara->mStatus.m2F4)) {
+                window->m0C->SetValue0_unk("tpRate", SafeRate_unk(chara->mStatus.m2F4, chara->mStatus.m2F8));
             } else {
                 window->m0C->SetValue0_unk("tpRate", tp);
             }
@@ -4952,8 +5006,8 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         if (skill != 0 && skill->mId > 0) {
             window->m10->SetValue0_unk("faceU", 0.125f * (float)(job % 8));
             window->m10->SetValue0_unk("faceV", 0.25f * (float)(job / 8));
-            if (chara->mStatus.m2F4 > 0.0f) {
-                window->m10->SetValue0_unk("tpRate", chara->mStatus.m2F4 / (1e-5f + chara->mStatus.m2F8));
+            if (IsPositive_unk(chara->mStatus.m2F4)) {
+                window->m10->SetValue0_unk("tpRate", SafeRate_unk(chara->mStatus.m2F4, chara->mStatus.m2F8));
             } else {
                 window->m10->SetValue0_unk("tpRate", 1.0f);
             }
@@ -5051,7 +5105,6 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     }
     if (window->m20 != 0) {
         window->m20->SetValues1_unk("base_pos", base);
-        float frame;
         if ((window->m54 < level && chara->m648 != 0 && window->m58 == chara->mStatus.mParamA.m78) ||
             ((frame = window->m20->mFrame) > 0.0f && frame < window->m20->GetEndFrame())) {
             window->m20->SetNumber_unk("nowLv", level, 0);
@@ -5063,25 +5116,19 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         if (window->m58 < chara->mStatus.mParamA.m78) {
             window->m2C->mFrame = 0.0f;
         }
-        GameUIInst_unk* up = window->m2C;
-        if (!(up->mFrame >= up->GetEndFrame())) {
+        if (!window->m2C->IsEnd_unk()) {
             window->m2C->MeltTask();
         }
     }
     window->m54 = level;
     window->m58 = chara->mStatus.mParamA.m78;
-}
-
-// inferred: HUD notice about a character: characters of kind 3 are added to the list m30C
+}// inferred: HUD notice about a character: characters of kind 3 are added to the list m30C
 void GameUI::fn_803E2110(int index, CharaTask* chara) {
     if (chara->mType == 3) {
         GameUIListEntry_unk e = {index, chara};
         m30C.push_back(e);
     }
-}
-
-
-// inferred: magic point gauge over a character: the chant of its current magic (kind 0/1 by the magic for
+}// inferred: magic point gauge over a character: the chant of its current magic (kind 0/1 by the magic for
 // the party, 2/3 for kind-2 characters), the magic chosen in the tactics view, or the time of the states
 // of bits 0 and 31 (kinds 4 and 5); characters of flag B13 draw their own (vfC0)
 void GameUI::fn_803E2410(CharaTask* chara) {
@@ -5194,7 +5241,6 @@ void GameUI::fn_803E2410(CharaTask* chara) {
         }
     }
 }
-
 // inferred: next magic point gauge of the HUD (mA90/mAB8/mAE0[mA8C]) at `pos`: `frames` left (seconds and
 // sub-second frame), colour by `kind`, `count` points lit (the giga gauge when more than one) and the
 // speed gauge when `speed`
@@ -5213,7 +5259,7 @@ void GameUI::fn_803E2A30(int kind, int frames, atn::Vector3 pos, int count, int 
         gauge->SetValue1_unk("basePoint", 0, pos.x);
         gauge->SetValue1_unk("basePoint", 1, pos.y);
         if (frames == 0) {
-            point->SetText_unk("damage", lbl_8078C638 + 42);
+            point->SetText_unk("damage", L"0");
         } else {
             point->SetNumber_unk("damage", seconds, 0);
         }
@@ -5348,10 +5394,35 @@ struct GameUINamed_unk {
     const wchar_t* mName;
 };
 
+// inferred: helpers of the button prompt (names invented): the layout of a task is read through an accessor (its
+// address is taken before the hash of the name), the text of the table is checked and read again through one
+static inline void SetPromptValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
+}
+static inline void SetPromptText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+static inline atn::D2A_Layout_unk* PromptLayout_unk(atn::D2A_Task* t) {
+    return &t->mData.m10;
+}
+static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
+    return table->mStrings[id].mPtr;
+}
+static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+}
+static inline int PromptIcon_unk(GameUIElem1C_unk* button, int kind, int sub) {
+    if (button->m00 == 6) {
+        return sButtonHelp2_unk[sub].mIcon;
+    }
+    return sButtonHelp_unk[kind].mIcon;
+}
+static inline int AttackType_unk(SetConfig* config) {
+    return config->mControl.mAttackType;
+}
 // inferred: button prompt of an action: the item part, the button glyph (by the icon kind of the action, the
 // pad, the attack type and the gathering type of the settings), the arrows of the cross pad on `arrows` and
 // the name and icon of the action (sButtonHelp2_unk for kind 6, else sButtonHelp_unk)
-// NONMATCHING: 91.11% (logica revisada 2026-12-23) - registers and stack slots
 void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1C_unk* button, int force) {
     if (lbl_8087F0A8->mUI.mShowActionIcon == 0) {
         return;
@@ -5365,28 +5436,23 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     task->MeltTask();
     int kind = button->m00;
     int sub = button->m04;
-    task->SetLayoutValue_unk("item", sButtonHelp_unk[kind].m00 == 1 ? 1.0f : 0.0f);
+    SetPromptValue_unk(PromptLayout_unk(task), "item", sButtonHelp_unk[kind].m00 == 1 ? 1.0f : 0.0f);
     char num[64];
     // inferred: the original pool has one more NUL after these formats ("%d", the two d2anime paths), as if
     // they were written with a trailing \0
     sprintf(num, "%d\0", button->m08);
     task->SetText_unk("item_num", num);
     if (button->m10 != 0) {
-        SetLayoutText_unk(&task->mData.m10, "item_name", ((GameUINamed_unk*)button->m10)->mName);
+        SetPromptText_unk(PromptLayout_unk(task), "item_name", ((GameUINamed_unk*)button->m10)->mName);
     }
     int glyph = 0;
-    int icon;
-    if (button->m00 == 6) {
-        icon = sButtonHelp2_unk[sub].mIcon;
-    } else {
-        icon = sButtonHelp_unk[kind].mIcon;
-    }
+    int icon = PromptIcon_unk(button, kind, sub);
     int stick = fn_800A58D0(lbl_8087EF70, 0);
     SetConfig* config = SetConfig::sInstance;
     bool tacview = config->mControl.mInTacviewType == 0;
     bool gathering = config->mControl.mGatheringType == 0;
     if (stick == 0) {
-        if (config->mControl.mAttackType == 0) {
+        if (AttackType_unk(config) == 0) {
             switch (icon) {
             case 0:
                 glyph = 0;
@@ -5472,7 +5538,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
             }
         }
     } else {
-        if (config->mControl.mAttackType == 0) {
+        if (AttackType_unk(config) == 0) {
             switch (icon) {
             case 0:
                 glyph = 12;
@@ -5548,47 +5614,45 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     }
     task->SetParam2_unk("btnUv", sButtonGlyphs_unk[glyph].mUv);
     task->SetParam2_unk("btnUvMask", sButtonGlyphs_unk[glyph].mUv);
-    task->SetLayoutValue_unk("crossOn", 0.0f);
+    SetPromptValue_unk(PromptLayout_unk(task), "crossOn", 0.0f);
     if ((unsigned int)(glyph - 8) <= 3) {
-        task->SetLayoutValue_unk("crossOn", 1.0f);
+        SetPromptValue_unk(PromptLayout_unk(task), "crossOn", 1.0f);
         if (arrows != 0) {
             arrows->MeltTask();
-            arrows->SetLayoutValue_unk("arrowU", 0.0f);
-            arrows->SetLayoutValue_unk("arrowD", 0.0f);
-            arrows->SetLayoutValue_unk("arrowL", 0.0f);
-            arrows->SetLayoutValue_unk("arrowR", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowU", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowD", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowL", 0.0f);
+            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowR", 0.0f);
             switch (glyph) {
             case 8:
-                arrows->SetLayoutValue_unk("arrowU", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowU", 1.0f);
                 break;
             case 9:
-                arrows->SetLayoutValue_unk("arrowD", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowD", 1.0f);
                 break;
             case 10:
-                arrows->SetLayoutValue_unk("arrowL", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowL", 1.0f);
                 break;
             case 11:
-                arrows->SetLayoutValue_unk("arrowR", 1.0f);
+                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowR", 1.0f);
                 break;
             }
         }
     }
     if (button->m00 == 6) {
         int msg = sButtonHelp2_unk[sub].mMsg;
-        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetPair_unk(msg));
-        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetPair_unk(msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
         task->SetParam2_unk("icon_uv", sButtonHelp2_unk[sub].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp2_unk[sub].mUv);
     } else {
         int msg = sButtonHelp_unk[kind].mMsg;
-        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetPair_unk(msg));
-        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetPair_unk(msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
+        SetPromptText_unk(PromptLayout_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
         task->SetParam2_unk("icon_uv", sButtonHelp_unk[kind].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp_unk[kind].mUv);
     }
-}
-
-void GameUI::fn_803E3BE8(void* msg, int arg, float time) {
+}void GameUI::fn_803E3BE8(void* msg, int arg, float time) {
     if (msg != 0 && m2640 != 0) {
         m2640->mCount = 0;
         m2640->fn_803B78E8();
@@ -5596,7 +5660,6 @@ void GameUI::fn_803E3BE8(void* msg, int arg, float time) {
         m2658 = 0;
     }
 }
-
 // inferred: the check of the earlier selected markers goes through MarkerList_unk::operator[] (unsigned index:
 // the loop walks an offset)
 void GameUI::fn_803E3C78(const GameUIMarker_unk& marker) {

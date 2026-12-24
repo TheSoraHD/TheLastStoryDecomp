@@ -157,17 +157,17 @@ static inline unsigned int Rgba_unk(const atn::Color& c) {
     unsigned int g = atn::ColorToU8_unk(c.g);
     unsigned int b = atn::ColorToU8_unk(c.b);
     unsigned int a = atn::ColorToU8_unk(c.a);
-    int v = r << 16;
+    unsigned int v = r;
+    v <<= 16;
     a <<= 24;
-    v |= a;
+    int argb = a | v;
     g <<= 8;
-    v = g | v;
-    return b | v;
+    argb = g | argb;
+    return b | argb;
 }
 static inline atn::Vector3 ViewDir_unk(const atn::Camera& camera) {
     return (camera.mTarget - camera.mPos).GetNormalize();
 }
-// NONMATCHING: 99.9% (est 0, raw 4) - only the operands of the first `or` of Rgba_unk (or r0,r3,r0 in the original, or r0,r0,r3 here), four times
 // inferred: per frame: fades the house/line/road layers out while the leader is in the "LOWER_LAYER" box,
 // hides the minimap in the "OFF_AREA" boxes, turns the map with the leader or the camera (mode of the game
 // config), draws the player arrow and the markers (inside: point and marker; outside: arrow on the edge

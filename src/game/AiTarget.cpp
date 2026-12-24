@@ -736,8 +736,8 @@ inline CharaC58_unk* GetAi_unk(CharaTask* chara) {
 // logica revisada 2026-12-23
 int AIManager::fn_80017128(CharaTask* chara) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
-    CharaC58_unk* ai = GetAi_unk(chara);
     CharaRes_unk* res = chara->m64;
+    CharaC58_unk* ai = GetAi_unk(chara);
     if (scene == 0 || res == 0) {
         return 0;
     }
@@ -801,11 +801,10 @@ int AIManager::fn_80017128(CharaTask* chara) {
     in->m60[1] = ai->m0C.mLink;
     in->m60[2] = chara->m674;
     in->m60[3] = ai->mC0;
-    const float* kept = (const float*)ai->m140; // inferred: floats
-    for (int i = 0; i < 24; i++) {
-        in->mLocal[i + 1] = kept[i];
+    for (int i = 0; i < 24u; i++) {
+        in->mLocal[i + 1] = ai->m140[i];
     }
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 16u; i++) {
         in->mGlobal[i + 1] = m9C[i];
     }
     const int* words = (const int*)ai->m1A0;
@@ -830,11 +829,10 @@ int AIManager::fn_80017128(CharaTask* chara) {
             }
         }
         ai->mC0 = out->mC0;
-        float* keptOut = (float*)ai->m140;
-        for (int i = 0; i < 24; i++) {
-            keptOut[i] = out->mLocal[i + 1];
+        for (int i = 0; i < 24u; i++) {
+            ai->m140[i] = out->mLocal[i + 1];
         }
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 16u; i++) {
             m9C[i] = out->mGlobal[i + 1];
         }
         int* wordsOut = (int*)ai->m1A0;
@@ -854,25 +852,27 @@ int AIManager::fn_80017128(CharaTask* chara) {
     return 1;
 }
 
-// NONMATCHING: 86.20% - the int -> float conversions of the output loops store the 0x4330 word once in the
-// prologue (the original stores it before each element in a slot shared with the float -> int ones, so the loops
-// unroll by 6/4 instead of 8; same blocker as fn_80017128)
+// inferred: true on the frame of `chara` (one of every four, by its unique id); name invented
+static inline bool IsTurn_unk(const AIManager* manager, const CharaTask* chara) {
+    return manager->m90 == chara->mId % 4;
+}
 // inferred: AI step of the NPCs (characters of type 1 with mC50 == 1): runs every fourth frame (by the unique id),
 // with a reduced input block (state, position, the floats of the character data and the kept values) and reads
 // back the state and the kept values. Same script calls as fn_80017128.
 // logica revisada 2026-12-23
 int AIManager::fn_8001794C(CharaTask* chara) {
-    if (m90 != chara->mId % 4) {
+    if (!IsTurn_unk(this, chara)) {
         chara->mC58.m04++;
         return 0;
     }
     GameScene* scene = TableOf_unk(lbl_8087F430);
-    CharaC58_unk* ai = GetAi_unk(chara);
     CharaRes_unk* res = chara->m64;
+    int state;
+    CharaC58_unk* ai = GetAi_unk(chara);
     if (scene == 0 || res == 0) {
         return 0;
     }
-    int state = ai->m00;
+    state = ai->m00;
     if (state == 0) {
         int type = ai->m0C.mA0;
         ai->m0C.mDestPoint = scene->fn_803C1560(&chara->mPos, chara->fn_80179D44(), ai->mB4, type, 1, -1.0f);
@@ -891,10 +891,10 @@ int AIManager::fn_8001794C(CharaTask* chara) {
         in->m7C[i] = f[i];
     }
     in->m60[0] = ai->m08;
-    for (int i = 0; i < 24; i++) {
+    for (int i = 0; i < 24u; i++) {
         in->mLocal[i + 1] = ai->m140[i];
     }
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 16u; i++) {
         in->mGlobal[i + 1] = m9C[i];
     }
     fn_800142C4(chara);
@@ -905,10 +905,10 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     AiScriptOutput_unk* out = fn_8001C26C();
     if (out->mValid > 0) {
         ai->m00 = out->mState;
-        for (int i = 0; i < 24; i++) {
+        for (int i = 0; i < 24u; i++) {
             ai->m140[i] = out->mLocal[i + 1];
         }
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 16u; i++) {
             m9C[i] = out->mGlobal[i + 1];
         }
     }
