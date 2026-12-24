@@ -1145,6 +1145,23 @@ TexStage_unk* Material_unk::fn_80080528(int id) const {
 
 // inferred: copy of another material (the stages get their own UV transforms)
 // NONMATCHING: 95.9% (logica comparada con audit/emupath.py 2026-12-23) - scheduling of the field copies (m34/m00 loads) and register allocation
+static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
+    dst.mName = src.mName;
+    dst.mId = src.mId;
+    SafeDelete_unk(dst.mUv);
+    SafeDelete_unk(dst.mIndUv);
+    if (src.mUv != 0) {
+        dst.mUv = new ((MemoryTag)6, "", "", 0) TexUv_unk(*src.mUv);
+    }
+    if (src.mIndUv != 0) {
+        dst.mIndUv = new ((MemoryTag)6, "", "", 0) TexUv_unk(*src.mIndUv);
+    }
+    dst.mWrapS = src.mWrapS;
+    dst.mWrapT = src.mWrapT;
+    dst.mMinFilter = src.mMinFilter;
+    dst.mMagFilter = src.mMagFilter;
+}
+
 void Material_unk::fn_80080584(const Material_unk& o) {
     m00 = o.m00;
     m4E = o.m4E;
@@ -1182,28 +1199,14 @@ void Material_unk::fn_80080584(const Material_unk& o) {
     m4A = o.m4A;
     m0C = new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
-        TexStage_unk& dst = m0C[i];
-        const TexStage_unk& src = o.m0C[i];
-        dst.mName = src.mName;
-        dst.mId = src.mId;
-        SafeDelete_unk(dst.mUv);
-        SafeDelete_unk(dst.mIndUv);
-        if (src.mUv != 0) {
-            dst.mUv = new ((MemoryTag)6, "", "", 0) TexUv_unk(*src.mUv);
-        }
-        if (src.mIndUv != 0) {
-            dst.mIndUv = new ((MemoryTag)6, "", "", 0) TexUv_unk(*src.mIndUv);
-        }
-        dst.mWrapS = src.mWrapS;
-        dst.mWrapT = src.mWrapT;
-        dst.mMinFilter = src.mMinFilter;
-        dst.mMagFilter = src.mMagFilter;
+        CopyStage_unk(o.m0C[i], m0C[i]);
     }
     m4B = o.m4B;
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     for (int i = 0; i < m4B; i++) {
         m10[i] = o.m10[i];
-        m10[i].mStage = FindStage_unk(m10[i].mStageId);
+        int id = m10[i].mStageId;
+        m10[i].mStage = FindStage_unk(id);
     }
     m3C = o.m3C;
     m38.r = o.m38.r;
