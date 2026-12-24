@@ -7067,7 +7067,7 @@ float BattleTask::fn_8010CB2C(CharaTask* chara, float rate) {
     return rate;
 }
 
-float BattleTask::fn_8010CCD0() {
+float BattleTask::fn_8010CCD0(CharaTask*) {
     return 0.75f;
 }
 
