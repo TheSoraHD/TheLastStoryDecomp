@@ -525,8 +525,8 @@ namespace std {
 template <class T, class Tr, class A>
 inline void basic_string<T, Tr, A>::__pop_back_unk() {
     if (!is_long()) {
-        size_type n = mShortFlags.mSize - 1;
-        mShort.mData[n] = 0;
+        size_type n = mShortFlags.mSize;
+        mShort.mData[--n] = 0;
         mShortFlags.mSize = n;
     } else {
         size_type n = mLong.mSize - 1;
@@ -753,7 +753,34 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
     }
 }
 
-// NONMATCHING: 99.9% - registers of the two loops that skip the trailing zeros (q in r3 in the original, r6 here)
+// inferred: the operator of the iterator that this file needs (named parameters in std/string.h would renumber
+// the @N of every file that includes it)
+template <class T>
+inline __string_iterator_unk<T>& operator--(__string_iterator_unk<T>& i) {
+    --i.mPtr;
+    return i;
+}
+// inferred: erase(first, last) of the string as inlined in 0x802407CC (name invented)
+template <class C>
+static inline void __erase_range_unk(basic_string<C>& s, typename basic_string<C>::const_iterator first,
+                                     typename basic_string<C>::const_iterator last) {
+    if (first != last) {
+        size_t n = &*last - &*first;
+        s.erase(&*first - &*s.begin(), n);
+    }
+}
+// inferred: removes the zeros before `last` (inlined twice in 0x802407CC; name invented)
+template <class C>
+static inline void __erase_zeros_unk(basic_string<C>& s, typename basic_string<C>::const_iterator last, C zero) {
+    typename basic_string<C>::const_iterator first = last;
+    --first;
+    while (zero == *first) {
+        --first;
+    }
+    ++first;
+    __erase_range_unk<C>(s, first, last);
+}
+
 // inferred: general format (0x802407CC): scientific with precision - 1 digits after the point, turned into the
 // fixed form when the exponent is in [-4, precision); without showpoint the trailing zeros and a trailing
 // decimal point are removed; the format of the stream is saved and restored (name invented)
@@ -790,16 +817,8 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
             }
         }
         if ((str.flags() & __showpoint_unk) == 0 && s.find(dp) != basic_string<C>::npos) {
-            const C* end = &*s.end();
-            const C* q = end - 1;
-            while (zero == *q) {
-                --q;
-            }
-            typename basic_string<C>::const_iterator r(q + 1);
-            if (&*r != end) {
-                size_t n = end - &*r;
-                s.erase(&*r - s.data(), n);
-            }
+            typename basic_string<C>::const_iterator end = s.end();
+            __erase_zeros_unk<C>(s, end, zero);
             if (s[s.size() - 1] == dp) {
                 s.__pop_back_unk();
             }
@@ -809,16 +828,8 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
     }
     if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
         C e = (str.flags() & __uppercase_unk) != 0 ? ct.widen('E') : ct.widen('e');
-        const C* p = s.data() + s.find(e);
-        const C* q = p - 1;
-        while (zero == *q) {
-            --q;
-        }
-        typename basic_string<C>::const_iterator r(q + 1);
-        if (&*r != p) {
-            size_t n = p - &*r;
-            s.erase(&*r - s.data(), n);
-        }
+        typename basic_string<C>::const_iterator p(&*s.begin() + s.find(e));
+        __erase_zeros_unk<C>(s, p, zero);
         if (s.data()[2] == e) {
             s.erase(1, 1);
         }
