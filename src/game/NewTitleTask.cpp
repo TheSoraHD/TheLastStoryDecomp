@@ -1383,9 +1383,21 @@ static inline unsigned int ToU8_unk(float c) {
     return (unsigned int)(255.0f * c + 0.5f);
 }
 
+// inferred: colour packed as ARGB (0..255 each)
+static inline unsigned int PackColor_unk(const atn::Color& c) {
+    unsigned int r = ToU8_unk(c.r);
+    unsigned int g = ToU8_unk(c.g);
+    unsigned int b = ToU8_unk(c.b);
+    unsigned int a = ToU8_unk(c.a);
+    unsigned int w = a << 24 | r << 16;
+    w = g << 8 | w;
+    w = b | w;
+    return w;
+}
+
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
-// NONMATCHING: 96.00% (logica revisada 2026-12-23) - register allocation and the inlined colour conversion (the sizes of the voice menu are
-// locals of the whole function: the original loads them before the state test)
+// NONMATCHING: 99.7% (logica revisada 2026-12-23) - est 0: the string bases and the text colour take a register before the pointers (r27/r28/r29
+// rotated) and two int to float slots swapped
 // inferred: the blend of the area lists of the map is over (bool helper: the result goes through mfcr)
 inline bool IsAreaBlendDone_unk(const MapTask* map) {
     return map->m110 >= 1.0f;
@@ -1406,40 +1418,47 @@ void NewTitleTask::vf14() {
     DamageEffectParam_unk* target = mDamage;
     if (target != 0) {
         DamageEffectParam_unk damage = lbl_8087EFA8->m374;
-        damage.mEnabled = target->mEnabled;
-        damage.mColor = target->mColor;
         damage.mZoom = 0.15f * (target->mZoom - damage.mZoom) + damage.mZoom;
+        damage.mColor = target->mColor;
+        damage.mEnabled = target->mEnabled;
         lbl_8087EFA8->SetDamage_unk(damage);
     }
     if (mAreaIndex != 0 && IsAreaBlendDone_unk(mMap)) {
-        if ((int)mAreas.size() <= ++m2E0) {
+        m2E0++;
+        if ((int)mAreas.size() <= m2E0) {
             m2E0 = 0;
         }
-        mMap->fn_804A0F58(mAreas.begin()[m2E0].mArea, 0.0f, mAreas.begin()[m2E0].mTime);
+        mMap->fn_804A0F58(mAreas[m2E0].mArea, 0.0f, mAreas[m2E0].mTime);
     }
     int wide = lbl_8087EEE0->mWide;
     SetPaneValue_unk(&mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
     SetPaneValue_unk(&mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
     SetPaneValue_unk(&mLogoNm->mData.m10, "aspectSD", 0.0f);
-    float size = 18.0f;
-    float space = 3.0f;
-    float z = -20.0f;
+    float size;
+    float z;
+    float x;
+    float y;
+    float tw;
+    float space;
+    size = 18.0f;
+    space = 3.0f;
+    z = -20.0f;
     int state = mState;
     if (state == 25) {
         state = mPrevState;
     }
     if (state == 14) {
-        static wchar_t sVoiceSelect[] = L"Voice Select";
+        const wchar_t* title = L"Voice Select";
         float height = 3.0f * (size + space);
-        float w = fn_8006EF48(lbl_8087EEC8, size, sVoiceSelect, 1, 1, 0.0f);
+        float w = fn_8006EF48(lbl_8087EEC8, size, title, 1, 1, 0.0f);
         dh->fn_80061824(0.5f * lbl_8087EEE0->mWidth - 0.5f * w, 0.5f * (lbl_8087EEE0->mHeight - height), z, size, size,
-                        0.0f, 0.0f, 0.0f, sVoiceSelect, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
+                        0.0f, 0.0f, 0.0f, title, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             lbl_8087EEC8->fn_8006F2F0(text, lbl_80793940[i].mName, 0x100);
-            float tw = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
-            float x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
-            float y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
+            tw = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
+            x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
+            y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
             dh->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
             if (i == mCursorPos) {
                 dh->fn_8006144C(x, y + size, x + tw, y + size, 0x96FFFA96, z);
@@ -1465,11 +1484,7 @@ void NewTitleTask::vf14() {
     atn::D2A_Task* menu = mMenu;
     menu->GetDrawParams_unk(fn_800DC6B4(name), &rect, &color, &extra, work);
     mCursor->fn_801F4728("base_pos", &rect);
-    unsigned int r = ToU8_unk(color.r);
-    unsigned int g = ToU8_unk(color.g);
-    unsigned int b = ToU8_unk(color.b);
-    unsigned int a = ToU8_unk(color.a);
-    mCursor->SetColor_unk("col0001", (a << 24) | (r << 16) | (g << 8) | b);
+    mCursor->SetColor_unk("col0001", PackColor_unk(color));
     for (int i = 0; i < 3; i++) {
         sprintf(name, "select%02d", i);
         SetPaneValue_unk(&mMenu->mData.m10, name, i == select ? 1.0f : 0.0f);
