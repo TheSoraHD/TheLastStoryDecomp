@@ -2103,7 +2103,7 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
         } else if (m55C == 6) {
             fn_8013CB68(rot, 0, a, b);
         } else {
-            fn_80141674((void*)&rot, a, b);
+            fn_80141674(&rot, a, b);
         }
     } else if (fn_80139EB0() || fn_80139E9C()) {
         m13AC = 0;
@@ -2899,37 +2899,44 @@ static inline int Flag5Of_unk(const CharaTask* c) {
     return c->mFlag5;
 }
 
-// inferred: name invented
+// inferred: horizontal length (name invented)
 static inline float LengthXZ_unk(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
+    float sq = v.x * v.x + v.z * v.z;
+    return sqrt(sq);
 }
 
-// NONMATCHING: 96.98% (logica comparada con audit/emu.py y semtext.py 2026-12-23) - stack slots (named locals 4 bytes higher, temporaries lower) and register
-// order of linkA/linkB/end; the two XZ lengths are written one by an inline and one by hand (both by
-// the inline pass the -ipa inlining budget and every inline here is called out of line, 31%).
+// inferred: motions of the ledge movement to each side with mFlag5; names invented
+enum HangMotion_unk { HANG_L_unk = 0x1B7, HANG_R_unk = 0x1B8 };
+
+// inferred: accessors, names invented (they give the operand order of dt and the registers of the copy of mC14)
+static inline float SpeedOf_unk(const CharaTask* c) { return c->mMotion.m350; }
+static inline const atn::Vector3& DirOf_unk(const CharaTask* c) { return c->mC14; }
+
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
-void CharaTask::fn_80141674(void* target, float a, float b) {
-    float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
-    atn::Vector3 move = DirY_unk(((atn::Vector3*)target)->y);
+void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
+    float dt = lbl_8087EFA8->m3A4 * SpeedOf_unk(this);
+    atn::Vector3 move = DirY_unk(target->y);
     float dot = Dot_unk(move, mC14);
     atn::Vector3 side = Cross_unk(mC14, atn::Vector3(0.0f, 1.0f, 0.0f));
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
-    const atn::Vector3* end = 0;
-    int linkA = 0;
-    int linkB = 0;
+    int links[2];
+    const atn::Vector3* end;
+    end = 0;
+    links[0] = 0;
+    links[1] = 0;
     if (dot < -0.5f) {
-        move = -mC14;
+        atn::VecAssign_unk(move, -mC14);
         end = &mC20;
         mFlag29 = 0;
-        linkA = mC38 - 1;
-        linkB = mC3C - 1;
+        links[0] = mC38 - 1;
+        links[1] = mC3C - 1;
     } else if (dot > 0.5f) {
-        move = mC14;
+        move = DirOf_unk(this);
         end = &mC2C;
         mFlag29 = 1;
-        linkA = mC3C - 1;
-        linkB = mC38 - 1;
+        links[0] = mC3C - 1;
+        links[1] = mC38 - 1;
     } else {
         move.x = 0.0f;
         move.y = 0.0f;
@@ -2940,7 +2947,7 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
         if (LengthSq_unk(d) < LengthSq_unk(d + move)) {
             GameSceneRoute_unk ledge;
             move = *end - pos;
-            if (lbl_8087F430->fn_8036DB24(&ledge, this, linkA, linkB, &move)) {
+            if (lbl_8087F430->fn_8036DB24(&ledge, this, links[0], links[1], &move)) {
                 ReleaseLedge_unk();
                 fn_80153698(&ledge, 1);
             }
@@ -2969,11 +2976,7 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
             int id = mFlag29 ? m484[9] : m484[10];
             mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
-            int id = 0x1B8;
-            if (mFlag29) {
-                id = 0x1B7;
-            }
-            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? HANG_L_unk : HANG_R_unk, 0.0f, 1, 0, 1, 0.1f);
         } else {
             int id = mFlag29 ? m484[11] : m484[12];
             mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
@@ -2992,7 +2995,8 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     m580 = 0.0f;
     m584 = 0.0f;
     rot.y = atn::WrapAngle_unk(side.ToRotation_unk().y);
-    atn::Vector3 vel(move);
+    atn::Vector3 vel;
+    atn::VecAssign_unk(vel, move);
     if (!mStatus.mParamB.fn_801404E0(1) && !fn_8013C404(0x200000)) {
         m574.y += dt * (-98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030));
     }
@@ -3007,18 +3011,18 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     sphere.mCenter -= fwd * 2.5f;
     sphere.mRadius = 3.0f;
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
-    pos = result.m10;
+    const atn::Vector3& hitPos = result.m10;
+    pos = hitPos;
     pos -= sphere.mCenter - start;
     pos.y = start.y;
     vel.y = 0.0f;
     atn::ColliResult_unk wall;
     unsigned int mask = fn_80179D44() | 0x40000000;
     sphere = fn_80176548(pos);
-    sphere.mCenter += fwd * 2.0f;
     sphere.mRadius = mColli.m54;
-    atn::Vector3 zero(0.0f, 0.0f, 0.0f);
-    if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &zero, mask, &mColli, 0, sphere.mRadius)) {
-        pos = wall.m10 - fwd * 2.0f;
+    sphere.mCenter += fwd * 2.0f;
+    if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &atn::Vector3(0.0f, 0.0f, 0.0f), mask, &mColli, 0, sphere.mRadius)) {
+        atn::VecAssign_unk(pos, wall.m10 - fwd * 2.0f);
         pos.y = start.y;
     }
     if (hit) {
@@ -3038,18 +3042,18 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mPos = pos;
     mRot = rot;
     m574.y = vel.y;
-    Segment_unk seg(mC20, mC2C);
+    Segment_unk seg;
+    seg.mStart = mC20;
+    seg.mEnd = mC2C;
     seg.mEnd.y = seg.mStart.y;
     atn::Vector3 closest;
     fn_80050A1C(&mPos, &seg, &closest);
     mPos = closest;
-    atn::Vector3 d1 = mC20 - mC2C;
-    float total = sqrt(d1.x * d1.x + d1.z * d1.z);
-    float t = LengthXZ_unk(mC20 - closest) / total;
+    float t = LengthXZ_unk(mC20 - closest) / LengthXZ_unk(mC20 - mC2C);
     mPos.y = mC20.y + t * (mC2C.y - mC20.y);
     atn::Vector3 from(mPos);
-    atn::Vector3 to(mPos);
     from.y += 5.0f;
+    atn::Vector3 to(mPos);
     to.y -= 5.0f;
     ColliManager_unk* colli = lbl_8087EE98;
     if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
@@ -4434,19 +4438,20 @@ inline const atn::Vector3& MultVec2_unk(Mtx m, const atn::Vector3& v) {
     PSMTXMultVec(m, &v, (atn::Vector3*)&v);
     return v;
 }
-static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
+// inferred: test of mFlag13 (the original reads the flag word again after it); name invented
+static inline int Flag13Of_unk(const CharaTask* c) { return c->mFlag13; }
+
+// inferred: front direction of the character (name invented)
+static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
+    atn::Matrix3x4 m;
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &v, &v);
+    m.SetRotationY_unk(c->mRot.y);
+    PSMTXMultVec(m.m, &v, &v);
     return v;
 }
 
-// NONMATCHING: 67% (objdiff 94.9%) - instruction scheduling and register allocation; the
-// original also reloads the flag word after the store to m620. Tried: accessors for the flags,
-// helpers for the rotated offsets, declaration orders.
-void CharaTask::vf20() {
-    m620 = m5B0;
-    if (mFlag13) {
+void CharaTask::vf20() {    m620 = m5B0;
+    if (Flag13Of_unk(this)) {
         if (m648 != 0) {
             if (!fn_8013C3A8() && !(m55C == 6 && m560 == 0)) {
                 m620 += 2.0f;
@@ -4467,21 +4472,21 @@ void CharaTask::vf20() {
         m614.y += m620;
     }
     atn::Vector3 a(mPos.x, mPos.y + m620, mPos.z);
-    if (fn_8013C3A8()) {
+    if (mFlag31) {
         switch (mC48) {
         case 1: {
             atn::Vector3 offset(-5.0f, 0.0f, 0.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &offset, &offset);
+            atn::Matrix3x4 m;
+            m.SetRotationY_unk(mRot.y);
+            PSMTXMultVec(m.m, &offset, &offset);
             a += offset;
             break;
         }
         case 2: {
             atn::Vector3 offset(5.0f, 0.0f, 0.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &offset, &offset);
+            atn::Matrix3x4 m;
+            m.SetRotationY_unk(mRot.y);
+            PSMTXMultVec(m.m, &offset, &offset);
             a += offset;
             break;
         }
@@ -4500,28 +4505,27 @@ void CharaTask::vf20() {
         MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
         MtxPtr hips = mMotion.GetNodeMtx_unk("hips");
         if (left != 0 && right != 0) {
-            a = (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f;
+            float half = 0.5f;
+            atn::VecAssign_unk(a, (GetNodePos_unk(left) + GetNodePos_unk(right)) * half);
         } else if (hips != 0) {
-            a = GetNodePos_unk(hips);
+            atn::VecAssign_unk(a, GetNodePos_unk(hips));
         }
     }
     float radius = m620;
     atn::Vector3 b;
     if (m520 >= 0) {
-        b = GetNodePos_unk(mMotion.GetNodeMtx_unk(m520));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk(m520)));
         b.y -= 1.0f;
         if (mType == 0 && fn_8013C3A8() && mC48 == 0) {
-            radius -= 0.5f;
             b.x = a.x;
             b.z = a.z;
-            Mtx m;
-            a += GetFront_unk(m, mRot.y) * 2.0f;
-            Mtx m2;
-            b += GetFront_unk(m2, mRot.y) * 2.0f;
+            radius -= 0.5f;
+            a += FrontOf_unk(this) * 2.0f;
+            b += FrontOf_unk(this) * 2.0f;
 
         }
     } else {
-        b = a;
+        atn::VecAssign_unk(b, a);
         b.y += m5B4 - 2.0f * radius;
     }
     if ((m137C & 0x4000) == 0x4000) {
@@ -9849,10 +9853,7 @@ int CharaTask::fn_801720AC(atn::Vector3* pos, atn::Vector3* vel) {
 }
 
 // inferred: climbs onto the character in front (it gets chr::ControlStool); `out` receives it
-// NONMATCHING: ~95% - only the scheduling of the line-check setup differs (copies of *pos, the
-// atn::ColliResult_unk zero stores and the lbl_8087EE98 load); tried the result declared at each point,
-// copy constructor / operator= / Assign_unk copies, a world local, a distance local, early return.
-int CharaTask::fn_801725EC(atn::Vector3* pos, atn::Vector3* vel, CharaTask** out) {
+int CharaTask::fn_801725EC(const atn::Vector3* pos, const atn::Vector3* vel, CharaTask** out) {
     atn::Vector3 dir(vel->x, 0.0f, vel->z);
     float len = PSVECMag(&dir);
     if (len < 0.1f) {
@@ -9875,8 +9876,8 @@ int CharaTask::fn_801725EC(atn::Vector3* pos, atn::Vector3* vel, CharaTask** out
     atn::Vector3 to(*pos);
     from.y += 5.0f;
     to.y += 5.0f;
-    atn::ColliResult_unk result;
     to += dir * (3.0f + m620);
+    atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &mColli, 0) != 0 && result.m38 != 0 &&
         (result.m38->mFlags & 2) == 2) {
         CharaTask* other = (CharaTask*)result.m38->m0C;
@@ -10071,12 +10072,12 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     return 0;
 }
 
-// NONMATCHING: 85% - only the scheduling of the from/to setup before the first ray (also seen in
-// fn_801725EC), .data offsets and the ControlWallMountle map entry; tried: accessors for m620, a
-// length local, `to = to + ...`, CollResult declared first, statement orders.
+// inferred: position accessor (the original loads mPos.y again in the inlined fn_801591E8); name invented
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
+
 // inferred: climbs up a low wall in front (chr::ControlWallUp), or mounts it
 // (chr::ControlWallMountle) when the character is low
-int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
+int CharaTask::fn_8017380C(const atn::Vector3* pos, const atn::Vector3* move) {
     if (mType != 0) {
         return 0;
     }
@@ -10098,14 +10099,14 @@ int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
     }
     atn::Vector3 from(*pos);
     atn::Vector3 to(*pos);
-    to.y += 5.0f;
     from.y += 5.0f;
+    to.y += 5.0f;
     to += dir * (3.0f + m620);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
         ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
         if (PSVECDotProduct(&result.m28, &-dir) > limit) {
-            if (mPos.y >= 90.0f) {
+            if (PosOf_unk(this).y >= 90.0f) {
                 fn_801591E8(dir);
             } else {
                 fn_80178208(new ((MemoryTag)1, "", "", 0) chr::ControlWallMountle(this, -result.m28, result.m04, 0));

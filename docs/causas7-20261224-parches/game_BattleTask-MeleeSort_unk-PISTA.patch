@@ -1,0 +1,34 @@
+diff --git a/src/game/BattleTask.cpp b/src/game/BattleTask.cpp
+index fa08f9c..bc39038 100644
+--- a/src/game/BattleTask.cpp
++++ b/src/game/BattleTask.cpp
+@@ -1968,8 +1968,9 @@ void MeleeSort_unk(T*& first, T*& last, Compare& comp) {
+         T* mc = pivot;
+         MeleeMedian3_unk(ma, mb, mc, comp);
+         T* i = first;
+-        T* j = pivot;
+-        while (comp(*i, *pivot)) {
++        T* j_;
++        T*& j = j_;
++        j = pivot;        while (comp(*i, *pivot)) {
+             i++;
+         }
+         while (i != --j && !comp(*j, *pivot)) {
+@@ -1983,7 +1984,7 @@ void MeleeSort_unk(T*& first, T*& last, Compare& comp) {
+                 }
+                 while (!comp(*--j, *pivot)) {
+                 }
+-                if (i >= j) {
++                if ((int)(i < j) == 0) {
+                     break;
+                 }
+                 MeleeSwap_unk(*i, *j);
+@@ -2010,7 +2011,7 @@ void MeleeSort_unk(T*& first, T*& last, Compare& comp) {
+                     }
+                     while (comp(*first, *--j)) {
+                     }
+-                    if (i >= j) {
++                    if ((int)(i < j) == 0) {
+                         break;
+                     }
+                     MeleeSwap_unk(*i, *j);
