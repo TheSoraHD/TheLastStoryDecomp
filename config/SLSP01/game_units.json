@@ -54,7 +54,7 @@
   "classes": [
    "SongManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "AI/AI_archer_attack01.cpp",
