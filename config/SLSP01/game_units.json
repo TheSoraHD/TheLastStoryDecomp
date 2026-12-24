@@ -478,7 +478,7 @@
   "classes": [
    "atn::Task"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/TaskBase.cpp",
@@ -531,7 +531,7 @@
  {
   "name": "atn/NumberFormat_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/BattleCharaTask.cpp",
@@ -1440,7 +1440,7 @@
  {
   "name": "atn/EffectLoader_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LoadManager_unk.cpp",
@@ -3337,7 +3337,7 @@
  {
   "name": "atn/Bezier_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NetFriend_unk.cpp",
@@ -3392,7 +3392,7 @@
   "classes": [
    "atn::PostFxColorMatrix"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/FileUtil_unk.cpp",
@@ -3573,7 +3573,7 @@
   "classes": [
    "atn::PostFxDamage"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxRain.cpp",

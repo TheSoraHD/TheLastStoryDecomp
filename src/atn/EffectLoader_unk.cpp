@@ -12,7 +12,6 @@ extern "C" void fn_80234A8C(int strips, int models, int buf, int verts);
 
 
 // inferred: byte reverse of a 32-bit value (the stores of it are compiled as stwbrx)
-#define SWAP32_UNK(v) (((v) << 24) | (((v) >> 8) & 0xFF00) | ((v) >> 24) | (((v) << 8) & 0xFF0000))
 #define SWAPB_UNK(v) (((v) >> 24) | (((v) >> 8) & 0xFF00) | (((v) << 8) & 0xFF0000) | (((v) << 24) & 0xFF000000))
 
 // inferred: swap descriptions of the parts of the file
@@ -221,9 +220,31 @@ extern "C" void fn_80238CA0(EffectFileHeader_unk* header, EffectResData_unk* res
     }
 }
 
-static inline void Sp_unk(unsigned int* p) { *p = SWAP32_UNK(*p); }
+// inferred: byte swap of a word (written on the parameter: registers of the original)
+static inline unsigned int Swap32_unk(unsigned int v) {
+    v = (v << 24) | ((v >> 8) & 0xFF00) | (v >> 24) | ((v << 8) & 0xFF0000);
+    return v;
+}
+
+static inline void Sp_unk(unsigned int* p) {
+    *p = Swap32_unk(*p);
+}
+
+// inferred: byte swap in place (the expression in the store: MWCC emits stwbrx)
+static inline void SwapStore_unk(unsigned int* p) {
+    unsigned int v = *p;
+    *p = (v << 24) | ((v >> 8) & 0xFF00) | (v >> 24) | ((v << 8) & 0xFF0000);
+}
+
+// inferred: two offsets of the header with the other byte order, turned into addresses
+static inline void Relocate2_unk(unsigned int& a, unsigned int& b, void* base) {
+    unsigned int v = Swap32_unk(a);
+    unsigned int w = Swap32_unk(b);
+    a = v + (unsigned int)base;
+    b = w + (unsigned int)base;
+}
+
 // inferred: builds the resource from the loaded file; 0 for unsupported versions
-// NONMATCHING: 99.2% - registers of the swapped offsets (r0 and r3/r4/r5 crossed) in the three relocations
 extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res) {
     fn_802371BC((unsigned char*)header, sHeaderDesc);
     if (header->mVersion < 0x22) {
@@ -243,10 +264,7 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
     header->mDefFlags += (unsigned int)header;
     header->mDefCurves += (unsigned int)header;
     if (res->mVersion > 0x23) {
-        unsigned int v = header->m40;
-        unsigned int w = header->m44;
-        header->m40 = SWAP32_UNK(v) + (unsigned int)header;
-        header->m44 = SWAP32_UNK(w) + (unsigned int)header;
+        Relocate2_unk(header->m40, header->m44, header);
     }
     res->mEmitters = emitters;
     for (unsigned int i = 0; i < header->mCount; i++) {
@@ -294,7 +312,7 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         for (unsigned int i = 0; i < res->mCount; i++) {
             for (int c = 0; c < 22; c++) {
                 curve = &res->mEmitterCurves[i][c];
-                Sp_unk(&curve->mCount);
+                SwapStore_unk(&curve->mCount);
                 Sp_unk((unsigned int*)&curve->mKeys);
                 curve->mKeys = (EffectKeyData_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
                 for (unsigned int k = 0; k < curve->mCount; k++) {
@@ -331,7 +349,7 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         for (unsigned int i = 0; i < res->mDefCount; i++) {
             for (int c = 0; c < 13; c++) {
                 curve = &res->mDefCurves[i][c];
-                Sp_unk(&curve->mCount);
+                SwapStore_unk(&curve->mCount);
                 Sp_unk((unsigned int*)&curve->mKeys);
                 curve->mKeys = (EffectKeyData_unk*)((unsigned int)curve->mKeys + (unsigned int)header);
                 for (unsigned int k = 0; k < curve->mCount; k++) {

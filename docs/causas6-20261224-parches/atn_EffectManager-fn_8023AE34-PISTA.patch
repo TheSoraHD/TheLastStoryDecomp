@@ -1,0 +1,63 @@
+diff --git a/src/atn/EffectManager.cpp b/src/atn/EffectManager.cpp
+index bda63c9..675ae25 100644
+--- a/src/atn/EffectManager.cpp
++++ b/src/atn/EffectManager.cpp
+@@ -378,11 +378,16 @@ static inline void RotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+ 
+ // NONMATCHING: 98.3% - advances the entries and emits their particles; registers (the entry, the element and
+ // its index, the target and the mode of the node) and the end pointer of the inlined erase
++static inline float Step_unk(const atn::RenderConfig* c) { return c->m3A4; }
++static inline EffectColor_unk MulC(const EfpElem_unk* e, const EffectColor_unk& c) { return EffectColor_unk(e->mColor1 * c.r, e->mColor2 * c.g, e->mColor3 * c.b, e->mColor0 * c.a); }
+ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
+     if (mPaused != 0) {
+         return;
+     }
+-    EffectEntry_unk* it = mEntries.mData;
++    EfpElem_unk* em;
++    EfpData_unk* emitters;
++    EffectEntry_unk* it;
++    it = mEntries.mData;
+     while (it != mEntries.mData + mEntries.mSize) {
+         if ((it->mFlags & 2) == 2) {
+             it++;
+@@ -404,25 +409,25 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
+             it++;
+             continue;
+         }
+-        it->mTime = it->mRate * lbl_8087EFA8->m3A4 + it->mTime;
++        it->mTime = it->mRate * Step_unk(lbl_8087EFA8) + it->mTime;
+         while (it->mTime >= 1.0f) {
+-            EfpData_unk* emitters = it->mRes->mResource;
++            emitters = it->mRes->mResource;
+             for (unsigned int i = 0; i < emitters->mCount; i++) {
+                 if (it->mEmitter >= 0 && it->mEmitter != i) {
+                     continue;
+                 }
+-                EfpElem_unk* em = &emitters->mElems[i];
++                em = &emitters->mElems[i];
+                 if (em->m00 == 0) {
+                     continue;
+                 }
+                 int handle = it->mHandle + i;
+                 if (em->mStart == it->mFrame) {
+-                    void* target = it->mTarget;
+                     unsigned int mode = em->mParent;
++                    void* target = it->mTarget;
+                     if (target != 0) {
+                         if ((it->mFlags & 0x10000) == 0x10000) {
+                             if (mode == 3) {
+-                                target = (unsigned char*)target + 0x30;
++                                target = (unsigned char*)it->mTarget + 0x30;
+                                 mode = 5;
+                             } else if (mode == 4) {
+                                 int index = ((atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10))->fn_800928B0(em->mNode, 0);
+@@ -449,8 +454,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
+                     atn::Vector3 offset = em->mPos;
+                     atn::Vector3 rot = em->mRot;
+                     float scale = em->mScale;
+-                    EffectColor_unk color(em->mColor1 * it->mColor.r, em->mColor2 * it->mColor.g,
+-                                          em->mColor3 * it->mColor.b, em->mColor0 * it->mColor.a);
++                    EffectColor_unk color = MulC(em, it->mColor);
+                     atn::Matrix3x4 m;
+                     RotationZYX_unk(m, it->mRot);
+                     PSMTXMultVec(m.m, &offset, &offset);

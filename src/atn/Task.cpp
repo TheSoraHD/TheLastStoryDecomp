@@ -315,35 +315,38 @@ static void fn_800D2C50(Task* task) {
     }
 }
 
+// inferred: fn_800D32B8 through one more inline level, like Wrap26A4_unk (without it the recursion is expanded
+// once more than in the original)
+static inline void Wrap32B8_unk(Task* task) {
+    fn_800D32B8(task);
+}
+
 // inferred: deletes the killed tasks of the tree
-// NONMATCHING: 90.93% - registros de los niveles inlineados y addic. -1 frente a subic. 1.
 void Task::fn_800D2D7C() {
     TASK_ASSERT_VALID(this);
     if (this->m20 == 0 || (this->mFlags & 0x10)) {
         if (lbl_8087EFF0 != 0) {
-            fn_800D32B8(this);
+            Wrap32B8_unk(this);
         }
         lbl_8087EFF0 = 0;
     }
 }
 
-// NONMATCHING: 97.61% (logica comparada con audit/emupath.py 2026-12-23) - registros: el original da r31 al primer nivel inlineado de fn_800D3B74 y r30 al hijo.
+// inferred: deletes the killed tasks among the descendants of the task
 static void fn_800D32B8(Task* task) {
-    Task* child = task->m18;
+    Task* child = FirstOf_unk(task);
     if (child != 0) {
         do {
             if (IsKilled_unk(child)) {
                 if (--child->m40 > 0) {
                     continue;
                 }
-                if (child->m18 != 0) {
-                    fn_800D3B74(child->m18);
-                }
-                Task* next = child->m1C;
+                fn_800D37B8(child);
+                Task* next = NextOf_unk(child);
                 fn_800D2398(child);
                 child = next;
             } else if (child != 0) {
-                fn_800D32B8(child);
+                Wrap32B8_unk(child);
                 child = child->m1C;
             }
         } while (child != 0);
@@ -352,19 +355,20 @@ static void fn_800D32B8(Task* task) {
 
 // inferred: deletes all the descendants of the task
 void fn_800D37B8(Task* task) {
-    Task* child = task->m18;
-    if (child != 0) {
-        fn_800D3B74(child);
+    if (task->m18 != 0) {
+        fn_800D3B74(task->m18);
     }
 }
 
 static void fn_800D3B74(Task* task) {
     TASK_ASSERT_VALID(task);
-    if (task->m1C != 0) {
-        fn_800D3B74(task->m1C);
+    Task* child = NextOf_unk(task);
+    if (child != 0) {
+        fn_800D3B74(child);
     }
-    if (task->m18 != 0) {
-        fn_800D3B74(task->m18);
+    child = FirstOf_unk(task);
+    if (child != 0) {
+        fn_800D3B74(child);
     }
     fn_800D2398(task);
 }
