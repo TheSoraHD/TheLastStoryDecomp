@@ -1455,7 +1455,6 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" double sin(double x);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" const wchar_t lbl_8078C638[]; // inferred: wide literals of the file ("[%s]", "??????", "")
 extern "C" int fn_803CE854(int frames); // inferred: minutes of a time
 extern "C" int fn_803CE8A8(int frames); // inferred: seconds of a time
 inline TacView* GetTacView_unk() { // inferred: weak copy 0x803D7184
@@ -2390,7 +2389,7 @@ void GameUI::fn_803D2A6C() {
                 case 1:
                     if (mDA4 != 0 && mDA8 != 0) {
                         wchar_t head[0x100];
-                        fn_800DD3FC(head, lbl_8078C638, mDA4->m08);
+                        fn_800DD3FC(head, L"[%s]\0", mDA4->m08);
                         lines.push_back(std::basic_string<wchar_t>(head));
                         text = mDA8->m0C;
                     }
@@ -2398,7 +2397,7 @@ void GameUI::fn_803D2A6C() {
                 case 2:
                     if (mDAC != 0) {
                         if (!mDAC->vfB8(name)) {
-                            fn_800DD3FC(name, lbl_8078C638 + 6);
+                            fn_800DD3FC(name, L"??????\0");
                         }
                         text = name;
                     }
@@ -2407,13 +2406,13 @@ void GameUI::fn_803D2A6C() {
                 if (text != 0) {
                     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
                     while (lines.size() < 3) {
-                        lines.push_back(std::basic_string<wchar_t>(lbl_8078C638 + 14));
+                        lines.push_back(std::basic_string<wchar_t>(L"\0"));
                     }
                     mDB4->SetSpeed_unk(1.0f);
                     mDB4->SetLayoutText_unk("desc0", lines[0].data());
                     mDB4->SetLayoutText_unk("desc1", lines[1].data());
                     mDB4->SetLayoutText_unk("desc2", lines[2].data());
-                    mDB4->SetLayoutText_unk("desc3", lbl_8078C638 + 14);
+                    mDB4->SetLayoutText_unk("desc3", L"\0");
                 }
                 mDB0 = 2;
             } else if (mDB0 > 0) {
@@ -3577,16 +3576,16 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                 memset(button, 0, sizeof(button));
                 switch (m253C) {
                 case 2:
-                    wcscpy(text, lbl_8078C638 + 16);   // "TARGET?"
-                    wcscpy(button, lbl_8078C638 + 24); // "A"
+                    wcscpy(text, L"TARGET?");
+                    wcscpy(button, L"A");
                     break;
                 case 1:
-                    wcscpy(text, lbl_8078C638 + 26); // "RETURN?"
-                    wcscpy(button, lbl_8078C638 + 24);
+                    wcscpy(text, L"RETURN?");
+                    wcscpy(button, L"A");
                     break;
                 case 3:
-                    wcscpy(text, lbl_8078C638 + 34); // "ORDER?"
-                    wcscpy(button, lbl_8078C638 + 24);
+                    wcscpy(text, L"ORDER?");
+                    wcscpy(button, L"A");
                     break;
                 }
                 SetLayoutText_unk(&m2544->mData.m10, "string0001(1)", text);
@@ -3615,25 +3614,48 @@ typedef atn::D2A_TaskInstanceBase<64, 8> GameUIWindow_unk;
 
 // inferred: battle manager accessors used by the windows of the overlook view (BattleTask m3E2E0, m3E2E8,
 // m3E2F0; names invented)
-inline bool HasCursorChara_unk() {
-    bool r = false;
-    if (lbl_8087F048 != 0 && lbl_8087F048->m3E2F0 != 0) {
-        r = true;
-    }
-    return r;
+static inline BattleTask* const& Battle_unk() {
+    return lbl_8087F048;
 }
-// inferred: the atn::ColliBase hit by the cursor ray (flags at 0x08, owner at 0x0C)
-inline atn::ColliBase* GetCursorTarget_unk() {
-    return lbl_8087F048 != 0 ? (atn::ColliBase*)lbl_8087F048->m3E2E8 : 0;
+static inline int CursorFlag_unk(const BattleTask* battle) {
+    return battle->m3E2F0;
+}
+static inline bool HasCursorChara_unk() {
+    return Battle_unk() != 0 && CursorFlag_unk(Battle_unk()) != 0;
+}
+static inline CharaTask* CursorChara_unk() {
+    BattleTask* battle = Battle_unk();
+    return (CharaTask*)battle->m3E2E0;
+}
+// inferred: the atn::ColliBase hit by the cursor ray (flags at 0x08, owner at 0x0C), returned in a handle of one
+// field: in fn_803DBD44 the original loads it (lwz of m3E2E8) before the object mF94[m1014[i]] of the virtual call;
+// returned as a plain pointer MWCC loads the object first
+struct CursorTarget_unk {
+    atn::ColliBase* mColli;
+};
+static inline CursorTarget_unk GetCursorTarget_unk() {
+    CursorTarget_unk target;
+    target.mColli = Battle_unk() != 0 ? (atn::ColliBase*)Battle_unk()->m3E2E8 : 0;
+    return target;
+}
+// inferred: layout of a task (name invented)
+static inline atn::D2A_Layout_unk* LineLayout_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
+// inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
+static inline int StateOf_unk(const MP::Manager2* m) {
+    return m->mStateVar.mValue;
+}
+static inline int WaitOf_unk(const MP::Manager2* m) {
+    return m->m50C;
+}
+static inline bool IsResultWaiting_unk(const MP::Manager2* m) {
+    return StateOf_unk(m) == 30 && WaitOf_unk(m) < 5;
 }
 
 // inferred: windows of the overlook view: the rings under the enemies (fn_803DCA84), the windows of the
 // enemies sorted by their screen height (m1014), the party window of each one (fn_803DCD34) and the
 // description window of the enemy under the cursor (m1140..m1148, text cut in five lines)
-// NONMATCHING: 97.94% (logica revisada 2026-12-23) - stack slots of the vectors of the overlook loop; the original reloads lbl_8087F048 for
-// m3E2E0 and computes mF94[m1014[i]] for vfBC
-// after its argument (ours keeps the first load and hoists the object above the argument); the else branch
-// of the text lines keeps its literal in a register
 void GameUI::fn_803DBD44() {
     if (mDC8 == 0) {
         return;
@@ -3652,7 +3674,7 @@ void GameUI::fn_803DBD44() {
             mE94[i] = 0.0f;
         }
     }
-    if (lbl_8087F610 != 0 && !lbl_8087F610->IsWaiting_unk()) {
+    if (lbl_8087F610 != 0 && !IsResultWaiting_unk(lbl_8087F610)) {
         return;
     }
     if (mDCC < 1) {
@@ -3686,6 +3708,9 @@ void GameUI::fn_803DBD44() {
         }
     }
     if (mDCC < 1) {
+        atn::Vector3 pos;
+        atn::Vector3 screen;
+        atn::Vector3 d;
         CharaTask* leader = lbl_8087F8A0->mHead;
         atn::Vector3 lpos = ((atn::Matrix3x4*)leader->mMotion.mMtx.m)->GetTrans_unk();
         atn::Vector3 lscreen = atn::RenderManager::instance_->GetScreenPosition(lpos);
@@ -3693,17 +3718,14 @@ void GameUI::fn_803DBD44() {
             lscreen *= -1.0f;
         }
         float nearest = 1e16f;
-        atn::Vector3 pos;
-        atn::Vector3 screen;
-        atn::Vector3 d;
         for (int i = 0; i < count; i++) {
             CharaTask* c = mF94[i];
-            pos = ((atn::Matrix3x4*)c->mMotion.mMtx.m)->GetTrans_unk();
+            atn::VecAssign_unk(pos, ((atn::Matrix3x4*)c->mMotion.mMtx.m)->GetTrans_unk());
             screen = atn::RenderManager::instance_->GetScreenPosition(pos);
             if (screen.z > 1.0f) {
                 screen *= -1.0f;
             }
-            d = screen - lscreen;
+            atn::VecAssign_unk(d, screen - lscreen);
             dist[i] = d.y * d.y;
             for (int j = 0; j < 32; j++) {
                 if (m1014[j] < 0 || dist[m1014[j]] > dist[i]) {
@@ -3714,8 +3736,8 @@ void GameUI::fn_803DBD44() {
                     break;
                 }
             }
-            screen.y -= 0.5f * h;
             screen.x -= 0.5f * w;
+            screen.y -= 0.5f * h;
             float len = screen.x * screen.x + screen.y * screen.y;
             if (nearest > len) {
                 nearest = len;
@@ -3737,10 +3759,10 @@ void GameUI::fn_803DBD44() {
     for (int i = 0; i < count; i++) {
         if (windows) {
             bool selected = false;
-            if (HasCursorChara_unk() && (CharaTask*)lbl_8087F048->m3E2E0 == mF94[m1014[i]]) {
+            if (HasCursorChara_unk() && CursorChara_unk() == mF94[m1014[i]]) {
                 selected = true;
             }
-            if (!mF94[m1014[i]]->vfBC(GetCursorTarget_unk())) {
+            if (!mF94[m1014[i]]->vfBC(GetCursorTarget_unk().mColli)) {
                 selected = false;
             }
             if (mDCC < 1 || selected) {
@@ -3823,9 +3845,9 @@ void GameUI::fn_803DBD44() {
                 char name[32];
                 sprintf(name, "text%d", i);
                 if (i < lines.size()) {
-                    SetLayoutText_unk(&m1148->mData.m10, name, lines[i].c_str());
+                    SetLayoutText_unk(LineLayout_unk(m1148), name, lines[i].c_str());
                 } else {
-                    SetLayoutText_unk(&m1148->mData.m10, name, &lbl_8078C638[41]);
+                    SetLayoutText_unk(LineLayout_unk(m1148), name, L"");
                 }
             }
         }
@@ -3958,7 +3980,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int tactical, int selected)
             window->SetText_unk("jobName", (const wchar_t*)skill->mName);
         } else {
             window->SetValue0_unk("showSkill", 0.0f);
-            window->SetText_unk("jobName", lbl_8078C638 + 41);
+            window->SetText_unk("jobName", L"");
         }
     }
 }
@@ -4930,8 +4952,8 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         window->m0C->SetNumber_unk("nowHP", window->m38, 0);
         window->m0C->SetNumber_unk("maxHP", chara->mStatus.mParamB.m84, 0);
         if (lbl_8087F610 != 0) {
-            window->m0C->SetText_unk("nowLv", lbl_8078C638 + 41);
-            window->m0C->SetText_unk("string0016", lbl_8078C638 + 41);
+            window->m0C->SetText_unk("nowLv", L"");
+            window->m0C->SetText_unk("string0016", L"");
         }
         if (chara->mStatus.mParamB.m8C > 0.0f && window->m3C < 1.0f) {
             window->m0C->SetValue0_unk("heal", 1.0f);
@@ -5240,7 +5262,7 @@ void GameUI::fn_803E2A30(int kind, int frames, atn::Vector3 pos, int count, int 
         gauge->SetValue1_unk("basePoint", 0, pos.x);
         gauge->SetValue1_unk("basePoint", 1, pos.y);
         if (frames == 0) {
-            point->SetText_unk("damage", lbl_8078C638 + 42);
+            point->SetText_unk("damage", L"0");
         } else {
             point->SetNumber_unk("damage", seconds, 0);
         }
