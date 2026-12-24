@@ -32,9 +32,7 @@ struct SmallPool_unk {
 template <int N>
 class SmallAllocator : public IAllocator {
 public:
-    SmallAllocator(const SmallPoolConfig_unk* config) : m04(0), mConfig(config), mCount(N) {}
-    // NONMATCHING: <8> matches; <6> 0% - its operator delete inlines the manager constructor,
-    // the original calls it (fn_80082970), same as __dl__FPv
+    SmallAllocator(const SmallPoolConfig_unk*);
     virtual ~SmallAllocator() {}
     virtual void* vf0C(unsigned long size, unsigned long align, int heap, const char* name);
     virtual void vf10(void* p);
@@ -76,6 +74,9 @@ public:
     int mCount;                         // 0x0C
     SmallPool_unk mPools[N];            // 0x10
 };
+
+template <int N>
+SmallAllocator<N>::SmallAllocator(const SmallPoolConfig_unk* config) : m04(0), mConfig(config), mCount(N) {}
 
 } // namespace atn
 

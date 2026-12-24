@@ -6,6 +6,9 @@
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
 
+// inferred: explicit instantiation; without it ~SmallAllocator<6> inlines the manager constructor
+template atn::SmallAllocator<6>::SmallAllocator(const SmallPoolConfig_unk*);
+
 extern "C" void OSLockMutex(OSMutex_unk* mutex);
 extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
 extern "C" void* OSGetMEM1ArenaHi();
@@ -42,13 +45,6 @@ static const atn::SmallPoolConfig_unk sSmall6Config[6] = {
     {4, 1}, {8, 1}, {0x10, 1}, {0x20, 1}, {0x30, 1}, {0x40, 1},
 };
 
-atn::MemoryManager::MemoryManager()
-    : mMode(0), mAlign(0x20), mSmall8(sSmall8Config), mSmall6(sSmall6Config), mUseMutex(0) {
-    fn_80082CAC();
-}
-
-
-
 // inferred: MEMAllocator callbacks (MEM1, free, MEM2)
 extern "C" void* fn_80081E54(void* allocator, unsigned long size) {
     return (atn::MemoryManager::Instance())->fn_800838B8(size, 0x20, (MemoryTag)0, "", "", 0);
@@ -76,6 +72,13 @@ atn::MemoryManager* atn::MemoryManager::Instance() {
     static atn::MemoryManager sInstance;
     return &sInstance;
 }
+
+atn::MemoryManager::MemoryManager()
+    : mMode(0), mAlign(0x20), mSmall8(sSmall8Config), mSmall6(sSmall6Config), mUseMutex(0) {
+    fn_80082CAC();
+}
+
+
 
 static MEMAllocatorFunc_unk sMem1Func = {fn_80081E54, fn_800820BC};
 static MEMAllocatorFunc_unk sMem2Func = {fn_80082260, fn_800820BC};
