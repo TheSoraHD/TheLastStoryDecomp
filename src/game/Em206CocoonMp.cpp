@@ -581,8 +581,15 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
-// NONMATCHING: 96.25% - float registers and stack slots (as LastCocoonImago::fn_8045ABB4, the same walk
-// without the m197C test)
+// inferred: helpers of the walk (names invented)
+static inline float FrameTime_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
+    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
+                        v.z * MIN(1.0f, 0.19999999f * dt));
+}
+
 // inferred: turns towards `target` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
 void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float speed) {
@@ -590,13 +597,18 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     atn::Vector3 rot = mRot;
     m14E8 = 0;
     float d = atn::WrapAngle_unk(target.y - rot.y);
-    float dt = lbl_8087EFA8->m3A4;
-    float k = 0.75f * atn::Abs_unk(d / 3.1415927f);
-    float step = d * (m56C * (1.0f + k));
+    float dt = FrameTime_unk();
+    float k = atn::Abs_unk(d / 3.1415927f);
+    k *= 0.75f;
+    float rate = m56C;
+    rate *= 1.0f + k;
+    float step = d * rate;
+    float yaw = rot.y;
+    yaw += step;
     if (step < 0.034906585f) {
         m14E8 = 1;
     }
-    rot.y += step;
+    rot.y = yaw;
     atn::Vector3 vel(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(rot.y);
@@ -615,10 +627,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     vel.x += m6B8.x * MIN(1.0f, dt);
     vel.z += m6B8.z * MIN(1.0f, dt);
     vel.y += m6B8.y;
-    atn::Vector3 friction(m6B8.x * MIN(1.0f, 0.19999999f * dt), m6B8.y * MIN(1.0f, 0.19999999f * dt),
-                          m6B8.z * MIN(1.0f, 0.19999999f * dt));
-    m6B8.x -= friction.x;
-    m6B8.z -= friction.z;
+    m6B8 -= Friction_unk(m6B8, dt);
     m6B8.y = 0.0f;
     if (m6B8.Length_unk() < 0.1f) {
         m6B8.x = 0.0f;
@@ -633,7 +642,9 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     Sphere_unk sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
-    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    unsigned int mask = 0x80000000;
+    mask |= fn_80179D44();
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -644,7 +655,8 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
         lean = atn::WrapAngle_unk(moved.GetNormalize().ToRotation_unk().y - mRot.y);
     }
     lean *= 2.0f;
-    m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f) * 0.9f;
+    m584 = MAX(MIN(m584 - 0.5f * lean, 1.0471976f), -1.0471976f);
+    m584 *= 0.9f;
     mPos = pos;
     mRot = rot;
     mRot.x = atn::WrapAngle_unk(mRot.x);
