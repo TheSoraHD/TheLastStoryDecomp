@@ -1304,7 +1304,7 @@ void GameTask::vf10() {
                 m550C.mState = 3;
             }
             if (GameBgm::sInstance != 0 && m10D8->m64 != 0) {
-                GameBgm::sInstance->fn_8037D684(m550C.mType, m550C.mId);
+                GameBgm::sInstance->fn_8037D684(m550C.mType, m550C.mId, m550C.mSub);
             }
             if (lbl_8087F418 != 0) {
                 lbl_8087F418->fn_8035E858();
