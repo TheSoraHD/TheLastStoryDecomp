@@ -664,7 +664,13 @@ void fn_80222AD0(DebugInfo_unk* info) {
 
 // inferred: cut `index` of the sequence (0 when out of range)
 inline Cut* GetCutAt_unk(Sequence* seq, int index) {
-    return (index >= 0 && index < (int)seq->mB8.size()) ? seq->mB8[index].get() : 0;
+    Cut* cut;
+    if (seq->IsCutIndex_unk(index)) {
+        cut = seq->mB8[index].get();
+    } else {
+        cut = 0;
+    }
+    return cut;
 }
 
 // inferred: length of a cut and next cut (inline getters)
@@ -674,9 +680,30 @@ static inline int GetCutLength_unk(Cut* cut) {
 static inline int GetNext_unk(Cut* cut) {
     return cut->fn_8053B028();
 }
+// inferred: text of a row of the list (the first nine rows have one more space). Each format has its own
+// function: the values are locals of an inline (registers of name, id, len and skip in 0x8022354C)
+static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
+    int id;
+    int len;
+    const char* skip;
+    skip = cut->fn_8053C124(cut->mSkip);
+    len = cut->m2C;
+    const char* name = cut->fn_80222A24();
+    id = cut->mIndex;
+    sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+}
+static inline void PrintCutWide_unk(char* buf, int i, Cut* cut, const char* mark) {
+    int id;
+    int len;
+    const char* skip;
+    skip = cut->fn_8053C124(cut->mSkip);
+    len = cut->m2C;
+    const char* name = cut->fn_80222A24();
+    id = cut->mIndex;
+    sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+}
 
 // inferred: page 2 of the debug info: list of the cuts (ten around the current one)
-// NONMATCHING: 96.8% - register of the length of the cut
 void fn_8022354C(DebugInfo_unk* info) {
     Sequence* seq = fn_8000DB1C()->fn_80112F54();
     if (seq == 0) {
@@ -711,18 +738,10 @@ void fn_8022354C(DebugInfo_unk* info) {
         Cut* cut = GetCutAt_unk(seq, i);
         if (i < 9) {
             const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
-            const char* skip = cut->fn_8053C124(cut->mSkip);
-            int len = cut->m2C;
-            const char* name = cut->fn_80222A24();
-            int id = cut->mIndex;
-            sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+            PrintCut_unk(buf, i, cut, mark);
         } else {
             const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
-            const char* skip = cut->fn_8053C124(cut->mSkip);
-            int len = cut->m2C;
-            const char* name = cut->fn_80222A24();
-            int id = cut->mIndex;
-            sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+            PrintCutWide_unk(buf, i, cut, mark);
         }
         // inferred: the original takes the x position for y here too
         fn_80221CAC(fn_800F7250(), info->m04 + info->m0C, info->m04 + info->m0C * row++, -1000000.0f,
