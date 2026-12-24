@@ -272,20 +272,27 @@ void DebugMessages_unk::fn_80069D48(const char* text) {
     Add_unk(text, 0xFF00FFFF);
 }
 
+// inferred: text of a message (name invented)
+static inline const char* TextOf_unk(const DebugMessage_unk& m) {
+    return m.mText.mStr;
+}
+
 // inferred: removes a message, moving the next ones down (name invented)
 inline void EraseMessage_unk(DebugMessages_unk* m, DebugMessage_unk* msg) {
     for (unsigned int i = msg - m->mMessages; i < m->mCount - 1; i++) {
-        m->mMessages[i].mText = m->mMessages[i + 1].mText.mStr;
+        m->mMessages[i].mText = TextOf_unk(m->mMessages[i + 1]);
         m->mMessages[i].mTimer = m->mMessages[i + 1].mTimer;
         m->mMessages[i].mColor = m->mMessages[i + 1].mColor;
     }
     m->mCount = m->mCount - 1;
 }
-// NONMATCHING: 98.49% - register allocation of the loops (the erase in an inline: 98.35 -> 98.49)
+
 void DebugMessages_unk::fn_80069E50(int draw) {
     if (draw != 0) {
         for (unsigned int i = 0; i < mCount; i++) {
-            lbl_8087EEB0->fn_800616C0(10.0f, 12.0f * i + 20.0f, -1000.0f, 12.0f, 12.0f, mMessages[i].mText.mStr, mMessages[i].mColor, 0.0f, 1, 1, 0);
+            const char* text = TextOf_unk(mMessages[i]);
+            unsigned int color = mMessages[i].mColor;
+            lbl_8087EEB0->fn_800616C0(10.0f, 12.0f * i + 20.0f, -1000.0f, 12.0f, 12.0f, text, color, 0.0f, 1, 1, 0);
         }
     }
     DebugMessage_unk* msg = mMessages;
