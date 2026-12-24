@@ -135,7 +135,16 @@ CosEditProtector* CosEditProtector::fn_801CFD68(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 97% - register allocation of the creation loops (this in r29 in the original)
+// inferred: reset as boost::scoped_array does it: the old array goes to a temporary pointer that deletes it at the end
+// (0x801D0284: the old pointer in r0, moved to r3 for __destroy_new_array). Specialized for the motions: the generic
+// Reset_unk of atn/ArrayPtr_unk.h is used by many units
+template <>
+inline void ArrayPtr_unk<NewCampPartsMotion_unk>::Reset_unk(NewCampPartsMotion_unk* data) {
+    ArrayPtr_unk<NewCampPartsMotion_unk> old;
+    old.mData = mData;
+    mData = data;
+}
+
 CosEditProtector::CosEditProtector(atn::Task* parent)
     : CosEditBase(parent), mB7C(0), mB80(0), mB88(0), m1B84(0.0f, 0.0f, 0.0f), m1B90(0), m1B94(0), m1B98(0), m1B9C(0), m1BA0(0), m1BA4(0), m1BA8(0), m1BAC(0), m1BB0(0),
       m1BB4(0), m1BB8(0), m1BBC(0), m1BC0(0), m1BC8(-1), m1BCC(0), mSetCount(0) {
@@ -164,31 +173,23 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
         ->fn_800D246C(1);
     (mIconCursor = atn::D3Anime::Create(this, "data/d2anime/equip_color_icon_cursor.d2a", 1))->fn_800D246C(1);
     for (int i = 0; i < 9; i++) {
-        {
-            atn::D3AnimeInstance** anime = &mPalettes[i];
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1))->fn_800D246C(1);
-        }
+        mPalettes[i] = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1);
+        mPalettes[i]->fn_800D246C(1);
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            {
-            atn::D3AnimeInstance** anime = &mBB8[i][j];
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1))->fn_800D246C(1);
-        }
+            mBB8[i][j] = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1);
+            mBB8[i][j]->fn_800D246C(1);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
             int index = i + j * 8;
             if (index < 64) {
-                {
-            atn::D3AnimeInstance** anime = &mColorCells[i][j].mIcon;
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1))->fn_800D246C(1);
-        }
-                {
-                atn::D3AnimeInstance** anime = &mColorCells[i][j].mFrame;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))->fn_800D246C(1);
-            }
+                mColorCells[i][j].mIcon = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1);
+                mColorCells[i][j].mIcon->fn_800D246C(1);
+                mColorCells[i][j].mFrame = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+                mColorCells[i][j].mFrame->fn_800D246C(1);
                 mColorCells[i][j].mId = fn_8020BDE0(index);
             }
         }
@@ -197,49 +198,33 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
         for (int j = 0; j < 4; j++) {
             int index = i + j * 8;
             if (index == 31) {
-                {
-                atn::D3AnimeInstance** anime = &mPartCells[i][j].mIcon;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1))->fn_800D246C(1);
-            }
-                {
-                atn::D3AnimeInstance** anime = &mPartCells[i][j].mFrame;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))->fn_800D246C(1);
-            }
+                mPartCells[i][j].mIcon = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1);
+                mPartCells[i][j].mIcon->fn_800D246C(1);
+                mPartCells[i][j].mFrame = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+                mPartCells[i][j].mFrame->fn_800D246C(1);
                 mPartCells[i][j].mId = 31;
-                {
-            atn::D3AnimeInstance** anime = &mColorMarks[index];
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1))->fn_800D246C(1);
-        }
+                mColorMarks[index] = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1);
+                mColorMarks[index]->fn_800D246C(1);
             } else if (index < 32) {
                 char name[0x100];
                 sprintf(name, "data/d2anime/equip_color_%s.d2a", fn_8020BD78(index));
-                {
-            atn::D3AnimeInstance** anime = &mPartCells[i][j].mIcon;
-            (*anime = atn::D3AnimeInstance::Create(this, name, 1))->fn_800D246C(1);
-        }
-                {
-                atn::D3AnimeInstance** anime = &mPartCells[i][j].mFrame;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))->fn_800D246C(1);
-            }
+                mPartCells[i][j].mIcon = atn::D3AnimeInstance::Create(this, name, 1);
+                mPartCells[i][j].mIcon->fn_800D246C(1);
+                mPartCells[i][j].mFrame = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+                mPartCells[i][j].mFrame->fn_800D246C(1);
                 mPartCells[i][j].mId = fn_8020BE10(index);
-                {
-            atn::D3AnimeInstance** anime = &mColorMarks[index];
-            (*anime = atn::D3AnimeInstance::Create(this, name, 1))->fn_800D246C(1);
-        }
+                mColorMarks[index] = atn::D3AnimeInstance::Create(this, name, 1);
+                mColorMarks[index]->fn_800D246C(1);
             }
             (m1378 = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))
                 ->fn_800D246C(1);
         }
     }
     for (int i = 0; i < 5; i++) {
-        {
-            atn::D3Anime** anime = &mStatusUp[i];
-            (*anime = atn::D3Anime::Create(this, "data/d2anime/weapon_status_up_loop.d2a", 1))->fn_800D246C(1);
-        }
-        {
-            atn::D3Anime** anime = &mStatusDown[i];
-            (*anime = atn::D3Anime::Create(this, "data/d2anime/weapon_status_down_loop.d2a", 1))->fn_800D246C(1);
-        }
+        mStatusUp[i] = atn::D3Anime::Create(this, "data/d2anime/weapon_status_up_loop.d2a", 1);
+        mStatusUp[i]->fn_800D246C(1);
+        mStatusDown[i] = atn::D3Anime::Create(this, "data/d2anime/weapon_status_down_loop.d2a", 1);
+        mStatusDown[i]->fn_800D246C(1);
     }
     (mBest = atn::D3Anime::Create(this, "/data/d2anime/equip_best.d2a", 1))->fn_800D246C(1);
     mB28 = 0.0f;
