@@ -394,7 +394,7 @@ public:
     float fn_8010CA34();
     float fn_8010CA3C(CharaTask* chara, float rate);
     float fn_8010CB2C(CharaTask*, float); // inferred: rate of the gauge gained by `chara`
-    float fn_8010CCD0();
+    float fn_8010CCD0(CharaTask*); // inferred: the caller (0x8012E7E4) keeps the character in r4
     int fn_8010CD3C(int, CharaTask*, CharaTask*); // inferred: chance of a status effect
     float fn_8010CCD8(CharaTask* chara); // inferred: gauge gained by the magic
     int fn_8010D770(HitInfo_unk* hit);

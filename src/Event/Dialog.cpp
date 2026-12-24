@@ -159,8 +159,34 @@ inline Dialog::Head_unk* Dialog::FindHead_unk(Actor* actor, int kind) {
     return 0;
 }
 
-// NONMATCHING: 95.03% - register allocation of the event loops (this in r21 in the original), the
-// element constructor passed to __construct_new_array (0x8007A748 in the original) and the .sdata2 order
+// inferred: looks up the actor `id` (result by reference, as in Event/ActionActorPosition.cpp). Name invented.
+static inline void FindActor_unk(Actor*& out, Sequence* event, int id) {
+    for (int i = 0; i < (int)event->m164.size(); i++) {
+        Actor* p = &event->m164[i];
+        if (id == p->m14) {
+            out = p;
+            return;
+        }
+    }
+    out = 0;
+}
+
+// inferred: parameters 1 and 3 of a balloon action, kept together. Names invented.
+struct BalloonArgs_unk {
+    int mKind;
+    int mArg;
+};
+
+// inferred: copies the default lip sync keys. Name invented.
+static inline void CopyKeys_unk(Dialog* dialog) {
+    const LipSyncKey_unk* key;
+    unsigned int i;
+    for (i = 0; i < dialog->m184.mCount; i++) {
+        key = &dialog->m190.mKeys[i];
+        dialog->m184.mKeys[i] = *key;
+    }
+}
+
 Dialog::Dialog(atn::Task* parent)
     : atn::Task(parent), m110(0), m114(-1), m118(0), m11C(-1), m150(-1), m198(0), m199(0) {
     for (int i = 0; i < 4; i++) {
@@ -173,34 +199,36 @@ Dialog::Dialog(atn::Task* parent)
     ResetPos_unk();
     m198 = 0;
     m48 = 0;
+    Actor* actor;
     Sequence* event = (Sequence*)m20;
     for (int i = 0; i < (int)event->mB8.size(); i++) {
         Cut* cut = event->IsCutIndex_unk(i) ? event->mB8[i].get() : 0;
         for (int j = 0; j < (int)cut->mSections.size(); j++) {
-            Section* section = cut->GetSection_unk(j);
+            Section* section = cut->IsSectionIndex_unk(j) ? cut->mSections[j].get() : 0;
             if (section->m0C != 4) {
                 continue;
             }
             for (int k = 0; k < (int)section->mChannels.size(); k++) {
-                Channel* channel = section->GetChannel_unk(k);
+                Channel* channel = section->IsChannelIndex_unk(k) ? section->mChannels[k].get() : 0;
                 if (channel->m0C != 0x29) {
                     continue;
                 }
                 for (int l = 0; l < (int)channel->mActions.size(); l++) {
                     Action* cmd = channel->GetAction_unk(l);
-                    Actor* actor = event->FindActor_unk(cmd->GetParam_unk(0)->m04.i);
+                    FindActor_unk(actor, event, cmd->GetParam_unk(0)->m04.i);
                     if (actor == 0) {
                         continue;
                     }
-                    int kind = cmd->GetParam_unk(1)->m04.i;
-                    int arg = cmd->GetParam_unk(3)->m04.i;
-                    Head_unk* head = FindHead_unk(actor, kind);
+                    BalloonArgs_unk args;
+                    args.mKind = cmd->GetParam_unk(1)->m04.i;
+                    args.mArg = cmd->GetParam_unk(3)->m04.i;
+                    Head_unk* head = FindHead_unk(actor, args.mKind);
                     if (head == 0) {
                         if (m48 >= 16) {
                             break;
                         }
-                        mHeads[m48].mKey = MakeKey_unk(actor, kind);
-                        std::basic_string<char> path = GetPath_unk(actor, kind);
+                        mHeads[m48].mKey = MakeKey_unk(actor, args.mKind);
+                        std::basic_string<char> path = GetPath_unk(actor, args.mKind);
                         if (fn_8006AA20(path.c_str()) != 0) {
                             mHeads[m48].mHead = DialogHead::fn_802251F8(this, actor->fn_80012934());
                             mHeads[m48].mHead->fn_800D246C(1);
@@ -208,7 +236,7 @@ Dialog::Dialog(atn::Task* parent)
                         head = &mHeads[m48++];
                     }
                     if (head->mHead != 0) {
-                        head->mHead->fn_80227D2C(kind, arg);
+                        head->mHead->fn_80227D2C(args.mKind, args.mArg);
                     }
                 }
             }
@@ -225,9 +253,7 @@ Dialog::Dialog(atn::Task* parent)
         m190.mKeys[i].mTime = 1.0f;
     }
     m184.Resize_unk(m190.mCount, 0);
-    for (unsigned int i = 0; i < m184.mCount; i++) {
-        m184.mKeys[i] = m190.mKeys[i];
-    }
+    CopyKeys_unk(this);
 }
 
 Dialog* Dialog::fn_802288D0(atn::Task* parent) {

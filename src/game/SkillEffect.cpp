@@ -177,9 +177,35 @@ void SkillEffect::fn_805991E0() {
     mCallback.clear();
 }
 
-// NONMATCHING: 95.03% - stack slots of the sphere/light temporaries, argument scheduling of the effect
-// calls, the bool test of fn_8059A298 and the matrices of RotateZYX_unk (as fn_805989A4)
-// logica revisada 2026-12-23
+// inferred: start of the effect of the skill on its target or at its own place, and test of the floor under it
+// (levels of inline from the stack slots of the original; names invented)
+static inline void Play_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3& pos,
+                                  const atn::Vector3& rot, const MapColor_unk& light, float scale) {
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, light, -1, -1, 1, scale);
+}
+static inline void PlayOn_unk(SkillEffect* self, atn::EfpFile* efp, float scale) {
+    MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(self->m0C->mPos, 10.0f));
+    fn_80232B7C(self, self->m04->mId);
+    Play_unk(lbl_8087F3C0, efp, self->m0C->GetModel_unk(), lbl_807C7030, lbl_807C7030, light, scale);
+}
+static inline void PlayAt_unk(SkillEffect* self, atn::EfpFile* efp, float scale) {
+    MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(self->m10, 10.0f));
+    fn_80232B7C(self, self->m04->mId);
+    Play_unk(lbl_8087F3C0, efp, 0, self->m10, self->m1C, light, scale);
+}
+
+static inline bool IsBlocked_unk(SkillEffect* self) {
+    return !fn_8059A298(&self->m10, &self->m1C, (char)self->m04->m02 == 5);
+}
+static inline int HitDown_unk(const atn::Vector3& from, const atn::Vector3& to) {
+    return lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0);
+}
+static inline int IsFloorUnder_unk(const atn::Vector3& pos) {
+    return HitDown_unk(pos + atn::Vector3(0.0f, 10.0f, 0.0f), pos + atn::Vector3(0.0f, -12.0f, 0.0f));
+}
+static inline int IsOnGround_unk(SkillEffect* self) {
+    return IsFloorUnder_unk(self->m10);
+}
 void SkillEffect::fn_80599454(int pause) {
     if (m00 == 0) {
         m00 = 1;
@@ -193,35 +219,31 @@ void SkillEffect::fn_80599454(int pause) {
         case 8:
         case 9:
             if (efp != 0) {
-                MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(m0C->mPos, 10.0f));
-                fn_80232B7C(this, m04->mId);
-                lbl_8087F3C0->fn_8023A8B4(efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1, scale);
+                PlayOn_unk(this, efp, scale);
             }
             break;
         case 4:
             if (efp != 0) {
-                MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(m0C->mPos, 10.0f));
-                fn_80232B7C(this, m04->mId);
-                lbl_8087F3C0->fn_8023A8B4(efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1, scale);
+                PlayOn_unk(this, efp, scale);
             }
             break;
         case 3:
         case 5:
-            if (!fn_8059A298(&m10, &m1C, (char)m04->m02 == 5)) {
+            if (IsBlocked_unk(this)) {
                 fn_805991E0();
                 return;
             }
             if (efp != 0) {
-                MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m10, 10.0f));
-                fn_80232B7C(this, m04->mId);
-                lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m10, m1C, light, -1, -1, 1, scale);
+                PlayAt_unk(this, efp, scale);
             }
             break;
         case 7:
             break;
         }
-        const char* start = fn_800EFE3C(m04->mB0);
-        const char* loop = fn_800EFEA0(m04->mB0);
+        const char* loop;
+        const char* start;
+        start = fn_800EFE3C(m04->mB0);
+        loop = fn_800EFEA0(m04->mB0);
         fn_800C344C(start, &m10, 0, -1, 1.0f);
         m64 = fn_800C344C(loop, &m10, 0, -1, 1.0f);
     } else if (m00 == 1) {
@@ -254,9 +276,7 @@ void SkillEffect::fn_80599454(int pause) {
             }
             char kind = m04->m02;
             if (kind == 5 || kind == 3) {
-                atn::Vector3 from = m10 + atn::Vector3(0.0f, 10.0f, 0.0f);
-                atn::Vector3 to = m10 + atn::Vector3(0.0f, -12.0f, 0.0f);
-                if (!lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0)) {
+                if (!IsOnGround_unk(this)) {
                     m00 = 2;
                 }
             }
@@ -265,7 +285,7 @@ void SkillEffect::fn_80599454(int pause) {
                 m1C = m0C->mRot;
                 m64.fn_800CB6E4(&m10);
             }
-            if (m08 != 0 && m04->m02 == 4) {
+            if (m08 != 0 && (int)m04->m02 == 4) {
                 m10 = m08->mPos;
                 m1C = m08->mRot;
                 m64.fn_800CB6E4(&m10);
@@ -275,8 +295,9 @@ void SkillEffect::fn_80599454(int pause) {
         fn_805991E0();
         return;
     }
-    m2C.SetIdentity();
-    m2C.RotateZYX_unk(m1C);
+    atn::Matrix3x4* mtx = &m2C;
+    mtx->SetIdentity();
+    RotateEffectMtx_unk(*mtx, m1C);
     m2C.fn_801479E4(m10);
 }
 

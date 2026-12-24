@@ -35,10 +35,8 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: sphere and oriented box of the collision tests
-struct RandomItemSphere_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
+#include "atn/Sphere.h"
+typedef atn::Sphere RandomItemSphere_unk;
 struct RandomItemBox_unk {
     atn::Vector3 mSize;    // inferred: half size
     atn::Matrix3x4 mMtx;
@@ -75,15 +73,35 @@ static inline bool IsLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
 
+static inline bool IsLook2_unk(int m) {
+    int mode = m;
+    return mode == 3 || mode == 1 || mode == 4;
+}
 // inferred: the item can be seen from `eye` (a ray to the near side of its sphere hits nothing; name
 // invented)
+inline void PlayItem_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos) {
+    mgr->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+}
+// inferred: helpers of fn_804348C4 (levels of inline from the stack and the registers of the original; names invented)
+static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
+    RandomItemSphere_unk s;
+    s.mCenter = self->m154;
+    s.mRadius = self->m120;
+    return s;
+}
+inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
+    d = v;
+}
 inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& sphere) {
     atn::Vector3 line[2];
-    line[0] = eye;
+    VecPut_unk(line[0], eye);
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
     float radius = sphere.mRadius;
+    float len = PSVECMag(&d);
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
         PSVECNormalize(&line[1], &line[1]);
@@ -325,7 +343,6 @@ void RandomItem::fn_8043465C() {
     }
 }
 
-// NONMATCHING: 93.76% - stack layout of the temporaries of the look test (state 2) and scheduling
 // inferred: update of the item by state: 1 waits, 2 is shown (looked at through the camera it is found:
 // the HUD frames it and it goes to 3), 3 is picked up near the player (item, popup and effect), until
 // the count of the entry is reached (4)
@@ -353,7 +370,7 @@ void RandomItem::fn_804348C4() {
             fn_80435684(2);
             break;
         }
-        if (IsLookMode_unk(camera.m7FC)) {
+        if (IsLook2_unk(camera.m7FC)) {
             atn::Vector3 line[2];
             line[0] = camera.mCamera.mPos;
             line[1] = camera.mCamera.mTarget;
@@ -361,12 +378,9 @@ void RandomItem::fn_804348C4() {
             PSVECNormalize(&line[1], &line[1]);
             line[1] *= 800.0f;
             line[1] += line[0];
-            RandomItemSphere_unk sphere;
-            sphere.mCenter = m154;
-            sphere.mRadius = m120;
-            RandomItemSphere_unk item = sphere;
-            atn::Vector3 toItem = sphere.mCenter - camera.mCamera.mPos;
-            float dist = PSVECMag(&toItem);
+            RandomItemSphere_unk item = SphereOf_unk(this);
+            RandomItemSphere_unk sphere = item;
+            float dist = Distance_unk(sphere.mCenter, camera.mCamera.mPos);
             atn::Vector3 lo(-item.mRadius, -item.mRadius, 0.0f);
             atn::Vector3 hi(item.mRadius, item.mRadius, 0.0f);
             atn::Matrix3x4 rot = camera.mCamera.mInvView;
@@ -379,21 +393,24 @@ void RandomItem::fn_804348C4() {
             p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
             atn::Vector3 p2 = item.mCenter + hi;
             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
-            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
+            atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
+            atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
             size.x += 12.0f;
             size.y += 12.0f;
-            atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
             int found = 0;
             if (fn_80051B70(line, &sphere) != 0 && CanSee_unk(line[0], sphere)) {
                 found = 1;
                 lbl_8087F490->fn_803E6ADC(item.mCenter + lo, item.mCenter + hi);
-                lbl_8087F490->fn_803E3BE8(lbl_8087F430->m10D8->fn_803CC6B4(m124 + rand() % 4), 0, 0.0f);
+                GameScene* scene = lbl_8087F430->m10D8;
+                GameUI* ui = lbl_8087F490;
+                ui->fn_803E3BE8(scene->fn_803CC6B4(m124 + rand() % 4), 0, 0.0f);
                 fn_800C31F4(sSounds_unk[0], 0, -1, 1.0f);
                 camera.fn_8037F6D8(&m154);
                 fn_80435684(3);
             }
             if (!found && dist < 800.0f && CanSee_unk(line[0], sphere)) {
-                lbl_8087F490->fn_803E3050(item.mCenter, atn::Vector3(center.x, center.y, p1.z), size, dist);
+                atn::Vector3 at(center.x, center.y, p1.z);
+                lbl_8087F490->fn_803E3050(item.mCenter, at, size, dist);
             }
         }
         if (--m14C <= 0) {
@@ -404,13 +421,12 @@ void RandomItem::fn_804348C4() {
     case 3:
         if (lbl_8087F8A0 != 0 && lbl_8087F430 != 0 && Inventory::instance_ != 0 && lbl_8087F048 != 0) {
             CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
-            atn::Vector3 d = m154 - player->mPos;
-            if (PSVECSquareMag(&d) < 56.25f) {
-                atn::Vector3 pos = m154 + atn::Vector3(0.0f, 13.0f, 0.0f);
+            if (PSVECSquareMag(&(m154 - player->mPos)) < 56.25f) {
                 m168 = 0;
                 m160++;
+                atn::Vector3 pos = m154 + atn::Vector3(0.0f, 13.0f, 0.0f);
                 fn_80232B7C(this, 1);
-                lbl_8087F3C0->fn_8023A8B4(&mEfpGet, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                PlayItem_unk(lbl_8087F3C0, &mEfpGet, m154);
                 if (lbl_8087F8A8 != 0) {
                     PopupEntry_unk e;
                     e.m10 = 9;
@@ -418,7 +434,8 @@ void RandomItem::fn_804348C4() {
                     if (m160 >= m164) {
                         e.m84 = 100;
                     }
-                    e.m04 = e.m94->mTask->mData.mEndFrame;
+                    PopupAnime_unk* anime = e.m94;
+                    e.m04 = anime->mTask->mData.mEndFrame;
                     e.m60 = pos;
                     e.m84 = m160;
                     lbl_8087F8A8->fn_8054E0FC(&e);
@@ -473,8 +490,8 @@ void RandomItem::fn_804348C4() {
     }
     if (m260 != 0 && !mAnime.IsBusy_unk()) {
         mAnime.fn_80450778();
-        GameUI* ui = lbl_8087F490;
-        if (ui != 0) {
+        GameUI* ui;
+        if ((ui = lbl_8087F490) != 0) {
             ui->fn_803E5E64(mAnime.fn_80450A5C(), mAnime.m24, mAnime.mFlag30);
         }
         m260 = 0;

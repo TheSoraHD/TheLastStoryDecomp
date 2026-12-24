@@ -8,11 +8,14 @@ extern "C" int atoi(const char* s);
 
 #include "game/U16Table_unk.h"
 
-// inferred: the same pair with a constructor, collected in a std::vector while building
-struct U16RunPair_unk {
-    U16RunPair_unk(unsigned short count, unsigned short value) : mCount(count), mValue(value) {}
+// inferred: the same pair with a constructor, collected in a std::vector while building (the two words in a base: the
+// copies of the vector move them as one word); names invented
+struct U16Pair0_unk {
     unsigned short mCount;
     unsigned short mValue;
+};
+struct U16RunPair_unk : U16Pair0_unk {
+    U16RunPair_unk(unsigned short count, unsigned short value) { mCount = count; mValue = value; }
 };
 
 namespace std {
@@ -45,7 +48,8 @@ struct __vec_split_unk<U16RunPair_unk> : public __vec_split_base_unk<U16RunPair_
     void __push_front_unk(U16RunPair_unk* first, U16RunPair_unk* last) {
         U16RunPair_unk* p = begin();
         while (last > first) {
-            new (--p) U16RunPair_unk(*--last);
+            --last;
+            new (--p) U16RunPair_unk(*last);
             mStart--;
             this->mSize++;
         }
@@ -53,12 +57,40 @@ struct __vec_split_unk<U16RunPair_unk> : public __vec_split_base_unk<U16RunPair_
     unsigned int mStart;
 };
 
-// inferred: realloc of push_back inlined in fn_803CCF68/fn_803CD598 with the stack slots of __grow_cap_unk of
-// the pointer elements (see __vec_grow_sel_unk)
+// inferred: reallocation of push_back inlined in fn_803CCF68/fn_803CD598: the capacity is read through an alias and
+// passed by value to the growth (r27 in the original, 0x803CD67C, ahead of the constants of the loop: with a plain
+// local it goes behind them). Same steps as __alloc_split_unk of std/vector.h
+static inline unsigned int __run_max_unk() { return (unsigned int)-1 / sizeof(U16RunPair_unk); }
+static inline unsigned int __run_grow_unk(unsigned int old, unsigned int n) {
+    if (n > __run_max_unk() - old) {
+        __msl_error("vector length error");
+    }
+    unsigned int cap = old;
+    if (cap < __run_max_unk() / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < __run_max_unk() / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = __run_max_unk();
+    }
+    if (cap > __run_max_unk()) {
+        __msl_error("vector length error");
+    }
+    return cap;
+}
+
+static inline void __run_alloc_unk(vector<U16RunPair_unk>& v, __vec_split_unk<U16RunPair_unk>& buf, unsigned int n) {
+    const unsigned int& old = v.mCap;
+    unsigned int cap = __run_grow_unk(old, v.mSize + n - old);
+    buf.mData = __vec_alloc_sel_unk<U16RunPair_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+}
+
 template <>
 struct __vec_grow_sel_unk<U16RunPair_unk> {
     static void __alloc_split_unk(vector<U16RunPair_unk>& v, __vec_split_unk<U16RunPair_unk>& buf, unsigned int n) {
-        v.__alloc_split_unk(buf, n);
+        __run_alloc_unk(v, buf, n);
     }
 };
 
@@ -71,13 +103,17 @@ void U16Table_unk::fn_803CCF64(const unsigned short* values, unsigned int count)
     fn_803CCF68(values, count);
 }
 
+// inferred: copies a run of the vector to the table; name invented
+static inline void CopyRun_unk(U16Run_unk& dst, const U16RunPair_unk& src) {
+    dst.mCount = src.mCount;
+    dst.mValue = src.mValue;
+}
+
 // inferred: appends a run (the pair is built before the vector is loaded)
 static inline void PushRun_unk(const U16RunPair_unk& run, std::vector<U16RunPair_unk>* runs) {
     runs->push_back(run);
 }
 
-// NONMATCHING: 90.46% (logica revisada 2026-12-23) - inlined std::vector::push_back: the original loads the size before the capacity
-// (open problem of include/std/vector.h) and the saved registers of the loop variables differ
 void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count) {
     if (count == 0) {
         return;
@@ -86,13 +122,14 @@ void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count)
     std::vector<U16RunPair_unk> runs;
     unsigned short run;
     unsigned short value;
-    for (unsigned int i = 0; i < count; i++, values++) {
+    const unsigned short* p = values;
+    for (unsigned int i = 0; i < count; p++, i++) {
         if (i == 0) {
-            value = *values;
+            value = *p;
             run = 1;
-        } else if (value != *values) {
-            runs.push_back(U16RunPair_unk(run, value));
-            value = *values;
+        } else if (value != *p) {
+            PushRun_unk(U16RunPair_unk(run, value), &runs);
+            value = *p;
             run = 1;
         } else {
             run++;
@@ -102,12 +139,10 @@ void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count)
     this->mRuns = runs.size();
     this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
     for (unsigned short i = 0; i < this->mRuns; i++) {
-        this->mData[i].mValue = runs[i].mValue;
-        this->mData[i].mCount = runs[i].mCount;
+        CopyRun_unk(this->mData[i], runs[i]);
     }
 }
 
-// NONMATCHING: 90.00% (logica revisada 2026-12-23) - same push_back problem as fn_803CCF68 (the run appended through PushRun_unk)
 // inferred: builds the table from "value,count" pairs of a CSV
 void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
     if (count == 0) {
@@ -127,8 +162,7 @@ void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
     this->mRuns = runs.size();
     this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
     for (unsigned short i = 0; i < this->mRuns; i++) {
-        this->mData[i].mValue = runs[i].mValue;
-        this->mData[i].mCount = runs[i].mCount;
+        CopyRun_unk(this->mData[i], runs[i]);
     }
 }
 

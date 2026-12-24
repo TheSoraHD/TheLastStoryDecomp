@@ -145,6 +145,17 @@ inline bool CharaStatus::IsWeak_unk() {
 
 // NONMATCHING: 98.1% - register allocation only: the original keeps zero in r30 and the loop
 // pointers of m2CC in r29/r28; ours uses r29 for zero and r28/r30 for the pointers (also as a FixedArray).
+inline CharaStatusPairs_unk::CharaStatusPairs_unk() {
+    CharaStatusPair_unk* end;
+    CharaStatusPair_unk* p;
+    p = mData;
+    end = mData + 4;
+    do {
+        memset(p, 0, sizeof(*p));
+        p++;
+    } while (p < end);
+}
+
 CharaStatus::CharaStatus()
     : m240(0), m248(0), mChara(0), m2F4(0.0f), m2F8(0.0f), m2FC(1.0f), m300(0),
       m428(0.0f), m42C(0.0f), m430(0), m434(0.0f), m438(0.0f) {
@@ -757,17 +768,31 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
 }
 extern "C" atn::Task* lbl_8087F9E8;
 
+// inferred: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the
+// damage display of the regeneration loss (the stack slots of the vectors ask for the inline levels)
+static inline atn::Vector3 Front_unk(CharaTask* chara) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx rot;
+    PSMTXRotRad(rot, 'y', chara->mRot.y);
+    PSMTXMultVec(rot, &dir, &dir);
+    return dir;
+}
+static inline void ShowDamage_unk(BattleTask* battle, CharaTask* chara, DamageResult_unk& damage) {
+    battle->fn_80108C10(&damage, chara->vfAC(), 0, chara, 0, 0);
+}
+static inline atn::Vector3 Back_unk(CharaTask* chara) {
+    atn::Vector3 dir = Front_unk(chara);
+    return atn::Vector3(-dir.x, -dir.y, -dir.z);
+}
 // inferred: status update run every frame (regeneration, status timers, refs timers)
-// NONMATCHING: 97.6% - the original reloads m0C for the second flag test of the first condition,
-// the stack slots of the two rotated vectors/matrices are swapped (tried inline helpers for either
-// block, a shared rotate helper, a const ref temporary).
 void CharaStatus::fn_8012E540() {
-    if (!IsState_unk(0x1000) && !IsState_unk(0x20) && mChara != 0 && !mChara->mFlag2) {
+    if (!IsState_unk(0x1000) && (m0C & 0x20) != 0x20 && mChara != 0 && !mChara->mFlag2) {
         m04 += mParamB.m84 * mParamB.m8C / 30.0f;
         if (m04 < 1.0f) {
+            CharaTask* effect;
             FixedArray_unk<CharaHit_unk, 8>& hits = mChara->m12D0;
-            CharaTask* effect = 0;
-            for (CharaHit_unk* it = hits.begin(); it != hits.end(); it++) {
+            CharaHit_unk* it;
+            for (effect = 0, it = mChara->m12D0.begin(); it != hits.end(); it++) {
                 if (it->mHit->fn_8021A960() && it->mHit->m98[2] < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
                     effect = it->m10;
                     break;
@@ -781,12 +806,7 @@ void CharaStatus::fn_8012E540() {
                         lbl_8087F610->m99BC = 1;
                     }
                 }
-                atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                Mtx rot;
-                PSMTXRotRad(rot, 'y', mChara->mRot.y);
-                PSMTXMultVec(rot, &dir, &dir);
-                atn::Vector3 back(-dir.x, -dir.y, -dir.z);
-                lbl_8087F048->fn_800FDE60(effect, mChara, back);
+                lbl_8087F048->fn_800FDE60(effect, mChara, Back_unk(mChara));
                 if (lbl_8087F610 != 0) {
                     lbl_8087F610->m99BC = saved;
                 }
@@ -805,7 +825,7 @@ void CharaStatus::fn_8012E540() {
                     ok = false;
                 }
                 if (ok) {
-                    float rate = lbl_8087F048 != 0 ? lbl_8087F048->fn_8010CCD0() : 1.0f;
+                    float rate = lbl_8087F048 != 0 ? lbl_8087F048->fn_8010CCD0(mChara) : 1.0f;
                     if (fn_80134134(5) != 0) {
                         rate *= 1.0f + SumRefs_unk(mRefs, 5) / 100.0f;
                     }
@@ -822,8 +842,9 @@ void CharaStatus::fn_8012E540() {
             m08 = 0.0f;
         }
     }
+    int bit;
     for (int i = 0; i < 32; i++) {
-        int bit = 1 << i;
+        bit = 1 << i;
         if ((m0C & bit) == bit && m24C[i] > 0) {
             m24C[i]--;
             if (mChara != 0 && mChara->mType == 0) {
@@ -833,7 +854,8 @@ void CharaStatus::fn_8012E540() {
                 m24C[i] = MAX(m24C[i], 0);
             }
             if (m24C[i] == 0) {
-                fn_8013322C(1 << i);
+                unsigned int mask = 1 << (unsigned int)i; // inferred: shifted again in the original (0x8012EA1C)
+                fn_8013322C(mask);
                 if (bit == (bit & 1)) {
                     atn::Vector3 dir(0.0f, 0.0f, -0.001f);
                     Mtx rot;
@@ -876,8 +898,7 @@ void CharaStatus::fn_8012E540() {
                 if (damage.mDamage > 0) {
                     BattleTask* effect = lbl_8087F048;
                     if (effect != 0) {
-                        CharaTask* chara = mChara;
-                        effect->fn_80108C10(&damage, chara->vfAC(), 0, chara, 0, 0);
+                        ShowDamage_unk(effect, mChara, damage);
                     }
                     if (mChara == 0 || !mChara->mFlag2) {
                         fn_8012DF7C(damage.mDamage, 0, 0);
@@ -1446,6 +1467,8 @@ inline const FixedLevel_unk* FindFixedLevel_unk(int kind) {
     return 0;
 }
 
+inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
+
 // inferred: scratch status used to compute the stats of a level (0x13C bytes on the stack of
 // fn_8013354C); name invented
 struct StatusSim_unk {
@@ -1467,7 +1490,7 @@ struct StatusSim_unk {
     int mD0;
     unsigned char mD4[4];
     unsigned char mD8[16];
-    CharaStatusPair_unk mE8[4];
+    CharaStatusClearPair_unk mE8[4];
     unsigned char m108[20];
     unsigned char m11C[4];
     unsigned char m120;

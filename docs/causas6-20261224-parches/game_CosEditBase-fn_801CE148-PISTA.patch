@@ -1,0 +1,63 @@
+diff --git a/src/game/CosEditBase.cpp b/src/game/CosEditBase.cpp
+index 18c6f9e..42aff28 100644
+--- a/src/game/CosEditBase.cpp
++++ b/src/game/CosEditBase.cpp
+@@ -481,6 +481,13 @@ void CosEditBase::fn_801CDE14(NewCampPair_unk* member, int dir) {
+ void CosEditBase::vf6C() {}
+ 
+ // NONMATCHING: 97.4% - the static block base gets r31 here and r26 in the original (register coloring)
++static inline bool IsA_unk(const CostumeEditChara* c, const int& id) { return id == c->mFace; }
++static inline bool IsB_unk(const CostumeEditChara* c, int id) { return id == c->mFace; }
++static inline void Shift_unk(CostumeEditChara* const& from, CostumeEditChara*& main, CostumeEditChara*& to) {
++    CostumeEditChara* old = main;
++    to = old;
++    main = from;
++}
+ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
+     if (mLoadCount) {
+         for (unsigned int i = 0; i < mLoadCount; i++) {
+@@ -510,20 +517,18 @@ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
+             mChara[1]->fn_801E917C(sNextPos);
+             mChara[1]->mVisible = 0;
+         }
+-    } else if (mChara[1] && member->mId == mChara[1]->mFace) {
++    } else if (mChara[1] && IsA_unk(mChara[1], member->mId)) {
+         if (mChara[2]) {
+             mChara[2]->fn_801E9164();
+             fn_800D2338(mChara[2]);
+             mChara[2] = 0;
+         }
+-        CostumeEditChara* main = mChara[0];
+-        mChara[0] = mChara[1];
+-        mChara[2] = main;
++        Shift_unk(mChara[1], mChara[0], mChara[2]);
+         NewCampPair_unk* next = fn_801CDD9C(1);
+         if (!next) {
+             next = ((NewCampTask*)m48)->m1268.mData;
+         }
+-        if (next->mId == mChara[2]->mFace) {
++        if (IsB_unk(mChara[2], next->mId)) {
+             mChara[1] = 0;
+         } else {
+             mChara[1] = CostumeEditChara::fn_801E7FF8(this, next->m04, next->mId);
+@@ -532,17 +537,15 @@ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
+             mChara[1]->fn_801E9168(sNextPos);
+         }
+         vf6C();
+-    } else if (mChara[2] && member->mId == mChara[2]->mFace) {
++    } else if (mChara[2] && IsA_unk(mChara[2], member->mId)) {
+         if (mChara[1]) {
+             mChara[1]->fn_801E9164();
+             fn_800D2338(mChara[1]);
+             mChara[1] = 0;
+         }
+-        CostumeEditChara* main = mChara[0];
+-        mChara[0] = mChara[2];
+-        mChara[1] = main;
++        Shift_unk(mChara[2], mChara[0], mChara[1]);
+         NewCampPair_unk* prev = fn_801CDD9C(-1);
+-        if (prev->mId == mChara[1]->mFace) {
++        if (IsB_unk(mChara[1], prev->mId)) {
+             mChara[2] = 0;
+         } else {
+             mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->m04, prev->mId);

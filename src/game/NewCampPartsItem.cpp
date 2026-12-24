@@ -456,9 +456,46 @@ inline NewCampItemIter_unk NewCampEnd_unk(std::vector<NewCampItemEntry_unk>& lis
     return NewCampItemIter_unk(list.end());
 }
 
+namespace std {
+// inferred: push_back of the items (NewCampPartsItem::fn_80517B3C, 0x80517B3C): the buffer is reserved through the
+// member of the vector (as pointers, int and float) and the old items move from the start index (0x80517E20:
+// destination r5, source r6)
+template <>
+struct __vec_grow_sel_unk<NewCampItemEntry_unk> {
+    static void __alloc_split_unk(vector<NewCampItemEntry_unk>& v, __vec_split_unk<NewCampItemEntry_unk>& buf,
+                                  unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+template <>
+inline void __vec_split_unk<NewCampItemEntry_unk>::__push_front_unk(NewCampItemEntry_unk* first,
+                                                                    NewCampItemEntry_unk* last) {
+    NewCampItemEntry_unk* p = mStart + this->mData;
+    while (last > first) {
+        --p;
+        --last;
+        new (p) NewCampItemEntry_unk(*last);
+        mStart--;
+        this->mSize++;
+    }
+}
+} // namespace std
+
+// inferred: adds an item to a list (name invented)
+static inline void AddEntry_unk(std::vector<NewCampItemEntry_unk>& list, const NewCampItemEntry_unk& e) {
+    list.push_back(e);
+}
+
+// inferred: items to identify: their number and the order of the last one, behind the ones of the bag. Together in a
+// struct: the order is given its register behind the address of the buffer and in front of the members of the entry
+// (r27 at 0x80517F04, r28 and r29 for the entry), which a local of its own is not; names invented
+struct NewCampIdentify_unk {
+    int mNum;
+    int mLast;
+};
+
 // inferred: reads the list of the category mE0: the items of the bag (m04: their order in the bag) and, for
 // the categories 1 and 6, the items to identify after them; then sorts it (mEC: 0 by category, 1 as the bag)
-// NONMATCHING: 99.4% (logica comparada con audit/emupath.py 2026-12-23) - registers of the inlined push_back
 void NewCampPartsItem::fn_80517B3C() {
     mList.clear();
     int last = 0x600;
@@ -480,24 +517,25 @@ void NewCampPartsItem::fn_80517B3C() {
         entry.m0C = -1;
         entry.m10 = (int)data;
         entry.m14 = fn_8021150C(entry.mId);
-        mList.push_back(entry);
+        AddEntry_unk(mList, entry);
         if (entry.m04 > last) {
             last = entry.m04;
         }
     }
     if (mE0 == 6 || mE0 == 1) {
-        int num = party->fn_8044D560();
-        int top = last + num;
-        for (int i = 0; i < num; i++) {
+        NewCampIdentify_unk identify;
+        identify.mNum = party->fn_8044D560();
+        identify.mLast = last + identify.mNum;
+        for (int i = 0; i < identify.mNum; i++) {
             NewCampItemEntry_unk entry;
             entry.mId = party->fn_8044D500(i);
-            entry.m04 = top - i;
+            entry.m04 = identify.mLast - i;
             entry.m06 = 1;
             entry.m08 = 0;
             entry.m0C = i;
             entry.m10 = (int)fn_80211480(entry.mId);
             entry.m14 = fn_8021150C(entry.mId);
-            mList.push_back(entry);
+            AddEntry_unk(mList, entry);
         }
     }
     switch (mEC) {

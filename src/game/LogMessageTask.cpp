@@ -10,6 +10,13 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
+// inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
+// of the other files that include the header do not move
+template <int N>
+inline const wchar_t* FixedWString_unk<N>::c_str() const {
+    return mText;
+}
+
 // inferred: colours of the message kinds (names invented)
 struct LogColor_unk {
     LogColor_unk() {}
@@ -54,8 +61,6 @@ inline float Min_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// NONMATCHING: 97.71% (logica revisada 2026-12-23) - callee-saved registers of the update/erase loop are assigned differently (this in r27 in the
-// target); tried for/while forms, erase returning the iterator, while-based erase
 void LogMessageTask::vf10() {
     LogEntry_unk* entry = mEntries.begin();
     while (entry != mEntries.end()) {
@@ -90,11 +95,18 @@ inline unsigned int ToByte_unk(float x) {
     return x >= 1.0f ? 255 : (x <= 0.0f ? 0 : (unsigned int)(255.0f * x + 0.5f));
 }
 inline unsigned int ToRGBA_unk(const LogColor_unk& c) {
-    return (ToByte_unk(c.a) << 24) | (ToByte_unk(c.r) << 16) | (ToByte_unk(c.g) << 8) | ToByte_unk(c.b);
+    unsigned int r = ToByte_unk(c.r);
+    unsigned int g = ToByte_unk(c.g);
+    unsigned int b = ToByte_unk(c.b);
+    unsigned int a = ToByte_unk(c.a);
+    return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-// NONMATCHING: 87.99% (logica revisada 2026-12-23) - stack slots of the colour temporaries and the scheduling of the lerps, constants of the
-// mode 2 loop are reloaded instead of kept in saved registers.
+// inferred: a + (b - a) * t of two colours (by value: its temporaries go below the results on the stack); name invented
+static inline LogColor_unk Lerp_unk(const LogColor_unk& a, const LogColor_unk& b, float t) {
+    return (b - a) * t + a;
+}
+
 // inferred: draws the last eight lines (mode 1, sliding and flashing) or every line (mode 2)
 void LogMessageTask::vf14() {
     if (lbl_8087F430 == 0 || lbl_8087F430->m54E4 != 0) {
@@ -122,36 +134,43 @@ void LogMessageTask::vf14() {
                 if (10 <= entry.mFrames && entry.mFrames < 40) {
                     int frames = entry.mFrames - 10;
                     if (frames < 5) {
-                        color = (sColor1_unk - sColor0_unk) * (frames / 5.0f) + sColor0_unk;
+                        color = Lerp_unk(sColor0_unk, sColor1_unk, frames / 5.0f);
                     } else if (5 <= frames && frames < 30) {
-                        color = (sColor0_unk - sColor1_unk) * ((frames - 5) / 25.0f) + sColor1_unk;
+                        color = Lerp_unk(sColor1_unk, sColor0_unk, (frames - 5) / 25.0f);
                     }
                 }
             } else {
                 if (10 <= entry.mFrames && entry.mFrames < 41) {
                     int frames = entry.mFrames - 10;
                     if (frames < 2) {
-                        color = (sColor2_unk - sColor0_unk) * (frames / 2.0f) + sColor0_unk;
+                        color = Lerp_unk(sColor0_unk, sColor2_unk, frames / 2.0f);
                     } else if (2 <= frames && frames < 4) {
-                        color = (sColor0_unk - sColor2_unk) * ((frames - 2) / 2.0f) + sColor2_unk;
+                        color = Lerp_unk(sColor2_unk, sColor0_unk, (frames - 2) / 2.0f);
                     } else if (4 <= frames && frames < 6) {
-                        color = (sColor2_unk - sColor0_unk) * ((frames - 4) / 2.0f) + sColor0_unk;
+                        color = Lerp_unk(sColor0_unk, sColor2_unk, (frames - 4) / 2.0f);
                     } else if (6 <= frames && frames < 31) {
-                        color = (sColor0_unk - sColor2_unk) * ((frames - 6) / 25.0f) + sColor2_unk;
+                        color = Lerp_unk(sColor2_unk, sColor0_unk, (frames - 6) / 25.0f);
                     }
                     if (frames == 2) {
                         fn_800C31F4(sSeLogName_unk, 0, -1, 0.7f);
                     }
                 }
             }
-            color.a = mAlpha * (float)sin(0.5f * (3.1415927f * ((float)(lines - i) / (float)lines)));
+            float a;
+            float alpha;
+            float fade = (float)sin(0.5f * (3.1415927f * ((float)(lines - i) / (float)lines)));
+            alpha = mAlpha;
+            a = alpha * fade;
+            color.a = a;
             lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, ToRGBA_unk(color) & 0xFF000000, 1, 1, 0, 0, 0xFF000000);
             lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, ToRGBA_unk(color), 1, 1, 0, 0, 0xFF000000);
         }
     } else if (mode == 2) {
         for (unsigned int i = 0; i < mEntries.mSize; i++) {
             LogEntry_unk& entry = mEntries.mData[i];
-            lbl_8087EEB0->fn_80061824(400.0f, 14.0f * i + 85.0f, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, (entry.mKind & 0xFF000000) | 0xCCCCCC, 1, 1, 0, 0, 0xFF000000);
+            float x = 400.0f;
+            float y = 14.0f * i + 85.0f;
+            lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, (entry.mKind & 0xFF000000) | 0xCCCCCC, 1, 1, 0, 0, 0xFF000000);
         }
     }
 }
@@ -160,19 +179,11 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
 extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
-// inferred: text of a wide buffer, the empty text for null (names invented)
-inline const wchar_t* CStr_unk(const wchar_t* s) {
-    return s != 0 ? s : lbl_808813D0;
-}
-
-
-// NONMATCHING: 91.97% (logica revisada 2026-12-23) - the parameters take r25-r28 in the original (loop registers above them), and the
-// c_str checks of the temporary text are not CSE-d there (pointer kept in r24).
 void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int level) {
     if (lbl_8087F0A8->m06C > 0 && level >= lbl_8087F0A8->mLogMessageLimitLevel && text != 0) {
         if (HasFlag_unk(flags, 2) && mAlpha > 0.25f) {
             bool same = mEntries.size() != 0 &&
-                        mEntries.mData[mEntries.mSize - 1].mText == text;
+                        mEntries[mEntries.mSize - 1].mText == text;
             if (same) {
                 return;
             }
@@ -191,15 +202,26 @@ void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int l
     }
 }
 
+// inferred: length of a wide text (name invented)
+static inline unsigned long TextLength_unk(const wchar_t* s) {
+    return wcslen(s);
+}
+// inferred: reference to a wide text, the empty text for null (0x804796DC); names invented
+struct WTextRef_unk {
+    WTextRef_unk(const wchar_t* s) : mText(s) {}
+    const wchar_t* c_str() const { return mText != 0 ? mText : lbl_808813D0; }
+    unsigned long size() const { return wcslen(c_str()); }
+    const wchar_t* mText;
+};
 // inferred: not inline; auto-inlined in fn_8047961C (defined after it, so the address of the temporary is
 // kept in a register)
 template <int N>
 bool FixedWString_unk<N>::operator==(const wchar_t* s) const {
     FixedWString_unk<N> o(s);
     const wchar_t* a = mText;
-    const wchar_t* b = o.mText;
-    unsigned long n = MAX(wcslen(CStr_unk(b)), wcslen(a));
-    return wmemcmp(CStr_unk(b), a, n) == 0;
+    WTextRef_unk b(o.mText);
+    unsigned long n = MAX(b.size(), TextLength_unk(a));
+    return wmemcmp(b.c_str(), a, n) == 0;
 }
 
 // inferred: not inline (auto-inlined in vf14, which is defined before them)

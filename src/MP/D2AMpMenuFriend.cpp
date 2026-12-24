@@ -598,17 +598,29 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
     return LayoutOfData_unk(&task->mData);
 }
 
-// NONMATCHING: 99.18% - register allocation (the original uses one register less before the loop:
-// this in r17)
+// inferred: friend list of the network manager, own friend key, and name of a friend or the text of an empty
+// name (names invented)
+static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
+    return &m->mFriendList;
+}
+static inline unsigned long long FriendKeyOf_unk(const MpFriendList_unk* list) {
+    return list->mFriendKey;
+}
+static inline const wchar_t* FriendName_unk(const wchar_t* name) {
+    if (name[0] == 0) {
+        return lbl_8087F86C->Get_unk(0x122);
+    }
+    return name;
+}
 void D2AMpMenuFriend::fn_804B9014() {
     char name[0x40] = {0};
     int nulls[10] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
     MpRect_unk rect;
-    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
+    MpFriendList_unk* list = FriendListOf_unk(lbl_8087F628);
     rect = GetPaneRect_unk(m250, "basePoint");
     m254->fn_801F4728("pos0030(1)", &rect);
     SetPaneText_unk(LayoutOf_unk(m254), "string0028(1)", list->mName);
-    unsigned long long code = list->mFriendKey;
+    unsigned long long code = FriendKeyOf_unk(list);
     if (code != 0) {
         m254->SetNumber_unk("code_first", code % 10000, -4);
         m254->SetNumber_unk("code_second", (code / 10000) % 10000, -4);
@@ -617,13 +629,8 @@ void D2AMpMenuFriend::fn_804B9014() {
     } else {
         SetPaneValue3_unk(LayoutOf_unk(m254), "showError", 1.0f);
     }
-    const wchar_t* text;
-    if (lbl_8087F610->mStateVar.mValue == 7) {
-        text = lbl_8087F86C->Get_unk(0x11B);
-    } else {
-        text = lbl_8087F86C->Get_unk(0x11F);
-    }
-    SetPaneText_unk(LayoutOf_unk(m254), "string0027(1)", text);
+    SetPaneText_unk(LayoutOf_unk(m254), "string0027(1)",
+                    lbl_8087F610->mStateVar.mValue == 7 ? lbl_8087F86C->Get_unk(0x11B) : lbl_8087F86C->Get_unk(0x11F));
     for (int i = 0; i < 10; i++) {
         unsigned int index = i + m2C8;
         sprintf(name, "null_00%02d(1)", nulls[i]);
@@ -635,7 +642,7 @@ void D2AMpMenuFriend::fn_804B9014() {
                 SetPaneText_unk(LayoutOf_unk(m258[i]), "string0028(1)", lbl_8087F86C->Get_unk(0x120));
             } else {
                 const wchar_t* str = list->fn_8050F724(mIds[index]);
-                SetPaneText_unk(LayoutOf_unk(m258[i]), "string0028(1)", str[0] == 0 ? lbl_8087F86C->Get_unk(0x122) : str);
+                SetPaneText_unk(LayoutOf_unk(m258[i]), "string0028(1)", FriendName_unk(str));
             }
             SetPaneValue3_unk(LayoutOf_unk(m258[i]), "showList", 1.0f);
             m258[i]->SetNumber_unk("code_first", fc % 10000, -4);

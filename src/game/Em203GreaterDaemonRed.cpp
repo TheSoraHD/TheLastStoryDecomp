@@ -1065,8 +1065,18 @@ void Em203GreaterDaemonRed::fn_80297474() {
     }
 }
 
+// inferred: empties the list of bolts (size read by reference; name invented)
+static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunder_unk>& v) {
+    return v.mSize;
+}
+static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
+    unsigned int n = BoltCount_unk(v);
+    v.mSize = BoltCount_unk(v) - n;
+}
+
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
-// NONMATCHING: 91.82% - thunder bolts; inlined vector push_back and register allocation; logica revisada 2026-12-23
+// NONMATCHING: registers of the clear() of m15D4 (r0/r3 swapped): 100% with m14B8 = 0 also before it,
+// docs/causas6-20261224-parches/game_Em203GreaterDaemonRed-fn_8029795C.patch
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
         fn_802953C8();
@@ -1087,11 +1097,12 @@ void Em203GreaterDaemonRed::fn_8029795C() {
         }
     } else {
         if (m14B4 == 1) {
-            if (m14C4 == 6 || mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
+            float end;
+            if (m14C4 == 6 || (end = mMotion.mTracks[0].m08, end >= mMotion.fn_80097D7C(0))) {
                 fn_8016E970(6);
-                m15D4.mSize -= m15D4.mSize;
                 m560 = 4;
                 m14B4 = 2;
+                ClearBolts_unk(m15D4);
                 m14B8 = 0;
             }
         } else if (m14B4 == 2) {
@@ -1110,17 +1121,18 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                     int x = rand() % (int)(2.0f * m168C / step);
                     int z = rand() % (int)(2.0f * m168C / step);
                     atn::Vector3 target = m14B0->mPos;
-                    atn::Vector3 mid = target + (lbl_8087F430->mCamera.mCamera.mTarget - target) * 0.5f;
-                    atn::Vector3 pos(step * (float)x + (mid.x - m168C), 0.0f, step * (float)z + (mid.z - m168C));
-                    thunder.mPos = pos;
-                    thunder.mFrame = m15E0;
+                    GameTask* scene = lbl_8087F430;
+                atn::Vector3 dir = scene->mCamera.mCamera.mTarget - target;
+                    target += dir * 0.5f;
+                    atn::Vector3 pos(target.x - m168C, 0.0f, target.z - m168C);
+                    pos.x += step * (float)x;
+                    pos.z += step * (float)z;
+                    atn::VecAssign_unk(thunder.mPos, pos);
+thunder.mFrame = m15E0;
                     fn_80232B7C(this, m15D4.mSize + 999);
-                    Color4f_unk color;
-                    color.r = 1.0f;
-                    color.g = 1.0f;
-                    color.b = 1.0f;
-                    color.a = 1.0f;
-                    lbl_8087F3C0->fn_8023A8B4(&m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
+                    const atn::Vector3& last = m15D4[m15D4.mSize - 1].mPos;
+                    atn::EffectManager* effects = lbl_8087F3C0;
+                    effects->fn_8023A8B4(&m15E4, 0, 0, last, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
                 }
                 m15D4.push_back(thunder);
@@ -1166,7 +1178,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
             lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
             lbl_8087F3C0->fn_80239DAC(this, i + 1000, 0);
         }
-        m15D4.mSize -= m15D4.mSize;
+        ClearBolts_unk(m15D4);
         if (m14C4 == 6) {
             StartState12_unk();
         } else {
@@ -1721,70 +1733,59 @@ atn::Vector3 Em203GreaterDaemonRed::vf58() {
     return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")) + atn::Vector3(0.0f, 0.0f, 0.0f);
 }
 
-// inferred: homing parameters with their defaults; name invented
-struct RedHoming_unk : public HomingParam_unk {
-    RedHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
+// inferred: default homing parameters (name invented)
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
 
 // inferred: fires the homing lasers at every free party member, from the spine
-// NONMATCHING: 92.04% - homing lasers; register allocation and stack slots
-// logica revisada 2026-12-23
 void Em203GreaterDaemonRed::fn_8029BE7C() {
     if (m14D4 == 0) {
         return;
     }
+    atn::Model* model;
+    PlayerTask* leader;
     int i = 0;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        atn::Model* model = &mMotion;
+        HomingParam_unk param;
+        model = &mMotion;
         atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        PSMTXMultVec(fn_800109E0(mRot).m, &offset, &offset);
-        atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("spine"));
+        atn::Matrix3x4 turn = fn_800109E0(mRot);
+        PSMTXMultVec(turn.m, &offset, &offset);
+        atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
         m.m[0][3] = 0.0f;
         m.m[1][3] = 0.0f;
         m.m[2][3] = 0.0f;
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
+        float step = 360.0f / (float)lbl_8087F8A0->mCount;
         atn::Vector3 dir(0.0f, 0.0f, 10.0f);
         Mtx ry;
         PSMTXRotRad(ry, 'y', 1.5707964f);
-        float step = 360.0f / (float)lbl_8087F8A0->mCount;
         PSMTXMultVec(ry, &dir, &dir);
         Mtx rz;
         PSMTXRotRad(rz, 'z', 0.017453292f * (step * (float)i));
         PSMTXMultVec(rz, &dir, &dir);
-        PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
-        RedHoming_unk param;
-        PlayerTask* leader = lbl_8087F8A0->mHead;
+        atn::Matrix3x4 turn2 = fn_800109E0(mRot);
+        PSMTXMultVec(turn2.m, &dir, &dir);
+        InitHoming_unk(param);
+        leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28) {
             if (p != leader) {
                 continue;
             }
             param.mTarget = p;
         } else {
-            bool ok = false;
-            bool alive = false;
-            if ((p->mFlags & 4) != 4 && (p->mFlags & 1) != 1) {
-                alive = true;
-            }
-            bool free = false;
-            if (alive && (p->mStatus.m0C & 0x20) != 0x20) {
-                free = true;
-            }
-            if (free && !p->IsGrappled_unk()) {
-                ok = true;
-            }
-            param.mTarget = ok ? (CharaTask*)p : (CharaTask*)leader;
+            param.mTarget = p->CanAct_unk() ? (CharaTask*)p : (CharaTask*)leader;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;

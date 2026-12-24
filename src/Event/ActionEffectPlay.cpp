@@ -126,9 +126,8 @@ typedef EffectData EffectEntry_unk; // inferred: m18 the effect data, m1C its ki
 // inferred: effect `id` of the event (as EventManager_unk::FindActor_unk)
 inline EffectEntry_unk* FindEffect_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->mE4.size(); i++) {
-        EffectEntry_unk* entry = &manager->mE4[(unsigned int)i];
-        if (id == entry->m14) {
-            return entry;
+        if (id == manager->mE4[(unsigned int)i].m14) {
+            return &manager->mE4[(unsigned int)i];
         }
     }
     return 0;
@@ -189,10 +188,30 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 
 namespace Event {
 
-// NONMATCHING: first draft
 // inferred: degrees to radians
 static inline float ToRad_unk(float deg) {
     return 0.017453292f * deg;
+}
+
+// inferred: integer value of a parameter, read into a local. Name invented.
+static inline int IntL_unk(const ActionParam_unk* param) {
+    int value = param->m04.i;
+    return value;
+}
+
+// inferred: integer value of the parameter `n` of an action. Name invented.
+static inline int ParamInt_unk(Action* arg, int n) {
+    return arg->GetParam_unk(n)->m04.i;
+}
+
+// inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
+static inline atn::EffFile* EffOf_unk(const EffectEntry_unk* entry) {
+    atn::EffFile* file = static_cast<atn::EffFile*>(entry->m18);
+    return file;
+}
+static inline atn::EfpFile* EfpOf_unk(const EffectEntry_unk* entry) {
+    atn::EfpFile* file = static_cast<atn::EfpFile*>(entry->m18);
+    return file;
 }
 
 int ActionEffectPlay::vf0C(Action* arg, int phase) {
@@ -200,46 +219,40 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     case 0: {
         EventManager_unk* manager = arg->fn_805381C8();
         int effect = arg->GetParam_unk(0)->m04.i;
-        int actorId = arg->GetParam_unk(1)->m04.i;
+        int actorId = IntL_unk(arg->GetParam_unk(1));
         int node = arg->GetParam_unk(2)->m04.i;
         atn::Vector3 pos;
         pos.x = arg->GetParam_unk(3)->m04.f;
         pos.y = arg->GetParam_unk(4)->m04.f;
         pos.z = arg->GetParam_unk(5)->m04.f;
         float scale = arg->GetParam_unk(6)->m04.f;
-        int follow = arg->GetParam_unk(7)->m04.i;
+        int follow = ParamInt_unk(arg, 7);
         atn::Vector3 rot;
         rot.x = ToRad_unk(arg->GetParam_unk(8)->m04.f);
         rot.y = ToRad_unk(arg->GetParam_unk(9)->m04.f);
         rot.z = ToRad_unk(arg->GetParam_unk(10)->m04.f);
         if (arg->GetParam_unk(12)->m04.i != 0) {
-            ActionParam_unk* keyed = arg->GetParam_unk(13);
-            ActionParam_unk* key = arg->GetParam_unk(14);
-            if (keyed->m04.i != 0) {
+            int keyed = arg->GetParam_unk(13)->m04.i;
+            int key = arg->GetParam_unk(14)->m04.i;
+            if (keyed != 0) {
                 break;
             }
-            manager->fn_805430A0(key->m04.i, effect, arg);
+            manager->fn_805430A0(key, effect, arg);
         }
         EffectEntry_unk* entry = FindEffect_unk(manager, effect);
         Actor* actor = manager->FindActor_unk(actorId);
         if (actor->m20 == 6) {
             pos = manager->fn_80541BD8(pos);
         }
-        atn::Vector3 base = actor->fn_80010374();
+        atn::Vector3 world = actor->fn_80010374() + pos;
         atn::Vector3 angle = lbl_807C7030;
-        angle.x += rot.x;
-        angle.y += rot.y;
-        angle.z += rot.z;
-        atn::Vector3 world;
-        world.x = base.x + pos.x;
-        world.y = base.y + pos.y;
-        world.z = base.z + pos.z;
+        angle += rot;
         atn::Model* model = actor->fn_8001296C();
         MtxPtr mtx = actor->fn_80012AC4(node);
         fn_800DC6B4("[weapon]");
         lbl_8087F3C0->mSystem.mLayer = 4;
         if (entry->m1C == 2) {
-            atn::EffFile* efp = static_cast<atn::EffFile*>(entry->m18);
+            atn::EffFile* efp = EffOf_unk(entry);
             fn_80232B7C(manager, (int)arg);
             if (mtx != 0) {
                 lbl_8087F3C0->fn_8023A680(efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
@@ -247,10 +260,9 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
                 lbl_8087F3C0->fn_8023A680(efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
             }
         } else {
-            atn::EfpFile* data = static_cast<atn::EfpFile*>(entry->m18);
+            atn::EfpFile* data = EfpOf_unk(entry);
             fn_80232B7C(manager, (int)arg);
-            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            lbl_8087F3C0->fn_8023A8B4(data, model, 0, pos, angle, color, -1, -1, 1, scale);
+            lbl_8087F3C0->fn_8023A8B4(data, model, 0, pos, angle, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
         }
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
@@ -258,31 +270,30 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     case 3:
     case 4: {
         EventManager_unk* manager = arg->fn_805381C8();
-        void* owner = arg;
-        int keyed = arg->GetParam_unk(12)->m04.i;
-        int key = arg->GetParam_unk(13)->m04.i;
+        int owner = (int)arg;
+        int keyed = IntL_unk(arg->GetParam_unk(12));
+        int key = IntL_unk(arg->GetParam_unk(13));
         if (keyed != 0) {
             int id = arg->GetParam_unk(14)->m04.i;
             if (key == 0) {
                 break;
             }
-            owner = manager->fn_805430BC(id, arg->GetParam_unk(0)->m04.i);
-            if (owner == (void*)-1) {
+            owner = (int)manager->fn_805430BC(id, arg->GetParam_unk(0)->m04.i);
+            if (owner == -1) {
                 break;
             }
         }
         if ((arg->m14 - arg->m10 > 0 && keyed == 0) || (keyed != 0 && key == 1)) {
             int keep = arg->GetParam_unk(11)->m04.i;
             lbl_8087F3C0->mSystem.mLayer = 4;
-            lbl_8087F3C0->fn_80239DAC(manager, (int)owner, keep == 0);
+            lbl_8087F3C0->fn_80239DAC(manager, owner, keep == 0);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
     }
     case 6: {
         EventManager_unk* manager = arg->fn_805381C8();
-        int id = arg->GetParam_unk(1)->m04.i;
-        if (manager->FindActor_unk(id)->m20 == 6) {
+        if (manager->FindActor_unk(arg->GetParam_unk(1)->m04.i)->m20 == 6) {
             arg->fn_80538DC4(3);
         }
         break;
@@ -301,10 +312,6 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
 // inferred: accessors of the parameters of an action (order of the loads and of the registers)
 static inline float Float_unk(const ActionParam_unk* param) {
     return param->m04.f;
-}
-static inline int IntL_unk(const ActionParam_unk* param) {
-    int value = param->m04.i;
-    return value;
 }
 static inline int ResultOf_unk(const Action* arg) {
     return arg->m38;
@@ -436,9 +443,7 @@ union CheckState_unk {
 static inline float Lerp_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
-// NONMATCHING: 99.22% (logica revisada 2026-12-23) - the original clears d1.z again after the second difference (no effect,
-// not written: rule 2) and the registers of that difference (f5/f6); with it written only the order z, y, x of the
-// second difference is left (raw 10, ~30 forms tried)
+// logica revisada 2026-12-23
 int ActionCheck::vf08(Action* arg) {
     arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
@@ -456,8 +461,9 @@ int ActionCheck::vf08(Action* arg) {
         atn::Vector3 bottom = atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, -sphere.mRadius, 0.0f));
         atn::Vector3 d1 = center - top;
         d1.z = 0.0f;
-        float size = PSVECMag(&d1);
+        float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
+        d1.z = 0.0f; // inferred: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
         if (size > PSVECMag(&d2)) {
             size = PSVECMag(&d2);
         }
@@ -1455,7 +1461,17 @@ void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     *dst = *(ColorMatrixParam_unk*)arg;
 }
 
-// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - only registers: rate is the first FPR in the original
+// inferred: `a` and `b` mixed by the part `t` of `a`. Name invented.
+static inline float Mix_unk(float a, float b, float t) {
+    return a * t + b * (1.0f - t);
+}
+
+// inferred: copy of a color matrix through a setter. Name invented.
+static inline void CopyMatrix_unk(ColorMatrixParam_unk* dst, const ColorMatrixParam_unk& src) {
+    *dst = src;
+}
+
+// logica comparada con audit/semev.py 2026-12-23
 int ActionColorMatrix::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     if (manager == 0) {
@@ -1493,9 +1509,9 @@ int ActionColorMatrix::vf08(Action* arg) {
     int type = arg->GetParam_unk(0)->m04.i;
     if (type == 0) {
         for (int i = 0; i < 4; i++) {
-            float x = arg->GetParamAt_unk(i * 3 + 1)->m04.f;
-            float y = arg->GetParamAt_unk(i * 3 + 2)->m04.f;
-            float z = arg->GetParamAt_unk(i * 3 + 3)->m04.f;
+            float x = Float_unk(arg->GetParamAt_unk(i * 3 + 1));
+            float y = Float_unk(arg->GetParamAt_unk(i * 3 + 2));
+            float z = Float_unk(arg->GetParamAt_unk(i * 3 + 3));
             dst.mRows[i] = RsVector4_unk(x, y, z, 1.0f);
         }
     } else if (type == 1) {
@@ -1506,16 +1522,15 @@ int ActionColorMatrix::vf08(Action* arg) {
             dst.mRows[i] = sColorMatrices_unk[type - 1][i];
         }
     }
-    float inv = 1.0f - rate;
     for (int i = 0; i < 4; i++) {
-        dst.mRows[i].x = dst.mRows[i].x * rate + src.mRows[i].x * inv;
-        dst.mRows[i].y = dst.mRows[i].y * rate + src.mRows[i].y * inv;
-        dst.mRows[i].z = dst.mRows[i].z * rate + src.mRows[i].z * inv;
-        dst.mRows[i].w = dst.mRows[i].w * rate + src.mRows[i].w * inv;
+        dst.mRows[i].x = Mix_unk(dst.mRows[i].x, src.mRows[i].x, rate);
+        dst.mRows[i].y = Mix_unk(dst.mRows[i].y, src.mRows[i].y, rate);
+        dst.mRows[i].z = Mix_unk(dst.mRows[i].z, src.mRows[i].z, rate);
+        dst.mRows[i].w = Mix_unk(dst.mRows[i].w, src.mRows[i].w, rate);
     }
     atn::Scene* target = atn::RenderManager::instance_->fn_800C16B4();
     ColorMatrixParam_unk* out = target->mColorMatrixSet != 0 ? &target->mColorMatrix : &lbl_8087EFA8->m324;
-    *out = dst;
+    CopyMatrix_unk(out, dst);
     MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B50, this, _1, _2), &dst);
     return 0;
 }
@@ -1638,29 +1653,35 @@ inline Cut* FindCut_unk(EventManager_unk* manager, int index) {
     return 0;
 }
 
-// inferred: shows the balloon of an actor (slot of the section); the big balloon when the third
-// parameter is set
-// NONMATCHING: 98.9% (logica comparada con audit/semev.py 2026-12-23) - registers of the parameter count, id and big (r11, r8 and r9)
+// inferred: shows the balloon of the actor of parameter 0 in the dialog of the event; the big balloon when the
+// parameter 2 is set. Name invented.
+static inline void ShowBalloon_unk(Section* const& owner, EventManager_unk* manager, Action* arg) {
+    Dialog* dialog = manager->m280;
+    if (dialog != 0) {
+        int big, id, kind, extra;
+        id = arg->GetParam_unk(0)->m04.i;
+        kind = arg->GetParam_unk(1)->m04.i;
+        big = arg->GetParam_unk(2)->m04.i;
+        extra = arg->GetParam_unk(3)->m04.i;
+        Actor* actor = manager->FindActor_unk(id);
+        if (actor != 0) {
+            int option = arg->GetParam_unk(4)->m04.i;
+            if (big != 0) {
+                dialog->fn_80228AF8(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
+            } else {
+                dialog->fn_80228AF4(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
+            }
+        }
+    }
+}
+
+// inferred: shows the balloon of an actor (slot of the section)
+// logica comparada con audit/semev.py 2026-12-23
 int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
     if (phase == 0) {
         Section* const& owner = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Dialog* dialog = manager->m280;
-        if (dialog != 0) {
-            int id = arg->GetParam_unk(0)->m04.i;
-            int kind = arg->GetParam_unk(1)->m04.i;
-            int big = arg->GetParam_unk(2)->m04.i;
-            int extra = arg->GetParam_unk(3)->m04.i;
-            Actor* actor = manager->FindActor_unk(id);
-            if (actor != 0) {
-                int option = arg->GetParam_unk(4)->m04.i;
-                if (big != 0) {
-                    dialog->fn_80228AF8(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
-                } else {
-                    dialog->fn_80228AF4(owner->m10, actor, kind, extra, arg->m14 - arg->m10, option);
-                }
-            }
-        }
+        ShowBalloon_unk(owner, manager, arg);
     }
     return 0;
 }

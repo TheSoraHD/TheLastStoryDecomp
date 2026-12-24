@@ -95,22 +95,42 @@ extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOu
     }
 }
 
-// inferred: index of the option part with a key, -1 if none
-static inline int FindPart_unk(OptionParts_unk* parts, const char* name) {
-    int count = parts->mPartCount;
-    int result = -1;
-    for (int i = 0; i < count; i++) {
-        if (parts->mParts[i].mKey.Equals_unk(name)) {
-            result = i;
+// inferred: search of the option parts by key; the number of parts is kept in the object. One object for the
+// "hide" and "base_hide" rows (registers of 0x8020C5D4: r18 in the first search, r17 in the second one, both after
+// the locals of the two searches)
+struct OptionPartFinder_unk {
+    int mCount;
+
+    // index of the option part with a key, -1 if none
+    int Find_unk(OptionParts_unk* parts, const char* name) {
+        int i;
+        mCount = parts->mPartCount;
+        int result = -1;
+        for (i = 0; i < mCount; i++) {
+            if (IsKey_unk(parts->mParts[i].mKey, name)) {
+                result = i;
+                break;
+            }
+        }
+        return result;
+    }
+};
+
+// inferred: reads the rest of a "hide"/"base_hide" row: its name and the parts it hides
+static inline void ReadHide_unk(OptionParts_unk* parts, OptionHide_unk* hide, atn::Csv& csv,
+                                OptionPartFinder_unk& finder) {
+    hide->mName = csv.fn_8005B9CC();
+    hide->mCount = 0;
+    for (;;) {
+        int index = finder.Find_unk(parts, csv.fn_8005B9CC());
+        if (index < 0) {
             break;
         }
+        hide->mParts[hide->mCount++] = index;
     }
-    return result;
 }
 
 // inferred: reads database/cosedit/option/*.csv
-// NONMATCHING: 99.26% - register numbering in the "hide"/"base_hide" searches (the original gives the
-// two identical branches different registers) and the operands of the inlined std::equal
 void OptionParts_unk::fn_8020C5D4(const char* data, int size) {
     this->mColorCount = 0;
     this->mPartCount = 0;
@@ -119,6 +139,7 @@ void OptionParts_unk::fn_8020C5D4(const char* data, int size) {
     if (data == 0 || size == 0) {
         return;
     }
+    OptionPartFinder_unk finder;
     atn::Csv csv(data, size);
     do {
         const char* field = csv.fn_8005B9CC();
@@ -166,28 +187,10 @@ void OptionParts_unk::fn_8020C5D4(const char* data, int size) {
             }
             this->mColorCount++;
         } else if (strcmp(field, "hide") == 0) {
-            OptionHide_unk* hide = &this->mHides[this->mHideCount];
-            hide->mName = csv.fn_8005B9CC();
-            hide->mCount = 0;
-            for (;;) {
-                int index = FindPart_unk(this, csv.fn_8005B9CC());
-                if (index < 0) {
-                    break;
-                }
-                hide->mParts[hide->mCount++] = index;
-            }
+            ReadHide_unk(this, &this->mHides[this->mHideCount], csv, finder);
             this->mHideCount++;
         } else if (strcmp(field, "base_hide") == 0) {
-            OptionHide_unk* hide = &this->mBaseHides[this->mBaseHideCount];
-            hide->mName = csv.fn_8005B9CC();
-            hide->mCount = 0;
-            for (;;) {
-                int index = FindPart_unk(this, csv.fn_8005B9CC());
-                if (index < 0) {
-                    break;
-                }
-                hide->mParts[hide->mCount++] = index;
-            }
+            ReadHide_unk(this, &this->mBaseHides[this->mBaseHideCount], csv, finder);
             this->mBaseHideCount++;
         }
     } while (csv.fn_8005BBF8() != 0);
@@ -319,10 +322,10 @@ static OptionSetTable_unk* sSets;
 
 extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot);
 
-// inferred: index of a slot name ("UPPER", ...), 0 if none
-static inline int FindSlotName_unk(const char* name) {
+// inferred: index of a slot name ("UPPER", ...), 0 if none; `slot` is the last name compared
+static inline int FindSlotName_unk(const char*& slot, const char* name) {
     for (int i = 0; i < 4; i++) {
-        const char* slot = sSlotNames[i];
+        slot = sSlotNames[i];
         if (strncmp(slot, name, strlen(slot)) == 0) {
             return i;
         }
@@ -331,12 +334,11 @@ static inline int FindSlotName_unk(const char* name) {
 }
 
 // inferred: loads database/cosedit/option/option_parts.csv and its names
-// NONMATCHING: 99.89% - the original keeps the slot name in r25 and the slot pointer of the inlined
-// search in r22 (swapped here)
 extern "C" void fn_8020D688() {
     if (sLevels == 0) {
         sLevels = new ((MemoryTag)1, "", "", 0) OptionLevelTable_unk;
     }
+    const char* slotName;
     unsigned long size;
     void* data = lbl_8087F518->fn_8046DC5C("database/cosedit/option/option_parts.csv", &size, 0x20);
     int textSize;
@@ -354,8 +356,7 @@ extern "C" void fn_8020D688() {
             continue;
         }
         int letter = fn_8020F064(field);
-        field = csv.fn_8005B9CC();
-        int slot = FindSlotName_unk(field);
+        int slot = FindSlotName_unk(slotName, csv.fn_8005B9CC());
         if (!(0 <= letter && letter < 11 && 0 <= slot && slot < 4)) {
             continue;
         }

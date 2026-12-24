@@ -151,15 +151,30 @@ static inline void MiniMapSetAlpha_unk(Material_unk* material, float alpha) {
 
 #define MINIMAP_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// NONMATCHING: 94.32% (logica revisada 2026-12-23) - float register allocation in the marker loop (the original keeps the centre in f30/f31
-// and the constants in f24-f29) and scheduling around the draw calls; the leader check is a bne/b pair in the
-// original
+// inferred: ToU32 of the colour, packed byte by byte; name invented
+static inline unsigned int Rgba_unk(const atn::Color& c) {
+    unsigned int r = atn::ColorToU8_unk(c.r);
+    unsigned int g = atn::ColorToU8_unk(c.g);
+    unsigned int b = atn::ColorToU8_unk(c.b);
+    unsigned int a = atn::ColorToU8_unk(c.a);
+    int v = r << 16;
+    a <<= 24;
+    v |= a;
+    g <<= 8;
+    v = g | v;
+    return b | v;
+}
+static inline atn::Vector3 ViewDir_unk(const atn::Camera& camera) {
+    return (camera.mTarget - camera.mPos).GetNormalize();
+}
+// NONMATCHING: 99.9% (est 0, raw 4) - only the operands of the first `or` of Rgba_unk (or r0,r3,r0 in the original, or r0,r0,r3 here), four times
 // inferred: per frame: fades the house/line/road layers out while the leader is in the "LOWER_LAYER" box,
 // hides the minimap in the "OFF_AREA" boxes, turns the map with the leader or the camera (mode of the game
 // config), draws the player arrow and the markers (inside: point and marker; outside: arrow on the edge
 // toward the marker, if m24 is set) and places the orthographic camera m640 over the leader
 void MiniMapTask::vf14() {
-    m5D8->mFlags |= 4;
+    atn::D2A_Task* task = m5D8;
+    task->mFlags |= 4;
     if (m4C == 0 || lbl_8087F8A0 == 0 || lbl_8087F8A0->mHead == 0) {
         return;
     }
@@ -215,14 +230,17 @@ void MiniMapTask::vf14() {
         fn_804A9EB4();
         return;
     }
-    float scale = m5F4 * (m5E4 / 128.0f);
-    atn::Vector3 center(0.5f * m5E4 + m5DC, 0.5f * m5E8 + m5E0, 0.0f);
-    float cx = center.x;
-    float cy = center.y;
-    float arrowSize = m630;
-    float markerSize = m638;
-    float arrowShineSize = m634;
-    float pointSize = m63C;
+    float arrowSize;
+    float markerSize;
+    float arrowShineSize;
+    float pointSize;
+    float ratio = m5E4 / 128.0f;
+    float scale = m5F4 * ratio;
+    const atn::Vector3 center(0.5f * m5E4 + m5DC, 0.5f * m5E8 + m5E0, 0.0f);
+    arrowSize = m630;
+    markerSize = m638;
+    arrowShineSize = m634;
+    pointSize = m63C;
     for (unsigned int i = 0; i < m1538.mSize; i++) {
         if (pos.x > m1538.mData[i].mMin.x && pos.x < m1538.mData[i].mMin.x + m1538.mData[i].mMax.x &&
             pos.z > m1538.mData[i].mMin.y && pos.z < m1538.mData[i].mMin.y + m1538.mData[i].mMax.y) {
@@ -237,7 +255,7 @@ void MiniMapTask::vf14() {
         break;
     case 2: {
         atn::Camera& camera = atn::RenderManager::instance_->mCamera;
-        angle = -(camera.mTarget - camera.mPos).GetNormalize().ToRotation_unk().y - 3.1415927f;
+        angle = -ViewDir_unk(camera).ToRotation_unk().y - 3.1415927f;
         break;
     }
     }
@@ -246,8 +264,9 @@ void MiniMapTask::vf14() {
     PSMTXMultVec(mtx.m, &front, &front);
     atn::Vector3 frontRot(front.x, 0.0f, -front.z);
     frontRot.fn_80139F60(); // inferred: not used afterwards
+    CharaTask* leader = lbl_8087F8A0->mHead;
     lbl_8087EEB0->fn_8005EE38(0xFF395A83, &lbl_8087EEB0->m10, &m1D8, 0, 0.5f * m5E4 + m5DC, 0.5f * m5E8 + m5E0, 10.0f, 12.0f, 12.0f,
-                              -(lbl_8087F8A0->mHead->mRot.y - 3.1415927f), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f,
+                              -(leader->mRot.y - 3.1415927f), 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f,
                               1.0f, 1.0f);
     for (unsigned int i = 0; i < 64; i++) {
         MiniMapMarker_unk* m = &mMarkers[i];
@@ -278,17 +297,17 @@ void MiniMapTask::vf14() {
             atn::Vector3 dir(n.x, 0.0f, -n.z);
             dir.fn_80139F60();
             float rot = dir.y;
-            lbl_8087EEB0->fn_8005EDF0(m610.ToU32(), &m178, 1, 1, cx + v.x, cy + v.z, 10.0f,
+            lbl_8087EEB0->fn_8005EDF0(Rgba_unk(m610), &m178, 1, 1, center.x + v.x, center.y + v.z, 10.0f,
                                       arrowShineSize * m->mScale, arrowShineSize * m->mScale, rot, 0.0f, 0.0f, 1.0f, 1.0f);
-            lbl_8087EEB0->fn_8005EE38(m->mColor.ToU32(), &m88, &m118, 0, cx + v.x, cy + v.z, 10.0f,
+            lbl_8087EEB0->fn_8005EE38(Rgba_unk(m->mColor), &m88, &m118, 0, center.x + v.x, center.y + v.z, 10.0f,
                                       arrowSize * m->mScale, arrowSize * m->mScale, rot, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f,
                                       1.0f, 1.0f);
         } else {
-            lbl_8087EEB0->fn_8005E3E4(m620.ToU32(), &m1A8, cx + v.x - 0.5f * pointSize * m->mScale,
-                                      cy + v.z - 0.5f * pointSize * m->mScale, 10.0f, pointSize * m->mScale,
+            lbl_8087EEB0->fn_8005E3E4(Rgba_unk(m620), &m1A8, center.x + v.x - 0.5f * pointSize * m->mScale,
+                                      center.y + v.z - 0.5f * pointSize * m->mScale, 10.0f, pointSize * m->mScale,
                                       pointSize * m->mScale, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-            lbl_8087EEB0->fn_8005E7F4(m->mColor.ToU32(), &mB8, &m148, cx + v.x - 0.5f * markerSize * m->mScale,
-                                      cy + v.z - 0.5f * markerSize * m->mScale, 10.0f, markerSize * m->mScale,
+            lbl_8087EEB0->fn_8005E7F4(Rgba_unk(m->mColor), &mB8, &m148, center.x + v.x - 0.5f * markerSize * m->mScale,
+                                      center.y + v.z - 0.5f * markerSize * m->mScale, 10.0f, markerSize * m->mScale,
                                       markerSize * m->mScale, 0.0f, 0.0f, 1.0f, 1.0f);
         }
     }
@@ -298,7 +317,9 @@ void MiniMapTask::vf14() {
     m640.mUp.x = 0.0f;
     m640.mUp.y = 0.0f;
     m640.mUp.z = -1.0f;
-    float h = m5FC * (float)GetGraphics_unk()->mHeight / scale * (m5E8 / 256.0f);
+    float h = m5FC * (float)GetGraphics_unk()->mHeight;
+    h = h / scale;
+    h = h * (m5E8 / 256.0f);
     float aspect = (float)GetGraphics_unk()->mWidth / (float)GetGraphics_unk()->mHeight;
     m640.mTop = 0.5f * h;
     m640.mBottom = 0.5f * -h;

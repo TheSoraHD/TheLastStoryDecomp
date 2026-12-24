@@ -59,6 +59,19 @@ template <>
 inline void vector<Event::StringData>::__push_unk(size_type, const Event::StringData& x) {
     __vec_object_unk<Event::StringData>::__push_unk(*this, x);
 }
+// inferred: push_back of the points of a curve (ParseCVPT_unk, 0x8057C474), in the form of __vec_object_unk but
+// reading the size at each use (0x8057C838: the size in r0); name invented
+static inline void __push_point_unk(vector<atn::Vector3>& v, const atn::Vector3& x) {
+    if (v.mSize < v.mCap) {
+        __vec_object_unk<atn::Vector3>::__push_fast_unk(v, v.mSize, x);
+    } else if (!__vec_object_unk<atn::Vector3>::__expand_by_unk(v, 1)) {
+        __vec_object_unk<atn::Vector3>::__realloc_unk(v, 1, x);
+    }
+}
+template <>
+inline void vector<atn::Vector3>::__push_unk(size_type, const atn::Vector3& x) {
+    __push_point_unk(*this, x);
+}
 
 } // namespace std
 
@@ -564,20 +577,26 @@ static int ParseCURV_unk(unsigned int tag, int size, const char* data, ParserSta
     return sizeof(id);
 }
 
-// inferred: adds a point (x, y) to the current curve and rebuilds its lengths
+// inferred: adds a point to a curve and rebuilds its lengths (name invented)
 // inferred: the points are copied into a local vector one by one with push_back (not by the copy constructor)
-// NONMATCHING: 96.4% - stack slots of the two growth buffers and the loop of the relocation of push_back
-// (the original walks `first < last` and keeps the two decrements apart: docs/bajas2-20261203-pushfront.patch)
-static int ParseCVPT_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    float rec[2];
-    memcpy(rec, data, sizeof(rec));
-    EffectLists_unk* curve = sState_unk->m58;
-    curve->mPoints.push_back(atn::Vector3(rec[0], rec[1], 0.0f));
+static inline void AddCurvePoint_unk(EffectLists_unk* curve, const atn::Vector3& p) {
+    curve->mPoints.push_back(p);
     std::vector<atn::Vector3> points;
     for (int i = 0; i < (int)curve->mPoints.size(); i++) {
         points.push_back(curve->mPoints[i]);
     }
     curve->Set_unk(points);
+}
+
+// inferred: point (x, y) of the current curve
+static int ParseCVPT_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
+    float rec[2];
+    memcpy(rec, data, sizeof(rec));
+    atn::Vector3 p;
+    p.x = rec[0];
+    p.y = rec[1];
+    p.z = 0.0f;
+    AddCurvePoint_unk(sState_unk->m58, p);
     return sizeof(rec);
 }
 

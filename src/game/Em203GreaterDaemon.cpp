@@ -741,15 +741,18 @@ atn::Vector3 Em203GreaterDaemon::vf64(int center) {
     return result;
 }
 
+// inferred: scaled vector (one inline more than operator*; name invented)
+static inline atn::Vector3 Scale_unk(const atn::Vector3& v, float s) {
+    return v * s;
+}
+
 // inferred: point of a Catmull-Rom spline through p1 and p2 (weak copy 0x8028AC70; name invented)
-// NONMATCHING: 80.46% - float register allocation of the spline terms (f28 spill)
-// logica revisada 2026-12-23
 extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Vector3& p1, const atn::Vector3& p2,
                                           const atn::Vector3& p3, float t) {
     float t2 = t * t;
     float t3 = t2 * t;
-    return (p0 * (-t3 + 2.0f * t2 - t) + p1 * (3.0f * t3 - 5.0f * t2 + 2.0f) + p2 * (-3.0f * t3 + 4.0f * t2 + t) +
-            p3 * (t3 - t2)) * 0.5f;
+    return (Scale_unk(p0, -t3 + 2.0f * t2 - t) + Scale_unk(p1, 3.0f * t3 - 5.0f * t2 + 2.0f) +
+            Scale_unk(p2, -3.0f * t3 + 4.0f * t2 + t) + Scale_unk(p3, t3 - t2)) * 0.5f;
 }
 
 // inferred: unit vector rotated around y (name invented)
@@ -842,17 +845,16 @@ void Em203GreaterDaemon::fn_8028ADF4() {
     fn_802921F8();
 }
 
+// inferred: point after `from` on the way to `to` (name invented)
+static inline int Next_unk(GameScene* scene, int from, int to) {
+    return scene->mA0[from - 1].fn_803CD958(to - 1);
+}
 // inferred: flies along the route (moving: the spline is followed; otherwise only the passing of
 // the point is tested)
-// NONMATCHING: 85.57% - the original recomputes the offsets of mPaths[cur - 1]; register allocation
-// logica revisada 2026-12-23
 void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     int next = 0;
     float speed;
-    int cur;
-    int prev;
-    int p2;
-    int p3;
+    int ids[4];
     if (m58C == 7) {
         speed = 1.0f / m1994;
     } else {
@@ -863,39 +865,38 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
         int a = ((GameScene*)t1)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         GameScene* t2 = lbl_8087F430->m10D8;
         int b = ((GameScene*)t2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
-        cur = m1504;
-        prev = m1508;
-        p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(b - 1);
-        if (p2 == 0) {
-            p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(a - 1);
+        ids[1] = m1504;
+        ids[0] = m1508;
+        ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
+        if (ids[2] == 0) {
+            ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], a);
         }
-        m150C = p2;
-        p3 = lbl_8087F430->m10D8->mA0.mData[p2 - 1].fn_803CD958(b - 1);
-        if (p3 == 0) {
-            p3 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(a - 1);
+        m150C = ids[2];
+        ids[3] = Next_unk(lbl_8087F430->m10D8, ids[2], b);
+        if (ids[3] == 0) {
+            ids[3] = Next_unk(lbl_8087F430->m10D8, ids[1], a);
         }
     } else if (m58C == 8) {
         GameScene* t3 = lbl_8087F430->m10D8;
         int a = ((GameScene*)t3)->fn_803C1560(&m152C->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         GameScene* t4 = lbl_8087F430->m10D8;
         int b = ((GameScene*)t4)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
-        cur = m1504;
-        prev = m1508;
-        p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(b - 1);
-        if (p2 == 0) {
-            p2 = a;
+        ids[1] = m1504;
+        ids[0] = m1508;
+        ids[2] = Next_unk(lbl_8087F430->m10D8, ids[1], b);
+        if (ids[2] == 0) {
+            ids[2] = a;
         }
-        m150C = p2;
-        p3 = lbl_8087F430->m10D8->mA0.mData[p2 - 1].fn_803CD958(b - 1);
-        if (p3 == 0) {
-            p3 = a;
+        m150C = ids[2];
+        ids[3] = Next_unk(lbl_8087F430->m10D8, ids[2], b);
+        if (ids[3] == 0) {
+            ids[3] = a;
         }
     }
     atn::Vector3 points[4];
-    points[0] = lbl_8087F430->m10D8->m98.mData[prev - 1].mPos;
-    points[1] = lbl_8087F430->m10D8->m98.mData[cur - 1].mPos;
-    points[2] = lbl_8087F430->m10D8->m98.mData[p2 - 1].mPos;
-    points[3] = lbl_8087F430->m10D8->m98.mData[p3 - 1].mPos;
+    for (int i = 0; i < 4; i++) {
+        points[i].Assign_unk(lbl_8087F430->m10D8->m98.mData[ids[i] - 1].mPos);
+    }
     if (moving) {
         (points[2] - points[1]).Length_unk();
         m1510 += speed;
@@ -911,12 +912,13 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
     }
     if (next) {
         m1508 = m1504;
-        m1504 = p2;
+        m1504 = ids[2];
         m1510 = 0.0f;
     }
     if (m1990 != 0) {
+        const atn::Vector3* pos = &m14B0->mPos;
         GameScene* t5 = lbl_8087F430->m10D8;
-        int point = ((GameScene*)t5)->fn_803C1560(&m14B0->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
+        int point = ((GameScene*)t5)->fn_803C1560(pos, fn_80179D44(), 0, 1, 1, -1.0f);
         lbl_8087EEB0->fn_80063D3C(lbl_8087F430->m10D8->m98.mData[point - 1].mPos, 10.0f, 10000.0f, 0xFF0000FF);
     }
 }
@@ -1877,18 +1879,30 @@ void Em203GreaterDaemon::fn_80290674() {
     rot = (PosOf_unk(m14B0) - from).ToRotationZ_unk();
 }
 
+// inferred: default homing parameters, as the constructor of DaemonHoming_unk (name invented)
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
+
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
-// NONMATCHING: 94.26% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
-// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original;
-// the angle as a local, the target by CanAct_unk and no second zeroing of param as Em101LittleZesya (91.3 -> 94.3)
-// logica revisada 2026-12-23
+// NONMATCHING: stack slots of the int -> float conversions: 100% with one more conversion that nobody reads,
+// docs/causas6-20261224-parches/game_Em203GreaterDaemon-fn_80290AB4.patch
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
     }
-    int i = 0;
     const atn::Model& model = mMotion;
+    int i = 0;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+        HomingParam_unk param;
         atn::Vector3 pos = ((atn::Matrix3x4*)model.GetNodeMtx_unk("spine"))->GetTrans_unk();
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         atn::Matrix3x4 m(model.GetNodeMtx_unk("spine"));
@@ -1897,21 +1911,22 @@ void Em203GreaterDaemon::fn_80290AB4() {
         m.m[2][3] = 0.0f;
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
-        float angle = 360.0f / lbl_8087F8A0->mCount * i;
+        int count = lbl_8087F8A0->mCount;
+        float angle = 360.0f / count * i;
         atn::Vector3 dir(10.0f, 0.0f, 2.0f);
         Mtx rz;
         PSMTXRotRad(rz, 'z', 0.017453292f * angle);
         PSMTXMultVec(rz, &dir, &dir);
-        PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
-        DaemonHoming_unk param;
-        PlayerTask* leader = lbl_8087F8A0->mHead;
-        if (leader->mFlag28) {
-            if (p != leader) {
+        atn::Matrix3x4 turn = fn_800109E0(mRot);
+        PSMTXMultVec(turn.m, &dir, &dir);
+        InitHoming_unk(param);
+        if (lbl_8087F8A0->mHead->mFlag28) {
+            if (p != lbl_8087F8A0->mHead) {
                 continue;
             }
-            param.mTarget = leader;
+            param.mTarget = lbl_8087F8A0->mHead;
         } else {
-            param.mTarget = p->CanAct_unk() ? p : leader;
+            param.mTarget = p->CanAct_unk() ? p : lbl_8087F8A0->mHead;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;

@@ -142,12 +142,23 @@ static inline void SetIconSpeed_unk(NANDBanner_unk* banner, unsigned int i, int 
     banner->mIconSpeed = (banner->mIconSpeed & ~(3 << (i * 2))) | (speed << (i * 2));
 }
 
-// NONMATCHING: 99.60% - the arguments of NANDInitBanner are computed last to first (r6, r5, r3) in the original
-// (tried: inline functions with every order of the parameters, getters, locals, prototypes)
+// inferred: reference to a wide text (name invented)
+struct WTextRef_unk {
+    WTextRef_unk(const wchar_t* s) : mText(s) {}
+    const wchar_t* const& c_str() const { return mText; }
+    const wchar_t* mText;
+};
+// inferred: the original takes the addresses from the last argument to the first (0x803B9670), as when the texts are
+// passed as small objects (name invented)
+static inline void InitBanner_unk(NANDBanner_unk* const& banner, const WTextRef_unk& title,
+                                  const WTextRef_unk& comment) {
+    NANDInitBanner(banner, 0, title.c_str(), comment.c_str());
+}
+
 void GameSaveBanner::fn_803B9638() {
     if (m4C >= 3) {
         memset(&m160, 0, sizeof(NANDBanner_unk));
-        NANDInitBanner(&m160, 0, mC4, m104);
+        InitBanner_unk(&m160, mC4, m104);
         memcpy(m160.mBannerTexture, m58.fn_80470580(), sizeof(m160.mBannerTexture));
         for (int i = 0; i < mC0; i++) {
             memcpy(m160.mIconTexture[(unsigned int)i], m60[(unsigned int)i].fn_80470580(), sizeof(m160.mIconTexture[i]));

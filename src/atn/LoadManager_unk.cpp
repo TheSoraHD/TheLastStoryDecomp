@@ -133,9 +133,7 @@ inline void ReadSlot_unk::Start_unk(Reader_unk* reader, ReadRequest_unk* req) {
     }
     if (req->mPackedSize > 0) {
         length = reader->mChunkKB << 10;
-        if (req->mPackedSize - req->mDone < length) {
-            length = req->mPackedSize - req->mDone;
-        }
+        length = req->mPackedSize - req->mDone < length ? req->mPackedSize - req->mDone : length;
     } else {
         length = req->mSize - req->mDone;
     }
@@ -225,18 +223,20 @@ extern "C" void fn_8046BBF0(Reader_unk* reader, ReadSlot_unk* slot) {
     }
 }
 
+// inferred: comparison of two iterators taken by value (end in r0 at 0x8046BEE8)
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a.mNode != b.mNode;
+}
+
 // inferred: next request: the first urgent one, else the one nearest the start of the disc
-// NONMATCHING: 93.78% (logica comparada con audit/emu.py 2026-12-23) - volatile registers only (the original keeps the list end in r0 and the loop
-// iterator in r4, the register of `reader`). The original returns the position through a hidden
-// pointer (r3) written at each new best: a const_iterator returned by value (non-trivial copy, named
-// return value). Tried the end named first/after the best/in the test, const_iterator loop.
 extern "C" std::list<ReadRequest_unk*>::const_iterator fn_8046BEE4(Reader_unk* reader) {
-    std::list<ReadRequest_unk*>::iterator end = reader->mList.end();
+    ReadRequest_unk* req;
     std::list<ReadRequest_unk*>::const_iterator best = reader->mList.begin();
+    std::list<ReadRequest_unk*>::iterator it(reader->mList.begin());
     unsigned long long bestPos = (*best)->mPos + (*best)->mOffset;
-    std::list<ReadRequest_unk*>::iterator it = reader->mList.begin();
-    for (++it; it != end; ++it) {
-        ReadRequest_unk* req = *it;
+    for (++it; IterNe_unk(it, reader->mList.end()); ++it) {
+        req = *it;
         unsigned long long pos = req->mPos + req->mOffset;
         if (req->mUrgent != 0) {
             best = it;
@@ -260,9 +260,8 @@ inline ReadSlot_unk* Reader_unk::GetFree_unk() {
     return 0;
 }
 
-// NONMATCHING: 98.81% - the original loads the position twice from the stack (erase and *it; tried
-// the copy explicit, a const reference, the request assigned apart), and swaps r6/r7 (bytes
-// done/length) in the inlined Start_unk. The erase is list::erase(const_iterator).
+// NONMATCHING: 99.16% - the original loads the position twice from the stack (erase and *it; tried
+// the copy explicit, a const reference, the request assigned apart). The erase is list::erase(const_iterator).
 extern "C" void fn_8046BF88(Reader_unk* reader) {
     while (reader->mList.size() != 0) {
         std::list<ReadRequest_unk*>::const_iterator it = fn_8046BEE4(reader);
@@ -329,7 +328,7 @@ void Loader::fn_8046C2D4(PfsArchive_unk* archive, LoadCore* core, const char* pa
 inline void FindMounted_unk(Loader* mgr, const char* path, ReadRequest_unk* req, int& index,
                             unsigned int& offset, unsigned int& size, unsigned int& packed,
                             unsigned long long& pos) {
-    for (std::list<PfsArchive_unk*>::iterator it = mgr->mMounted.begin(); it != mgr->mMounted.end(); ++it) {
+    for (std::list<PfsArchive_unk*>::iterator it(mgr->mMounted.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mgr->mMounted).end()); ++it) {
         index = (*it)->fn_8046FBB0(path);
         if (index != -1) {
             req->mEntry = (*it)->mEntry;
@@ -363,8 +362,6 @@ static inline int IsLoaded_unk(PfsArchive_unk* archive) {
     return loaded;
 }
 
-// NONMATCHING: 99.14% - registers only: list iterator/end of the archive loops swapped, the
-// std::list insert of std/list.h (r4/r5, as in LoadColliTree), r6/r7 in the inlined Start_unk.
 // The second "Memory allocation failure" (std::list<ReadRequest_unk*>) is the weak string of an
 // earlier file in the original (0x80779810, shared by the LH_* lists): the list holds the same
 // type as those (probably std::list<LoadCore*> or a void* list), not reconstructed.
@@ -381,14 +378,14 @@ int Loader::fn_8046C3FC(LoadCore* core) {
         search = 0;
     }
     if (search) {
-        for (std::list<PfsArchive_unk*>::iterator it = mArchives.begin(); it != mArchives.end(); ++it) {
+        for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
             int i = (*it)->fn_8046FBB0(path);
             if (i != -1) {
                 if (!IsLoaded_unk(*it)) {
                     if ((*it)->fn_80470264() == 0) {
                         continue;
                     }
-                    mPending.insert(mPending.begin(), PendingLoad_unk(*it, core, path, i));
+                    mPending.insert(((const std::list<PendingLoad_unk>&)mPending).begin(), PendingLoad_unk(*it, core, path, i));
                     return 1;
                 }
                 fn_8046C2D4(*it, core, path, i);
@@ -438,7 +435,7 @@ int Loader::fn_8046C3FC(LoadCore* core) {
         slot->mRequests.push_back(req);
         slot->Start_unk(reader, req);
     } else {
-        reader->mList.push_back(req);
+        reader->mList.insert(((const std::list<ReadRequest_unk*>&)reader->mList).end(), req);
     }
     return 1;
 }

@@ -32,8 +32,8 @@ public:
     virtual ~IRenderLayer() {}
     virtual void vf0C(atn::MindowsFolder* menu) { menu->fn_80087994(mName, &m04, 0, 0); } // 0x800B320C (weak)
     virtual void vf10(void*) = 0; // inferred: queues the draw list (LayerShadow and LayerOcclusionCPU read it)
-    virtual void vf14(void* arg) = 0;
-    virtual void vf18() {} // 0x800B3208 (weak)
+    virtual void vf14(void*) = 0;
+    virtual void vf18(void*) {} // 0x800B3208 (weak); inferred: gets the draw list as vf14 (fn_800BDBC8 passes it)
     virtual void vf1C() = 0;
     virtual void vf20() = 0;
 
@@ -51,7 +51,7 @@ public:
     virtual ~Layer3D() {}
     virtual void vf10(void*) {} // 0x800B3870 (weak)
     virtual void vf14(void* arg);
-    virtual void vf18();
+    virtual void vf18(void*);
     virtual void vf1C();
     virtual void vf20();
 

@@ -2317,3 +2317,6 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (decisiones-20261223b) Si al cambiar de compilador se pierden muchas copias debiles, mirar quien las llama: si es una sola funcion, basta con dejarla fuera del presupuesto (dos asserts en una inline que solo use ella). Event/Manager con Wii/1.5.
 - (decisiones-20261223b) Funciones hermanas «por id» y «por indice»: la primera llama a la segunda y MWCC la mete en linea (Event/Manager fn_8048BD64).
 - (decisiones-20261223b) `lfs` del mismo simbolo a los dos lados y aun asi distinto -> float a cero en `.sdata`: `explicit_zero_data`.
+- (causas6) La clase de estructura (est 41-130) cierra al ritmo de las demas: leer el asm entero con `audit/rd.py` y reescribir el trozo; despues `mwregs/solve.py` y `lv.py`. Formas: `docs/formas-causas6.md`.
+- (causas6) Unidad con `add_relocations` a un `@N` (atn/Model): al re-emparejar hay que cambiar a la vez el nombre en `config/SLSP01/config.yml`.
+- (causas6) Orden de enlace de una copia debil de `operator[]`: instanciacion explicita (`template T& SimpleArray<T>::operator[](unsigned int) const;`), no una especializacion ni una inline sin usar.

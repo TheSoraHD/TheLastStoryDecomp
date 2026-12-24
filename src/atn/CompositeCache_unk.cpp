@@ -59,11 +59,31 @@ void CompositeCacheEntry_unk::fn_800D8448() {
     mRefCount++;
 }
 
-// NONMATCHING: 99.19% - the list begin/end iterators are swapped in r30/r31 (~20 variants of the loop;
-// `end != it` fixes the cmplw)
+// inferred: comparison of two iterators taken by value (0x800D8540)
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a.mNode != b.mNode;
+}
+
+// inferred: deletes the entries without references (inlined in 0x800D8458; the member Purge_unk of the
+// header stays as it was: changing it renumbers game/GameTask and db/OptionParts_unk)
+static inline void PurgeEntries_unk(std::list<CompositeCacheEntry_unk*>& list) {
+    std::list<CompositeCacheEntry_unk*>::iterator it(list.begin());
+    std::list<CompositeCacheEntry_unk*>::iterator cur;
+    while (cur = it, IterNe_unk(it, list.end())) {
+        CompositeCacheEntry_unk* entry = *it;
+        if (entry->mRefCount == 0) {
+            delete entry;
+            it = list.erase(cur);
+        } else {
+            ++it;
+        }
+    }
+}
+
 void CompositeCacheEntry_unk::fn_800D8458() {
     if (--mRefCount == 0) {
-        CompositeCache_unk::Get_unk().Purge_unk();
+        PurgeEntries_unk(CompositeCache_unk::Get_unk().mList);
     }
 }
 

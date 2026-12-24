@@ -33,7 +33,7 @@ extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
@@ -135,7 +135,15 @@ CosEditProtector* CosEditProtector::fn_801CFD68(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 97% - register allocation of the creation loops (this in r29 in the original)
+// inferred: reset as boost::scoped_array does it: the old array goes to a temporary pointer that deletes it at the end
+// (0x801D0284: the old pointer in r0, moved to r3 for __destroy_new_array). Specialized for the motions: the generic
+// Reset_unk of atn/ArrayPtr_unk.h is used by many units
+static inline void ResetMotions_unk(ArrayPtr_unk<NewCampPartsMotion_unk>& motions, NewCampPartsMotion_unk* data) {
+    ArrayPtr_unk<NewCampPartsMotion_unk> old;
+    old.mData = motions.mData;
+    motions.mData = data;
+}
+
 CosEditProtector::CosEditProtector(atn::Task* parent)
     : CosEditBase(parent), mB7C(0), mB80(0), mB88(0), m1B84(0.0f, 0.0f, 0.0f), m1B90(0), m1B94(0), m1B98(0), m1B9C(0), m1BA0(0), m1BA4(0), m1BA8(0), m1BAC(0), m1BB0(0),
       m1BB4(0), m1BB8(0), m1BBC(0), m1BC0(0), m1BC8(-1), m1BCC(0), mSetCount(0) {
@@ -144,7 +152,7 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     m4C = 11;
     if (m4C > 0) {
         m50.Reset_unk(new ((MemoryTag)1, "", "", 0) NewCampPartsEntry_unk[11]);
-        m54.Reset_unk(new ((MemoryTag)1, "", "", 0) NewCampPartsMotion_unk[13]);
+        ResetMotions_unk(m54, new ((MemoryTag)1, "", "", 0) NewCampPartsMotion_unk[13]);
         fn_8050FB38(11, m50.mData, sFiles, 1, 0);
         fn_8050FC04(13, m54.mData, sMotions);
     }
@@ -164,31 +172,23 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
         ->fn_800D246C(1);
     (mIconCursor = atn::D3Anime::Create(this, "data/d2anime/equip_color_icon_cursor.d2a", 1))->fn_800D246C(1);
     for (int i = 0; i < 9; i++) {
-        {
-            atn::D3AnimeInstance** anime = &mPalettes[i];
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1))->fn_800D246C(1);
-        }
+        mPalettes[i] = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1);
+        mPalettes[i]->fn_800D246C(1);
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            {
-            atn::D3AnimeInstance** anime = &mBB8[i][j];
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1))->fn_800D246C(1);
-        }
+            mBB8[i][j] = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1);
+            mBB8[i][j]->fn_800D246C(1);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
             int index = i + j * 8;
             if (index < 64) {
-                {
-            atn::D3AnimeInstance** anime = &mColorCells[i][j].mIcon;
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1))->fn_800D246C(1);
-        }
-                {
-                atn::D3AnimeInstance** anime = &mColorCells[i][j].mFrame;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))->fn_800D246C(1);
-            }
+                mColorCells[i][j].mIcon = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon.d2a", 1);
+                mColorCells[i][j].mIcon->fn_800D246C(1);
+                mColorCells[i][j].mFrame = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+                mColorCells[i][j].mFrame->fn_800D246C(1);
                 mColorCells[i][j].mId = fn_8020BDE0(index);
             }
         }
@@ -197,49 +197,33 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
         for (int j = 0; j < 4; j++) {
             int index = i + j * 8;
             if (index == 31) {
-                {
-                atn::D3AnimeInstance** anime = &mPartCells[i][j].mIcon;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1))->fn_800D246C(1);
-            }
-                {
-                atn::D3AnimeInstance** anime = &mPartCells[i][j].mFrame;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))->fn_800D246C(1);
-            }
+                mPartCells[i][j].mIcon = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1);
+                mPartCells[i][j].mIcon->fn_800D246C(1);
+                mPartCells[i][j].mFrame = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+                mPartCells[i][j].mFrame->fn_800D246C(1);
                 mPartCells[i][j].mId = 31;
-                {
-            atn::D3AnimeInstance** anime = &mColorMarks[index];
-            (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1))->fn_800D246C(1);
-        }
+                mColorMarks[index] = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_def.d2a", 1);
+                mColorMarks[index]->fn_800D246C(1);
             } else if (index < 32) {
                 char name[0x100];
                 sprintf(name, "data/d2anime/equip_color_%s.d2a", fn_8020BD78(index));
-                {
-            atn::D3AnimeInstance** anime = &mPartCells[i][j].mIcon;
-            (*anime = atn::D3AnimeInstance::Create(this, name, 1))->fn_800D246C(1);
-        }
-                {
-                atn::D3AnimeInstance** anime = &mPartCells[i][j].mFrame;
-                (*anime = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))->fn_800D246C(1);
-            }
+                mPartCells[i][j].mIcon = atn::D3AnimeInstance::Create(this, name, 1);
+                mPartCells[i][j].mIcon->fn_800D246C(1);
+                mPartCells[i][j].mFrame = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1);
+                mPartCells[i][j].mFrame->fn_800D246C(1);
                 mPartCells[i][j].mId = fn_8020BE10(index);
-                {
-            atn::D3AnimeInstance** anime = &mColorMarks[index];
-            (*anime = atn::D3AnimeInstance::Create(this, name, 1))->fn_800D246C(1);
-        }
+                mColorMarks[index] = atn::D3AnimeInstance::Create(this, name, 1);
+                mColorMarks[index]->fn_800D246C(1);
             }
             (m1378 = atn::D3AnimeInstance::Create(this, "data/d2anime/equip_color_icon_none.d2a", 1))
                 ->fn_800D246C(1);
         }
     }
     for (int i = 0; i < 5; i++) {
-        {
-            atn::D3Anime** anime = &mStatusUp[i];
-            (*anime = atn::D3Anime::Create(this, "data/d2anime/weapon_status_up_loop.d2a", 1))->fn_800D246C(1);
-        }
-        {
-            atn::D3Anime** anime = &mStatusDown[i];
-            (*anime = atn::D3Anime::Create(this, "data/d2anime/weapon_status_down_loop.d2a", 1))->fn_800D246C(1);
-        }
+        mStatusUp[i] = atn::D3Anime::Create(this, "data/d2anime/weapon_status_up_loop.d2a", 1);
+        mStatusUp[i]->fn_800D246C(1);
+        mStatusDown[i] = atn::D3Anime::Create(this, "data/d2anime/weapon_status_down_loop.d2a", 1);
+        mStatusDown[i]->fn_800D246C(1);
     }
     (mBest = atn::D3Anime::Create(this, "/data/d2anime/equip_best.d2a", 1))->fn_800D246C(1);
     mB28 = 0.0f;
@@ -587,8 +571,11 @@ inline int IsGuest_unk(CharaTask* chara) {
     return chara != 0 && !chara->IsPartyMember_unk();
 }
 
-// NONMATCHING: 99% (logica comparada con audit/emupath.py 2026-12-23) - stack slots of some Vector3 temporaries, registers, the dye flags of mNaked and the last
-// argument of fn_80511ADC computed after the call to GetTask (before it in the original)
+// inferred: costume set of an inventory (name invented; the index goes by value: order of the increments of the loop)
+static inline Inventory::EquipSet_unk* EquipSetAt_unk(Inventory* inv, int i) {
+    return &inv->mEquipSetA[i];
+}
+
 // inferred: places the boards, the lists, the palettes and the cursors of the costume menu every frame
 void CosEditProtector::vf64() {
     atn::Vector3 target = lbl_807C7030;
@@ -634,8 +621,8 @@ void CosEditProtector::vf64() {
     mLists[2].m40 = -1;
     mB8C = -1;
     for (int i = 0; i < m4C; i++) {
-        NewCampPartsEntry_unk* entry = &m50[i];
-        NewCampPartsMotion_unk* motion = &m54[i];
+        NewCampPartsEntry_unk* entry = m50.mData + i;
+        NewCampPartsMotion_unk* motion = m54.mData + i;
         float step = -1.0f;
         if (i == 1) {
             entry->mAnime = 0;
@@ -716,8 +703,8 @@ void CosEditProtector::vf64() {
         }
         vf60(entry, motion, 7, step);
         if (entry->GetInstance_unk() != 0 && sBoardAnimes[i].m10 != 0) {
-            atn::Matrix3x4& m = entry->GetInstance_unk()->mMtx;
-            atn::Vector3 pos(m.m[0][3] + m1B84.x, m.m[1][3] + m1B84.y, m.m[2][3] + m1B84.z);
+            atn::Vector3 pos = entry->GetInstance_unk()->mMtx.GetTrans_unk();
+            pos += m1B84;
             atn::Matrix3x4 mtx = entry->GetInstance_unk()->mMtx;
             mtx.m[0][3] = pos.x;
             mtx.m[1][3] = pos.y;
@@ -946,7 +933,7 @@ void CosEditProtector::vf64() {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 1.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->mEquipSetA[i].mProtectors[0].mId, mBB8[i], &m50[mB8C],
+                fn_801D77A0(&EquipSetAt_unk(Inventory::instance_, i)->mProtectors[0].mId, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], -1);
             }
         } else {
@@ -973,7 +960,12 @@ void CosEditProtector::vf64() {
     }
     mCharaSelect->mFlags |= 4;
     mCharaSelect2->mFlags |= 4;
-    int count = m1E0 == 0 ? ((NewCampTask*)m48)->m1224.size() : ((NewCampTask*)m48)->m1268.size();
+    int count;
+    if (m1E0 == 0) {
+        count = ((NewCampTask*)m48)->m1224.size();
+    } else {
+        count = ((NewCampTask*)m48)->m1268.size();
+    }
     if (((NewCampTask*)m48)->m11F0 == this && ((NewCampTask*)m48)->m11F8 != 1 && count > 1) {
         if (m1E0 == 0) {
             mCharaSelect->mFlags &= ~4;
@@ -1024,11 +1016,10 @@ void CosEditProtector::vf64() {
         mSort->mFlags |= 4;
         if ((unsigned int)(m7C - 2) <= 1) {
             atn::D2A_DrawRect pos;
+            pos.z = 0.0f;
             pos.x = 515.0f;
             pos.y = 360.0f;
-            pos.w = 1.0f;
-            pos.h = 1.0f;
-            pos.z = 0.0f;
+            pos.w = pos.h = 1.0f;
             ((atn::D2A_Task*)mSort)->fn_801F4728("basePos", &pos);
             if (m7C == 3) {
                 if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
@@ -1106,12 +1097,15 @@ void CosEditProtector::vf64() {
 
 // inferred: places the cursor of the current state (select, list or palette cursor) and the icon
 // cursor of the palettes
-// NONMATCHING: 97.2% (logica comparada con audit/emupath.py 2026-12-23) - the original keeps dead stores of 0.0f/1.0f in twelve stack temporaries at the start
 void CosEditProtector::fn_801D3DF4() {
     mIconCursor->mVisible = 0;
     if (((NewCampTask*)m48)->m11F0 != this) {
         return;
     }
+    // inferred: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
+    // 0x138, 0x164, 0x190, 0x1B8, 0x1E4, 0x210, 0x23C, 0x364; 1.0f at 0x290, 0x2AC, 0x2C8: one slot of 0x30 each)
+    atn::Matrix3x4 mtx;
+    mtx.SetIdentity();
     char name[0x40];
     atn::D2A_DrawRect pos;
     int kind = 0;

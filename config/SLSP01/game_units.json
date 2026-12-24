@@ -54,7 +54,7 @@
   "classes": [
    "SongManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "AI/AI_archer_attack01.cpp",
@@ -420,7 +420,7 @@
   "classes": [
    "ShaderManager_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SoftKeyboardBase_wchar_t_0.cpp",
@@ -478,7 +478,7 @@
   "classes": [
    "atn::Task"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/TaskBase.cpp",
@@ -531,7 +531,7 @@
  {
   "name": "atn/NumberFormat_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/BattleCharaTask.cpp",
@@ -673,7 +673,7 @@
   "classes": [
    "ChaserGuard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaserNpc.cpp",
@@ -1236,7 +1236,7 @@
  {
   "name": "db/ArrowSet_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/CharaMotionParam_unk.cpp",
@@ -1281,7 +1281,7 @@
  {
   "name": "db/WeaponParam_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/OptionParts_unk.cpp",
@@ -1371,7 +1371,7 @@
  {
   "name": "db/TreasureBoxTable_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/ParseUtil_unk.cpp",
@@ -1440,7 +1440,7 @@
  {
   "name": "atn/EffectLoader_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LoadManager_unk.cpp",
@@ -1569,7 +1569,7 @@
   "classes": [
    "Em202ForestSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202MothersSpider.cpp",
@@ -1710,7 +1710,7 @@
   "classes": [
    "Em303KrakenFootMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em305Vampire.cpp",
@@ -1766,7 +1766,7 @@
   "classes": [
    "Em310Gargoyle"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em312DarkServant.cpp",
@@ -1857,7 +1857,7 @@
   "classes": [
    "EnemyQuarkSecond"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyQuarkStand.cpp",
@@ -1947,7 +1947,7 @@
   "classes": [
    "GameOverTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameBgm.cpp",
@@ -1993,7 +1993,7 @@
   "classes": [
    "GameVoice"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSaveBackground.cpp",
@@ -2009,7 +2009,7 @@
    "atn::CsvBase<wchar_t, 9, 13, 34>",
    "GameSaveBanner"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSaveData_unk.cpp",
@@ -2621,7 +2621,7 @@
    "atn::LoadMotionSet",
    "atn::LH_MotionSet"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Scene.cpp",
@@ -2652,7 +2652,7 @@
   "classes": [
    "LogMessageTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Manager.cpp",
@@ -2672,13 +2672,19 @@
   "matching": true
  },
  {
-  "name": "game/MapPartsBase.cpp",
+  "name": "game/MapPartsArea.cpp",
   "mw_version": "Wii/1.5",
   "classes": [
-   "MapPartsArea",
+   "MapPartsArea"
+  ],
+  "matching": true
+ },
+ {
+  "name": "game/MapPartsBase.cpp",
+  "classes": [
    "MapPartsBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapPartsColliTree.cpp",
@@ -2735,7 +2741,7 @@
   "classes": [
    "ChunkFile_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/main.cpp",
@@ -2804,7 +2810,7 @@
   "classes": [
    "MenuCommonTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MiniMapTask.cpp",
@@ -2847,35 +2853,35 @@
   "classes": [
    "MP::D2AMpMenuFriend"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuFriendRoom.cpp",
   "classes": [
    "MP::D2AMpMenuFriendRoom"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuLobby.cpp",
   "classes": [
    "MP::D2AMpMenuLobby"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuMessageList.cpp",
   "classes": [
    "MP::D2AMpMenuMessageList"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuResult.cpp",
   "classes": [
    "MP::D2AMpMenuResult"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuSetMessage.cpp",
@@ -2965,7 +2971,7 @@
   "classes": [
    "NewCampPartsItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsMapSelect.cpp",
@@ -3059,7 +3065,7 @@
   "classes": [
    "PickTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PopupTask.cpp",
@@ -3247,7 +3253,7 @@
   "classes": [
    "SpecialEnemyBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/StrapTask.cpp",
@@ -3331,7 +3337,7 @@
  {
   "name": "atn/Bezier_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NetFriend_unk.cpp",
@@ -3386,7 +3392,7 @@
   "classes": [
    "atn::PostFxColorMatrix"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/FileUtil_unk.cpp",
@@ -3493,7 +3499,7 @@
  {
   "name": "game/U16Table_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Cannon.cpp",
@@ -3533,7 +3539,7 @@
   "classes": [
    "atn::CompositeCache_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxDof.cpp",
@@ -3560,14 +3566,14 @@
  {
   "name": "atn/TextureDraw_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxDamage.cpp",
   "classes": [
    "atn::PostFxDamage"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxRain.cpp",
@@ -3673,7 +3679,7 @@
  {
   "name": "db/SpText_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/MapLink_unk.cpp",

@@ -69,8 +69,6 @@ extern "C" wchar_t* fn_800DD2A8(wchar_t* width, wchar_t* str) {
 }
 
 // inferred: formats `format` into `buf`; returns the number of characters
-// NONMATCHING: 99.39% - only register allocation: `text`, `num` and `number` get r29/r24-r26
-// instead of r24/r25/r26 (the live ranges of text/num are split into several registers here)
 extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
     // inferred: C-style declarations at the top (their order gives the registers of the original)
     va_list args;
@@ -78,6 +76,8 @@ extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
     wchar_t width[0x40];
     wchar_t* number;
     int num;
+    int frac;
+    wchar_t* str;
     wchar_t* text;
     wchar_t* widthEnd;
     const wchar_t* src;
@@ -87,7 +87,6 @@ extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
     int widthLen;
 
     va_start(args, format);
-    number = tmp;
     src = format;
     out = buf;
     while (*src != 0) {
@@ -165,14 +164,15 @@ extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...) {
                 float value = va_arg(args, double);
                 int integer = value;
                 float fraction = __fabs((double)(10000000.0f * (value - integer)));
-                num = fraction;
-                if (num > 0) {
-                    num += 5;
+                frac = fraction;
+                if (frac > 0) {
+                    frac += 5;
                 }
-                text = itow(integer, tmp, 10);
-                int len = wcslen(text);
-                text[len] = (unsigned int)(fn_8006BA30() - 2) <= 3 ? L',' : L'.';
-                itow(num, &text[len + 1], 10);
+                str = itow(integer, tmp, 10);
+                int len = wcslen(str);
+                str[len] = (unsigned int)(fn_8006BA30() - 2) <= 3 ? L',' : L'.';
+                itow(frac, &str[len + 1], 10);
+                number = tmp;
                 text = number;
                 if (widthLen > 0) {
                     text = fn_800DD2A8(width, number);

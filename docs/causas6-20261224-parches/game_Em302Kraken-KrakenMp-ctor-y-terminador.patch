@@ -1,0 +1,91 @@
+diff --git b/config/SLSP01/game_units.json a/config/SLSP01/game_units.json
+index d811364..b5a5cda 100644
+--- b/config/SLSP01/game_units.json
++++ a/config/SLSP01/game_units.json
+@@ -1689,14 +1689,14 @@
+   "classes": [
+    "Em302Kraken"
+   ],
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "game/Em302KrakenMp.cpp",
+   "classes": [
+    "Em302KrakenMp"
+   ],
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "game/Em303KrakenFoot.cpp",
+diff --git b/src/game/Em302Kraken.cpp a/src/game/Em302Kraken.cpp
+index b34aa38..6d8acba 100644
+--- b/src/game/Em302Kraken.cpp
++++ a/src/game/Em302Kraken.cpp
+@@ -110,8 +110,10 @@ struct KrakenCommandName_unk {
+ // inferred: static table of one vector, built by the __sinit (offset of the shades effect, fn_802DA718)
+ static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
+ 
++// inferred: the last entry is {{0, -1}} in the original (both values go to the name, bytes 00 FF, and mId is 0):
++// the search does not stop there; every name of the files is in the table
+ static const KrakenCommandName_unk sCommands_unk[] = {
+-    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {"", -1},
++    {"swing", 12}, {"pound", 13}, {"stick", 14}, {"wait", 15}, {{0, -1}},
+ };
+ 
+ // inferred: id of the command `name`, -1 if unknown
+@@ -236,8 +238,6 @@ static inline void ClearList_unk(V& v) {
+     v.mSize = SizeOf_unk(v) - n;
+ }
+ 
+-// NONMATCHING: registers of the zero of m1698 (li before the size of the second list): 100% only with a dead reset
+-// after the first list, docs/causas6-20261224-parches/game_Em302Kraken-KrakenMp-ctor-y-terminador.patch
+ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
+     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(2), m14BC(2), m14C0(0), m14C4(0), m14C8(0),
+       m14CC(-70.0f), m14D0(0), m14D4(0), m14D8(10), m14DC(-1), m14F8(0x450), m1514(0.5f), m1518(0.0f, 0.0f, 0.0f),
+@@ -278,6 +278,9 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
+     m1618.LoadRequest("/effect/ef_bs081b.efp");
+     m1624.LoadRequest("/effect/ef_bs049c.efp");
+     ClearList_unk(m1554);
++    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
++    // register after the size of the first list only (li r9; the store at the end is the only one left)
++    m1698 = 0;
+     ClearList_unk(m163C);
+     ClearList_unk(m1648);
+     ClearList_unk(m1660);
+diff --git b/src/game/Em302KrakenMp.cpp a/src/game/Em302KrakenMp.cpp
+index b65c5f9..b4fc486 100644
+--- b/src/game/Em302KrakenMp.cpp
++++ a/src/game/Em302KrakenMp.cpp
+@@ -105,8 +105,10 @@ struct KrakenMpCommandName_unk {
+ // inferred: static vector of the file built by the __sinit (offset of the thunder)
+ static atn::Vector3 sOffset_unk[1] = {atn::Vector3(0.0f, 6.0f, 0.0f)};
+ 
++// inferred: the last entry is {{0, -1}} in the original (both values go to the name, bytes 00 FF, and mId is 0):
++// the search does not stop there; every name of the files is in the table
+ static const KrakenMpCommandName_unk sCommands_unk[] = {
+-    {"swing", 8}, {"pound", 9}, {"wait", 10}, {"", -1},
++    {"swing", 8}, {"pound", 9}, {"wait", 10}, {{0, -1}},
+ };
+ 
+ // inferred: id of the command `name`, -1 if unknown
+@@ -202,8 +204,6 @@ static inline void ClearList_unk(V& v) {
+     v.mSize = SizeOf_unk(v) - n;
+ }
+ 
+-// NONMATCHING: registers of the zero of m1644 (li before the size of the second list): 100% only with a dead reset
+-// after the first list, docs/causas6-20261224-parches/game_Em302Kraken-KrakenMp-ctor-y-terminador.patch
+ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
+     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
+       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
+@@ -234,6 +234,9 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
+     m157C.LoadRequest("/effect/ef_bs029c.efp");
+     m15CC.LoadRequest("/effect/ef_bd005.efp");
+     ClearList_unk(m15E8);
++    // inferred: also reset here, and overwritten below: the original gives the zero of the last store its
++    // register after the size of the first list only (li r7; the store at the end is the only one left)
++    m1644 = 0;
+     ClearList_unk(m15F4);
+     ClearList_unk(m1624);
+     ClearList_unk(m160C);

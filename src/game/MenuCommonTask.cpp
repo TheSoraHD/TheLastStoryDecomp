@@ -52,8 +52,28 @@ MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
     return sInstance;
 }
 
-// NONMATCHING: 99.58% (logica revisada 2026-12-23) - registers of the mA0 array construction loop differ (zero/pointer/end in r29/r30/r28 in the target);
-// tried element ctor init list/body, nested text struct, counted list struct
+// inferred: entry cleared by its constructor (built on the stack by the functions that add one; name invented)
+struct MenuCommonNewEntry_unk : public MenuCommonEntry_unk {
+    MenuCommonNewEntry_unk() {
+        m00 = 0;
+        m04 = 0;
+        memset(m08.mText, 0, sizeof(m08.mText));
+    }
+};
+
+inline MenuCommonEntries_unk::MenuCommonEntries_unk() {
+    MenuCommonEntry_unk* end;
+    MenuCommonEntry_unk* p;
+    p = mData;
+    end = mData + 4;
+    do {
+        p->m00 = 0;
+        p->m04 = 0;
+        memset(p->m08.mText, 0, sizeof(p->m08.mText));
+        p++;
+    } while (p < end);
+}
+
 MenuCommonTask::MenuCommonTask(atn::Task* parent)
     : atn::Task(parent), m9C(0), m1EC(0.0f, -15.0f), m1F4(0.9f, 0.9f), m1FC(-7.0f) {
     m4C = 0;
@@ -700,12 +720,12 @@ void MenuCommonTask::fn_804A4EEC(atn::Task* id, const char* name, const atn::Mat
         }
     }
     if (id != 0 && (unsigned int)m9C < 4) {
-        MenuCommonEntry_unk entry;
+        MenuCommonNewEntry_unk entry;
         entry.m00 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&mA0[m9C]) MenuCommonEntry_unk(entry);
+        new (&mA0.mData[m9C]) MenuCommonEntry_unk(entry);
         m9C++;
     }
 }
@@ -728,12 +748,12 @@ void MenuCommonTask::fn_804A5160(atn::Task* id, const char* name, const atn::Mat
         }
     }
     if (id != 0 && (unsigned int)m9C < 4) {
-        MenuCommonEntry_unk entry;
+        MenuCommonNewEntry_unk entry;
         entry.m04 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&mA0[m9C]) MenuCommonEntry_unk(entry);
+        new (&mA0.mData[m9C]) MenuCommonEntry_unk(entry);
         m9C++;
     }
 }
@@ -754,12 +774,12 @@ void MenuCommonTask::fn_804A53D4(const void* id, const char* name, const D2APoin
         }
     }
     if (id != 0 && (unsigned int)this->m9C < 4) {
-        MenuCommonEntry_unk entry;
+        MenuCommonNewEntry_unk entry;
         entry.m00 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&this->mA0[this->m9C]) MenuCommonEntry_unk(entry);
+        new (&this->mA0.mData[this->m9C]) MenuCommonEntry_unk(entry);
         this->m9C++;
     }
 }
@@ -780,12 +800,12 @@ void MenuCommonTask::fn_804A55FC(const void* id, const char* name, const D2APoin
         }
     }
     if (id != 0 && (unsigned int)this->m9C < 4) {
-        MenuCommonEntry_unk entry;
+        MenuCommonNewEntry_unk entry;
         entry.m04 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&this->mA0[this->m9C]) MenuCommonEntry_unk(entry);
+        new (&this->mA0.mData[this->m9C]) MenuCommonEntry_unk(entry);
         this->m9C++;
     }
 }
@@ -841,12 +861,12 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
         }
     }
     if (id != 0 && (unsigned int)menu->m9C < 4) {
-        MenuCommonEntry_unk entry;
+        MenuCommonNewEntry_unk entry;
         entry.m00 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&menu->mA0[menu->m9C]) MenuCommonEntry_unk(entry);
+        new (&menu->mA0.mData[menu->m9C]) MenuCommonEntry_unk(entry);
         menu->m9C++;
     }
 }
@@ -856,12 +876,12 @@ void MenuCommonTask::fn_804A5B9C(int id, const char* name) {
     if (!(id != 0 && (unsigned int)m9C < 4)) {
         return;
     }
-    MenuCommonEntry_unk entry;
+    MenuCommonNewEntry_unk entry;
     entry.m00 = id;
     if (name != 0) {
         strcpy(entry.m08.mText, name);
     }
-    new (&mA0[m9C]) MenuCommonEntry_unk(entry);
+    new (&mA0.mData[m9C]) MenuCommonEntry_unk(entry);
     m9C++;
 }
 
@@ -1068,7 +1088,7 @@ void MenuCommonTask::fn_804A660C(void* anime, atn::D2A_Common* element, atn::D2A
         return;
     }
     unsigned int hash;
-    MenuCommonEntry_unk* entry = mA0;
+    MenuCommonEntry_unk* entry = mA0.mData;
     int found = 0;
     for (unsigned int i = 0; i < m9C; entry++, i++) {
         if ((void*)entry->m00 == anime) {
@@ -1103,7 +1123,7 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
         return;
     }
     unsigned int hash;
-    MenuCommonEntry_unk* entry = mA0;
+    MenuCommonEntry_unk* entry = mA0.mData;
     int found = 0;
     for (unsigned int i = 0; i < m9C; entry++, i++) {
         if ((void*)entry->m04 == layout) {

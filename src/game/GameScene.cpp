@@ -89,10 +89,22 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); /
 #include "std/vector_object_unk.h"
 
 namespace std {
-// inferred: elements with a constructor of their own (std/vector_object_unk.h; weak copy 0x803C95EC)
-template <>
-inline void vector<gs::HideLink_unk>::__push_unk(size_type n, const gs::HideLink_unk& x) {
-    __vec_object_unk<gs::HideLink_unk>::__push_unk(*this, x);
+// inferred: push_back as a member defined in its class template: the weak copies come out with those of the templates
+// (after the constructor of gs::HideLink_unk), not at the end of the file. Name invented.
+template <class T>
+struct __vec_links_unk {
+    static void push_back(vector<T>& v, const T& x) { v.__push_unk(v.size(), x); }
+};
+// inferred: the same for elements with a constructor of their own (std/vector_object_unk.h; weak copy 0x803C95EC). Push is
+// not in the class: the message of its allocation is the last one instantiated (the first of .data)
+template <class T>
+struct __vec_object_links_unk {
+    static void push_back(vector<T>& v, const T& x) { Push(v, v.size(), x); }
+    static void Push(vector<T>& v, unsigned int n, const T& x);
+};
+template <class T>
+void __vec_object_links_unk<T>::Push(vector<T>& v, unsigned int, const T& x) {
+    __vec_object_unk<T>::__push_unk(v, x);
 }
 } // namespace std
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -111,6 +123,26 @@ extern "C" TownTask* lbl_8087FA20;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" atn::SoundManager* lbl_8087EFE8;
+
+// inferred: element of a list of the scene for the functions before vf14: a member defined out of its class template and
+// not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
+// original has the weak copies of operator[] for MovePoint, HidePoint, AiArea, InteractionPoint and InteractionConnection
+// after vf14. Name invented.
+template <class T>
+struct SceneList_unk {
+    static T& At(const atn::SimpleArray<T>& list, unsigned int i);
+};
+template <class T>
+T& SceneList_unk<T>::At(const atn::SimpleArray<T>& list, unsigned int i) {
+    return list[i];
+}
+// inferred: explicit instantiations: the weak copies of operator[] of these two lists are the first two after vf14
+// (0x803C3664 and 0x803C3674), before that of AttentionPoint, which vf14 uses first
+namespace atn {
+template gs::MovePoint& SimpleArray<gs::MovePoint>::operator[](unsigned int) const;
+template gs::HidePoint& SimpleArray<gs::HidePoint>::operator[](unsigned int) const;
+} // namespace atn
+
 
 // inferred: paths of the scene script and of the message table of a map (inline: "li r0, 1" before the
 // test; names invented)
@@ -586,9 +618,10 @@ atn::Vector3 GameScene::fn_803C11A4(int point) {
     if (point <= 0) {
         return atn::Vector3(0.0f, 0.0f, 0.0f);
     }
-    gs::MovePoint& p = m98[point - 1];
+    gs::MovePoint& p = m98.mData[point - 1];
     float angle = 6.2831855f * ((float)(rand() % 1001) / 1000.0f);
-    float r = 0.9f * (p.m14 * (float)sin(0.5f * (3.1415927f * ((float)(rand() % 1001) / 1000.0f))));
+    float s = (float)sin(0.5f * (3.1415927f * ((float)(rand() % 1001) / 1000.0f)));
+    float r = 0.9f * (p.m14 * s);
     z = r * (float)sin(angle) + p.mPos.z;
     atn::Vector3 out(r * (float)cos(angle) + p.mPos.x, p.mPos.y, z);
     return out;
@@ -600,7 +633,7 @@ static inline float RandTo_unk(float max) {
     return max * t;
 }
 atn::Vector3 GameScene::fn_803C1338(int point, const atn::Vector3* dir) {
-    gs::MovePoint& p = m98[point - 1];
+    gs::MovePoint& p = m98.mData[point - 1];
     atn::Vector3 out(p.mPos.x, p.mPos.y, p.mPos.z);
     atn::Vector3 off;
     do {
@@ -629,7 +662,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
     NearPoint_unk near[4];
     int worst = 0;
     for (int i = 0; i < m74; i++) {
-        gs::MovePoint& p = m98[i];
+        gs::MovePoint& p = SceneList_unk<gs::MovePoint>::At(m98, i);
         if (p.m2C == 0) {
             continue;
         }
@@ -681,7 +714,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
 
 int GameScene::fn_803C17FC(int point) {
     for (int i = 0; i < m74; i++) {
-        gs::MovePoint& p = m98[i];
+        gs::MovePoint& p = SceneList_unk<gs::MovePoint>::At(m98, i);
         if (p.mId == point) {
             return i + 1;
         }
@@ -691,7 +724,7 @@ int GameScene::fn_803C17FC(int point) {
 
 int GameScene::fn_803C1840(int point) {
     for (int i = 0; i < mA8; i++) {
-        gs::HidePoint& p = mAC[i];
+        gs::HidePoint& p = SceneList_unk<gs::HidePoint>::At(mAC, i);
         if (p.mId == point) {
             return i + 1;
         }
@@ -701,8 +734,8 @@ int GameScene::fn_803C1840(int point) {
 
 gs::AiArea* GameScene::fn_803C1884(int id) {
     for (unsigned int i = 0; i < mF4.size(); i++) {
-        if (mF4[i].m2C == 0 && id == mF4[i].m24) {
-            return &mF4[i];
+        if (SceneList_unk<gs::AiArea>::At(mF4, i).m2C == 0 && id == SceneList_unk<gs::AiArea>::At(mF4, i).m24) {
+            return &SceneList_unk<gs::AiArea>::At(mF4, i);
         }
     }
     return 0;
@@ -710,9 +743,9 @@ gs::AiArea* GameScene::fn_803C1884(int id) {
 
 void* GameScene::fn_803C18DC(int type, int link) {
     for (unsigned int i = 0; i < mCC.size(); i++) {
-        gs::InteractionConnection& c = mCC[i];
-        gs::InteractionPoint& a = mC4[c.m00];
-        gs::InteractionPoint& b = mC4[c.m04];
+        gs::InteractionConnection& c = SceneList_unk<gs::InteractionConnection>::At(mCC, i);
+        gs::InteractionPoint& a = SceneList_unk<gs::InteractionPoint>::At(mC4, c.m00);
+        gs::InteractionPoint& b = SceneList_unk<gs::InteractionPoint>::At(mC4, c.m04);
         if (a.m14 == type && b.m14 == type && a.mId == link) {
             return &c;
         }
@@ -1187,6 +1220,14 @@ inline void vector<int>::push_back(const int& x) {
     this->__push_unk(n, x);
 }
 } // namespace std
+
+// inferred: clears the run counts and data pointer (the constructor passed to the array new of
+// SimpleArray<U16Table_unk>::Resize_unk)
+inline U16Table_unk::U16Table_unk() {
+    mCount = 0;
+    mRuns = 0;
+    mData = 0;
+}
 
 template <class G, class T>
 void GameScene::fn_803C606C(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
@@ -1815,14 +1856,14 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
                             link.mTo = to;
                             link.m08 = 1;
                             link.mMid = (mAC[from].mPos + mAC[to].mPos) * 0.5f;
-                            links.push_back(link);
+                            std::__vec_object_links_unk<gs::HideLink_unk>::push_back(links, link);
                         }
                         if ((flags & 4) == 4) {
                             gs::HideLink2_unk link2;
                             link2.mFrom = from;
                             link2.mTo = to;
                             link2.m08 = 1;
-                            links2.push_back(link2);
+                            std::__vec_links_unk<gs::HideLink2_unk>::push_back(links2, link2);
                         }
                     }
                     mB4.Resize_unk(links.size(), 3, "ScenePointConnect");
@@ -1861,14 +1902,14 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
                                 link.mTo = b;
                                 link.m08 = 1;
                                 link.mMid = (mAC[a].mPos + mAC[b].mPos) * 0.5f;
-                                links.push_back(link);
+                                std::__vec_object_links_unk<gs::HideLink_unk>::push_back(links, link);
                             }
                             if ((table[a][b] & 4) == 4) {
                                 gs::HideLink2_unk link2;
                                 link2.mFrom = a;
                                 link2.mTo = b;
                                 link2.m08 = 1;
-                                links2.push_back(link2);
+                                std::__vec_links_unk<gs::HideLink2_unk>::push_back(links2, link2);
                             }
                         }
                     }
@@ -1934,13 +1975,6 @@ extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>*
     return points->mData;
 }
 
-// inferred: clears the run counts and data pointer (the constructor passed to the array new of
-// SimpleArray<U16Table_unk>::Resize_unk)
-U16Table_unk::U16Table_unk() {
-    mCount = 0;
-    mRuns = 0;
-    mData = 0;
-}
 
 
 typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;

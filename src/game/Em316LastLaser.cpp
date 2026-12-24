@@ -76,20 +76,54 @@ inline void Em316LastLaser::SetState_unk(int state) {
     fn_8016E970(3);
 }
 
+// inferred: helpers of the lists of points (names invented)
+typedef LaserPoint_unk** LaserIt_unk;
+template <class A, class B>
+static inline bool IterNe_unk(A a, B b) {
+    return a != b;
+}
+static inline void DeletePoint_unk(LaserIt_unk p) {
+    lbl_8087F3C0->fn_80239DAC(*p, 0, 0);
+    delete *p;
+}
+static inline void RemovePoint_unk(LaserList_unk& list, LaserIt_unk p) {
+    DeletePoint_unk(p);
+    list.erase(p);
+}
+
 // inferred: removes every point of the trail and stops its effects and its sound
 inline void LaserTrace::Reset_unk() {
-    LaserPoint_unk** it = m28.begin();
+    LaserIt_unk first;
+    LaserIt_unk& it = first;
+    it = m28.begin();
     m04 = 0;
     m34 = 0;
-    while (it != m28.end()) {
-        lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
-        delete *it;
-        m28.erase(it);
+    while (IterNe_unk(it, m28.end())) {
+        RemovePoint_unk(m28, it);
     }
     if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
     m38.fn_800CB5C8(0, 0);
+}
+
+// inferred: the same as Reset_unk for the destructor, with the iterator that erase() returns (it is another
+// variable for the compiler: r29 after `this` in the original; name invented)
+static inline void Release_unk(LaserTrace* t) {
+    LaserIt_unk it;
+    LaserIt_unk& next = it;
+    next = t->m28.begin();
+    t->m04 = 0;
+    t->m34 = 0;
+    while (it != t->m28.end()) {
+        lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
+        delete *it;
+        next = t->m28.erase(it);
+    }
+    if (lbl_8087F3C0->fn_80239D58(t, 0) != 0) {
+        lbl_8087F3C0->fn_80239DAC(t, 0, 0);
+    }
+    t->m38.fn_800CB5C8(0, 0);
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
@@ -118,7 +152,8 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
     m14C8 = lbl_807C7030;
 }
 
-// NONMATCHING: 97.2% - same register swap as ~LaserTrace in the inlined Reset_unk
+// NONMATCHING: 97.31% (causas6, 2/223) - only registers: the iterator of the inlined ~LaserTrace is the first one of
+// the allocation in the original (r31)
 Em316LastLaser::~Em316LastLaser() {
     m1538.Reset_unk();
 }
@@ -620,15 +655,12 @@ LaserTrace::LaserTrace()
     m28.__shrink_unk(0);
 }
 
-// NONMATCHING: 91.74% - registers: the original keeps the iterator in r29 and `this` in r30 (here r31/r29);
-// tried the statement order, a for loop and a local for the deleted point
 // logica revisada 2026-12-23
 LaserTrace::~LaserTrace() {
-    Reset_unk();
+    Release_unk(this);
 }
 
 // inferred: restarts the trail at `pos` (static of the file, see fn_8031E078; called by fn_8031D350)
-// NONMATCHING: 98.4% - as fn_8031E078 (frame 0x10 smaller, offsets of "" in @stringBase0 until fn_8031CA30 is written)
 static void fn_8031D6DC(LaserTrace* t, const atn::Vector3& pos, const atn::Vector3& normal) {
     t->Reset_unk();
     t->m04 = 1;

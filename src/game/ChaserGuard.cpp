@@ -20,6 +20,35 @@
 #include "game/GameConfig_unk.h"
 #include "game/ChaseManager.h"
 
+namespace std {
+// inferred: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
+// element of the buffer goes through a local of its accessor, so the address of the new element is `(data + start)
+// + size` (add r4, r17, r0; stwx r20, r4, r3) and the new storage keeps 28 live neighbours (r17); names invented
+static inline int& __split_at_unk(__vec_split_unk<int>& buf) {
+    int* first = buf.mData + buf.mStart;
+    return first[buf.mSize];
+}
+static inline void __split_push_unk(__vec_split_unk<int>& buf, const int& x) {
+    __split_at_unk(buf) = x;
+    buf.mSize++;
+}
+static inline void __split_append_unk(__vec_split_unk<int>& buf, unsigned int n, const int& x) {
+    for (; n != 0; n--) {
+        __split_push_unk(buf, x);
+    }
+}
+template <>
+inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
+    __vec_split_unk<int> buf(&this->mCap);
+    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    buf.mData = __vec_alloc_sel_unk<int>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    __split_append_unk(buf, n, x);
+    __swap_out_unk(buf);
+}
+} // namespace std
+
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
@@ -92,9 +121,6 @@ inline void DrawCircle_unk(const atn::Vector3& pos, float radius, Color4f_unk co
     lbl_8087EEB0->fn_80062C8C(12, pos.x, pos.y, pos.z, 0.0f, radius, 10.0f, ToArgb_unk(color));
 }
 
-// NONMATCHING: 92% - the inlined vector::push_back of the target also evaluates a dead growth
-// computation (max((cap + 1) * 3 / 5, 1) and max((cap + 1) / 2, 1), 0x8017CD44) after the length
-// check.
 ChaserGuard::ChaserGuard(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0.0f, 0.0f, 0.0f), m14D0(0), m14D4(0), m14D8(0),
       m14F8(0), m14FC(0), m1500(1.0f), m1504(0), m1508(0), m1510(0.0f, 0.0f, 0.0f) {

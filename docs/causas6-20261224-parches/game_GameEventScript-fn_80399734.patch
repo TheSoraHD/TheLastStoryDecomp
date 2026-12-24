@@ -1,0 +1,259 @@
+diff --git a/src/game/GameEventScript.cpp b/src/game/GameEventScript.cpp
+index 593bf0f..7b08af1 100644
+--- a/src/game/GameEventScript.cpp
++++ b/src/game/GameEventScript.cpp
+@@ -1629,6 +1629,56 @@ extern "C" const char* const lbl_8074EF78[9] = {
+     "SE_UICOM_011", "SE_UI001_019", "SE_UI001_020", "SE_UICOM_045",
+ };
+ 
++// inferred: distance of two points (name invented)
++static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
++    return PSVECMag(&(a - b));
++}
++
++static inline int IsRest_unk() {
++    int a;
++    int b;
++    int& mode = a;
++    int& next = b;
++    next = lbl_8087F430->mCamera.m800;
++    mode = lbl_8087F430->mCamera.m7FC;
++    if (mode != next || lbl_8087F430->mCamera.m808 < 15) {
++        return 0;
++    }
++    return 1;
++}
++struct EventIter_unk {
++    ScriptEventNode_unk* mNode;
++};
++static inline int EventAt_unk(GameEventScript* self, int id) {
++    EventIter_unk it;
++    it.mNode = self->mEvents.End_unk();
++    ScriptEventNode_unk* node = self->mEvents.mRoot;
++    while (node != 0) {
++        if (!(node->mValue.first < id)) {
++            it.mNode = node;
++            node = node->mLeft;
++        } else {
++            node = node->mRight;
++        }
++    }
++    if (it.mNode == self->mEvents.End_unk() || id < it.mNode->mValue.first) {
++        it.mNode = self->mEvents.End_unk();
++    }
++    if (it.mNode != self->mEvents.End_unk()) {
++        int* base = &self->m64[id / 10000];
++        return *base + it.mNode->mValue.second;
++    }
++    return 0;
++}
++// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
++// from right to left: the original loads m800 first)
++static inline int IsCameraStable_unk(int mode, int next, int wait) {
++    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
++        return 0;
++    }
++    return 1;
++}
++
+ static inline bool CanLook_unk();
+ extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
+ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
+@@ -1644,6 +1694,7 @@ void GameEventScript::fn_80399734() {
+     PlayerTask* leader = LeaderSphere_unk(own);
+     GameUIElem1C_unk hint;
+     GameScene* scene = mScene;
++    GameTask* field;
+     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
+         gs::EventSphere& sphere = scene->mEC[i];
+         bool stop = false;
+@@ -1655,7 +1706,7 @@ void GameEventScript::fn_80399734() {
+         ScriptNpcFlag_unk& state = m10C[group];
+         if (state.m00 >= 0) {
+             mA4 = state.m00;
+-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[state.m00]);
++            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)EventAt_unk(this, scene->mEC[group].m18[state.m00]);
+             if (e != 0) {
+                 bool start = false;
+                 switch (e->m0C) {
+@@ -1744,22 +1795,26 @@ void GameEventScript::fn_80399734() {
+                     start = true;
+                     break;
+                 case 3: {
+-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
++                    GameTask* found = lbl_8087F430;
++                    GameTask* const& field = found;
++                    atn::ColliSphereShape_unk bounds;
++                    bounds.mCenter = sphere.mPos;
++                    bounds.mRadius = sphere.m14;
+                     if (CanLook_unk()) {
+-                        atn::ColliCapsuleShape_unk segment;
+-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
+-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
+-                        segment.mEnd -= segment.mStart;
+-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
+-                        segment.mEnd = segment.mEnd * 1200.0f + segment.mStart;
++                        atn::Vector3 line[2];
++                        line[0] = field->mCamera.mCamera.mPos;
++                        line[1] = field->mCamera.mCamera.mTarget;
++                        line[1] -= line[0];
++                        PSVECNormalize(&line[1], &line[1]);
++                        line[1] *= 1200.0f;
++                        line[1] += line[0];
+                         atn::ColliSphereShape_unk hit = bounds;
+-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
++                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
+                             int ok;
+                             if (lbl_8087F0A8->m0B0 != 0) {
+                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
+                             } else {
+-                                GameCamera& cam = lbl_8087F430->mCamera;
+-                                ok = cam.m7FC == cam.m800 && cam.m808 >= 15;
++                                ok = IsRest_unk();
+                             }
+                             if (ok) {
+                                 start = true;
+@@ -1769,23 +1824,26 @@ void GameEventScript::fn_80399734() {
+                     break;
+                 }
+                 case 7: {
+-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
++                    field = lbl_8087F430;
+                     bool seen = false;
++                    atn::ColliSphereShape_unk bounds;
++                    bounds.mCenter = sphere.mPos;
++                    bounds.mRadius = sphere.m14;
+                     if (CanLook_unk()) {
+-                        atn::ColliCapsuleShape_unk segment;
+-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
+-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
+-                        segment.mEnd -= segment.mStart;
+-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
+-                        segment.mEnd = segment.mEnd * 80.0f + segment.mStart;
++                        atn::Vector3 line[2];
++                        line[0] = field->mCamera.mCamera.mPos;
++                        line[1] = field->mCamera.mCamera.mTarget;
++                        line[1] -= line[0];
++                        PSVECNormalize(&line[1], &line[1]);
++                        line[1] *= 80.0f;
++                        line[1] += line[0];
+                         atn::ColliSphereShape_unk hit = bounds;
+-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
++                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
+                             int ok;
+                             if (lbl_8087F0A8->m0B0 != 0) {
+                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
+                             } else {
+-                                GameCamera& cam = lbl_8087F430->mCamera;
+-                                ok = cam.m7FC == cam.m800 && cam.m808 >= 15;
++                                ok = IsRest_unk();
+                             }
+                             if (ok) {
+                                 seen = true;
+@@ -1794,10 +1852,11 @@ void GameEventScript::fn_80399734() {
+                                 }
+                                 mD4 = e->m00;
+                                 if (mF8 == 0) {
+-                                    mF8 = e->m00;
++                                    mF8 = mD4;
+                                 }
+                                 mD8++;
+-                                if (mD8 > sLookDelays_unk[lbl_8087F430->fn_80370174(0x121)]) {
++                                int mode = lbl_8087F430->fn_80370174(0x121);
++ if (mD8 > sLookDelays_unk[mode]) {
+                                     mD8 = 0;
+                                     start = true;
+                                     fn_803935FC(5, 1.0f);
+@@ -1811,18 +1870,20 @@ void GameEventScript::fn_80399734() {
+                     break;
+                 }
+                 case 4: {
+-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
++                    atn::ColliSphereShape_unk bounds;
++                    bounds.mCenter = sphere.mPos;
++                    bounds.mRadius = sphere.m14;
+                     GameCamera& camera = lbl_8087F430->mCamera;
+                     if (CanLook_unk()) {
+-                        atn::ColliCapsuleShape_unk segment;
+-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
+-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
+-                        segment.mEnd -= segment.mStart;
+-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
+-                        segment.mEnd = segment.mEnd * 1200.0f + segment.mStart;
++                        atn::Vector3 line[2];
++                        line[0] = camera.mCamera.mPos;
++                        line[1] = camera.mCamera.mTarget;
++                        line[1] -= line[0];
++                        PSVECNormalize(&line[1], &line[1]);
++                        line[1] *= 1200.0f;
++                        line[1] += line[0];
+                         atn::ColliSphereShape_unk hit = bounds;
+-                        atn::Vector3 toCenter = bounds.mCenter - camera.mCamera.mPos;
+-                        float dist = PSVECMag(&toCenter);
++                        float dist = Distance_unk(hit.mCenter, camera.mCamera.mPos);
+                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
+                         atn::Vector3 hi(bounds.mRadius, bounds.mRadius, 0.0f);
+                         atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
+@@ -1836,15 +1897,16 @@ void GameEventScript::fn_80399734() {
+                         atn::Vector3 p2 = bounds.mCenter + hi;
+                         p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
+                         atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
+-                        atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f,
+-                                              0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
++                        atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
++                        size.x += 12.0f;
++                        size.y += 12.0f;
+                         bool seen = false;
+-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
++                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
+                             int ok;
+                             if (lbl_8087F0A8->m0B0 != 0) {
+                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
+                             } else {
+-                                ok = camera.m7FC == camera.m800 && camera.m808 >= 15;
++                                ok = IsRest_unk();
+                             }
+                             if (ok) {
+                                 seen = true;
+@@ -1855,10 +1917,10 @@ void GameEventScript::fn_80399734() {
+                             }
+                         }
+                         if (!seen && dist < 1200.0f) {
+-                            if (fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius) ||
++                            if (fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius) ||
+                                 (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
+-                                lbl_8087F490->fn_803E3050(bounds.mCenter, atn::Vector3(center.x, center.y, p1.z), size,
+-                                                          dist);
++                                atn::Vector3 at(center.x, center.y, p1.z);
++                                lbl_8087F490->fn_803E3050(bounds.mCenter, at, size, dist);
+                             }
+                         }
+                     }
+@@ -2053,11 +2115,6 @@ static inline void SetFront_unk(PlayerTask* leader, atn::Vector3& front) {
+     PSMTXMultVec(m, &front, &front);
+ }
+ 
+-// inferred: distance of two points (name invented)
+-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+-    return PSVECMag(&(a - b));
+-}
+-
+ // inferred: the events of the character points that start by approach: first the camera event (kind 7) of
+ // the character the camera looks at (the nearest to the camera among the first eight, kept in mF8), then
+ // for every point: kind 0 talk (nearest talk point and the action button), 1 entering / 8 leaving / 6 outside
+@@ -6916,15 +6973,6 @@ int GameEventScript::fn_803AC230() {
+ 
+ extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
+ 
+-// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
+-// from right to left: the original loads m800 first)
+-static inline int IsCameraStable_unk(int mode, int next, int wait) {
+-    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
+-        return 0;
+-    }
+-    return 1;
+-}
+-
+ // the line is written even when nothing is hit (as the original)
+ // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
+ // the action 36 is held (debug input) or the camera mode is stable (with `wait`, for 15 frames)

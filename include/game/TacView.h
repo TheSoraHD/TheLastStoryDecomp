@@ -85,16 +85,22 @@ struct TacViewAim_unk {
 // inferred: 0x2C-byte entry of TacView (64 at 0xA8C; also a local of fn_805AB828); the constructor
 // (weak copy 0x805A7600) clears the whole entry after the cursor state. Names invented.
 struct TacViewSlot_unk {
-    TacViewSlot_unk() { memset(this, 0, sizeof(TacViewSlot_unk)); }
+    TacViewSlot_unk() {} // inferred: cleared by TacViewSlots_unk
     // inferred: weak copies 0x805AB1B0 and 0x805AB1C0 (fn_805AB828)
     void fn_805AB1B0(CharaTask* chara) {
         mSel.mState = 0;
         mSel.m04 = chara;
     }
     bool fn_805AB1C0() const { return mSel.mState != 2; }
-    TacViewCursor_unk mSel;
+    TacViewSel_unk mSel;
     // inferred: nearest slot in each of the 8 directions of fn_805A6D20 (filled by fn_805AB828)
     TacViewSlot_unk* mNear[8];
+};
+
+// inferred: slots of the view: the constructor clears them one by one (inlined in the constructor of TacView,
+// 0x805A71EC; defined in game/TacView.cpp). Name invented
+struct TacViewSlots_unk : public atn::FixedArray_unk<TacViewSlot_unk, 64> {
+    TacViewSlots_unk();
 };
 
 // inferred: layout tasks of the view (TacView + 0x15B0, cleared by its constructor); names invented
@@ -171,7 +177,7 @@ public:
     int mA7C;
     int mA80;
     int mA84;
-    atn::FixedArray_unk<TacViewSlot_unk, 64> mSlots; // 0xA88
+    TacViewSlots_unk mSlots; // 0xA88
     int m158C;
     int m1590;
     int m1594;

@@ -932,10 +932,16 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
     PlayMotion_unk(0x153, 1, 0, 1.0f);
 }
 
+// inferred: empties the list of bolts (size read by reference; name invented)
+static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunder_unk>& v) {
+    return v.mSize;
+}
+static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
+    unsigned int n = BoltCount_unk(v);
+    v.mSize = BoltCount_unk(v) - n;
+}
+
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
-// NONMATCHING: 93.60% - the original frame is 0x10 bytes smaller (as in Red fn_8029795C) and the
-// registers of the inlined push_back differ
-// logica revisada 2026-12-23
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
     if (m14D8 == 0) {
         float end = mMotion.mTracks[0].m08;
@@ -943,7 +949,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14D8 = 1;
             PlayMotion_unk(2, 1, 0, 1.5f);
             m14DC = 0;
-            m1600.clear();
+            ClearBolts_unk(m1600);
         }
     } else if (m14D8 == 1) {
         if (m14DC >= m16C0) {
@@ -961,10 +967,14 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
                 int x = rand() % (int)(2.0f * m16B4 / step);
                 int z = rand() % (int)(2.0f * m16B4 / step);
                 atn::Vector3 target = m14D4->mPos;
-                atn::Vector3 mid = target + (lbl_8087F430->mCamera.mCamera.mTarget - target) * 0.5f;
-                atn::Vector3 pos(step * (float)x + (mid.x - m16B4), 0.0f, step * (float)z + (mid.z - m16B4));
-                thunder.mPos = pos;
-                thunder.mFrame = m160C;
+                GameTask* scene = lbl_8087F430;
+                atn::Vector3 dir = scene->mCamera.mCamera.mTarget - target;
+                target += dir * 0.5f;
+                atn::Vector3 pos(target.x - m16B4, 0.0f, target.z - m16B4);
+                pos.x += step * (float)x;
+                pos.z += step * (float)z;
+                atn::VecAssign_unk(thunder.mPos, pos);
+thunder.mFrame = m160C;
             }
             BattleTask* effect = lbl_8087F048;
             int id = effect->fn_800F8548();
@@ -976,11 +986,13 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14D8 = 1;
         }
     }
-    for (unsigned int i = 0; i < m1600.mSize; i++) {
-        if (m160C == m16C4 + m1600[i].mFrame) {
+    std::vector<DaemonThunder_unk>& bolts = m1600;
+    for (unsigned int i = 0; i < bolts.mSize; i++) {
+        DaemonThunder_unk& bolt = bolts[i];
+        if (m160C == m16C4 + bolt.mFrame) {
             BattleTask* effect = lbl_8087F048;
             int id = effect->fn_800F8548();
-            effect->fn_800FAB80(this, m1500, id, &m1600[i].mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+            effect->fn_800FAB80(this, m1500, id, &bolt.mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             if (i % 2 == 0) {
                 ShakeCamera_unk(5, 1.0f, 3.0f);
             }
@@ -989,7 +1001,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
     int max = m16B8 * m16BC;
     if ((int)m1600.mSize >= max && m160C >= m16C4 + m1600[max - 1].mFrame + 30) {
         m14D8 = 0;
-        m1600.clear();
+        ClearBolts_unk(m1600);
         ToIdle_unk();
         m160C = 0;
     }

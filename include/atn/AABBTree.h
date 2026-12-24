@@ -18,8 +18,7 @@ public:
     public:
         Node(const AABB_unk& area) : mIndex(-1), mArea(area) {
             Vector3 center = mArea.GetCenter_unk();
-            mBounds.mMin = center;
-            mBounds.mMax = center;
+            mBounds.mMax = mBounds.mMin = center;
             mChildren[0] = 0;
             mChildren[1] = 0;
             mChildren[2] = 0;

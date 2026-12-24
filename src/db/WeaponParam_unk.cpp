@@ -108,8 +108,6 @@ extern "C" void fn_80204E54() {
         entry->m30 = atoi(csv.fn_8005B9CC());
         entry->m34 = atoi(csv.fn_8005B9CC());
         std::string str(csv.fn_8005B9CC());
-        // NONMATCHING (weak copy emitted here, 0x80205BE8): the post-increment of the token iterator
-        // (boost::char_separator, libs/boost) is at 99.23% - register numbering only
         Tokenizer_unk tok(str, boost::char_separator<char>(":"));
         int n = 0;
         for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end() && n < 7; it++) {

@@ -241,14 +241,34 @@ static inline float Mag_unk(const atn::Vector3& v) {
     return PSVECMag(&v);
 }
 
+static inline GXColor Black_unk() {
+    GXColor c;
+    c.r = 0;
+    c.g = 0;
+    c.b = 0;
+    c.a = 0;
+    return c;
+}
+// inferred: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
+static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
+    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
+    return PSVECMag(&v);
+}
+static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
+    return atn::Vector3(Mag_unk(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])), Mag_unk(atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])), Mag_unk(atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+}
+static inline float MaxScale_unk(const atn::Matrix3x4& m) {
+    atn::Vector3 scale = ScaleOf_unk(m);
+    return EFFECT_MAX(scale.x, EFFECT_MAX(scale.y, scale.z));
+}
 // inferred: render settings of an item
-inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
+inline void SetItemRender_unk(unsigned int flags, const EffectStrip_unk* item) {
     EffectRender_unk* render = lbl_8087EEE0;
-    render->fn_80076760(8, !((flags >> 7) & 1));
+    render->fn_80076760(8, ((flags >> 7) & 1) ^ 1);
     render->fn_80076760(9, 2);
-    render->fn_80076760(10, !((flags >> 3) & 1));
+    render->fn_80076760(10, ((flags >> 3) & 1) ^ 1);
     int blend;
-    switch (flags & 0x1F00) {
+    switch (item->mFlags & 0x1F00) {
     case 0x100:
         blend = 1;
         break;
@@ -269,38 +289,66 @@ inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
         break;
     }
     lbl_8087EEE0->fn_80072914(blend);
-    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(tex0));
+    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(item->m0C));
+}
+// inferred: normal matrix and draw of a lit strip (two levels, as above; names invented)
+static inline void LoadNormal_unk(const EffectStrip_unk* item) {
+    atn::Matrix3x4 itemNrm;
+    atn::Matrix3x4 itemInv = item->mMtx;
+    PSMTXInverse(itemInv.m, itemInv.m);
+    itemNrm = itemInv;
+    PSMTXTranspose(itemNrm.m, itemNrm.m);
+    GXLoadNrmMtxImm(itemNrm.m, 0);
+}
+static inline void DrawLit1_unk(const EffectStrip_unk* item) {
+    int forceCenter;
+    int useCenter;
+    useCenter = 1;
+    forceCenter = 0;
+    if (atn::RenderManager::instance_->m2F8 == 4) {
+        GXLoadPosMtxImm(item->mMtx.m, 0);
+        LoadNormal_unk(item);
+    }
+    fn_80236938(item->mCount, item->mVerts, item->mColor,
+                (forceCenter != 0 || useCenter != 0) ? &item->mCenter : 0, 1);
+}
+static inline void DrawLit_unk(const EffectStrip_unk* item) {
+    DrawLit1_unk(item);
 }
 
-// NONMATCHING: 95.14% (logica comparada con audit/emupath.py 2026-12-23) - one saved register more than the original; the flag of the camera is
-// computed with a branch (the original materialises the unsigned compare with orc/subf), the
-// temporaries of the scale are laid out the other way round on the stack, and registers differ
+
 // inferred: draws the queued models, then the queued strips (deferred ones go to sBuf)
 extern "C" void fn_80234CD8() {
+    int restore;
+    atn::Model* model;
+    int i;
+    EffectStrip_unk* strip;
+    EffectModelItem_unk* item;
     if (sStripCount == 0 && sModelCount == 0) {
         return;
     }
     if (sModelCount != 0) {
         SortByDepth_unk((EffectModelItem_unk**)sBuckets, sModels, sModelCount, 0x400, sModelFar, sModelNear);
         lbl_8087EEE0->fn_80071E04();
-        int restore = 0;
+        restore = 0;
+        // inferred: a flag that nobody reads, written through a reference: the original loads instance_ again at 0x80234D7C
+        // (lwz r3, instance_ after li r28, 1) although it is still in r3; ~35 natural forms share the load
+        int far;
+        int& flag = far;
         atn::RenderManager* view = atn::RenderManager::instance_;
         if (view->m954 != 0 && !IsFar_unk(view)) {
-            restore = 1;
+            flag = restore = 1;
         }
         fn_8008B964()->m954 = 0;
-        for (int i = 0x3FF; i >= 0; i--) {
-            for (EffectModelItem_unk* item = (EffectModelItem_unk*)sBuckets[i]; item != 0; item = item->mNext) {
-                atn::Model* model = (atn::Model*)item->mModel;
+        for (i = 0x3FF; i >= 0; i--) {
+            for (item = (EffectModelItem_unk*)sBuckets[i]; item != 0; item = item->mNext) {
+                model = (atn::Model*)item->mModel;
                 if (model == 0) {
                     continue;
                 }
                 model->fn_80094F14(item->m50, item->m54);
                 *(atn::Matrix3x4*)model->mMtx.m = item->mMtx;
-                atn::Vector3 scale(Mag_unk(atn::Vector3(item->mMtx.m[0][0], item->mMtx.m[1][0], item->mMtx.m[2][0])),
-                                   Mag_unk(atn::Vector3(item->mMtx.m[0][1], item->mMtx.m[1][1], item->mMtx.m[2][1])),
-                                   Mag_unk(atn::Vector3(item->mMtx.m[0][2], item->mMtx.m[1][2], item->mMtx.m[2][2])));
-                model->m54 = EFFECT_MAX(scale.x, EFFECT_MAX(scale.y, scale.z));
+                model->m54 = MaxScale_unk(item->mMtx);
                 model->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
                 model->mMtx.m38.m00 = item->mColor.r;
                 model->mMtx.m38.m04 = item->mColor.g;
@@ -328,7 +376,7 @@ extern "C" void fn_80234CD8() {
                     blend = 3;
                     break;
                 }
-                model->fn_80094D88(blend, (flags >> 2) & 1, !((flags >> 4) & 1), (flags >> 7) & 1, (flags >> 3) & 1);
+                model->fn_80094D88(blend, (flags >> 2) & 1, ((flags >> 4) & 1) ^ 1, (flags >> 7) & 1, (flags >> 3) & 1);
                 if (atn::RenderManager::instance_->m2F8 == 4) {
                     model->mFlags |= 0x1400;
                 } else {
@@ -357,7 +405,8 @@ extern "C" void fn_80234CD8() {
     state.m21 = 1;
     state.m22 = 2;
     state.m25 = 7;
-    lbl_8087EEE0->fn_80076A28(reinterpret_cast<const atn::GXStateBits_unk*>(&state)); // inferred: EffectBlend_unk is set as fields of its own
+    lbl_8087EEE0->fn_80076A28(
+        reinterpret_cast<const atn::GXStateBits_unk*>(&state)); // inferred: EffectBlend_unk is set as fields of its own
     lbl_8087EEE0->fn_80076760(6, 0);
     EffectRender_unk* render = lbl_8087EEE0;
     render->fn_80076760(4, 4);
@@ -383,8 +432,7 @@ extern "C" void fn_80234CD8() {
     GXSetTevDirect(1);
     GXSetTevSwapModeTable(1, 0, 0, 0, 0);
     GXSetTevSwapMode(1, 0, 1);
-    GXColor black = {0, 0, 0, 0};
-    GXSetChanAmbColor(4, black);
+    GXSetChanAmbColor(4, Black_unk());
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
@@ -399,26 +447,25 @@ extern "C" void fn_80234CD8() {
     GXLightObj light;
     atn::RenderManager::instance_->mScene->GetLight(0)->fn_80079994(&light, view.m);
     GXLoadLightObjImm(&light, 1);
+    atn::Matrix3x4 nrm;
     atn::Matrix3x4 inv = view;
     PSMTXInverse(inv.m, inv.m);
-    atn::Matrix3x4 nrm = inv;
+    nrm = inv;
     PSMTXTranspose(nrm.m, nrm.m);
     GXLoadNrmMtxImm(nrm.m, 0);
     SortByDepth_unk((EffectStrip_unk**)sBuckets, sStrips, sStripCount, 0x400, sStripFar, sStripNear);
     int lit = 0;
     int twoStages = 0;
-    int useCenter = 1;
-    int forceCenter = 0;
-    for (int i = 0x3FF; i >= 0; i--) {
-        for (EffectStrip_unk* item = (EffectStrip_unk*)sBuckets[i]; item != 0; item = item->mNext) {
-            if ((item->mFlags & 0x40000) == 0x40000 || (item->mFlags & 0x80000) == 0x80000) {
+    for (int j = 0x3FF; j >= 0; j--) {
+        for (strip = (EffectStrip_unk*)sBuckets[j]; strip != 0; strip = strip->mNext) {
+            if ((strip->mFlags & 0x40000) == 0x40000 || (strip->mFlags & 0x80000) == 0x80000) {
                 if (sBufCount < sMaxBuf) {
-                    sBuf[sBufCount] = item;
+                    sBuf[sBufCount] = strip;
                     sBufCount++;
                 }
                 continue;
             }
-            if ((item->mFlags & 4) == 4) {
+            if ((strip->mFlags & 4) == 4) {
                 if (lit != 0) {
                     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
                     GXClearVtxDesc();
@@ -428,7 +475,7 @@ extern "C" void fn_80234CD8() {
                     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
                     lit = 0;
                 }
-                if ((item->mFlags & 0x200000) == 0x200000) {
+                if ((strip->mFlags & 0x200000) == 0x200000) {
                     if (twoStages == 0) {
                         GXSetNumTevStages(2);
                         GXSetNumTexGens(2);
@@ -439,14 +486,14 @@ extern "C" void fn_80234CD8() {
                     GXSetNumTexGens(1);
                     twoStages = 0;
                 }
-                SetItemRender_unk(item->mFlags, item->m0C, item->m10);
-                if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
-                    lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10));
+                SetItemRender_unk(strip->mFlags, strip);
+                if ((strip->mFlags & 0x200000) == 0x200000 && strip->m10 != 0) {
+                    lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(strip->m10));
                 }
                 if (atn::RenderManager::instance_->m2F8 == 4) {
-                    GXLoadPosMtxImm(item->mMtx.m, 0);
+                    GXLoadPosMtxImm(strip->mMtx.m, 0);
                 }
-                fn_80236938(item->mCount, item->mVerts, item->mColor, 0, 0);
+                fn_80236938(strip->mCount, strip->mVerts, strip->mColor, 0, 0);
             } else {
                 if (lit == 0) {
                     GXSetChanCtrl(0, 1, 0, 0, 1, 2, 2);
@@ -460,23 +507,14 @@ extern "C" void fn_80234CD8() {
                     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
                     lit = 1;
                 }
-                SetItemRender_unk(item->mFlags, item->m0C, item->m10);
-                if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
-                    lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10));
+                SetItemRender_unk(strip->mFlags, strip);
+                if ((strip->mFlags & 0x200000) == 0x200000 && strip->m10 != 0) {
+                    lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(strip->m10));
                 }
-                if (atn::RenderManager::instance_->m2F8 == 4) {
-                    GXLoadPosMtxImm(item->mMtx.m, 0);
-                    atn::Matrix3x4 itemInv = item->mMtx;
-                    PSMTXInverse(itemInv.m, itemInv.m);
-                    atn::Matrix3x4 itemNrm = itemInv;
-                    PSMTXTranspose(itemNrm.m, itemNrm.m);
-                    GXLoadNrmMtxImm(itemNrm.m, 0);
-                }
-                fn_80236938(item->mCount, item->mVerts, item->mColor,
-                            (forceCenter != 0 || useCenter != 0) ? &item->mCenter : 0, 1);
+                DrawLit_unk(strip);
             }
-            if ((item->mFlags & 0x10) == 0x10) {
-                atn::RenderManager::instance_->fn_800C06B0(&item->mScene->mFog);
+            if ((strip->mFlags & 0x10) == 0x10) {
+                atn::RenderManager::instance_->fn_800C06B0(&strip->mScene->mFog);
             } else {
                 atn::RenderManager::instance_->fn_800C08B0();
             }
@@ -502,10 +540,26 @@ void GXSetIndTexOrder(int indStage, int texCoord, int texMap);
 void GXSetIndTexCoordScale(int indStage, int scaleS, int scaleT);
 }
 
+// inferred: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
+static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
+    return item->mFlags;
+}
+
+// inferred: transparent black by value (its stack slot is the one of a temporary); name invented
+
+// inferred: four weights as a temporary (stack slot below the screen positions); name invented
+struct Weight4_unk {
+    Weight4_unk(float a, float b, float c, float d) {
+        m[0] = a;
+        m[1] = b;
+        m[2] = c;
+        m[3] = d;
+    }
+    float m[4];
+};
+
 // inferred: draws the deferred strips of sBuf: 0x40000 with an indirect texture (heat haze), 0x80000
 // with seven texture coordinates towards the screen position of the center (radial blur)
-// NONMATCHING: 96.8% - stack slots of the colour temporaries, and the radial pass computes the screen
-// coordinates y first in the original
 extern "C" void fn_80235BF8() {
     if (sBufCount == 0) {
         return;
@@ -536,12 +590,7 @@ extern "C" void fn_80235BF8() {
     GXSetTevDirect(1);
     GXSetTevSwapModeTable(1, 0, 0, 0, 0);
     GXSetTevSwapMode(1, 0, 1);
-    GXColor black;
-    black.r = 0;
-    black.g = 0;
-    black.b = 0;
-    black.a = 0;
-    GXSetChanAmbColor(4, black);
+    GXSetChanAmbColor(4, Black_unk());
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 5, 0x3C, 0, 0x7D);
@@ -561,7 +610,7 @@ extern "C" void fn_80235BF8() {
     float mtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
     for (int i = 0; i < sBufCount; i++) {
         EffectStrip_unk* item = (EffectStrip_unk*)sBuf[i];
-        unsigned int flags = item->mFlags;
+        unsigned int flags = FlagsOf_unk(item);
         EffectVertex_unk* v = item->mVerts;
         if ((flags & 0x40000) != 0x40000) {
             continue;
@@ -616,12 +665,7 @@ extern "C" void fn_80235BF8() {
         GXSetTevDirect(k + 1);
         GXSetTexCoordGen2(k + 1, 1, k + 5, 0x3C, 0, 0x7D);
     }
-    float weight[4];
-    weight[0] = 0.14285715f;
-    weight[1] = 0.0f;
-    weight[2] = 0.0f;
-    weight[3] = 0.0f;
-    GXSetTevKColor(0, ToGXColor_unk(weight));
+    GXSetTevKColor(0, ToGXColor_unk(Weight4_unk(0.14285715f, 0.0f, 0.0f, 0.0f).m));
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xD, 1);
@@ -635,7 +679,7 @@ extern "C" void fn_80235BF8() {
     }
     for (int i = 0; i < sBufCount; i++) {
         EffectStrip_unk* item = (EffectStrip_unk*)sBuf[i];
-        unsigned int flags = item->mFlags;
+        unsigned int flags = FlagsOf_unk(item);
         EffectVertex_unk* v = item->mVerts;
         if ((flags & 0x80000) != 0x80000) {
             continue;
@@ -650,12 +694,12 @@ extern "C" void fn_80235BF8() {
         atn::Vector2_unk center(c3.x / width, c3.y / height);
         lbl_8087EEE0->fn_800761A8();
         GXBegin(0x98, 0, item->mCount);
-        for (int j = 0; j < item->mCount; j++, v++) {
+        for (int j = 0; j < item->mCount; v++, j++) {
             atn::Vector3 s3 =
                 atn::RenderManager::instance_->GetScreenPosition(atn::Vector3(v->mPos.x, v->mPos.y, v->mPos.z));
             atn::Vector2_unk screen(s3.x / width, s3.y / height);
-            GXPosition3f32(v->mPos.x, v->mPos.y, v->mPos.z);
             atn::Vector2_unk step = (center - screen) * item->mColor[0] * 0.14285715f;
+            GXPosition3f32(v->mPos.x, v->mPos.y, v->mPos.z);
             GXTexCoord2f32(v->u, v->v);
             for (int k = 0; k < 7; k++) {
                 GXTexCoord2f32(screen.x + step.x * k, screen.y + step.y * k);

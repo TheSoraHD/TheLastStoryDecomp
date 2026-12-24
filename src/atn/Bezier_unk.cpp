@@ -113,8 +113,11 @@ static inline bool equivalent(float a, float b) {
     return myabs(a - b) <= 0.0001f;
 }
 
-// NONMATCHING: 99.3% - register allocation of the interpolation temporaries (q in f1 here, f21 in
-// the original); the double constants are separate objects here (one 0x20 table in the original).
+// inferred: absolute value without the rounding to float of fabs (name invented)
+static inline double AbsD_unk(double x) {
+    return __fabs(x);
+}
+
 // inferred: zeroin (Brent's method) on [a, b] with f(a) = fa, f(b) = fb of opposite signs
 extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, float fb, float tol) {
     float c, d, e, fc, tol1, xm, p, q, r, s;
@@ -158,9 +161,9 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
                 } else {
                     p = -p;
                 }
-                float olde = e;
+                s = e;
                 e = d;
-                if (2.0 * p < 3.0 * xm * q - fabs(tol1 * q) && p < __fabs(0.5 * olde * q)) {
+                if (2.0 * p < 3.0 * xm * q - fabs(tol1 * q) && p < AbsD_unk(0.5 * s * q)) {
                     d = p / q;
                 } else {
                     d = xm;

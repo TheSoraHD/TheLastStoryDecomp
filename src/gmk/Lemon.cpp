@@ -1,3 +1,4 @@
+#include "math/VecAssign_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/MapModelCache_unk.h"
 #include "gmk/Lemon.h"
@@ -224,24 +225,28 @@ void Lemon::fn_80415F6C() {
     }
 }
 
-// NONMATCHING: 85.74% - stack layout and register allocation: the original has three dead float
-// stores (0x98, 0xC, 0x1C) of unknown temporaries and a 16-byte bigger frame
-// logica revisada 2026-12-23
+// inferred: name invented
+static inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return (a - b).LengthSq_unk();
+}
+// NONMATCHING: (est 0 with an unread local `up(0, 1, 0)` after sphere.mRadius, the three dead stores of the original, 0x98/0xC/0x1C; patch in
+// docs/causas6-20261224-parches) - then only the registers of the five addresses kept in the loop (raw 8)
 int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const atn::Vector3* vel, float radius) {
     int hit = 0;
     int count = 0;
     atn::ColliResult_unk* results = lbl_8087EE98->mResults;
     void* obj = 0;
     unsigned int flags = 0;
-    atn::Vector3 v = *vel;
     atn::ColliSphereShape_unk sphere;
+    atn::Vector3 v = *vel;
     sphere.mCenter = *pos;
     sphere.mRadius = radius;
     if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;
-        atn::Vector3 to = *pos + v;
+        atn::Vector3 to = v + *pos;
         if (lbl_8087EE98->fn_8004ED34(&res, pos, &to, 0xE, 0, 0) != 0) {
-            v = (res.m04 - *pos) + res.m1C * radius * 0.5f;
+            v = res.m04 - *pos;
+            v += res.m1C * radius * 0.5f;
         }
     }
     do {
@@ -253,26 +258,24 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
         }
         float minDist = 1e16f;
         int best = -1;
-        atn::ColliResult_unk* r = results;
         for (int i = 0; i < n; i++) {
-            atn::Vector3 d = prev - r->m04;
-            float dist = PSVECSquareMag(&d);
+            float dist = DistSq_unk(prev, results[i].m04);
             if (minDist > dist) {
                 minDist = dist;
                 best = i;
             }
-            r++;
         }
         if (best < 0) {
             break;
         }
-        atn::ColliResult_unk* e = &results[best];
         hit = 1;
         count++;
-        v = sphere.mCenter - e->m10;
-        sphere.mCenter = e->m10 + e->m1C * 0.001f;
-        float dot = PSVECDotProduct(&v, &e->m1C);
-        v -= e->m1C * dot;
+        v = sphere.mCenter - results[best].m10;
+        atn::Vector3 lift = results[best].m1C * 0.001f;
+        atn::VecAssign_unk(sphere.mCenter, results[best].m10 + lift);
+        float dot = PSVECDotProduct(&v, &results[best].m1C);
+        atn::Vector3 along = results[best].m1C * dot;
+        v -= along;
     } while (count <= 1);
     if (out != 0) {
         out->m10 = sphere.mCenter;

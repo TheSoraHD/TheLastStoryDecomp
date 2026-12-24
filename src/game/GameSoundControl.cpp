@@ -15,8 +15,26 @@
 // inferred: the fade of the field (GameTask::m5620/m5624, atn::FadeCommon) is near its end (written as a macro: the original evaluates it in the branch
 // conditions); name invented
 #define FADE_ENDING(s)                                                                           \
-    (((s)->mColor0 >> 24 > (s)->mColor1 >> 24 && (s)->mFrame - (s)->mDelay <= 0) ||                \
-     (!((s)->mColor0 >> 24 > (s)->mColor1 >> 24) && (s)->mFrame - (s)->mDuration - (s)->mDelay >= 0))
+    ((IsFadeIn_unk(s) && (s)->mFrame - (s)->mDelay <= 0) ||                                      \
+     (IsFadeOut_unk(s) && (s)->mFrame - (s)->mDuration - (s)->mDelay >= 0))
+
+// inferred: whether the first colour of a fade is more opaque than the second one (0x803CDD64), and the opposite, which
+// the original computes as a value (xor/cntlzw/slw, 0x803CDD7C); names invented
+static inline bool IsFadeIn_unk(const atn::FadeCommon* fade) {
+    return fade->mColor0 >> 24 > fade->mColor1 >> 24;
+}
+static inline bool IsFadeOut_unk(const atn::FadeCommon* fade) {
+    return !(fade->mColor0 >> 24 > fade->mColor1 >> 24);
+}
+// inferred: the two fades of the field (names invented)
+static inline atn::FadeCommon* FieldFade_unk(GameTask* field) {
+    atn::FadeCommon* fade = field->m5620;
+    return fade;
+}
+static inline atn::FadeCommon* FieldFade2_unk(GameTask* field) {
+    atn::FadeCommon* fade = field->m5624;
+    return fade;
+}
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -95,9 +113,6 @@ void GameSoundControl::fn_803CDC48() {
     }
 }
 
-// NONMATCHING: 93.00% (logica revisada 2026-12-23) - the second test of FADE_ENDING is compiled as a branch (tried: bool local/inline, == false,
-// != 1, bitfields, ternary); the original computes the unsigned
-// comparison as a value (xor/cntlzw/slw idiom) and uses other registers
 void GameSoundControl::vf10() {
     fn_803CDF84();
     int boss = 0;
@@ -112,11 +127,11 @@ void GameSoundControl::vf10() {
     if (field != 0) {
         if (field->m54E4 == 8 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0 &&
             lbl_8087F540->m70->m194 != 10) {
-            atn::FadeCommon* s = field->m5620;
+            atn::FadeCommon* s = FieldFade_unk(field);
             if (s->mActive != 0 && FADE_ENDING(s)) {
                 quiet = 1;
             }
-            s = field->m5624;
+            s = FieldFade2_unk(field);
             if (s->mActive != 0 && FADE_ENDING(s)) {
                 quiet = 1;
             }
@@ -125,7 +140,7 @@ void GameSoundControl::vf10() {
             quiet = 1;
         }
         if (lbl_8087F0A8->mInput.fn_80124B60()) {
-            atn::FadeCommon* s = lbl_8087F430->m5620;
+            atn::FadeCommon* s = FieldFade_unk(lbl_8087F430);
             if (s->mActive != 0 && (s->mZ < -1.0f || boss) && FADE_ENDING(s)) {
                 quiet = 1;
             }

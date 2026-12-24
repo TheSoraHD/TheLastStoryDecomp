@@ -36,6 +36,21 @@ inline void SwapF32x_unk(void* p) {
     *(u32_unk*)p = Swap32_unk(*(u32_unk*)&f);
 }
 
+// inferred: the swap on its own parameter and the swap in place of a float, in two levels (the pointers of the loops
+// advance right behind each stwbrx only in this form: 0x8043F964, 0x804402D0)
+inline u32_unk SwapV32_unk(u32_unk v) {
+    v = (v << 24) | ((v >> 8) & 0xFF00) | (v >> 24) | ((v << 8) & 0xFF0000);
+    return v;
+}
+inline void PutF32_unk(float* dst, float f) {
+    u32_unk& to = *(u32_unk*)dst;
+    u32_unk& from = *(u32_unk*)&f;
+    to = SwapV32_unk(from);
+}
+inline void SwapF32p_unk(float& p) {
+    PutF32_unk(&p, p);
+}
+
 // inferred: chunk 0x205 entry (five vectors and a float)
 struct ColliFace_unk {
     float m00[5][3];
@@ -89,66 +104,82 @@ ColliObjectData_unk::ColliObjectData_unk(void* data) : mFile(data, *(const u32_u
 
 ColliObjectData_unk::~ColliObjectData_unk() {}
 
-// NONMATCHING: 94.09% - stack slots of the float temporaries (ascending in the original) and the
-// increments of the inner loop pointers
+// inferred: byte swaps of the chunks of fn_8043F694, one inline for each chunk (names invented)
+static inline void SwapFaces_unk(ColliFace_unk* p, u32_unk n) {
+    for (u32_unk j = 0; j < n; j++) {
+        for (int k = 0; k < 3; k++) {
+            SwapF32p_unk(p->m00[0][k]);
+            SwapF32p_unk(p->m00[1][k]);
+            SwapF32p_unk(p->m00[2][k]);
+            SwapF32p_unk(p->m00[3][k]);
+            SwapF32p_unk(p->m00[4][k]);
+        }
+        SwapF32p_unk(p->m3C);
+        p++;
+    }
+}
+// inferred: swaps three floats with one temporary
+static inline void SwapF32x3_unk(float* q) {
+    float f;
+    float* p;
+    p = &q[0];
+    f = *p;
+    *(u32_unk*)p = SwapV32_unk(*(u32_unk*)&f);
+    p = &q[1];
+    f = *p;
+    *(u32_unk*)p = SwapV32_unk(*(u32_unk*)&f);
+    p = &q[2];
+    f = *p;
+    *(u32_unk*)p = SwapV32_unk(*(u32_unk*)&f);
+}
+static inline void SwapSphere_unk(char* p) {
+    SwapU32x_unk(p);
+    SwapU32x_unk(p + 4);
+    SwapF32p_unk(*(float*)(p + 0x18));
+    SwapF32x3_unk((float*)(p + 0x0C));
+}
+static inline void SwapObject_unk(char* p) {
+    SwapU32x_unk(p);
+    SwapU32x_unk(p + 4);
+    SwapU32x_unk(p + 8);
+}
+static inline void SwapWords_unk(char* p, u32_unk n) {
+    for (u32_unk j = 0; j < n; j++) {
+        SwapU32x_unk(p);
+        SwapU32x_unk(p + 0x04);
+        SwapU32x_unk(p + 0x08);
+        SwapU32x_unk(p + 0x0C);
+        SwapU32x_unk(p + 0x10);
+        SwapU32x_unk(p + 0x14);
+        SwapU32x_unk(p + 0x18);
+        SwapU32x_unk(p + 0x1C);
+        p += 0x20;
+    }
+}
+
+// NONMATCHING: 99.87% - the count (r31 in the original) and the hoisted lis of the division by 0x44 (r26) take each
+// other's register: the lis has 28 live neighbours in the first round
 // logica revisada 2026-12-23
 void ColliObjectData_unk::fn_8043F694() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
-    u32_unk count = mFile.GetChunkCount();
+    const u32_unk& count = mFile.GetChunkCount();
     for (u32_unk i = 0; i < count; i++, c++) {
         switch (c->mType) {
-        case 0x205: {
-            ColliFace_unk* p = (ColliFace_unk*)c->mData;
-            u32_unk n = c->mSize / sizeof(ColliFace_unk);
-            for (u32_unk j = 0; j < n; j++) {
-                for (int k = 0; k < 3; k++) {
-                    SwapF32x_unk(&p->m00[0][k]);
-                    SwapF32x_unk(&p->m00[1][k]);
-                    SwapF32x_unk(&p->m00[2][k]);
-                    SwapF32x_unk(&p->m00[3][k]);
-                    SwapF32x_unk(&p->m00[4][k]);
-                }
-                SwapF32x_unk(&p->m3C);
-                p++;
-            }
+        case 0x205:
+            SwapFaces_unk((ColliFace_unk*)c->mData, c->mSize / sizeof(ColliFace_unk));
             break;
-        }
-        case 0x206: {
-            char* p = (char*)c->mData;
-            SwapU32x_unk(p);
-            SwapU32x_unk(p + 4);
-            SwapF32x_unk(p + 0x18);
-            SwapF32x_unk(p + 0x0C);
-            SwapF32x_unk(p + 0x10);
-            SwapF32x_unk(p + 0x14);
+        case 0x206:
+            SwapSphere_unk((char*)c->mData);
             break;
-        }
         case 0x207:
             fn_8043F908(c->mData);
             break;
-        case 0x208: {
-            char* p = (char*)c->mData;
-            SwapU32x_unk(p);
-            SwapU32x_unk(p + 4);
-            SwapU32x_unk(p + 8);
+        case 0x208:
+            SwapObject_unk((char*)c->mData);
             break;
-        }
-        case 0x209: {
-            char* p = (char*)c->mData;
-            u32_unk n = c->mSize / 0x20;
-            for (u32_unk j = 0; j < n; j++) {
-                SwapU32x_unk(p);
-                SwapU32x_unk(p + 0x04);
-                SwapU32x_unk(p + 0x08);
-                SwapU32x_unk(p + 0x0C);
-                SwapU32x_unk(p + 0x10);
-                SwapU32x_unk(p + 0x14);
-                SwapU32x_unk(p + 0x18);
-                SwapU32x_unk(p + 0x1C);
-                p += 0x20;
-            }
+        case 0x209:
+            SwapWords_unk((char*)c->mData, c->mSize / 0x20);
             break;
-        }
         }
     }
 }
@@ -183,20 +214,17 @@ inline void SwapF32x4_unk(float* q) {
     __stwbrx(*(u32_unk*)&f, p, 0);
 }
 
-// NONMATCHING: 87.34% - only the place of the four pointer increments of the loop differs (the original
-// adds each one right after its stwbrx); valscore 9. The dead rotation of the first value is the mask
-// expression that MWCC turns into stwbrx (SwapU32y_unk order)
-// logica revisada 2026-12-23
+// inferred: the first word leaves a dead rotation in the original (SwapU32y_unk order)
 __declspec(noinline) void ColliObjectData_unk::fn_8043F908(void* data) { // called with bl by fn_8043F694
     ColliObjectPart_unk* p = (ColliObjectPart_unk*)data;
     SwapU32y_unk(&p->m00);
     SwapU32y_unk(&p->m04);
     SwapU32y_unk(&p->m08);
     for (int k = 0; k < 3; k++) {
-        SwapF32r_unk(p->m10[k]);
-        SwapF32r_unk(p->m2C[k]);
-        SwapF32r_unk(p->m50[k]);
-        SwapF32r_unk(p->m5C[k]);
+        SwapF32p_unk(p->m10[k]);
+        SwapF32p_unk(p->m2C[k]);
+        SwapF32p_unk(p->m50[k]);
+        SwapF32p_unk(p->m5C[k]);
     }
     SwapF32x4_unk(p->m1C);
 }
@@ -371,22 +399,19 @@ void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
     }
 }
 
-// NONMATCHING: 94.75% - the original loads the floats through the entry pointer and stores through five
-// separate pointers; the first array is swapped through a reference (SwapF32r_unk), the others by address
-// logica revisada 2026-12-23
 void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
     ColliTreeEntry_unk* e = (ColliTreeEntry_unk*)data;
     for (u32_unk i = 0; i < count; i++) {
         SwapU32x_unk(&e->m00);
         SwapU32x_unk(&e->m04);
         for (int k = 0; k < 3; k++) {
-            SwapF32r_unk(e->m08[k]);
-            SwapF32x_unk(&e->m14[k]);
-            SwapF32x_unk(&e->m20[k]);
-            SwapF32x_unk(&e->m2C[k]);
-            SwapF32x_unk(&e->m38[k]);
+            SwapF32p_unk(e->m08[k]);
+            SwapF32p_unk(e->m14[k]);
+            SwapF32p_unk(e->m20[k]);
+            SwapF32p_unk(e->m2C[k]);
+            SwapF32p_unk(e->m38[k]);
         }
-        SwapF32x_unk(&e->m44);
+        SwapF32p_unk(e->m44);
         e++;
     }
 }

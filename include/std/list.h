@@ -171,11 +171,11 @@ private:
         node->mNext = pos;
     }
     static __list_node_unk<T>* __allocate() {
-        __list_node_unk<T>* p = (__list_node_unk<T>*)::operator new(sizeof(__list_node_unk<T>));
+        void* p = ::operator new(sizeof(__list_node_unk<T>));
         if (p == 0) {
             __msl_error("Memory allocation failure");
         }
-        return p;
+        return (__list_node_unk<T>*)p;
     }
 
 public:

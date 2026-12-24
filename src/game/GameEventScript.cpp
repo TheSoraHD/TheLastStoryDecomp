@@ -718,10 +718,12 @@ static inline PlayerTask* FirstChara_unk(FriendManager* manager) {
 }
 // inferred: the character of a point by its id (the friends are in the party manager; names invented)
 static inline NpcTask* FindChara_unk(NpcManager* manager, int id) {
-    return manager->Find_unk(id);
+    NpcTask* chara = manager->Find_unk(id);
+    return chara;
 }
 static inline EnemyTask* FindChara_unk(EnemyManager* manager, int id) {
-    return manager->Find_unk(id);
+    EnemyTask* chara = manager->Find_unk(id);
+    return chara;
 }
 static inline PlayerTask* FindChara_unk(FriendManager* manager, int id) {
     return lbl_8087F8A0->Find_unk(id);
@@ -745,7 +747,7 @@ struct PointChara_unk<FriendManager> {
 // inferred: one of the scripts of the point has an event in range; for a talk point (bit 11 of m12C) one that
 // can start by its flags (name invented)
 inline int GameEventScript::HasPointEvent_unk(const gs::NpcSetPoint& point) {
-    int any = ((point.m12C >> 11) & 1) ^ 1;
+    int any = ((point.m12C >> 11) & 1) == 0;
     for (unsigned int j = 0; j < point.m140.size(); j++) {
         int event = FindEvent_unk(point.m140[j]);
         if (event != 0) {
@@ -757,8 +759,20 @@ inline int GameEventScript::HasPointEvent_unk(const gs::NpcSetPoint& point) {
     return 0;
 }
 
-// NONMATCHING: 98.9% (logica comparada con audit/semev.py 2026-12-23) (each copy) - registers (the original keeps the point in r21 and the event in r20;
-// a zero is kept on the stack for m58C) and cmpwi of the flags
+// inferred: a character of kind 2 back to its first state (name invented); the character goes by reference:
+// the zero of m58C is then loaded in place
+static inline void ResetChara_unk(CharaTask* const& chara) {
+    chara->mStatus.fn_8012D8B8();
+    chara->mStatus.m224 = chara->mStatus.mParamB.m98;
+    chara->m58C = 0;
+    chara->fn_800D246C(0);
+    if (IsFlag25_unk(chara)) {
+        chara->mFlag25 = 0;
+    }
+    chara->mFlag15 = 0;
+    chara->fn_80145334();
+}
+
 // inferred: picks the script of every character point (npcs, enemies or friends: `kind` 1-3) and starts,
 // moves or stops its character; the friend `keep` is never stopped
 template <class Manager>
@@ -831,15 +845,7 @@ void GameEventScript::UpdatePoints_unk(atn::SimpleArray<gs::NpcSetPoint>& points
                             reset = false;
                         }
                         if (reset) {
-                            chara->mStatus.fn_8012D8B8();
-                            chara->mStatus.m224 = chara->mStatus.mParamB.m98;
-                            chara->m58C = 0;
-                            chara->fn_800D246C(0);
-                            if (IsFlag25_unk(chara)) {
-                                chara->mFlag25 = 0;
-                            }
-                            chara->mFlag15 = 0;
-                            chara->fn_80145334();
+                            ResetChara_unk(chara);
                         }
                     }
                     chara->fn_80176ACC();
@@ -932,12 +938,12 @@ inline int GameEventScript::CanStartArg_unk(int event, int arg) {
         }
         if (pass) {
             ok = 1;
-            const ScriptEventCond_unk* cond = e->mConds;
-            for (int i = 0; i < e->mCount; cond++, i++) {
-                if (arg == 0 || cond->m00 == 1) {
+            for (int i = 0; i < e->mCount; i++) {
+                const ScriptEventCond_unk& cond = e->mConds[i];
+                if (arg == 0 || cond.m00 == 1) {
                     int r;
                     int id = e->m00;
-                    if (cond->m00 < 0) {
+                    if (cond.m00 < 0) {
                         ScriptDoneNode_unk* node = mDone.mRoot;
                         ScriptDoneNode_unk* found = mDone.End_unk();
                         while (node != 0) {
@@ -953,7 +959,7 @@ inline int GameEventScript::CanStartArg_unk(int event, int arg) {
                         }
                         r = found == mDone.End_unk();
                     } else {
-                        r = fn_8039C7F0(cond->m00, cond->m04, cond->m10, cond->m08, cond->m0C);
+                        r = fn_8039C7F0(cond.m00, cond.m04, cond.m10, cond.m08, cond.m0C);
                     }
                     if (r == 0) {
                         ok = 0;
@@ -1162,6 +1168,31 @@ static inline int FlagValue_unk(int kind, int flag) {
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
+// inferred: flags of the word at 0x12A4 through accessors (the original keeps the word and tests the bits apart;
+// names invented)
+static inline unsigned int IsFlag31_unk(const CharaTask* chara) {
+    return chara->mFlag31;
+}
+static inline unsigned int IsFlag6_unk(const CharaTask* chara) {
+    return chara->mFlag6;
+}
+
+// inferred: position of a marker (name invented; inlined by fn_8039B2BC and fn_8039B7B0)
+static inline void SetPos_unk(GameUIMarker_unk& marker, const atn::Vector3& pos) {
+    marker.mPos = pos;
+}
+
+// inferred: the character the player leads (name invented)
+static inline PlayerTask* Leader_unk() {
+    CharaManager<PlayerTask>* players = lbl_8087F8A0;
+    return players->mHead;
+}
+
+// inferred: turn around y through one more inline (order of the two work matrices; name invented)
+static inline void Turn_unk(atn::Matrix3x4& mtx, float angle) {
+    atn::Matrix3x4::RotateAxis_unk(mtx, 'y', angle);
+}
+
 // inferred: the character can start a talk event (idle or walking without being busy, or the states 60-61
 // of the control 6; names invented)
 static inline bool CanStartTalk_unk(PlayerTask* chara) {
@@ -1170,7 +1201,7 @@ static inline bool CanStartTalk_unk(PlayerTask* chara) {
     case 1:
     case 9:
     case 10:
-        if (!chara->mFlag31 && !chara->mFlag6 && chara->m14A0 <= 0 && chara->m1208 == 0) {
+        if (!IsFlag31_unk(chara) && !IsFlag6_unk(chara) && chara->m14A0 <= 0 && chara->m1208 == 0) {
             return true;
         }
         break;
@@ -1191,11 +1222,7 @@ static inline bool FieldFlagOn_unk(int flag) {
 
 // inferred: the talk events may start (an event is running, or the field flag 2590; name invented)
 static inline bool TalkAllowed_unk(const GameEventScript* script) {
-    bool on = true;
-    if (script->mE0 <= 0 && !FieldFlagOn_unk(2590)) {
-        on = false;
-    }
-    return on;
+    return script->mE0 > 0 || FieldFlagOn_unk(2590);
 }
 
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -1255,16 +1282,15 @@ void GameEventScript::TalkCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcS
     }
 }
 
-// NONMATCHING: 96.5% (logica comparada con audit/semev.py 2026-12-23) (each copy) - registers: the zero of the marker and the loop counter share one register
 // inferred: the talk markers of the character points within 170 units of the leader (over the head node, or
 // 15 units over the position; dimmed beyond 150; for the icon 2, highlighted when the character is down)
 template <class Manager>
 void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::NpcSetPoint>& points,
                                        atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind) {
     typedef typename PointChara_unk<Manager>::Chara Chara;
-    PlayerTask* leader = lbl_8087F8A0->mHead;
+    PlayerTask* leader = Leader_unk();
     for (unsigned int i = 0; i < points.size(); i++) {
-        gs::NpcSetPoint& point = points[i];
+        gs::NpcSetPoint& point = points.mData[i];
         if (flags[i].m00 < 0) {
             continue;
         }
@@ -1272,7 +1298,9 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
         if (chara == 0 || chara->IsFlag_unk(4)) {
             continue;
         }
-        const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
+        const ScriptEventConds_unk* found = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
+        // inferred: read through a reference (the zeros of the marker stay apart from the counter)
+        const ScriptEventConds_unk* const& e = found;
         if (e == 0 || (m8C != 0 && e->m0C == 0)) {
             continue;
         }
@@ -1306,8 +1334,7 @@ void GameEventScript::CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::Np
             marker.m14 = mF4 == &flags[i];
         }
         marker.m18 = !(dist < 22500.0f);
-        atn::Vector3 toLeader = leader->mPos - marker.mPos;
-        marker.m1C = (PSVECMag(&toLeader) - 30.0f) / 120.0f;
+        marker.m1C = (PSVECMag(&(leader->mPos - marker.mPos)) - 30.0f) / 120.0f;
         marker.m1C = 1.0f - ((marker.m1C > 0.0f ? marker.m1C : 0.0f) < 1.0f
                                  ? (marker.m1C > 0.0f ? marker.m1C : 0.0f)
                                  : 1.0f);
@@ -1932,11 +1959,10 @@ extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b); // infer
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" int fn_80051CD8(const atn::Sphere* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 
-// NONMATCHING: 34.9% (logica revisada 2026-12-23) - as fn_8039B7B0 (extra saved registers shift the whole body)
 // inferred: the talk markers of the event boxes near the leader (as fn_8039B7B0)
 void GameEventScript::fn_8039B2BC() {
-    PlayerTask* leader = lbl_8087F8A0->mHead;
     atn::Sphere own;
+    PlayerTask* leader = Leader_unk();
     own.mCenter = leader->m614;
     own.mRadius = leader->m620;
     atn::Sphere near;
@@ -1964,8 +1990,10 @@ void GameEventScript::fn_8039B2BC() {
         atn::Matrix3x4 trans;
         PSMTXTrans(trans.m, point.mPos.x, point.mPos.y, point.mPos.z);
         shape.mMtx = trans;
-        atn::Matrix3x4::RotateAxis_unk(shape.mMtx, 'y', point.m14);
-        const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mE4[group].m24[state.m00]);
+        Turn_unk(shape.mMtx, point.m14);
+        const ScriptEventConds_unk* found = (const ScriptEventConds_unk*)FindEvent_unk(scene->mE4[group].m24[state.m00]);
+        // inferred: read through a reference (the zeros of the marker stay apart from the counter)
+        const ScriptEventConds_unk* const& e = found;
         if (e == 0 || (m8C != 0 && e->m0C == 0) || !fn_80051CD8(&view, &shape) || TalkAllowed_unk(this)) {
             continue;
         }
@@ -1981,11 +2009,10 @@ void GameEventScript::fn_8039B2BC() {
         } else {
             marker.m00 = e->mC8;
         }
-        marker.mPos = point.mPos + atn::Vector3(0.0f, 15.0f, 0.0f);
-        marker.m14 = &state == mF4;
+        SetPos_unk(marker, point.mPos + atn::Vector3(0.0f, 15.0f, 0.0f));
+        marker.m14 = mF4 == &state;
         marker.m18 = !fn_80051CD8(&near, &shape);
-        atn::Vector3 toLeader = leader->mPos - marker.mPos;
-        marker.m1C = (PSVECMag(&toLeader) - 30.0f) / 120.0f;
+        marker.m1C = (PSVECMag(&(leader->mPos - marker.mPos)) - 30.0f) / 120.0f;
         marker.m1C = 1.0f - ((marker.m1C > 0.0f ? marker.m1C : 0.0f) < 1.0f
                                  ? (marker.m1C > 0.0f ? marker.m1C : 0.0f)
                                  : 1.0f);
@@ -2008,15 +2035,29 @@ struct ApproachEntry_unk {
 static inline bool CanLook_unk() {
     int mode = lbl_8087F430->mCamera.m7FC;
     if (mode == 3 || mode == 1 || mode == 4) {
-        if (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(2590) <= 0) {
+        GameTask* field = lbl_8087F430;
+        if (field == 0 || field->fn_80370174(2590) <= 0) {
             return true;
         }
     }
     return false;
 }
 
-// NONMATCHING: 95.9% (logica comparada con audit/semev.py 2026-12-23) (each copy) - registers and stack slots (the original frame keeps more temporaries of
-// the examined capsule)
+// inferred: the front direction of the leader (as LeaderFront_unk, with the leader already found; name invented)
+static inline void SetFront_unk(PlayerTask* leader, atn::Vector3& front) {
+    front.x = 0.0f;
+    front.y = 0.0f;
+    front.z = 1.0f;
+    Mtx m;
+    PSMTXRotRad(m, 'y', leader->mRot.y);
+    PSMTXMultVec(m, &front, &front);
+}
+
+// inferred: distance of two points (name invented)
+static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+
 // inferred: the events of the character points that start by approach: first the camera event (kind 7) of
 // the character the camera looks at (the nearest to the camera among the first eight, kept in mF8), then
 // for every point: kind 0 talk (nearest talk point and the action button), 1 entering / 8 leaving / 6 outside
@@ -2029,7 +2070,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
     m98 = 0;
     m9C = kind;
     atn::Vector3 front;
-    PlayerTask* leader = LeaderFront_unk(front);
+    PlayerTask* leader = Leader_unk();
+    SetFront_unk(leader, front);
     GameUIElem1C_unk hint;
     if (mF8 <= 0) {
         atn::FixedArray_unk<ApproachEntry_unk, 8> list;
@@ -2040,7 +2082,10 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             }
             Chara* chara;
             for (chara = FirstChara_unk(manager); chara != 0; chara = chara->mNext) {
-                if (point.mId == chara->m58) {
+                // inferred: the id through a reference (loaded before the one of the point, compared after it)
+                int own = chara->m58;
+                const int& id = own;
+                if (point.mId == id) {
                     break;
                 }
             }
@@ -2053,22 +2098,28 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             }
             atn::Vector3 line[2];
             if (fn_803AC3D8(chara, line, 1, 80.0f)) {
-                list.push_back(ApproachEntry_unk(e->m00, chara));
+                int own = e->m00;
+                const int& id = own;
+                list.push_back(ApproachEntry_unk(id, chara));
             }
             if (list.size() >= 8) {
                 break;
             }
         }
+        const unsigned int& size = list.mSize;
+        unsigned int count = size;
         if (list.size() != 0) {
             if (list.size() > 1) {
                 GameTask* field = lbl_8087F430;
                 float best = 1e16f;
-                for (unsigned int j = 0; j < list.size(); j++) {
-                    atn::Vector3 d = field->mCamera.mCamera.mPos - list[j].mChara->mPos;
-                    float dist = PSVECSquareMag(&d);
-                    if (dist < best) {
-                        best = dist;
-                        mF8 = list[j].mId;
+                unsigned int j = 0;
+                if (count != 0) {
+                    for (; j < list.size(); j++) {
+                        float dist = PSVECSquareMag(&(field->mCamera.mCamera.mPos - list.mData[j].mChara->mPos));
+                        if (dist < best) {
+                            best = dist;
+                            mF8 = list.mData[j].mId;
+                        }
                     }
                 }
             } else {
@@ -2082,6 +2133,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
         mA0 = point.mId;
         if (flags[i].m00 >= 0) {
             mA4 = flags[i].m00;
+            const ScriptEventConds_unk* e;
             Chara* chara;
             for (chara = FirstChara_unk(manager); chara != 0; chara = chara->mNext) {
                 if (point.mId == chara->m58) {
@@ -2093,10 +2145,11 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                 continue;
             }
             if (!chara->fn_8013655C() && !chara->IsFlag_unk(4)) {
-                const ScriptEventConds_unk* e =
-                    (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
+                e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
                 if (e != 0) {
-                    atn::Vector3 dir = chara->mPos - leader->mPos;
+                    // inferred: the leader through a reference (the zeros of mD8 stay in their place)
+                    PlayerTask* const& lead = leader;
+                    atn::Vector3 dir = chara->mPos - lead->mPos;
                     float dist = PSVECSquareMag(&dir);
                     if (!((float)__fabs(dist) < 1.1920929e-07f)) {
                         PSVECNormalize(&dir, &dir);
@@ -2206,7 +2259,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             }
                             mD4 = e->m00;
                             mD8++;
-                            if (mD8 > sLookDelays_unk[lbl_8087F430->fn_80370174(0x121)]) {
+                            int mode = lbl_8087F430->fn_80370174(0x121);
+                            if (mD8 > sLookDelays_unk[mode]) {
                                 mD8 = 0;
                                 start = true;
                                 fn_803935FC(5, 1.0f);
@@ -2220,8 +2274,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             int seen = fn_803AC3D8(chara, line, 1, 1200.0f);
                             atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
                                                                chara->mColli.m54);
-                            atn::Vector3 toEnd = capsule.mEnd - camera.mCamera.mPos;
-                            dist = PSVECMag(&toEnd);
+                            dist = Distance_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
                             atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
@@ -2235,20 +2288,20 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             atn::Vector3 p2 = capsule.mEnd + hi;
                             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
                             atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
-                            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f,
-                                                  0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
+                            atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
+                            size.x += 12.0f;
+                            size.y += 12.0f;
                             if (seen) {
                                 lbl_8087F490->fn_803E6ADC(capsule.mStart + lo, capsule.mEnd + hi);
                                 start = true;
-                                atn::Vector3 mid = (capsule.mStart + capsule.mEnd) * 0.5f;
-                                camera.fn_8037F690(&mid);
+                                camera.fn_8037F690(&((capsule.mStart + capsule.mEnd) * 0.5f));
                                 fn_803935FC(5, 1.0f);
                             }
                             if (!seen && dist < 1200.0f) {
                                 if (fn_803ABE54(&line[0], &capsule.mEnd, capsule.mRadius) ||
                                     (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
-                                    lbl_8087F490->fn_803E3050((capsule.mStart + capsule.mEnd) * 0.5f,
-                                                              atn::Vector3(center.x, center.y, p1.z), size, dist);
+                                    atn::Vector3 at(center.x, center.y, p1.z);
+                                    lbl_8087F490->fn_803E3050((capsule.mStart + capsule.mEnd) * 0.5f, at, size, dist);
                                 }
                             }
                         }
@@ -2281,6 +2334,11 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
     }
 }
 
+// inferred: comparison of a pair of the map with a key, as MSL's value_compare (name invented)
+static inline bool IsDoneLess_unk(const ScriptDonePair_unk& pair, const int& key) {
+    return pair.first < key;
+}
+
 // inferred: MSL map::operator[] of the finished events (name invented)
 inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* pred;
@@ -2288,18 +2346,17 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     bool left;
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
-    if (pred == 0 || (v = &pred->mValue, v->first < key)) {
+    if (pred == 0 || IsDoneLess_unk(*(v = &pred->mValue), key)) {
         v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()))->mValue;
     }
     return v->second;
 }
 
-// NONMATCHING: 93.5% (logica revisada 2026-12-23) - more saved registers here (zeros and counters) and stack slots
 // inferred: the talk markers of the event spheres near the leader (within 170; dimmed beyond 150 and faded
 // from 30 to 150 units)
 void GameEventScript::fn_8039B7B0() {
-    PlayerTask* leader = lbl_8087F8A0->mHead;
     atn::Sphere own;
+    PlayerTask* leader = Leader_unk();
     own.mCenter = leader->m614;
     own.mRadius = leader->m620;
     atn::Sphere near;
@@ -2325,7 +2382,9 @@ void GameEventScript::fn_8039B7B0() {
         atn::Sphere sphere;
         sphere.mCenter = point.mPos;
         sphere.mRadius = point.m14;
-        const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[state.m00]);
+        const ScriptEventConds_unk* found = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[state.m00]);
+        // inferred: read through a reference (the zeros of the marker stay apart from the counter)
+        const ScriptEventConds_unk* const& e = found;
         if (e == 0 || (m8C != 0 && e->m0C == 0) || !fn_80051A88(&view, &sphere) || TalkAllowed_unk(this)) {
             continue;
         }
@@ -2341,11 +2400,10 @@ void GameEventScript::fn_8039B7B0() {
         } else {
             marker.m00 = e->mC8;
         }
-        marker.mPos = point.mPos + atn::Vector3(0.0f, 15.0f, 0.0f);
-        marker.m14 = &state == mF4;
+        SetPos_unk(marker, point.mPos + atn::Vector3(0.0f, 15.0f, 0.0f));
+        marker.m14 = mF4 == &state;
         marker.m18 = !fn_80051A88(&near, &sphere);
-        atn::Vector3 toLeader = leader->mPos - marker.mPos;
-        marker.m1C = (PSVECMag(&toLeader) - 30.0f) / 120.0f;
+        marker.m1C = (PSVECMag(&(leader->mPos - marker.mPos)) - 30.0f) / 120.0f;
         marker.m1C = 1.0f - ((marker.m1C > 0.0f ? marker.m1C : 0.0f) < 1.0f
                                  ? (marker.m1C > 0.0f ? marker.m1C : 0.0f)
                                  : 1.0f);
@@ -2522,26 +2580,39 @@ int GameEventScript::fn_8039CC24(int id) {
 // inferred: handlers of the commands, by index (member function pointers in .rodata)
 extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
 
-// NONMATCHING: 92.5% (logica revisada 2026-12-23) - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
-// third separate return stops the unrolling of the count loop) and the registers of the recursive call
-// (the original keeps &m94->mCmds and reloads the count)
+// inferred: the script that runs and its first command (names invented)
+static inline ScriptData_unk* RunningData_unk(const GameEventScript* self) {
+    return self->m94;
+}
+static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
+    return &data->mCmds;
+}
+
+// inferred: the end of the commands of `data` (walks all of them from `first`; name invented)
+static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* data, ScriptCmd_unk* first) {
+    ScriptCmd_unk* end = first;
+    for (unsigned int i = 0; i < data->mCmdCount; i++) {
+        end = self->NextCmd_unk(end);
+    }
+    return end;
+}
+
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
 int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
-    if (cmd != 0) {
-        ScriptCmd_unk* end = &m94->mCmds;
-        for (unsigned int i = 0; i < m94->mCmdCount; i++) {
-            end = (ScriptCmd_unk*)((char*)end + lbl_8074ED24[end->mCmd]);
-        }
-        if (cmd < end) {
-            if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
-                return fn_8039CCD0((const ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]));
-            }
-            if (cmd->mCmd - 7 <= 1) {
-                return 1;
-            }
-            return lbl_8087F0A8->m0B8 != 0 && cmd->mCmd == 15;
-        }
+    if (cmd == 0 || cmd >= EndCmd_unk(this, RunningData_unk(this), FirstCmd_unk(m94))) {
+        return 0;
+    }
+    if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
+        const ScriptCmd_unk* next = NextCmd_unk(cmd);
+        return fn_8039CCD0(next);
+    }
+    if (cmd->mCmd == 7 || cmd->mCmd == 8) {
+        return 1;
+    }
+    GameConfig_unk* config = lbl_8087F0A8;
+    if (config->m0B8 != 0 && cmd->mCmd == 15) {
+        return 1;
     }
     return 0;
 }
@@ -2676,13 +2747,28 @@ static inline void WarpChara_unk(CharaTask* chara, gs::WarpPoint* warp) {
     }
 }
 
-// NONMATCHING: 98.7% (logica comparada con audit/semev.py 2026-12-23) - the warp point takes r31 and cmd/result r30/r29 (original: cmd r31, result r30,
-// warp r29)
+// inferred: warp point returned by the search (as an iterator: one pointer; name invented)
+struct WarpRef_unk {
+    WarpRef_unk(gs::WarpPoint* warp) : mWarp(warp) {}
+    gs::WarpPoint* mWarp;
+};
+
+// inferred: FindWarpIn_unk returning the point in a one-field struct. The original gives r31/r30 to `cmd` and
+// `result` and r29 to the point (mr r31, r5; mr r30, r4; add r29, r3, r0); a pointer always takes r31
+static inline WarpRef_unk FindWarpRef_unk(GameScene* scene, int id) {
+    for (unsigned int i = 0; i < scene->m78.size(); i++) {
+        if (id == scene->m78[i].mId) {
+            return WarpRef_unk(&scene->m78[i]);
+        }
+    }
+    return WarpRef_unk(0);
+}
+
 // inferred: warps a character (m0C: 0 the leader, 1 the npc, 2 the enemy, 3 the friend with id m10) to
 // the warp point m08 of the scene
 void GameEventScript::fn_8039D4C4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    gs::WarpPoint* warp = FindWarpIn_unk(mScene, args->m08);
+    gs::WarpPoint* warp = FindWarpRef_unk(mScene, args->m08).mWarp;
     if (args->m0C == 0) {
         CharaTask* leader = lbl_8087F8A0->mHead;
         WarpChara_unk(leader, warp);

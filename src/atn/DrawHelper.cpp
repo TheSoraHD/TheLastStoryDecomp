@@ -901,8 +901,8 @@ void DrawHelper::fn_80061824(float x, float y, float z, float w, float h, float 
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-void DrawHelper::fn_80061AE4(const wchar_t* text, unsigned int color, int a, int b, int c, int d, unsigned int color2,
-                             float x, float y, float z, float w, float h, float f6, float f7, float f8, float clipX,
+void DrawHelper::fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
+                             int a, int b, int c, int d, unsigned int color2, float f6, float f7, float f8, float clipX,
                              float clipW, float clipScale) {
     DRAW_FONT_BODY(ComDrawFontSideFade)
     cmd->m70 = clipX;
@@ -972,22 +972,22 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsign
     }
     Vector3 centers[4];
     Vector3 sizes[4];
-    sizes[0].x = innerW + 2.0f * (0.001f * cw);
-    sizes[0].y = ch;
-    sizes[1].x = innerH + 2.0f * (0.001f * ch);
     sizes[1].y = cw;
-    sizes[2].x = innerW + 2.0f * (0.001f * cw);
-    sizes[2].y = ch;
-    sizes[3].x = innerH + 2.0f * (0.001f * ch);
-    sizes[3].y = cw;
-    centers[0].x = 0.5f * innerW + (left + cw);
+    sizes[0].y = ch;
+    sizes[0].x = innerW + 2.0f * (0.001f * cw);
     centers[0].y = 0.5f * ch + top;
-    centers[1].x = 0.5f * cw + (left + (width - cw));
-    centers[1].y = 0.5f * innerH + (top + ch);
+    sizes[3].y = cw;
+    sizes[1].x = innerH + 2.0f * (0.001f * ch);
     centers[2].x = 0.5f * innerW + (left + cw);
-    centers[2].y = 0.5f * ch + (top + (height - ch));
     centers[3].x = 0.5f * cw + left;
+    sizes[3].x = innerH + 2.0f * (0.001f * ch);
+    centers[1].y = 0.5f * innerH + (top + ch);
+    centers[2].y = 0.5f * ch + (top + (height - ch));
+    centers[1].x = 0.5f * cw + (left + (width - cw));
+    centers[0].x = 0.5f * innerW + (left + cw);
+    sizes[2].y = ch;
     centers[3].y = 0.5f * innerH + (top + ch);
+    sizes[2].x = innerW + 2.0f * (0.001f * cw);
     for (int j = 0; j < 4; j++) {
         DrawMaskVertex_unk* v = m04.NewArray_unk<DrawMaskVertex_unk>(4);
         if (v == 0) {

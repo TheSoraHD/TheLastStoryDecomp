@@ -15,7 +15,7 @@ public:
     void* fn_80476170(int);
     void* fn_80476194();
     void* fn_804761B0();
-    unsigned short* fn_804761CC();
+    short* fn_804761CC();
     int fn_804761E8();
     int fn_80476204();
     virtual void vf0C(const char* path); // 0x80475E14: adds ".model" when the path has no

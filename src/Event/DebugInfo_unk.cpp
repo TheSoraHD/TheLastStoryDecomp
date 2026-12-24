@@ -23,7 +23,8 @@ inline void __vec_storage_unk<string>::clear() {
 template <>
 inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
     unsigned int size = mSize;
-    string* p = mData + size;
+    string*& data = mData;
+    string* p = data + size;
     unsigned int n = size - newSize;
     unsigned int& r = mSize;
     r -= n;
@@ -55,6 +56,20 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::clear() {
     }
 }
 
+// inferred: destroy of the allocator and the destroy loop of the columns (one inline level per element: registers of
+// 0x80220168)
+inline void __destroy_column_unk(Event::DebugInfoColumn_unk* p) { p->~DebugInfoColumn_unk(); }
+template <>
+inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned int newSize) {
+    Event::DebugInfoColumn_unk* p = mData + mSize;
+    unsigned int n = mSize - newSize;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_column_unk(p);
+    }
+}
 } // namespace std
 
 #include "Event/DebugInfo_unk.h"
@@ -121,18 +136,17 @@ namespace std {
 // inferred: growth of vector<string>::operator= (defined out of the class: its message goes to the file
 // pool; no check of the result here, it is checked after the old storage is freed)
 template <class T>
-unsigned int __vec_grow_assign_unk(vector<T>& v, const unsigned int& n, unsigned int cap) {
+unsigned int __vec_grow_assign_unk(vector<T>& v, const unsigned int& n) {
+    unsigned int cap = v.mCap;
     if (n > v.max_size() - cap) {
         __msl_error("vector length error");
     }
     if (cap < v.max_size() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        return cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
     } else if (cap < v.max_size() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
-    } else {
-        cap = v.max_size();
+        return cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
     }
-    return cap;
+    return v.max_size();
 }
 
 template <class T>
@@ -143,21 +157,51 @@ inline const T& __vec_min_unk(const T& a, const T& b) {
 // inferred: construct of the allocator (one inline level for the stack slot of the string copy)
 inline void __construct_string_unk(string* p, const string& x) { new (p) string(x); }
 
+inline const string* __strings_begin_unk(const vector<string>& v) { return v.mData; }
+inline const string* __strings_end_unk(const vector<string>& v) { return v.mData + v.mSize; }
+// inferred: helpers of the assignment: the destroy loop and the append have their own inline levels (registers of
+// the weak copy 0x80220660 and of its inlined copy in 0x802214F8). Names invented.
+inline void __destroy_back_unk(string* p, unsigned int n) {
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+inline void __shrink_strings_unk(vector<string>& v, unsigned int newSize) {
+    unsigned int size = v.mSize;
+    string* p = v.mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = v.mSize;
+    r -= n;
+    __destroy_back_unk(p, n);
+}
+inline void __append_range_unk(vector<string>& v, const string* first, const string* last) {
+    string* p = v.mData + v.mSize;
+    for (; first != last; ++first, ++p) {
+        __construct_string_unk(p, *first);
+        ++v.mSize;
+    }
+}
+inline void __append_strings_unk(vector<string>& v, const string* first, const string* last) {
+    __append_range_unk(v, first, last);
+}
+
 // inferred: assignment (inlined in the weak copy of Event::DebugInfoColumn_unk::operator=, 0x80220660):
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
 // std/vector_string.h: a new body in that header renumbers the @N labels of the files that include it.
 // inferred: the assignment path returns early and the reallocation follows the if (the original lays out the
-// assignment path between the growth and the reallocation); the capacity is read once and the growth takes
-// the missing count by reference (kept in a register and in a stack slot)
-// NONMATCHING: 99.6% (weak copy 0x80220660) - the pointer and the zero of the tail loop (r28/r25) are swapped
+// assignment path between the growth and the reallocation); the growth reads the capacity again and
+// takes the missing count by reference (kept in a register and in a stack slot)
 template <>
 inline vector<string>& vector<string>::operator=(const vector<string>& x) {
     if (this != &x) {
-        const string* first = x.mData;
-        const string* last = x.mData + x.mSize;
+        const string* first = __strings_begin_unk(x);
+        const string* last = __strings_end_unk(x);
         size_type n = last - first;
-        size_type cap; if (n > this->mCap) { cap = __vec_grow_assign_unk(*this, n - this->mCap, this->mCap);
+        size_type cap;
+        if (n > this->mCap) {
+            cap = __vec_grow_assign_unk(*this, n - this->mCap);
         } else {
             const string* mid = first + __vec_min_unk(n, this->mSize);
             string* p = this->mData;
@@ -165,7 +209,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
                 *p = *first;
             }
             if (n < this->mSize) {
-                this->__shrink_unk(n);
+                __shrink_strings_unk(*this, n);
             } else if (this->mSize < n) {
                 p = this->mData + this->mSize;
                 for (; mid != last; ++mid, ++p) {
@@ -182,32 +226,69 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             this->mCap = 0;
         }
         __check_length_unk(cap);
-        this->mData = __vec_alloc_sel_unk<string>::alloc(cap);
+        string*& d = this->mData;
+        d = __vec_alloc_sel_unk<string>::alloc(cap);
         this->mCap = cap;
+        __append_strings_unk(*this, first, last);
+    }
+    return *this;
+}
+
+// inferred: the copy takes the range of the source through two accessors (weak copy 0x802212C4); the new storage is
+// stored through a reference (registers of its inlined copies in 0x80220168 and 0x80220AE4)
+template <>
+inline vector<string>::vector(const vector<string>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const string* first = __strings_begin_unk(x);
+    const string* last = __strings_end_unk(x);
+    size_type n = last - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        string*& d = this->mData;
+        d = __vec_alloc_sel_unk<string>::alloc(n);
+        this->mCap = n;
         string* p = this->mData + this->mSize;
         for (; first != last; ++first, ++p) {
             __construct_string_unk(p, *first);
             ++this->mSize;
         }
     }
-    return *this;
 }
 
-// inferred: the copy takes the range of the source through two accessors (weak copy 0x802212C4)
-inline const string* __strings_begin_unk(const vector<string>& v) { return v.mData; }
-inline const string* __strings_end_unk(const vector<string>& v) { return v.mData + v.mSize; }
+// inferred: buffer of push_back: its elements are destroyed one inline level deeper than in std/vector_object_unk.h
+// (registers of 0x80220AE4)
+inline void __free_columns_unk(__vec_object_buf_base_unk<Event::DebugInfoColumn_unk>& b, unsigned int n) {
+    Event::DebugInfoColumn_unk* p = b.mData + n;
+    b.mSize = 0;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_column_unk(p);
+    }
+}
 template <>
-inline vector<string>::vector(const vector<string>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __copy_init_unk(__strings_begin_unk(x), __strings_end_unk(x));
+inline __vec_object_buf_base_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_base_unk() {
+    if (mData != 0) {
+        __free_columns_unk(*this, mSize);
+        ::operator delete(mData);
+    }
 }
-
+template <>
+inline __vec_object_buf_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_unk() {
+    Event::DebugInfoColumn_unk* first = this->mData + mStart;
+    Event::DebugInfoColumn_unk* last = first + this->mSize;
+    while (last > first) {
+        __destroy_column_unk(--last);
+    }
+    this->mSize = 0;
+}
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
 template <>
 inline void vector<Event::DebugInfoColumn_unk>::__push_unk(size_type, const Event::DebugInfoColumn_unk& x) {
     __vec_object_unk<Event::DebugInfoColumn_unk>::__push_unk(*this, x);
 }
+
+inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) { new (p) Event::DebugInfoColumn_unk(x); }
 
 // inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed
 // into the new storage and the old ones destroyed with it, not moved as raw bytes
@@ -221,7 +302,7 @@ inline void vector<Event::DebugInfoColumn_unk>::reserve(size_type n) {
         Event::DebugInfoColumn_unk* last = this->mData + this->mSize;
         Event::DebugInfoColumn_unk* dst = buf.mData + buf.mSize;
         for (Event::DebugInfoColumn_unk* p = this->mData; p < last; ++p, ++dst) {
-            new (dst) Event::DebugInfoColumn_unk(*p);
+            __construct_column_unk(dst, *p);
             ++buf.mSize;
         }
         __vec_swap_unk(this->mCap, buf.mCap);
@@ -246,7 +327,6 @@ inline Cut* Sequence::FindCutByIndex_unk(int index) {
 
 // inferred: sets the columns of the table and drops its rows
 // inferred: noinline: the constructor calls it with bl (MWCC would inline it there)
-// NONMATCHING: 98.2% - registers of the clear() loop (count and pointer)
 __declspec(noinline) void DebugInfoTable_unk::fn_80220168(const DebugInfoColumnDef_unk* defs, int count, int rows) {
     m00 = defs;
     m04 = count;
@@ -286,13 +366,13 @@ int DebugInfoTable_unk::fn_8022051C(const DebugInfoColumn_unk& column) {
 }
 
 // inferred: replaces the row with the key of `column` (0: wrong width or no such row)
-// NONMATCHING: 97.0% - registers of the inlined vector<string>::operator= (see the weak copy 0x80220660)
 int DebugInfoTable_unk::fn_802214F8(const DebugInfoColumn_unk& column) {
     if (m04 != column.mTexts.size()) {
         return 0;
     }
     for (int i = 0; i < (int)mColumns.size(); i++) {
-        if (column.m00 == mColumns[i].m00) {
+        const void* key = column.m00;
+        if (key == mColumns[i].m00) {
             mColumns[i] = column;
             return 1;
         }
@@ -664,7 +744,13 @@ void fn_80222AD0(DebugInfo_unk* info) {
 
 // inferred: cut `index` of the sequence (0 when out of range)
 inline Cut* GetCutAt_unk(Sequence* seq, int index) {
-    return (index >= 0 && index < (int)seq->mB8.size()) ? seq->mB8[index].get() : 0;
+    Cut* cut;
+    if (seq->IsCutIndex_unk(index)) {
+        cut = seq->mB8[index].get();
+    } else {
+        cut = 0;
+    }
+    return cut;
 }
 
 // inferred: length of a cut and next cut (inline getters)
@@ -674,9 +760,30 @@ static inline int GetCutLength_unk(Cut* cut) {
 static inline int GetNext_unk(Cut* cut) {
     return cut->fn_8053B028();
 }
+// inferred: text of a row of the list (the first nine rows have one more space). Each format has its own
+// function: the values are locals of an inline (registers of name, id, len and skip in 0x8022354C)
+static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
+    int id;
+    int len;
+    const char* skip;
+    skip = cut->fn_8053C124(cut->mSkip);
+    len = cut->m2C;
+    const char* name = cut->fn_80222A24();
+    id = cut->mIndex;
+    sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+}
+static inline void PrintCutWide_unk(char* buf, int i, Cut* cut, const char* mark) {
+    int id;
+    int len;
+    const char* skip;
+    skip = cut->fn_8053C124(cut->mSkip);
+    len = cut->m2C;
+    const char* name = cut->fn_80222A24();
+    id = cut->mIndex;
+    sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+}
 
 // inferred: page 2 of the debug info: list of the cuts (ten around the current one)
-// NONMATCHING: 96.8% - register of the length of the cut
 void fn_8022354C(DebugInfo_unk* info) {
     Sequence* seq = fn_8000DB1C()->fn_80112F54();
     if (seq == 0) {
@@ -711,18 +818,10 @@ void fn_8022354C(DebugInfo_unk* info) {
         Cut* cut = GetCutAt_unk(seq, i);
         if (i < 9) {
             const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
-            const char* skip = cut->fn_8053C124(cut->mSkip);
-            int len = cut->m2C;
-            const char* name = cut->fn_80222A24();
-            int id = cut->mIndex;
-            sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+            PrintCut_unk(buf, i, cut, mark);
         } else {
             const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
-            const char* skip = cut->fn_8053C124(cut->mSkip);
-            int len = cut->m2C;
-            const char* name = cut->fn_80222A24();
-            int id = cut->mIndex;
-            sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+            PrintCutWide_unk(buf, i, cut, mark);
         }
         // inferred: the original takes the x position for y here too
         fn_80221CAC(fn_800F7250(), info->m04 + info->m0C, info->m04 + info->m0C * row++, -1000000.0f,

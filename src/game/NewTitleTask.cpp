@@ -179,20 +179,26 @@ inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 
-// NONMATCHING: 99.46% (logica revisada 2026-12-23) - r5/r6/r7 of the motion blur and damage copies swapped
+// inferred: accessor of the render settings by reference (the original reads the global again for each effect)
+static inline atn::RenderConfig*& RenderRef_unk() {
+    return lbl_8087EFA8;
+}
+// inferred: writes the damage effect of the render settings; name invented
+static inline void PutDamage_unk(atn::RenderConfig* rs, DamageEffectParam_unk p) {
+    rs->m374 = p;
+}
+
 NewTitleTask::~NewTitleTask() {
     if (mState != 25) {
         fn_800D2338(mFade);
     }
-    MotionBlurParam_unk blur;
-    atn::RenderConfig* rs = lbl_8087EFA8;
-    blur = rs->m240;
+    MotionBlurParam_unk blur = RenderRef_unk()->m240;
     blur.mEnabled = 0;
     blur.mEndBlend = 0;
-    rs->m240 = blur;
-    DamageEffectParam_unk damage = lbl_8087EFA8->m374;
+    RenderRef_unk()->m240 = blur;
+    DamageEffectParam_unk damage = RenderRef_unk()->m374;
     damage.mEnabled = 0;
-    lbl_8087EFA8->SetDamage_unk(damage);
+    PutDamage_unk(RenderRef_unk(), damage);
     lbl_8087EE90->fn_8004895C();
     lbl_8087EFE8->fn_800CE368();
     if (lbl_8087F3C0 != 0) {
@@ -209,15 +215,81 @@ NewTitleTask::~NewTitleTask() {
     }
 }
 
+// inferred: creates the load task (no next sequence) with an Option built in place; name invented
+static inline GameLoadTask* CreateLoad_unk(NewTitleTask* task, int flag) {
+    return GameLoadTask::fn_803B27F8(task, GameLoadTask::Option("\0", flag));
+}
+
+// inferred: accessor of the render settings; name invented
+static inline atn::RenderConfig* Render_unk() {
+    return lbl_8087EFA8;
+}
+static inline void SetShadow_unk(TitleView_unk& view, const ShadowParam_unk& shadow) {
+    view.mShadow = shadow;
+}
+
+// inferred: saves the scene and the post effects of the map (as NewCampView_unk::fn_8052E1A0); name invented
+static inline void SaveView_unk(TitleView_unk& view) {
+    atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+    view.mScene = *scene;
+    SetShadow_unk(view, Render_unk()->m104);
+    view.mClearColor = Render_unk()->m03C;
+    view.mBloom = Render_unk()->m054;
+    view.mDof = Render_unk()->mDof;
+    view.mColorMatrix = Render_unk()->m324;
+    view.mGamma = Render_unk()->m3DC;
+    atn::IRenderLayer* reflect = atn::RenderManager::instance_->mLayers[4];
+    if (reflect != 0) {
+        view.m4BC = reflect->m04;
+    } else {
+        view.m4BC = 0;
+    }
+}
+
+// inferred: setters of atn::FadeColor, atn::D2A_Task and atn::Camera inlined in vf0C (the values are shared between
+// the calls and the object is read again for each one); names invented
+static inline void SetFadeKillAtEnd_unk(atn::FadeColor* fade, int v) {
+    fade->mKillAtEnd = v;
+}
+static inline void SetFadeDelay_unk(atn::FadeColor* fade, int v) {
+    fade->mDelay = v;
+}
+static inline void SetFadeDuration_unk(atn::FadeColor* fade, int v) {
+    fade->mDuration = v;
+}
+static inline void SetFadeWait_unk(atn::FadeColor* fade, int v) {
+    fade->mWait = v;
+}
+static inline void SetFadeColor0_unk(atn::FadeColor* fade, unsigned int v) {
+    fade->mColor0 = v;
+}
+static inline void SetFadeColor1_unk(atn::FadeColor* fade, unsigned int v) {
+    fade->mColor1 = v;
+}
+static inline void SetFadeZ_unk(atn::FadeColor* fade, float v) {
+    fade->mZ = v;
+}
+static inline void SetFadeFrame_unk(atn::FadeColor* fade, int v) {
+    fade->mFrame = v;
+}
+static inline void SetFadeActive_unk(atn::FadeColor* fade, int v) {
+    fade->mActive = v;
+}
+static inline void SetRepeat_unk(atn::D2A_Task* task, int repeat) {
+    task->mRepeat = repeat;
+}
+static inline void SetFovy_unk(atn::Camera& camera, float fovy) {
+    camera.mFovy = fovy;
+}
+
 // inferred: loading: the save header, the preload archive, the logos and the csv, then the maps, then the
 // render state of the map
-// NONMATCHING: 95.25% (logica revisada 2026-12-23) - the assignment of the scene (inline Scene::operator=, weak copies of its members) and register allocation of the camera keys
 int NewTitleTask::vf0C() {
     lbl_8087F518->fn_8046ECDC(0);
     if (mStep == 0) {
         if (mLoadBg->m154 == 0) {
             mStep++;
-            mLoadTask = GameLoadTask::fn_803B27F8(this, GameLoadTask::Option("\0", 1));
+            mLoadTask = CreateLoad_unk(this, 1);
             mLoadTask->mD64 = 0;
             Unk_803CE3B8* header = (Unk_803CE3B8*)mHeader;
             header->fn_803CE448();
@@ -291,13 +363,11 @@ int NewTitleTask::vf0C() {
             mMap->fn_800D246C(1);
             mMenu = fn_801F3FF8(this, mUiPath, 0);
             mMenu->fn_800D246C(1);
-            mKey1.mPos = mStart.mPos;
-            mKey1.mTgt = mStart.mTgt;
-            mKey1.mAngle = mStart.mAngle;
-            mKey1.mRate = 1.0f;
+            mKey1 = mStart;
             mKey2 = mStart;
             mKey3 = mEnd;
             mKey4 = mLoad;
+            mKey1.mRate = 1.0f;
             mKey = &mKey1;
         }
     } else if (mStep == 2) {
@@ -308,26 +378,17 @@ int NewTitleTask::vf0C() {
         if (ready != 0) {
             mMap->fn_800D246C(0);
             mMap->FreezeTask();
-            atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
-            mView.mScene = *scene;
-            mView.mShadow = lbl_8087EFA8->m104;
-            mView.mClearColor = lbl_8087EFA8->m03C;
-            mView.mBloom = lbl_8087EFA8->m054;
-            mView.mDof = lbl_8087EFA8->mDof;
-            mView.mColorMatrix = lbl_8087EFA8->m324;
-            mView.mGamma = lbl_8087EFA8->m3DC;
-            atn::IRenderLayer* reflect = atn::RenderManager::instance_->mLayers[4];
-            if (reflect != 0) {
-                mView.m4BC = reflect->m04;
-            } else {
-                mView.m4BC = 0;
-            }
+            SaveView_unk(mView);
             mStep = 3;
             mWhiteMap = MapTask::SetTask(this, "titlle_white.map");
             mWhiteMap->fn_800D246C(1);
         }
     } else if (mStep == 3) {
-        if (mWhiteMap->IsFlag_unk(2)) {
+        int ready = 1;
+        if (!mWhiteMap->IsFlag_unk(2)) {
+            ready = 0;
+        }
+        if (ready != 0) {
             mWhiteMap->fn_800D246C(0);
             mPreload.fn_80470528();
             fn_80533BDC(1);
@@ -337,33 +398,34 @@ int NewTitleTask::vf0C() {
             mOpCursor = GetTrackValue_unk(mMenu, "opCursor");
             mInFrame = GetTrackValue_unk(mCursor, "inFrame");
             mSelectFrame = GetTrackValue_unk(mCursor, "selectFrame");
-            mMenu->mRepeat = 0;
+            SetRepeat_unk(mMenu, 0);
             mMenu->fn_800D246C(0);
-            mCursor->mRepeat = 0;
+            SetRepeat_unk(mCursor, 0);
             mCursor->fn_800D246C(0);
-            mLogo->mRepeat = 0;
+            SetRepeat_unk(mLogo, 0);
             mLogo->fn_800D246C(0);
-            mLogoCl->mRepeat = 0;
+            SetRepeat_unk(mLogoCl, 0);
             mLogoCl->mSpeed = 0.0f;
             mLogoCl->fn_800D246C(0);
-            mLogoNm->mRepeat = 0;
+            SetRepeat_unk(mLogoNm, 0);
             mLogoNm->fn_800D246C(0);
-            mPushOp->mRepeat = 0;
+            SetRepeat_unk(mPushOp, 0);
             mPushOp->fn_800D246C(0);
             mPushLoop->fn_800D246C(0);
-            mFade->mKillAtEnd = 1;
-            mFade->mDelay = 0;
-            mFade->mDuration = lbl_8087F0A8->mTitle.mMaskFadeTime;
-            mFade->mWait = 0;
-            mFade->mColor0 = 0xFF000000;
-            mFade->mColor1 = 0;
-            mFade->mZ = -100.0f;
-            mFade->mFrame = 0;
-            mFade->mActive = 1;
+            GameConfig_unk* config = lbl_8087F0A8;
+            SetFadeKillAtEnd_unk(mFade, 1);
+            SetFadeDelay_unk(mFade, 0);
+            SetFadeDuration_unk(mFade, config->mTitle.mMaskFadeTime);
+            SetFadeWait_unk(mFade, 0);
+            SetFadeColor0_unk(mFade, 0xFF000000);
+            SetFadeColor1_unk(mFade, 0);
+            SetFadeZ_unk(mFade, -100.0f);
+            SetFadeFrame_unk(mFade, 0);
+            SetFadeActive_unk(mFade, 1);
             mCamera.mPos = mKey1.mPos;
+            mCamera.mUp.Set_unk(0.0f, 1.0f, 0.0f);
             mCamera.mTarget = mKey1.mTgt;
-            mCamera.mUp = atn::Vector3(0.0f, 1.0f, 0.0f);
-            mCamera.mFovy = mKey1.mAngle;
+            SetFovy_unk(mCamera, mKey1.mAngle);
             mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
             atn::MindowsFolder* menu = mDebugMenu.Load("NewTitle");
             menu->fn_80087994("FreeCamera", &mCam.mFreeCamera, 0, 0);
@@ -374,7 +436,7 @@ int NewTitleTask::vf0C() {
             menu->fn_8008771C("Damage Zoom", &mDamage1.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
             menu->fn_8008771C("AspectOfs", &mCam.mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
             for (unsigned int i = 0; i < mGimmicks.size(); i++) {
-                TitleGimmick_unk& e = mGimmicks.begin()[i];
+                TitleGimmick_unk& e = mGimmicks[i];
                 GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(e.mId, e.mIndex);
                 if (g != 0) {
                     g->vf70(e.mState);

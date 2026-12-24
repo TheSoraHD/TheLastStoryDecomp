@@ -190,12 +190,24 @@ struct CharaParam_unk {
 
 // inferred: 8-byte block cleared by its constructor (four of them in CharaStatus); name invented
 struct CharaStatusPair_unk {
-    CharaStatusPair_unk() { memset(this, 0, sizeof(*this)); }
+    CharaStatusPair_unk() {} // inferred: cleared by CharaStatusPairs_unk (0x8012B248)
     CharaStatusPair_unk(int id) {
         memset(this, 0, sizeof(*this));
         m[0] = id;
     }
     int m[2]; // inferred: an array, since copies of the pair move it as one block
+};
+
+// inferred: pair cleared by its constructor (weak copy 0x8020A59C of db/CharaParam_unk; also inlined in
+// CharaStatus::fn_8013354C); each of the two files defines the constructor inline. Name invented
+struct CharaStatusClearPair_unk : public CharaStatusPair_unk {
+    CharaStatusClearPair_unk();
+};
+
+// inferred: skills of a character: the constructor clears the pairs one by one (inlined in the constructor of
+// CharaStatus, 0x8012B248; defined in game/CharaStatus.cpp). Name invented
+struct CharaStatusPairs_unk : public atn::FixedArray_unk<CharaStatusPair_unk, 4> {
+    CharaStatusPairs_unk();
 };
 
 struct OptionParts_unk;
@@ -238,7 +250,7 @@ struct CharaData_unk {
     signed char mD4[4]; // inferred: weapon kinds ("ws" 0, "wg" 1, other 2, none 3); passed with mD8 to
                         // CharaTask::fn_8014F2B4 by the BattleCharaTask constructor
     int mD8[4];         // inferred: weapon numbers
-    ::CharaStatusPair_unk mE8[4]; // inferred: added to CharaStatus::m2CC on load (fn_8013655C)
+    ::CharaStatusClearPair_unk mE8[4]; // inferred: added to CharaStatus::m2CC on load (fn_8013655C)
     int m108[5];                  // inferred: passed to CharaTask::fn_8014FF9C on load
     int m11C;
     signed char m120[4]; // inferred: indices in the kind tables (Arms.cpp and GameUI test [2])
@@ -441,7 +453,7 @@ public:
     int m24C[32]; // inferred: one value per flag bit (fn_801333A4)
     // inferred: count and four pairs (skills of the character; m2CC[i].m[0] is a skill id): addressed from 0x2CC
     // (BattleCharaTask::fn_800E9110) and constructed as one array (constructor 0x8012B0B0)
-    FixedArray_unk<CharaStatusPair_unk, 4> m2CC;
+    CharaStatusPairs_unk m2CC;
     CharaTask* mChara; // 0x2F0
     float m2F4;
     float m2F8;

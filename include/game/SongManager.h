@@ -34,9 +34,6 @@ struct SongInterp_unk {
     void Reset_unk(const T&, float); // inferred: the constructor only calls this one (order of the first stores)
     void UpdateDelta_unk();
     void Start_unk(const T&, float duration, float = 1.0f);
-    static T Part_unk(const T&, const T&, float);
-    static T Mix_unk(const T&, const T&, float);
-    void SetCur_unk(const T&);
     void Update_unk();
 
     float mTime;     // 0x00
