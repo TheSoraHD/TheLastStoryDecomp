@@ -14,7 +14,7 @@ class MapPartsRain;
 // inferred: record of the vector at MapArea 0x34 (0x14 bytes, read from five csv values by
 // MapPartsBase fn_80494354); name invented
 struct MapPartsAreaParam_unk {
-    MapPartsAreaParam_unk() {} // inferred: weak copy 0x8049506C
+    inline MapPartsAreaParam_unk(); // inferred: weak copy 0x8049506C (defined in game/MapPartsArea.cpp, its only user)
 
     atn::Vector3 mPos;
     float mC;
@@ -30,7 +30,7 @@ struct MapArea {
     // inferred: color of a material of the area (0x14 bytes; hash of the material name and color
     // read from the csv, MapPartsBase fn_80494354); the name is in the DWARF of the RSO
     struct MatColorInfo {
-        MatColorInfo() {} // inferred: weak copy 0x80495414
+        inline MatColorInfo(); // inferred: weak copy 0x80495414 (defined in game/MapPartsArea.cpp, its only user)
         MatColorInfo(const MatColorInfo& other) : mHash(other.mHash), mColor(other.mColor) {}
 
         unsigned int mHash;
@@ -39,6 +39,10 @@ struct MapArea {
 
     // inferred: the scene of the area (Event::Manager fn_80481B9C copies its light settings); name invented
     atn::Scene& GetScene_unk() { return mScene; }
+    // inferred: names invented; they also keep the @N labels of the units that include this header (the constructors of
+    // the records are defined in game/MapPartsArea.cpp)
+    const char* GetName_unk() const { return mName; }
+    AreaEffConfig* GetEffConfig_unk() const { return mEffConfig; }
 
     int m00;
     char mName[0x20];                            // 0x04: inferred: strncpy of 0x20 bytes, last one cleared

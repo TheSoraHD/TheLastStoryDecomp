@@ -2672,13 +2672,19 @@
   "matching": true
  },
  {
-  "name": "game/MapPartsBase.cpp",
+  "name": "game/MapPartsArea.cpp",
   "mw_version": "Wii/1.5",
   "classes": [
-   "MapPartsArea",
+   "MapPartsArea"
+  ],
+  "matching": true
+ },
+ {
+  "name": "game/MapPartsBase.cpp",
+  "classes": [
    "MapPartsBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapPartsColliTree.cpp",
