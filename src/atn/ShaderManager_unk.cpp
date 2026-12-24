@@ -120,10 +120,10 @@ static inline ShaderTex_unk* NewShader_unk(atn::LH_Model* model, atn::ShaderDesc
     return new ((MemoryTag)6, "", "", 0) ShaderTex_unk(model, desc);
 }
 
-// inferred: loads the shader files and builds their shaders (name invented; removed by the linker
-// once inlined)
-void ShaderManager_unk::LoadShaders_unk() {
-    for (unsigned int i = 0; i < sizeof(sShaderFiles) / sizeof(sShaderFiles[0]); i++) {
+// inferred: loads the shader files [i, end) and builds their shaders (name invented; removed by the linker
+// once inlined). The counter is the parameter: the original gives it a register after those of the push_back
+void ShaderManager_unk::LoadShaders_unk(unsigned int i, unsigned int end) {
+    for (; i < end; i++) {
         const char* path = sShaderFiles[i];
         atn::LH_Model* model = new ((MemoryTag)6, "", "", 0) atn::LH_Model;
         model->fn_80473FCC(path);
@@ -135,10 +135,37 @@ void ShaderManager_unk::LoadShaders_unk() {
     }
 }
 
+// inferred: iterator of the shaders over the pointer iterator of the vector, returned by value by its begin: gives
+// the last register to the iterator of CreateLODs_unk and keeps `lis r18` of __files (names invented)
+struct ShaderPtrIter_unk {
+    ShaderPtrIter_unk(ShaderTex_unk** p) : mPtr(p) {}
+    ShaderPtrIter_unk& operator++() {
+        ++mPtr;
+        return *this;
+    }
+    ShaderTex_unk** mPtr;
+};
+struct ShaderIter_unk {
+    ShaderIter_unk(ShaderTex_unk** p) : mBase(p) {}
+    ShaderTex_unk* operator*() const { return *mBase.mPtr; }
+    bool operator!=(const ShaderIter_unk& o) const { return mBase.mPtr != o.mBase.mPtr; }
+    ShaderIter_unk& operator++() {
+        ++mBase;
+        return *this;
+    }
+    ShaderPtrIter_unk mBase;
+};
+static inline ShaderIter_unk Begin_unk(std::vector<ShaderTex_unk*>& v) {
+    return ShaderIter_unk(v.begin());
+}
+static inline ShaderIter_unk End_unk(std::vector<ShaderTex_unk*>& v) {
+    return ShaderIter_unk(v.end());
+}
+
 // inferred: one LOD list per shader (name invented; removed by the linker once inlined)
 void ShaderManager_unk::CreateLODs_unk() {
     atn::MindowsFolder* group = lbl_8087EFA8->m04C->fn_8008937C("ShaderLODs");
-    for (ShaderTex_unk** it = mShaders.begin(); it != mShaders.end(); it++) {
+    for (ShaderIter_unk it = Begin_unk(mShaders); it != End_unk(mShaders); ++it) {
         ShaderLOD_unk* lod = new ((MemoryTag)6, "", "", 0) ShaderLOD_unk;
         lod->fn_800C4ECC(*it, 0.0f);
         mLODs.push_back(lod);
@@ -147,14 +174,10 @@ void ShaderManager_unk::CreateLODs_unk() {
 }
 
 ShaderManager_unk::ShaderManager_unk() {
-    LoadShaders_unk();
+    LoadShaders_unk(0, sizeof(sShaderFiles) / sizeof(sShaderFiles[0]));
     CreateLODs_unk();
 }
 
-// NONMATCHING: 98.4% (logica comparada con audit/emupath.py 2026-12-23) - the counter of LoadShaders_unk is colored r21 (r16 in the original, the registers
-// between shift by one) and the swap of the reallocation of std::vector reloads the size that the
-// original knows is 0 (include/std/vector.h). Tried: int counter, pointer walk, path inlined, unsigned j,
-// model file read before the push_back.
 void fn_800C5644() {
     lbl_8087EFE0 = new ((MemoryTag)6, "", "", 0) ShaderManager_unk;
 }

@@ -176,9 +176,14 @@ static inline bool IsKind_unk(int id, int kind) {
     return false;
 }
 
+// inferred: network manager, by reference (read again after the null test); name invented
+static inline MP::Manager2* const& NetManager_unk() {
+    return lbl_8087F610;
+}
+
 // inferred: chance factor of an item with the given flags
-static inline float GetRate_unk(TreasureItem_unk* item, unsigned int flags) {
-    float rate = 1.0f;
+static inline void GetRate_unk(TreasureItem_unk* item, unsigned int flags, float& rate) {
+    rate = 1.0f;
     if ((flags & 0x2) == 0x2 && IsSpecial_unk(item->mId)) {
         rate *= 1.5f;
     }
@@ -197,23 +202,27 @@ static inline float GetRate_unk(TreasureItem_unk* item, unsigned int flags) {
     if ((flags & 0x40) == 0x40 && IsKind_unk(item->mId, 6)) {
         rate = 0.0f;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 2 && item->mId >= 0x44D && item->mId <= 0x450) {
+    if (NetManager_unk() != 0 && NetManager_unk()->mMode == 2 && item->mId >= 0x44D && item->mId <= 0x450) {
         rate = 0.0f;
     }
-    return rate;
+}
+
+static inline TreasureItem_unk* ItemAt_unk(TreasureBox_unk* box, int i) {
+    return &box->mItems[i];
 }
 
 // inferred: picks a random item of a box by its chances (-1 if none)
-// NONMATCHING: 98.91% (logica comparada con audit/emupath.py 2026-12-23) - saved register allocation only (index/element registers and the order of
-// the flag masks). Passing (int)flags to the second GetRate_unk makes MWCC compute the masks again
-// before the second loop, as in the original. Tried: loops in inline functions, int indexes,
-// reusing total for r, return inside the loop, declaration order of total/result.
+// The flags are read through a reference: the masks of each loop keep the register order of the original
 int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
+    unsigned int value = flags;
+    unsigned int& bits = value;
     float total = 0.0f;
     int result = -1;
     for (unsigned int i = 0; i < this->mCount; i++) {
-        TreasureItem_unk* item = &this->mItems[i];
-        total += item->mRate * GetRate_unk(item, flags);
+        TreasureItem_unk* item = ItemAt_unk(this, i);
+        float rate;
+        GetRate_unk(item, bits, rate);
+        total += item->mRate * rate;
     }
     if (total > 0.0f) {
         if ((flags & 1) != 1 && total < 100.0f) {
@@ -221,8 +230,10 @@ int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
         }
         float r = (float)(int)(100.0f * (total * ((float)(rand() % 1001) / 1000.0f))) / 100.0f;
         for (unsigned int i = 0; i < this->mCount; i++) {
-            TreasureItem_unk* item = &this->mItems[i];
-            r -= item->mRate * GetRate_unk(item, (int)flags);
+            TreasureItem_unk* item = ItemAt_unk(this, i);
+            float rate;
+            GetRate_unk(item, bits, rate);
+            r -= item->mRate * rate;
             if (r < 0.01f) {
                 result = i;
                 break;

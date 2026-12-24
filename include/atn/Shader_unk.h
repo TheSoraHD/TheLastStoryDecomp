@@ -203,7 +203,7 @@ struct ShaderLOD_unk {
 // inferred: owner of all the shaders (0x24 bytes, lbl_8087EFE0)
 struct ShaderManager_unk {
     ShaderManager_unk();
-    void LoadShaders_unk();
+    void LoadShaders_unk(unsigned int, unsigned int); // inferred: first and end index of the shader files
     void CreateLODs_unk();
     ShaderLOD_unk* fn_800C5F5C(const char* name); // inferred: LOD list of a shader by name
     ShaderLOD_unk* fn_800C5FF0(unsigned int hash) const;
