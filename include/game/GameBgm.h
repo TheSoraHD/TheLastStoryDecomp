@@ -32,7 +32,8 @@ public:
     void fn_8037D3E8(int a, int b, int c);
     void fn_8037D49C(float volume, int frames);        // inferred: changes the volume
     int fn_8037D4C0(int id, float volume, int fade, int b, int c); // inferred: requests a BGM
-    void fn_8037D684(int a, int b);
+    // inferred: the third argument (area) is not read; the only caller, GameTask::vf10, loads it in r6 (0x80368800)
+    void fn_8037D684(int type, int id, int);
     void fn_8037D758();                                // inferred: restores the BGM saved in the field
     void fn_8037D808();                                // inferred: saves the BGM in the field
 
