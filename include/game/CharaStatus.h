@@ -198,6 +198,12 @@ struct CharaStatusPair_unk {
     int m[2]; // inferred: an array, since copies of the pair move it as one block
 };
 
+// inferred: pair cleared by its constructor (weak copy 0x8020A59C of db/CharaParam_unk; also inlined in
+// CharaStatus::fn_8013354C); each of the two files defines the constructor inline. Name invented
+struct CharaStatusClearPair_unk : public CharaStatusPair_unk {
+    CharaStatusClearPair_unk();
+};
+
 // inferred: skills of a character: the constructor clears the pairs one by one (inlined in the constructor of
 // CharaStatus, 0x8012B248; defined in game/CharaStatus.cpp). Name invented
 struct CharaStatusPairs_unk : public atn::FixedArray_unk<CharaStatusPair_unk, 4> {
@@ -244,7 +250,7 @@ struct CharaData_unk {
     signed char mD4[4]; // inferred: weapon kinds ("ws" 0, "wg" 1, other 2, none 3); passed with mD8 to
                         // CharaTask::fn_8014F2B4 by the BattleCharaTask constructor
     int mD8[4];         // inferred: weapon numbers
-    ::CharaStatusPair_unk mE8[4]; // inferred: added to CharaStatus::m2CC on load (fn_8013655C)
+    ::CharaStatusClearPair_unk mE8[4]; // inferred: added to CharaStatus::m2CC on load (fn_8013655C)
     int m108[5];                  // inferred: passed to CharaTask::fn_8014FF9C on load
     int m11C;
     signed char m120[4]; // inferred: indices in the kind tables (Arms.cpp and GameUI test [2])

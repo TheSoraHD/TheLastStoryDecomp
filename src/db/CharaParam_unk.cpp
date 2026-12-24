@@ -7,6 +7,8 @@
 #include "std/string_members.h"
 #include <boost/tokenizer.hpp>
 
+inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
+
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -147,7 +149,7 @@ extern "C" void fn_80209960() {
                 }
             }
             for (int j = 0; j < 4; j++) {
-                CharaStatusPair_unk pair;
+                CharaStatusClearPair_unk pair;
                 int count = 0;
                 std::string text(csv.fn_8005B9CC());
                 Tokenizer_unk pairTok(text, boost::char_separator<char>(":"));
@@ -155,7 +157,7 @@ extern "C" void fn_80209960() {
                     pair.m[count] = atoi(it->c_str());
                     count++;
                 }
-                sEntries[i].mE8[j] = pair;
+                static_cast<CharaStatusPair_unk&>(sEntries[i].mE8[j]) = pair;
             }
             for (int j = 0; j < 5; j++) {
                 sEntries[i].m108[j] = atoi(csv.fn_8005B9CC() + 2);

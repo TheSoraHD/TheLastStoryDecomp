@@ -1466,10 +1466,7 @@ inline const FixedLevel_unk* FindFixedLevel_unk(int kind) {
     return 0;
 }
 
-// inferred: pair of StatusSim_unk, cleared when it is constructed (0x80133804); name invented
-struct StatusSimPair_unk : public CharaStatusPair_unk {
-    StatusSimPair_unk() { memset(this, 0, sizeof(*this)); }
-};
+inline CharaStatusClearPair_unk::CharaStatusClearPair_unk() { memset(this, 0, sizeof(*this)); }
 
 // inferred: scratch status used to compute the stats of a level (0x13C bytes on the stack of
 // fn_8013354C); name invented
@@ -1492,7 +1489,7 @@ struct StatusSim_unk {
     int mD0;
     unsigned char mD4[4];
     unsigned char mD8[16];
-    StatusSimPair_unk mE8[4];
+    CharaStatusClearPair_unk mE8[4];
     unsigned char m108[20];
     unsigned char m11C[4];
     unsigned char m120;
