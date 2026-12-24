@@ -10,6 +10,7 @@ class MindowsFolder;
 #include "atn/EfpHandle_unk.h"
 #include "atn/ResLoader_unk.h"
 #include "atn/FixedArray.h"
+#include "math/Color4f_unk.h"
 #include <string.h>
 
 // inferred: pair of ids initialized to -1 (8 bytes); names invented
@@ -49,6 +50,10 @@ struct MapSelectPoint_unk {
     char mThumbnail[0x6C - 0x2C]; // 0x2C: inferred: texture of the thumbnail
     MapSelectPair_unk m6C[5];
 };
+
+// inferred: the points of the map (the array in a class of its own: its constructor has one more inlined level than
+// the one of FixedArray_unk); name invented
+struct MapSelectPoints_unk : public atn::FixedArray_unk<MapSelectPoint_unk, 64> {};
 
 // inferred: route of the map (0x1C bytes, at 0x3ED4); names invented
 struct MapSelectRoute_unk {
@@ -196,7 +201,7 @@ public:
     float m19BC;
     float m19C0;
     atn::LH_Binary mParam;               // 0x19C4: map_param.csv
-    atn::FixedArray_unk<MapSelectPoint_unk, 64> mPoints; // 0x19CC: inferred: points read from map_param.csv
+    MapSelectPoints_unk mPoints; // 0x19CC: inferred: points read from map_param.csv
     atn::FixedArray_unk<MapSelectRoute_unk, 64> mRoutes; // 0x3ED0: inferred: routes (push_back/erase in fn_80520B04)
     MapSelectFlags_unk m45D4;
     int m46D4;
@@ -216,8 +221,8 @@ public:
     float m487C;
     float m4880;
     float m4884;
-    float m4888[4];                      // inferred: colour
-    float m4898[4];                      // inferred: colour
+    Color4f_unk m4888;                       // inferred: colour
+    Color4f_unk m4898;                       // inferred: colour
     int m48A8;
     float m48AC;
     float m48B0;
