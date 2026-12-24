@@ -528,43 +528,41 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float t) {
     mRot.z += (bank - mRot.z) * 0.1f;
 }
 
-// NONMATCHING: 94.12% - the original reloads the copied points from the stack for the segment length (ours
-// forwards z from the copy registers with frsp) and schedules the four copies one after the other; ~8 variants
-// (plain/z-first copies, initializer list, pointer, length helpers)
+// inferred: motion of the first track (its register in the test of fn_8030B92C is the one of an accessor); name invented
+static inline int FirstMotion_unk(const CharaTask* chara) {
+    return chara->mMotion.mTracks[0].m00;
+}
+
 // inferred: flies along the route from m1524 to m1528 (the speed m14C4 eases to 4); dives when the route
 // turns down
-// logica revisada 2026-12-23
 void Em310Gargoyle::fn_8030B92C() {
     m14C4 += (4.0f - m14C4) * 0.2f;
-    int next;
-    int cur;
-    int prev;
+    int ids[4];
     int end;
     int start;
     start = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m14);
     end = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
-    cur = m1588;
-    prev = m158C;
-    next = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(end - 1);
-    if (next == 0) {
-        next = start;
+    ids[0] = m158C;
+    ids[1] = m1588;
+    ids[2] = lbl_8087F430->m10D8->mA0[ids[1] - 1].fn_803CD958(end - 1);
+    if (ids[2] == 0) {
+        ids[2] = start;
     }
-    int next2 = lbl_8087F430->m10D8->mA0.mData[next - 1].fn_803CD958(end - 1);
-    if (next2 == 0) {
-        next2 = start;
+    ids[3] = lbl_8087F430->m10D8->mA0[ids[2] - 1].fn_803CD958(end - 1);
+    if (ids[3] == 0) {
+        ids[3] = start;
     }
     atn::Vector3 points[4];
-    points[0].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(prev)->mPos);
-    points[1].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(cur)->mPos);
-    points[2].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(next)->mPos);
-    points[3].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(next2)->mPos);
+    for (int i = 0; i < 4; i++) {
+        points[i].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(ids[i])->mPos);
+    }
     m1590 += m14C4 / (points[2] - points[1]).Length_unk();
     fn_8030B74C(points, m1590);
     if (m1590 >= 1.0f) {
         m158C = m1588;
-        m1588 = next;
+        m1588 = ids[2];
         m1590 = 0.0f;
-        if (mMotion.mTracks[0].m00 == 0x14) {
+        if (FirstMotion_unk(this) == 0x14) {
             atn::Vector3 a = points[2] - points[1];
             atn::Vector3 b = points[3] - points[2];
             if (PSVECSquareMag(&a) > 0.001f && PSVECSquareMag(&b) > 0.001f) {
