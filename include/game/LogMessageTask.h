@@ -14,11 +14,12 @@ struct FixedWString_unk {
     FixedWString_unk() { mText[0] = 0; }
     FixedWString_unk(const wchar_t* s) { Assign_unk(s); }
     FixedWString_unk& operator=(const FixedWString_unk& o) {
-        Assign_unk(o.mText);
+        Assign_unk(o.c_str());
         return *this;
     }
     // inferred: compares with `s` (wcsncmp over the longer length); defined in LogMessageTask.cpp
     bool operator==(const wchar_t* s) const;
+    const wchar_t* c_str() const; // defined in LogMessageTask.cpp
     void Assign_unk(const wchar_t* s) {
         if (s != mText) {
             wmemcpy(mText, s, wcslen(s) + 1);

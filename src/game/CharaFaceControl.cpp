@@ -149,8 +149,14 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
 #define FACE_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define FACE_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// NONMATCHING: 97.36% (logica revisada 2026-12-23) - register allocation (the original keeps the motion, the node and the entry
-// in r28-r31 and only five name hashes in registers); same instructions otherwise
+// inferred: poses of the nodes of a model (name invented)
+static inline atn::Model::Node_unk* NodePoses_unk(atn::Model* model) {
+    atn::Model::Node_unk* poses = model->m21C.mData;
+    return poses;
+}
+
+// inferred: the source pose of fn_80098948 goes through a MotionPose_unk* (the original computes the address of the pose
+// again after fn_800A0548, 0x8011E628/0x8011E64C)
 void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::PoseKey_unk>* edits,
                                    float weight) {
     if (!entry->IsActive_unk()) {
@@ -160,7 +166,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
     if (!fixed) {
         entry->m08 = FACE_MAX(0.0f, FACE_MIN(entry->m10, entry->m08 + entry->m0C));
     }
-    atn::Model::Node_unk* poses = m00->m21C.mData;
+    atn::Model::Node_unk* poses = NodePoses_unk(m00);
     MotionPose_unk pose;
     atn::Model::Res_unk* res = m00->GetRes_unk();
     unsigned int head = fn_800DC6B4("head");
@@ -182,7 +188,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
     unsigned int hairR = fn_800DC6B4("hair_r");
     unsigned int hairREnd = fn_800DC6B4("hair_r_end");
     for (unsigned int i = 0; i < entry->mKeys.mSize; i++) {
-        MotionPart* key = &entry->mKeys.mData[i];
+        MotionPart* key = &entry->mKeys[i];
         atn::LH_Motion* motion = m00->fn_80097D40(key->m00 + fixed);
         if (motion == 0) {
             continue;
@@ -193,10 +199,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
         } else {
             w = entry->m08 * key->m04;
         }
-        bool full = false;
-        if (atn::Abs_unk(w - 1.0f) < 1.1920929e-7f && m7C >= 0.999f) {
-            full = true;
-        }
+        bool full = atn::Abs_unk(w - 1.0f) < 1.1920929e-7f && m7C >= 0.999f;
         for (int j = 0; j < res->m44; j++) {
             atn::Model::NodeRes_unk* node = res->m48[j];
             int index = node->m18;
@@ -235,18 +238,18 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
                     (node->m14 == neck || node->m14 == head)) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
-                    fn_80098948(&poses[index], 1, &poses[index], &pose, w);
+                    fn_80098948(&poses[index], 1, &((MotionPose_unk*)poses)[index], &pose, w);
                 }
             } else {
                 float w2 = (node->m14 == neck || node->m14 == head) ? w * m7C : w;
                 if (motion->fn_800A0548(&pose, node->m14, lbl_807C7AF8, entry->m00) != 0) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
-                    fn_80098948(&poses[index], 1, &poses[index], &pose, w2);
+                    fn_80098948(&poses[index], 1, &((MotionPose_unk*)poses)[index], &pose, w2);
                 } else if (node->m14 == neck || node->m14 == head) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
-                    fn_80098948(&poses[index], 1, &poses[index], &pose, w2);
+                    fn_80098948(&poses[index], 1, &((MotionPose_unk*)poses)[index], &pose, w2);
                 }
             }
         }

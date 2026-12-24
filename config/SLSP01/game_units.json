@@ -1236,7 +1236,7 @@
  {
   "name": "db/ArrowSet_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/CharaMotionParam_unk.cpp",
@@ -2009,7 +2009,7 @@
    "atn::CsvBase<wchar_t, 9, 13, 34>",
    "GameSaveBanner"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameSaveData_unk.cpp",

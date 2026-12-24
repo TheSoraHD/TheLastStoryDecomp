@@ -227,17 +227,38 @@ int SkillEffectManager::fn_8059B1B4() {
     return ret;
 }
 
-// NONMATCHING: 98.69% - register allocation only: the loop counters/pointers of the first and the
-// unsigned loops get other registers (tried shared counters, declaration order).
+// inferred: number of active skills of the player that heal (0x8059B568); `hit` is the record of the last one checked
+static inline int CountPlayerHits_unk(SkillEffectManager* self, PlayerTask* player, HitInfo_unk*& hit) {
+    int i;
+    int count = 0;
+    for (i = 0; i < 32; i++) {
+        if (self->mBullets[i].m08 != 0 && self->mBullets[i].m08->fn_8016F3D0(player, 1)) {
+            hit = self->mBullets[i].m04;
+            if (hit != 0) {
+                if (self->mBullets[i].fn_8059A264()) {
+                    hit = self->mBullets[i].GetOwnHit_unk();
+                }
+                if (hit->fn_8021A960()) {
+                    count++;
+                }
+            }
+        }
+    }
+    return count;
+}
+
 void SkillEffectManager::vf10() {
     SkillEffect* bullets = mBullets;
-    for (int i = 0; i < 32; i++) {
+    unsigned int k;
+    HitInfo_unk* hit;
+    int i;
+    for (i = 0; i < 32; i++) {
         bullets[i].fn_80599454(m2928);
     }
     PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player != 0 && player->mStatus.m04 < 0.3f * player->mStatus.mParamB.m84) {
-        for (unsigned int i = 0; i < 32; i++) {
-            SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
+        for (k = 0; k < 32; k++) {
+            SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(k);
             if (bullet != 0 && bullet->IsActive_unk()) {
                 int type = bullet->m08->mType;
                 if (type == 3 || type == 0) {
@@ -254,28 +275,15 @@ void SkillEffectManager::vf10() {
             }
         }
     } else {
-        for (unsigned int i = 0; i < 32; i++) {
-            SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
+        for (k = 0; k < 32; k++) {
+            SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(k);
             if (bullet != 0 && bullet->IsActive_unk()) {
                 bullet->fn_8059A1FC(0);
             }
         }
     }
     if (lbl_8087F430 != 0 && player != 0) {
-        int count = 0;
-        for (int i = 0; i < 32; i++) {
-            if (mBullets[i].m08 != 0 && mBullets[i].m08->fn_8016F3D0(player, 1)) {
-                HitInfo_unk* hit = mBullets[i].m04;
-                if (hit != 0) {
-                    if (mBullets[i].fn_8059A264()) {
-                        hit = mBullets[i].GetOwnHit_unk();
-                    }
-                    if (hit->fn_8021A960()) {
-                        count++;
-                    }
-                }
-            }
-        }
+        int count = CountPlayerHits_unk(this, player, hit);
         lbl_8087F430->fn_80370320(199, count, 0);
     }
 }
