@@ -40,6 +40,32 @@ inline void vector<MapPartsAreaParam_unk>::__push_unk(size_type, const MapPartsA
     __vec_object_unk<MapPartsAreaParam_unk>::__push_unk(*this, x);
 }
 
+// inferred: the destroy loop of the strings with the size and the data in locals (same form as Event/DebugInfo_unk.cpp;
+// registers r23/r24 of ~MapPartsArea, 0x80492250-0x804922B0)
+template <>
+inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    string* data = mData;
+    string* p = data + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+// inferred: same as the generic one with the new size in a local (the area of ~MapPartsArea goes to r26, behind
+// `this` and the delete flag: one neighbour less in the register allocation)
+template <>
+inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int n = mSize - newSize;
+    unsigned int& r = mSize;
+    unsigned int size = r;
+    size -= n;
+    r = size;
+}
+
 } // namespace std
 
 // inferred: copies of inline functions of other classes that the original emits here (their caller,
@@ -87,8 +113,6 @@ inline void ResetLens_unk(CharaManager<T>* manager, atn::Scene* scene) {
     }
 }
 
-// NONMATCHING: 98.51% - registers: the original keeps this in r27, the delete flag in r28 and the area in r26
-// (here r26, r27 and r28)
 MapPartsArea::~MapPartsArea() {
     for (unsigned int i = 0; i < mAreas.size(); i++) {
         if (lbl_8087FA20 != 0) {
@@ -96,8 +120,7 @@ MapPartsArea::~MapPartsArea() {
             ResetLens_unk(EnemyManager::sInstance, &mAreas[i]->mScene);
             ResetLens_unk(NpcManager::sInstance, &mAreas[i]->mScene);
         }
-        MapArea* area = mAreas[i];
-        delete area;
+        delete mAreas[i];
     }
 }
 
