@@ -81,8 +81,7 @@ MapLift::~MapLift() {}
 
 // inferred: the name contains one of the locators
 bool MapLift::HasLocator_unk(const char* name) {
-    unsigned int n = mLocators.size();
-    for (unsigned int i = 0; i < n; i++) {
+    for (unsigned int i = 0; i < mLocators.size(); i++) {
         if (strstr(name, mLocators[i].data()) != 0) {
             return true;
         }
@@ -90,22 +89,26 @@ bool MapLift::HasLocator_unk(const char* name) {
     return false;
 }
 
-// inferred: map group of the field (null without a field)
-static inline MapTask* GetMapGroup_unk() {
+// inferred: model of a map part, by reference for its name and by value for the entry: the original computes
+// `part + 0x50` twice (names invented)
+static inline atn::Model& ModelRR_unk(MapPartsBase* const& part) {
+    return static_cast<MapPartsModel*>(part)->mModel;
+}
+static inline void* ModelOf_unk(MapPartsBase* part) {
+    return &static_cast<MapPartsModel*>(part)->mModel;
+}
+
+int MapLift::vf0C() {
+    int count;
+    MapPartsBase* part;
+    int n;
     MapTask* group = 0;
     if (lbl_8087F430 != 0) {
         group = lbl_8087F430->GetCurrentMap();
     }
-    return group;
-}
-
-// NONMATCHING: 96.65% - register allocation only (the original keeps this in r31 and the group
-// in r21; tried an inline group getter and a member locator helper).
-int MapLift::vf0C() {
-    MapTask* group = GetMapGroup_unk();
     if (fn_803EC91C() == 0 && group != 0 && (group->mFlags & 2) == 2) {
-        int count = 0;
-        for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
+        count = 0;
+        for (part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {
             case 0:
                 if (HasLocator_unk(static_cast<MapPartsModel*>(part)->mModel.fn_8008B130())) {
@@ -130,25 +133,28 @@ int MapLift::vf0C() {
             }
         }
         mEntries.Resize_unk(count, 0);
-        int n = 0;
+        n = 0;
         for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {
             case 0:
-                if (HasLocator_unk(static_cast<MapPartsModel*>(part)->mModel.fn_8008B130())) {
+                if (HasLocator_unk(ModelRR_unk(part).fn_8008B130())) {
                     Entry_unk& e = mEntries.mData[n++];
                     e.mType = 0;
-                    e.mObject = &static_cast<MapPartsModel*>(part)->mModel;
+                    e.mObject = ModelOf_unk(part);
                     e.mPos = ((atn::Matrix3x4*)static_cast<MapPartsModel*>(part)->mModel.mMtx.m)->GetTrans_unk();
                 }
                 break;
             case 4:
                 if (HasLocator_unk(static_cast<MapPartsLocatorSet*>(part)->mName.c_str())) {
+                    atn::ModelInstance* obj;
+                    Entry_unk* e;
                     for (int i = 0; i < static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize; i++) {
-                        atn::ModelInstance* obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances.mData[i]->mInst;
-                        Entry_unk& e = mEntries.mData[n++];
-                        e.mType = 1;
-                        e.mObject = obj;
-                        e.mPos = obj->mMtx.GetTrans_unk();
+                        obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances.mData[i]->mInst;
+                        e = &mEntries.mData[n];
+                        e->mType = 1;
+                        e->mObject = obj;
+                        e->mPos = obj->mMtx.GetTrans_unk();
+                        n++;
                     }
                 }
                 break;
@@ -160,7 +166,7 @@ int MapLift::vf0C() {
                     e.mPos = lbl_807C7030;
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
                         if (g->m20 == part) {
-                            Entry_unk& e2 = mEntries.mData[n++];
+                            Entry_unk& e2 = mEntries[n++];
                             e2.mType = 2;
                             e2.mObject = g;
                             e2.mPos = g->m6C;
