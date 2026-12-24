@@ -340,8 +340,12 @@ void EventCamera_unk::fn_8011447C(float a, float b, float c, float d, float e, f
     m440 = arg;
 }
 
-// NONMATCHING: 90.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - scheduling and register allocation of the six lerps (computed in the order end,
-// near start, start, blur height, near end, blur width as the original loads them)
+// inferred: `from` moved a fraction t towards `to` (name invented)
+inline float LerpDof_unk(const float& from, const float& to, float t) {
+    float a = from;
+    return t * (to - a) + a;
+}
+
 void EventCamera_unk::fn_801144A8() {
     if (lbl_8087EFA8 && m420) {
         float t;
@@ -351,14 +355,18 @@ void EventCamera_unk::fn_801144A8() {
             t = 1.0f;
         }
         atn::RenderConfig* gs = lbl_8087EFA8;
-        float b = t * (m428 - gs->mDof.mEnd) + gs->mDof.mEnd;
-        float c = t * (m42C - gs->mDof.mNearStart) + gs->mDof.mNearStart;
-        float a = t * (m424 - gs->mDof.mStart) + gs->mDof.mStart;
-        float f = t * (m434 - gs->mDof.mBlurHeight) + gs->mDof.mBlurHeight;
-        float d = t * (m430 - gs->mDof.mNearEnd) + gs->mDof.mNearEnd;
-        float e = t * (m438 - gs->mDof.mBlurWidth) + gs->mDof.mBlurWidth;
-        float farClip = mFar;
+        float a;
+        float b;
+        float c;
+        float d;
         float nearClip = mNear;
+        float farClip = mFar;
+        a = LerpDof_unk(gs->mDof.mStart, m424, t);
+        b = LerpDof_unk(gs->mDof.mEnd, m428, t);
+        c = LerpDof_unk(gs->mDof.mNearStart, m42C, t);
+        d = LerpDof_unk(gs->mDof.mNearEnd, m430, t);
+        float f = LerpDof_unk(gs->mDof.mBlurHeight, m434, t);
+        float e = LerpDof_unk(gs->mDof.mBlurWidth, m438, t);
         if (farClip <= d) {
             d = farClip;
         }
