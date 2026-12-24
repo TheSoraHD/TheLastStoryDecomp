@@ -14,18 +14,24 @@ class D2A_Common;
 struct Color;
 } // namespace atn
 
-// inferred: fixed text buffer cleared by its constructor (name invented)
+// inferred: fixed text buffer (name invented)
 struct MenuText_unk {
-    MenuText_unk() { memset(mText, 0, sizeof(mText)); }
+    MenuText_unk() {}
     char mText[0x40];
 };
 
 // inferred: 0x48-byte entry of the array at 0xA0 (class unknown)
 struct MenuCommonEntry_unk {
-    MenuCommonEntry_unk() : m00(0), m04(0) {}
+    MenuCommonEntry_unk() {} // inferred: cleared by MenuCommonEntries_unk and MenuCommonNewEntry_unk
     int m00;
     int m04;
     MenuText_unk m08;
+};
+
+// inferred: the entries, cleared by the constructor (inlined in the one of MenuCommonTask; name invented)
+struct MenuCommonEntries_unk {
+    MenuCommonEntries_unk();
+    MenuCommonEntry_unk mData[4];
 };
 
 // inferred: d2anime task (made by fn_801F3FF8); the units that use its members include atn/D2A_Task.h
@@ -108,8 +114,8 @@ public:
     MenuCursor_unk* m78[4]; // inferred: cursors
     int m88;
     MenuLayout_unk* m8C[4]; // inferred: cursors
-    int m9C;
-    MenuCommonEntry_unk mA0[4];
+    int m9C;                       // inferred: number of entries
+    MenuCommonEntries_unk mA0;
     int m1C0;
     int m1C4;
     MenuD2A_unk* m1C8; // inferred: camp_info_bar.d2a
