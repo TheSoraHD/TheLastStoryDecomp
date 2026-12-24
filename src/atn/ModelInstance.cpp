@@ -291,8 +291,8 @@ void ModelInstance::vf10(RenderManager* view) {
     DrawModel_unk(model, camera);
 }
 
-// NONMATCHING: 99.5% (causas7: fn_8008F5F8 sin locales, est 47 -> 1) - mData read twice for the scale and the resource,
-// float registers of max.z and of scale.y/scale.z
+// NONMATCHING: 91.9% - corners of the inlined fn_8008F5F8: without locals in AABBTransform_unk.h this one gives 99.46% (est 1), but
+// the copy of atn/Model loses its 100% (docs/causas7-20261224-parches/atn_ModelInstance-fn_8009EE30-PISTA.patch)
 // inferred: the box of the loaded data, transformed by the instance matrix (fn_8008F5F8 inlined) and scaled
 // inferred: length of a column of a matrix; name invented
 static inline float ColLen_unk(const Matrix3x4& m, int i) {
