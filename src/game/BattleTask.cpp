@@ -927,6 +927,12 @@ static inline unsigned int Count_unk(const BattleShots_unk& shots) {
 inline BattleShots_unk::iterator BattleShots_unk::begin() {
     return iterator(this, 0);
 }
+// inferred: end of the ring for a count held by reference (name invented)
+static inline BattleShots_unk::iterator ShotsEnd_unk(BattleShots_unk* ring, const unsigned int& count) {
+    return BattleShots_unk::iterator(ring, count);
+}
+// inferred: leader of the party (name invented)
+static inline PlayerTask* LeaderOf_unk() { PlayerTask* p = lbl_8087F8A0->mHead; return p; }
 inline BattleShots_unk::iterator BattleShots_unk::end() {
     return iterator(this, mCount);
 }
@@ -980,11 +986,54 @@ inline void BattleTask::UpdateAlert_unk(CharaTask* e, PlayerTask* leader) {
     }
 }
 
+// inferred: update of the bullet pools (the loops in their own inline, 0x800F4C44: the counter goes before the
+// pointers; names invented)
+static inline void UpdateBullets_unk(Bullet* bullets) {
+    for (unsigned int i = 0; i < 256; i++) {
+        if (bullets[i].HasFlag_unk(0x2000000)) {
+            bullets[i].m04 &= ~0x2000000;
+        }
+        if (bullets[i].HasFlag_unk(0x10000)) {
+            bullets[i].vf10();
+        }
+    }
+}
+static inline void UpdateHomings_unk(HomingBullet* homings) {
+    for (unsigned int i = 0; i < 32; i++) {
+        if (homings[i].HasFlag_unk(0x10000)) {
+            homings[i].vf10();
+        }
+    }
+}
+// inferred: removes a finished timer, moving the following ones (name invented)
+static inline void EraseTimer_unk(BattleTimers_unk& timers, unsigned int i) {
+    for (; i < timers.mCount - 1; i++) {
+        timers.mItems[i] = timers.mItems[i + 1];
+    }
+    timers.mCount = timers.mCount - 1;
+}
+
+// inferred: counts the timers down and removes the finished ones (name invented)
+static inline void CountTimers_unk(BattleTimers_unk& timers) {
+    BattleTimer_unk* it = timers.mItems;
+    while (it != timers.mItems + timers.mCount) {
+        if (--it->m04 <= 0) {
+            EraseTimer_unk(timers, it - timers.mItems);
+        } else {
+            it++;
+        }
+    }
+}
+// inferred: length of each column of a matrix (name invented)
+static inline atn::Vector3 MtxScale_unk(const atn::Matrix3x4& mtx) {
+    return atn::Vector3(atn::Vector3(mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]).Length_unk(),
+                        atn::Vector3(mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]).Length_unk(),
+                        atn::Vector3(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]).Length_unk());
+}
+
 inline void BattleTask::BetoModel::SetMtx_unk(const atn::Matrix3x4& mtx) {
     *(atn::Matrix3x4*)mModel.mMtx.m = mtx;
-    atn::Vector3 scale(atn::Vector3(mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]).Length_unk(),
-                       atn::Vector3(mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]).Length_unk(),
-                       atn::Vector3(mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]).Length_unk());
+    atn::Vector3 scale = MtxScale_unk(mtx);
     mModel.m54 = MAX(scale.x, MAX(scale.y, scale.z));
 }
 
@@ -992,14 +1041,12 @@ inline void BattleTask::BetoModel::SetMtx_unk(const atn::Matrix3x4& mtx) {
 // friends), the nearest opponent of every enemy and friend (BattleChara_unk::m04), the "alert" sound of the
 // enemies near the leader, the mE0_12 flag of the friends, updates the bullets, the timers of mTimers.mItems, the hate,
 // the morale gauge, the debug shot records and the models of mSlots
-// NONMATCHING: 98.5% - registers of the shot ring loop (the original reloads the iterator from the stack), base
-// register of the slot model (r29) and stack slots of the column temporaries
 void BattleTask::vf10() {
     if (lbl_8087F8A0 == 0 || EnemyManager::sInstance == 0) {
         return;
     }
     mTargets.clear();
-    PlayerTask* leader = lbl_8087F8A0->mHead;
+    PlayerTask* leader = LeaderOf_unk();
     for (int i = 0; i < 72; i++) {
         m36290[i] = 0;
     }
@@ -1118,14 +1165,26 @@ void BattleTask::vf10() {
                     float gauge = lbl_8087F048->m38A04;
                     switch (fn_80219558(f->m50)) {
                     case 2:
-                        gaugeOn = f->fn_800F530C()->mE0_12 ? gauge >= 100.0f : gauge >= 50.0f;
+                        if (f->fn_800F530C()->mE0_12) {
+                            gaugeOn = gauge >= 100.0f;
+                        } else {
+                            gaugeOn = gauge >= 50.0f;
+                        }
                         break;
                     case 3:
-                        gaugeOn = f->fn_800F530C()->mE0_12 ? gauge >= 50.0f : gauge >= 10.0f;
+                        if (f->fn_800F530C()->mE0_12) {
+                            gaugeOn = gauge >= 50.0f;
+                        } else {
+                            gaugeOn = gauge >= 10.0f;
+                        }
                         break;
                     case 6:
                         aiOn = 0;
-                        gaugeOn = f->fn_800F530C()->mE0_12 ? gauge >= 80.0f : gauge >= 50.0f;
+                        if (f->fn_800F530C()->mE0_12) {
+                            gaugeOn = gauge >= 80.0f;
+                        } else {
+                            gaugeOn = gauge >= 50.0f;
+                        }
                         break;
                     }
                 }
@@ -1152,32 +1211,10 @@ void BattleTask::vf10() {
         lbl_8087F8A0->mHead->fn_80154488();
     }
 
-    for (unsigned int i = 0; i < 256; i++) {
-        if (mBullets[i].HasFlag_unk(0x2000000)) {
-            mBullets[i].m04 &= ~0x2000000;
-        }
-        if (mBullets[i].HasFlag_unk(0x10000)) {
-            mBullets[i].vf10();
-        }
-    }
-    for (unsigned int i = 0; i < 32; i++) {
-        if (mHomings[i].HasFlag_unk(0x10000)) {
-            mHomings[i].vf10();
-        }
-    }
+    UpdateBullets_unk(mBullets);
+    UpdateHomings_unk(mHomings);
 
-    BattleTimer_unk* it = mTimers.mItems;
-    while (it != mTimers.mItems + mTimers.mCount) {
-        if (--it->m04 <= 0) {
-            unsigned int i = it - mTimers.mItems;
-            for (; i < mTimers.mCount - 1; i++) {
-                mTimers.mItems[i] = mTimers.mItems[i + 1];
-            }
-            mTimers.mCount = mTimers.mCount - 1;
-        } else {
-            it++;
-        }
-    }
+    CountTimers_unk(mTimers);
 
     fn_80103FD4();
     fn_801055A8(0);
@@ -1193,7 +1230,11 @@ void BattleTask::vf10() {
     fn_80107584();
     fn_8010A868();
 
-    for (BattleShots_unk::iterator shot = mShots.begin(); shot != mShots.end();) {
+    // inferred: the ring is walked through a reference to its iterator (reloaded from the stack, 0x800F4F4C)
+    const unsigned int& count = mShots.mCount;
+    BattleShots_unk::iterator first = mShots.begin();
+    BattleShots_unk::iterator& shot = first;
+    while (first != ShotsEnd_unk(&mShots, count)) {
         shot->m24++;
         if (shot->m24 >= 60) {
             shot = mShots.erase(shot);
@@ -1210,7 +1251,7 @@ void BattleTask::vf10() {
         if (mSlots[i].mUsed != 0) {
             CharaTask* chara = mSlots[i].mChara;
             if (chara != 0) {
-                mSlots[i].SetMtx_unk(chara->GetModel_unk()->mMtx);
+                mSlots[(int)i].SetMtx_unk(chara->GetModel_unk()->mMtx);
                 mSlots[i].mModel.CalcMatrixStack(0, atn::ModelNodeCallback_unk());
             }
         }
@@ -4707,16 +4748,23 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // characters that cannot act; for the others, the timer of the "IgnoreLongHate" settings, the distance (m24C),
 // the hate by distance (m36C), the bonus of the ranged attackers (m48C/m5AC) and of the AI orders (m80C), the
 // chosen target (fn_8017A5D8, hate-attract level) and the smoothed visibility m248
-// NONMATCHING: 98.34% - registers of the CanAct_unk flags at the top of the loop, the count of mCharas reloaded by
-// the inlined FindChara_unk, order of the loads of the linked character (rotation)
+// NONMATCHING: 99.26% - registers of the CanAct_unk flags at the top of the loop, m138C loaded before m930/mFD8 in
+// the two comparisons, stack slots of `d` and `v`, `redirect` in r16
 // logica comparada con audit/semev.py 2026-12-23
+static inline void TurnY_unk(atn::Vector3& v, float rad) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', rad);
+    PSMTXMultVec(m, &v, &v);
+}
+static inline bool IsPlayable_unk(const CharaTask* c) { return c->mType != 2; }
+static inline const int& CountOf_unk(const BattleTask* t) { return t->mCharaCount; }
 void BattleTask::fn_80103FD4() {
     HateConfig_unk* hate = lbl_8087F0A8->fn_800F8098();
     fn_80210220(lbl_8087F0A8->mParamIndex);
     if (m363B4 > 0) {
         m363B4--;
     }
-    for (int i = 0; i < mCharaCount; i++) {
+    for (int i = 0; i < CountOf_unk(this); i++) {
         CharaTask* target = 0;
         CharaTask* guard = 0;
         BattleChara_unk* entry = &mCharas[i];
@@ -4833,7 +4881,7 @@ void BattleTask::fn_80103FD4() {
                 } else {
                     entry->m36C[j] = 0;
                 }
-                if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && entry->m930 < (unsigned int)other->m138C) {
+                if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && (unsigned int)other->m138C > entry->m930) {
                     guard = other;
                 }
                 TeamAI_unk* link = entry->mChara->mC58.mD4;
@@ -4842,9 +4890,7 @@ void BattleTask::fn_80103FD4() {
                     (entry->mChara->mC58.m114 == 3 || entry->mChara->mC58.m114 == 1)) {
                     atn::Vector3 v(0.0f, 0.0f, 25.0f);
                     atn::Vector3 pos = linked->mPos;
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', linked->mRot.y);
-                    PSMTXMultVec(m, &v, &v);
+                    TurnY_unk(v, linked->mRot.y);
                     pos += v;
                     atn::Vector3 e = pos - other->mPos;
                     float s = PSVECMag(&e) - 50.0f;
@@ -4904,7 +4950,7 @@ void BattleTask::fn_80103FD4() {
                 }
                 if (entry->mChara->mC58.mMode == 0x11 && entry->mChara->mC58.mCC != 0 &&
                     entry->mChara->mC58.mCC == other->mC58.mC4) {
-                    entry->m24C[j] = entry->m24C[j] * 0.5f;
+                    entry->m24C[j] *= 0.5f;
                 }
                 entry->m80C[j] = 0;
                 if (entry->mChara->mType == 3) {
@@ -4953,7 +4999,7 @@ void BattleTask::fn_80103FD4() {
                 }
             }
             if (target != 0 && guard != 0 && entry->mChara->mType == 2) {
-                if ((unsigned int)target->mFD8 < (unsigned int)guard->m138C) {
+                if ((unsigned int)guard->m138C > (unsigned int)target->mFD8) {
                     int idx = FindChara_unk(target);
                     target = 0;
                     entry->m36C[idx] = 0;
@@ -4994,7 +5040,7 @@ void BattleTask::fn_80103FD4() {
                 entry->m930 = target->mFD8;
             }
         }
-        if (entry->mChara->mType != 2 && entry->mChara->mFlag31 && !entry->mChara->HasC48_unk()) {
+        if (IsPlayable_unk(entry->mChara) && entry->mChara->mFlag31 && !entry->mChara->HasC48_unk()) {
             entry->m248 = MIN(MAX(entry->m248 - (1.0f / 15.0f), 0.0f), 1.0f);
         } else if (entry->mChara->mType == 0 && entry->mChara->m55C == 5) {
             entry->m248 = MIN(MAX(entry->m248 - 0.013333335f, 0.0f), 1.0f);
@@ -7026,7 +7072,7 @@ float BattleTask::fn_8010CB2C(CharaTask* chara, float rate) {
     return rate;
 }
 
-float BattleTask::fn_8010CCD0() {
+float BattleTask::fn_8010CCD0(CharaTask*) {
     return 0.75f;
 }
 
