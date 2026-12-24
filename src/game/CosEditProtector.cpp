@@ -1113,12 +1113,15 @@ void CosEditProtector::vf64() {
 
 // inferred: places the cursor of the current state (select, list or palette cursor) and the icon
 // cursor of the palettes
-// NONMATCHING: 97.2% - dead stores of 0.0f/1.0f in twelve stack temporaries at the start
 void CosEditProtector::fn_801D3DF4() {
     mIconCursor->mVisible = 0;
     if (((NewCampTask*)m48)->m11F0 != this) {
         return;
     }
+    // inferred: matrix that nobody reads. The original keeps its twelve stores split by component (0.0f at 0x10C,
+    // 0x138, 0x164, 0x190, 0x1B8, 0x1E4, 0x210, 0x23C, 0x364; 1.0f at 0x290, 0x2AC, 0x2C8: one slot of 0x30 each)
+    atn::Matrix3x4 mtx;
+    mtx.SetIdentity();
     char name[0x40];
     atn::D2A_DrawRect pos;
     int kind = 0;
