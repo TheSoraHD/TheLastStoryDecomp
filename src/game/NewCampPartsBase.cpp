@@ -521,12 +521,12 @@ void NewCampPartsBase::vf3C(int arg) {
 // inferred: vectors by value (a copy from a non-const vector stores z first)
 void NewCampPartsBase::fn_80511258(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, atn::Vector3 pos,
                                    atn::Vector3 scale, const char* node) {
-    fn_80512474(entry, anime, atn::Vector3(pos), atn::Vector3(scale), node);
+    fn_80512474(entry, anime, pos, scale, node);
 }
 
 void NewCampPartsBase::fn_805112A8(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime,
                                    atn::Vector3 pos, atn::Vector3 scale, const char* node) {
-    fn_80512028(entry, anime, atn::Vector3(pos), atn::Vector3(scale), node);
+    fn_80512028(entry, anime, pos, scale, node);
 }
 
 // NONMATCHING: 99.4% - only the string pool (see fn_8050FB38)
@@ -720,67 +720,59 @@ void NewCampPartsBase::vf2C() {}
 
 void NewCampPartsBase::vf20() {}
 
-// NONMATCHING: 92.60% (logica revisada 2026-12-23) - frame 0x40 bigger (one more matrix temporary) and the `entry->mModel` test
-// branches the other way
-void NewCampPartsBase::fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime,
-                                   const atn::Vector3& pos, const atn::Vector3& scale, const char* node) {
-    if (anime != 0) {
-        if (entry->GetInstance_unk() != 0) {
-            if (GetModelRes_unk(entry->mModel) != 0) {
-                if (((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) != 0) {
-                    if (entry->mModel == 0) {
-                        return;
-                    }
-                    anime->fn_800D246C(0);
-                    anime->mFlags &= ~4;
-                    {
-                        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
-                        mtx.m[0][3] = 0.0f;
-                        mtx.m[1][3] = 0.0f;
-                        mtx.m[2][3] = 0.0f;
-                        atn::Vector3 s = GetScale_unk(mtx);
-                        mtx = MulMtx_unk(mtx, ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z)));
-                        anime->mRot = mtx;
-                    }
-                    {
-                        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
-                        anime->mPos = mtx.GetTrans_unk() + pos;
-                    }
-                    anime->mScale = Mul_unk(GetScale_unk(entry->GetInstance_unk()->mMtx), scale);
-                }
-            }
-        }
+// inferred: places the anime on the node `node` of the entry model (position added, scale of the model times `scale`)
+void NewCampPartsBase::fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime, atn::Vector3 pos,
+                                   atn::Vector3 scale, const char* node) {
+    if (anime == 0 || InstanceOf_unk(entry->mModel) == 0 || GetModelRes_unk(entry->mModel) == 0 ||
+        ((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) == 0 || entry->mModel == 0) {
+        return;
     }
+    anime->fn_800D246C(0);
+    anime->mFlags &= ~4;
+    atn::Matrix3x4 mtx;
+    mtx = *(atn::Matrix3x4*)((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node);
+    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
+    mtx.m[0][3] = 0.0f;
+    mtx.m[1][3] = 0.0f;
+    mtx.m[2][3] = 0.0f;
+    atn::Vector3 s = GetScale_unk(mtx);
+    mtx = MulMtx_unk(mtx, InvScaleMtx_unk(s));
+    anime->mRot = mtx;
+    mtx = *(atn::Matrix3x4*)((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node);
+    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
+    atn::Vector3 trans = mtx.GetTrans_unk();
+    anime->mPos = trans + pos;
+    atn::Vector3 size = GetScale_unk(entry->GetInstance_unk()->mMtx);
+    size.x *= scale.x;
+    size.y *= scale.y;
+    size.z *= scale.z;
+    anime->mScale = size;
 }
 
-// NONMATCHING: 92.60% (logica revisada 2026-12-23) - see fn_80512028
-void NewCampPartsBase::fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, const atn::Vector3& pos,
-                                   const atn::Vector3& scale, const char* node) {
-    if (anime != 0) {
-        if (entry->GetInstance_unk() != 0) {
-            if (GetModelRes_unk(entry->mModel) != 0) {
-                if (((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) != 0) {
-                    if (entry->mModel == 0) {
-                        return;
-                    }
-                    anime->fn_800D246C(0);
-                    anime->mFlags &= ~4;
-                    {
-                        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
-                        mtx.m[0][3] = 0.0f;
-                        mtx.m[1][3] = 0.0f;
-                        mtx.m[2][3] = 0.0f;
-                        atn::Vector3 s = GetScale_unk(mtx);
-                        mtx = MulMtx_unk(mtx, ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z)));
-                        anime->mRot = mtx;
-                    }
-                    {
-                        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
-                        anime->mPos = mtx.GetTrans_unk() + pos;
-                    }
-                    anime->mScale = Mul_unk(GetScale_unk(entry->GetInstance_unk()->mMtx), scale);
-                }
-            }
-        }
+void NewCampPartsBase::fn_80512474(NewCampPartsEntry_unk* entry, atn::D3Anime* anime, atn::Vector3 pos,
+                                   atn::Vector3 scale, const char* node) {
+    if (anime == 0 || InstanceOf_unk(entry->mModel) == 0 || GetModelRes_unk(entry->mModel) == 0 ||
+        ((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) == 0 || entry->mModel == 0) {
+        return;
     }
+    anime->fn_800D246C(0);
+    anime->mFlags &= ~4;
+    atn::Matrix3x4 mtx;
+    mtx = *(atn::Matrix3x4*)((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node);
+    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
+    mtx.m[0][3] = 0.0f;
+    mtx.m[1][3] = 0.0f;
+    mtx.m[2][3] = 0.0f;
+    atn::Vector3 s = GetScale_unk(mtx);
+    mtx = MulMtx_unk(mtx, InvScaleMtx_unk(s));
+    anime->mRot = mtx;
+    mtx = *(atn::Matrix3x4*)((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node);
+    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
+    atn::Vector3 trans = mtx.GetTrans_unk();
+    anime->mPos = trans + pos;
+    atn::Vector3 size = GetScale_unk(entry->GetInstance_unk()->mMtx);
+    size.x *= scale.x;
+    size.y *= scale.y;
+    size.z *= scale.z;
+    anime->mScale = size;
 }

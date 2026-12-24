@@ -338,8 +338,8 @@ struct ColliTreeData_unk {
     int m30;                // inferred: the file is byte swapped
 };
 
-// NONMATCHING: 99.3% - registers of the top node, the inner counter and the entries of chunk 0x203 (r29/r30), and the
-// float slots of the root under those of the node
+// NONMATCHING: 99.4% - only registers: the entries of chunk 0x203 go to r27 (r29 in the original, before the top node and
+// the inner counter: mwregs, one move)
 // logica revisada 2026-12-23
 ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)sTreeMagic) {
     m20 = 0;
@@ -355,7 +355,16 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
         m20 = (ColliTreeRoot_unk*)c->mData;
     }
     if (m20 != 0) {
-        RelocRoot_unk(m20);
+        ColliTreeRoot_unk* root = m20;
+        if (root != 0) {
+            if (m30) {
+                SwapRoot_unk(root);
+            }
+            if (root->mTop != 0) {
+                root->mTop = (int)RelTo_unk(&root->mTop, root->mTop);
+                fn_80440360((ColliTreeNode_unk*)root->mTop);
+            }
+        }
         c = mFile.FindChunk(0x203, 0);
         if (c != 0) {
             m24 = c->mData;
