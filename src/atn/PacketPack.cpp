@@ -180,7 +180,7 @@ static inline BattleTask* fn_8013A194() {
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
 static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
-// NONMATCHING: 99.8% - registers of the manager in the inlined searches of the targets
+// NONMATCHING: 99.64% - registers of the manager in the inlined searches of the targets
 // inferred: applies the packed state of a character (fn_804CF468): part, state, values mFB8/mFBC, hit, flags,
 // the status bits of m13 (each one with its effect of the battle), the motion mode and the targets
 extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
@@ -4824,8 +4824,20 @@ struct PPMsgDown_unk {
     unsigned char mDown;
     unsigned char mValue;
 };
-// NONMATCHING: 99.02% (logica revisada 2026-12-23) - the original loads m564 twice in the inlined fn_804D64C8 and computes the slot of the team
-// test before the search of the own player
+// inferred: the limit is read again after its test (0x804E51E4 and 0x804E5214); name invented
+static inline const int& TimeLimit_unk(const PPManager2_unk* mgr) { return mgr->m564; }
+static inline int PPRemain_unk(const PPManager2_unk* mgr) {
+    if (TimeLimit_unk(mgr) >= 0) {
+        return mgr->m564 - (int)((OSGetTime() - mgr->mStartTime) / (*(unsigned int*)0x800000F8 / 4));
+    }
+    return -1;
+}
+// inferred: the player is of the team of the own player: the slot is computed first (0x804E4FD0-0x804E4FE4); name invented
+static inline int PPIsMySlot_unk(PPPlayer_unk* player) {
+    return IsSameTeam_unk(player, GetMyPlayer_unk());
+}
+// NONMATCHING: 99.8% - registers of the slot and the manager in the team test, of the slot in the inlined fn_804DB1C4,
+// and the stack slots of three messages
 // inferred: knocked down players (state 0x20) of the own machine (the own slot or the team players of the own
 // player): at the start of the countdown mD38[4] (the respawn time m5C4, a third out of game mode 2) the hit
 // points are restored (out of mode 2 and without m5A8), message 0x103B tells the others, the down count mE4 grows
@@ -4842,7 +4854,7 @@ void PPManager2_unk::fn_804E4EB0() {
             continue;
         }
         if (player != this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
-            IsSameTeam_unk(&this->mPlayers[i], GetMyPlayer_unk()) != 1) {
+            PPIsMySlot_unk(&this->mPlayers[i]) != 1) {
             continue;
         }
         CharaTask* chara = player->mRef.mChara;
@@ -4863,9 +4875,9 @@ void PPManager2_unk::fn_804E4EB0() {
             player->mE4++;
             int points = -5;
             PPManager2_unk* mgr2 = fn_800F7F90();
-            bool last = !(GetRemain_unk(mgr2) < 0);
+            bool last = !(PPRemain_unk(mgr2) < 0);
             if (last) {
-                last = GetRemain_unk(mgr2) < 60;
+                last = PPRemain_unk(mgr2) < 60;
             }
             if (last) {
                 points = -10;
@@ -5510,7 +5522,7 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 99.75% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// NONMATCHING: 99.74% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
 // is called with bl; left: own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
 // causas2-20261217: references, an inline of the block or of the getter: equal or worse)
 void PPManager2_unk::fn_804E7AC0() {
