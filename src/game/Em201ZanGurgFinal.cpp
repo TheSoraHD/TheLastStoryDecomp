@@ -1453,13 +1453,6 @@ inline void ZanRotZYX4_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     ZanMtxRotate_unk(m.m, 'y', rot.y);
     ZanMtxRotate_unk(m.m, 'x', rot.x);
 }
-// inferred: same with the axes in the order y, x, z (shield in flight, fn_8026DB8C)
-inline void ZanRotYXZ4_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    ZanMtxRotate_unk(m.m, 'y', rot.y);
-    ZanMtxRotate_unk(m.m, 'x', rot.x);
-    ZanMtxRotate_unk(m.m, 'z', rot.z);
-}
 void Em201ZanGurgFinal::fn_80268CB4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -2369,43 +2362,90 @@ float lbl_8087DC30 = 0.0f;
 #pragma pop
 float lbl_8087DC34 = 50.0f;
 
-// inferred: zone hint shown while the leader can take the shield (as GolemUIHint_unk of game/Em209SmallGolem.cpp)
-struct ZanUIHint_unk : public GameUIElem1C_unk {
-    ZanUIHint_unk(int a, int b, int c) {
-        m00 = a;
-        m04 = b;
-        m08 = c;
-        m0C = 0;
-        m10 = 0;
-        m14 = 0;
-        m18 = 1;
+// inferred: small helpers of fn_8026DB8C (names invented)
+static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline float LerpF_unk(float a, float b, float t) {
+    return a + t * (b - a);
+}
+// inferred: m = rot_y * rot_x * rot_z (shield in flight)
+static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
     }
-};
-
-// inferred: the leader takes the shield (names invented)
-inline void TakeShield_unk(Em201ZanGurgFinal* z, CharaTask* leader) {
-    WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)z->m1624->m274;
-    (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
-    chr::CharaPart_unk* old = leader->mParts.mData[0]; // inferred: the part of the weapon (0x654 in the original), not the shield slot
-    fn_80044E0C(old, 1);
-    leader->mParts.mData[0] = z->m1624;
-    leader->fn_8014EF48();
-    if (leader->m648 == old) {
-        leader->fn_8014DEE4(0, 0, 0);
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
     }
-    if (z->m1624 == z->m1628) {
-        if (z->m162C == 0) {
-            Inventory::instance_->fn_804438E0(0x18875);
-        }
-        z->m162C = 1;
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
     }
-    z->m1624 = old;
+    return m;
+}
+static inline void MulRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 r;
+    PSMTXConcat(m.m, SetRotYXZ_unk(r, rot).m, t.m);
+    m = t;
+}
+static inline void MulRotX_unk(atn::Matrix3x4& m, float angle) {
+    atn::Matrix3x4 t;
+    Mtx r;
+    PSMTXRotRad(r, 'x', angle);
+    PSMTXConcat(m.m, r, t.m);
+    m = t;
+}
+static inline float LengthXZ_unk(const atn::Vector3& v) {
+    return sqrt(v.x * v.x + v.z * v.z);
+}
+static inline float FrameTime_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+static inline int Minus_unk(int a, int b) {
+    return a - b;
+}
+static inline void PlayLand_unk(atn::EffectManager* mgr, Em201ZanGurgFinal* self) {
+    mgr->fn_8023A8B4(&self->m157C, 0, 0, self->m1678, self->mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
+                     1.0f);
+}
+static inline void ShootLand_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* data, int id, const atn::Vector3* pos,
+                                 const atn::Vector3* rot) {
+    mgr->fn_800FAB80(self, data, id, pos, rot, 0, 30, -1, -1, 0.0f, 1.0f);
+}
+static inline float FlyTime_unk(const Em201ZanGurgFinal* self) {
+    return self->m1668;
+}
+// inferred: height of the falling shield at `t` (parabola between the two values)
+static inline float FallHeight_unk(const float& t) {
+    float h = 1.0f - 2.0f * t;
+    h = 1.0f - h * h;
+    return LerpF_unk(lbl_8087DC30, lbl_8087DC34, h);
+}
+// inferred: SetShieldMtx_unk with the scale as in gmk/MapLift.cpp (three lengths as arguments)
+static inline float MaxOf_unk(const atn::Vector3& s) {
+    return ZAN_MAX_unk(s.x, ZAN_MAX_unk(s.y, s.z));
+}
+static inline float MaxOf3_unk(float x, float y, float z) {
+    return MaxOf_unk(atn::Vector3(x, y, z));
+}
+static inline float MaxScale2_unk(const atn::Matrix3x4& m) {
+    return MaxOf3_unk(PSVECMag(&atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])),
+                      PSVECMag(&atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])),
+                      PSVECMag(&atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+}
+static inline void SetShieldMtx2_unk(chr::CharaPart_unk* part, const atn::Matrix3x4& m) {
+    atn::Model* model = (atn::Model*)&part->mModel;
+    __MtxCopy(model->mMtx.m, m.m);
+    model->m54 = MaxScale2_unk(m);
 }
 
-// NONMATCHING: 90.23% - registers and stack slots; logica revisada 2026-12-23
+// NONMATCHING: 99.6% (5/43) - only the FPR of case 1: the original keeps lbl_8087DC34/lbl_8087DC30 in f7/f8 (temporaries)
+// and loads the y of the two points first; ~2000 forms of the parabola in docs/causas7-20261224-qN2.md
 // inferred: update of the shield that left the hand: 0 = flying to the target (and back), 1 = falling, 2 = on
 // the ground (the leader can take it), 3 = taken by the leader
 void Em201ZanGurgFinal::fn_8026DB8C() {
+    chr::CharaPart_unk* old;
     switch (m1660) {
     case 0: {
         atn::Vector3 d0 = m1678 - m166C;
@@ -2419,9 +2459,9 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
             hit = 1;
         }
         float prev = m1668;
-        atn::Vector3 from = atn::Lerp_unk(m166C, m1678, MIN_UNK(1.0f, m1668));
+        atn::Vector3 from = LerpTo_unk(m166C, m1678, MIN_UNK(1.0f, m1668));
         m1668 += speed * lbl_8087EFA8->m3A4;
-        atn::Vector3 to = atn::Lerp_unk(m166C, m1678, MIN_UNK(1.0f, m1668));
+        atn::Vector3 to = LerpTo_unk(m166C, m1678, MIN_UNK(1.0f, m1668));
         if (m1668 >= 1.0f) {
             if (prev < 1.0f) {
                 fn_800C344C("SE_SP015_001", &to, 0, -1, 1.0f);
@@ -2432,28 +2472,31 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 int id = lbl_8087F048->fn_800F8548();
                 HitInfo_unk* data = fn_80219E6C(0x61A);
                 fn_80232B7C(this, 1000);
-                Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-                lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, m1678, mRot, color, -1, -1, 1, 1.0f);
-                lbl_8087F048->fn_800FAB80(this, data, id, &m1678, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+                PlayLand_unk(lbl_8087F3C0, this);
+                ShootLand_unk(lbl_8087F048, this, data, id, &m1678, &mRot);
                 fn_800C344C("SE_SP016_002", &to, 0, -1, 1.0f);
             }
         }
-        atn::Vector3 pos = atn::Lerp_unk(m166C, m1678, MIN_UNK(1.0f, m1668));
-        atn::Vector3 rot = (m1678 - m166C).ToRotation_unk();
-        rot.x = atn::WrapAngle_unk(-rot.x - 1.5707964f);
-        rot.y = atn::WrapAngle_unk(rot.y + 3.1415927f);
+        atn::Vector3 pos = LerpTo_unk(m166C, m1678, MIN_UNK(1.0f, m1668));
+        atn::Vector3 rot = d0.ToRotation_unk();
+        rot.x = -rot.x - 1.5707964f;
+        rot.y += 3.1415927f;
+        rot.x = atn::WrapAngle_unk(rot.x);
+        rot.y = atn::WrapAngle_unk(rot.y);
         rot.z = atn::WrapAngle_unk(rot.z);
         if (m1668 >= 0.8f) {
-            rot.x += atn::WrapAngle_unk(-2.984513f - rot.x) * MIN_UNK(1.0f, 3.5f * (m1668 - 0.8f));
-            pos.y += MIN_UNK(1.0f, 3.5f * (m1668 - 0.8f)) * (8.0f + m1678.y - pos.y);
+            float turn = atn::WrapAngle_unk(-2.984513f - rot.x);
+            float k = 3.5f * (m1668 - 0.8f);
+            k = MIN_UNK(1.0f, k);
+            rot.x += turn * k;
+            float lift = 3.5f * (m1668 - 0.8f);
+            lift = MIN_UNK(1.0f, lift);
+            pos.y += lift * (8.0f + m1678.y - pos.y);
         }
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, pos.x, pos.y, pos.z);
-        atn::Matrix3x4 r;
-        ZanRotYXZ4_unk(r, atn::Vector3(rot.x, rot.y, rot.z));
-        atn::Matrix3x4 world;
-        PSMTXConcat(m.m, r.m, world.m);
-        SetShieldMtx_unk(m1624, world);
+        MulRotYXZ_unk(m, rot);
+        SetShieldMtx2_unk(m1624, m);
         if (hit) {
             atn::ColliResult_unk result;
             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 2, &mColli, 0) && result.m38 != 0 &&
@@ -2465,56 +2508,44 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 dir.y = 0.0f;
                 PSVECNormalize(&dir, &dir);
                 int r2 = chara->vf4C(this, data, (int)&at, &dir);
-                if (fn_80219558(chara->m50) == 3 && IsTarget_unk(chara) && chara->mC58.mC0 != 0 && rand() % 3 == 0) {
+                if (fn_80219558(chara->m50) == 3 && chara->CanAct_unk() && chara->mC58.mC0 != 0 && rand() % 3 == 0) {
                     r2 = 2;
                 }
                 if (r2 != 0) {
-                    float scale = lbl_8087F048->fn_8010B250(data->m3C - chara->mStatus.mParamB.m34, 0);
-                    atn::Vector3 v = dir * scale;
-                    chara->fn_8015D8C0(v * 4.0f, (int)this, 0.1f);
+                    float scale = lbl_8087F048->fn_8010B250(Minus_unk(data->m3C, chara->mStatus.mParamB.m34), 0);
+                    atn::Vector3 v = dir * scale * 4.0f;
+                    chara->fn_8015D8C0(v, (int)this, 0.1f);
                     fn_800C344C("SE_BTCOM_015", &at, 0, -1, 2.0f);
                     // the shield falls next to the hit character (not fn_8026D0F8(1): it keeps its matrix and
                     // falls 20 units from the character, not 40 from the hand of the boss)
                     m1660 = 1;
                     m1644 = 1;
                     m1668 = 0.0f;
-                    atn::Matrix3x4& shield = ShieldMtx_unk(m1624);
-                    m166C.x = shield.m[0][3];
-                    m166C.y = shield.m[1][3];
-                    m166C.z = shield.m[2][3];
+                    m166C = ShieldMtx_unk(m1624).GetTrans_unk();
                     atn::Vector3 v2(0.0f, 0.0f, 1.0f);
-                    Mtx rot2;
-                    __MtxCopy(rot2, shield.m);
-                    rot2[0][3] = 0.0f;
-                    rot2[1][3] = 0.0f;
-                    rot2[2][3] = 0.0f;
-                    PSMTXMultVec(rot2, &v2, &v2);
+                    atn::Matrix3x4 rot2 = ShieldMtx_unk(m1624);
+                    rot2.m[0][3] = 0.0f;
+                    rot2.m[1][3] = 0.0f;
+                    rot2.m[2][3] = 0.0f;
+                    PSMTXMultVec(rot2.m, &v2, &v2);
                     m1664 = v2.ToRotation_unk().x - 2.984513f;
                     atn::ColliResult_unk wall;
                     atn::Vector3 from2 = chara->mPos;
                     from2.y += 10.0f;
-                    atn::Vector3 n(0.0f, 0.0f, 1.0f);
-                    Mtx turn;
-                    PSMTXRotRad(turn, 'y', chara->mRot.y);
-                    PSMTXMultVec(turn, &n, &n);
-                    atn::Vector3 up(0.0f, 1.0f, 0.0f);
-                    atn::Vector3 side;
-                    PSVECCrossProduct(&n, &up, &side);
-                    n.Set_unk(side.x - n.x, side.y - n.y, side.z - n.z);
+                    atn::Vector3 to2 = from2;
+                    atn::Vector3 front = FrontR_unk(chara->mRot);
+                    atn::Vector3 n;
+                    n = Cross_unk(front, atn::Vector3(0.0f, 1.0f, 0.0f)) - front;
                     PSVECNormalize(&n, &n);
-                    atn::Vector3 to2(from2.x + n.x * 20.0f, from2.y + n.y * 20.0f, from2.z + n.z * 20.0f);
+                    to2 += n * 20.0f;
                     m1678 = to2;
                     if (lbl_8087EE98->fn_8004ED34(&wall, &from2, &to2, 0x80000000, 0, 0)) {
-                        m1678.x = wall.m04.x - n.x * 5.0f;
-                        m1678.y = wall.m04.y - n.y * 5.0f;
-                        m1678.z = wall.m04.z - n.z * 5.0f;
+                        Asg_unk(m1678, wall.m04 - n * 5.0f);
                     }
-                    m1678.y = mPos.y + 11.0f;
+                    m1678.y = Above_unk(mPos, 11.0f);
                 } else {
                     float scale = lbl_8087F048->fn_8010B250(data->m3C, 0);
-                    atn::Vector3 n = d0;
-                    PSVECNormalize(&n, &n);
-                    lbl_8087F048->fn_800FDB20(this, chara, 0, data, m1684, &at, &n, 0, scale);
+                    lbl_8087F048->fn_800FDB20(this, chara, 0, data, m1684, &at, &d0.GetNormalize(), 0, scale);
                     lbl_8087F048->fn_80101434(&at, &rot, 0, 0);
                     fn_800C344C("SE_BTCOM_006", &at, 0, -1, 1.0f);
                 }
@@ -2523,19 +2554,16 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     case 1: {
-        m1668 += 0.03f * lbl_8087EFA8->m3A4;
+        m1668 += 0.03f * FrameTime_unk();
         if (m1668 >= 1.0f) {
             fn_800C344C("SE_SP015_001", &m1678, 0, -1, 1.0f);
             m1660 = 2;
             m1668 = 1.0f;
         }
         float t = MIN_UNK(1.0f, m1668);
-        float h = 1.0f - 2.0f * m1668;
-        h = 1.0f - h * h;
-        atn::Vector3 d = m1678 - m166C;
-        atn::Vector3 pos(m166C.x + d.x * t, m166C.y + d.y * t + (lbl_8087DC30 + h * (lbl_8087DC34 - lbl_8087DC30)),
-                         m166C.z + d.z * t);
-        float spin = m1668 > 0.95f ? 1.8849558f : 1.2566371f;
+        atn::Vector3 pos = LerpTo_unk(m166C, m1678, t);
+        pos.y += FallHeight_unk(m1668);
+        float spin = FlyTime_unk(this) > 0.95f ? 1.8849558f : 1.2566371f;
         if (m1668 > 0.9f) {
             if (atn::Abs_unk(m1664) > 0.01f) {
                 if (m1664 < 0.0f && m1664 > -spin) {
@@ -2550,27 +2578,46 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         m1664 = atn::WrapAngle_unk(m1664);
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, pos.x, pos.y, pos.z);
-        Mtx r;
-        PSMTXRotRad(r, 'x', 2.984513f + m1664);
-        atn::Matrix3x4 world;
-        PSMTXConcat(m.m, r, world.m);
-        SetShieldMtx_unk(m1624, world);
+        MulRotX_unk(m, 2.984513f + m1664);
+        SetShieldMtx2_unk(m1624, m);
         break;
     }
     case 2: {
         PlayerTask* leader = lbl_8087F8A0->mHead;
-        atn::Vector3 pos = ShieldMtx_unk(m1624).GetTrans_unk();
-        atn::Vector3 d = pos - leader->mPos;
-        if ((float)sqrt(d.x * d.x + d.z * d.z) < 20.0f && leader->fn_8016DDB0(0)) {
+        if (LengthXZ_unk(ShieldMtx_unk(m1624).GetTrans_unk() - leader->mPos) < 20.0f && leader->fn_8016DDB0(0)) {
             if (lbl_8087F490 != 0) {
-                lbl_8087F490->m764 = ZanUIHint_unk(6, 14, -1);
+                GameUIElem1C_unk hint;
+                hint.m08 = -1;
+                hint.m0C = 0;
+                hint.m10 = 0;
+                hint.m14 = 0;
+                hint.m00 = 6;
+                hint.m04 = 14;
+                hint.m18 = 1;
+                lbl_8087F490->m764 = hint;
             }
             if ((&lbl_8087F0A8->mInput)->fn_801231D0(2)) {
                 if (lbl_8087F430->fn_80370A78(0xF1) == 0) {
                     lbl_8087F430->fn_80370AE4(0xF1, 1);
                 }
                 m1660 = 3;
-                TakeShield_unk(this, lbl_8087F8A0->mHead);
+                PlayerTask* user = lbl_8087F8A0->mHead;
+                WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+                (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, user->m50);
+                old = user->mParts.mData[0];
+                fn_80044E0C(old, 1);
+                user->mParts.mData[0] = m1624;
+                user->fn_8014EF48();
+                if (user->m648 == old) {
+                    user->fn_8014DEE4(0, 0, 0);
+                }
+                if (m1624 == m1628) {
+                    if (m162C == 0) {
+                        Inventory::instance_->fn_804438E0(0x18875);
+                    }
+                    m162C = 1;
+                }
+                m1624 = old;
                 leader->fn_80161570(0x1EC, 0, 0, -1.0f, -1.0f);
                 fn_800C344C("SE_BTCOM_102", &leader->mPos, 0, -1, 1.0f);
                 if (lbl_8087F490 != 0) {
@@ -2592,7 +2639,22 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->m55C == 6 && (leader->m560 == 0x17 || leader->m560 == 0x63)) {
-            TakeShield_unk(this, leader);
+            WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+            (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
+            old = leader->mParts.mData[0];
+            fn_80044E0C(old, 1);
+            leader->mParts.mData[0] = m1624;
+            leader->fn_8014EF48();
+            if (leader->m648 == old) {
+                leader->fn_8014DEE4(0, 0, 0);
+            }
+            if (m1624 == m1628) {
+                if (m162C == 0) {
+                    Inventory::instance_->fn_804438E0(0x18875);
+                }
+                m162C = 1;
+            }
+            m1624 = old;
             fn_8026D0F8(1);
             lbl_8087F430->fn_80370320(0x396, 0, 0);
             m1644 = 0;
