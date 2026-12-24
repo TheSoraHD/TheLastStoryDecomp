@@ -2103,7 +2103,7 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
         } else if (m55C == 6) {
             fn_8013CB68(rot, 0, a, b);
         } else {
-            fn_80141674((void*)&rot, a, b);
+            fn_80141674(&rot, a, b);
         }
     } else if (fn_80139EB0() || fn_80139E9C()) {
         m13AC = 0;
@@ -2908,9 +2908,14 @@ static inline float LengthXZ_unk(const atn::Vector3& v) {
 // order of linkA/linkB/end; the two XZ lengths are written one by an inline and one by hand (both by
 // the inline pass the -ipa inlining budget and every inline here is called out of line, 31%).
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
-void CharaTask::fn_80141674(void* target, float a, float b) {
+static inline float LengthXZ2_unk(const atn::Vector3& v) {
+    float sq = v.x * v.x + v.z * v.z;
+    return sqrt(sq);
+}
+enum HangMotion_unk { HANG_L_unk = 0x1B7, HANG_R_unk = 0x1B8 };
+void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
-    atn::Vector3 move = DirY_unk(((atn::Vector3*)target)->y);
+    atn::Vector3 move = DirY_unk(target->y);
     float dot = Dot_unk(move, mC14);
     atn::Vector3 side = Cross_unk(mC14, atn::Vector3(0.0f, 1.0f, 0.0f));
     atn::Vector3 pos(mPos);
@@ -2969,11 +2974,7 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
             int id = mFlag29 ? m484[9] : m484[10];
             mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
-            int id = 0x1B8;
-            if (mFlag29) {
-                id = 0x1B7;
-            }
-            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? HANG_L_unk : HANG_R_unk, 0.0f, 1, 0, 1, 0.1f);
         } else {
             int id = mFlag29 ? m484[11] : m484[12];
             mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
@@ -3014,10 +3015,9 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     atn::ColliResult_unk wall;
     unsigned int mask = fn_80179D44() | 0x40000000;
     sphere = fn_80176548(pos);
-    sphere.mCenter += fwd * 2.0f;
     sphere.mRadius = mColli.m54;
-    atn::Vector3 zero(0.0f, 0.0f, 0.0f);
-    if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &zero, mask, &mColli, 0, sphere.mRadius)) {
+    sphere.mCenter += fwd * 2.0f;
+    if (lbl_8087EE98->fn_8004D388(&wall, &sphere.mCenter, &atn::Vector3(0.0f, 0.0f, 0.0f), mask, &mColli, 0, sphere.mRadius)) {
         pos = wall.m10 - fwd * 2.0f;
         pos.y = start.y;
     }
@@ -3038,13 +3038,14 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mPos = pos;
     mRot = rot;
     m574.y = vel.y;
-    Segment_unk seg(mC20, mC2C);
+    Segment_unk seg;
+    seg.mStart = mC20;
+    seg.mEnd = mC2C;
     seg.mEnd.y = seg.mStart.y;
     atn::Vector3 closest;
     fn_80050A1C(&mPos, &seg, &closest);
     mPos = closest;
-    atn::Vector3 d1 = mC20 - mC2C;
-    float total = sqrt(d1.x * d1.x + d1.z * d1.z);
+    float total = LengthXZ2_unk(mC20 - mC2C);
     float t = LengthXZ_unk(mC20 - closest) / total;
     mPos.y = mC20.y + t * (mC2C.y - mC20.y);
     atn::Vector3 from(mPos);
@@ -9849,10 +9850,7 @@ int CharaTask::fn_801720AC(atn::Vector3* pos, atn::Vector3* vel) {
 }
 
 // inferred: climbs onto the character in front (it gets chr::ControlStool); `out` receives it
-// NONMATCHING: ~95% - only the scheduling of the line-check setup differs (copies of *pos, the
-// atn::ColliResult_unk zero stores and the lbl_8087EE98 load); tried the result declared at each point,
-// copy constructor / operator= / Assign_unk copies, a world local, a distance local, early return.
-int CharaTask::fn_801725EC(atn::Vector3* pos, atn::Vector3* vel, CharaTask** out) {
+int CharaTask::fn_801725EC(const atn::Vector3* pos, const atn::Vector3* vel, CharaTask** out) {
     atn::Vector3 dir(vel->x, 0.0f, vel->z);
     float len = PSVECMag(&dir);
     if (len < 0.1f) {
@@ -9875,8 +9873,8 @@ int CharaTask::fn_801725EC(atn::Vector3* pos, atn::Vector3* vel, CharaTask** out
     atn::Vector3 to(*pos);
     from.y += 5.0f;
     to.y += 5.0f;
-    atn::ColliResult_unk result;
     to += dir * (3.0f + m620);
+    atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &mColli, 0) != 0 && result.m38 != 0 &&
         (result.m38->mFlags & 2) == 2) {
         CharaTask* other = (CharaTask*)result.m38->m0C;
@@ -10071,12 +10069,12 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     return 0;
 }
 
-// NONMATCHING: 85% - only the scheduling of the from/to setup before the first ray (also seen in
-// fn_801725EC), .data offsets and the ControlWallMountle map entry; tried: accessors for m620, a
-// length local, `to = to + ...`, CollResult declared first, statement orders.
+// inferred: position accessor (the original loads mPos.y again in the inlined fn_801591E8); name invented
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
+
 // inferred: climbs up a low wall in front (chr::ControlWallUp), or mounts it
 // (chr::ControlWallMountle) when the character is low
-int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
+int CharaTask::fn_8017380C(const atn::Vector3* pos, const atn::Vector3* move) {
     if (mType != 0) {
         return 0;
     }
@@ -10098,14 +10096,14 @@ int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
     }
     atn::Vector3 from(*pos);
     atn::Vector3 to(*pos);
-    to.y += 5.0f;
     from.y += 5.0f;
+    to.y += 5.0f;
     to += dir * (3.0f + m620);
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
         ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
         if (PSVECDotProduct(&result.m28, &-dir) > limit) {
-            if (mPos.y >= 90.0f) {
+            if (PosOf_unk(this).y >= 90.0f) {
                 fn_801591E8(dir);
             } else {
                 fn_80178208(new ((MemoryTag)1, "", "", 0) chr::ControlWallMountle(this, -result.m28, result.m04, 0));
