@@ -452,74 +452,93 @@ void EventCamera_unk::fn_801146A4() {
     m3FC += 1.0;
 }
 
-// NONMATCHING: 87.3% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - register allocation (r30/r31) and scheduling of the animation curves
+// inferred: frame time of the event manager
+inline float Dt_unk() {
+    return lbl_8087F540->mB4;
+}
+inline float CurveEnd_unk(const XsfCurveSet_unk* c) {
+    return c->mEnd;
+}
+// inferred: three tracks of a curve set as a vector
+inline atn::Vector3 CurveVec_unk(XsfCurveSet_unk* curves, float frame, int x, int y, int z) {
+    atn::Vector3 v;
+    curves->fn_805BF410(frame, &v.x, x, y, z);
+    return v;
+}
+// inferred: degrees to radians, in place
+inline void DegToRadV_unk(atn::Vector3& v) {
+    v.x = atn::DegToRad_unk(v.x);
+    v.y = atn::DegToRad_unk(v.y);
+    v.z = atn::DegToRad_unk(v.z);
+}
+// inferred: m = m * rotation z * y * x, the axes without angle skipped
+inline void RotZYX1_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+// inferred: rotation z * y * x from the three angles
+inline void SetRotZYX_unk(atn::Matrix3x4& m, float x, float y, float z) {
+    atn::Vector3 rot(x, y, z);
+    m.SetIdentity();
+    RotZYX1_unk(m, rot);
+}
+
 void EventCamera_unk::fn_80114AB4() {
-    if (m400 == 0 || 0.0f == lbl_8087F540->mB4) {
-        return;
+    if (m400 != 0 && 0.0f != Dt_unk()) {
+        float scalePos = m40C;
+        float scaleRot = m410;
+        if (m414 > 0.0f) {
+            float r = m418 / m414;
+            scalePos *= r;
+            scaleRot *= r;
+        } else if (m414 < 0.0f) {
+            float r = 1.0f - m418 / -m414;
+            scalePos *= r;
+            scaleRot *= r;
+        }
+        m418 += Dt_unk() * m404;
+        if (m418 > atn::Abs_unk(m414)) {
+            m414 = 0.0f;
+        }
+        atn::Vector3 pos = mPos;
+        atn::Vector3 target = mTarget;
+        XsfCurveSet_unk* curves = m400->fn_805BDCBC(0);
+        if (m408 >= CurveEnd_unk(curves)) {
+            m408 -= CurveEnd_unk(curves);
+        }
+        if (m41C) {
+            atn::Vector3 rot = CurveVec_unk(curves, m408, 4, 5, 6);
+            DegToRadV_unk(rot);
+            rot *= scaleRot;
+            atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+            atn::Matrix3x4 m;
+            SetRotZYX_unk(m, rot.x, rot.y, rot.z);
+            PSMTXMultVec(m.m, &dir, &dir);
+            atn::VecAssign_unk(target, pos + dir);
+            atn::VecAssign_unk(pos, CurveVec_unk(curves, m408, 1, 2, 3) * scalePos);
+        } else {
+            atn::Vector3 rot = CurveVec_unk(curves, m408, 4, 5, 6);
+            DegToRadV_unk(rot);
+            rot *= scaleRot;
+            atn::Vector3 dir = target - pos;
+            atn::Matrix3x4 m;
+            SetRotZYX_unk(m, rot.x, rot.y, rot.z);
+            PSMTXMultVec(m.m, &dir, &dir);
+            atn::VecAssign_unk(target, pos + dir);
+            atn::Vector3 prev = CurveVec_unk(curves, m408 >= 1.0f ? m408 - 1.0f : 0.0f, 1, 2, 3);
+            pos += (CurveVec_unk(curves, m408, 1, 2, 3) - prev) * scalePos;
+        }
+        mPos = pos;
+        mTarget = target;
+        m408 += m404 * Dt_unk();
     }
-    float scalePos = m40C;
-    float scaleRot = m410;
-    if (m414 > 0.0f) {
-        float r = m418 / m414;
-        scalePos *= r;
-        scaleRot *= r;
-    } else if (m414 < 0.0f) {
-        float r = 1.0f - m418 / -m414;
-        scalePos *= r;
-        scaleRot *= r;
-    }
-    m418 = m404 * lbl_8087F540->mB4 + m418;
-    if (m418 > atn::Abs_unk(m414)) {
-        m414 = 0.0f;
-    }
-    atn::Vector3 pos = mPos;
-    atn::Vector3 target = mTarget;
-    XsfCurveSet_unk* curves = m400->fn_805BDCBC(0);
-    if (m408 >= curves->mEnd) {
-        m408 -= curves->mEnd;
-    }
-    if (m41C) {
-        atn::Vector3 rot;
-        curves->fn_805BF410(m408, &rot.x, 4, 5, 6);
-        rot.z = atn::DegToRad_unk(rot.z) * scaleRot;
-        rot.x = atn::DegToRad_unk(rot.x) * scaleRot;
-        rot.y = atn::DegToRad_unk(rot.y) * scaleRot;
-        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        atn::Vector3 r = rot;
-        atn::Matrix3x4 m;
-        m.SetIdentity();
-        __MtxRotate(m.m, 'z', rot.z);
-        __MtxRotate(m.m, 'y', r.y);
-        __MtxRotate(m.m, 'x', r.x);
-        PSMTXMultVec(m.m, &dir, &dir);
-        target = pos + dir;
-        atn::Vector3 p;
-        curves->fn_805BF410(m408, &p.x, 1, 2, 3);
-        pos = p * scalePos;
-    } else {
-        atn::Vector3 rot;
-        curves->fn_805BF410(m408, &rot.x, 4, 5, 6);
-        rot.z = atn::DegToRad_unk(rot.z) * scaleRot;
-        rot.x = atn::DegToRad_unk(rot.x) * scaleRot;
-        rot.y = atn::DegToRad_unk(rot.y) * scaleRot;
-        atn::Vector3 dir = target - pos;
-        atn::Vector3 r = rot;
-        atn::Matrix3x4 m;
-        m.SetIdentity();
-        __MtxRotate(m.m, 'z', rot.z);
-        __MtxRotate(m.m, 'y', r.y);
-        __MtxRotate(m.m, 'x', r.x);
-        PSMTXMultVec(m.m, &dir, &dir);
-        target = pos + dir;
-        atn::Vector3 prev;
-        curves->fn_805BF410(m408 >= 1.0f ? m408 - 1.0f : 0.0f, &prev.x, 1, 2, 3);
-        atn::Vector3 cur;
-        curves->fn_805BF410(m408, &cur.x, 1, 2, 3);
-        pos += (cur - prev) * scalePos;
-    }
-    mPos = pos;
-    mTarget = target;
-    m408 = m404 * lbl_8087F540->mB4 + m408;
 }
 
 } // namespace Event
@@ -632,9 +651,6 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
 inline atn::Vector3 Div_unk(const atn::Vector3& v, float s) {
     float inv = 1.0f / s;
     return atn::Vector3(v.x * inv, v.y * inv, v.z * inv);
-}
-inline float Dt_unk() {
-    return lbl_8087F540->mB4;
 }
 inline double AngleOf_unk(double z, double x) {
     return atan2(z, x);
