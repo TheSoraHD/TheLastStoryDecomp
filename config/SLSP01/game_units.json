@@ -621,7 +621,7 @@
   "classes": [
    "MotionCommand_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaManager_PlayerTask.cpp",
