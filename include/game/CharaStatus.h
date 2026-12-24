@@ -190,12 +190,18 @@ struct CharaParam_unk {
 
 // inferred: 8-byte block cleared by its constructor (four of them in CharaStatus); name invented
 struct CharaStatusPair_unk {
-    CharaStatusPair_unk() { memset(this, 0, sizeof(*this)); }
+    CharaStatusPair_unk() {} // inferred: cleared by CharaStatusPairs_unk (0x8012B248)
     CharaStatusPair_unk(int id) {
         memset(this, 0, sizeof(*this));
         m[0] = id;
     }
     int m[2]; // inferred: an array, since copies of the pair move it as one block
+};
+
+// inferred: skills of a character: the constructor clears the pairs one by one (inlined in the constructor of
+// CharaStatus, 0x8012B248; defined in game/CharaStatus.cpp). Name invented
+struct CharaStatusPairs_unk : public atn::FixedArray_unk<CharaStatusPair_unk, 4> {
+    CharaStatusPairs_unk();
 };
 
 struct OptionParts_unk;
@@ -441,7 +447,7 @@ public:
     int m24C[32]; // inferred: one value per flag bit (fn_801333A4)
     // inferred: count and four pairs (skills of the character; m2CC[i].m[0] is a skill id): addressed from 0x2CC
     // (BattleCharaTask::fn_800E9110) and constructed as one array (constructor 0x8012B0B0)
-    FixedArray_unk<CharaStatusPair_unk, 4> m2CC;
+    CharaStatusPairs_unk m2CC;
     CharaTask* mChara; // 0x2F0
     float m2F4;
     float m2F8;

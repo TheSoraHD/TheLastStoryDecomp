@@ -145,6 +145,17 @@ inline bool CharaStatus::IsWeak_unk() {
 
 // NONMATCHING: 98.1% - register allocation only: the original keeps zero in r30 and the loop
 // pointers of m2CC in r29/r28; ours uses r29 for zero and r28/r30 for the pointers (also as a FixedArray).
+inline CharaStatusPairs_unk::CharaStatusPairs_unk() {
+    CharaStatusPair_unk* end;
+    CharaStatusPair_unk* p;
+    p = mData;
+    end = mData + 4;
+    do {
+        memset(p, 0, sizeof(*p));
+        p++;
+    } while (p < end);
+}
+
 CharaStatus::CharaStatus()
     : m240(0), m248(0), mChara(0), m2F4(0.0f), m2F8(0.0f), m2FC(1.0f), m300(0),
       m428(0.0f), m42C(0.0f), m430(0), m434(0.0f), m438(0.0f) {
@@ -1455,6 +1466,11 @@ inline const FixedLevel_unk* FindFixedLevel_unk(int kind) {
     return 0;
 }
 
+// inferred: pair of StatusSim_unk, cleared when it is constructed (0x80133804); name invented
+struct StatusSimPair_unk : public CharaStatusPair_unk {
+    StatusSimPair_unk() { memset(this, 0, sizeof(*this)); }
+};
+
 // inferred: scratch status used to compute the stats of a level (0x13C bytes on the stack of
 // fn_8013354C); name invented
 struct StatusSim_unk {
@@ -1476,7 +1492,7 @@ struct StatusSim_unk {
     int mD0;
     unsigned char mD4[4];
     unsigned char mD8[16];
-    CharaStatusPair_unk mE8[4];
+    StatusSimPair_unk mE8[4];
     unsigned char m108[20];
     unsigned char m11C[4];
     unsigned char m120;
