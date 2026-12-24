@@ -3827,7 +3827,7 @@
   "classes": [
    "FinishCamera_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/DamageCalc_unk.cpp",
