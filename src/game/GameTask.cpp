@@ -1091,55 +1091,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 template <>
 void Sort_unk<unsigned int, LessU_unk&>(unsigned int* first, unsigned int* last, LessU_unk& comp);
 
-// inferred: removes the repeated values of a sorted vector (std::unique and erase, inlined)
-static inline void Unique_unk(atn::SimpleVector<unsigned int>& v) {
-    unsigned int* first = v.mData;
-    unsigned int* last = v.mData + v.mSize;
-    unsigned int* it = first;
-    if (it != last) {
-        unsigned int* next = it + 1;
-        for (; next != last; it = next, next++) {
-            if (*it == *next) {
-                goto found;
-            }
-        }
-    }
-    it = last;
-found:
-    if (it != last) {
-        for (unsigned int* p = it + 2; p != last; p++) {
-            if (*it != *p) {
-                *++it = *p;
-            }
-        }
-        it++;
-    }
-    if (it != v.mData + v.mSize) {
-        int index = it - v.mData;
-        int count = (v.mData + v.mSize) - it;
-        for (unsigned int i = index; i < v.mSize - count; i++) {
-            v.mData[i] = v.mData[i + count];
-        }
-        v.mSize = v.mSize - count;
-    }
-}
 
-// inferred: the map change keeps the characters of the field (same map kind)
-static inline int IsSameField_unk(const GameTaskTable_unk& table) {
-    if (table.mId == 0x44 && table.mSub == 1) {
-        return 1;
-    }
-    if (table.mId == 7 && table.mSub == 1) {
-        return 1;
-    }
-    if (table.mType != table.mPrevType) {
-        return 0;
-    }
-    if (table.mId == 15 || table.mId == 55) {
-        return 0;
-    }
-    return 1;
-}
 
 // inferred: sets the global flag 281 to the level of the dungeon of the map (from the leader)
 inline void GameTask::SetDungeonLevel_unk(int type, int id, int sub) {
@@ -1154,21 +1106,6 @@ inline void GameTask::SetDungeonLevel_unk(int type, int id, int sub) {
     }
 }
 
-// inferred: places the second party member next to `pos` (on the nearest move point)
-static inline void PlaceSecondMember_unk(GameScene* scene, PlayerTask* second, const atn::Vector3& pos, float rot) {
-    atn::Vector3 offset(-5.0f, 0.0f, -5.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot);
-    PSMTXMultVec(m, &offset, &offset);
-    atn::Vector3 target(pos.x + offset.x, pos.y + offset.y, pos.z + offset.z);
-    int index = scene->fn_803C1560(&target, 0x80000000, 0, 0, 1, -1.0f);
-    if (index != 0) {
-        gs::MovePoint* point = &scene->m98.mData[index - 1];
-        second->mPos = point->mPos;
-        second->mRot = atn::Vector3(0.0f, rot, 0.0f);
-        second->fn_8016EB48(0, 0, 0);
-    }
-}
 
 // inferred: warp point `id` of the scene
 static inline gs::WarpPoint* At_unk(const atn::SimpleArray<gs::WarpPoint>& a, unsigned int i) {
@@ -1188,9 +1125,121 @@ static inline long long GetTimeMs_unk() {
     return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
 }
 
-// NONMATCHING: 96.04% (logica comparada con audit/emupath.py 2026-12-23) - registers and scheduling (the state switch emits states 1, 5, 0 in this order, as in the jump table);
-// checked against the original: every branch and call that odiff2 shows as different is block order,
-// register choice or scheduling (unique of the sorted list, range test 3..5 folded)
+static inline bool EqualTo_unk(const unsigned int& a, const unsigned int& b) {
+    return a == b;
+}
+static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* last) {
+    if (first != last) {
+        unsigned int* next = first;
+        for (++next; next != last; first = next, ++next) {
+            if (EqualTo_unk(*first, *next)) {
+                return first;
+            }
+        }
+    }
+    return last;
+}
+static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
+    unsigned int* last = v.mData + v.mSize;
+    unsigned int* it = AdjacentFind_unk(v.mData, last);
+    if (it != last) {
+        for (unsigned int* p = it + 2; p != last; p++) {
+            if (!EqualTo_unk(*it, *p)) {
+                *++it = *p;
+            }
+        }
+        it++;
+    }
+    if (it != v.mData + v.mSize) {
+        int index = it - v.mData;
+        int count = (v.mData + v.mSize) - it;
+        for (unsigned int i = index; i < v.mSize - count; i++) {
+            v.mData[i] = v.mData[i + count];
+        }
+        v.mSize = v.mSize - count;
+    }
+}
+static inline bool IsFadeEnd_unk(const atn::FadeColor* p) {
+    return p->mFrame >= p->mDuration;
+}
+static inline bool IsModeSettled_unk(const GameCamera& c) {
+    return c.m7FC == c.m800;
+}
+static inline bool HasAny_unk(const MP::Queue_unk<int, 8>& q) {
+    return q.mCount != 0;
+}
+static inline float YawOf_unk(const atn::Vector3& r) {
+    return r.y;
+}
+
+// inferred: helpers of vf10 (names invented; accessors and parameter orders chosen by the code of the original)
+static inline void SetMotionBlur_unk(atn::RenderConfig* c, const MotionBlurParam_unk& b) {
+    c->m240 = b;
+}
+static inline const atn::Vector3* LeaderPos_unk() {
+    return &lbl_8087F8A0->mHead->mPos;
+}
+static inline int SameField_unk(int prev, int type, int sub, int id) {
+    if (id == 0x44 && sub == 1) {
+        return 1;
+    }
+    if (id == 7 && sub == 1) {
+        return 1;
+    }
+    if (type != prev) {
+        return 0;
+    }
+    if (id == 15 || id == 55) {
+        return 0;
+    }
+    return 1;
+}
+static inline void StopLoading_unk(HeapInfo_unk* info) {
+    info->mTimer4.Stop_unk();
+}
+static inline float FrameSpeedOf_unk(const atn::RenderConfig* c) {
+    return c->m3A4;
+}
+static inline bool IsChanging_unk(const GameTaskTable_unk& t) {
+    return t.mState != 0;
+}
+static inline atn::AudioDevice* AudioDevice_unk() {
+    return lbl_8087EE90;
+}
+static inline int PauseOf_unk(const atn::RenderConfig* c) {
+    return c->m414;
+}
+static inline int TypeOfTable_unk(const GameTaskTable_unk& t) {
+    return t.mType;
+}
+static inline PlayerTask* PartyLeader_unk() {
+    return lbl_8087F8A0->mHead;
+}
+static inline void StoreAnswer_unk(GameTask* t, int value) {
+    t->fn_8036EE0C();
+    if (t->m5754 == 1) {
+        t->fn_80370320(t->m5758, value, 0);
+    } else {
+        t->fn_80370AE4(t->m5758, value);
+    }
+}
+static inline void SkipFrames_unk(GameTask* t, int frames) {
+    t->mFlags |= 0x10;
+    int flag = t->mFlags & 1;
+    int i = frames;
+    t->fn_800D246C(0);
+    for (; i > 0; i--) {
+        t->fn_800D2494();
+        lbl_8087F3C0->fn_8023AE34(0, 0, -1);
+        lbl_8087F3C0->fn_80239C14();
+    }
+    t->mFlags &= ~0x10;
+    t->fn_800D246C(flag);
+}
+
+// NONMATCHING: 98.73% (est 1 + the call below) - registers (the dungeon helpers shared with fn_803754F0, UniqueErase_unk, the fade of m5624/m5620, some locals) and two positions: the third argument of
+// GameBgm::fn_8037D684 (the original loads m550C.mSub in r6) and the address of the upgrades in the delete of lbl_8087F460
+// (logica comparada con audit/emupath.py 2026-12-24)
 void GameTask::vf10() {
     m5744++;
     m5744 = m5744 < 107999970 ? m5744 : 107999970;
@@ -1198,7 +1247,7 @@ void GameTask::vf10() {
         m5748--;
     }
     mGlobalFlags[3280] = m5744 / 30 / 60;
-    if (m550C.mState != 0) {
+    if (IsChanging_unk(m550C)) {
         switch (m550C.mState) {
         case 1: {
             if (m5624->mActive == 0) {
@@ -1209,7 +1258,7 @@ void GameTask::vf10() {
             char path[0x100];
             MapTask::GetMapNameFromId(name, m550C.mType, m550C.mId, m550C.mSub);
             sprintf(path, "flist/%s.flist", name);
-            if (IsSameField_unk(m550C) && m550C.m30 == 0 && m5764 < 20 && lbl_8087F0A8->mFileListCache != 0 &&
+            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 && lbl_8087F0A8->mFileListCache != 0 &&
                 fn_8006AA20(path)) {
                 m5764++;
                 m550C.mFile.vf0C(path);
@@ -1239,15 +1288,15 @@ void GameTask::vf10() {
                     }
                     LessU_unk lessU;
                     Sort_unk<unsigned int, LessU_unk&>(m550C.m38.mData, m550C.m38.mData + m550C.m38.mSize, lessU);
-                    Unique_unk(m550C.m38);
+                    UniqueErase_unk(m550C.m38);
                     LessCache_unk less;
                     Sort_unk<unsigned int, LessCache_unk&>(m550C.m44.mData, m550C.m44.mData + m550C.m44.mSize, less);
-                    Unique_unk(m550C.m44);
+                    UniqueErase_unk(m550C.m44);
                     if (m550C.m38.mSize != 0) {
                         lbl_8087F518->fn_8046F8B8(m550C.m38.mData, m550C.m38.mSize);
                     }
                     for (unsigned int i = 0; i < m550C.m44.mSize; i++) {
-                        ((atn::CompositeCacheEntry_unk*)m550C.m44.mData[i])->fn_800D8448();
+                        ((atn::CompositeCacheEntry_unk*)m550C.m44[i])->fn_800D8448();
                     }
                 }
             } else {
@@ -1266,17 +1315,17 @@ void GameTask::vf10() {
             if (!m550C.mFile.fn_80473F50()) {
                 void* data = m550C.mFile.fn_80470580();
                 unsigned int size = m550C.mFile.fn_8047059C();
+                unsigned int count = size / 4;
                 if (data != 0) {
-                    lbl_8087F518->fn_8046F8B8((unsigned int*)data, size / 4);
+                    lbl_8087F518->fn_8046F8B8((unsigned int*)data, count);
                 }
                 m550C.mState = 3;
             }
             break;
         case 3: {
             if (GameBgm::sInstance != 0) {
-                int state = GameBgm::sInstance->mState;
                 int playing = 0;
-                if (state >= 3 && state <= 5) {
+                if (3 <= GameBgm::sInstance->mState && GameBgm::sInstance->mState <= 5) {
                     playing = 1;
                 }
                 if (playing && !GameBgm::sInstance->fn_8037D34C()) {
@@ -1375,11 +1424,9 @@ void GameTask::vf10() {
                 int after = fn_803CE160(m550C.mType, m550C.mId, m550C.mSub);
                 if (before != after) {
                     if (after != 0) {
-                        atn::AudioDevice* sound = lbl_8087EE90;
-                        sound->fn_80047B54(fn_803CE154());
+                        AudioDevice_unk()->fn_80047B54(fn_803CE154());
                     } else {
-                        atn::AudioDevice* sound = lbl_8087EE90;
-                        sound->fn_80047B54(fn_803CE148());
+                        AudioDevice_unk()->fn_80047B54(fn_803CE148());
                     }
                 }
             }
@@ -1420,7 +1467,15 @@ void GameTask::vf10() {
                     if (lbl_8087F8A0->mHead->IsFlag_unk(2) && !lbl_8087F8A0->mHead->fn_800EBE84() &&
                         !NpcManager::sInstance->fn_80547B54()) {
                         if (IsDungeonCleared_unk(m550C.mType, m550C.mId, m550C.mSub)) {
-                            SetDungeonLevel_unk(m550C.mType, m550C.mId, m550C.mSub);
+                            PlayerTask* leader = PartyLeader_unk();
+                            if (leader != 0) {
+                                MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
+                                int level = leader->mStatus.mParamB.m78;
+                                ChapterEntry_unk* chapter = fn_802085E0(m550C.mType, m550C.mId);
+                                if (chapter != 0 && map != 0) {
+                                    mGlobalFlags[281] = map->mC0 + (int)(level * map->mC4) - chapter->m54;
+                                }
+                            }
                         }
                         m550C.mState = 6;
                     }
@@ -1430,7 +1485,7 @@ void GameTask::vf10() {
             break;
         case 6:
             lbl_8087EF8C
-                ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(m550C.mType, m550C.mId, m550C.mSub) ? 4 : 2);
+                ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(TypeOfTable_unk(m550C), m550C.mId, m550C.mSub) ? 4 : 2);
             fn_800EFA18(m550C.mType, m550C.mId);
             if (!fn_8036555C(m550C.mType, m550C.mId, m550C.mSub)) {
                 lbl_8087F048->fn_800F2C9C();
@@ -1450,9 +1505,7 @@ void GameTask::vf10() {
         case 8: {
             lbl_8087F518->fn_8046ECDC(1);
             if (m550C.m30 != 0) {
-                int cleared = IsDungeonCleared_unk(mOption.mType, mOption.mMap, mOption.mSub);
-                m5694 = cleared;
-                m5698 = cleared;
+                SetCleared_unk(this);
             }
             m550C.mScene = GameScene::fn_803BEBAC(this, m550C.mType, m550C.mId, m550C.mSub);
             if (m550C.m30 != 0) {
@@ -1505,18 +1558,35 @@ void GameTask::vf10() {
             Inventory::instance_->fn_8044D028();
             if (m550C.m30 == 0 && lbl_8087FA20 != 0 && m10D0 >= 600000) {
                 PlayerTask* second = lbl_8087F8A0->fn_8054A33C(1);
-                PlayerTask* leader = lbl_8087F8A0->mHead;
-                atn::Vector3 rot = leader->mRot;
-                atn::Vector3 pos = leader->mPos;
+                atn::Vector3 rot = lbl_8087F8A0->mHead->mRot;
+                atn::Vector3 pos = lbl_8087F8A0->mHead->mPos;
                 if (second != 0) {
-                    atn::Vector3 d(second->mPos.x - pos.x, second->mPos.y - pos.y, second->mPos.z - pos.z);
-                    if (PSVECMag(&d) > 20.0f) {
-                        PlaceSecondMember_unk(m10D8, second, pos, rot.y);
+                    if ((second->mPos - pos).Length_unk() > 20.0f) {
+                        atn::Vector3 offset(-5.0f, 0.0f, -5.0f);
+                        Mtx m;
+                        PSMTXRotRad(m, 'y', YawOf_unk(rot));
+                        PSMTXMultVec(m, &offset, &offset);
+                        atn::Vector3 target(pos.x + offset.x, pos.y + offset.y, pos.z + offset.z);
+                        int index = m10D8->fn_803C1560(&target, 0x80000000, 0, 0, 1, -1.0f);
+                        if (index != 0) {
+                            gs::MovePoint* point = &m10D8->m98.mData[index - 1];
+                            second->mPos = point->mPos;
+                            second->mRot = atn::Vector3(0.0f, rot.y, 0.0f);
+                            second->fn_8016EB48(0, 0, 0);
+                        }
                     }
                 }
             }
             if (IsDungeonCleared_unk(m550C.mType, m550C.mId, m550C.mSub)) {
-                SetDungeonLevel_unk(m550C.mType, m550C.mId, m550C.mSub);
+                PlayerTask* leader = PartyLeader_unk();
+                if (leader != 0) {
+                    MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
+                    int level = leader->mStatus.mParamB.m78;
+                    ChapterEntry_unk* chapter = fn_802085E0(m550C.mType, m550C.mId);
+                    if (chapter != 0 && map != 0) {
+                        mGlobalFlags[281] = map->mC0 + (int)(level * map->mC4) - chapter->m54;
+                    }
+                }
             }
             mCamera.fn_80389838(mCamera.m804);
             mCamera.m8E8 = 0;
@@ -1563,14 +1633,15 @@ void GameTask::vf10() {
                 lbl_8087F518->fn_8046F96C(m550C.m38.mData, m550C.m38.mSize);
             }
             for (unsigned int i = 0; i < m550C.m44.mSize; i++) {
-                ((atn::CompositeCacheEntry_unk*)m550C.m44.mData[i])->fn_800D8458();
+                ((atn::CompositeCacheEntry_unk*)m550C.m44[i])->fn_800D8458();
             }
             m550C.m38.clear();
             m550C.m44.clear();
             void* data = m550C.mFile.fn_80470580();
             unsigned int size = m550C.mFile.fn_8047059C();
+            unsigned int count = size / 4;
             if (data != 0) {
-                lbl_8087F518->fn_8046F96C((unsigned int*)data, size / 4);
+                lbl_8087F518->fn_8046F96C((unsigned int*)data, count);
                 m550C.mFile.fn_80473F88();
             }
             if (GameBgm::sInstance != 0) {
@@ -1580,7 +1651,7 @@ void GameTask::vf10() {
                 }
             }
             HomeButtonMenu::sInstance->m88 = 1;
-            lbl_8087F534->mTimer4.Stop_unk();
+            StopLoading_unk(lbl_8087F534);
             break;
         }
         }
@@ -1622,7 +1693,7 @@ void GameTask::vf10() {
                         lbl_8087EFE8->fn_800D0240(2, 0.0f, 60);
                     }
                 }
-            } else if (m575C->mFrame >= m575C->mDuration) {
+            } else if (IsFadeEnd_unk(m575C)) {
                 int type = m10D8->m64->mType;
                 if (type != 3 && type != 4) {
                     m5624->m78 = 0x12;
@@ -1672,13 +1743,7 @@ void GameTask::vf10() {
         break;
     case 5:
         if (m5750->mState == 1) {
-            int value = m5750->mDecided;
-            fn_8036EE0C();
-            if (m5754 == 1) {
-                fn_80370320(m5758, value, 0);
-            } else {
-                fn_80370AE4(m5758, value);
-            }
+            StoreAnswer_unk(this, m5750->mDecided);
             if (m5750 != 0) {
                 fn_800D2338(m5750);
                 m5750 = 0;
@@ -1704,8 +1769,8 @@ void GameTask::vf10() {
                     MotionBlurParam_unk blur = lbl_8087EFA8->m240;
                     m56A8 = blur;
                     blur.mEnabled = 1;
-                    lbl_8087EFA8->m240 = blur;
-                    m56CC = lbl_8087EFA8->m3A4;
+                    SetMotionBlur_unk(lbl_8087EFA8, blur);
+                    m56CC = FrameSpeedOf_unk(lbl_8087EFA8);
                     lbl_8087EFA8->m3A4 = 0.2f;
                 }
             } else if (--m56A4 <= 0) {
@@ -1768,13 +1833,13 @@ void GameTask::vf10() {
     case 7:
         fn_80373AE8();
         if (mFinish.m394 != 0) {
-            m10D8->m64->fn_804A0580(0, &lbl_8087F8A0->mHead->mPos);
+            m10D8->m64->fn_804A0580(0, LeaderPos_unk());
         } else {
-            m10D8->m64->fn_804A0580(1, &lbl_8087F8A0->mHead->mPos);
+            m10D8->m64->fn_804A0580(1, LeaderPos_unk());
         }
         if (m5598 == 0 && m55AC == 1) {
-            mCamera.fn_8037F744();
             int replay = 0;
+            mCamera.fn_8037F744();
             if (lbl_8087F490 != 0) {
                 GameUIElem1C_unk mode;
                 mode.m00 = 6;
@@ -1791,13 +1856,13 @@ void GameTask::vf10() {
         }
         break;
     case 14:
-        if (mCamera.m7FC == mCamera.m800) {
+        if (IsModeSettled_unk(mCamera)) {
             lbl_8087EFA8->m240.mEnabled = 0;
         }
         lbl_8087F3C0->fn_8023A614(5);
         lbl_8087F3C0->fn_8023A614(7);
         mFinish.fn_803792F0();
-        m10D8->m64->fn_804A0580(0, &lbl_8087F8A0->mHead->mPos);
+        m10D8->m64->fn_804A0580(0, LeaderPos_unk());
         if (lbl_8087F9F8->mA70 == 0) {
             fn_803743AC();
         }
@@ -1813,7 +1878,9 @@ void GameTask::vf10() {
         if ((m5650 > 90 || config->mDialog.mEventSkipType == 2) && lbl_8087F540->m70 != 0 &&
             !(lbl_8087F0A8->m194 != 0 && lbl_8087F540->m70->m190 == 0x19D)) {
             int kind = lbl_8087F540->m70->fn_80541210()->mSkip;
-            if (kind == 1 || kind == 2) {
+            switch (kind) {
+            case 1:
+            case 2:
                 if (m5654 > 0) {
                     m5654--;
                     (MenuCommonTask::sInstance)->fn_804A5E40(7, lbl_807C7030, 0);
@@ -1823,7 +1890,8 @@ void GameTask::vf10() {
                 } else if (lbl_8087F0A8->mInput.fn_801231D0(0x27)) {
                     m5654 = 120;
                 }
-            } else if (kind == 3) {
+                break;
+            case 3: {
                 atn::Keyboard* keyboard = atn::Keyboard::instance_;
                 if (m565C != 0 || lbl_8087F0A8->mInput.fn_801231D0(0x27)) {
                     lbl_8087F540->fn_8047F994(0, 0);
@@ -1833,8 +1901,11 @@ void GameTask::vf10() {
                 } else if (keyboard != 0 && keyboard->Press((atn::Keyboard::Port)0, 0xF1B1)) {
                     lbl_8087F540->fn_8047F91C();
                 }
-            } else {
+                break;
+            }
+            default:
                 m565C = 0;
+                break;
             }
         } else if (lbl_8087F0A8->mInput.fn_801231D0(0x27)) {
             m565C = 1;
@@ -1844,34 +1915,23 @@ void GameTask::vf10() {
         if (lbl_8087F540 == 0) {
             break;
         }
-        if (lbl_8087F540->m2388 != 0 && lbl_8087EFA8->m414 == 0 && lbl_8087F540->m70 != 0 &&
+        if (lbl_8087F540->m2388 != 0 && PauseOf_unk(lbl_8087EFA8) == 0 && lbl_8087F540->m70 != 0 &&
             lbl_8087F540->m70->m194 == 10) {
             if (m5768 == 0) {
                 m5768 = 1;
                 long long start = GetTimeMs_unk();
-                m5774 = (int)start;
-                m5770 = (int)(start >> 32);
+                *(long long*)&m5770 = start;
             }
             long long now = GetTimeMs_unk();
-            int elapsed = (int)now - m5774;
-            m5774 = (int)now;
-            m5770 = (int)(now >> 32);
+            int elapsed = (int)(now - *(long long*)&m5770);
+            *(long long*)&m5770 = now;
             m5658 += elapsed / 1000.0f - 1.0f / 30.0f;
             if (lbl_8087F540->m1E78 != 0) {
                 lbl_8087F540->m1E88 += 1.0f;
             }
             if (m5658 >= 1.0f / 30.0f) {
-                int frames = (int)floor(30.0f * m5658);
-                mFlags |= 0x10;
-                int flag = mFlags & 1;
-                fn_800D246C(0);
-                for (int i = frames; i > 0; i--) {
-                    fn_800D2494();
-                    lbl_8087F3C0->fn_8023AE34(0, 0, -1);
-                    lbl_8087F3C0->fn_80239C14();
-                }
-                mFlags &= ~0x10;
-                fn_800D246C(flag);
+                int frames = (int)(float)floor(30.0f * m5658);
+                SkipFrames_unk(this, frames);
                 m5658 -= 1.0f / 30.0f * frames;
                 if (lbl_8087F540->m1E78 != 0) {
                     for (int i = 0; i < frames; i++) {
@@ -1886,7 +1946,7 @@ void GameTask::vf10() {
         break;
     }
     case 9:
-        m10D8->m64->fn_804A0580(1, &lbl_8087F8A0->mHead->mPos);
+        m10D8->m64->fn_804A0580(1, LeaderPos_unk());
         mFinish.fn_803792F0();
         if (mFinish.m00 == 0) {
             fn_803727DC();
@@ -1894,7 +1954,7 @@ void GameTask::vf10() {
         break;
     case 10:
     case 11:
-        m10D8->m64->fn_804A0580(1, &lbl_8087F8A0->mHead->mPos);
+        m10D8->m64->fn_804A0580(1, LeaderPos_unk());
         mFinish.fn_803792F0();
         if (mFinish.m358 > 150 && m54E4 == 10) {
             m54E4 = 11;
@@ -1975,7 +2035,7 @@ void GameTask::vf10() {
             fn_800D2338(m56F0);
             m56F0 = 0;
         }
-    } else if (m571C.mCount != 0 && m54E4 != 8 && m54E4 != 13) {
+    } else if (HasAny_unk(m571C) && m54E4 != 8 && m54E4 != 13) {
         int id = m571C.Front_unk();
         m571C.Pop_unk();
         fn_80376324(id);
