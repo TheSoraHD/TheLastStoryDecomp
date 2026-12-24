@@ -46,7 +46,7 @@ public:
     void* m60;                         // 'omdl' chunk
     void* m64;                         // 'occt' chunk
     SimpleArray<Matrix3x4> mMatrices;   // 0x68: inverse joint matrices
-    SimpleArray<unsigned short> mJoints; // 0x70: joints that have m70 > 0
+    SimpleArray<short> mJoints; // 0x70: joints that have m70 > 0
     int m78;
     SimpleArray<int> mTextures;         // 0x7C: inferred: vertex formats of the meshes (fn_80076C44)
     SimpleArray<MeshArrays_unk> m84;    // 0x84
@@ -352,7 +352,7 @@ void* atn::LH_Model::fn_804761B0() {
 }
 
 // inferred: joints with a parent (m70 > 0)
-unsigned short* atn::LH_Model::fn_804761CC() {
+short* atn::LH_Model::fn_804761CC() {
     if (this->mCore != 0) {
         return ((atn::LoadModel*)this->mCore)->mJoints.mData;
     }

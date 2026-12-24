@@ -26,6 +26,7 @@
 #include "atn/DrawEntry_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/EulerToQuat_unk.h"
+#include "math/VecAssign_unk.h"
 #include "atn/TextureCompositor_unk.h"
 #include "atn/AABBTransform_unk.h"
 
@@ -759,7 +760,14 @@ void Model::fn_8008C850(MaterialSet_unk* list) {
     }
 }
 
-// NONMATCHING: 97.3% - the "" of the pool is at 0xA in the original, and the minimum z of the radius is rounded (frsp)
+// inferred: size of a box: the differences go through locals (y first); name invented
+static inline atn::Vector3 BoxSize_unk(const atn::Vector3& max, const atn::Vector3& min) {
+    float y = max.y - min.y;
+    float x = max.x - min.x;
+    float z = max.z - min.z;
+    return atn::Vector3(x, y, z);
+}
+
 void ModelBase::fn_8008C950() {
     ModelLod_unk* lod = &mLods[0];
     Res_unk* res = (Res_unk*)lod->m08;
@@ -783,7 +791,7 @@ void ModelBase::fn_8008C950() {
     m90 = lod->mHandle.fn_80476130();
     res = (Res_unk*)lod->m08;
     mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
-    mSphere.mRadius = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
+    mSphere.mRadius = BoxSize_unk(res->GetMax_unk(), res->GetMin_unk()).Length_unk() * 0.5f;
     CalcMatrixStack(0, ModelNodeCallback_unk());
 }
 
@@ -938,6 +946,18 @@ static inline Matrix3x4 MtxScale_unk(const Matrix3x4& a, float s) {
                      a.m[1][2] * s, a.m[1][3] * s, a.m[2][0] * s, a.m[2][1] * s, a.m[2][2] * s, a.m[2][3] * s);
 }
 
+// inferred: point through a matrix, by value (name invented)
+static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
+    Vector3 r = v;
+    PSMTXMultVec(m.m, &r, &r);
+    return r;
+}
+
+// inferred: distance between two points (name invented)
+static inline float Distance_unk(const Vector3& a, const Vector3& b) {
+    return (a - b).Length_unk();
+}
+
 // inferred: bounding sphere of the shadow model m1C4 (its box, not scaled) in world space, with the matrix of
 // fn_80094F98 (expanded by the original in vf14); name invented
 static inline Sphere ShadowSphere_unk(ModelBase* model) {
@@ -948,15 +968,13 @@ static inline Sphere ShadowSphere_unk(ModelBase* model) {
     Matrix3x4 mtx = model->mMtx;
     if (model->mB0 >= 0) {
         if (model->mB4 >= 0) {
-            mtx = MtxScale_unk(MtxAdd_unk(model->mMtx.mNodes.mData[model->mB0], model->mMtx.mNodes.mData[model->mB4]),
+            mtx = MtxScale_unk(MtxAdd_unk(model->mMtx.mNodes[model->mB0], model->mMtx.mNodes[model->mB4]),
                                0.5f);
         } else {
             mtx = model->mMtx.mNodes.mData[model->mB0];
         }
     }
-    Vector3 center = sphere.mCenter;
-    PSMTXMultVec(mtx.m, &center, &center);
-    sphere.mCenter = center;
+    sphere.mCenter = MulPoint_unk(mtx, sphere.mCenter);
     return sphere;
 }
 
@@ -967,18 +985,28 @@ static inline int IsVisible_unk(const AABBTree::Handle& handle) {
         valid = 1;
     }
     if (valid) {
-        return handle.mTree->mVisible.mData[handle.mNode->mIndex];
+        const AABBTree::Node* node = handle.mNode;
+        return handle.mTree->mVisible.mData[node->mIndex];
     }
     return 1;
+}
+
+// inferred: flags not set, over the word and over the model (names invented)
+static inline bool LacksFlag_unk(const unsigned int& flags, unsigned int flag) {
+    return (flags & flag) != flag;
+}
+static inline bool LacksFlag_unk(ModelBase* model, unsigned int flag) {
+    return !HasFlag_unk(model, flag);
+}
+
+static inline float Square_unk(float x) {
+    return x * x;
 }
 
 // inferred: visibility of the model for the view (called by vf18; mFlag6_unk is what vf10 and fn_8008E818 draw
 // by): the result of its entry in the map tree (m200), then the frustum test of its bounding sphere (or of the
 // shadow model), the occlusion test or the distance / screen size culling, the reflection pass, and the flags
 // 0x40000 (asks for the screen copy) and 0x400000 (always visible)
-// NONMATCHING: 96.4% - stack layout and registers (the address registers of the inlined matrices), the test of
-// flag 1 is materialized as a value in the original (subfic/or/srwi after reloading mFlags) and the box of the
-// sphere is built in place
 void ModelBase::fn_8008D78C(RenderManager* view) {
     Sphere sphere = GetModel_unk()->fn_80094F98();
     mFlag6_unk = IsVisible_unk(m200);
@@ -992,25 +1020,25 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
         }
     }
     if (mFlag6_unk && !IsReady_unk(this)) {
-        if (lbl_8087EFA8->m1D0 != 0 && view->m2F8 != 0 && (mFlags & 0x2000000) != 0x2000000) {
+        if (lbl_8087EFA8->m1D0 != 0 && view->m2F8 != 0 && LacksFlag_unk(mFlags, 0x2000000)) {
             AABB_unk box;
-            if (!HasFlag_unk(this, 1)) {
-                float r = sphere.mRadius;
-                box = AABB_unk(sphere.mCenter - Vector3(r, r, r), sphere.mCenter + Vector3(r, r, r));
+            if (LacksFlag_unk(this, 1)) {
+                const float& r = sphere.mRadius;
+                VecAssign_unk(box.mMin, sphere.mCenter - Vector3(r, r, r));
+                box.mMax = sphere.mCenter + Vector3(r, r, r);
             } else {
                 box = GetModel_unk()->fn_80095300();
             }
             mFlag6_unk = RenderManager::instance_->fn_800C0A50(&box);
         }
     } else if (mFlag6_unk && IsReady_unk(this)) {
-        if ((view->mCamera.mPos - sphere.mCenter).Length_unk() - sphere.mRadius > lbl_8087EFA8->m1EC) {
+        if (Distance_unk(view->mCamera.mPos, sphere.mCenter) - sphere.mRadius > lbl_8087EFA8->m1EC) {
             mFlag6_unk = 0;
         } else {
-            AABB_unk box = GetModel_unk()->fn_80095300();
             AABB_unk screen;
-            screen.fn_8006FEBC(&box);
-            if ((screen.mMax.x - screen.mMin.x) * (screen.mMax.y - screen.mMin.y) <
-                lbl_8087EFA8->m1F0 * lbl_8087EFA8->m1F0) {
+            screen.fn_8006FEBC(&GetModel_unk()->fn_80095300());
+            float w = screen.mMax.x - screen.mMin.x;
+            if (w * (screen.mMax.y - screen.mMin.y) < Square_unk(lbl_8087EFA8->m1F0)) {
                 mFlag6_unk = 0;
             }
         }
@@ -1021,9 +1049,9 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
             if (scene == 0) {
                 scene = RenderManager::instance_->mScene;
             }
-            Vector3 center = sphere.mCenter;
-            PSMTXMultVec(scene->mReflect.m, &center, &center);
-            Sphere mirrored(center, sphere.mRadius);
+            Sphere mirrored;
+            mirrored.mCenter = MulPoint_unk(scene->mReflect, sphere.mCenter);
+            mirrored.mRadius = sphere.mRadius;
             if (view->mCamera.mFrustum.fn_8004FF58(&mirrored)) {
                 mFlag6_unk = 1;
             }
@@ -1038,32 +1066,42 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
 }
 
 
+// inferred: the bounding sphere is computed and dropped (as in the original; name invented)
+static inline void CalcSphere_unk(ModelBase* model) {
+    model->GetModel_unk()->fn_80094F98();
+}
+
+// inferred: reflection matrix of the scene of the model (name invented)
+static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
+    return SceneOr_unk(model->m1DC)->mReflect;
+}
+
+// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
+// reflection pass) and update of the skinning matrices with it; name invented
+static inline void UpdateView_unk(ModelBase* model, RenderManager* view) {
+    Matrix3x4 mtx = view->mCamera.mView;
+    if ((model->mFlags & 0x400) == 0x400 && view->GetPass_unk() == 4) {
+        mtx = MulMtx_unk(ReflectOf_unk(model), mtx);
+    }
+    if (view->GetPass_unk() != 10) {
+        model->fn_80091A90(mtx.m);
+    }
+}
+
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
-// NONMATCHING: 92.3% (logica comparada con audit/emu.py 2026-12-23) - scheduling of the inlined sphere (fn_80094F98)
 void ModelBase::vf10(RenderManager* view) {
     if (m20C_31_24 == 8 && mFlag6_unk) {
         int lod = mMtx.m48;
-        Sphere sphere = GetModel_unk()->fn_80094F98();
+        CalcSphere_unk(this);
         if (view->GetPass_unk() == 3 || view->GetPass_unk() == 4) {
-            mMtx.m48 += lbl_8087EFA8->m178;
+            int bias = lbl_8087EFA8->m178;
+            mMtx.m48 += bias;
             if (mMtx.m48 >= m20C_23_16) {
                 mMtx.m48 = m20C_23_16 - 1;
             }
         }
-        Matrix3x4 mtx = view->mCamera.mView;
-        if ((mFlags & 0x400) == 0x400 && view->GetPass_unk() == 4) {
-            Scene* scene = m1DC;
-            if (scene == 0) {
-                scene = RenderManager::instance_->mScene;
-            }
-            Matrix3x4 t;
-            PSMTXConcat(mtx.m, scene->mReflect.m, t.m);
-            mtx = t;
-        }
-        if (view->GetPass_unk() != 10) {
-            fn_80091A90(mtx.m);
-        }
+        UpdateView_unk(this, view);
         fn_8008E818(view);
         const int* remap = mLods[mMtx.m48].m10.mData;
         if (view->GetPass_unk() == 10) {
@@ -1093,13 +1131,22 @@ static inline float ClampRef_unk(float v, const float& lo, const float& hi) {
 }
 
 // inferred: colour from four floats in [0, 1] (name invented)
-static inline GXColor ToGXColor_unk(float r, float g, float b, float a) {
+static inline GXColor ToGXColor_unk(const atn::Color& color) {
     GXColor c;
-    c.r = (unsigned char)(255.0f * r);
-    c.g = (unsigned char)(255.0f * g);
-    c.b = (unsigned char)(255.0f * b);
-    c.a = (unsigned char)(255.0f * a);
+    c.r = (unsigned char)(255.0f * color.r);
+    c.g = (unsigned char)(255.0f * color.g);
+    c.b = (unsigned char)(255.0f * color.b);
+    c.a = (unsigned char)(255.0f * color.a);
     return c;
+}
+static inline void SetMatColor_unk(Material_unk* material, const GXColor& color) {
+    material->mColor = color;
+}
+
+// inferred: node and "op_" visibility of a draw state (name invented)
+static inline void SetNodeShow_unk(DrawEntry_unk& entry, unsigned char* show, int opaque) {
+    entry.m44 = show;
+    entry.m48 = opaque;
 }
 
 // inferred: nodes to draw of a draw state (name invented)
@@ -1110,53 +1157,51 @@ static inline void SetDrawNodes_unk(DrawEntry_unk& entry, short* nodes, unsigned
 
 // inferred: draws the meshes of the model: level of detail (the shadow model in the shadow pass), materials
 // of the pass, world matrix and bounding sphere, then the draw state DrawEntry_unk (atn/ModelDraw_unk.cpp)
-// NONMATCHING: 94.5% - the original reads m50 and the colour m40 through the matrix block (GetMtx_unk + 0x48 /
-// + 0x38, as fn_80091684), the store of the blink value is scheduled after the colour and the order of the
-// stack arguments of the constructor
+// NONMATCHING: 99.8% - only the place of the store of sBlink_unk (two instructions earlier in the original)
 namespace atn {
 void ModelBase::fn_8008E818(RenderManager* view) {
+    int* remap;
     ModelBase::Mtx_unk* mtx = GetMtx_unk();
-    ModelLod_unk* lod = &mLods[mMtx.m48];
+    ModelLod_unk* lod = &mLods[mtx->m48];
     if (mFlag5_unk && mFlag4_unk && fn_8008B964()->GetPass_unk() == 3) {
         lod = &m1C4;
     }
-    int* remap = lod->m10.mData;
+    remap = lod->m10.mData;
     if (view->GetPass_unk() == 10) {
         float v = sBlinkStep_unk * sBlinkDir_unk + sBlink_unk;
         if (v > 1.0f || v < 0.0f) {
             sBlinkDir_unk *= -1.0f;
         }
-        sBlink_unk = ClampRef_unk(v, 0.0f, 1.0f);
-        m15C->mMaterials[0]->mColor =
-            ToGXColor_unk(m14C, m150, m154, m158);
+        float blink = ClampRef_unk(v, 0.0f, 1.0f);
+        GXColor color = ToGXColor_unk(*(const Color*)&m14C);
+        Material_unk*& material = m15C->mMaterials[0];
+        sBlink_unk = blink;
+        SetMatColor_unk(material, color);
     }
     MaterialSet_unk* mats = &m104;
-    SimpleArray<int>* matRemap = &m104.m08[mMtx.m48];
+    SimpleArray<int>* matRemap = &m104.m08[mtx->m48];
     if (m138 != 0) {
         mats = m138;
-        matRemap = &m138->m08[mMtx.m48];
+        matRemap = &m138->m08[mtx->m48];
     }
     if (view->GetPass_unk() == 5) {
         mats = m160;
-        matRemap = &m160->m08[mMtx.m48];
+        matRemap = &m160->m08[mtx->m48];
     } else if (view->GetPass_unk() == 10) {
         mats = m15C;
-        matRemap = &m15C->m08[mMtx.m48];
+        matRemap = &m15C->m08[mtx->m48];
     }
-    Sphere sphere = GetModel_unk()->fn_80094F98();
-    DrawCallback_unk cb = mCallback;
-    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mMtx.m38,
-                        (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
-                        m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
-                        (int)m208.get(), &cb);
-    entry.m44 = mEC.mData;
-    entry.m48 = m20C_7;
+    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mtx->m38,
+                        (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &GetModel_unk()->fn_80094F98(), remap, mFlags,
+                        SceneOr_unk(m1DC),
+                        (int)m208.get(), &DrawCallback_unk(mCallback));
+    SetNodeShow_unk(entry, mEC.mData, m20C_7);
     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
         entry.m4C = 0;
     } else {
         entry.m4C = mF4.mData;
     }
-    SetDrawNodes_unk(entry, (short*)lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
+    SetDrawNodes_unk(entry, lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
     if (lod == &m1C4) {
         entry.m58 = 1;
     }
@@ -1225,18 +1270,11 @@ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const 
 
 namespace atn {
 
-// inferred: sets both corners of a box (name invented)
-static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3& max) {
-    box->mMin = min;
-    box->mMax = max;
-}
-
 // inferred: shadow caster test of atn/LayerShadow.cpp: bounding sphere of the model in world space (the one
 // of the shadow model in the shadow pass), culled by the frustum and by the shadow distance from the camera
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
-// NONMATCHING: 98.98% - registers (the original keeps the level of detail in r31 and this in r26), the address
-// registers of the inlined matrix of fn_80094F98 and the stack slot of the copy of the shadow sphere center
+// NONMATCHING: 99.4% - only registers: the original keeps the level of detail in r31 (above the parameters)
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelLod_unk* lod;
     Sphere sphere;
@@ -1249,19 +1287,20 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
     if (!frustum->fn_8004FF58(&sphere)) {
         return 0;
     }
-    if ((*pos - sphere.mCenter).Length_unk() > lbl_8087EFA8->m104.mCullDist) {
+    if (Distance_unk(*pos, sphere.mCenter) > lbl_8087EFA8->m104.mCullDist) {
         return 0;
     }
     if (bounds != 0) {
         if (sphere.mRadius < 15.0f * mAC) {
             float r = sphere.mRadius;
             AABB_unk box;
-            box.mMin = sphere.mCenter - Vector3(r, r, r);
+            VecAssign_unk(box.mMin, sphere.mCenter - Vector3(r, r, r));
             box.mMax = sphere.mCenter + Vector3(r, r, r);
             *bounds = box;
         } else {
             NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
-            SetBox_unk(bounds, Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
+            bounds->mMin = Vector3(1e16f, 1e16f, 1e16f);
+            bounds->mMax = Vector3(-1e16f, -1e16f, -1e16f);
             fn_8008EEDC(root, view, frustum, bounds);
         }
     }
@@ -2304,19 +2343,13 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
-static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r = v;
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-
 Model::Sphere_unk Model::fn_80094F98() {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
         if (mB4 >= 0) {
             mtx = MtxScale_unk(MtxAdd_unk(mMtx.mNodes[mB0], mMtx.mNodes[mB4]), 0.5f);
         } else {
-            mtx = mMtx.mNodes.mData[mB0];
+            mtx = mMtx.mNodes[mB0];
         }
     }
     float scale = m54 * mAC;
@@ -3028,6 +3061,9 @@ void Model::fn_80098DD8(int advance) {
 }
 } // namespace atn
 
+// inferred: stores a rotation in a pose (registers of fn_800991D0)
+inline void SetRot_unk(MotionPose_unk* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
+
 // inferred: completes a pose with the bind pose of the joint (the parts the motion did not set)
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
     if ((pose->m00 & 1) != 1) {
@@ -3035,7 +3071,7 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
         pose->m00 |= 1;
     }
     if ((pose->m00 & 2) != 2) {
-        pose->m10 = EulerToQuat_unk(joint->GetRot_unk());
+        SetRot_unk(pose, EulerToQuat_unk(joint->GetRot_unk()));
         pose->m00 |= 2;
     }
     if ((pose->m00 & 4) != 4) {
@@ -3049,10 +3085,9 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
 // the motion replaces the node poses, else it is blended in with the track weight m10 (and the previous motion
 // m24 with its weight m2C while it fades out); the parts the motion does not set come from the bind pose of the
 // joint (fn_80099010). After track 4 the node pose callback m370 runs.
-// NONMATCHING: 99.6% - registers of the index and of the inlined fn_80099010 (r23/r22 in the original) and the
-// loop invariant stack addresses kept in saved registers
 namespace atn {
 void Model::fn_800991D0(int advance) {
+    Node_unk* out;
     const int* remap;
     ModelBase::Res_unk* res = (ModelBase::Res_unk*)mLods[mMtx.m48].m08;
     remap = mLods[mMtx.m48].m10.mData;
@@ -3089,7 +3124,8 @@ void Model::fn_800991D0(int advance) {
                 if (motion->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m08) == 0) {
                     continue;
                 }
-                fn_80099010(&m21C.mData[index], joint);
+                out = &m21C.mData[index];
+                fn_80099010(out, joint);
                 fn_80099010(&pose, joint);
                 if (t->m24 != 0 && t->m2C > 0.0f) {
                     prev.m00 = 0;
@@ -3122,13 +3158,15 @@ void Model::fn_800991D0(int advance) {
                 if (t->m24->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m28) == 0) {
                     continue;
                 }
-                fn_80099010(&m21C.mData[index], joint);
+                out = &m21C.mData[index];
+                fn_80099010(out, joint);
                 fn_80099010(&pose, joint);
                 fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, t->m2C);
             }
         }
         if (i == 4 && m370) {
-            m370((MotionBuffer*)m21C.mData, GetRes_unk()->m44);
+            MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+            m370(buffer, GetRes_unk()->m44);
         }
     }
 }
