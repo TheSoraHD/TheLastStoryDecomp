@@ -264,11 +264,7 @@ extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 #include "math/Color4f_unk.h"
 
 namespace atn {
-// inferred: same as the generic one (weak copy 0x80339F24 between those of vf10, in order of use)
-template <>
-inline EquipItemData*& FixedArray_unk<EquipItemData*, 4>::operator[](int i) {
-    return mData[i];
-}
+template EquipItemData*& FixedArray_unk<EquipItemData*, 4>::operator[](int i);
 } // namespace atn
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
