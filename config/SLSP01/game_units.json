@@ -1236,7 +1236,7 @@
  {
   "name": "db/ArrowSet_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/CharaMotionParam_unk.cpp",
