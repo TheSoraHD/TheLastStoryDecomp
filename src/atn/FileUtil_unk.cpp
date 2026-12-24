@@ -11,12 +11,13 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 // CMPR (S3TC/DXT1) encoder. Pixels are RGBA8, 4x4 per block; a block is two RGB565 colors and
 // sixteen 2-bit indices.
 
-// inferred: squared distance between a pixel and a color of the palette (name invented)
-static inline int DistP_unk(const unsigned char* p, const unsigned char* q) {
+// inferred: squared distance between a pixel and a color of the palette (name invented). A plain function (not
+// `static inline`): it is inlined everywhere and the linker drops its copy, but MWCC schedules the first function it
+// emits differently and in the original fn_80068DB0 is not the first one (addi of idx one instruction earlier)
+int DistP_unk(const unsigned char* p, const unsigned char* q) {
     return (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]);
 }
 
-// NONMATCHING: 98.78% - the address of idx is taken one instruction earlier in the original
 // inferred: encodes a block with four colors (c0 > c1); rgb0/rgb1 are the 8-bit endpoints
 extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, unsigned char* rgb0,
                             unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
@@ -36,17 +37,10 @@ extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, unsigned char*
     pal[11] = (pal[5] * 5 + pal[2] * 3) / 8;
     unsigned char* dst = idx;
     for (int i = 0; i < 16; i++) {
-        int r = pixels[0];
-        int b = pixels[2];
-        int g = pixels[1];
-        int dg, dr, db;
         int best = 0;
         int bestDist = DistP_unk(pixels, pal);
         for (int j = 1; j < 4; j++) {
-            dg = g - pal[j * 3 + 1];
-            dr = r - pal[j * 3 + 0];
-            db = b - pal[j * 3 + 2];
-            int dist = dr * dr + dg * dg + db * db;
+            int dist = DistP_unk(pixels, &pal[j * 3]);
             if (dist < bestDist) {
                 best = j;
                 bestDist = dist;
@@ -71,15 +65,11 @@ inline unsigned int Half_unk(unsigned int c) {
     return c >> 1;
 }
 
-// NONMATCHING: 95.94% - registers (the zero of the fourth color is r11 in the original)
 // inferred: encodes a block with three colors and transparency (c0 <= c1)
 extern "C" void fn_80069060(unsigned short c0, unsigned short c1, unsigned char* rgb0,
                             unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
     unsigned char pal[12];
     unsigned char idx[16];
-    pal[9] = 0;
-    pal[10] = 0;
-    pal[11] = 0;
     pal[0] = rgb0[0];
     pal[1] = rgb0[1];
     pal[2] = rgb0[2];
@@ -89,25 +79,18 @@ extern "C" void fn_80069060(unsigned short c0, unsigned short c1, unsigned char*
     pal[6] = Half_unk(pal[0]) + Half_unk(pal[3]);
     pal[7] = Half_unk(pal[1]) + Half_unk(pal[4]);
     pal[8] = Half_unk(pal[2]) + Half_unk(pal[5]);
+    pal[9] = 0;
+    pal[10] = 0;
+    pal[11] = 0;
     unsigned char* dst = idx;
     for (int i = 0; i < 16; i++) {
         if (pixels[3] < 0x7F) {
             *dst = 3;
         } else {
-            int r = pixels[0];
-            int b = pixels[2];
-            int g = pixels[1];
-            int dg, dr, db;
-            dg = g - pal[1];
-            dr = r - pal[0];
-            db = b - pal[2];
             int best = 0;
-            int bestDist = dr * dr + dg * dg + db * db;
+            int bestDist = DistP_unk(pixels, pal);
             for (int j = 1; j < 3; j++) {
-                dg = g - pal[j * 3 + 1];
-                dr = r - pal[j * 3 + 0];
-                db = b - pal[j * 3 + 2];
-                int dist = dr * dr + dg * dg + db * db;
+                int dist = DistP_unk(pixels, &pal[j * 3]);
                 if (dist < bestDist) {
                     best = j;
                     bestDist = dist;
