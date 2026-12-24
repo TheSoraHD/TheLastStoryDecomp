@@ -43,7 +43,10 @@ extern "C" long long fn_804CF194() {
     return OSGetTime();
 }
 
-// NONMATCHING: 99.37% (logica revisada 2026-12-23) - FPRs of the two frame differences
+// inferred: a byte as 0-1 (name invented)
+static inline float PPToUnit_unk(unsigned char value) {
+    return value / 255.0f;
+}
 // inferred: applies a packed motion state to slot `index` of a model
 extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int index) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 10) {
@@ -56,8 +59,8 @@ extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int i
     if (in->mMotion != prev || (!in->mLoop && (float)__fabs(frame - model->mTracks[index].m08) > 8.0f * speed)) {
         model->mTracks[index].m08 = frame;
     } else if (!in->mLoop) {
-        float d = frame - model->mTracks[index].m08;
-        if ((float)__fabs(d) > 4.0f * speed) {
+        const float& d = frame - model->mTracks[index].m08;
+        if (atn::Abs_unk(d) > 4.0f * speed) {
             if (d > 4.0f * speed) {
                 model->mTracks[index].m08 = 2.0f * speed + model->mTracks[index].m08;
             } else {
@@ -66,9 +69,9 @@ extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int i
         }
     }
     model->mTracks[index].m0C = speed;
-    model->mTracks[index].m10 = in->m04 / 255.0f;
-    model->mTracks[index].m14 = in->m05 / 255.0f;
-    model->mTracks[index].m20 = in->m06 / 255.0f;
+    model->mTracks[index].m10 = PPToUnit_unk(in->m04);
+    model->mTracks[index].m14 = PPToUnit_unk(in->m05);
+    model->mTracks[index].m20 = PPToUnit_unk(in->m06);
 }
 
 // inferred: packs the motion state of slot `index` of a model
