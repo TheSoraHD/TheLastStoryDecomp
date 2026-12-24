@@ -1710,7 +1710,7 @@
   "classes": [
    "Em303KrakenFootMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em305Vampire.cpp",

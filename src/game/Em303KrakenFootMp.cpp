@@ -244,9 +244,52 @@ void Em303KrakenFootMp::vf100(int state) {
     }
 }
 
-// inferred: state machine of the foot (the two goto are an exception to rule 2 approved 2026-11-20)
-// NONMATCHING: 99.82% - stack slots of the temporaries of the two inlined movement blocks (written out with a
-// goto; with the helper Move_unk they get other FPRs, 99.0%)
+// inferred: walks along the route (the block of the default state of CharaTask) at `speed` when there is none;
+// names invented
+static inline void MoveRoute_unk(Em303KrakenFootMp* self, float rate, float speed) {
+    atn::Vector3 rot = self->mRot;
+    if (self->m55C == 7) {
+        self->mRoute.fn_80126214();
+        atn::Vector3 v = self->mRoute.m58;
+        speed = v.Length_unk();
+        if (speed > 0.0001f) {
+            rot = v.GetNormalize().ToRotation_unk();
+        }
+    } else if (self->m55C == 6) {
+        self->fn_8013A258();
+        return;
+    }
+    self->fn_8013CB68(rot, 0, speed, rate * self->m568);
+}
+
+static inline void MoveWait_unk(Em303KrakenFootMp* self) {
+    MoveRoute_unk(self, 1.0f, 0.0f);
+}
+// inferred: the same for the default state, with the rate and the speed as locals (its temporaries are the last
+// ones of the stack in the original)
+static inline void MoveFoot_unk(Em303KrakenFootMp* self) {
+    float speed = 0.0f;
+    float rate = 1.0f;
+    atn::Vector3 rot = self->mRot;
+    if (self->m55C == 7) {
+        self->mRoute.fn_80126214();
+        atn::Vector3 v = self->mRoute.m58;
+        speed = v.Length_unk();
+        if (speed > 0.0001f) {
+            rot = v.GetNormalize().ToRotation_unk();
+        }
+    } else if (self->m55C == 6) {
+        self->fn_8013A258();
+        return;
+    }
+    float scale = self->m568;
+    self->fn_8013CB68(rot, 0, speed, rate * scale);
+}
+static inline void MoveDefault_unk(Em303KrakenFootMp* self) {
+    MoveFoot_unk(self);
+}
+
+// inferred: state machine of the foot
 void Em303KrakenFootMp::vf104() {
     m14F4 = mC58.mC4;
     if (m14F4 == 0) {
@@ -304,24 +347,7 @@ void Em303KrakenFootMp::vf104() {
             if (m55C != 6) {
                 fn_8016E970(3);
             }
-            {
-                float speed = 0.0f;
-                float rate = 1.0f;
-                atn::Vector3 rot = mRot;
-                if (m55C == 7) {
-                    mRoute.fn_80126214();
-                    atn::Vector3 v = mRoute.m58;
-                    speed = v.Length_unk();
-                    if (speed > 0.0001f) {
-                        rot = v.GetNormalize().ToRotation_unk();
-                    }
-                } else if (m55C == 6) {
-                    fn_8013A258();
-                    goto moved1;
-                }
-                fn_8013CB68(rot, 0, speed, rate * m568);
-            }
-            moved1:
+            MoveWait_unk(this);
             if (m14E0 >= m1500) {
                 Reset_unk();
             }
@@ -351,24 +377,7 @@ void Em303KrakenFootMp::vf104() {
                     }
                 }
             }
-            {
-                float speed = 0.0f;
-                float rate = 1.0f;
-                atn::Vector3 rot = mRot;
-                if (m55C == 7) {
-                    mRoute.fn_80126214();
-                    atn::Vector3 v = mRoute.m58;
-                    speed = v.Length_unk();
-                    if (speed > 0.0001f) {
-                        rot = v.GetNormalize().ToRotation_unk();
-                    }
-                } else if (m55C == 6) {
-                    fn_8013A258();
-                    goto moved2;
-                }
-                fn_8013CB68(rot, 0, speed, rate * m568);
-            }
-            moved2:
+            MoveDefault_unk(this);
             fn_802E7740();
             break;
         }
