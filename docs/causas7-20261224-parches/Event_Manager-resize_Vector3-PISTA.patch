@@ -1,0 +1,65 @@
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -1,6 +1,62 @@
+ // inferred: Event::PostSequence and Event::SequenceRoot share one TU (their RTTI names are
+ // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
+ // declaration order.
++#include "math/Vec.h"
++#include "std/vector_object_unk.h"
++namespace std {
++static inline void __vec_check_unk(unsigned int n, unsigned int room) {
++    if (n > room) {
++        __msl_error("vector length error");
++    }
++}
++static inline void __vec_grow_unk(unsigned int cap, const unsigned int& n) {
++    const unsigned int m = 0x15555555;
++    if (cap < m / 3) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
++    } else if (cap < m / 3 * 2) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
++    } else {
++        cap = m;
++    }
++}
++static inline void __vec_dead_unk(vector<atn::Vector3>& v, unsigned int n) {
++    unsigned int c = v.mCap;
++    __vec_check_unk(n, 0x15555555 - c);
++    __vec_grow_unk(c, n);
++}
++static inline void __vec_dead2_unk(vector<atn::Vector3>& v, unsigned int n, unsigned int c) {
++    __vec_check_unk(n, 0x15555555 - c);
++    __vec_grow_unk(c, n);
++}
++static inline void __vec_growv_unk(unsigned int cap, unsigned int n) {
++    const unsigned int m = 0x15555555;
++    if (cap < m / 3) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
++    } else if (cap < m / 3 * 2) {
++        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
++    } else {
++        cap = m;
++    }
++}
++static inline void __vec_exp1_unk(vector<atn::Vector3>& v, unsigned int n) { v.__expand_by_cap_unk(n, v.mCap); }
++static inline void __vec_exp2_unk(vector<atn::Vector3>& v, unsigned int n) { unsigned int c = v.mCap; __vec_check_unk(n, 0x15555555 - c); __vec_growv_unk(c, n); }
++static inline void __vec_exp3_unk(vector<atn::Vector3>& v, unsigned int n) { __vec_exp2_unk(v, n); }
++template <> inline void vector<atn::Vector3>::__append_unk(size_type n) {
++    typedef __vec_object_unk<atn::Vector3> Impl;
++    if (n > this->mCap || this->mSize > this->mCap - n) {
++        size_type need = __vec_sum_unk(this, n) - this->mCap;
++        __vec_dead_unk(*this, need);
++    } else {
++        this->__append_n_unk(n);
++        return;
++    }
++    __vec_object_buf_unk<atn::Vector3> buf(Impl::__alloc_ref_unk(*this));
++    Impl::__alloc_buf_unk(*this, buf, n);
++    Impl::__append_copies_unk(buf, n, atn::Vector3());
++    Impl::__swap_out_unk(*this, buf);
++
++}
++}
+ #include "db/MapIdTable_unk.h"
+ #include "atn/SoundRef.h"
+ #include "atn/D2A_Data.h"
