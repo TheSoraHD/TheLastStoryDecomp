@@ -21,7 +21,7 @@ struct AABB_unk {
     atn::AABB_unk fn_80070B60(float) const;
     AABB_unk Merge_unk(const AABB_unk& o) const; // 0x80070C98: union of both boxes
     // inferred: name invented
-    Vector3 GetCenter_unk() const { return mMin + (mMax - mMin) * 0.5f; }
+    Vector3 GetCenter_unk() const { return (mMax - mMin) * 0.5f + mMin; }
     Vector3 mMin;
     Vector3 mMax;
 };
