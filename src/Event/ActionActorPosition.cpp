@@ -884,8 +884,19 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
 }
 
-// NONMATCHING: 99.0% (logica comparada con audit/semev.py 2026-12-23) - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
-// volatile registers of the inlined lookups; the else branch has its own return (two returns in the original)
+// inferred: time of the manager, difference of two times and number of frames of the action (names invented)
+static inline float TimeOf_unk(const EventManager_unk* m) {
+    float t = m->m198;
+    return t;
+}
+static inline float TimeDiff_unk(float a, float b) {
+    return a - b;
+}
+struct FrameCount_unk {
+    int n;
+};
+// inferred: the eyes of an actor follow a target or wander; the else branch has its own return (two returns in the
+// original)
 int ActionActorEyes::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
     float frames = arg->GetParam_unk(12)->m04.f;
@@ -896,8 +907,13 @@ int ActionActorEyes::vf08(Action* arg) {
     Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
     int start = arg->m10;
     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
-    int length = arg->m14 - start;
-    if (arg->m1C > 0 && (float)arg->m14 - manager->m198 < (float)arg->m1C) {
+    FrameCount_unk length;
+    length.n = arg->m14 - start;
+    // inferred: nobody reads it; the original keeps the stack slot of its conversion (every fctiwz/lfd pair after it
+    // uses the slots 8/16 swapped)
+    float from = (float)start;
+    int fadeOut = arg->m1C;
+    if (fadeOut > 0 && (float)arg->m14 - TimeOf_unk(manager) < (float)fadeOut) {
         return 0;
     }
     if (camera != 0) {
@@ -928,14 +944,12 @@ int ActionActorEyes::vf08(Action* arg) {
             actor->m18C.m00--;
         }
     } else {
-        float cur = arg->fn_805381C8()->m198;
-        float fend = (float)end;
+        float left = TimeDiff_unk((float)end, arg->fn_805381C8()->m198);
         float min = lbl_8087F540->mB4;
-        float left = fend - cur;
         if (left < min) {
             left = 0.0f;
         }
-        fn_80554088(arg, length, &actor->m18C.m1C, mode, left, now);
+        fn_80554088(arg, length.n, &actor->m18C.m1C, mode, left, now);
         return 0;
     }
     return 0;
