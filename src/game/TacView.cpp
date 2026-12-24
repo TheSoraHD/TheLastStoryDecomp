@@ -1069,7 +1069,7 @@ void TacView::fn_805AA82C(atn::Vector3* pos) {
 
 // inferred: hit data of an effect as the overview window names it (the shared kinds of the skills; names
 // invented)
-static inline HitInfo_unk* TacViewInfoHit_unk(HitInfo_unk* hit, const TacViewSel_unk& sel) {
+static inline void TacViewInfoHit_unk(HitInfo_unk*& hit, const TacViewSel_unk& sel) {
     if (hit != 0) {
         switch (hit->mId) {
         case 7:
@@ -1094,27 +1094,34 @@ static inline HitInfo_unk* TacViewInfoHit_unk(HitInfo_unk* hit, const TacViewSel
             hit = 0;
         }
     }
-    return hit;
 }
 
+// inferred: leader of the party and radius of a character (names invented)
+static inline CharaTask* Leader_unk() {
+    return lbl_8087F8A0->mHead;
+}
+static inline float BodyRadius_unk(const CharaTask* c) {
+    return c->m5B0;
+}
 // inferred: radius of an effect at its current scale (name invented)
 static inline float RadiusOf_unk(const SkillEffect* e) { return e->m5C * e->m28; }
 
 // inferred: moves the cursor of the view with the stick `move` (mode 1: to the nearest slot in that direction, or
 // along the links of the current one; `reset` forces it), or, in modes 0 and 4 with the hints on (`free`), shows
 // the info window of the effect or enemy nearest to `pos`
-// NONMATCHING: 99.2% (logica comparada con audit/emupath.py 2026-12-23) - register allocation (slot r21/r30, r31/r25) and the scheduling of the first
-// distance of the effect loop
-void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int reset) {
+// NONMATCHING: est 0, raw 8 (logica comparada con audit/emupath.py 2026-12-23) - in the last loop slot is in r31 (r21 in the original: one
+// live neighbour too many) and k in r21 (r24)
+void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free, int reset) {
     if (mA78 == 0 || mA78 == 4) {
         if (SetConfig::sInstance->mTacviewHint != 0 && free != 0 && lbl_8087F490->mD90.m00 == 0) {
             TacViewCursor_unk sel;
             float best = 1e16f;
-            CharaTask* head = lbl_8087F8A0->mHead;
+            int kind;
+            CharaTask* head = Leader_unk();
             for (unsigned int i = 0; lbl_8087F9E8->GetBullet_unk(i) != 0; i++) {
                 SkillEffect* e = lbl_8087F9E8->GetBullet_unk(i);
-                if (e->m08 != 0 && e->m08->mC58.mB4 > 0 && head->mC58.mB4 > 0 &&
-                    e->m08->mC58.mB4 != head->mC58.mB4) {
+                if (e->m08 != 0 && (kind = e->m08->mC58.mB4) > 0 && head->mC58.mB4 > 0 &&
+                    kind != head->mC58.mB4) {
                     continue;
                 }
                 atn::Vector3 center = e->m10;
@@ -1132,7 +1139,7 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                     static_cast<BattleCharaTask*>((CharaTask*)c)->m146C != 0x29) {
                     atn::Vector3 cpos = c->mPos;
                     float dist = (*pos - cpos).LengthSqXZ_unk();
-                    float r = 2.2f * c->m5B0;
+                    float r = 2.2f * BodyRadius_unk(c);
                     if (dist < r * r && dist < best) {
                         best = dist;
                         sel.mTarget = 0;
@@ -1143,7 +1150,8 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
             }
             if (sel.mState != 2 && sel.mState != 0) {
                 SkillEffect* e = (SkillEffect*)sel.mTarget;
-                HitInfo_unk* hit = TacViewInfoHit_unk(e->GetHit_unk(), sel);
+                HitInfo_unk* hit = e->GetHit_unk();
+                TacViewInfoHit_unk(hit, sel);
                 if (hit != 0) {
                     HitInfo_unk* link = e->GetHit_unk();
                     if (link != 0 && (link->mId == 0x4EF8 || link->mId == 0x4EF9)) {
@@ -1211,8 +1219,8 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                     fn_805A70D4(8, 1.0f);
                 }
             } else {
-                TacViewSlot_unk* slot = mSlots.mData;
-                for (unsigned int i = 0; i < mSlots.mSize; i++, slot++) {
+                for (unsigned int i = 0; i < mSlots.mSize; i++) {
+                    TacViewSlot_unk* slot = &mSlots.mData[i];
                     bool same;
                     if (slot->mSel.mState == 0 && cur.mState == 0) {
                         same = slot->mSel.m04 == cur.m04;
@@ -1227,8 +1235,8 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                         order[1] = (sector + 1) % 8;
                         order[2] = sector > 0 ? sector - 1 : 7;
                         for (int k = 0; k < 3; k++) {
-                            TacViewSlot_unk* next = slot->mNear[order[k]];
-                            if (next != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
+                            TacViewSlot_unk* next;
+                            if ((next = slot->mNear[order[k]]) != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
                                                ((CharaTask*)m54.mType)->fn_8016F3D0(next->mSel.m04, 1))) {
                                 static_cast<TacViewSel_unk&>(m48) = next->mSel;
                                 mA80 = 10;
@@ -1370,21 +1378,25 @@ void TacView::fn_805AB828(int mode) {
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int kind); // db/PlayerParam_unk.cpp
 
 // inferred: the gauge of `chara` is full (players only check the ratio; nonzero 0x4 state never) (name invented)
-inline bool IsGaugeFull_unk(CharaTask* chara) {
-    bool full = false;
-    if ((chara->mStatus.m0C & 4) != 4) {
-        bool ok = true;
-        if (chara->mType == 0) {
-            float rate = chara->mStatus.mParamB.m88 > 0 ? chara->mStatus.m08 / (float)chara->mStatus.mParamB.m88 : 0.0f;
-            if (!((float)__fabs(rate - 1.0f) < 1.1920929e-7f)) {
-                ok = false;
-            }
-        }
-        if (ok) {
-            full = true;
+static inline bool IsMpFull_unk(CharaTask* chara) {
+    bool ok = true;
+    if (chara->mType == 0) {
+        float rate = chara->mStatus.mParamB.m88 > 0 ? chara->mStatus.m08 / (float)chara->mStatus.mParamB.m88 : 0.0f;
+        if (!((float)__fabs(rate - 1.0f) < 1.1920929e-7f)) {
+            ok = false;
         }
     }
+    return ok;
+}
+static inline bool IsGaugeReady_unk(CharaTask* chara) {
+    bool full = false;
+    if ((chara->mStatus.m0C & 4) != 4 && IsMpFull_unk(chara)) {
+        full = true;
+    }
     return full;
+}
+static inline bool IsGaugeFull_unk(CharaTask* chara) {
+    return IsGaugeReady_unk(chara);
 }
 
 // inferred: commands of the character under the cursor (m54): kinds m64, sub kinds m74, icons m84 and enabled
