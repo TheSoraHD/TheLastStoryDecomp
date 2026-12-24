@@ -1104,9 +1104,8 @@ atn::Vector3 Actor::fn_80010B68() const {
 }
 
 // inferred: places the actor on the matrix `mtx`, optionally relative to the node matrix `node`
-// NONMATCHING: 58.8% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - the original keeps the compares of the empty cases 2 and 4 and copies the matrix
-// with the six loads first and the stores to the stack temporary interleaved with those to m58
-void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& mtx) {
+// inferred: `mtx` without const (its loads stay between the stores) and by value in SetMtx_unk; the empty cases return
+void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, atn::Matrix3x4& mtx) {
     switch (m20) {
     case 7:
     case 1: {
@@ -1115,12 +1114,12 @@ void Actor::fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& m
         break;
     }
     case 2:
-        break;
+        return;
     case 3:
         ((Puppeteer<atn::Model>*)m1C)->SetNode_unk(node, arg2, arg3);
         break;
     case 4:
-        break;
+        return;
     }
 }
 

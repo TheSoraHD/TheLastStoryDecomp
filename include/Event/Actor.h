@@ -130,7 +130,7 @@ struct Actor : public CommonData {
     void fn_80011420(float yaw);               // inferred: sets the rotation around y
     inline void SetRotation_unk(const atn::Vector3&); // inferred: body of fn_80010490 (Event/Puppeteer_CharaTask.cpp)
     // inferred: places the actor with a matrix, optionally relative to the node matrix `node`
-    void fn_8001122C(MtxPtr node, int arg2, int arg3, const atn::Matrix3x4& mtx);
+    void fn_8001122C(MtxPtr node, int arg2, int arg3, atn::Matrix3x4& mtx);
     void fn_800121F0(int arg, float distance); // inferred: called with the distance moved
     float fn_80011964(); // inferred: rotation around y
     atn::Vector3 fn_800112E0() const; // inferred: front of the actor
