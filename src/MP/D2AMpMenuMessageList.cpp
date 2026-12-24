@@ -26,7 +26,18 @@ extern "C" GameTask* lbl_8087F430;
 // inferred: debug text drawing
 
 static inline bool IsRepeated_unk(int button) {
-    return lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0;
+    return (lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0) != 0;
+}
+// inferred: direction of the pad, or the stick outside the game (name invented)
+static inline bool IsMenuDir_unk(int a, int b) {
+    bool p = IsRepeated_unk(a);
+    if (!p) {
+        p = lbl_8087F430 == 0;
+        if (p) {
+            p = IsRepeated_unk(b);
+        }
+    }
+    return p;
 }
 static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
@@ -201,8 +212,6 @@ void D2AMpMenuMessageList::vf10() {
     }
 }
 
-// NONMATCHING: 88.06% (logica revisada 2026-12-23) - the original materialises the direction conditions as booleans (same open problem
-// as CampSaveLoad::fn_8011B3D8)
 int D2AMpMenuMessageList::fn_804C4150(int count) {
     int result = 0;
     if (lbl_8087EF70 == 0) {
@@ -210,22 +219,22 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
     }
     int cursor = mAC;
     int page = sPage;
-    if (IsRepeated_unk(0) || (lbl_8087F430 == 0 && IsRepeated_unk(0x1A))) {
+    if (IsMenuDir_unk(0, 0x1A)) {
         if (--mAC < 0) {
             mAC += 10;
         }
         (&lbl_8087F0A8->mInput)->fn_80124BFC(0, 1);
-    } else if (IsRepeated_unk(1) || (lbl_8087F430 == 0 && IsRepeated_unk(0x19))) {
+    } else if (IsMenuDir_unk(1, 0x19)) {
         if (++mAC >= 10) {
             mAC -= 10;
         }
         (&lbl_8087F0A8->mInput)->fn_80124BFC(1, 1);
-    } else if (IsRepeated_unk(2) || (lbl_8087F430 == 0 && IsRepeated_unk(0x17))) {
+    } else if (IsMenuDir_unk(2, 0x17)) {
         if (--sPage < 0) {
             sPage += 4;
         }
         (&lbl_8087F0A8->mInput)->fn_80124BFC(2, 1);
-    } else if (IsRepeated_unk(3) || (lbl_8087F430 == 0 && IsRepeated_unk(0x18))) {
+    } else if (IsMenuDir_unk(3, 0x18)) {
         if (++sPage >= 4) {
             sPage -= 4;
         }
