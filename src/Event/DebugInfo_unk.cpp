@@ -121,18 +121,17 @@ namespace std {
 // inferred: growth of vector<string>::operator= (defined out of the class: its message goes to the file
 // pool; no check of the result here, it is checked after the old storage is freed)
 template <class T>
-unsigned int __vec_grow_assign_unk(vector<T>& v, const unsigned int& n, unsigned int cap) {
+unsigned int __vec_grow_assign_unk(vector<T>& v, const unsigned int& n) {
+    unsigned int cap = v.mCap;
     if (n > v.max_size() - cap) {
         __msl_error("vector length error");
     }
     if (cap < v.max_size() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        return cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
     } else if (cap < v.max_size() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
-    } else {
-        cap = v.max_size();
+        return cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
     }
-    return cap;
+    return v.max_size();
 }
 
 template <class T>
@@ -143,21 +142,51 @@ inline const T& __vec_min_unk(const T& a, const T& b) {
 // inferred: construct of the allocator (one inline level for the stack slot of the string copy)
 inline void __construct_string_unk(string* p, const string& x) { new (p) string(x); }
 
+inline const string* __strings_begin_unk(const vector<string>& v) { return v.mData; }
+inline const string* __strings_end_unk(const vector<string>& v) { return v.mData + v.mSize; }
+// inferred: helpers of the assignment: the destroy loop and the append have their own inline levels (registers of
+// the weak copy 0x80220660 and of its inlined copy in 0x802214F8). Names invented.
+inline void __destroy_back_unk(string* p, unsigned int n) {
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+inline void __shrink_strings_unk(vector<string>& v, unsigned int newSize) {
+    unsigned int size = v.mSize;
+    string* p = v.mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = v.mSize;
+    r -= n;
+    __destroy_back_unk(p, n);
+}
+inline void __append_range_unk(vector<string>& v, const string* first, const string* last) {
+    string* p = v.mData + v.mSize;
+    for (; first != last; ++first, ++p) {
+        __construct_string_unk(p, *first);
+        ++v.mSize;
+    }
+}
+inline void __append_strings_unk(vector<string>& v, const string* first, const string* last) {
+    __append_range_unk(v, first, last);
+}
+
 // inferred: assignment (inlined in the weak copy of Event::DebugInfoColumn_unk::operator=, 0x80220660):
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
 // std/vector_string.h: a new body in that header renumbers the @N labels of the files that include it.
 // inferred: the assignment path returns early and the reallocation follows the if (the original lays out the
-// assignment path between the growth and the reallocation); the capacity is read once and the growth takes
-// the missing count by reference (kept in a register and in a stack slot)
-// NONMATCHING: 99.6% (weak copy 0x80220660) - the pointer and the zero of the tail loop (r28/r25) are swapped
+// assignment path between the growth and the reallocation); the growth reads the capacity again and
+// takes the missing count by reference (kept in a register and in a stack slot)
 template <>
 inline vector<string>& vector<string>::operator=(const vector<string>& x) {
     if (this != &x) {
-        const string* first = x.mData;
-        const string* last = x.mData + x.mSize;
+        const string* first = __strings_begin_unk(x);
+        const string* last = __strings_end_unk(x);
         size_type n = last - first;
-        size_type cap; if (n > this->mCap) { cap = __vec_grow_assign_unk(*this, n - this->mCap, this->mCap);
+        size_type cap;
+        if (n > this->mCap) {
+            cap = __vec_grow_assign_unk(*this, n - this->mCap);
         } else {
             const string* mid = first + __vec_min_unk(n, this->mSize);
             string* p = this->mData;
@@ -165,7 +194,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
                 *p = *first;
             }
             if (n < this->mSize) {
-                this->__shrink_unk(n);
+                __shrink_strings_unk(*this, n);
             } else if (this->mSize < n) {
                 p = this->mData + this->mSize;
                 for (; mid != last; ++mid, ++p) {
@@ -182,20 +211,15 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             this->mCap = 0;
         }
         __check_length_unk(cap);
-        this->mData = __vec_alloc_sel_unk<string>::alloc(cap);
+        string*& d = this->mData;
+        d = __vec_alloc_sel_unk<string>::alloc(cap);
         this->mCap = cap;
-        string* p = this->mData + this->mSize;
-        for (; first != last; ++first, ++p) {
-            __construct_string_unk(p, *first);
-            ++this->mSize;
-        }
+        __append_strings_unk(*this, first, last);
     }
     return *this;
 }
 
 // inferred: the copy takes the range of the source through two accessors (weak copy 0x802212C4)
-inline const string* __strings_begin_unk(const vector<string>& v) { return v.mData; }
-inline const string* __strings_end_unk(const vector<string>& v) { return v.mData + v.mSize; }
 template <>
 inline vector<string>::vector(const vector<string>& x) {
     MSL_VEC_ASSERT10_UNK;
@@ -286,13 +310,13 @@ int DebugInfoTable_unk::fn_8022051C(const DebugInfoColumn_unk& column) {
 }
 
 // inferred: replaces the row with the key of `column` (0: wrong width or no such row)
-// NONMATCHING: 97.0% - registers of the inlined vector<string>::operator= (see the weak copy 0x80220660)
 int DebugInfoTable_unk::fn_802214F8(const DebugInfoColumn_unk& column) {
     if (m04 != column.mTexts.size()) {
         return 0;
     }
     for (int i = 0; i < (int)mColumns.size(); i++) {
-        if (column.m00 == mColumns[i].m00) {
+        const void* key = column.m00;
+        if (key == mColumns[i].m00) {
             mColumns[i] = column;
             return 1;
         }
