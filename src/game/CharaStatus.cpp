@@ -797,7 +797,8 @@ void CharaStatus::fn_8012E540() {
                     effect = it->m10;
                     break;
                 }
-            }            if (effect != 0 && lbl_8087F048 != 0) {
+            }
+            if (effect != 0 && lbl_8087F048 != 0) {
                 bool saved = false;
                 if (lbl_8087F610 != 0) {
                     saved = lbl_8087F610->m99BC;
