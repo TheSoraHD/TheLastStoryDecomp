@@ -180,8 +180,7 @@ static inline BattleTask* fn_8013A194() {
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
 static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
-// NONMATCHING: 98.42% (logica revisada 2026-12-23) - scheduling of the two float values, a branch of the flags and reloads of lbl_8087F610 in
-// the inlined searches
+// NONMATCHING: 99.8% - registers of the manager in the inlined searches of the targets
 // inferred: applies the packed state of a character (fn_804CF468): part, state, values mFB8/mFBC, hit, flags,
 // the status bits of m13 (each one with its effect of the battle), the motion mode and the targets
 extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
@@ -196,9 +195,9 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
         }
     }
     chara->fn_8016E970((unsigned short)in->m04);
+    chara->m560 = (unsigned short)in->m06;
     chara->mFB8 = in->m08;
     chara->mFBC = in->m0A;
-    chara->m560 = (unsigned short)in->m06;
     chara->SetHit_unk(in->m0C > 0 ? fn_80219E6C(in->m0C) : 0);
     if (!chara->mStatus.IsState_unk(0x20)) {
         chara->mFlag5 = in->m12_7 == 1;
@@ -7599,18 +7598,43 @@ static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id
     }
 }
 // inferred: target of a character that is not down (the previous one kept in mC8)
-static inline void PPSetTarget_unk(CharaTask* chara, const PackedChara_unk* in) {
-    if (chara != 0 && ((BattleCharaTask*)chara)->m1454 != 1) {
-        chara->mC58.mC8 = (int)chara->mC58.mC4;
-        chara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
+static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
+    if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
+        ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
+        ref->mChara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
     }
 }
-static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
-    if (FindByChara_unk((PPManager2_unk*)lbl_8087F610, chara) != 0) {
-        PPSetTarget_unk(FindByChara_unk((PPManager2_unk*)lbl_8087F610, chara)->mRef.mChara, in);
+// inferred: slot of the player of a character; the count is kept and the global read again for the slots (0x804F0F28-
+// 0x804F0F90, 0x804CFDC8); name invented
+static inline PPPlayer_unk* PPSlotOf_unk(CharaTask* chara) {
+    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &PPManager2Ref_unk()->mPlayers[i];
+        if (player->mFlags.mActive == 1 && player->mRef.mChara == chara) {
+            return player;
+        }
     }
-    if (((PPManager2_unk*)lbl_8087F610)->fn_804EB814(chara) != 0) {
-        PPSetTarget_unk(((PPManager2_unk*)lbl_8087F610)->fn_804EB814(chara)->mRef.mChara, in);
+    return 0;
+}
+// inferred: index and entry of a character in the list m5F0, read as in PPSlotOf_unk (0x804CFEE4, 0x804CFF48); names
+// invented
+static inline int PPIndexOf_unk(CharaTask* chara) {
+    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mCharas.size(); i++) {
+        if (PPManager2Ref_unk()->mCharas[i].mRef.mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
+static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
+    int index = PPIndexOf_unk(chara);
+    return index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
+}
+static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
+    if (PPSlotOf_unk(chara) != 0) {
+        PPSetTarget_unk(&PPSlotOf_unk(chara)->mRef, in);
+    }
+    if (PPEntryOf_unk(chara) != 0) {
+        PPSetTarget_unk(&PPEntryOf_unk(chara)->mRef, in);
     }
 }
 // inferred: payload of the answers 0x1035 (9 bytes): the sequence byte of the request and, by message, the gimmick
@@ -7839,8 +7863,8 @@ static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// NONMATCHING: 99.38% (logica revisada 2026-12-23) - stack slots of the matrices and vectors, the status effects added through the status
-// (base 0x7D4 in the original) and reloads of lbl_8087F610 in the inlined searches
+// NONMATCHING: 99.9% - registers of the manager and the victim (r30/r29) in the last searches, order of the two
+// increments of the loop of the status effects
 // inferred: messages 10 and 11 (only in the game, state 30): a hit of a character on another one. The hate of the
 // target is updated, the status effects of the attacker are replaced by the ones of the message and the listeners
 // are off meanwhile; message 10 runs the damage of the hit data (a guarded hit, the heal of the status 0x23 of the
@@ -7848,6 +7872,25 @@ static inline atn::Vector3 PPNeg_unk(const atn::Vector3& v) {
 // popup), message 11 the damage of an item. A character left in state 0x20 falls; when the target is a player of
 // the own side (or a used character entry) and the hit knocked it down, fn_804E8BF4 counts it and message 0x1011
 // tells the machine of the attacker
+// inferred: turns a vector round the y axis, and the front of a character (names invented)
+static inline void PPTurnY_unk(atn::Vector3& v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, &v, &v);
+}
+static inline atn::Vector3 PPFront_unk(CharaTask* target) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    PPTurnY_unk(v, target->mRot.y);
+    return v;
+}
+// inferred: the character is down (states 0x80000 and 0x1000000); name invented
+static inline bool PPIsDown_unk(CharaTask* chara) {
+    return (chara->mStatus.m0C & 0x80000) == 0x80000 || (chara->mStatus.m0C & 0x1000000) == 0x1000000;
+}
+// inferred: entry of a character (name invented)
+static inline PPCharaEntry_unk* PPEntry_unk(CharaTask* chara) {
+    return PPManager2Ref_unk()->fn_804EB814(chara);
+}
 void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 10) {
         return;
@@ -7857,7 +7900,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     }
     const PPMsgAttack_unk* data = (const PPMsgAttack_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
     CharaTask* attacker = GetHitChara_unk((PPManager2_unk*)lbl_8087F610, &data->mAttacker);
-    CharaTask* target = GetHitChara_unk((PPManager2_unk*)lbl_8087F610, &data->mTarget);
+    CharaTask* target = GetHitChara_unk(PPManager2Ref_unk(), &data->mTarget);
     if (target == 0) {
         return;
     }
@@ -7869,9 +7912,10 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if (attacker != 0) {
         attacker->mStatus.mEntries.mSize = 0;
         for (unsigned int i = 0; i < fn_804F1060(); i++) {
+            const ArmsCond_unk* e = &data->mEntries[i];
             if (data->mEntries[i].mId != 0) {
                 PPAddEntry_unk(attacker->GetStatus_unk(), data->mEntries[i]);
-                fn_8013A194()->fn_80109864((SpEffect_unk*)&data->mEntries[i], attacker);
+                fn_8013A194()->fn_80109864((SpEffect_unk*)e, attacker);
             }
         }
     }
@@ -7882,7 +7926,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
             unsigned int flags = data->mFlags;
             if (target != 0 && target->IsPlayer()) {
                 if ((flags & 8) != 8 && target->mFlag5) {
-                    if (!target->IsDown_unk() && (flags & 0x400000) != 0x400000) {
+                    if (!PPIsDown_unk(target) && (flags & 0x400000) != 0x400000) {
                         flags |= 8;
                     }
                 }
@@ -7966,11 +8010,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                 }
             }
             if ((hit->m90.mFlags & 0x4000u) == 0x4000u && target->mStatus.IsState_unk(0x4000)) {
-                atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                Mtx m;
-                PSMTXRotRad(m, 'y', target->mRot.y);
-                PSMTXMultVec(m, &front, &front);
-                target->fn_801681B0(atn::Vector3(-front.x, -front.y, -front.z), 0, (hit->mAC >> 9) & 1);
+                target->fn_801681B0(PPNeg_unk(PPFront_unk(target)), 0, (hit->mAC >> 9) & 1);
             }
             if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->mKind != 6 && hit->mKind != 5 &&
                 hit->mKind != 3 && hit->mId != 0x1774 && hit->mId != 0x4FCC) {
@@ -7991,14 +8031,12 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
         target->vf44();
     }
     PPPlayer_unk* victim = FindByChara_unk((PPManager2_unk*)lbl_8087F610, target);
-    int index = FindCharaIndex_unk((PPManager2_unk*)lbl_8087F610, target);
-    PPCharaEntry_unk* entry = index >= 0 ? &((PPManager2_unk*)lbl_8087F610)->mCharas[index] : 0;
+    PPCharaEntry_unk* entry = PPEntry_unk(target);
     if ((victim != 0 && (victim->mFlags.m30 == 1 || IsSameTeam_unk(victim, GetMyPlayer_unk()))) ||
         (entry != 0 && entry->mActive == 1)) {
         if (result.mFlag31) {
             ((PPManager2_unk*)lbl_8087F610)->fn_804E8BF4(attacker, target);
-            if (FindByChara_unk((PPManager2_unk*)lbl_8087F610, attacker) != 0 &&
-                FindByChara_unk((PPManager2_unk*)lbl_8087F610, target) != 0) {
+            if (PPSlotOf_unk(attacker) != 0 && PPSlotOf_unk(target) != 0) {
                 NetMsgI_unk<PPId_unk> msg(0x1011);
                 PPId_unk* ids = &msg.mData;
                 ids->m00 = data->mAttacker.mIndex;
