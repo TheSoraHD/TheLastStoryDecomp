@@ -262,11 +262,11 @@ void PopupTask::vf10() {
     }
 }
 
-// inferred: the player aims (flag 31 and +0xC48; name invented)
-static inline bool IsAiming_unk(PlayerTask* p) {
-    bool r = false;
+// inferred: the player aims (flag 31 and +0xC48); the result also goes to the caller's flag (name invented)
+static inline int IsAiming_unk(PlayerTask* p, int& r) {
+    r = 0;
     if (p->mFlag31 && p->mC48 != 0) {
-        r = true;
+        r++;
     }
     return r;
 }
@@ -333,17 +333,12 @@ static inline const wchar_t* Txt_unk(int id) {
 // inferred: draws the popups: the text of each one (damage, heal, text kinds 3/4/5/8) over its screen
 // position, then its animes (level up, damage, critical, combo, element...) stacked above it, and the
 // notices of its flags (steal, headshot...)
-// NONMATCHING: 97.3% (logica comparada con audit/emupath.py 2026-12-23) - the original keeps more float constants spilled as doubles on the stack (30, 60, 72...)
-// and reloads them; float registers and scheduling of the popup loop
 void PopupTask::vf14() {
     PlayerTask* player = lbl_8087F8A0->mHead;
     float z = 150.0f;
     if (player != 0) {
         int near = player->mFlag6;
-        if (near == 0 && player->mFlag31) {
-            near = IsAiming_unk(player);
-        }
-        if (near) {
+        if (near || (player->mFlag31 && IsAiming_unk(player, near))) {
             z = -5.0f;
         }
     }
