@@ -2035,15 +2035,29 @@ struct ApproachEntry_unk {
 static inline bool CanLook_unk() {
     int mode = lbl_8087F430->mCamera.m7FC;
     if (mode == 3 || mode == 1 || mode == 4) {
-        if (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(2590) <= 0) {
+        GameTask* field = lbl_8087F430;
+        if (field == 0 || field->fn_80370174(2590) <= 0) {
             return true;
         }
     }
     return false;
 }
 
-// NONMATCHING: 95.9% (logica comparada con audit/semev.py 2026-12-23) (each copy) - registers and stack slots (the original frame keeps more temporaries of
-// the examined capsule)
+// inferred: the front direction of the leader (as LeaderFront_unk, with the leader already found; name invented)
+static inline void SetFront_unk(PlayerTask* leader, atn::Vector3& front) {
+    front.x = 0.0f;
+    front.y = 0.0f;
+    front.z = 1.0f;
+    Mtx m;
+    PSMTXRotRad(m, 'y', leader->mRot.y);
+    PSMTXMultVec(m, &front, &front);
+}
+
+// inferred: distance of two points (name invented)
+static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+
 // inferred: the events of the character points that start by approach: first the camera event (kind 7) of
 // the character the camera looks at (the nearest to the camera among the first eight, kept in mF8), then
 // for every point: kind 0 talk (nearest talk point and the action button), 1 entering / 8 leaving / 6 outside
@@ -2056,7 +2070,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
     m98 = 0;
     m9C = kind;
     atn::Vector3 front;
-    PlayerTask* leader = LeaderFront_unk(front);
+    PlayerTask* leader = Leader_unk();
+    SetFront_unk(leader, front);
     GameUIElem1C_unk hint;
     if (mF8 <= 0) {
         atn::FixedArray_unk<ApproachEntry_unk, 8> list;
@@ -2067,7 +2082,10 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             }
             Chara* chara;
             for (chara = FirstChara_unk(manager); chara != 0; chara = chara->mNext) {
-                if (point.mId == chara->m58) {
+                // inferred: the id through a reference (loaded before the one of the point, compared after it)
+                int own = chara->m58;
+                const int& id = own;
+                if (point.mId == id) {
                     break;
                 }
             }
@@ -2080,22 +2098,28 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             }
             atn::Vector3 line[2];
             if (fn_803AC3D8(chara, line, 1, 80.0f)) {
-                list.push_back(ApproachEntry_unk(e->m00, chara));
+                int own = e->m00;
+                const int& id = own;
+                list.push_back(ApproachEntry_unk(id, chara));
             }
             if (list.size() >= 8) {
                 break;
             }
         }
+        const unsigned int& size = list.mSize;
+        unsigned int count = size;
         if (list.size() != 0) {
             if (list.size() > 1) {
                 GameTask* field = lbl_8087F430;
                 float best = 1e16f;
-                for (unsigned int j = 0; j < list.size(); j++) {
-                    atn::Vector3 d = field->mCamera.mCamera.mPos - list[j].mChara->mPos;
-                    float dist = PSVECSquareMag(&d);
-                    if (dist < best) {
-                        best = dist;
-                        mF8 = list[j].mId;
+                unsigned int j = 0;
+                if (count != 0) {
+                    for (; j < list.size(); j++) {
+                        float dist = PSVECSquareMag(&(field->mCamera.mCamera.mPos - list.mData[j].mChara->mPos));
+                        if (dist < best) {
+                            best = dist;
+                            mF8 = list.mData[j].mId;
+                        }
                     }
                 }
             } else {
@@ -2109,6 +2133,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
         mA0 = point.mId;
         if (flags[i].m00 >= 0) {
             mA4 = flags[i].m00;
+            const ScriptEventConds_unk* e;
             Chara* chara;
             for (chara = FirstChara_unk(manager); chara != 0; chara = chara->mNext) {
                 if (point.mId == chara->m58) {
@@ -2120,10 +2145,11 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                 continue;
             }
             if (!chara->fn_8013655C() && !chara->IsFlag_unk(4)) {
-                const ScriptEventConds_unk* e =
-                    (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
+                e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[flags[i].m00]);
                 if (e != 0) {
-                    atn::Vector3 dir = chara->mPos - leader->mPos;
+                    // inferred: the leader through a reference (the zeros of mD8 stay in their place)
+                    PlayerTask* const& lead = leader;
+                    atn::Vector3 dir = chara->mPos - lead->mPos;
                     float dist = PSVECSquareMag(&dir);
                     if (!((float)__fabs(dist) < 1.1920929e-07f)) {
                         PSVECNormalize(&dir, &dir);
@@ -2233,7 +2259,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             }
                             mD4 = e->m00;
                             mD8++;
-                            if (mD8 > sLookDelays_unk[lbl_8087F430->fn_80370174(0x121)]) {
+                            int mode = lbl_8087F430->fn_80370174(0x121);
+                            if (mD8 > sLookDelays_unk[mode]) {
                                 mD8 = 0;
                                 start = true;
                                 fn_803935FC(5, 1.0f);
@@ -2247,8 +2274,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             int seen = fn_803AC3D8(chara, line, 1, 1200.0f);
                             atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
                                                                chara->mColli.m54);
-                            atn::Vector3 toEnd = capsule.mEnd - camera.mCamera.mPos;
-                            dist = PSVECMag(&toEnd);
+                            dist = Distance_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
                             atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
@@ -2262,20 +2288,20 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             atn::Vector3 p2 = capsule.mEnd + hi;
                             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
                             atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
-                            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f,
-                                                  0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
+                            atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
+                            size.x += 12.0f;
+                            size.y += 12.0f;
                             if (seen) {
                                 lbl_8087F490->fn_803E6ADC(capsule.mStart + lo, capsule.mEnd + hi);
                                 start = true;
-                                atn::Vector3 mid = (capsule.mStart + capsule.mEnd) * 0.5f;
-                                camera.fn_8037F690(&mid);
+                                camera.fn_8037F690(&((capsule.mStart + capsule.mEnd) * 0.5f));
                                 fn_803935FC(5, 1.0f);
                             }
                             if (!seen && dist < 1200.0f) {
                                 if (fn_803ABE54(&line[0], &capsule.mEnd, capsule.mRadius) ||
                                     (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
-                                    lbl_8087F490->fn_803E3050((capsule.mStart + capsule.mEnd) * 0.5f,
-                                                              atn::Vector3(center.x, center.y, p1.z), size, dist);
+                                    atn::Vector3 at(center.x, center.y, p1.z);
+                                    lbl_8087F490->fn_803E3050((capsule.mStart + capsule.mEnd) * 0.5f, at, size, dist);
                                 }
                             }
                         }
@@ -2308,6 +2334,11 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
     }
 }
 
+// inferred: comparison of a pair of the map with a key, as MSL's value_compare (name invented)
+static inline bool IsDoneLess_unk(const ScriptDonePair_unk& pair, const int& key) {
+    return pair.first < key;
+}
+
 // inferred: MSL map::operator[] of the finished events (name invented)
 inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* pred;
@@ -2315,7 +2346,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     bool left;
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
-    if (pred == 0 || (v = &pred->mValue, v->first < key)) {
+    if (pred == 0 || IsDoneLess_unk(*(v = &pred->mValue), key)) {
         v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()))->mValue;
     }
     return v->second;
