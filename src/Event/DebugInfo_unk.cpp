@@ -23,7 +23,8 @@ inline void __vec_storage_unk<string>::clear() {
 template <>
 inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
     unsigned int size = mSize;
-    string* p = mData + size;
+    string*& data = mData;
+    string* p = data + size;
     unsigned int n = size - newSize;
     unsigned int& r = mSize;
     r -= n;
@@ -55,6 +56,20 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::clear() {
     }
 }
 
+// inferred: destroy of the allocator and the destroy loop of the columns (one inline level per element: registers of
+// 0x80220168)
+inline void __destroy_column_unk(Event::DebugInfoColumn_unk* p) { p->~DebugInfoColumn_unk(); }
+template <>
+inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned int newSize) {
+    Event::DebugInfoColumn_unk* p = mData + mSize;
+    unsigned int n = mSize - newSize;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_column_unk(p);
+    }
+}
 } // namespace std
 
 #include "Event/DebugInfo_unk.h"
@@ -219,19 +234,61 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
     return *this;
 }
 
-// inferred: the copy takes the range of the source through two accessors (weak copy 0x802212C4)
+// inferred: the copy takes the range of the source through two accessors (weak copy 0x802212C4); the new storage is
+// stored through a reference (registers of its inlined copies in 0x80220168 and 0x80220AE4)
 template <>
 inline vector<string>::vector(const vector<string>& x) {
     MSL_VEC_ASSERT10_UNK;
     MSL_VEC_ASSERT10_UNK;
-    __copy_init_unk(__strings_begin_unk(x), __strings_end_unk(x));
+    const string* first = __strings_begin_unk(x);
+    const string* last = __strings_end_unk(x);
+    size_type n = last - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        string*& d = this->mData;
+        d = __vec_alloc_sel_unk<string>::alloc(n);
+        this->mCap = n;
+        string* p = this->mData + this->mSize;
+        for (; first != last; ++first, ++p) {
+            __construct_string_unk(p, *first);
+            ++this->mSize;
+        }
+    }
 }
 
+// inferred: buffer of push_back: its elements are destroyed one inline level deeper than in std/vector_object_unk.h
+// (registers of 0x80220AE4)
+inline void __free_columns_unk(__vec_object_buf_base_unk<Event::DebugInfoColumn_unk>& b, unsigned int n) {
+    Event::DebugInfoColumn_unk* p = b.mData + n;
+    b.mSize = 0;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_column_unk(p);
+    }
+}
+template <>
+inline __vec_object_buf_base_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_base_unk() {
+    if (mData != 0) {
+        __free_columns_unk(*this, mSize);
+        ::operator delete(mData);
+    }
+}
+template <>
+inline __vec_object_buf_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_unk() {
+    Event::DebugInfoColumn_unk* first = this->mData + mStart;
+    Event::DebugInfoColumn_unk* last = first + this->mSize;
+    while (last > first) {
+        __destroy_column_unk(--last);
+    }
+    this->mSize = 0;
+}
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
 template <>
 inline void vector<Event::DebugInfoColumn_unk>::__push_unk(size_type, const Event::DebugInfoColumn_unk& x) {
     __vec_object_unk<Event::DebugInfoColumn_unk>::__push_unk(*this, x);
 }
+
+inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) { new (p) Event::DebugInfoColumn_unk(x); }
 
 // inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed
 // into the new storage and the old ones destroyed with it, not moved as raw bytes
@@ -245,7 +302,7 @@ inline void vector<Event::DebugInfoColumn_unk>::reserve(size_type n) {
         Event::DebugInfoColumn_unk* last = this->mData + this->mSize;
         Event::DebugInfoColumn_unk* dst = buf.mData + buf.mSize;
         for (Event::DebugInfoColumn_unk* p = this->mData; p < last; ++p, ++dst) {
-            new (dst) Event::DebugInfoColumn_unk(*p);
+            __construct_column_unk(dst, *p);
             ++buf.mSize;
         }
         __vec_swap_unk(this->mCap, buf.mCap);
@@ -270,7 +327,6 @@ inline Cut* Sequence::FindCutByIndex_unk(int index) {
 
 // inferred: sets the columns of the table and drops its rows
 // inferred: noinline: the constructor calls it with bl (MWCC would inline it there)
-// NONMATCHING: 98.2% - registers of the clear() loop (count and pointer)
 __declspec(noinline) void DebugInfoTable_unk::fn_80220168(const DebugInfoColumnDef_unk* defs, int count, int rows) {
     m00 = defs;
     m04 = count;
