@@ -1,15 +1,10 @@
 #include "atn/LoadHandle.h"
 #include "atn/LoadCore.h"
 #include "atn/LoadManager.h"
-#include <boost/function.hpp>
-#include "atn/Array_unk.h"
+#include "atn/FrameCallbacks_unk.h"
 
 extern "C" void OSSleepTicks(long long ticks);
 
-// inferred: list of callbacks run while a load is waited for (global at 0x8087EE94, also run by
-// atn::AudioDevice 0x80046228 and main): the same atn::SimpleVector as in those units.
-typedef atn::SimpleVector<boost::function<void()> > FrameCallbacks_unk;
-extern "C" FrameCallbacks_unk* lbl_8087EE94;
 
 // inferred: calls every per-frame callback (same inline as game/main.cpp and atn/AudioDevice.cpp)
 static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {

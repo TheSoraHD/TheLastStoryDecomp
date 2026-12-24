@@ -26,8 +26,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
 extern "C" int fn_800DC12C(const char* s);          // inferred: atoi
 
 // inferred: per-frame callbacks (also run by atn::LoadHandle and main)
-typedef atn::SimpleVector<boost::function<void()> > FrameCallbacks_unk;
-extern "C" FrameCallbacks_unk* lbl_8087EE94;
+#include "atn/FrameCallbacks_unk.h"
 
 
 #include "atn/AudioDevice.h"
