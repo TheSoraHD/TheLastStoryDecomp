@@ -2965,7 +2965,7 @@
   "classes": [
    "NewCampPartsItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsMapSelect.cpp",
