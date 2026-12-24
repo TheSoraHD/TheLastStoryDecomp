@@ -89,6 +89,37 @@ static inline float FloatL_unk(const ActionParam_unk* param) {
     float v = param->m04.f;
     return v;
 }
+static inline int ParamInt_unk(Action* arg, int n) {
+    return arg->GetParam_unk(n)->m04.i;
+}
+static inline int ParamIntL_unk(Action* arg, int n) {
+    int v = arg->GetParam_unk(n)->m04.i;
+    return v;
+}
+static inline float ParamFloat_unk(Action* arg, int n) {
+    return arg->GetParam_unk(n)->m04.f;
+}
+static inline float ParamFloatL_unk(Action* arg, int n) {
+    float v = arg->GetParam_unk(n)->m04.f;
+    return v;
+}
+struct ParamVal_unk {
+    int v;
+};
+static inline float Speed_unk(Action* arg, float v) {
+    return v / (arg->m14 - arg->m10);
+}
+static inline float Speed2_unk(Action* arg, int n) {
+    return arg->GetParam_unk(n)->m04.f / (arg->m14 - arg->m10);
+}
+static inline float Speed3_unk(Action* arg, int n) {
+    int length = arg->m14 - arg->m10;
+    return arg->GetParam_unk(n)->m04.f / length;
+}
+static inline float Div_unk(const Action* a, float v) {
+    int n = a->m14 - a->m10;
+    return v / n;
+}
 static inline Actor* FindActor2_unk(EventManager_unk* m, int id) {
     std::vector<Actor>& list = m->m164;
     for (int i = 0; i < (int)list.size(); i++) {
@@ -166,7 +197,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             }
             float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
-            int keep = arg->GetParam_unk(10)->m04.i;
+            int keep = ParamInt_unk(arg, 10);
             // inferred: read and never used (the original compares the count with 11 and has no branch)
             int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
@@ -253,7 +284,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             }
             float roll = atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f);
             int id = arg->GetParam_unk(11)->m04.i;
-            float speed = FloatL_unk(arg->GetParam_unk(12)) / (float)(arg->m14 - arg->m10);
+            float speed = Div_unk(arg, FloatL_unk(arg->GetParam_unk(12)));
             float t = arg->GetParam_unk(13)->m04.f;
             int reset = arg->GetParam_unk(14)->m04.i;
             CameraTarget_unk at(atActor, atNode, offset, atPath);
