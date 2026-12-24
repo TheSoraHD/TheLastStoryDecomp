@@ -594,7 +594,33 @@ void EffectFileEntry_unk::fn_8022D754() {
 extern "C" double cos(double x);
 extern "C" int rand();
 
-// NONMATCHING: 99.2% - the curve mode and the reloaded frame count swap r26/r27
+// inferred: moves the frame by the curve of the entry and the uv with it (name invented)
+static inline int Advance_unk(EffectUV_unk* uv, EffectFileEntry_unk* entry, int mode, float t, int index, int* last) {
+    int count = entry->m108;
+    int f = count * t;
+    if (mode == 6) {
+        f = count - f;
+    }
+    if (count == f) {
+        f = count - 1;
+    }
+    if (mode == 4) {
+        if (*last != index) {
+            *last = f;
+            count = entry->m108;
+            index = rand() % count;
+        }
+    } else {
+        index = (*last + f) % count;
+    }
+    uv->u += index * (entry->m10C / count);
+    if (uv->u >= 1.0f) {
+        int w = uv->u;
+        uv->u -= w;
+        uv->v = uv->h * w + uv->v;
+    }
+    return index;
+}
 // inferred: texture frame of an entry for a frame number (uv: first frame in, frame out; last: random
 // state); returns the frame index
 extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int frame, int unused, int* last,
@@ -631,10 +657,12 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
     }
     case 3:
         t *= 2.0f;
-        t = 0.5f * (1.0f + (float)cos(3.1415927f * (1.0f + t)));
+        t = (float)cos(3.1415927f * (1.0f + t));
+        t = 0.5f * (1.0f + t);
         break;
     case 1:
-        t = 0.5f * (1.0f + (float)cos(3.1415927f * (1.0f + t)));
+        t = (float)cos(3.1415927f * (1.0f + t));
+        t = 0.5f * (1.0f + t);
         break;
     default: {
         float d = 1.0f - t;
@@ -645,33 +673,10 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
         break;
     }
     }
-    int count = entry->m108;
-    int f = count * t;
-    if (mode == 6) {
-        f = count - f;
-    }
-    if (count == f) {
-        f = count - 1;
-    }
-    if (mode == 4) {
-        if (*last != index) {
-            *last = f;
-            count = entry->m108;
-            index = rand() % count;
-        }
-    } else {
-        index = (*last + f) % count;
-    }
-    uv->u += index * (entry->m10C / count);
-    if (uv->u >= 1.0f) {
-        int w = uv->u;
-        uv->u -= w;
-        uv->v = uv->h * w + uv->v;
-    }
-    return index;
+    return Advance_unk(uv, entry, mode, t, index, last);
 }
 
-extern "C" int fn_80230780(void* owner, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
+extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
 
 // inferred: takes a free block of the pool (null when all are used; name invented)
 static inline bool IsUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
@@ -711,7 +716,7 @@ EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_un
     slot->m68.x = 0.0f;
     slot->m68.y = 0.0f;
     slot->m68.z = 0.0f;
-    if (fn_80230780(owner, inst, param, slot, t) == 0) {
+    if (fn_80230780((EffectAnimData_unk*)owner, inst, param, slot, t) == 0) {
         slot->m190 |= 4;
         return 0;
     }
@@ -1325,13 +1330,10 @@ static inline void EffectClamp01_unk(float& v) {
     }
 }
 
-// NONMATCHING: 99.9% - else branch: the entries pointer is loaded after param->m40 (and r5/r7 in the
-// emitter index)
 // inferred: sets up a new slot of an instance: its model or texture (and its frames), its offset, size,
 // direction, speed, color and the draw flags from the parameters of the emitter; 0 when the entry has
 // nothing to draw
-extern "C" int fn_80230780(void* owner, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t) {
-    EffectAnimData_unk* data = (EffectAnimData_unk*)owner;
+extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t) {
     EffectFileEntry_unk* entries = data->mEntries;
     EffectFileEntry_unk* entry = &entries[param->m40];
     if (entry->mType == 1) {
