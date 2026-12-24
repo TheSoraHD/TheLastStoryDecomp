@@ -95,11 +95,18 @@ inline unsigned int ToByte_unk(float x) {
     return x >= 1.0f ? 255 : (x <= 0.0f ? 0 : (unsigned int)(255.0f * x + 0.5f));
 }
 inline unsigned int ToRGBA_unk(const LogColor_unk& c) {
-    return (ToByte_unk(c.a) << 24) | (ToByte_unk(c.r) << 16) | (ToByte_unk(c.g) << 8) | ToByte_unk(c.b);
+    unsigned int r = ToByte_unk(c.r);
+    unsigned int g = ToByte_unk(c.g);
+    unsigned int b = ToByte_unk(c.b);
+    unsigned int a = ToByte_unk(c.a);
+    return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-// NONMATCHING: 87.99% (logica revisada 2026-12-23) - stack slots of the colour temporaries and the scheduling of the lerps, constants of the
-// mode 2 loop are reloaded instead of kept in saved registers.
+// inferred: a + (b - a) * t of two colours (by value: its temporaries go below the results on the stack); name invented
+static inline LogColor_unk Lerp_unk(const LogColor_unk& a, const LogColor_unk& b, float t) {
+    return (b - a) * t + a;
+}
+
 // inferred: draws the last eight lines (mode 1, sliding and flashing) or every line (mode 2)
 void LogMessageTask::vf14() {
     if (lbl_8087F430 == 0 || lbl_8087F430->m54E4 != 0) {
@@ -127,36 +134,43 @@ void LogMessageTask::vf14() {
                 if (10 <= entry.mFrames && entry.mFrames < 40) {
                     int frames = entry.mFrames - 10;
                     if (frames < 5) {
-                        color = (sColor1_unk - sColor0_unk) * (frames / 5.0f) + sColor0_unk;
+                        color = Lerp_unk(sColor0_unk, sColor1_unk, frames / 5.0f);
                     } else if (5 <= frames && frames < 30) {
-                        color = (sColor0_unk - sColor1_unk) * ((frames - 5) / 25.0f) + sColor1_unk;
+                        color = Lerp_unk(sColor1_unk, sColor0_unk, (frames - 5) / 25.0f);
                     }
                 }
             } else {
                 if (10 <= entry.mFrames && entry.mFrames < 41) {
                     int frames = entry.mFrames - 10;
                     if (frames < 2) {
-                        color = (sColor2_unk - sColor0_unk) * (frames / 2.0f) + sColor0_unk;
+                        color = Lerp_unk(sColor0_unk, sColor2_unk, frames / 2.0f);
                     } else if (2 <= frames && frames < 4) {
-                        color = (sColor0_unk - sColor2_unk) * ((frames - 2) / 2.0f) + sColor2_unk;
+                        color = Lerp_unk(sColor2_unk, sColor0_unk, (frames - 2) / 2.0f);
                     } else if (4 <= frames && frames < 6) {
-                        color = (sColor2_unk - sColor0_unk) * ((frames - 4) / 2.0f) + sColor0_unk;
+                        color = Lerp_unk(sColor0_unk, sColor2_unk, (frames - 4) / 2.0f);
                     } else if (6 <= frames && frames < 31) {
-                        color = (sColor0_unk - sColor2_unk) * ((frames - 6) / 25.0f) + sColor2_unk;
+                        color = Lerp_unk(sColor2_unk, sColor0_unk, (frames - 6) / 25.0f);
                     }
                     if (frames == 2) {
                         fn_800C31F4(sSeLogName_unk, 0, -1, 0.7f);
                     }
                 }
             }
-            color.a = mAlpha * (float)sin(0.5f * (3.1415927f * ((float)(lines - i) / (float)lines)));
+            float a;
+            float alpha;
+            float fade = (float)sin(0.5f * (3.1415927f * ((float)(lines - i) / (float)lines)));
+            alpha = mAlpha;
+            a = alpha * fade;
+            color.a = a;
             lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, ToRGBA_unk(color) & 0xFF000000, 1, 1, 0, 0, 0xFF000000);
             lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, ToRGBA_unk(color), 1, 1, 0, 0, 0xFF000000);
         }
     } else if (mode == 2) {
         for (unsigned int i = 0; i < mEntries.mSize; i++) {
             LogEntry_unk& entry = mEntries.mData[i];
-            lbl_8087EEB0->fn_80061824(400.0f, 14.0f * i + 85.0f, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, (entry.mKind & 0xFF000000) | 0xCCCCCC, 1, 1, 0, 0, 0xFF000000);
+            float x = 400.0f;
+            float y = 14.0f * i + 85.0f;
+            lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, (entry.mKind & 0xFF000000) | 0xCCCCCC, 1, 1, 0, 0, 0xFF000000);
         }
     }
 }

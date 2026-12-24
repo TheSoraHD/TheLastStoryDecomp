@@ -50,16 +50,21 @@ void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     }
 }
 
-// NONMATCHING: 85.39% - the parameters get r24-r26 instead of r29-r31: the constructor loop of
-// `areas` (AABB_unk has Vector3 members with a user constructor) is created first; with a POD
-// array the order is the original one. Float registers of the dead center computations also differ.
-// logica revisada 2026-12-23
+// inferred: center of the box through an interpolation (the one of `mid` in fn_80045D7C has one more inlined level than
+// the others); names invented
+static inline Vector3 LerpPoint_unk(const Vector3& a, const Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline Vector3 CenterOf_unk(const AABB_unk& box) {
+    return LerpPoint_unk(box.mMin, box.mMax, 0.5f);
+}
+
 AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB_unk* box, int depth) {
     mBounds = mBounds.Merge_unk(*box);
     if (depth == 10) {
         return this;
     }
-    Vector3 mid = mArea.GetCenter_unk();
+    Vector3 mid = CenterOf_unk(mArea);
     Vector3 offset = box->mMax - mid;
     AABB_unk areas[4];
     int count = 0;
@@ -102,14 +107,13 @@ AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB_unk* box, int depth) {
     if (count > 1) {
         return this;
     }
-    Node** child = &mChildren[index];
-    if (*child == 0) {
+    if (mChildren[index] == 0) {
         AABB_unk& area = areas[index];
-        Vector3 boxCenter = box->GetCenter_unk();
         Vector3 areaCenter = area.GetCenter_unk();
-        *child = new ((MemoryTag)6, "", "", 0) Node(area);
+        Vector3 boxCenter = box->GetCenter_unk();
+        mChildren[index] = new ((MemoryTag)6, "", "", 0) Node(area);
     }
-    return (*child)->fn_80045D7C(box, depth + 1);
+    return mChildren[index]->fn_80045D7C(box, depth + 1);
 }
 
 } // namespace atn

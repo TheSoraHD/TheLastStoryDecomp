@@ -167,8 +167,15 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 93.01% (logica revisada 2026-12-23) - the arrays of the points and routes are not peeled in the original (first element
-// stored before the loop here), the float temporaries and the colours
+// inferred: helpers of the constructor (names invented): vector copy through one more inline level and the array of
+// entries read before their number
+static inline void PosAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+static inline NewCampPartsEntry_unk* EntriesOf_unk(const ArrayPtr_unk<NewCampPartsEntry_unk>& entries) {
+    return entries.mData;
+}
+
 NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     : NewCampPartsBase(parent), mD4(0), mD5(0), mD6(0), mD7(0), mD8(0), mDC(1), m198C(0), m1990(0),
       m1998(4), m199C(4), m19A0(-1), m19A4(-1), m19A8(0), m19B4(0), m19B8(0.0f), m19BC(6.0f), m19C0(0.0f),
@@ -183,33 +190,31 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     m4828[2] = atn::Vector3(0.0f, 80.0f, 0.0f);
     m4828[3] = atn::Vector3(180.0f, 100.0f, 0.0f);
     m4828[4] = atn::Vector3(0.0f, 180.0f, -40.0f);
-    m4888[0] = 0.3372549f;
-    m4888[1] = 0.41568628f;
-    m4888[2] = 0.47058824f;
-    m4888[3] = 1.0f;
-    m4898[0] = 0.24705882f;
-    m4898[1] = 0.1764706f;
-    m4898[2] = 0.15686275f;
-    m4898[3] = 1.0f;
-    float* angle = &m4828[0].x;
-    for (int i = 0; i < 15; i++) {
-        angle[i] *= 0.017453292f;
+    m4888 = Color4f_unk(0.3372549f, 0.41568628f, 0.47058824f, 1.0f);
+    m4898 = Color4f_unk(0.24705882f, 0.1764706f, 0.15686275f, 1.0f);
+    for (int i = 0; i < 5; i++) {
+        m4828[i].x = atn::DegToRad_unk(m4828[i].x);
+        m4828[i].y = atn::DegToRad_unk(m4828[i].y);
+        m4828[i].z = atn::DegToRad_unk(m4828[i].z);
     }
     m98 = "map_board";
     mParam.vf0C("database/camp/mapSelect/map_param.csv");
     m190C = 6;
     if (m190C > 0) {
         m1910.Reset_unk(new ((MemoryTag)1, "", "", 0) NewCampPartsEntry_unk[m190C]);
-        fn_8050FB38(m190C, m1910.mData, sFiles, 1, 0);
+        fn_8050FB38(m190C, EntriesOf_unk(m1910), sFiles, 1, 0);
     }
     (mUiCursor = fn_801F3FF8(this, "/data/d2anime/ui_cursor.d2a", 0))->fn_800D246C(1);
     for (int i = 0; i < 32; i++) {
         mBattles[i].m04 = 1;
-        (mBattles[i].mAnime = (atn::D3Anime*)atn::D3AnimeInstance::Create(this, sBattleB, 1))->fn_800D246C(1);
+        mBattles[i].mAnime = (atn::D3Anime*)atn::D3AnimeInstance::Create(this, sBattleB, 1);
+        mBattles[i].mAnime->fn_800D246C(1);
         mGoes[i].m04 = 1;
-        (mGoes[i].mAnime = (atn::D3Anime*)atn::D3AnimeInstance::Create(this, sGoB, 1))->fn_800D246C(1);
+        mGoes[i].mAnime = (atn::D3Anime*)atn::D3AnimeInstance::Create(this, sGoB, 1);
+        mGoes[i].mAnime->fn_800D246C(1);
         mCursors[i].m04 = 1;
-        (mCursors[i].mAnime = (atn::D3Anime*)atn::D3AnimeInstance::Create(this, sCursorB, 1))->fn_800D246C(1);
+        mCursors[i].mAnime = (atn::D3Anime*)atn::D3AnimeInstance::Create(this, sCursorB, 1);
+        mCursors[i].mAnime->fn_800D246C(1);
     }
     (mBattle = atn::D3Anime::Create(this, sBattle, 1))->fn_800D246C(1);
     (mGo = atn::D3Anime::Create(this, sGo, 1))->fn_800D246C(1);
@@ -224,9 +229,9 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     m47E8.LoadRequest("be010_004.efp");
     m47F4.LoadRequest("be010_009.eff");
     m4864 = atn::Vector3(0.0f, 0.0f, -200.0f);
-    m4870 = atn::Vector3(-10.0f, 0.0f, -280.0f);
     m46D8.clear();
     m1908 = 0;
+    PosAssign_unk(m4870, atn::Vector3(-10.0f, 0.0f, -280.0f));
 }
 
 NewCampPartsMapSelect::~NewCampPartsMapSelect() {
@@ -248,8 +253,8 @@ void NewCampPartsMapSelect::vf40(atn::MindowsFolder* menu) {
     group->fn_80087BB4("CursorMax", &m48B4, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     group->fn_80087E9C("BackOffset", &m487C, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     atn::MindowsFolder* color = group->fn_8008937C("MaterialColor");
-    color->fn_80088AF4("Type0", m4888, 0.0f, 1.0f, 1.0f, 0, 0);
-    color->fn_80088AF4("Type1", m4898, 0.0f, 1.0f, 1.0f, 0, 0);
+    color->fn_80088AF4("Type0", &m4888.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    color->fn_80088AF4("Type1", &m4898.r, 0.0f, 1.0f, 1.0f, 0, 0);
     atn::MindowsFolder* rot = group->fn_8008937C("EffectRot");
     rot->fn_80088724("Ruri to Volno", &m4828[0], -360.0f, 360.0f, 1.0f, 0, 0);
     rot->fn_80088724("Volno to Ruri", &m4828[1], -360.0f, 360.0f, 1.0f, 0, 0);
@@ -1398,24 +1403,51 @@ int NewCampPartsMapSelect::fn_80521010() {
 
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
-// inferred: position of the model of a point (relative to m4800)
+// inferred: position of the model of a point (relative to m4800); two forms: the loop of fn_805212BC reads the
+// translation first, the block of the point found subtracts in place (and tests the model the other way round)
 inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector3& origin) {
-    return GetModel_unk(point->m18->mModel)->mMtx.GetTrans_unk() - origin;
+    const atn::Matrix3x4& m = GetModel_unk(point->m18->mModel)->mMtx;
+    float x;
+    float y;
+    float z;
+    x = m.m[0][3];
+    y = m.m[1][3];
+    z = m.m[2][3];
+    return atn::Vector3(x - origin.x, y - origin.y, z - origin.z);
+}
+static inline atn::ModelInstance* PointModel_unk(NewCampPartsModel_unk* model) {
+    return model == 0 ? 0 : static_cast<atn::ModelInstance*>(model);
+}
+static inline atn::Vector3 GetFoundPos_unk(MapSelectPoint_unk* point, const atn::Vector3& origin) {
+    const atn::Matrix3x4& m = PointModel_unk(point->m18->mModel)->mMtx;
+    atn::Vector3 pos = m.GetTrans_unk();
+    pos.x -= origin.x;
+    pos.y -= origin.y;
+    pos.z -= origin.z;
+    return pos;
+}
+
+// inferred: squared length in the plane of the map (its argument is a temporary in fn_805212BC); name invented
+static inline float LengthSqXY_unk(const atn::Vector3& v) {
+    return v.x * v.x + v.y * v.y;
+}
+// inferred: Vector3 copy through one more inline level (as RotAssign_unk below)
+static inline void DirAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
 }
 
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
 // map from chapter 401000 on is larger)
-// NONMATCHING: 91.84% (logica revisada 2026-12-23) - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
 void NewCampPartsMapSelect::fn_805212BC() {
     atn::Vector3 move;
     move.x = fn_800A56A8(lbl_8087EF70, 0, 0, 0);
     move.y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     move.z = 0.0f;
-    if ((float)__fabs(move.x) < 0.3f) {
+    if (atn::Abs_unk(move.x) < 0.3f) {
         move.x = 0.0f;
     }
-    if ((float)__fabs(move.y) < 0.3f) {
+    if (atn::Abs_unk(move.y) < 0.3f) {
         move.y = 0.0f;
     }
     MapSelectPoint_unk* cur = FindPoint_unk(m19A4);
@@ -1423,11 +1455,10 @@ void NewCampPartsMapSelect::fn_805212BC() {
     float best = 1e16f;
     MapSelectPoint_unk* found = 0;
     for (int i = 0; i < m4C; i++) {
-        MapSelectPoint_unk* point = &mPoints.mData[i];
+        MapSelectPoint_unk* point = &mPoints[(unsigned int)i];
         if (FindRoute_unk(point->m00) != 0 && m19A8 == point->m10) {
             atn::Vector3 pos = GetPointPos_unk(point, m4800);
-            atn::Vector3 diff = m480C - pos;
-            float dist = diff.x * diff.x + diff.y * diff.y;
+            float dist = LengthSqXY_unk(m480C - pos);
             if (!(dist >= m481C * m481C) && dist < best) {
                 best = dist;
                 m19A4 = point->m00;
@@ -1439,9 +1470,9 @@ void NewCampPartsMapSelect::fn_805212BC() {
         fn_80117228(3);
     }
     if (found != 0) {
-        atn::Vector3 pos = GetPointPos_unk(found, m4800);
         atn::Vector3 dir;
-        dir = pos - m480C;
+        atn::Vector3 pos = GetFoundPos_unk(found, m4800);
+        DirAssign_unk(dir, pos - m480C);
         float len = dir.x * dir.x + dir.y * dir.y;
         if (len > 0.1f) {
             if (len > 3.0f * m4818) {

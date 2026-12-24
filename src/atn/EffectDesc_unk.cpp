@@ -502,10 +502,34 @@ void GXSetIndTexOrder(int indStage, int texCoord, int texMap);
 void GXSetIndTexCoordScale(int indStage, int scaleS, int scaleT);
 }
 
+// inferred: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
+static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
+    return item->mFlags;
+}
+
+// inferred: transparent black by value (its stack slot is the one of a temporary); name invented
+static inline GXColor Black_unk() {
+    GXColor c;
+    c.r = 0;
+    c.g = 0;
+    c.b = 0;
+    c.a = 0;
+    return c;
+}
+
+// inferred: four weights as a temporary (stack slot below the screen positions); name invented
+struct Weight4_unk {
+    Weight4_unk(float a, float b, float c, float d) {
+        m[0] = a;
+        m[1] = b;
+        m[2] = c;
+        m[3] = d;
+    }
+    float m[4];
+};
+
 // inferred: draws the deferred strips of sBuf: 0x40000 with an indirect texture (heat haze), 0x80000
 // with seven texture coordinates towards the screen position of the center (radial blur)
-// NONMATCHING: 96.8% - stack slots of the colour temporaries, and the radial pass computes the screen
-// coordinates y first in the original
 extern "C" void fn_80235BF8() {
     if (sBufCount == 0) {
         return;
@@ -536,12 +560,7 @@ extern "C" void fn_80235BF8() {
     GXSetTevDirect(1);
     GXSetTevSwapModeTable(1, 0, 0, 0, 0);
     GXSetTevSwapMode(1, 0, 1);
-    GXColor black;
-    black.r = 0;
-    black.g = 0;
-    black.b = 0;
-    black.a = 0;
-    GXSetChanAmbColor(4, black);
+    GXSetChanAmbColor(4, Black_unk());
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 5, 0x3C, 0, 0x7D);
@@ -561,7 +580,7 @@ extern "C" void fn_80235BF8() {
     float mtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
     for (int i = 0; i < sBufCount; i++) {
         EffectStrip_unk* item = (EffectStrip_unk*)sBuf[i];
-        unsigned int flags = item->mFlags;
+        unsigned int flags = FlagsOf_unk(item);
         EffectVertex_unk* v = item->mVerts;
         if ((flags & 0x40000) != 0x40000) {
             continue;
@@ -616,12 +635,7 @@ extern "C" void fn_80235BF8() {
         GXSetTevDirect(k + 1);
         GXSetTexCoordGen2(k + 1, 1, k + 5, 0x3C, 0, 0x7D);
     }
-    float weight[4];
-    weight[0] = 0.14285715f;
-    weight[1] = 0.0f;
-    weight[2] = 0.0f;
-    weight[3] = 0.0f;
-    GXSetTevKColor(0, ToGXColor_unk(weight));
+    GXSetTevKColor(0, ToGXColor_unk(Weight4_unk(0.14285715f, 0.0f, 0.0f, 0.0f).m));
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xD, 1);
@@ -635,7 +649,7 @@ extern "C" void fn_80235BF8() {
     }
     for (int i = 0; i < sBufCount; i++) {
         EffectStrip_unk* item = (EffectStrip_unk*)sBuf[i];
-        unsigned int flags = item->mFlags;
+        unsigned int flags = FlagsOf_unk(item);
         EffectVertex_unk* v = item->mVerts;
         if ((flags & 0x80000) != 0x80000) {
             continue;
@@ -650,12 +664,12 @@ extern "C" void fn_80235BF8() {
         atn::Vector2_unk center(c3.x / width, c3.y / height);
         lbl_8087EEE0->fn_800761A8();
         GXBegin(0x98, 0, item->mCount);
-        for (int j = 0; j < item->mCount; j++, v++) {
+        for (int j = 0; j < item->mCount; v++, j++) {
             atn::Vector3 s3 =
                 atn::RenderManager::instance_->GetScreenPosition(atn::Vector3(v->mPos.x, v->mPos.y, v->mPos.z));
             atn::Vector2_unk screen(s3.x / width, s3.y / height);
-            GXPosition3f32(v->mPos.x, v->mPos.y, v->mPos.z);
             atn::Vector2_unk step = (center - screen) * item->mColor[0] * 0.14285715f;
+            GXPosition3f32(v->mPos.x, v->mPos.y, v->mPos.z);
             GXTexCoord2f32(v->u, v->v);
             for (int k = 0; k < 7; k++) {
                 GXTexCoord2f32(screen.x + step.x * k, screen.y + step.y * k);
