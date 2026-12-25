@@ -9108,8 +9108,6 @@ static inline bool PPInRoom_unk(int s) {
     }
     return false;
 }
-// NONMATCHING: the original keeps the two branches of the color (0x804F538C); with 0xAAFFFFAAll it is 100%
-// (docs/causas7-20261224-parches/atn_PacketPack-fn_804F50DC.patch, pending approval)
 int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, unsigned short index) {
     if (this->mStateVar.mValue != 12) {
         if (category == -1 || player == 0) {
@@ -9126,7 +9124,9 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
             if (info != 0) {
                 fn_800DD3FC(buf, L"%s: %s\0", info->mName, msg->mText != 0 ? msg->mText : MP::lbl_808813D0);
                 buf[63] = 0;
-                LogMessageTask::sInstance->fn_8047961C(buf, player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? 0xAAFFFFAA : -1, 0, 9);
+                // inferred: the color does not fit in an int: the original keeps the two branches of the select (0x804F538C-
+                // 0x804F5398), as with a long long constant
+                LogMessageTask::sInstance->fn_8047961C(buf, (int)(player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? 0xAAFFFFAAll : -1), 0, 9);
             }
         } else {
             int type = category - 22;

@@ -4,6 +4,7 @@ Una fila por rama mergeada en `main`. El detalle (resultado por unidad, decision
 
 | Fecha | Rama | Merge | Funciones al 100% | Código / fuzzy | Enlazados | Detalle |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | `decisiones-20261225` (decisiones de causas7 aprobadas) | rama | 17826 → 17828 / 18114 | 94,09 → 94,13% | 932 | `docs/decisiones-20261225.md` |
 | 2026-12-23 | `decisiones-20261223b` (decisiones de causas5 aprobadas) | merge en `main` | 17553 → 17571 / 18114 | 85,54 → 85,97% | 873 → 878 (LastCocoonQuadruped, CompositeIntensityTintMulti, AI_archer_attack01, Em301LShade, CharaEquip_unk) | `docs/decisiones-20261223b.md` |
 | 2026-12-23 | `decisiones-20261223` (decisiones de causas4 aprobadas) | merge en `main` | 17361 → 17388 / 18114 | 82,46 → 82,69% | 836 → 838 (Event/Cut, Event/Section) | `docs/decisiones-20261223.md` |
 | 2026-11-12 | `port-propuestas3-20261112` (propuestas del port de PC, fase 2) | merge en `main` | 15057 → 15058 / 18109 (`fn_8046BBF0`) | sin cambios / sin bajadas | sin cambios | `docs/port-propuestas3-20261112.md` |
