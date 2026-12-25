@@ -828,7 +828,9 @@ inline bool FitsTev_unk(const TevStats_unk* stats, int effect) {
             return stats->mCoords0 + sTevCosts[effect].mCoords0 <= 4 && stats->mCoords13 + sTevCosts[effect].mCoords13 <= 2 &&
                    stats->mCoords4 + sTevCosts[effect].mCoords4 <= 2;
         }
-        return sTevCosts[(unsigned int)effect].mCoords13 + sTevCosts[(unsigned int)effect].mCoords0 + stats->mTexMtxs + sTevCosts[(unsigned int)effect].mCoords4 <= 8;
+        return sTevCosts[(unsigned int)effect].mCoords4 +
+                   (sTevCosts[(unsigned int)effect].mCoords13 +
+                    ((int)(unsigned int)stats->mTexMtxs + sTevCosts[(unsigned int)effect].mCoords0)) <= 8;
     }
     return false;
 }
