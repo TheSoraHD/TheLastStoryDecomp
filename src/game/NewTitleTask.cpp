@@ -110,7 +110,7 @@ NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {
 NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     : atn::Task(parent), mMenu(0), mCamera(0, 0), mMap(0), mIndex(index), mBgmStarted(0), mStep(0), mState(0),
       mPrevState(0), mCursorPos(0), m2BC(0), mNoSave(1), mFade(0),
-      mLoadBg(0), mSaveBg(0), mIdle(0),
+      mCam(), mLoadBg(0), mSaveBg(0), mIdle(0),
       mIdleOn(0), mDamage1() {
     mGimmicks.clear();
     mAreaIndex = 0;

@@ -13,8 +13,7 @@ inline void atn::RenderConfig::SetBloom_unk(const BloomParam_unk& p) {
 
 // inferred: default post effects. Weak copy 0x8052B7F8 (game/NewCampTask.cpp), inlined in GameTask::~GameTask. The setters
 // are part of the original: SetColorMatrix is the first weak copy behind ~GameTask, and the pointers to the bloom and
-// depth of field blocks and the reference parameters give its instruction order. MapTask::fn_8049ED90 has its own copy
-// (its bloom goes through SetBloom_unk).
+// depth of field blocks and the reference parameters give its instruction order. MapTask::fn_8049ED90 has its own copy.
 inline void atn::RenderConfig::ResetPostFx_unk() {
     BloomParam_unk* bloom = GetBloom_unk();
     *bloom = BloomParam_unk();
