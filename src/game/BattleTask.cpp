@@ -4788,16 +4788,22 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // characters that cannot act; for the others, the timer of the "IgnoreLongHate" settings, the distance (m24C),
 // the hate by distance (m36C), the bonus of the ranged attackers (m48C/m5AC) and of the AI orders (m80C), the
 // chosen target (fn_8017A5D8, hate-attract level) and the smoothed visibility m248
-// NONMATCHING: 99.26% - registers of the CanAct_unk flags at the top of the loop, m138C loaded before m930/mFD8 in
-// the two comparisons, stack slots of `d` and `v`, `redirect` in r16
 // logica comparada con audit/semev.py 2026-12-23
 static inline void TurnY_unk(atn::Vector3& v, float rad) {
     Mtx m;
     PSMTXRotRad(m, 'y', rad);
     PSMTXMultVec(m, &v, &v);
 }
+static inline AIManager* AiManager_unk() { return lbl_8087EE68; } // inferred: one-line accessor (name invented)
 static inline bool IsPlayable_unk(const CharaTask* c) { return c->mType != 2; }
 static inline const int& CountOf_unk(const BattleTask* t) { return t->mCharaCount; }
+// inferred: hate of a character as unsigned (loaded before the other side of the comparison; name invented)
+static inline unsigned int Hate138C_unk(const CharaTask* c) {
+    return c->m138C;
+}
+static inline unsigned int HateFD8_unk(const CharaTask* c) {
+    return c->mFD8;
+}
 void BattleTask::fn_80103FD4() {
     HateConfig_unk* hate = lbl_8087F0A8->fn_800F8098();
     fn_80210220(lbl_8087F0A8->mParamIndex);
@@ -4871,8 +4877,7 @@ void BattleTask::fn_80103FD4() {
                 } else {
                     entry->m6E4[j] = 0.0f;
                 }
-                atn::Vector3 d = entry->mChara->mPos - other->mPos;
-                entry->m24C[j] = PSVECMag(&d);
+                entry->m24C[j] = PSVECMag(&(entry->mChara->mPos - other->mPos));
                 if (other->mFlag28) {
                     float minDist = 12000.0f;
                     float maxDist = 15000.0f;
@@ -4889,7 +4894,8 @@ void BattleTask::fn_80103FD4() {
                         f = 0.0f;
                     }
                     if (f > 0.0f) {
-                        int value = (int)(1000.0f * f + 2000.0f) + entry->m6CC;
+                        int value = (int)(1000.0f * f + 2000.0f);
+                        value += entry->m6CC;
                         float shade = (float)other->fn_80164EF4();
                         float rate = 1.0f;
                         if (lbl_8087F0A8->mTimeReset != 0) {
@@ -4921,19 +4927,19 @@ void BattleTask::fn_80103FD4() {
                 } else {
                     entry->m36C[j] = 0;
                 }
-                if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && (unsigned int)other->m138C > entry->m930) {
+                if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && entry->m930 < Hate138C_unk(other)) {
                     guard = other;
                 }
                 TeamAI_unk* link = entry->mChara->mC58.mD4;
                 CharaTask* linked = link != 0 ? link->GetLeader_unk() : 0;
                 if (linked != 0 && linked->CanAct_unk() && linked->mFlag28 &&
                     (entry->mChara->mC58.m114 == 3 || entry->mChara->mC58.m114 == 1)) {
+                    atn::Vector3 pos;
                     atn::Vector3 v(0.0f, 0.0f, 25.0f);
-                    atn::Vector3 pos = linked->mPos;
+                    pos = linked->mPos;
                     TurnY_unk(v, linked->mRot.y);
                     pos += v;
-                    atn::Vector3 e = pos - other->mPos;
-                    float s = PSVECMag(&e) - 50.0f;
+                    float s = PSVECMag(&(pos - other->mPos)) - 50.0f;
                     if (0.0f > s) {
                         s = 0.0f;
                     }
@@ -4944,7 +4950,8 @@ void BattleTask::fn_80103FD4() {
                     float f = 1.0f - s;
                     float rate = 1.0f;
                     if (f > 0.0f) {
-                        int value = (int)(100.0f * f + 50.0f) + entry->m6CC;
+                        int value = (int)(100.0f * f + 50.0f);
+                        value += entry->m6CC;
                         entry->m36C[j] += (int)((float)value * rate);
                     }
                 }
@@ -4963,8 +4970,12 @@ void BattleTask::fn_80103FD4() {
                                 entry->m48C[j] = (int)(0.4f * (float)entry->m48C[j]);
                             }
                             int kind = fn_80219558(other->m50);
-                            if ((unsigned int)(kind - 9) <= 1 || kind == 1) {
+                            switch (kind) {
+                            case 9:
+                            case 10:
+                            case 1:
                                 entry->m48C[j] = (int)(0.7f * (float)entry->m48C[j]);
+                                break;
                             }
                             entry->m5AC[j] = 600;
                         }
@@ -4994,14 +5005,14 @@ void BattleTask::fn_80103FD4() {
                 }
                 entry->m80C[j] = 0;
                 if (entry->mChara->mType == 3) {
-                    AiTarget* redirect = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(entry->mChara, 0) : 0;
+                    AiTarget* redirect = AiManager_unk() != 0 ? AiManager_unk()->fn_800185B4(entry->mChara, 0) : 0;
                     AiTarget* aimed = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_80018394(other) : 0;
                     PlayerTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
                     if (redirect != 0 && redirect->m08 == 0 && redirect->m0C == other) {
                         entry->m80C[j] += 2000;
                     } else if (aimed != 0) {
                         entry->m80C[j] += (aimed->m2C + 1) * 200;
-                    } else if (leader != 0 && (leader->mFC0 == other || other->mFDC == leader)) {
+                    } else if (leader != 0 && (leader->mFC0 == other || leader == other->mFDC)) {
                         if (leader->mFlag28) {
                             int kind = entry->mChara->m5C != 0 ? entry->mChara->m5C->m120[2] : -1;
                             if (kind != 3) {
@@ -5027,22 +5038,20 @@ void BattleTask::fn_80103FD4() {
                 if (map->mType == 2 && map->mId == 13) {
                     PlayerTask* p = lbl_8087F8A0->FindByName_unk(8);
                     if (p != 0 && p->CanAct_unk() && (p->m54C & 0x2000) != 0x2000) {
-                        atn::Vector3 a = entry->mChara->mPos - target->mPos;
-                        float da = PSVECSquareMag(&a);
-                        atn::Vector3 b = entry->mChara->mPos - p->mPos;
-                        if (da > 0.8f * PSVECSquareMag(&b)) {
+                        float da = PSVECSquareMag(&(entry->mChara->mPos - target->mPos));
+                        if (da > 0.8f * PSVECSquareMag(&(entry->mChara->mPos - p->mPos))) {
                             int idx = FindChara_unk(target);
-                            target = 0;
                             entry->m36C[idx] = 0;
+                            target = 0;
                         }
                     }
                 }
             }
             if (target != 0 && guard != 0 && entry->mChara->mType == 2) {
-                if ((unsigned int)guard->m138C > (unsigned int)target->mFD8) {
+                if (HateFD8_unk(target) < Hate138C_unk(guard)) {
                     int idx = FindChara_unk(target);
-                    target = 0;
                     entry->m36C[idx] = 0;
+                    target = 0;
                 } else {
                     entry->m80C[FindChara_unk(guard)] = 0;
                 }
