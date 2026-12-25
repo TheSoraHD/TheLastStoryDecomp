@@ -3286,7 +3286,7 @@
   "classes": [
    "TeamAI_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TeamAIManager.cpp",
