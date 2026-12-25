@@ -3231,7 +3231,7 @@
   "classes": [
    "SkillEffectManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "nw4r/DvdSoundArchive.cpp",

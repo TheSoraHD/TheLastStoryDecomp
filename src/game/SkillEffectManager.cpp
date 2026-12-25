@@ -96,8 +96,9 @@ inline Pair_unk<A, B> MakePair_unk(A a, B b) {
     return Pair_unk<A, B>(a, b);
 }
 
-// inferred: kind of the skill read as int (cmpwi after lbz)
-inline int GetKind_unk(HitInfo_unk* hit) {
+// inferred: kind of the skill, returned as a signed char (lbz and cmpwi without extsb, and the compare
+// scheduled after the copy of the third parameter)
+inline signed char GetKind_unk(HitInfo_unk* hit) {
     return hit->m02;
 }
 
@@ -296,8 +297,6 @@ void SkillEffectManager::vf14() {
     }
 }
 
-// NONMATCHING: 99.01% - register allocation of the parameters (user gets r25 instead of r31) and
-// the order of two increments in the unrolled search; tried member function, if/else layout.
 // inferred: casts `skill`; returns the effect (null if none is free or the skill is of kind 7)
 extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user,
                                    CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot,
