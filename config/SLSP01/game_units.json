@@ -2504,7 +2504,7 @@
   "classes": [
    "LastCocoonImago"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LastCocoonQuadruped.cpp",

@@ -1732,6 +1732,45 @@ template std::vector<atn::Vector3>::~vector();
 // and the message of __allocate, lbl_80775A88)
 template void std::vector<WarLionCubic_unk>::resize(unsigned int);
 
+namespace std {
+// inferred: length check and dead growth of the resize of the lengths, with the capacity as a size_t (unsigned long):
+// it stays in the register of the capacity of the real growth, r31 at 0x8032BED8. The check is in a template and not
+// in an inline function: its message is in the string pool of the file. Names invented.
+template <class T>
+inline void __vec_recommend_unk(const vector<T>* v, unsigned int cap, unsigned int n) {
+    if (cap < v->max_size() / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < v->max_size() / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = v->max_size();
+    }
+}
+template <class T>
+void __vec_check_append_unk(const vector<T>* v, unsigned int need, unsigned int n) {
+    unsigned long cap = v->capacity();
+    if (need > v->max_size() - cap) {
+        __msl_error("vector length error");
+    }
+    __vec_recommend_unk(v, cap, n);
+}
+template <>
+inline void vector<float>::resize(size_type n) {
+    if (n > this->mSize) {
+        size_type count = n - this->mSize;
+        if (count > this->mCap || this->mSize > this->mCap - count) {
+            __vec_check_append_unk(this, __vec_sum_unk(this, count) - this->mCap, count);
+        } else {
+            this->__append_n_unk(count);
+            return;
+        }
+        __append_realloc_unk(count);
+    } else if (n < this->mSize) {
+        this->__shrink_unk(n);
+    }
+}
+} // namespace std
+
 // inferred: builds the spline through the points (one cubic per segment and axis, then the lengths)
 // inferred: same code as PathSpline_unk::Build_unk of game/PathData_unk.cpp
 inline void WarLionBuild_unk(WarLionPath_unk* path, std::vector<atn::Vector3>& list) {
