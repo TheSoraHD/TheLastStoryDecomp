@@ -3,6 +3,7 @@
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "atn/Task.h"
 #include "atn/net/Manager.h"
+#include "MP/CryptMP.h"
 #include "atn/net/PacketPack.h"
 #include "MP/Manager2.h"
 #include "atn/SingletonNoStatic.h"
@@ -558,7 +559,6 @@ void fn_804D0164() {
 // "CustomData" of __sinit), as game/GimmickManager.cpp
 #include "std/string_members.h"
 #include "MP/PacketPackMP.h"
-#include "MP/CryptMP.h"
 #include "game/HomeButtonMenu.h"
 #include "game/MapManager.h"
 #include "atn/WPad_unk.h"
@@ -1194,6 +1194,20 @@ inline CharaListeners_unk* fn_8014F8F4() {
 inline atn::net::Crypt::Crypt() : m04(0x1000) {
     m08 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, "", "", 0);
     m0C = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, "", "", 0);
+}
+// inferred: inline in the class (weak copy 0x804AE4C4 of MP/CryptMP.cpp): its vtable is also emitted here (the name of the
+// RTTI is at 0x80759E08)
+inline atn::net::Crypt::~Crypt() {
+    char* p = m08;
+    if (p != 0) {
+        atn::MemoryManager::Instance()->Free(p);
+        m08 = 0;
+    }
+    p = m0C;
+    if (p != 0) {
+        atn::MemoryManager::Instance()->Free(p);
+        m0C = 0;
+    }
 }
 inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
     if (lbl_8087F600 == 0) {
