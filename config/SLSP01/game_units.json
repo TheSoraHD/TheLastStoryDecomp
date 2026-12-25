@@ -1616,7 +1616,7 @@
   "classes": [
    "Em203GreaterDaemonRedMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em204Mulue.cpp",
@@ -3881,6 +3881,6 @@
   "classes": [
    "Event::DebugInfo_unk"
   ],
-  "matching": false
+  "matching": true
  }
 ]

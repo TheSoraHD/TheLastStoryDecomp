@@ -29,13 +29,13 @@ namespace std {
 
 // inferred: push_back of elements with their own copy (std/vector_object_unk.h)
 template <>
-inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& x) {
-    __vec_object_unk<DaemonBolt_unk>::__push_unk(*this, x);
+inline void vector<DaemonThunderMp_unk>::__push_unk(size_type, const DaemonThunderMp_unk& x) {
+    __vec_object_unk<DaemonThunderMp_unk>::__push_unk(*this, x);
 }
 
 template <>
-inline void vector<DaemonThunder_unk>::__push_unk(size_type, const DaemonThunder_unk& x) {
-    __vec_object_unk<DaemonThunder_unk>::__push_unk(*this, x);
+inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_unk& x) {
+    __vec_object_unk<DaemonBoltMp_unk>::__push_unk(*this, x);
 }
 
 } // namespace std
@@ -151,7 +151,6 @@ inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, floa
 // inferred: enemy manager (not inlined here)
 extern "C" EnemyManager* fn_801A03E0();
 
-// NONMATCHING: 99.8% - register swap of the second std::string temporary (known, as in Em203GreaterDaemonRed)
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m14E4(2), m14E8(0), m14EC(0),
       m14F0(0), m14FC(0), m1500(0), m1504(0), m1550(0), m1554(0), m155C(0.0f), m156C(0), m1570(0), m15C0(0),
@@ -356,8 +355,6 @@ int Em203GreaterDaemonRedMp::vf0C() {
 
 // inferred: the owner daemon looks at its neck for 60 frames in state 2; the sub daemon looks at the head of
 // the other daemon while m1654 counts down; then the map BGM follows the height of the target
-// NONMATCHING: 99.9% - only the `addi` of the model of m164C, three instructions early (declared inside the branch,
-// the field pointer has 29 neighbours; docs/causas4-20261222-qH2.md)
 void Em203GreaterDaemonRedMp::vf10() {
     if (mFlag2 == 0) {
         vf104();
@@ -397,10 +394,19 @@ void Em203GreaterDaemonRedMp::vf10() {
         }
     }
     if (m1644 == 0 && m1650 != 0 && m1658 == 0 && m164C != 0) {
-        atn::Model* model = &m164C->mMotion;
+        atn::Model* model;
         GameTask* field = lbl_8087F430;
         if (m1654 > 0) {
-            atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("head"));
+            model = &m164C->mMotion;
+            int node = model->GetNodeNoByName("head", 0);
+            // inferred: GetNodeMtx_unk(name) written out: the matrix in a local gives the registers of `model` and `field`
+            MtxPtr mtx;
+            if (node < 0) {
+                mtx = 0;
+            } else {
+                mtx = model->GetNodeMtx_unk(node);
+            }
+            atn::Vector3 pos = GetNodePos_unk(mtx);
             if (m1554 == 0) {
                 field->mCamera.m834 = this;
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
@@ -931,10 +937,10 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
 }
 
 // inferred: empties the list of bolts (size read by reference; name invented)
-static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunder_unk>& v) {
+static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunderMp_unk>& v) {
     return v.mSize;
 }
-static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
+static inline void ClearBolts_unk(std::vector<DaemonThunderMp_unk>& v) {
     unsigned int n = BoltCount_unk(v);
     v.mSize = BoltCount_unk(v) - n;
 }
@@ -956,7 +962,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
         }
     } else if (m14D8 == 2) {
         if (m16B8 * m16BC >= (int)m1600.mSize && m14DC % m16C8 == 0) {
-            DaemonThunder_unk thunder;
+            DaemonThunderMp_unk thunder;
             if (m1600.mSize == 0) {
                 thunder.mPos = m14D4->mPos;
                 thunder.mFrame = m160C;
@@ -984,9 +990,9 @@ thunder.mFrame = m160C;
             m14D8 = 1;
         }
     }
-    std::vector<DaemonThunder_unk>& bolts = m1600;
+    std::vector<DaemonThunderMp_unk>& bolts = m1600;
     for (unsigned int i = 0; i < bolts.mSize; i++) {
-        DaemonThunder_unk& bolt = bolts[i];
+        DaemonThunderMp_unk& bolt = bolts[i];
         if (m160C == m16C4 + bolt.mFrame) {
             BattleTask* effect = lbl_8087F048;
             int id = effect->fn_800F8548();
@@ -1404,6 +1410,11 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int kind) {
     m1634 = 0;
 }
 
+// inferred: first player of the manager (0x802A36B0, as in gmk/Cannonball.cpp)
+extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
+    return mgr->mHead;
+}
+
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
 // Event/Puppeteer_CharaTask.cpp; inlined here, as in game/Em203GreaterDaemon.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
@@ -1449,7 +1460,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
         atn::Vector3 pos = m15D0 + dir * (float)(m15C4 - 33);
         BattleTask* battle = lbl_8087F048;
         battle->fn_800FAB80(this, m14F4, m15CC, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-        DaemonBolt_unk bolt;
+        DaemonBoltMp_unk bolt;
         bolt.mFrame = m15C4 + 1;
         bolt.mPos = pos;
         m15EC.push_back(bolt);
@@ -1481,7 +1492,6 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
 // inferred: weak copies called out of line here (the function is over the inline budget)
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
-extern "C" int fn_802A4168(CharaManager<EnemyTask>* manager);
 extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
 BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 
@@ -1514,10 +1524,11 @@ extern "C" inline void fn_802A4120(HomingParam_unk* param) {
     param->mCount = -1;
 }
 
-// inferred: weak copies of the vector of candidate enemies of fn_802A3D80 (called out of line there in the
-// original, which is over the inline budget)
-template std::vector<EnemyTask*>::vector();
-template EnemyTask*& std::vector<EnemyTask*>::operator[](size_type i);
+// inferred: number of characters of a manager (0x802A4168; a template: its copy goes behind the other ones of fn_802A3D80)
+template <class T>
+inline int GetCount_unk(CharaManager<T>* manager) {
+    return manager->mCount;
+}
 
 // inferred: fires the laser (m14E8) at the leader (single) or at every player and every other enemy
 // that can act (names invented)
@@ -1527,7 +1538,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
     if (m14E8 == 0) {
         return;
     }
-    fn_802A4168((CharaManager<EnemyTask>*)fn_8000D9E8());
+    GetCount_unk((CharaManager<EnemyTask>*)fn_8000D9E8());
     std::vector<EnemyTask*> targets;
     if (single != 0) {
         targets.push_back((EnemyTask*)((PlayerManager*)fn_8000D9E8())->GetHead_unk());
@@ -1572,10 +1583,6 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
 }
 
 // inferred: the route point nearest to the daemon among the high hover points (m156C)
-// inferred: current count in the character manager.
-extern "C" int fn_802A4168(CharaManager<EnemyTask>* manager) {
-    return manager->mCount;
-}
 
 
 // inferred: route table of the game task through a getter that takes the task (registers of the original; as
@@ -1677,9 +1684,6 @@ void Em203GreaterDaemonRedMp::vf100(int state) {}
 extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
-    return mgr->mHead;
-}
 
 // inferred: update of the daemon controlled by this machine: picks the target and runs the state
 void Em203GreaterDaemonRedMp::vf104() {
@@ -1766,6 +1770,30 @@ void Em203GreaterDaemonRedMp::vf104() {
             fn_802A2494();
         }
     }
+}
+
+void Em203GreaterDaemonRedMp::vf108() {}
+
+// inferred: nonzero while the daemon is flying (also read on the owner daemon)
+int Em203GreaterDaemonRedMp::fn_802A49C8() {
+    if (m58C == 12) {
+        return 0;
+    }
+    if (m58C == 14) {
+        return 1;
+    }
+    return mPos.y > 30.0f;
+}
+
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x80745D25)
+void Em203GreaterDaemonRedMpMenu_unk(atn::MindowsFolder* parent, int* values) {
+    atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
+    group->fn_80087994("DebugDisp", &values[0], 0, 0);
+    group->fn_800874C8("AttackedMax", &values[1], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GunPerAttack", &values[2], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GroundWaitTime", &values[3], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GroundAttackTime", &values[4], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GroundBreathTime", &values[5], 0, 999, 1, 0, 0);
 }
 
 // inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool

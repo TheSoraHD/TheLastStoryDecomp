@@ -60,6 +60,7 @@
 #include "nw4r/math/triangular.h"
 #include "std/string_members.h"
 #include "std/vector_object_cap_unk.h"
+#include "Event/DebugInfoColumnInl_unk.h"
 
 namespace std {
 

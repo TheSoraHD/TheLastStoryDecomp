@@ -11,6 +11,8 @@ namespace Event {
 // destructor of Event::Manager). Names invented.
 struct DebugInfoColumn_unk {
     DebugInfoColumn_unk() : m00(0), m10(-1) {} // inferred: weak copy 0x80223DDC (Event/DebugInfo_unk.cpp)
+    inline DebugInfoColumn_unk(const DebugInfoColumn_unk& x); // inferred: defined in Event/DebugInfoColumnInl_unk.h
+    inline ~DebugInfoColumn_unk();
     const void* m00; // inferred: key of the row (an action, 0 for none; compared unsigned)
     std::vector<std::string> mTexts; // 0x04
     int m10;

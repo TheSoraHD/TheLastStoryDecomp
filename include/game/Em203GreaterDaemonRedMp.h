@@ -10,6 +10,17 @@ namespace gs {
 struct MovePoint;
 }
 
+// inferred: as DaemonThunder_unk and DaemonBolt_unk of game/Em203GreaterDaemonRed.h, types of this file: the original has
+// its own "Memory allocation failure" for each vector (0x80785C98, 0x80785CB4)
+struct DaemonThunderMp_unk {
+    atn::Vector3 mPos;
+    int mFrame;
+};
+struct DaemonBoltMp_unk {
+    int mFrame;
+    atn::Vector3 mPos;
+};
+
 // inferred from __vt__23Em203GreaterDaemonRedMp (0x80785B38): multiplayer version of the red greater
 // daemon (enemy id 19), driven by the SpecialEnemyBase state machine and synchronized with vf110/vf114.
 // Data file "database/chara/special/" + db_name (default "db_em203_02_00.csv"). The factory allocates
@@ -34,17 +45,8 @@ public:
     // inferred: new virtual (slot 0x11C): updates the collision capsule (0x8029E0B4)
     virtual void vf11C();
     // inferred: nonzero while the daemon is flying (weak copy 0x802A49C8; also read on the owner daemon)
-    int fn_802A49C8() {
-        if (m58C == 12) {
-            return 0;
-        }
-        if (m58C == 14) {
-            return 1;
-        }
-        return mPos.y > 30.0f;
-    }
-    // inferred: inline (weak copy 0x802A49C4)
-    virtual void vf108() {}
+    int fn_802A49C8();
+    virtual void vf108();                // 0x802A49C4 (empty)
 
     // inferred: inline helpers (names invented)
     inline void ResetState_unk();
@@ -128,10 +130,10 @@ public:
     atn::Vector3 m15D0;
     atn::Vector3 m15DC;
     int m15E8;
-    std::vector<DaemonBolt_unk> m15EC;
+    std::vector<DaemonBoltMp_unk> m15EC;
     HitInfo_unk* m15F8; // inferred: skill in use
     int m15FC;          // inferred: chant counter
-    std::vector<DaemonThunder_unk> m1600;
+    std::vector<DaemonThunderMp_unk> m1600;
     int m160C;
     int m1610;
     int m1614; // inferred: index into "StunHPRate"
