@@ -253,13 +253,30 @@ namespace std {
 // inferred: reallocation of the resize of the player slots (weak copies 0x804FC8CC growth, 0x804FF3D0 storage of
 // the buffer, 0x804FCA34 new slots, 0x804FE2DC move of the old slots, 0x804FC9C0 buffer destructor), as the
 // push_back of include/Event/EventVector_unk.h. Names invented.
+// inferred: buffer of the reallocation (its destructor, weak copy 0x804FF050, is called out of line)
+template <class T>
+struct PPSplit_unk : public __vec_split_gbase_unk<T> {
+    PPSplit_unk(void* alloc) : __vec_split_gbase_unk<T>(alloc), mStart(0) {}
+    ~PPSplit_unk();
+    void __append_n_unk(unsigned int n);
+    void __push_front_unk(T* first, T* last);
+    // inferred: the first argument (the new size) is not used
+    void __reserve_unk(unsigned int, unsigned int cap);
+    T* begin() { return this->mData + mStart; }
+    unsigned int mStart;
+};
+template <class T>
+__declspec(noinline) PPSplit_unk<T>::~PPSplit_unk() {
+    T* first = begin();
+    T* last = first + this->mSize;
+    while (last > first) {
+        (--last)->~T();
+    }
+    this->mSize = 0;
+}
 template <class T>
 struct __vec_pp_unk {
     static unsigned int __grow_by_unk(vector<T>& v, unsigned int n);
-    static void __append_n_unk(__vec_split_unk<T>& buf, unsigned int n);
-    static void __push_front_unk(__vec_split_unk<T>& buf, T* first, T* last);
-    // inferred: the first argument (the new size) is not used
-    static void __reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap);
 };
 
 // inferred: growth without the length check of the new capacity
@@ -280,19 +297,19 @@ __declspec(noinline) unsigned int __vec_pp_unk<T>::__grow_by_unk(vector<T>& v, u
 }
 
 template <class T>
-__declspec(noinline) void __vec_pp_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap) {
+__declspec(noinline) void PPSplit_unk<T>::__reserve_unk(unsigned int, unsigned int cap) {
     if (cap > (unsigned int)-1 / sizeof(T)) {
         __msl_error("vector length error");
     }
-    buf.mData = __vec_alloc_sel_unk<T>::alloc(cap);
-    buf.mCap = cap;
+    this->mData = __vec_alloc_sel_unk<T>::alloc(cap);
+    this->mCap = cap;
 }
 
 template <class T>
 static inline void __pp_construct_unk(T* p, const T& x) { new (p) T(x); }
 // inferred: n new slots at the end, each a copy of a default constructed one (names invented)
 template <class T>
-static inline void __pp_fill_unk(__vec_split_unk<T>& buf, unsigned int n) {
+static inline void __pp_fill_unk(PPSplit_unk<T>& buf, unsigned int n) {
     T* p = buf.begin() + buf.mSize;
     for (; n != 0; n--, p++) {
         __pp_construct_unk(p, T());
@@ -300,19 +317,19 @@ static inline void __pp_fill_unk(__vec_split_unk<T>& buf, unsigned int n) {
     }
 }
 template <class T>
-__declspec(noinline) void __vec_pp_unk<T>::__append_n_unk(__vec_split_unk<T>& buf, unsigned int n) {
-    __pp_fill_unk(buf, n);
+__declspec(noinline) void PPSplit_unk<T>::__append_n_unk(unsigned int n) {
+    __pp_fill_unk(*this, n);
 }
 
 template <class T>
-__declspec(noinline) void __vec_pp_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* last) {
-    T* p = buf.begin();
+__declspec(noinline) void PPSplit_unk<T>::__push_front_unk(T* first, T* last) {
+    T* p = begin();
     while (last > first) {
         --p;
         --last;
         new (p) T(*last);
-        buf.mStart--;
-        buf.mSize++;
+        mStart--;
+        this->mSize++;
     }
 }
 

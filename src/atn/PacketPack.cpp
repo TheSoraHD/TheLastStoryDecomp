@@ -229,33 +229,32 @@ inline __vec_split_gbase_unk<PPPlayer_unk>::~__vec_split_gbase_unk() {
         ::operator delete(mData);
     }
 }
-template <>
-__declspec(noinline) inline __vec_split_unk<PPPlayer_unk>::~__vec_split_unk() {
-    __destroy_front_unk();
-}
 
+// inferred: construction of a slot one inline level deeper (registers of the copy at 0x804D7078)
+static inline void __pp_construct2_unk(PPPlayer_unk* p, const PPPlayer_unk& x) { __pp_construct_unk(p, x); }
 // inferred: resize of the player slots (weak copy 0x804D6688, called by MP::Manager2::vf10): the new slots are
 // copies of default constructed ones; the reallocation calls the helpers of __vec_pp_unk (out of line in the original)
 template <>
 inline void vector<PPPlayer_unk>::__append_realloc_unk(size_type n) {
+    PPPlayer_unk* p;
     size_type m = n - this->mSize;
     if (m > this->mCap || this->mSize > this->mCap - m) {
         this->__check_grow_unk(__vec_sum_unk(this, m) - this->mCap);
         this->__recommend_cap_unk(size() + m);
     } else {
-        PPPlayer_unk* p = this->mData + this->mSize;
+        p = this->mData + this->mSize;
         for (; m != 0; m--, p++) {
-            __pp_construct_unk(p, PPPlayer_unk());
+            __pp_construct2_unk(p, PPPlayer_unk());
             this->mSize++;
         }
         return;
     }
-    __vec_split_unk<PPPlayer_unk> buf(&this->mCap);
+    PPSplit_unk<PPPlayer_unk> buf(&this->mCap);
     size_type cap = __vec_pp_unk<PPPlayer_unk>::__grow_by_unk(*this, this->mSize + m - this->mCap);
-    __vec_pp_unk<PPPlayer_unk>::__reserve_unk(buf, this->mSize + m, cap);
+    buf.__reserve_unk(this->mSize + m, cap);
     buf.mStart = this->mSize;
-    __vec_pp_unk<PPPlayer_unk>::__append_n_unk(buf, m);
-    __vec_pp_unk<PPPlayer_unk>::__push_front_unk(buf, this->mData, this->mData + this->mSize);
+    buf.__append_n_unk(m);
+    buf.__push_front_unk(this->mData, this->mData + this->mSize);
     __vec_swap_unk(this->mCap, buf.mCap);
     __vec_swap_unk(this->mData, buf.mData);
     __vec_swap_unk(this->mSize, buf.mSize);
@@ -1153,6 +1152,10 @@ struct PPList2_unk {
 };
 typedef PPList2_unk<atn::SimpleArray<gs::AiArea>, gs::AiArea> PPAreas_unk;
 typedef PPList2_unk<PPCharaArray_unk, PPCharaEntry_unk> PPCharas_unk;
+template <class T>
+struct PPVector_unk : public std::vector<T> {
+    void Resize_unk(unsigned int n) { this->resize(n); }
+};
 // inferred: instance of the ranking manager (weak copy 0x804D6680, emitted with the template members of vf10: a member of a
 // singleton template; names invented)
 template <class T>
@@ -1888,7 +1891,7 @@ void MP::Manager2::vf10() {
         bool changed = false;
         int friendRoom = 0;
         if (joined == 1) {
-            mgr->mPlayers.resize((fn_804D1694())->fn_804D6200());
+            ((PPVector_unk<PPPlayer_unk>&)mgr->mPlayers).Resize_unk((fn_804D1694())->fn_804D6200());
             mgr->fn_804DF310();
             mgr->fn_804FB668();
             fn_804D6208(mgr, 0);
