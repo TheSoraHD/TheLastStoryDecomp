@@ -396,7 +396,7 @@
    "ColorMatrixParam_unk",
    "GammaParams_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/RenderSystem_unk.cpp",

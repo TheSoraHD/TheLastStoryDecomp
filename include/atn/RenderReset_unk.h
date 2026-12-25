@@ -3,6 +3,10 @@
 
 #include "atn/RenderSetting_unk.h"
 
+// inferred: accessor of the bloom block (name invented; here and not in the class so that the constructor of
+// BloomKernel_unk does not renumber the labels of every unit that includes atn/RenderSetting_unk.h)
+inline BloomParam_unk* atn::RenderConfig::GetBloom_unk() { return &m054; }
+
 inline void atn::RenderConfig::SetBloom_unk(const BloomParam_unk& p) {
     m054 = p;
 }

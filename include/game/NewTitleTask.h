@@ -32,9 +32,8 @@ struct CameraKeyBase_unk {
     float mAngle;      // 0x18
     float mRate;       // 0x1C: inferred: lerp rate towards the key
 };
-// inferred: key of the title: derived from the generic one (its implicit constructor is one more inline level: order of the
-// stores of the NewTitleTask constructor)
-struct TitleCameraKey_unk : public CameraKeyBase_unk {};
+// inferred: key of the title (the generic one)
+typedef CameraKeyBase_unk TitleCameraKey_unk;
 
 // inferred: gimmick changed by the title map (title_param csv "Gimmick": gm<id>_<n>, state); names invented
 struct TitleGimmick_unk {
