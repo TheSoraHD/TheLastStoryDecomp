@@ -1,4 +1,4 @@
-# Estado de los lotes hasta causas4 y sus decisiones
+# Estado de los lotes hasta causas6
 
 Movido tal cual de la seccion «Estado» de `CLAUDE.md` el 2026-12-24 (causas7), del mas reciente al mas antiguo.
 
