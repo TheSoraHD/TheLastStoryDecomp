@@ -33,6 +33,43 @@ extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliC
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
+// inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
+// (names invented)
+struct ImagoAttack_unk {
+    const char* mNode0;
+    const char* mNode1;
+    const char* mNode2;
+    int m0C;
+    int m10;
+    float mRadius;
+    int mWait;
+};
+static const ImagoAttack_unk sImagoAttacks_unk[3] = {
+    {"reference", "", "", -1, -1, 25.0f, 0},
+    {"head", "", "em206_body_l", 100, 200, 12.0f, 1000},
+    {"spine1", "", "", -1, -1, 30.0f, 1000},
+};
+
+// inferred: hit capsules of the body: two nodes and a radius (vf20; names invented)
+struct ImagoCapsule_unk {
+    const char* mFrom;
+    const char* mTo;
+    float mRadius;
+};
+static const ImagoCapsule_unk sImagoCapsules_unk[11] = {
+    {"neck", "ef_eye", 8.0f},
+    {"spine", "neck", 20.0f},
+    {"rightleg", "rightfoot", 10.0f},
+    {"rightupleg", "rightleg", 10.0f},
+    {"leftleg", "leftfoot", 10.0f},
+    {"leftupleg", "leftleg", 10.0f},
+    {"righthand", "rightmiddle3", 10.0f},
+    {"rightarm", "righthand", 10.0f},
+    {"lefthand", "leftmiddle1", 10.0f},
+    {"leftarm", "lefthand", 10.0f},
+    {"tail1", "tail3", 15.0f},
+};
+
 // The original is over the inlining budget (docs/inlining.md R3) and calls every inline (LH_Binary, Vector3,
 // LH_Xsca and ResHandle constructors, the strings, the tokenizer): the locals of the token loop carry the cost
 // (a local in a nested block costs budget; with one of them less it stays under and inlines everything)
@@ -534,43 +571,6 @@ atn::Vector3 LastCocoonImago::vf64(int center) {
     return result;
 }
 
-// inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
-// (names invented)
-struct ImagoAttack_unk {
-    const char* mNode0;
-    const char* mNode1;
-    const char* mNode2;
-    int m0C;
-    int m10;
-    float mRadius;
-    int mWait;
-};
-static const ImagoAttack_unk sImagoAttacks_unk[3] = {
-    {"reference", "", "", -1, -1, 25.0f, 0},
-    {"head", "", "em206_body_l", 100, 200, 12.0f, 1000},
-    {"spine1", "", "", -1, -1, 30.0f, 1000},
-};
-
-// inferred: hit capsules of the body: two nodes and a radius (vf20; names invented)
-struct ImagoCapsule_unk {
-    const char* mFrom;
-    const char* mTo;
-    float mRadius;
-};
-static const ImagoCapsule_unk sImagoCapsules_unk[11] = {
-    {"neck", "ef_eye", 8.0f},
-    {"spine", "neck", 20.0f},
-    {"rightleg", "rightfoot", 10.0f},
-    {"rightupleg", "rightleg", 10.0f},
-    {"leftleg", "leftfoot", 10.0f},
-    {"leftupleg", "leftleg", 10.0f},
-    {"righthand", "rightmiddle3", 10.0f},
-    {"rightarm", "righthand", 10.0f},
-    {"lefthand", "leftmiddle1", 10.0f},
-    {"leftarm", "lefthand", 10.0f},
-    {"tail1", "tail3", 15.0f},
-};
-
 inline void LastCocoonImago::ResetAttacks_unk() {
     for (int i = 0; i < 3; i++) {
         m18D4[i].mWait = sImagoAttacks_unk[i].mWait;
@@ -970,20 +970,19 @@ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
 }
 
 extern "C" double sin(double x);
-// inferred: pulsing glow of the body (frame counter m1978, `speed` degrees per frame); name invented
-static inline float ImagoGlow_unk(const int& frame, float speed) {
-    return 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (speed * frame)) + 0.5f) + 0.2f;
+// inferred: pulse of the glow of the body (frame counter m1978, `speed` degrees per frame); name invented. The glow is
+// computed in fn_8045CB24: returned by the inline, MWCC knows the three channels are equal and multiplies only one
+static inline float ImagoPulse_unk(const int& frame, float speed) {
+    return MIN(1.0f, 0.5f * (float)sin(atn::DegToRad_unk(speed * frame)) + 0.5f);
 }
-
-// NONMATCHING: 97.01% - registers of the three channels (set from b: b = glow; g = b; r = b, so MWCC keeps
-// three registers and multiplies each one)
 // inferred: colours of the body parts: pulsing glow, faded in and out by the frame of the motion in the
 // modes 9, 10 and 12
 // logica revisada 2026-12-23
 void LastCocoonImago::fn_8045CB24() {
-    float b = ImagoGlow_unk(m1978, 4.0f);
-    float g = b;
-    float r = b;
+    float r, g, b;
+    r = 0.6f * ImagoPulse_unk(m1978, 4.0f) + 0.2f;
+    g = r;
+    b = r;
     switch (m58C) {
     case 9:
         if (mMotion.mTracks[0].m08 < 20.0f) {
@@ -997,15 +996,15 @@ void LastCocoonImago::fn_8045CB24() {
             } else {
                 g = MIN(1.0f, MAX(0.0f, 1.0f - (mMotion.mTracks[0].m08 - 71.0f) / 15.0f));
             }
-            r = g;
             m1978 = 0x43;
+            r = g;
             b = 0.0f;
         } else {
             float k = MIN(1.0f, (mMotion.mTracks[0].m08 - 76.0f) / 30.0f);
             r *= k;
-            m1978 = 0x43;
             g *= k;
             b *= k;
+            m1978 = 0x43;
         }
         break;
     case 10:
@@ -1020,47 +1019,48 @@ void LastCocoonImago::fn_8045CB24() {
             } else {
                 g = MIN(1.0f, MAX(0.0f, 1.0f - (mMotion.mTracks[0].m08 - 50.0f) / 15.0f));
             }
-            r = g;
             m1978 = 0x43;
+            r = g;
             b = g;
         } else {
             float k = MIN(1.0f, (mMotion.mTracks[0].m08 - 65.0f) / 15.0f);
             r *= k;
-            m1978 = 0x43;
             g *= k;
             b *= k;
+            m1978 = 0x43;
         }
         break;
     case 12:
         if (mMotion.mTracks[0].m08 > 140.0f) {
-            b = ImagoGlow_unk(m1978, 64.0f);
-            g = b;
-            r = b;
+            r = 0.6f * ImagoPulse_unk(m1978, 64.0f) + 0.2f;
+            g = r;
+            b = r;
             float end = mMotion.fn_80097D7C(0) - 120.0f;
-            if (mMotion.mTracks[0].m08 > end) {
-                float k = MAX(0.0f, 1.0f - (mMotion.mTracks[0].m08 - end) / 90.0f);
+            float now = mMotion.mTracks[0].m08;
+            if (now > end) {
+                float k = MAX(0.0f, 1.0f - (now - end) / 90.0f);
                 r *= k;
                 g *= k;
                 b *= k;
             }
         } else {
-            b = ImagoGlow_unk(m1978, 16.0f);
-            g = b;
-            r = b;
+            r = 0.6f * ImagoPulse_unk(m1978, 16.0f) + 0.2f;
+            g = r;
+            b = r;
         }
         break;
     case 7:
     case 8:
     case 14:
-        b = ImagoGlow_unk(m1978, 16.0f);
-        g = b;
-        r = b;
+        r = 0.6f * ImagoPulse_unk(m1978, 16.0f) + 0.2f;
+        g = r;
+        b = r;
         break;
     }
-    Color4f_unk one;
-    Color4f_unk cb;
-    Color4f_unk cg;
     Color4f_unk cr;
+    Color4f_unk cg;
+    Color4f_unk cb;
+    Color4f_unk one;
     cr.r = r;
     cr.g = r;
     cr.b = r;
@@ -1569,7 +1569,6 @@ int LastCocoonImago::vfE4() {
     return 0;
 }
 
-// NONMATCHING: 98% - offsets in the string pool (lbl_80754DE0, the strings of the unwritten functions are missing)
 // inferred: the four points of the body (right shoulder, spine, left shoulder, hips)
 void LastCocoonImago::vfCC(atn::Vector3* out, const atn::Vector3& dir) {
     out[0] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightshoulder"))->GetTrans_unk();
@@ -1578,23 +1577,8 @@ void LastCocoonImago::vfCC(atn::Vector3* out, const atn::Vector3& dir) {
     out[3] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("hips"))->GetTrans_unk();
 }
 
-// NONMATCHING: 99.4% - offset of "head" in the string pool (see vfCC)
 atn::Vector3 LastCocoonImago::vfD8(CharaTask* target) {
     atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
     pos.y += 10.0f;
     return pos;
 }
-
-float LastCocoonImago::vfDC() {
-    return 0.7f;
-}
-
-float LastCocoonImago::vfD4() {
-    return 2.2f;
-}
-
-float LastCocoonImago::vf90() {
-    return 5.0f;
-}
-
-LastCocoonImago::~LastCocoonImago() {}
