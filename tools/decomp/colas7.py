@@ -21,12 +21,12 @@ Q = [
 cola = lambda u: next(k for k, _, r in Q if re.search(r, u))
 NEG = re.compile(r'sin mirar|solo mirad|solo leid|sin tocar|solo diagnos|solo el diff|sin reintentar|sin trabajar|sin variantes|falta de tiempo', re.I)
 notas = []
-for p in glob.glob('docs/causas[456]-*-q*.md'):
+for p in glob.glob('docs/causas[4567]-*-q*.md'):
     m = re.search(r'(causas\d)-\d+-q(\w+)\.md', p)
     if m.group(2)[0] == 'V' and m.group(2) != 'V': continue
     notas.append((m.group(1), m.group(2), '\n'.join(l.upper() for l in open(p) if not NEG.search(l))))
 ago = set('''804E291C 805AF614 805B01C0 805B0D6C 8000F1EC 80073A6C 80546B84 801ADC14 804CCB54 80013558 805BB654 801EB188 80520634 803FFF40 802531F4 800748D8 8020CC64 8010B398 80251344'''.split())  # cientos de formas probadas en lotes anteriores
-pistas = ' '.join(os.path.basename(p) for p in glob.glob('docs/causas[456]-*-parches/*')).upper()
+pistas = ' '.join(os.path.basename(p) for p in glob.glob('docs/causas[4567]-*-parches/*')).upper()
 D = [f for f in json.load(open(a[0])) if f['raw'] > 0]
 out = collections.defaultdict(list)
 for f in D:

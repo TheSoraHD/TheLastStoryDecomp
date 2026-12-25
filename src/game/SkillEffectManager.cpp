@@ -135,7 +135,6 @@ static const char* const sEfpName12 = sEfp12;
 extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
 
 // inferred: empty
-extern "C" void fn_8059AB94() {}
 
 SkillEffectManager* SkillEffectManager::fn_8059AB98(atn::Task* parent) {
     if (parent != 0 && lbl_8087F9E8 == 0) {

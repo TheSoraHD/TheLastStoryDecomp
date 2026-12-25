@@ -3219,7 +3219,7 @@
   "classes": [
    "SkillEffect"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SkillEffectManager.cpp",
