@@ -67,6 +67,7 @@ public:
 
 template <class T, class D>
 struct __ptr_deleter_pair : public D {
+    explicit __ptr_deleter_pair(T* p) : ptr_(p) {}
     __ptr_deleter_pair(T* p, const D& d) : D(d), ptr_(p) {}
     T* ptr_;
 };
@@ -74,6 +75,7 @@ struct __ptr_deleter_pair : public D {
 template <class T, class D>
 class shared_ptr_deleter : public shared_ptr_deleter_common {
 public:
+    explicit shared_ptr_deleter(T* p) : pair_(p) {}
     shared_ptr_deleter(T* p, const D& d) : pair_(p, d) {}
     virtual void* get_deleter(const type_info& ti) const;
     virtual void dispose() { ((D&)pair_)(pair_.ptr_); }
@@ -105,9 +107,28 @@ struct __hold_ptr_unk {
     D& deleter_;
 };
 
+// inferred: owner of the pointer while shared_ptr(Y*) allocates its counter (destructor 0x80695138)
+template <class T, class D>
+struct __hold_one_unk {
+    explicit __hold_one_unk(T* p) : ptr_(p) {}
+    ~__hold_one_unk() {
+        if (ptr_ != 0) {
+            delete ptr_;
+        }
+    }
+    void release() { ptr_ = 0; }
+    T* ptr_;
+};
+
 template <class T>
 class shared_ptr {
 public:
+    template <class Y>
+    explicit shared_ptr(Y* p) : ptr_(p) {
+        __hold_one_unk<Y, std::detail::default_delete<Y> > hold(p);
+        cntrl_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
+        hold.release();
+    }
     template <class Y, class D>
     shared_ptr(Y* p, D d) : ptr_(p) {
         __hold_ptr_unk<Y, D> hold(p, d);
@@ -337,11 +358,12 @@ public:
     locale(const locale& loc) throw() : imp_(loc.imp_) {}
     ~locale() {}
 
-    static const locale& classic();
+    static const locale& classic() throw();
     static locale& __global() throw();
 
 private:
     explicit locale(__locale_imp* imp);
+    explicit locale(const tr1::shared_ptr<__locale_imp>& imp);
 
 public:
 
@@ -822,8 +844,8 @@ struct __locale_imp {
     string name_;                   // 0x0C
 };
 
-inline locale::locale(__locale_imp* imp)
-    : imp_(tr1::shared_ptr<__locale_imp>(imp, std::detail::default_delete<__locale_imp>())) {}
+inline locale::locale(__locale_imp* imp) : imp_(imp) {}
+inline locale::locale(const tr1::shared_ptr<__locale_imp>& imp) : imp_(imp) {}
 
 template <class Facet>
 inline const Facet& use_facet(const locale& loc) {
@@ -2147,8 +2169,6 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_
 
 // inferred: reads one character (converting as many bytes as needed); if consume is false the bytes are
 // pushed back into the FILE
-// NONMATCHING: 99.0% - register allocation (this/consume/buffers); from_end starts at buf and q is
-// buf + len computed apart (the original does not reuse from_end for q)
 template <class C, class T>
 typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::__get_char_unk(bool consume) {
     C ch;
@@ -2156,21 +2176,19 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::__get_char_unk
     C* to_next;
     char buf[12];
     int len = std::max(__min_len_unk, encoding_);
-    char* p = buf;
+    char* from_end = buf;
     for (int i = 0; i < len; ++i) {
         int c = getc(file_);
         if (c == -1) {
             return T::eof();
         }
-        *p++ = c;
+        *from_end++ = c;
     }
     if (always_noconv_) {
         ch = *(C*)buf;
     } else {
-        char* from_end = buf;
-        char* q = buf + len;
+        from_end = buf + len;
         int used = 0;
-        from_end += len;
         std::codecvt_base::result r;
         do {
             r = a_codecvt_->in(state_, buf + used, from_end, from_next, &ch, &ch + 1, to_next);
@@ -2186,10 +2204,9 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::__get_char_unk
                 if (c == -1) {
                     return T::eof();
                 }
-                *q = c;
+                buf[len] = c;
                 ++from_end;
                 ++len;
-                ++q;
                 break;
             }
             case std::codecvt_base::noconv:
@@ -2199,10 +2216,9 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::__get_char_unk
         } while (r == std::codecvt_base::partial);
     }
     if (!consume) {
-        char* e = buf + len;
         while (len > 0) {
             --len;
-            if (ungetc(*--e, file_) == -1) {
+            if (ungetc(buf[len], file_) == -1) {
                 return T::eof();
             }
         }

@@ -16162,7 +16162,7 @@ __insert_one_unk__Q23std36vector<Q23std20__range_entry_unk<w>>FPQ23std20__range_
 __insert_one_unk__Q23std37vector<Q23std21__range_entry_unk<Us>>FPQ23std21__range_entry_unk<Us>RCQ23std21__range_entry_unk<Us>Q33std37vector<Q23std21__range_entry_unk<Us>>17__vec_pod_tag_unk = .text:0x80694C38; // type:function size:0x4A8
 get_deleter__Q43std3tr16detail92shared_ptr_deleter<Q23std12__locale_imp,Q33std6detail36default_delete<Q23std12__locale_imp>>CFRCQ23std9type_info = .text:0x806950E0; // type:function size:0x4C
 dispose__Q43std3tr16detail92shared_ptr_deleter<Q23std12__locale_imp,Q33std6detail36default_delete<Q23std12__locale_imp>>Fv = .text:0x8069512C; // type:function size:0xC
-__dt__Q33std3tr188__hold_ptr_unk<Q23std12__locale_imp,Q33std6detail36default_delete<Q23std12__locale_imp>>Fv = .text:0x80695138; // type:function size:0x64
+__dt__Q33std3tr188__hold_one_unk<Q23std12__locale_imp,Q33std6detail36default_delete<Q23std12__locale_imp>>Fv = .text:0x80695138; // type:function size:0x64
 __dt__Q23std12length_errorFv = .text:0x8069519C; // type:function size:0x94
 __dt__Q43std3tr16detail92shared_ptr_deleter<Q23std12__locale_imp,Q33std6detail36default_delete<Q23std12__locale_imp>>Fv = .text:0x80695230; // type:function size:0x40
 __sinit_\locale_cpp = .text:0x80695270; // type:function size:0x54
@@ -30107,7 +30107,7 @@ lbl_80832A10 = .bss:0x80832A10; // type:object size:0x60
 @LOCAL@__ct__Q23std18wios_base_Init_unkFv@fout@0 = .bss:0x80832B90; // type:object size:0x54
 @LOCAL@__ct__Q23std18wios_base_Init_unkFv@ferr@1 = .bss:0x80832BE4; // type:object size:0x54
 @1519 = .bss:0x80832C38; // type:object size:0xC scope:local
-@1510 = .bss:0x80832C44; // type:object size:0xC scope:local
+@1504 = .bss:0x80832C44; // type:object size:0xC scope:local
 atexit_funcs = .bss:0x80832C50; // type:object size:0x300 scope:local
 fragmentinfo = .bss:0x80832F50; // type:object size:0x180 scope:local data:4byte
 NcdMutex = .bss:0x808330E0; // type:object size:0x18 scope:local

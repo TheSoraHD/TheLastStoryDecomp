@@ -1,0 +1,85 @@
+--- a/libs/PowerPC_EABI_Support/src/MSL_C++/locale.cpp
++++ b/libs/PowerPC_EABI_Support/src/MSL_C++/locale.cpp
+@@ -97,6 +97,12 @@
+     p = f;
+ }
+ 
++// inferred: function without callers that the linker dropped (its strings "basic_string: out_of_range" and
++// "!std::exception!!std::logic_error!!std::out_of_range!!" are in the pool between the ones of replace and "C")
++void __string_out_of_range_unk() {
++    throw out_of_range("basic_string: out_of_range");
++}
++
+ // inferred: the classic locale, built once under the locale mutex (guard 0x808803B0, object 0x808803B8)
+ const locale& locale::classic() throw() {
+     Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_imp_mutex_unk());
+@@ -105,8 +111,6 @@
+ }
+ 
+ // inferred: guard 0x808803A5, object 0x808803A8
+-// NONMATCHING: 98% - a zero word stored before the owner in shared_ptr(Y*) and the "basic_string: out_of_range" strings of a
+-// function that the linker dropped; with both, 99.58% (docs/causas8-20261225-parches/MSL_locale-__global.patch: s/n of the string)
+ locale& locale::__global() throw() {
+     static locale global_(classic());
+     return global_;
+--- a/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
++++ b/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
+@@ -107,15 +107,25 @@
+     D& deleter_;
+ };
+ 
++// inferred: object of one word that nobody reads (`li r0, 0; stw r0, 16(r31)` before the owner in locale::__global,
++// 0x80692800); its type is not known
++template <class T>
++struct __zero_unk {
++    __zero_unk() : v_(0) {}
++    ~__zero_unk() {}
++    T* v_;
++};
++
+ // inferred: owner of the pointer while shared_ptr(Y*) allocates its counter (destructor 0x80695138)
+ template <class T, class D>
+ struct __hold_one_unk {
+-    explicit __hold_one_unk(T* p) : ptr_(p) {}
++    __hold_one_unk() : ptr_(0) {}
+     ~__hold_one_unk() {
+         if (ptr_ != 0) {
+             delete ptr_;
+         }
+     }
++    void reset(T* p) { ptr_ = p; }
+     void release() { ptr_ = 0; }
+     T* ptr_;
+ };
+@@ -125,7 +135,9 @@
+ public:
+     template <class Y>
+     explicit shared_ptr(Y* p) : ptr_(p) {
+-        __hold_one_unk<Y, std::detail::default_delete<Y> > hold(p);
++        __hold_one_unk<Y, std::detail::default_delete<Y> > hold;
++        __zero_unk<Y> z;
++        hold.reset(p);
+         cntrl_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
+         hold.release();
+     }
+@@ -194,6 +206,11 @@
+     explicit length_error(const char* what_arg) : logic_error(what_arg) {}
+ };
+ 
++class out_of_range : public logic_error {
++public:
++    explicit out_of_range(const char* what_arg) : logic_error(what_arg) {}
++};
++
+ typedef unsigned long size_t;
+ typedef long streamsize;
+ typedef long long streamoff;
+@@ -831,7 +848,7 @@
+ 
+ // inferred: the facet table of a locale (vector of facet pointers at 0x00, the name at 0x0C)
+ struct __locale_imp {
+-    explicit __locale_imp(const char* name) : name_(name) {}
++    explicit __locale_imp(const char* const& name) : name_(name) {}
+     ~__locale_imp() throw();
+     void replace(locale::facet* f, size_t id);
+     // inferred: installs a new facet in the slot of its id (an inline level above replace)
