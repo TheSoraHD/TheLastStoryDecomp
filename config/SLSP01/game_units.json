@@ -916,7 +916,7 @@
    "chr::ControlDuckUnderA",
    "chr::ControlInteractionBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlLadder.cpp",

@@ -69,7 +69,7 @@ public:
     virtual atn::Vector3 vf14() const; // 0x801B9814
     // inferred: position of the first node found among neck, spine1, hips and reference (or the
     // character position); defined in the .cpp and inlined in the constructor and vf0C; name invented
-    void GetBodyPos_unk(atn::Vector3& out);
+    atn::Vector3 GetBodyPos_unk();
 };
 
 } // namespace chr
