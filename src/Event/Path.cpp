@@ -214,7 +214,7 @@ EventCamera_unk::EventCamera_unk()
     m288 = 0.0f;
     m3FC = -1.0f;
     m3F0 = lbl_807C7030;
-    m1FC = 1.0471976f;
+    m1FC = atn::DegToRad_unk(60.0f);
     m200 = 0.05f;
     mPos.x = 200.0f;
     mPos.y = 200.0f;
@@ -270,6 +270,13 @@ void EventCamera_unk::fn_80112918(int a, int b, int id) {
     m284 = a;
     m286 = b;
     m28C = lbl_8087F540->fn_8048B3B8(id);
+}
+
+// inferred: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
+// 0x80112960) come out behind fn_80112918, so a function that used them was here. Name and body invented.
+void fn_ResetTarget_unk(EventCamera_unk* camera) {
+    const atn::Vector3* target = camera->GetTarget_unk();
+    camera->SetTarget_unk(*target);
 }
 
 void EventCamera_unk::fn_80112974(int on, float a, float b) {
@@ -377,7 +384,7 @@ void EventCamera_unk::fn_801139E4(const CameraTarget_unk& at, int resetAngles, f
     m1F4 = 3;
     m240 = at;
     m228 = fn_80112A00(m240, 0.0f);
-    m204 = m228 + (mPos - m228).GetNormalize() * dist;
+    m204 = m228 + (*GetPosition_unk() - m228).GetNormalize() * dist;
     m258 = roll;
     if (lbl_8087F540->mC4) {
         fn_801162A4(0);
@@ -556,7 +563,7 @@ void EventCamera_unk::fn_801146A4() {
     atn::VecAssign_unk(y, mView.GetRow_unk(1) * shake.y);
     atn::VecAssign_unk(z, mView.GetRow_unk(2) * shake.z);
     atn::VecAssign_unk(shake, x + y + z);
-    mPos = pos + shake;
+    SetPosition(pos + shake);
     mTarget = target + shake;
     m3FC += 1.0;
 }
