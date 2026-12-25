@@ -652,7 +652,7 @@
    "CharaStatus",
    "CharaStatusBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaSub_unk.cpp",
@@ -1430,7 +1430,7 @@
  {
   "name": "atn/EffectDesc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectRes_unk.cpp",
@@ -1647,7 +1647,7 @@
   "classes": [
    "Em206CocoonMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em206EggMonster.cpp",
