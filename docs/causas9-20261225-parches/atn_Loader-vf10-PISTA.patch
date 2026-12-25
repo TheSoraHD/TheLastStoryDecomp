@@ -1,0 +1,26 @@
+--- a/src/atn/Loader.cpp
++++ b/src/atn/Loader.cpp
+@@ -304,6 +304,10 @@
+     return a.mNode != b.mNode;
+ }
+ 
++struct HashS_unk { HashS_unk(unsigned int h) : m(h) {} bool operator()(LoadCore* c) const { struct { unsigned int v; } o; o.v = c->m48; return m == o.v; } unsigned int m; };
++struct HashL_unk { HashL_unk(unsigned int h) : m(h) {} bool operator()(LoadCore* c) const { unsigned int o = c->m48; return m == o; } unsigned int m; };
++template <class I, class P> static inline I FindP_unk(I f, const I& l, const P& p) { while (f != l && !p(*f)) ++f; return f; }
++static inline std::list<LoadCore*>::iterator EraseL_unk(std::list<LoadCore*>& l, std::list<LoadCore*>::iterator pos) { struct { std::__list_node_base_unk* n; } next; std::__list_node_base_unk* node = pos.mNode; next.n = node->mNext; node->mPrev->mNext = next.n; node->mNext->mPrev = node->mPrev; ::operator delete(node); l.mSize--; return std::list<LoadCore*>::iterator(next.n); }
+ // NONMATCHING: 99.74% - registers: the end of the mList search goes in r0 and the next node of the first loop in r26
+ void Loader::vf10() {
+     std::list<LoadCore*>::iterator end;
+@@ -323,10 +327,10 @@
+             } else {
+                 fn_8046F5CC(core);
+             }
+-            it = mList.erase(it);
++            it = EraseL_unk(mList, it);
+         } else if (pending == 0 && core->GetState_unk() == 5) {
+             delete core;
+-            it = mList.erase(it);
++            it = EraseL_unk(mList, it);
+         } else {
+             ++it;
+         }

@@ -1117,7 +1117,7 @@
  {
   "name": "atn/D2A_MessageTable_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Reference.cpp",
@@ -3337,7 +3337,7 @@
  {
   "name": "atn/XsfParser_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Bezier_unk.cpp",
@@ -3401,10 +3401,15 @@
  },
  {
   "name": "atn/FileUtil_unk.cpp",
+  "classes": [],
+  "matching": true
+ },
+ {
+  "name": "atn/DebugMessages_unk.cpp",
   "classes": [
    "DebugMessages_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Geometry_unk.cpp",

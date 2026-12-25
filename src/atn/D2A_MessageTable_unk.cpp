@@ -18,42 +18,25 @@ struct D2A_TextLine_unk {
     std::basic_string<wchar_t> mText;
 };
 
+#include "std/vector_wstring_push_unk.h"
+
 namespace std {
-// inferred: the lines are moved as raw bytes when push_back reallocates and the buffer destroys
-// its elements before releasing them (same as the wstring buffer of game/MenuCommonTask.cpp)
+// inferred: push_back of the lines (std/vector_object_unk.h) that moves the old ones as raw bytes, with the size in
+// bytes in a local of its own (r22 at 0x801F3B64)
 template <>
-struct __vec_split_unk<D2A_TextLine_unk> : public __vec_storage_unk<D2A_TextLine_unk> {
-    enum { __clear_src_unk = 1 }; // inferred: see std/vector.h
-    typedef D2A_TextLine_unk T;
-    __vec_split_unk(void* alloc) : mAlloc(alloc), mStart(0) {}
-    ~__vec_split_unk() {
-        T* b = begin();
-        T* p = b + this->mSize;
-        while (p > b) {
-            (--p)->~T();
-        }
-        this->mSize = 0;
-    }
-    T* begin() { return this->mData + mStart; }
-    void push_back(const T& x) {
-        new (begin() + this->mSize) T(x);
-        this->mSize++;
-    }
-    void __append_copies_unk(unsigned int n, const T& x) {
-        for (; n != 0; n--) {
-            push_back(x);
-        }
-    }
-    void __push_front_unk(T* first, T* last) {
-        int n = last - first;
-        mStart -= n;
-        memcpy(this->mData + mStart, first, n * sizeof(T));
-        memset(first, 0, n * sizeof(T));
-        this->mSize += n;
-    }
-    void* mAlloc;
-    unsigned int mStart;
-};
+inline void __vec_object_unk<D2A_TextLine_unk>::__push_front_unk(__vec_object_buf_unk<D2A_TextLine_unk>& buf,
+                                                                 D2A_TextLine_unk* first, D2A_TextLine_unk* last) {
+    int n = ((char*)last - (char*)first) / (int)sizeof(D2A_TextLine_unk);
+    buf.mStart -= n;
+    unsigned int bytes = n * sizeof(D2A_TextLine_unk);
+    memcpy(buf.mData + buf.mStart, first, bytes);
+    memset(first, 0, bytes);
+    buf.mSize += n;
+}
+template <>
+inline void vector<D2A_TextLine_unk>::__push_unk(size_type, const D2A_TextLine_unk& x) {
+    __vec_object_unk<D2A_TextLine_unk>::__push_unk(*this, x);
+}
 } // namespace std
 
 // inferred: names invented
@@ -100,8 +83,6 @@ int D2A_MessageTable_unk::fn_801F362C() {
     return 0;
 }
 
-// NONMATCHING: 94.57% - register allocation (the vector size/capacity in memory in push_back, the
-// other saved registers shifted).
 // The CsvU address is in a saved register as in the original (empty ~CsvBase())
 // inferred: reads the CSV text (two header lines, then "id,text"; '#', ';' and empty lines are
 // skipped) into one buffer of texts
@@ -125,7 +106,8 @@ void D2A_MessageTable_unk::fn_801F36C8(const wchar_t* text, int length) {
         line.mId = fn_800DC1DC(field);
         line.mText = csv.fn_8005B9CC();
         total += line.mText.size() + 1;
-        lines.push_back(line);
+        std::vector<D2A_TextLine_unk>& list = lines;
+        list.push_back(line);
     } while (csv.fn_8005BBF8());
     this->mEntries.Alloc(lines.size());
     this->mText = new ((MemoryTag)8, "", "", 0) wchar_t[total];
