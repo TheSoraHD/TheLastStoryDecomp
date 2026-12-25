@@ -63,6 +63,16 @@ struct LemonSegment_unk {
     atn::Vector3 mB;
 };
 
+// inferred: the four members are cleared from one local: with four literal zeros the `li r10, 0` of 0x80415FA8 comes out in r0
+// and the 60 instructions of the first block of Lemon::fn_80415F6C in another order
+inline atn::ColliResult_unk::ColliResult_unk(int) {
+    int zero = 0;
+    m34 = (void*)zero;
+    m38 = (atn::ColliBase*)zero;
+    m3C = zero;
+    m40 = (void*)zero;
+}
+
 namespace gmk {
 
 GimmickCommon* Lemon::fn_8041524C(atn::Task* parent, int id, int arg) {
@@ -193,18 +203,20 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
     return m54;
 }
 
-// NONMATCHING: 81.29% - register allocation and scheduling: the original copies the second vector of
-// the (unused) segment through its own address register (0xB4) and computes the reflected velocity
-// in another order; tried two named vectors, the segment before/after the gravity and other
-// forms of the negated projection
-// logica revisada 2026-12-23
+// inferred: product and negation of a vector by value (stack of the reflected velocity); names invented
+static inline atn::Vector3 Scale_unk(const atn::Vector3& a, float s) { return a * s; }
+static inline atn::Vector3 Neg_unk(const atn::Vector3& a) { return atn::Vector3(-a.x, -a.y, -a.z); }
+
+// inferred: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
 void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
     }
+    LemonSegment_unk seg;
     mVel.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-    LemonSegment_unk seg(m6C, m6C + atn::Vector3(0.0f, mRadius, 0.0f));
-    atn::ColliResult_unk res;
+    seg.mA = m6C;
+    seg.mB = m6C + atn::Vector3(0.0f, mRadius, 0.0f);
+    atn::ColliResult_unk res(0);
     atn::ColliSphereShape_unk sphere;
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
@@ -216,9 +228,9 @@ void Lemon::fn_80415F6C() {
             PSVECNormalize(&d, &d);
         }
         float dot = PSVECDotProduct(&d, &mVel);
-        atn::Vector3 proj = d * dot;
+        atn::Vector3 proj = Scale_unk(d, dot);
         atn::Vector3 tang = mVel - proj;
-        mVel = atn::Vector3(-proj.x, -proj.y, -proj.z) * mBounce + tang * mFriction;
+        mVel = Neg_unk(proj) * mBounce + tang * mFriction;
         m6C = newPos;
     } else {
         m6C += mVel;

@@ -2228,7 +2228,7 @@
   "classes": [
    "gmk::Lemon"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Banana.cpp",
