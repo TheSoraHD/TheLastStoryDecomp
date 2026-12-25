@@ -418,7 +418,7 @@
    "ShaderTex_unk",
    "ShaderLOD_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ShaderManager_unk.cpp",
