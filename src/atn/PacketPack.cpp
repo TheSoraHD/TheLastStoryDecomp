@@ -1313,8 +1313,8 @@ inline PPSettings_unk::PPSettings_unk()
     m5A4 = 0;
 }
 
-// NONMATCHING: 94.23% (logica revisada 2026-12-23) - registers, construction of the table m2A50, stack frame and the unreferenced "" of
-// @stringBase0 after "%d" (see docs/cierre99-20261115-qG2.md)
+// NONMATCHING: 99.14% (causas9) - the end of the rows of MpRewardTable_unk (r28) is reused as the address of mPvp[0] (the
+// original computes it again from this); the other registers follow
 // inferred: MP::Manager2 ctor: creates the network singletons, the debug menu "Multiplayer", the menus and
 // the managers of the multiplayer mode
 MP::Manager2::Manager2(atn::Task* parent)
@@ -3986,11 +3986,6 @@ CharaTask* PPManager2_unk::fn_804DD3F0() {
     return 0;
 }
 
-// NONMATCHING: 94.20% (logica revisada 2026-12-23) - offsets of the tables from the base of .rodata (0x47C bytes of .rodata before them are
-// not written yet), registers of the search loops and the loop over the players is not turned into a ctr loop
-// inferred: chooses the stage (slot value mB0) of the player `aid`: one that no player (and no entry of m998C)
-// has yet, else any one, from the order of the game mode (for a team player, of the side 4/8 of m5B4); with
-// `arg` 12 or 21 (21 in game mode 2); the own value of a main player is kept in its slot
 // inferred: a stage of `table` that no player has (at random; any of them when all are taken)
 static inline int PickFreeStage_unk(const int* table, int num) {
     int counts[21];
@@ -4031,6 +4026,12 @@ static inline int PickFreeStage_unk(const int* table, int num) {
     }
     return -1;
 }
+
+// NONMATCHING: 98.16% (causas9) - registers only: the manager of the search loops (r11) comes after the constants in the original,
+// and the count and the aid of the first search are swapped (r6/r7)
+// inferred: chooses the stage (slot value mB0) of the player `aid`: one that no player (and no entry of m998C)
+// has yet, else any one, from the order of the game mode (for a team player, of the side 4/8 of m5B4); with
+// `arg` 12 or 21 (21 in game mode 2); the own value of a main player is kept in its slot
 int PPManager2_unk::fn_804DD574(unsigned int aid, int arg) {
     PPPlayer_unk* player = fn_804DD158(aid & 0xF);
     if (player == 0) {
