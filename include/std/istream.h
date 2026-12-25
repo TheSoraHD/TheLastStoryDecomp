@@ -76,9 +76,9 @@ public:
     virtual ~basic_iostream() {}
 };
 
-// inferred: the areas start empty on the string
+// inferred: the areas start empty on the string. Not inline: see the order of the destructors of atn/TextParser_unk (0x800E0AC0)
 template <class C, class T, class A>
-inline basic_stringbuf<C, T, A>::basic_stringbuf(ios_base::openmode which) : mMode(which) {
+basic_stringbuf<C, T, A>::basic_stringbuf(ios_base::openmode which) : mMode(which) {
     C* p = (C*)mStr.data();
     mHigh = p;
     if (mMode & ios_base::out) {

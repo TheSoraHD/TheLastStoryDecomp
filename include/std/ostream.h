@@ -23,6 +23,8 @@ public:
         basic_ostream* mOs;
     };
 
+    basic_ostream() {} // inferred: the one of basic_iostream (no buffer)
+    explicit basic_ostream(basic_streambuf<C, T>* sb); // defined in atn/TextParser_unk.cpp, its only user
     virtual ~basic_ostream();
     basic_ostream& flush();
     basic_ostream& operator<<(int); // inferred: weak copy 0x8023BA10 (std/locale_facets_unk.h)

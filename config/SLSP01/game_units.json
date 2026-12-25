@@ -452,7 +452,7 @@
    "std::basic_ios<char, std::char_traits<char>>",
    "std::basic_stringbuf<char, std::char_traits<char>, std::allocator<char>>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Sound3dListener.cpp",
