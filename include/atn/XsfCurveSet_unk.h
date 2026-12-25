@@ -118,17 +118,6 @@ struct XsfKeyTree_unk {
             Destroy_unk(mRoot);
         }
     }
-    void Destroy_unk(Node* node) {
-        if (node->mLeft != 0) {
-            (void)((Node*)node->mLeft->mParent == node);
-            Destroy_unk(node->mLeft);
-        }
-        if (node->mRight != 0) {
-            (void)((Node*)node->mRight->mParent == node);
-            Destroy_unk(node->mRight);
-        }
-        delete node;
-    }
     Node* End_unk() { return (Node*)&mRoot; }
     Node* Begin_unk() { return mFirst; }
     // inferred: last node (std::map::rbegin)
@@ -143,8 +132,10 @@ struct XsfKeyTree_unk {
         --it;
         return it.mNode;
     }
-    Node* FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost);
+    // inferred: declared in the order of their weak copies (0x805BF794, 0x805BF8F4, 0x805BFA54)
     Node* InsertNode_unk(Node* parent, bool left, bool leftmost, const typename Node::Value& value);
+    void Destroy_unk(Node*);
+    Node* FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost);
     static Node* Allocate_unk() {
         Node* p = (Node*)::operator new(sizeof(Node));
         if (p == 0) {
@@ -187,6 +178,19 @@ struct XsfKeyTree_unk {
     } mComp; // 0x08
     Node* mFirst;             // 0x0C
 };
+
+template <class Node>
+void XsfKeyTree_unk<Node>::Destroy_unk(Node* node) {
+    if (node->mLeft != 0) {
+        (void)((Node*)node->mLeft->mParent == node);
+        Destroy_unk(node->mLeft);
+    }
+    if (node->mRight != 0) {
+        (void)((Node*)node->mRight->mParent == node);
+        Destroy_unk(node->mRight);
+    }
+    delete node;
+}
 
 // inferred: the layers of std::map over the tree (the destructor tests the object five times)
 template <class Node>

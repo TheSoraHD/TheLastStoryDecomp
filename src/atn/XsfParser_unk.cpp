@@ -22,10 +22,6 @@ static inline unsigned int __Swap32_unk(unsigned int x) {
     return r;
 }
 
-static inline void __SwapInPlace32_unk(unsigned int* p) {
-    __stwbrx(*p, p, 0);
-}
-
 static inline void __SwapInPlace16_unk(unsigned short* p) {
     __sthbrx(*p, p, 0);
 }
@@ -88,6 +84,21 @@ extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* cu
     }
 }
 
+// inferred: byte swap as a C expression (the terms in the order of the rlwimi at 0x805BEB98; MWCC stores a
+// swapped word with stwbrx)
+#define XSF_SWAP32_UNK(x) (((x) << 24) | (((x) >> 8) & 0xFF00) | ((x) >> 24) | (((x) << 8) & 0xFF0000))
+
+// inferred: header of a chunk in the byte order of the machine (name invented)
+static inline void SwapHeader_unk(XsfChunk_unk* p) {
+    unsigned short* type = &p->mType;
+    unsigned short* flags = &p->mFlags;
+    unsigned int size = p->mSize;
+    unsigned int swapped = XSF_SWAP32_UNK(size);
+    p->mSize = swapped;
+    __SwapInPlace16_unk(type);
+    __SwapInPlace16_unk(flags);
+}
+
 static const char sMagic[] = "XSF@";
 static const char sMagicSwapped[] = "@FSX";
 
@@ -103,14 +114,22 @@ XsfFile_unk::XsfFile_unk(void* data) {
 
 XsfFile_unk::~XsfFile_unk() {}
 
-// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - register allocation of the magic addresses and of the swap loop
+// inferred: like fn_805BF660, the original did not go through the IRO optimizer: the result of the swap of a size keeps a
+// register of its own (size in r3, addresses in r5 and r4 at 0x805BEBFC-0x805BEC18) and the two magics are swapped
+// into r3 and r0 before both copies (0x805BEB98-0x805BEBBC). An alignment attribute on a variable gives that.
 void XsfFile_unk::fn_805BEB54() {
     unsigned int magic = *(unsigned int*)sMagic;
     unsigned int swapped = *(unsigned int*)sMagicSwapped;
-    unsigned int value = *mData;
-    if (fn_8006969C() != 0) {
-        magic = __Swap32_unk(magic);
-        swapped = __Swap32_unk(swapped);
+    unsigned int* data = mData;
+    unsigned int value = *data;
+    int swap __attribute__((aligned(4))) = fn_8006969C();
+    if (swap != 0) {
+        unsigned int s;
+        unsigned int m;
+        m = XSF_SWAP32_UNK(magic);
+        s = XSF_SWAP32_UNK(swapped);
+        magic = m;
+        swapped = s;
     }
     if (value == magic) {
         mValid = 1;
@@ -120,9 +139,7 @@ void XsfFile_unk::fn_805BEB54() {
         mSwapped = 1;
         for (XsfChunk_unk* p = (XsfChunk_unk*)(mData + 1); p->mSize != 0;
              p = (XsfChunk_unk*)((char*)p + p->mSize)) {
-            __SwapInPlace32_unk(&p->mSize);
-            __SwapInPlace16_unk(&p->mType);
-            __SwapInPlace16_unk(&p->mFlags);
+            SwapHeader_unk(p);
         }
     } else {
         mValid = 0;
