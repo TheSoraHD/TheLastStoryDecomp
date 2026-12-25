@@ -2560,7 +2560,7 @@
   "classes": [
    "atn::PfsArchive_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ResRef_unk.cpp",
