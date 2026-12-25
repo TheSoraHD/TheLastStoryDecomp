@@ -129,7 +129,6 @@ public:
         }
         return task;
     }
-    virtual ~GamePauseTask(); // 0x80376A0C
     virtual void vf10();      // 0x80376804
 
     GameTask* mGame;     // 0x48
@@ -493,6 +492,19 @@ extern "C" void* fn_8036635C() {
 GameMessage::~GameMessage() {}
 
 extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
+
+inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
+    return &m374;
+}
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
+    m374 = p;
+}
+inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
+    m240.mEnabled = enabled;
+}
+inline void atn::RenderConfig::SetFrameSpeed_unk(float speed) {
+    m3A4 = speed;
+}
 
 // inferred: the field is deleted: releases the managers and restores the render settings (the bloom is
 // switched on before the reset, as in the original: two stores to 0x54)
@@ -1125,6 +1137,16 @@ static inline long long GetTimeMs_unk() {
     return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
 }
 
+inline void CharaTask::SetPosition_unk(const atn::Vector3& pos) {
+    mPos = pos;
+}
+inline GameMessageWindow* GameUI::GetMessageWindow_unk() {
+    return m263C;
+}
+inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
+    return m2640;
+}
+
 static inline bool EqualTo_unk(const unsigned int& a, const unsigned int& b) {
     return a == b;
 }
@@ -1716,7 +1738,7 @@ void GameTask::vf10() {
                 if (second != 0) {
                     gs::WarpPoint* warp = FindWarpPoint_unk(m10D8, 9020);
                     if (warp != 0) {
-                        second->mPos = warp->mPos;
+                        second->SetPosition_unk(warp->mPos);
                         second->mRot = atn::Vector3(0.0f, warp->m14, 0.0f);
                         second->fn_8016EB48(0, 0, 0);
                     }
@@ -2927,7 +2949,7 @@ int GameTask::fn_8036E170() {
     if (mGlobalFlags[108] != 0 || lbl_8087F610 != 0) {
         return 0;
     }
-    GameMessageWindow* window = lbl_8087F490->m263C;
+    GameMessageWindow* window = lbl_8087F490->GetMessageWindow_unk();
     if (window != 0 && window->mState != 0) {
         return 0;
     }
@@ -3197,7 +3219,7 @@ void GameTask::fn_8036EA6C(int state) {
     MenuCommonTask::sInstance->fn_804A2F98();
     MenuCommonTask::sInstance->fn_804A313C();
     lbl_8087F490->m263C->FreezeTask();
-    lbl_8087F490->m2640->FreezeTask();
+    lbl_8087F490->GetTextWindow_unk()->FreezeTask();
     MarketTask::sInstance->FreezeTask();
     GameTimer::sInstance->FreezeTask();
     lbl_8087EFE8->fn_800D0518(1, 0.2f, 30);
@@ -4484,27 +4506,6 @@ inline CharaLook_unk* CharaTask::GetLook_unk() {
 inline atn::Vector3* CharaTask::GetScale_unk() {
     return &m540;
 }
-inline void CharaTask::SetPosition_unk(const atn::Vector3& pos) {
-    mPos = pos;
-}
-inline GameMessageWindow* GameUI::GetMessageWindow_unk() {
-    return m263C;
-}
-inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
-    return m2640;
-}
-inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
-    return &m374;
-}
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
-inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
-    m240.mEnabled = enabled;
-}
-inline void atn::RenderConfig::SetFrameSpeed_unk(float speed) {
-    m3A4 = speed;
-}
 inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
@@ -5680,4 +5681,3 @@ void GamePauseTask::vf10() {
     }
 }
 
-GamePauseTask::~GamePauseTask() {}

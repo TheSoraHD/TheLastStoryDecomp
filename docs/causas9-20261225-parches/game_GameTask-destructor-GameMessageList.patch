@@ -1,0 +1,23 @@
+diff --git a/include/game/GameMessageList.h b/include/game/GameMessageList.h
+index 89ce103..0529843 100644
+--- a/include/game/GameMessageList.h
++++ b/include/game/GameMessageList.h
+@@ -25,6 +25,7 @@ struct GameMessage {
+ // (game/GameScene m11C and the field table lbl_8087F430 + 0x54F4);
+ // (member names invented)
+ struct GameMessageList {
++    ~GameMessageList(); // 0x803663A4 (game/GameTask.cpp)
+     void fn_803B35FC(const wchar_t* data, unsigned int size); // inferred: parses
+     void fn_803B3AC4();                    // inferred: releases the messages
+     GameMessage* fn_803B3B38(int id) const;      // inferred: message `id`
+--- a/src/game/GameTask.cpp
++++ b/src/game/GameTask.cpp
+@@ -491,6 +491,8 @@
+ 
+ GameMessage::~GameMessage() {}
+ 
++GameMessageList::~GameMessageList() {}
++
+ extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
+ 
+ inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
