@@ -38,6 +38,7 @@ extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, f
                             float transS, float transT);
 
 #include "atn/PostFxManager.h"
+#include "math/VecAssign_unk.h"
 
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow
@@ -123,23 +124,22 @@ inline int SnapUp_unk(int x, float step) {
     return x + (r != 0 ? (int)step - x % (int)step : 0);
 }
 
+// inferred: one corner of a box (as in atn/AABBTransform_unk.h); name invented
+inline atn::Vector3 Corner_unk(const float& x, const float& y, const float& z) {
+    return atn::Vector3(x, y, z);
+}
+
 // inferred: box of the 8 corners of `box` transformed by `m` (as in game/MapPartsLocatorSet.cpp)
 static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
-    float maxZ = box->mMax.z;
-    float maxY = box->mMax.y;
-    float maxX = box->mMax.x;
-    float minX = box->mMin.x;
-    float minY = box->mMin.y;
-    float minZ = box->mMin.z;
     atn::Vector3 corners[8];
-    corners[0] = atn::Vector3(maxX, maxY, maxZ);
-    corners[1] = atn::Vector3(minX, maxY, maxZ);
-    corners[2] = atn::Vector3(maxX, minY, maxZ);
-    corners[3] = atn::Vector3(minX, minY, maxZ);
-    corners[4] = atn::Vector3(maxX, maxY, minZ);
-    corners[5] = atn::Vector3(minX, maxY, minZ);
-    corners[6] = atn::Vector3(maxX, minY, minZ);
-    corners[7] = atn::Vector3(minX, minY, minZ);
+    corners[0] = Corner_unk(box->mMax.x, box->mMax.y, box->mMax.z);
+    corners[1] = Corner_unk(box->mMin.x, box->mMax.y, box->mMax.z);
+    corners[2] = Corner_unk(box->mMax.x, box->mMin.y, box->mMax.z);
+    corners[3] = Corner_unk(box->mMin.x, box->mMin.y, box->mMax.z);
+    corners[4] = Corner_unk(box->mMax.x, box->mMax.y, box->mMin.z);
+    corners[5] = Corner_unk(box->mMin.x, box->mMax.y, box->mMin.z);
+    corners[6] = Corner_unk(box->mMax.x, box->mMin.y, box->mMin.z);
+    corners[7] = Corner_unk(box->mMin.x, box->mMin.y, box->mMin.z);
     PSMTXMultVecArray(m, corners, corners, 8);
     atn::Vector3 max(corners[0]);
     atn::Vector3 min(corners[0]);
@@ -183,20 +183,25 @@ AABB_unk LayerShadow::fn_800B6C70(float step, const AABB_unk& box) {
 }
 
 // inferred: orthographic light camera looking along `dir` that covers `box`
-// NONMATCHING: 82.01% - the original has one more saved GPR and 0x10 more stack (corner temporaries
-// start at 0x30), so most registers and stack offsets differ
+// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-25; est 14, raw 28) - one node of the schedule in the copy of the camera and in the limits
 // inferred: the render camera written through a reference accessor (with the member written directly
 // the frustum copy of Camera_unk::operator= gets its base and loop pointers swapped)
 static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
 
+// inferred: direction from the position to the target; name invented
+static inline Vector3 LookDir_unk(const Camera_unk& camera) { return (camera.mTarget - camera.mPos).GetNormalize(); }
+
 Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
-    Vector3 center = (box.mMax + box.mMin) * 0.5f;
+    float half = 0.5f;
+    Vector3 center = (box.mMax + box.mMin) * half;
     float t = 0.0f;
     box.fn_8006FAB0(&t, &center, &dir);
-    Camera_unk cam(atn::RenderManager::instance_->mCamera);
+    const Camera_unk& src = atn::RenderManager::instance_->mCamera;
+    Camera_unk cam(src);
     cam.mProjType = 1;
     Vector3 eye = center + dir * (2.0f * t);
-    Vector3 target(center);
+    Vector3 target;
+    VecAssign_unk(target, center);
     Vector3 up(0.0f, 1.0f, 0.0f);
     if ((float)__fabs(PSVECDotProduct(&dir, &Vector3(0.0f, 1.0f, 0.0f))) > 0.99f) {
         up = Vector3(0.0f, 0.0f, 1.0f);
@@ -210,19 +215,23 @@ Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
     Mtx view;
     C_MTXLookAt(view, &eye, &up, &target);
     AABB_unk b = TransformBox_unk(view, &box);
-    cam.mTop = b.mMax.y;
-    cam.mBottom = b.mMin.y;
-    cam.mLeft = b.mMin.x;
-    cam.mRight = b.mMax.x;
-    Vector3 d = (cam.mTarget - cam.mPos).GetNormalize();
-    cam.mPos = eye + d * -b.mMax.z;
-    cam.mNear = 0.0f;
-    cam.mFar = 0.0f + (b.mMax.z - b.mMin.z);
+    float top = b.mMax.y, bottom = b.mMin.y, left = b.mMin.x, right = b.mMax.x;
+    float back = -b.mMax.z;
+    cam.mTop = top;
+    cam.mBottom = bottom;
+    cam.mLeft = left;
+    cam.mRight = right;
+    Vector3 pos = eye + LookDir_unk(cam) * back;
+    cam.mPos = pos;
+    float nearZ = 0.0f;
+    cam.mNear = nearZ;
+    cam.mFar = nearZ + (b.mMax.z - b.mMin.z);
     cam.fn_8004B378();
     return cam;
 }
 
-// NONMATCHING: 22.90% (logica comparada con audit/emu.py 2026-12-23) - over the inline budget: the camera copies, the frustum copy and the vector
+// NONMATCHING: 22.90% (logica comparada con audit/emu.py 2026-12-23; est 67, raw 371 with 200 empty asserts of its own,
+// causas9) - over the inline budget: the camera copies, the frustum copy and the vector
 // helpers are called out of line (weak copies), while the original inlines all of them
 void LayerShadow::vf10(void* arg) {
     if (arg == 0) {

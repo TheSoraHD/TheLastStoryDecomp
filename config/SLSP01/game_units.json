@@ -214,7 +214,7 @@
  {
   "name": "atn/GraphicsDevice.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Keyboard.cpp",
@@ -403,7 +403,7 @@
   "classes": [
    "RenderSystem_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SequenceControl.cpp",
