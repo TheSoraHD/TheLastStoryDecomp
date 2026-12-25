@@ -119,6 +119,7 @@ public:
     int m26110;
     int m26114;
 
+    static const ShopUpGradeMenu_unk sMenus[4]; // 0x80761D08
     static ShopUpGrade* sInstance;
 };
 

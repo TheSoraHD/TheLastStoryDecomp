@@ -102,17 +102,6 @@ static const int sParamMsg[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
 static const int sWeaponRows[3] = {0, 4, 2};
 static const int sArmorRows[3] = {1, 3, 2};
 
-// inferred: entries of the top menus of the four shops
-static const int sMenuItems0[4] = {0, 1, 3, 4};
-static const int sMenuItems1[5] = {0, 1, 2, 3, 4};
-static const int sMenuItems2[3] = {1, 3, 4};
-static const ShopUpGradeMenu_unk sMenus[4] = {
-    {sMenuItems0, 4},
-    {sMenuItems1, 5},
-    {sMenuItems2, 3},
-    {sMenuItems2, 3},
-};
-
 ShopUpGrade* ShopUpGrade::sInstance;
 
 // inferred: path of a layout through an inline (the loops of 0x8058AC90 keep it in a register)
@@ -557,6 +546,17 @@ void ShopUpGrade::vf20(int result) {
     }
 }
 
+// inferred: entries of the top menus of the four shops (after the table of vf20 in .rodata, 0x80761CBC)
+static const int sMenuItems0[4] = {0, 1, 3, 4};
+static const int sMenuItems1[5] = {0, 1, 2, 3, 4};
+static const int sMenuItems2[3] = {1, 3, 4};
+const ShopUpGradeMenu_unk ShopUpGrade::sMenus[4] = {
+    {sMenuItems0, 4},
+    {sMenuItems1, 5},
+    {sMenuItems2, 3},
+    {sMenuItems2, 3},
+};
+
 void ShopUpGrade::fn_8058C74C() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
@@ -932,40 +932,49 @@ static inline int IsTargetOf_unk(int mode, EquipParamEntry_unk* param) {
 // functions (0x8058ECD4-0x8058EEEC, 0x8058FE8C-0x8058FF08)
 // inferred: operator-/== copy the pointers to locals and >= is !(<) (the original reuses the loaded pointers
 // and materializes i < j in the partition of the inlined copies)
-class ShopUpGradeIter_unk {
+// inferred: a class template and template functions (the original emits the operators with the templates of the sort:
+// comparisons and swap before SortMedian_unk/SortSelect_unk, members after them, 0x8058ECD4-0x8058FF18)
+template <class T>
+class ShopSortIter_unk {
 public:
-    ShopUpGradeIter_unk(ShopUpGradeEntry_unk* const& p) : mPtr(p) {}
-    ShopUpGradeIter_unk& operator=(const ShopUpGradeIter_unk& o) {
+    ShopSortIter_unk(T* const& p) : mPtr(p) {}
+    ShopSortIter_unk<T>& operator=(const ShopSortIter_unk<T>& o) {
         mPtr = o.mPtr;
         return *this;
     }
-    ShopUpGradeEntry_unk& operator*() const { return *mPtr; }
-    ShopUpGradeIter_unk& operator++() {
+    T& operator*() const { return *mPtr; }
+    ShopSortIter_unk<T>& operator++() {
         mPtr++;
         return *this;
     }
-    ShopUpGradeIter_unk& operator--() {
+    ShopSortIter_unk<T>& operator--() {
         mPtr--;
         return *this;
     }
-    ShopUpGradeEntry_unk* operator+(int n) const { return mPtr + n; }
-    ShopUpGradeEntry_unk* operator-(int n) const { return mPtr + -n; }
-    int operator-(const ShopUpGradeIter_unk& o) const {
-        ShopUpGradeEntry_unk* a = mPtr;
-        ShopUpGradeEntry_unk* b = o.mPtr;
+    ShopSortIter_unk operator+(int n) const { return ShopSortIter_unk(mPtr + n); }
+    ShopSortIter_unk operator-(int n) const { return ShopSortIter_unk(mPtr + -n); }
+    int operator-(const ShopSortIter_unk<T>& o) const {
+        T* a = mPtr;
+        T* b = o.mPtr;
         return a - b;
     }
-    bool operator==(const ShopUpGradeIter_unk& o) const {
-        ShopUpGradeEntry_unk* a = mPtr;
-        ShopUpGradeEntry_unk* b = o.mPtr;
-        return a == b;
-    }
-    bool operator!=(const ShopUpGradeIter_unk& o) const { return mPtr != o.mPtr; }
-    bool operator<(const ShopUpGradeIter_unk& o) const { return mPtr < o.mPtr; }
-    bool operator>=(const ShopUpGradeIter_unk& o) const { return !(*this < o); }
 
-    ShopUpGradeEntry_unk* mPtr;
+    T* mPtr;
 };
+typedef ShopSortIter_unk<ShopUpGradeEntry_unk> ShopUpGradeIter_unk;
+
+template <class T>
+inline bool operator==(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) {
+    T* a = x.mPtr;
+    T* b = y.mPtr;
+    return a == b;
+}
+template <class T>
+inline bool operator>=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return !(x < y); }
+template <class T>
+inline bool operator<(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return x.mPtr < y.mPtr; }
+template <class T>
+inline bool operator!=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return x.mPtr != y.mPtr; }
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -1131,8 +1140,9 @@ struct ShopUpGradeLessD_unk {
 } // namespace
 
 // inferred: std::swap of two lines (0x8058ED28)
-inline void Swap_unk(ShopUpGradeEntry_unk& a, ShopUpGradeEntry_unk& b) {
-    ShopUpGradeEntry_unk tmp = a;
+template <class T>
+inline void Swap_unk(T& a, T& b) {
+    T tmp = a;
     a = b;
     b = tmp;
 }
@@ -1163,7 +1173,8 @@ inline It MinElement_unk(It first, It last, Cmp& comp) {
 }
 
 // inferred: swap of two elements of the selection sort when they are not the same one (name invented)
-inline void SwapDistinct_unk(ShopUpGradeEntry_unk& a, ShopUpGradeEntry_unk& b) {
+template <class T>
+inline void SwapDistinct_unk(T& a, T& b) {
     if (&a != &b) {
         Swap_unk(a, b);
     }
