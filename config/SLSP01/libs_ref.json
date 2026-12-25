@@ -65,7 +65,7 @@
    "-func_align 16"
   ],
   "category": "sdk",
-  "matching": false
+  "matching": true
  },
  {
   "name": "msc/src/RVL_SDK/kpad/KPADMplsMath_unk.c",

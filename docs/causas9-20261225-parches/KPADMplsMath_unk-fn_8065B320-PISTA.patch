@@ -1,0 +1,70 @@
+--- a/libs/msc/src/RVL_SDK/kpad/KPADMplsMath_unk.c
++++ b/libs/msc/src/RVL_SDK/kpad/KPADMplsMath_unk.c
+@@ -94,17 +94,28 @@
+ // to b, n, b x n (n = normalized a x b)
+ // NONMATCHING: 53% - the products of a x b are reused for the a*b terms (const a, b), but the original keeps
+ // one FPR less and does not schedule the first loads into the prologue
+-void fn_8065B320(KPADMPDir* out, const Vec* a, const Vec* b)
++void fn_8065B320(KPADMPDir* out, Vec* a, Vec* b)
+ {
+     Vec n;
+     Vec an;
+     Vec bn;
+     f32 len;
+     f32 inv;
+-
+-    n.x = a->y * b->z - a->z * b->y;
+-    n.y = a->z * b->x - a->x * b->z;
+-    n.z = a->x * b->y - a->y * b->x;
++    f32 yz;
++    f32 zx;
++    f32 xy;
++    f32 zy;
++    f32 xz;
++    f32 yx;
++    yz = a->y * b->z;
++    zy = a->z * b->y;
++    zx = a->z * b->x;
++    xy = a->x * b->y;
++    yx = a->y * b->x;
++    xz = a->x * b->z;
++    n.y = zx - xz;
++    n.x = yz - zy;
++    n.z = xy - yx;
+     len = sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+     if (len == 0.0f)
+     {
+@@ -113,22 +124,22 @@
+     }
+     inv = 1.0f / len;
+     n.x *= inv;
++    n.z *= inv;
+     n.y *= inv;
+-    n.z *= inv;
+-    an.x = a->y * n.z - a->z * n.y;
++    an.x = a->y * n.z - n.y * a->z;
+     an.y = a->z * n.x - a->x * n.z;
+-    an.z = a->x * n.y - a->y * n.x;
+-    bn.x = b->y * n.z - b->z * n.y;
+-    bn.y = b->z * n.x - b->x * n.z;
+     bn.z = b->x * n.y - b->y * n.x;
++    bn.y = n.x * b->z - b->x * n.z;
++    bn.x = n.z * b->y - b->z * n.y;
++    an.z = a->x * n.y - n.x * a->y;
+     out->X.x = n.x * n.x + bn.x * an.x + b->x * a->x;
+-    out->X.y = n.y * n.x + bn.y * an.x + b->y * a->x;
+-    out->X.z = n.z * n.x + bn.z * an.x + b->z * a->x;
+-    out->Y.x = n.x * n.y + bn.x * an.y + b->x * a->y;
++    out->X.y = n.x * n.y + bn.y * an.x + xy;
++    out->X.z = n.x * n.z + bn.z * an.x + xz;
++    out->Y.x = n.y * n.x + bn.x * an.y + yx;
+     out->Y.y = n.y * n.y + bn.y * an.y + b->y * a->y;
+-    out->Y.z = n.z * n.y + bn.z * an.y + b->z * a->y;
+-    out->Z.x = n.x * n.z + bn.x * an.z + b->x * a->z;
+-    out->Z.y = n.y * n.z + bn.y * an.z + b->y * a->z;
++    out->Y.z = n.y * n.z + bn.z * an.y + yz;
++    out->Z.x = n.z * n.x + bn.x * an.z + zx;
++    out->Z.y = n.z * n.y + bn.y * an.z + zy;
+     out->Z.z = n.z * n.z + bn.z * an.z + b->z * a->z;
+ }
+ 

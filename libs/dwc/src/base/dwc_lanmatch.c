@@ -136,6 +136,11 @@ static int DWCi_LanCountCallback(int keytype, void* userdata);
 static void DWCi_LanAddErrorCallback(int error, char* errmsg, void* userdata);
 static void DWCi_LanQuickSort(u32* v, int left, int right);
 
+// inferred: accessor of the GT2 state (invented name)
+static DWCLanGT2* DWCi_LanGetGT2(void) {
+    return spGT2;
+}
+
 static GT2Connection* DWCi_LanGetConnection(int index) {
     int slot = spGT2->connIndex[index];
     if (slot == -1) {
@@ -471,10 +476,8 @@ static void DWCi_LanClosedCallback(GT2Connection connection, int reason) {
     DWC_Printf(DWC_REPORTFLAG_INFO, "cn_closed (%d)\n", reason);
 }
 
-// NONMATCHING: 99.13% - volatile register choice at the start (target loads spCntl into r3 and
-// the state into r5, we use r7/r3) and in the inlined send loop. Tried: local for the state or
-// spCntl, other declaration orders, a block-local index for the 3/6/7 case, other parameter
-// types/counts.
+// inferred: the GT2 state is read through its accessor in all but one place. Trace: the original loads spCntl into r3 and
+// its state into r5 (806A9438, 806A944C), which needs the values of six more inlined calls
 static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection connection, u32 ip,
                                            u16 port, int latency, void* message, int len) {
     BOOL accepted = FALSE;
@@ -487,12 +490,12 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
         spCntl->state = 2;
         // fallthrough
     case 2:
-        if (spGT2->numConnected >= spCntl->numPlayers) {
+        if (DWCi_LanGetGT2()->numConnected >= spCntl->numPlayers) {
             break;
         }
-        index = spGT2->numConnected++;
+        index = DWCi_LanGetGT2()->numConnected++;
         *DWCi_LanAddConnection(index) = connection;
-        gt2Accept(connection, &spGT2->callbacks);
+        gt2Accept(connection, &DWCi_LanGetGT2()->callbacks);
         accepted = TRUE;
         if (spGT2->numConnected == spCntl->numPlayers) {
             spCntl->state = 4;
@@ -500,10 +503,10 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
             spCntl->msg.type = 0;
             memset(spCntl->msg.addrs, 0, sizeof(spCntl->msg.addrs));
             spCntl->msg.addrs[0] = spCntl->mAddr;
-            for (i = 1; i < spGT2->numConnected; i++) {
+            for (i = 1; i < DWCi_LanGetGT2()->numConnected; i++) {
                 spCntl->msg.addrs[i] = gt2GetRemoteIP(*DWCi_LanGetConnection(i));
             }
-            for (i = 1; i < spGT2->numConnected; i++) {
+            for (i = 1; i < DWCi_LanGetGT2()->numConnected; i++) {
                 fn_806A8E80(i, &spCntl->msg, sizeof(DWCLanMessage), TRUE);
             }
         }
@@ -521,7 +524,7 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
             }
             *DWCi_LanAddConnection(j) = connection;
         }
-        gt2Accept(connection, &spGT2->callbacks);
+        gt2Accept(connection, &DWCi_LanGetGT2()->callbacks);
         accepted = TRUE;
         break;
     default:
