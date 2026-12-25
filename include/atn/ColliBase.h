@@ -93,7 +93,7 @@ struct ColliTriangle_unk {
 struct ColliResult_unk {
     ColliResult_unk() : m34(0), m38(0), m3C(0), m40(0) {}
     // inferred: the same constructor with the zero in one local (registers of Lemon::fn_80415F6C, 0x80415F6C); only declared
-    // here (a body in this header renumbers the labels of 262 units) and defined in gmk/Lemon.cpp, its only user
+    // here and defined in gmk/Lemon.cpp, its only user. Measured: as the only constructor, 24 other functions leave 100%
     explicit ColliResult_unk(int);
     int m00;
     Vector3 m04;        // inferred: point of the shape that touches (distance to the query start)

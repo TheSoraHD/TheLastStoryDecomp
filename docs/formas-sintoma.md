@@ -247,7 +247,7 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - ENLAZAR: dos `@stringBase0` en una unidad son dos ficheros; el RTTI sale al reves del orden de los `#include`.
 
 ## causas9-20261225 (lo que mas cerro o enlazo; todas, por cola, en `docs/formas-causas9.md`: grep ahi)
-- (orden) Un solo store o carga corrido entre stores a un objeto y a globales, que nada mueve -> esos globales son `static` locales de la funcion (GraphicsDevice 0x80074EC8, RenderSystem 0x800BFCB4, tras miles de formas). Lo primero que hay que probar.
+- (orden) Un solo store o carga corrido entre stores a un objeto y a globales, que nada mueve -> esos globales son `static` locales de la funcion (GraphicsDevice 0x80074EC8, RenderSystem 0x800BFCB4, tras miles de formas). Lo primero que hay que probar: `tools/decomp/staticlocal.py <unidad> <direccion> <globales>` (cerro tambien Model 0x8008E818, tras 200 formas).
 - (orden) `li rN,0` de un argumento o miembro planificado el primero -> la constante en un local (`unsigned char n = 0;`) o struct de un campo con `= {0}` antes de la sentencia (asignarlo despues no vale).
 - (orden) Dos argumentos o miembros r9/r10 cruzados al construir un struct grande -> los parametros del constructor van en otro orden.
 - (registros) «Sin optimizador» que no lo es: `cntlzw; srwi.` de un `!x` devuelto por una inline -> `bool e = f.empty(); return e;` (local con nombre). `tools/decomp/pragscan.py` dice que pase del compilador cambia.
