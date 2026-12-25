@@ -982,6 +982,15 @@ static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
     return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
+// inferred: texture coordinate of type 4 for an effect (after the material ones); the callers keep it unsigned
+// (as the SDK enum of texture coordinates: the conversion leaves the copy that orders the temporary of the matrix)
+inline int AllocCoord4_unk(TevStats_unk* stats) {
+    if (stats->mDual) {
+        return stats->mCoords4++ + 6;
+    }
+    return stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
+}
+
 // inferred: projects a texture on the model from above (orthographic when mDir is zero) and
 // modulates the color with it (TEV stage after the material, texture coordinate of type 4)
 // NONMATCHING: 95.53% - register allocation (projector in r27, angle in f29) and (load order of fn_800D5E18 fixed with getters)
@@ -991,12 +1000,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     }
     int stage = stats->mTevStages++;
     int map = stats->mTexMtxs++;
-    int coord;
-    if (stats->mDual) {
-        coord = stats->mCoords4++ + 6;
-    } else {
-        coord = stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
-    }
+    unsigned int coord = AllocCoord4_unk(stats);
     int postMtx = map * 3 + 0x40;
     atn::RenderManager* view = atn::RenderManager::instance_;
     GXSetTexCoordGen2(coord, 0, 0, 0, 0, postMtx);
@@ -1116,14 +1120,6 @@ inline int AllocBit4_unk(int* mask) {
     return 0;
 }
 
-// inferred: texture coordinate of type 4 for an effect (after the material ones)
-inline int AllocCoord4_unk(TevStats_unk* stats) {
-    if (stats->mDual) {
-        return stats->mCoords4++ + 6;
-    }
-    return stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
-}
-
 inline GXColor ToGXColor_unk(const RsColor_unk& c) {
     GXColor color;
     color.r = 255.0f * c.r;
@@ -1150,18 +1146,8 @@ extern "C" void fn_80073A6C(TevStats_unk* stats, int flags) {
     }
     int map0 = stats->mTexMtxs++;
     int map1 = stats->mTexMtxs++;
-    int coord0;
-    if (stats->mDual) {
-        coord0 = stats->mCoords4++ + 6;
-    } else {
-        coord0 = stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
-    }
-    int coord1;
-    if (stats->mDual) {
-        coord1 = stats->mCoords4++ + 6;
-    } else {
-        coord1 = stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
-    }
+    unsigned int coord0 = AllocCoord4_unk(stats);
+    unsigned int coord1 = AllocCoord4_unk(stats);
     int postMtx0 = map0 * 3 + 0x40;
     int postMtx1 = postMtx0 + 3;
     GXSetTevSwapModeTable(swap0, 0, 3, 2, 3);
@@ -1348,12 +1334,7 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
 extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     int stage = stats->mTevStages++;
     int map = stats->mTexMtxs++;
-    int coord;
-    if (stats->mDual) {
-        coord = stats->mCoords4++ + 6;
-    } else {
-        coord = stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
-    }
+    unsigned int coord = AllocCoord4_unk(stats);
     int postMtx = map * 3 + 0x40;
     GXSetTexCoordGen2(coord, 0, 0, 0, 0, postMtx);
     LoadTexObj_unk(lbl_8087EEE0, &((atn::LayerShadow*)atn::RenderManager::instance_->mLayers[3])->mTex, map);
@@ -1387,12 +1368,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     int stage0 = stats->mTevStages++;
     int stage1 = stats->mTevStages++;
     int map = stats->mTexMtxs++;
-    int coord;
-    if (stats->mDual) {
-        coord = stats->mCoords4++ + 6;
-    } else {
-        coord = stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
-    }
+    unsigned int coord = AllocCoord4_unk(stats);
     int postMtx = map * 3 + 0x40;
     GXSetTexCoordGen2(coord, 0, 0, 0, 0, postMtx);
     atn::Texture_unk* tex = shadow->mTex;
