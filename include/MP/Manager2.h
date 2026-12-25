@@ -406,6 +406,26 @@ struct PPResult_unk {
     int m6B14[8];                     // inferred: per aid values of message 0x35
 };
 
+// inferred: settings of the session (0x5C bytes, MP::Manager2 + 0x55C): one struct with its own constructor (its last
+// values are stored before the two memset, 0x804D0498-0x804D04C4); defined in atn/PacketPack.cpp; names invented
+struct PPSettings_unk {
+    PPSettings_unk();
+    int m55C;                         // inferred: values of messages 0x0C and 0x0E
+    int m560;                         // inferred: settings of message 0x0F (m560-m598)
+    int m564;                         // inferred: also the time limit of the game (seconds)
+    int m568;
+    int m56C[8];                      // inferred: warp point kept per player slot (fn_804EAA84)
+    int m58C[3];                      // inferred: weighted choices (fn_804E679C)
+    int m598;
+    int m59C;                         // inferred: aid of the server
+    int m5A0;
+    int m5A4;
+    int m5A8;
+    int m5AC;                         // inferred: the settings of message 0x0F arrived
+    int m5B0;
+    unsigned char m5B4;
+};
+
 // inferred: state variable of MP::Manager2 (value and last value set); names invented
 struct PPStateVar_unk {
     PPStateVar_unk* fn_804D169C(int);
@@ -827,7 +847,7 @@ struct Manager2 : public atn::Task {
     }
     int IsState30_unk() const { return mStateVar.mValue == 30; }              // MP/CharaListeners_unk, game/GameUI
     // inferred: the level and the last attack of the characters are shown (byte of m5A8; GameUI::fn_803D022C)
-    unsigned char IsShowLevel_unk() const { return m5A8; }
+    unsigned char IsShowLevel_unk() const { return mSet.m5A8; }
     bool IsStarting_unk() { return mStateVar.mValue == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
     int GetPlayerCount_unk() const { return mPlayers.size(); }     // gmk/Brazier
     // inferred: player of the session with an aid (MP/D2AMpMenuLobby)
@@ -884,21 +904,7 @@ struct Manager2 : public atn::Task {
     int m550;
     int m554;
     int m558;
-    int m55C;                         // inferred: values of messages 0x0C and 0x0E
-    int m560;                         // inferred: settings of message 0x0F (m560-m598)
-    int m564;                         // inferred: also the time limit of the game (seconds)
-    int m568;
-    PPWords_unk<8> m56C;              // inferred: warp point kept per player slot (fn_804EAA84)
-    PPWords_unk<3> m58C;              // inferred: weighted choices (fn_804E679C)
-    int m598;
-    int m59C;                         // inferred: aid of the server
-    int m5A0;
-    int m5A4;
-    int m5A8;
-    int m5AC;                         // inferred: the settings of message 0x0F arrived
-    int m5B0;
-    unsigned char m5B4;
-    unsigned char m05B5[0x5B8 - 0x5B5];
+    PPSettings_unk mSet;              // 0x55C
     long long mStartTime;             // 0x5B8: inferred: OSGetTime of the start of the game
     int m5C0;
     int m5C4;                         // inferred: "Respawn time"

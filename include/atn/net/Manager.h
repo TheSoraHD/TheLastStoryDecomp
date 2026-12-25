@@ -453,7 +453,7 @@ public:
     int mC20C;
     int mC210;                       // 0xC210
     unsigned char mC214;             // 0xC214
-    unsigned char mC215;             // 0xC215: inferred: local play instead of DWC
+    bool mC215;                      // 0xC215: inferred: local play instead of DWC
     int mC218;                       // 0xC218
 };
 
