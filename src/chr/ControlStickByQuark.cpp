@@ -5,6 +5,8 @@
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "chr/ControlBase.h"
+#include "chr/FuncPair_unk.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/PopupTask.h"
 #include "game/GameVoice.h"
@@ -17,7 +19,6 @@
 #include "game/GimmickCommon.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlDamage.h"
-#include "chr/FuncPair_unk.h"
 #include <boost/bind.hpp>
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
@@ -2169,6 +2170,10 @@ int ControlReflectLaser::vf0C() {
     if (mDone) {
         return 1;
     }
+    // inferred: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
+    // (4.0f, 0.02f and -0.05f, 0x80882110-0x80882118), but the code loads it after them (0x8019FFC4)
+    float height = 13.0f;
+    (void)height;
     int ret = 0;
     atn::Model* model = mChara->GetModel_unk();
     float end = model->fn_80097D7C(0) - 4.0f;
