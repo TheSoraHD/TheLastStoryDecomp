@@ -15,7 +15,7 @@ static inline unsigned int fn_ToU8(const float& f) {
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 
 
-D2A_Frame::D2A_Frame(D2A_Data* owner, unsigned short id) : D2A_Common(owner, id) {
+D2A_Frame::D2A_Frame(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mType = 2;
 }
 

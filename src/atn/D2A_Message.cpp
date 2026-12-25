@@ -57,7 +57,7 @@ static inline void UpdateText_unk(D2A_TextParam_unk& text, int frame) {
     }
 }
 
-D2A_Message::D2A_Message(D2A_Data* owner, unsigned short id)
+D2A_Message::D2A_Message(D2A_Data* owner, int id)
     : D2A_Common(owner, id), mFont(1), mAlign(0), mLineSpace(2.0f) {
     mType = 1;
     char name[0x20];
