@@ -1142,7 +1142,7 @@
   "classes": [
    "atn::D2A_Texture"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Window.cpp",
@@ -2560,7 +2560,7 @@
   "classes": [
    "atn::PfsArchive_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ResRef_unk.cpp",
@@ -2590,7 +2590,7 @@
    "atn::LoadModel",
    "atn::LH_Model"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Motion.cpp",
@@ -3554,7 +3554,7 @@
    "atn::SequenceHolder::SequenceUnit",
    "atn::SequenceHolder::SequenceUnitBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxMotionBlur.cpp",

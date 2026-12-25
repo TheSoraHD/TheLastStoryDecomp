@@ -1,0 +1,33 @@
+diff --git a/src/atn/D2A_Message.cpp b/src/atn/D2A_Message.cpp
+index 7059635d6..4056d4a76 100644
+--- a/src/atn/D2A_Message.cpp
++++ b/src/atn/D2A_Message.cpp
+@@ -105,6 +105,14 @@ namespace atn {
+ 
+ // NONMATCHING: 91.29% (logica revisada 2026-12-23) - same code shape; register allocation differs (this in r21 instead of r31)
+ // and the reserve keeps the new storage in a register instead of the buffer
++static inline unsigned int MsgArgb_unk(const D2A_DrawColor& c) {
++    unsigned int r = MsgToU8_unk(c.r);
++    unsigned int g = MsgToU8_unk(c.g);
++    unsigned int b = MsgToU8_unk(c.b);
++    unsigned int a = MsgToU8_unk(c.a);
++    return (a << 24) | (r << 16) | (g << 8) | b;
++}
++
+ void D2A_Message::vf18() {
+     D2A_DrawRect rect;
+     D2A_DrawColor color;
+@@ -165,11 +173,9 @@ void D2A_Message::vf18() {
+             D2A_MsgPiece_unk* piece = &pieces[j];
+             if (piece->mIcon < 0) {
+                 const wchar_t* text = piece->mText.data();
+-                unsigned int oc = (MsgToU8_unk(outlineColor.a) << 24) | (MsgToU8_unk(outlineColor.r) << 16) |
+-                                  (MsgToU8_unk(outlineColor.g) << 8) | MsgToU8_unk(outlineColor.b);
++                unsigned int oc = MsgArgb_unk(outlineColor);
+                 int outlined = mOutline;
+-                unsigned int c = (MsgToU8_unk(color.a) << 24) | (MsgToU8_unk(color.r) << 16) |
+-                                 (MsgToU8_unk(color.g) << 8) | MsgToU8_unk(color.b);
++                unsigned int c = MsgArgb_unk(color);
+                 lbl_8087EEB0->fn_80061824(x, rect.y, rect.z, rect.w, rect.h, 0.0f, outline.x, outline.y, text, c, 1, mFont, outlined, m0E, oc);
+                 x += fn_8006EF48(lbl_8087EEC8, rect.w, text, 1, mFont, 0.0f);
+             } else {

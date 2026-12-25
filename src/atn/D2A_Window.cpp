@@ -46,7 +46,7 @@ inline unsigned int fn_ColorToU32(const D2A_DrawColor& c) {
 }
 
 
-D2A_Window::D2A_Window(D2A_Data* owner, unsigned short id) : D2A_Common(owner, id), m130(Vector2_unk(1.0f, 1.0f)) {
+D2A_Window::D2A_Window(D2A_Data* owner, int id) : D2A_Common(owner, id), m130(Vector2_unk(1.0f, 1.0f)) {
     mType = 3;
     m12C = 0;
     m138 = Vector2_unk(0.0f, 0.0f);

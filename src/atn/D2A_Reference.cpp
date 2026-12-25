@@ -2,7 +2,7 @@
 
 namespace atn {
 
-D2A_Reference::D2A_Reference(D2A_Data* owner, unsigned short id) : D2A_Common(owner, id) {
+D2A_Reference::D2A_Reference(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mType = 5;
     mRect.mValues[4] = -100.0f;
     mRect.mTables[2].fn_801F04FC(0, 1, 1.0f);
