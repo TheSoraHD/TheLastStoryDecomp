@@ -115,9 +115,8 @@ static const ShopUpGradeMenu_unk sMenus[4] = {
 
 ShopUpGrade* ShopUpGrade::sInstance;
 
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
+// inferred: path of a layout through an inline (the loops of 0x8058AC90 keep it in a register)
+static inline const char* Path_unk(const char* path) { return path; }
 
 inline WeaponParamEntry_unk::~WeaponParamEntry_unk() {}
 
@@ -158,7 +157,6 @@ ShopUpGrade* ShopUpGrade::fn_8058ABF4(atn::Task* parent, int a, int b, int mode)
     return sInstance;
 }
 
-// NONMATCHING: 94.66% (logica revisada 2026-12-23) - inside the inlined WeaponParamEntry_unk/EquipParamEntry_unk constructors the original keeps this + 0x20000 in a saved register across memset
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int a, int b, int mode)
     : ShopBase(parent, 2, a, b), mMode(mode), m26070(0), mTopCursor(0), m26078(0), m2607C(0), m26080(-1),
       mSortOrder(0), mTab(0), mReloadNum(0), m26108(-1), m2610C(-1), m26110(-1) {
@@ -183,20 +181,20 @@ ShopUpGrade::ShopUpGrade(atn::Task* parent, int a, int b, int mode)
     (mNoItem = fn_801F3FF8(this, "/data/d2anime/shop_material_noitem.d2a", 0))->fn_800D246C(1);
     (mListBase = fn_801F3FF8(this, "/data/d2anime/shop_material_list_base.d2a", 0))->fn_800D246C(1);
     for (int i = 0; i < 10; i++) {
-        (mList[i] = CreateLayout_unk(this, "/data/d2anime/shop_color_list.d2a"))->fn_800D246C(1);
+        (mList[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list.d2a")))->fn_800D246C(1);
     }
-    (mColor = CreateLayout_unk(this, "/data/d2anime/shop_color_list.d2a"))->fn_800D246C(1);
-    (mColorNoItem = CreateLayout_unk(this, "/data/d2anime/shop_color_list_noitem.d2a"))->fn_800D246C(1);
+    (mColor = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list.d2a")))->fn_800D246C(1);
+    (mColorNoItem = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list_noitem.d2a")))->fn_800D246C(1);
     for (int i = 0; i < 2; i++) {
-        (mSkill[i] = CreateLayout_unk(this, "/data/d2anime/shop_upgrade_skill_list.d2a"))->fn_800D246C(1);
-        (mSkillBlue[i] = CreateLayout_unk(this, "/data/d2anime/shop_upgrade_skill_blue.d2a"))->fn_800D246C(1);
+        (mSkill[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_upgrade_skill_list.d2a")))->fn_800D246C(1);
+        (mSkillBlue[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_upgrade_skill_blue.d2a")))->fn_800D246C(1);
     }
     for (int i = 0; i < 3; i++) {
-        (mColors[i] = CreateLayout_unk(this, "/data/d2anime/shop_color_list.d2a"))->fn_800D246C(1);
+        (mColors[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list.d2a")))->fn_800D246C(1);
     }
     for (int i = 0; i < 3; i++) {
-        (mStatusUp[i] = CreateLayout_unk(this, "data/d2anime/weapon_status_up_loop.d2a"))->fn_800D246C(1);
-        (mStatusDown[i] = CreateLayout_unk(this, "data/d2anime/weapon_status_down_loop.d2a"))->fn_800D246C(1);
+        (mStatusUp[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("data/d2anime/weapon_status_up_loop.d2a")))->fn_800D246C(1);
+        (mStatusDown[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("data/d2anime/weapon_status_down_loop.d2a")))->fn_800D246C(1);
     }
     mEffect[0] = 0;
     (mEffect[1] = fn_801F3FF8(this, "data/d2anime/ui_upgrade00.d2a", 0))->fn_800D246C(1);
