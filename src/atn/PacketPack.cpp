@@ -623,13 +623,13 @@ inline PPPlayer_unk* PPManager2_unk::fn_804D5F0C(int index) {
     }
     return 0;
 }
-extern "C" __declspec(noinline) inline int fn_804D5F40(PPPlayerArray_unk* players) {
+extern "C" inline int fn_804D5F40(PPPlayerArray_unk* players) {
     return players->size();
 }
-extern "C" __declspec(noinline) inline PPPlayer_unk* fn_804D5F48(PPPlayerArray_unk* players, int index) {
+extern "C" inline PPPlayer_unk* fn_804D5F48(PPPlayerArray_unk* players, int index) {
     return &(*players)[index];
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D6348() {
+inline int atn::net::Manager::fn_804D6348() {
     return this->mC215;
 }
 
@@ -655,10 +655,10 @@ namespace MP {
 } // namespace MP
 
 // inferred: weak copies called by vf10 after fn_804D6688 (names invented)
-extern "C" __declspec(noinline) inline gs::AiArea* fn_804D80FC(atn::SimpleArray<gs::AiArea>* routes, int index) {
+extern "C" inline gs::AiArea* fn_804D80FC(atn::SimpleArray<gs::AiArea>* routes, int index) {
     return &routes->mData[index];
 }
-extern "C" __declspec(noinline) inline int fn_804D810C(PPCharaArray_unk* charas) {
+extern "C" inline int fn_804D810C(PPCharaArray_unk* charas) {
     return charas->size();
 }
 
@@ -746,7 +746,7 @@ extern "C" int fn_804EDCCC(unsigned char* userData, void* param);
 extern "C" unsigned char lbl_8087F614;
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
-__declspec(noinline) inline PPCharaInfo_unk* PPCharaInfo_unk::fn_804D8078(const PPCharaInfo_unk* src) {
+inline PPCharaInfo_unk* PPCharaInfo_unk::fn_804D8078(const PPCharaInfo_unk* src) {
     *this = *src;
     return this;
 }
@@ -778,12 +778,12 @@ struct PPNetMsg_unk {
     T mData;
 };
 template <class T, int N>
-__declspec(noinline) inline PPNetMsg_unk<T, N>::PPNetMsg_unk(unsigned short id) : mSize(2), mId(id) {
+inline PPNetMsg_unk<T, N>::PPNetMsg_unk(unsigned short id) : mSize(2), mId(id) {
     __NetMsgStatic_unk();
     mSize = N + 2;
 }
 template <class T, int N>
-__declspec(noinline) inline T* PPNetMsg_unk<T, N>::GetData_unk() {
+inline T* PPNetMsg_unk<T, N>::GetData_unk() {
     return &mData;
 }
 
@@ -806,262 +806,262 @@ struct PPMsgHeader_unk {
     unsigned short mType;
     unsigned short mId;
 };
-__declspec(noinline) inline PPMsgHeader_unk::PPMsgHeader_unk(unsigned short id) : mType(2), mId(id) {}
+inline PPMsgHeader_unk::PPMsgHeader_unk(unsigned short id) : mType(2), mId(id) {}
 // inferred: payload of the message 0x1043 (characters of the players and m2B80); names invented
 struct PPMsgChars_unk {
     unsigned short mIds[8];
     int m10;
 };
 
-extern "C" __declspec(noinline) inline atn::net::Manager* fn_804D1694() {
+extern "C" inline atn::net::Manager* fn_804D1694() {
     return lbl_8087F628;
 }
-__declspec(noinline) inline PPStateVar_unk* PPStateVar_unk::fn_804D169C(int value) {
+inline PPStateVar_unk* PPStateVar_unk::fn_804D169C(int value) {
     this->fn_804FB220(value);
     return this;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenu* fn_804D16CC() {
+extern "C" inline MP::D2AMpMenu* fn_804D16CC() {
     return MP::D2AMpMenu::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuCockpit* fn_804D16D4() {
+extern "C" inline MP::D2AMpMenuCockpit* fn_804D16D4() {
     return MP::D2AMpMenuCockpit::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2ACommonDialog* fn_804D16DC() {
+extern "C" inline MP::D2ACommonDialog* fn_804D16DC() {
     return MP::D2ACommonDialog::sInstance;
 }
-__declspec(noinline) inline atn::net::NetThread_unk* atn::net::Manager::fn_804D16E4() {
+inline atn::net::NetThread_unk* atn::net::Manager::fn_804D16E4() {
     return &this->mThread;
 }
-extern "C" __declspec(noinline) inline ErrorManager* fn_804D16F0() {
+extern "C" inline ErrorManager* fn_804D16F0() {
     return lbl_8087F420;
 }
 
-__declspec(noinline) inline int atn::net::NetThread_unk::fn_804D24A8() {
+inline int atn::net::NetThread_unk::fn_804D24A8() {
     return this->mRunning;
 }
-__declspec(noinline) inline int PPStateVar_unk::fn_804D5F04() {
+inline int PPStateVar_unk::fn_804D5F04() {
     return this->mValue;
 }
-extern "C" __declspec(noinline) inline int fn_804D5F38(PPManager2_unk* mgr) {
+extern "C" inline int fn_804D5F38(PPManager2_unk* mgr) {
     return (int)mgr->mPlayers.size();
 }
-__declspec(noinline) inline void CharaTask::fn_804D5F58(int on) {
+inline void CharaTask::fn_804D5F58(int on) {
     this->mFlag15 = on;
 }
-extern "C" __declspec(noinline) inline void fn_804D5F68(PPManager2_unk* mgr) {
+extern "C" inline void fn_804D5F68(PPManager2_unk* mgr) {
     mgr->m99B8--;
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D5F7C() {
+inline int atn::net::Manager::fn_804D5F7C() {
     return this->mState >= 8;
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D5F98() {
+inline int atn::net::Manager::fn_804D5F98() {
     return this->mState;
 }
-__declspec(noinline) inline int atn::net::NetRanking_unk::fn_804D5FA0() {
+inline int atn::net::NetRanking_unk::fn_804D5FA0() {
     return this->mState;
 }
-__declspec(noinline) inline int PPStateVar_unk::fn_804D5FA8() {
+inline int PPStateVar_unk::fn_804D5FA8() {
     return this->mValue;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuFriend* fn_804D5FB0() {
+extern "C" inline MP::D2AMpMenuFriend* fn_804D5FB0() {
     return MP::D2AMpMenuFriend::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuFriendRoom* fn_804D5FB8() {
+extern "C" inline MP::D2AMpMenuFriendRoom* fn_804D5FB8() {
     return MP::D2AMpMenuFriendRoom::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuLobby* fn_804D5FC0() {
+extern "C" inline MP::D2AMpMenuLobby* fn_804D5FC0() {
     return MP::D2AMpMenuLobby::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuMessageList* fn_804D5FC8() {
+extern "C" inline MP::D2AMpMenuMessageList* fn_804D5FC8() {
     return MP::D2AMpMenuMessageList::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuResult* fn_804D5FD0() {
+extern "C" inline MP::D2AMpMenuResult* fn_804D5FD0() {
     return MP::D2AMpMenuResult::sInstance;
 }
-extern "C" __declspec(noinline) inline MP::D2AMpMenuSetRule* fn_804D5FD8() {
+extern "C" inline MP::D2AMpMenuSetRule* fn_804D5FD8() {
     return MP::D2AMpMenuSetRule::sInstance;
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D5FE0() {
+inline int atn::net::Manager::fn_804D5FE0() {
     return this->mBECC;
 }
-__declspec(noinline) inline void atn::net::Manager::fn_804D5FEC() {
+inline void atn::net::Manager::fn_804D5FEC() {
     this->mErrors.clear();
 }
-extern "C" __declspec(noinline) inline bool fn_804D5FFC(MP::D2ACommonDialog* dialog) {
+extern "C" inline bool fn_804D5FFC(MP::D2ACommonDialog* dialog) {
     return dialog->m4C == 0;
 }
-extern "C" __declspec(noinline) inline void fn_804D600C(PPManager2_unk* mgr, int value) {
+extern "C" inline void fn_804D600C(PPManager2_unk* mgr, int value) {
     mgr->m50C = value;
 }
-extern "C" __declspec(noinline) inline void fn_804D6014(MP::D2AMpMenu* menu) {
+extern "C" inline void fn_804D6014(MP::D2AMpMenu* menu) {
     menu->mD8 = 1;
 }
-__declspec(noinline) inline MpFriendList_unk* atn::net::Manager::fn_804D6024() {
+inline MpFriendList_unk* atn::net::Manager::fn_804D6024() {
     return &this->mFriendList;
 }
-__declspec(noinline) inline void* MpFriendList_unk::fn_804D6020() {
+inline void* MpFriendList_unk::fn_804D6020() {
     return this;
 }
-extern "C" __declspec(noinline) inline void fn_804D602C(PPManager2_unk* mgr, int value) {
+extern "C" inline void fn_804D602C(PPManager2_unk* mgr, int value) {
     mgr->mStateVar.fn_804FB220(value);
 }
-__declspec(noinline) inline int ErrorManager::fn_804D6034() {
+inline int ErrorManager::fn_804D6034() {
     return this->mSelect;
 }
-extern "C" __declspec(noinline) inline void fn_804D603C(PPManager2_unk* mgr, bool value) {
+extern "C" inline void fn_804D603C(PPManager2_unk* mgr, bool value) {
     mgr->m99BC = value;
 }
-__declspec(noinline) inline void* MpFriendList_unk::fn_804D6048() {
+inline void* MpFriendList_unk::fn_804D6048() {
     return &this->mSave;
 }
-__declspec(noinline) inline void MpFriendList_unk::fn_804D6050(int value) {
+inline void MpFriendList_unk::fn_804D6050(int value) {
     this->mA00 = value;
 }
-extern "C" __declspec(noinline) inline void fn_804D6058(PPManager2_unk* mgr) {
+extern "C" inline void fn_804D6058(PPManager2_unk* mgr) {
     mgr->m99A4.Clear_unk();
 }
-__declspec(noinline) inline wchar_t* MpFriendList_unk::fn_804D60E4() {
+inline wchar_t* MpFriendList_unk::fn_804D60E4() {
     return this->mName;
 }
-extern "C" __declspec(noinline) inline void fn_804D60EC(MP::D2AMpMenu* menu, int value) {
+extern "C" inline void fn_804D60EC(MP::D2AMpMenu* menu, int value) {
     menu->m299C.m00 = 1;
     menu->m299C.m08 = value;
     menu->m299C.m04 = 0;
     menu->m299C.m0C = 0;
 }
-__declspec(noinline) inline GameSaveData_unk* MP::SaveLoad::fn_804D6108() {
+inline GameSaveData_unk* MP::SaveLoad::fn_804D6108() {
     return this->m48;
 }
 // inferred: the saved party of the save data (GameSaveParty_unk of game/GameSaveData.h)
-__declspec(noinline) inline GameSaveParty_unk* GameSaveData_unk::fn_804D613C() {
+inline GameSaveParty_unk* GameSaveData_unk::fn_804D613C() {
     return &this->mParty;
 }
-__declspec(noinline) inline CharaStatusBase* GameSaveParty_unk::fn_804D6110(int index) {
+inline CharaStatusBase* GameSaveParty_unk::fn_804D6110(int index) {
     unsigned int bit = 1 << index;
     if ((this->mMask & bit) == bit) {
         return &this->mStatus[index];
     }
     return 0;
 }
-extern "C" __declspec(noinline) inline int fn_804D6144(MP::D2AMpMenu* menu) {
+extern "C" inline int fn_804D6144(MP::D2AMpMenu* menu) {
     return menu->mBC;
 }
-extern "C" __declspec(noinline) inline bool fn_804D614C(MP::D2AMpMenu* menu) {
+extern "C" inline bool fn_804D614C(MP::D2AMpMenu* menu) {
     return menu->mBC == 20;
 }
-__declspec(noinline) inline void atn::net::Manager::fn_804D6160(int value) {
+inline void atn::net::Manager::fn_804D6160(int value) {
     this->m0C = value;
 }
-__declspec(noinline) inline bool atn::net::Manager::fn_804D6168() {
+inline bool atn::net::Manager::fn_804D6168() {
     bool result = false;
     if (this->mFlags.mB6 == 1 && this->mFlags.mB7 == 1) {
         result = true;
     }
     return result;
 }
-__declspec(noinline) inline unsigned int atn::net::Manager::fn_804D6190() {
+inline unsigned int atn::net::Manager::fn_804D6190() {
     return this->m90;
 }
-__declspec(noinline) inline unsigned char atn::net::Manager::fn_804D6198() {
+inline unsigned char atn::net::Manager::fn_804D6198() {
     if (this->mC215 == 0) {
         return this->mFlags.mB12 ? 0 : DWC_GetMyAID();
     } else {
         return this->mFlags.mB12 ? 0 : fn_806A8E40();
     }
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D6200() {
+inline int atn::net::Manager::fn_804D6200() {
     return this->m264;
 }
-extern "C" __declspec(noinline) inline void fn_804D6208(PPManager2_unk* mgr, int value) {
+extern "C" inline void fn_804D6208(PPManager2_unk* mgr, int value) {
     mgr->m5B0 = value;
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D6210() {
+inline int atn::net::Manager::fn_804D6210() {
     return this->m25C;
 }
-__declspec(noinline) inline int atn::net::NetThread_unk::fn_804D6218() {
+inline int atn::net::NetThread_unk::fn_804D6218() {
     return this->mCmd;
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D6220() {
+inline int atn::net::Manager::fn_804D6220() {
     return this->mC0;
 }
-__declspec(noinline) inline unsigned char atn::net::Manager::fn_804D6228() {
+inline unsigned char atn::net::Manager::fn_804D6228() {
     if (this->mC215 == 0) {
         return this->mFlags.mB12 ? 0 : (unsigned char)fn_806B1250();
     } else {
         return 0;
     }
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D6278(unsigned char aid) const {
+inline int atn::net::Manager::fn_804D6278(unsigned char aid) const {
     return aid == this->GetServerAid_unk();
 }
-extern "C" __declspec(noinline) inline bool fn_804D62E4(MP::D2AMpMenuLobby* lobby) {
+extern "C" inline bool fn_804D62E4(MP::D2AMpMenuLobby* lobby) {
     return lobby->mD88 == 8;
 }
-extern "C" __declspec(noinline) inline void fn_804D62F8(MP::D2AMpMenuLobby* lobby, int value) {
+extern "C" inline void fn_804D62F8(MP::D2AMpMenuLobby* lobby, int value) {
     lobby->mDA4 = value;
 }
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
-__declspec(noinline) inline int atn::net::Manager::fn_804D6300() {
+inline int atn::net::Manager::fn_804D6300() {
     if (this->mC215 == 0) {
         return this->mFlags.mB12 ? 1 : DWC_GetNumConnectionHost();
     } else {
         return this->mFlags.mB12 ? 1 : fn_806A8E70();
     }
 }
-extern "C" __declspec(noinline) inline int fn_804D6354(MP::D2AMpMenuLobby* lobby) {
+extern "C" inline int fn_804D6354(MP::D2AMpMenuLobby* lobby) {
     return lobby->mD88;
 }
-__declspec(noinline) inline int atn::net::Manager::fn_804D635C() {
+inline int atn::net::Manager::fn_804D635C() {
     return 0;
 }
-extern "C" __declspec(noinline) inline int fn_804D6364(MP::D2AMpMenuSetRule* rule) {
+extern "C" inline int fn_804D6364(MP::D2AMpMenuSetRule* rule) {
     return rule->m5C;
 }
-__declspec(noinline) inline void atn::FadeColor::fn_804D636C(int value) {
+inline void atn::FadeColor::fn_804D636C(int value) {
     this->mWait = value;
 }
-extern "C" __declspec(noinline) inline atn::FadeColor* fn_804D6374(MP::D2AMpMenuLobby* lobby) {
+extern "C" inline atn::FadeColor* fn_804D6374(MP::D2AMpMenuLobby* lobby) {
     return lobby->m7C;
 }
-__declspec(noinline) inline int atn::FadeColor::fn_804D637C() {
+inline int atn::FadeColor::fn_804D637C() {
     return this->mWait;
 }
-extern "C" __declspec(noinline) inline void fn_804D6384(PPManager2_unk* mgr, int value) {
+extern "C" inline void fn_804D6384(PPManager2_unk* mgr, int value) {
     mgr->m99B8 = value;
 }
-extern "C" __declspec(noinline) inline bool fn_804D6390(PPManager2_unk* mgr) {
+extern "C" inline bool fn_804D6390(PPManager2_unk* mgr) {
     return mgr->m99B8 <= 0;
 }
-__declspec(noinline) inline void CharaTask::fn_804D63A8(int on) {
+inline void CharaTask::fn_804D63A8(int on) {
     if (on) {
         this->m54C |= 0x10;
     } else {
         this->m54C &= ~0x10;
     }
 }
-extern "C" __declspec(noinline) inline int fn_804D63D0(PPManager2_unk* mgr) {
+extern "C" inline int fn_804D63D0(PPManager2_unk* mgr) {
     return mgr->mMode;
 }
-__declspec(noinline) inline chr::CharaData_unk* CharaTask::fn_804D63D8() {
+inline chr::CharaData_unk* CharaTask::fn_804D63D8() {
     return this->m5C;
 }
-extern "C" __declspec(noinline) inline void fn_804D63E0(chr::CharaPart_unk* part, WeaponParamEntry_unk* value) {
+extern "C" inline void fn_804D63E0(chr::CharaPart_unk* part, WeaponParamEntry_unk* value) {
     part->m274 = value;
 }
 inline chr::CharaEquip_unk* CharaTask::GetProtector(int i) {
     return m680[i];
 }
-__declspec(noinline) inline void chr::CharaEquip_unk::fn_804D63F8(EquipParamEntry_unk* value) {
+inline void chr::CharaEquip_unk::fn_804D63F8(EquipParamEntry_unk* value) {
     this->m414 = value;
 }
-__declspec(noinline) inline void CharaStatus::fn_804D6400(unsigned char value) {
+inline void CharaStatus::fn_804D6400(unsigned char value) {
     ((unsigned char*)this)[0x231] = value;
 }
-extern "C" __declspec(noinline) inline MP::Popup* fn_804D6408() {
+extern "C" inline MP::Popup* fn_804D6408() {
     return MP::Popup::sInstance;
 }
-extern "C" __declspec(noinline) inline int fn_804D6420(PPManager2_unk* mgr) {
+extern "C" inline int fn_804D6420(PPManager2_unk* mgr) {
     switch ((unsigned char)mgr->m5A8) {
     case 1:
         return 5;
@@ -1076,16 +1076,16 @@ extern "C" __declspec(noinline) inline int fn_804D6420(PPManager2_unk* mgr) {
     }
     return 5;
 }
-__declspec(noinline) inline void CharaTask::fn_804D6484(CharaIdEntry_unk* info) {
+inline void CharaTask::fn_804D6484(CharaIdEntry_unk* info) {
     this->m60 = info;
 }
-__declspec(noinline) inline atn::SimpleArray<gs::AiArea>* GameScene::fn_804D649C() {
+inline atn::SimpleArray<gs::AiArea>* GameScene::fn_804D649C() {
     return &this->mF4; // inferred: the AI areas
 }
-extern "C" __declspec(noinline) inline PPCharaEntry_unk* fn_804D64A4(PPCharaArray_unk* charas, int index) {
+extern "C" inline PPCharaEntry_unk* fn_804D64A4(PPCharaArray_unk* charas, int index) {
     return &(*charas)[index];
 }
-__declspec(noinline) inline unsigned char PPPlayer_unk::fn_804D64B4() {
+inline unsigned char PPPlayer_unk::fn_804D64B4() {
     return this->m0D52++;
 }
 inline int GetRemain_unk(const PPManager2_unk* mgr) {
@@ -1094,32 +1094,32 @@ inline int GetRemain_unk(const PPManager2_unk* mgr) {
     }
     return -1;
 }
-extern "C" __declspec(noinline) inline bool fn_804D64C8(const PPManager2_unk* mgr) {
+extern "C" inline bool fn_804D64C8(const PPManager2_unk* mgr) {
     bool on = !(GetRemain_unk(mgr) < 0);
     if (on) {
         on = GetRemain_unk(mgr) < 60;
     }
     return on;
 }
-__declspec(noinline) inline int MpCharaRef_unk::fn_804D659C() {
+inline int MpCharaRef_unk::fn_804D659C() {
     return (int)this->mChara;
 }
-extern "C" __declspec(noinline) inline void fn_804D65A4(MP::D2AMpMenuResult* result, unsigned char value) {
+extern "C" inline void fn_804D65A4(MP::D2AMpMenuResult* result, unsigned char value) {
     result->m104 = value;
 }
-extern "C" __declspec(noinline) inline bool fn_804D65AC(MP::D2AMpMenuMessageList* list) {
+extern "C" inline bool fn_804D65AC(MP::D2AMpMenuMessageList* list) {
     return list->m94 == 4;
 }
-extern "C" __declspec(noinline) inline int fn_804D65C0(MP::D2AMpMenuResult* result) {
+extern "C" inline int fn_804D65C0(MP::D2AMpMenuResult* result) {
     return result->mE4;
 }
-extern "C" __declspec(noinline) inline unsigned int fn_804D65C8(MP::D2AMpMenuResult* result) {
+extern "C" inline unsigned int fn_804D65C8(MP::D2AMpMenuResult* result) {
     return (unsigned int)result->m1A4 >> 31; // inferred: top bit of the timer word
 }
-extern "C" __declspec(noinline) inline void fn_804D65D4(MP::D2AMpMenu* menu, int value) {
+extern "C" inline void fn_804D65D4(MP::D2AMpMenu* menu, int value) {
     menu->mE8 = value;
 }
-__declspec(noinline) inline void atn::net::NetRanking_unk::fn_804D65DC(int state) {
+inline void atn::net::NetRanking_unk::fn_804D65DC(int state) {
     if (state == 2) {
         this->fn_8050CDA8();
     }
@@ -1128,16 +1128,16 @@ __declspec(noinline) inline void atn::net::NetRanking_unk::fn_804D65DC(int state
     }
     this->mState = state;
 }
-extern "C" __declspec(noinline) inline int fn_804D6644(MP::D2AMpMenu* menu) {
+extern "C" inline int fn_804D6644(MP::D2AMpMenu* menu) {
     return menu->mC8;
 }
-extern "C" __declspec(noinline) inline bool fn_804D664C(PPManager2_unk* mgr) {
+extern "C" inline bool fn_804D664C(PPManager2_unk* mgr) {
     return mgr->m99EC > 0;
 }
-__declspec(noinline) inline int GameBgm::fn_804D6664() {
+inline int GameBgm::fn_804D6664() {
     return this->m84 != 0 ? this->mNext.mId : this->mReq.mId;
 }
-extern "C" __declspec(noinline) inline atn::net::NetRanking_unk* fn_804D6680() {
+extern "C" inline atn::net::NetRanking_unk* fn_804D6680() {
     return lbl_8087F5A4;
 }
 void* lbl_8087F600; // .sbss of this unit
@@ -1247,13 +1247,13 @@ MP::Manager2::Manager2(atn::Task* parent)
     }
     lbl_8087F62C = lbl_8087F61C;
     if (lbl_8087F630 > 0) {
-        lbl_8087F628->mC218 = lbl_8087F630;
+        fn_804D1694()->mC218 = lbl_8087F630;
     }
-    lbl_8087F628->mC215 = (lbl_8087F630 == 0) == 0;
+    fn_804D1694()->mC215 = (lbl_8087F630 == 0) == 0;
     if (lbl_8087F5A4 == 0) {
         lbl_8087F5A4 = CreateRanking_unk();
     }
-    mStateVar.fn_804FB220(0);
+    mStateVar.fn_804D169C(0);
     m5C4 = 450;
     m50C = 0;
     m9974 = 0;
@@ -1332,9 +1332,9 @@ MP::Manager2::Manager2(atn::Task* parent)
     setting->fn_800874C8("Visual update timer", &m5D4, 0, 10000, 1, 0, 0);
     setting->fn_800874C8("Status update timer", &m5D8, 0, 10000, 1, 0, 0);
     setting->fn_800874C8("Sync update timer", &m5DC, 0, 10000, 1, 0, 0);
-    setting->fn_800874C8("Profiler timer", &lbl_8087F628->m250, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60D4, 0);
-    setting->fn_800874C8("Host update timer", (int*)&lbl_8087F628->m254, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60D8, 0);
-    setting->fn_800874C8("Host ping timer", (int*)&lbl_8087F628->m258, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60DC, 0);
+    setting->fn_800874C8("Profiler timer", &fn_804D1694()->m250, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60D4, 0);
+    setting->fn_800874C8("Host update timer", (int*)&fn_804D1694()->m254, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60D8, 0);
+    setting->fn_800874C8("Host ping timer", (int*)&fn_804D1694()->m258, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60DC, 0);
     atn::MindowsFolder* gameplay = menu->fn_8008937C("Gameplay");
     gameplay->fn_800874C8("Respawn time", &m5C4, 0, 10000, 30, 0, 0);
     gameplay->fn_8008771C("CharaSpeedInterpK", &m5C8, 0.0f, 1.0f, 0.02f, 0, 0);
@@ -1348,11 +1348,11 @@ MP::Manager2::Manager2(atn::Task* parent)
     SetConfig::sInstance->mDialog.mShowTutorial = 0;
     m99BC = 0;
     MP::D2AMpMenu::fn_804AE820(this);
-    MP::D2AMpMenu::sInstance->fn_800D246C(1);
+    fn_804D16CC()->fn_800D246C(1);
     MP::D2AMpMenuCockpit::fn_804B4C50(this);
-    MP::D2AMpMenuCockpit::sInstance->fn_800D246C(1);
+    fn_804D16D4()->fn_800D246C(1);
     MP::D2ACommonDialog::fn_804AC430(this);
-    MP::D2ACommonDialog::sInstance->fn_800D246C(1);
+    fn_804D16DC()->fn_800D246C(1);
     MapManager::SetTask(this);
     m9770 = 0;
     lbl_8087EFE8->fn_800CDF84();
@@ -1374,8 +1374,8 @@ MP::Manager2::Manager2(atn::Task* parent)
     for (int i = 0; i < 32; i++) {
         mRequests[i].mUsed = 0;
     }
-    lbl_8087F628->mThread.fn_8050CDD0(atn::net::fn_8050CFC8, 17);
-    lbl_8087F420->m0C = 1;
+    fn_804D1694()->fn_804D16E4()->fn_8050CDD0(atn::net::fn_8050CFC8, 17);
+    fn_804D16F0()->m0C = 1;
     if (lbl_8087F018 != 0) {
         lbl_8087F018->m40E0[0] = 1;
     }
@@ -4087,10 +4087,10 @@ void PPManager2_unk::fn_804DDA04() {
 }
 
 // inferred: state of the manager and the value set when a player slot is added (weak copies)
-extern "C" __declspec(noinline) inline int fn_804EE030(PPManager2_unk* mgr) {
+extern "C" inline int fn_804EE030(PPManager2_unk* mgr) {
     return mgr->mStateVar.mValue;
 }
-extern "C" __declspec(noinline) inline void fn_804EE038(PPManager2_unk* mgr, short value) {
+extern "C" inline void fn_804EE038(PPManager2_unk* mgr, short value) {
     mgr->m50A = value;
 }
 
@@ -4840,19 +4840,19 @@ struct PPCharaState2_unk {
 };
 #pragma pack(pop)
 
-__declspec(noinline) inline atn::Vector3* CharaTask::fn_804E8090(int i) {
+inline atn::Vector3* CharaTask::fn_804E8090(int i) {
     return &this->m13B8[i];
 }
-__declspec(noinline) inline int CharaTask::fn_804E80A0() {
+inline int CharaTask::fn_804E80A0() {
     return this->mC4C;
 }
-__declspec(noinline) inline float CharaTask::fn_804E80A8(int i) {
+inline float CharaTask::fn_804E80A8(int i) {
     return this->m13D0[i];
 }
-__declspec(noinline) inline int CharaTask::fn_804E80B8() {
+inline int CharaTask::fn_804E80B8() {
     return this->m524;
 }
-__declspec(noinline) inline float CharaTask::fn_804E80C0() {
+inline float CharaTask::fn_804E80C0() {
     return this->m588;
 }
 // inferred: 25 empty asserts: fn_804E7AC0 calls every accessor with bl (over the inline budget,
@@ -4867,7 +4867,7 @@ extern "C" inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
     dst->y = PackHalf_unk(v->y);
     dst->z = PackHalf_unk(v->z);
 }
-__declspec(noinline) inline atn::Vector3* CharaTask::fn_804E81C4() {
+inline atn::Vector3* CharaTask::fn_804E81C4() {
     return &this->mFA4;
 }
 // inferred: copy of an entry of the character list (weak copy, as fn_804D8078)
