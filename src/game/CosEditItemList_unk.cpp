@@ -154,6 +154,9 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);             
 extern "C" const wchar_t lbl_808813D0[2];
 #include "atn/TextTable_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
+#include "std/vector_podbuf_unk.h"
+
+STD_VECTOR_PODBUF_PUSH_UNK(CosEditItem_unk)
 extern "C" int fn_80219558(int id);            // inferred: party member of a character id
 
 // inferred: puts the cursor of the list `list` on the entry of `item`, keeping its row on the page (the protector
@@ -595,6 +598,18 @@ inline void PushFront_unk(atn::FixedArray_unk<NewCampPair_unk*, 8>& list, NewCam
     list.mSize++;
 }
 
+static inline int MemberOf_unk(NewCampPair_unk* p) { return p->mId; }
+static inline CharaTask* CharaOf_unk(NewCampPair_unk* p) { return p->m04; }
+// inferred: empties a list of items; the sizes of the four lists are read into separate registers and the
+// stores come later (0x801D9910), so each step has its own local. Name invented
+static inline void ClearItems_unk(std::vector<CosEditItem_unk>& list) {
+    unsigned int& size = list.mSize;
+    const unsigned int old = size;
+    unsigned int n = size;
+    unsigned int rest = old - n;
+    size = rest;
+}
+
 // inferred: state 13, takes everything off the whole party one member at a time: first every weapon and
 // protector goes back to the inventory and the members are queued (the selected one first); then, while
 // some member has no free armour of its kind, the members get the free robes (m1C90, kinds 1/3/5) or
@@ -606,8 +621,8 @@ void CosEditProtector::fn_801D94D0() {
         m1C54.clear();
         int count = ((NewCampTask*)m48)->m1224.size();
         for (int i = 0; i < count; i++) {
-            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[i];
-            Inventory::Equip_unk* equip = &Inventory::Order()->mEquip[pair->mId];
+            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
+            Inventory::Equip_unk* equip = EquipOf_unk(pair->mId);
             for (int slot = 0; slot < 2; slot++) {
                 if (slot == 1 && pair->mId != 3) {
                     continue;
@@ -635,7 +650,7 @@ void CosEditProtector::fn_801D94D0() {
         }
         m1BC8 = fn_801CF334()->mFace;
         for (int i = 0; i < count; i++) {
-            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[i];
+            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
             if (pair != 0) {
                 if (pair->mId == m1BC8) {
                     PushFront_unk(m1C0C, pair);
@@ -647,7 +662,7 @@ void CosEditProtector::fn_801D94D0() {
         return;
     }
     if (m1C0C.size() == 0) {
-        for (unsigned int i = 0; i < m1C30.size(); i++) {
+        for (int i = 0; i < m1C30.size(); i++) {
             NewCampPair_unk* pair = m1C30[i];
             int member = pair->mId;
             CharaTask* chara = pair->m04;
@@ -669,10 +684,10 @@ void CosEditProtector::fn_801D94D0() {
         return;
     }
     if (m1BCC == 0) {
-        m1C78.clear();
-        m1C84.clear();
-        m1C90.clear();
-        m1C9C.clear();
+        ClearItems_unk(m1C78);
+        ClearItems_unk(m1C84);
+        ClearItems_unk(m1C90);
+        ClearItems_unk(m1C9C);
         for (int k = 0; k < fn_802114D8(); k++) {
             ItemParamEntry_unk* param = fn_802114E0(k);
             if (param == 0 || !fn_8020EF04(param->mId)) {
@@ -720,7 +735,7 @@ void CosEditProtector::fn_801D94D0() {
             int armours = 0;
             int robes = 0;
             for (int i = m1C0C.size() - 1; i >= 0; i--) {
-                int id = m1C0C[i]->mId;
+                int id = m1C0C[(unsigned int)i]->mId;
                 if (id == 1 || id == 3 || id == 5) {
                     robes++;
                 } else {
@@ -730,7 +745,7 @@ void CosEditProtector::fn_801D94D0() {
             NewCampPair_unk* found = 0;
             int pick = -1;
             int selected = -1;
-            for (unsigned int i = 0; i < m1C0C.size(); i++) {
+            for (int i = 0; i < m1C0C.size(); i++) {
                 if (m1BC8 == m1C0C[i]->mId) {
                     selected = i;
                     break;
@@ -741,7 +756,7 @@ void CosEditProtector::fn_801D94D0() {
                 MslSort_unk(CosEditBegin_unk(m1C90), CosEditEnd_unk(m1C90), CosEditArmourLess_unk());
                 best = m1C90.begin();
                 for (int i = m1C0C.size() - 1; i >= 0; i--) {
-                    int id = m1C0C[i]->mId;
+                    int id = m1C0C[(unsigned int)i]->mId;
                     if (id == 1 || id == 3 || id == 5) {
                         if (m1BC8 != id || robes < 2) {
                             pick = i;
@@ -758,16 +773,15 @@ void CosEditProtector::fn_801D94D0() {
                     }
                 }
                 if (pick >= 0 && pick < (int)m1C0C.size()) {
-                    NewCampPair_unk** it = m1C0C.begin() + pick;
-                    found = *it;
-                    m1C0C.erase(it);
+                    found = m1C0C[(unsigned int)pick];
+                    m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
                 }
             }
             if (found == 0 && m1C9C.size() != 0) {
                 MslSort_unk(CosEditBegin_unk(m1C9C), CosEditEnd_unk(m1C9C), CosEditArmourLess_unk());
                 best = m1C9C.begin();
                 for (int i = m1C0C.size() - 1; i >= 0; i--) {
-                    int id = m1C0C[i]->mId;
+                    int id = m1C0C[(unsigned int)i]->mId;
                     if (id == 0 || id == 2 || id == 4 || id == 6) {
                         if (m1BC8 != id || armours < 2) {
                             pick = i;
@@ -784,15 +798,14 @@ void CosEditProtector::fn_801D94D0() {
                     }
                 }
                 if (pick >= 0 && pick < (int)m1C0C.size()) {
-                    NewCampPair_unk** it = m1C0C.begin() + pick;
-                    found = *it;
-                    m1C0C.erase(it);
+                    found = m1C0C[(unsigned int)pick];
+                    m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
                 }
             }
             if (found != 0) {
                 int member = found->mId;
                 if (member == m1BC8) {
-                    CharaTask* chara = (CharaTask*)found->m04;
+                    CharaTask* chara = CharaOf_unk(found);
                     if (fn_801D5420(member, 0)) {
                         fn_801DCF60(member, chara, 0, 0);
                     }
@@ -810,8 +823,8 @@ void CosEditProtector::fn_801D94D0() {
     }
     NewCampPair_unk* pair = m1C0C[0];
     fn_801DD26C(pair->mId);
-    int member = pair->mId;
-    CharaTask* chara = pair->m04;
+    int member = MemberOf_unk(pair);
+    CharaTask* chara = CharaOf_unk(pair);
     if (fn_801D5420(member, 0)) {
         fn_801DCF60(member, chara, 0, 0);
     }
