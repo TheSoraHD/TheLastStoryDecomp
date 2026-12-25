@@ -1752,7 +1752,7 @@
   "classes": [
    "Em309Ghoul"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em309GhoulSimple.cpp",
