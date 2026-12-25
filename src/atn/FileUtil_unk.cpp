@@ -1,11 +1,5 @@
-// atn/FileUtil_unk.cpp: compresion de texturas a CMPR (DXT1 de GX), comprobacion de orden de bytes
-// y lista de mensajes de depuracion en pantalla ("LoadError: ..."). Nombre de fichero inventado.
-#include "atn/Memory.h"
-#include "std/string_substr.h"
-#include "atn/DrawHelper.h"
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
+// atn/FileUtil_unk.cpp: compresion de texturas a CMPR (DXT1 de GX) y comprobacion de orden de bytes. Nombre de
+// fichero inventado.
 
 // ---------------------------------------------------------------------------------------------
 // CMPR (S3TC/DXT1) encoder. Pixels are RGBA8, 4x4 per block; a block is two RGB565 colors and
@@ -166,7 +160,6 @@ extern "C" void fn_80069288(const unsigned char* pixels, unsigned char* out) {
     }
 }
 
-// NONMATCHING: 98.06% - r6/r10 of the source pointer and the strength-reduced index in the block copy
 // inferred: encodes a RGBA8 image (width x height) to CMPR: 2x2 blocks per 8x8 tile
 extern "C" void fn_8006945C(const unsigned char* src, int width, int height, unsigned char* dst) {
     int offset;
@@ -177,11 +170,18 @@ extern "C" void fn_8006945C(const unsigned char* src, int width, int height, uns
         offset = pitch * (ty * 4);
         for (int tx = 0; tx < tilesX; tx++) {
             unsigned char block[64];
-            int row = offset;
-            unsigned char* b = block;
-            for (int y = 0; y < 4; y++) {
+            const unsigned char* s;
+            int row;
+            unsigned char* b;
+            int y;
+            int i;
+            row = offset;
+            b = block;
+            for (y = 0; y < 4; y++) {
+                i = row;
                 for (int x = 0; x < 4; x++) {
-                    const unsigned char* s = &src[row + x * 4];
+                    s = &src[(unsigned int)i];
+                    i += 4;
                     b[0] = 0;
                     b[1] = 0;
                     b[2] = 0;
@@ -214,82 +214,3 @@ extern "C" int fn_8006969C() {
 extern "C" bool fn_800696B4() {
     return *(volatile const unsigned short*)&sEndian == 1;
 }
-
-// ---------------------------------------------------------------------------------------------
-#include "atn/DebugMessages_unk.h"
-
-extern "C" {
-DebugMessages_unk* lbl_8087EEB8;
-}
-
-extern "C" void fn_800696C8() {
-    if (lbl_8087EEB8 == 0) {
-        lbl_8087EEB8 = new ((MemoryTag)1, "", "", 0) DebugMessages_unk;
-    }
-}
-
-DebugMessage_unk::DebugMessage_unk() {}
-
-DebugMessage_unk::~DebugMessage_unk() {}
-
-void DebugMessages_unk::fn_800697D8(const char* text) {
-    Add_unk(text, 0xFFFF0000);
-}
-
-void DebugMessages_unk::fn_800698DC(const char* path) {
-    std::string msg("LoadError: ");
-    std::string str(path);
-    std::string::size_type pos = str.find("dvdroot");
-    if (pos != std::string::npos) {
-        str = str.substr(pos + 7);
-    }
-    msg.append(str);
-    Add_unk(msg.c_str(), 0xFFFF0000);
-}
-
-// inferred: the original emits this weak copy right after fn_800698DC (0x80069BF4); its
-// "basic_string: out_of_range" follows the strings of that function in the pool
-template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
-
-void DebugMessages_unk::fn_80069D48(const char* text) {
-    Add_unk(text, 0xFF00FFFF);
-}
-
-// inferred: text of a message (name invented)
-static inline const char* TextOf_unk(const DebugMessage_unk& m) {
-    return m.mText.mStr;
-}
-
-// inferred: removes a message, moving the next ones down (name invented)
-inline void EraseMessage_unk(DebugMessages_unk* m, DebugMessage_unk* msg) {
-    for (unsigned int i = msg - m->mMessages; i < m->mCount - 1; i++) {
-        m->mMessages[i].mText = TextOf_unk(m->mMessages[i + 1]);
-        m->mMessages[i].mTimer = m->mMessages[i + 1].mTimer;
-        m->mMessages[i].mColor = m->mMessages[i + 1].mColor;
-    }
-    m->mCount = m->mCount - 1;
-}
-
-void DebugMessages_unk::fn_80069E50(int draw) {
-    if (draw != 0) {
-        for (unsigned int i = 0; i < mCount; i++) {
-            const char* text = TextOf_unk(mMessages[i]);
-            unsigned int color = mMessages[i].mColor;
-            lbl_8087EEB0->fn_800616C0(10.0f, 12.0f * i + 20.0f, -1000.0f, 12.0f, 12.0f, text, color, 0.0f, 1, 1, 0);
-        }
-    }
-    DebugMessage_unk* msg = mMessages;
-    while (msg != &mMessages[mCount]) {
-        if (--msg->mTimer <= 0) {
-            EraseMessage_unk(this, msg);
-        } else {
-            msg++;
-        }
-    }
-}
-
-// inferred: the original emits this weak copy right after fn_80069E50 (0x8006A004)
-template std::string::size_type std::string::find(const char* s, std::string::size_type pos, std::string::size_type n) const;
-
-// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
-template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);
