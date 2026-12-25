@@ -659,6 +659,10 @@ struct __vec_imp_unk : public __vec_base_unk<T> {};
 
 // inferred: temporary buffer of the reallocation of resize ({data, size, capacity, &capacity of the vector,
 // first element}); its fields are cleared through a word pointer and it is freed by the storage destructor
+// inferred: empty tag passed by value (its byte is cleared before each call, 0x80692114-0x80692694); every step of
+// resize has an overload that adds it, one inline level more (order of the stack slots)
+struct __vec_true_unk {};
+
 template <class T>
 struct __vec_split_unk : public __vec_storage_unk<T> {
     __vec_split_unk(void* alloc) {
@@ -669,12 +673,18 @@ struct __vec_split_unk : public __vec_storage_unk<T> {
         alloc_ = alloc;
         start_ = 0;
     }
+    // inferred: the size is cleared in the destructor (stw after the null test of `this`, 0x806925C0)
+    ~__vec_split_unk() throw() { this->size_ = 0; }
     T* begin() { return this->data_ + start_; }
-    void __append_zero_unk(size_t n) {
+    void __allocate_unk(size_t n) { __allocate_unk(n, __vec_true_unk()); }
+    void __append_zero_unk(size_t n) { __append_zero_unk(n, __vec_true_unk()); }
+    void __push_front_unk(T* first, T* last) { __push_front_unk(first, last, __vec_true_unk()); }
+    void __allocate_unk(size_t n, __vec_true_unk);
+    void __append_zero_unk(size_t n, __vec_true_unk) {
         memset(begin() + this->size_, 0, n * sizeof(T));
         this->size_ += n;
     }
-    void __push_front_unk(T* first, T* last) {
+    void __push_front_unk(T* first, T* last, __vec_true_unk) {
         size_t n = ((char*)last - (char*)first) / (int)sizeof(T);
         start_ -= n;
         memcpy(this->data_ + start_, first, n * sizeof(T));
@@ -732,10 +742,14 @@ public:
         if (n > this->size_) {
             __append_unk(n - this->size_);
         } else if (n < this->size_) {
-            size_t k = this->size_ - n;
-            size_t& size = this->size_;
-            size -= k;
+            __erase_end_unk(this->size_ - n);
         }
+    }
+    void __append_unk(size_t n) { __append_unk(n, __vec_true_unk()); }
+    void __erase_end_unk(size_t n) { __erase_end_unk(n, __vec_true_unk()); }
+    void __erase_end_unk(size_t n, __vec_true_unk) {
+        size_t& size = this->size_;
+        size -= n;
     }
 
 private:
@@ -754,6 +768,15 @@ private:
         }
         return cap;
     }
+    static void __next_cap_out_unk(size_t cap, const size_t& n, size_t& r) {
+        if (cap < size_t(-1) / sizeof(T) / 3) {
+            r = cap + __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
+        } else if (cap < size_t(-1) / sizeof(T) / 3 * 2) {
+            r = cap + __vec_max_unk(size_t((cap + 1) / 2), n);
+        } else {
+            r = size_t(-1) / sizeof(T);
+        }
+    }
     static void __drop_cap_unk(size_t cap, const size_t& n) {
         if (cap < size_t(-1) / sizeof(T) / 3) {
             cap += __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
@@ -767,7 +790,6 @@ private:
     bool __expand_by_unk(size_t n);
     void __check_len_unk(size_t cap, size_t n);
     size_t __grow_by_unk(size_t n);
-    size_t __grow_cap_unk(size_t n);
     void __check_cap_unk(size_t cap);
     // inferred: one inline level more: the exception object goes below the other two on the stack
     void __check_cap2_unk(size_t cap) { __check_cap_unk(cap); }
@@ -775,44 +797,36 @@ private:
         memmove(dst, first, n * sizeof(T));
         return dst + n;
     }
-    void __check_grow_unk(size_t n);
-    // inferred: growth without the length check (resize computes it and drops the result)
-    size_t __recommend_cap_unk(size_t n) {
-        size_t cap = this->cap_;
-        if (cap < max_size() / 3) {
-            cap += __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
-        } else if (cap < max_size() / 3 * 2) {
-            cap += __vec_max_unk(size_t((cap + 1) / 2), n);
-        } else {
-            cap = max_size();
-        }
-        return cap;
-    }
-    void __append_unk(size_t n) {
+    void __append_unk(size_t n, __vec_true_unk) {
         if (n > this->cap_ || this->size_ > this->cap_ - n) {
-            __check_grow_unk(this->size_ + n - this->cap_);
-            __recommend_cap_unk(this->size_ + n - this->cap_);
+            __expand_append_unk(this->size_ + n - this->cap_);
         } else {
             memset(this->data_ + this->size_, 0, n * sizeof(T));
             this->size_ += n;
             return;
         }
-        {
-            __vec_split_unk<T> buf(&this->cap_);
-            size_t cap = __grow_cap_unk(this->size_ + n - this->cap_);
-            buf.data_ = (T*)::operator new(cap * sizeof(T));
-            buf.cap_ = cap;
-            buf.start_ = this->size_;
-            buf.__append_zero_unk(n);
-            buf.__push_front_unk(this->data_, this->data_ + this->size_);
-            this->size_ = 0;
-            __vec_swap_unk(this->cap_, buf.cap_);
-            __vec_swap_unk(this->data_, buf.data_);
-            __vec_swap_unk(this->size_, buf.size_);
-        }
+        __realloc_append_unk(n);
     }
-    // inferred: length check and growth; insert computes it once and drops the result
-    size_t __recommend_unk(size_t n);
+    void __realloc_append_unk(size_t n) {
+        __vec_split_unk<T> buf(&this->cap_);
+        size_t cap = __grow_append1_unk(n);
+        buf.__allocate_unk(cap);
+        buf.start_ = this->size_;
+        buf.__append_zero_unk(n);
+        buf.__push_front_unk(this->data_, this->data_ + this->size_);
+        __swap_out_unk(buf);
+    }
+    void __swap_out_unk(__vec_split_unk<T>& buf) { __swap_out_unk(buf, __vec_true_unk()); }
+    void __swap_out_unk(__vec_split_unk<T>& buf, __vec_true_unk) {
+        this->size_ = 0;
+        __vec_swap_unk(this->cap_, buf.cap_);
+        __vec_swap_unk(this->data_, buf.data_);
+        this->size_ = buf.size_;
+    }
+    void __expand_append_unk(size_t n) { __expand_append_unk(this->cap_, n, __vec_true_unk()); }
+    void __expand_append_unk(size_t cap, size_t n, __vec_true_unk);
+    size_t __grow_append_unk(size_t n);
+    size_t __grow_append1_unk(size_t n) { return __grow_append_unk(n); }
     static T* __copy_unk(const T* first, const T* last, T* dst) {
         size_t n = last - first;
         memmove(dst, first, n * sizeof(T));
@@ -865,22 +879,6 @@ T* vector<T>::__insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk) {
 }
 
 template <class T>
-size_t vector<T>::__recommend_unk(size_t n) {
-    size_t cap = this->cap_;
-    if (max_size() - cap < n) {
-        throw length_error("vector length error");
-    }
-    if (cap < max_size() / 3) {
-        cap += __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
-    } else if (cap < max_size() / 3 * 2) {
-        cap += __vec_max_unk(size_t((cap + 1) / 2), n);
-    } else {
-        cap = max_size();
-    }
-    return cap;
-}
-
-template <class T>
 void vector<T>::__check_len_unk(size_t cap, size_t n) {
     if (max_size() - cap < n) {
         throw length_error("vector length error");
@@ -896,6 +894,35 @@ bool vector<T>::__expand_by_unk(size_t n) {
 }
 
 template <class T>
+void vector<T>::__expand_append_unk(size_t cap, size_t n, __vec_true_unk) {
+    if (n > max_size() - cap) {
+        throw length_error("vector length error");
+    }
+    __drop_cap_unk(cap, n);
+}
+
+template <class T>
+size_t vector<T>::__grow_append_unk(size_t k) {
+    const size_t n = this->size_ + k - this->cap_;
+    size_t cap = this->cap_;
+    if (n > max_size() - cap) {
+        throw length_error("vector length error");
+    }
+    size_t r;
+    __next_cap_out_unk(cap, n, r);
+    return r;
+}
+
+template <class T>
+void __vec_split_unk<T>::__allocate_unk(size_t n, __vec_true_unk) {
+    if (n > size_t(-1) / sizeof(T)) {
+        throw length_error("vector length error");
+    }
+    this->data_ = (T*)::operator new(n * sizeof(T));
+    this->cap_ = n;
+}
+
+template <class T>
 size_t vector<T>::__grow_by_unk(size_t n) {
     size_t cap = __cap_ref_unk();
     if (max_size() - cap < n) {
@@ -903,22 +930,6 @@ size_t vector<T>::__grow_by_unk(size_t n) {
     }
     size_t c = __next_cap_unk(cap, n);
     return c;
-}
-
-template <class T>
-void vector<T>::__check_grow_unk(size_t n) {
-    if (n > max_size() - this->cap_) {
-        throw length_error("vector length error");
-    }
-}
-
-template <class T>
-size_t vector<T>::__grow_cap_unk(size_t n) {
-    size_t cap = __recommend_unk(n);
-    if (cap > max_size()) {
-        throw length_error("vector length error");
-    }
-    return cap;
 }
 
 // inferred: the facet table of a locale (vector of facet pointers at 0x00, the name at 0x0C)

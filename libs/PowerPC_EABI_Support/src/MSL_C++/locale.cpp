@@ -79,7 +79,6 @@ __locale_imp::~__locale_imp() throw() {
     }
 }
 
-// NONMATCHING: 91% - the original has eight one-byte temporaries (stb 0) in the inlined resize (unknown origin)
 void __locale_imp::replace(locale::facet* f, size_t id) {
     ++f->refs_;
     if (id >= facets_.size()) {
