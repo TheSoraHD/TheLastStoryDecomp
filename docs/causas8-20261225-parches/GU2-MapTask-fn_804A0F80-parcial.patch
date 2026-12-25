@@ -1,0 +1,443 @@
+--- a/src/game/MapTask.cpp
++++ b/src/game/MapTask.cpp
+@@ -850,6 +850,36 @@
+     }
+ }
+ 
++namespace atn { template <class T> inline T operator*(float t, const T& v) { return v * t; }
++template <class T> inline T L1_unk(const T& a, const T& b, float t) { return a + (b - a) * t; }
++template <class T> inline T L2_unk(const T& a, const T& b, float t) { T d = b - a; return d * t + a; }
++template <class T> inline T L3_unk(const T& a, const T& b, float t) { T d = b - a; T e = d * t; return e + a; }
++template <class T> inline T L4_unk(const T& a, const T& b, float t) { return a + t * (b - a); }
++template <class T> inline T L5_unk(const T& a, const T& b, float t) { T r = (b - a) * t + a; return r; }
++template <class T> inline T L8_unk(const T& a, const T& b, float t) { T d(b - a); T e(d * t); T r(e + a); return r; }
++template <class T> inline T L9_unk(const T& a, const T& b, float t) { T d; d = b - a; return d * t + a; }
++template <class T> inline T LA_unk(const T& a, const T& b, float t) { const T& d = b - a; return d * t + a; }
++template <class T> inline T LB_unk(const T& a, const T& b, float t) { const T& d = b - a; const T& e = d * t; return e + a; }
++template <class T> inline T LC_unk(const T& a, const T& b, float t) { T r = a; r = (b - a) * t + a; return r; }
++template <class T> inline T LD_unk(const T& a, const T& b, float t) { return T((b - a) * t + a); }
++template <class T> inline T LE_unk(const T& a, const T& b, float t) { T r; r = (b - a) * t + a; return r; }
++template <class T> inline T L6_unk(const T& a, const T& b, const float& t) { return a + (b - a) * t; }
++template <class T> inline T L7_unk(const T& a, const T& b, const float& t) { return (b - a) * t + a; }
++}
++inline const ShadowParam_unk* GSh_unk(const atn::Scene& s) { return &s.mShadow; }
++inline ShadowParam_unk* GSh_unk(atn::Scene& s) { return &s.mShadow; }
++inline const GodRayParam_unk* GGr_unk(const atn::Scene& s) { return &s.mGodRay; }
++inline GodRayParam_unk* GGr_unk(atn::Scene& s) { return &s.mGodRay; }
++inline const atn::FogSettings* GFg_unk(const atn::Scene& s) { return &s.mFog; }
++inline atn::FogSettings* GFg_unk(atn::Scene& s) { return &s.mFog; }
++inline const HazeParam_unk* GHz_unk(const atn::Scene& s) { return &s.mHaze; }
++inline HazeParam_unk* GHz_unk(atn::Scene& s) { return &s.mHaze; }
++inline const RainParam_unk* GRn_unk(const atn::Scene& s) { return &s.mRain; }
++inline RainParam_unk* GRn_unk(atn::Scene& s) { return &s.mRain; }
++inline const atn::Color& GAm_unk(const atn::Scene& s) { return s.mAmbient; }
++inline atn::Color& GAm_unk(atn::Scene& s) { return s.mAmbient; }
++inline const atn::Color& GLs_unk(const atn::Scene& s) { return s.mLS; }
++inline atn::Color& GLs_unk(atn::Scene& s) { return s.mLS; }
+ // NONMATCHING: 5.24% (logica revisada 2026-12-23) - over the inlining budget (docs/inlining.md R3): every Lerp_unk, operator and accessor
+ // is called, while the original inlines them all (with the (b - a), * t and + a temporaries on the stack)
+ // inferred: blends the scenes of the area list in use (mNextArea) from the previous list (m10C)
+@@ -865,30 +895,334 @@
+             m10C = mAreaIndex;
+         } else {
+             for (unsigned int i = 0; i < list->mAreas.size(); i++) {
++                MapArea* area = list->mAreas[i];
+                 const MapArea* from = mAreas.mData[m10C]->mAreas[i];
+                 const MapArea* to = mAreas.mData[mAreaIndex]->mAreas[i];
+-                MapArea* area = list->mAreas[i];
++                // inferred: over the inlining budget; 200-300 own statements are missing (see the notes)
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
++                ((void)0);
+                 area->mScene.mAmbient = atn::Lerp_unk(from->mScene.mAmbient, to->mScene.mAmbient, m110);
+                 area->mScene.mLS = atn::Lerp_unk(from->mScene.mLS, to->mScene.mLS, m110);
+                 area->mScene.GetLight(0)->mDir =
+                     atn::Lerp_unk<atn::Vector3>(from->mScene.GetLight(0)->mDir, to->mScene.GetLight(0)->mDir, m110);
+                 area->mScene.GetLight(0)->SetColor(
+                     atn::Lerp_unk(from->mScene.GetLight(0)->mColor, to->mScene.GetLight(0)->mColor, m110));
+-                area->mScene.mShadow = to->mScene.mShadow;
+-                area->mScene.mShadow.mDir =
+-                    atn::Lerp_unk<atn::Vector3>(from->mScene.mShadow.mDir, to->mScene.mShadow.mDir, m110);
+-                area->mScene.mShadow.mColor = atn::Lerp_unk(from->mScene.mShadow.mColor, to->mScene.mShadow.mColor, m110);
+-                area->mScene.mGodRay = to->mScene.mGodRay;
+-                area->mScene.mGodRay.mColor =
+-                    atn::Lerp_unk(from->mScene.mGodRay.mColor, to->mScene.mGodRay.mColor, m110);
+-                area->mScene.mGodRay.mPos =
+-                    atn::Lerp_unk<atn::Vector3>(from->mScene.mGodRay.mPos, to->mScene.mGodRay.mPos, m110);
+-                area->mScene.mGodRay.mRadius =
+-                    atn::Lerp_unk(from->mScene.mGodRay.mRadius, to->mScene.mGodRay.mRadius, m110);
+-                area->mScene.mFog = to->mScene.mFog;
+-                area->mScene.mFog.mStart = atn::Lerp_unk(from->mScene.mFog.mStart, to->mScene.mFog.mStart, m110);
+-                area->mScene.mFog.mEnd = atn::Lerp_unk(from->mScene.mFog.mEnd, to->mScene.mFog.mEnd, m110);
+-                area->mScene.mFog.mColor = atn::Lerp_unk(from->mScene.mFog.mColor, to->mScene.mFog.mColor, m110);
++                ShadowParam_unk* areaSh = GSh_unk(area->mScene);
++*GSh_unk(area->mScene) = to->mScene.mShadow;
++                areaSh->mDir =
++                    atn::L1_unk<atn::Vector3>(GSh_unk(from->mScene)->mDir, GSh_unk(to->mScene)->mDir, m110);
++                areaSh->mColor = atn::Lerp_unk(GSh_unk(from->mScene)->mColor, GSh_unk(to->mScene)->mColor, m110);
++                const GodRayParam_unk* fromGr = GGr_unk(from->mScene);
++const GodRayParam_unk* toGr = GGr_unk(to->mScene);
++area->mScene.mGodRay = to->mScene.mGodRay;
++                GGr_unk(area->mScene)->mColor =
++                    atn::Lerp_unk(fromGr->mColor, toGr->mColor, m110);
++                GGr_unk(area->mScene)->mPos =
++                    atn::Lerp_unk<atn::Vector3>(fromGr->mPos, toGr->mPos, m110);
++                GGr_unk(area->mScene)->mRadius =
++                    atn::Lerp_unk(fromGr->mRadius, toGr->mRadius, m110);
++                area->mScene.mFog = *GFg_unk(to->mScene);
++                GFg_unk(area->mScene)->mStart = atn::Lerp_unk(GFg_unk(from->mScene)->mStart, GFg_unk(to->mScene)->mStart, m110);
++                GFg_unk(area->mScene)->mEnd = atn::Lerp_unk(GFg_unk(from->mScene)->mEnd, GFg_unk(to->mScene)->mEnd, m110);
++                GFg_unk(area->mScene)->mColor = atn::Lerp_unk(GFg_unk(from->mScene)->mColor, GFg_unk(to->mScene)->mColor, m110);
+                 for (int j = 0; j < 4; j++) {
+                     area->mScene.fn_8047C7DC()->mRows[j] =
+                         atn::Lerp_unk(((MapArea*)from)->mScene.fn_8047C7DC()->mRows[j],
+@@ -900,20 +1234,20 @@
+                     atn::Lerp_unk(from->mScene.mRain.mRate, to->mScene.mRain.mRate, m110);
+                 area->mScene.mRain.mWarp =
+                     atn::Lerp_unk(from->mScene.mRain.mWarp, to->mScene.mRain.mWarp, m110);
+-                area->mScene.mHaze.mEnabled =
+-                    to->mScene.mHaze.mEnabled != 0 || from->mScene.mHaze.mEnabled != 0;
+-                area->mScene.mHaze.mWarp =
+-                    atn::Lerp_unk(from->mScene.mHaze.mWarp, to->mScene.mHaze.mWarp, m110);
+-                area->mScene.mHaze.mScroll =
+-                    atn::Lerp_unk(from->mScene.mHaze.mScroll, to->mScene.mHaze.mScroll, m110);
+-                area->mScene.mHaze.mScale =
+-                    atn::Lerp_unk(from->mScene.mHaze.mScale, to->mScene.mHaze.mScale, m110);
+-                area->mScene.mHaze.mPos =
+-                    atn::Lerp_unk(from->mScene.mHaze.mPos, to->mScene.mHaze.mPos, m110);
+-                area->mScene.mHaze.mSize =
+-                    atn::Lerp_unk(from->mScene.mHaze.mSize, to->mScene.mHaze.mSize, m110);
+-                area->mScene.mHaze.mFade =
+-                    atn::Lerp_unk(from->mScene.mHaze.mFade, to->mScene.mHaze.mFade, m110);
++                GHz_unk(area->mScene)->mEnabled =
++                    GHz_unk(to->mScene)->mEnabled != 0 || GHz_unk(from->mScene)->mEnabled != 0;
++                GHz_unk(area->mScene)->mWarp =
++                    atn::Lerp_unk(GHz_unk(from->mScene)->mWarp, GHz_unk(to->mScene)->mWarp, m110);
++                GHz_unk(area->mScene)->mScroll =
++                    atn::Lerp_unk(GHz_unk(from->mScene)->mScroll, GHz_unk(to->mScene)->mScroll, m110);
++                GHz_unk(area->mScene)->mScale =
++                    atn::Lerp_unk(GHz_unk(from->mScene)->mScale, GHz_unk(to->mScene)->mScale, m110);
++                GHz_unk(area->mScene)->mPos =
++                    atn::Lerp_unk(GHz_unk(from->mScene)->mPos, GHz_unk(to->mScene)->mPos, m110);
++                GHz_unk(area->mScene)->mSize =
++                    atn::Lerp_unk(GHz_unk(from->mScene)->mSize, GHz_unk(to->mScene)->mSize, m110);
++                GHz_unk(area->mScene)->mFade =
++                    atn::Lerp_unk(GHz_unk(from->mScene)->mFade, GHz_unk(to->mScene)->mFade, m110);
+                 for (unsigned int k = 0; k < area->mMatColors.size(); k++) {
+                     area->mMatColors[k].mColor =
+                         atn::Lerp_unk(from->mMatColors[k].mColor, to->mMatColors[k].mColor, m110);
+@@ -923,10 +1257,13 @@
+         }
+         fn_8049E480();
+     }
+-    for (unsigned int i = 0; i < mNextArea->mAreas.size(); i++) {
+-        if (mNextArea->mAreas[i]->mRainPart != 0) {
+-            mNextArea->mAreas[i]->mRainPart->fn_8049D1A4(mAreas.mData[m10C]->mAreas[i]->mRainPart,
+-                                                         mAreas.mData[mAreaIndex]->mAreas[i]->mRainPart, m110);
++    MapPartsArea* next = mNextArea;
++    for (unsigned int i = 0; i < next->mAreas.size(); i++) {
++        MapArea* area = next->mAreas[i];
++        const MapArea* from = mAreas.mData[m10C]->mAreas[i];
++        const MapArea* to = mAreas.mData[mAreaIndex]->mAreas[i];
++        if (area->mRainPart != 0) {
++            area->mRainPart->fn_8049D1A4(from->mRainPart, to->mRainPart, m110);
+         }
+     }
+ }
