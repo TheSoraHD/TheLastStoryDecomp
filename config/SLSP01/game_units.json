@@ -1534,7 +1534,7 @@
   "classes": [
    "Em101LittleZesya"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101LittleZesyaSecond.cpp",
@@ -1562,7 +1562,7 @@
   "classes": [
    "Em202_01_BSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202ForestSpider.cpp",
@@ -1752,7 +1752,7 @@
   "classes": [
    "Em309Ghoul"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em309GhoulSimple.cpp",
@@ -1864,7 +1864,7 @@
   "classes": [
    "EnemyQuarkStand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemySeaLizerd.cpp",

@@ -968,9 +968,10 @@ struct EggSegment_unk {
 static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
     return atn::Vector3(egg->mPos.x, 10.0f + egg->mPos.y, egg->mPos.z);
 }
-// inferred: `dir` * `len`, with a copy of the direction (name invented)
-static inline atn::Vector3 Along_unk(atn::Vector3 dir, float len) {
-    return atn::Vector3(dir.x * len, dir.y * len, dir.z * len);
+// inferred: `dst` = normalized `v` (name invented)
+static inline void SetNormal_unk(atn::Vector3& dst, const atn::Vector3& v) {
+    dst = v;
+    PSVECNormalize(&dst, &dst);
 }
 // inferred: turns `v` around y (name invented)
 static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
@@ -999,7 +1000,6 @@ static inline void EggLook_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
 // bullet at each targetable party member ("hips") and six fans of random bullets (count of the skill 0x5AC) around
 // the egg; back to mode 0
-// NONMATCHING: 99.9% - only registers: r24/r25 of the direction copied for the fan shots and the order of two addi
 void LastCocoonEgg::fn_804562E4() {
     if (m14BC == 0) {
         if (m14C0 < 60) {
@@ -1024,12 +1024,11 @@ void LastCocoonEgg::fn_804562E4() {
                 if (EggIsTarget_unk(p)) {
                     atn::Vector3 hips = EggNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir;
-                    atn::VecAssign_unk(dir, hips - EggStart_unk(this));
-                    PSVECNormalize(&dir, &dir);
+                    SetNormal_unk(dir, hips - EggStart_unk(this));
                     atn::Vector3 from = EggStart_unk(this);
                     EggSegment_unk seg;
                     atn::ColliResult_unk result;
-                    atn::VecAssign_unk(seg.mStart, from + Along_unk(dir, 30.0f));
+                    atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 30.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
                     if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
                                     (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
@@ -1062,7 +1061,7 @@ void LastCocoonEgg::fn_804562E4() {
                     atn::Vector3 from = EggStart_unk(this);
                     EggSegment_unk seg;
                     atn::ColliResult_unk result;
-                    atn::VecAssign_unk(seg.mStart, from + Along_unk(dir, 50.0f));
+                    atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 50.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
                     if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
                                     (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {

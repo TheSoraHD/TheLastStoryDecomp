@@ -301,19 +301,17 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector
 
 
 // inferred: homing parameters with their defaults (name invented)
-struct ZesyaHoming_unk : public HomingParam_unk {
-    ZesyaHoming_unk() {
-        mTarget = 0;
-        mAccel = 0.0f;
-        m08 = -1.0f;
-        mMaxSpeed = 10.0f;
-        mTurn = 0.09424778f;
-        mTime = 300.0f;
-        mDelay = 5.0f;
-        mNode = 0;
-        mCount = -1;
-    }
-};
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
 
 // inferred: the state functions are not inlined here in the original; with -ipa file ours were, until each
 // got empty release asserts (ASSERT_UNK) that push it over the auto-inline threshold
@@ -645,16 +643,22 @@ void Em101LittleZesya::fn_8025E9E4() {
     }
 }
 
+// inferred: below half HP (used by vf40, which takes it inline; the linker drops this copy). A normal function defined
+// here: its 0.5f goes in .sdata2 (0x44) before the constants of fn_8025EAE4, and vf40 is the only user left
+bool IsHalfHp_unk(float rate) {
+    if (rate < 0.5f) {
+        return true;
+    }
+    return false;
+}
+
 // inferred: fires one homing light sword at each player, spread in a circle around the spine
-// NONMATCHING: 95.03% - the original stores the 0x43300000 words of the two int->float conversions in the
-// prologue and keeps one more FPR for the constants (f16-f31 against our f17-f31 plus a GPR), so the saved
-// registers shift by one (r20 against r19) and the stack slots differ; the 0.5f of vf40 sits before
-// these constants in the original pool (11 variants)
 void Em101LittleZesya::fn_8025EAE4() {
     if (m1524 != 0) {
-        int i = 0;
         atn::Model* model = GetModel_unk();
+        int i = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+            HomingParam_unk param;
             atn::Vector3 pos = GetTrans_unk(model->GetNodeMtx_unk("spine"));
             atn::Vector3 ofs(0.0f, 0.0f, 30.0f);
             atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
@@ -663,7 +667,11 @@ void Em101LittleZesya::fn_8025EAE4() {
             m.m[2][3] = 0.0f;
             PSMTXMultVec(m.m, &ofs, &ofs);
             pos += ofs;
-            float angle = 360.0f / lbl_8087F8A0->mCount * i;
+            // inferred: first value overwritten at once, as in Em203GreaterDaemon::fn_80290AB4: the int to float slots of the
+            // stack alternate (0x208, 0x210) with every conversion written, and the original uses 0x208, 0x210, 0x210 and
+            // stores both 0x43300000 words at the entry: one more was written here
+            float angle = lbl_8087F8A0->mCount;
+            angle = 360.0f / lbl_8087F8A0->mCount * i;
             atn::Vector3 dir(6.0f, 0.0f, 3.0f);
             Mtx rz;
             PSMTXRotRad(rz, 'z', 0.017453292f * angle);
@@ -671,15 +679,14 @@ void Em101LittleZesya::fn_8025EAE4() {
             atn::Matrix3x4 r;
             ZesyaRotZYX_unk(r, mRot);
             PSMTXMultVec(r.m, &dir, &dir);
-            ZesyaHoming_unk param;
-            PlayerTask* leader = lbl_8087F8A0->mHead;
-            if (leader->mFlag28) {
-                if (p != leader) {
+            InitHoming_unk(param);
+            if (lbl_8087F8A0->mHead->mFlag28) {
+                if (p != lbl_8087F8A0->mHead) {
                     continue;
                 }
-                param.mTarget = leader;
+                param.mTarget = lbl_8087F8A0->mHead;
             } else {
-                param.mTarget = p->CanAct_unk() ? p : leader;
+                param.mTarget = p->CanAct_unk() ? p : lbl_8087F8A0->mHead;
             }
             param.mDelay = 10.0f;
             param.mAccel = 0.3f;
@@ -820,7 +827,7 @@ void Em101LittleZesya::vf40(HitMsg_unk* msg) {
         }
     }
     float rate = mStatus.m04 / (float)mStatus.mParamB.m84;
-    if (rate < 0.5f) {
+    if (IsHalfHp_unk(rate)) {
         if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
             if (lbl_8087F430->fn_80370A78(0x6B) == 0) {
                 lbl_8087F430->fn_80370AE4(0x6B, 1);
