@@ -183,7 +183,6 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
 }
 
 // inferred: seekoff/seekpos return an 8-byte streamoff plus a 4-byte conversion state
-// NONMATCHING: 99.3% - registers of the two words of extent (r9 and r31 in the original, r31 and r12 here)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(off_type off, ios_base::seekdir way,
                                                                            ios_base::openmode which) {
@@ -193,10 +192,11 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
         return pos_type(-1);
     }
     int input = which & ios_base::in;
-    if ((input && (mMode & ios_base::in) == 0) || ((which = ios_base::openmode(which & ios_base::out)) && (mMode & ios_base::out) == 0)) {
+    int output;
+    if ((input && (mMode & ios_base::in) == 0) || ((output = (which & ios_base::out)) && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
-    if ((input && this->mGptr == 0) || (which && this->mPptr == 0)) {
+    if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
         return pos_type(-1);
     }
     if (mHigh < this->mPptr) {
@@ -205,17 +205,17 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
         __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
-    off_type extent = which ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
     off_type base;
+    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
     switch (way) {
     case ios_base::beg:
         base = 0;
         break;
     case ios_base::cur:
-        base = which ? (off_type)(int)(this->mPptr - this->mPbase) : (off_type)(int)(this->mGptr - this->mEback);
+        base = output ? (off_type)(int)(this->mPptr - this->mPbase) : (off_type)(int)(this->mGptr - this->mEback);
         break;
     case ios_base::end:
-        base = which ? extent : (off_type)(int)(this->mEgptr - this->mEback);
+        base = output ? extent : (off_type)(int)(this->mEgptr - this->mEback);
         break;
     default:
         return pos_type(-1);
@@ -224,13 +224,13 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && which && position != extent) {
+    if ((mMode & ios_base::app) != 0 && output && position != extent) {
         return pos_type(-1);
     }
     if (input) {
         __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
     }
-    if (which) {
+    if (output) {
         __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
         this->mPptr += (int)position;
     }
@@ -385,9 +385,9 @@ static inline bool IsSpace_unk(char c) {
 
 // inferred: appends one character (two for a Shift-JIS lead byte) to the buffer
 static inline void AppendChar_unk(char* buf, char c) {
-    unsigned long n = strlen(buf);
-    buf[n] = c;
-    buf[n + 1] = 0;
+    char* end = buf + strlen(buf);
+    end[0] = c;
+    end[1] = 0;
 }
 
 
@@ -503,8 +503,6 @@ std::string* TextParser_unk::fn_800E0F84() {
     return &this->mName;
 }
 
-// NONMATCHING: 98.37% - the constant 1 of the space mask and the loop locals take the saved registers one
-// apart (rotation); `buf` as `char* const&` and `quoted` before `count`: 93.10 -> 98.37
 // inferred: argument `index` of the current block (quoted strings)
 std::string* TextParser_unk::fn_800E114C(int index) {
     this->mBuf[0] = 0;
@@ -522,8 +520,8 @@ std::string* TextParser_unk::fn_800E114C(int index) {
         }
         i++;
     }
-    bool quoted = false;
     int count = 0;
+    bool quoted = false;
     for (; i < this->mSize; i++) {
         if (this->mData[i] == 0x3E) {
             break;
