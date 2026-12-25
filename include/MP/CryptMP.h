@@ -3,7 +3,6 @@
 
 // Key generator/checker of the multiplayer packets (MP/CryptMP.cpp). Member names are invented.
 
-#include "atn/net/PacketPack.h"
 
 namespace atn {
 namespace net {

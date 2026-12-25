@@ -37,7 +37,7 @@ inline int D2AMpMenuSetRule::GetMaxLives_unk() {
 }
 inline void D2AMpMenuSetRule::ReadTime_unk() {
     m6C[2] = 1;
-    int min = lbl_8087F610->m564 / 60;
+    int min = lbl_8087F610->mSet.m564 / 60;
     for (int i = 0; i < 4; i++) {
         if (min == sTimes[i]) {
             m6C[2] = i;
@@ -333,16 +333,16 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     const char* name = "name(1)";
     atn::D2A_Layout_unk* layout = &m4C[0]->mData.m10;
     layout->fn_801FEE08(fn_800DC6B4(name), text);
-    m6C[0] = lbl_8087F610->m5A4;
+    m6C[0] = lbl_8087F610->mSet.m5A4;
     if (m78 == 2) {
         SetPaneText_unk(&m4C[1]->mData.m10, "name(1)", lbl_8087F86C->Get_unk(0xDC));
-        m6C[1] = lbl_8087F610->m5B0 != 0;
+        m6C[1] = lbl_8087F610->mSet.m5B0 != 0;
     } else {
         SetPaneText_unk(&m4C[1]->mData.m10, "name(1)", lbl_8087F86C->Get_unk(0xDD));
         m6C[1] = m78 != 0;
         SetPaneText_unk(&m4C[2]->mData.m10, "name(1)", lbl_8087F86C->Get_unk(0xDE));
         m6C[2] = 1;
-        int min = lbl_8087F610->m564 / 60;
+        int min = lbl_8087F610->mSet.m564 / 60;
         for (int i = 0; i < 4; i++) {
             if (min == sTimes[i]) {
                 m6C[2] = i;
@@ -375,17 +375,17 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
     if (m78 == 2) {
         time = -1;
     }
-    if (time != lbl_8087F610->m564) {
+    if (time != lbl_8087F610->mSet.m564) {
         lbl_8087F610->fn_804EA608(time, 0);
     }
     int lives = m6C[0];
     MP::Manager2* session = lbl_8087F610;
-    session->m5A4 = lives;
+    session->mSet.m5A4 = lives;
     if (lives > 6) {
-        session->m5A4 = 6;
+        session->mSet.m5A4 = 6;
     }
     if (m78 == 2) {
-        lbl_8087F610->m5B0 = m6C[1] == 1;
+        lbl_8087F610->mSet.m5B0 = m6C[1] == 1;
     } else if (arg == 0) {
         if (m78 == 0 && m6C[1] == 1) {
             lbl_8087F610->mMode = 1;

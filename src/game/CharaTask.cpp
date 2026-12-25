@@ -33,6 +33,7 @@
 #include "atn/LoadHandle.h"
 #include "game/CrowdManager.h"
 #include "game/CharaTask.h"
+#include "gmk/DropItem.h"
 #include "gmk/Cannonball.h"
 #include "game/GameUI.h"
 #include "game/BattleCharaTask.h"

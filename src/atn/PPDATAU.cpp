@@ -15,14 +15,10 @@ extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of connected
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 
-// inferred: shared 4 KB work buffer (lbl_8087F600) allocated on first use; its literals belong to
-// the copy emitted by atn/NetManager (lbl_8087E1B0, lbl_8087E1AC)
 extern "C" void* lbl_8087F600;
-extern "C" const char lbl_8087E1B0[1];
-extern "C" const char lbl_8087E1AC[1];
-inline void* __GetWorkBuffer_unk() {
+inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
     if (lbl_8087F600 == 0) {
-        lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, lbl_8087E1B0, lbl_8087E1AC, 0);
+        lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, "", "", 0);
     }
     return lbl_8087F600;
 }
@@ -267,7 +263,7 @@ int atn::net::PacketPack::fn_8050E410(unsigned char** p, unsigned int mode) {
     if (mode == 1) {
         __TraceMessage_unk(msg->vf08(), msg->vf0C());
     }
-    void* buf = __GetWorkBuffer_unk();
+    void* buf = GetWorkBuffer_unk();
     *p += 4;
     msg->vf14(buf, 0x1000, (const char**)p, mode);
     return id;

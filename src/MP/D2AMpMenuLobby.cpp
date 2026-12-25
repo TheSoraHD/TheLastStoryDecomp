@@ -84,14 +84,14 @@ static inline int ModeOf_unk(const MP::D2AMpMenu* m) { return m->mC4; }
 static inline void ShowRules_unk(MP::D2AMpMenuLobby* lobby) {
     wchar_t text[32] = {0};
     int menuMode = ModeOf_unk(MP::D2AMpMenu::sInstance);
-    int time = lbl_8087F610->m564;
+    int time = lbl_8087F610->mSet.m564;
     unsigned char limit = time != -1 ? 0xFF : 0;
     MP::SetPaneValue2_unk(LayoutOf_unk(lobby->m4C), "time_color", 0, (int)limit);
     MP::SetPaneValue2_unk(LayoutOf_unk(lobby->m4C), "healer_color", 0, (int)(unsigned char)(menuMode == 2 ? 0xFF : 0));
-    lobby->m4C->SetNumber_unk("string0007(1)", lbl_8087F610->m5A4, 0);
-    MP::SetPaneText_unk(LayoutOf_unk(lobby->m4C), "string0011(1)", lbl_8087F610->m5B0 != 0 ? L"ON" : L"OFF");
-    if (lbl_8087F610->m564 != -1) {
-        fn_800DD3FC(text, L"%02d", lbl_8087F610->m564 / 60);
+    lobby->m4C->SetNumber_unk("string0007(1)", lbl_8087F610->mSet.m5A4, 0);
+    MP::SetPaneText_unk(LayoutOf_unk(lobby->m4C), "string0011(1)", lbl_8087F610->mSet.m5B0 != 0 ? L"ON" : L"OFF");
+    if (lbl_8087F610->mSet.m564 != -1) {
+        fn_800DD3FC(text, L"%02d", lbl_8087F610->mSet.m564 / 60);
         MP::SetPaneText_unk(LayoutOf_unk(lobby->m4C), "string0014(1)", text);
     }
 }
@@ -1195,7 +1195,7 @@ void D2AMpMenuLobby::vf14() {
         vf20();
         break;
     }
-    unsigned char flags = lbl_8087F610->m5B4;
+    unsigned char flags = lbl_8087F610->mSet.m5B4;
     if (flags & 4) {
         float size = 16.0f;
         lbl_8087EEB0->fn_80061824(181.0f, 81.0f, 0.0f, size, size, L"\x5168\x54E1\x6226\x58EB", 0xFF000000, 1,
@@ -1632,7 +1632,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
             mDB4 = (mDB4 + 1) % count;
         } while (mE14[mDB4] == 0 && start != mDB4);
         if (mE54 <= mDCC) {
-            mDB4 = lbl_8087F610->m55C;
+            mDB4 = lbl_8087F610->mSet.m55C;
             fn_804C2994(mDD4[mDB4]);
             mDA4 = 1;
             mD90 = 9;
