@@ -69,6 +69,45 @@ static inline void ReleaseSlot_unk(EffectSystemPool_unk& pool, EffectSlot_unk* s
     slot->m1AC = 0;
 }
 
+namespace std {
+// inferred: length check and dead growth of the resize of the bitmap inlined in fn_8022B850, with the capacity as a
+// size_t (unsigned long): it stays in r31 at 0x8022B9E4, as in vector<float>::resize (0x8032BE88,
+// game/Em403WarLion.cpp); in fn_8022BEAC it is in r28 and the general resize is used. Names invented.
+template <class T>
+inline void __vec_recommend_unk(const vector<T>* v, unsigned int cap, unsigned int n) {
+    if (cap < v->max_size() / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < v->max_size() / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = v->max_size();
+    }
+}
+template <class T>
+void __vec_check_append_unk(const vector<T>* v, unsigned int need, unsigned int n) {
+    unsigned long cap = v->capacity();
+    if (need > v->max_size() - cap) {
+        __msl_error("vector length error");
+    }
+    __vec_recommend_unk(v, cap, n);
+}
+template <>
+inline void vector<void*>::resize(size_type n) {
+    if (n > this->mSize) {
+        size_type count = n - this->mSize;
+        if (count > this->mCap || this->mSize > this->mCap - count) {
+            __vec_check_append_unk(this, __vec_sum_unk(this, count) - this->mCap, count);
+        } else {
+            this->__append_n_unk(count);
+            return;
+        }
+        __append_realloc_unk(count);
+    } else if (n < this->mSize) {
+        this->__shrink_unk(n);
+    }
+}
+} // namespace std
+
 // inferred: sets up the pool: count blocks of 0x40 items and their bitmap (name invented)
 static inline void InitPool_unk(EffectSystemPool_unk& pool, unsigned int count) {
     if (pool.mBlockSize == 0x40 && count == pool.mBlockCount) {
@@ -80,10 +119,30 @@ static inline void InitPool_unk(EffectSystemPool_unk& pool, unsigned int count) 
     pool.mUsed.resize(count);
 }
 
+// inferred: the same with the general resize of std/vector.h (names invented)
+static inline void ResizeUsed_unk(std::vector<void*>& used, unsigned int count) {
+    used.__resize_unk(count);
+}
+static inline void SetPool_unk(EffectSystemPool_unk& pool, unsigned int count) {
+    if (pool.mBlockSize == 0x40 && count == pool.mBlockCount) {
+        return;
+    }
+    pool.mBlockSize = 0x40;
+    pool.mBlockCount = count;
+    pool.mItems.Resize_unk(count << 6, 7);
+    ResizeUsed_unk(pool.mUsed, count);
+}
+
 extern "C" void fn_8023793C(void* used, void* free, void* buffer, int stride, int count);
 
-// NONMATCHING: 99.5% - index and offset of the slot loop swap r10/r11; registers of the inlined growth
-// of the bitmap vector (see fn_8022BEAC)
+// inferred: releases all the slots (name invented)
+static inline void ReleaseSlots_unk(EffectSystem_unk* system) {
+    for (int i = 0; i < system->mSlotCount; i++) {
+        ReleaseSlot_unk(system->m2C, &system->mSlots[i]);
+        system->mSlots[i].m08 = 0;
+    }
+}
+
 // inferred: allocates the instances, the slots and the particles, sets up the fade pool (0x120
 // blocks) and links the free lists
 void EffectSystem_unk::fn_8022B850(int instMax, int slotCount, int particleCount) {
@@ -95,10 +154,7 @@ void EffectSystem_unk::fn_8022B850(int instMax, int slotCount, int particleCount
     mParticles = new ((MemoryTag)7, "", "", 0) EffectParticle_unk[particleCount];
     InitPool_unk(m2C, 0x120);
     fn_8023793C(&mInsts, &m08, mInstPool, sizeof(EffectInst_unk), mInstMax);
-    for (int i = 0; i < mSlotCount; i++) {
-        ReleaseSlot_unk(m2C, &mSlots[i]);
-        mSlots[i].m08 = 0;
-    }
+    ReleaseSlots_unk(this);
     fn_8023793C(&m1C, &mFreeSlots, mSlots, sizeof(EffectSlot_unk), mSlotCount);
 }
 
@@ -115,7 +171,7 @@ EffectFade_unk::EffectFade_unk() : m00(0.0f), m04(0.0f), m08(0.0f), m0C(0.0f), m
 
 // inferred: sets up the fade pool
 void EffectSystem_unk::fn_8022BEAC(unsigned int count) {
-    InitPool_unk(m2C, count);
+    SetPool_unk(m2C, count);
 }
 
 // inferred: releases the instances, the slots and the particles
@@ -679,8 +735,11 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
 extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
 
 // inferred: takes a free block of the pool (null when all are used; name invented)
+static inline bool TestWord_unk(const unsigned int& word, unsigned int mask) {
+    return (word & mask) != 0;
+}
 static inline bool IsUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
-    return (UsedWord_unk(pool, i) & (1 << (i & 31))) != 0;
+    return TestWord_unk(UsedWord_unk(pool, i), 1 << (i & 31));
 }
 static inline void SetUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
     UsedWord_unk(pool, i) |= 1 << (i & 31);
@@ -695,7 +754,7 @@ static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
     return 0;
 }
 
-// NONMATCHING: 98.9% - the pool bitmap word is loaded once (the original loads it again for the |=)
+// NONMATCHING: 99.4% - registers of the bitmap loop: the mask goes in r6, behind the counter and the words (here r3)
 // inferred: starts a slot of an instance: takes it from the free list, sets its matrix and position
 // and its fade items (param->m4C bit 17); free function (the caller passes the system)
 EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_unk* inst, EffectParam_unk* param,
