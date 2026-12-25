@@ -1412,7 +1412,7 @@
   "classes": [
    "Event::Dialog"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EfpHandle_unk.cpp",
