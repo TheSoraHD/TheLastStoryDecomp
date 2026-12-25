@@ -63,6 +63,16 @@ struct LemonSegment_unk {
     atn::Vector3 mB;
 };
 
+// inferred: the four members are cleared from one local: with four literal zeros the `li r10, 0` of 0x80415FA8 comes out in r0
+// and the 60 instructions of the first block of Lemon::fn_80415F6C in another order
+inline atn::ColliResult_unk::ColliResult_unk(int) {
+    int zero = 0;
+    m34 = (void*)zero;
+    m38 = (atn::ColliBase*)zero;
+    m3C = zero;
+    m40 = (void*)zero;
+}
+
 namespace gmk {
 
 GimmickCommon* Lemon::fn_8041524C(atn::Task* parent, int id, int arg) {
@@ -193,18 +203,20 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
     return m54;
 }
 
-// NONMATCHING: 81.29% - register allocation and scheduling: the original copies the second vector of
-// the (unused) segment through its own address register (0xB4) and computes the reflected velocity
-// in another order; tried two named vectors, the segment before/after the gravity and other
-// forms of the negated projection
-// logica revisada 2026-12-23
+// inferred: product and negation of a vector by value (stack of the reflected velocity); names invented
+static inline atn::Vector3 Scale_unk(const atn::Vector3& a, float s) { return a * s; }
+static inline atn::Vector3 Neg_unk(const atn::Vector3& a) { return atn::Vector3(-a.x, -a.y, -a.z); }
+
+// inferred: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
 void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
     }
+    LemonSegment_unk seg;
     mVel.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-    LemonSegment_unk seg(m6C, m6C + atn::Vector3(0.0f, mRadius, 0.0f));
-    atn::ColliResult_unk res;
+    seg.mA = m6C;
+    seg.mB = m6C + atn::Vector3(0.0f, mRadius, 0.0f);
+    atn::ColliResult_unk res(0);
     atn::ColliSphereShape_unk sphere;
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
@@ -216,9 +228,9 @@ void Lemon::fn_80415F6C() {
             PSVECNormalize(&d, &d);
         }
         float dot = PSVECDotProduct(&d, &mVel);
-        atn::Vector3 proj = d * dot;
+        atn::Vector3 proj = Scale_unk(d, dot);
         atn::Vector3 tang = mVel - proj;
-        mVel = atn::Vector3(-proj.x, -proj.y, -proj.z) * mBounce + tang * mFriction;
+        mVel = Neg_unk(proj) * mBounce + tang * mFriction;
         m6C = newPos;
     } else {
         m6C += mVel;
@@ -229,8 +241,6 @@ void Lemon::fn_80415F6C() {
 static inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).LengthSq_unk();
 }
-// NONMATCHING: (est 0 with an unread local `up(0, 1, 0)` after sphere.mRadius, the three dead stores of the original, 0x98/0xC/0x1C; patch in
-// docs/causas6-20261224-parches) - then only the registers of the five addresses kept in the loop (raw 8)
 int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const atn::Vector3* vel, float radius) {
     int hit = 0;
     int count = 0;
@@ -241,6 +251,8 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     atn::Vector3 v = *vel;
     sphere.mCenter = *pos;
     sphere.mRadius = radius;
+    // inferred: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
+    atn::Vector3 up(0.0f, 1.0f, 0.0f);
     if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;
         atn::Vector3 to = v + *pos;
@@ -249,8 +261,9 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
             v += res.m1C * radius * 0.5f;
         }
     }
-    do {
-        atn::Vector3 prev = sphere.mCenter;
+    while (count <= 1) {
+        atn::Vector3 prev;
+        atn::VecAssign_unk(prev, sphere.mCenter);
         sphere.mCenter += v;
         int n = lbl_8087EE98->fn_8004CCA0(results, 0x100, &sphere, 0xE, 0, 0);
         if (n == 0) {
@@ -270,13 +283,13 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
         }
         hit = 1;
         count++;
-        v = sphere.mCenter - results[best].m10;
+        atn::VecAssign_unk(v, sphere.mCenter - results[best].m10);
         atn::Vector3 lift = results[best].m1C * 0.001f;
-        atn::VecAssign_unk(sphere.mCenter, results[best].m10 + lift);
+        sphere.mCenter = results[best].m10 + lift;
         float dot = PSVECDotProduct(&v, &results[best].m1C);
         atn::Vector3 along = results[best].m1C * dot;
         v -= along;
-    } while (count <= 1);
+    }
     if (out != 0) {
         out->m10 = sphere.mCenter;
         out->m04 = sphere.mCenter;
