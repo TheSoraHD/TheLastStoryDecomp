@@ -1007,13 +1007,20 @@ inline int AllocCoord4_unk(TevStats_unk* stats) {
     return stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
 }
 
-static inline atn::RenderManager* View_unk() { return atn::RenderManager::instance_; }
+static inline const atn::Matrix3x4& InvView_unk(const Camera_unk& camera) { return camera.mInvView; }
 static inline float Cos_unk(float a) { return cos(a); }
 static inline float Sin_unk(float a) { return sin(a); }
-// inferred: the view kept in a small object (register after the parameters); name invented
-struct ViewRef_unk {
-    atn::RenderManager* mView;
-};
+
+// inferred: up vector and orthographic limits set through setters (the products are computed from the top to the right,
+// as arguments evaluated right to left); names invented
+inline void SetUp_unk(Camera_unk& camera, const atn::Vector3& up) { camera.mUp = up; }
+inline void SetOrtho_unk(Camera_unk& camera, float right, float bottom, float left, float top) {
+    camera.mTop = top;
+    camera.mBottom = bottom;
+    camera.mLeft = left;
+    camera.mRight = right;
+}
+
 // inferred: projects a texture on the model from above (orthographic when mDir is zero) and
 // modulates the color with it (TEV stage after the material, texture coordinate of type 4)
 // NONMATCHING: 95.53% - register allocation (projector in r27, angle in f29) and (load order of fn_800D5E18 fixed with getters)
@@ -1025,8 +1032,9 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     int map = stats->mTexMtxs++;
     unsigned int coord = AllocCoord4_unk(stats);
     int postMtx = map * 3 + 0x40;
-    atn::RenderManager* const& view = View_unk();
-    GXSetTexCoordGen2(coord, 0, 0, 0, 0, postMtx);
+    const Camera_unk& view = atn::RenderManager::instance_->mCamera;
+    unsigned char normalize = 0;
+    GXSetTexCoordGen2(coord, 0, 0, 0, normalize, postMtx);
     atn::Vector2_unk size(1.0f, 1.0f);
     atn::Vector2_unk pos(0.0f, 0.0f);
     atn::Vector3 dir(0.0f, 0.0f, 0.0f);
@@ -1062,7 +1070,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
         bias.m[1][3] = 0.5f;
         bias.m[2][2] = 0.0f;
         bias.m[2][3] = 1.0f;
-        texMtx = MtxMul_unk(rot, MtxMul_unk(bias, MtxMul_unk(scale, MtxMul_unk(trans, view->mCamera.mInvView))));
+        texMtx = MtxMul_unk(rot, MtxMul_unk(bias, MtxMul_unk(scale, MtxMul_unk(trans, InvView_unk(view)))));
     } else {
         Camera_unk camera(0, 0);
         camera.mProjType = 1;
@@ -1076,18 +1084,16 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
                 up = atn::Vector3(1.0f, 0.0f, 0.0f);
             }
         }
-        camera.mUp = up;
+        SetUp_unk(camera, up);
         camera.mPos = eye;
-        camera.mTarget = target;
-        camera.mTop = pos.y + 0.5f * size.y;
-        camera.mBottom = pos.y - 0.5f * size.y;
-        camera.mLeft = pos.x - 0.5f * size.x;
-        camera.mRight = pos.x + 0.5f * size.x;
+        atn::Vector3& at = camera.mTarget;
+        at = target;
+        SetOrtho_unk(camera, pos.x + 0.5f * size.x, pos.y - 0.5f * size.y, pos.x - 0.5f * size.x, pos.y + 0.5f * size.y);
         camera.fn_8004B378();
         atn::Matrix3x4 proj2;
         proj2.SetIdentity();
         fn_800D5E18(proj2.m, GetTop_unk(&camera), GetBottom_unk(&camera), GetLeft_unk(&camera), GetRight_unk(&camera), 0.5f, -0.5f, 0.5f, 0.5f);
-        texMtx = MtxMul_unk(proj2, MtxMul_unk(rot, MtxMul_unk(camera.mView, view->mCamera.mInvView)));
+        texMtx = MtxMul_unk(proj2, MtxMul_unk(rot, MtxMul_unk(camera.mView, InvView_unk(view))));
     }
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     GXSetTevSwapMode(stage, 0, 0);
