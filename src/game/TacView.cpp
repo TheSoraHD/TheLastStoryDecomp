@@ -1112,22 +1112,14 @@ static inline float BodyRadius_unk(const CharaTask* c) {
 // inferred: radius of an effect at its current scale (name invented)
 static inline float RadiusOf_unk(const SkillEffect* e) { return e->m5C * e->m28; }
 
-// inferred: both are the same character, or both are effects (name invented)
-static inline bool IsSameSel_unk(const TacViewSel_unk& a, const TacViewSel_unk& b) {
-    if (a.mState == 0 && b.mState == 0) {
-        return a.m04 == b.m04;
-    }
-    if (a.mState == 1 && b.mState == 1) {
-        return true;
-    }
-    return false;
+// inferred: slot `i` of the view (name invented)
+static inline TacViewSlot_unk* SlotAt_unk(TacView* v, unsigned int i) {
+    return &v->mSlots.mData[i];
 }
 
 // inferred: moves the cursor of the view with the stick `move` (mode 1: to the nearest slot in that direction, or
 // along the links of the current one; `reset` forces it), or, in modes 0 and 4 with the hints on (`free`), shows
 // the info window of the effect or enemy nearest to `pos`
-// NONMATCHING: est 0, raw 8 (logica comparada con audit/emupath.py 2026-12-23) - in the last loop slot is in r31 (r21 in the original: one
-// live neighbour too many) and k in r21 (r24)
 void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free, int reset) {
     if (mA78 == 0 || mA78 == 4) {
         if (SetConfig::sInstance->mTacviewHint != 0 && free != 0 && lbl_8087F490->mD90.m00 == 0) {
@@ -1200,7 +1192,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
             if (sector == 8) {
                 return;
             }
-            if (!cur.fn_805AB1C0()) {
+            if (cur.mState == 2) {
                 TacViewSlot_unk* nearest[8];
                 memset(nearest, 0, sizeof(nearest));
                 float bestDist[8];
@@ -1208,12 +1200,12 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                     bestDist[k] = 1e16f;
                 }
                 for (unsigned int i = 0; i < mSlots.mSize; i++) {
-                    TacViewSlot_unk* slot = &mSlots.mData[i];
-                    if (slot->mSel.mState == 2) {
+                    TacViewSlot_unk* slot = SlotAt_unk(this, i);
+                    const TacViewSel_unk& sel = slot->mSel;
+                    if (!sel.fn_805AB1C0()) {
                         continue;
                     }
-                    if (mA78 == 1 && slot->mSel.mState == 0 &&
-                        ((CharaTask*)m54.mType)->fn_8016F3D0(slot->mSel.m04, 1)) {
+                    if (mA78 == 1 && sel.mState == 0 && ((CharaTask*)m54.mType)->fn_8016F3D0(sel.m04, 1)) {
                         continue;
                     }
                     // inferred: the slot starts as TacViewChara_unk (type, character, object), as in fn_805AB828
@@ -1237,14 +1229,23 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
             } else {
                 for (unsigned int i = 0; i < mSlots.mSize; i++) {
                     TacViewSlot_unk* slot = &mSlots.mData[i];
-                    if (IsSameSel_unk(slot->mSel, cur)) {
+                    bool same;
+                    if (slot->mSel.mState == 0 && cur.mState == 0) {
+                        same = slot->mSel.m04 == cur.m04;
+                    } else if (slot->mSel.mState == 1 && cur.mState == 1) {
+                        same = true;
+                    } else {
+                        same = false;
+                    }
+                    if (same) {
                         int order[3];
                         order[0] = sector;
                         order[1] = (sector + 1) % 8;
                         order[2] = sector > 0 ? sector - 1 : 7;
+                        TacViewSlot_unk* next;
                         for (int k = 0; k < 3; k++) {
-                            TacViewSlot_unk* next;
-                            if ((next = slot->mNear[order[k]]) != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
+                            next = slot->mNear[order[k]];
+                            if (next != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
                                                ((CharaTask*)m54.mType)->fn_8016F3D0(next->mSel.m04, 1))) {
                                 static_cast<TacViewSel_unk&>(m48) = next->mSel;
                                 mA80 = 10;
