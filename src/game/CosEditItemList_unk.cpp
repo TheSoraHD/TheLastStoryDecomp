@@ -44,8 +44,10 @@ static inline int SelectedFace_unk(CosEditBase* menu) {
     return menu->fn_801CF334()->mFace;
 }
 // inferred: equipment of a member; name invented
-static inline Inventory::Equip_unk* EquipOf_unk(int member) {
-    return &Inventory::instance_->mEquip[member];
+// (not static: the original emits the copies of GetEquip_unk and Order at the start of the file, 0x801D80A0; the
+// linker drops this one)
+Inventory::Equip_unk* EquipOf_unk(int member) {
+    return Inventory::Order()->GetEquip_unk(member);
 }
 
 // inferred: the common menu task (read before the arguments of the call); name invented
@@ -99,7 +101,7 @@ void CosEditProtector::fn_801D80BC() {
             int member = SelectedFace_unk(this);
             WeaponParamEntry_unk* item = fn_801CFA5C(member, slot);
             fn_801E07A4(member, slot);
-            if (mB4C.size() != 0) {
+            if (mB4C.mSize != 0) {
                 if (item == 0) {
                     fn_80117228(0xB);
                     if (lbl_8087F430 != 0) {
@@ -156,6 +158,12 @@ extern "C" const wchar_t lbl_808813D0[2];
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 #include "std/vector_podbuf_unk.h"
 
+// inferred: storage of a list of weapon items (no calls left, no code): the strings "Memory allocation failure" go in
+// .data in the reverse order of the instantiation of __allocate (items 0x80782860, weapon items 0x8078287C)
+static inline CosEditWeaponItem_unk* NewWeaponItems_unk(unsigned int n) {
+    return std::vector<CosEditWeaponItem_unk>::__allocate(n);
+}
+
 STD_VECTOR_PODBUF_PUSH_UNK(CosEditItem_unk)
 extern "C" int fn_80219558(int id);            // inferred: party member of a character id
 
@@ -177,11 +185,13 @@ static inline void KeepCursor_unk(std::vector<CosEditItem_unk>* lists, CosEditIt
     }
 }
 
+// inferred: entry of a list; name invented
+static inline CosEditItem_unk* ItemAt_unk(std::vector<CosEditItem_unk>& list, int i) { return &list.mData[i]; }
 // inferred: state 2, the list of the equipments of the slot m1E4: A equips the item (taking it
 // from the member who has it), B goes back, the two shoulder buttons sort the list
 void CosEditProtector::fn_801D8560() {
-    if (mB34[m1E4].size() != 0 && m80 < (int)mB34[m1E4].size()) {
-        CosEditItem_unk* e = &mB34[m1E4][m80];
+    if (mB34[m1E4].mSize != 0 && m80 < (int)mB34[m1E4].mSize) {
+        CosEditItem_unk* e = ItemAt_unk(mB34[m1E4], m80);
         if (e != 0) {
             mSelect->fn_801E7EA8(e->mItem, 1);
             ItemParamEntry_unk* data = fn_80211480(e->mItem->fn_8020EF80());
@@ -192,12 +202,12 @@ void CosEditProtector::fn_801D8560() {
     }
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
-        if (mB34[m1E4].size() != 0 && m80 < (int)mB34[m1E4].size()) {
+        if (mB34[m1E4].mSize != 0 && m80 < (int)mB34[m1E4].mSize) {
             CharaTask* chara = SelectedChara_unk(this);
             int member = SelectedFace_unk(this);
             CosEditItem_unk* e = 0;
-            if (mB34[m1E4].size() != 0) {
-                e = &mB34[m1E4][m80];
+            if (mB34[m1E4].mSize != 0) {
+                e = ItemAt_unk(mB34[m1E4], m80);
             }
             if (e == 0) {
                 fn_80117228(0xB);
@@ -450,34 +460,12 @@ typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
     COSEDIT_ASSERT_UNK(x);                                                                                   \
     COSEDIT_ASSERT_UNK(x)
 
-// inferred: begin() and end() of the lists as iterators (weak copies 0x801DC410 and 0x801DC418)
-inline CosEditItemIter_unk CosEditBegin_unk(std::vector<CosEditItem_unk>& list) {
-    return CosEditItemIter_unk(list.begin());
-}
-inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list) {
-    return CosEditItemIter_unk(list.end());
-}
+inline CosEditItemIter_unk CosEditBegin_unk(std::vector<CosEditItem_unk>& list);
+inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list);
 // inferred: the same for the weapon lists (weak copies 0x801E66F8 and 0x801E6700)
 typedef MslIter_unk<CosEditWeaponItem_unk> CosEditWeaponIter_unk;
-inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list) {
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    return CosEditWeaponIter_unk(list.begin());
-}
-inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list) {
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
-    return CosEditWeaponIter_unk(list.end());
-}
-
+inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list);
+inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list);
 // inferred: predicates of the std::sort of the lists: by kind (out of line, below), for the members who wear
 // armour (physical defence first) and for the others (magic defence first); the members' own pieces first,
 // then by value and name
@@ -619,7 +607,7 @@ void CosEditProtector::fn_801D94D0() {
         m1C0C.clear();
         m1C30.clear();
         m1C54.clear();
-        int count = ((NewCampTask*)m48)->m1224.size();
+        int count = ((NewCampTask*)m48)->GetPairCount_unk();
         for (int i = 0; i < count; i++) {
             NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
             Inventory::Equip_unk* equip = EquipOf_unk(pair->mId);
@@ -650,7 +638,7 @@ void CosEditProtector::fn_801D94D0() {
         }
         m1BC8 = fn_801CF334()->mFace;
         for (int i = 0; i < count; i++) {
-            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
+            NewCampPair_unk* pair = &((NewCampTask*)m48)->GetPair_unk((unsigned int)i);
             if (pair != 0) {
                 if (pair->mId == m1BC8) {
                     PushFront_unk(m1C0C, pair);
@@ -684,7 +672,7 @@ void CosEditProtector::fn_801D94D0() {
         return;
     }
     if (m1BCC == 0) {
-        ClearItems_unk(m1C78);
+        m1C78.clear();
         ClearItems_unk(m1C84);
         ClearItems_unk(m1C90);
         ClearItems_unk(m1C9C);
@@ -837,6 +825,13 @@ void CosEditProtector::fn_801D94D0() {
     }
     m1C54.push_back(pair);
     m1C0C.erase(m1C0C.begin());
+}
+// inferred: begin() and end() of the lists as iterators (weak copies 0x801DC410 and 0x801DC418)
+inline CosEditItemIter_unk CosEditBegin_unk(std::vector<CosEditItem_unk>& list) {
+    return CosEditItemIter_unk(list.begin());
+}
+inline CosEditItemIter_unk CosEditEnd_unk(std::vector<CosEditItem_unk>& list) {
+    return CosEditItemIter_unk(list.end());
 }
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
@@ -1554,6 +1549,25 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
         break;
     }
 }
+inline CosEditWeaponIter_unk CosEditBegin_unk(std::vector<CosEditWeaponItem_unk>& list) {
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    return CosEditWeaponIter_unk(list.begin());
+}
+inline CosEditWeaponIter_unk CosEditEnd_unk(std::vector<CosEditWeaponItem_unk>& list) {
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    COSEDIT_ASSERT10_UNK(list.size() <= list.capacity());
+    return CosEditWeaponIter_unk(list.end());
+}
+
 
 // Layout of the list: atn::D2A_TaskInstanceBase<32, 8> (as in game/CosEditPalette_unk.cpp)
 typedef atn::D2A_TaskInstanceBase<32, 8> CosEditListLayout_unk;
