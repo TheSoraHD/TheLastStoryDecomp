@@ -1,0 +1,8 @@
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -52 +52,4 @@
+-    static unsigned long length(const T* s) { return strlen(s); }
++    static unsigned long length(const T* s) {
++        unsigned int n = strlen(s);
++        return n;
++    }
