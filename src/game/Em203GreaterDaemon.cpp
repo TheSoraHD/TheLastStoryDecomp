@@ -1,3 +1,4 @@
+#include "atn/Mindows_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
@@ -2230,4 +2231,10 @@ atn::Vector3 Em203GreaterDaemon::vfD8(CharaTask* target) {
 
 float Em203GreaterDaemon::vfE0(const atn::Vector3& dir) {
     return 0.94247788f + mRot.y;
+}
+
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x807456B9)
+void Em203GreaterDaemonMenu_unk(atn::MindowsFolder* parent, int* values) {
+    atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
+    group->fn_80087994("DebugDisp", &values[0], 0, 0);
 }

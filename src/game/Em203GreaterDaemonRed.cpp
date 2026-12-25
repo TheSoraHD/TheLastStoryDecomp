@@ -1,3 +1,4 @@
+#include "atn/Mindows_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -26,13 +27,13 @@ namespace std {
 
 // inferred: push_back of elements with their own copy (std/vector_object_unk.h)
 template <>
-inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& x) {
-    __vec_object_unk<DaemonBolt_unk>::__push_unk(*this, x);
+inline void vector<DaemonThunder_unk>::__push_unk(size_type, const DaemonThunder_unk& x) {
+    __vec_object_unk<DaemonThunder_unk>::__push_unk(*this, x);
 }
 
 template <>
-inline void vector<DaemonThunder_unk>::__push_unk(size_type, const DaemonThunder_unk& x) {
-    __vec_object_unk<DaemonThunder_unk>::__push_unk(*this, x);
+inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& x) {
+    __vec_object_unk<DaemonBolt_unk>::__push_unk(*this, x);
 }
 
 } // namespace std
@@ -613,7 +614,7 @@ void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 22 || m58C == 2 || m58C == 23) {
         return;
     }
-    bool down = mStatus.IsState_unk(4);
+    bool down = mStatus.fn_8029597C();
     msg->m10 = lbl_807C7030;
     msg->m50 |= 0x10;
     fn_80151448(msg);
@@ -639,7 +640,7 @@ void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
         mMotion.fn_80097C08(0, 0x37, 0.0f, 0, 0, 1, 0.1f);
         m1530 = atn::Vector3(0.0f, -80.0f, 0.0f);
         lbl_8087F3C0->fn_80239DAC(this, -2, 1);
-    } else if (down == 0 && (mStatus.m0C & 4) == 4) {
+    } else if (down == 0 && mStatus.fn_8029597C()) {
         ResetState_unk();
         m58C = 19;
         fn_8016E970(3);
@@ -1872,4 +1873,17 @@ atn::Vector3 Em203GreaterDaemonRed::vfD8(CharaTask* target) {
     pos.y += 10.0f;
     pos += Front_unk(mRot.y) * 10.0f;
     return pos;
+}
+
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool
+void Em203GreaterDaemonRedMenu_unk(atn::MindowsFolder* parent, int* values) {
+    atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
+    group->fn_80087994("DebugDisp", &values[0], 0, 0);
+    group->fn_800874C8("LvDownColor", &values[1], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GroundWaitTime", &values[2], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GroundAttackTime", &values[3], 0, 999, 1, 0, 0);
+    group->fn_800874C8("GroundBreathTime", &values[4], 0, 999, 1, 0, 0);
+    group->fn_800874C8("PlayerHateValueGround", &values[5], 0, 999, 1, 0, 0);
+    group->fn_800874C8("PlayerHateValueGAttHate", &values[6], 0, 999, 1, 0, 0);
+    group->fn_800874C8("PlayerHateRatioGround", &values[7], 0, 999, 1, 0, 0);
 }
