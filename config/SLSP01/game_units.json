@@ -3518,7 +3518,7 @@
   "classes": [
    "gmk::DropItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/HomeButtonMenu.cpp",
