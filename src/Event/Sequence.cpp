@@ -37,6 +37,14 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
         __construct_at_end_unk(first, last);
     }
 }
+// inferred: the end of the range goes through an inline function, as end() of MSL: in the copy of Event::ActorAnim_unk
+// (0x80543C00) it takes its register (r26, 0x80543E58) behind the new storage of the first vector (r30, 0x80543C6C)
+template <>
+inline vector<int>::vector(const vector<int>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __init_unk(x.mData, __copy_end_unk(x));
+}
 } // namespace std
 
 #include "atn/D2A_Data.h"
