@@ -1,0 +1,55 @@
+diff --git a/include/db/ArmsCond_unk.h b/include/db/ArmsCond_unk.h
+index e595690f3..9a95b2a22 100644
+--- a/include/db/ArmsCond_unk.h
++++ b/include/db/ArmsCond_unk.h
+@@ -14,4 +14,11 @@ struct ArmsCond_unk {
+     int m10;
+ };
+ 
++// inferred: the two conditions of an entry (a struct: the constructor of the entry walks them with its own pointers)
++struct ArmsConds_unk {
++    ArmsCond_unk& operator[](int i) { return m[i]; }
++    const ArmsCond_unk& operator[](int i) const { return m[i]; }
++    ArmsCond_unk m[2];
++};
++
+ #endif
+diff --git a/include/db/WeaponParam_unk.h b/include/db/WeaponParam_unk.h
+index 4b41b353c..1cbad719b 100644
+--- a/include/db/WeaponParam_unk.h
++++ b/include/db/WeaponParam_unk.h
+@@ -34,7 +34,7 @@ struct WeaponParamEntry_unk : public StatusParam_unk {
+     int mType;  // inferred: index in sTypes
+     int mFlags; // inferred: characters that can use it (bit per member, 0x8000.. for guests)
+     int mC0;
+-    ArmsCond_unk mC4[2];
++    ArmsConds_unk mC4;
+     int mEC;
+     int mF0;
+     atn::FixedString_unk<0x10> mF4;
+diff --git a/include/game/ShopUpGrade.h b/include/game/ShopUpGrade.h
+index e0d3ab16b..0611e1b3c 100644
+--- a/include/game/ShopUpGrade.h
++++ b/include/game/ShopUpGrade.h
+@@ -41,6 +41,8 @@ struct ShopUpGradeMenu_unk {
+ 
+ // inferred from __vt__11ShopUpGrade (0x80796A44): upgrade shop (singleton, 0x8087F9E0); mMode selects the
+ // shop (0: upgrade, 1: Rotta, 2-3: extra upgrade)
++struct ShopWeapon_unk : WeaponParamEntry_unk {};
++struct ShopEquip_unk : EquipParamEntry_unk {};
+ class ShopUpGrade : public ShopBase {
+ public:
+     static void fn_8058AABC(); // inferred: frees the upgraded items that nobody wears and that are not in the bag
+@@ -94,9 +96,9 @@ public:
+     ShopD2A_unk* mCursorAnime;       // 0x25BE8
+     ShopD2A_unk* mSort;              // 0x25BEC
+     ItemParamEntry_unk mItem;        // 0x25BF0: inferred: item after the upgrade
+-    WeaponParamEntry_unk mWeapon;    // 0x25D28
+-    EquipParamEntry_unk mEquipA;     // 0x25E58
+-    EquipParamEntry_unk mEquipB;     // 0x25F64
++    ShopWeapon_unk mWeapon;    // 0x25D28
++    ShopEquip_unk mEquipA;     // 0x25E58
++    ShopEquip_unk mEquipB;     // 0x25F64
+     int m26070;
+     int mTopCursor;                  // 0x26074
+     int m26078;
