@@ -1,0 +1,34 @@
+diff --git a/src/Event/ActionEffectPlay.cpp b/home/claude/scratch-L2/tmp/aep.cpp
+index 357fc2210..767f1ff61 100644
+--- a/src/Event/ActionEffectPlay.cpp
++++ b/home/claude/scratch-L2/tmp/aep.cpp
+@@ -776,22 +776,25 @@ inline atn::SoundObject* Keep_unk(atn::SoundRef& sound) {
+ 
+ // NONMATCHING: 99.2% (logica comparada con audit/semev.py 2026-12-23) - registers: the null of the first GetParam_unk copies `handle` (mr r4, r27) in the original,
+ // the literals are in r25 and their strlen in r27 (swapped here); the bool of case 2 is set after the load
++static inline int IntV_unk(ActionParam_unk* p) { return p->m04.i; }
+ int ActionSoundPlay::vf0C(Action* arg, int phase) {
+     switch (phase) {
+     case 0: {
+         int is3D, noKeep, loop;
+-        atn::SoundObject* handle = 0;
++        struct Kept_unk { atn::SoundObject* p; Kept_unk() : p(0) {} };
++        Kept_unk kept;
++        atn::SoundObject*& handle = kept.p;
+         if (lbl_8087F540->mC4 == 0) {
+             arg->fn_805381A0();
+             EventManager_unk* manager = arg->fn_805381C8();
+             AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
+-            is3D = arg->GetParam_unk(1)->m04.i;
++            is3D = IntV_unk(arg->GetParam_unk(1));
+             atn::Vector3 pos = arg->fn_805384CC(2);
+             float volume = arg->GetParam_unk(7)->m04.f;
+             float range = arg->GetParam_unk(8)->m04.f;
+             float pitch = arg->GetParam_unk(9)->m04.f;
+-            noKeep = arg->GetParam_unk(10)->m04.i;
+-            loop = arg->GetParam_unk(11)->m04.i;
++            noKeep = IntV_unk(arg->GetParam_unk(10));
++            loop = IntV_unk(arg->GetParam_unk(11));
+             if (entry != 0) {
+                 if (entry->m08 == "SONG_PLAY") {
+                     if (SongManager::sInstance != 0) {
