@@ -1816,11 +1816,13 @@ static inline ColorF_unk MatColor_unk(GXColor c) {
 }
 // inferred: restores the material colours of the model from the ones saved by Actor::vf08 (m158/m164 copied
 // to m170/m17C) and sets them back on the materials (ActionActorMaterial::vf0C)
-// NONMATCHING: 99.9% (logica comparada con audit/emu.py 2026-12-23) - the inlined push_back of std::vector<ColorF_unk> (std/vector.h: the original moves the
-// old elements with a counted loop) and two volatile registers of the first clear()
 void Actor::fn_80013558() {
-    m170.clear();
+    // inferred: m17C is emptied before the count of m170 is put to 0: the original loads m170 (lwz r0,372) and m17C
+    // (lwz r4,384) first and subtracts later (0x8001357C-0x80013594); two clear() swap r0/r4 in either order
+    unsigned int count = m170.mSize;
     m17C.clear();
+    unsigned int& size = m170.mSize;
+    size -= count;
     atn::Model::Res_unk* res = ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->GetRes_unk();
     if (res != 0) {
         for (int i = 0; i < res->m30; i++) {
