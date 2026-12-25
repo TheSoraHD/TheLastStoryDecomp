@@ -7,6 +7,10 @@
 #define IPC_HEAP_SIZE 0x2000
 #define IPC_HEAP_SIZE_REINIT 0x1000 // SLSP01 (0x8061C2C4)
 
+// inferred: Garigari (CC0) diff(): distance between two wrapping counters. The conditional is not enclosed in
+// parentheses, so a comparison after it only applies to the second branch (as in the original)
+#define IPC_COUNT_DIFF(a, b) ((a) < (b)) ? ((u32)0xffffffff - (b) + (a) + 1) : ((a) - (b))
+
 typedef struct IPCRequestQueue {
     u32 sent;                                // at 0x0
     u32 queued;                              // at 0x4
@@ -26,7 +30,7 @@ static IPCRequestQueue __responses;
 
 static OSAlarm __timeout_alarm;
 
-static IPCRequestEx __rpcBuf;
+static IPCRequestEx __rpcBuf __attribute__((aligned(32)));
 
 size_t strnlen(const char* s, size_t maxlen);
 
@@ -51,12 +55,8 @@ static DECOMP_INLINE s32 __ipcQueueRequest(IPCRequestEx* req) {
     s32 ret = IPC_RESULT_OK;
     s32 waiting;
 
-    waiting =
-        (__responses.queued < __responses.sent)
-            // Difference of count
-            ? __responses.queued - __responses.sent
-            // Is queue full?
-            : (__responses.queued - __responses.sent) >= IPC_QUEUE_CAPACITY;
+    // Is queue full?
+    waiting = IPC_COUNT_DIFF(__responses.queued, __responses.sent) >= IPC_QUEUE_CAPACITY;
 
     if (waiting != 0) {
         ret = IPC_RESULT_BUSY_INTERNAL;
@@ -70,41 +70,29 @@ static DECOMP_INLINE s32 __ipcQueueRequest(IPCRequestEx* req) {
     return ret;
 }
 
-static DECOMP_INLINE s32 __ipcSendRequest(void) {
-    s32 ret = IPC_RESULT_OK;
+static DECOMP_INLINE void __ipcSendRequest(void) {
     IPCRequestEx* req;
-    s32 waiting;
 
-    waiting = (__responses.queued < __responses.sent)
-                  // Difference of sent/queued
-                  ? __responses.queued - __responses.sent
-                  // Are no requests waiting
-                  : (__responses.queued - __responses.sent) == 0;
-
-    if (waiting != 0) {
-        ret = IPC_RESULT_BUSY_INTERNAL;
-    } else {
-        req = __responses.queue[__responses.front];
-        if (req == NULL) {
-            goto exit;
-        }
-
-        if (req->reboot) {
-            __mailboxAck--;
-        }
-
-        IPCWriteReg(IPC_IPC_PPCMSG, (u32)OSCachedToPhysical(req));
-        __responses.front = (__responses.front + 1) % IPC_QUEUE_CAPACITY;
-        __responses.sent++;
-        __mailboxAck--;
-        IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 1);
+    if (IPC_COUNT_DIFF(__responses.queued, __responses.sent) == 0) {
+        return;
     }
 
-exit:
-    return ret;
+    req = __responses.queue[__responses.front];
+    if (req == NULL) {
+        return;
+    }
+
+    if (req->reboot) {
+        __mailboxAck--;
+    }
+
+    IPCWriteReg(IPC_IPC_PPCMSG, (u32)OSCachedToPhysical(req));
+    __responses.front = (__responses.front + 1) % IPC_QUEUE_CAPACITY;
+    __responses.sent++;
+    __mailboxAck--;
+    IPCWriteReg(IPC_IPC_PPCCTRL, (IPCReadReg(IPC_IPC_PPCCTRL) & 0x30) | 1);
 }
 
-// NONMATCHING: 98.45% - the Aug 2010 build compiles the switch as a compare tree (6, then 3, 7)
 static void IpcReplyHandler(s32 intr, OSContext* ctx) {
 #pragma unused(intr)
 
@@ -663,69 +651,59 @@ s32 IOS_Ioctlv(s32 fd, s32 type, s32 inCount, s32 outCount,
 
 // inferred: the send part of IOS_IoctlvReboot (the original loads req once, before
 // OSInitThreadQueue, and keeps it in a register: it is a parameter here)
-static inline s32 __ios_RebootSend_unk(IPCRequestEx* req) {
-    BOOL enabled;
-    s32 ret;
-
-    OSInitThreadQueue(&__relnchRpc->queue);
-    DCFlushRange(&req->base, sizeof(IPCRequest));
-
-    enabled = OSDisableInterrupts();
-    ret = __ipcQueueRequest(req);
-
-    if (ret != IPC_RESULT_OK) {
-        OSRestoreInterrupts(enabled);
-    } else {
-        if (__mailboxAck > 0) {
-            __ipcSendRequest();
-        }
-
-        OSSleepThread(&__relnchRpc->queue);
-        OSRestoreInterrupts(enabled);
-        ret = __relnchRpc->base.ret;
-    }
-    return ret;
-}
-
-// NONMATCHING: 97.6% - registers (ret/enabled) and subfic+add in the inlined queue tests
-// (docs/auto-20261031c.md, docs/causas3-20261218-qAT.md)
 s32 IOS_IoctlvReboot(s32 fd, s32 type, s32 inCount, s32 outCount,
                      IPCIOVector* vectors) {
     IPCRequestEx* req;
+    s32 ret = IPC_RESULT_OK;
     BOOL enabled;
-    s32 ret;
+    IPCRequest* base;
 
     enabled = OSDisableInterrupts();
 
-    if(__relnchFl){
-         OSRestoreInterrupts(enabled);
+    if (__relnchFl) {
+        OSRestoreInterrupts(enabled);
         ret = -10;
-    }else{
+    } else {
         __relnchFl = TRUE;
         OSRestoreInterrupts(enabled);
-        ret = __ios_Ipc1(fd, IPC_REQ_IOCTLV, NULL, NULL, &req);
 
+        ret = __ios_Ipc1(fd, IPC_REQ_IOCTLV, NULL, NULL, &req);
         if (ret == IPC_RESULT_OK) {
             __relnchRpcSave = req;
             req->reboot = TRUE;
-            
+
             ret = __ios_Ioctlv(req, type, inCount, outCount, vectors);
             if (ret == IPC_RESULT_OK) {
-                memcpy(&__rpcBuf,req,sizeof(IPCRequestEx));
-
+                memcpy(&__rpcBuf, req, sizeof(IPCRequestEx));
                 __relnchRpc = &__rpcBuf;
+                base = &req->base;
 
-                ret = __ios_RebootSend_unk(req);
+                OSInitThreadQueue(&__relnchRpc->queue);
+                DCFlushRange(base, sizeof(IPCRequest));
+
+                enabled = OSDisableInterrupts();
+                ret = __ipcQueueRequest((IPCRequestEx*)base);
+
+                if (ret != IPC_RESULT_OK) {
+                    OSRestoreInterrupts(enabled);
+                } else {
+                    if (__mailboxAck > 0) {
+                        __ipcSendRequest();
+                    }
+
+                    OSSleepThread(&__relnchRpc->queue);
+                    OSRestoreInterrupts(enabled);
+                    ret = __relnchRpc->base.ret;
+                }
             }
         }
 
         __relnchFl = FALSE;
         __relnchRpcSave = NULL;
 
-        if (req != NULL && ret) {
+        if (req != NULL && ret != IPC_RESULT_OK) {
             ipcFree(req);
         }
-
     }
 
     return ret;

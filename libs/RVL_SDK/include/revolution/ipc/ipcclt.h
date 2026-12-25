@@ -137,7 +137,7 @@ typedef struct IPCRequest {
 
 typedef struct IPCRequestEx {
     IPCRequest base;           // at 0x0
-    IPCAsyncCallback callback; // at 0x20
+    IPCAsyncCallback callback __attribute__((aligned(32))); // at 0x20
     void* callbackArg;         // at 0x24
     BOOL reboot;               // at 0x28
     OSThreadQueue queue;       // at 0x2C
