@@ -1,8 +1,8 @@
 diff --git a/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h b/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
-index 141da08..cba1178 100644
+index 141da08..6327b5a 100644
 --- a/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
 +++ b/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
-@@ -723,8 +723,14 @@ public:
+@@ -723,8 +723,15 @@ public:
  private:
      struct __vec_pod_tag_unk {};
      T* __insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk);
@@ -14,11 +14,12 @@ index 141da08..cba1178 100644
 -    void __check_grow_unk(size_t n);
 +    void __check_cap_unk(size_t cap);
 +    void __che__check_cap_unkcap2_unk(size_t cap) { __check_cap_unk(cap); }
++    static T* __copy_n_unk(const T* s, size_t n, T* d) { memmove(d, s, n * sizeof(T)); return d + n; }
 +    void __che__check_cap_unkgrow_unk(size_t n);
      // inferred: growth without the length check (resize computes it and drops the result)
      size_t __recommend_cap_unk(size_t n) {
          size_t cap = this->cap_;
-@@ -739,7 +745,7 @@ private:
+@@ -739,7 +746,7 @@ private:
      }
      void __append_unk(size_t n) {
          if (n > this->cap_ || this->size_ > this->cap_ - n) {
@@ -27,7 +28,7 @@ index 141da08..cba1178 100644
              __recommend_cap_unk(this->size_ + n - this->cap_);
          } else {
              memset(this->data_ + this->size_, 0, n * sizeof(T));
-@@ -769,18 +775,23 @@ private:
+@@ -769,18 +776,23 @@ private:
      }
      static T* __move_backward_unk(const T* first, const T* last, T* dlast) {
          size_t n = last - first;
@@ -57,7 +58,7 @@ index 141da08..cba1178 100644
          T* last = this->data_ + this->size_;
          const T* px = &x;
          if (pos <= px && px < last) {
-@@ -789,22 +800,25 @@ T* vector<T>::__insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk) {
+@@ -789,22 +801,23 @@ T* vector<T>::__insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk) {
          ++this->size_;
          __move_backward_unk(pos, last, last + 1);
          *pos = *px;
@@ -77,11 +78,8 @@ index 141da08..cba1178 100644
 +    this->data_[idx] = x;
      if (old != 0) {
 -        T* d = __copy_unk(old, old + idx, this->data_);
--        __copy_unk(old + idx, old + this->size_, d + 1);
-+        T* d = this->data_;
-+        size_t n = (old + idx) - old;
-+        memmove(d, old, n * sizeof(T));
-+        __copy_unk(old + idx, old + this->size_, d + n + 1);
++        T* d = __copy_n_unk(old, (old + idx) - old, this->data_);
+         __copy_unk(old + idx, old + this->size_, d + 1);
          ::operator delete(old);
      }
      ++this->size_;
@@ -92,7 +90,7 @@ index 141da08..cba1178 100644
  }
  
  template <class T>
-@@ -824,7 +838,7 @@ size_t vector<T>::__recommend_unk(size_t n) {
+@@ -824,7 +837,7 @@ size_t vector<T>::__recommend_unk(size_t n) {
  }
  
  template <class T>
@@ -101,7 +99,7 @@ index 141da08..cba1178 100644
      if (n > max_size() - this->cap_) {
          throw length_error("vector length error");
      }
-@@ -1202,14 +1216,14 @@ public:
+@@ -1202,14 +1215,14 @@ public:
      }
  
  protected:
@@ -119,7 +117,7 @@ index 141da08..cba1178 100644
          gptr_ = gnext;
          egptr_ = gend;
      }
-@@ -1231,7 +1245,7 @@ protected:
+@@ -1231,7 +1244,7 @@ protected:
      virtual streamsize xsputn(const char_type* s, streamsize n);
      virtual int_type overflow(int_type c);
  
@@ -128,7 +126,7 @@ index 141da08..cba1178 100644
      char_type* gptr_;  // 0x08
      char_type* egptr_; // 0x0C
      char_type* pbase_; // 0x10
-@@ -1664,7 +1678,7 @@ protected:
+@@ -1664,7 +1677,7 @@ protected:
      bool always_noconv_;    // 0x35
      bool buffered_;         // 0x36
      bool has_saved_;        // 0x37
@@ -137,7 +135,7 @@ index 141da08..cba1178 100644
  };
  
  template <class C, class T = std::char_traits<C> >
-@@ -1879,11 +1893,11 @@ int bufferedbuf<C, T>::empty_get() {
+@@ -1879,11 +1892,11 @@ int bufferedbuf<C, T>::empty_get() {
  // inferred: the get area set through setg with the accessors and the external width in a local (registers)
  template <class C, class T>
  std::streamsize bufferedbuf<C, T>::fill_get() {
@@ -152,7 +150,7 @@ index 141da08..cba1178 100644
      }
      if (always_noconv_) {
          std::streamsize r = read((char*)this->gptr_, (buf_size_ - n) * sizeof(C));
-@@ -1900,7 +1914,7 @@ std::streamsize bufferedbuf<C, T>::fill_get() {
+@@ -1900,7 +1913,7 @@ std::streamsize bufferedbuf<C, T>::fill_get() {
          this->setg(this->eback(), this->gptr(), this->gptr() + r / sizeof(C));
      } else {
          int width = __ext_width_unk();
@@ -161,7 +159,7 @@ index 141da08..cba1178 100644
          std::size_t k = 0;
          if (ext_next_ < ext_end_) {
              k = ext_end_ - ext_next_;
-@@ -2065,7 +2079,7 @@ typename bufferedbuf<C, T>::int_type bufferedbuf<C, T>::pbackfail(int_type c) {
+@@ -2065,7 +2078,7 @@ typename bufferedbuf<C, T>::int_type bufferedbuf<C, T>::pbackfail(int_type c) {
      if (!m4C_) {
          return T::eof();
      }
@@ -170,7 +168,7 @@ index 141da08..cba1178 100644
          return T::eof();
      }
      --this->gptr_;
-@@ -2092,7 +2106,7 @@ if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
+@@ -2092,7 +2105,7 @@ if ((unsigned int)encoding_ > 12 || always_noconv_ && encoding_ != sizeof(C)) {
  
  template <class C, class T>
  console_inputbuf<C, T>::console_inputbuf(_FILE* file)
@@ -179,7 +177,7 @@ index 141da08..cba1178 100644
      if (file_ == 0) {
          throw std::runtime_error("console_inputbuf constructor given null FILE*");
      }
-@@ -2115,7 +2129,7 @@ std::basic_streambuf<C, T>* console_inputbuf<C, T>::setbuf(C* s, std::streamsize
+@@ -2115,7 +2128,7 @@ std::basic_streambuf<C, T>* console_inputbuf<C, T>::setbuf(C* s, std::streamsize
      }
      buffered_ = s != 0 || n != 0;
      if (!buffered_) {
@@ -188,7 +186,7 @@ index 141da08..cba1178 100644
      }
      return this;
  }
-@@ -2153,7 +2167,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::underflow() {
+@@ -2153,7 +2166,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::underflow() {
      if (save) {
          saved_ = T::to_char_type(c);
          has_saved_ = true;
@@ -197,7 +195,7 @@ index 141da08..cba1178 100644
      }
      return c;
  }
-@@ -2168,7 +2182,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::uflow() {
+@@ -2168,7 +2181,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::uflow() {
      bool save = buffered_ && !T::eq_int_type(c, T::eof());
      if (save) {
          saved_ = T::to_char_type(c);
@@ -206,7 +204,7 @@ index 141da08..cba1178 100644
      }
      return c;
  }
-@@ -2184,12 +2198,12 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_
+@@ -2184,12 +2197,12 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_
                  return T::eof();
              }
              saved_ = T::to_char_type(c);
