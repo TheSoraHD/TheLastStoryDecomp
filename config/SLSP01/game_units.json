@@ -2151,7 +2151,7 @@
   "classes": [
    "gmk::Bat"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/PigeonManager.cpp",
