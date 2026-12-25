@@ -2758,7 +2758,7 @@
   "classes": [
    "MapPartsLocatorSet"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/Text.cpp",
