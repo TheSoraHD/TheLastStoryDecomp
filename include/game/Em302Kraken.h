@@ -129,7 +129,7 @@ public:
     atn::EfpFile m1598; // inferred: "/effect/ef_bs029a.efp"
     atn::EfpFile m15A4; // inferred: "/effect/ef_bs029c.efp"
     atn::EfpFile m15B0; // inferred: "anger_efp"
-    std::vector<atn::Vector3> m15BC;
+    std::vector<int> m15BC; // inferred: only cleared here, element unknown; not Vector3: the first copy of its destructor (0x8032ABA4) is in Em403WarLion
     atn::Vector3 m15C8;
     gs::WarpPoint* m15D4;      // inferred: "charge_point"
     int m15D8;

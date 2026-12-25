@@ -1274,11 +1274,13 @@ namespace atn {
 // of the shadow model in the shadow pass), culled by the frustum and by the shadow distance from the camera
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
-// NONMATCHING: 99.4% - only registers: the original keeps the level of detail in r31 (above the parameters)
+// inferred: the level of detail is kept as the model moved `level` entries of mLods (mLods[0] of it is
+// mLods[level]): the original adds only level * 0x58 to `this` (r31) and reads the entry with the offset of mLods;
+// about 120 plain forms put it below the parameters
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
-    ModelLod_unk* lod;
+    ModelBase* lod;
     Sphere sphere;
-    lod = &mLods[mMtx.m48];
+    lod = (ModelBase*)((char*)this + mMtx.m48 * sizeof(ModelLod_unk));
     if (mFlag5_unk && mFlag4_unk && RenderManager::instance_->GetPass_unk() == 3) {
         sphere = ShadowSphere_unk(this);
     } else {
@@ -1298,7 +1300,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
             box.mMax = sphere.mCenter + Vector3(r, r, r);
             *bounds = box;
         } else {
-            NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
+            NodeRes_unk* root = ((Res_unk*)lod->mLods[0].m08)->m48[0];
             bounds->mMin = Vector3(1e16f, 1e16f, 1e16f);
             bounds->mMax = Vector3(-1e16f, -1e16f, -1e16f);
             fn_8008EEDC(root, view, frustum, bounds);

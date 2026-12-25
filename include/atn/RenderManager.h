@@ -83,7 +83,6 @@ public:
     void AddResolveTexture(Texture_unk* tex, int format); // 0x800C1660: queues a copy of the frame buffer
     float fn_800C169C(const AABB_unk* box);       // inferred: visible fraction (layer 0)
     Scene* fn_800C16B4();             // inferred: default scene (lbl_8087EFB8)
-    void fn_800C16BC();                           // inferred: empty
 
     // inferred: weak copies 0x80479EA0 and 0x8047A158 (defined in game/main.cpp)
     inline void fn_80479EA0(boost::function<void(void*)> func, int arg);
