@@ -543,7 +543,7 @@
   "classes": [
    "BattleCharaTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/BattleResult.cpp",
