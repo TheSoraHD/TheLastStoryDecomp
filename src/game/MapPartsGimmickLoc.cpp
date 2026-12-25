@@ -302,18 +302,21 @@ struct GimmickLocSwing_unk {
 };
 // inferred: the vector moves the pairs as raw bytes when it grows (memcpy and memset in push_back 0x80499080;
 // std::pair in the original, other POD elements take the loop of std/vector.h)
-template <>
-inline void std::__vec_split_unk<GimmickLocSwing_unk>::__push_front_unk(GimmickLocSwing_unk* first,
-                                                                        GimmickLocSwing_unk* last) {
-    // inferred: a byte difference, as for pointer elements (`last - first` folds to the size)
-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(GimmickLocSwing_unk);
-    mStart -= n;
-    memcpy(this->mData + mStart, first, n * sizeof(GimmickLocSwing_unk));
-    memset(first, 0, n * sizeof(GimmickLocSwing_unk));
-    this->mSize += n;
+// inferred: number of elements of a range as a byte difference (`last - first` folds to the size); a repeated expression,
+// not a local (registers of the count and of the source pointer; name invented)
+static inline unsigned int CountRange_unk(const void* first, const void* last) {
+    return ((const char*)last - (const char*)first) / (int)sizeof(GimmickLocSwing_unk);
 }
-// inferred: std::make_pair (weak copy 0x80498F50)
-inline GimmickLocSwing_unk MakeSwing_unk(MapLocator_unk* loc, int type) {
+template <>
+inline void std::__vec_split_unk<GimmickLocSwing_unk>::__push_front_unk(GimmickLocSwing_unk* first, GimmickLocSwing_unk* last) {
+    mStart -= CountRange_unk(first, last);
+    memcpy(this->mData + mStart, first, CountRange_unk(first, last) * sizeof(GimmickLocSwing_unk));
+    memset(first, 0, CountRange_unk(first, last) * sizeof(GimmickLocSwing_unk));
+    this->mSize += CountRange_unk(first, last);
+}
+// inferred: std::make_pair (a function template: weak copy 0x80498F50, behind the inlines)
+template <class A, class B>
+inline GimmickLocSwing_unk MakeSwing_unk(A loc, B type) {
     GimmickLocSwing_unk swing = {loc, type};
     return swing;
 }
@@ -359,9 +362,12 @@ inline void SetLod_unk(atn::ModelInstance* inst, float dist, const float* range)
 inline const char* CStr_unk(const atn::static_string<32, char, std::char_traits<char> >& s) {
     return s.mStr;
 }
-inline void SetCsvM630_unk(atn::Csv& csv, int v) {
-    csv.m630 = v;
-}
+// inferred: a member of the CsvBase template in the original (weak copy 0x80499388, between the two push_back: with the
+// members of class templates, not with the free inlines); written as one here, atn/Csv.h is included by too many units
+template <class C>
+struct CsvSet_unk {
+    static void SetM630_unk(C& csv, int v) { csv.m630 = v; }
+};
 
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // inferred: creates a gimmick
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
@@ -448,7 +454,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
                                  atn::DegToRad_unk(loc->mRot.z));
                 const char* text = loc->mLod->mName;
             atn::Csv csv(text, strlen(text));
-                SetCsvM630_unk(csv, 1);
+                CsvSet_unk<atn::Csv>::SetM630_unk(csv, 1);
                 csv.fn_8005B9CC();
                 int m58 = atoi(csv.fn_8005B9CC());
                 int a4 = atoi(csv.fn_8005B9CC());
@@ -476,7 +482,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
                              atn::DegToRad_unk(loc->mRot.z));
             const char* text = loc->mLod->mName;
             atn::Csv csv(text, strlen(text));
-            SetCsvM630_unk(csv, 1);
+            CsvSet_unk<atn::Csv>::SetM630_unk(csv, 1);
             csv.fn_8005B9CC();
             if ((atoi(csv.fn_8005B9CC()) & 2) == 2) {
                 swings[i].second |= 2;
@@ -499,7 +505,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
         MapLocator_unk* loc = effects[i];
         const char* text = loc->mLod->mName;
         atn::Csv csv(text, strlen(text));
-        SetCsvM630_unk(csv, 1);
+        CsvSet_unk<atn::Csv>::SetM630_unk(csv, 1);
         atn::Vector3 rot(atn::DegToRad_unk(loc->mRot.x), atn::DegToRad_unk(loc->mRot.y),
                          atn::DegToRad_unk(loc->mRot.z));
         const char* name = csv.fn_8005B9CC();

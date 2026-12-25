@@ -2717,7 +2717,7 @@
   "classes": [
    "MapPartsGimmickLoc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Gun.cpp",
