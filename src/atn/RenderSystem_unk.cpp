@@ -39,8 +39,6 @@ extern "C" void DCFlushRange(void* address, unsigned long size);
 extern "C" int lbl_8087D8F8 = 0;
 #pragma pop
 extern "C" int lbl_8087D8FC = 255;
-extern "C" float lbl_8087D908; // defined at the end of the file
-extern "C" float lbl_8087D90C;
 extern "C" float lbl_8087D81C;
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active (set by LayerShadow/Layer3D)
@@ -878,6 +876,8 @@ static inline void GXTexCoord2f32(float s, float t) {
 void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::Color color2,
                                       atn::Color color3, unsigned int width, unsigned int height, float x,
                                       float y) {
+    static float sFar = -16777215.0f; // inferred: statics of the function (their loads are not ordered with the stores)
+    static float sDepth = 1.0f;
     atn::GraphicsDevice_unk* device = lbl_8087EEE0;
     atn::GXStateBits_unk state = device->mState;
     device->fn_80076760(8, 1);
@@ -896,26 +896,25 @@ void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::
     GXSetVtxAttrFmt(0, 11, 1, 5, 0);
     GXSetVtxAttrFmt(0, 13, 1, 4, 0);
     float projection[4][4];
-    C_MTXOrtho(projection, 0.0f, (int)height, 0.0f, (int)width, 0.0f, lbl_8087D908);
+    C_MTXOrtho(projection, 0.0f, (int)height, 0.0f, (int)width, 0.0f, sFar);
     GXSetProjection(projection, 1);
     float position[3][4];
     PSMTXIdentity(position);
     GXLoadPosMtxImm(position, 0);
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
-    float z = lbl_8087D90C;
     int w = width;
     int h = height;
-    GXPosition3f32(x, y, z);
+    GXPosition3f32(x, y, sDepth);
     GXColor4u8(c0.r, c0.g, c0.b, c0.a);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition3f32(w + x, y, z);
+    GXPosition3f32(w + x, y, sDepth);
     GXColor4u8(c1.r, c1.g, c1.b, c1.a);
     GXTexCoord2f32(1.0f, 0.0f);
-    GXPosition3f32(w + x, h + y, z);
+    GXPosition3f32(w + x, h + y, sDepth);
     GXColor4u8(c3.r, c3.g, c3.b, c3.a);
     GXTexCoord2f32(1.0f, 1.0f);
-    GXPosition3f32(x, h + y, z);
+    GXPosition3f32(x, h + y, sDepth);
     GXColor4u8(c2.r, c2.g, c2.b, c2.a);
     GXTexCoord2f32(0.0f, 1.0f);
     lbl_8087EEE0->fn_80076A28(&state);
@@ -1350,5 +1349,3 @@ atn::Scene* atn::RenderManager::fn_800C16B4() {
 
 // inferred: near plane and z of the 2D projection (.sdata of this unit; defined last, after the two sOffset of
 // the Sort_unk instances, which come first in the original)
-extern "C" float lbl_8087D908 = -16777215.0f;
-extern "C" float lbl_8087D90C = 1.0f;
