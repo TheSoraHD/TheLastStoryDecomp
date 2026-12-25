@@ -1,0 +1,35 @@
+diff --git a/src/atn/Xsca_unk.cpp b/src/atn/Xsca_unk.cpp
+index 89857d95a..4a837d62e 100644
+--- a/src/atn/Xsca_unk.cpp
++++ b/src/atn/Xsca_unk.cpp
+@@ -78,22 +78,24 @@ static inline void __ReadNameSwapped_unk(std::string& name, XsfChunk_unk* chunk)
+     delete[] buf;
+ }
+ 
++struct NameBuf_unk { NameBuf_unk(char* p) : mPtr(p) {} char* mPtr; };
++struct NameBufP_unk { char* mPtr; };
+ // inferred: name of the curve set of `chunk`
+ static inline void __ReadName_unk(std::string& name, XsfChunk_unk* chunk) {
+-    char* buf;
++    NameBufP_unk b;
+     unsigned int len;
+     const char* src;
+     XsfIter_unk it;
+     it.fn_805BEC68(chunk);
+     len = *__Data_unk(it);
+     src = (const char*)__Data_unk(it) + 4;
+-    buf = new ((MemoryTag)6, "", "", 0) char[len + 1];
+-    buf[len] = 0;
++    b.mPtr = new ((MemoryTag)6, "", "", 0) char[len + 1];
++    b.mPtr[len] = 0;
+     for (unsigned int j = 0; j < len; j++) {
+-        buf[j] = *src++;
++        b.mPtr[j] = *src++;
+     }
+-    name = buf;
+-    delete[] buf;
++    name = b.mPtr;
++    delete[] b.mPtr;
+ }
+ 
+ // NONMATCHING: 99.8% (logica comparada con audit/emu.py 2026-12-23) - the inlined push_back keeps the address of
