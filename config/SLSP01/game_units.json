@@ -1023,7 +1023,7 @@
   "classes": [
    "CosEditBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditProtector.cpp",
