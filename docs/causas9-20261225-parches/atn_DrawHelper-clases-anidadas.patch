@@ -1,0 +1,327 @@
+--- a/include/atn/DrawHelper.h
++++ b/include/atn/DrawHelper.h
+@@ -5,6 +5,7 @@
+ #include "atn/Texture_unk.h"
+ #include "math/Vec.h"
+ #include "std/new.h"
++#include "atn/IRender.h"
+ 
+ struct GXTexObj;
+ 
+@@ -19,6 +20,9 @@
+ class ColliObject;
+ class ColliTree;
+ struct DrawTexVertex_unk;
++struct DrawVertex_unk;
++struct DrawMaskVertex_unk;
++class RenderManager;
+ 
+ // inferred: array released with delete[] {data, size, ?} (names invented; the destructor is
+ // inlined into DrawHelper::~DrawHelper)
+@@ -80,20 +84,134 @@
+ 
+     static void fn_8005DD60(); // inferred: creates the singleton
+ 
+-    // Commands of atn/ComDrawTexture (vtables and RTTI there).
+-    class DrawCommand;
+-    class ComDrawLine;
+-    class ComDrawTexture;
+-    class ComDrawTextureAdd;
+-    class ComDrawTextureMask;
+-    class ComDrawTextureMono;
+-    class ComDrawTextureMaskMono;
+-    class ComDrawFont;
+-    class ComDrawFontSideFade;
+-    class ComDrawColliObject;
+-    class ComDrawColliTree;
+-    class ComDrawD3TextureMask;
+-    class ComDrawWindow;
++class DrawCommand : public IRender {
++public:
++    virtual ~DrawCommand() {}
++};
++class ComDrawLine : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;                 // inferred: 0 for the blend modes 6, 8 and 0xD
++    DrawVertex_unk* mVertex; // 0x08
++    int mPrim;               // 0x0C: GX primitive
++    int m10;
++    int mCount; // 0x14
++    unsigned char m18;
++};
++class ComDrawTexture : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    DrawTexVertex_unk* mVertex; // 0x08
++    GXTexObj* mTex;             // 0x0C
++    unsigned char m10;
++    unsigned char m11;
++};
++class ComDrawTextureAdd : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    DrawTexVertex_unk* mVertex; // 0x08
++    void* mTex;                 // 0x0C
++    unsigned char m10;
++    unsigned char m11;
++    int m14;
++};
++class ComDrawTextureMask : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    DrawMaskVertex_unk* mVertex; // 0x08
++    Texture_unk* mTex0;          // 0x0C
++    Texture_unk* mTex1;          // 0x10
++    unsigned char m14;
++    int m18; // inferred: the object is 0x1C bytes (stack frame of MiniMapTask::vf10)
++};
++class ComDrawTextureMono : public ComDrawTexture {
++public:
++    virtual void vf10(RenderManager* view);
++};
++class ComDrawTextureMaskMono : public ComDrawTextureMask {
++public:
++    virtual void vf10(RenderManager* view);
++};
++class ComDrawFont : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    int m08;
++    unsigned int m0C; // inferred: flags (1, 4)
++    wchar_t* mText;   // 0x10
++    float m14;
++    float m18;
++    float m1C;
++    float m20;
++    unsigned int mColor; // 0x24
++    float m28;
++    unsigned char m2C;
++    unsigned char m2D;
++    Matrix3x4 mMtx; // 0x30
++    int m60;
++    Vector2_unk m64;
++    unsigned int m6C;
++};
++class ComDrawFontSideFade : public ComDrawFont {
++public:
++    virtual void vf10(RenderManager* view);
++
++    float m70;
++    float m74;
++    float m78;
++};
++class ComDrawColliObject : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    int m08;
++    int m0C;
++    int m10;
++    ColliObject* mColli; // 0x14
++};
++class ComDrawColliTree : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    int m08;
++    int m0C;
++    int m10;
++    ColliTree* mColli; // 0x14
++};
++class ComDrawD3TextureMask : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;
++    DrawTexVertex_unk* mVertex; // 0x08
++    int m0C;
++    int m10;
++    int mCount; // 0x14
++    int m18;
++    int m1C;
++    int m20;
++};
++class ComDrawWindow : public DrawCommand {
++public:
++    virtual void vf10(RenderManager* view);
++
++    int m04;                         // inferred: 0 for the blend modes 6, 8 and 0xD
++    DrawMaskVertex_unk* mParts[8];   // 0x08: the 4 corners, then the 4 edges (4 vertices each)
++    Texture_unk* mTex0;              // 0x28: texture of the corners
++    Texture_unk* mTex1;              // 0x2C: texture of the edges
++    unsigned char m30;               // inferred: depth write
++    int m34;                         // inferred: blend type
++};
+ 
+     // Used only inside atn/ComDrawTexture.
+     void fn_8005E000(unsigned int color, GXTexObj* tex, int mode, int arg, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1);
+--- a/include/atn/DrawCommand_unk.h
++++ b/include/atn/DrawCommand_unk.h
+@@ -47,23 +47,7 @@
+     __Vec4Copy(&mUV.u0, &uv.x);
+ }
+ 
+-class DrawHelper::DrawCommand : public IRender {
+-public:
+-    virtual ~DrawCommand() {}
+-};
+ 
+-class DrawHelper::ComDrawTextureMask : public DrawHelper::DrawCommand {
+-public:
+-    virtual ~ComDrawTextureMask() {}
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    DrawMaskVertex_unk* mVertex; // 0x08
+-    Texture_unk* mTex0;          // 0x0C
+-    Texture_unk* mTex1;          // 0x10
+-    unsigned char m14;
+-    int m18; // inferred: the object is 0x1C bytes (stack frame of MiniMapTask::vf10)
+-};
+ 
+ } // namespace atn
+ 
+--- a/src/atn/DrawHelper.cpp
++++ b/src/atn/DrawHelper.cpp
+@@ -126,129 +126,16 @@
+ };
+ static const DrawLuminance_unk sLuminance_unk = {{0.298912f, 0.586611f, 0.114478f, 0.0f}};
+ 
+-class DrawHelper::ComDrawLine : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;                 // inferred: 0 for the blend modes 6, 8 and 0xD
+-    DrawVertex_unk* mVertex; // 0x08
+-    int mPrim;               // 0x0C: GX primitive
+-    int m10;
+-    int mCount; // 0x14
+-    unsigned char m18;
+-};
+ 
+-class DrawHelper::ComDrawTexture : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    DrawTexVertex_unk* mVertex; // 0x08
+-    GXTexObj* mTex;             // 0x0C
+-    unsigned char m10;
+-    unsigned char m11;
+-};
+ 
+-class DrawHelper::ComDrawTextureAdd : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    DrawTexVertex_unk* mVertex; // 0x08
+-    void* mTex;                 // 0x0C
+-    unsigned char m10;
+-    unsigned char m11;
+-    int m14;
+-};
+ 
+-class DrawHelper::ComDrawTextureMono : public DrawHelper::ComDrawTexture {
+-public:
+-    virtual void vf10(RenderManager* view);
+-};
+ 
+-class DrawHelper::ComDrawTextureMaskMono : public DrawHelper::ComDrawTextureMask {
+-public:
+-    virtual void vf10(RenderManager* view);
+-};
+ 
+-class DrawHelper::ComDrawFont : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    int m08;
+-    unsigned int m0C; // inferred: flags (1, 4)
+-    wchar_t* mText;   // 0x10
+-    float m14;
+-    float m18;
+-    float m1C;
+-    float m20;
+-    unsigned int mColor; // 0x24
+-    float m28;
+-    unsigned char m2C;
+-    unsigned char m2D;
+-    Matrix3x4 mMtx; // 0x30
+-    int m60;
+-    Vector2_unk m64;
+-    unsigned int m6C;
+-};
+ 
+-class DrawHelper::ComDrawFontSideFade : public DrawHelper::ComDrawFont {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    float m70;
+-    float m74;
+-    float m78;
+-};
+ 
+-class DrawHelper::ComDrawColliObject : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    int m08;
+-    int m0C;
+-    int m10;
+-    ColliObject* mColli; // 0x14
+-};
+ 
+-class DrawHelper::ComDrawColliTree : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    int m08;
+-    int m0C;
+-    int m10;
+-    ColliTree* mColli; // 0x14
+-};
+ 
+-class DrawHelper::ComDrawD3TextureMask : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;
+-    DrawTexVertex_unk* mVertex; // 0x08
+-    int m0C;
+-    int m10;
+-    int mCount; // 0x14
+-    int m18;
+-    int m1C;
+-    int m20;
+-};
+ 
+-class DrawHelper::ComDrawWindow : public DrawHelper::DrawCommand {
+-public:
+-    virtual void vf10(RenderManager* view);
+-
+-    int m04;                         // inferred: 0 for the blend modes 6, 8 and 0xD
+-    DrawMaskVertex_unk* mParts[8];   // 0x08: the 4 corners, then the 4 edges (4 vertices each)
+-    Texture_unk* mTex0;              // 0x28: texture of the corners
+-    Texture_unk* mTex1;              // 0x2C: texture of the edges
+-    unsigned char m30;               // inferred: depth write
+-    int m34;                         // inferred: blend type
+-};
+ 
+ // inferred: m * v by value (the copy of the result is kept on the stack)
+ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {

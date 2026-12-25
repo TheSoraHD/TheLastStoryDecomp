@@ -120,9 +120,16 @@ struct DrawTexVertex_unk {
 };
 
 
+// inferred: luminance weights of the grey scale commands (one table for both, lbl_80731140)
+struct DrawLuminance_unk {
+    float v[4];
+};
+static const DrawLuminance_unk sLuminance_unk = {{0.298912f, 0.586611f, 0.114478f, 0.0f}};
+
+// inferred: the commands in the order of their vtables (0x80777AB0 down to 0x807777D8) and without a written destructor: with
+// the implicit ones the weak copies at the end of the unit (0x80068B70 on) come out in the order of the original
 class DrawHelper::ComDrawLine : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawLine() {}
     virtual void vf10(RenderManager* view);
 
     int m04;                 // inferred: 0 for the blend modes 6, 8 and 0xD
@@ -135,7 +142,6 @@ public:
 
 class DrawHelper::ComDrawTexture : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawTexture() {}
     virtual void vf10(RenderManager* view);
 
     int m04;
@@ -147,7 +153,6 @@ public:
 
 class DrawHelper::ComDrawTextureAdd : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawTextureAdd() {}
     virtual void vf10(RenderManager* view);
 
     int m04;
@@ -158,9 +163,18 @@ public:
     int m14;
 };
 
+class DrawHelper::ComDrawTextureMono : public DrawHelper::ComDrawTexture {
+public:
+    virtual void vf10(RenderManager* view);
+};
+
+class DrawHelper::ComDrawTextureMaskMono : public DrawHelper::ComDrawTextureMask {
+public:
+    virtual void vf10(RenderManager* view);
+};
+
 class DrawHelper::ComDrawFont : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawFont() {}
     virtual void vf10(RenderManager* view);
 
     int m04;
@@ -183,7 +197,6 @@ public:
 
 class DrawHelper::ComDrawFontSideFade : public DrawHelper::ComDrawFont {
 public:
-    virtual ~ComDrawFontSideFade() {}
     virtual void vf10(RenderManager* view);
 
     float m70;
@@ -193,7 +206,6 @@ public:
 
 class DrawHelper::ComDrawColliObject : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawColliObject() {}
     virtual void vf10(RenderManager* view);
 
     int m04;
@@ -205,7 +217,6 @@ public:
 
 class DrawHelper::ComDrawColliTree : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawColliTree() {}
     virtual void vf10(RenderManager* view);
 
     int m04;
@@ -215,22 +226,8 @@ public:
     ColliTree* mColli; // 0x14
 };
 
-class DrawHelper::ComDrawWindow : public DrawHelper::DrawCommand {
-public:
-    virtual ~ComDrawWindow() {}
-    virtual void vf10(RenderManager* view);
-
-    int m04;                         // inferred: 0 for the blend modes 6, 8 and 0xD
-    DrawMaskVertex_unk* mParts[8];   // 0x08: the 4 corners, then the 4 edges (4 vertices each)
-    Texture_unk* mTex0;              // 0x28: texture of the corners
-    Texture_unk* mTex1;              // 0x2C: texture of the edges
-    unsigned char m30;               // inferred: depth write
-    int m34;                         // inferred: blend type
-};
-
 class DrawHelper::ComDrawD3TextureMask : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawD3TextureMask() {}
     virtual void vf10(RenderManager* view);
 
     int m04;
@@ -243,16 +240,16 @@ public:
     int m20;
 };
 
-class DrawHelper::ComDrawTextureMono : public DrawHelper::ComDrawTexture {
+class DrawHelper::ComDrawWindow : public DrawHelper::DrawCommand {
 public:
-    virtual ~ComDrawTextureMono() {}
     virtual void vf10(RenderManager* view);
-};
 
-class DrawHelper::ComDrawTextureMaskMono : public DrawHelper::ComDrawTextureMask {
-public:
-    virtual ~ComDrawTextureMaskMono() {}
-    virtual void vf10(RenderManager* view);
+    int m04;                         // inferred: 0 for the blend modes 6, 8 and 0xD
+    DrawMaskVertex_unk* mParts[8];   // 0x08: the 4 corners, then the 4 edges (4 vertices each)
+    Texture_unk* mTex0;              // 0x28: texture of the corners
+    Texture_unk* mTex1;              // 0x2C: texture of the edges
+    unsigned char m30;               // inferred: depth write
+    int m34;                         // inferred: blend type
 };
 
 // inferred: m * v by value (the copy of the result is kept on the stack)
@@ -1882,12 +1879,6 @@ struct DrawColorF_unk {
     DrawColorF_unk(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
     float x, y, z, w;
 };
-// inferred: luminance weights of the grey scale commands (one table for both, lbl_80731140)
-struct DrawLuminance_unk {
-    float v[4];
-};
-static const DrawLuminance_unk sLuminance_unk = {{0.298912f, 0.586611f, 0.114478f, 0.0f}};
-
 static inline GXColor DrawToGXColor_unk(const DrawColorF_unk& v) {
     GXColor c = {(unsigned char)(255.0f * v.x), (unsigned char)(255.0f * v.y), (unsigned char)(255.0f * v.z),
                  (unsigned char)(255.0f * v.w)};
