@@ -297,7 +297,23 @@ void ModelBase::fn_8008AA90() {
     }
 }
 
-// inferred: node index by name hash in the given LOD (inline of fn_800928B0)
+// inferred: node index by name hash in the given LOD (inline of fn_800928B0). The model data is read again in each use, not kept in
+// a local: fn_80093A1C shares its joint table with the search (0x80093A44)
+inline const Model::Res_unk* LodResExpr_unk(const ModelBase* model, int lod) {
+    return (const Model::Res_unk*)model->mLods[lod].m08;
+}
+inline int FindNode_unk(const ModelBase* model, unsigned int hash, int lod) {
+    if (LodResExpr_unk(model, lod) == 0) {
+        return -1;
+    }
+    for (int i = 0; i < LodResExpr_unk(model, lod)->m44; i++) {
+        if (hash == LodResExpr_unk(model, lod)->m48[i]->m14) {
+            return i;
+        }
+    }
+    return -1;
+}
+// inferred: same search in the model data (fn_80098DD8)
 inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
     if (res == 0) {
         return -1;
@@ -309,8 +325,13 @@ inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
     }
     return -1;
 }
-inline int FindNode_unk(const ModelBase* model, unsigned int hash, int lod) {
+inline int FindNodeIn_unk(const ModelBase* model, unsigned int hash, int lod) {
     return FindNodeRes_unk((const Model::Res_unk*)model->mLods[lod].m08, hash);
+}
+// inferred: model data of a LOD (name invented)
+inline const Model::Res_unk* LodRes_unk(const ModelBase* model, int lod) {
+    const Model::Res_unk* res = LodResExpr_unk(model, lod);
+    return res;
 }
 
 // inferred: the material has a texture stage with the given id
@@ -558,8 +579,11 @@ inline atn::MindowsFolder* ModelFolder_unk(ResHandle& handle, const char* name) 
 
 } // namespace atn
 
-// NONMATCHING: 97.1% - registers (the original saves r20 too and keeps the zero of the first loop as a copy of
-// the counter), and the "" of the pool at 0xA
+// inferred: path of the model file (name invented)
+static inline const char* ModelPath_unk(atn::ModelBase* model) {
+    return model->mLods[0].mHandle.fn_80473F18();
+}
+
 // inferred: creates the materials and binds their shaders after the material file is loaded. A member of
 // ModelBase in the original (declared here until Model_unk.h is changed in a batch re-pairing).
 extern "C" void fn_8008BD10(atn::ModelBase* model) {
@@ -577,10 +601,10 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
         model->mF4.Resize_unk(count, 6);
     }
     for (int i = 0; i < count; i++) {
-        model->m144.mData[i] = 0;
-        model->m104.mMaterials.mData[i] = 0;
+        model->m144[i] = 0;
+        model->m104.mMaterials[i] = 0;
         if (model->mF4.mSize != 0) {
-            model->mF4.mData[i] = 1;
+            model->mF4[i] = 1;
         }
     }
     if (model->mFC.fn_80473EFC() == 3) {
@@ -628,14 +652,14 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
                 lbl_8087EEB8->fn_800697D8(msg);
                 lod = lbl_8087EFE0->fn_800C5F5C("error_missing_shader");
             }
-            model->m144.mData[i] = lod;
+            model->m144[i] = lod;
             lod->m00++;
             if (found != 0) {
-                model->m104.mMaterials.mData[i] = new ((MemoryTag)6, "", "", 0) Material_unk(lod->mLODs[0].mShader);
-                model->m104.mMaterials.mData[i]->fn_80080584(*found);
+                model->m104.mMaterials[i] = new ((MemoryTag)6, "", "", 0) Material_unk(lod->mLODs[0].mShader);
+                model->m104.mMaterials[i]->fn_80080584(*found);
             } else {
-                model->m104.mMaterials.mData[i] = new ((MemoryTag)6, "", "", 0) Material_unk(lod->mLODs[0].mShader);
-                model->m104.mMaterials.mData[i]->fn_80080B34(lod->mLODs[0].mShader->mDesc);
+                model->m104.mMaterials[i] = new ((MemoryTag)6, "", "", 0) Material_unk(lod->mLODs[0].mShader);
+                model->m104.mMaterials[i]->fn_80080B34(lod->mLODs[0].mShader->mDesc);
             }
         }
     } else {
@@ -650,26 +674,26 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
                 ShaderTex_unk* tex = new ((MemoryTag)6, "", "", 0) ShaderTex_unk(main, ((ModelBase::Res_unk*)main->m08)->m34[i]);
                 ShaderLOD_unk* lod = new ((MemoryTag)6, "", "", 0) ShaderLOD_unk();
                 lod->fn_800C4ECC(tex, 0.0f);
-                model->m13C.mData[i] = lod;
-                model->m144.mData[i] = lod;
+                model->m13C[i] = lod;
+                model->m144[i] = lod;
                 lod->m00++;
-                lod->fn_800C4F38(&model->m104.mMaterials.mData[i]);
-                model->m104.mMaterials.mData[i]->fn_80080B34(model->GetRes_unk()->m34[i]);
+                lod->fn_800C4F38(&model->m104.mMaterials[i]);
+                model->m104.mMaterials[i]->fn_80080B34(model->GetRes_unk()->m34[i]);
             }
         } else {
             ShaderLOD_unk* lod = lbl_8087EFE0->fn_800C5F5C("error_missing_material");
             for (int i = 0; i < ((ModelBase::Res_unk*)main->m08)->m30; i++) {
                 lod->m00++;
-                lod->fn_800C4F38(&model->m104.mMaterials.mData[i]);
+                lod->fn_800C4F38(&model->m104.mMaterials[i]);
             }
         }
     }
-    model->m104.m08[0].Resize_unk(count, 6);
-    model->m104.m28.Resize_unk(count, 6);
+    model->m104.m08[0].Resize_unk(count, 6, "");
+    model->m104.m28.Resize_unk(count, 6, "");
     for (unsigned int i = 0; i < model->m104.mMaterials.size(); i++) {
-        model->m104.m08[0].mData[i] = i;
-        model->m104.m28.mData[i] = model->m104.mMaterials.mData[i]->fn_800804D0(0xB);
-        if (model->m104.mMaterials.mData[i]->m4B != 0) {
+        model->m104.m08[0][i] = i;
+        model->m104.m28[i] = model->m104.mMaterials[i]->fn_800804D0(0xB);
+        if (model->m104.mMaterials[i]->m4B != 0) {
             model->m20C_0 = 1;
         }
     }
@@ -677,7 +701,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
         model->fn_8008C62C(i);
     }
     if ((model->mFlags & 0x200) == 0x200) {
-        atn::MindowsFolder* folder = ModelFolder_unk(model->m210, fn_8006B174(std::string(model->mLods[0].mHandle.fn_80473F18())).c_str());
+        atn::MindowsFolder* folder = ModelFolder_unk(model->m210, fn_8006B174(std::string(ModelPath_unk(model))).c_str());
         for (unsigned int i = 0; i < model->m104.mMaterials.size(); i++) {
             const char* matched = 0;
             if (model->mFC.fn_80473EFC() == 3) {
@@ -690,7 +714,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
                     }
                 }
             }
-            model->m104.mMaterials.mData[i]->fn_800816B4(folder, matched);
+            model->m104.mMaterials[i]->fn_800816B4(folder, matched);
         }
     }
 }
@@ -2098,15 +2122,13 @@ void Model::fn_800937E8(unsigned int hash, int show) {
     }
 }
 
-// NONMATCHING: 97.5% - the inlined node search reloads the joint array (the original reuses it)
 void Model::fn_8009385C(unsigned int hash, bool show, int children, int siblings) {
     fn_80093A1C(fn_800928B0(hash, 0), show, children, siblings);
 }
 
-// NONMATCHING: 96.8% - same as fn_8009385C (the recursion is inlined twice, as in the original)
 void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
     while (node >= 0) {
-        ModelJoint_unk* joint = GetRes_unk()->m48[node];
+        ModelJoint_unk* joint = LodRes_unk(this, 0)->m48[node];
         fn_800937E8(joint->m14, show);
         if (children && joint->m20 >= 0) {
             fn_80093A1C(joint->m20, show, 1, 1);
@@ -3062,7 +3084,7 @@ void Model::fn_80098DD8(int advance) {
     if (fading) {
         t->m04 = t->m24;
     }
-    int node = FindNode_unk(this, fn_800DC6B4("spine"), mMtx.m48);
+    int node = FindNodeIn_unk(this, fn_800DC6B4("spine"), mMtx.m48);
     fn_80098C90(node, 0, Abs_unk(t->m10 - 1.0f) < 1.1920929e-7f, res, t, remap);
     if (fading) {
         t->m04 = 0;

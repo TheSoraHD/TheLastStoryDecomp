@@ -1,0 +1,35 @@
+diff --git a/src/atn/ColliCalc_unk.cpp b/src/atn/ColliCalc_unk.cpp
+index 61716d3..97cb6fc 100644
+--- a/src/atn/ColliCalc_unk.cpp
++++ b/src/atn/ColliCalc_unk.cpp
+@@ -120,6 +120,7 @@ extern "C" int fn_80059660(ColliResult_unk* results, int max, const ColliSphereS
+     return n;
+ }
+ 
++struct ObjRef_unk { ColliObjTriangle_unk* p; };
+ // NONMATCHING: 98.54% - numeracion de GPR: src/atributo en r24 en el original (aqui r17, con las direcciones
+ // de los temporales de pila una por encima). El puntero al triangulo estatico en un local (r18, como el original)
+ extern "C" int fn_80059784(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c,
+@@ -132,17 +133,15 @@ extern "C" int fn_80059784(ColliResult_unk* results, int max, const ColliCapsule
+         return 0;
+     }
+     ColliCalcTriangle_unk* t;
+-    ColliTriangle_unk* src;
+-    int n;
++    int n = 0;
+     unsigned int i;
+-    ColliAttr_unk* a;
+-    n = 0;
+     for (i = 0; i < list->mCount; i++) {
+-        src = &list->mTriangles[i].mTri;
++        ObjRef_unk s;
++        s.p = &list->mTriangles[i];
+         static ColliCalcTriangle_unk tri;
+         t = &tri;
+-        t->Set_unk(*src, mtx, scale);
+-        a = list->mTriangles[i].mAttr;
++        t->Set_unk(s.p->mTri, mtx, scale);
++        ColliAttr_unk* a = list->mTriangles[i].mAttr;
+         if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_80054038(results, c, (ColliTriangle_unk*)t) != 0) {
+             n++;
+             results->m34 = a;
