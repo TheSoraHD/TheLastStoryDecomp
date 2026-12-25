@@ -3416,7 +3416,7 @@
  {
   "name": "atn/BoneCalc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "AI/AiUtil_unk.cpp",
@@ -3849,7 +3849,7 @@
  {
   "name": "atn/ColliTest_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectSystem_unk.cpp",

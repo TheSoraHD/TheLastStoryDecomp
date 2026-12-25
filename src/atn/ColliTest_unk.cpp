@@ -104,9 +104,17 @@ static inline float Dot_unk(const Vector3& a, const Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
+// inferred: distance to a line, or a huge one when the foot of the perpendicular is outside the segment; toStart, toEnd: from the ends of the segment
+// to the foot (name invented)
+static inline float ClipDist_unk(float dist, const Vector3& toStart, const Vector3& toEnd) {
+    if (Dot_unk(toStart, toEnd) > 0.0f) {
+        dist = 1e16f;
+    }
+    return dist;
+}
+
 // inferred: squared distance between two segments; out: the closest point of each segment,
 // lineOut: the closest points of the two lines
-// NONMATCHING: 98.7% - FPR allocation in the both-clipped case (q.z in f6)
 float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3* out, Vector3* lineOut) const {
     Vector3 da = this->mEnd - this->mStart;
     Vector3 db = b->mEnd - b->mStart;
@@ -177,25 +185,21 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
         f -= db * u;
         float distB = PSVECSquareMag(&f);
         Vector3 q = pa - f;
-        if (Dot_unk(q - b->mStart, q - b->mEnd) > 0.0f) {
-            distB = 1e16f;
-        }
+        distB = ClipDist_unk(distB, q - b->mStart, q - b->mEnd);
         Vector3 g = pb - this->mStart;
         float v = PSVECDotProduct(&da, &g);
         g -= da * v;
         float distA = PSVECSquareMag(&g);
         Vector3 r = pb - g;
-        if (Dot_unk(r - this->mStart, r - this->mEnd) > 0.0f) {
-            distA = 1e16f;
-        }
+        distA = ClipDist_unk(distA, r - this->mStart, r - this->mEnd);
         if (dist <= distB && dist <= distA) {
             dist = dist;
         } else if (distB <= distA) {
             dist = distB;
-            pb = q;
+            atn::VecAssign_unk(pb, q);
         } else {
             dist = distA;
-            pa = r;
+            atn::VecAssign_unk(pa, r);
         }
     }
     if (out) {
@@ -205,10 +209,49 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
     return dist;
 }
 
-// inferred: on which side of the segments the two points are (bits 1/2: first point past the
-// start/end side of segA, 4/8: second point for segB); the points and ends are taken by value
-// (name invented)
-inline int Side2_unk(const Vector3& p0, const Vector3& p1, const Vector3& a0, const Vector3& a1, const Vector3& b0, const Vector3& b1) {
+extern "C" double sqrt(double x);
+
+// inferred: a plain function that the compiler expands in its callers and the linker drops: its constant goes in .sdata2 (0x80880950)
+// before the 1e-5f of fn_80051684, which does not load it (name invented)
+bool IsZeroF_unk(float f) {
+    if (atn::Abs_unk(f) < 1.1920929e-7f) {
+        return true;
+    }
+    return false;
+}
+
+// inferred: contact of two segments at the given distance (radius); pts: in, the closest points of
+// the segments, moved back along lineA; -1 when they are parallel or too far, else the side flags
+// (bits 1/2: first point past the start/end side of segA, 4/8: second point for segB)
+extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, const ColliLine_unk* lineA,
+                           const ColliCapsuleShape_unk* segB, const ColliLine_unk* lineB, float radius) {
+    Vector3 dirA = lineA->mDir;
+    Vector3 dirB = lineB->mDir;
+    float c = PSVECDotProduct(&dirA, &dirB);
+    if (c < 0.0f) {
+        c = -c;
+        dirB = -dirB;
+    }
+    if ((c > 0.0f && atn::Abs_unk(c - 1.0f) < 1e-5f) || (c < 0.0f && atn::Abs_unk(1.0f + c) < 1e-5f)) {
+        return -1;
+    }
+    Vector3 posA = lineA->mPos;
+    Vector3 posB = lineB->mPos;
+    float dist = segA->fn_80050E18(segB, pts, 0);
+    float rr = radius * radius;
+    if (dist > rr) {
+        return -1;
+    }
+    float h = sqrt(rr - dist);
+    Vector3& p = pts[0];
+    Vector3 d = lineA->mDir * h;
+    p -= d;
+    Vector3 p0 = pts[0];
+    Vector3 p1 = pts[1];
+    Vector3 a0 = segA->mStart;
+    Vector3 a1 = segA->mEnd;
+    Vector3 b0 = segB->mStart;
+    Vector3 b1 = segB->mEnd;
     int flags = 0;
     Vector3 v0 = p0 - a0;
     Vector3 v1 = p0 - a1;
@@ -235,40 +278,6 @@ inline int Side2_unk(const Vector3& p0, const Vector3& p1, const Vector3& a0, co
         }
     }
     return flags;
-}
-inline int Side_unk(Vector3 p0, Vector3 p1, Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1) {
-    return Side2_unk(p0, p1, a0, a1, b0, b1);
-}
-
-extern "C" double sqrt(double x);
-
-// inferred: contact of two segments at the given distance (radius); pts: in, the closest points of
-// the segments, moved back along lineA; -1 when they are parallel or too far, else the side flags
-// NONMATCHING: 99.72% - only the stack slot of the negated direction (the original keeps it below the locals of
-// Side2_unk, at r1+8)
-extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, const ColliLine_unk* lineA,
-                           const ColliCapsuleShape_unk* segB, const ColliLine_unk* lineB, float radius) {
-    Vector3 dirA = lineA->mDir;
-    Vector3 dirB = lineB->mDir;
-    float c = PSVECDotProduct(&dirA, &dirB);
-    if (c < 0.0f) {
-        c = -c;
-        dirB = -dirB;
-    }
-    if ((c > 0.0f && atn::Abs_unk(c - 1.0f) < 1e-5f) || (c < 0.0f && atn::Abs_unk(1.0f + c) < 1e-5f)) {
-        return -1;
-    }
-    Vector3 posA = lineA->mPos;
-    Vector3 posB = lineB->mPos;
-    float dist = segA->fn_80050E18(segB, pts, 0);
-    float rr = radius * radius;
-    if (dist > rr) {
-        return -1;
-    }
-    float h = sqrt(rr - dist);
-    Vector3& p = pts[0];
-    p -= lineA->mDir * h;
-    return Side_unk(pts[0], pts[1], segA->mStart, segA->mEnd, segB->mStart, segB->mEnd);
 }
 
 // inferred: the two spheres touch
@@ -435,7 +444,7 @@ extern "C" int fn_800523A0(ColliResult_unk* r, const ColliSphereShape_unk* s, co
     }
     if (r) {
         r->m00 = 1;
-        if (atn::Abs_unk(sq) < 1.1920929e-7f) {
+        if (IsZeroF_unk(sq)) {
             d.y = 0.1f;
         }
         Vector3 n = d;
@@ -465,7 +474,7 @@ extern "C" int fn_8005256C(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         r->m00 = 1;
         Vector3 d = s->mCenter - p;
         Vector3 n;
-        if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
+        if (!IsZeroF_unk(PSVECSquareMag(&d))) {
             d.Normalize_unk();
         } else {
             d.Set_unk(0.0f, 0.0f, 1.0f);
@@ -856,7 +865,7 @@ struct ColliPlane_unk {
         Vector3 n(mA, mB, mC);
         float d0 = PSVECDotProduct(&n, &p0);
         float denom = d0 - PSVECDotProduct(&n, &p1);
-        if (atn::Abs_unk(denom) < 1.1920929e-7f) {
+        if (IsZeroF_unk(denom)) {
             unsigned int bits = 0x7F800000;
             float inf = *(float*)&bits;
             return Vector3(inf, inf, inf);

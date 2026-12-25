@@ -233,11 +233,12 @@ struct DrawMaterials_unk {
 
 
 // inferred: draw command of a mesh (include/atn/DrawCmd_unk.h)
-inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, atn::Scene* lens,
-                                Mtx* mtx, void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
+inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx,
+                                atn::Scene* lens, void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
                                 DrawCallback_unk cb)
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
-      m38(m38), m3C(cb) {}
+      m38(m38), mFunc1(cb.mFunc1), mFunc2(cb.mFunc2), mArg1(cb.mArg1),
+      mArg2(cb.mArg2) {}
 extern "C" void fn_800BC438(DrawCmd_unk* cmd); // inferred: computes the sort key
 
 
@@ -250,7 +251,8 @@ inline void DrawQueue_unk<T, N>::push_back(const T& v) {
 
 // inferred: queues a draw command (inlined)
 inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
-    mKeys.push_back(DrawSortKey_unk(cmd.m00, mCmds.mSize));
+    DrawSortKey_unk key = {cmd.m00, mCmds.mSize};
+    mKeys.push_back(key);
     mCmds.push_back(cmd);
 }
 
@@ -862,16 +864,21 @@ void fn_8009D1A4(Material_unk* mat) {
     lbl_8087EEE0->fn_800763C0(0, tex);
 }
 
-static inline int IsShadowA_unk(DrawEntry_unk* entry, atn::Scene* lens) {
-    return (lens->mLightMask & 1) == 1 && (entry->m04 & 0x100) == 0x100;
+static inline int IsShadowA_unk(DrawEntry_unk* entry, unsigned int mask) {
+    return (mask & 1) == 1 && (entry->m04 & 0x100) == 0x100;
 }
-static inline int IsShadowB_unk(DrawEntry_unk* entry, atn::Scene* lens) {
-    return (lens->mLightMask & 2) == 2 && (entry->m04 & 8) == 8;
+static inline int IsShadowB_unk(DrawEntry_unk* entry, unsigned int mask) {
+    return (mask & 2) == 2 && (entry->m04 & 8) == 8;
 }
 
-// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - the queue capacity test (orc/srwi idiom of an
-// unsigned >= materialized as a value) not reproduced, register allocation
+// inferred: the command queue is full (name invented)
+static inline int IsFull_unk(const atn::RenderManager* rm) {
+    return rm->mCmds.mSize >= 0x1000;
+}
+
+// inferred: queues or draws a mesh of a model
 void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, int visible) {
+    int sort;
     int index;
     DrawRemap_unk* remap = entry->m24;
     if (remap->mCount != 0) {
@@ -896,7 +903,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
         return;
     }
     atn::IRenderLayer* pass = atn::RenderManager::instance_->mLayers[atn::RenderManager::instance_->m2F8];
-    unsigned char m = mat->m49;
+    const unsigned char m = mat->m49;
     if (lbl_8087EFB0 == 0) {
         if (m != (m & (unsigned int)pass->m0C)) {
             return;
@@ -931,10 +938,15 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
         }
     }
     if (p->m2F8 != 0) {
-        atn::Scene* lens = entry->m84;
-        int a = 1;
-        int b = 1;
-        if (!IsShadowA_unk(entry, lens) && !IsShadowB_unk(entry, lens)) {
+        int a;
+        int b;
+        atn::Scene* lens;
+        unsigned int mask;
+        lens = entry->m84;
+        a = 1;
+        b = 1;
+        mask = lens->mLightMask;
+        if (!IsShadowA_unk(entry, mask) && !IsShadowB_unk(entry, mask)) {
             b = 0;
         }
         if (b == 0 && (entry->m04 & 0x100000) != 0x100000) {
@@ -964,29 +976,26 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     } else {
         arrays = (DrawArray_unk*)entry->m08->fn_8047614C(part->m04);
     }
-    int sort;
     if (lbl_8087EFB0 == 0) {
         sort = mat->m44;
     } else {
         sort = 0;
     }
-    DrawCmd_unk cmd(flags, mat, mesh, entry->m84, entry->m14, entry->m08->fn_80476170(part->m04), arrays,
+    DrawCmd_unk cmd(flags, mat, mesh, entry->m14, entry->m84, entry->m08->fn_80476170(part->m04), arrays,
                     *entry->m1C, (void*)entry->m98, &lbl_8087D81C, entry->m88);
     fn_800BC438(&cmd);
     cmd.m38 = entry->m0C->m50[part->m00];
     float dist = 0.0f;
     if (lbl_8087EFB0 != 0) {
         atn::LayerShadow* shadow = (atn::LayerShadow*)atn::RenderManager::instance_->mLayers[3];
-        atn::Vector3 d(shadow->mCamera.mPos.x - entry->m30.mCenter.x, shadow->mCamera.mPos.y - entry->m30.mCenter.y,
-                       shadow->mCamera.mPos.z - entry->m30.mCenter.z);
-        dist = PSVECMag(&d);
+        dist = (shadow->mCamera.mPos - entry->m30.mCenter).Length_unk();
     }
     if (flags & 4) {
         cmd.m20 = entry->m5C != 0 ? entry->m5C : entry->m84->fn_800C258C(&entry->m30.mCenter);
     }
     atn::RenderManager* scene = atn::RenderManager::instance_;
     int queue = 0;
-    if (scene->m954 != 0 && scene->mCmds.mSize < 0x1000) {
+    if (scene->m954 != 0 && IsFull_unk(scene) == 0) {
         queue = 1;
     }
     if (queue && (lbl_8087EFA8->m398 != 0 || scene->m2F8 == 8)) {
@@ -1047,8 +1056,8 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
     Mtx* mtx = cmd->m14;
     shader = (DrawShader_unk*)mat->m08;
     atn::RenderManager::instance_->fn_800BDB40(lens);
-    if (cmd->m3C.mFunc1 != 0) {
-        cmd->m3C.mFunc1(cmd->m3C.mArg1, cmd->m3C.mArg2);
+    if (cmd->mFunc1 != 0) {
+        cmd->mFunc1(cmd->mArg1, cmd->mArg2);
     }
     if (lbl_8087EFB0 != 0) {
         fn_8009CC28(mesh, mat, shader, (flags >> 6) & 1, dist);
@@ -1108,8 +1117,8 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
             GXCallDisplayList(sub->m38->m14, sub->m38->m10);
         }
     }
-    if (cmd->m3C.mFunc2 != 0) {
-        cmd->m3C.mFunc2(cmd->m3C.mArg1, cmd->m3C.mArg2);
+    if (cmd->mFunc2 != 0) {
+        cmd->mFunc2(cmd->mArg1, cmd->mArg2);
     }
     sShadowRecv_unk = 0;
 }
