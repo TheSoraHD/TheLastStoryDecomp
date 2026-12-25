@@ -557,7 +557,7 @@
   "classes": [
    "BattleTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Behavior_unk.cpp",

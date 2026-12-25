@@ -95,7 +95,11 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
     NodeCallback_unk;
 // inferred: sets the node callback of a model (weak copy 0x800F29D0 of an inline of atn::Model that the
 // other files call by this name; ModelBase::mB8 is declared with another signature)
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
+// inferred: sets the node callback of a model (ModelBase::mB8 is declared as boost::function<void()> in
+// atn/Model_unk.h; its real signature is the one of NodeCallback_unk)
+extern "C" inline void fn_800F29D0(atn::Model* model, NodeCallback_unk callback) {
+    *(NodeCallback_unk*)&model->mB8 = callback;
+}
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
@@ -119,6 +123,12 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
 
 // inferred: data of this file, in the order of its .rodata/.sdata2: names of the effect files and of the
 // battle sounds (const pointers of .sdata2 to strings of .rodata), tables of .rodata
+// inferred: empty text (shared by the text tables of MP/); the first constant of the file, 8-aligned. It is
+// zero inside .sdata2 in the original, so it needs explicit_zero_data
+#pragma push
+#pragma explicit_zero_data on
+extern "C" const wchar_t lbl_808813D0[2] = L"";
+#pragma pop
 extern "C" const char* const lbl_808813D4 = "/data/d2anime/ui_seek.d2a";
 extern "C" const char* const lbl_808813D8 = "/data/d2anime/ui_seek_arow.d2a";
 extern "C" const char* const lbl_808813DC = "/d2anime/res/icon_damage.texture";
@@ -353,20 +363,10 @@ int BattleTask::vf0C() {
     return ready;
 }
 
-// inferred: sets the node callback of a model (ModelBase::mB8 is declared as boost::function<void()> in
-// atn/Model_unk.h; its real signature is the one of NodeCallback_unk)
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback) {
-    *(NodeCallback_unk*)&model->mB8 = callback;
-}
-
 // ---- fn_800F72F4: target marker of a character (over the inlining budget: every helper below is called
 // out of line, and their weak copies follow it at 0x800F7F60-0x800F8548) ----
 
 // BattleMarker_unk and BattleMarkers_unk are in game/BattleTask.h (BattleTask::mMarkers)
-// inferred: weak copy 0x800F8538; name invented
-inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {
-    return &mItems[i];
-}
 
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -773,7 +773,6 @@ struct HateConfig_unk {
     int mIgnoreLongHateRand[10];   // 0x54
 };
 
-#include "atn/Segment_unk.h" // inferred: empty constructor = weak copy 0x800F8544
 
 // inferred: vertex of the texture commands (0x18, as atn/DrawHelper.cpp)
 namespace atn {
@@ -857,12 +856,15 @@ inline atn::Vec2_unk operator*(const atn::Vec2_unk& a, float t) {
 inline atn::Vec2_unk operator+(const atn::Vec2_unk& a, const atn::Vec2_unk& b) {
     return atn::Vec2_unk(a.x + b.x, a.y + b.y);
 }
-extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t) {
-    return (b - a) * t + a;
-}
-extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
-    return t * (*b - *a) + *a;
-}
+// inferred: these two, BattleMarkers_unk::fn_800F8538 and the constructor of LineEnds_unk are defined after
+// fn_800F72F4 (their weak copies 0x800F84D8-0x800F8544 are the last of its group)
+extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
+extern "C" inline float fn_800F8524(const float* a, const float* b, float t);
+struct LineEnds_unk {
+    LineEnds_unk();
+    atn::Vector3 mStart;
+    atn::Vector3 mEnd;
+};
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
@@ -1780,8 +1782,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         scale = fn_800F8524(&scale, &marker->m6C, size);
         dir.Normalize_unk();
         rot = dir.ToRotation_unk();
-        Segment_unk seg;
-        Segment_unk clipped;
+        LineEnds_unk seg;
+        LineEnds_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         float len;
@@ -1824,8 +1826,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         }
     } else {
         float last = scale;
-        Segment_unk seg;
-        Segment_unk clipped;
+        LineEnds_unk seg;
+        LineEnds_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         if (((fn_8008B964()->fn_800F7258())->fn_800F80A0())->fn_80050420(&seg.mStart, &clipped.mStart)) {
@@ -1856,6 +1858,19 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         (fn_800F7FA0())->fn_800F7F98(0);
     }
 }
+
+extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t) {
+    return (b - a) * t + a;
+}
+extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
+    return t * (*b - *a) + *a;
+}
+// inferred: weak copy 0x800F8538; name invented
+inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {
+    return &mItems[i];
+}
+// inferred: empty constructor (weak copy 0x800F8544); name invented
+inline LineEnds_unk::LineEnds_unk() {}
 
 // inferred: next bullet id (wraps after 99999); called by many files
 int BattleTask::fn_800F8548() {
@@ -4399,6 +4414,11 @@ void BattleTask::fn_8010220C(int) {
     SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
 }
 
+// inferred: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined
+// (the linker dropped them): their 0.8f and 5.0f are here in .sdata2 (0x80881598); names invented
+float FadeHate_unk(int value) { return 0.8f * (float)value; }
+float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.m54 / 5.0f); }
+
 void BattleTask::fn_801027A4(CharaTask* chara) {
     if (FindChara_unk(chara) < 0) {
         mCharas[mCharaCount].mChara = chara;
@@ -4963,10 +4983,10 @@ void BattleTask::fn_80103FD4() {
                     entry->m5AC[j] = 0;
                 }
                 if (other->mType == 0 && other->mFlag31 && !other->HasC48_unk()) {
-                    entry->m48C[j] = (int)(0.8f * (float)entry->m48C[j]);
+                    entry->m48C[j] = (int)FadeHate_unk(entry->m48C[j]);
                     for (int k = 0; k < entry->mHateCount; k++) {
                         if (entry->mHateValues[k] > 0 && j == entry->mHateIds[k]) {
-                            entry->mHateValues[k] = (short)(0.8f * (float)entry->mHateValues[k]);
+                            entry->mHateValues[k] = (short)FadeHate_unk(entry->mHateValues[k]);
                         }
                     }
                 }
@@ -6428,7 +6448,7 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
         enemy = !enemy;
     }
     int row = !enemy;
-    float scale = MAX(1.0f, chara->mColli.m54 / 5.0f);
+    float scale = StunScale_unk(chara);
     fn_800F7FA8(fn_800F7FA0(), chara, 0x3E9);
     PlayEfpScaled_unk(&mStunEfp[row][0], chara->fn_800F84C8(), scale);
     PopupEntry_unk e;
@@ -6468,7 +6488,7 @@ void BattleTask::fn_8010A868() {
         }
         if (it->mTimer <= 0) {
             int row = !enemy;
-            float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
+            float scale = StunScale_unk(it->mChara);
             lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3E9, 0);
             lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3EA, 0);
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -6478,7 +6498,7 @@ void BattleTask::fn_8010A868() {
             it->mTimer--;
             if (it->mStarted == 0 && lbl_8087F3C0->fn_80239D58(it->mChara, 0x3E9) == 0) {
                 int row = !enemy;
-                float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
+                float scale = StunScale_unk(it->mChara);
                 fn_800F7FA8(fn_800F7FA0(), it->mChara, 0x3EA);
                 PlayEfpScaled_unk(&mStunEfp[row][1], it->mChara->fn_800F84C8(), scale);
                 it->mStarted = 1;
