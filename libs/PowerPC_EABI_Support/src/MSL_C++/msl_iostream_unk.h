@@ -51,6 +51,28 @@ struct default_delete<T[]> {
 } // namespace detail
 
 namespace tr1 {
+// inferred: tag of one word, passed by value to the owner below (`li r0, 0; stw r0, 16(r31)` before the owner in
+// locale::__global, 0x80692800); value-initialized, nobody reads it; its type is not known
+struct __tag_unk {
+    void* p_;
+};
+
+// inferred: owner of the pointer while shared_ptr(Y*) allocates its counter (destructor 0x80695138)
+template <class T, class D>
+struct __hold_one_unk {
+    __hold_one_unk(T* p, __tag_unk) : ptr_(p) {}
+    ~__hold_one_unk();
+    void release() { ptr_ = 0; }
+    T* ptr_;
+};
+
+template <class T, class D>
+__hold_one_unk<T, D>::~__hold_one_unk() {
+    if (ptr_ != 0) {
+        delete ptr_;
+    }
+}
+
 namespace detail {
 
 class shared_ptr_deleter_common {
@@ -107,40 +129,11 @@ struct __hold_ptr_unk {
     D& deleter_;
 };
 
-// inferred: object of one word that nobody reads (`li r0, 0; stw r0, 16(r31)` before the owner in locale::__global,
-// 0x80692800); its type is not known
-template <class T>
-struct __zero_unk {
-    __zero_unk() : v_(0) {}
-    ~__zero_unk() {}
-    T* v_;
-};
-
-// inferred: owner of the pointer while shared_ptr(Y*) allocates its counter (destructor 0x80695138)
-template <class T, class D>
-struct __hold_one_unk {
-    __hold_one_unk() : ptr_(0) {}
-    ~__hold_one_unk() {
-        if (ptr_ != 0) {
-            delete ptr_;
-        }
-    }
-    void reset(T* p) { ptr_ = p; }
-    void release() { ptr_ = 0; }
-    T* ptr_;
-};
-
 template <class T>
 class shared_ptr {
 public:
     template <class Y>
-    explicit shared_ptr(Y* p) : ptr_(p) {
-        __hold_one_unk<Y, std::detail::default_delete<Y> > hold;
-        __zero_unk<Y> z;
-        hold.reset(p);
-        cntrl_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
-        hold.release();
-    }
+    explicit shared_ptr(Y* p);
     template <class Y, class D>
     shared_ptr(Y* p, D d) : ptr_(p) {
         __hold_ptr_unk<Y, D> hold(p, d);
@@ -164,6 +157,14 @@ public:
     T* ptr_;
     detail::shared_ptr_deleter_common* cntrl_;
 };
+
+template <class T>
+template <class Y>
+shared_ptr<T>::shared_ptr(Y* p) : ptr_(p) {
+    __hold_one_unk<Y, std::detail::default_delete<Y> > hold(p, __tag_unk());
+    cntrl_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
+    hold.release();
+}
 
 } // namespace tr1
 
@@ -508,11 +509,7 @@ public:
         }
     }
     // inferred: inlined in 0x80693AB8 with pos 0 (both min of n and the size are kept)
-    basic_string(const basic_string& str, size_type pos, size_type n) {
-        __zero();
-        reserve(std::min(n, str.size() - pos));
-        insert(0, str, pos, n);
-    }
+    basic_string(const basic_string& str, size_type pos, size_type n);
     basic_string(const T* s) {
         __zero();
         size_type n = Traits::length(s);
@@ -524,11 +521,20 @@ public:
             ::operator delete(mLong.mData);
         }
     }
-    void reserve(size_type res_arg);
     basic_string& do_replace(size_type pos, size_type n1, const T* j1, const T* j2, random_access_iterator_tag tag);
+    void reserve(size_type res_arg);
     basic_string& replace(size_type pos, size_type n1, size_type n2, T c);
     bool is_long() const { return *(const unsigned long*)this >> 31; }
     size_type size() const { return !is_long() ? (mShort.mSize & 0x7F) : mLong.mSize; }
+    static size_type __max_unk() { return ((size_type)-1 >> 1) / sizeof(T) - 1; }
+    static size_type __round_unk(size_type n) { return (n + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1); }
+    void __set_size_unk(size_type n) {
+        if (is_long()) {
+            mLong.mSize = n;
+        } else {
+            mShort.mSize = n;
+        }
+    }
     const T* data() const { return !is_long() ? (const T*)this + 1 : mLong.mData; }
     iterator begin() { return !is_long() ? (T*)this + 1 : mLong.mData; }
     iterator end() {
@@ -627,6 +633,16 @@ public:
         Short mShort;
     };
 };
+
+template <class T, class Traits, class Alloc>
+basic_string<T, Traits, Alloc>::basic_string(const basic_string& str, size_type pos, size_type n) {
+    __zero();
+    if (pos > str.size()) {
+        throw out_of_range("basic_string: out_of_range");
+    }
+    reserve(std::min(n, str.size() - pos));
+    insert(0, str, pos, n);
+}
 
 typedef basic_string<char> string;
 
@@ -808,19 +824,19 @@ private:
         __realloc_append_unk(n);
     }
     void __realloc_append_unk(size_t n) {
-        __vec_split_unk<T> buf(&this->cap_);
+        __vec_split_unk<int> buf(&this->cap_);
         size_t cap = __grow_append1_unk(n);
         buf.__allocate_unk(cap);
         buf.start_ = this->size_;
         buf.__append_zero_unk(n);
-        buf.__push_front_unk(this->data_, this->data_ + this->size_);
+        buf.__push_front_unk((int*&)this->data_, (int*&)this->data_ + this->size_);
         __swap_out_unk(buf);
     }
-    void __swap_out_unk(__vec_split_unk<T>& buf) { __swap_out_unk(buf, __vec_true_unk()); }
-    void __swap_out_unk(__vec_split_unk<T>& buf, __vec_true_unk) {
+    void __swap_out_unk(__vec_split_unk<int>& buf) { __swap_out_unk(buf, __vec_true_unk()); }
+    void __swap_out_unk(__vec_split_unk<int>& buf, __vec_true_unk) {
         this->size_ = 0;
         __vec_swap_unk(this->cap_, buf.cap_);
-        __vec_swap_unk(this->data_, buf.data_);
+        __vec_swap_unk((int*&)this->data_, buf.data_);
         this->size_ = buf.size_;
     }
     void __expand_append_unk(size_t n) { __expand_append_unk(this->cap_, n, __vec_true_unk()); }
@@ -1020,9 +1036,9 @@ protected:
     virtual const char* do_toupper(char* low, const char* high);
     virtual char do_tolower(char c) const;
     virtual const char* do_tolower(char* low, const char* high);
-    virtual char do_widen(char c) const { return c; }
+    virtual char do_widen(char c) const;
     virtual const char* do_widen(const char* low, const char* high, char* to) const;
-    virtual char do_narrow(char c, char dfault) const { return c; }
+    virtual char do_narrow(char c, char dfault) const;
     virtual const char* do_narrow(const char* low, const char* high, char dfault, char* to) const;
 
     const mask* table_;           // 0x08
@@ -1149,6 +1165,9 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
 template <>
 class ctype<wchar_t> : public locale::facet, public ctype_base {
 public:
+    // inferred: the order of these two gives the order of the copies of insert (0x806943B8 wchar_t, 0x806945A4 mask)
+    typedef __range_map_unk<mask>::table __mask_table_unk;
+    typedef __range_map_unk<wchar_t>::table __case_table_unk;
     explicit ctype(size_t refs = 0);
     wchar_t widen(char c) const { return do_widen(c); }
 
@@ -1172,9 +1191,9 @@ protected:
     virtual char do_narrow(wchar_t c, char dfault) const;
     virtual const wchar_t* do_narrow(const wchar_t* low, const wchar_t* high, char dfault, char* to) const;
 
-    vector<__range_entry_unk<mask> > table_;    // 0x08
-    vector<__range_entry_unk<wchar_t> > lower_; // 0x14
-    vector<__range_entry_unk<wchar_t> > upper_; // 0x20
+    __mask_table_unk table_; // 0x08
+    __case_table_unk lower_; // 0x14
+    __case_table_unk upper_; // 0x20
 };
 
 template <class I, class E, class S>
@@ -1210,7 +1229,7 @@ public:
     static locale::id id;
 
 protected:
-    virtual ~codecvt() {}
+    virtual ~codecvt();
     virtual result do_out(int& state, const char* from, const char* from_end, const char*& from_next, char* to,
                           char* to_end, char*& to_next) const {
         from_next = from;
@@ -1258,7 +1277,7 @@ public:
     static locale::id id;
 
 protected:
-    virtual ~codecvt() {}
+    virtual ~codecvt();
     virtual result do_out(int& state, const wchar_t* from, const wchar_t* from_end, const wchar_t*& from_next,
                           char* to, char* to_end, char*& to_next) const;
     virtual result do_in(int& state, const char* from, const char* from_end, const char*& from_next, wchar_t* to,

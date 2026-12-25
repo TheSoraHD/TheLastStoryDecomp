@@ -2,6 +2,7 @@
 // facets. inferred: own translation unit 0x80691E50-0x806952C4 (second string pool 0x80766688, its __sinit
 // sets the guards of the facet ids).
 #include "msl_iostream_unk.h"
+#include "msl_string_members_unk.h"
 
 // inferred: fpclassify and the decimal conversion of MSL C (math.h and ansi_fp.h; both headers pull types.h,
 // whose placement new clashes with the one of msl_iostream_unk.h)
@@ -10,7 +11,8 @@
 #define fpclassify(x) __fpclassifyd((double)(x))
 
 extern "C" {
-int __fpclassifyd(double);
+// inferred: _MSL_CANT_THROW in both (the cleanup range of 0x80693884 starts after their calls, extab 0x800079E0)
+int __fpclassifyd(double) _MSL_CANT_THROW;
 
 typedef struct decimal {
     char sign;
@@ -29,10 +31,12 @@ typedef struct decform {
     short digits;
 } decform;
 
-void __num2dec(const decform*, double, decimal*);
+void __num2dec(const decform*, double, decimal*) _MSL_CANT_THROW;
 }
 
 namespace std {
+
+size_t locale::id::__id_count_;
 
 // inferred: the mutex of the locale tables, built on first use and dropped at exit (pointer 0x808803A0,
 // storage 0x80880398, flag 0x808803A4)
@@ -68,6 +72,26 @@ inline Metrowerks::recursive_mutex& __locale_imp_mutex_unk() {
     return __locale_mutex_unk();
 }
 
+// inferred: functions without callers that the linker dropped. Trace of each one, in the order of the copies and of the
+// string pool:
+// - insertions in the two range tables: vector::__insert_one_unk (0x80694790, 0x80694C38) comes before get_deleter
+//   (0x806950E0); without another user of them it comes after
+// - a list of facets built under the lock: ~vector (0x80691E68) and ~scoped_lock (0x80691EE4) come before ~__locale_imp
+void __insert_range_unk(vector<__range_entry_unk<wchar_t> >& t, const __range_entry_unk<wchar_t>& e) {
+    t.insert(t.begin(), e);
+}
+
+void __insert_range_unk(vector<__range_entry_unk<ctype_base::mask> >& t, const __range_entry_unk<ctype_base::mask>& e) {
+    t.insert(t.begin(), e);
+}
+
+size_t __count_facets_unk(const __locale_imp& x) {
+    Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_imp_mutex_unk());
+    vector<locale::facet*> v;
+    v.resize(x.facets_.size());
+    return v.size();
+}
+
 __locale_imp::~__locale_imp() throw() {
     Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_imp_mutex_unk());
     size_t n = facets_.size();
@@ -96,10 +120,17 @@ void __locale_imp::replace(locale::facet* f, size_t id) {
     p = f;
 }
 
-// inferred: function without callers that the linker dropped (its strings "basic_string: out_of_range" and
-// "!std::exception!!std::logic_error!!std::out_of_range!!" are in the pool between the ones of replace and "C")
-void __string_out_of_range_unk() {
-    throw out_of_range("basic_string: out_of_range");
+// inferred: function without callers that the linker dropped: "basic_string: out_of_range" (the constructor of a part of a
+// string) is in the pool between the strings of replace and "C"
+size_t __sub_size_unk(const string& s, size_t pos, size_t n) {
+    string t(s, pos, n);
+    return t.size();
+}
+
+// inferred: guard 0x808803A5, object 0x808803A8
+locale& locale::__global() throw() {
+    static locale global_(classic());
+    return global_;
 }
 
 // inferred: the classic locale, built once under the locale mutex (guard 0x808803B0, object 0x808803B8)
@@ -109,10 +140,11 @@ const locale& locale::classic() throw() {
     return classic_;
 }
 
-// inferred: guard 0x808803A5, object 0x808803A8
-locale& locale::__global() throw() {
-    static locale global_(classic());
-    return global_;
+
+// inferred: function without callers that the linker dropped: "*" (the name of a combined locale) is in the pool after "C"
+void __set_name_unk(string& s) {
+    const char* name = "*";
+    s.do_replace(0, s.size(), name, name + 1, random_access_iterator_tag());
 }
 
 ctype<char>::ctype(const mask* tab, bool del, size_t refs)
@@ -151,9 +183,17 @@ const char* ctype<char>::do_tolower(char* low, const char* high) {
     return high;
 }
 
+char ctype<char>::do_widen(char c) const {
+    return c;
+}
+
 const char* ctype<char>::do_widen(const char* low, const char* high, char* to) const {
     memcpy(to, low, high - low);
     return high;
+}
+
+char ctype<char>::do_narrow(char c, char dfault) const {
+    return c;
 }
 
 const char* ctype<char>::do_narrow(const char* low, const char* high, char dfault, char* to) const {
@@ -259,6 +299,8 @@ char ctype<wchar_t>::do_narrow(wchar_t c, char dfault) const {
 }
 
 codecvt<char, char, int>::codecvt(size_t refs) : locale::facet(refs) {}
+
+codecvt<char, char, int>::~codecvt() {}
 
 codecvt<wchar_t, char, int>::codecvt(size_t refs) : locale::facet(refs) {}
 
@@ -389,6 +431,8 @@ string __decimal_unk::__round_unk(int n, long& exp) const {
     return r;
 }
 
+codecvt<wchar_t, char, int>::~codecvt() {}
+
 int codecvt<wchar_t, char, int>::do_length(int& state, const char* from, const char* end, size_t max) const {
     return 2 * min((int)((size_t)(end - from) / 2), (int)max);
 }
@@ -399,7 +443,6 @@ int codecvt<char, char, int>::do_length(int& state, const char* from, const char
 
 // inferred: the facet ids (0x808803C0-0x808803CC, .sbss); their (empty) initialization sets the guards
 // 0x808803D0-0x808803D3 in __sinit_locale_cpp
-size_t locale::id::__id_count_;
 locale::id ctype<char>::id;
 locale::id ctype<wchar_t>::id;
 locale::id codecvt<char, char, int>::id;
