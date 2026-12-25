@@ -2,6 +2,25 @@
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
 #include "std/vector_string_push_unk.h"
+
+namespace std {
+// inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
+// the count of ~GameEventScript is ahead of the objects of the two maps, 0x80394620-0x8039465C)
+template <>
+inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    string* data = mData;
+    string* p = data + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+} // namespace std
+
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/SoundManager.h"
@@ -353,19 +372,24 @@ static inline void SetLog_unk(GameEventScript* self, int on) {
             if (self->m37C != 0) {
                 lbl_8087EEB8->fn_80069D48("EventScript Log START");
                 if (self->m364.mSize == 0) {
-                    self->m364.Resize_unk(self->mScene->m80.size(), 1);
+                    unsigned int n = self->mScene->m80.size();
+                    self->m364.Resize_unk(n, 1);
                 }
                 if (self->m36C.mSize == 0) {
-                    self->m36C.Resize_unk(self->mScene->m88.size(), 1);
+                    unsigned int n = self->mScene->m88.size();
+                    self->m36C.Resize_unk(n, 1);
                 }
                 if (self->m374.mSize == 0) {
-                    self->m374.Resize_unk(self->mScene->m90.size(), 1);
+                    unsigned int n = self->mScene->m90.size();
+                    self->m374.Resize_unk(n, 1);
                 }
                 if (self->m354.mSize == 0) {
-                    self->m354.Resize_unk(self->mScene->mE4.size(), 1);
+                    unsigned int n = self->mScene->mE4.size();
+                    self->m354.Resize_unk(n, 1);
                 }
                 if (self->m35C.mSize == 0) {
-                    self->m35C.Resize_unk(self->mScene->mEC.size(), 1);
+                    unsigned int n = self->mScene->mEC.size();
+                    self->m35C.Resize_unk(n, 1);
                 }
             } else {
                 lbl_8087EEB8->fn_80069D48("EventScript Log END");
@@ -374,8 +398,6 @@ static inline void SetLog_unk(GameEventScript* self, int on) {
     }
 }
 
-// NONMATCHING: 99.45% - registers: the size of the logs (r29 vs r27) and the tree objects and roots
-// (r28/r27 swapped)
 GameEventScript::~GameEventScript() {
     SetLog_unk(this, 0);
 }
