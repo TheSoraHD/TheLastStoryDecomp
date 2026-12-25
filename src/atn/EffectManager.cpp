@@ -377,13 +377,49 @@ static inline void RotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// NONMATCHING: 98.3% - advances the entries and emits their particles; registers (the entry, the element and
-// its index, the target and the mode of the node) and the end pointer of the inlined erase
+// inferred: step of the clock and color of the emitters (names invented)
+static inline float Step_unk(const atn::RenderConfig* c) { return c->m3A4; }
+static inline EffectColor_unk MulColor_unk(const EfpElem_unk* e, const EffectColor_unk& c) {
+    return EffectColor_unk(e->mColor1 * c.r, e->mColor2 * c.g, e->mColor3 * c.b, e->mColor0 * c.a);
+}
+
+// inferred: the two erases of fn_8023AE34 (as Erase_unk of the class; names invented). In the first one the pointer to the
+// data is read through a cast in the comparison: the original does not join it with the read of the index in the
+// optimizer (mData in r0 and mSize in r3: 0x8023AEE4 lwz r3, 0xD8; 0x8023AEE8 lwz r0, 0xE0; in Erase_unk, crossed)
+static inline EffectEntry_unk* EraseStopped_unk(SimpleVector<EffectEntry_unk>& v, EffectEntry_unk* it) {
+    if (it == *(EffectEntry_unk**)&v.mData + v.mSize) {
+        return v.mData + v.mSize;
+    }
+    int index = it - v.mData;
+    for (unsigned int i = index; i < v.mSize - 1; i++) {
+        v.mData[i] = v.mData[i + 1];
+    }
+    v.mSize = v.mSize - 1;
+    return v.mData + index;
+}
+// inferred: the data are read before the size is written (0x8023B6BC)
+static inline EffectEntry_unk* EraseEnded_unk(SimpleVector<EffectEntry_unk>& v, EffectEntry_unk* it) {
+    if (it == v.mData + v.mSize) {
+        return v.mData + v.mSize;
+    }
+    int index = it - v.mData;
+    for (unsigned int i = index; i < v.mSize - 1; i++) {
+        v.mData[i] = v.mData[i + 1];
+    }
+    EffectEntry_unk* data = v.mData;
+    v.mSize = v.mSize - 1;
+    return data + index;
+}
+
+// inferred: advances the entries and emits their particles
 void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
     if (mPaused != 0) {
         return;
     }
-    EffectEntry_unk* it = mEntries.mData;
+    EfpElem_unk* em;
+    EfpData_unk* emitters;
+    EffectEntry_unk* it;
+    it = mEntries.mData;
     while (it != mEntries.mData + mEntries.mSize) {
         if ((it->mFlags & 2) == 2) {
             it++;
@@ -391,7 +427,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
         }
         if (it->mFrame < 0) {
             if (mSystem.fn_802346BC(it->mHandle) == 0) {
-                it = Erase_unk(it);
+                it = EraseStopped_unk(mEntries, it);
             } else {
                 it++;
             }
@@ -405,25 +441,25 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
             it++;
             continue;
         }
-        it->mTime = it->mRate * lbl_8087EFA8->m3A4 + it->mTime;
+        it->mTime = it->mRate * Step_unk(lbl_8087EFA8) + it->mTime;
         while (it->mTime >= 1.0f) {
-            EfpData_unk* emitters = it->mRes->mResource;
+            emitters = it->mRes->mResource;
             for (unsigned int i = 0; i < emitters->mCount; i++) {
                 if (it->mEmitter >= 0 && it->mEmitter != i) {
                     continue;
                 }
-                EfpElem_unk* em = &emitters->mElems[i];
+                em = &emitters->mElems[i];
                 if (em->m00 == 0) {
                     continue;
                 }
                 int handle = it->mHandle + i;
                 if (em->mStart == it->mFrame) {
-                    void* target = it->mTarget;
                     unsigned int mode = em->mParent;
+                    void* target = it->mTarget;
                     if (target != 0) {
                         if ((it->mFlags & 0x10000) == 0x10000) {
                             if (mode == 3) {
-                                target = (unsigned char*)target + 0x30;
+                                target = (unsigned char*)it->mTarget + 0x30;
                                 mode = 5;
                             } else if (mode == 4) {
                                 int index = ((atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10))->fn_800928B0(em->mNode, 0);
@@ -450,8 +486,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                     atn::Vector3 offset = em->mPos;
                     atn::Vector3 rot = em->mRot;
                     float scale = em->mScale;
-                    EffectColor_unk color(em->mColor1 * it->mColor.r, em->mColor2 * it->mColor.g,
-                                          em->mColor3 * it->mColor.b, em->mColor0 * it->mColor.a);
+                    EffectColor_unk color = MulColor_unk(em, it->mColor);
                     atn::Matrix3x4 m;
                     RotationZYX_unk(m, it->mRot);
                     PSMTXMultVec(m.m, &offset, &offset);
@@ -479,7 +514,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
         }
         int end = it->mRes->mResource->mEnd;
         if (it->mFrame >= end && end != 0 && mSystem.fn_802346BC(it->mHandle) == 0) {
-            it = Erase_unk(it);
+            it = EraseEnded_unk(mEntries, it);
         } else {
             it++;
         }
