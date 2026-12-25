@@ -3,7 +3,6 @@
 
 #include "chr/ControlBase.h"
 #include "chr/ControlCdn.h"
-#include "chr/ControlReflectLaser.h"
 #include "atn/SoundRef.h"
 
 class EnemyQuarkStand;
@@ -367,5 +366,7 @@ public:
 
 
 } // namespace chr
+
+#include "chr/ControlReflectLaser.h" // inferred: after the classes above (its vtable is the first one of the unit)
 
 #endif

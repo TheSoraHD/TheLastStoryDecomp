@@ -770,7 +770,7 @@
    "chr::ControlThrust",
    "chr::ControlStickByQuark"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlCannonLift.cpp",
