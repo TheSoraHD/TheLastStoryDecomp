@@ -1669,13 +1669,13 @@ void read_kpad_ext(KPADInsideStatus* kp, KPADUnifiedWpadStatus* uwp)
 
 // TLS (2010): Motion Plus result callback (registered from KPADiRead); fills the read buffers backwards.
 // The status is passed by value (the 0x3C-byte copy from a parameter is done in 8-byte pairs).
-static void fn_80657230(KPADChannel chan, KPADMPStatus mp)
+static void fn_80657230(KPADChannel chan, KPADMPStatus* mp)
 {
     KPADInsideStatus* kp = &inside_kpads[chan];
     if (kp->mplsBuf)
     {
         kp->mplsBuf--;
-        kp->mplsBuf->mpls = mp;
+        kp->mplsBuf->mpls = *mp;
     }
 }
 
@@ -1696,8 +1696,8 @@ WPADResult WPADiControlMpls(WPADChannel chan, u8 command, WPADCallback callback)
 // TLS (2010): Motion Plus part of KPAD (KPADMpls_unk.c)
 BOOL fn_80658F30(void);
 void fn_8065AA50(KPADChannel chan, KPADUnifiedWpadStatus* uniRingBuf, KPADUnifiedWpadStatus* exRingBuf, u32 exBufLen);
-void fn_8065AEB0(void (*callback)(KPADChannel chan, KPADMPStatus mp));
-void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, KPADStatus* sp, f64 interval);
+void fn_8065AEB0(void (*callback)(KPADChannel chan, KPADMPStatus* mp));
+void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, void* statusp, f64 interval);
 
 // TLS (2010): classic-style buttons of the later devices (6 and 7 when their extension is active)
 #define KPAD_DEV_EX_ACTIVE(uwp) (((uwp)->u.unk_tls[0x36] & 0x40) && ((uwp)->u.unk_tls[0x36] & 0x01))

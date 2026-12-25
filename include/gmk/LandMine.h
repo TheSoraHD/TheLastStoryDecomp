@@ -29,7 +29,7 @@ public:
     virtual atn::Model* vf38();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf44(GimmickHitMsg_unk* msg);
-    virtual atn::Vector3 vf54();
+    virtual atn::Vector3 vf54() const;
     virtual int vf60();
 
     atn::Model mModel;         // 0xF4

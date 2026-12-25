@@ -5,7 +5,6 @@
 #include "atn/Model_unk.h"
 #include "atn/SoundRef.h"
 #include "game/GimmickCommon.h"
-#include "gmk/DropItem.h"
 
 class CharaTask;
 
@@ -21,6 +20,7 @@ namespace gmk {
 // "RESET_PARAM" frames (message 8). It owns a gmk::DropItem (id 18000) when desc->m24 > 0. Model
 // "MODEL"/"MODEL_LOD", effects "EFP" (explosion, fuse). The name is in the DOL
 // (__vt__Q23gmk10Cannonball).
+class DropItem;
 class Cannonball : public GimmickCommon {
 public:
     Cannonball(atn::Task* parent, GimmickDesc_unk* desc);

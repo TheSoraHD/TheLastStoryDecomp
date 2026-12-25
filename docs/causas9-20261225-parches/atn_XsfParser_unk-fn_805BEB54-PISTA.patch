@@ -1,0 +1,47 @@
+--- a/src/atn/XsfParser_unk.cpp
++++ b/src/atn/XsfParser_unk.cpp
+@@ -88,6 +88,20 @@
+     }
+ }
+ 
++static inline unsigned int E32_unk(unsigned int v) { return (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000); }
++static inline unsigned int E32b_unk(unsigned int v) { v = (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000); return v; }
++static inline unsigned int E32c_unk(const unsigned int& v) { return (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000); }
++static inline void S32_unk(unsigned int& v) { v = E32_unk(v); }
++static inline void S32p_unk(unsigned int* p) { unsigned int v = *p; *p = (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000); }
++static inline void S32q_unk(unsigned int* p) { *p = E32b_unk(*p); }
++static inline void S32s_unk(unsigned int* p) { *p = E32c_unk(*p); }
++static inline void S32t_unk(unsigned int* p, unsigned int v) { __stwbrx(v, p, 0); }
++static inline void S32u_unk(unsigned int* p, const unsigned int& v) { __stwbrx(v, p, 0); }
++static inline void S32w_unk(unsigned int* d, const unsigned int* s) { unsigned int v = *s; __stwbrx(v, d, 0); }
++static inline void S16t_unk(unsigned short* p, unsigned short v) { __sthbrx(v, p, 0); }
++static inline unsigned int Sw2_unk(unsigned int x) { return __Swap32_unk(x); }
++static inline unsigned int SwC_unk(const unsigned int& x) { return __Swap32_unk(x); }
++static inline void Hd_unk(XsfChunk_unk* p) { unsigned short* f = &p->mFlags; unsigned short* t = &p->mType; S32_unk(p->mSize); __SwapInPlace16_unk(t); __SwapInPlace16_unk(f); }
+ static const char sMagic[] = "XSF@";
+ static const char sMagicSwapped[] = "@FSX";
+ 
+@@ -107,8 +121,10 @@
+ void XsfFile_unk::fn_805BEB54() {
+     unsigned int magic = *(unsigned int*)sMagic;
+     unsigned int swapped = *(unsigned int*)sMagicSwapped;
+-    unsigned int value = *mData;
+-    if (fn_8006969C() != 0) {
++    unsigned int* data = mData;
++    unsigned int value = *data;
++    int fl __attribute__((aligned(4))) = fn_8006969C();
++    if (fl != 0) {
+         magic = __Swap32_unk(magic);
+         swapped = __Swap32_unk(swapped);
+     }
+@@ -120,9 +136,7 @@
+         mSwapped = 1;
+         for (XsfChunk_unk* p = (XsfChunk_unk*)(mData + 1); p->mSize != 0;
+              p = (XsfChunk_unk*)((char*)p + p->mSize)) {
+-            __SwapInPlace32_unk(&p->mSize);
+-            __SwapInPlace16_unk(&p->mType);
+-            __SwapInPlace16_unk(&p->mFlags);
++            Hd_unk(p);
+         }
+     } else {
+         mValid = 0;

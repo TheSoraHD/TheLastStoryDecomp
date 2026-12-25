@@ -404,8 +404,6 @@ void DropItem::vf10() {
 }
 
 // inferred: draws the prompt with the item name
-// NONMATCHING: 97.17% - three dead stores of the original (0.0f twice and the camera rotation y of the
-// field) are missing
 // inferred: the original converts the effect colour to 0-255 (ColorToU8_unk, as atn::Color::ToU32) and does
 // not use the result: only the comparisons are left in the code
 // inferred: the layouts of the prompt are set through helpers that take the value once (the original keeps
@@ -435,11 +433,19 @@ static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& la
     }
 }
 
+// inferred: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
+// difference below the named vectors in the stack; names invented
+static inline bool Prompt_unk(const ItemSlotAnime& s) { return s.mFlag26 != 0; }
+static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
+    return PSVECMag(&d);
+}
+
 void DropItem::vf14() {
     if (vf60() == 0 || mData == 0 || lbl_8087F430 == 0) {
         return;
     }
-    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsFlag_unk(1) && mSlot.mFlag26) {
+    if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsFlag_unk(1) && Prompt_unk(mSlot)) {
         mSlot.mFlag26 = 0;
         mSlot.fn_8044F96C();
     }
@@ -473,11 +479,17 @@ void DropItem::vf14() {
     if (!(mAlpha > 0.0f)) {
         return;
     }
-    GameTask* field = lbl_8087F430;
-    atn::Vector3 d(m6C.x - field->mCamera.mCamera.mPos.x, m6C.y - field->mCamera.mCamera.mPos.y,
-                   m6C.z - field->mCamera.mCamera.mPos.z);
-    PSVECMag(&d);
+    const atn::Camera& cam = lbl_8087F430->mCamera.mCamera;
+    Dist_unk(m6C, cam.mPos);
     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
+    // inferred: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
+    // 0x1C, the rotation y of the camera in 0x0C of the stack; 0x8040A570-0x8040A578)
+    atn::Vector3 rot;
+    float zero = 0.0f;
+    float yaw = cam.mRot.y;
+    rot.x = zero;
+    rot.y = yaw;
+    rot.z = zero;
     unsigned int r = atn::ColorToU8_unk(mColor.r);
     unsigned int g = atn::ColorToU8_unk(mColor.g);
     unsigned int b = atn::ColorToU8_unk(mColor.b);

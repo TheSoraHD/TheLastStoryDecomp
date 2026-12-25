@@ -6,6 +6,7 @@
 #include "game/GimmickCommon.h"
 #include "game/EnemyManager.h"
 #include "game/EnemyTask.h"
+#include "gmk/DropItem.h"
 #include "gmk/Cannonball.h"
 #include "atn/Memory.h"
 #include <boost/bind.hpp>

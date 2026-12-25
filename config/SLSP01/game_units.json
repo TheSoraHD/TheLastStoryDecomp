@@ -37,7 +37,7 @@
   "classes": [
    "Xsca_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/AiTarget.cpp",
@@ -543,7 +543,7 @@
   "classes": [
    "BattleCharaTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/BattleResult.cpp",
@@ -2228,7 +2228,7 @@
   "classes": [
    "gmk::Lemon"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Banana.cpp",
@@ -2475,7 +2475,7 @@
   "classes": [
    "gmk::CharaPathMove"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "RecycleBuffer_gmk/ItemSlotAnime.cpp",
@@ -2717,7 +2717,7 @@
   "classes": [
    "MapPartsGimmickLoc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Gun.cpp",
@@ -2758,7 +2758,7 @@
   "classes": [
    "MapPartsLocatorSet"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/Text.cpp",
@@ -3138,7 +3138,7 @@
    "Event::ActionAnimationPlay",
    "Event::ActionEffectPlay"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/CharaEquip_unk.cpp",
@@ -3518,7 +3518,7 @@
   "classes": [
    "gmk::DropItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/HomeButtonMenu.cpp",

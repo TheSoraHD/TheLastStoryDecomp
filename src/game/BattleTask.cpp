@@ -907,8 +907,17 @@ inline BattleShots_unk::iterator& BattleShots_unk::iterator::operator++() {
     mIndex++;
     return *this;
 }
+// inferred: copy of an iterator of the ring member by member (the postfix ++ keeps its stores; name invented)
+static inline BattleShots_unk::iterator CopyShotIt_unk(const BattleShots_unk::iterator& it) {
+    return BattleShots_unk::iterator(it.mRing, it.mIndex);
+}
+inline BattleShots_unk::iterator BattleShots_unk::iterator::operator++(int) {
+    iterator old = CopyShotIt_unk(*this);
+    ++*this;
+    return old;
+}
 inline bool BattleShots_unk::iterator::operator!=(iterator o) const {
-    return mIndex != o.mIndex;
+    return !(mIndex == o.mIndex);
 }
 // inferred: drops the oldest record of the debug ring, and its size (names invented)
 static inline void PopShot_unk(BattleShots_unk& shots) {
@@ -1252,9 +1261,21 @@ void BattleTask::vf10() {
     }
 }
 
+// inferred: FindChara_unk with the task by const reference (the count is read again in vf14; name invented)
+static inline int IndexOf_unk(const BattleTask& task, const CharaTask* chara) {
+    if (chara == 0) {
+        return -1;
+    }
+    for (int i = 0; i < task.mCharaCount; i++) {
+        if (task.mCharas[i].mChara == chara) {
+            return i;
+        }
+    }
+    return -1;
+}
 // inferred: inline form of fn_8010C948 (the character `chara` hates most), inlined in vf14; name invented
 inline CharaTask* BattleTask::GetHated_unk(CharaTask* chara) {
-    int i = FindChara_unk(chara);
+    int i = IndexOf_unk(*this, chara);
     if (i < 0) {
         return 0;
     }
@@ -1273,25 +1294,72 @@ inline CharaTask* BattleTask::GetHated_unk(CharaTask* chara) {
     return mCharas[found].mChara;
 }
 
+// inferred: character of a slot, 0 out of range (inlined in vf14; name invented)
+inline CharaTask* BattleTask::CharaAt_unk(int i) {
+    if (i < 0 || mCharaCount <= i) {
+        return 0;
+    }
+    return mCharas[i].mChara;
+}
+
+// inferred: the character can not be aimed at (the 0x2000 flag of m54C; name invented)
+static inline bool IsUntargetable_unk(const CharaTask* chara) { return (chara->m54C & 0x2000) == 0x2000; }
+// inferred: layout of a d2anime task, and the game task by reference (names invented)
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
+static inline GameTask* const& GameTaskRef_unk() { return lbl_8087F430; }
+// inferred: sends a d2anime task to its first frame, and stops it there (names invented)
+static inline void Rewind_unk(atn::D2A_Task* task) { task->mFrame = 0.0f; }
+static inline void StopAtStart_unk(atn::D2A_Task* const& task) {
+    Rewind_unk(task);
+    task->FreezeTask();
+}
+// inferred: radians to degrees (name invented)
+static inline float ToDegrees_unk(float rad) { return rad * 57.295776f; }
+
 inline float HitArc_unk(const HitInfo_unk* data) { return data->m50; }
 inline float HitHeight_unk(const HitInfo_unk* data) { return data->m54; }
+// inferred: half of the chord of the arc of a shot (name invented)
+inline float HalfWidth_unk(const BattleShots_unk::iterator& shot) {
+    float half = (float)sin(0.5f * HitArc_unk(shot->mData));
+    float radius = shot->mRadius;
+    return radius * half;
+}
+// inferred: frame and last frame of a d2anime task (names invented)
+template<class T> static inline float FrameOf_unk(T* task) { return task->mFrame; }
+template<class T> static inline float EndFrameOf_unk(T* task) { return task->mData.mEndFrame; }
 
-// inferred: rotates `v` around y by `rad` (inlined in vf14, a matrix per call; name invented)
-inline void RotateY_unk(atn::Vector3& v, float rad) {
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rad);
+// inferred: rotates `v` by `m` (inlined in vf14 with a temporary matrix per call; name invented)
+static inline void RotateBy_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
     PSMTXMultVec(m.m, &v, &v);
 }
 
 // inferred: draw of the battle every frame: the reticle (d2anime mCB30 and the arrow mCB60 turned toward the
 // aimed direction), the debug displays (morale gauge, enemies aiming at the leader, hate tables, hate range,
 // shot records), the models of mSlots and the end of the d2anime m3E2F4
-// NONMATCHING: 90.52% - register allocation of the debug loops (the original keeps the base of mCharas and the
-// constants in other registers) and stack layout (0x10 bytes more; the locals of the inlined fn_80139F60 are
-// below the matrices of the shot loop, `aim` below the first text buffer)
 // logica revisada 2026-12-23
 void BattleTask::vf14() {
-    atn::Vector3 aim = mCB70;
+    float side;
+    int iA;
+    int jA0;
+    unsigned int colA0;
+    int jA1;
+    int cA;
+    int iB;
+    int jA2;
+    int mode;
+    CharaTask* chara;
+    BattleChara_unk* charas;
+    unsigned int colA1;
+    int jB;
+    unsigned int colB;
+    int cB;
+    int jB2;
+    BattleChara_unk* entry;
+    CharaTask* hated;
+    CharaTask* otherB;
+    int* row;
+    const atn::Vector3& dir = mCB70;
+    atn::Vector3 aim = dir;
     if (mCB34 != 0) {
         mCB30->MeltTask();
         if (m3E2E0 != 0 || m3E2E4 != 0 || m3E2EC != 0) {
@@ -1310,12 +1378,11 @@ void BattleTask::vf14() {
         } else {
             float t = mCB5C - 0.1f;
             mCB5C = 0.0f > t ? 0.0f : t;
-            aim = atn::Vector3(0.0f, 0.0f, 1.0f);
+            atn::VecAssign_unk(aim, atn::Vector3(0.0f, 0.0f, 1.0f));
         }
-        SetPaneValue_unk(&mCB60->mData.m10, "arrowA", mCB5C);
+        SetPaneValue_unk(LayoutOf_unk(mCB60), "arrowA", mCB5C);
     } else {
-        mCB30->mFrame = 0.0f;
-        mCB30->FreezeTask();
+        StopAtStart_unk(mCB30);
         mCB38.x = 0.0f;
         mCB38.y = 0.0f;
         mCB40.x = 0.0f;
@@ -1324,8 +1391,7 @@ void BattleTask::vf14() {
         mCB50.y = 0.0f;
         mCB48.x = 0.0f;
         mCB48.y = 0.0f;
-        mCB60->mFrame = 0.0f;
-        mCB60->FreezeTask();
+        StopAtStart_unk(mCB60);
         mCB5C = 0.0f;
         aim = atn::Vector3(0.0f, 0.0f, 1.0f);
     }
@@ -1333,7 +1399,7 @@ void BattleTask::vf14() {
     mCB64 = atn::Lerp_unk<atn::Vector3>(mCB64, aim, 0.15f);
     float rot = 0.0f;
     if (!mCB64.IsZero_unk()) {
-        rot = 57.295776f * mCB64.ToRotation_unk().y;
+        rot = ToDegrees_unk(mCB64.ToRotation_unk().y);
     }
     SetPaneValue_unk(&mCB30->mData.m10, "arrowRot", rot);
     SetPaneValue_unk(&mCB60->mData.m10, "arrowRot", rot);
@@ -1345,7 +1411,7 @@ void BattleTask::vf14() {
         float height = 15.0f;
         fn_800F7250()->fn_80060D58(30.0f, 30.0f, 20.0f, width, height, 0xFFFF0033);
         fn_800F7250()->fn_80060D58(30.0f, 30.0f, 20.0f, width * m38A04 / m38A0C, height, 0xFF0066FF);
-        char text[16];
+        char text[32];
         sprintf(text, "%.2f\0", m38A04);
         fn_800F7250()->fn_800616C0(32.0f + width * m38A04 / m38A0C, 30.0f, 20.0f, 14.0f, 14.0f, text, 0xFFFFFFFF,
                                    0.0f, 1, 1, 0);
@@ -1373,128 +1439,130 @@ void BattleTask::vf14() {
             0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
     }
 
-    int mode = lbl_8087F0A8->mDrawHateInfo;
+    mode = lbl_8087F0A8->mDrawHateInfo;
     if (mode > 0) {
         if (mode == 1 || mode == 2) {
-            BattleChara_unk* charas = mCharas;
-            for (int i = 0; i < mCharaCount; i++) {
-                BattleChara_unk* entry = &charas[i];
+            charas = mCharas;
+            for (iA = 0; iA < mCharaCount; iA++) {
+                entry = &charas[iA];
                 if (entry->mChara == 0 || !entry->mChara->IsActive_unk()) {
                     continue;
                 }
-                atn::Vector3 v = atn::RenderManager::instance_->fn_800F7258()->mPos - entry->mChara->mPos;
-                if (PSVECSquareMag(&v) > 90000.0f) {
+                if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - entry->mChara->mPos)) > 90000.0f) {
                     continue;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(entry->mChara->mPos);
                 if (screen.z < 0.0f || 1.0f < screen.z) {
                     continue;
                 }
-                int count = 0;
-                for (int j = 0; j < mCharaCount; j++) {
-                    CharaTask* other = charas[j].mChara;
-                    if (other != 0 && other->IsActive_unk() && !other->fn_8016F3D0(entry->mChara, 1)) {
-                        count++;
-                    }
-                }
+                cA = 0; for (jA2 = 0; jA2 < mCharaCount; jA2++) { CharaTask* other = charas[jA2].mChara; if (other != 0 && other->IsActive_unk() && !other->fn_8016F3D0(entry->mChara, 1)) { cA++; } }
+                float size = 12.0f;
                 float x = 50.0f + screen.x;
-                float y = (screen.y - 50.0f) - 12.0f * (float)count;
+                float y = (screen.y - 50.0f) - size * (float)cA;
                 char text[256];
                 wchar_t wtext[256];
                 if (mode == 1) {
                     sprintf(text, "Timer:%d/%d\0", entry->m6DC, entry->m6E0);
                     lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, 0xAFFFFFFF, 1, 1, 0.0f,
+                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, size, size, wtext, 0xAFFFFFFF, 1, 1, 0.0f,
                         0, 0, 0.0f, 0.0f, 0xFF000000);
-                    y += 12.0f;
-                    for (int j = 0; j < mCharaCount; j++) {
-                        CharaTask* other = charas[j].mChara;
+                    y += size;
+                    for (jA0 = 0; jA0 < mCharaCount; jA0++) {
+                        CharaTask* other = charas[jA0].mChara;
                         if (other == 0 || !other->IsActive_unk() || other->fn_8016F3D0(entry->mChara, 1)) {
                             continue;
                         }
-                        unsigned int color = 0xAFFFFFFF;
-                        if (entry->mChara->mC58.mC4 == charas[j].mChara) {
-                            color = 0xAFAFFFAF;
+                        colA0 = 0xAFFFFFFF;
+                        if (entry->mChara->mC58.mC4 == charas[jA0].mChara) {
+                            colA0 = 0xAFAFFFAF;
                         }
-                        swprintf(wtext, 256, L"%d", fn_80103484(entry->mChara, charas[j].mChara));
-                        fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0, 0,
+                        swprintf(wtext, 256, L"%d", fn_80103484(entry->mChara, charas[jA0].mChara));
+                        fn_800F7250()->fn_80061824(x, y, 0.0f, size, size, wtext, colA0, 1, 1, 0.0f, 0, 0,
                             0.0f, 0.0f, 0xFF000000);
-                        sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
+                        sprintf(text, "[%d: %s]", charas[jA0].mChara->m58, charas[jA0].mChara->m60->m0C);
                         lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f,
+                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, size, size, wtext, colA0, 1, 1, 0.0f,
                             0, 0, 0.0f, 0.0f, 0xFF000000);
-                        y += 12.0f;
+                        y += size;
                     }
                 } else if (mode == 2) {
-                    for (int j = 0; j < mCharaCount; j++) {
-                        CharaTask* other = charas[j].mChara;
+                    for (jA1 = 0; jA1 < mCharaCount; jA1++) {
+                        CharaTask* other = charas[jA1].mChara;
                         if (other == 0 || !other->IsActive_unk() || other->fn_8016F3D0(entry->mChara, 1)) {
                             continue;
                         }
-                        unsigned int color = 0xAFFFFFFF;
-                        if (charas[j].mChara->mC58.mC4 == entry->mChara) {
-                            color = 0xAFFFAFAF;
+                        colA1 = 0xAFFFFFFF;
+                        if (charas[jA1].mChara->mC58.mC4 == entry->mChara) {
+                            colA1 = 0xAFFFAFAF;
                         }
-                        swprintf(wtext, 256, L"%d", fn_80103484(charas[j].mChara, entry->mChara));
-                        fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0, 0,
+                        swprintf(wtext, 256, L"%d", fn_80103484(charas[jA1].mChara, entry->mChara));
+                        fn_800F7250()->fn_80061824(x, y, 0.0f, size, size, wtext, colA1, 1, 1, 0.0f, 0, 0,
                             0.0f, 0.0f, 0xFF000000);
-                        sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
+                        sprintf(text, "[%d: %s]", charas[jA1].mChara->m58, charas[jA1].mChara->GetInfo_unk()->m0C);
                         lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f,
+                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, size, size, wtext, colA1, 1, 1, 0.0f,
                             0, 0, 0.0f, 0.0f, 0xFF000000);
-                        y += 12.0f;
+                        y += size;
                     }
                 }
             }
         } else if (mode == 3) {
-            BattleChara_unk* charas = mCharas;
-            for (int i = 0; i < mCharaCount; i++) {
-                CharaTask* chara = (i < 0 || mCharaCount <= i) ? 0 : charas[i].mChara;
+            for (iB = 0; iB < mCharaCount; iB++) {
+                row = m391E0[iB].m;
+                if (iB < 0 || mCharaCount <= iB) { chara = 0; } else { chara = mCharas[iB].mChara; }
                 if (chara == 0 || chara->IsFlag_unk(4) || chara->mType != 3) {
                     continue;
                 }
-                atn::Vector3 v = atn::RenderManager::instance_->fn_800F7258()->mPos - chara->mPos;
-                if (PSVECSquareMag(&v) > 90000.0f) {
+                if (PSVECSquareMag(&(atn::RenderManager::instance_->fn_800F7258()->mPos - chara->mPos)) > 90000.0f) {
                     continue;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(chara->mPos);
                 if (screen.z < 0.0f || 1.0f < screen.z) {
                     continue;
                 }
-                int count = 0;
-                for (int j = 0; j < mCharaCount; j++) {
-                    CharaTask* other = (j < 0 || mCharaCount <= j) ? 0 : charas[j].mChara;
-                    if (other != 0 && !other->IsFlag_unk(4) && (other->m54C & 0x2000) != 0x2000 &&
-                        other->fn_8016F3D0(chara, 1)) {
-                        count++;
+                cB = 0;
+                jB2 = 0;
+                if (mCharaCount > 0) {
+                    for (; jB2 < mCharaCount; jB2++) {
+                        CharaTask* other = CharaAt_unk(jB2);
+                        if (other != 0 && !other->IsFlag_unk(4) && !IsUntargetable_unk(other) && other->fn_8016F3D0(chara, 1)) {
+                            cB++;
+                        }
                     }
                 }
+                
+                float size = 12.0f;
                 float x = 50.0f + screen.x;
-                float y = (screen.y - 50.0f) - 12.0f * (float)count;
-                CharaTask* hated = GetHated_unk(chara);
-                for (int j = 0; j < mCharaCount; j++) {
-                    CharaTask* other = (j < 0 || mCharaCount <= j) ? 0 : charas[j].mChara;
-                    if (other == 0 || other->IsFlag_unk(4) || (other->m54C & 0x2000) == 0x2000 ||
-                        !other->fn_8016F3D0(chara, 1)) {
+                float y = (screen.y - 50.0f) - size * (float)cB;
+                hated = GetHated_unk(chara);
+                jB = 0;
+                if (mCharaCount > 0) for (; jB < mCharaCount; jB++) {
+                    otherB = CharaAt_unk(jB);
+                    if (otherB == 0 || otherB->IsFlag_unk(4) || IsUntargetable_unk(otherB) ||
+                        !otherB->fn_8016F3D0(chara, 1)) {
                         continue;
                     }
-                    unsigned int color = hated == other ? 0xAFFFAFAF : 0xAFFFFFFF;
+                    colB = 0xAFFFFFFF;
+                    if (hated == otherB) {
+                        colB = 0xAFFFAFAF;
+                    }
                     wchar_t wtext[256];
-                    swprintf(wtext, 256, L"%d", m391E0[i].m[j]);
-                    fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0, 0, 0.0f,
+                    swprintf(wtext, 256, L"%d", row[jB]);
+                    fn_800F7250()->fn_80061824(x, y, 0.0f, size, size, wtext, colB, 1, 1, 0.0f, 0, 0, 0.0f,
                         0.0f, 0xFF000000);
                     char text[256];
-                    sprintf(text, "[%d: %s]", other->m58, other->m60->m0C);
+                    sprintf(text, "[%d: %s]", otherB->m58, otherB->m60->m0C);
                     lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0,
+                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, size, size, wtext, colB, 1, 1, 0.0f, 0,
                         0, 0.0f, 0.0f, 0xFF000000);
-                    y += 12.0f;
+                    y += size;
                 }
             }
         }
     }
 
     if (lbl_8087F0A8->mDrawHateAttInfo != 0) {
+        float size = 14.0f;
         PlayerTask* head = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         char text[256];
         if (head != 0) {
@@ -1507,7 +1575,7 @@ void BattleTask::vf14() {
             } else {
                 sprintf(text, "Range: Infinity\0");
             }
-            fn_800F7250()->fn_800616C0(15.0f + screen.x, screen.y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, 0.0f, 1, 1,
+            fn_800F7250()->fn_800616C0(15.0f + screen.x, screen.y, 0.0f, size, size, text, 0xFFFFFFFF, 0.0f, 1, 1,
                                        0);
         }
         BattleChara_unk* charas = mCharas;
@@ -1522,13 +1590,15 @@ void BattleTask::vf14() {
                 continue;
             }
             sprintf(text, "HateAtt: Lv%d\0", charas[i].mChara->mStatus.m430);
-            fn_800F7250()->fn_800616C0(15.0f + screen.x, screen.y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, 0.0f, 1, 1,
+            fn_800F7250()->fn_800616C0(15.0f + screen.x, screen.y, 0.0f, size, size, text, 0xFFFFFFFF, 0.0f, 1, 1,
                                        0);
         }
     }
 
     if (mShots.mEnabled != 0) {
-        for (BattleShots_unk::iterator shot = mShots.begin(); shot != mShots.end(); ++shot) {
+        BattleShots_unk::iterator first = mShots.begin();
+        BattleShots_unk::iterator& shot = first;
+        for (; first != mShots.end(); shot++) {
             if (shot->mData == 0) {
                 continue;
             }
@@ -1540,32 +1610,37 @@ void BattleTask::vf14() {
                 atn::Vector3 bottom = shot->mPos;
                 top.y = top.y + shot->mRadius;
                 bottom.y = bottom.y - shot->mRadius;
-                fn_800F7250()->fn_80063484(16, top.x, top.y, top.z, shot->mDir.y, 0.0f, shot->mRadius, HitArc_unk(shot->mData), color);
-                fn_800F7250()->fn_80063484(16, bottom.x, bottom.y, bottom.z, shot->mDir.y, 0.0f, shot->mRadius, HitArc_unk(shot->mData), color);
+                fn_800F7250()->fn_80063484(16, top.x, top.y, top.z, shot->mDir.y, 0.0f, shot->mRadius, shot->mData->m50, color);
+                fn_800F7250()->fn_80063484(16, bottom.x, bottom.y, bottom.z, shot->mDir.y, 0.0f, shot->mRadius, shot->mData->m50, color);
                 fn_800F7250()->fn_80063764(top, bottom, 0.0f, color);
                 atn::Vector3 v(0.0f, 0.0f, shot->mRadius);
-                RotateY_unk(v, shot->mDir.y - 0.5f * HitArc_unk(shot->mData));
+                RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
-                RotateY_unk(v, HitArc_unk(shot->mData));
+                RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(HitArc_unk(shot->mData)));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
                 if (HitHeight_unk(shot->mData) > 0.0f && HitArc_unk(shot->mData) > 0.0f &&
-                    shot->mRadius * (float)sin(0.5f * HitArc_unk(shot->mData)) > HitHeight_unk(shot->mData)) {
-                    float inner = HitHeight_unk(shot->mData) / (float)sin(0.5f * HitArc_unk(shot->mData));
-                    float side = (float)asin(HitHeight_unk(shot->mData) / shot->mRadius);
-                    atn::Vector3 a(0.0f, 0.0f, inner);
-                    RotateY_unk(a, shot->mDir.y - 0.5f * HitArc_unk(shot->mData));
-                    atn::Vector3 b(0.0f, 0.0f, shot->mRadius);
-                    RotateY_unk(b, shot->mDir.y - side);
-                    fn_800F7250()->fn_80063764(top + a, top + b, 0.0f, color);
-                    fn_800F7250()->fn_80063764(bottom + a, bottom + b, 0.0f, color);
-                    fn_800F7250()->fn_80063764(top + a, bottom + a, 0.0f, color);
-                    fn_800F7250()->fn_80063764(top + b, bottom + b, 0.0f, color);
-                    RotateY_unk(a, HitArc_unk(shot->mData));
-                    RotateY_unk(b, 2.0f * side);
-                    fn_800F7250()->fn_80063764(top + a, top + b, 0.0f, color);
-                    fn_800F7250()->fn_80063764(bottom + a, bottom + b, 0.0f, color);
-                    fn_800F7250()->fn_80063764(top + a, bottom + a, 0.0f, color);
-                    fn_800F7250()->fn_80063764(top + b, bottom + b, 0.0f, color);
+                    HalfWidth_unk(shot) > shot->mData->m54) {
+                    float half = (float)sin(0.5f * HitArc_unk(shot->mData));
+                    float sine = shot->mData->m54 / shot->mRadius;
+                    float inner = shot->mData->m54 / half;
+                    side = (float)asin(sine);
+                    v.Set_unk(0.0f, 0.0f, inner);
+                    RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
+                    atn::Vector3 a;
+                    atn::VecAssign_unk(a, v);
+                    v.Set_unk(0.0f, 0.0f, shot->mRadius);
+                    RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - side));
+                    atn::Vector3 b = v;
+                    fn_800F7250()->fn_80063764(a + top, b + top, 0.0f, color);
+                    fn_800F7250()->fn_80063764(a + bottom, b + bottom, 0.0f, color);
+                    fn_800F7250()->fn_80063764(a + top, a + bottom, 0.0f, color);
+                    fn_800F7250()->fn_80063764(b + top, b + bottom, 0.0f, color);
+                    RotateBy_unk(a, atn::Matrix3x4::fn_8013A13C(HitArc_unk(shot->mData)));
+                    RotateBy_unk(b, atn::Matrix3x4::fn_8013A13C(2.0f * side));
+                    fn_800F7250()->fn_80063764(a + top, b + top, 0.0f, color);
+                    fn_800F7250()->fn_80063764(a + bottom, b + bottom, 0.0f, color);
+                    fn_800F7250()->fn_80063764(a + top, a + bottom, 0.0f, color);
+                    fn_800F7250()->fn_80063764(b + top, b + bottom, 0.0f, color);
                 }
             } else if (shot->mKind == 1) {
                 fn_800F7250()->fn_80063D3C(shot->mPos, shot->mRadius, 0.0f, alpha | 0xFFFF);
@@ -1586,11 +1661,11 @@ void BattleTask::vf14() {
         }
     }
 
-    if (!m3E2F4->IsFlag_unk(4) && lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
+    if (!m3E2F4->IsFlag_unk(4) && GameTaskRef_unk() != 0 && GameTaskRef_unk()->m54E4 == 8) {
         m3E2F4->FreezeTask();
         m3E2F4->mFrame = 0.0f;
     }
-    if (m3E2F4->mFrame >= m3E2F4->mData.mEndFrame) {
+    if (FrameOf_unk(m3E2F4) >= EndFrameOf_unk(m3E2F4)) {
         m3E2F4->FreezeTask();
         m3E2F4->mFrame = 0.0f;
     }
@@ -4398,7 +4473,6 @@ inline bool IsReticleShown_unk(MP::Manager2* arena) {
 
 // inferred: assignment of a 2D vector and layout of a task (names invented)
 static inline void V2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) { dst = src; }
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 
 // inferred: reticle of the camera (mCB30, mCB60): color and blink by the target under the cursor, the outer rings
 // follow the right stick (scaled by ReticleBlur), the center moves toward the opposite of the stick (ReticleCenterOfs,

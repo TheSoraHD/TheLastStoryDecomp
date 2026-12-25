@@ -73,10 +73,10 @@ public:
     virtual void vf3C(atn::Scene* scene);
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf44(GimmickHitMsg_unk* msg);
-    virtual atn::ColliBase* vf50();
-    virtual atn::Vector3 vf54();
-    virtual float vf58();
-    virtual int vf5C();
+    virtual const atn::ColliBase* vf50() const;
+    virtual atn::Vector3 vf54() const;
+    virtual float vf58() const;
+    virtual int vf5C() const;
     virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 

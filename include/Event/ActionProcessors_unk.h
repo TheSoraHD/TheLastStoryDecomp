@@ -14,40 +14,105 @@ struct MapArea;
 
 namespace Event {
 
-// Event/ActionEffectPlay.cpp
+// Event/ActionEffectPlay.cpp (in this order: its vtables come out backwards, 0x80794F98-)
 
-class ActionColorGradation : public ActionProcessor, public atn::SingletonNoStatic<ActionColorGradation> {
+class ActionEffectPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionEffectPlay> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-    void fn_80561B50(MapArea* model, void* arg); // inferred: applies the color matrix to a map model
-};
-
-class ActionBrightness : public ActionProcessor, public atn::SingletonNoStatic<ActionBrightness> {
+class ActionAnimationPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionAnimationPlay> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionLightSurround : public ActionProcessor, public atn::SingletonNoStatic<ActionLightSurround> {
+class ActionCheck : public ActionProcessor, public atn::SingletonNoStatic<ActionCheck> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionSpotLight : public ActionProcessor, public atn::SingletonNoStatic<ActionSpotLight> {
+class ActionNotify : public ActionProcessor, public atn::SingletonNoStatic<ActionNotify> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionPointLight : public ActionProcessor, public atn::SingletonNoStatic<ActionPointLight> {
+class ActionMessageChoice : public ActionProcessor, public atn::SingletonNoStatic<ActionMessageChoice> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionMessageWindow : public ActionProcessor, public atn::SingletonNoStatic<ActionMessageWindow> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionMessagePrint : public ActionProcessor, public atn::SingletonNoStatic<ActionMessagePrint> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionSoundPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionSoundPlay> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionEnvSound : public ActionProcessor, public atn::SingletonNoStatic<ActionEnvSound> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionMusicPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionMusicPlay> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionAudioEffect : public ActionProcessor, public atn::SingletonNoStatic<ActionAudioEffect> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionVoicePlay : public ActionProcessor, public atn::SingletonNoStatic<ActionVoicePlay> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionMultiAudio : public ActionProcessor, public atn::SingletonNoStatic<ActionMultiAudio> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionMoviePlay : public ActionProcessor, public atn::SingletonNoStatic<ActionMoviePlay> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionGodRay : public ActionProcessor, public atn::SingletonNoStatic<ActionGodRay> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionSunLight : public ActionProcessor, public atn::SingletonNoStatic<ActionSunLight> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionAmbientLight : public ActionProcessor, public atn::SingletonNoStatic<ActionAmbientLight> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
@@ -60,127 +125,50 @@ public:
     static atn::Vector2_unk fn_80560FE8(Action* arg); // inferred: position of the cloud map
 };
 
-class ActionAmbientLight : public ActionProcessor, public atn::SingletonNoStatic<ActionAmbientLight> {
+class ActionPointLight : public ActionProcessor, public atn::SingletonNoStatic<ActionPointLight> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionSunLight : public ActionProcessor, public atn::SingletonNoStatic<ActionSunLight> {
+class ActionSpotLight : public ActionProcessor, public atn::SingletonNoStatic<ActionSpotLight> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionGodRay : public ActionProcessor, public atn::SingletonNoStatic<ActionGodRay> {
+class ActionLightSurround : public ActionProcessor, public atn::SingletonNoStatic<ActionLightSurround> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionMoviePlay : public ActionProcessor, public atn::SingletonNoStatic<ActionMoviePlay> {
+class ActionBrightness : public ActionProcessor, public atn::SingletonNoStatic<ActionBrightness> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionMultiAudio : public ActionProcessor, public atn::SingletonNoStatic<ActionMultiAudio> {
+class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+    void fn_80561B50(MapArea* model, void* arg); // inferred: applies the color matrix to a map model
+};
+
+class ActionColorGradation : public ActionProcessor, public atn::SingletonNoStatic<ActionColorGradation> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionVoicePlay : public ActionProcessor, public atn::SingletonNoStatic<ActionVoicePlay> {
+class ActionCameraChange : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraChange> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionAudioEffect : public ActionProcessor, public atn::SingletonNoStatic<ActionAudioEffect> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionMusicPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionMusicPlay> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionEnvSound : public ActionProcessor, public atn::SingletonNoStatic<ActionEnvSound> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionSoundPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionSoundPlay> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionMessagePrint : public ActionProcessor, public atn::SingletonNoStatic<ActionMessagePrint> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionMessageWindow : public ActionProcessor, public atn::SingletonNoStatic<ActionMessageWindow> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionMessageChoice : public ActionProcessor, public atn::SingletonNoStatic<ActionMessageChoice> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionNotify : public ActionProcessor, public atn::SingletonNoStatic<ActionNotify> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionCheck : public ActionProcessor, public atn::SingletonNoStatic<ActionCheck> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionAnimationPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionAnimationPlay> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionEffectPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionEffectPlay> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionCutAdjust : public ActionProcessor, public atn::SingletonNoStatic<ActionCutAdjust> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionDialogText : public ActionProcessor, public atn::SingletonNoStatic<ActionDialogText> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionDialogSpeaker : public ActionProcessor, public atn::SingletonNoStatic<ActionDialogSpeaker> {
-public:
-    virtual int vf08(Action* arg);
-    virtual int vf0C(Action* arg, int phase);
-};
-
-class ActionGameSetting : public ActionProcessor, public atn::SingletonNoStatic<ActionGameSetting> {
+class ActionLocatorHide : public ActionProcessor, public atn::SingletonNoStatic<ActionLocatorHide> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
@@ -193,13 +181,25 @@ public:
     void fn_805628B8(MapArea* model, const void* arg); // inferred: applies parameter 0 to a map model
 };
 
-class ActionLocatorHide : public ActionProcessor, public atn::SingletonNoStatic<ActionLocatorHide> {
+class ActionGameSetting : public ActionProcessor, public atn::SingletonNoStatic<ActionGameSetting> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);
 };
 
-class ActionCameraChange : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraChange> {
+class ActionDialogSpeaker : public ActionProcessor, public atn::SingletonNoStatic<ActionDialogSpeaker> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionDialogText : public ActionProcessor, public atn::SingletonNoStatic<ActionDialogText> {
+public:
+    virtual int vf08(Action* arg);
+    virtual int vf0C(Action* arg, int phase);
+};
+
+class ActionCutAdjust : public ActionProcessor, public atn::SingletonNoStatic<ActionCutAdjust> {
 public:
     virtual int vf08(Action* arg);
     virtual int vf0C(Action* arg, int phase);

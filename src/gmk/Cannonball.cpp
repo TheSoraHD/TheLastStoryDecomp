@@ -3,6 +3,7 @@
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "gmk/DropItem.h"
 #include "gmk/Cannonball.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
