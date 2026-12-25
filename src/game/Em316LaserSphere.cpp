@@ -24,6 +24,57 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 
+namespace std {
+// inferred: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
+// capacity is read through a reference in the test and in the dead growth (r30, 0x8031ACE0), the address of the element
+// is an iterator returned by value (addi r28, r28, 4 at 0x8031AD68) and the ranges are copied by their size in bytes
+// (0x8031AF10). Names invented.
+typedef vector<Em316LaserSphere*> LaserVector_unk;
+struct LaserIter_unk {
+    Em316LaserSphere* const* mPtr;
+    LaserIter_unk(Em316LaserSphere* const* p) : mPtr(p) {}
+    LaserIter_unk& operator++() {
+        ++mPtr;
+        return *this;
+    }
+};
+inline LaserIter_unk __laser_iter_unk(Em316LaserSphere* const& x) {
+    return LaserIter_unk(&x);
+}
+inline const unsigned int& __laser_cap_unk(const LaserVector_unk* v) {
+    return v->mCap;
+}
+inline void __laser_recommend_unk(unsigned int cap, const unsigned int& n) {
+    unsigned int max = (unsigned int)-1 / sizeof(void*);
+    if (cap < max / 3) {
+        cap += __vec_max_unk<unsigned int>((cap + 1) * 3 / 5, n);
+    } else if (cap < max / 3 * 2) {
+        cap += __vec_max_unk<unsigned int>((cap + 1) / 2, n);
+    } else {
+        cap = max;
+    }
+}
+// inferred: a template so that its message goes to the file pool (as in std/vector.h)
+template <class V>
+bool __laser_expand_by_unk(V* v, unsigned int n) {
+    const unsigned int& cap = __laser_cap_unk(v);
+    if (n > (unsigned int)-1 / sizeof(void*) - cap) {
+        __msl_error("vector length error");
+    }
+    __laser_recommend_unk(cap, n);
+    return false;
+}
+inline Em316LaserSphere** __laser_copy_unk(Em316LaserSphere** first, Em316LaserSphere** last, Em316LaserSphere** dst) {
+    unsigned int bytes = (last - first) * sizeof(void*);
+    memmove(dst, first, bytes);
+    return (Em316LaserSphere**)((char*)dst + bytes);
+}
+// inferred: defined at the end of the file, where the original has it
+template <>
+Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x, const bool&);
+} // namespace std
+
+
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -1172,3 +1223,41 @@ void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
 int Em316LaserSphere::vfE4() {
     return m58C == 8;
 }
+
+namespace std {
+template <>
+Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x,
+                                                     const bool&) {
+    if (this->mSize < __laser_cap_unk(this) || __laser_expand_by_unk(this, 1)) {
+        Em316LaserSphere** last = this->mData + this->mSize;
+        LaserIter_unk it = __laser_iter_unk(x);
+        if (pos <= it.mPtr && it.mPtr < last) {
+            ++it;
+        }
+        this->mSize++;
+        {
+            unsigned int n = last - pos;
+            Em316LaserSphere** result = last + 1;
+            result -= n;
+            memmove(result, pos, n * sizeof(void*));
+        }
+        *pos = *it.mPtr;
+    } else {
+        Em316LaserSphere** old = this->mData;
+        size_type idx = pos - old;
+        size_type cap = __grow_cap_unk(1);
+        Em316LaserSphere** p = __vec_alloc_sel_unk<Em316LaserSphere*>::alloc(cap);
+        this->mData = p;
+        this->mCap = cap;
+        p[idx] = x;
+        if (old != 0) {
+            Em316LaserSphere** dst = __laser_copy_unk(old, old + idx, this->mData);
+            __laser_copy_unk(old + idx, old + this->mSize, dst + 1);
+            ::operator delete(old);
+        }
+        this->mSize++;
+        pos = this->mData + idx;
+    }
+    return pos;
+}
+} // namespace std
