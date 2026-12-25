@@ -346,8 +346,6 @@ int __decimal_unk::__round_dir_unk(size_t n) const {
 
 // inferred: the first n digits rounded half to even, as characters; a carry out of the first digit adds one
 // to the exponent
-// NONMATCHING: 97.9% - the result of the inlined __round_dir_unk lives in r3 (r4 in the original), which moves
-// the registers of the carry loop
 string __decimal_unk::__round_unk(int n, long& exp) const {
     if (n <= 0) {
         return string();
@@ -357,7 +355,8 @@ string __decimal_unk::__round_unk(int n, long& exp) const {
     if (n < digits.size()) {
         int dir = __round_dir_unk(n);
         if (dir >= 0) {
-            string::iterator p = r.end() - 1;
+            string::iterator last = r.end() - 1;
+            string::iterator& p = last; // inferred: alias (r5 at 0x80693CFC, begin() in r6 at 0x80693D38)
             bool up = dir == 1;
             if (dir == 0) {
                 up = *p % 2 != 0;
