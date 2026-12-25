@@ -491,8 +491,6 @@ static inline BOOL VideoDecode(u8* videoFrame) {
     return 0;
 }
 
-// NONMATCHING: 99.81% - only the audio loop: the original gives the component counter r31 and the
-// frameComp pointer r29 (here swapped). Tried the order of the local declarations and an s32 counter.
 // THPSimpleDecode
 s32 fn_805B6120(s32 audioTrack) {
     u32 i;
@@ -510,8 +508,13 @@ s32 fn_805B6120(s32 audioTrack) {
                 return 4;
             }
             if (SimpleControl.audioBuffer[SimpleControl.audioDecodeIndex].validSample == 0) {
-                for (i = 0; i < SimpleControl.compInfo.numComponents; i++) {
-                    switch (SimpleControl.compInfo.frameComp[i]) {
+                // inferred: the counter is a one-field struct: the original gives r31 to it, before the
+                // frameComp pointer (r29); a plain local always takes r29
+                struct {
+                    u32 i;
+                } index;
+                for (index.i = 0; index.i < SimpleControl.compInfo.numComponents; index.i++) {
+                    switch (SimpleControl.compInfo.frameComp[index.i]) {
                     case 0:
                         if (!VideoDecode(ptr)) {
                             return 1;

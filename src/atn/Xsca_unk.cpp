@@ -20,6 +20,20 @@ struct XsfVec_unk {
 extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
 extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel);
 
+// inferred: next chunk and first child of a chunk, as iterators by value: the copy in front of the
+// loop of fn_805BD4B8 keeps `lis r24; addi r24, r24` of `__files` in one register (as Begin_unk of
+// atn/ShaderManager_unk)
+static inline XsfIter_unk __Next_unk(XsfIter_unk& a) {
+    XsfIter_unk r;
+    r.mChunk = a.fn_805BECA0();
+    return r;
+}
+static inline XsfIter_unk __Child_unk(XsfIter_unk& a) {
+    XsfIter_unk r;
+    r.mChunk = a.fn_805BED50();
+    return r;
+}
+
 // inferred: size of the header of the chunk at `it`
 static inline unsigned int __HeaderSize_unk(XsfIter_unk& it) {
     unsigned int size = 8;
@@ -78,26 +92,29 @@ static inline void __ReadNameSwapped_unk(std::string& name, XsfChunk_unk* chunk)
     delete[] buf;
 }
 
+// inferred: owner of the characters of a name; in fn_805BD4B8 the buffer is in r23, behind the name (r24),
+// as a one-field struct without a constructor (a plain local takes r24)
+struct NameBuf_unk {
+    char* mPtr;
+};
 // inferred: name of the curve set of `chunk`
 static inline void __ReadName_unk(std::string& name, XsfChunk_unk* chunk) {
-    char* buf;
+    NameBuf_unk b;
     unsigned int len;
     const char* src;
     XsfIter_unk it;
     it.fn_805BEC68(chunk);
     len = *__Data_unk(it);
     src = (const char*)__Data_unk(it) + 4;
-    buf = new ((MemoryTag)6, "", "", 0) char[len + 1];
-    buf[len] = 0;
+    b.mPtr = new ((MemoryTag)6, "", "", 0) char[len + 1];
+    b.mPtr[len] = 0;
     for (unsigned int j = 0; j < len; j++) {
-        buf[j] = *src++;
+        b.mPtr[j] = *src++;
     }
-    name = buf;
-    delete[] buf;
+    name = b.mPtr;
+    delete[] b.mPtr;
 }
 
-// NONMATCHING: 99.8% (logica comparada con audit/emu.py 2026-12-23) - the inlined push_back keeps the address of
-// `__files` in one register (lis/addi r24), and the second name loop swaps `name` and `buf` (r23/r24).
 // inferred: reads the chunk list: one entry and one name per curve set
 int Xsca_unk::fn_805BD4B8() {
     XsfFile_unk file(mData);
@@ -111,10 +128,8 @@ int Xsca_unk::fn_805BD4B8() {
     root.mChunk = file.mFirst;
     mCount = root.fn_805BEE04() - 1;
     mEntries.__reserve_checked_unk(mCount);
-    XsfIter_unk first;
-    first.mChunk = root.fn_805BED50();
-    XsfIter_unk it;
-    it.mChunk = first.fn_805BECA0();
+    XsfIter_unk first = __Child_unk(root);
+    XsfIter_unk it = __Next_unk(first);
     for (unsigned int i = 0; i < mCount; i++) {
         mEntries.push_back(XscaEntry_unk(it.mChunk, 0));
         it.mChunk = it.fn_805BECA0();
