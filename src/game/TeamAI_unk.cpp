@@ -84,17 +84,6 @@ struct TeamDistTreeData_unk {
             Destroy_unk(mRoot);
         }
     }
-    void Destroy_unk(Node* node) {
-        if (node->mLeft != 0) {
-            (void)((Node*)node->mLeft->mParent == node);
-            Destroy_unk(node->mLeft);
-        }
-        if (node->mRight != 0) {
-            (void)((Node*)node->mRight->mParent == node);
-            Destroy_unk(node->mRight);
-        }
-        delete node;
-    }
     Node* End_unk() { return (Node*)&mRoot; }
     // inferred: iterator of the map as an object of one member (compared as such in Move_unk: the address of the end
     // node, addi r23, r1, 0xc0 at 0x805AFC54, is allocated before the constant of rand() % 1001)
@@ -106,8 +95,9 @@ struct TeamDistTreeData_unk {
     Iter_unk EndIter_unk() { return Iter_unk((Node*)&mRoot); }
     // inferred: the key compare of the map (std::less<float>; the result is kept as a bool)
     static bool Less_unk(const float& a, const float& b) { return a < b; }
-    Node* FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost);
     Node* InsertNode_unk(Node* parent, bool left, bool leftmost, const typename Node::Value& value);
+    void Destroy_unk(Node* node);
+    Node* FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost);
     // inferred: map::find
     Node* Find_unk(const float& key) {
         Node* node = mRoot;
@@ -172,28 +162,6 @@ struct TeamDistTreeData_unk {
 };
 
 template <class Node>
-Node* TeamDistTreeData_unk<Node>::FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost) {
-    pred = 0;
-    Node* parent = End_unk();
-    Node* node = mRoot;
-    left = true;
-    leftmost = true;
-    while (node != 0) {
-        parent = node;
-        if (Less_unk(key, node->mValue.first)) {
-            node = node->mLeft;
-            left = true;
-        } else {
-            pred = node;
-            node = node->mRight;
-            left = false;
-            leftmost = false;
-        }
-    }
-    return parent;
-}
-
-template <class Node>
 Node* TeamDistTreeData_unk<Node>::InsertNode_unk(Node* parent, bool left, bool leftmost,
                                                  const typename Node::Value& value) {
     if (mSize == 0xFFFFFFFF) {
@@ -216,6 +184,41 @@ Node* TeamDistTreeData_unk<Node>::InsertNode_unk(Node* parent, bool left, bool l
         mFirst = node;
     }
     return node;
+}
+
+template <class Node>
+void TeamDistTreeData_unk<Node>::Destroy_unk(Node* node) {
+    if (node->mLeft != 0) {
+        (void)((Node*)node->mLeft->mParent == node);
+        Destroy_unk(node->mLeft);
+    }
+    if (node->mRight != 0) {
+        (void)((Node*)node->mRight->mParent == node);
+        Destroy_unk(node->mRight);
+    }
+    delete node;
+}
+
+template <class Node>
+Node* TeamDistTreeData_unk<Node>::FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost) {
+    pred = 0;
+    Node* parent = End_unk();
+    Node* node = mRoot;
+    left = true;
+    leftmost = true;
+    while (node != 0) {
+        parent = node;
+        if (Less_unk(key, node->mValue.first)) {
+            node = node->mLeft;
+            left = true;
+        } else {
+            pred = node;
+            node = node->mRight;
+            left = false;
+            leftmost = false;
+        }
+    }
+    return parent;
 }
 // inferred: the layers of std::map over the tree (the destructor tests the object five times)
 template <class Node>
@@ -465,6 +468,9 @@ int TeamAI_unk::SelectPoint_unk(int index, P* const* points, int mode) {
     while (count < 32 && points[count] != 0) {
         count++;
     }
+    // inferred: first value that nobody reads: the constant goes before the 32767.0f of the first case (.sdata2
+    // 0x80888374 / 0x80888378)
+    float best = 3.4028235e38f;
     switch (mode) {
     case 0:
         return points[index % count]->mId;
@@ -481,7 +487,7 @@ int TeamAI_unk::SelectPoint_unk(int index, P* const* points, int mode) {
         break;
     }
     case 2: {
-        float best = 3.4028235e38f;
+        best = 3.4028235e38f;
         int found = -1;
         for (int i = 0; i < count; i++) {
             if (m21C[i] <= m23C / count) {
