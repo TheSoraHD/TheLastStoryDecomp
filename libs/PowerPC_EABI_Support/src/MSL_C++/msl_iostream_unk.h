@@ -107,15 +107,25 @@ struct __hold_ptr_unk {
     D& deleter_;
 };
 
+// inferred: object of one word that nobody reads (`li r0, 0; stw r0, 16(r31)` before the owner in locale::__global,
+// 0x80692800); its type is not known
+template <class T>
+struct __zero_unk {
+    __zero_unk() : v_(0) {}
+    ~__zero_unk() {}
+    T* v_;
+};
+
 // inferred: owner of the pointer while shared_ptr(Y*) allocates its counter (destructor 0x80695138)
 template <class T, class D>
 struct __hold_one_unk {
-    explicit __hold_one_unk(T* p) : ptr_(p) {}
+    __hold_one_unk() : ptr_(0) {}
     ~__hold_one_unk() {
         if (ptr_ != 0) {
             delete ptr_;
         }
     }
+    void reset(T* p) { ptr_ = p; }
     void release() { ptr_ = 0; }
     T* ptr_;
 };
@@ -125,7 +135,9 @@ class shared_ptr {
 public:
     template <class Y>
     explicit shared_ptr(Y* p) : ptr_(p) {
-        __hold_one_unk<Y, std::detail::default_delete<Y> > hold(p);
+        __hold_one_unk<Y, std::detail::default_delete<Y> > hold;
+        __zero_unk<Y> z;
+        hold.reset(p);
         cntrl_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
         hold.release();
     }
@@ -192,6 +204,11 @@ private:
 class length_error : public logic_error {
 public:
     explicit length_error(const char* what_arg) : logic_error(what_arg) {}
+};
+
+class out_of_range : public logic_error {
+public:
+    explicit out_of_range(const char* what_arg) : logic_error(what_arg) {}
 };
 
 typedef unsigned long size_t;
@@ -294,6 +311,7 @@ struct char_traits;
 
 template <>
 struct char_traits<char> {
+    static unsigned long length(const char* s) { return strlen(s); }
     typedef char char_type;
     typedef int int_type;
     static int_type eof() { return -1; }
@@ -497,7 +515,7 @@ public:
     }
     basic_string(const T* s) {
         __zero();
-        size_type n = strlen(s);
+        size_type n = Traits::length(s);
         reserve(n);
         do_replace(0, 0, s, s + n, random_access_iterator_tag());
     }
