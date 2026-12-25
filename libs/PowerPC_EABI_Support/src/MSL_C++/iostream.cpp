@@ -91,6 +91,10 @@ ios_base::Init::~Init() {
 
 namespace std {
 
+// inferred: inline function without calls (name invented): something before ~wios_base_Init_unk uses the destructor of the wide
+// ostream, because its weak copy (0x8068C370) goes before the one of the wide istream (0x8068C440), which is called first
+inline void __destroy_stream_unk(wostream& os) { os.~wostream(); }
+
 wios_base_Init_unk::wios_base_Init_unk() {
     Metrowerks::scoped_lock<Metrowerks::mutex> lock(__get_ios_mutex_unk());
     static Metrowerks::console_inputbuf<wchar_t> fin(&__files[0]);
@@ -121,6 +125,18 @@ wios_base_Init_unk::~wios_base_Init_unk() {
         wcerr.~wostream();
         wclog.~wostream();
     }
+}
+
+} // namespace std
+
+namespace std {
+
+// inferred: function without calls, dropped by the linker (name invented). It leaves two nodes of
+// __register_global_object at the end of the six of the constructors (0x80832A58 and 0x80832A64, that nothing reads):
+// two static objects with a destructor, of 8 bytes at most (not in the .bss)
+void __init_streams_unk() {
+    static ios_base::Init narrow;
+    static wios_base_Init_unk wide;
 }
 
 } // namespace std

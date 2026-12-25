@@ -397,7 +397,7 @@ public:
         flags_ |= flags;
         return old;
     }
-    locale getloc() const;
+    locale getloc() const _MSL_CANT_THROW;
     unsigned short flags() const { return flags_; }
     iostate rdstate() const { return state_; }
     iostate exceptions() const { return exceptions_; }
@@ -1295,6 +1295,10 @@ typename basic_streambuf<C, T>::int_type basic_streambuf<C, T>::overflow(int_typ
     return T::eof();
 }
 
+// inferred: declared in this order and with sentry::~sentry and __set_cvt_unk where they are: the weak copies of the
+// iostream unit follow it (0x8068C4E0-0x80691E50)
+template <class C, class T>
+class basic_istream;
 template <class C, class T>
 class basic_ostream;
 
@@ -1347,11 +1351,7 @@ public:
     class sentry {
     public:
         explicit sentry(basic_ostream& os);
-        ~sentry() {
-            if (!os_.fail() && (os_.flags() & ios_base::unitbuf) && !flushing_) {
-                os_.flush();
-            }
-        }
+        ~sentry();
         operator bool() const { return ok_; }
 
         bool ok_;
@@ -1386,6 +1386,13 @@ basic_ostream<C, T>::sentry::sentry(basic_ostream& os) : ok_(false), flushing_(f
         if (os_.exceptions() & os_.rdstate()) {
             throw;
         }
+    }
+}
+
+template <class C, class T>
+basic_ostream<C, T>::sentry::~sentry() {
+    if (!os_.fail() && (os_.flags() & ios_base::unitbuf) && !flushing_) {
+        os_.flush();
     }
 }
 
@@ -1463,9 +1470,6 @@ protected:
     virtual std::streamsize read(char* s, std::streamsize n) = 0;
     virtual std::streamoff seek(std::streamoff off, int whence) = 0;
 
-    int flush_put();
-    int empty_get();
-    std::streamsize fill_get();
     // inferred: caches the codecvt facet of loc and its properties (inlined in the constructor and imbue)
     void __set_cvt_unk(const std::locale& loc) {
         a_codecvt_ = &std::use_facet<cvt>(loc);
@@ -1473,6 +1477,9 @@ protected:
         encoding_ = a_codecvt_->encoding();
         max_length_ = a_codecvt_->max_length();
     }
+    int flush_put();
+    int empty_get();
+    std::streamsize fill_get();
     // inferred: sets up the get and put areas over the buffer (inlined in setbuf)
     void __init_areas_unk() {
         this->setg(0, 0, 0);
@@ -1532,21 +1539,6 @@ protected:
     bool owns_buffer_;     // 0x4B
     bool m4C_;             // 0x4C
     bool text_mode_unk_;   // 0x4D: inferred: counts '\n' as two characters when seeking back
-};
-
-template <class C, class T = std::char_traits<C> >
-class console_outputbuf : public bufferedbuf<C, T> {
-public:
-    explicit console_outputbuf(_FILE* file);
-    virtual ~console_outputbuf() {}
-
-protected:
-    virtual int sync();
-    virtual std::streamsize write(const char* s, std::streamsize n);
-    virtual std::streamsize read(char* s, std::streamsize n);
-    virtual std::streamoff seek(std::streamoff off, int whence);
-
-    _FILE* file_; // 0x50
 };
 
 template <class C, class T = std::char_traits<C> >
@@ -1642,6 +1634,21 @@ protected:
     bool buffered_;         // 0x36
     bool has_saved_;        // 0x37
     bool can_putback_;      // 0x38
+};
+
+template <class C, class T = std::char_traits<C> >
+class console_outputbuf : public bufferedbuf<C, T> {
+public:
+    explicit console_outputbuf(_FILE* file);
+    virtual ~console_outputbuf() {}
+
+protected:
+    virtual int sync();
+    virtual std::streamsize write(const char* s, std::streamsize n);
+    virtual std::streamsize read(char* s, std::streamsize n);
+    virtual std::streamoff seek(std::streamoff off, int whence);
+
+    _FILE* file_; // 0x50
 };
 
 template <class C, class T>
