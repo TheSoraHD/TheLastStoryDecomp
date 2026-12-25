@@ -83,10 +83,10 @@ add_relocations:
   # atn/Model fn_800991D0
   - source: .text:0x80099254
     type: ha
-    target: "@27904!.data:0x80778870"
+    target: "@28100!.data:0x80778870"
   - source: .text:0x80099280
     type: l
-    target: "@27904!.data:0x80778870"
+    target: "@28100!.data:0x80778870"
   - source: .text:0x8009925C
     type: ha
     target: "__ptmf_null!.rodata:0x80766768"
