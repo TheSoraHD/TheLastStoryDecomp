@@ -26,17 +26,39 @@ extern "C" void fn_800B95C4() {
     }
 }
 
-// NONMATCHING: 96.36% (96.92% with the motion blur and bloom members loose: MotionBlurParam_unk gives
-// the constants after it other registers, -0.07%, and BloomParam_unk sets its kernel array and the
-// bias/scale arrays in the body, -0.45%; the arrays are what Event::ActionCameraEffect::vf0C needs) -
-// the three white bloom colors get their stack temporaries in the opposite order and the scheduler
-// places some constant loads and stores differently (BloomParam_unk::White_unk returns the color by
-// value: slightly closer than the temporaries in the initializer list)
+// inferred: device and screen size through accessors (always inlined, names invented)
+static inline atn::GraphicsDevice_unk* Gd_unk() { atn::GraphicsDevice_unk* d = lbl_8087EEE0; return d; }
+static inline int GW_unk(const atn::GraphicsDevice_unk* d) { return d->mWidth; }
+static inline int GH_unk(const atn::GraphicsDevice_unk* d) { return d->mHeight; }
+// inferred: creates the root group of the debug menu, once (as LensCreateGroup_unk of atn/LensFlare)
+static inline atn::MindowsFolder* CreateRoot_unk(atn::MindowsFolder*& handle, const char* name) {
+    if (handle == 0 && lbl_8087EF10 != 0) {
+        return handle = lbl_8087EF10->mRoot.fn_8008937C(name);
+    }
+    return 0;
+}
+// inferred: debug menu of the gamma block (always inlined, name invented). The slider takes the address at a byte offset
+// (i * 4): the original keeps that offset in its own register (r27, `add r5, r31, r27; addi r5, r5, 0x3E8`)
+static inline void GammaMenu_unk(GammaParams_unk* gamma, atn::MindowsFolder* menu) {
+    menu->fn_80087994("Enabled", &gamma->mEnable, 0, 0);
+    menu->fn_80087994("Debug", &gamma->mDebug, 0, 0);
+    menu->fn_8008771C("Priority", &gamma->mDepth, -10000.0f, 10000.0f, 0.01f, 0, 0);
+    menu->fn_8008771C("LUT Scale", &gamma->mIndX, -10000.0f, 10000.0f, 0.01f, 0, 0);
+    menu->fn_8008771C("Gamma Scale", &gamma->mIndY, -10000.0f, 10000.0f, 0.01f, 0, 0);
+    for (int i = 0; i < 8; i++) {
+        char name[256];
+        sprintf(name, "Gamma %d", i);
+        menu->fn_8008771C(name, (float*)((char*)gamma->mGamma + i * 4), -10.0f, 10.0f, 0.01f, 0, 0);
+    }
+}
+// NONMATCHING: 99.90% (causas8: est 109 -> 3, one store out of place) - closes with the kernel of BloomParam_unk as a
+// member with its own constructor (docs/causas8-20261225-parches/atn_RenderSetting_unk-ctor.patch), but that header
+// change takes MapTask fn_8049ED90, the constructor of NewTitleTask and the one of Event::Manager off 100%
 atn::RenderConfig::RenderConfig()
     : m000(0), m004(0), m008(0), m00C(0), m010(0), m014(0), m018(0), m01C(0), m020(0), m024(0), m028(0), m02C(0),
-      m030(0), m034(10), m038(0), m03C(0.0f, 0.0f, 0.0f, 1.0f), m050(0), m054(), mDof(),
+      m030(0), m034(10), m038(0), m03C(0.0f, 0.0f, 0.0f, 1.0f), m050(0), mDof(),
       m12C(0), m138(1), m13C(0), m140(1), m144(1), m148(0), m14C(0), m150(1), m154(0),
-      m158(lbl_8087EEE0->mWidth), m15C(lbl_8087EEE0->mHeight), m160(200.0f), m164(-200.0f), m168(200.0f),
+      m158(GW_unk(Gd_unk())), m15C(GH_unk(Gd_unk())), m160(200.0f), m164(-200.0f), m168(200.0f),
       m16C(-200.0f), m170(200.0f), m174(-200.0f), m178(2), m17C(1), m180(10.0f), m184(0), m188(0), m18C(1),
       m190(10.0f), m194(0), m198(0.0f), m19C(500.0f), m1A0(0.6f), m1A4(0.6f), m1A8(0.5f), m1AC(1.0f), m1B0(0.0f),
       m1B4(0), m1B8(200.0f), m1BC(0), m1C0(1.0f), m1C4(5000.0f), m1C8(0), m1CC(2), m1D0(1), m1D4(1),
@@ -54,13 +76,7 @@ atn::RenderConfig::RenderConfig()
     m220 = 2;
     mDof.mWidth = lbl_8087EEE0->mWidth / 2;
     mDof.mHeight = lbl_8087EEE0->mHeight / 2;
-    atn::MindowsFolder* root;
-    if (m000 == 0 && lbl_8087EF10 != 0) {
-        root = m000 = lbl_8087EF10->mRoot.fn_8008937C("Render");
-    } else {
-        root = 0;
-    }
-    m04C = root;
+    m04C = CreateRoot_unk(m000, "Render");
     atn::MindowsFolder* g1 = m04C->fn_8008937C("Debug");
     atn::MindowsFolder* g2 = g1->fn_8008937C("VFilter");
     g1->fn_80087994("ScreenShot", &m038, 0, 0);
@@ -141,17 +157,7 @@ atn::RenderConfig::RenderConfig()
     g6->fn_8008771C("Cull Area", &m1F0, 0.0f, 10000.0f, 5.0f, 0, 0);
     atn::MindowsFolder* g7 = g3->fn_8008937C("ColorMatrix");
     m324.fn_800BC194(g7);
-    atn::MindowsFolder* g8 = g3->fn_8008937C("Gamma");
-    g8->fn_80087994("Enabled", &m3DC.mEnable, 0, 0);
-    g8->fn_80087994("Debug", &m3DC.mDebug, 0, 0);
-    g8->fn_8008771C("Priority", &m3DC.mDepth, -10000.0f, 10000.0f, 0.01f, 0, 0);
-    g8->fn_8008771C("LUT Scale", &m3DC.mIndX, -10000.0f, 10000.0f, 0.01f, 0, 0);
-    g8->fn_8008771C("Gamma Scale", &m3DC.mIndY, -10000.0f, 10000.0f, 0.01f, 0, 0);
-    for (int i = 0; i < 8; i++) {
-        char name[256];
-        sprintf(name, "Gamma %d", i);
-        g8->fn_8008771C(name, &m3DC.mGamma[i], -10.0f, 10.0f, 0.01f, 0, 0);
-    }
+    GammaMenu_unk(&m3DC, g3->fn_8008937C("Gamma"));
     atn::MindowsFolder* g9 = g3->fn_8008937C("GodRay");
     m264.fn_800BB4FC(g9);
     atn::MindowsFolder* g10 = g3->fn_8008937C("Bloom");

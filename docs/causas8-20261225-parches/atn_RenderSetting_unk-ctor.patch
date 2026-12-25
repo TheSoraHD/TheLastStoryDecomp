@@ -1,0 +1,89 @@
+# ademas: sed -i "s/mKernel\[/mKernel.m[/" src/atn/RenderSetting_unk.cpp
+diff --git a/include/atn/RenderReset_unk.h b/include/atn/RenderReset_unk.h
+index dad1ba38f..896ad8770 100644
+--- a/include/atn/RenderReset_unk.h
++++ b/include/atn/RenderReset_unk.h
+@@ -3,6 +3,10 @@
+ 
+ #include "atn/RenderSetting_unk.h"
+ 
++// inferred: accessor of the bloom block (name invented; here and not in the class so that the constructor of
++// BloomKernel_unk does not renumber the labels of every unit that includes atn/RenderSetting_unk.h)
++inline BloomParam_unk* atn::RenderConfig::GetBloom_unk() { return &m054; }
++
+ inline void atn::RenderConfig::SetBloom_unk(const BloomParam_unk& p) {
+     m054 = p;
+ }
+diff --git a/include/atn/RenderSetting_unk.h b/include/atn/RenderSetting_unk.h
+index d58ddc962..7c874292f 100644
+--- a/include/atn/RenderSetting_unk.h
++++ b/include/atn/RenderSetting_unk.h
+@@ -25,17 +25,25 @@ struct GammaParams_unk {
+     float mIndY;     // 0x30: Gamma Scale
+ };
+ 
++// inferred: weights of the blur (a member with its own constructor: the constructor of RenderConfig schedules the
++// stores of the block as if it had one address less before them); name invented
++struct BloomKernel_unk {
++    BloomKernel_unk() {
++        m[0] = 2.0f;
++        m[1] = 1.0f;
++        m[3] = 1.0f;
++        m[2] = 0.5f;
++        m[4] = 0.5f;
++    }
++    float m[5];
++};
++
+ // inferred: bloom parameters (names of the "Bloom" menu; Event::ActionCameraEffect copies a whole one,
+ // 0x8055BCA8)
+ struct BloomParam_unk {
+     BloomParam_unk()
+         : mEnabled(1), mDebug(0), mSize(3), mDarkSteps(3), mStrength(1), mStrengthScale(1.0f), mBlurWidth(1.25f),
+           mBlurHeight(1.25f), mBlurAngle(0.0f) {
+-        mKernel[0] = 2.0f;
+-        mKernel[1] = 1.0f;
+-        mKernel[3] = 1.0f;
+-        mKernel[2] = 0.5f;
+-        mKernel[4] = 0.5f;
+         mColor[0] = RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
+         mColor[1] = RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
+         mColor[2] = RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
+@@ -56,7 +64,7 @@ struct BloomParam_unk {
+     float mBlurWidth;     // 0x18: *Blur Width
+     float mBlurHeight;    // 0x1C: *Blur Height
+     float mBlurAngle;     // 0x20: Blur Angle
+-    float mKernel[5];     // 0x24: Kernel0-4
++    BloomKernel_unk mKernel; // 0x24: Kernel0-4
+     RsColor_unk mColor[3]; // 0x38: *Color 1-3 (MapTask::CreateParts reads them in a loop with the bias and scale)
+     int mBias[3];         // 0x68: *Bias 1-3
+     int mScale[3];        // 0x74: *Scale 1-3
+@@ -144,7 +152,7 @@ public:
+     inline float GetFrameSpeed_unk() const;
+     // inferred: accessors of the post effect blocks, used like SetColorMatrix by ResetPostFx_unk (names invented)
+     inline void SetBloom_unk(const BloomParam_unk& p); // atn/RenderReset_unk.h
+-    BloomParam_unk* GetBloom_unk() { return &m054; }
++    inline BloomParam_unk* GetBloom_unk(); // atn/RenderReset_unk.h
+     DofParam_unk* GetDof_unk() { return &mDof; }
+     void SetGodRay_unk(const GodRay& p) { m264 = p; }
+     inline void ResetPostFx_unk(); // inferred: default post effects (atn/RenderReset_unk.h; name invented)
+diff --git a/src/atn/PostFxBloom.cpp b/src/atn/PostFxBloom.cpp
+index 57bdbce6b..9ea0a215f 100644
+--- a/src/atn/PostFxBloom.cpp
++++ b/src/atn/PostFxBloom.cpp
+@@ -213,13 +213,13 @@ void PostFxBloom::vf10(RenderManager* view) {
+     GXPixModeSync();
+     // inferred: blur in two directions
+     {
+-        float* const& kernel = lbl_8087EFA8->m054.mKernel;
++        float* const& kernel = lbl_8087EFA8->m054.mKernel.m;
+         fn_800A981C(&m24, image0, w, h, 6, kernel, 0,
+                     CosF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurWidth_unk(lbl_8087EFA8),
+                     -SinF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurWidth_unk(lbl_8087EFA8));
+     }
+     {
+-        float* const& kernel = lbl_8087EFA8->m054.mKernel;
++        float* const& kernel = lbl_8087EFA8->m054.mKernel.m;
+         fn_800A981C(&m04, image0, w, h, 6, kernel, 0,
+                     -SinF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurHeight_unk(lbl_8087EFA8),
+                     CosF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurHeight_unk(lbl_8087EFA8));
