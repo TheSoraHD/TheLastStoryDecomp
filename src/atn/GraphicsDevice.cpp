@@ -828,7 +828,7 @@ inline bool FitsTev_unk(const TevStats_unk* stats, int effect) {
             return stats->mCoords0 + sTevCosts[effect].mCoords0 <= 4 && stats->mCoords13 + sTevCosts[effect].mCoords13 <= 2 &&
                    stats->mCoords4 + sTevCosts[effect].mCoords4 <= 2;
         }
-        return sTevCosts[effect].mCoords13 + sTevCosts[effect].mCoords4 + stats->mTexMtxs + sTevCosts[effect].mCoords0 <= 8;
+        return sTevCosts[(unsigned int)effect].mCoords13 + sTevCosts[(unsigned int)effect].mCoords0 + stats->mTexMtxs + sTevCosts[(unsigned int)effect].mCoords4 <= 8;
     }
     return false;
 }
@@ -973,6 +973,22 @@ inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* const&
     BindTexObj_unk(device, obj, map);
 }
 
+// inferred: the device kept in a one field struct and the texture set as in fn_800763C0. In the original the device is
+// loaded before the null test, takes r0 (its value has the priority of a temporary, not of a parameter) and the
+// `map * 4` of the slot goes to r4; name invented
+struct DeviceRef_unk {
+    GraphicsDevice_unk* mDevice;
+};
+inline void SetTexture_unk(int map, atn::Texture_unk* tex) {
+    DeviceRef_unk ref;
+    ref.mDevice = lbl_8087EEE0;
+    const void* obj = 0;
+    if (tex != 0) {
+        obj = &tex->mObj;
+    }
+    LoadTexObj_unk(ref.mDevice, obj, map);
+}
+
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
@@ -991,6 +1007,13 @@ inline int AllocCoord4_unk(TevStats_unk* stats) {
     return stats->mCoords0 + (stats->mCoords13 + stats->mCoords4++);
 }
 
+static inline atn::RenderManager* View_unk() { return atn::RenderManager::instance_; }
+static inline float Cos_unk(float a) { return cos(a); }
+static inline float Sin_unk(float a) { return sin(a); }
+// inferred: the view kept in a small object (register after the parameters); name invented
+struct ViewRef_unk {
+    atn::RenderManager* mView;
+};
 // inferred: projects a texture on the model from above (orthographic when mDir is zero) and
 // modulates the color with it (TEV stage after the material, texture coordinate of type 4)
 // NONMATCHING: 95.53% - register allocation (projector in r27, angle in f29) and (load order of fn_800D5E18 fixed with getters)
@@ -1002,7 +1025,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     int map = stats->mTexMtxs++;
     unsigned int coord = AllocCoord4_unk(stats);
     int postMtx = map * 3 + 0x40;
-    atn::RenderManager* view = atn::RenderManager::instance_;
+    atn::RenderManager* const& view = View_unk();
     GXSetTexCoordGen2(coord, 0, 0, 0, 0, postMtx);
     atn::Vector2_unk size(1.0f, 1.0f);
     atn::Vector2_unk pos(0.0f, 0.0f);
@@ -1013,15 +1036,15 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     if (proj != 0 && IsTextureReady_unk(&proj->mTextures[proj->m44])) {
         pos = proj->m04;
         size = proj->mSize;
-        dir = proj->mDir;
         tex = &proj->mTextures[proj->m44];
-        angle = 0.017453292f * proj->m1C;
+        dir = proj->mDir;
+        angle = atn::DegToRad_unk(proj->m1C);
         offset = proj->mPos;
     }
-    lbl_8087EEE0->fn_800763C0(map, tex);
+    SetTexture_unk(map, tex);
     atn::Matrix3x4 texMtx;
     atn::Matrix3x4 rot;
-    fn_800D5C84(rot.m, 1.0f, 1.0f, sin(angle), cos(angle), 0.0f, 0.0f);
+    fn_800D5C84(rot.m, 1.0f, 1.0f, Sin_unk(angle), Cos_unk(angle), 0.0f, 0.0f);
     if (PSVECSquareMag(&dir) < 0.001f) {
         atn::Matrix3x4 trans;
         trans.SetIdentity();
@@ -1381,12 +1404,12 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
         }
         tex = &sDefault;
     }
-    lbl_8087EEE0->fn_800763C0(map, tex);
+    SetTexture_unk(map, tex);
     atn::Matrix3x4 proj;
     proj.SetIdentity();
-    atn::RenderManager* view = atn::RenderManager::instance_;
+    const Camera_unk& view = atn::RenderManager::instance_->mCamera;
     fn_800D5E18(proj.m, GetTop_unk(&shadow->mCamera), GetBottom_unk(&shadow->mCamera), GetLeft_unk(&shadow->mCamera), GetRight_unk(&shadow->mCamera), 0.5f, -0.5f, 0.5f, 0.5f);
-    atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(shadow->mCamera.mView, view->mCamera.mInvView));
+    atn::Matrix3x4 texMtx = MtxMul_unk(proj, MtxMul_unk(shadow->mCamera.mView, view.mInvView));
     GXLoadTexMtxImm(texMtx.m, postMtx, 0);
     GXSetTevOrder(stage0, coord, map, 4);
     GXSetTevColorIn(stage0, 15, 10, 8, 15);
@@ -1412,6 +1435,15 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
 CharaLightData_unk* lbl_8087EEE8; // inferred: projector of the effect of flag bit 2 (fn_80073194)
 CharaLightData_unk* lbl_8087EEEC; // inferred: projector of the effect of flag bit 3
 
+
+// inferred: effect of the light map (simple with atn::RenderConfig m18C set)
+static inline int LightMapMode_unk() {
+    int mode = 1;
+    if (lbl_8087EFA8->m18C != 0) {
+        mode = 2;
+    }
+    return mode;
+}
 
 // inferred: sets up the TEV for a material and the effects of the flags (bit 0: texture coordinates
 // split by type; bits 1-5: effects added after the material). The last setup is cached in the device.
@@ -1556,10 +1588,7 @@ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int f
                 this->mShaderFlags &= ~2;
             }
         } else if (flags & 0x10) {
-            int mode = 1;
-            if (lbl_8087EFA8->m18C != 0) {
-                mode = 2;
-            }
+            int mode = LightMapMode_unk();
             if (FitsTev_unk(&stats, mode)) {
                 if (mode == 2) {
                     fn_800748D8(&stats, this->mShaderFlags);
@@ -1736,9 +1765,8 @@ void GraphicsDevice_unk::fn_800763C0(unsigned int map, atn::Texture_unk* tex) {
 }
 
 void GraphicsDevice_unk::fn_800763FC(const void* texObj, unsigned int map) {
-    const void** slot = this->mTexObjs + map;
-    if (*slot != texObj) {
-        *slot = texObj;
+    if (this->mTexObjs[map] != texObj) {
+        this->mTexObjs[map] = texObj;
         if (texObj != 0) {
             GXLoadTexObj(texObj, map);
         }
