@@ -1,6 +1,101 @@
 // inferred: Event::PostSequence and Event::SequenceRoot share one TU (their RTTI names are
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
+#include "std/vector.h"
+#include "std/string_members.h"
+#include "Event/PathCubic.h"
+namespace Event {
+struct Curve_unk;
+}
+
+namespace std {
+// inferred: the special members of the vectors destroyed by ~Manager (0x8047DF70) and ~EventCamera_unk (0x8047DC98).
+// The registers of both show how many temporaries each destroy loop has: `this` and the delete flag go before or
+// behind the sub-objects according to them. Declared before the headers whose inline destructors use them.
+// Storage of the strings: the same as in Event/DebugInfo_unk.cpp (the count and the end pointer from locals).
+template <class C, class Tr, class A>
+struct __vec_storage_unk<basic_string<C, Tr, A> > {
+    typedef basic_string<C, Tr, A> T;
+    __vec_storage_unk() : mData(0), mSize(0), mCap(0) {}
+    ~__vec_storage_unk() {
+        if (mData != 0) {
+            __shrink_unk(0);
+            ::operator delete(mData);
+        }
+    }
+    unsigned int __size_unk() const { return mSize; }
+    void clear() {
+        T* p = mData + mSize;
+        unsigned int n = mSize;
+        unsigned int& size = mSize;
+        size -= n;
+        for (; n != 0; n--) {
+            --p;
+            p->~T();
+        }
+    }
+    void __shrink_unk(unsigned int newSize) {
+        unsigned int size = mSize;
+        T*& data = mData;
+        T* p = data + size;
+        unsigned int n = size - newSize;
+        unsigned int& r = mSize;
+        r -= n;
+        for (; n != 0; n--) {
+            --p;
+            p->~T();
+        }
+    }
+    T* mData;
+    unsigned int mSize;
+    unsigned int mCap;
+};
+} // namespace std
+
+#include "Event/DebugInfoColumn_unk.h"
+
+namespace std {
+// inferred: destroys `count` elements, last one first (name invented)
+template <class T>
+inline void __destroy_back_n_unk(T* p, unsigned int count) {
+    unsigned int n = count;
+    for (; n != 0; n--) {
+        --p;
+        p->~T();
+    }
+}
+// inferred: destroy of the columns of the debug tables (the count of the columns behind the registers of the strings:
+// 0x8047E118 in ~Manager)
+template <>
+inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    Event::DebugInfoColumn_unk*& data = mData;
+    Event::DebugInfoColumn_unk* p = data + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    __destroy_back_n_unk(p, n);
+}
+// inferred: clear of the curves: the size is read into two locals (0x8047DFEC in ~Manager)
+template <>
+inline void __vec_storage_unk<Event::Curve_unk>::clear() {
+    unsigned int n = mSize;
+    unsigned int size = mSize;
+    size -= n;
+    mSize = size;
+}
+// inferred: segments of the path of ~EventCamera_unk: the new size in a local (the same form as
+// MapPartsAreaParam_unk in game/MapPartsArea.cpp)
+template <>
+inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int n = mSize - newSize;
+    unsigned int& r = mSize;
+    unsigned int size = r;
+    size -= n;
+    r = size;
+}
+} // namespace std
+
 #include "db/MapIdTable_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
@@ -476,14 +571,13 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
 
 inline EventConfig_unk::EventConfig_unk() {}
 inline EventDebugShow_unk::EventDebugShow_unk() : mCamera(0), mInfo(0), mInfoOld(0) {}
-inline EventPad_unk::EventPad_unk() : m00(1), m04(0x3E), m08(0) {}
 inline EventWait_unk::EventWait_unk() : mTime(0.0f), mState(0) {}
 inline EventMaskState_unk::EventMaskState_unk() : mDelay(5), mOn(0) {}
 inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
       m1E74(0), m1E78(0), m1E88(0.0f),
       m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
       m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
@@ -570,7 +664,6 @@ Manager::Manager(atn::Task* parent)
     }
 }
 
-// NONMATCHING: 97.6% - registers only (original: this in r29, the index in r31)
 Manager::~Manager() {
     lbl_8087F540 = 0;
     fn_8048E904();
@@ -2613,8 +2706,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
 static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
-    int index = device->fn_80049B74(name) - 1;
-    return index != -1;
+    return device->fn_80049B74(name) - 1 != -1;
 }
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();

@@ -1,0 +1,30 @@
+diff --git a/src/Event/Sequence.cpp b/src/Event/Sequence.cpp
+index 0b26eec..6031466 100644
+--- a/src/Event/Sequence.cpp
++++ b/src/Event/Sequence.cpp
+@@ -28,14 +28,17 @@ inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk*
+     }
+ }
+ template <>
+-inline void vector<float>::__init_unk(const float* first, const float* last) {
+-    size_type n = __copy_count_unk(first, last);
+-    if (n != 0) {
+-        __check_length_unk(n);
+-        this->mData = __vec_alloc_sel_unk<float>::alloc(n);
+-        this->mCap = n;
+-        __construct_at_end_unk(first, last);
+-    }
++inline vector<float>::vector(const vector<float>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__init_unk(__copy_begin_unk(x), __copy_end_unk(x));
++}
++}
++#include "math/Vec.h"
++namespace std {
++template <>
++inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+ }
+ } // namespace std
+ 

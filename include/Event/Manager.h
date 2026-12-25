@@ -154,7 +154,7 @@ struct Curve_unk {
 
 
 
-// inferred: the next five are members with their own constructor: each one moves the scheduling window of the
+// inferred: the next four are members with their own constructor: each one moves the scheduling window of the
 // constants of the manager constructor (0x8047CF7C)
 // inferred: debug menu switches of the manager (Manager::m1A40); name invented
 struct EventDebugShow_unk {
@@ -162,14 +162,6 @@ struct EventDebugShow_unk {
     int mCamera; // inferred: debug menu "DebugCamera"
     int mInfo; // inferred: debug menu "DebugInfoDisplay"
     int mInfoOld; // inferred: last value of mInfo
-};
-
-// inferred: three values of the manager (Manager::m1A4C); name invented
-struct EventPad_unk {
-    EventPad_unk();
-    int m00;
-    int m04;
-    int m08;
 };
 
 // inferred: state of the damage effect of an event and the frame when it started (Manager::m1A84); name invented
@@ -337,7 +329,9 @@ public:
     int m1A38; // inferred: current camera
     int m1A3C;
     EventDebugShow_unk m1A40;
-    EventPad_unk m1A4C;
+    int m1A4C;
+    int m1A50;
+    int m1A54;
     float m1A58; // inferred: debug menu "FastForwardSpeed"
     ResHandle m1A5C; // inferred: debug menu folder "Event"
     MapList_unk m1A60; // inferred: map of the event (first entry) when not empty
