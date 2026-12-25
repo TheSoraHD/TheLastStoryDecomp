@@ -228,22 +228,35 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     }
 }
 
-// NONMATCHING: 72.1% (causas7: const en a/b, marco y huecos de pila iguales, est 197 -> 133) - left: the dead `cmpw` of
-// the two counts at the start (`if (a > b) num++;` with a dead num gives it) and the order of the loads/spills of the
-// float registers from the speeds on
+// inferred: (b - a) * t + a with the factor by reference (the shared Lerp_unk takes it by value, and the original keeps
+// `t` in a lower register than the differences); names invented
+template <class T>
+static inline T LerpRef_unk(const T& a, const T& b, const float& t) {
+    return (b - a) * t + a;
+}
+// inferred: interpolated count. `down` is never read: the original compares the two counts (`cmpw r0, r7` at 0x800B2998)
+// and has no branch after it
+static inline int LerpCount_unk(int a, int b, const float& t) {
+    int down = 0;
+    if (a > b) {
+        down++;
+    }
+    return (int)LerpRef_unk((float)a, (float)b, t);
+}
+static inline int CapacityOf_unk(const RainDrops_unk& drops) { return drops.mCapacity; }
+
 void Rain::fn_800B28F8(const Rain* a, const Rain* b, float t) {
-    int count = (int)Lerp_unk((float)a->mCount, (float)b->mCount, t);
-    mCount = count;
-    mCount = (count < (int)mDrops.mCapacity) ? count : (int)mDrops.mCapacity;
-    mArea.mMin = Lerp_unk<Vector3>(a->mArea.mMin, b->mArea.mMin, t);
-    mArea.mMax = Lerp_unk<Vector3>(a->mArea.mMax, b->mArea.mMax, t);
-    mColor = Lerp_unk(a->mColor, b->mColor, t);
-    mMinSpeed = Lerp_unk(a->mMinSpeed, b->mMinSpeed, t);
-    mMaxSpeed = Lerp_unk(a->mMaxSpeed, b->mMaxSpeed, t);
-    mSize = Lerp_unk(a->mSize, b->mSize, t);
-    mLength = Lerp_unk(a->mLength, b->mLength, t);
-    mLengthVar = Lerp_unk(a->mLengthVar, b->mLengthVar, t);
-    mDirection = Lerp_unk<Vector3>(a->mDirection, b->mDirection, t);
+    mCount = LerpCount_unk(a->mCount, b->mCount, t);
+    mCount = mCount < CapacityOf_unk(mDrops) ? mCount : CapacityOf_unk(mDrops);
+    mArea.mMin = LerpRef_unk(a->mArea.mMin, b->mArea.mMin, t);
+    mArea.mMax = LerpRef_unk(a->mArea.mMax, b->mArea.mMax, t);
+    mColor = LerpRef_unk(a->mColor, b->mColor, t);
+    mMinSpeed = LerpRef_unk(a->mMinSpeed, b->mMinSpeed, t);
+    mMaxSpeed = LerpRef_unk(a->mMaxSpeed, b->mMaxSpeed, t);
+    mSize = LerpRef_unk(a->mSize, b->mSize, t);
+    mLength = LerpRef_unk(a->mLength, b->mLength, t);
+    mLengthVar = LerpRef_unk(a->mLengthVar, b->mLengthVar, t);
+    mDirection = LerpRef_unk(a->mDirection, b->mDirection, t);
 }
 
 void Rain::fn_800B2D2C() {

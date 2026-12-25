@@ -325,7 +325,7 @@
   "classes": [
    "atn::Rain"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Layer2DBlur.cpp",
@@ -3705,7 +3705,7 @@
   "classes": [
    "atn::PostFxGamma"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxGodRay.cpp",
