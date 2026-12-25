@@ -3138,7 +3138,7 @@
    "Event::ActionAnimationPlay",
    "Event::ActionEffectPlay"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/CharaEquip_unk.cpp",
