@@ -625,17 +625,20 @@ void fn_8050A990(unsigned int aid, const unsigned char* data);
 extern "C" unsigned char DWC_GetMyAID();
 extern "C" int fn_806A8E40();
 // inferred: weak copies used by the receive loop (fn_804EE040) and by fn_804D25D0
-inline PPPlayer_unk* PPManager2_unk::fn_804D5F0C(int index) {
-    if (index >= 0 && index < (int)this->mPlayers.size()) {
-        return &this->mPlayers[index];
-    }
-    return 0;
-}
 extern "C" inline int fn_804D5F40(PPPlayerArray_unk* players) {
     return players->size();
 }
 extern "C" inline PPPlayer_unk* fn_804D5F48(PPPlayerArray_unk* players, int index) {
     return &(*players)[index];
+}
+extern "C" inline int fn_804D5F38(PPManager2_unk* mgr) {
+    return fn_804D5F40(&mgr->mPlayers);
+}
+inline PPPlayer_unk* PPManager2_unk::fn_804D5F0C(int index) {
+    if (index >= 0 && index < fn_804D5F38(this)) {
+        return fn_804D5F48(&this->mPlayers, index);
+    }
+    return 0;
 }
 inline int atn::net::Manager::fn_804D6348() {
     return this->mC215;
@@ -663,12 +666,6 @@ namespace MP {
 } // namespace MP
 
 // inferred: weak copies called by vf10 after fn_804D6688 (names invented)
-extern "C" inline gs::AiArea* fn_804D80FC(atn::SimpleArray<gs::AiArea>* routes, int index) {
-    return &routes->mData[index];
-}
-extern "C" inline int fn_804D810C(PPCharaArray_unk* charas) {
-    return charas->size();
-}
 
 namespace atn {
 class Loader;
@@ -754,10 +751,14 @@ extern "C" int fn_804EDCCC(unsigned char* userData, void* param);
 extern "C" unsigned char lbl_8087F614;
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
-inline PPCharaInfo_unk* PPCharaInfo_unk::fn_804D8078(const PPCharaInfo_unk* src) {
-    *this = *src;
-    return this;
-}
+template <int N>
+struct PPWordBlock_unk {
+    PPWordBlock_unk* Copy_unk(const PPWordBlock_unk* src) {
+        *this = *src;
+        return this;
+    }
+    int m[N];
+};
 extern "C" void fn_804D00B8(int index, int value);
 extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
 extern "C" long long fn_804CF194();
@@ -849,9 +850,6 @@ inline int atn::net::NetThread_unk::fn_804D24A8() {
 }
 inline int PPStateVar_unk::fn_804D5F04() {
     return this->mValue;
-}
-extern "C" inline int fn_804D5F38(PPManager2_unk* mgr) {
-    return (int)mgr->mPlayers.size();
 }
 inline void CharaTask::fn_804D5F58(int on) {
     this->mFlag15 = on;
@@ -1145,9 +1143,21 @@ extern "C" inline bool fn_804D664C(PPManager2_unk* mgr) {
 inline int GameBgm::fn_804D6664() {
     return this->m84 != 0 ? this->mNext.mId : this->mReq.mId;
 }
-extern "C" inline atn::net::NetRanking_unk* fn_804D6680() {
-    return lbl_8087F5A4;
-}
+// inferred: members of the containers that vf10 calls out of line (weak copies 0x804D6688, 0x804D80FC and 0x804D810C: template
+// members, emitted behind the plain ones); names invented
+template <class V, class T>
+struct PPList2_unk {
+    static T* At_unk(V* list, int i) { return &list->mData[i]; }
+    static int Size_unk(V* list) { return list->size(); }
+};
+typedef PPList2_unk<atn::SimpleArray<gs::AiArea>, gs::AiArea> PPAreas_unk;
+typedef PPList2_unk<PPCharaArray_unk, PPCharaEntry_unk> PPCharas_unk;
+// inferred: instance of the ranking manager (weak copy 0x804D6680, emitted with the template members of vf10: a member of a
+// singleton template; names invented)
+template <class T>
+struct PPSingleton_unk {
+    static T* Get_unk() { return lbl_8087F5A4; }
+};
 void* lbl_8087F600; // .sbss of this unit
 // inferred: magic of the data of fn_804ED768 (hash of its name; first entry of the __sinit 0x804FF478)
 extern "C" int lbl_8087F604 = fn_800DC6B4("CustomData");
@@ -1480,7 +1490,7 @@ MP::Manager2::~Manager2() {
     SetConfig::sInstance->mDialog.mShowTutorial = 1;
     // inferred: the thread pointer of the wait is reused for the stop (0x804D20B0)
     atn::net::NetThread_unk* thread;
-    while ((thread = &lbl_8087F628->mThread)->mRunning == 0) {
+    while ((thread = fn_804D1694()->fn_804D16E4())->fn_804D24A8() == 0) {
         OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
     }
     thread->fn_8050CE9C();
@@ -1568,7 +1578,7 @@ void MP::Manager2::vf10() {
     fn_804D5F68(mgr);
     mgr->fn_804F5FCC();
     fn_804D1694()->fn_805092FC();
-    fn_804D6680()->fn_8050C2F4();
+    PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050C2F4();
     if ((fn_804D1694())->fn_804D5F7C() == 1) {
         if (mgr->m9978 == 0 && fn_804DC684(fn_800F7F90()) == 1) {
             mgr->m9978 = 1;
@@ -1579,7 +1589,7 @@ void MP::Manager2::vf10() {
     } else {
         mgr->m9978 = 0;
     }
-    if ((fn_804D1694())->fn_804D5F98() == 3 || (fn_804D6680())->fn_804D5FA0() == 2) {
+    if ((fn_804D1694())->fn_804D5F98() == 3 || (PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk())->fn_804D5FA0() == 2) {
         if (mgr->mStateVar.fn_804D5FA8() != -1 && mgr->mStateVar.fn_804D5FA8() != 43 &&
             mgr->mStateVar.fn_804D5FA8() != -2 && mgr->mStateVar.fn_804D5FA8() != -3) {
             mgr->fn_804FB470(-2, 22);
@@ -2296,7 +2306,7 @@ void MP::Manager2::vf10() {
                 }
                 CharaIdEntry_unk* info = (CharaIdEntry_unk*)fn_804D1694()->vf14(player->mAid);
                 if (info != 0 && mgr->fn_804EB3CC(i) == 0) {
-                    ((PPCharaInfo_unk*)player->m004)->fn_804D8078((PPCharaInfo_unk*)player->mRef.mChara->GetInfo_unk());
+                    ((PPWordBlock_unk<12>*)player->m004)->Copy_unk((PPWordBlock_unk<12>*)player->mRef.mChara->GetInfo_unk());
                     player->m08 = (char*)info + 0x10;
                     player->m0C = (char*)info + 0x10;
                     player->mRef.mChara->fn_804D6484((CharaIdEntry_unk*)player->m004);
@@ -2331,7 +2341,7 @@ void MP::Manager2::vf10() {
                 if (field != 0) {
                     atn::SimpleArray<gs::AiArea>* routes = field->fn_804D649C();
                     for (unsigned int j = 0; j < routes->size(); j++) {
-                        gs::AiArea* route = fn_804D80FC(routes, j);
+                        gs::AiArea* route = PPAreas_unk::At_unk(routes, j);
                         if (route->m2C != 0) {
                             unsigned int team = player->mFlags.m22;
                             if ((team == 1 && route->m24 > 50) || (team == 2 && route->m24 < 50)) {
@@ -2358,7 +2368,7 @@ void MP::Manager2::vf10() {
             own->mRef.mChara->fn_804D63A8(0);
         }
         int level = 56;
-        for (int i = 0; i < fn_804D810C(&mgr->mCharas); i++) {
+        for (int i = 0; i < PPCharas_unk::Size_unk(&mgr->mCharas); i++) {
             PPCharaEntry_unk* entry = fn_804D64A4(&mgr->mCharas, i);
             if (entry->mRef.mChara == 0) {
                 continue;
@@ -2711,17 +2721,17 @@ void MP::Manager2::vf10() {
         mgr->fn_804E9360();
         break;
     case 35:
-        if (fn_804D6680()->fn_8050C840(3) == 1) {
+        if (PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050C840(3) == 1) {
             MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
             void* const& data = list->fn_804D6048();
-            fn_804D6680()->fn_8050CCD0(0, ((int*)data)[2], list->fn_804D60E4(), 0x20);
+            PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050CCD0(0, ((int*)data)[2], list->fn_804D60E4(), 0x20);
         } else {
-            (fn_804D6680())->fn_804D65DC(5);
+            (PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk())->fn_804D65DC(5);
         }
         mgr->mStateVar.fn_804D169C(36);
         break;
     case 36:
-        if ((fn_804D6680())->fn_804D5FA0() == 5) {
+        if ((PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk())->fn_804D5FA0() == 5) {
             mgr->mStateVar.fn_804D169C(37);
         }
         break;
@@ -2741,16 +2751,16 @@ void MP::Manager2::vf10() {
     case 39:
     case 40:
         if (mgr->mStateVar.fn_804D5F04() == 38) {
-            fn_804D6680()->fn_8050C898(mgr->m974C, 30, 0, fn_804F60E0);
+            PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050C898(mgr->m974C, 30, 0, fn_804F60E0);
         } else if (mgr->mStateVar.fn_804D5F04() == 40) {
-            fn_804D6680()->fn_8050CB24(mgr->m974C, 65, 0, fn_804F60E0);
+            PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050CB24(mgr->m974C, 65, 0, fn_804F60E0);
         } else {
-            fn_804D6680()->fn_8050C9D4(mgr->m974C, 30, 0, fn_804F60E0);
+            PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050C9D4(mgr->m974C, 30, 0, fn_804F60E0);
         }
         mgr->mStateVar.fn_804D169C(41);
         break;
     case 41:
-        if ((fn_804D6680())->fn_804D5FA0() == 8) {
+        if ((PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk())->fn_804D5FA0() == 8) {
             mgr->mStateVar.fn_804D169C(42);
             fn_804D16CC()->fn_804AF520(18);
         }
@@ -4135,12 +4145,6 @@ void PPManager2_unk::fn_804DDA04() {
 }
 
 // inferred: state of the manager and the value set when a player slot is added (weak copies)
-extern "C" inline int fn_804EE030(PPManager2_unk* mgr) {
-    return mgr->mStateVar.mValue;
-}
-extern "C" inline void fn_804EE038(PPManager2_unk* mgr, short value) {
-    mgr->m50A = value;
-}
 
 
 
@@ -5804,7 +5808,7 @@ void PPManager2_unk::fn_804E7AC0() {
         fn_804D1694();
         fn_804AE3BC()->fn_8050E094(-1, 0x101E, data, 0);
     }
-    for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
+    for (int i = 0; i < PPCharas_unk::Size_unk(&this->mCharas); i++) {
         PPCharaEntry_unk entry = *fn_804D64A4(&this->mCharas, i);
         CharaTask*& chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
@@ -7165,6 +7169,13 @@ extern "C" int fn_804EDCCC(unsigned char* userData, void* param) {
         }
     }
     return 1;
+}
+
+extern "C" int fn_804EE030(PPManager2_unk* mgr) {
+    return mgr->mStateVar.mValue;
+}
+extern "C" void fn_804EE038(PPManager2_unk* mgr, short value) {
+    mgr->m50A = value;
 }
 
 extern "C" void fn_804EEB34();
