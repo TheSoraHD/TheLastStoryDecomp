@@ -5,40 +5,121 @@
 #include "std/string.h"
 #include "std/vector_object_unk.h"
 
+namespace Event {
+
+// inferred: name of the state of a sequence (inline with external linkage: its literals go to .data, in
+// reverse order; defined before the containers, whose messages go in front of these)
+inline const char* GetSequenceStateName_unk(int state) {
+    switch (state) {
+    case 0:
+        return "error";
+    case 1:
+        return "created";
+    case 2:
+        return "loading xml";
+    case 3:
+        return "loading bin";
+    case 4:
+        return "loaded";
+    case 5:
+        return "unprepared";
+    case 6:
+        return "preparing";
+    case 7:
+        return "stop";
+    case 8:
+        return "ready";
+    case 9:
+        return "play";
+    case 10:
+        return "playing";
+    case 11:
+        return "pause";
+    case 12:
+        return "paused";
+    case 13:
+        return "finish";
+    case 14:
+        return "finished";
+    }
+    return 0;
+}
+
+// inferred: name of the kind of a sequence (m50)
+inline const char* GetSequenceTypeName_unk(int type) {
+    switch (type) {
+    case 1:
+        return "main";
+    case 2:
+        return "background";
+    case 3:
+        return "in_game";
+    }
+    return 0;
+}
+
+} // namespace Event
+
+#include "std/string_members.h"
+
 namespace std {
 
-// inferred: clear and destructor of vector<string>: the end pointer is taken before the count (weak copy
-// 0x80223EE0). Before Event/DebugInfo_unk.h, whose inline functions use them.
-template <>
-inline void __vec_storage_unk<string>::clear() {
-    string* p = mData + mSize;
-    unsigned int n = mSize;
-    unsigned int& size = mSize;
-    size -= n;
-    for (; n != 0; n--) {
-        --p;
-        p->~string();
+// inferred: storage of the strings: clear() and the destroy loop take the end pointer before the count (weak copy
+// 0x80223EE0, a member of a template: it goes behind the ones of the accessors of page 3, its first caller). Before
+// Event/DebugInfo_unk.h, whose inline functions use them.
+template <class C, class Tr, class A>
+struct __vec_storage_unk<basic_string<C, Tr, A> > {
+    typedef basic_string<C, Tr, A> T;
+    __vec_storage_unk() : mData(0), mSize(0), mCap(0) {}
+    ~__vec_storage_unk() {
+        if (mData != 0) {
+            __shrink_unk(0);
+            ::operator delete(mData);
+        }
     }
-}
-template <>
-inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
-    unsigned int size = mSize;
-    string*& data = mData;
-    string* p = data + size;
-    unsigned int n = size - newSize;
-    unsigned int& r = mSize;
-    r -= n;
-    for (; n != 0; n--) {
-        --p;
-        p->~string();
+    unsigned int __size_unk() const { return mSize; }
+    void clear() {
+        T* p = mData + mSize;
+        unsigned int n = mSize;
+        unsigned int& size = mSize;
+        size -= n;
+        for (; n != 0; n--) {
+            --p;
+            p->~T();
+        }
     }
-}
+    void __shrink_unk(unsigned int newSize) {
+        unsigned int size = mSize;
+        T*& data = mData;
+        T* p = data + size;
+        unsigned int n = size - newSize;
+        unsigned int& r = mSize;
+        r -= n;
+        for (; n != 0; n--) {
+            --p;
+            p->~T();
+        }
+    }
+    T* mData;
+    unsigned int mSize;
+    unsigned int mCap;
+};
 
 } // namespace std
 
 #include "Event/DebugInfoColumn_unk.h"
 
 namespace std {
+// inferred: allocate of the rows, through a template defined at the end of the file: its message is then the first of the
+// three "Memory allocation failure" of .data (0x8078378C), as in the original
+template <class T>
+T* __allocate_rows_unk(unsigned int n);
+template <>
+struct __vec_alloc_sel_unk<Event::DebugInfoColumn_unk> {
+    static Event::DebugInfoColumn_unk* alloc(unsigned int n) {
+        return __allocate_rows_unk<Event::DebugInfoColumn_unk>(n);
+    }
+};
 
 // inferred: clear of the columns: the pointer is declared first and used through a reference (registers of the
 // weak copy Event::DebugInfoTable_unk::fn_8022492C)
@@ -83,7 +164,6 @@ inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::__shrink_unk(unsigned
 #include "atn/DrawHelper.h"
 #include "atn/Model_unk.h"
 #include "game/MapTask.h"
-#include "std/string_members.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" Event::Manager* lbl_8087F540;
@@ -186,6 +266,18 @@ inline void __append_strings_unk(vector<string>& v, const string* first, const s
     __append_range_unk(v, first, last);
 }
 
+// inferred: clear of the assignment, on its own: the weak copy of clear() (0x80223EE0) is behind page 3, its first user
+inline void __clear_strings_unk(vector<string>& v) {
+    string* p = v.mData + v.mSize;
+    unsigned int n = v.mSize;
+    unsigned int& size = v.mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+
 // inferred: assignment (inlined in the weak copy of Event::DebugInfoColumn_unk::operator=, 0x80220660):
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
@@ -219,7 +311,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             }
             return *this;
         }
-        this->clear();
+        __clear_strings_unk(*this);
         if (this->mData != 0) {
             ::operator delete(this->mData);
             this->mData = 0;
@@ -318,7 +410,7 @@ namespace Event {
 // inferred: as in Event/Sequence.cpp (inline, defined there)
 inline Cut* Sequence::FindCutByIndex_unk(int index) {
     for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->mIndex) {
+        if (index == mB8[i]->fn_80221E00()) {
             return mB8[i].get();
         }
     }
@@ -364,6 +456,10 @@ int DebugInfoTable_unk::fn_8022051C(const DebugInfoColumn_unk& column) {
     }
     return 1;
 }
+
+} // namespace Event
+#include "Event/DebugInfoColumnInl_unk.h"
+namespace Event {
 
 // inferred: replaces the row with the key of `column` (0: wrong width or no such row)
 int DebugInfoTable_unk::fn_802214F8(const DebugInfoColumn_unk& column) {
@@ -544,7 +640,7 @@ void fn_80221FA4(DebugInfo_unk* info) {
     text = fn_800DC980("Cut Number  : %d\n", fn_80221CF8(cut->mIndex));
     DrawInfoLine_unk(x, y, text);
     y += 13.0f;
-    text = fn_800DC980("Cut Name    : %s\n", cut->mName.c_str());
+    text = fn_800DC980("Cut Name    : %s\n", cut->fn_80222A24());
     DrawInfoLine_unk(x, y, text);
     y += 13.0f;
     text = fn_800DC980("Cut Frame   : %.02f / %.02f\n", frame, (float)cut->m2C);
@@ -575,56 +671,6 @@ void fn_80221FA4(DebugInfo_unk* info) {
     lbl_8087F0A8->mDrawSystemInfo = 2;
 }
 
-// inferred: name of the state of a sequence (inline with external linkage: its literals go to .data, in
-// reverse order)
-inline const char* GetSequenceStateName_unk(int state) {
-    switch (state) {
-    case 0:
-        return "error";
-    case 1:
-        return "created";
-    case 2:
-        return "loading xml";
-    case 3:
-        return "loading bin";
-    case 4:
-        return "loaded";
-    case 5:
-        return "unprepared";
-    case 6:
-        return "preparing";
-    case 7:
-        return "stop";
-    case 8:
-        return "ready";
-    case 9:
-        return "play";
-    case 10:
-        return "playing";
-    case 11:
-        return "pause";
-    case 12:
-        return "paused";
-    case 13:
-        return "finish";
-    case 14:
-        return "finished";
-    }
-    return 0;
-}
-
-// inferred: name of the kind of a sequence (m50)
-inline const char* GetSequenceTypeName_unk(int type) {
-    switch (type) {
-    case 1:
-        return "main";
-    case 2:
-        return "background";
-    case 3:
-        return "in_game";
-    }
-    return 0;
-}
 
 // inferred: origin and position of the event (copied by value)
 static inline atn::Vector3 GetOrigin_unk(Sequence* seq) {
@@ -836,8 +882,8 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     if (seq == 0) {
         return 0;
     }
-    int start = action->m10;
-    int end = action->m14;
+    int start = action->fn_802239F8();
+    int end = action->fn_80223A00();
     int length = end - start;
     if (start == 0 && length == 0) {
         end = 1;
@@ -861,7 +907,7 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
             return 1;
         }
         case 1: {
-            int type = action->m0C;
+            int type = action->fn_80223A08();
             if (type == 0x21 || type == 0x25 || type == 0x20) {
                 return 1;
             }
@@ -943,16 +989,9 @@ inline int Section::fn_80224618() {
 inline DataList_unk<Actor>* Sequence::fn_80224620() {
     return &this->m164;
 }
-// inferred: actor of the given id (weak copy 0x802249EC)
-extern "C" inline Actor* fn_802249EC(DataList_unk<Actor>* actors, int id) {
-    for (int i = 0; i < (int)actors->mSize; i++) {
-        Actor* actor = &actors->mData[(unsigned int)i];
-        if (id == actor->m14) {
-            return actor;
-        }
-    }
-    return 0;
-}
+// inferred: element of the given id (0x802249EC: a template, its copy is at the end of the file)
+template <class T>
+T* FindById_unk(DataList_unk<T>* list, int id);
 
 
 extern "C" const char* fn_80218218(int motion);           // inferred: motion name
@@ -1066,7 +1105,7 @@ void fn_80224184(DebugInfo_unk* info) {
                         break;
                     }
                     int id = section->fn_80224618();
-                    Actor* actor = fn_802249EC(seq->fn_80224620(), id);
+                    Actor* actor = FindById_unk(seq->fn_80224620(), id);
                     atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
                     int motion = (action->fn_802245C0("sync_mot"))->fn_802245B8();
                     info->fn_80223F50(action, motion, 0, 1, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0);
@@ -1109,7 +1148,7 @@ void fn_80224638(DebugInfo_unk* info) {
             continue;
         }
         int id = section->fn_80224618();
-        Actor* actor = fn_802249EC(seq->fn_80224620(), id);
+        Actor* actor = FindById_unk(seq->fn_80224620(), id);
         if (actor == 0) {
             continue;
         }
@@ -1132,4 +1171,22 @@ void fn_80224638(DebugInfo_unk* info) {
     info->m44.fn_802219CC(info->m04, info->m08, info->m0C, 3);
 }
 
+template <class T>
+T* FindById_unk(DataList_unk<T>* list, int id) {
+    for (int i = 0; i < (int)list->mSize; i++) {
+        T* item = &list->mData[(unsigned int)i];
+        if (id == item->m14) {
+            return item;
+        }
+    }
+    return 0;
+}
+
 } // namespace Event
+
+namespace std {
+template <class T>
+T* __allocate_rows_unk(unsigned int n) {
+    return vector<T>::__allocate(n);
+}
+} // namespace std
