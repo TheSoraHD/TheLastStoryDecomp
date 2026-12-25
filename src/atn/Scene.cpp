@@ -92,6 +92,14 @@ inline void SetTrans_unk(Matrix3x4& m, const Vector3& v) {
     m.m[2][3] = v.z;
 }
 
+// inferred: plane from its normal and distance (name invented)
+static inline Plane_unk MakePlane_unk(const Vector3& n, float d) {
+    Plane_unk p;
+    p.mNormal = n;
+    p.mDist = d;
+    return p;
+}
+
 // inferred: rows and translation at once (name invented)
 static inline void SetRows_unk(Matrix3x4& m, const Vector3& r0, const Vector3& r1, const Vector3& r2, const Vector3& t) {
     SetRow_unk(m, 0, r0);
@@ -100,7 +108,7 @@ static inline void SetRows_unk(Matrix3x4& m, const Vector3& r0, const Vector3& r
     SetTrans_unk(m, t);
 }
 
-// NONMATCHING: 90.96% (logica comparada con audit/emu.py 2026-12-23) - every override of the scene is a flag + value, as the copies of the scene in
+// NONMATCHING: 95.55% (logica comparada con audit/emu.py 2026-12-23) - every override of the scene is a flag + value, as the copies of the scene in
 // game/NewCampTask.cpp show (they copy the flag and call the operator= of the value); with this layout the
 // construction of the color matrix gets other temporaries and registers (90.05% when it was built one inline
 // level deeper inside an Override_unk wrapper; decision of 2026-12-06, see docs/decisiones-20261206.md)
@@ -109,9 +117,7 @@ Scene::Scene()
     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
     m02C = Color(1.0f, 1.0f, 1.0f, 1.0f);
     mLS = Color(0.3f, 0.3f, 0.3f, 1.0f);
-    Plane_unk plane;
-    plane.mNormal = Vector3(0.0f, 1.0f, 0.0f);
-    plane.mDist = 0.0f;
+    Plane_unk plane = MakePlane_unk(Vector3(0.0f, 1.0f, 0.0f), 0.0f);
     fn_800C2C20(&plane);
 }
 
@@ -298,7 +304,7 @@ void Scene::fn_800C2E30(atn::MindowsFolder* menu) {
     menu->fn_8008771C("Reflect Y", &mPlane.mDist, -10000.0f, 100000.0f, 0.01f, (atn::MindowsFunc_unk)fn_800C2EE0, this);
 }
 
-// NONMATCHING: 73.3% (logica comparada con audit/emu.py 2026-12-23) - fn_800C2C20 inlined with a different FPR allocation (the original converts n.z for m23)
+// NONMATCHING: 74.47% (logica comparada con audit/emu.py 2026-12-23) - fn_800C2C20 inlined with a different FPR allocation (the original converts n.z for m23)
 extern "C" void fn_800C2EE0(Scene* scene) {
     scene->mPlane.mNormal.Normalize_unk();
     scene->fn_800C2C20(&scene->mPlane);
