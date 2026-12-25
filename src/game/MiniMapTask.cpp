@@ -681,7 +681,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* view) {
         ColorF_unk color(base);
         color.a *= 0.6f;
         unsigned int c = fn_804A88C8(&color.r);
-        material->fn_80316F9C((const GXColor*)&c);
+        material->fn_80316F9C(*(const GXColor*)&c);
         material->fn_8007FAF0(5);
     }
     m208.fn_80093D98("m_house_alpha", 0);
@@ -704,7 +704,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* view) {
         ColorF_unk color(base);
         color.a = 1.0f;
         unsigned int c = fn_804A88C8(&color.r);
-        material->fn_80316F9C((const GXColor*)&c);
+        material->fn_80316F9C(*(const GXColor*)&c);
         material->fn_8007FAF0(1);
         m208.fn_80093E30(material->fn_804AC3D0(), 1);
     }

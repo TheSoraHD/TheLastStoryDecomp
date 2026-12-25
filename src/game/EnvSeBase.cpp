@@ -194,11 +194,24 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
     return new ((MemoryTag)12, "", "", 0) EnvSeLine(parent, id);
 }
 
+namespace std {
+// inferred: constructor from a literal with the string in a local: the address of the delimiters of the separator (a
+// member of a temporary) stays in a saved register across strlen and reserve (r16, 0x80361560-0x803615A4); with
+// `this` itself it is computed again at each call. The body is the one of std/string.h.
+template <>
+inline basic_string<char, char_traits<char>, allocator<char> >::basic_string(const char* s) {
+    basic_string* str = this;
+    str->__zero();
+    size_type n = char_traits<char>::length(s);
+    str->reserve(n);
+    str->do_replace(0, 0, s, s + n, random_access_iterator_tag());
+}
+} // namespace std
+
 // inferred: vector of the ids (derived: its destructor tests `this` three times, as in db/ArrowSet_unk.cpp)
 struct EnvSeIntList_unk : public std::vector<int> {};
-// NONMATCHING: 99.0% (3/119) (logica comparada con audit/emupath.py 2026-12-23) - register of the second std::string constructor (char_separator): the original keeps its
-// `this` in a saved register, we compute it again. The loop uses the postfix it++ (the original calls boost's free
-// operator++(iterator_facade&, int)); with ++it the function goes over the inline budget (14.7%).
+// inferred: the loop uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
+// the function goes over the inline budget (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {
     std::string str(csv->fn_8005B9CC());
     EnvSeIntList_unk ids;

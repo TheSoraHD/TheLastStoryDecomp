@@ -158,8 +158,6 @@ Em316LastLaser::~Em316LastLaser() {
     m1538.Reset_unk();
 }
 
-// NONMATCHING: 97.91% - scheduling of the flag words at the end (the original loads 0x958 before m54C and
-// stores m54C, 0x958, m18 in that order); ~10 variants (statement order, locals, permutations)
 int Em316LastLaser::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m1574.IsLoading() == 0 && m1580.IsLoading() == 0 &&
         m158C.IsLoading() == 0 && m1598.IsLoading() == 0 && m15A4.IsLoading() == 0 &&
@@ -178,12 +176,13 @@ int Em316LastLaser::vf0C() {
                 }
             } while (csv.fn_8005BBF8());
         }
+        fn_802660FC(&mStatus.mParamB, 0x2);
+        m54C |= 0x200;
+        fn_802660FC(&mStatus.mParamB, 0x28);
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC21D;
         mStatus.m18 |= 0x3880000;
-        m54C |= 0x200;
-        fn_802660FC(&mStatus.mParamB, 0x2A);
         m1538.m08 = &m1574;
         m1538.m0C = &m1580;
         m14C8 = mPos;
