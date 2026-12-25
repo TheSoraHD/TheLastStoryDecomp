@@ -66,11 +66,11 @@ static inline void SetCount_unk(Inventory* inventory, int index, int count) {
 inline Inventory::Item_unk::Item_unk() : mCode(0), mCount(0), m08(0), m0C(0) {}
 
 inline Inventory::EquipSet_unk::EquipSet_unk() {
-    int* ids = &mProtectors[0].mId;
+    int* ids = mIds;
     for (int i = 0; i < 8; i++) {
         ids[i] = -1;
     }
-    memset(mWeapons, 0, 0x20);
+    memset(m20, 0, 0x20);
 }
 
 // inferred: clears the data (as in game/CharaStatus.cpp)
@@ -86,8 +86,21 @@ inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
     m90 = 0;
 }
 
-// NONMATCHING: 96.59% (logica revisada 2026-12-23) - registers (the original keeps a dead k * 4 in the last loop and adds the offset of the
-// player before the one of the array)
+// inferred: item of a palette, as Inventory::fn_80444828 but with the text taken before the counter (the copy inlined
+// in the constructor, 0x80443734-0x8044380C, has the registers of this order; the function has those of the other)
+static inline int FindPaletteItem_unk(int palette) {
+    atn::FixedString_unk<8> name = fn_8020BD3C(palette);
+    const char* key = name.c_str();
+    int i = 0;
+    for (; i < fn_802114D8(); i++) {
+        ItemParamEntry_unk* entry = fn_802114E0(i);
+        if (entry && entry->m114.Equals_unk(key)) {
+            return entry->mId;
+        }
+    }
+    return 0;
+}
+
 Inventory::Inventory()
     : mLoaded(1), mDB0C(1), mDB10(1), mDB14(0), mDB18(-1), mDB1C(-1), mDB20(-1), mDB24(0), mDB28(0) {
     mMoney = 1000;
@@ -96,7 +109,7 @@ Inventory::Inventory()
     mExpEntries.clear();
     m6014 = 0;
     m6018 = 0;
-    for (int i = 0; i < 19; i++) {
+    for (short i = 0; i < 19; i++) {
         mOrder[i] = i;
     }
     for (int i = 0; i < 0x600; i++) {
@@ -128,10 +141,7 @@ Inventory::Inventory()
             AddItem(451, 1, 1, 0, 0, 1, 1);
         }
     }
-    const int(*equip)[4] = lbl_80754650;
-    if (lbl_8087F0A8->m194 != 0) {
-        equip = lbl_807546C0;
-    }
+    const int(*equip)[4] = lbl_8087F0A8->m194 != 0 ? lbl_807546C0 : lbl_80754650;
     for (int p = 0; p < 7; p++) {
         for (int j = 0; j < 4; j++) {
             mEquip[p].mProtectors[j].mId = equip[p][j % 2];
@@ -149,7 +159,7 @@ Inventory::Inventory()
         int* colors = fn_8020C000(p);
         if (colors != 0) {
             for (int k = 0; k < 8; k++) {
-                (&mEquipSetB[p].mProtectors[0].mId)[k] = colors[k];
+                mEquipSetB[p].mIds[k] = colors[k];
             }
         }
     }
@@ -157,8 +167,8 @@ Inventory::Inventory()
         int* colors = fn_8020C000(p);
         if (colors != 0) {
             for (int k = 0; k < 8; k++) {
-                (&mEquipShown[p].mProtectors[0].mId)[k] = colors[k];
-                SetCount_unk(this, fn_8021150C(fn_80444828(colors[k])), 1);
+                mEquipShown[p].mIds[k] = colors[k];
+                SetCount_unk(this, fn_8021150C(FindPaletteItem_unk(colors[k])), 1);
             }
         }
     }

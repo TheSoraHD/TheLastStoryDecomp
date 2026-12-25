@@ -239,7 +239,7 @@ void CosEditProtector::fn_801D5AB0() {
                 } else {
                     fn_80117228(0xB);
                 }
-            } else if (Inventory::instance_->mEquipSetA[m1BA4].mProtectors[0].mId < 0) {
+            } else if (Inventory::instance_->mEquipSetA[m1BA4].mIds[0] < 0) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x107);
                 fn_80117228(0xB);
             } else {
