@@ -3705,7 +3705,7 @@
   "classes": [
    "atn::PostFxGamma"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxGodRay.cpp",
