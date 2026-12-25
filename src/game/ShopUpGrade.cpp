@@ -1303,11 +1303,18 @@ static inline Inventory* InventoryOf_unk() {
 static inline Inventory::Equip_unk* EquipOf_unk(int member) {
     return &Inventory::instance_->mEquip[member];
 }
-// NONMATCHING: 99.37% (logica revisada 2026-12-23) - r0/r4 of the zero of the local list and of the size of mItems.clear()
+// inferred: count in a struct of one field, set before mItems is emptied: the original loads the zero of members.mSize
+// in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40). 150 natural forms tried
+struct ShopUpGradeCount_unk {
+    unsigned int n;
+};
 void ShopUpGrade::fn_8058DB10() {
     Inventory* party = InventoryOf_unk();
-    mItems.clear();
+    ShopUpGradeCount_unk count = {0};
+    std::vector<ShopUpGradeEntry_unk>& items = mItems;
+    items.clear();
     atn::FixedArray_unk<int, 8> members;
+    members.mSize = count.n;
     members.push_back(0);
     MemberList_unk* in = fn_80217D9C(lbl_8087F430->m10D0);
     if (in != 0) {
