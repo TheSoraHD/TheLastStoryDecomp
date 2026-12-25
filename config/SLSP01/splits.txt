@@ -1579,8 +1579,8 @@ atn/EffectLoader_unk.cpp:
 atn/EffectManager.cpp:
 	.text       start:0x80239798 end:0x8024373C
 	.ctors      start:0x8072D31C end:0x8072D320
-	.rodata     start:0x8074300C end:0x80743140
-	.data       start:0x80783BB8 end:0x80783CC8
+	.rodata     start:0x80742FF8 end:0x80743140
+	.data       start:0x80783BB0 end:0x80783CC8
 	.sdata      start:0x8087DC10 end:0x8087DC20
 	.sbss       start:0x8087F3C0 end:0x8087F3D0
 	.sdata2     start:0x80883160 end:0x80883170

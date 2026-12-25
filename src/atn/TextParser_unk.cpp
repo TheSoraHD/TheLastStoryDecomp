@@ -9,6 +9,8 @@
 #include "std/sstream.h"
 #include "std/ios_init.h"
 #include "std/ostream_sentry_unk.h"
+#include "std/locale_facet_dtor_unk.h"
+#include "std/locale_late_unk.h"
 #include "atn/TextParser_unk.h"
 
 extern "C" {

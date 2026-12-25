@@ -1464,7 +1464,7 @@
   "classes": [
    "atn::EffectManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectSequencer_unk.cpp",

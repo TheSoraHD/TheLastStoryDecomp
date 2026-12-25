@@ -16,11 +16,12 @@
 #include "atn/RenderManager.h"
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "std/locale_facets_unk.h"
+#include "std/string_members.h"
+#include "std/ostream_sentry_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "atn/EfpData_unk.h"
 #include "atn/EfpHandle_unk.h"
-#include "std/ostream_sentry_unk.h"
 
 atn::EffectManager* lbl_8087F3C0; // inferred: the instance (.sbss of this unit, 0x8087F3C0)
 
@@ -558,6 +559,13 @@ extern "C" int __fpclassifyd(double);
 
 namespace std {
 
+template <class C>
+void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v);
+template <class C>
+int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v);
+template <class C>
+void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v);
+
 template <class T, class Tr, class A>
 inline void basic_string<T, Tr, A>::__pop_back_unk() {
     if (!is_long()) {
@@ -618,18 +626,6 @@ struct __decimal_unk {
 };
 
 // inferred: MSL inlines
-template <class C>
-inline typename numpunct<C>::char_type numpunct<C>::decimal_point() const {
-    return do_decimal_point();
-}
-template <class C>
-inline typename numpunct<C>::char_type numpunct<C>::thousands_sep() const {
-    return do_thousands_sep();
-}
-// inferred: weak copy 0x80241C20 (a copy of the string)
-inline string ctype<char>::widen(const string& s) const {
-    return s;
-}
 
 // inferred: one character in place of the contents (MSL inline, declared in std/string.h)
 template <class T, class Tr, class A>
@@ -650,6 +646,171 @@ inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::operator=(T c) {
 // inferred: scientific format of a finite value (0x802411B8): first digit, the decimal point (with showpoint or a
 // precision), precision digits, e or E, the sign and at least two exponent digits; returns the exponent (name
 // invented)
+
+// inferred: fixed format of a finite value (0x80241CB8): the digits rounded to precision places after the
+// decimal point, zeros before them for a small value, the decimal point (with showpoint or a precision) and
+// the thousands separators of the numpunct (name invented)
+
+// inferred: the operator of the iterator that this file needs (named parameters in std/string.h would renumber
+// the @N of every file that includes it)
+template <class T>
+inline __string_iterator_unk<T>& operator--(__string_iterator_unk<T>& i) {
+    --i.mPtr;
+    return i;
+}
+// inferred: erase(first, last) of the string as inlined in 0x802407CC (name invented)
+template <class C>
+static inline void __erase_range_unk(basic_string<C>& s, typename basic_string<C>::const_iterator first,
+                                     typename basic_string<C>::const_iterator last) {
+    if (first != last) {
+        size_t n = &*last - &*first;
+        s.erase(&*first - &*s.begin(), n);
+    }
+}
+// inferred: removes the zeros before `last` (inlined twice in 0x802407CC; name invented)
+template <class C>
+static inline void __erase_zeros_unk(basic_string<C>& s, typename basic_string<C>::const_iterator last, C zero) {
+    typename basic_string<C>::const_iterator first = last;
+    --first;
+    while (zero == *first) {
+        --first;
+    }
+    ++first;
+    __erase_range_unk<C>(s, first, last);
+}
+
+// inferred: general format (0x802407CC): scientific with precision - 1 digits after the point, turned into the
+// fixed form when the exponent is in [-4, precision); without showpoint the trailing zeros and a trailing
+// decimal point are removed; the format of the stream is saved and restored (name invented)
+
+// inferred: a finite value formatted fixed, scientific or general after the flags, else nan or inf (inlined by
+// do_put(long double); name invented)
+template <class C>
+inline void __put_float_unk(ios_base& str, basic_string<C>& s, long double v) {
+    basic_string<C>& t = s;
+    if (__fpclassifyd(v) > 2) {
+        switch (str.flags() & (__fixed_unk | __scientific_unk)) {
+        case __fixed_unk:
+            __put_float_fixed_unk(str, t, v);
+            break;
+        case __scientific_unk:
+            __put_float_scientific_unk(str, t, v);
+            break;
+        default:
+            __put_float_general_unk(str, t, v);
+            break;
+        }
+    } else {
+        if (__fpclassifyd(v) == 1) {
+            __set_name_unk(s, __literal("nan", C()));
+        } else {
+            __set_name_unk(s, __literal("inf", C()));
+        }
+        if ((str.flags() & __uppercase_unk) != 0) {
+            const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+            ct.toupper((C*)s.data(), s.data() + s.size());
+        }
+    }
+}
+
+// inferred: float output (0x8023F5E0): the sign (or + with showpos) as a prefix; a finite value formatted fixed,
+// scientific or general after the flags; else nan or inf (upper case with uppercase); then padded like the
+// integers
+template <class C, class O>
+typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
+                                                        long double v) const {
+    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+    C pre[1];
+    int npre = 0;
+    bool neg = __signbitd(v);
+    if (!neg && (str.flags() & __showpos_unk) != 0) {
+        npre = 1;
+        pre[0] = ct.widen('+');
+    } else if (neg) {
+        npre = 1;
+        pre[0] = ct.widen('-');
+        v = -v;
+    }
+    basic_string<C> s;
+    __put_float_unk(str, s, v);
+    return __put_padded_pre_unk(out, str, fill, pre, npre, s.data(), (int)s.size());
+}
+
+} // namespace std
+
+// inferred: dead function (the linker removed it): what is left of the debug dump of the loaded .efp files, a CSV written
+// through an ostream: its strings are in the pool behind "ef_mr" (0x807430CF), and the copies of the facets of
+// basic_ostream::operator<<(int) are the only trace of the output
+void fn_EfpInfoDump_unk(std::basic_ostream<char>& out, const char** text, int count, unsigned long size) {
+    text[0] = "filename,emit,ptcl,model,trace,vertex,";
+    out << count;
+    text[1] = ",";
+    if (size == 0xFFFFFFFF) {
+        __msl_error("tree::insert length error");
+    }
+}
+
+#include "std/locale_facet_dtor_unk.h"
+
+// inferred: the ids of the MSL numeric facets used by the stream output of fn_EfpInfoDump_unk (its code is not in the
+// DOL); their weak copies are instantiated when the file ends (std/locale_late_unk.h)
+namespace std {
+template locale::id num_put<char>::id;
+template locale::id numpunct<char>::id;
+} // namespace std
+
+namespace std {
+template <class C>
+void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
+    __save_format_unk save(str);
+    int prec = str.mPrecision;
+    if (prec == 0) {
+        prec = 1;
+    }
+    str.mPrecision = prec - 1;
+    int exp = __put_float_scientific_unk(str, s, v);
+    locale loc = str.getloc();
+    const ctype<C>& ct = use_facet<ctype<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
+    C zero = ct.widen('0');
+    C dp = np.decimal_point();
+    if (exp >= -4 && exp < prec) {
+        if (s.data()[1] == dp) {
+            s.erase(prec + 1);
+        } else {
+            s.erase(1);
+        }
+        if (exp < 0) {
+            if (s.data()[1] == dp) {
+                s.__erase_at_unk(s.data() + 1);
+            }
+            s.replace(0, 0, -exp, zero);
+            s.replace(1, 0, 1, dp);
+        } else if (exp > 0) {
+            s.__erase_at_unk(s.data() + 1);
+            if (exp < prec - 1 || (str.flags() & __showpoint_unk) != 0) {
+                s.replace(exp + 1, 0, 1, dp);
+            }
+        }
+        if ((str.flags() & __showpoint_unk) == 0 && s.find(dp) != basic_string<C>::npos) {
+            typename basic_string<C>::const_iterator end = s.end();
+            __erase_zeros_unk<C>(s, end, zero);
+            if (s[s.size() - 1] == dp) {
+                s.__pop_back_unk();
+            }
+        }
+        __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
+        return;
+    }
+    if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
+        C e = (str.flags() & __uppercase_unk) != 0 ? ct.widen('E') : ct.widen('e');
+        typename basic_string<C>::const_iterator p(&*s.begin() + s.find(e));
+        __erase_zeros_unk<C>(s, p, zero);
+        if (s.data()[2] == e) {
+            s.erase(1, 1);
+        }
+    }
+}
 template <class C>
 int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v) {
     locale loc = str.getloc();
@@ -717,10 +878,10 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     }
     return result;
 }
-
-// inferred: fixed format of a finite value (0x80241CB8): the digits rounded to precision places after the
-// decimal point, zeros before them for a small value, the decimal point (with showpoint or a precision) and
-// the thousands separators of the numpunct (name invented)
+// inferred: weak copy 0x80241C20 (a copy of the string)
+inline string ctype<char>::widen(const string& s) const {
+    return s;
+}
 template <class C>
 void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
     locale loc = str.getloc();
@@ -788,176 +949,9 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
         __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
     }
 }
-
-// inferred: the operator of the iterator that this file needs (named parameters in std/string.h would renumber
-// the @N of every file that includes it)
-template <class T>
-inline __string_iterator_unk<T>& operator--(__string_iterator_unk<T>& i) {
-    --i.mPtr;
-    return i;
-}
-// inferred: erase(first, last) of the string as inlined in 0x802407CC (name invented)
-template <class C>
-static inline void __erase_range_unk(basic_string<C>& s, typename basic_string<C>::const_iterator first,
-                                     typename basic_string<C>::const_iterator last) {
-    if (first != last) {
-        size_t n = &*last - &*first;
-        s.erase(&*first - &*s.begin(), n);
-    }
-}
-// inferred: removes the zeros before `last` (inlined twice in 0x802407CC; name invented)
-template <class C>
-static inline void __erase_zeros_unk(basic_string<C>& s, typename basic_string<C>::const_iterator last, C zero) {
-    typename basic_string<C>::const_iterator first = last;
-    --first;
-    while (zero == *first) {
-        --first;
-    }
-    ++first;
-    __erase_range_unk<C>(s, first, last);
-}
-
-// inferred: general format (0x802407CC): scientific with precision - 1 digits after the point, turned into the
-// fixed form when the exponent is in [-4, precision); without showpoint the trailing zeros and a trailing
-// decimal point are removed; the format of the stream is saved and restored (name invented)
-template <class C>
-void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
-    __save_format_unk save(str);
-    int prec = str.mPrecision;
-    if (prec == 0) {
-        prec = 1;
-    }
-    str.mPrecision = prec - 1;
-    int exp = __put_float_scientific_unk(str, s, v);
-    locale loc = str.getloc();
-    const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
-    C zero = ct.widen('0');
-    C dp = np.decimal_point();
-    if (exp >= -4 && exp < prec) {
-        if (s.data()[1] == dp) {
-            s.erase(prec + 1);
-        } else {
-            s.erase(1);
-        }
-        if (exp < 0) {
-            if (s.data()[1] == dp) {
-                s.__erase_at_unk(s.data() + 1);
-            }
-            s.replace(0, 0, -exp, zero);
-            s.replace(1, 0, 1, dp);
-        } else if (exp > 0) {
-            s.__erase_at_unk(s.data() + 1);
-            if (exp < prec - 1 || (str.flags() & __showpoint_unk) != 0) {
-                s.replace(exp + 1, 0, 1, dp);
-            }
-        }
-        if ((str.flags() & __showpoint_unk) == 0 && s.find(dp) != basic_string<C>::npos) {
-            typename basic_string<C>::const_iterator end = s.end();
-            __erase_zeros_unk<C>(s, end, zero);
-            if (s[s.size() - 1] == dp) {
-                s.__pop_back_unk();
-            }
-        }
-        __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
-        return;
-    }
-    if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
-        C e = (str.flags() & __uppercase_unk) != 0 ? ct.widen('E') : ct.widen('e');
-        typename basic_string<C>::const_iterator p(&*s.begin() + s.find(e));
-        __erase_zeros_unk<C>(s, p, zero);
-        if (s.data()[2] == e) {
-            s.erase(1, 1);
-        }
-    }
-}
-
-// inferred: a finite value formatted fixed, scientific or general after the flags, else nan or inf (inlined by
-// do_put(long double); name invented)
-template <class C>
-inline void __put_float_unk(ios_base& str, basic_string<C>& s, long double v) {
-    basic_string<C>& t = s;
-    if (__fpclassifyd(v) > 2) {
-        switch (str.flags() & (__fixed_unk | __scientific_unk)) {
-        case __fixed_unk:
-            __put_float_fixed_unk(str, t, v);
-            break;
-        case __scientific_unk:
-            __put_float_scientific_unk(str, t, v);
-            break;
-        default:
-            __put_float_general_unk(str, t, v);
-            break;
-        }
-    } else {
-        if (__fpclassifyd(v) == 1) {
-            __set_name_unk(s, __literal("nan", C()));
-        } else {
-            __set_name_unk(s, __literal("inf", C()));
-        }
-        if ((str.flags() & __uppercase_unk) != 0) {
-            const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
-            ct.toupper((C*)s.data(), s.data() + s.size());
-        }
-    }
-}
-
-// inferred: float output (0x8023F5E0): the sign (or + with showpos) as a prefix; a finite value formatted fixed,
-// scientific or general after the flags; else nan or inf (upper case with uppercase); then padded like the
-// integers
-template <class C, class O>
-typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
-                                                        long double v) const {
-    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
-    C pre[1];
-    int npre = 0;
-    bool neg = __signbitd(v);
-    if (!neg && (str.flags() & __showpos_unk) != 0) {
-        npre = 1;
-        pre[0] = ct.widen('+');
-    } else if (neg) {
-        npre = 1;
-        pre[0] = ct.widen('-');
-        v = -v;
-    }
-    basic_string<C> s;
-    __put_float_unk(str, s, v);
-    return __put_padded_pre_unk(out, str, fill, pre, npre, s.data(), (int)s.size());
-}
-
 } // namespace std
 
-// inferred: weak copies of the MSL numeric facets used by the stream output of this file (its code that
-// used them is not in the DOL), in the order of the DOL
-namespace std {
-template basic_ostream<char>& basic_ostream<char>::operator<<(int n);
-template num_put<char>::~num_put();
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill, bool v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill, long v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill,
-                                                         unsigned long v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill, long long v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill,
-                                                         unsigned long long v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill, double v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill,
-                                                         long double v) const;
-template num_put<char>::iter_type num_put<char>::do_put(iter_type out, ios_base& str, char fill,
-                                                         const void* v) const;
-template numpunct<char>::string_type numpunct<char>::truename() const;
-template numpunct<char>::string_type numpunct<char>::falsename() const;
-template numpunct<char>::string_type numpunct<char>::do_truename() const;
-template numpunct<char>::string_type numpunct<char>::do_falsename() const;
-template void __put_grouping_float<char, string>(char dp, char sep, const string& grouping, string& s);
-template int __put_digits_unk<char, unsigned long long>(ios_base& str, unsigned long long v, char* buf,
-                                                      const ctype<char>& ct, bool noGroup);
-template int __put_digits_unk<char, unsigned long>(ios_base& str, unsigned long v, char* buf, const ctype<char>& ct,
-                                                 bool noGroup);
-template char numpunct<char>::do_decimal_point() const;
-template numpunct<char>::string_type numpunct<char>::grouping() const;
-template numpunct<char>::string_type numpunct<char>::do_grouping() const;
-template char numpunct<char>::do_thousands_sep() const;
-template numpunct<char>::~numpunct();
-template locale::id num_put<char>::id;
-template locale::id numpunct<char>::id;
-} // namespace std
+#include "std/locale_late_unk.h"
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);
