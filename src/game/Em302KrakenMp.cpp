@@ -360,9 +360,6 @@ int Em302KrakenMp::vf0C() {
     return 0;
 }
 
-// inferred: the original emits these copies right after vf0C (0x802DE80C/0x802DEB00), before vf10
-template void std::vector<Em303KrakenFootMp*>::push_back(Em303KrakenFootMp* const& x);
-template void std::vector<KrakenMpCommand_unk>::push_back(const KrakenMpCommand_unk& x);
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i) {
     return &v->mData[i];
@@ -1163,3 +1160,6 @@ atn::Vector3 Em302KrakenMp::vfAC() {
     atn::Vector3 offset(0.0f, 15.0f, 0.0f);
     return m624.mData[0].m04.mCenter + offset;
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

@@ -519,11 +519,6 @@ void MapPartsGimmickLoc::fn_804985E4() {
     }
 }
 
-// inferred: the insertions of the two vectors are emitted here, before the next function (their
-// "vector length error" comes before "<all>" in the pool), as in game/AreaEffConfig.cpp
-// NONMATCHING: 99.77% - first and n of the raw move of the growth in swapped registers (r28/r30)
-template void std::vector<GimmickLocSwing_unk>::push_back(const GimmickLocSwing_unk& x);
-template void std::vector<MapLocator_unk*>::push_back(MapLocator_unk* const& x);
 
 // inferred: colour of the effect of each record from the AreaEffConfig of its area (given to the
 // EffectManager in mode 2)

@@ -10365,3 +10365,5 @@ int PPManager2_unk::fn_804FC7E0(atn::FixedArray_unk<gs::WarpPoint*, 32>* list, i
     return 1;
 }
 
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

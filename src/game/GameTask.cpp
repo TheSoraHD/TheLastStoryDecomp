@@ -4635,8 +4635,6 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     (fn_800F7F90())->fn_804DA3F4();
 }
 
-// inferred: the original emits this copy (and its "vector length error") right after fn_803729B4
-template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
 void GameTask::fn_80373118() {
     m5624->mDelay++;

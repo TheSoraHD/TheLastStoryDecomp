@@ -449,3 +449,6 @@ void SpecialEnemyBase::fn_805A5220(atn::MindowsFolder* group) {
     group->fn_80087E9C("scale", &m540, -9999.0f, 9999.0f, 0.25f, 0, 0);
     group->fn_8008771C("moveSpeed", &m568, 0.0f, 9999.0f, 0.05f, 0, 0);
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

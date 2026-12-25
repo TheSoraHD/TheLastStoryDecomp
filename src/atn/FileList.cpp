@@ -149,7 +149,6 @@ extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
 
 // inferred: the original emits this weak copy right after fn_8006AD24 (0x8006AF38); its strings follow
 // those of that function in the pool
-template std::string std::operator+(const char* lhs, const std::string& rhs);
 
 // inferred: a + b (std::string operator+(const std::string&, const std::string&))
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b) {

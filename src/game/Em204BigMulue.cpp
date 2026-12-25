@@ -268,9 +268,6 @@ void Em204BigMulue::fn_802AC8E8(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: the original emits these copies right after fn_802AC8E8 (0x802ACD3C/0x802AD3D4)
-template void std::vector<BigMulueCapsule_unk>::push_back(const BigMulueCapsule_unk& x);
-template void std::vector<BigMulueSphere_unk>::push_back(const BigMulueSphere_unk& x);
 
 
 // inferred: bits 6 and 31 of the character flags read through const accessors (the original loads the flag

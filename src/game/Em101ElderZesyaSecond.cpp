@@ -711,3 +711,6 @@ int Em101ElderZesyaSecond::vf4C(void* attacker, HitInfo_unk* hit, int arg, const
     }
     return 0;
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

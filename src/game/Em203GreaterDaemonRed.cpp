@@ -265,8 +265,6 @@ int Em203GreaterDaemonRed::vf0C() {
     return 0;
 }
 
-// inferred: the "vector length error" of push_back is in the string pool right after the keys of vf0C
-template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 
 // inferred: clears the counters of the state, takes a new bullet id and stops the effects 2000/1000
 inline void Em203GreaterDaemonRed::ResetState_unk() {
@@ -1887,3 +1885,6 @@ void Em203GreaterDaemonRedMenu_unk(atn::MindowsFolder* parent, int* values) {
     group->fn_800874C8("PlayerHateValueGAttHate", &values[6], 0, 999, 1, 0, 0);
     group->fn_800874C8("PlayerHateRatioGround", &values[7], 0, 999, 1, 0, 0);
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

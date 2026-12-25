@@ -547,43 +547,15 @@ public:
     // (the three "vector length error" messages share one address, as in the original).
     // NONMATCHING (weak copy 0x800DB3EC, 98.7%): the original copies the float element as a word
     // (lwz/stwx); the size/capacity registers come out right through __push_unk (see its comment).
-    // inferred: in MSL these three are defined in the class: the copies go in the order of use, not at the end of the file, and
-    // the string of __allocate goes in its place (game/GameUI 0x803D73C8, 0x8078C5FC). Only for the units that ask for it: the
-    // specializations of push_back in a .cpp need the definitions out of the class
-#ifdef STD_VECTOR_PUSH_IN_CLASS_UNK
     void push_back(const T& x) {
         size_type n = size();
         this->__push_unk(n, x);
     }
-#else
-    void push_back(const T& x);
-#endif
-#ifdef STD_VECTOR_PUSH_IN_CLASS_UNK
-    void __push_unk(size_type n, const T& x) {
-        size_type c = this->mCap;
-        if (n < c) {
-            this->__push_fast_unk(n, x);
-            return;
-        }
-        __expand_by_cap_unk(1, c);
-        __insert_realloc_unk(1, x);
-    }
-#else
     void __push_unk(size_type, const T&);
-#endif
     void __expand_by_cap_unk(size_type, size_type);
     void __push_back_slow_unk(const T&);
     bool __expand_by_unk(size_type);
-#ifdef STD_VECTOR_PUSH_IN_CLASS_UNK
-    void __insert_realloc_unk(size_type n, const T& x) {
-        __vec_split_unk<T> buf(&this->mCap);
-        __vec_grow_sel_unk<T>::__alloc_split_unk(*this, buf, n);
-        buf.__append_copies_unk(n, x);
-        __swap_out_unk(buf);
-    }
-#else
     void __insert_realloc_unk(size_type, const T&);
-#endif
     // inferred: erase of a POD element, moving the next ones with memmove (inlined in
     // Event::Manager::fn_80485028, 0x80485090)
     T* erase(T* pos) {
@@ -865,15 +837,7 @@ void vector<T>::__expand_by_cap_unk(size_type n, size_type c) {
 // inlined copies (~73 sites, ChaserNpc::ChaserNpc 0x801805A4) or in the weak copies (0x800DB3EC). The size is
 // read through size(): with a plain member read the registers alternate with the depth of inlining of push_back
 // in the caller (right at 1 and 3, swapped at 2: D2AMpMenuFriend fn_804B7F88 0x804B7F88)
-#ifndef STD_VECTOR_PUSH_IN_CLASS_UNK
-template <class T>
-void vector<T>::push_back(const T& x) {
-    size_type n = size();
-    this->__push_unk(n, x);
-}
-#endif
 
-#ifndef STD_VECTOR_PUSH_IN_CLASS_UNK
 template <class T>
 void vector<T>::__push_unk(size_type n, const T& x) {
     size_type c = this->mCap;
@@ -884,7 +848,6 @@ void vector<T>::__push_unk(size_type n, const T& x) {
     __expand_by_cap_unk(1, c);
     __insert_realloc_unk(1, x);
 }
-#endif
 
 // inferred: slow path of the push_back specializations of include/Event/EventVector_unk.h and src/Event/Manager.cpp
 // (0x805428A8; Event/Manager fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and realloc
@@ -900,7 +863,6 @@ void vector<T>::__push_back_slow_unk(const T& x) {
     }
 }
 
-#ifndef STD_VECTOR_PUSH_IN_CLASS_UNK
 template <class T>
 void vector<T>::__insert_realloc_unk(size_type n, const T& x) {
     __vec_split_unk<T> buf(&this->mCap);
@@ -908,7 +870,6 @@ void vector<T>::__insert_realloc_unk(size_type n, const T& x) {
     buf.__append_copies_unk(n, x);
     __swap_out_unk(buf);
 }
-#endif
 
 // inferred: __copy_backward/__copy of MSL for the generic elements of insert (the in-place path and the two
 // copies of the reallocation; the copies of the reallocation are unrolled through them, 0x800C507C)

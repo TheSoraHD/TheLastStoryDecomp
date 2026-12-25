@@ -262,9 +262,6 @@ int LastCocoonEgg::vf0C() {
     return 0;
 }
 
-// push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
-// behind vf0C and its "vector length error" goes to the pool before the literals of the next functions
-template void std::vector<LastCocoonEggPart_unk>::push_back(const LastCocoonEggPart_unk& x);
 
 // ---- vf10: update of the egg (over the inlining budget: the accessors are weak copies) ----
 extern "C" double floor(double x);

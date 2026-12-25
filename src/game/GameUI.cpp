@@ -1,7 +1,3 @@
-// inferred: the constructor of std::wstring from a pointer is defined out of the class in MSL (its copy is with the template
-// instances at the end of the unit, before 0x803E6D4C), and push_back in the class (its copy follows the constructor of the vector)
-#define STD_STRING_CTOR_OUT_UNK
-#define STD_VECTOR_PUSH_IN_CLASS_UNK
 #include "db/CharaIdTable_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/D2A_Common.h"
@@ -1463,6 +1459,15 @@ struct GameUITarget_unk {
 template <class C>
 inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, C* chara) {
     return GameUITarget_unk(pos, chara);
+}
+
+// inferred: dead function (the linker drops it): the string of vector<GameUIListEntry_unk>::__allocate (0x8078C5FC) is between
+// the ones of std::wstring and std::vector<std::wstring> (they go in the reverse order of the instantiation)
+struct ListAlloc_unk : public std::vector<GameUIListEntry_unk> {
+    static GameUIListEntry_unk* New_unk(unsigned int n) { return __allocate(n); }
+};
+void* GameUI_NewList_unk(unsigned int n) {
+    return ListAlloc_unk::New_unk(n);
 }
 
 // inferred: m814 is really four arrays of two - written from the asm; the original is over the inlining budget and calls every inline

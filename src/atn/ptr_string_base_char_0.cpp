@@ -348,3 +348,10 @@ typename VoiceNameMap_unk<K, V>::Node* VoiceNameMap_unk<K, V>::FindInsertPos(con
     }
     return parent;
 }
+
+// inferred: explicit instantiation: "tree::insert length error" goes before the strings of std::string in the pool
+template VoiceNameMap_unk<unsigned int, const char*>::Node* VoiceNameMap_unk<unsigned int, const char*>::InsertNode(
+    Node* parent, bool left, bool leftmost, const Value& value);
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

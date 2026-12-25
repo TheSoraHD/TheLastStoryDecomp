@@ -370,10 +370,6 @@ int Em001Necromancer::vf0C() {
     return 0;
 }
 
-// push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
-// behind vf0C and its "vector length error" goes to the pool before the literals of the next functions
-template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
-template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
 // inferred: starts state `state` (names invented)
 inline void Em001Necromancer::SetState_unk(int state) {
@@ -940,3 +936,6 @@ void Em001Necromancer::fn_80247258() {
 atn::NandEmpty_unk::NandEmpty_unk(const char* str) {
     *this = str;
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

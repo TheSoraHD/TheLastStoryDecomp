@@ -353,8 +353,6 @@ int Em203GreaterDaemonRedMp::vf0C() {
     return 0;
 }
 
-// inferred: the "vector length error" of push_back is in the string pool right after the keys of vf0C
-template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 
 // inferred: the owner daemon looks at its neck for 60 frames in state 2; the sub daemon looks at the head of
 // the other daemon while m1654 counts down; then the map BGM follows the height of the target
@@ -1769,3 +1767,6 @@ void Em203GreaterDaemonRedMp::vf104() {
         }
     }
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

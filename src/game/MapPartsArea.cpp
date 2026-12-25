@@ -22,7 +22,6 @@
 #include "std/string_members.h"
 #include "std/new.h"
 #include "std/vector.h"
-#include "atn/SceneAddLight_unk.h"
 #include "atn/Lerp_unk.h"
 #include "atn/Plane_unk.h"
 #include "atn/SceneColorMatrix_unk.h"
@@ -76,6 +75,8 @@ inline void __vec_storage_unk<MapPartsAreaParam_unk>::__shrink_unk(unsigned int 
 }
 
 } // namespace std
+#include "atn/SceneAddLight_unk.h" // after the specialization that it uses
+
 
 // inferred: copies of inline functions of other classes that the original emits here (their caller,
 // fn_80494354, is not written yet: then they become the weak copies of inline functions again)
@@ -376,6 +377,7 @@ inline void fn_804948F0(float* values, atn::CsvBase<char, 9, 13, 34>* csv) {
     values[3] = fn_800DC288(csv->fn_8005B9CC());
 }
 
+
 // inferred: reads the areas of the csv: the scene settings go to the current area (ParseScene), "AREA"
 // starts a new one with its first box and the fog, ambient color and key light of the current scene
 void MapPartsArea::fn_80494354() {
@@ -451,13 +453,6 @@ void MapPartsArea::fn_80494354() {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: weak copies of the push_back of the areas, in the order of the original
-template void std::vector<atn::AABB_unk>::push_back(const atn::AABB_unk&);
-template void std::vector<MapArea*>::push_back(MapArea* const&);
-inline MapPartsAreaParam_unk::MapPartsAreaParam_unk() {}
-template void std::vector<MapPartsAreaParam_unk>::push_back(const MapPartsAreaParam_unk&);
-inline MapArea::MatColorInfo::MatColorInfo() {}
-template void std::vector<MapArea::MatColorInfo>::push_back(const MapArea::MatColorInfo&);
 
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
 extern "C" int sprintf(char* buf, const char* format, ...);
@@ -625,3 +620,6 @@ MapArea* MapPartsArea::fn_804962B0(const atn::Sphere* sphere) {
     }
     return 0;
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

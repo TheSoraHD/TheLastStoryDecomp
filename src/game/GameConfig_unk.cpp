@@ -4,7 +4,6 @@
 extern "C" int sprintf(char* buf, const char* format, ...);
 #include "macros.h"
 #include "atn/Light_unk.h"
-#include "atn/SceneAddLight_unk.h"
 #include "std/vector_object_unk.h"
 
 namespace std {
@@ -16,6 +15,8 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 }
 
 } // namespace std
+
+#include "atn/SceneAddLight_unk.h" // after the specialization that it uses
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;

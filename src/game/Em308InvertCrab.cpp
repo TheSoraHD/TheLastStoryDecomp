@@ -1216,3 +1216,6 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
         }
     }
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

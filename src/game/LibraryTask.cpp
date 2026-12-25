@@ -655,3 +655,6 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
 }
 
 LibraryPage_unk::LibraryPage_unk() {}
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);

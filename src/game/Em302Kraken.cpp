@@ -51,6 +51,36 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by i
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 #include "math/Color4f_unk.h"
+
+// inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the
+// start of the buffer is computed before the index (0x802DD4B0), which the generic copies of std/vector.h do not
+static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+// inferred: as the generic one, with the size in bytes in a local
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
+    unsigned int bytes;
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
+    mStart -= n;
+    bytes = n * sizeof(EnemyTask*);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: link of the character lists (CharaTask + 0x14AC, as in game/CharaTask.cpp)
@@ -423,9 +453,6 @@ int Em302Kraken::vf0C() {
     return 0;
 }
 
-// inferred: the original emits these copies right after vf0C (0x802D8560/0x802D8854), before vf10
-template void std::vector<Em303KrakenFoot*>::push_back(Em303KrakenFoot* const& x);
-template void std::vector<KrakenCommand_unk>::push_back(const KrakenCommand_unk& x);
 template <class T>
 T* At_unk(std::vector<T>* v, unsigned int i) {
     return &v->mData[i];
@@ -1455,35 +1482,6 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
     }
 }
 
-// inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the
-// start of the buffer is computed before the index (0x802DD4B0), which the generic copies of std/vector.h do not
-static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-// inferred: as the generic one, with the size in bytes in a local
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
-    unsigned int bytes;
-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
-    mStart -= n;
-    bytes = n * sizeof(EnemyTask*);
-    memcpy(this->mData + mStart, first, bytes);
-    memset(first, 0, bytes);
-    this->mSize += n;
-}
 // inferred: calls the reinforcement enemies: a random share of "reinforce_chara" (range of `level`)
 // appears at the "reinforce_point" places (names invented)
 void Em302Kraken::fn_802DD1B4(int level) {
@@ -1567,3 +1565,6 @@ void Em302Kraken::fn_802DDA90() {
 void Em302Kraken::fn_802DDBB0() {
     (m16A4.Load("Em302Kraken"))->fn_80087994("DebugDisp", &m16A8, 0, 0);
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);
