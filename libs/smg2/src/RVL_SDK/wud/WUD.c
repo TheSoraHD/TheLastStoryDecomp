@@ -59,7 +59,7 @@ typedef struct WUDWbcInfo {
     u8 UNK_0x56[0x2A];
     u32 checksum;      // at 0x80
 } ATTRIBUTE_ALIGN(32) WUDWbcInfo;
-static WUDWbcInfo _wbcInfo;
+static WUDWbcInfo _wbcInfo ATTRIBUTE_ALIGN(32);
 
 BD_ADDR_PTR _dev_handle_to_bda[WUD_MAX_DEV_ENTRY];
 // inferred: version of 2010, Wii Fit save data (RPHealth.dat) access (Swiftshine/key)
@@ -665,59 +665,24 @@ static u8 write_ram_params[] = {
 
 // inferred: helpers of the version of 2010 (used by WUDHidHost.c)
 
-// inferred: Swiftshine/key __wudCalcWiiFitCrc1
-static u32 WUDiCalcWbcCrc1(void* data, u32 length) {
-    u16* ptr = (u16*)data;
-    u32 hi = 0;
-    u16 lo = 0;
-    u32 i;
-    u32 num = length / sizeof(u16);
+static u32 WUDiCalcWbcCrc(void* data, u32 length, u32 crc);
 
-    for (i = 0; i < num; i++, ptr++) {
-        hi += *ptr;
-        lo += ~*ptr;
-    }
-
-    return (u16)hi << 16 | lo;
-}
-
-static u32 WUDiCalcWbcCrc(void* data, u32 length, u32 crc) {
-    u16* ptr = (u16*)data;
-    u32 hi = (u16)(crc >> 16);
-    u16 lo = (u16)crc;
-    u32 i;
-    u32 num = length / sizeof(u16);
-
-    for (i = 0; i < num; i++, ptr++) {
-        hi += *ptr;
-        lo += ~*ptr;
-    }
-
-    return (u16)hi << 16 | lo;
-}
-
-// inferred: layout of Swiftshine/key __wudPrepareWBCDevInfo
-static void WUDiSetWbcInfo(u8* addr, u8* linkKey, u8* name) {
-    u8 offset = 0;
+// inferred: mscharged-decomp (CC0) WUDiPrepareWbcDevInfo; _wbcInfo is an aligned variable, MWCC does not run its
+// global optimizer over the functions that name it (nor over the ones that inline them)
+static void WUDiSetWbcInfo(BD_ADDR addr, LINK_KEY linkKey, const void* name) {
     u32 sum;
 
-    if (addr != NULL) {
-        memcpy((void*)((u32)&_wbcInfo + offset), addr, BD_ADDR_LEN);
+    if (addr) {
+        memcpy(_wbcInfo.addr, addr, BD_ADDR_LEN);
     }
 
-    offset += BD_ADDR_LEN;
-
-    if (linkKey != NULL) {
-        memcpy((void*)((u32)&_wbcInfo + offset), linkKey, LINK_KEY_LEN);
+    if (linkKey) {
+        memcpy(_wbcInfo.linkKey, linkKey, LINK_KEY_LEN);
     }
 
-    offset += LINK_KEY_LEN;
-
-    if (name != NULL) {
-        memcpy((void*)((u32)&_wbcInfo + offset), name, 64);
+    if (name) {
+        memcpy(_wbcInfo.name, name, 64);
     }
-
-    offset += 64;
 
     sum = WUDiCalcWbcCrc(&_wbcInfo, 128, _wbcSeed);
     memcpy(&_wbcInfo.checksum, &sum, sizeof(sum));
@@ -781,6 +746,23 @@ static void SyncFlushCallback(u32 status) {
     } else {
         p->syncState = WUD_STATE_SYNC_ERROR;
     }
+}
+
+// inferred: Swiftshine/key __wudGetWbcDevice
+static WUDDevInfo* WUDiGetWbcDevice(void) {
+    WUDCB* p = &_wcb;
+    WUDDevInfo* pInfo = NULL;
+    WUDDevInfoList* pList;
+    BOOL enabled = OSDisableInterrupts();
+
+    for (pList = p->stdListHead; pList; pList = pList->next) {
+        if (WUD_DEV_NAME_IS_WBC(pList->devInfo->conf.devName)) {
+            pInfo = pList->devInfo;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return pInfo;
 }
 
 static u8 WUDiIsSyncDisabled(void) {
@@ -885,7 +867,7 @@ static u8 WUDiCheckDeviceDataBase(void) {
 
     pInfo = WUDiGetDevInfo(_discResp.devAddr);
 
-    if (pInfo != NULL) {
+    if (pInfo) {
         memcpy(&_work, pInfo, sizeof(WUDDevInfo));
         nextState = WUD_STATE_SYNC_PREPARE_FOR_EXISTED_DEVICE;
     }
@@ -951,7 +933,7 @@ static u8 WUDiTryConnecting(void) {
         nextState = WUD_STATE_SYNC_6;
     }
 
-    if (_wudFlag != 0 && WUD_DEV_NAME_IS_WBC(_discResp.devName)) {
+    if (WUDIsLinkedWBC() && WUD_DEV_NAME_IS_WBC(_discResp.devName)) {
         pInfo = NULL;
         enabled = OSDisableInterrupts();
 
@@ -1004,13 +986,7 @@ static int WUDiSetPinCode(BD_ADDR addr) {
 
 // inferred: version of 2010, tests for busy
 static BOOL WUDiIsBusyLinkKeyCmd(void) {
-    BOOL busy = FALSE;
-
-    if (_wcb.linkKeyState != WUD_STATE_LINK_KEY_START) {
-        busy = TRUE;
-    }
-
-    return busy;
+    return _wcb.linkKeyState != WUD_STATE_LINK_KEY_START ? 1 : 0;
 }
 
 // inferred: version of 2010 tests for busy (Swiftshine/key __wudIsBusyScCmd)
@@ -1018,28 +994,14 @@ static BOOL WUDiIsBusyScCmd(void) {
     return SCCheckStatus() == SC_STATUS_BUSY;
 }
 
-// NONMATCHING: 72.09% (logica revisada 2026-12-23) - the original unrolls the loop of the inlined
-// WUDiGetNewDevInfo (10 entries)
 static u8 WUDiVirginStandardSync(void) {
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
 
-    if (_wudFlag != 0 && WUD_DEV_NAME_IS_CNT(_work.conf.devName)) {
-        BOOL enabled;
-        WUDDevInfoList* pList;
-        WUDDevInfo* pWbc = NULL;
+    if (WUDIsLinkedWBC() && WUD_DEV_NAME_IS_CNT(_work.conf.devName)) {
+        pInfo = WUDiGetWbcDevice();
 
-        enabled = OSDisableInterrupts();
-
-        for (pList = p->stdListHead; pList != NULL; pList = pList->next) {
-            if (WUD_DEV_NAME_IS_WBC(pList->devInfo->conf.devName)) {
-                pWbc = pList->devInfo;
-            }
-        }
-
-        OSRestoreInterrupts(enabled);
-
-        if (pWbc != NULL && WUDiGetDevNumber() == WUD_MAX_DEV_ENTRY_FOR_STD) {
+        if (pInfo && WUDiGetDevNumber() == WUD_MAX_DEV_ENTRY_FOR_STD) {
             pInfo = p->stdListTail->prev->devInfo;
             WUDiMoveBottomStdDevInfoPtr(pInfo);
             WUDiRemoveDevice(pInfo->devAddr);
@@ -1052,7 +1014,7 @@ static u8 WUDiVirginStandardSync(void) {
     }
 
     pInfo = WUDiGetNewDevInfo();
-    if (pInfo == NULL) {
+    if (!pInfo) {
         return WUD_STATE_SYNC_ERROR;
     }
     if (pInfo->status != 0) {
@@ -1063,7 +1025,7 @@ static u8 WUDiVirginStandardSync(void) {
     WUDiRegisterDevice(pInfo->devAddr);
     WUDiMoveTopStdDevInfoPtr(pInfo);
 
-    if (_wudFlag != 0 && WUD_DEV_NAME_IS_WBC(pInfo->conf.devName)) {
+    if (WUDIsLinkedWBC() && WUD_DEV_NAME_IS_WBC(pInfo->conf.devName)) {
         fn_80673070(pInfo);
 
         memset(&_scArray.info[WUD_WBC_SC_INDEX], 0, sizeof(SCBtDeviceInfoSingle));
@@ -1071,7 +1033,7 @@ static u8 WUDiVirginStandardSync(void) {
         memcpy(_scArray.info[WUD_WBC_SC_INDEX].bd_name, pInfo->conf.devName, 64);
         memcpy(_scArray.info[WUD_WBC_SC_INDEX].bd_name + 20, pInfo->linkKey, LINK_KEY_LEN);
 
-        WUDiSetWbcInfo(pInfo->devAddr, pInfo->linkKey, (u8*)pInfo->conf.devName);
+        WUDiSetWbcInfo(pInfo->devAddr, pInfo->linkKey, pInfo->conf.devName);
     }
 
     WUDiSetDevAddrForHandle(pInfo->devHandle, pInfo->devAddr);
@@ -1165,7 +1127,7 @@ static u8 WUDiStoredLinkKey(void) {
 }
 
 static u8 WUDiWaitFinishStoring(void) {
-    return WUDiIsBusyLinkKeyCmd() ? WUD_STATE_SYNC_WAIT_FOR_STORING : WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
+    return !WUDiIsBusyLinkKeyCmd() ? WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND : WUD_STATE_SYNC_WAIT_FOR_STORING;
 }
 
 static u8 WUDiWaitFinishReading(void) {
@@ -1250,7 +1212,7 @@ static u8 WUDiVirginSimpleSync(void) {
     }
 
     pInfo = WUDiGetNewDevInfo();
-    if (pInfo == NULL) {
+    if (!pInfo) {
         return WUD_STATE_SYNC_ERROR;
     }
     if (pInfo->status != 0) {
@@ -1390,8 +1352,6 @@ static u8 WUDiSyncDone(void) {
     return WUD_STATE_SYNC_START;
 }
 
-// NONMATCHING: 86.31% (logica revisada 2026-12-23) - the original unrolls the loop of the inlined WUDiGetNewDevInfo
-// and keeps the result of the busy test of the link key as 0/1
 static void SyncHandler(void) {
     WUDCB* p = &_wcb;
 
@@ -1592,8 +1552,6 @@ static WUDDeleteState WUDiTerminateDevice(void) {
     return WUD_STATE_DELETE_CLEANUP_DATABASE;
 }
 
-// NONMATCHING: 72.90% (logica revisada 2026-12-23) - loop addressing of stdDevs/smpDevs and the inlined WUDiSetWbcInfo (the original
-// keeps a dead memcpy for the NULL arguments)
 static WUDDeleteState WUDiDeleteDevice(void) {
     int i;
     WUDCB* p = &_wcb;
@@ -1667,7 +1625,7 @@ static WUDDeleteState WUDiDeleteAllComplete(void) {
     OSCancelAlarm(&p->alarm);
     p->deleteState = WUD_STATE_DELETE_START;
 
-    if (p->clearDevCB != NULL) {
+    if (p->clearDevCB) {
         p->clearDevCB(WUD_RESULT_DELETE_COMPLETE);
     }
 
@@ -1827,7 +1785,7 @@ static WUDInitState WUDiWaitSCSetup(void) {
         InitCore();
         nextState = WUD_STATE_INIT_GET_DEV_INFO;
 
-        if (_wudFlag != 0 && SCGetProductGameRegion() == 0 /* JP */) {
+        if (WUDIsLinkedWBC() && SCGetProductGameRegion() == 0 /* JP */) {
             _nandBusy = FALSE;
             nextState = WUD_STATE_INIT_READ_NAND;
             _nandStep = 0;
@@ -1894,7 +1852,6 @@ static u8 WUDiDelaySearch() {
     return 29;
 }
 
-// NONMATCHING: 98.5% - register allocation around the inlined WUDiGetNewDevInfo
 static u8 WUDiGetRegisteredDevice() {
     int i;
     int j;
@@ -2076,14 +2033,43 @@ static void fn_80670C50(u32 result) {
     _nandStep++;
 }
 
+// inferred: Swiftshine/key __wudCalcWiiFitCrc1 / Crc2
+static u32 WUDiCalcWbcCrc1(void* data, u32 length) {
+    u16* ptr = (u16*)data;
+    u32 hi = 0;
+    u16 lo = 0;
+    u32 i;
+    u32 num = length / sizeof(u16);
+
+    for (i = 0; i < num; i++, ptr++) {
+        hi += *ptr;
+        lo += ~*ptr;
+    }
+
+    return (u16)hi << 16 | lo;
+}
+
+static u32 WUDiCalcWbcCrc(void* data, u32 length, u32 crc) {
+    u16* ptr = (u16*)data;
+    u32 hi = (u16)(crc >> 16);
+    u16 lo = (u16)crc;
+    u32 i;
+    u32 num = length / sizeof(u16);
+
+    for (i = 0; i < num; i++, ptr++) {
+        hi += *ptr;
+        lo += ~*ptr;
+    }
+
+    return (u16)hi << 16 | lo;
+}
+
 // inferred: version of 2010, reads the balance board pairing kept in the Wii Fit save data on
 // Japanese consoles (Swiftshine/key __wudGetDevInfoFromWiiFit)
 #define WUD_RP_HEALTH_PATH "/title/00010004/52464e4a/data/RPHealth.dat"
 #define WUD_RP_HEALTH_SIZE 0x4B000
 #define WUD_RP_HEALTH_WBC_OFFSET 0x4AF18
 
-// NONMATCHING: 71% (logica revisada 2026-12-23) - the original switch on _nandStep is a compare tree (ours a linear chain) and the
-// RPHealth checksum loop is unrolled x4 (ours x8)
 static WUDInitState fn_80670C70(void) {
     const char* path = WUD_RP_HEALTH_PATH;
     const char* titleID = "RFNJ";
@@ -2096,7 +2082,7 @@ static WUDInitState fn_80670C70(void) {
         return nextState;
     }
 
-    if (_nandBufPtr == NULL || ((u32)_nandBufPtr & 0x1F) != 0) {
+    if (!_nandBufPtr || ((u32)_nandBufPtr & 0x1F) != 0) {
         OSPanic("WUD.c", 2745, "Error: the workarea for synchronizing WBC pairing information is not allocated.\n");
     }
 
@@ -3131,25 +3117,36 @@ WUDDevInfo* WUDiGetDevInfoIndex(int idx) {
     return pInfo;
 }
 
-inline WUDDevInfo* WUDiGetNewDevInfo(void) {
+// inferred: Swiftshine/key __wudGetNewStdDevInfo
+static WUDDevInfo* WUDiGetNewStdDevInfo(void) {
     WUDCB* p = &_wcb;
-    WUDDevInfo* pInfo;
-    BOOL enabled;
+    WUDDevInfo* pInfo = NULL;
     int i;
 
-    enabled = OSDisableInterrupts();
+    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+        if (p->stdDevs[i].status == 0) {
+            pInfo = &p->stdDevs[i];
+            break;
+        }
+    }
+
+    return pInfo;
+}
+
+// inferred: Swiftshine/key __wudGetNewSmpDevInfo
+static WUDDevInfo* WUDiGetNewSmpDevInfo(void) {
+    return _wcb.smpListTail->devInfo;
+}
+
+inline WUDDevInfo* WUDiGetNewDevInfo(void) {
+    WUDCB* p = &_wcb;
+    WUDDevInfo* pInfo = NULL;
+    BOOL enabled = OSDisableInterrupts();
 
     if (p->syncType == WUD_SYNC_TYPE_STANDARD) {
-        pInfo = NULL;
-        for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
-            if (p->stdDevs[i].status == 0) {
-                DEBUGPrint("new entry index is %d\n", i);
-                pInfo = &p->stdDevs[i];
-                break;
-            }
-        }
+        pInfo = WUDiGetNewStdDevInfo();
     } else {
-        pInfo = p->smpListTail->devInfo;
+        pInfo = WUDiGetNewSmpDevInfo();
     }
 
     OSRestoreInterrupts(enabled);
