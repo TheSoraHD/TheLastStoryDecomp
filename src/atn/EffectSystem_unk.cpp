@@ -738,23 +738,28 @@ extern "C" int fn_80230780(const EffectAnimData_unk* data, EffectInst_unk* inst,
 static inline bool TestWord_unk(const unsigned int& word, unsigned int mask) {
     return (word & mask) != 0;
 }
-static inline bool IsUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
-    return TestWord_unk(UsedWord_unk(pool, i), 1 << (i & 31));
+// inferred: words of the bitmap and index of the word of a block, both kept in a local (names invented)
+static inline unsigned int* UsedWords_unk(EffectSystemPool_unk& pool) {
+    unsigned int* words = (unsigned int*)pool.mUsed.mData;
+    return words;
 }
-static inline void SetUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
-    UsedWord_unk(pool, i) |= 1 << (i & 31);
+static inline unsigned int WordIndex_unk(unsigned int i) {
+    unsigned int index = i >> 5;
+    return index;
+}
+static inline unsigned int BlockMask_unk(unsigned int i) {
+    return 1 << (i & 31);
 }
 static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
     for (unsigned int i = 0; i < pool.mBlockCount; i++) {
-        if (!IsUsed_unk(pool, i)) {
-            SetUsed_unk(pool, i);
+        if (!TestWord_unk(UsedWords_unk(pool)[WordIndex_unk(i)], BlockMask_unk(i))) {
+            UsedWords_unk(pool)[WordIndex_unk(i)] |= BlockMask_unk(i);
             return &pool.mItems.mData[i * pool.mBlockSize];
         }
     }
     return 0;
 }
 
-// NONMATCHING: 99.4% - registers of the bitmap loop: the mask goes in r6, behind the counter and the words (here r3)
 // inferred: starts a slot of an instance: takes it from the free list, sets its matrix and position
 // and its fade items (param->m4C bit 17); free function (the caller passes the system)
 EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_unk* inst, EffectParam_unk* param,
