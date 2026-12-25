@@ -3871,7 +3871,7 @@
    "TexAnim_unk",
    "TexUv_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameCamera_unk.cpp",
