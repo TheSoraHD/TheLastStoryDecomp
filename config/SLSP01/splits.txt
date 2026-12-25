@@ -4693,7 +4693,7 @@ msc/src/RVL_SDK/kpad/KPADMpls_unk.c:
 	.sdata2     start:0x80888938 end:0x808889C0
 
 msc/src/RVL_SDK/kpad/KPADMplsMath_unk.c:
-	.text       start:0x8065AED0 end:0x8065B8E0
+	.text       start:0x8065AED0 end:0x8065B8E0 align:16
 	.data       start:0x807B8A70 end:0x807B8A98
 	.sdata2     start:0x808889C0 end:0x808889D0
 
