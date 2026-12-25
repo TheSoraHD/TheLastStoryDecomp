@@ -95,23 +95,6 @@ inline void SafeDelete_unk(T*& p) {
     }
 }
 
-// inferred: same lookup written as a macro in the material parser (its own code keeps the inlining
-// budget of the function, as in the original)
-#define FIND_NAME(result, table, s, len)                                                                      \
-    do {                                                                                                     \
-        const char* const* p_ = table;                                                                       \
-        const char* name_;                                                                                   \
-        for (result = 0; (name_ = *p_) != 0; p_++, result++) {                                               \
-            int n_ = strlen(name_);                                                                          \
-            if (n_ == (len) && strncmp(s, name_, len) == 0) {                                                \
-                break;                                                                                       \
-            }                                                                                                \
-        }                                                                                                    \
-        if (name_ == 0) {                                                                                    \
-            result = -1;                                                                                     \
-        }                                                                                                    \
-    } while (0)
-
 // inferred: index of the string `s` (`len` characters) in a null-terminated table, -1 if missing
 static inline int FindName_unk(const char* const* table, const char* s, int len) {
     for (int i = 0; table[i] != 0; i++) {
@@ -634,7 +617,8 @@ inline void SortStages_unk(T* first, T* last) {
 }
 
 // inferred: reads one material block of a material file and returns the end of what it read
-// NONMATCHING: 97.0% (logica comparada con audit/emupath.py 2026-12-23) - FIND_NAME leaves a cmpwi/bne after each loop (the original has the shape of a lookup with return, but the inline function puts the parser over the inlining budget) and register allocation
+// NONMATCHING: 99% (est 12) - the two compares of case 14 (the original passes the arguments of memcmp from
+// locals, as in a function with asm after them: CharaTask 0x8013CB68) and the register of `id` in the last loop
 const char* Material_unk::fn_8007C46C(const char* path, const char* data, int size) {
     int len = 0;
     atn::SimpleVector<TexStage_unk> stages;
