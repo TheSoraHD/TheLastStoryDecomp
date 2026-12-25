@@ -122,16 +122,18 @@ PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
 }
 
 // inferred: rebuilds the ramps when the parameters change
-// NONMATCHING: 81% - the original keeps the flag in one register and a dead induction variable
+// inferred: the gamma of the settings is read at a byte offset (i * 4): the original advances that offset (r5) before
+// the pointer to mParams (r6) and the counter (r10) at the end of the unrolled loop; an index gives it last
 void PostFxGamma::fn_800AD340() {
-    atn::RenderConfig* rp = lbl_8087EFA8;
-    const GammaParams_unk& p = rp->m3DC;
+    const GammaParams_unk* p;
+    atn::RenderConfig& config = *lbl_8087EFA8;
+    p = &config.m3DC;
     int changed = 0;
     for (int i = 0; i < 8; i++) {
-        changed = changed || mParams.mGamma[i] != p.mGamma[(unsigned int)i];
+        changed = changed || mParams.mGamma[i] != *(const float*)((const char*)p->mGamma + i * 4);
     }
     if (changed) {
-        mParams = rp->m3DC;
+        mParams = config.m3DC;
         fn_800AD484();
     }
 }
