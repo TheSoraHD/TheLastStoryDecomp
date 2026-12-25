@@ -1,0 +1,40 @@
+--- a/src/game/HColliData_unk.cpp	2026-12-25 17:00:41.319774392 +0000
++++ b/src/game/HColliData_unk.cpp	2026-12-25 17:03:21.669517450 +0000
+@@ -60,6 +60,10 @@
+     *dst = v;
+ }
+ 
++inline void SwapU32w_unk(void* p) {
++    u32_unk* q = (u32_unk*)p;
++    *q = SwapV32_unk(*q);
++}
+ // inferred: chunk 0x205 entry (five vectors and a float)
+ struct ColliFace_unk {
+     float m00[5][3];
+@@ -158,11 +162,11 @@
+ }
+ static inline void SwapWords_unk(char* p, u32_unk n) {
+     for (u32_unk j = 0; j < n; j++) {
+-        SwapU32x_unk(p);
++        SwapU32x_unk(p + 0x00);
+         SwapU32x_unk(p + 0x04);
+-        SwapU32x_unk(p + 0x08);
+-        SwapU32x_unk(p + 0x0C);
+-        SwapU32x_unk(p + 0x10);
++        for (u32_unk k = 2; k < 5; k++) {
++            ((u32_unk*)p)[k] = SwapV32_unk(((u32_unk*)p)[k]);
++        }
+         SwapU32x_unk(p + 0x14);
+         SwapU32x_unk(p + 0x18);
+         SwapU32x_unk(p + 0x1C);
+@@ -174,8 +178,9 @@
+ // other's register: the lis has 28 live neighbours in the first round
+ // logica revisada 2026-12-23
+ void ColliObjectData_unk::fn_8043F694() {
++    u32_unk count;
+     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
+-    const u32_unk& count = mFile.GetChunkCount();
++    count = mFile.GetChunkCount();
+     for (u32_unk i = 0; i < count; i++, c++) {
+         switch (c->mType) {
+         case 0x205:
