@@ -1,0 +1,287 @@
+diff -ru a/include/MP/Manager2.h b/include/MP/Manager2.h
+--- a/include/MP/Manager2.h	2026-12-25 02:56:18.627916017 +0000
++++ b/include/MP/Manager2.h	2026-12-25 02:56:18.706078866 +0000
+@@ -611,7 +611,7 @@
+     // inferred: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
+     bool IsWaiting_unk() const {
+         bool r = false;
+-        if (mStateVar.mValue == 30 && m50C < 5) {
++        if (mStateVar.mValue == 30 && GetM50C_unk() < 5) {
+             r = true;
+         }
+         return r;
+diff -ru a/include/game/GameUI.h b/include/game/GameUI.h
+--- a/include/game/GameUI.h	2026-12-25 02:56:18.663916018 +0000
++++ b/include/game/GameUI.h	2026-12-25 02:56:18.718263313 +0000
+@@ -434,27 +434,7 @@
+         atn::D3AnimeInstance* m18;
+         atn::D3AnimeInstance* m1C;
+     } mB38[8];
+-    // inferred: count and markers (names invented)
+-    struct MarkerList_unk {
+-        MarkerList_unk() : mCount(0) {}
+-        // inferred: same members as FixedArray_unk (game/CharaStatus.h)
+-        bool full() const { return mCount >= 8; }
+-        GameUIMarker_unk& operator[](unsigned int i) { return m[i]; } // inferred: weak copy 0x803D73A4
+-        void insert(GameUIMarker_unk* it, const GameUIMarker_unk& x) {
+-            unsigned int pos = it - m;
+-            for (unsigned int i = mCount; i > pos; i--) {
+-                m[i] = m[i - 1];
+-            }
+-            m[pos] = x;
+-            mCount++;
+-        }
+-        void PushBack_unk(const GameUIMarker_unk& x) {
+-            new (&m[mCount]) GameUIMarker_unk(x);
+-            mCount++;
+-        }
+-        unsigned int mCount;
+-        GameUIMarker_unk m[8];
+-    } mC38;                                    // 0xC38
++    atn::FixedArray_unk<GameUIMarker_unk, 8> mC38; // 0xC38: inferred: markers (size and operator[] called out of line)
+     int mD3C;                                  // 0xD3C
+     GameUIMarker_unk mD40;                     // 0xD40
+     atn::Vector3 mD60; // inferred: screen position of the action menu (fn_803D2A6C)
+diff -ru a/src/game/GameUI.cpp b/src/game/GameUI.cpp
+--- a/src/game/GameUI.cpp	2026-12-25 02:56:18.699916019 +0000
++++ b/src/game/GameUI.cpp	2026-12-25 02:56:18.725998978 +0000
+@@ -1,3 +1,5 @@
++// inferred: basic_string(const wchar_t*) is specialized below fn_803E6C88
++#define STD_STRING_CTOR_OUT_UNK
+ #include "db/CharaIdTable_unk.h"
+ #include "atn/Texture_unk.h"
+ #include "atn/D2A_Common.h"
+@@ -345,7 +347,7 @@
+ }
+ 
+ void GameUI::fn_803CF740() {
+-    mC38.mCount = 0;
++    mC38.mSize = 0;
+ }
+ 
+ void GameUI::fn_803CF74C() {
+@@ -358,6 +360,11 @@
+     mD3C = 0;
+ }
+ 
++// inferred: dead function (removed by the linker): it leaves the copy of clear() (0x803CF78C) after fn_803CF74C
++void GameUI_ClearVoices_unk(GameUI* ui) {
++    ui->m30C.clear();
++}
++
+ GameUI::~GameUI() {
+     lbl_8087F490 = 0;
+ }
+@@ -418,6 +425,11 @@
+     }
+ }
+ 
++// inferred: dead function (removed by the linker): it leaves the copies of IsFrozen_unk and GetFrame_unk after vf10
++bool GameUI_IsPlaying_unk(atn::D2A_Task* task) {
++    return !task->IsFrozen_unk() && task->GetFrame_unk() > 0.0f;
++}
++
+ float GameUIDuration_unk::fn_803CFC6C() {
+     return mData.mEndFrame;
+ }
+@@ -1449,13 +1461,41 @@
+     CharaTask* mChara;
+ };
+ // inferred: returns the target by value (weak copy 0x803D71DC; name invented)
+-inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, CharaTask* chara) {
++template <class A, class B>
++inline GameUITarget_unk MakeTarget_unk(A pos, B chara) {
+     return GameUITarget_unk(pos, chara);
+ }
+ 
+ // inferred: m814 is really four arrays of two - written from the asm; the original is over the inlining budget and calls every inline
+ // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
+ // 0x803D6DE4-0x803D7840 come from here)
++namespace std {
++
++// inferred: the copy goes after fn_803E6C88, not after its first user fn_803D2A6C
++template <>
++inline basic_string<wchar_t>::basic_string(const wchar_t* s);
++
++} // namespace std
++
++// inferred: dead function (removed by the linker): it puts the string of vector<GameUIListEntry_unk>::__allocate
++// (0x8078C5FC) between the ones of std::wstring and std::vector<std::wstring>
++struct ListAlloc_unk : public std::vector<GameUIListEntry_unk> {
++    static GameUIListEntry_unk* f(unsigned int n) { return __allocate(n); }
++};
++void* GameUI_NewList_unk(unsigned int n) {
++    return ListAlloc_unk::f(n);
++}
++
++// inferred: push_back in the class (std/vector.h has it out of the class): the copy (0x803D73C8) goes right after the
++// constructor of the vector; name invented
++template <class T>
++struct TextLines_unk : public std::vector<T> {
++    void push_back(const T& x) {
++        unsigned int n = this->size();
++        this->__push_unk(n, x);
++    }
++};
++
+ void GameUI::fn_803D2A6C() {
+     // inferred: stops (freezes) every part of the HUD; the ones that are paused are also rewound
+     if (m50.m18->IsFrozen_unk()) {
+@@ -2179,7 +2219,7 @@
+                 for (int i = 0; i < 8; i++) {
+                     atn::D3AnimeInstance* open = 0;
+                     atn::D3AnimeInstance* loop = 0;
+-                    if (i < (int)((atn::FixedArrayBase_unk*)&mC38)->size()) {
++                    if (i < (int)mC38.size()) {
+                         GameUIMarker_unk* mk = &mC38[i];
+                         float frame = 0.0f;
+                         atn::Vector3 dir = *fn_80121F00()->fn_80122550()->GetCamera_unk()->GetPosition_unk() - mk->mPos;
+@@ -2245,8 +2285,8 @@
+                                 if (mk->m00 != 5 && open->GetTask()->GetFrame_unk() > frame) {
+                                     open->GetTask()->Rewind_unk();
+                                 }
+-                                unsigned int active = ((atn::FixedArrayBase_unk*)&mC38)->size();
+-                                for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
++                                unsigned int active = mC38.size();
++                                for (unsigned int j = 0; j < mC38.size(); j++) {
+                                     if (mC38[j].m18 != 0) {
+                                         active--;
+                                     }
+@@ -2315,8 +2355,8 @@
+                     }
+                 }
+             }
+-            mD6C = ((atn::FixedArrayBase_unk*)&mC38)->size();
+-            for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
++            mD6C = mC38.size();
++            for (unsigned int j = 0; j < mC38.size(); j++) {
+                 if (mC38[j].m18 != 0) {
+                     mD6C--;
+                 }
+@@ -2367,7 +2407,7 @@
+                     if (mDA4 != 0 && mDA8 != 0) {
+                         wchar_t head[0x100];
+                         fn_800DD3FC(head, L"[%s]\0", mDA4->m08);
+-                        lines.push_back(std::basic_string<wchar_t>(head));
++                        ((TextLines_unk<std::basic_string<wchar_t> >&)lines).push_back(std::basic_string<wchar_t>(head));
+                         text = mDA8->m0C;
+                     }
+                     break;
+@@ -2383,7 +2423,7 @@
+                 if (text != 0) {
+                     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
+                     while (lines.size() < 3) {
+-                        lines.push_back(std::basic_string<wchar_t>(L"\0"));
++                        ((TextLines_unk<std::basic_string<wchar_t> >&)lines).push_back(std::basic_string<wchar_t>(L"\0"));
+                     }
+                     mDB4->SetSpeed_unk(1.0f);
+                     mDB4->SetLayoutText_unk("desc0", lines[0].data());
+@@ -2705,8 +2745,6 @@
+     }
+ }
+ 
+-// inferred: the copy of push_back (and its "vector length error") follows the weak copies of fn_803D2A6C
+-template void std::vector<std::basic_string<wchar_t> >::push_back(const std::basic_string<wchar_t>& x);
+ 
+ // inferred: centre and radius of a character for the hate lines (the battle collision when bit C31 of
+ // BattleCharaTask::m14A8 is set; names invented)
+@@ -2756,6 +2794,12 @@
+     PSMTXConcat(self.m, p->m, t.m);
+     self = t;
+ }
++// inferred: test of CharaStatus::m434 in fn_803D83A8; a plain function, inlined there (the linker drops the copy): its
++// 180.0f is in the pool before the 1.5f of fn_803D7850; name invented
++float GetLimit_unk() {
++    return 180.0f;
++}
++
+ // inferred: hate line `index` from `from` to `to` (between the edges of their collisions): the end slides
+ // towards the target over five frames when `slide` (m78), the two effects of m1554/m1584 are placed along
+ // the line (the colour by the kind of attack of `from`)
+@@ -3023,7 +3067,7 @@
+                         int n = 0;
+                         if (c->mStatus.m430 > 0 && (c->mStatus.m18 & 8) != 8) {
+                             fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], c, &offset, 0);
+-                            if (c->mStatus.m434 < 180.0f) {
++                            if (c->mStatus.m434 < GetLimit_unk()) {
+                                 fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], m2788.mData[i].mChara, &offset, 0);
+                             }
+                             if (c->mStatus.m434 < 90.0f) {
+@@ -5677,38 +5721,38 @@
+     }
+     int index = -1;
+     float dist = (marker.mPos - player->mPos).LengthSq_unk();
+-    for (unsigned int i = 0; i < mC38.mCount; i++) {
+-        GameUIMarker_unk* it = &mC38.m[i];
++    for (unsigned int i = 0; i < mC38.mSize; i++) {
++        GameUIMarker_unk* it = &mC38.mData[i];
+         if (dist < (it->mPos - player->mPos).LengthSq_unk()) {
+             if (mC38.full()) {
+-                mC38.mCount--;
++                mC38.mSize--;
+             }
+-            mC38.insert(&mC38.m[i], marker);
++            mC38.insert(&mC38.mData[i], marker);
+             index = i;
+             break;
+         }
+     }
+     if (index < 0 && !mC38.full()) {
+         mC38.PushBack_unk(marker);
+-        index = mC38.mCount - 1;
++        index = mC38.mSize - 1;
+     }
+     if (index >= 0 && marker.m14 != 0) {
+         for (int i = 0; i < index; i++) {
+-            if (mC38[i].m14 != 0) {
++            if (mC38.mData[(unsigned int)i].m14 != 0) {
+                 mC38[index].m14 = 0;
+                 break;
+             }
+         }
+-        for (unsigned int i = index + 1; i < mC38.mCount; i++) {
+-            GameUIMarker_unk* m = &mC38.m[i];
++        for (unsigned int i = index + 1; i < mC38.mSize; i++) {
++            GameUIMarker_unk* m = &mC38.mData[i];
+             if (m->m14 != 0) {
+                 m->m14 = 0;
+             }
+         }
+     }
+-    for (unsigned int i = 0; i < mC38.mCount; i++) {
+-        if (mC38.m[i].m14 != 0) {
+-            mD40 = mC38.m[i];
++    for (unsigned int i = 0; i < mC38.mSize; i++) {
++        if (mC38.mData[i].m14 != 0) {
++            mD40 = mC38.mData[i];
+             mD3C = 1;
+             return;
+         }
+@@ -5870,7 +5914,7 @@
+     m2620 = 0;
+     m2624 = 0;
+     m3F0.mSize = 0;
+-    mC38.mCount = 0;
++    mC38.mSize = 0;
+     fn_803CF74C();
+     fn_803E4510();
+     if (mD8C == 1) {
+@@ -6537,6 +6581,18 @@
+     return false;
+ }
+ 
++namespace std {
++
++template <>
++inline basic_string<wchar_t>::basic_string(const wchar_t* s) {
++    __zero();
++    size_type n = char_traits<wchar_t>::length(s);
++    reserve(n);
++    do_replace(0, 0, s, s + n, random_access_iterator_tag());
++}
++
++} // namespace std
++
+ extern "C" void fn_803E746C(GameUIWindow_unk* task, int job);
+ 
+ // inferred: same as fn_803DD160 for a character window (D2A_TaskInstanceBase<64, 8>)
