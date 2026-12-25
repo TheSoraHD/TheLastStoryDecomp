@@ -42,6 +42,39 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
 
+// inferred: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
+// arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
+// with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
+// functions of this file give the same code with both.
+template <>
+inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(size_type pos1, size_type n1, const char* s, const size_type n2) const {
+    const char* p;
+    size_type sz;
+    if (!is_long()) {
+        p = (const char*)this + 1;
+        sz = mShort.mSize & 0x7F;
+    } else {
+        p = mLong.mData;
+        sz = mLong.mSize;
+    }
+    if (pos1 > sz) {
+        pos1 = sz;
+    }
+    size_type rlen = __min(sz - pos1, n1);
+    struct { size_type n; } len = {__min(rlen, n2)};
+    int r = memcmp(p + pos1, s, len.n);
+    if (r == 0) {
+        if (rlen < n2) {
+            return -1;
+        } else if (rlen == n2) {
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+    return r;
+}
+
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {
     "Name",     "Shader",   "MatColor",   "AmbColor",  "MatSrc",    "SpecSrc",   "AmbSrc",    "SpecColor",
@@ -94,23 +127,6 @@ inline void SafeDelete_unk(T*& p) {
         p = 0;
     }
 }
-
-// inferred: same lookup written as a macro in the material parser (its own code keeps the inlining
-// budget of the function, as in the original)
-#define FIND_NAME(result, table, s, len)                                                                      \
-    do {                                                                                                     \
-        const char* const* p_ = table;                                                                       \
-        const char* name_;                                                                                   \
-        for (result = 0; (name_ = *p_) != 0; p_++, result++) {                                               \
-            int n_ = strlen(name_);                                                                          \
-            if (n_ == (len) && strncmp(s, name_, len) == 0) {                                                \
-                break;                                                                                       \
-            }                                                                                                \
-        }                                                                                                    \
-        if (name_ == 0) {                                                                                    \
-            result = -1;                                                                                     \
-        }                                                                                                    \
-    } while (0)
 
 // inferred: index of the string `s` (`len` characters) in a null-terminated table, -1 if missing
 static inline int FindName_unk(const char* const* table, const char* s, int len) {
@@ -475,9 +491,24 @@ inline TexStage_unk* Material_unk::FindStage_unk(int id) {
     return 0;
 }
 
+// inferred: the same search with the id by reference (the original keeps the id of an animation in r0, 0x8007E854)
+static inline TexStage_unk* FindStageRef_unk(Material_unk* mat, const int& id) {
+    for (int i = 0; i < mat->m4A; i++) {
+        if (mat->m0C[i].mId == id) {
+            return &mat->m0C[i];
+        }
+    }
+    return 0;
+}
+
 // inferred: order of the texture stages (by id)
-struct TexStageLess_unk {
-    bool operator()(const TexStage_unk& a, const TexStage_unk& b) const { return a.mId < b.mId; }
+inline bool operator<(const TexStage_unk& a, const TexStage_unk& b) { return a.mId < b.mId; }
+
+// inferred: the default functor of the sort (std::less); a template: its operator() (0x8007FAC8) is emitted after the
+// functions of the sort, as the members of the class templates
+template <class T>
+struct Less_unk {
+    bool operator()(const T& a, const T& b) const { return a < b; }
 };
 
 // 0x8007ED30
@@ -623,17 +654,27 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
+// inferred: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
+enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
+
+// inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
+template <class T>
+inline void SortStages_unk(T* first, T* last) {
+    Less_unk<T> comp;
+    Sort_unk(first, last, comp);
+}
+
 // inferred: reads one material block of a material file and returns the end of what it read
-// NONMATCHING: 97.0% (logica comparada con audit/emupath.py 2026-12-23) - FIND_NAME leaves a cmpwi/bne after each loop (the original has the shape of a lookup with return, but the inline function puts the parser over the inlining budget) and register allocation
 const char* Material_unk::fn_8007C46C(const char* path, const char* data, int size) {
     int len = 0;
     atn::SimpleVector<TexStage_unk> stages;
     atn::SimpleVector<TexAnim_unk> anims;
     char name[0x100];
     char shader[0x100];
-    const char* p = fn_8007A994(data, sLineDelims, &len);
-    p = fn_8007A994(p + len, sTokenDelims, &len);
+    const char* p = fn_8007A994(data, sLineDelims, &len) + len;
+    p = fn_8007A994(p, sTokenDelims, &len);
     int n;
+    float value;
     while (p != 0 && p - data < size && p[0] == '\t') {
         if (p[1] == 'M' && p[2] == 'B' && p[3] == '_') {
             while (p[len] != '\n') {
@@ -646,13 +687,12 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
             len = 0;
         } else {
             n = len;
-            int key;
-            FIND_NAME(key, sMaterialKeys, p + 1, n - 1);
+            int key = FindName_unk(sMaterialKeys, p + 1, len - 1);
             if (key == -1) {
-                int tex;
-                FIND_NAME(tex, sTexNames, p + 1, n - 1);
+                int tex = FindName_unk(sTexNames, p + 1, len - 1);
                 TexStage_unk stage(tex);
-                p = stage.fn_8007B260(path, this, p + len);
+                p += len;
+                p = stage.fn_8007B260(path, this, p);
                 len = 0;
                 stages.push_back(stage);
             } else {
@@ -679,8 +719,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 case 4: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int src;
-                    FIND_NAME(src, sColorSrcNames, p, len);
+                    int src = FindName_unk(sColorSrcNames, p, len);
                     if (src == 0) {
                         m4E = 1;
                     } else if (src == 1) {
@@ -690,8 +729,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 }
                 case 5: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int src;
-                    FIND_NAME(src, sColorSrcNames, p, len);
+                    int src = FindName_unk(sColorSrcNames, p, len);
                     if (src == 0) {
                         m4F = 1;
                     } else if (src == 1) {
@@ -701,8 +739,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 }
                 case 6: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int src;
-                    FIND_NAME(src, sColorSrcNames, p, len);
+                    int src = FindName_unk(sColorSrcNames, p, len);
                     if (src == 0) {
                         m50 = 1;
                         m51 = 1;
@@ -713,64 +750,112 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 }
                 case 2: {
-                    const char* delims = sTokenDelims;
-                    mColor.r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    mColor.g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    mColor.b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    mColor.a = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.r = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.g = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.b = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.a = 255.0f * value;
                     break;
                 }
                 case 3: {
-                    const char* delims = sTokenDelims;
-                    m1C.r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    m1C.g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    m1C.b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m1C.r = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m1C.g = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m1C.b = 255.0f * value;
                     break;
                 }
                 case 7: {
-                    const char* delims = sTokenDelims;
-                    m20.r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    m20.g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    m20.b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m20.r = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m20.g = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m20.b = 255.0f * value;
                     break;
                 }
                 case 16:
                 case 17:
                 case 18: {
-                    const char* delims = sTokenDelims;
-                    int reg = key - 16;
-                    mTevColor[reg].r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    mTevColor[reg].g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    mTevColor[reg].b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    int reg = (key -= 16);
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    mTevColor[reg].r = 255.0f * fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    mTevColor[reg].g = 255.0f * fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    mTevColor[reg].b = 255.0f * fn_800DC288(p);
                     break;
                 }
                 case 19: {
                     const char* tex = fn_8007A994(p + n, sTokenDelims, &len);
                     TexAnim_unk anim;
-                    int stageId;
-                    FIND_NAME(stageId, sTexNames, tex, len);
+                    int stageId = FindName_unk(sTexNames, tex, len);
                     anim.mStageId = stageId;
-                    const char* delims = sTokenDelims;
-                    anim.m08 = fn_800DC288(p = fn_8007A994(tex + len, delims, &len));
-                    anim.m0C = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m10 = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mScrollU = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mScrollV = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m1C = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m20 = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m24 = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mIndScrollU = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mIndScrollV = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(tex + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.m08 = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.m0C = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.m10 = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.mScrollU = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.mScrollV = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.m1C = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.m20 = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.m24 = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.mIndScrollU = value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    anim.mIndScrollV = value;
                     anim.mInd = anim.m1C != 0.0f || anim.m20 != 0.0f || anim.m24 != 0.0f ||
                                 anim.mIndScrollU != 0.0f || anim.mIndScrollV != 0.0f;
                     if (p[len] == ',') {
-                        const char* delims2 = sTokenDelims;
-                        anim.mWaveU.x = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveU.y = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveU.z = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveV.x = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveV.y = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveV.z = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        value = fn_800DC288(p);
+                        anim.mWaveU.x = value;
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        value = fn_800DC288(p);
+                        anim.mWaveU.y = value;
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        value = fn_800DC288(p);
+                        anim.mWaveU.z = value;
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        value = fn_800DC288(p);
+                        anim.mWaveV.x = value;
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        value = fn_800DC288(p);
+                        anim.mWaveV.y = value;
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        value = fn_800DC288(p);
+                        anim.mWaveV.z = value;
                         anim.mWave = anim.mWaveU.x != 0.0f || anim.mWaveU.y != 0.0f || anim.mWaveU.z != 0.0f ||
                                      anim.mWaveV.x != 0.0f || anim.mWaveV.y != 0.0f || anim.mWaveV.z != 0.0f;
                     }
@@ -778,10 +863,13 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 }
                 case 8:
-                    m30 = fn_800DC288(p = fn_8007A994(p + n, sTokenDelims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m30 = value;
                     break;
                 case 15: {
-                    float brightness = fn_800DC288(p = fn_8007A994(p + n, sTokenDelims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    float brightness = fn_800DC288(p);
                     m34 = 0;
                     if (brightness < 1.0f) {
                         m34 = 3;
@@ -810,8 +898,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 case 13: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int mode;
-                    FIND_NAME(mode, sDrawModeNames, p, len);
+                    int mode = FindName_unk(sDrawModeNames, p, len);
                     if (mode == 4 || mode == 7) {
                         m48 |= 2;
                     }
@@ -831,11 +918,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 case 14: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
                     std::string s(p, len);
-                    if (s.compare("OFF") == 0) {
-                        m4C = 0;
-                    } else {
-                        m4C = s.compare("ON") != 0 ? 2 : 3;
-                    }
+                    m4C = s == "OFF" ? kLight0_unk : s == "ON" ? kLight3_unk : kLight2_unk;
                     break;
                 }
                 case 20:
@@ -845,25 +928,28 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     }
                     break;
                 case 21:
-                    m44 = fn_800DC12C(p = fn_8007A994(p + n, sTokenDelims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    m44 = fn_800DC12C(p);
                     break;
                 }
             }
         }
         p = fn_8007A994(p + len, sTokenDelims, &len);
     }
-    TexStageLess_unk comp;
-    Sort_unk(stages.mData, stages.mData + stages.mSize, comp);
+    SortStages_unk(stages.mData, stages.mData + stages.mSize);
     m4A = stages.mSize;
-    m0C = m4A != 0 ? new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A] : 0;
+    m0C = m4A == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
         m0C[i] = stages[i];
     }
     m4B = anims.mSize;
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
+    TexAnim_unk* a;
     for (int i = 0; i < m4B; i++) {
         m10[i] = anims[i];
-        m10[i].mStage = FindStage_unk(m10[i].mStageId);
+        a = &m10[i];
+        const int& id = (int)a->mStageId;
+        a->mStage = FindStageRef_unk(this, id);
     }
     fn_80081080(shader);
     fn_80081D00();
