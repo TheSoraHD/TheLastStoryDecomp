@@ -297,7 +297,23 @@ void ModelBase::fn_8008AA90() {
     }
 }
 
-// inferred: node index by name hash in the given LOD (inline of fn_800928B0)
+// inferred: node index by name hash in the given LOD (inline of fn_800928B0). The model data is read again in each use, not kept in
+// a local: fn_80093A1C shares its joint table with the search (0x80093A44)
+inline const Model::Res_unk* LodResExpr_unk(const ModelBase* model, int lod) {
+    return (const Model::Res_unk*)model->mLods[lod].m08;
+}
+inline int FindNode_unk(const ModelBase* model, unsigned int hash, int lod) {
+    if (LodResExpr_unk(model, lod) == 0) {
+        return -1;
+    }
+    for (int i = 0; i < LodResExpr_unk(model, lod)->m44; i++) {
+        if (hash == LodResExpr_unk(model, lod)->m48[i]->m14) {
+            return i;
+        }
+    }
+    return -1;
+}
+// inferred: same search in the model data (fn_80098DD8)
 inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
     if (res == 0) {
         return -1;
@@ -309,8 +325,13 @@ inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
     }
     return -1;
 }
-inline int FindNode_unk(const ModelBase* model, unsigned int hash, int lod) {
+inline int FindNodeIn_unk(const ModelBase* model, unsigned int hash, int lod) {
     return FindNodeRes_unk((const Model::Res_unk*)model->mLods[lod].m08, hash);
+}
+// inferred: model data of a LOD (name invented)
+inline const Model::Res_unk* LodRes_unk(const ModelBase* model, int lod) {
+    const Model::Res_unk* res = LodResExpr_unk(model, lod);
+    return res;
 }
 
 // inferred: the material has a texture stage with the given id
@@ -2098,15 +2119,13 @@ void Model::fn_800937E8(unsigned int hash, int show) {
     }
 }
 
-// NONMATCHING: 97.5% - the inlined node search reloads the joint array (the original reuses it)
 void Model::fn_8009385C(unsigned int hash, bool show, int children, int siblings) {
     fn_80093A1C(fn_800928B0(hash, 0), show, children, siblings);
 }
 
-// NONMATCHING: 96.8% - same as fn_8009385C (the recursion is inlined twice, as in the original)
 void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
     while (node >= 0) {
-        ModelJoint_unk* joint = GetRes_unk()->m48[node];
+        ModelJoint_unk* joint = LodRes_unk(this, 0)->m48[node];
         fn_800937E8(joint->m14, show);
         if (children && joint->m20 >= 0) {
             fn_80093A1C(joint->m20, show, 1, 1);
@@ -3062,7 +3081,7 @@ void Model::fn_80098DD8(int advance) {
     if (fading) {
         t->m04 = t->m24;
     }
-    int node = FindNode_unk(this, fn_800DC6B4("spine"), mMtx.m48);
+    int node = FindNodeIn_unk(this, fn_800DC6B4("spine"), mMtx.m48);
     fn_80098C90(node, 0, Abs_unk(t->m10 - 1.0f) < 1.1920929e-7f, res, t, remap);
     if (fading) {
         t->m04 = 0;
