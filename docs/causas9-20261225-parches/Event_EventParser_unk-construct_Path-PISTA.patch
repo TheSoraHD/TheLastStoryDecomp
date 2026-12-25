@@ -1,0 +1,95 @@
+diff --git a/config/SLSP01/symbols.txt b/config/SLSP01/symbols.txt
+index a71e7ad..27cabf5 100644
+--- a/config/SLSP01/symbols.txt
++++ b/config/SLSP01/symbols.txt
+@@ -22388,7 +22388,7 @@ lbl_807573C0 = .rodata:0x807573C0; // type:object size:0xF data:string
+ @13383 = .rodata:0x80757640; // type:object size:0x8 scope:local align:8 data:double
+ @13388 = .rodata:0x80757648; // type:object size:0x8 scope:local align:8 data:double
+ lbl_80757650 = .rodata:0x80757650; // type:object size:0xC data:string
+-@stringBase0 = .rodata:0x8075765C; // type:object size:0x1C4 scope:local
++@stringBase0 = .rodata:0x8075765C; // type:object size:0x1C4 scope:local data:string_table
+ lbl_80757820 = .rodata:0x80757820; // type:object size:0x14 data:string
+ @stringBase0 = .rodata:0x80757834; // type:object size:0x1F7 scope:local data:string_table
+ lbl_80757A30 = .rodata:0x80757A30; // type:object size:0x8 align:8 data:double
+diff --git a/include/std/string.h b/include/std/string.h
+index e2122ae..ea79c8b 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -148,8 +148,8 @@ public:
+     // inferred: inlined in boost::tokenizer::begin (0x800EC654): a short string is copied word by
+     // word, a long one through reserve and the range replace
+     basic_string(const basic_string& str) {
+-        if (!str.is_long()) {
+-            mRaw = str.mRaw;
++if (!str.L2()) {
++ mRaw = str.mRaw;
+         } else {
+             __zero();
+             reserve(str.mLong.mSize);
+@@ -390,6 +390,7 @@ private:
+     // inferred: read through a word pointer, so the long bit is reloaded after stores that may
+     // alias (inlined compare in EquipItemData::EquipItemData, 0x80363284)
+     bool is_long() const { return *(const unsigned long*)this >> 31; }
++    bool L2() const { return mFlags.mIsLong; }
+     // inferred: clears the three words through a word pointer (the object address then stays in
+     // a register for the calls that follow, 0x804732DC)
+     void __zero() {
+diff --git a/src/Event/EventParser_unk.cpp b/src/Event/EventParser_unk.cpp
+index 17338ab..e39b3f7 100644
+--- a/src/Event/EventParser_unk.cpp
++++ b/src/Event/EventParser_unk.cpp
+@@ -2,6 +2,54 @@
+ // The data is a list of chunks (tag, size, data); each tag has a handler in a table (.rodata 0x80760DE8)
+ // that fills the Event::Sequence being loaded. Handler names are built from the tags; the other names are
+ // invented.
++#include "Event/EventSpVector_unk.h"
++#include "Event/PathCubic.h"
++
++namespace std {
++// inferred: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
++// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
++// implicit copy constructor uses them. Names invented.
++template <class T>
++unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
++template <class T>
++const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
++template <class T>
++const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
++template <>
++inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
++    MSL_VEC_ASSERT10_UNK;
++    MSL_VEC_ASSERT10_UNK;
++    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
++}
++template <>
++inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
++    size_type n = __copy_count_unk(first, last);
++    if (n != 0) {
++        __check_length_unk(n);
++        this->mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
++        this->mCap = n;
++        __construct_at_end_unk(first, last);
++    }
++}
++template <>
++inline void vector<float>::__init_unk(const float* first, const float* last) {
++    size_type n = __copy_count_unk(first, last);
++    if (n != 0) {
++        __check_length_unk(n);
++        this->mData = __vec_alloc_sel_unk<float>::alloc(n);
++        this->mCap = n;
++        __construct_at_end_unk(first, last);
++    }
++}
++}
++#include "Event/Path.h"
++namespace std {
++template <>
++inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
++}
++}
+ #include "Event/Sequence.h"
+ #include "Event/EventVector_unk.h"
+ #include "Event/Cut.h"
