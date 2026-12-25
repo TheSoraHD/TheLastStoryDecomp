@@ -500,7 +500,8 @@ void SoftKeyboard::fn_80505C1C(int row, int col, const Key& key, int cursor) {
     lbl_8087EEB0->fn_80060D58(x, y, z, w, h, color);
     lbl_8087EEB0->fn_800610A4(0xFF000000, x, y, z, w, h);
     float s = 40.0f * scale;
-    lbl_8087EEB0->fn_80061824(x + s / 4.0f, y + s / 4.0f, z, s / 2.0f, s / 2.0f, 0.0f, 0.0f, 0.0f, c, 0xFF000000, 1, 1, 0, 0, 0xFF000000);
+    lbl_8087EEB0->fn_80061824(x + s / 4.0f, y + s / 4.0f, z, s / 2.0f, s / 2.0f, c, 0xFF000000, 1, 1, 0.0f, 0,
+        0, 0.0f, 0.0f, 0xFF000000);
 }
 
 } // namespace MP

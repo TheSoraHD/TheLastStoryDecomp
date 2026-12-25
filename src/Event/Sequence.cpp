@@ -1081,20 +1081,20 @@ void Sequence::fn_80541588(const wchar_t* text, float x, float y, int show, int 
         float dy = 20.0f * line++;
         float py = top + (height * y + dy);
         if (flags & 1) {
-            lbl_8087EEB0->fn_80061824(px - 1.0f, py - 1.0f, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(px - 1.0f, 1.0f + py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(1.0f + px, 1.0f + py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(1.0f + px, py - 1.0f, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
-                                      0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(px - 1.0f, py - 1.0f, -1.0f, 20.0f, 20.0f, tok, a << 24, 1, 1, 0.0f, 0,
+                0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(px - 1.0f, 1.0f + py, -1.0f, 20.0f, 20.0f, tok, a << 24, 1, 1, 0.0f, 0,
+                0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.0f + px, 1.0f + py, -1.0f, 20.0f, 20.0f, tok, a << 24, 1, 1, 0.0f, 0,
+                0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.0f + px, py - 1.0f, -1.0f, 20.0f, 20.0f, tok, a << 24, 1, 1, 0.0f, 0,
+                0, 0.0f, 0.0f, 0xFF000000);
         } else if (flags & 2) {
-            lbl_8087EEB0->fn_80061824(1.0f + px, 1.0f + py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, a << 24, 1, 1,
-                                      0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.0f + px, 1.0f + py, -1.0f, 20.0f, 20.0f, tok, a << 24, 1, 1, 0.0f, 0,
+                0, 0.0f, 0.0f, 0xFF000000);
         }
-        lbl_8087EEB0->fn_80061824(px, py, -1.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, tok, SeqToU32_unk(c), 1, 1, 0, 0,
-                                  0xFF000000);
+        lbl_8087EEB0->fn_80061824(px, py, -1.0f, 20.0f, 20.0f, tok, SeqToU32_unk(c), 1, 1, 0.0f, 0, 0, 0.0f,
+            0.0f, 0xFF000000);
     }
 }
 

@@ -1158,8 +1158,8 @@ void MenuCommonTask::fn_804A7DD4(int id) {
         float y = 120.0f;
         fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x36F), item->mName);
         float w = fn_8006EF48(lbl_8087EEC8, 14.0f, text, 1, 1, 0.0f);
-        lbl_8087EEB0->fn_80061824(590.0f - w, y, 0.0f, 14.0f, 14.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1, 0, 0,
-                                  0xFF000000);
+        lbl_8087EEB0->fn_80061824(590.0f - w, y, 0.0f, 14.0f, 14.0f, text, -1, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f,
+            0xFF000000);
     }
 }
 

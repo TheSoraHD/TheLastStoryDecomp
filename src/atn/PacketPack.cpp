@@ -9397,8 +9397,8 @@ extern "C" int fn_804F7F34() {
 // the players and characters over their heads (m528, "Control info" of the debug menu)
 void MP::Manager2::vf14() {
     if (lbl_8087F628->mFlags.mB13) {
-        lbl_8087EEB0->fn_80061824(450.0f, 30.0f, 0.0f, 16.0f, 16.0f, 0.0f, 0.0f, 0.0f, L"DEBUG CONNECTION", 0x88FFFFFF,
-                                  1, 1, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(450.0f, 30.0f, 0.0f, 16.0f, 16.0f, L"DEBUG CONNECTION", 0x88FFFFFF, 1, 1,
+            0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
     }
     if (mStateVar.mValue == 30) {
         // inferred: the own slot is looked up and not used (debug output compiled out)
@@ -9555,8 +9555,8 @@ struct PPDebugNames_unk {
 
 // inferred: one line of the network debug page
 static inline void PPDebugText_unk(int line, const wchar_t* text, unsigned int color) {
-    lbl_8087EEB0->fn_80061824(30.0f, 15.0f * line + 60.0f, -1000.0f, 15.0f, 15.0f, 0.0f, 0.0f, 0.0f, text, color, 1,
-                              1, 0, 0, 0xFF000000);
+    lbl_8087EEB0->fn_80061824(30.0f, 15.0f * line + 60.0f, -1000.0f, 15.0f, 15.0f, text, color, 1, 1, 0.0f, 0,
+        0, 0.0f, 0.0f, 0xFF000000);
 }
 
 // inferred: one line of the network debug page (multibyte text)

@@ -129,7 +129,8 @@ void ArenaTask::vf14() {
         wchar_t text[256];
         swprintf(text, 256, L"%d - %d", mScore0, mScore1);
         float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
-        lbl_8087EEB0->fn_80061824(320.0f - w / 2.0f, 50.0f, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text, -86, 1, 1, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(320.0f - w / 2.0f, 50.0f, 0.0f, size, size, text, -86, 1, 1, 0.0f, 0, 0,
+            0.0f, 0.0f, 0xFF000000);
     }
     for (int i = 0; i < 4; i++) {
         if (mAnims[i] != 0) {
