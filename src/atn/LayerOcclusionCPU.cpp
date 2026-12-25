@@ -725,13 +725,13 @@ inline AABB_unk ViewBox_unk(const Mtx m, const AABB_unk* box) {
     PSMTXMultVecArray(m, corners, corners, 8);
     Vector3 max(corners[0]);
     Vector3 min(corners[0]);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[1].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[2].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[3].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[4].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[5].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[6].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[7].x);
+    __VecMinMax(&min.x, &max.x, &corners[1].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[2].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[3].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[4].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[5].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[6].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[7].x, &min.x, &max.x);
     return AABB_unk(min, max);
 }
 
