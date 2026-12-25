@@ -196,7 +196,7 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
 
 // inferred: vector of the ids (derived: its destructor tests `this` three times, as in db/ArrowSet_unk.cpp)
 struct EnvSeIntList_unk : public std::vector<int> {};
-// NONMATCHING: 98.97% (logica comparada con audit/emupath.py 2026-12-23) - register of the second std::string constructor (char_separator): the original keeps its
+// NONMATCHING: 99.0% (3/119) (logica comparada con audit/emupath.py 2026-12-23) - register of the second std::string constructor (char_separator): the original keeps its
 // `this` in a saved register, we compute it again. The loop uses the postfix it++ (the original calls boost's free
 // operator++(iterator_facade&, int)); with ++it the function goes over the inline budget (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {
@@ -207,7 +207,7 @@ void EnvSeLine::vf1C(atn::Csv* csv) {
     for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
         ids.push_back(atoi(it->c_str()));
     }
-    m64.Resize_unk(ids.size(), 0);
+    m64.Resize_unk(ids.size(), 0, ""); // the original uses the copy with three arguments (0x8087D6EC)
     for (unsigned int i = 0; i < ids.size(); i++) {
         m64.mData[i] = ids[i];
     }

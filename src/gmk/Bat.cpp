@@ -281,37 +281,45 @@ void Bat::fn_80403BF4(int index) {}
 
 void Bat::fn_80403BF8(int index) {}
 
+// inferred: helpers of the curve (values that the original keeps in temporaries of inlines; names invented)
+static inline atn::Vector3 MulV_unk(const atn::Vector3& a, float b) { return a * b; }
+static inline const atn::Vector3& StartOf_unk(const BatUnit_unk& b) { return b.mStart; }
+static inline float TOf_unk(const BatUnit_unk& b) { return b.mT; }
+static inline void PutStep_unk(BatUnit_unk& b, float s) { b.mStep = s; }
 // inferred: moves a bat along its quadratic curve mStart -> mStart + mEnd (control point
 // mStart + mCtrl); returns the curve parameter (1 at the end)
 inline float Bat::Bezier_unk(int i) {
-    atn::Vector3 p0 = mBats.mData[i].mStart;
+    atn::Vector3 p0 = StartOf_unk(mBats.mData[i]);
     atn::Vector3 p1 = mBats.mData[i].mStart + mBats.mData[i].mCtrl;
     atn::Vector3 p2 = mBats.mData[i].mStart + mBats.mData[i].mEnd;
     mBats.mData[i].mT += mBats.mData[i].mStep;
-    float t = mBats.mData[i].mT;
-    mBats.mData[i].mPos = p0 * ((1.0f - t) * (1.0f - t)) + p1 * (2.0f * t * (1.0f - t)) + p2 * (t * t);
+    float t = TOf_unk(mBats.mData[i]);
+    mBats.mData[i].mPos = MulV_unk(p0, (1.0f - t) * (1.0f - t)) + MulV_unk(p1, 2.0f * t * (1.0f - t)) + MulV_unk(p2, t * t);
     return t;
 }
-
 inline float Bat::Move_unk(int i) {
-    mBats.mData[i].mStep = 2.5f / PSVECMag(&mBats.mData[i].mEnd);
+    PutStep_unk(mBats.mData[i], 2.5f / PSVECMag(&mBats.mData[i].mEnd));
     return Bezier_unk(i);
 }
-
-// NONMATCHING: 94.01% - float registers of the inlined curve (one more saved register, f27)
-// logica revisada 2026-12-23
-void Bat::fn_80403BFC(int i) {
-    if (Move_unk(i) >= 1.0f) {
+// inferred: raises the control point through a reference to the bat (registers of the original; name invented)
+static inline void AddY_unk(BatUnit_unk& b, float k) { b.mCtrl.y += k; }
+// inferred: next curve of the flight, from where the bat is, to the other side and up (the temporaries are at the
+// bottom of the frame in the original; name invented)
+static inline void Next_unk(atn::SimpleArray<BatUnit_unk>& mBats, int i) {
         mBats.mData[i].mStart = mBats.mData[i].mPos;
         mBats.mData[i].mCtrl = mBats.mData[i].mEnd - mBats.mData[i].mCtrl;
         RandScale_unk(mBats.mData[i].mCtrl.x);
         RandScale_unk(mBats.mData[i].mCtrl.z);
         PSVECNormalize(&mBats.mData[i].mCtrl, &mBats.mData[i].mCtrl);
         mBats.mData[i].mCtrl *= 80.0f;
-        mBats.mData[i].mCtrl.y += 50.0f;
+        AddY_unk(mBats.mData[i], 50.0f);
         mBats.mData[i].mEnd = mBats.mData[i].mCtrl * 2.0f;
         mBats.mData[i].mEnd.y += 30.0f;
         mBats.mData[i].mT = 0.0f;
+}
+void Bat::fn_80403BFC(int i) {
+    if (Move_unk(i) >= 1.0f) {
+        Next_unk(mBats, i);
         mBats.mData[i].mStateNo = 3;
         mBats.mData[i].mState = &Bat::fn_80404064;
         mBats.mData[i].mStep = 2.5f / PSVECMag(&mBats.mData[i].mEnd);
@@ -319,8 +327,6 @@ void Bat::fn_80403BFC(int i) {
     }
 }
 
-// NONMATCHING: 88.68% - float registers of the inlined curve (one more saved register, f27)
-// logica revisada 2026-12-23
 void Bat::fn_80404064(int i) {
     if (Move_unk(i) >= 1.0f) {
         mBats.mData[i].mStateNo = 4;

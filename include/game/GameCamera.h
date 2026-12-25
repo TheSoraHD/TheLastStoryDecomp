@@ -199,7 +199,7 @@ public:
     void fn_80387548(const CharaTask* chara);
     void fn_80387910(const CharaTask* chara); // inferred: tactical view camera
     void fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos, atn::Vector3* target,
-                     atn::Vector3* target2);
+                     const atn::Vector3* target2);
     void fn_803884B8(const CharaTask* chara);
     void fn_80388A88(const CharaTask* chara);
     void fn_80388C44(const CharaTask* chara);

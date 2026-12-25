@@ -1,0 +1,85 @@
+diff --git a/src/atn/BoneCalc_unk.cpp b/src/atn/BoneCalc_unk.cpp
+index affb9b07f..08d4be69d 100644
+--- a/src/atn/BoneCalc_unk.cpp
++++ b/src/atn/BoneCalc_unk.cpp
+@@ -15,7 +15,7 @@
+ 
+ extern "C" void PSMTXScale(Mtx m, float xS, float yS, float zS);
+ 
+-extern atn::Quaternion_unk lbl_807C7050; // inferred: identity quaternion (atn/Math_unk.cpp)
++extern atn::Quaternion_unk lbl_807C7050 __attribute__((aligned(16))); // inferred: identity quaternion (atn/Math_unk.cpp)
+ 
+ namespace atn {
+ // inferred: third argument of the node callbacks: the parent matrix of the node (with the inherited scale)
+@@ -53,9 +53,7 @@ static inline void BindRot_unk(atn::Quaternion_unk& quat, const ModelJoint_unk*
+ }
+ 
+ // inferred: flag test of a node edit (name invented)
+-static inline bool EditFlag_unk(const Event::PoseKey_unk* edit, unsigned int flag) {
+-    return (edit->m04 & flag) == flag;
+-}
++#define EditFlag_unk(e, f) (((e)->m04 & (unsigned int)(f)) == (unsigned int)(f))
+ 
+ // inferred: scale matrix (name invented)
+ static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
+@@ -80,8 +78,11 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
+     using namespace atn;
+     while (joint >= 0) {
+         const ModelJoint_unk* node = this->m00->m48[joint];
+-        int index = (this->m08 != 0) ? this->m08[node->m18] : node->m18;
++        int index;
++        if (this->m08 != 0) { index = this->m08[node->m18]; } else { index = node->m18; }
++        Matrix3x4 childScale;
+         Matrix3x4 base = *parent;
++        Matrix3x4 local;
+         const Event::PoseKey_unk* edit;
+         if (this->m14 != 0 && this->m0C[index] != -1) {
+             edit = (const Event::PoseKey_unk*)this->m10 + this->m0C[index];
+@@ -105,11 +106,19 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
+             PSMTXMultVec(scale->m, &pos, &pos);
+         }
+ 
++        Vector3 rot = node->GetRot_unk();
+         Quaternion_unk quat;
+-        BindRot_unk(quat, node);
++        bool zero = false;
++        if (0.0f == rot.x && 0.0f == rot.y && 0.0f == rot.z) {
++            zero = true;
++        }
++        if (zero) {
++            quat = lbl_807C7050;
++        } else {
++            quat = EulerToQuat_unk(rot);
++        }
+         if (edit != 0 && EditFlag_unk(edit, 2)) {
+-            Quaternion_unk rot = EulerToQuat_unk(edit->m14);
+-            PSQUATMultiply(&rot, &quat, &quat);
++            PSQUATMultiply(&EulerToQuat_unk(edit->m14), &quat, &quat);
+         }
+ 
+         Matrix3x4 rt;
+@@ -117,7 +126,6 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
+         rt.m[0][3] = pos.x;
+         rt.m[1][3] = pos.y;
+         rt.m[2][3] = pos.z;
+-        Matrix3x4 local;
+         PSMTXConcat(base.m, rt.m, local.m);
+ 
+         Vector3 s = node->GetScale_unk();
+@@ -128,7 +136,7 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
+         }
+ 
+         if (this->m18) {
+-            for (unsigned int k = this->m48; k < this->m44; k++) {
++            unsigned int n = this->m44; for (unsigned int k = this->m48; k < n; k++) {
+                 if ((unsigned int)index == this->m40[k]) {
+                     ModelNodeCallbackContext ctx;
+                     ctx.mParent = &base;
+@@ -141,7 +149,6 @@ void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const a
+         }
+ 
+         const Matrix3x4* inherit = 0;
+-        Matrix3x4 childScale;
+         if (1.0f != s.x || 1.0f != s.y || 1.0f != s.z) {
+             childScale = ScaleMtx_unk(s);
+             inherit = &childScale;

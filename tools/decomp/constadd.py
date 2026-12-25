@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """constadd.py cd.json [--units regex] [--skip regex] [--min-est 0] [--out F]: para cada funcion pendiente prueba `const` en la FIRMA
 (definicion y declaracion en el .cpp y en la cabecera): el metodo, cada parametro `T*`/`T&` y todo a la vez. MWCC adelanta las cargas de un
-puntero a const por encima de los stores y del prologo (causas7, cola R). Solo mide (est/raw de clasdiff.py) y restaura siempre el arbol:
+puntero a const por encima de los stores y del prologo (causas7, cola R). --int: parametros estrechos por valor (short, char, bool) a `int` (causas8, cola T). Solo mide (est/raw de clasdiff.py) y restaura siempre el arbol:
 usarlo en una copia. --quita: al reves, `const T&` por valor (v), `const T&`/`const T*` sin const (q) y metodo sin const (causas7, cola V: el original adelanta stores). Un acierto se aplica a mano, con el simbolo mangled nuevo en symbols.txt. MIT licence."""
 import sys, os, re, json, subprocess, glob
 sys.path.insert(0, 'tools/decomp')
@@ -11,7 +11,11 @@ a = sys.argv[1:]
 def opt(n, d): return type(d)(a[a.index(n)+1]) if n in a else d
 UN, SK, ME, OUT = opt('--units', '.'), opt('--skip', '^$'), opt('--min-est', 0), opt('--out', '/dev/stdout')
 rd = lambda p: open(p, encoding='latin-1').read()
-QUITA = '--quita' in a
+QUITA = '--quita' in a; INT = '--int' in a
+NAR = re.compile(r'(\s*)(?:const\s+)?(?:(?:unsigned|signed)\s+)?(?:short|char|bool|u8|u16|s8|s16|GXBool|wchar_t)\s+(\w+)\s*$|(\s*)(?:const\s+)?(?:(?:unsigned|signed)\s+)?(?:short|char|bool|u8|u16|s8|s16)\s*$')
+def nint(p):
+    m = NAR.match(p)
+    return p if not m else (m.group(1) + 'int ' + m.group(2) if m.group(2) else m.group(3) + 'int')
 def wr(p, t): open(p, 'w', encoding='latin-1').write(t)
 def objsyms(p):
     return [l.split()[-1] for l in subprocess.run(['build/binutils/powerpc-eabi-objdump', '-t', p], capture_output=True, text=True).stdout.split('\n') if ' F .text' in l or ' .text' in l]
@@ -92,6 +96,8 @@ for f in F:
     ks = [i for i, p in enumerate(ps) if isptr(p)]; va = [(i,) for i in ks]
     if cl and not d[0][3]: va.insert(0, ('m',))
     if len(va) > 1: va.append(tuple(x[0] for x in va))
+    if INT:
+        ks = [i for i, p in enumerate(ps) if NAR.match(p)]; va = [(i, 'n') for i in ks]
     if QUITA:
         va = [('m',)] if cl and d[0][3] else []
         for i, p in enumerate(ps):
@@ -110,7 +116,8 @@ for f in F:
             for p, t in list(T.items()):
                 for o, e, df, k, q in reversed([x for x in sites(t, nm) if len(split(t[x[0]+1:x[1]])) == n]):
                     pp = split(t[o+1:e]); tail = t[e+1:]
-                    if QUITA:
+                    if INT: pp = [nint(x) if i == v[0] else x for i, x in enumerate(pp)]
+                    elif QUITA:
                         pp = [qui(x, v[1]) if i == v[0] else x for i, x in enumerate(pp)]
                         if v == ('m',): tail = re.sub(r'^\s*const\b', '', tail)
                     else:

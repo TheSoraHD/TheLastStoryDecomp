@@ -567,8 +567,28 @@ void RandomItem::fn_80435684(int state) {
 
 } // namespace gmk
 
-// NONMATCHING: 97.6% - 0x10 bytes smaller frame and other saved registers (the temporaries of the
-// ray test are laid out differently).
+// inferred: helpers of fn_80435908 (the size is read twice, the second time into the saved register that
+// survives rand(); names invented)
+template <class T> inline const unsigned int& SizeR_unk(const T& v) { return v.mSize; }
+inline unsigned int Rand_unk(unsigned int n) {
+    return rand() % n;
+}
+// inferred: the point at `center` can be seen from `eye` (as CanSee_unk; name invented)
+inline int SeePoint_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
+    atn::Vector3 line[2];
+    VecPut_unk(line[0], eye);
+    line[1] = center;
+    atn::Vector3 d = line[1] - line[0];
+    float len = PSVECMag(&d);
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
+        line[1] -= line[0];
+        PSVECNormalize(&line[1], &line[1]);
+        line[1] *= len - radius;
+        line[1] += line[0];
+    }
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+}
+
 // inferred: places the item at a random route point of the current entry that is between half the
 // range and the range from the player and can be seen from it (nonzero when one was found)
 int gmk::RandomItem::fn_80435908() {
@@ -599,25 +619,13 @@ int gmk::RandomItem::fn_80435908() {
         if (!((0.5f * range) * (0.5f * range) < distSq) || !(distSq < range * range)) {
             continue;
         }
-        atn::Vector3 from = player->mPos + atn::Vector3(0.0f, 3.0f, 0.0f);
-        float r = 0.5f * point->m14;
-        atn::Vector3 start = from;
-        atn::Vector3 to = point->mPos;
-        float len = (to - start).Length_unk();
-        if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
-            to -= start;
-            to.Normalize_unk();
-            float k = len - r;
-            to *= k;
-            to += start;
-        }
-        int seen = lbl_8087EE98->fn_8004ECC0(0, &start, &to, 0x80000010, 0, 0) == 0;
-        if (seen) {
+        if (SeePoint_unk(player->mPos + atn::Vector3(0.0f, 3.0f, 0.0f), point->mPos, 0.5f * point->m14)) {
             points.push_back(point);
         }
     }
-    if (points.mSize != 0) {
-        this->m154 = points[rand() % points.mSize]->mPos;
+    const unsigned int& n = points.size();
+    if (SizeR_unk(points) != 0) {
+        this->m154 = points[Rand_unk(n)]->mPos;
         return 1;
     }
     return 0;

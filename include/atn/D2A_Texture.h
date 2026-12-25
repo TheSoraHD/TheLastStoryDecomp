@@ -18,7 +18,7 @@ public:
     void fn_801F9E70(float*, float*);
     int fn_801FD5A0(const char*, int);
     int fn_801FDA20(const char*, int);
-    D2A_Texture(D2A_Data* owner, unsigned short id);
+    D2A_Texture(D2A_Data* owner, int id);
     virtual ~D2A_Texture();
     virtual void vf0C();
     virtual void vf10();

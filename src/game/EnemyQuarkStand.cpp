@@ -103,7 +103,6 @@ inline QuarkStandState_unk::QuarkStandState_unk()
     : m00(0), m04(0), m0C(0), m10(0), m14(0), m18(0), m1C(0), m20(0), m24(0), m28(0), m30(0), m34(0), m38(0),
       m3C(0.0f), m40(0), m44(0.0f), m48(0), m4C(0), m50(0), m54(0), m58(0), m5C(0) {}
 inline QuarkSlot_unk::QuarkSlot_unk() : m14(0) {}
-inline QuarkDir_unk::QuarkDir_unk() {}
 inline QuarkShot_unk::QuarkShot_unk() {}
 inline QuarkBulletShot_unk::QuarkBulletShot_unk() {
     m00 = 0.1f;
@@ -779,6 +778,13 @@ atn::Vector3 EnemyQuarkStand::vf64(int center) {
     return m624.mData->m04.mCenter;
 }
 
+// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
+// .rodata before the 2 pi of fn_80348568 (0x8074A8E0), and no function left before that one converts an int; name and
+// body invented (same trace as in game/Em202_01_BSpider.cpp)
+float QuarkFrameOf_unk(int count) {
+    return (float)count;
+}
+
 // inferred: walks toward the target, turning 12 degrees per frame, until it is in front within the
 // short range
 void EnemyQuarkStand::fn_80348568() {
@@ -810,11 +816,6 @@ static float sLaserNear_unk = 100.0f;
 static float sLaserFar_unk = 500.0f;
 static float sBurstNear_unk = 100.0f;
 static float sBurstFar_unk = 500.0f;
-// inferred: scale of the rain effect (lbl_8087DCA0/A4) and while it fades (lbl_8087DCA8/AC)
-static float sRainFrom_unk = 0.1f;
-static float sRainTo_unk = 4.0f;
-static float sRainEndFrom_unk = 4.0f;
-static float sRainEndTo_unk = 0.01f;
 // inferred: height of the sonic wave while it charges (lbl_8087DC90/94) and while it ends (lbl_8087DC98/9C)
 static float sSonicFrom_unk = 90.0f;
 #pragma push
@@ -826,6 +827,11 @@ static float sSonicEndFrom_unk = 90.0f;
 #pragma explicit_zero_data on // inferred: zero, but in .sdata in the original
 static float sSonicEndTo_unk = 0.0f;
 #pragma pop
+// inferred: scale of the rain effect (lbl_8087DCA0/A4) and while it fades (lbl_8087DCA8/AC)
+static float sRainFrom_unk = 0.1f;
+static float sRainTo_unk = 4.0f;
+static float sRainEndFrom_unk = 4.0f;
+static float sRainEndTo_unk = 0.01f;
 
 #define QS_MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define QS_MIN_unk(a, b) ((a) < (b) ? (a) : (b))
@@ -1452,9 +1458,6 @@ inline float QuarkRandDelay_unk() {
 // inferred: state 7 (sword rain, from fn_8034F788): flies to the centre, then (motion 0x14D) the effect
 // "ef_bs051b.eff" grows in front for 20 frames while four "RainSkill" bullets fall around each player per
 // frame, and the motion ends with the landing (0x141)
-// NONMATCHING: 95.79% - the original loads lbl_8087F048 before the rand() of the bullet, builds dir without a
-// temporary and saves one FPR less; the points are Vector3 sums (mPos + off, at + dir * len, pos += (dx, dy, dz)):
-// with the components written out MWCC contracts them into fmadds
 // logica revisada 2026-12-23
 void EnemyQuarkStand::fn_8034C714() {
     if (m14B4 == 0) {
@@ -1463,8 +1466,7 @@ void EnemyQuarkStand::fn_8034C714() {
         if (mMotion.mTracks[0].m00 == 0x141) {
             m14B4++;
             mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
-            atn::Vector3 off = QuarkFrontY_unk(this) * 35.0f;
-            atn::Vector3 at = mPos + off;
+            atn::Vector3 at = mPos + QuarkFrontY_unk(this) * 35.0f;
             at.y += 30.0f;
             atn::Matrix3x4 m;
             PSMTXTrans(m.m, at.x, at.y, at.z);
@@ -1475,28 +1477,29 @@ void EnemyQuarkStand::fn_8034C714() {
             fn_800C31F4("SE_EM211_028", 0, -1, 1.0f);
         }
     } else if (m14B4 == 1) {
-        atn::Vector3 off = QuarkFrontY_unk(this) * 35.0f;
+        atn::Vector3 at = mPos + QuarkFrontY_unk(this) * 35.0f;
+        float t;
         float frame = mMotion.mTracks[0].m08;
-        atn::Vector3 at = mPos + off;
         at.y += 30.0f;
-        float scale = (sRainTo_unk - sRainFrom_unk) * (frame / 35.0f) + sRainFrom_unk;
+        t = frame / 35.0f;
+        float scale = (sRainTo_unk - sRainFrom_unk) * t + sRainFrom_unk;
         if (frame >= 35.0f) {
             scale = (sRainEndTo_unk - sRainEndFrom_unk) * ((frame - 35.0f) / 35.0f) + sRainEndFrom_unk;
+            BattleTask* mgr;
             for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 pos = p->mPos;
                     float dz = QuarkRand_unk(-20.0f, 40.0f);
                     float dy = QuarkRand_unk(-20.0f, 40.0f);
                     pos += atn::Vector3(QuarkRand_unk(-20.0f, 40.0f), dy, dz);
-                    atn::Vector3 dir;
-                    dir = atn::Vector3(pos.x - at.x, pos.y - at.y, pos.z - at.z);
+                    atn::Vector3 dir(pos.x - at.x, pos.y - at.y, pos.z - at.z);
                     PSVECNormalize(&dir, &dir);
                     float len = QuarkRand_unk(-10.0f, 30.0f);
-                    atn::Vector3 from = at + dir * len;
-                    lbl_8087F048->fn_800F8574(this, m1554[rand() % 2], &from, &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
+                    mgr = lbl_8087F048;
+                    mgr->fn_800F8574(this, m1554[rand() % 2], &(at + dir * len), &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
                 }
             }
-            if (frame >= 70.0f) {
+            if (mMotion.mTracks[0].m08 >= 70.0f) {
                 m14B4++;
                 lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             }
@@ -1506,8 +1509,8 @@ void EnemyQuarkStand::fn_8034C714() {
         QuarkLaserMtx_unk(this) = m;
         QuarkScaleF_unk(QuarkLaserMtx_unk(this), scale);
     } else if (m14B4 == 2) {
-        float end = mMotion.fn_80097D7C(0) - 1.0f;
-        if (mMotion.mTracks[0].m08 >= end) {
+        float frame = mMotion.mTracks[0].m08;
+        if (frame >= mMotion.fn_80097D7C(0) - 1.0f) {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);

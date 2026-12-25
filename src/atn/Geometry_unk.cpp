@@ -119,13 +119,13 @@ inline atn::AABB_unk ProjectBox_unk(const float m[4][4], const atn::AABB_unk* bo
     PSMTX44MultVecArray(m, corners, corners, 8);
     atn::Vector3 max(corners[0]);
     atn::Vector3 min(corners[0]);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[1].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[2].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[3].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[4].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[5].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[6].x);
-    __VecMinMax(&min.x, &max.x, &min.x, &max.x, &corners[7].x);
+    __VecMinMax(&min.x, &max.x, &corners[1].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[2].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[3].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[4].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[5].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[6].x, &min.x, &max.x);
+    __VecMinMax(&min.x, &max.x, &corners[7].x, &min.x, &max.x);
     return atn::AABB_unk(min, max);
 }
 

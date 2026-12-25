@@ -86,10 +86,9 @@ struct QuarkWave_unk {
     unsigned char m11;  // inferred: effect id
 };
 
-// inferred: aim of the current attack (0x30 bytes at 0x15DC, set when an attack starts; its empty
-// constructor is the weak copy 0x803458CC). Names invented.
+// inferred: aim of the current attack (0x30 bytes at 0x15DC, set when an attack starts; its constructor is the
+// implicit one, weak copy 0x803458CC: that is why it goes after the one of QuarkSlot_unk). Names invented.
 struct QuarkDir_unk {
-    QuarkDir_unk();
     // inferred: takes the position by value (the original copies it to a temporary)
     void SetTarget_unk(atn::Vector3 v) {
         mTarget = v;

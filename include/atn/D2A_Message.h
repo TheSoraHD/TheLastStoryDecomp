@@ -42,7 +42,7 @@ struct D2A_TextParam_unk : public D2A_TextValues_unk {
 // inferred from __vt__Q23atn11D2A_Message (0x80782B68)
 class D2A_Message : public D2A_Common {
 public:
-    D2A_Message(D2A_Data* owner, unsigned short id); // 0x801F2398
+    D2A_Message(D2A_Data* owner, int id); // 0x801F2398
     virtual ~D2A_Message();
     virtual void vf0C();
     virtual void vf14();

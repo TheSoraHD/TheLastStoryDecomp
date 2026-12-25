@@ -79,16 +79,23 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, void* data)
 
 Em202_01_BSpider::~Em202_01_BSpider() {}
 
-// NONMATCHING: 89.34% - the original interleaves the flag ors with the loads of m500-m508 (10 variants)
 // logica revisada 2026-12-23
 int Em202_01_BSpider::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m1500.IsLoading() == 0 &&
         m150C.IsLoading() == 0 && m1518.IsLoading() == 0 && m1524.IsLoading() == 0 &&
         m1530.IsLoading() == 0) {
-        mStatus.m18 |= 0x1C0;
+        mStatus.m18 |= 0x40;
+        mStatus.m18 |= 0x80;
+        mStatus.m18 |= 0x100;
         mStatus.m18 |= 0x10000;
-        mStatus.m18 |= 0xC218;
-        mStatus.m18 |= 0x3800000;
+        mStatus.m18 |= 0x8000;
+        mStatus.m18 |= 0x4000;
+        mStatus.m18 |= 0x200;
+        mStatus.m18 |= 0x10;
+        mStatus.m18 |= 0x8;
+        mStatus.m18 |= 0x800000;
+        mStatus.m18 |= 0x1000000;
+        mStatus.m18 |= 0x2000000;
         m500 *= 4.0f;
         m504 *= 4.0f;
         m508 *= 4.0f;
@@ -346,6 +353,13 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
         atn::Vector3 p = fn_801781B0();
         mgr->fn_80108F38(&p, 0x80);
     }
+}
+
+// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x80744938) goes in
+// .rodata between the 90.0 of vf3C and the 2 pi of fn_802714B0 (0x80744940), and no function left between the two
+// converts an int; name and body invented
+float FrameOf_unk(int count) {
+    return (float)count;
 }
 
 // inferred: movement of the frame (route in state 7 facing the target)

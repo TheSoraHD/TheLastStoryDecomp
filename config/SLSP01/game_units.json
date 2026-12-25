@@ -278,7 +278,7 @@
   "classes": [
    "atn::ModelInstance"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Motion_unk.cpp",
@@ -1028,7 +1028,7 @@
   "classes": [
    "CosEditBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditProtector.cpp",
@@ -1147,7 +1147,7 @@
   "classes": [
    "atn::D2A_Texture"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Window.cpp",
@@ -1417,7 +1417,7 @@
   "classes": [
    "Event::Dialog"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EfpHandle_unk.cpp",
@@ -1539,7 +1539,7 @@
   "classes": [
    "Em101LittleZesya"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101LittleZesyaSecond.cpp",
@@ -1567,7 +1567,7 @@
   "classes": [
    "Em202_01_BSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202ForestSpider.cpp",
@@ -1757,7 +1757,7 @@
   "classes": [
    "Em309Ghoul"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em309GhoulSimple.cpp",
@@ -1869,7 +1869,7 @@
   "classes": [
    "EnemyQuarkStand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemySeaLizerd.cpp",
@@ -2102,7 +2102,7 @@
   "classes": [
    "gmk::OnOff"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/ReinforcePoint.cpp",
@@ -2404,7 +2404,7 @@
   "classes": [
    "gmk::PassBoard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/WaterLevel.cpp",
@@ -2440,7 +2440,7 @@
   "classes": [
    "gmk::RandomItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/SavePoint.cpp",
@@ -2519,7 +2519,7 @@
    "BookTask",
    "LibraryTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_ColliObject.cpp",
@@ -2565,7 +2565,7 @@
   "classes": [
    "atn::PfsArchive_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ResRef_unk.cpp",
@@ -2595,7 +2595,7 @@
    "atn::LoadModel",
    "atn::LH_Model"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Motion.cpp",
@@ -3286,7 +3286,7 @@
   "classes": [
    "TeamAI_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TeamAIManager.cpp",
@@ -3559,7 +3559,7 @@
    "atn::SequenceHolder::SequenceUnit",
    "atn::SequenceHolder::SequenceUnitBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxMotionBlur.cpp",
@@ -3655,7 +3655,7 @@
  {
   "name": "game/PathData_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PlayerManager.cpp",
@@ -3679,7 +3679,7 @@
  {
   "name": "game/HomeButton_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/SpText_unk.cpp",

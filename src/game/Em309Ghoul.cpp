@@ -34,8 +34,8 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
-// fn_80301DDC)
-inline unsigned int GhoulToU8_unk(float f) {
+// fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
+inline unsigned int GhoulToU8_unk(const float& f) {
     return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
 }
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
@@ -1499,7 +1499,8 @@ void Em309Ghoul::fn_80302F94() {
             }
             float f = mMotion.mTracks[0].m08;
             if (f >= 7.99999f) {
-                scale = (f - 8.0f) / (mMotion.fn_80097D7C(0) - 8.0f);
+                float len = mMotion.fn_80097D7C(0) - 8.0f; // as in fn_803041C8 (order of 7.99999f and 8.0f in the pool)
+                scale = (f - 8.0f) / len;
             } else {
                 scale = 0.0f;
             }
@@ -1858,7 +1859,6 @@ inline void GhoulSetXZ_unk(atn::Vector2_unk& d, float x, float y) {
     d.y = y;
 }
 
-// NONMATCHING: 98.5% - only FPR coloring (constants f23-f27 vs positions f28-f31 in the original); ~30 variants
 // inferred: the segment from the ghoul to the party leader crosses one of the two segments m1638 (x/z)
 int Em309Ghoul::fn_80304B40() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -1869,8 +1869,8 @@ int Em309Ghoul::fn_80304B40() {
     }
     GhoulSetXZ_unk(lead, leader->mPos.x, leader->mPos.z);
     for (int i = 0; i < 2; i++) {
-        if (GhoulSide_unk(self, m1638[i][0], m1638[i][1]) * GhoulSide_unk(lead, m1638[i][0], m1638[i][1]) < 0.0f &&
-            GhoulSide_unk(m1638[i][1], self, lead) * GhoulSide_unk(m1638[i][0], self, lead) < 0.0f) {
+        if (GhoulSide_unk(lead, m1638[i][0], m1638[i][1]) * GhoulSide_unk(self, m1638[i][0], m1638[i][1]) < 0.0f &&
+            GhoulSide_unk(m1638[i][0], self, lead) * GhoulSide_unk(m1638[i][1], self, lead) < 0.0f) {
             m1658 = leader;
             return 1;
         }

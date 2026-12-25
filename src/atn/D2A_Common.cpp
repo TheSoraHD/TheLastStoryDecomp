@@ -46,7 +46,7 @@ inline void UpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
     }
 }
 
-D2A_Common::D2A_Common(D2A_Data* owner, unsigned short id)
+D2A_Common::D2A_Common(D2A_Data* owner, int id)
     : m04(0), mId(id), m0C(0), m0E(0), m10(0), mB0(0.0f), mB4(0.0f), mFC(owner), mParent(0) {
     m14 = 0.0f;
     m18 = 60.0f;

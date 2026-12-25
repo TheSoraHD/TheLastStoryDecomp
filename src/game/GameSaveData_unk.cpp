@@ -813,7 +813,6 @@ void GameSaveInventory_unk::fn_803BB584() {
 
 extern "C" void fn_80212790();                                     // inferred: clears the found items
 
-// NONMATCHING: 99.97% (est 0, raw 3) - the address of the old bag (`addi r0, r31, 24820; lwzx r4, r22, r0`) goes to r0 in the original
 // inferred: restores the inventory: money, bag (format 10: 8-byte items, older: 0xC-byte items), and from
 // format 3 the costume sets, the shown equipment and the upgraded equipment; then the equipment (the
 // slots of unknown protectors and weapons are given back as items), the items to identify, the party
@@ -837,12 +836,11 @@ void GameSaveInventory_unk::fn_803BC2D4() {
         for (int i = 0; i < 0x500; i++) {
             if (i < 0x400) {
                 const GameSaveItemOld_unk* items = (const GameSaveItemOld_unk*)mItems;
-                const GameSaveItemOld_unk* old = &items[i];
                 Inventory::Item_unk* item = inv->fn_80444744(items[i].mCode);
                 if (item != 0) {
-                    item->mCount = old->mCount;
-                    item->m08 = old->m06;
-                    item->m0C = old->m08;
+                    item->mCount = items[i].mCount;
+                    item->m08 = items[i].m06;
+                    item->m0C = items[i].m08;
                 }
             } else {
                 const GameSaveItemOld_unk* old = &mOldItems[i - 0x400];
