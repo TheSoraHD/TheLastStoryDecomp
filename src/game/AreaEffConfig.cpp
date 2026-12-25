@@ -18,6 +18,19 @@ inline atn::static_string<N, C, Tr>::static_string() {
 template <int N, class C, class Tr>
 inline atn::static_string<N, C, Tr>::~static_string() {}
 
+// inferred: the new size of the buffer is a value kept from before the swaps, in a struct of one field: the original
+// loads the 0 into r4 before the three swaps (0x80042624) and stores it once, at the end (0x80042648)
+template <>
+inline void std::vector<atn::static_string<32> >::__swap_out_unk(std::__vec_split_unk<atn::static_string<32> >& buf) {
+    buf.__push_front_unk(this->mData, this->mData + this->mSize);
+    struct {
+        size_type n;
+    } cleared = {0};
+    __vec_swap_unk(this->mCap, buf.mCap);
+    __vec_swap_unk(this->mData, buf.mData);
+    this->mSize = buf.mSize;
+    buf.mSize = cleared.n;
+}
 AreaEffConfig* AreaEffConfig::fn_80041A80(atn::Task* parent, const char* path) {
     if (parent != 0) {
         return new ((MemoryTag)12, "", "", 0) AreaEffConfig(parent, path);
@@ -42,7 +55,7 @@ int AreaEffConfig::vf0C() {
 template <>
 inline atn::SimpleArray<atn::static_string<32> >& atn::SimpleArray<atn::static_string<32> >::operator=(
     const atn::SimpleArray<atn::static_string<32> >& o) {
-    int n = o.mSize;
+    unsigned int n = o.size();
     Resize_unk(n, 0, 0);
     for (unsigned int i = 0; i < mSize; i++) {
         mData[i] = o[i];
@@ -50,6 +63,11 @@ inline atn::SimpleArray<atn::static_string<32> >& atn::SimpleArray<atn::static_s
     return *this;
 }
 
+// inferred: the copy goes through the assignment above (Resize_unk with the name argument, "" of 0x80042EEC)
+template <>
+inline atn::SimpleArray<atn::static_string<32> >::SimpleArray(const atn::SimpleArray<atn::static_string<32> >& o) : mData(0) {
+    *this = o;
+}
 // The original is over the inlining budget and calls every inline member out of line (weak copies
 // 0x8004203C-0x80042EEC and 0x80043130): the asserts of AreaEffEntry_unk() put it over.
 void AreaEffConfig::fn_80041D44() {
