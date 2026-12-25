@@ -43,6 +43,9 @@ struct __vec_storage_unk {
             ::operator delete(mData);
         }
     }
+    // inferred: size read by push_back (as size(), but of the storage: no copy of vector<T>::size() is asked for;
+    // the weak copy of size() of game/LastCocoonEgg.cpp, 0x80454564, is behind vf10 and not behind push_back)
+    unsigned int __size_unk() const { return mSize; }
     void clear() {
         unsigned int n = mSize;
         T* p = mData + n;
@@ -548,7 +551,7 @@ public:
     // NONMATCHING (weak copy 0x800DB3EC, 98.7%): the original copies the float element as a word
     // (lwz/stwx); the size/capacity registers come out right through __push_unk (see its comment).
     void push_back(const T& x) {
-        size_type n = size();
+        size_type n = this->__size_unk();
         this->__push_unk(n, x);
     }
     void __push_unk(size_type, const T&);

@@ -299,12 +299,19 @@ atn/Motion_unk.cpp:
 	.sdata2     start:0x80880C88 end:0x80880CA0
 
 atn/MotionBank_unk.cpp:
-	.text       start:0x800A0A68 end:0x800A2978
+	.text       start:0x800A0A68 end:0x800A2664
+	.rodata     start:0x80732768 end:0x80732788
+	.data       start:0x80778990 end:0x807789C8
+	.bss        start:0x807C73B8 end:0x807C73E8
+	.sbss       start:0x8087EF50 end:0x8087EF58
+
+atn/MtRandom_unk.cpp:
+	.text       start:0x800A2664 end:0x800A2978
 	.ctors      start:0x8072D2B8 end:0x8072D2BC
-	.rodata     start:0x80732768 end:0x807327A0
-	.data       start:0x80778990 end:0x807789D8
-	.bss        start:0x807C73B8 end:0x807C7400
-	.sbss       start:0x8087EF50 end:0x8087EF68
+	.rodata     start:0x80732788 end:0x807327A0
+	.data       start:0x807789C8 end:0x807789D8
+	.bss        start:0x807C73E8 end:0x807C7400
+	.sbss       start:0x8087EF58 end:0x8087EF68
 
 atn/NandManager.cpp:
 	.text       start:0x800A2978 end:0x800A5508
@@ -2658,13 +2665,13 @@ game/LastCocoonEgg.cpp:
 	.rodata     start:0x807549B0 end:0x80754BF8
 	.data       start:0x8078F630 end:0x8078F7A0
 	.bss        start:0x807C8A48 end:0x807C8A58
-	.sdata2     start:0x80886B78 end:0x80886C1C
+	.sdata2     start:0x80886B78 end:0x80886C18
 
 game/LastCocoonImago.cpp:
 	.text       start:0x80458270 end:0x8045FAB0
 	.rodata     start:0x80754BF8 end:0x80754F40
 	.data       start:0x8078F7A0 end:0x8078F928
-	.sdata2     start:0x80886C1C end:0x80886D60
+	.sdata2     start:0x80886C18 end:0x80886D60
 
 game/LastCocoonQuadruped.cpp:
 	.text       start:0x8045FAB0 end:0x80468F54
