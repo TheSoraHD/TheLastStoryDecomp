@@ -3100,7 +3100,7 @@
    "Event::ActionActorMotion",
    "Event::ActionActorPosition"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionCameraMode.cpp",
