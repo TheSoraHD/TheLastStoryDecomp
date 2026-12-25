@@ -153,7 +153,7 @@ void CosEditProtector::fn_801D80BC() {
 
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                  // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0[2];
+extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 #include "std/vector_podbuf_unk.h"

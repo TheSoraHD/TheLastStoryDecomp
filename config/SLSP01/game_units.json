@@ -557,7 +557,7 @@
   "classes": [
    "BattleTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Behavior_unk.cpp",
@@ -916,7 +916,7 @@
    "chr::ControlDuckUnderA",
    "chr::ControlInteractionBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlLadder.cpp",
@@ -3231,7 +3231,7 @@
   "classes": [
    "SkillEffectManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "nw4r/DvdSoundArchive.cpp",

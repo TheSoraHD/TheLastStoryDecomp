@@ -30,7 +30,7 @@ extern "C" int fn_800A55AC(void* pad, int port, int button);      // inferred: b
 extern "C" atn::SoundRef fn_80117228(int id);                      // inferred: plays a system sound effect
 extern "C" int fn_80117214(int index);                             // inferred: palette slot of a colour index
 extern "C" const wchar_t* fn_80116FC0(int a, int id);              // inferred: system text
-extern "C" const wchar_t lbl_808813D0[2];                          // inferred: empty text
+extern "C" const wchar_t lbl_808813D0;                          // inferred: empty text
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field

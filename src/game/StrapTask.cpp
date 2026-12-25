@@ -111,7 +111,7 @@ void StrapTask::vf10() {
 }
 
 // inferred: message table (lbl_8087F1E4, see game/CharaTask.cpp)
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
 namespace atn {
 class Font_unk;

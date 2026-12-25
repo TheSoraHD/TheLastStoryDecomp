@@ -23,7 +23,7 @@ namespace atn {
 struct Camera;
 }
 typedef atn::Camera Camera_unk;
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 

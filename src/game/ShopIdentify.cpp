@@ -561,7 +561,7 @@ static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
     return t->mStrings[i].mPtr;
 }
 static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
-    return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : lbl_808813D0;
+    return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : &lbl_808813D0;
 }
 static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
     return &data->m10;

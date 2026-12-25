@@ -9286,7 +9286,7 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
         if (msg != 0) {
             atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(player->mAid);
             if (info != 0) {
-                fn_800DD3FC(buf, L"%s: %s\0", info->mName, msg->mText != 0 ? msg->mText : MP::lbl_808813D0);
+                fn_800DD3FC(buf, L"%s: %s\0", info->mName, msg->mText != 0 ? msg->mText : &MP::lbl_808813D0);
                 buf[63] = 0;
                 // inferred: the color does not fit in an int: the original keeps the two branches of the select (0x804F538C-
                 // 0x804F5398), as with a long long constant
@@ -9350,7 +9350,7 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
                 return 0;
             }
             MP::D2AMpMenuLobby::sInstance->fn_804C2D5C(player,
-                                                     msg->mText != 0 ? msg->mText : MP::lbl_808813D0,
+                                                     msg->mText != 0 ? msg->mText : &MP::lbl_808813D0,
                                                      msg->m0C + 10, 0);
         } else {
             if (lbl_8087F86C == 0) {

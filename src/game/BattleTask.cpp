@@ -5,6 +5,7 @@
 #include "db/BulletParam_unk.h"
 #include "game/BattleCalc_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "game/MslSort_unk.h"
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
 #include "game/BattleTarget_unk.h"
@@ -86,7 +87,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
 // boost::function3, std::allocator<function_base>)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -94,7 +95,11 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
     NodeCallback_unk;
 // inferred: sets the node callback of a model (weak copy 0x800F29D0 of an inline of atn::Model that the
 // other files call by this name; ModelBase::mB8 is declared with another signature)
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
+// inferred: sets the node callback of a model (ModelBase::mB8 is declared as boost::function<void()> in
+// atn/Model_unk.h; its real signature is the one of NodeCallback_unk)
+extern "C" inline void fn_800F29D0(atn::Model* model, NodeCallback_unk callback) {
+    *(NodeCallback_unk*)&model->mB8 = callback;
+}
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
@@ -118,6 +123,10 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
 
 // inferred: data of this file, in the order of its .rodata/.sdata2: names of the effect files and of the
 // battle sounds (const pointers of .sdata2 to strings of .rodata), tables of .rodata
+// inferred: the empty text of atn::ptr_string_base<wchar_t> (shared with the text tables of MP/): one zero character. A scalar
+// and not an array: the original has it in .sdata2 (first object of the section of this file, 8-aligned) and MWCC sends every
+// zero array, struct or string to .sbss2
+extern "C" const wchar_t lbl_808813D0 = 0;
 extern "C" const char* const lbl_808813D4 = "/data/d2anime/ui_seek.d2a";
 extern "C" const char* const lbl_808813D8 = "/data/d2anime/ui_seek_arow.d2a";
 extern "C" const char* const lbl_808813DC = "/d2anime/res/icon_damage.texture";
@@ -352,20 +361,10 @@ int BattleTask::vf0C() {
     return ready;
 }
 
-// inferred: sets the node callback of a model (ModelBase::mB8 is declared as boost::function<void()> in
-// atn/Model_unk.h; its real signature is the one of NodeCallback_unk)
-extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback) {
-    *(NodeCallback_unk*)&model->mB8 = callback;
-}
-
 // ---- fn_800F72F4: target marker of a character (over the inlining budget: every helper below is called
 // out of line, and their weak copies follow it at 0x800F7F60-0x800F8548) ----
 
 // BattleMarker_unk and BattleMarkers_unk are in game/BattleTask.h (BattleTask::mMarkers)
-// inferred: weak copy 0x800F8538; name invented
-inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {
-    return &mItems[i];
-}
 
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -772,7 +771,6 @@ struct HateConfig_unk {
     int mIgnoreLongHateRand[10];   // 0x54
 };
 
-#include "atn/Segment_unk.h" // inferred: empty constructor = weak copy 0x800F8544
 
 // inferred: vertex of the texture commands (0x18, as atn/DrawHelper.cpp)
 namespace atn {
@@ -856,12 +854,15 @@ inline atn::Vec2_unk operator*(const atn::Vec2_unk& a, float t) {
 inline atn::Vec2_unk operator+(const atn::Vec2_unk& a, const atn::Vec2_unk& b) {
     return atn::Vec2_unk(a.x + b.x, a.y + b.y);
 }
-extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t) {
-    return (b - a) * t + a;
-}
-extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
-    return t * (*b - *a) + *a;
-}
+// inferred: these two, BattleMarkers_unk::fn_800F8538 and the constructor of LineEnds_unk are defined after
+// fn_800F72F4 (their weak copies 0x800F84D8-0x800F8544 are the last of its group)
+extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
+extern "C" inline float fn_800F8524(const float* a, const float* b, float t);
+struct LineEnds_unk {
+    LineEnds_unk();
+    atn::Vector3 mStart;
+    atn::Vector3 mEnd;
+};
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
@@ -1779,8 +1780,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         scale = fn_800F8524(&scale, &marker->m6C, size);
         dir.Normalize_unk();
         rot = dir.ToRotation_unk();
-        Segment_unk seg;
-        Segment_unk clipped;
+        LineEnds_unk seg;
+        LineEnds_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         float len;
@@ -1823,8 +1824,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         }
     } else {
         float last = scale;
-        Segment_unk seg;
-        Segment_unk clipped;
+        LineEnds_unk seg;
+        LineEnds_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         if (((fn_8008B964()->fn_800F7258())->fn_800F80A0())->fn_80050420(&seg.mStart, &clipped.mStart)) {
@@ -1855,6 +1856,19 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         (fn_800F7FA0())->fn_800F7F98(0);
     }
 }
+
+extern "C" inline atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t) {
+    return (b - a) * t + a;
+}
+extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
+    return t * (*b - *a) + *a;
+}
+// inferred: weak copy 0x800F8538; name invented
+inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {
+    return &mItems[i];
+}
+// inferred: empty constructor (weak copy 0x800F8544); name invented
+inline LineEnds_unk::LineEnds_unk() {}
 
 // inferred: next bullet id (wraps after 99999); called by many files
 int BattleTask::fn_800F8548() {
@@ -1957,151 +1971,8 @@ struct MeleeTargetLess_unk {
     bool operator()(const MeleeTarget_unk& a, const MeleeTarget_unk& b) const { return a.mScore < b.mScore; }
 };
 
-template <class T>
-inline void MeleeSwap_unk(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
-// inferred: MSL __sort3 (median of three of std::sort, 0x800FA9F4; iterators by reference)
-template <class T, class Compare>
-void MeleeMedian3_unk(T*& a, T*& b, T*& c, Compare& comp) {
-    bool ac = !comp(*c, *a);
-    bool bc = !comp(*b, *c);
-    if (ac && bc) {
-        return;
-    }
-    if (!ac && !bc) {
-        MeleeSwap_unk(*a, *b);
-        return;
-    }
-    if (comp(*b, *a)) {
-        MeleeSwap_unk(*a, *b);
-    }
-    if (ac) {
-        MeleeSwap_unk(*b, *c);
-    } else {
-        MeleeSwap_unk(*a, *c);
-    }
-}
-
-// inferred: MSL __sort (std::sort, 0x800FA4FC): selection sort up to 20 elements, else quicksort around the
-// median of three entries picked with a rotating offset (as Sort_unk of atn/RenderSystem_unk.cpp)
-// NONMATCHING: 92.6% - the original tests `i < j` at the end of both partition loops as a materialized bool
-// (xor/cntlzw/slw, 0x800FA788 and 0x800FA904) and decrements j before loading *j
-// logica revisada 2026-12-23
-template <class T, class Compare>
-void MeleeSort_unk(T*& first, T*& last, Compare& comp) {
-    static int sOffset = -4; // inferred: lbl_8087D978
-    while (true) {
-        int n = last - first;
-        if (n <= 1) {
-            return;
-        }
-        if (n <= 20) {
-            // inferred: selection sort on copies of the iterators (read once, 0x800FA52C)
-            T* it = first;
-            T* end = last;
-            if (it == end) {
-                return;
-            }
-            T* stop = end - 1;
-            if (it != stop) {
-                for (; it != stop; it++) {
-                    T* min = it;
-                    if (it != end) {
-                        for (T* j = it + 1; j != end; j++) {
-                            if (comp(*j, *min)) {
-                                min = j;
-                            }
-                        }
-                    }
-                    if (min != it) {
-                        MeleeSwap_unk(*min, *it);
-                    }
-                }
-            }
-            return;
-        }
-        T* a = first + (n / 4 + sOffset % 5);
-        if (++sOffset >= 5) {
-            sOffset = -4;
-        }
-        T* b = first + n * 3 / 4 + sOffset % 5;
-        if (++sOffset >= 5) {
-            sOffset = -4;
-        }
-        T* pivot = last - 1;
-        T* ma = a;
-        T* mb = b;
-        T* mc = pivot;
-        MeleeMedian3_unk(ma, mb, mc, comp);
-        T* i = first;
-        T* j = pivot;
-        while (comp(*i, *pivot)) {
-            i++;
-        }
-        while (i != --j && !comp(*j, *pivot)) {
-        }
-        if (i < j) {
-            MeleeSwap_unk(*i, *j);
-            i++;
-            while (true) {
-                while (comp(*i, *pivot)) {
-                    i++;
-                }
-                while (!comp(*--j, *pivot)) {
-                }
-                if (i >= j) {
-                    break;
-                }
-                MeleeSwap_unk(*i, *j);
-                i++;
-            }
-        }
-        if (i == first) {
-            MeleeSwap_unk(*i, *pivot);
-            i++;
-            T* back = last - 1;
-            if (!comp(*first, *back)) {
-                while (i != last && !comp(*first, *i)) {
-                    i++;
-                }
-                if (i < back) {
-                    MeleeSwap_unk(*i, *back);
-                }
-            }
-            j = back;
-            if (i < j) {
-                while (true) {
-                    while (!comp(*first, *i)) {
-                        i++;
-                    }
-                    while (comp(*first, *--j)) {
-                    }
-                    if (i >= j) {
-                        break;
-                    }
-                    MeleeSwap_unk(*i, *j);
-                    i++;
-                }
-            }
-            first = i;
-        } else if (i - first < last - i) {
-            T* f = first;
-            T* m = i;
-            MeleeSort_unk(f, m, comp);
-            first = i;
-        } else {
-            T* m = i;
-            T* l = last;
-            MeleeSort_unk(m, l, comp);
-            last = i;
-        }
-    }
-}
-
+// inferred: std::sort of the targets by reference (0x800FA4FC, 0x800FA9F4): the MSL quicksort of game/MslSort_unk.h
+// with the class iterator of std::vector
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
@@ -2155,7 +2026,7 @@ inline bool IsHitResult_unk(int result) {
 }
 static inline void SortTargets_unk(MeleeTarget_unk* last, MeleeTarget_unk* first) {
     MeleeTargetLess_unk comp;
-    MeleeSort_unk(first, last, comp);
+    MslSort_unk<MslIter_unk<MeleeTarget_unk>, MeleeTargetLess_unk&>(first, last, comp);
 }
 // inferred: shot 0x232B in front of the target (from its head for the character 0x4A31F)
 static inline void ShotFoot_unk(BattleTask* self, CharaTask* chara, CharaTask* t, int bullet) {
@@ -4541,6 +4412,11 @@ void BattleTask::fn_8010220C(int) {
     SetPaneValue_unk(&mCB60->mData.m10, "centerPos", 1, 224.0f + mCB48.y);
 }
 
+// inferred: hate left after a step, and scale of the effect of a stunned character. Normal functions always inlined
+// (the linker dropped them): their 0.8f and 5.0f are here in .sdata2 (0x80881598); names invented
+float FadeHate_unk(int value) { return 0.8f * (float)value; }
+float StunScale_unk(CharaTask* chara) { return MAX(1.0f, chara->mColli.m54 / 5.0f); }
+
 void BattleTask::fn_801027A4(CharaTask* chara) {
     if (FindChara_unk(chara) < 0) {
         mCharas[mCharaCount].mChara = chara;
@@ -5105,10 +4981,10 @@ void BattleTask::fn_80103FD4() {
                     entry->m5AC[j] = 0;
                 }
                 if (other->mType == 0 && other->mFlag31 && !other->HasC48_unk()) {
-                    entry->m48C[j] = (int)(0.8f * (float)entry->m48C[j]);
+                    entry->m48C[j] = (int)FadeHate_unk(entry->m48C[j]);
                     for (int k = 0; k < entry->mHateCount; k++) {
                         if (entry->mHateValues[k] > 0 && j == entry->mHateIds[k]) {
-                            entry->mHateValues[k] = (short)(0.8f * (float)entry->mHateValues[k]);
+                            entry->mHateValues[k] = (short)FadeHate_unk(entry->mHateValues[k]);
                         }
                     }
                 }
@@ -6570,7 +6446,7 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
         enemy = !enemy;
     }
     int row = !enemy;
-    float scale = MAX(1.0f, chara->mColli.m54 / 5.0f);
+    float scale = StunScale_unk(chara);
     fn_800F7FA8(fn_800F7FA0(), chara, 0x3E9);
     PlayEfpScaled_unk(&mStunEfp[row][0], chara->fn_800F84C8(), scale);
     PopupEntry_unk e;
@@ -6610,7 +6486,7 @@ void BattleTask::fn_8010A868() {
         }
         if (it->mTimer <= 0) {
             int row = !enemy;
-            float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
+            float scale = StunScale_unk(it->mChara);
             lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3E9, 0);
             lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3EA, 0);
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -6620,7 +6496,7 @@ void BattleTask::fn_8010A868() {
             it->mTimer--;
             if (it->mStarted == 0 && lbl_8087F3C0->fn_80239D58(it->mChara, 0x3E9) == 0) {
                 int row = !enemy;
-                float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
+                float scale = StunScale_unk(it->mChara);
                 fn_800F7FA8(fn_800F7FA0(), it->mChara, 0x3EA);
                 PlayEfpScaled_unk(&mStunEfp[row][1], it->mChara->fn_800F84C8(), scale);
                 it->mStarted = 1;
@@ -6822,11 +6698,18 @@ inline bool IsStatusBullet_unk(HitInfo_unk* hit) {
     return r;
 }
 
+// inferred: element of a fixed array taken as raw storage (index times the size as its own value: the original keeps
+// that offset in a register starting at 0 and steps it before the index, 0x8010B97C and 0x8010BFDC); names invented
+template <class T, class Array>
+static inline T* SlotAt_unk(Array& list, unsigned int i) {
+    return (T*)((char*)list.mData + i * (unsigned int)sizeof(T));
+}
+static inline ArmsCond_unk* EntryOf_unk(const CharaStatusRef_unk& ref) { return ref.mEntry; }
+
 // inferred: status effects given by the hit `param`: the statuses 0x30, 0x3E, 0x3F and 0x42 of the attacker (or of
 // the user of the bullet, m3E398), the counter statuses 0x40 and 0x23 of the target with their chance, the
 // conditions of the weapon, of the selected arrow and of the weapons 399-405; then the target loses the statuses
 // its state forbids, and each status is logged. Nonzero when one of them is shown
-// NONMATCHING: 98.8% - register allocation (attacker, target and their statuses permuted)
 int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     int result = 0;
     CharaTask* attacker = param->m00;
@@ -6879,7 +6762,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     }
     if (target->fn_80134134(0x23)) {
         for (unsigned int i = 0; i < target->mRefs.mSize; i++) {
-            ArmsCond_unk* entry = target->mRefs[i].mEntry;
+            ArmsCond_unk* entry = EntryOf_unk(*SlotAt_unk<CharaStatusRef_unk>(target->mRefs, i));
             if (entry->mId == 0x23 && entry->m10 > rand() % 100 && (entry->mSub != 9 || (hit->mAC & 4) != 4)) {
                 status->mEntries.TryPushBack_unk(*entry);
             }
@@ -6961,7 +6844,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         status->fn_80133E24(1, -1);
     }
     for (unsigned int i = 0; i < status->mEntries.size(); i++) {
-        ArmsCond_unk* entry = &status->mEntries[i];
+        ArmsCond_unk* entry = SlotAt_unk<ArmsCond_unk>(status->mEntries, i);
         bool shown = true;
         if (entry->mSub == 0x13) {
             shown = false;

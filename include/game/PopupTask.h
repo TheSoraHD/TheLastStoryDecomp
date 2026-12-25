@@ -55,7 +55,6 @@ struct PopupEntry_unk {
         : m00(0), m04(0.0f), m08(0.0f), m0C(0), m10(0), m14(0), m18(0), m1C(1), m60(0.0f, 0.0f, 0.0f),
           m6C(0.0f, 0.0f, 0.0f), m78(0), m7C(-1), m80(-1), m84(0), m88(0), m8C(0), m90(0), m94(0), m98(0), m9C(0),
           mA0(0), mA4(0), mA8(0), mAC(0), mB0(0) {}
-    ~PopupEntry_unk() {}
     PopupEntry_unk& operator=(const PopupEntry_unk& o) {
         m00 = o.m00;
         m04 = o.m04;

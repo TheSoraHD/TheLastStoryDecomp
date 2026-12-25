@@ -131,7 +131,7 @@ public:
     // inferred: first free effect slot
     SkillEffect* FindFree_unk() {
         SkillEffect* bullet = mBullets;
-        for (int i = 0; i < 32; i++, bullet++) {
+        for (int i = 0; i < 32; bullet++, i++) {
             if (!bullet->IsActive_unk()) {
                 return &mBullets[i];
             }

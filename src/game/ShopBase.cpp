@@ -25,7 +25,7 @@ inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
     if (table->mStrings[id].mPtr != 0) {
         return table->mStrings[id].mPtr;
     }
-    return lbl_808813D0;
+    return &lbl_808813D0;
 }
 
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -58,7 +58,7 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...); // inferred: swprintf
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
 // Only the members used here (the full class is in atn/D2A_Task.h, whose extern "C" declarations
