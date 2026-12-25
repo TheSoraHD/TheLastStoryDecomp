@@ -73,6 +73,12 @@ atn::SoundRef fn_805A70D4(int id, float volume) {
     return fn_800C31F4(sSoundNames[id], 0, -1, volume);
 }
 
+// inferred: index of sSkillParams_unk (names invented). An enum: with an int local fn_805ABE74 changes registers
+enum TacViewSkill_unk {
+    TAC_VIEW_SKILL_0_UNK,
+    TAC_VIEW_SKILL_5_UNK = 5
+};
+
 // inferred: skills shown by the view (filled by the constructor; 0x807C95B0)
 static HitInfo_unk sSkillParams_unk[6];
 
@@ -1411,7 +1417,6 @@ static inline bool IsGaugeFull_unk(CharaTask* chara) {
 // inferred: commands of the character under the cursor (m54): kinds m64, sub kinds m74, icons m84 and enabled
 // flags m50 by the party member kind (or by the kind of the character data), the "special" command m64[3]
 // (9 while an enemy is in state 0x22) and the skill of each command
-// NONMATCHING: est 0, raw 143 - registers: the pointer of the last loop has 29 live neighbours (28 in the original)
 // inferred: an enemy that can act, with mC58.mC0 > 0, in state 0x22 (name invented)
 static inline bool HasEnemyState22_unk() {
     for (EnemyTask* enemy = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; enemy != 0;
@@ -1571,6 +1576,7 @@ void TacView::fn_805ABE74() {
         }
         m54.m50[3] = on;
     }
+    TacViewSkill_unk skill;
     for (int i = 0; i < 4; i++) {
         int type = m54.m64[i];
         if (type < 0) {
@@ -1595,7 +1601,8 @@ void TacView::fn_805ABE74() {
                 }
             }
         } else {
-            m54.m54[i] = &sSkillParams_unk[type - 6];
+            skill = (TacViewSkill_unk)(type - 6);
+            m54.m54[i] = &sSkillParams_unk[skill];
         }
         if (m54.m54[i] == 0) {
             m54.m50[i] = 0;
@@ -1767,7 +1774,8 @@ void TacView::fn_805AC758() {
                 }
             }
             while (lines.size() < 3) {
-                lines.push_back(std::basic_string<wchar_t>(L""));
+                // inferred: an explicit nul: @wstringBase0 (0x80797728) goes on for 2 to 8 bytes after the empty string
+                lines.push_back(std::basic_string<wchar_t>(L"\0"));
             }
             std::basic_string<wchar_t> message = lines[0] + lines[1] + lines[2];
             lbl_8087F490->fn_803E4978(message.c_str());

@@ -3279,7 +3279,7 @@
   "classes": [
    "TacView"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TeamAI_unk.cpp",
