@@ -1864,7 +1864,7 @@
   "classes": [
    "EnemyQuarkStand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemySeaLizerd.cpp",

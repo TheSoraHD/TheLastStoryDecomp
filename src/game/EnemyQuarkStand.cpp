@@ -103,7 +103,6 @@ inline QuarkStandState_unk::QuarkStandState_unk()
     : m00(0), m04(0), m0C(0), m10(0), m14(0), m18(0), m1C(0), m20(0), m24(0), m28(0), m30(0), m34(0), m38(0),
       m3C(0.0f), m40(0), m44(0.0f), m48(0), m4C(0), m50(0), m54(0), m58(0), m5C(0) {}
 inline QuarkSlot_unk::QuarkSlot_unk() : m14(0) {}
-inline QuarkDir_unk::QuarkDir_unk() {}
 inline QuarkShot_unk::QuarkShot_unk() {}
 inline QuarkBulletShot_unk::QuarkBulletShot_unk() {
     m00 = 0.1f;
@@ -779,6 +778,13 @@ atn::Vector3 EnemyQuarkStand::vf64(int center) {
     return m624.mData->m04.mCenter;
 }
 
+// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
+// .rodata before the 2 pi of fn_80348568 (0x8074A8E0), and no function left before that one converts an int; name and
+// body invented (same trace as in game/Em202_01_BSpider.cpp)
+float QuarkFrameOf_unk(int count) {
+    return (float)count;
+}
+
 // inferred: walks toward the target, turning 12 degrees per frame, until it is in front within the
 // short range
 void EnemyQuarkStand::fn_80348568() {
@@ -810,11 +816,6 @@ static float sLaserNear_unk = 100.0f;
 static float sLaserFar_unk = 500.0f;
 static float sBurstNear_unk = 100.0f;
 static float sBurstFar_unk = 500.0f;
-// inferred: scale of the rain effect (lbl_8087DCA0/A4) and while it fades (lbl_8087DCA8/AC)
-static float sRainFrom_unk = 0.1f;
-static float sRainTo_unk = 4.0f;
-static float sRainEndFrom_unk = 4.0f;
-static float sRainEndTo_unk = 0.01f;
 // inferred: height of the sonic wave while it charges (lbl_8087DC90/94) and while it ends (lbl_8087DC98/9C)
 static float sSonicFrom_unk = 90.0f;
 #pragma push
@@ -826,6 +827,11 @@ static float sSonicEndFrom_unk = 90.0f;
 #pragma explicit_zero_data on // inferred: zero, but in .sdata in the original
 static float sSonicEndTo_unk = 0.0f;
 #pragma pop
+// inferred: scale of the rain effect (lbl_8087DCA0/A4) and while it fades (lbl_8087DCA8/AC)
+static float sRainFrom_unk = 0.1f;
+static float sRainTo_unk = 4.0f;
+static float sRainEndFrom_unk = 4.0f;
+static float sRainEndTo_unk = 0.01f;
 
 #define QS_MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define QS_MIN_unk(a, b) ((a) < (b) ? (a) : (b))
