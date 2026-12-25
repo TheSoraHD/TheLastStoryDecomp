@@ -338,20 +338,33 @@ static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
     return menu->fn_801CF334()->mChara;
 }
 
-// NONMATCHING: 99.46% (logica revisada 2026-12-23) - register coloring (pad, palette id and loop index)
+// inferred: palette of a cell through an inline (a temporary: r27, the first of 0x801D6188)
+static inline int CellId_unk(const CosEditCell_unk* cell) {
+    int id = cell->mId;
+    return id;
+}
+// inferred: member and character in structs of one field: the original of 0x801D6188 gives them r25 and r24, behind the
+// palette (r27) and the loop (r26) and ahead of the pad (r23); with plain locals the pad takes r26. About 1000 forms tried
+struct MemberId_unk {
+    int v;
+};
+struct CharaPtr_unk {
+    CharaTask* p;
+};
+
 void CosEditProtector::fn_801D6188() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         CosEditCell_unk* cell = GetCell_unk();
         if (cell) {
             if (cell->mEnabled) {
-                int member = fn_801CF334()->mFace;
-                CharaTask* chara = fn_801CF334()->mChara;
-                int id = cell->mId;
+                MemberId_unk member = {fn_801CF334()->mFace};
+                CharaPtr_unk chara = {fn_801CF334()->mChara};
+                int id = CellId_unk(cell);
                 int slot = fn_80117214(m1BB8);
-                int* ids = (int*)&Inventory::instance_->mEquipShown[member];
+                int* ids = (int*)&Inventory::instance_->mEquipShown[member.v];
                 if (slot < 0 || id != ids[slot]) {
-                    SetEquip_unk(member, chara, slot, id, -1, 0);
+                    SetEquip_unk(member.v, chara.p, slot, id, -1, 0);
                 }
                 fn_80117228(0xF);
             } else {
