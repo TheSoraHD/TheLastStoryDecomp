@@ -309,9 +309,10 @@ public:
         m[1][0] = m10; m[1][1] = m11; m[1][2] = m12; m[1][3] = m13;
         m[2][0] = m20; m[2][1] = m21; m[2][2] = m22; m[2][3] = m23;
     }
-    // inferred: copies with the paired-single matrix copy (0x803ECC28)
+    // inferred: copies with the paired-single matrix copy (0x803ECC28); the copy constructor from the start of the object
+    // (registers of the copies of atn::Camera in std::vector, 0x80513EC4 and 0x8052EEBC)
     Matrix3x4(const Matrix3x4& o) {
-        __MtxCopy(m, o.m);
+        __MtxCopy(*(Mtx*)this, *(const Mtx*)&o);
     }
     Matrix3x4& operator=(const Matrix3x4& o) {
         __MtxCopy(m, o.m);

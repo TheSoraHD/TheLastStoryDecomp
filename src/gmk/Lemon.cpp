@@ -113,7 +113,8 @@ void Lemon::vf10() {
         Start();
     }
     m6C.y += 0.5f;
-    atn::Matrix3x4 mtx = lbl_807C7060;
+    atn::Matrix3x4 mtx;
+    mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, m78);
     Mtx scale;
@@ -166,7 +167,8 @@ void Lemon::vf20() {
 
 void Lemon::Start() {
     m54 = 2;
-    atn::Matrix3x4 mtx = lbl_807C7060;
+    atn::Matrix3x4 mtx;
+    mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, m78);
     Mtx scale;

@@ -441,7 +441,8 @@ void GimmickCommon::vf24() {}
 
 void GimmickCommon::fn_803ECBD4(atn::Model* model, int callback) {
     model->fn_80092A4C();
-    atn::Matrix3x4 mtx = lbl_807C7060;
+    atn::Matrix3x4 mtx;
+    mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, m78);
     Mtx scale;
@@ -471,7 +472,8 @@ void GimmickCommon::fn_803ECBD4(atn::Model* model, int callback) {
 
 void GimmickCommon::fn_803ED0D4(atn::Model* model, int callback) {
     model->fn_80092A4C();
-    atn::Matrix3x4 mtx = lbl_807C7060;
+    atn::Matrix3x4 mtx;
+    mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, m78);
     Mtx scale;
