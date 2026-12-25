@@ -1,0 +1,52 @@
+diff --git a/src/atn/Font_unk.cpp b/src/atn/Font_unk.cpp
+index 4410525..4cd550e 100644
+--- a/src/atn/Font_unk.cpp
++++ b/src/atn/Font_unk.cpp
+@@ -373,18 +373,26 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
+                 }
+                 FontInfo_unk& info = this->mInfos[ref.mFont][ref.mStyle][ref.mSize];
+                 FontGlyph_unk& g = info.mGlyphs[ref.mGlyph];
++                float gw2;
++                float u1;
++                float v1;
++                float left;
++                float top;
++                float right;
++                float bottom;
++                curTex = &this->mTextures[ref.mFont][ref.mStyle][ref.mSize];
+                 float a = g.m08 / 32767.0f;
++                float dead = g.m0A / 32767.0f;
+                 float b = g.m0C / 32767.0f;
+                 float gw = g.m0A / 32767.0f;
+-                float u0 = g.m02 / 32767.0f;
+-                float v0 = g.m04 / 32767.0f;
++                const float& u0 = g.m02 / 32767.0f;
++                const float& v0 = g.m04 / 32767.0f;
+                 float uw = g.m06 / 32767.0f;
+                 float a2 = 2.0f * a;
+-                float gw2 = 2.0f * gw;
++                gw2 = 2.0f * gw;
+                 float b2 = 2.0f * b;
+-                float u1 = u0 + uw;
+-                float v1 = v0 + info.m0C;
+-                curTex = &this->mTextures[ref.mFont][ref.mStyle][ref.mSize];
++                u1 = u0 + uw;
++                v1 = v0 + info.m0C;
+                 // inferred: after the 2.0f products (.sdata2 has 2.0f before 0.1f)
+                 float base = floor(info.m14 * height + 0.1f);
+                 float off;
+@@ -407,10 +415,10 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
+                     }
+                 }
+                 w -= size * Kerning_unk();
+-                float top = y + base;
+-                float bottom = top + height;
+-                float left = off + w + x;
+-                float right = gw2 * size + left;
++                top = y + base;
++                bottom = top + height;
++                left = off + w + x;
++                right = gw2 * size + left;
+                 if ((flags & 2) == 2 && pass == 0) {
+                     FONT_QUAD(left + ox, top + oy, right + ox, bottom + oy, shadowColor)
+                 } else if ((flags & 8) == 8 && pass == 0) {
