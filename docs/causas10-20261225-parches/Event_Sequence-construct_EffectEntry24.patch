@@ -1,0 +1,39 @@
+diff --git a/src/Event/Sequence.cpp b/src/Event/Sequence.cpp
+index 0b26eec..d9842a3 100644
+--- a/src/Event/Sequence.cpp
++++ b/src/Event/Sequence.cpp
+@@ -37,8 +37,34 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
+         __construct_at_end_unk(first, last);
+     }
+ }
++template <>
++inline vector<float>::vector(const vector<float>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__init_unk(x.mData, __copy_end_unk(x));
++}
+ } // namespace std
+ 
++#include "math/Vec.h"
++namespace std {
++template <>
++inline atn::Vector3* vector<atn::Vector3>::__allocate(size_type n) { if (n == 0) { __msl_error("Memory allocation failure"); } return (atn::Vector3*)n; }
++template <>
++inline atn::Vector3* __vec_alloc_sel_unk<atn::Vector3>::alloc(unsigned int n) { void* p = ::operator new(n * sizeof(atn::Vector3)); return vector<atn::Vector3>::__allocate((unsigned int)p); }
++template <class T> inline unsigned int __cN(const T* f, const T* l) { unsigned int n = l - f; return n; }
++template <class T> inline unsigned int __cV(const vector<T>& x) { return (x.mData + x.mSize) - x.mData; }
++template <class T> inline unsigned int __cW(const vector<T>& x) { unsigned int n = (x.mData + x.mSize) - x.mData; return n; }
++template <class T> inline unsigned int __cX(const vector<T>& x) { unsigned int n = __copy_end_unk(x) - __copy_begin_unk(x); return n; }
++template <class T> inline unsigned int __cM(const T* const& f, const T* const& l) { unsigned int n = l - f; return n; }
++template <class T>
++inline T* __raw_new_unk(unsigned int n) { return (T*)::operator new(n * sizeof(T)); }
++template <class T>
++inline T* __copy_alloc_unk(unsigned int n) { T* p = __raw_new_unk<T>(n); return vector<T>::__allocate((unsigned int)p); }
++template <>
++inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++const atn::Vector3* first = __copy_begin_unk(x); const atn::Vector3* last = __copy_end_unk(x); size_type n = __cN(first, last); if (n != 0) { __check_length_unk(n); this->mData = __copy_alloc_unk<atn::Vector3>(n); this->mCap = n; __construct_at_end_unk(first, last); }
++}
++}
+ #include "atn/D2A_Data.h"
+ // Event/Sequence.cpp (0x8053D0F4-0x80546000): Event::Sequence, the task that owns the cuts and the data
+ // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
