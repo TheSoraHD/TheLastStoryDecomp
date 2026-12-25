@@ -195,6 +195,7 @@ namespace MP {
 struct Manager2;
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
+#include "atn/net/Manager.h"
 #include "atn/net/PacketPack.h"
 #include "MP/Manager2.h"
 
@@ -554,7 +555,6 @@ void fn_804D0164() {
 #include "game/SetConfig.h"
 #include "MP/MpCharaRef_unk.h"
 #include "MP/SaveLoad.h"
-#include "atn/net/Manager.h"
 #include "atn/SingletonNoStatic.h"
 #include "atn/Camera_unk.h"
 #include "game/GameScene.h"
@@ -4212,7 +4212,114 @@ int PPManager2_unk::fn_804DE2F8(int mode) {
     return 1;
 }
 
+extern "C" void itow(int value, wchar_t* buf, int radix);
+// inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
+// in .data in the original)
+struct PPDebugNames_unk {
+    static const wchar_t* MatchType(int type) {
+        switch (type) {
+        case 0:
+            return L"ANYBODY";
+        case 1:
+            return L"FRIEND";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* Mode(int mode) {
+        switch (mode) {
+        case 0:
+            return L"PVP_PLAYER";
+        case 1:
+            return L"PVP_TEAM";
+        case 2:
+            return L"RAID";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* Stage(int stage) {
+        switch (stage) {
+        case 0:
+            return L"STAGE_01";
+        case 1:
+            return L"STAGE_02";
+        case 2:
+            return L"STAGE_03";
+        case 3:
+            return L"STAGE_04";
+        case 4:
+            return L"STAGE_05";
+        case 5:
+            return L"STAGE_06";
+        case 6:
+            return L"STAGE_07";
+        case 7:
+            return L"STAGE_08";
+        case 8:
+            return L"STAGE_09";
+        case 9:
+            return L"STAGE_10";
+        case 10:
+            return L"RANDOM";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* State(int state) {
+        switch (state) {
+        case -1:
+            return L"ERROR";
+        case 0:
+            return L"INIT";
+        case 3:
+            return L"INIT3";
+        case 5:
+            return L"WAIT_INIT";
+        case 7:
+            return L"OFFLINE";
+        case 8:
+            return L"REGISTER";
+        case 9:
+            return L"WAIT_REG";
+        case 10:
+            return L"MENU";
+        case 11:
+            return L"WAIT_JOIN";
+        case 12:
+            return L"LOBBY";
+        case 18:
+            return L"LOAD";
+        case 19:
+            return L"WAIT_LOAD";
+        case 26:
+            return L"WAIT_SYNC";
+        case 30:
+            return L"PLAY";
+        case 31:
+            return L"PLAY_END";
+        case 33:
+            return L"FINISH";
+        case 38:
+            return L"RANK_LOAD_TOPRANKING";
+        case 39:
+            return L"RANK_LOAD_NEARRANKING";
+        case 40:
+            return L"RANK_LOAD_FRIENDRANKING";
+        case 41:
+            return L"RANK_WAIT_LOAD_RANKING";
+        case 42:
+            return L"RANK_SHOW";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+};
 #include "game/EnemyTask.h"
+#include "game/GimmickManager.h"
+#include "gmk/Item.h"
+#include "gmk/Cannonball.h"
+#include "gmk/DropItem.h"
 namespace MP {
 // inferred: character of the multiplayer session (__vt__Q22MP17Chara<9EnemyTask> 0x80791570, only the
 // EnemyTask instance exists); members names invented
@@ -5863,9 +5970,6 @@ int PPManager2_unk::fn_804E8BF4(CharaTask* killer, CharaTask* victim) {
     return 0;
 }
 
-#include "game/GimmickManager.h"
-#include "gmk/Item.h"
-#include "gmk/Cannonball.h"
 // inferred: sends `msg` to a gimmick with the character listeners enabled
 inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     int enabled = fn_8014F8F4()->mEnabled;
@@ -6533,7 +6637,6 @@ struct PPMsgDamage_unk {
     PPMsgCharaRef_unk mTarget; // 0x24
 };
 
-#include "gmk/DropItem.h"
 // inferred: payload of the message 6 (a message for a gimmick: id and kind of the gimmick, message, sender);
 // names invented
 struct PPMsgGimmick_unk {
@@ -9477,109 +9580,6 @@ void MP::Manager2::vf14() {
     }
 }
 
-extern "C" void itow(int value, wchar_t* buf, int radix);
-// inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
-// in .data in the original)
-struct PPDebugNames_unk {
-    static const wchar_t* MatchType(int type) {
-        switch (type) {
-        case 0:
-            return L"ANYBODY";
-        case 1:
-            return L"FRIEND";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* Mode(int mode) {
-        switch (mode) {
-        case 0:
-            return L"PVP_PLAYER";
-        case 1:
-            return L"PVP_TEAM";
-        case 2:
-            return L"RAID";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* Stage(int stage) {
-        switch (stage) {
-        case 0:
-            return L"STAGE_01";
-        case 1:
-            return L"STAGE_02";
-        case 2:
-            return L"STAGE_03";
-        case 3:
-            return L"STAGE_04";
-        case 4:
-            return L"STAGE_05";
-        case 5:
-            return L"STAGE_06";
-        case 6:
-            return L"STAGE_07";
-        case 7:
-            return L"STAGE_08";
-        case 8:
-            return L"STAGE_09";
-        case 9:
-            return L"STAGE_10";
-        case 10:
-            return L"RANDOM";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* State(int state) {
-        switch (state) {
-        case -1:
-            return L"ERROR";
-        case 0:
-            return L"INIT";
-        case 3:
-            return L"INIT3";
-        case 5:
-            return L"WAIT_INIT";
-        case 7:
-            return L"OFFLINE";
-        case 8:
-            return L"REGISTER";
-        case 9:
-            return L"WAIT_REG";
-        case 10:
-            return L"MENU";
-        case 11:
-            return L"WAIT_JOIN";
-        case 12:
-            return L"LOBBY";
-        case 18:
-            return L"LOAD";
-        case 19:
-            return L"WAIT_LOAD";
-        case 26:
-            return L"WAIT_SYNC";
-        case 30:
-            return L"PLAY";
-        case 31:
-            return L"PLAY_END";
-        case 33:
-            return L"FINISH";
-        case 38:
-            return L"RANK_LOAD_TOPRANKING";
-        case 39:
-            return L"RANK_LOAD_NEARRANKING";
-        case 40:
-            return L"RANK_LOAD_FRIENDRANKING";
-        case 41:
-            return L"RANK_WAIT_LOAD_RANKING";
-        case 42:
-            return L"RANK_SHOW";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-};
 
 // inferred: one line of the network debug page
 static inline void PPDebugText_unk(int line, const wchar_t* text, unsigned int color) {
