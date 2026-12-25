@@ -613,26 +613,31 @@ int Font_unk::fn_8006F5E8(std::string& dst, const wchar_t* src) {
 }
 
 // inferred: reads "cp932_unicode.tbl" (pairs of SJIS and unicode codes, ended by 0xFFFF)
-// NONMATCHING: 67% (logica revisada 2026-12-23) - the original computes both table addresses before the test and keeps dead
-// code after the first store (some if/else shape not found)
+// inferred: the two tables are filled in a loop of two passes: MWCC unrolls it and leaves the dead tests and stores of the
+// original after the first store (sthx; b; blt; sth; b; sthx; b, 0x8006F6F0-0x8006F708)
 int Font_unk::fn_8006F684(const void* data, unsigned int dataSize) {
+    unsigned int uni;
+    int hi;
+    unsigned short ulo;
     if (data == 0) {
         return 0;
     }
-    const unsigned short* p = (const unsigned short*)data;
-    for (unsigned int i = 0; i < dataSize; i += 4, p += 2) {
-        unsigned short sjis = *p;
+    const unsigned char* d = (const unsigned char*)data;
+    for (int i = 0; i < dataSize; i += 4) {
+        unsigned short sjis = *(const unsigned short*)&d[i];
         if (sjis == 0xFFFF) {
             break;
         }
-        unsigned short uni = *(const unsigned short*)((const char*)data + i + 2);
-        int hi = (sjis >> 8) & 0xFF;
-        int lo = sjis & 0xFF;
-        int uhi = (uni >> 8) & 0xFF;
-        int ulo = uni & 0xFF;
-        this->m13260[uhi][ulo] = sjis;
-        if (hi >= 0x80) {
-            this->m3260[(unsigned short)(hi - 0x80)][lo] = uni;
+        uni = *(const unsigned short*)&d[i + 2];
+        hi = (sjis >> 8) & 0xFF;
+        unsigned short uhi = (uni >> 8) & 0xFF;
+        ulo = uni & 0xFF;
+        for (int k = 0; k < 2; k++) {
+            if (k == 0) {
+                this->m13260[uhi][ulo] = sjis;
+            } else if (hi >= 0x80) {
+                this->m3260[(unsigned short)(hi - 0x80)][sjis & 0xFF] = uni;
+            }
         }
     }
     return 1;
