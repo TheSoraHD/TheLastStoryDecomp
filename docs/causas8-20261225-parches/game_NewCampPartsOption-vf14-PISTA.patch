@@ -1,0 +1,45 @@
+diff --git a/src/game/NewCampPartsOption.cpp b/src/game/NewCampPartsOption.cpp
+index 2165cce27..becf30534 100644
+--- a/src/game/NewCampPartsOption.cpp
++++ b/src/game/NewCampPartsOption.cpp
+@@ -342,9 +342,12 @@ void NewCampPartsOption::fn_80522DD8() {
+ 
+ // inferred: shows the texts of the controller panes; auto-inlined in vf14 and removed by the linker
+ // (its string is in the pool before "reference")
++// inferred: layout of a d2anime (name invented)
++static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
+ void NewCampPartsOption::SetInfo_unk(int i, int attack) {
+-    for (unsigned int k = 0; k < mInfo.size(); k++) {
+-        SetPaneTextV_unk(&GetD2A_unk(mController[i])->mData.m10, mInfo[k].mName.mStr, mInfo[k].mText[i * 2 + attack].mStr);
++    for (int k = 0; k < mInfo.size(); k++) {
++        SetPaneText_unk(&GetD2A_unk(mController[i])->mData.m10, mInfo[k].mName.mStr,
++                        (mInfo[k].mText + i * 2)[attack].mStr);
+     }
+     SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "commandOn", 1.0f);
+ }
+@@ -453,12 +456,14 @@ void NewCampPartsOption::vf14() {
+                         "reference");
+             for (int j = 0; j < mPages[i].mCount; j++) {
+                 NewCampOptionItem_unk* item = &mPages[i].mItems[j];
+-                fn_805112A8(&m50[board], item->mAnime, atn::Vector3(0.0f, 0.0f, 0.0f),
++                atn::D3AnimeInstance* anime = item->mAnime;
++                fn_805112A8(&m50[board], anime, atn::Vector3(0.0f, 0.0f, 0.0f),
+                             atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                 int cursor = 0;
+                 int current = 0;
+                 int list = 1;
+-                if (IsTopMode_unk(mD8)) {
++                // inferred: modes 0, 1 and 8 (mask 0x103) have no list cursor
++                if ((unsigned int)mD8 <= 8 && ((1 << mD8) & 0x103)) {
+                     list = 0;
+                 }
+                 if (list && i == mE8) {
+@@ -677,7 +682,7 @@ void NewCampPartsOption::vf14() {
+         pos = GetPanePos_unk(m174, "null_0053(1)");
+         m178->fn_801F4728("base_pos", &pos);
+         m178->mFrame = 0.0f;
+-        SetPaneFloat_unk(&m178->mData.m10, "point", m170 + 5);
++        SetPaneFloat_unk(LayoutOf_unk(m178), "point", m170 + 5);
+         if (mD8 == 7) {
+             m174->mSpeed = 1.0f;
+             m178->mFlags &= ~4;

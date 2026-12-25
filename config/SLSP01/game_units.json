@@ -1028,7 +1028,7 @@
   "classes": [
    "CosEditBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditProtector.cpp",
@@ -2519,7 +2519,7 @@
    "BookTask",
    "LibraryTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_ColliObject.cpp",
@@ -3679,7 +3679,7 @@
  {
   "name": "game/HomeButton_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/SpText_unk.cpp",

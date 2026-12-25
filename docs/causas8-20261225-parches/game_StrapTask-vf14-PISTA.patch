@@ -1,0 +1,38 @@
+diff --git a/src/game/StrapTask.cpp b/src/game/StrapTask.cpp
+index 87e547673..88a2ea7c5 100644
+--- a/src/game/StrapTask.cpp
++++ b/src/game/StrapTask.cpp
+@@ -182,5 +182,32 @@ void StrapTask::vf14() {
+         return;
+     }
+     }
+-    DrawScreen_unk(&m54[page], ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF, 1024.0f, 512.0f);
++float w = 1024.0f;
++float h = 512.0f;
++atn::GraphicsDevice_unk* render = lbl_8087EEE0;
++float scrW = render->mWidth;
++float scrH = render->mHeight;
++float sx = Ratio_unk(render->mWidth, render->mRMode.viWidth);
++float sy = Ratio_unk(render->mHeight, render->mRMode.viHeight);
++    float ky = 1.0f;
++    float kx = 1.0f;
++    float x0;
++    if (render->mWide != 0) {
++        sx = 1.0f;
++        kx = 1.3333334f;
++        x0 = 30.0f;
++    } else {
++        ky = 0.88f;
++        x0 = 3.0f;
++    }
++float fx = kx * sx;
++float fy = sy * ky;
++h *= fy;
++float s = (sy * fx) / ky;
++w /= s;
++scrW *= s;
++float x = 0.5f * (scrW - 1024.0f) + x0;
++float y = 0.0f;
++lbl_8087EEB0->fn_8005DFC8(((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF, &m54[page], 1, x, y, 0.0f, w, h);
++
+ }

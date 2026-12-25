@@ -1,0 +1,17 @@
+diff --git a/include/math/Vec.h b/include/math/Vec.h
+index 0814ac37e..173d496e0 100644
+--- a/include/math/Vec.h
++++ b/include/math/Vec.h
+@@ -311,10 +311,10 @@ public:
+     }
+     // inferred: copies with the paired-single matrix copy (0x803ECC28)
+     Matrix3x4(const Matrix3x4& o) {
+-        __MtxCopy(m, o.m);
++        __MtxCopy(*(Mtx*)this, *(const Mtx*)&o);
+     }
+     Matrix3x4& operator=(const Matrix3x4& o) {
+-        __MtxCopy(m, o.m);
++        __MtxCopy(*(Mtx*)this, *(const Mtx*)&o);
+         return *this;
+     }
+     // inferred: copy of a node matrix (weak copy 0x8008CCE8, called out of line by gmk::Cannonball)
