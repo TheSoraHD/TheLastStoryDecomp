@@ -1025,7 +1025,6 @@ inline void SetOrtho_unk(Camera_unk& camera, float right, float bottom, float le
 
 // inferred: projects a texture on the model from above (orthographic when mDir is zero) and
 // modulates the color with it (TEV stage after the material, texture coordinate of type 4)
-// NONMATCHING: 95.53% - register allocation (projector in r27, angle in f29) and (load order of fn_800D5E18 fixed with getters)
 extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* proj) {
     if (proj != 0 && 0.0f == proj->mSize.x && 0.0f == proj->mSize.y) {
         return;
@@ -1035,7 +1034,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     unsigned int coord = AllocCoord4_unk(stats);
     int postMtx = map * 3 + 0x40;
     const Camera_unk& view = atn::RenderManager::instance_->mCamera;
-    unsigned char normalize = 0;
+    unsigned char normalize = 0; // inferred: a byte local (its conversion orders the argument first)
     GXSetTexCoordGen2(coord, 0, 0, 0, normalize, postMtx);
     atn::Vector2_unk size(1.0f, 1.0f);
     atn::Vector2_unk pos(0.0f, 0.0f);
@@ -1162,7 +1161,6 @@ inline GXColor ToGXColor_unk(const RsColor_unk& c) {
 
 // inferred: rim light: two environment textures of the render system indexed by the normal, modulated
 // by the shadow color (a third and fourth stage blend it with the material)
-// NONMATCHING: 99.96% - argument registers of GXSetTevSwapModeTable (the texture loads match through LoadTexObj_unk)
 extern "C" void fn_80073A6C(TevStats_unk* stats, int flags) {
     int swap0 = AllocBit4_unk(&stats->mSwapTables);
     int swap1 = AllocBit4_unk(&stats->mSwapTables);
@@ -1361,7 +1359,6 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
 
 // inferred: light map projected from the shadow camera on the model (simple light map, atn::RenderConfig
 // m18C set); the material color is multiplied (or added, mode 1) with it
-// NONMATCHING: 99.86% - argument registers of GXSetTexCoordGen2; (load order of fn_800D5E18 fixed with getters)
 extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     int stage = stats->mTevStages++;
     int map = stats->mTexMtxs++;
@@ -1394,7 +1391,6 @@ extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
 
 
 // inferred: shadow projected from the camera of the shadow map (two TEV stages)
-// NONMATCHING: 99.53% - argument registers of GXSetTexCoordGen2 and (load order of fn_800D5E18 fixed with getters)
 extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int flags) {
     int stage0 = stats->mTevStages++;
     int stage1 = stats->mTevStages++;
@@ -1455,7 +1451,7 @@ static inline int LightMapMode_unk() {
 
 // inferred: sets up the TEV for a material and the effects of the flags (bit 0: texture coordinates
 // split by type; bits 1-5: effects added after the material). The last setup is cached in the device.
-// NONMATCHING: 99.28% (logica comparada con audit/emupath.py 2026-12-23) - the original recomputes the row of sTevCosts (mulli) for the coordinate sum of mode 1/2; order of the cache stores
+// NONMATCHING: 99.9% - only the order of `stw mShaderDesc` and the null test of the cache block (~900 forms)
 void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int flags, CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow) {
     if (lbl_8087EFA8->m204 != 0 && this->mShaderDesc != 0 && this->mShaderDesc == desc && this->mShaderFlags == flags &&
         (!(flags & 8) || lbl_8087EEEC == light2) && (!(flags & 4) || lbl_8087EEE8 == light) &&
