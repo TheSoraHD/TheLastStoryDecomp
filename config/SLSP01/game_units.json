@@ -3825,7 +3825,7 @@
   "classes": [
    "CosEditProtector"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/FinishCamera_unk.cpp",
