@@ -278,7 +278,7 @@
   "classes": [
    "atn::ModelInstance"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Motion_unk.cpp",
