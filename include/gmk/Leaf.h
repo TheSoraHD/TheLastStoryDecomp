@@ -41,7 +41,7 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual void vf20();
-    virtual float vf58();
+    virtual float vf58() const;
     virtual void vf6C(atn::MindowsFolder* menu);
     void fn_80400D08();                  // inferred: places the leaves
     void fn_8040161C();                  // inferred: state of type 0: blown by the wind

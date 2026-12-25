@@ -62,30 +62,9 @@ typedef EffectColor_unk Color4f_unk;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: state checks of CharaTask written with a result flag (the original materializes each bool);
 // names invented
-static inline bool IsActiveB_unk(CharaTask* c) {
-    bool r = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
-        r = true;
-    }
-    return r;
-}
-static inline bool IsFreeB_unk(CharaTask* c) {
-    bool r = false;
-    if (IsActiveB_unk(c) && (c->mStatus.m0C & 0x20) != 0x20) {
-        r = true;
-    }
-    return r;
-}
 static inline bool IsGrappledB_unk(CharaTask* c) {
     bool r = false;
     if (c->m55C == 6 && c->m560 == 28) {
-        r = true;
-    }
-    return r;
-}
-static inline bool CanActB_unk(CharaTask* c) {
-    bool r = false;
-    if (IsFreeB_unk(c) && !IsGrappledB_unk(c)) {
         r = true;
     }
     return r;
@@ -503,15 +482,24 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 static inline bool IsFlag6_unk(const CharaTask* c) {
     return c->mFlag6;
 }
+// inferred: every flag and count test of fn_800E4278 goes through an accessor (the flag word stays in r0 and
+// the tested values in r3); names invented
+static inline bool HasFlag6_unk(const CharaTask* c) { return c->mFlag6 != 0; }
+static inline bool HasFlag5_unk(const CharaTask* c) { return c->mFlag5 != 0; }
+static inline bool HasFlag3_unk(const CharaTask* c) { return c->mFlag3 != 0; }
+static inline bool HasFlag31_unk(const CharaTask* c) { return c->mFlag31 != 0; }
+static inline bool IsUntargetable_unk(const CharaTask* c) { return (c->m54C & 0x2000) == 0x2000; }
+static inline bool NoHeldGimmick_unk(const CharaTask* c) { return c->m1208 == 0; }
+static inline bool NotDragging_unk(const CharaTask* c) { return c->mF54 == 0; }
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
 // inferred: the reload of the global in fn_800E4278 (config is also in a local there)
 static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
 static inline void ReleaseTarget_unk(CharaTask* self) {
-    CharaTask* target = self->mFC4;
+    CharaTask* const& target = self->mFC4;
     if (target != 0) {
-        if (!CanActB_unk(target) || self->mFlag31 || self->mFlag6 || (target->m54C & 0x2000) == 0x2000) {
+        if (!target->CanAct_unk() || HasFlag31_unk(self) || HasFlag6_unk(self) || IsUntargetable_unk(target)) {
             self->fn_8016DC14(0, 0);
-        } else if (!self->mFlag5 && Config_unk()->mInput.fn_801240B4(0x11)) {
+        } else if (!HasFlag5_unk(self) && Config_unk()->mInput.fn_801240B4(0x11)) {
             self->fn_8016DC14(0, 0);
         } else if (self->m55C == 6 && self->m560 == 0x1D) {
             self->fn_8016DC14(0, 0);
@@ -547,8 +535,6 @@ static inline int AttackButton_unk() {
     return button;
 }
 
-// NONMATCHING: 99.5% - r0/r3 swapped in the target checks, the lock-on input reloads lbl_8087F0A8 (here config)
-// and the flag word reload before mFlag5 = 0
 // inferred: input of the leader (called by GameTask::fn_8036CC90): lock-on, cover actions, gimmicks and items
 // in reach, the button hint of the HUD (GameUI::m764) and the input of the weapon (fn_800E62AC/fn_800E7650)
 void BattleCharaTask::fn_800E4278(GameTask* task) {
@@ -574,7 +560,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
     ReleaseTarget_unk(this);
     if (m55C == 1 && !mFlagB9) {
         GameScene* scene;
-        if (mFlag6) {
+        if (HasFlag6_unk(this)) {
             if (IsSameMode_unk(camera)) {
                 atn::Vector3 rot = mRot;
                 rot.y = 3.1415927f + camera->mCamera.mRot.y;
@@ -586,9 +572,9 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
             if (m648 != 0 && m648->m04 == 1) {
                 action.m00 = 0xB;
             }
-        } else if (m1208 == 0 && !mFlag3 && mF54 == 0) {
-            if (mFlag31) {
-                if (mC48 != 0) {
+        } else if (NoHeldGimmick_unk(this) && !HasFlag3_unk(this) && NotDragging_unk(this)) {
+            if (HasFlag31_unk(this)) {
+                if (fn_8038B648() != 0) {
                     if (!lbl_8087F0A8->mInput.fn_801240B4(0x15)) {
                         fn_80154344();
                     }
@@ -597,7 +583,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                     }
                 } else {
                     m143C--;
-                    if (!mFlag5) {
+                    if (!HasFlag5_unk(this)) {
                         int shown = 0;
                         int side = fn_80153B44();
                         atn::Vector3 stick;
@@ -1701,7 +1687,7 @@ static inline atn::Matrix3x4 RotY_unk(float rad) {
     PSMTXRotRad(m.m, 'y', rad);
     return m;
 }
-// inferred: as CanActB_unk, with the flags in a local read after the three results (name invented)
+// inferred: as CharaTask::CanAct_unk, with the flags in a local read after the three results (name invented)
 static inline bool CanBeTarget_unk(CharaTask* c) {
     bool active;
     bool free;
@@ -3162,6 +3148,6 @@ int BattleCharaTask::fn_800EEFDC() {
 }
 
 // inferred: defined last in the file (0x800EF3E8, after the weak copies)
-void BattleCharaTask::vf10() {
+inline void BattleCharaTask::vf10() {
     fn_800E2FE0();
 }
