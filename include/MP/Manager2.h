@@ -179,6 +179,7 @@ struct PPPlayer_unk {
         }
         fn_804D1F6C();
     }
+    ~PPPlayer_unk();
     void fn_804D1F6C();
     unsigned int fn_804EE4F0(const void*);
     void fn_804EE834();
@@ -255,10 +256,10 @@ namespace std {
 template <class T>
 struct __vec_pp_unk {
     static unsigned int __grow_by_unk(vector<T>& v, unsigned int n);
-    // inferred: the first argument (the new size) is not used
-    static void __reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap);
     static void __append_n_unk(__vec_split_unk<T>& buf, unsigned int n);
     static void __push_front_unk(__vec_split_unk<T>& buf, T* first, T* last);
+    // inferred: the first argument (the new size) is not used
+    static void __reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap);
 };
 
 // inferred: growth without the length check of the new capacity

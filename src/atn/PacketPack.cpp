@@ -777,6 +777,7 @@ inline void __NetMsgStatic_unk() {
     static NetMsgStatic_unk s;
     s.m00 = 0;
 }
+inline NetMsgStatic_unk::~NetMsgStatic_unk() {}
 // inferred: N is the size of the payload on the network (the payload structs are not padded there)
 template <class T, int N = sizeof(T)>
 struct PPNetMsg_unk {
@@ -1234,6 +1235,29 @@ inline MP::PacketPackMP::PacketPackMP() {
     fn_8050E510(m14);
 }
 
+// inferred: frees the two sequence tables of a peer; name invented
+static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
+    void* a = u.m08;
+    if (a != 0) {
+        atn::MemoryManager::Instance()->Free(a);
+        u.m08 = 0;
+    }
+    void* b = u.m0C;
+    if (b != 0) {
+        atn::MemoryManager::Instance()->Free(b);
+        u.m0C = 0;
+    }
+}
+// NONMATCHING: 98.03% (logica revisada 2026-12-23) - r27/r28 of the list and of the peer in the destructor of the list (the copy inlined in
+// MP::PacketPackMP::~PacketPackMP matches)
+// inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
+inline atn::net::PacketPack::~PacketPack() {
+    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
+        PPFreeUser_unk(*it);
+    }
+    mUsers.erase(mUsers.begin(), mUsers.end());
+}
+
 // inferred: creators of the singletons (their empty strings are separate objects of .sdata: inline functions)
 inline MP::ManagerMP* CreateManager_unk() {
     return new ((MemoryTag)1, "", "", 0) MP::ManagerMP;
@@ -1443,28 +1467,6 @@ MP::Manager2::Manager2(atn::Task* parent)
 // inferred: stage of each index of the debug menu (0x80759B78: nothing uses it); name invented
 extern "C" const int lbl_80759B78[23] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20, 12};
 
-// inferred: frees the two sequence tables of a peer; name invented
-static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
-    void* a = u.m08;
-    if (a != 0) {
-        atn::MemoryManager::Instance()->Free(a);
-        u.m08 = 0;
-    }
-    void* b = u.m0C;
-    if (b != 0) {
-        atn::MemoryManager::Instance()->Free(b);
-        u.m0C = 0;
-    }
-}
-// NONMATCHING: 98.03% (logica revisada 2026-12-23) - r27/r28 of the list and of the peer in the destructor of the list (the copy inlined in
-// MP::PacketPackMP::~PacketPackMP matches)
-// inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
-inline atn::net::PacketPack::~PacketPack() {
-    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
-        PPFreeUser_unk(*it);
-    }
-    mUsers.erase(mUsers.begin(), mUsers.end());
-}
 
 // inferred: clears a player slot
 void PPPlayer_unk::fn_804D1F6C() {
@@ -1481,6 +1483,9 @@ void PPPlayer_unk::fn_804D1F6C() {
     this->mD8 = 0;
     this->mD4 = 0;
 }
+
+// inferred: implicit in the original header
+inline PPPlayer_unk::~PPPlayer_unk() {}
 
 // NONMATCHING: 98.75% - registers of the clear of the list m99A4 (the original keeps its end in another register)
 MP::Manager2::~Manager2() {
@@ -1783,7 +1788,8 @@ void MP::Manager2::vf10() {
             fn_804D603C(mgr, 0);
             fn_804D600C(mgr, 0);
             MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
-            list->fn_804D6050(((int*)list->fn_804D6048())[2]);
+            int* data = (int*)list->fn_804D6048();
+            list->fn_804D6050(data[2]);
             fn_804D6058(mgr);
         }
         break;
@@ -2801,8 +2807,6 @@ void MP::Manager2::vf10() {
     mgr->mFrame++;
 }
 
-// inferred: defined after its first use, so the static of __NetMsgStatic_unk registers it (weak copy 0x804D8188)
-inline NetMsgStatic_unk::~NetMsgStatic_unk() {}
 
 
 
