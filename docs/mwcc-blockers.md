@@ -1050,3 +1050,9 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - GameEventScript 0x8039E328, 0x8039DB2C y 0x8039EBB8 comparten un solo cruce: el parametro `cmd` de fn_8039CCD0 en linea frente al `data` de `EndCmd_unk`.
 - SmallAllocator_8 0x80084684 y 0x80084110: la forma que da el tamano exacto quita el 100 % a otras tres (~3000 formas).
 - Un barrido de formas sueltas (limite sin signo, `r++`, `return a && b`, divisor en un local...) sobre 160 funciones no dio ninguna mejora: solas no bastan.
+
+## Desbloqueados en causas8-20261225
+
+- **WUD `fn_80670C70`, `SyncHandler`, `WUDiVirginStandardSync`, `WUDiDeleteDevice` e ipcclt `IpcReplyHandler`:** no era un bloqueo del compilador. La variable o el miembro lleva `aligned(32)` y MWCC no pasa el optimizador IRO por esas funciones. La decision D-I2 de causas6 (ipcclt con GC/3.0a5.2) ya no hace falta.
+- **D2A_Texture 0x801F94F4** (unas 345 formas): el parametro `id` es `int`.
+- **TeamAI 0x805AF614, 0x805B01C0 y 0x805B0D6C** (la misma funcion): iteradores de `std::map` comparados como objetos.
