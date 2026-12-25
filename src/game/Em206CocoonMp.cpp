@@ -166,11 +166,6 @@ inline void Em206CocoonMp::PlayMotion_unk(int motion, int loop, float speed) {
 
 // inferred: death (state 2)
 // inferred: tells the battle manager about the ice hit at the body position (0x4000; name invented)
-inline void Em206CocoonMp::NotifyIce_unk() {
-    BattleTask* mgr = lbl_8087F048;
-    atn::Vector3 pos = vfAC();
-    mgr->fn_80108F38(&pos, 0x4000);
-}
 
 inline void Em206CocoonMp::Die_unk() {
     SetState_unk(2);
@@ -623,7 +618,8 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
         vf24();
     }
     int fps = lbl_8087F0A8->m030;
-    vel.y += 2.0f * (dt * (-98.1f / (float)(fps * fps)));
+    float g = -98.1f / (float)(fps * fps);
+    vel.y += 2.0f * (dt * g);
     vel.x += m6B8.x * MIN(1.0f, dt);
     vel.z += m6B8.z * MIN(1.0f, dt);
     vel.y += m6B8.y;
@@ -687,6 +683,12 @@ static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, c
 }
 
 // inferred: updates the collision of the body and of the capsules (masks 0xE0 in ice mode, 4 in state 10)
+inline void Em206CocoonMp::NotifyIce_unk() {
+    BattleTask* mgr = lbl_8087F048;
+    atn::Vector3 pos = vfAC();
+    mgr->fn_80108F38(&pos, 0x4000);
+}
+
 void Em206CocoonMp::vf20() {
     m620 = m5B0;
     m614 = mPos + m5A4;
@@ -852,7 +854,7 @@ static inline void SetColor_unk(Color4f_unk& c, float r, float g, float b, float
 // inferred: pulses the colors of the materials (faster in states 6/7), fades them during the attacks 8/9
 // and makes them red in the last stand
 void Em206CocoonMp::fn_802BDA04() {
-    float pulse = MIN(1.0f, 0.5f * (float)sin(0.017453292f * (4.0f * (float)m14EC)) + 0.5f);
+    float pulse = MIN(1.0f, 0.5f * (float)sin(atn::DegToRad_unk(4.0f * (float)m14EC)) + 0.5f);
     float body = 0.6f * pulse + 0.2f;
     float arm = body;
     float leg = body;

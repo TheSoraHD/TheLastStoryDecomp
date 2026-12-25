@@ -151,7 +151,7 @@ void Event::Path::fn_80547EA0(PathPoint_unk* point) {
 
 namespace Event {
 // inferred: same definitions as in Event/ActionActorPosition.cpp (the twin Actor::GetPathPos_unk)
-inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) {
+inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) const {
     if (i < 0) {
         return mStart;
     }
@@ -170,7 +170,7 @@ inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) {
 
 // inferred: point at `t` in [0, 1] of the whole path (as WarLionPath_unk::GetPos_unk; inlined in the
 // weak copy 0x8055202C, Actor::GetPathPos_unk)
-inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) {
+inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) const {
     if (t <= 0.0f) {
         return mStart;
     }
@@ -190,10 +190,8 @@ inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) {
 } // namespace Event
 
 // inferred: world position at `t` (0..1) along the path
-// NONMATCHING: 91.94% (logica revisada 2026-12-23) - order of the z store in the Vector3 copies (paired-single helper of
-// math/Vec.h) and the reload of the segment count; the spline read through PathSpline_unk::GetPos_unk as in
-// the twin Actor::GetPathPos_unk (Event/ActionActorPosition; 90.3 -> 91.9)
-atn::Vector3 Event::Path::fn_8054856C(float t) {
+// inferred: const (gives psq_st before the stfs of z in the Vector3 copies from its members)
+atn::Vector3 Event::Path::fn_8054856C(float t) const {
     if (this->mPoints.mSize < 2) {
         return lbl_807C7030;
     }

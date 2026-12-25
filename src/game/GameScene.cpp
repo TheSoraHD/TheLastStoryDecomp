@@ -36,6 +36,8 @@
 #include <boost/tokenizer.hpp>
 #include "game/MapTask.h"
 #include "std/locale_facets_unk.h"
+#include "std/locale_facet_dtor_unk.h"
+#include "std/locale_late_unk.h"
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/AiTarget.h"

@@ -1308,6 +1308,17 @@ static inline void SetFieldCleared_unk(GameTask* self) {
 static inline float CurrentFrameSpeed_unk() {
     return lbl_8087EFA8->m3A4;
 }
+static inline PlayerTask* FieldLeader_unk() {
+    PlayerTask* leader = lbl_8087F8A0->mHead;
+    return leader;
+}
+static inline int CountC48_unk(const PlayerTask* p) {
+    int count = 0;
+    if (p->mFlag31 && p->mC48 != 0) {
+        count++;
+    }
+    return count;
+}
 static inline GameSaveData_unk* SavedData_unk() {
     return (GameSaveData_unk*)lbl_8087F460;
 }
@@ -1329,8 +1340,9 @@ static inline void DisableMotionBlur_unk() {
     lbl_8087EFA8->m240 = blur;
 }
 
-// NONMATCHING: 99.95% - registers of the size and the data in UniqueErase_unk (twice) and of the leader in the test of HasC48_unk,
-// and the address of the upgrades in the delete of lbl_8087F460 (from the object in the original, from the inventory here)
+// NONMATCHING: 99.97% - registers of the size and the data in UniqueErase_unk (twice; docs/causas8-20261225-parches/
+// GU2-GameTask-vf10-iterador.patch) and the address of the upgrades in the delete of lbl_8087F460 (needs the range test of the member
+// ids folded from two reads)
 void GameTask::vf10() {
     m5744++;
     m5744 = m5744 < 107999970 ? m5744 : 107999970;
@@ -1743,8 +1755,8 @@ void GameTask::vf10() {
         }
         return;
     }
-    PlayerTask* leader = lbl_8087F8A0->mHead;
-    if (m54E4 == 0 && (leader->HasC48_unk() || leader->mFlag6)) {
+    PlayerTask* leader = FieldLeader_unk();
+    if (m54E4 == 0 && (CountC48_unk(leader) || leader->mFlag6)) {
         atn::RenderManager::instance_->m54964 = 1;
     } else {
         atn::RenderManager::instance_->m54964 = 0;
@@ -2139,8 +2151,8 @@ inline bool IsTableBusy_unk(const GameTaskTable_unk& table) {
 
 static inline void DrawDebugLine_unk(const wchar_t* text, float y, float size, float z) {
     float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
-    lbl_8087EEB0->fn_80061824(590.0f - width, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0xFFFFFFFF, 1, 1, 0, 0,
-                              0xFF000000);
+    lbl_8087EEB0->fn_80061824(590.0f - width, y, z, size, size, text, 0xFFFFFFFF, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f,
+        0xFF000000);
 }
 
 // inferred: hides the replay icons of the HUD and rewinds the first four
@@ -2432,8 +2444,13 @@ void GameTask::vf14() {
     mCamera.fn_8039328C();
 }
 
+static inline EnvSeManager*& EnvSe_unk() {
+    return lbl_8087F418;
+}
+static inline MapTask* MapOf_unk(const GameScene* scene) {
+    return scene->m64;
+}
 // inferred: places the party at the warp point `warp` (or the start point) once the map is loaded
-// NONMATCHING: 99.6% - r3/r4 swapped for lbl_8087F418 and the map in the sound check
 void GameTask::fn_8036CA60(int warp) {
     m10D8->fn_800D246C(0);
     if (warp > 0) {
@@ -2461,10 +2478,10 @@ void GameTask::fn_8036CA60(int warp) {
         }
     }
     fn_80371320(lbl_8087F8A0->mHead);
-    if (lbl_8087F418 != 0) {
+    if (EnvSe_unk() != 0) {
         if (lbl_8087F418->mState != 5) {
             MapTask* current = m10D8->m64;
-            if (current != 0 && current->mType == 2 && current->mId == 0x29 && current->mSubId == 0xD && warp == 100) {
+            if (current != 0 && MapOf_unk(m10D8)->mType == 2 && current->mId == 0x29 && current->mSubId == 0xD && warp == 100) {
                 lbl_8087F418->m74 = 3;
             }
             lbl_8087F418->fn_8035E7CC();
@@ -4604,8 +4621,6 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     (fn_800F7F90())->fn_804DA3F4();
 }
 
-// inferred: the original emits this copy (and its "vector length error") right after fn_803729B4
-template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
 void GameTask::fn_80373118() {
     m5624->mDelay++;

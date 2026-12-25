@@ -7,6 +7,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "std/string.h"
+#include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -241,8 +242,12 @@ void* PfsArchive_unk::fn_8046FD2C(int index) {
     return (char*)((PfsHandle_unk*)&mData)->fn_80470564() + mEntries[index].mOffset;
 }
 
-// NONMATCHING: 92.3% (logica comparada con audit/emu.py 2026-12-23) - register allocation (the original keeps the string pool base and copies of
-// the table pointers in saved registers) and the pool starts with an unused "pfs" here missing.
+// inferred: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
+// (0x80755B88), which no function of the .dol uses (approved 2026-12-22 for the strings of dropped functions)
+bool IsPfsName_unk(const char* path) { return strstr(path, "pfs") != 0; }
+
+// inferred: adds to `out` the directories (1) and the files (2) of `dir`; `ext` filters the files by extension
+// ("*" or 0: all) and bit 0 of `flags` goes into the subdirectories. Returns how many it added.
 int PfsArchive_unk::fn_8046FD7C(atn::FileList* out, const char* dir, const char* ext, int flags) {
     atn::FileList* list = out;
     int count = 0;
@@ -251,12 +256,15 @@ int PfsArchive_unk::fn_8046FD7C(atn::FileList* out, const char* dir, const char*
             dir++;
         }
         PfsTable_unk* table = (PfsTable_unk*)m1C.fn_80470580();
-        PfsDir_unk* dirs = table->mDirs;
-        unsigned int* dirNames = (unsigned int*)(dirs + table->mDirCount);
-        unsigned int* fileNames = dirNames + table->mDirCount;
-        const char* strings = (const char*)(fileNames + table->mFileCount);
-        PfsDir_unk* cur = dirs;
+        const char* strings = (const char*)table->mDirs;
+        PfsDir_unk* dirs = (PfsDir_unk*)strings;
+        strings += table->mDirCount * sizeof(PfsDir_unk);
+        unsigned int* dirNames = (unsigned int*)strings;
+        strings += table->mDirCount * sizeof(unsigned int);
+        unsigned int* fileNames = (unsigned int*)strings;
+        strings += table->mFileCount * sizeof(unsigned int);
         const char* p = dir;
+        PfsDir_unk* cur = dirs;
         while (cur != 0 && *p != 0) {
             const char* slash = strstr(p, "/");
             int len;
@@ -265,10 +273,10 @@ int PfsArchive_unk::fn_8046FD7C(atn::FileList* out, const char* dir, const char*
             } else {
                 len = strlen(p);
             }
-            int i = cur->mFirstDir;
-            int end = i + cur->mDirCount;
+            int first = cur->mFirstDir;
+            const int& dirCount = cur->mDirCount;
             cur = 0;
-            for (; i < end; i++) {
+            for (int i = first; i < first + dirCount; i++) {
                 if (strncmp(strings + dirNames[i], p, len) == 0) {
                     cur = &dirs[i];
                     break;
@@ -293,7 +301,7 @@ int PfsArchive_unk::fn_8046FD7C(atn::FileList* out, const char* dir, const char*
             }
             for (int i = cur->mFirstFile; i < cur->mFirstFile + cur->mFileCount; i++) {
                 const char* name = strings + fileNames[i];
-                bool match = ext == 0 || strcmp(ext, "*") == 0 || fn_8006AC08(std::string(name)) == ext;
+                bool match = !ext || strcmp(ext, "*") == 0 || fn_8006AC08(std::string(name)) == ext;
                 if (match) {
                     list->fn_8006BD78(name);
                     count++;

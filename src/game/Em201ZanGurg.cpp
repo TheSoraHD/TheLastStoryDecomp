@@ -472,3 +472,6 @@ void Em201ZanGurg::fn_DebugMenu_unk() {
     group->fn_80087994("WaitTime", &m16E0, 0, 0);
     group->fn_80087994("AttackFrequicy", &m16E4, 0, 0);
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

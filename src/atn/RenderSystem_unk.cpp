@@ -1349,8 +1349,6 @@ atn::Scene* atn::RenderManager::fn_800C16B4() {
     return lbl_8087EFB8;
 }
 
-void atn::RenderManager::fn_800C16BC() {}
-
 // inferred: near plane and z of the 2D projection (.sdata of this unit; defined last, after the two sOffset of
 // the Sort_unk instances, which come first in the original)
 extern "C" float lbl_8087D908 = -16777215.0f;

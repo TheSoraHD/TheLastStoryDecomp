@@ -130,18 +130,9 @@ public:
 
     basic_string() { mLong.mCap = 0; mLong.mSize = 0; mLong.mData = 0; }
     // inferred: inlined at 0x80476220 (strlen, reserve, then the range replace)
-#ifdef STD_STRING_CTOR_OUT_UNK
-    // inferred: in MSL it is defined out of the class (its copy 0x8003E4A4 goes with the last functions of
-    // AI/AI_archer_attack01, the first user in the DOL); only that file asks for it, the others do not change
+    // inferred: in MSL it is defined out of the class: its copies are the last functions of the unit, with the other template
+    // instances (0x8003E4A4 in AI/AI_archer_attack01, 0x803E6CBC in game/GameUI)
     basic_string(const T* s);
-#else
-    basic_string(const T* s) {
-        __zero();
-        size_type n = Traits::length(s);
-        reserve(n);
-        do_replace(0, 0, s, s + n, random_access_iterator_tag());
-    }
-#endif
     // inferred: inlined in atn/MaterialParser_unk (0x8007DA64): zeroed words, reserve, range replace
     basic_string(const T* s, size_type n) {
         __zero();
@@ -283,7 +274,10 @@ public:
     // inferred: matches the weak copy 0x8000EB8C: n2 is const and passed by address to __min (a
     // constant n2 stays folded and a strlen result stays in its register: game/CharaTask 0x8013CB68),
     // the first __min takes the size first, and the tail returns directly
-    int compare(size_type pos1, size_type n1, const T* s, const size_type n2) const {
+    // inferred: `pos1` clamped, not tested with the error of compare(pos1, n1, s, n2): the .data of game/CharaTask
+    // (0x8077C6CC) does not have the string "basic_string: out_of_range" of a copy of that error, although compare(const T*)
+    // is inlined there; the size keeps operator== out of line in atn/EffectSequencer_unk (0x802438D4)
+    int __compare_unk(size_type pos1, size_type n1, const T* s, const size_type n2) const {
         const T* p;
         size_type sz;
         if (!is_long()) {
@@ -294,7 +288,7 @@ public:
             sz = mLong.mSize;
         }
         if (pos1 > sz) {
-            __msl_error("basic_string: out_of_range");
+            pos1 = sz;
         }
         size_type rlen = __min(sz - pos1, n1);
         int r = memcmp(p + pos1, s, __min(rlen, n2) * sizeof(T));
@@ -309,7 +303,13 @@ public:
         }
         return r;
     }
-    int compare(const T* s) const { return compare(0, size(), s, Traits::length(s)); }
+    int compare(size_type pos1, size_type n1, const T* s, size_type n2) const {
+        if (pos1 > size()) {
+            __msl_error("basic_string: out_of_range");
+        }
+        return __compare_unk(pos1, n1, s, n2);
+    }
+    int compare(const T* s) const { return __compare_unk(0, size(), s, Traits::length(s)); }
     // inferred: inlined in operator== (atn/MaterialParser_unk 0x8007DAA4)
     int compare(const basic_string& str) const {
         const T* p;
@@ -322,7 +322,7 @@ public:
             n = str.mLong.mSize;
         }
         const size_type len = n;
-        return compare(0, size(), p, len);
+        return __compare_unk(0, size(), p, len);
     }
 
     // inferred: inlined in boost::char_separator (0x800EC7F0)
@@ -519,7 +519,6 @@ basic_string<T, Tr, A> operator+(const basic_string<T, Tr, A>& lhs, const basic_
 
 typedef basic_string<char> string;
 
-#ifdef STD_STRING_CTOR_OUT_UNK
 template <class T, class Traits, class Alloc>
 basic_string<T, Traits, Alloc>::basic_string(const T* s) {
     __zero();
@@ -527,7 +526,6 @@ basic_string<T, Traits, Alloc>::basic_string(const T* s) {
     reserve(n);
     do_replace(0, 0, s, s + n, random_access_iterator_tag());
 }
-#endif
 
 } // namespace std
 

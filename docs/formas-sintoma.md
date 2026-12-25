@@ -147,7 +147,6 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - `push_back`: cuenta leida una vez y conservada -> pasarla por valor. `<iostream>` incluido despues de la inline con el static -> orden de `.bss`.
 
 ## causas3-20261218 (sintoma -> forma; cola entre parentesis, detalle en docs/causas3-20261218-q<cola>.md)
-
 - (AT) bool calculado justo tras la llamada -> `c ? true : false`. Dos punteros iguales calculados por separado -> `p = buf; p += len;` y el otro `buf + len`. Puntero de direccion tomada cargado una vez -> bloque en una inline que lo recibe por parametro. Store de miembro intercalado en la construccion de un Vector3 -> asignar ese miembro antes.
 - (F) Matrices de los ejes de `RotateZYX_unk` en orden inverso a la matriz de trabajo -> copia de la rotacion en el .cpp con los tres `RotateAxis_unk` en OTRA inline anidada (`LineRotAxes_unk`), la de trabajo y `t` en la de fuera (GameUI fn_803D7850). | Escala + concat de matriz con las dos matrices encima de todo -> las dos en una inline (`LineScale_unk(m, w, len)`) (GameUI fn_803D7850).
 - (F) Vector con nombre usado solo como argumento de `PSMTXTrans`, por encima de los temporales -> inline `SetTrans_unk(m, p0 + dir)` (temporal en orden de aparicion) (GameUI fn_803D7850). | Contador de bucle con prioridad de temporal (mwregs: `i` a la zona de los `@N`) -> el bucle entero en una inline con el objeto como parametro (GameScene vf0C, dos bucles).
@@ -268,7 +267,6 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (enlace) Debiles: grupo A, inlines normales y especializaciones por primera referencia; grupo B, plantillas. Fijar el orden con instanciaciones explicitas (`template T& SimpleArray<T>::operator[](unsigned int) const;`), no con inlines sin usar. Vtable de la base detras de las `@STRING@` = son dos ficheros.
 
 ## causas7-20261224 (lo que mas cerro; todas, por cola, en `docs/formas-causas7.md`: grep ahi por el sintoma)
-
 - **Cargas adelantadas al prologo o a stores a otro objeto** -> `const T*`/`const T&` en la FIRMA de cada puntero que solo se lee, o metodo `const`. Lo contrario (el original adelanta stores o relee): quitar el `const` o pasar `Vector3` por valor. Las dos pruebas las hace sola `tools/decomp/constadd.py` (y con `--quita`); repetirlas cuando el cuerpo ya esta bien.
 - **Bucle de N <= 25 desenrollado de otra forma** (huecos que alternan, `0x4330` izado, `addis; addi r8,r8,4` sin plegar, `stwbrx` x4) -> limite SIN signo: `i < 24u` (AiTarget, PacketPack vf10 215 -> 35, HColliData).
 - **Bloque largo sin saltos con las MISMAS instrucciones desordenadas (est 70+)** = ventana de planificacion corrida: no tocar la formula. Accesores por valor, setters, `atn::VecAssign_unk(v, expr)` en cada asignacion seguida de Vector3, constructor en structs pequenos; los stores muertos dicen cuantos nodos faltan (`tools/decomp/harfn.py` y `estw.py`).
@@ -284,3 +282,18 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - **Vista `extern` de literales anchos** (`lbl_8078C638[41]`) que MWCC pliega -> los literales `L""` de verdad en toda la unidad y `@wstringBase0`.
 - `lwz r3,144; bl X` con el resultado escrito en `g(..)->m = v[i].m` -> dos sentencias; `add` repetido de `a[i]` -> `a[(int)i]` o `begin()[(unsigned long)i]`; dos `int` parejos que corren media funcion -> `int links[2]`.
 - **Enlazar:** `.sdata2` cruzado por `0.0174f * (4.0f * x)` -> `atn::DegToRad_unk(4.0f * x)` (Em206EggMonster); vtables al reves -> orden de las clases en la cabecera (ActionCameraMode).
+
+## causas8-20261225 (lo que mas cerro; todas, por cola, en `docs/formas-causas8.md`: grep ahi)
+- `switch` corto en arbol, bucle sin puntero de induccion, globales releidos, `bl` muerto tras un `b`, `p == NULL` como `li r0,0; cmplw` -> la funcion no paso por el optimizador IRO: nombra una variable o miembro con `__attribute__((aligned(32)))` (en la VARIABLE, no en el tipo) (WUD, ipcclt; pendiente en BoneCalc_unk y ModelDraw_unk).
+- Dos `mr` del prologo cruzados con 5 o mas registros salvados -> el parametro es `int`, no `unsigned short`/`short`/`char`; y en la firma de la que lo recibe (D2A_Texture).
+- `psq_st; stfs` en las copias de `Vector3` donde damos `stfs; psq_st` -> el metodo es `const` (PathData).
+- Puntero que gana a los temporales de alrededor -> mezclar el local en unas pruebas y la expresion entera en otra, con la prueba de nulo por `T*& G_unk()` (GameTask).
+- Base en r0 (`addi r0,rThis,off; lwzx rX,rIdx,r0`) -> sin puntero al elemento: `items[i].campo` en todos los usos (GameSaveData). `end()` de un `std::map` izado -> comparar iteradores como objetos (TeamAI x3).
+- `bool sub = g != 0 && M_unk(g) != 0;` en vez de `if (..) sub = true;` cuando la bandera y el puntero estan cruzados (GameCamera).
+- Buffer de `push_back` que gana al tamano y a la capacidad -> `__insert_realloc_unk` con el buffer sin destructor (`std/vector_podbuf_unk.h`: LibraryTask, CosEditItemList). Varios `clear()` seguidos -> cada valor en su local, el tamano primero.
+- Interpolacion con todos los FPR ocupados -> `t` por `const float&` en TODAS las llamadas (Rain); conversor de color por `const float&` (Ghoul).
+- Pila por zonas: con nombre > temporales > locales de inline; un nivel mas de inline da la vuelta a dos temporales (BattleTask 0x800F8C6C). Literales compuestos `(T){..}`: por debajo de los locales con nombre (LH_Model).
+- Presupuesto de inline: medir con relleno propio en el arnes (no en el fuente) si es eso (MapTask); ahorrar con `begin()[i]` y `mSize`.
+- ENLAZAR, copias debiles: salen tras su primera usuaria, en orden de uso, y detras las que ellas usan; las de plantilla fuera de la clase, al final y en orden de declaracion en la clase. Retrasar una = definir mas abajo la inline que la llama; adelantarla = usar el accesor en una funcion anterior; una virtual vacia que solo se llama y sobra = esta fuera de linea en su `.cpp`; `faltan` = una unidad anterior emite la misma (`tools/decomp/symidx.py`).
+- ENLAZAR, pool: constante delante de las de una funcion que no la carga -> ayudante normal (ni `static` ni `inline`) definido delante y metido en linea por su usuaria; tabla delante de los `double` -> `static const` de fichero; cadenas de `__allocate` -> al reves de la instanciacion.
+- ENLAZAR: dos `@stringBase0` en una unidad son dos ficheros; el RTTI sale al reves del orden de los `#include`.

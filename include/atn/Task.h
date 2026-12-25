@@ -64,8 +64,9 @@ public:
             MeltTask();
         }
     }
-    // inferred: weak copies in game/GameUI.cpp (0x803CFC58, 0x803D6E70); names invented
-    bool IsFrozen_unk() const { return (mFlags & 4) != 0; }
+    // inferred: weak copies in game/GameUI.cpp (0x803CFC58, 0x803D6E70); names invented. IsFrozen_unk compares with the
+    // bit: GameUI::vf10 (0x803CF8E0) inlines it as `rlwinm; cmplwi 4`, and the copy is the same as with `!= 0`
+    bool IsFrozen_unk() const { return (mFlags & 4) == 4; }
     unsigned int GetFlag1_unk() const { return mFlags & 1; }
 
     void fn_800D1D94(Task* parent); // inferred: links the task into the tree of `parent` (ctor body)

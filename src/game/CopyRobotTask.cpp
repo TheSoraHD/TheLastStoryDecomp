@@ -256,3 +256,6 @@ void CopyRobotTask::fn_801CCD00(int state) {
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

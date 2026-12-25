@@ -422,26 +422,26 @@ void PopupTask::vf14() {
             if (e->m10 == 3) {
                 color = e->m78 & 0xFFFFFF;
             }
-            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, 0xA0000000,
-                                      1, 1, 0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, color | alpha, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, e->m20.mStr, 0xA0000000, 1, 1, 0.0f,
+                0, 0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, size, size, e->m20.mStr, color | alpha, 1, 1, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
             break;
         }
         case 4: {
             float width = fn_8006EF48(lbl_8087EEC8, size, e->m20.mStr, 1, 1, 0.0f);
             y -= 1.2f * size;
             x = screen.x - 0.5f * width;
-            lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, alpha, 1, 4,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, 1.5f + y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, alpha, 1, 4,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x - 1.5f, y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, alpha, 1, 4,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y - 1.5f, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, alpha, 1, 4,
-                                      0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, alpha | 0xFFC040, 1, 4, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, size, size, e->m20.mStr, alpha, 1, 4, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, 1.5f + y, 1e-4f + z, size, size, e->m20.mStr, alpha, 1, 4, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x - 1.5f, y, 1e-4f + z, size, size, e->m20.mStr, alpha, 1, 4, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y - 1.5f, 1e-4f + z, size, size, e->m20.mStr, alpha, 1, 4, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, size, size, e->m20.mStr, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             break;
         }
         case 5: {
@@ -458,10 +458,10 @@ void PopupTask::vf14() {
             y -= rise;
             x = screen.x - 0.5f * width;
             unsigned int color = e->m78 & 0xFFFFFF;
-            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, 0xA0000000,
-                                      1, 4, 0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, color | alpha, 1, 4, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, e->m20.mStr, 0xA0000000, 1, 4, 0.0f,
+                0, 0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, size, size, e->m20.mStr, color | alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
             break;
         }
         case 8: {
@@ -488,10 +488,10 @@ void PopupTask::vf14() {
                 y += rise;
             }
             unsigned int color = value <= 0 ? 0x888888 : 0xFFFFFF;
-            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, 0xA0000000,
-                                      1, 4, 0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, e->m20.mStr, color | alpha, 1, 4, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, e->m20.mStr, 0xA0000000, 1, 4, 0.0f,
+                0, 0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, size, size, e->m20.mStr, color | alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
             break;
         }
         }
@@ -534,9 +534,10 @@ void PopupTask::vf14() {
             float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             y -= 1.2f * size;
             x = screen.x - 0.5f * width;
-            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, color, 1, 4, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, size, size, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, size, size, text, color, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
         }
         if (e->m94 != 0) {
             y -= 3.0f;
@@ -662,9 +663,10 @@ void PopupTask::vf14() {
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
             y -= 1.2f * s;
             x = screen.x - 0.5f * width;
-            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, s, s, 0.0f, 0.0f, 0.0f, text, alpha | 0xFFC040, 1, 4, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, s, s, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
         }
         if (((unsigned int)e->m14 & 1) != 1 && (((unsigned int)e->m14 & 8) == 8 || ((unsigned int)e->m14 & 0x8000) == 0x8000 ||
                                   ((unsigned int)e->m14 & 0x40000000) == 0x40000000 || ((unsigned int)e->m14 & 0x100) == 0x100)) {
@@ -681,15 +683,16 @@ void PopupTask::vf14() {
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
             y -= 1.2f * s;
             x = screen.x - 0.5f * width;
-            lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, 1.5f + y, 1e-4f + z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x - 1.5f, y, 1e-4f + z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y - 1.5f, 1e-4f + z, s, s, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, s, s, 0.0f, 0.0f, 0.0f, text, alpha | 0xFFC040, 1, 4, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, s, s, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, 1.5f + y, 1e-4f + z, s, s, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
+            lbl_8087EEB0->fn_80061824(x - 1.5f, y, 1e-4f + z, s, s, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y - 1.5f, 1e-4f + z, s, s, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
         }
         if (((unsigned int)e->m14 & 0x4000) == 0x4000) {
             wcscpy(text, Txt_unk(0x75));
@@ -697,24 +700,26 @@ void PopupTask::vf14() {
             float width = fn_8006EF48(lbl_8087EEC8, s, text, 1, 1, 0.0f);
             y -= 1.2f * s;
             x = screen.x - 0.5f * width;
-            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, s, s, 0.0f, 0.0f, 0.0f, text, 0, 1, 4, 0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, s, s, 0.0f, 0.0f, 0.0f, text, alpha | 0xFFC040, 1, 4, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(2.0f + x, 2.0f + y, z, s, s, text, 0, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, s, s, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f, 0.0f,
+                0xFF000000);
         }
         if (((unsigned int)e->m14 & 0x200000) == 0x200000) {
             wcscpy(text, Txt_unk(0x77));
             float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             y -= 1.2f * size;
             x = screen.x - 0.5f * width;
-            lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, 1.5f + y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x - 1.5f, y, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y - 1.5f, 1e-4f + z, size, size, 0.0f, 0.0f, 0.0f, text, alpha, 1, 4, 0, 0,
-                                      0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, alpha | 0xFFC040, 1, 4, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.5f + x, y, 1e-4f + z, size, size, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, 1.5f + y, 1e-4f + z, size, size, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x - 1.5f, y, 1e-4f + z, size, size, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y - 1.5f, 1e-4f + z, size, size, text, alpha, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, z, size, size, text, alpha | 0xFFC040, 1, 4, 0.0f, 0, 0, 0.0f,
+                0.0f, 0xFF000000);
         }
     }
 }

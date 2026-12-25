@@ -74,6 +74,8 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "std/istream.h"
+#include "std/locale_facet_dtor_unk.h"
+#include "std/locale_late_unk.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
@@ -1118,7 +1120,7 @@ void GameEventScript::vf10() {
     TalkCharas_unk(FriendManager::sInstance, mScene->m90, m124, 3);
     fn_8039AB10();
     fn_8039AF50();
-    lbl_8087F490->mC38.mCount = 0;
+    lbl_8087F490->mC38.mSize = 0;
     CharaMarkers_unk(NpcManager::sInstance, mScene->m80, m114, 1);
     CharaMarkers_unk(EnemyManager::sInstance, mScene->m88, m11C, 2);
     CharaMarkers_unk(FriendManager::sInstance, mScene->m90, m124, 3);

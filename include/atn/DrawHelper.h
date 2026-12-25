@@ -129,7 +129,8 @@ public:
     void fn_800610A4(unsigned int color, float x, float y, float z, float w, float h);
     void fn_8006144C(float x0, float y0, float x1, float y1, unsigned int color, float z);
     void fn_800616C0(float x, float y, float z, float w, float h, const char* text, unsigned int color, float f6, int a, int b, int c);
-    void fn_80061824(float x, float y, float z, float w, float h, float f6, float f7, float f8, const wchar_t* text, unsigned int color, int a, int b, int c, int d, unsigned int color2);
+    void fn_80061824(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
+                     int a, int b, float f6, int c, int d, float f7, float f8, unsigned int color2);
     void fn_80061AE4(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, int a, int b, int c, int d, unsigned int color2, float f6, float f7, float f8, float clipX, float clipW, float clipScale);
     void fn_80061E2C(float x, float y, float z, float w, float h, unsigned int color, void* tex0, void* tex1, int arg, float offsetX, float offsetY, float scaleX, float scaleY);
     void fn_80062908(ColliObject* colli, int a, int b, int c, int d, float arg);

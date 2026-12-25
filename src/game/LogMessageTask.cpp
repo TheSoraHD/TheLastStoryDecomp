@@ -162,15 +162,18 @@ void LogMessageTask::vf14() {
             alpha = mAlpha;
             a = alpha * fade;
             color.a = a;
-            lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, ToRGBA_unk(color) & 0xFF000000, 1, 1, 0, 0, 0xFF000000);
-            lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, ToRGBA_unk(color), 1, 1, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, 200.0f, 12.0f, 14.0f, entry.mText.mText,
+                ToRGBA_unk(color) & 0xFF000000, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, entry.mText.mText, ToRGBA_unk(color), 1, 1,
+                0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         }
     } else if (mode == 2) {
         for (unsigned int i = 0; i < mEntries.mSize; i++) {
             LogEntry_unk& entry = mEntries.mData[i];
             float x = 400.0f;
             float y = 14.0f * i + 85.0f;
-            lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, 0.0f, 0.0f, 0.0f, entry.mText.mText, (entry.mKind & 0xFF000000) | 0xCCCCCC, 1, 1, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, 200.0f, 12.0f, 14.0f, entry.mText.mText,
+                (entry.mKind & 0xFF000000) | 0xCCCCCC, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         }
     }
 }

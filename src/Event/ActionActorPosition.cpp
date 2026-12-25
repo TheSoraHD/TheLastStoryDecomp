@@ -83,7 +83,7 @@ inline int Actor::GetState_unk() const {
 }
 
 // inferred: point of segment `i` at `u` in [0, 1] (as WarLionPath_unk::Segment_unk)
-inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) {
+inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) const {
     if (i < 0) {
         return mStart;
     }
@@ -102,7 +102,7 @@ inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) {
 
 // inferred: point at `t` in [0, 1] of the whole path (as WarLionPath_unk::GetPos_unk; inlined in the
 // weak copy 0x8055202C, Actor::GetPathPos_unk)
-inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) {
+inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) const {
     if (t <= 0.0f) {
         return mStart;
     }
@@ -2110,3 +2110,6 @@ int ActionActorMotion::vf08(Action* arg) {
 }
 
 } // namespace Event
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

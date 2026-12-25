@@ -8,9 +8,14 @@ class MindowsFolder;
 #include "game/CharaManager.h"
 #include "game/ResHandle.h"
 
+template <class T>
+inline T* CharaManager<T>::fn_801A0408() {
+    return mHead;
+}
+
 class EnemyManager : public CharaManager<EnemyTask> {
 public:
-    EnemyTask* fn_801A0408() { return mHead; } // inferred: weak copy 0x801A0408
+    EnemyTask* GetHead_unk() { return mHead; } // inferred: name invented
     EnemyManager(atn::Task* parent) : CharaManager<EnemyTask>(parent), m58(0) {}
     virtual ~EnemyManager();
     virtual int vf0C();

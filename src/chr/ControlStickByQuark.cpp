@@ -5,6 +5,8 @@
 #include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "chr/ControlBase.h"
+#include "chr/FuncPair_unk.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/PopupTask.h"
 #include "game/GameVoice.h"
@@ -17,7 +19,6 @@
 #include "game/GimmickCommon.h"
 #include "chr/ControlDropDown.h"
 #include "chr/ControlDamage.h"
-#include "chr/FuncPair_unk.h"
 #include <boost/bind.hpp>
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
@@ -464,17 +465,30 @@ static inline atn::Vector3 CrabTarget_unk(const Chara_unk* crab) {
     return t;
 }
 
-// NONMATCHING: 89% - the original keeps the offset vector out of the stack (frame 0x170)
+// inferred: helpers of the constructor (names invented): the difference is copied before it is scaled and the rate of
+// the first product is a value of an inline (registers of the original)
+static inline atn::Vector3 CrabCopy_unk(const atn::Vector3& v) {
+    return v;
+}
+static inline float CrabStepRate_unk() {
+    float rate = 0.025f; // 1 / 40 frames
+    return rate;
+}
+static inline atn::Vector3 CrabScale_unk(const atn::Vector3& v, float k) {
+    return atn::Vector3(v.x * k, v.y * k, v.z * k);
+}
 // inferred: thrust at a crab (control id 0x4C); faces the crab
 ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : ControlBase(chara) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4C);
+    Chara_unk* own = mChara;
     atn::Vector3 target = CrabTarget_unk(crab);
-    mStep = atn::Vector3(target - mChara->mPos) * 0.025f * 1.5f;
-    mBack = atn::Vector3(mChara->mPos - target) * 0.04f;
-    atn::Vector3 rot = mChara->mRot;
-    rot.y = (target - mChara->mPos).ToRotation_unk().y;
-    mChara->mRot = rot;
+    mStep = CrabScale_unk(CrabCopy_unk(target - mChara->mPos), CrabStepRate_unk()) * 1.5f;
+    float back = 0.04f;
+    mBack = atn::Vector3(own->mPos - target) * back;
+    atn::Vector3 rot = chara->mRot;
+    rot.y = (target - mChara->mPos).ToRotationZ_unk().y;
+    mChara->SetRot_unk(rot);
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
@@ -2156,6 +2170,10 @@ int ControlReflectLaser::vf0C() {
     if (mDone) {
         return 1;
     }
+    // inferred: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
+    // (4.0f, 0.02f and -0.05f, 0x80882110-0x80882118), but the code loads it after them (0x8019FFC4)
+    float height = 13.0f;
+    (void)height;
     int ret = 0;
     atn::Model* model = mChara->GetModel_unk();
     float end = model->fn_80097D7C(0) - 4.0f;

@@ -291,9 +291,68 @@ void LibraryTask::fn_80469C64() {
     }
 }
 
-// NONMATCHING: 98.9% - push_back loads the size before the capacity (see std/vector.h) and the
-// registers of the book pointer and the string pool shift; the CsvU address is now in a saved
-// register as in the original (empty ~CsvBase())
+// inferred: temporary buffer of the reallocation of mBooks (std::__vec_split_unk, without its destructor)
+struct LibraryBookBuf_unk {
+    LibraryBookBuf_unk(void* alloc) : mData(0), mSize(0), mCap(0), mAlloc(alloc), mStart(0) {}
+    LibraryBook_unk* begin() { return mData + mStart; }
+    void Append_unk(unsigned int n, const LibraryBook_unk& x) {
+        for (; n != 0; n--) {
+            begin()[mSize] = x;
+            mSize++;
+        }
+    }
+    void PushFrontOne_unk(LibraryBook_unk* first, LibraryBook_unk* last) {
+        LibraryBook_unk* p = begin();
+        while (last > first) {
+            --p;
+            --last;
+            new (p) LibraryBook_unk(*last);
+            mStart--;
+            mSize++;
+        }
+    }
+    void PushFront_unk(LibraryBook_unk* first, LibraryBook_unk* last) { PushFrontOne_unk(first, last); }
+    LibraryBook_unk* mData;
+    unsigned int mSize;
+    unsigned int mCap;
+    void* mAlloc;
+    unsigned int mStart;
+};
+
+typedef std::vector<LibraryBook_unk> LibraryBooks_unk;
+
+static inline void AllocBooks_unk(LibraryBooks_unk& v, LibraryBookBuf_unk& buf, unsigned int n) {
+    unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
+    buf.mData = LibraryBooks_unk::__allocate(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+}
+
+static inline void SwapBooks_unk(LibraryBooks_unk& v, LibraryBookBuf_unk& buf) {
+    buf.PushFront_unk(v.mData, v.mData + v.mSize);
+    v.mSize = 0;
+    std::__vec_swap_unk(v.mCap, buf.mCap);
+    std::__vec_swap_unk(v.mData, buf.mData);
+    v.mSize = buf.mSize;
+    buf.mSize = 0;
+}
+
+// inferred: same as the generic member, but the buffer is freed through a pointer to it instead of by its
+// destructor: the original keeps its address in r19 (addi r19, r1, 0x14; cmpwi r19, 0 before the
+// free), behind the new storage (mr r20, r3); the `this` of the destructor goes in front of it
+template <>
+inline void std::vector<LibraryBook_unk>::__insert_realloc_unk(size_type n, const LibraryBook_unk& x) {
+    LibraryBookBuf_unk buf(&this->mCap);
+    AllocBooks_unk(*this, buf, n);
+    buf.Append_unk(n, x);
+    SwapBooks_unk(*this, buf);
+    LibraryBookBuf_unk* p = &buf;
+    if (p != 0 && p->mData != 0) {
+        p->mSize = 0;
+        ::operator delete(p->mData);
+    }
+}
+
 void LibraryTask::fn_80469D60(const void* data, unsigned int size, int unlock) {
     mBooks.__shrink_unk(0);
     atn::CsvU csv((const wchar_t*)data, size / 2);
@@ -655,3 +714,6 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
 }
 
 LibraryPage_unk::LibraryPage_unk() {}
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);

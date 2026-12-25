@@ -29,7 +29,7 @@ struct PathPoint_unk {
 class Path : public CommonData {
 public:
     void fn_80547EA0(PathPoint_unk*);
-    atn::Vector3 fn_8054856C(float);
+    atn::Vector3 fn_8054856C(float) const;
     void fn_8054875C();
 
     Path() : m18(1) {}

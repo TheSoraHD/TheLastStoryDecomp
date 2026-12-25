@@ -1612,3 +1612,6 @@ void Em202ForestSpider::fn_80279280() {
 void Em202ForestSpider::fn_802797DC() {
     (m1960.Load("em202_FSpider"))->fn_80087994("DebugDisp", &m1964, 0, 0);
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

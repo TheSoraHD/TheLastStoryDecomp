@@ -420,9 +420,11 @@ void D2AMpMenuResult::vf14() {
         y = 42.0f;
         size = 24.0f;
         float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 5, 0.0f);
-        lbl_8087EEB0->fn_80061824(x + 1.0f - 0.5f * w, y, -10.0f, 24.0f, 24.0f, 0.0f, 0.0f, 0.0f, text, 0xFF000000, 1, 5, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(x + 1.0f - 0.5f * w, y, -10.0f, 24.0f, 24.0f, text, 0xFF000000, 1, 5, 0.0f,
+            0, 0, 0.0f, 0.0f, 0xFF000000);
         w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 4, 0.0f);
-        lbl_8087EEB0->fn_80061824(x - 0.5f * w, y, -10.0f, 24.0f, 24.0f, 0.0f, 0.0f, 0.0f, text, 0xFFFFFFFF, 1, 4, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(x - 0.5f * w, y, -10.0f, 24.0f, 24.0f, text, 0xFFFFFFFF, 1, 4, 0.0f, 0, 0,
+            0.0f, 0.0f, 0xFF000000);
         break;
     }
     case 6:

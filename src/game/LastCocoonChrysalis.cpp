@@ -111,8 +111,8 @@ void LastCocoonChrysalis::vf10() {
         float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (screen.z > 0.0f && screen.z < 1.0f) {
-            lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text,
-                                      0xA000FFFF, 1, 1, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, text, 0xA000FFFF, 1, 1,
+                0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         }
         CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
         if (leader->m55C == 6 && leader->m560 == 10) {

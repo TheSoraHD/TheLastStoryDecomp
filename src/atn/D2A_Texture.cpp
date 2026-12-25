@@ -176,9 +176,9 @@ static inline void TexUpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
     }
 }
 
-// NONMATCHING: 99.88% - two saved-register moves are emitted in the opposite order (the loops of the
-// current values through TexUpdateAnim_unk, as UpdateAnim_unk of D2A_Common, fix their counters).
-D2A_Texture::D2A_Texture(D2A_Data* owner, unsigned short id) : D2A_Common(owner, id) {
+// inferred: `id` is an int in the constructors of the elements: with `unsigned short` MWCC copies it to its
+// saved register before `this` (0x801F9508: mr r30, r3; mr r31, r5).
+D2A_Texture::D2A_Texture(D2A_Data* owner, int id) : D2A_Common(owner, id) {
     mType = 0;
 
     char name[0x20];
@@ -686,3 +686,6 @@ template std::string std::string::substr(std::string::size_type pos, std::string
 extern "C" {
 extern const float lbl_80882CB4 = 0.017453292f;
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

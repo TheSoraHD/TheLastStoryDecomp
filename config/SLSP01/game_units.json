@@ -278,7 +278,7 @@
   "classes": [
    "atn::ModelInstance"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Motion_unk.cpp",
@@ -288,7 +288,12 @@
  {
   "name": "atn/MotionBank_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/MtRandom_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/NandManager.cpp",
@@ -325,7 +330,7 @@
   "classes": [
    "atn::Rain"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Layer2DBlur.cpp",
@@ -621,7 +626,7 @@
   "classes": [
    "MotionCommand_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaManager_PlayerTask.cpp",
@@ -652,7 +657,7 @@
    "CharaStatus",
    "CharaStatusBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaSub_unk.cpp",
@@ -666,7 +671,7 @@
   "classes": [
    "CharaTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaserGuard.cpp",
@@ -765,7 +770,7 @@
    "chr::ControlThrust",
    "chr::ControlStickByQuark"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlCannonLift.cpp",
@@ -1023,14 +1028,14 @@
   "classes": [
    "CosEditBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditProtector.cpp",
   "classes": [
    "CosEditProtector"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CostumeEditChara.cpp",
@@ -1142,7 +1147,7 @@
   "classes": [
    "atn::D2A_Texture"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Window.cpp",
@@ -1412,7 +1417,7 @@
   "classes": [
    "Event::Dialog"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EfpHandle_unk.cpp",
@@ -1430,7 +1435,7 @@
  {
   "name": "atn/EffectDesc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectRes_unk.cpp",
@@ -1459,7 +1464,7 @@
   "classes": [
    "atn::EffectManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectSequencer_unk.cpp",
@@ -1534,7 +1539,7 @@
   "classes": [
    "Em101LittleZesya"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101LittleZesyaSecond.cpp",
@@ -1562,7 +1567,7 @@
   "classes": [
    "Em202_01_BSpider"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202ForestSpider.cpp",
@@ -1597,21 +1602,21 @@
   "classes": [
    "Em203GreaterDaemon"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em203GreaterDaemonRed.cpp",
   "classes": [
    "Em203GreaterDaemonRed"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em203GreaterDaemonRedMp.cpp",
   "classes": [
    "Em203GreaterDaemonRedMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em204Mulue.cpp",
@@ -1647,7 +1652,7 @@
   "classes": [
    "Em206CocoonMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em206EggMonster.cpp",
@@ -1752,7 +1757,7 @@
   "classes": [
    "Em309Ghoul"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em309GhoulSimple.cpp",
@@ -1864,7 +1869,7 @@
   "classes": [
    "EnemyQuarkStand"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemySeaLizerd.cpp",
@@ -2047,7 +2052,7 @@
   "classes": [
    "GameUI"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GimmickCommon.cpp",
@@ -2097,7 +2102,7 @@
   "classes": [
    "gmk::OnOff"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/ReinforcePoint.cpp",
@@ -2399,7 +2404,7 @@
   "classes": [
    "gmk::PassBoard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/WaterLevel.cpp",
@@ -2435,7 +2440,7 @@
   "classes": [
    "gmk::RandomItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/SavePoint.cpp",
@@ -2492,7 +2497,7 @@
   "classes": [
    "LastCocoonEgg"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LastCocoonImago.cpp",
@@ -2514,7 +2519,7 @@
    "BookTask",
    "LibraryTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_ColliObject.cpp",
@@ -2560,7 +2565,7 @@
   "classes": [
    "atn::PfsArchive_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ResRef_unk.cpp",
@@ -2590,7 +2595,7 @@
    "atn::LoadModel",
    "atn::LH_Model"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Motion.cpp",
@@ -3028,7 +3033,7 @@
    "Event::Action",
    "Event::Node"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Sequence.cpp",
@@ -3281,7 +3286,7 @@
   "classes": [
    "TeamAI_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TeamAIManager.cpp",
@@ -3554,7 +3559,7 @@
    "atn::SequenceHolder::SequenceUnit",
    "atn::SequenceHolder::SequenceUnitBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxMotionBlur.cpp",
@@ -3650,7 +3655,7 @@
  {
   "name": "game/PathData_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PlayerManager.cpp",
@@ -3674,7 +3679,7 @@
  {
   "name": "game/HomeButton_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/SpText_unk.cpp",
@@ -3705,7 +3710,7 @@
   "classes": [
    "atn::PostFxGamma"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/PostFxGodRay.cpp",
@@ -3820,7 +3825,7 @@
   "classes": [
    "CosEditProtector"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/FinishCamera_unk.cpp",
@@ -3869,13 +3874,13 @@
   "classes": [
    "GameCamera"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/DebugInfo_unk.cpp",
   "classes": [
    "Event::DebugInfo_unk"
   ],
-  "matching": false
+  "matching": true
  }
 ]

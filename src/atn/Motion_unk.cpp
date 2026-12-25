@@ -321,3 +321,6 @@ extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motio
         }
     }
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

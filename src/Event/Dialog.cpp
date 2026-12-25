@@ -304,7 +304,7 @@ void Dialog::fn_80228AF8(int slot, Actor* actor, int kind, int arg, int frames, 
 
 void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int arg, float f1, float f2,
                          unsigned int color, int mode, int offset) {
-    float fontSize;
+    float fontSize = 0.0f; // inferred: the pool of the original has this 0.0f (0x80883094) before the 16.0f
     if (size == 0) {
         fontSize = 16.0f;
     } else if (size == 1) {
@@ -538,27 +538,28 @@ static inline float LerpF_unk(float a, const float& b, float t) {
     return a + t * (b - a);
 }
 
+// inferred: the render settings through an accessor: the original keeps both loads (0x80229964, 0x802299B4) in r8, behind
+// the fields of the fog (name invented)
+static inline atn::RenderConfig* Render_unk() {
+    return lbl_8087EFA8;
+}
+
 // inferred: fog of the render settings faded from `src` to the dialog fog (name invented)
 static inline void FadeFog_unk(const DofParam_unk& src, float t) {
-    DofParam_unk fog;
-    fog.mDebug = src.mDebug;
-    fog.mView = src.mView;
-    fog.mClearFar = src.mClearFar;
-    fog.mWidth = src.mWidth;
-    fog.mHeight = src.mHeight;
-    fog.mEnabled = 1;
+    DofParam_unk fog = src;
+    // inferred: turned on in two steps: the original gives its 1 the register before the integer fields (li r3 at
+    // 0x8022990C, r0/r4-r7 for the fields); any constant assigned directly (more than 300 forms) takes the last one, r8
+    fog.mEnabled = 0;
+    fog.mEnabled++;
     fog.mStart = LerpF_unk(src.mStart, lbl_8087DBB8, t);
     fog.mEnd = LerpF_unk(src.mEnd, lbl_8087DBBC, t);
     fog.mNearStart = LerpF_unk(src.mNearStart, lbl_8087DBC0, t);
     fog.mNearEnd = LerpF_unk(src.mNearEnd, lbl_8087DBC4, t);
     fog.mBlurWidth = LerpF_unk(src.mBlurWidth, lbl_8087DBC8, t);
     fog.mBlurHeight = LerpF_unk(src.mBlurWidth, lbl_8087DBCC, t);
-    lbl_8087EFA8->mDof = fog;
+    Render_unk()->mDof = fog;
 }
 
-// NONMATCHING: 98.93% - the 1 of mEnable and lbl_8087EFA8 swap r3/r8 (89.06 -> 98.93 with the patch of
-// enlazar2-20261117 qF: the lerp with the target by reference, the fog built in FadeFog_unk and a local pointer
-// to the pad)
 void Dialog::fn_802297AC() {
     if (!m10C->IsFlag_unk(4) && m10C->mSpeed < 0.0f && m10C->mFrame <= 1.0f) {
         m10C->mFlags |= 4;
@@ -577,7 +578,7 @@ void Dialog::fn_802297AC() {
     if (m150 >= 0 && ++m150 <= 30) {
         float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
         FadeFog_unk(mFog, t);
-        ColorMatrixParam_unk bloom = lbl_8087EFA8->m324;
+        ColorMatrixParam_unk bloom = Render_unk()->m324;
         bloom.mEnabled = 1;
         bloom.mMono = 1;
         bloom.mMonoRate = lbl_8087DBD0 + t * (lbl_8087DBD4 - lbl_8087DBD0);

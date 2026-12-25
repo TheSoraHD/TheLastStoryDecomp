@@ -2324,3 +2324,8 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas7) MWCC no pliega locales float ni parametros de inline reasignados: `fsubs f,f0,f0` o `li rN,7; cmpw` del original salen de `t = 1.0f - t` o `n--` dentro de una inline.
 - (causas7) Bloque largo con las mismas instrucciones en otro orden = ventana de planificacion corrida: faltan nodos invisibles delante (accesores por valor, setters, un nivel de struct), no otra formula.
 - (causas7) Las estructuras grandes se cierran en una hora con `harfn.py` (cientos de formas por compilacion) y una tabla de trozos; no hace falta dejarlas para el final.
+- (causas8) MWCC (Wii/1.0, 1.1 y, por lo visto en BoneCalc_unk, 1.3) no pasa el optimizador IRO por una funcion que nombra una variable o miembro con `aligned(32)`, ni por las que la meten en linea.
+- (causas8) MWCC adelanta en el prologo la copia de los parametros estrechos (`short`, `char`): dos `mr` cruzados = el parametro es `int`. `tools/decomp/constadd.py --int`.
+- (causas8) En MSL `push_back` esta definido en la clase `vector` y `basic_string(const T*)` fuera de la clase: decide donde salen sus copias debiles y el orden de las cadenas de `__allocate`.
+- (causas8) El literal compuesto `(T){..}` vale en el C++ de MWCC y su hueco de pila va por debajo de los locales con nombre.
+- (causas8) Una copia debil usada solo por su direccion (`nonnull` de `boost::function`) sale al final de `.text`.

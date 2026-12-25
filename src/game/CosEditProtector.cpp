@@ -78,18 +78,19 @@ static const NewCampPartsFile_unk sFiles[11] = {
     {"protector_in_board18_0002", "", 0},
 };
 static const char* const sBoard = "protector_in_board";
+// inferred: "\0" for no motion: its own literal (0x80882A58), not the "" of sFiles (0x80882A50)
 static const NewCampPartsMotionFile_unk sMotions[13] = {
-    {"protector_in_board12", ""},
-    {"protector_in_board10", ""},
-    {"protector_in_board13", ""},
-    {"protector_in_board10", ""},
-    {"protector_in_board16", ""},
-    {"protector_in_board18", ""},
+    {"protector_in_board12", "\0"},
+    {"protector_in_board10", "\0"},
+    {"protector_in_board13", "\0"},
+    {"protector_in_board10", "\0"},
+    {"protector_in_board16", "\0"},
+    {"protector_in_board18", "\0"},
     {"protector_in_board05", "protector_in_board05_0001.motion"},
-    {"protector_in_board14", ""},
-    {"protector_in_board15", ""},
-    {"protector_in_board17", ""},
-    {"protector_in_board18", ""},
+    {"protector_in_board14", "\0"},
+    {"protector_in_board15", "\0"},
+    {"protector_in_board17", "\0"},
+    {"protector_in_board18", "\0"},
     {"protector_in_board10", "protector_in_board10_0011.motion"},
     {"protector_in_board13", "protector_in_board13_0001.motion"},
 };
@@ -138,8 +139,9 @@ CosEditProtector* CosEditProtector::fn_801CFD68(atn::Task* parent) {
 // inferred: reset as boost::scoped_array does it: the old array goes to a temporary pointer that deletes it at the end
 // (0x801D0284: the old pointer in r0, moved to r3 for __destroy_new_array). Specialized for the motions: the generic
 // Reset_unk of atn/ArrayPtr_unk.h is used by many units
-static inline void ResetMotions_unk(ArrayPtr_unk<NewCampPartsMotion_unk>& motions, NewCampPartsMotion_unk* data) {
-    ArrayPtr_unk<NewCampPartsMotion_unk> old;
+template <class T>
+static inline void ResetMotions_unk(ArrayPtr_unk<T>& motions, T* data) {
+    ArrayPtr_unk<T> old;
     old.mData = motions.mData;
     motions.mData = data;
 }

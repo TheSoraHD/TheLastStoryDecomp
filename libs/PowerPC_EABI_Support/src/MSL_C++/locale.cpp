@@ -98,14 +98,15 @@ void __locale_imp::replace(locale::facet* f, size_t id) {
 }
 
 // inferred: the classic locale, built once under the locale mutex (guard 0x808803B0, object 0x808803B8)
-const locale& locale::classic() {
-    Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_mutex_unk());
-    static locale classic_(new __locale_imp("C"));
+const locale& locale::classic() throw() {
+    Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_imp_mutex_unk());
+    static locale classic_(tr1::shared_ptr<__locale_imp>(new __locale_imp("C")));
     return classic_;
 }
 
 // inferred: guard 0x808803A5, object 0x808803A8
-// NONMATCHING: 85% - the temporary shared_ptr of classic_ stays in memory (the original keeps it in registers)
+// NONMATCHING: 98% - a zero word stored before the owner in shared_ptr(Y*) and the "basic_string: out_of_range" strings of a
+// function that the linker dropped; with both, 99.58% (docs/causas8-20261225-parches/MSL_locale-__global.patch: s/n of the string)
 locale& locale::__global() throw() {
     static locale global_(classic());
     return global_;

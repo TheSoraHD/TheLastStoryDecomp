@@ -1,0 +1,14 @@
+diff --git a/src/Event/ActionActorPosition.cpp b/home/claude/scratch-L2/tmp/p1.cpp
+index f56e47c8a..b477f4f61 100644
+--- a/src/Event/ActionActorPosition.cpp
++++ b/home/claude/scratch-L2/tmp/p1.cpp
+@@ -313,7 +313,8 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
+         MtxPtr node = 0;
+         atn::Model* model = target->fn_8001296C();
+         if (model != 0) {
+-            node = GetNodeMtxByHash_unk(model, arg->GetParamAt_unk(2)->GetHash_unk());
++            unsigned int hash = arg->GetParamAt_unk(2)->GetHash_unk();
++            node = GetNodeMtxByHash_unk(model, hash);
+             if (node != 0) {
+                 pos.Set_unk(0.0f, 0.0f, 0.0f);
+             }

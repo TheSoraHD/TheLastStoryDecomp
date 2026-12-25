@@ -79,10 +79,6 @@ inline It __FindIf2_unk(It first, It last, Pred pred) {
     }
     return first;
 }
-template <class It, class Pred>
-inline It __FindIf_unk(It first, It last, Pred pred) {
-    return __FindIf2_unk(first, last, pred);
-}
 
 namespace atn {
 
@@ -100,11 +96,27 @@ __declspec(noinline) SequenceHolder::SequenceUnitBase* SequenceHolder::fn_800C3D
     return __Find_unk(this, *boost::lambda::_1 == name);
 }
 
-// NONMATCHING: 98.07% - the end of the vector gets r28 and the member pointer r29-r31 (the original
-// keeps the end in r31)
+// inferred: end of the range in a struct of one field: the end is allocated before the words of the member pointer
+// (0x800C3ED4: add r31, r27, r0; member pointer in r28-r30)
+struct UnitEnd_unk {
+    UnitEnd_unk(SequenceHolder::SequenceUnitBase** pos) : mPos(pos) {}
+    SequenceHolder::SequenceUnitBase** mPos;
+};
+template <class Pred>
+inline SequenceHolder::SequenceUnitBase** __FindUnit2_unk(SequenceHolder::SequenceUnitBase** first, UnitEnd_unk last, Pred pred) {
+    while (first != last.mPos && !pred(*first)) {
+        ++first;
+    }
+    return first;
+}
+template <class Pred>
+inline SequenceHolder::SequenceUnitBase** __FindUnit_unk(SequenceHolder::SequenceUnitBase** first, UnitEnd_unk last, Pred pred) {
+    return __FindUnit2_unk(first, last, pred);
+}
+
 SequenceHolder::SequenceUnitBase* SequenceHolder::fn_800C3E84(unsigned int id) {
-    SequenceUnitBase** it = __FindIf_unk(mUnits.begin(), mUnits.end(),
-                                         boost::lambda::bind(&SequenceUnitBase::fn_800C3D6C, boost::lambda::_1) == id);
+    SequenceUnitBase** it = __FindUnit_unk(mUnits.begin(), UnitEnd_unk(mUnits.end()),
+                                           boost::lambda::bind(&SequenceUnitBase::fn_800C3D6C, boost::lambda::_1) == id);
     return it != mUnits.end() ? *it : 0;
 }
 

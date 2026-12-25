@@ -43,6 +43,9 @@ struct __vec_storage_unk {
             ::operator delete(mData);
         }
     }
+    // inferred: size read by push_back (as size(), but of the storage: no copy of vector<T>::size() is asked for;
+    // the weak copy of size() of game/LastCocoonEgg.cpp, 0x80454564, is behind vf10 and not behind push_back)
+    unsigned int __size_unk() const { return mSize; }
     void clear() {
         unsigned int n = mSize;
         T* p = mData + n;
@@ -547,7 +550,10 @@ public:
     // (the three "vector length error" messages share one address, as in the original).
     // NONMATCHING (weak copy 0x800DB3EC, 98.7%): the original copies the float element as a word
     // (lwz/stwx); the size/capacity registers come out right through __push_unk (see its comment).
-    void push_back(const T& x);
+    void push_back(const T& x) {
+        size_type n = this->__size_unk();
+        this->__push_unk(n, x);
+    }
     void __push_unk(size_type, const T&);
     void __expand_by_cap_unk(size_type, size_type);
     void __push_back_slow_unk(const T&);
@@ -834,11 +840,6 @@ void vector<T>::__expand_by_cap_unk(size_type n, size_type c) {
 // inlined copies (~73 sites, ChaserNpc::ChaserNpc 0x801805A4) or in the weak copies (0x800DB3EC). The size is
 // read through size(): with a plain member read the registers alternate with the depth of inlining of push_back
 // in the caller (right at 1 and 3, swapped at 2: D2AMpMenuFriend fn_804B7F88 0x804B7F88)
-template <class T>
-void vector<T>::push_back(const T& x) {
-    size_type n = size();
-    this->__push_unk(n, x);
-}
 
 template <class T>
 void vector<T>::__push_unk(size_type n, const T& x) {

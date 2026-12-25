@@ -11,6 +11,7 @@ class PlayerTask;
 template <class T>
 class CharaManager : public atn::Task {
 public:
+    T* fn_801A0408(); // inferred: weak copy 0x801A0408 (CharaManager<EnemyTask>), defined in game/EnemyManager.h
     CharaManager(atn::Task* parent);
     virtual ~CharaManager() {}
     // inferred: inline (weak copies at the end of game/CharaManager_PlayerTask.cpp)

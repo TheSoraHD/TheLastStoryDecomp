@@ -327,30 +327,30 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 px = pitch * j + px;
                 done += ch;
                 if (entry->m24 & 1) {
-                    lbl_8087EEB0->fn_80061824(px - shadow, py - shadow, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f, ch.data(),
-                                              a << 24, 1, 1, 0, 0, 0xFF000000);
-                    lbl_8087EEB0->fn_80061824(px - shadow, py + shadow, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f,
-                                              0.0f, ch.data(), a << 24, 1, 1, 0, 0, 0xFF000000);
-                    lbl_8087EEB0->fn_80061824(px + shadow, py + shadow, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f,
-                                              0.0f, ch.data(), a << 24, 1, 1, 0, 0, 0xFF000000);
-                    lbl_8087EEB0->fn_80061824(px + shadow, py - shadow, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f,
-                                              0.0f, ch.data(), a << 24, 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px - shadow, py - shadow, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), a << 24, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px - shadow, py + shadow, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), a << 24, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px + shadow, py + shadow, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), a << 24, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px + shadow, py - shadow, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), a << 24, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 } else if (entry->m24 & 2) {
-                    lbl_8087EEB0->fn_80061824(px + shadow, py + shadow, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f, ch.data(),
-                                              a << 24, 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px + shadow, py + shadow, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), a << 24, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
                 if (entry->m24 & 4) {
-                    lbl_8087EEB0->fn_80061824(px - bold, py - bold, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f,
-                                              ch.data(), color.ToU32(), 1, 1, 0, 0, 0xFF000000);
-                    lbl_8087EEB0->fn_80061824(px - bold, py + bold, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f,
-                                              ch.data(), color.ToU32(), 1, 1, 0, 0, 0xFF000000);
-                    lbl_8087EEB0->fn_80061824(px + bold, py + bold, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f,
-                                              ch.data(), color.ToU32(), 1, 1, 0, 0, 0xFF000000);
-                    lbl_8087EEB0->fn_80061824(px + bold, py - bold, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f,
-                                              ch.data(), color.ToU32(), 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px - bold, py - bold, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px - bold, py + bold, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px + bold, py + bold, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px + bold, py - bold, -1.0f, entry->mSize, entry->mSize,
+                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 } else {
-                    lbl_8087EEB0->fn_80061824(px, py, -1.0f, entry->mSize, entry->mSize, 0.0f, 0.0f, 0.0f, ch.data(),
-                                              color.ToU32(), 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(px, py, -1.0f, entry->mSize, entry->mSize, ch.data(),
+                        color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             }
             line++;

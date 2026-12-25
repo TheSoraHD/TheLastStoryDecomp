@@ -5,6 +5,8 @@
 // between game/Gun and game/HomeButtonMenu. All names invented.
 #include "game/ChunkFile_unk.h"
 #include "std/locale_facets_unk.h"
+#include "std/locale_facet_dtor_unk.h"
+#include "std/locale_late_unk.h"
 
 typedef unsigned int u32_unk;
 

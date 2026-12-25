@@ -381,7 +381,8 @@ public:
     // inferred: weak copy 0x803396FC, inline in game/EnemyQuarkSecond.cpp (defined there: with the body in the
     // class the operator= of CharaStatusPair_unk moves in db/CharaParam_unk)
     void fn_803396FC(int index, const CharaStatusPair_unk& pair);
-    int fn_8029597C() { return (m0C >> 2) & 1; } // inferred: weak copy 0x8029597C
+    // inferred: weak copy 0x8029597C (the same code as with a shift; inlined as `rlwinm; cmplwi 4` in 0x80295648)
+    bool fn_8029597C() { return (m0C & 4) == 4; }
     int fn_80267B30() { return IsState_unk(0x80000) || IsState_unk(0x1000000); } // inferred: weak copy 0x80267B30
     CharaStatus(); // 0x8012B0B0
     virtual ~CharaStatus(); // 0x8012B3A8

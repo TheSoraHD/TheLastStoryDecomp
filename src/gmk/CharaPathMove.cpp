@@ -153,58 +153,10 @@ int CharaPathMove::vf1C() {
 
 inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path);
 
-// The original goes over the inline budget (docs/inlining.md; here with the empty asserts of fn_8043E07C): the path reset, the
-// clears, the CSV constructor (fn_803EFCA8), the string/vector members (fn_8003E4A4,
-// fn_8020A780, fn_801207D4, push_back 0x8032AC1C, fn_8004212C, fn_800E0AA8), the character creation
-// (0x8043E134) and push_back (0x8043E1F0) are all called out of line, as here.
-void CharaPathMove::vf20() {
-    mPath.fn_8043E07C();
-    Clear_unk(mPoints);
-    mUpperMotions.clear();
-    atn::Vector3 point;
-    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
-    char path[0x100];
-    do {
-        const char* field = csv.fn_8005B9CC();
-        if (field[0] == ';') {
-            continue;
-        }
-        if (strcmp(field, "CHARA") == 0) {
-            strcpy(path, csv.fn_8005B9CC());
-            if (fn_8006AA20(path) != 0) {
-                PathChara_unk* pc = new ((MemoryTag)12, "", "", 0) PathChara_unk(this);
-                pc->mChara = CreateChara_unk(this, std::string(path));
-                pc->mChara->fn_800D246C(1);
-                mCharas.push_back(pc);
-            }
-        } else if (strcmp(field, "MOTION") == 0) {
-            mMotion = csv.fn_8005B9CC();
-        } else if (strcmp(field, "UPPER_MOTION") == 0) {
-            mUpperMotions.push_back(std::string(csv.fn_8005B9CC()));
-        } else if (strcmp(field, "UPPER_MOTION_INTERVAL") == 0) {
-            mUpperInterval = fn_800DC12C(csv.fn_8005B9CC());
-        } else if (strcmp(field, "PATH_POINT") == 0) {
-            point.x = fn_800DC288(csv.fn_8005B9CC());
-            point.y = fn_800DC288(csv.fn_8005B9CC());
-            point.z = fn_800DC288(csv.fn_8005B9CC());
-            mPoints.push_back(point);
-        } else if (strcmp(field, "MOVE_SPEED") == 0) {
-            mSpeed = fn_800DC288(csv.fn_8005B9CC());
-        } else if (strcmp(field, "PARAM") == 0) {
-            mLoop = fn_800DC12C(csv.fn_8005B9CC());
-            mInterval = fn_800DC12C(csv.fn_8005B9CC());
-            mF8 = fn_800DC12C(csv.fn_8005B9CC());
-        }
-    } while (csv.fn_8005BBF8() != 0);
-    fn_8032AF90(&mPath, &mPoints);
-    for (unsigned int i = 0; i < fn_800E0AA8(&mCharas); i++) {
-        (*fn_8043D930(&mCharas, i))->fn_8043E6B0(mMotion.c_str(), mSpeed, &mUpperMotions);
-    }
-}
-
 // inferred: asserts of the debug build, empty in release: they only count for the inline budget (with
 // them vf20 goes over it and calls every helper out of line, as the original)
 #define CPM_ASSERT_UNK(x) ((void)0)
+
 // logica revisada 2026-12-23
 inline void PathData_unk::fn_8043E07C() {
     CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0); CPM_ASSERT_UNK(this != 0);
@@ -305,10 +257,60 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     return 0;
 }
 
+// The original goes over the inline budget (docs/inlining.md; here with the empty asserts of fn_8043E07C): the path reset, the
+// clears, the CSV constructor (fn_803EFCA8), the string/vector members (fn_8003E4A4,
+// fn_8020A780, fn_801207D4, push_back 0x8032AC1C, fn_8004212C, fn_800E0AA8), the character creation
+// (0x8043E134) and push_back (0x8043E1F0) are all called out of line, as here.
+void CharaPathMove::vf20() {
+    mPath.fn_8043E07C();
+    Clear_unk(mPoints);
+    mUpperMotions.clear();
+    atn::Vector3 point;
+    atn::CsvTab csv(mBinary.fn_80470580(), mBinary.fn_8047059C());
+    char path[0x100];
+    do {
+        const char* field = csv.fn_8005B9CC();
+        if (field[0] == ';') {
+            continue;
+        }
+        if (strcmp(field, "CHARA") == 0) {
+            strcpy(path, csv.fn_8005B9CC());
+            if (fn_8006AA20(path) != 0) {
+                PathChara_unk* pc = new ((MemoryTag)12, "", "", 0) PathChara_unk(this);
+                pc->mChara = CreateChara_unk(this, std::string(path));
+                pc->mChara->fn_800D246C(1);
+                mCharas.push_back(pc);
+            }
+        } else if (strcmp(field, "MOTION") == 0) {
+            mMotion = csv.fn_8005B9CC();
+        } else if (strcmp(field, "UPPER_MOTION") == 0) {
+            mUpperMotions.push_back(std::string(csv.fn_8005B9CC()));
+        } else if (strcmp(field, "UPPER_MOTION_INTERVAL") == 0) {
+            mUpperInterval = fn_800DC12C(csv.fn_8005B9CC());
+        } else if (strcmp(field, "PATH_POINT") == 0) {
+            point.x = fn_800DC288(csv.fn_8005B9CC());
+            point.y = fn_800DC288(csv.fn_8005B9CC());
+            point.z = fn_800DC288(csv.fn_8005B9CC());
+            mPoints.push_back(point);
+        } else if (strcmp(field, "MOVE_SPEED") == 0) {
+            mSpeed = fn_800DC288(csv.fn_8005B9CC());
+        } else if (strcmp(field, "PARAM") == 0) {
+            mLoop = fn_800DC12C(csv.fn_8005B9CC());
+            mInterval = fn_800DC12C(csv.fn_8005B9CC());
+            mF8 = fn_800DC12C(csv.fn_8005B9CC());
+        }
+    } while (csv.fn_8005BBF8() != 0);
+    fn_8032AF90(&mPath, &mPoints);
+    for (unsigned int i = 0; i < fn_800E0AA8(&mCharas); i++) {
+        (*fn_8043D930(&mCharas, i))->fn_8043E6B0(mMotion.c_str(), mSpeed, &mUpperMotions);
+    }
+}
+
+
+
+
 // emitted here in the original (weak copy 0x8043E1F0 after the helpers of vf20)
 } // namespace gmk
-// inferred: explicit instantiation at namespace scope (standard C++), at the same place in the unit
-template void std::vector<gmk::PathChara_unk*>::push_back(gmk::PathChara_unk* const& x);
 namespace gmk {
 
 int CharaPathMove::vf40(GimmickMsg_unk* msg) {
@@ -474,3 +476,6 @@ void PathChara_unk::fn_8043EA64(int skip) {
 }
 
 } // namespace gmk
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

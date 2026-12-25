@@ -128,8 +128,8 @@ inline void __VecMax(register float* dst, register const float* a, register cons
 // 0x80070138 (fn_8006FEBC) and in 0x800704DC, 0x8008EEDC, 0x8008F5F8, 0x8009EE30, 0x800B5994,
 // 0x800B7090 and 0x8049AC18. Name invented. In and out pointers are separate parameters: the
 // original copies each one to its own register (psq_lu updates them).
-inline void __VecMinMax(register float* minOut, register float* maxOut, register const float* minIn,
-                        register const float* maxIn, register const float* p) {
+inline void __VecMinMax(register float* minOut, register float* maxOut, register const float* p,
+                        register const float* minIn, register const float* maxIn) {
     asm {
         psq_lu fp0, 0(p), 0, 0
         lfs fp1, 8(p)
