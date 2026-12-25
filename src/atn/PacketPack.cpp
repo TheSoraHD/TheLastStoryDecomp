@@ -35,6 +35,63 @@ struct PackedMotion_unk {
 
 extern "C" GameTask* lbl_8087F430;
 
+// inferred: name and value of the debug key of the matchmaking (as atn/NetManager.cpp; its weak objects are
+// emitted here first)
+inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
+inline int& GetDebugMatchValue_unk() {
+    static int sValue = 1;
+    return sValue;
+}
+
+extern "C" int lbl_8087F604; // inferred: magic of the data of fn_804ED768 (defined at the end)
+
+// inferred: one entry of the data of fn_804ED768 (a kind and a value; -1/0 when unused)
+struct PPDataEntry_unk {
+    PPDataEntry_unk() : mKind(-1), mValue(0) {}
+    PPDataEntry_unk(short kind, short value) : mKind(kind), mValue(value) {}
+
+    short mKind;
+    short mValue;
+};
+
+// inferred: 0xC0 bytes of data with a magic and a version (5), checked and reset by fn_804ED768
+struct PPData_unk {
+    PPData_unk() : mMagic(lbl_8087F604), mVersion(5), m08(0), m0C(0) {}
+
+    // inferred: the defaults (20 entries of kind 20 and five bytes)
+    void Reset_unk() {
+        memset(m10, 0, sizeof(m10));
+        SetEntries_unk();
+        for (int i = 20; i < 40; i++) {
+            mEntries[i] = PPDataEntry_unk();
+        }
+        mB8[0] = 0;
+        mB8[2] = 1;
+        mB8[1] = 2;
+        mB8[3] = 8;
+        mB8[4] = 9;
+    }
+    void SetEntries_unk() {
+        int first[10] = {0, 14, 15, 12, 17, 24, 29, 27, 16, 23};
+        for (int i = 0; i < 10; i++) {
+            mEntries[i] = PPDataEntry_unk(20, first[i]);
+        }
+        int second[10] = {24, 25, 26, 27, 28, 30, 41, 42, 16, 23};
+        for (int i = 0; i < 10; i++) {
+            mEntries[10 + i] = PPDataEntry_unk(20, second[i]);
+        }
+    }
+
+    int mMagic;                    // 0x00
+    int mVersion;                  // 0x04
+    int m08;
+    int m0C;
+    unsigned char m10[8];
+    PPDataEntry_unk mEntries[40];  // 0x18
+    unsigned char mB8[5];
+};
+
+// inferred: the data has the magic and the version 5
 extern "C" void fn_804CF190(atn::Task* task) {
     fn_800D2338(task);
 }
@@ -138,7 +195,7 @@ namespace MP {
 struct Manager2;
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
-MP::Manager2* lbl_8087F610; // .sbss of this unit
+#include "atn/net/PacketPack.h"
 #include "MP/Manager2.h"
 
 namespace std {
@@ -433,6 +490,30 @@ inline void SetRow_unk(RsVector4_unk& row, float x, float y, float z, float w) {
     row.z = z;
     row.w = w;
 }
+// inferred: messages sent in each frame of a cycle of 30
+int lbl_80790F78[30] = {14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0};
+// inferred: files of the online mode, effects and voices (.rodata/.sdata2 keep them together before the first function that uses them)
+extern "C" const char* const lbl_80887594 = "/database/online/setting.csv";
+extern "C" const char* const lbl_80887598 = "/database/online/wave_table.csv";
+extern "C" const char* const lbl_8088759C = "/database/online/item_table.csv";
+extern "C" const char* const lbl_808875A0 = "/database/online/voice_table_xx.u16";
+extern "C" const char* const lbl_808875A4 = "/data/effect/ef_ms001e.efp";
+extern "C" const char* const lbl_808875A8 = "/data/effect/ef_mw003f_01.eff";
+const char* lbl_80790FF0[10] = {
+    "VO_ARCOM_010", "VO_ARCOM_020", "VO_ARCOM_030", "VO_ARCOM_040", "VO_ARCOM_050",
+    "VO_ARCOM_060", "VO_ARCOM_070", "VO_ARCOM_071", "VO_ARCOM_080", "VO_ARCOM_090",
+};
+const char* lbl_80791018[36] = {
+    "VO_AR001_040", "VO_AR001_050", "VO_AR001_100", "VO_AR001_120", "VO_AR001_150", "VO_AR001_160",
+    "VO_AR001_170", "VO_AR001_180", "VO_AR001_200", "VO_AR001_230", "VO_AR002_020", "VO_AR002_040",
+    "VO_AR002_080", "VO_AR002_150", "VO_AR002_160", "VO_AR002_230", "VO_AR002_270", "VO_AR002_280",
+    "VO_AR002_290", "VO_AR002_310", "VO_AR002_320", "VO_AR002_350", "VO_AR002_430", "VO_AR002_450",
+    "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
+    "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
+};
+static const char* sVoices_unk[2] = {"VO_AR001_210", "VO_AR003_620"};
+const char* lbl_807910A8[] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
+extern "C" const char* const lbl_808875AC = "SE_DG009_003_MP";
 
 // inferred: render settings of the multiplayer game: sepia-like color matrix, no bloom and no depth
 // of field, grey clear color (SetClearColor__Q23atn12RenderConfigFRCQ23atn5Color inlined)
@@ -454,7 +535,6 @@ void fn_804D0164() {
 // ---- player slots of MP::Manager2 and the message handlers of the receive loop (fn_804EE040, switch
 // over the message id, jumptable_807912DC) ----
 #include "atn/MemoryManager.h"
-#include "atn/net/PacketPack.h"
 // inferred: the messages of the basic_string members are in the string pool of the original (before
 // "CustomData" of __sinit), as game/GimmickManager.cpp
 #include "std/string_members.h"
@@ -494,7 +574,6 @@ struct PPNetObject_unk {
     virtual ~PPNetObject_unk();
 };
 extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPackMP
-MP::PacketPackMP* lbl_8087F61C; // .sbss of this unit
 #include "atn/EffectManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Array_unk.h"
@@ -517,15 +596,6 @@ MP::PacketPackMP* lbl_8087F61C; // .sbss of this unit
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 extern "C" void* lbl_8087F600;
-void* lbl_8087F600; // .sbss of this unit
-extern "C" const char lbl_8087E1B0[1];
-extern "C" const char lbl_8087E1AC[1];
-inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
-    if (lbl_8087F600 == 0) {
-        lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, lbl_8087E1B0, lbl_8087E1AC, 0);
-    }
-    return lbl_8087F600;
-}
 // lbl_8087F628 (atn::net::Manager instance): see atn/net/Manager.h
 // inferred: the network manager and the packer exist and the data of the message is ready
 #define PP_NO_DATA_UNK (lbl_8087F628 == 0 || fn_804AE3BC() == 0 || fn_804AE3BC()->GetWorkBuffer_unk() == 0)
@@ -674,11 +744,6 @@ extern "C" int fn_804ED768(void* data, int init);
 extern "C" int fn_804EDB0C(int index, void* param);
 extern "C" int fn_804EDCCC(unsigned char* userData, void* param);
 extern "C" unsigned char lbl_8087F614;
-unsigned char lbl_8087F614; // .sbss of this unit
-extern "C" const char* const lbl_80887594;
-extern "C" const char* const lbl_80887598;
-extern "C" const char* const lbl_8088759C;
-extern "C" const char* const lbl_808875A0;
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
 __declspec(noinline) inline PPCharaInfo_unk* PPCharaInfo_unk::fn_804D8078(const PPCharaInfo_unk* src) {
@@ -1075,10 +1140,17 @@ __declspec(noinline) inline int GameBgm::fn_804D6664() {
 extern "C" __declspec(noinline) inline atn::net::NetRanking_unk* fn_804D6680() {
     return lbl_8087F5A4;
 }
+void* lbl_8087F600; // .sbss of this unit
 // inferred: magic of the data of fn_804ED768 (hash of its name; first entry of the __sinit 0x804FF478)
 extern "C" int lbl_8087F604 = fn_800DC6B4("CustomData");
 
 #include "std/ios_init.h"
+
+MP::Manager2* lbl_8087F610; // .sbss of this unit
+unsigned char lbl_8087F614; // .sbss of this unit
+extern "C" MP::ManagerMP* lbl_8087F618;   // inferred: instance of MP::ManagerMP (copied to lbl_8087F628)
+MP::ManagerMP* lbl_8087F618; // .sbss of this unit
+MP::PacketPackMP* lbl_8087F61C; // .sbss of this unit
 
 // inferred: options of the GameTask of the online game, by mode and stage (fn_804DE884)
 GameTask::Option lbl_807C8B10[3][10] = {
@@ -1111,44 +1183,38 @@ inline CharaListeners_unk* fn_8014F8F4() {
     return &sListeners;
 }
 // inferred: the packer and its key generator are created by the ctor of MP::Manager2 (inlined there)
-// inferred: empty name and file strings of the allocations of the ctor of MP::Manager2 (one .sdata object each,
-// as lbl_8087E1B0/lbl_8087E1AC above)
-extern "C" const char lbl_8087E17C[1];
-extern "C" const char lbl_8087E174[1];
-extern "C" const char lbl_8087E178[1];
-extern "C" const char lbl_8087E180[1];
-extern "C" const char lbl_8087E184[1];
-extern "C" const char lbl_8087E188[1];
-extern "C" const char lbl_8087E18C[1];
-extern "C" const char lbl_8087E190[1];
-extern "C" const char lbl_8087E194[1];
-extern "C" const char lbl_8087E198[1];
-extern "C" const char lbl_8087E19C[1];
-extern "C" const char lbl_8087E1A0[1];
-extern "C" const char lbl_8087E1A4[1];
-extern "C" const char lbl_8087E1A8[1];
-extern "C" const char lbl_8087E1B4[1];
-extern "C" const char lbl_8087E1B8[1];
-extern "C" const char lbl_8087E1BC[1];
-extern "C" const char lbl_8087E1C0[1];
 inline atn::net::Crypt::Crypt() : m04(0x1000) {
-    m08 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, lbl_8087E1C0, lbl_8087E1BC, 0);
-    m0C = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, lbl_8087E1B8, lbl_8087E1B4, 0);
+    m08 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, "", "", 0);
+    m0C = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, "", "", 0);
+}
+inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
+    if (lbl_8087F600 == 0) {
+        lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, "", "", 0);
+    }
+    return lbl_8087F600;
 }
 inline MP::CryptMP::CryptMP() : m10(0), m14(0), m18(0) {
-    m14 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(vf10() * 2 + 1, 4, (MemoryTag)5, lbl_8087E1A8, lbl_8087E1A4, 0);
-    m18 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(vf10() + 1, 4, (MemoryTag)5, lbl_8087E1A0, lbl_8087E19C, 0);
+    m14 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(vf10() * 2 + 1, 4, (MemoryTag)5, "", "", 0);
+    m18 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(vf10() + 1, 4, (MemoryTag)5, "", "", 0);
 }
 inline MP::PacketPackMP::PacketPackMP() {
-    m14 = new ((MemoryTag)5, lbl_8087E198, lbl_8087E194, 0) MP::CryptMP;
+    m14 = new ((MemoryTag)5, "", "", 0) MP::CryptMP;
     fn_8050E510(m14);
+}
+
+// inferred: creators of the singletons (their empty strings are separate objects of .sdata: inline functions)
+inline MP::ManagerMP* CreateManager_unk() {
+    return new ((MemoryTag)1, "", "", 0) MP::ManagerMP;
+}
+inline MP::PacketPackMP* CreatePacker_unk() {
+    return new ((MemoryTag)1, "", "", 0) MP::PacketPackMP;
+}
+inline atn::net::NetRanking_unk* CreateRanking_unk() {
+    return new ((MemoryTag)1, "", "", 0) atn::net::NetRanking_unk;
 }
 
 // inferred: items of the debug menu (atn/MindowsCommon.h; declared here with the void* folders of game/ResHandle.h)
 extern WPad_unk* lbl_8087F018; // inferred: Wii Remote manager (defined in atn/WPad_unk.cpp)
-extern int lbl_80790F78[30]; // inferred: messages sent in each frame of a cycle of 30 (defined below)
-extern "C" MP::ManagerMP* lbl_8087F618;   // inferred: instance of MP::ManagerMP (copied to lbl_8087F628)
-MP::ManagerMP* lbl_8087F618; // .sbss of this unit
 extern "C" MP::PacketPackMP* lbl_8087F62C; // inferred: copy of lbl_8087F61C
 extern "C" int lbl_8087F630;              // inferred: forced id of the session (local play when 0)
 extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg); // inferred: listener of the characters
@@ -1173,11 +1239,11 @@ MP::Manager2::Manager2(atn::Task* parent)
         HomeButtonMenu::sInstance->m88 = 0;
     }
     if (lbl_8087F618 == 0) {
-        lbl_8087F618 = new ((MemoryTag)1, lbl_8087E190, lbl_8087E18C, 0) MP::ManagerMP;
+        lbl_8087F618 = CreateManager_unk();
     }
     lbl_8087F628 = lbl_8087F618;
     if (lbl_8087F61C == 0) {
-        lbl_8087F61C = new ((MemoryTag)1, lbl_8087E188, lbl_8087E184, 0) MP::PacketPackMP;
+        lbl_8087F61C = CreatePacker_unk();
     }
     lbl_8087F62C = lbl_8087F61C;
     if (lbl_8087F630 > 0) {
@@ -1185,7 +1251,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     }
     lbl_8087F628->mC215 = (lbl_8087F630 == 0) == 0;
     if (lbl_8087F5A4 == 0) {
-        lbl_8087F5A4 = new ((MemoryTag)1, lbl_8087E180, lbl_8087E17C, 0) atn::net::NetRanking_unk;
+        lbl_8087F5A4 = CreateRanking_unk();
     }
     mStateVar.fn_804FB220(0);
     m5C4 = 450;
@@ -3019,7 +3085,6 @@ bool PPManager2_unk::fn_804DA2D0(int keep) {
     return this->m99A0 == 0;
 }
 
-extern "C" const char* const lbl_808875AC;
 // inferred: plays a sound when the game is not a mode 2 game
 void PPManager2_unk::fn_804DA34C() {
     if (this->mMode != 2) {
@@ -3041,19 +3106,6 @@ extern "C" int rand();
 // inferred: sounds of the start of the count down (one of them at random)
 // inferred: voices said at random during the game (fn_804E5BC4)
 // inferred: voices said when a character is knocked down (fn_804EB934)
-const char* lbl_80790FF0[10] = {
-    "VO_ARCOM_010", "VO_ARCOM_020", "VO_ARCOM_030", "VO_ARCOM_040", "VO_ARCOM_050",
-    "VO_ARCOM_060", "VO_ARCOM_070", "VO_ARCOM_071", "VO_ARCOM_080", "VO_ARCOM_090",
-};
-const char* lbl_80791018[36] = {
-    "VO_AR001_040", "VO_AR001_050", "VO_AR001_100", "VO_AR001_120", "VO_AR001_150", "VO_AR001_160",
-    "VO_AR001_170", "VO_AR001_180", "VO_AR001_200", "VO_AR001_230", "VO_AR002_020", "VO_AR002_040",
-    "VO_AR002_080", "VO_AR002_150", "VO_AR002_160", "VO_AR002_230", "VO_AR002_270", "VO_AR002_280",
-    "VO_AR002_290", "VO_AR002_310", "VO_AR002_320", "VO_AR002_350", "VO_AR002_430", "VO_AR002_450",
-    "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
-    "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
-};
-const char* lbl_807910A8[] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
 // inferred: plays one of the sounds lbl_807910A8 at random in m2B78
 void PPManager2_unk::fn_804DA3F4() {
     this->m2B78.fn_800CB5C8(15, 0);
@@ -3365,7 +3417,6 @@ int PPManager2_unk::fn_804DBEC8(int id, char* buf, char** fields, int* arg) {
 }
 
 // inferred: messages sent in each frame of a cycle of 30 (bit 1: character states, fn_804E6518)
-int lbl_80790F78[30] = {14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0};
 // inferred: room status (1-5, the first field) of the status message of the friend `id` if its game mode matches
 // the own one (-1 if not)
 int PPManager2_unk::fn_804DC114(int id) {
@@ -4153,7 +4204,7 @@ public:
     static Chara* Create_unk(atn::Task* parent, void* data) {
         Chara* chara;
         if (parent != 0) {
-            chara = new ((MemoryTag)3, lbl_8087E178, lbl_8087E174, 0) Chara(parent, data);
+            chara = new ((MemoryTag)3, "", "", 0) Chara(parent, data);
         } else {
             chara = 0;
         }
@@ -4215,8 +4266,6 @@ bool PPManager2_unk::fn_804DE560(int* count, bool* found) {
 
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 // inferred: effects of the game (fn_804DE884)
-extern "C" const char* const lbl_808875A4 = "/data/effect/ef_ms001e.efp";
-extern "C" const char* const lbl_808875A8 = "/data/effect/ef_mw003f_01.eff";
 // inferred: start of the game: the GameTask of the mode and stage (options lbl_807C8B10, the three digits of m598
 // in the local flags 0xFC-0xFE), the results cleared, the computer players of m9984/m998C in free slots, the
 // characters of the slots without one (MP::Chara<EnemyTask>, side by mode and team; the own team players appear
@@ -4826,7 +4875,6 @@ extern "C" int fn_804E650C(CharaTask* chara);
 extern "C" int fn_804CF424(atn::Model* model);
 extern "C" void fn_804CF374(PackedMotion_unk* out, atn::Model* model, int index);
 
-extern const char* lbl_80791018[36];
 #include "game/DamageCalc_unk.h"
 static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);
 static inline PPPlayer_unk* GetMyPlayer_unk();
@@ -6856,31 +6904,6 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     }
 }
 
-extern "C" int lbl_8087F604; // inferred: magic of the data of fn_804ED768 (defined at the end)
-
-// inferred: one entry of the data of fn_804ED768 (a kind and a value; -1/0 when unused)
-struct PPDataEntry_unk {
-    PPDataEntry_unk() : mKind(-1), mValue(0) {}
-    PPDataEntry_unk(short kind, short value) : mKind(kind), mValue(value) {}
-
-    short mKind;
-    short mValue;
-};
-
-// inferred: 0xC0 bytes of data with a magic and a version (5), checked and reset by fn_804ED768
-struct PPData_unk {
-    PPData_unk() : mMagic(lbl_8087F604), mVersion(5), m08(0), m0C(0) {}
-
-    int mMagic;                    // 0x00
-    int mVersion;                  // 0x04
-    int m08;
-    int m0C;
-    unsigned char m10[8];
-    PPDataEntry_unk mEntries[40];  // 0x18
-    unsigned char mB8[5];
-};
-
-// inferred: the data has the magic and the version 5
 static inline int IsValid_unk(PPData_unk* data) {
     if (data == 0) {
         return 0;
@@ -6899,23 +6922,7 @@ extern "C" int fn_804ED768(void* data, int init) {
         return valid;
     }
     PPData_unk def;
-    memset(def.m10, 0, sizeof(def.m10));
-    int first[10] = {0, 14, 15, 12, 17, 24, 29, 27, 16, 23};
-    for (int i = 0; i < 10; i++) {
-        def.mEntries[i] = PPDataEntry_unk(20, first[i]);
-    }
-    int second[10] = {24, 25, 26, 27, 28, 30, 41, 42, 16, 23};
-    for (int i = 0; i < 10; i++) {
-        def.mEntries[10 + i] = PPDataEntry_unk(20, second[i]);
-    }
-    for (int i = 20; i < 40; i++) {
-        def.mEntries[i] = PPDataEntry_unk();
-    }
-    def.mB8[0] = 0;
-    def.mB8[2] = 1;
-    def.mB8[1] = 2;
-    def.mB8[3] = 8;
-    def.mB8[4] = 9;
+    def.Reset_unk();
     memcpy(data, &def, sizeof(def));
     return 1;
 }
@@ -6923,14 +6930,6 @@ extern "C" int fn_804ED768(void* data, int init) {
 extern "C" int DWC_GetMatchIntValue(int index, const char* key, int idefault);
 extern "C" const char* fn_806B3B80(int index, const char* key, const char* sdefault); // DWC_GetMatchStringValue
 extern "C" int abs(int);
-
-// inferred: name and value of the debug key of the matchmaking (as atn/NetManager.cpp; its weak objects are
-// emitted here first)
-inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
-inline int& GetDebugMatchValue_unk() {
-    static int sValue = 1;
-    return sValue;
-}
 
 // inferred: evaluation callback of the matchmaking (m99C0.mFuncs[2]): -1 if the session `index` lacks the debug
 // key or one of the filter keys or has another value; else the closeness of the fourth key (0x80 - distance,
