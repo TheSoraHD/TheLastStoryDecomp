@@ -1,0 +1,43 @@
+diff --git a/src/game/CosEditPalette_unk.cpp b/src/game/CosEditPalette_unk.cpp
+index 780a2f725..77bddd663 100644
+--- a/src/game/CosEditPalette_unk.cpp
++++ b/src/game/CosEditPalette_unk.cpp
+@@ -565,6 +565,7 @@ void CosEditProtector::fn_801D6AB0() {
+ 
+ // NONMATCHING: 92.13% (logica revisada 2026-12-23) - one more saved register: the address of the UV argument copy is hoisted
+ // out of the loop and `list` does not share its register with the item offset
++static inline int FaceI_unk(CosEditProtector* m) { return m->fn_801CF334()->mFace; }
+ void CosEditProtector::fn_801D6C1C(int cursor) {
+     atn::FixedArray_unk<CosEditPart_unk, 128>* list = &mPartLists[0];
+     int n = 0; // inferred: list shown (only the first one is used; kept in a register in the original)
+@@ -585,12 +586,12 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
+         if (cursor >= 0 && cursor < m84) {
+             int slot = list->mData[cursor].mSlot;
+             if (slot == 0 || slot == 2) {
+-                fn_801D4E74(fn_801CF334()->mFace, task, 2);
++                fn_801D4E74(FaceI_unk(this), task, 2);
+             } else {
+-                fn_801D4E74(fn_801CF334()->mFace, task, 3);
++                fn_801D4E74(FaceI_unk(this), task, 3);
+             }
+         } else {
+-            fn_801D4E74(fn_801CF334()->mFace, task, -1);
++            fn_801D4E74(FaceI_unk(this), task, -1);
+         }
+     }
+     int member = fn_801CF334()->mFace;
+@@ -604,10 +605,12 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
+             unsigned int* bits = fn_801CE87C(slot);
+             OptionParts_unk* parts = fn_801CE7E8(slot);
+             OptionLevelList_unk* levels = fn_8020DB18(equip->m414->mA8, slot);
+-            OptionLevel_unk* level = &levels->mLevels[part.mIndex];
+-            item->SetText_unk("item01", level->mName.mStr);
++            int idx = part.mIndex;
++            item->SetText_unk("item01", levels->mLevels[idx].mName.mStr);
+             int set = 1;
+             if (bits) {
++                OptionLevel_unk* level = levels->mLevels;
++                level += idx;
+                 for (unsigned int k = 0; k < 3; k++) {
+                     if (level->mHashes[k]) {
+                         unsigned int mask = 1 << parts->fn_8020D608(level->mHashes[k]);

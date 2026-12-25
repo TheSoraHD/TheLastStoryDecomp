@@ -1,0 +1,202 @@
+diff --git a/include/std/vector_podbuf_unk.h b/include/std/vector_podbuf_unk.h
+new file mode 100644
+index 000000000..89f0390ed
+--- /dev/null
++++ b/include/std/vector_podbuf_unk.h
+@@ -0,0 +1,67 @@
++#ifndef STD_VECTOR_PODBUF_UNK_H
++#define STD_VECTOR_PODBUF_UNK_H
++
++#include "std/vector.h"
++
++// inferred: reallocation of push_back for POD elements inlined in a loop: same steps as the generic
++// __insert_realloc_unk of std/vector.h, but the temporary buffer has no destructor and is freed through a
++// pointer to it at the end. The original keeps the address of the buffer in the last saved register, behind the size
++// and the new storage (CosEditProtector::fn_801D94D0: addi r22, r1, 0x2c; cmpwi r22, 0 before the free);
++// the `this` of the destructor goes in front of them. Names invented.
++template <class T>
++struct __vec_podbuf_unk {
++    __vec_podbuf_unk(void* alloc) : mData(0), mSize(0), mCap(0), mAlloc(alloc), mStart(0) {}
++    T* begin() { return mData + mStart; }
++    void append(unsigned int n, const T& x) {
++        for (; n != 0; n--) {
++            begin()[mSize] = x;
++            mSize++;
++        }
++    }
++    void push_front_range(T* first, T* last) {
++        T* p = begin();
++        while (last > first) {
++            --p;
++            --last;
++            new (p) T(*last);
++            mStart--;
++            mSize++;
++        }
++    }
++    void push_front(T* first, T* last) { push_front_range(first, last); }
++    void alloc(std::vector<T>& v, unsigned int n) {
++        unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
++        mData = std::vector<T>::__allocate(cap);
++        mCap = cap;
++        mStart = v.mSize;
++    }
++    void swap_out(std::vector<T>& v) {
++        push_front(v.mData, v.mData + v.mSize);
++        v.mSize = 0;
++        std::__vec_swap_unk(v.mCap, mCap);
++        std::__vec_swap_unk(v.mData, mData);
++        v.mSize = mSize;
++        mSize = 0;
++    }
++    T* mData;
++    unsigned int mSize;
++    unsigned int mCap;
++    void* mAlloc;
++    unsigned int mStart;
++};
++
++#define STD_VECTOR_PODBUF_PUSH_UNK(T)                                                                        \
++    template <>                                                                                              \
++    inline void std::vector<T>::__insert_realloc_unk(size_type n, const T& x) {                              \
++        __vec_podbuf_unk<T> buf(&this->mCap);                                                                \
++        buf.alloc(*this, n);                                                                                 \
++        buf.append(n, x);                                                                                    \
++        buf.swap_out(*this);                                                                                 \
++        __vec_podbuf_unk<T>* p = &buf;                                                                       \
++        if (p != 0 && p->mData != 0) {                                                                       \
++            p->mSize = 0;                                                                                    \
++            ::operator delete(p->mData);                                                                     \
++        }                                                                                                    \
++    }
++
++#endif
+diff --git a/src/game/CosEditItemList_unk.cpp b/src/game/CosEditItemList_unk.cpp
+index 4af432314..c2555bc05 100644
+--- a/src/game/CosEditItemList_unk.cpp
++++ b/src/game/CosEditItemList_unk.cpp
+@@ -154,6 +154,9 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);
+ extern "C" const wchar_t lbl_808813D0[2];
+ #include "atn/TextTable_unk.h"
+ #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
++#include "std/vector_podbuf_unk.h"
++
++STD_VECTOR_PODBUF_PUSH_UNK(CosEditItem_unk)
+ extern "C" int fn_80219558(int id);            // inferred: party member of a character id
+ 
+ // inferred: puts the cursor of the list `list` on the entry of `item`, keeping its row on the page (the protector
+@@ -595,6 +598,8 @@ inline void PushFront_unk(atn::FixedArray_unk<NewCampPair_unk*, 8>& list, NewCam
+     list.mSize++;
+ }
+ 
++static inline int MemberOf_unk(NewCampPair_unk* p) { return p->mId; }
++static inline CharaTask* CharaOf_unk(NewCampPair_unk* p) { return p->m04; }
+ // inferred: state 13, takes everything off the whole party one member at a time: first every weapon and
+ // protector goes back to the inventory and the members are queued (the selected one first); then, while
+ // some member has no free armour of its kind, the members get the free robes (m1C90, kinds 1/3/5) or
+@@ -606,8 +611,8 @@ void CosEditProtector::fn_801D94D0() {
+         m1C54.clear();
+         int count = ((NewCampTask*)m48)->m1224.size();
+         for (int i = 0; i < count; i++) {
+-            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[i];
+-            Inventory::Equip_unk* equip = &Inventory::Order()->mEquip[pair->mId];
++            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
++            Inventory::Equip_unk* equip = EquipOf_unk(pair->mId);
+             for (int slot = 0; slot < 2; slot++) {
+                 if (slot == 1 && pair->mId != 3) {
+                     continue;
+@@ -635,7 +640,7 @@ void CosEditProtector::fn_801D94D0() {
+         }
+         m1BC8 = fn_801CF334()->mFace;
+         for (int i = 0; i < count; i++) {
+-            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[i];
++            NewCampPair_unk* pair = &((NewCampTask*)m48)->m1224[(unsigned int)i];
+             if (pair != 0) {
+                 if (pair->mId == m1BC8) {
+                     PushFront_unk(m1C0C, pair);
+@@ -647,7 +652,7 @@ void CosEditProtector::fn_801D94D0() {
+         return;
+     }
+     if (m1C0C.size() == 0) {
+-        for (unsigned int i = 0; i < m1C30.size(); i++) {
++        for (int i = 0; i < m1C30.size(); i++) {
+             NewCampPair_unk* pair = m1C30[i];
+             int member = pair->mId;
+             CharaTask* chara = pair->m04;
+@@ -720,7 +725,7 @@ void CosEditProtector::fn_801D94D0() {
+             int armours = 0;
+             int robes = 0;
+             for (int i = m1C0C.size() - 1; i >= 0; i--) {
+-                int id = m1C0C[i]->mId;
++                int id = m1C0C[(unsigned int)i]->mId;
+                 if (id == 1 || id == 3 || id == 5) {
+                     robes++;
+                 } else {
+@@ -730,7 +735,7 @@ void CosEditProtector::fn_801D94D0() {
+             NewCampPair_unk* found = 0;
+             int pick = -1;
+             int selected = -1;
+-            for (unsigned int i = 0; i < m1C0C.size(); i++) {
++            for (int i = 0; i < m1C0C.size(); i++) {
+                 if (m1BC8 == m1C0C[i]->mId) {
+                     selected = i;
+                     break;
+@@ -741,7 +746,7 @@ void CosEditProtector::fn_801D94D0() {
+                 MslSort_unk(CosEditBegin_unk(m1C90), CosEditEnd_unk(m1C90), CosEditArmourLess_unk());
+                 best = m1C90.begin();
+                 for (int i = m1C0C.size() - 1; i >= 0; i--) {
+-                    int id = m1C0C[i]->mId;
++                    int id = m1C0C[(unsigned int)i]->mId;
+                     if (id == 1 || id == 3 || id == 5) {
+                         if (m1BC8 != id || robes < 2) {
+                             pick = i;
+@@ -758,16 +763,15 @@ void CosEditProtector::fn_801D94D0() {
+                     }
+                 }
+                 if (pick >= 0 && pick < (int)m1C0C.size()) {
+-                    NewCampPair_unk** it = m1C0C.begin() + pick;
+-                    found = *it;
+-                    m1C0C.erase(it);
++                    found = m1C0C[(unsigned int)pick];
++                    m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
+                 }
+             }
+             if (found == 0 && m1C9C.size() != 0) {
+                 MslSort_unk(CosEditBegin_unk(m1C9C), CosEditEnd_unk(m1C9C), CosEditArmourLess_unk());
+                 best = m1C9C.begin();
+                 for (int i = m1C0C.size() - 1; i >= 0; i--) {
+-                    int id = m1C0C[i]->mId;
++                    int id = m1C0C[(unsigned int)i]->mId;
+                     if (id == 0 || id == 2 || id == 4 || id == 6) {
+                         if (m1BC8 != id || armours < 2) {
+                             pick = i;
+@@ -784,15 +788,14 @@ void CosEditProtector::fn_801D94D0() {
+                     }
+                 }
+                 if (pick >= 0 && pick < (int)m1C0C.size()) {
+-                    NewCampPair_unk** it = m1C0C.begin() + pick;
+-                    found = *it;
+-                    m1C0C.erase(it);
++                    found = m1C0C[(unsigned int)pick];
++                    m1C0C.erase(m1C0C.begin() + (unsigned int)pick);
+                 }
+             }
+             if (found != 0) {
+                 int member = found->mId;
+                 if (member == m1BC8) {
+-                    CharaTask* chara = (CharaTask*)found->m04;
++                    CharaTask* chara = CharaOf_unk(found);
+                     if (fn_801D5420(member, 0)) {
+                         fn_801DCF60(member, chara, 0, 0);
+                     }
+@@ -810,8 +813,8 @@ void CosEditProtector::fn_801D94D0() {
+     }
+     NewCampPair_unk* pair = m1C0C[0];
+     fn_801DD26C(pair->mId);
+-    int member = pair->mId;
+-    CharaTask* chara = pair->m04;
++    int member = MemberOf_unk(pair);
++    CharaTask* chara = CharaOf_unk(pair);
+     if (fn_801D5420(member, 0)) {
+         fn_801DCF60(member, chara, 0, 0);
+     }
