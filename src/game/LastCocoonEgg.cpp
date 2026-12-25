@@ -1,6 +1,7 @@
 #include "atn/EffectManager.h"
 #include "math/VecAssign_unk.h"
 #include "game/LastCocoonEgg.h"
+#include "atn/RenderReset_unk.h"
 #include "game/PopupTask.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
@@ -17,6 +18,7 @@
 #include "game/GameSceneFind_unk.h"
 
 #include "math/Color4f_unk.h"
+#include "atn/ColorU32_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -686,7 +688,8 @@ void LastCocoonEgg::fn_80454F08() {
         if (m14C8 >= 240) {
             m14C8 = 0;
         }
-        float bob = (float)sin(6.2831855f * (m14C8 / 240.0f));
+        float phase = m14C8 / 240.0f;
+        float bob = (float)sin(6.2831855f * phase);
         bob *= 3.0f;
         gs::WarpPoint* place = TableOf_unk(lbl_8087F430)->FindPlace_unk(601);
         if (place != 0) {

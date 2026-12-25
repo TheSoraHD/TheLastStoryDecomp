@@ -291,6 +291,11 @@
   "matching": false
  },
  {
+  "name": "atn/MtRandom_unk.cpp",
+  "classes": [],
+  "matching": false
+ },
+ {
   "name": "atn/NandManager.cpp",
   "classes": [
    "atn::NandManager"
@@ -2492,7 +2497,7 @@
   "classes": [
    "LastCocoonEgg"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LastCocoonImago.cpp",

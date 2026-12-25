@@ -817,13 +817,7 @@ inline float BattleCharaTask::fn_800F7FF8() {
     }
     return this->m5B0;
 }
-// inferred: colour of a 0xAARRGGBB value (constructor: the callers use the `this` it returns)
-inline atn::Color::Color(unsigned int rgba) {
-    r = 0.003921569f * (float)((rgba >> 16) & 0xFF);
-    g = 0.003921569f * (float)((rgba >> 8) & 0xFF);
-    b = 0.003921569f * (float)(rgba & 0xFF);
-    a = 0.003921569f * (float)(rgba >> 24);
-}
+#include "atn/ColorU32_unk.h"
 #include "game/TransMtx_unk.h"
 
 #include "game/HitUtil_unk.h"
