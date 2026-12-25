@@ -35,14 +35,53 @@ static const char* const sDemoFileName = sDemoFileNameStr;
 
 static PlayerParam_unk* sEntries;
 
-// NONMATCHING: 88.49% - the original computes player * 32 inside the inner loop each time (here
-// it is hoisted before the loop and the slot index is strength reduced), which shifts the
-// registers; tried other index orders and an entry pointer/inline accessor.
+// inferred: writes a skill into the entries of a player from its slot (the next one if the slot is
+// below the level) to the last. The test and the loop are together in one inline: outside it the
+// compiler takes player * 32 out of the loop; the original computes it again (slwi 80218D74, 80218E1C).
+// The counter and the entry belong to the caller: with locals of the inline they take r4/r21, not r6/r22
+static inline void FillSkill_unk(int player, int& slot, int level, int skill, int index, int& i, PlayerParam_unk*& entry) {
+    if (sEntries[slot + player * 32].mLevel < level) {
+        slot++;
+    }
+    for (i = slot; i < 32; i++) {
+        entry = &sEntries[i + player * 32];
+        entry->mPlayer = player;
+        entry->mLevel = level;
+        entry->mSkills[skill] = true;
+        entry->mSlots[index] = skill;
+    }
+}
+
+// inferred: rows (level, skill, slot) of a player up to "end"; player is a const& to the result of
+// atoi (r28, before data and slot in the original)
+static inline void ReadPlayer_unk(atn::Csv& csv, const int& player, int& slot, int& i, PlayerParam_unk*& entry) {
+    slot = 0;
+    while (csv.fn_8005BBF8() != 0 && slot < 32) {
+        const char* field = csv.fn_8005B9CC();
+        if (strcmp(field, "end") == 0) {
+            break;
+        }
+        if (*field != '\0') {
+            continue;
+        }
+        int level = atoi(csv.fn_8005B9CC());
+        int skill = atoi(csv.fn_8005B9CC());
+        int index = atoi(csv.fn_8005B9CC());
+        if (skill > 0) {
+            FillSkill_unk(player, slot, level, skill, index, i, entry);
+        }
+    }
+}
+
 // inferred: loads /boot/player_param.csv: for each player a "begin,skill,<player>" block of rows
 // (level, skill, slot) up to "end"
 extern "C" void fn_80218BD4() {
+    void* data;
+    int slot;
+    PlayerParam_unk* entry;
+    int i;
     unsigned long size;
-    void* data = lbl_8087F518->fn_8046DC5C(lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+    data = lbl_8087F518->fn_8046DC5C(lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
     sEntries = new ((MemoryTag)3, "", "", 0) PlayerParam_unk[7 * 32];
     atn::Csv csv((const char*)data, size);
     while (csv.fn_8005BBF8() != 0) {
@@ -52,32 +91,7 @@ extern "C" void fn_80218BD4() {
         if (strcmp(csv.fn_8005B9CC(), "skill") != 0) {
             continue;
         }
-        int player = atoi(csv.fn_8005B9CC());
-        int slot = 0;
-        while (csv.fn_8005BBF8() != 0 && slot < 32) {
-            const char* field = csv.fn_8005B9CC();
-            if (strcmp(field, "end") == 0) {
-                break;
-            }
-            if (*field != '\0') {
-                continue;
-            }
-            int level = atoi(csv.fn_8005B9CC());
-            int skill = atoi(csv.fn_8005B9CC());
-            int index = atoi(csv.fn_8005B9CC());
-            if (skill > 0) {
-                if (sEntries[slot + player * 32].mLevel < level) {
-                    slot++;
-                }
-                for (int i = slot; i < 32; i++) {
-                    PlayerParam_unk* entry = &sEntries[i + player * 32];
-                    entry->mPlayer = player;
-                    entry->mLevel = level;
-                    entry->mSkills[skill] = true;
-                    entry->mSlots[index] = skill;
-                }
-            }
-        }
+        ReadPlayer_unk(csv, atoi(csv.fn_8005B9CC()), slot, i, entry);
     }
     lbl_8087F518->fn_8046DD20(data);
 }

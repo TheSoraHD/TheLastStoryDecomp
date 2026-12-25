@@ -1371,7 +1371,7 @@
  {
   "name": "db/PlayerParam_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/TreasureBoxTable_unk.cpp",
@@ -2151,7 +2151,7 @@
   "classes": [
    "gmk::Bat"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/PigeonManager.cpp",
