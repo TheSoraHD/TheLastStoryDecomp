@@ -194,22 +194,35 @@ void PacketPack::fn_8050DEA8() {
     }
 }
 
-// NONMATCHING: 96.4% (logica comparada con audit/emupath.py 2026-12-23) - same instructions, register allocation differs: the original gives the
-// outer loop (iterator r22, end r14, message r20) the low registers and the scan of the queue the
-// high ones; here it is the other way round.
-static inline int PPFindQueued_unk(const void* src, unsigned char msgId, FuncMessage* msg, int used, const char* start) {
-    const char* prev;
-    int id = msgId;
+// inferred: position in the queue `start` (`used` bytes) of a message that `src` replaces (vf1C), -1 when there is none
+static inline int PPFindQueued_unk(const void* src, unsigned short msgId, FuncMessage* msg, int used, const char* start) {
     const char* cur = start;
+    unsigned char id = msgId;
+    const char* prev;
     int found = 0;
     for (;;) {
         prev = cur;
-        if (prev - start >= (int)used) break;
+        if (prev - start >= used) {
+            break;
+        }
         int curId = fn_804AE3BC()->fn_8050E410((unsigned char**)&cur, 0);
-        if ((unsigned char)curId == (unsigned char)fn_804AE3BC()->vf0C()) break;
-        if ((unsigned char)curId == id && msg->vf1C(prev, src) == 1) { found = 1; cur = prev; break; }
+        if ((unsigned char)curId == (unsigned char)fn_804AE3BC()->vf0C()) {
+            break;
+        }
+        if ((unsigned char)curId == (int)id && msg->vf1C(prev, src) == 1) {
+            found = 1;
+            cur = prev;
+            break;
+        }
     }
     return !found ? -1 : cur - start;
+}
+// inferred: queue of a user: the unreliable one (mU) or the reliable one (mR)
+static inline PPDATA* PPQueueOf_unk(PPUser_unk& user, int reliable) {
+    if (reliable == 0) {
+        return &user.mU;
+    }
+    return &user.mR;
 }
 int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
     FuncMessage* msg = vf18(vf14(arg));
@@ -223,7 +236,7 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
         if (id != -1 && id != (*it).mId) {
             continue;
         }
-        PPDATA* data = reliable == 0 ? (PPDATA*)&(*it).mU : (PPDATA*)&(*it).mR;
+        PPDATA* data = PPQueueOf_unk(*it, reliable);
         unsigned short seq = (*it).m08[(unsigned char)msg->vf08()]++;
         int pos = -1;
         int offset = data->m04;
