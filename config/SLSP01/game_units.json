@@ -1909,7 +1909,7 @@
    "EnvSePoint",
    "EnvSeBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EquipItemData.cpp",
