@@ -464,17 +464,30 @@ static inline atn::Vector3 CrabTarget_unk(const Chara_unk* crab) {
     return t;
 }
 
-// NONMATCHING: 89% - the original keeps the offset vector out of the stack (frame 0x170)
+// inferred: helpers of the constructor (names invented): the difference is copied before it is scaled and the rate of
+// the first product is a value of an inline (registers of the original)
+static inline atn::Vector3 CrabCopy_unk(const atn::Vector3& v) {
+    return v;
+}
+static inline float CrabStepRate_unk() {
+    float rate = 0.025f; // 1 / 40 frames
+    return rate;
+}
+static inline atn::Vector3 CrabScale_unk(const atn::Vector3& v, float k) {
+    return atn::Vector3(v.x * k, v.y * k, v.z * k);
+}
 // inferred: thrust at a crab (control id 0x4C); faces the crab
 ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : ControlBase(chara) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4C);
+    Chara_unk* own = mChara;
     atn::Vector3 target = CrabTarget_unk(crab);
-    mStep = atn::Vector3(target - mChara->mPos) * 0.025f * 1.5f;
-    mBack = atn::Vector3(mChara->mPos - target) * 0.04f;
-    atn::Vector3 rot = mChara->mRot;
-    rot.y = (target - mChara->mPos).ToRotation_unk().y;
-    mChara->mRot = rot;
+    mStep = CrabScale_unk(CrabCopy_unk(target - mChara->mPos), CrabStepRate_unk()) * 1.5f;
+    float back = 0.04f;
+    mBack = atn::Vector3(own->mPos - target) * back;
+    atn::Vector3 rot = chara->mRot;
+    rot.y = (target - mChara->mPos).ToRotationZ_unk().y;
+    mChara->SetRot_unk(rot);
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
