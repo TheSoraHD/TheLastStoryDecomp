@@ -1146,7 +1146,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (
 // direction sBlinkDir); names invented
 static float sBlinkStep_unk = 0.01f;
 static float sBlinkDir_unk = 1.0f;
-static float sBlink_unk;
 
 // inferred: value clamped to [lo, hi], by reference (the two bounds are constant temporaries in .sdata); name
 // invented
@@ -1181,9 +1180,9 @@ static inline void SetDrawNodes_unk(DrawEntry_unk& entry, short* nodes, unsigned
 
 // inferred: draws the meshes of the model: level of detail (the shadow model in the shadow pass), materials
 // of the pass, world matrix and bounding sphere, then the draw state DrawEntry_unk (atn/ModelDraw_unk.cpp)
-// NONMATCHING: 99.8% - only the place of the store of sBlink_unk (two instructions earlier in the original)
 namespace atn {
 void ModelBase::fn_8008E818(RenderManager* view) {
+    static float sBlink_unk; // inferred: static of the function (its store is not ordered with the others, 0x8008E984)
     int* remap;
     ModelBase::Mtx_unk* mtx = GetMtx_unk();
     ModelLod_unk* lod = &mLods[mtx->m48];
