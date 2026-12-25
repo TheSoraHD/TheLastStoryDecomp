@@ -5,6 +5,7 @@
 #include "db/BulletParam_unk.h"
 #include "game/BattleCalc_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "game/MslSort_unk.h"
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
 #include "game/BattleTarget_unk.h"
@@ -1957,151 +1958,8 @@ struct MeleeTargetLess_unk {
     bool operator()(const MeleeTarget_unk& a, const MeleeTarget_unk& b) const { return a.mScore < b.mScore; }
 };
 
-template <class T>
-inline void MeleeSwap_unk(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
-// inferred: MSL __sort3 (median of three of std::sort, 0x800FA9F4; iterators by reference)
-template <class T, class Compare>
-void MeleeMedian3_unk(T*& a, T*& b, T*& c, Compare& comp) {
-    bool ac = !comp(*c, *a);
-    bool bc = !comp(*b, *c);
-    if (ac && bc) {
-        return;
-    }
-    if (!ac && !bc) {
-        MeleeSwap_unk(*a, *b);
-        return;
-    }
-    if (comp(*b, *a)) {
-        MeleeSwap_unk(*a, *b);
-    }
-    if (ac) {
-        MeleeSwap_unk(*b, *c);
-    } else {
-        MeleeSwap_unk(*a, *c);
-    }
-}
-
-// inferred: MSL __sort (std::sort, 0x800FA4FC): selection sort up to 20 elements, else quicksort around the
-// median of three entries picked with a rotating offset (as Sort_unk of atn/RenderSystem_unk.cpp)
-// NONMATCHING: 92.6% - the original tests `i < j` at the end of both partition loops as a materialized bool
-// (xor/cntlzw/slw, 0x800FA788 and 0x800FA904) and decrements j before loading *j
-// logica revisada 2026-12-23
-template <class T, class Compare>
-void MeleeSort_unk(T*& first, T*& last, Compare& comp) {
-    static int sOffset = -4; // inferred: lbl_8087D978
-    while (true) {
-        int n = last - first;
-        if (n <= 1) {
-            return;
-        }
-        if (n <= 20) {
-            // inferred: selection sort on copies of the iterators (read once, 0x800FA52C)
-            T* it = first;
-            T* end = last;
-            if (it == end) {
-                return;
-            }
-            T* stop = end - 1;
-            if (it != stop) {
-                for (; it != stop; it++) {
-                    T* min = it;
-                    if (it != end) {
-                        for (T* j = it + 1; j != end; j++) {
-                            if (comp(*j, *min)) {
-                                min = j;
-                            }
-                        }
-                    }
-                    if (min != it) {
-                        MeleeSwap_unk(*min, *it);
-                    }
-                }
-            }
-            return;
-        }
-        T* a = first + (n / 4 + sOffset % 5);
-        if (++sOffset >= 5) {
-            sOffset = -4;
-        }
-        T* b = first + n * 3 / 4 + sOffset % 5;
-        if (++sOffset >= 5) {
-            sOffset = -4;
-        }
-        T* pivot = last - 1;
-        T* ma = a;
-        T* mb = b;
-        T* mc = pivot;
-        MeleeMedian3_unk(ma, mb, mc, comp);
-        T* i = first;
-        T* j = pivot;
-        while (comp(*i, *pivot)) {
-            i++;
-        }
-        while (i != --j && !comp(*j, *pivot)) {
-        }
-        if (i < j) {
-            MeleeSwap_unk(*i, *j);
-            i++;
-            while (true) {
-                while (comp(*i, *pivot)) {
-                    i++;
-                }
-                while (!comp(*--j, *pivot)) {
-                }
-                if (i >= j) {
-                    break;
-                }
-                MeleeSwap_unk(*i, *j);
-                i++;
-            }
-        }
-        if (i == first) {
-            MeleeSwap_unk(*i, *pivot);
-            i++;
-            T* back = last - 1;
-            if (!comp(*first, *back)) {
-                while (i != last && !comp(*first, *i)) {
-                    i++;
-                }
-                if (i < back) {
-                    MeleeSwap_unk(*i, *back);
-                }
-            }
-            j = back;
-            if (i < j) {
-                while (true) {
-                    while (!comp(*first, *i)) {
-                        i++;
-                    }
-                    while (comp(*first, *--j)) {
-                    }
-                    if (i >= j) {
-                        break;
-                    }
-                    MeleeSwap_unk(*i, *j);
-                    i++;
-                }
-            }
-            first = i;
-        } else if (i - first < last - i) {
-            T* f = first;
-            T* m = i;
-            MeleeSort_unk(f, m, comp);
-            first = i;
-        } else {
-            T* m = i;
-            T* l = last;
-            MeleeSort_unk(m, l, comp);
-            last = i;
-        }
-    }
-}
-
+// inferred: std::sort of the targets by reference (0x800FA4FC, 0x800FA9F4): the MSL quicksort of game/MslSort_unk.h
+// with the class iterator of std::vector
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
@@ -2155,7 +2013,7 @@ inline bool IsHitResult_unk(int result) {
 }
 static inline void SortTargets_unk(MeleeTarget_unk* last, MeleeTarget_unk* first) {
     MeleeTargetLess_unk comp;
-    MeleeSort_unk(first, last, comp);
+    MslSort_unk<MslIter_unk<MeleeTarget_unk>, MeleeTargetLess_unk&>(first, last, comp);
 }
 // inferred: shot 0x232B in front of the target (from its head for the character 0x4A31F)
 static inline void ShotFoot_unk(BattleTask* self, CharaTask* chara, CharaTask* t, int bullet) {
