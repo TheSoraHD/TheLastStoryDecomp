@@ -25,8 +25,8 @@ struct PathSpline_unk {
     PathSpline_unk() : mNumSegments(0), mLength(0.0f) {}
     // inferred: defined in Event/ActionActorPosition.cpp (their literals in a shared header would renumber
     // the @N labels of the files that include it)
-    inline atn::Vector3 Segment_unk(int i, float u);
-    inline atn::Vector3 GetPos_unk(float t);
+    inline atn::Vector3 Segment_unk(int i, float u) const;
+    inline atn::Vector3 GetPos_unk(float t) const;
     inline void Build_unk(const atn::Vector3* pts, int n);
     inline void Clear_unk(); // inferred: defined in game/PathData_unk.cpp
 

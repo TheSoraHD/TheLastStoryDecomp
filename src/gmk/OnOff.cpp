@@ -275,19 +275,18 @@ void OnOff::vf10() {
     __SetTrans3_unk(mMtx, m6C.x, m6C.y, m6C.z);
 }
 
-// NONMATCHING: 99.16% - the copy of mMtx uses r6/r3 (r7/r6 here) and the copy of mBoxPos reads z
-// through r31 in the original
 void OnOff::fn_803F8324() {
     if (mHasBox != 0) {
         atn::Matrix3x4 mtx;
         OnOffBox_unk box;
         __MtxCopy(mtx.m, mMtx.m);
+        MtxPtr mp = mtx.m; // inferred: the address stays in r3 from the copy to the call
         atn::Vector3 pos = mtx.GetTrans_unk();
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;
         mtx.m[2][3] = 0.0f;
         atn::Vector3 off(mBoxPos);
-        PSMTXMultVec(mtx.m, &off, &off);
+        PSMTXMultVec(mp, &off, &off);
         pos += off;
         atn::Matrix3x4 rot;
         __MakeRotation_unk(rot, mBoxRot);
