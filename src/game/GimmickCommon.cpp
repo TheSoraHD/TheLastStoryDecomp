@@ -18,6 +18,7 @@
 #include "gmk/RandomItem.h"
 #include "gmk/Brazier.h"
 #include "gmk/Cannon.h"
+#include "gmk/DropItem.h"
 #include "gmk/Cannonball.h"
 #include "gmk/Leaf.h"
 #include "gmk/WindyItem.h"

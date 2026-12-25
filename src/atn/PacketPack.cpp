@@ -1,6 +1,24 @@
 // MP::Manager2 / MP::ManagerMP (multiplayer manager) and the static helpers around them; the
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
+#include "atn/Task.h"
+#include "atn/net/Manager.h"
+#include "atn/net/PacketPack.h"
+#include "MP/Manager2.h"
+#include "atn/SingletonNoStatic.h"
+
+namespace MP {
+// inferred: network manager of the multiplayer (vtable 0x807916A0, instance lbl_8087F618, also lbl_8087F628)
+class ManagerMP : public atn::net::Manager, public atn::SingletonNoStatic<ManagerMP> {
+public:
+    virtual ~ManagerMP();
+    virtual int vf0C();
+    virtual atn::net::NetPlayerInfo_unk* vf10(unsigned int aid);
+    virtual atn::net::NetPlayerInfo_unk* vf14(unsigned int aid);
+};
+} // namespace MP
+
+
 #include "db/CharaIdTable_unk.h"
 #include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
@@ -195,9 +213,6 @@ namespace MP {
 struct Manager2;
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
-#include "atn/net/Manager.h"
-#include "atn/net/PacketPack.h"
-#include "MP/Manager2.h"
 
 namespace std {
 // inferred: buffer of the player slots: zeroed by member initializers (the original passes `&buf` again to every helper
@@ -555,23 +570,12 @@ void fn_804D0164() {
 #include "game/SetConfig.h"
 #include "MP/MpCharaRef_unk.h"
 #include "MP/SaveLoad.h"
-#include "atn/SingletonNoStatic.h"
 #include "atn/Camera_unk.h"
 #include "game/GameScene.h"
 #include "game/MapTask.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/ResLoader_unk.h"
 
-namespace MP {
-// inferred: network manager of the multiplayer (vtable 0x807916A0, instance lbl_8087F618, also lbl_8087F628)
-class ManagerMP : public atn::net::Manager, public atn::SingletonNoStatic<ManagerMP> {
-public:
-    virtual ~ManagerMP();
-    virtual int vf0C();
-    virtual atn::net::NetPlayerInfo_unk* vf10(unsigned int aid);
-    virtual atn::net::NetPlayerInfo_unk* vf14(unsigned int aid);
-};
-} // namespace MP
 // inferred: object deleted by MP::ManagerMP::vf0C (virtual destructor; type unknown)
 struct PPNetObject_unk {
     virtual ~PPNetObject_unk();
@@ -581,6 +585,7 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 #include "atn/EffectApi_unk.h"
 #include "atn/Array_unk.h"
 #include "game/PlayerManager.h"
+#include "game/EnemyTask.h"
 #include "game/GameCamera.h"
 #include "game/GameSaveData.h"
 #include "game/BattleCharaTask.h"
@@ -4315,10 +4320,9 @@ struct PPDebugNames_unk {
         }
     }
 };
-#include "game/EnemyTask.h"
 #include "game/GimmickManager.h"
-#include "gmk/Item.h"
 #include "gmk/Cannonball.h"
+#include "gmk/Item.h"
 #include "gmk/DropItem.h"
 namespace MP {
 // inferred: character of the multiplayer session (__vt__Q22MP17Chara<9EnemyTask> 0x80791570, only the
