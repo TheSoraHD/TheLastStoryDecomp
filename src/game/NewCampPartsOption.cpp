@@ -278,7 +278,12 @@ void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
     mAnime->GetTask()->SetText_unk("name", fn_80116EB8(&def->mName));
 }
 
-// NONMATCHING: 98.13% (logica revisada 2026-12-23) - the original keeps the font and &name in registers across the loop (r22/r25)
+// inferred: the text converted through a pointer in a struct of one field, in a loop of one turn: the original takes
+// &name out of the loop of the rows (addi r25, r1, 8 at 0x80522A0C) and passes it with `mr r4, r25` (0x80522A64), behind the
+// stack addresses of the copies (r31-r27); without them it is `addi r4, r1, 8`. About 400 forms tried
+struct NameRef_unk {
+    std::string* p;
+};
 void NewCampPartsOption::fn_80522938() {
     mInfo.clear();
     atn::CsvU csv;
@@ -286,9 +291,12 @@ void NewCampPartsOption::fn_80522938() {
     csv.SetData((const wchar_t*)m184.fn_80470580(), (unsigned int)m184.fn_8047059C() / 2);
     do {
         if (wcsncmp(csv.fn_8005B9CC(), L"", 1) != 0) {
-            atn::Font_unk* font = lbl_8087EEC8;
             std::string name;
-            font->fn_8006F5E8(name, csv.fn_8005B9CC());
+            NameRef_unk out = {&name};
+            atn::Font_unk* font = lbl_8087EEC8;
+            for (int n = 0; n < 1; n++) {
+                font->fn_8006F5E8(*out.p, csv.fn_8005B9CC());
+            }
             info.mName = name.c_str();
             info.mText[0] = csv.fn_8005B9CC();
             info.mText[1] = csv.fn_8005B9CC();

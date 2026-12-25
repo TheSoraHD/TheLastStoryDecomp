@@ -1,0 +1,72 @@
+diff --git a/src/game/StrapTask.cpp b/src/game/StrapTask.cpp
+index 1de657f..b2df8ed 100644
+--- a/src/game/StrapTask.cpp
++++ b/src/game/StrapTask.cpp
+@@ -157,6 +157,29 @@ inline void DrawScreen_unk(atn::Texture_unk* tex, unsigned int color, float texW
+ // tried named/extern/static const floats, inline text helpers taking the string and the size. `y` as a
+ // local in DrawScreen_unk and the screen width after the ratio of the widths: 85.9 -> 91.6.
+ // inferred: draws the strap texture (two pages alternating every 150 frames) or the message of states 3-4
++static inline float RatF(float a, float b) { return a / b; }
++static inline float RatL(int a, int b) { float x = a; float y = b; return x / y; }
++static inline float RatL2(int a, int b) { float y = b; float x = a; return x / y; }
++static inline float RatR(int a, int b) { float x = a; x /= b; return x; }
++static inline float RatU(int a, unsigned short b) { return (float)a / b; }
++static inline bool IsWide_unk(atn::GraphicsDevice_unk* r) { return r->mWide != 0; }
++static inline float RatL3(int a, int b) { float y = b; return a / y; }
++static inline float RatL4(int a, int b) { float y = b; float x = a; x /= y; return x; }
++static inline float RatL5(const int& a, const int& b) { float y = b; float x = a; return x / y; }
++static inline float RatC(const int& a, const unsigned short& b) { float y = b; float x = a; return x / y; }
++static inline float RatD(atn::GraphicsDevice_unk* d) { float y = d->mRMode.viWidth; float x = d->mWidth; return x / y; }
++static inline float RatE(atn::GraphicsDevice_unk* d) { float y = d->mRMode.viHeight; float x = d->mHeight; return x / y; }
++static inline float RatM(float a, float b) { float r = a; r /= b; return r; }
++static inline float RatN(const float& a, const float& b) { return a / b; }
++static inline float RatO(int a, float b) { return a / b; }
++static inline float RatP(float a, int b) { return a / b; }
++static inline float ToF(int a) { return a; }
++static inline float ToF2(int a) { float r = a; return r; }
++static inline float ToF3(const int& a) { return a; }
++static inline float RatQ(int a, int b) { return ToF(a) / ToF(b); }
++static inline float RatS(int a, int b) { return ToF2(a) / ToF2(b); }
++static inline float RatT(float a, float b) { float r = a / b; return r; }
++static inline float Num5(int a, int b) { return ToF(a) / b; }
+ void StrapTask::vf14() {
+     float alpha = 1.0f;
+     int page = (m50 / 150) % 2;
+@@ -183,5 +206,36 @@ void StrapTask::vf14() {
+         return;
+     }
+     }
+-    DrawScreen_unk(&m54[page], ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF, 1024.0f, 512.0f);
++    {
++    atn::GraphicsDevice_unk* render = lbl_8087EEE0;
++    float w = 1024.0f;
++    float h = 512.0f;
++    float x0;
++    float scrW;
++    float kx;
++    float sx;
++    float sy;
++    float ky;
++    scrW = render->mWidth;
++    float scrH = render->mHeight;
++    float nw = render->mWidth;
++    sx = nw / ToF(render->mRMode.viWidth);
++    sy = Ratio_unk(render->mHeight, render->mRMode.viHeight);
++    kx = 1.0f;
++    ky = 1.0f;
++    if (render->mWide != 0) {
++        sx = 1.0f;
++        kx = 1.3333334f;
++        x0 = 30.0f;
++    } else {
++        ky = 0.88f;
++        x0 = 3.0f;
++    }
++    sx *= kx; h *= sy * ky; float s = sy * sx / ky;
++    w /= s;
++    scrW *= s;
++    float x = 0.5f * (scrW - 1024.0f) + x0;
++    float y = 0.0f;
++    lbl_8087EEB0->fn_8005DFC8(((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF, &m54[page], 1, x, y, 0.0f, w, h);
++    }
+ }

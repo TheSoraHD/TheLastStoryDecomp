@@ -152,7 +152,7 @@ inline void DrawScreen_unk(atn::Texture_unk* tex, unsigned int color, float texW
     lbl_8087EEB0->fn_8005DFC8(color, tex, 1, x, y, 0.0f, w, h);
 }
 
-// NONMATCHING: 92.87% (logica revisada 2026-12-23) - FPR allocation (alpha in f31 vs f29, constants of the line loop). The original
+// NONMATCHING: 94% (0/13 with docs/causas9-20261225-parches: FPR of sx, sy and of the first numerator) (logica revisada 2026-12-23) - FPR allocation (alpha in f31 vs f29, constants of the line loop). The original
 // loads the 20.0f/0.0f arguments once per use (the 0.0f twice in one call: z and f6-f8), ours shares them;
 // tried named/extern/static const floats, inline text helpers taking the string and the size. `y` as a
 // local in DrawScreen_unk and the screen width after the ratio of the widths: 85.9 -> 91.6.
