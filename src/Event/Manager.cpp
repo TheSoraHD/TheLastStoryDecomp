@@ -476,14 +476,13 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
 
 inline EventConfig_unk::EventConfig_unk() {}
 inline EventDebugShow_unk::EventDebugShow_unk() : mCamera(0), mInfo(0), mInfoOld(0) {}
-inline EventPad_unk::EventPad_unk() : m00(1), m04(0x3E), m08(0) {}
 inline EventWait_unk::EventWait_unk() : mTime(0.0f), mState(0) {}
 inline EventMaskState_unk::EventMaskState_unk() : mDelay(5), mOn(0) {}
 inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0), m1DC0(),
       m1E74(0), m1E78(0), m1E88(0.0f),
       m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
       m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
