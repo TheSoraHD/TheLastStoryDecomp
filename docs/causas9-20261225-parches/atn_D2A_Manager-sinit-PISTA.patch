@@ -1,0 +1,11 @@
+--- a/src/atn/D2A_Manager.cpp
++++ b/src/atn/D2A_Manager.cpp
+@@ -175,7 +175,7 @@
+ 
+ // NONMATCHING (__sinit, 98.55%): the original gives r3 to the table and r4 to the first temporary
+ // (ours the other way round); tried a 2D array, a pair with a constructor and an array member
+-static D2A_IconUVPair_unk sIconUVs[17] = {
++static D2A_IconUVPair_unk sIconUVs[17] __attribute__((aligned(4))) = {
+     {D2A_IconUV_unk(0.0f, 0.0f, 1.0f, 1.0f), D2A_IconUV_unk(0.0f, 0.0f, 1.0f, 1.0f)},
+     {D2A_IconUV_unk(0.0f, 0.5f, 0.25f, 0.75f), D2A_IconUV_unk(0.0f, 0.0f, 0.25f, 0.25f)},
+     {D2A_IconUV_unk(0.25f, 0.5f, 0.5f, 0.75f), D2A_IconUV_unk(0.25f, 0.0f, 0.5f, 0.25f)},
