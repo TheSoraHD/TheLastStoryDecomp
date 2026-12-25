@@ -1145,22 +1145,6 @@ static inline void EraseRange_unk(atn::SimpleVector<unsigned int>& v, int index,
     }
     v.mSize = v.mSize - count;
 }
-// inferred: iterator of the vector as an object of one member (as std::__wrap_iterator): the original loads the data in r0
-// before the size gets its register (lwz r3, size; lwz r0, data; slwi r3, r3, 2; add r3, r0, r3), vf10 0x8036861C and 0x8036871C
-struct WordIter_unk {
-    unsigned int* p;
-    WordIter_unk(unsigned int* q) : p(q) {}
-    operator unsigned int*() const { return p; }
-};
-static inline unsigned int* Begin_unk(const atn::SimpleVector<unsigned int>& v) {
-    return v.mData;
-}
-static inline bool NotEqual_unk(unsigned int* a, unsigned int* b) {
-    return a != b;
-}
-static inline void EraseTo_unk(atn::SimpleVector<unsigned int>& v, unsigned int* first, unsigned int* last) {
-    EraseRange_unk(v, first - v.mData, last - first);
-}
 static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
     unsigned int* last = v.mData + v.mSize;
     unsigned int* it = AdjacentFind_unk(v.mData, last);
@@ -1172,9 +1156,10 @@ static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
         }
         it++;
     }
-    WordIter_unk end(Begin_unk(v) + v.mSize);
-    if (NotEqual_unk(it, end)) {
-        EraseTo_unk(v, it, v.mData + v.mSize);
+    unsigned int* first = v.mData;
+    unsigned int* end = first + v.mSize;
+    if (it != end) {
+        EraseRange_unk(v, it - first, end - it);
     }
 }
 static inline bool IsFadeEnd_unk(const atn::FadeColor* p) {
@@ -1355,8 +1340,9 @@ static inline void DisableMotionBlur_unk() {
     lbl_8087EFA8->m240 = blur;
 }
 
-// NONMATCHING: 99.98% - the address of the upgrades in the delete of lbl_8087F460 (from the object in the original, from the
-// inventory here): it needs the range test of the member ids folded from two reads, which breaks UniqueErase_unk
+// NONMATCHING: 99.97% - registers of the size and the data in UniqueErase_unk (twice; docs/causas8-20261225-parches/
+// GU2-GameTask-vf10-iterador.patch) and the address of the upgrades in the delete of lbl_8087F460 (needs the range test of the member
+// ids folded from two reads)
 void GameTask::vf10() {
     m5744++;
     m5744 = m5744 < 107999970 ? m5744 : 107999970;

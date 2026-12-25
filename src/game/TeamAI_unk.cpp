@@ -96,6 +96,14 @@ struct TeamDistTreeData_unk {
         delete node;
     }
     Node* End_unk() { return (Node*)&mRoot; }
+    // inferred: iterator of the map as an object of one member (compared as such in Move_unk: the address of the end
+    // node, addi r23, r1, 0xc0 at 0x805AFC54, is allocated before the constant of rand() % 1001)
+    struct Iter_unk {
+        Iter_unk(Node* node) : mNode(node) {}
+        bool operator!=(const Iter_unk& o) const { return mNode != o.mNode; }
+        Node* mNode;
+    };
+    Iter_unk EndIter_unk() { return Iter_unk((Node*)&mRoot); }
     // inferred: the key compare of the map (std::less<float>; the result is kept as a bool)
     static bool Less_unk(const float& a, const float& b) { return a < b; }
     Node* FindInsertPos_unk(const float& key, Node*& pred, bool& left, bool& leftmost);
@@ -513,8 +521,6 @@ static inline bool CanMove_unk(CharaTask* chara) {
     return ok;
 }
 
-// NONMATCHING: 99.96% - in the second loop the end node of `points` takes r31 (r23 in the original: its number would be
-// above the one of the lis of `% 1001` and it would have two neighbours less)
 // inferred: sends the team as a whole (mode 3: across the line from the members to the points, mode 4:
 // along it): the members and the points are sorted by their position on the line and paired in order
 // (three instantiations; names invented)
@@ -577,21 +583,18 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         }
         float len = PSVECSquareMag(&axis);
         float t = -PSVECDotProduct(&axis, &(line.mStart - chara->mPos)) / len;
-        if (charas.Find_unk(t) != charas.End_unk()) {
+        if (TeamDistMap_unk::Iter_unk(charas.Find_unk(t)) != charas.EndIter_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);
         }
         charas.Insert_unk(TeamDistPair_unk(t, (int)chara));
     }
-    int i = 0;
-    if (i < count) {
-        for (; i < count; i++) {
-            float len = PSVECSquareMag(&axis);
-            float t = -PSVECDotProduct(&axis, &(line.mStart - list->mPoints[i]->mPos)) / len;
-            if (points.Find_unk(t) != points.End_unk()) {
-                t += 0.001f * ((rand() % 1001) / 1000.0f);
-            }
-            points.Insert_unk(TeamDistPair_unk(t, list->mPoints[i]));
+    for (int i = 0; i < count; i++) {
+        float len = PSVECSquareMag(&axis);
+        float t = -PSVECDotProduct(&axis, &(line.mStart - list->mPoints[i]->mPos)) / len;
+        if (TeamDistMap_unk::Iter_unk(points.Find_unk(t)) != points.EndIter_unk()) {
+            t += 0.001f * ((rand() % 1001) / 1000.0f);
         }
+        points.Insert_unk(TeamDistPair_unk(t, list->mPoints[i]));
     }
     unsigned int num = points.mSize;
     if (charas.mSize < num) {
