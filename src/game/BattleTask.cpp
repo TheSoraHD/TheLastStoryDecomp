@@ -6680,11 +6680,18 @@ inline bool IsStatusBullet_unk(HitInfo_unk* hit) {
     return r;
 }
 
+// inferred: element of a fixed array taken as raw storage (index times the size as its own value: the original keeps
+// that offset in a register starting at 0 and steps it before the index, 0x8010B97C and 0x8010BFDC); names invented
+template <class T, class Array>
+static inline T* SlotAt_unk(Array& list, unsigned int i) {
+    return (T*)((char*)list.mData + i * (unsigned int)sizeof(T));
+}
+static inline ArmsCond_unk* EntryOf_unk(const CharaStatusRef_unk& ref) { return ref.mEntry; }
+
 // inferred: status effects given by the hit `param`: the statuses 0x30, 0x3E, 0x3F and 0x42 of the attacker (or of
 // the user of the bullet, m3E398), the counter statuses 0x40 and 0x23 of the target with their chance, the
 // conditions of the weapon, of the selected arrow and of the weapons 399-405; then the target loses the statuses
 // its state forbids, and each status is logged. Nonzero when one of them is shown
-// NONMATCHING: 98.8% - register allocation (attacker, target and their statuses permuted)
 int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     int result = 0;
     CharaTask* attacker = param->m00;
@@ -6737,7 +6744,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     }
     if (target->fn_80134134(0x23)) {
         for (unsigned int i = 0; i < target->mRefs.mSize; i++) {
-            ArmsCond_unk* entry = target->mRefs[i].mEntry;
+            ArmsCond_unk* entry = EntryOf_unk(*SlotAt_unk<CharaStatusRef_unk>(target->mRefs, i));
             if (entry->mId == 0x23 && entry->m10 > rand() % 100 && (entry->mSub != 9 || (hit->mAC & 4) != 4)) {
                 status->mEntries.TryPushBack_unk(*entry);
             }
@@ -6819,7 +6826,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         status->fn_80133E24(1, -1);
     }
     for (unsigned int i = 0; i < status->mEntries.size(); i++) {
-        ArmsCond_unk* entry = &status->mEntries[i];
+        ArmsCond_unk* entry = SlotAt_unk<ArmsCond_unk>(status->mEntries, i);
         bool shown = true;
         if (entry->mSub == 0x13) {
             shown = false;
