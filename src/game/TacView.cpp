@@ -1411,7 +1411,7 @@ static inline bool IsGaugeFull_unk(CharaTask* chara) {
 // inferred: commands of the character under the cursor (m54): kinds m64, sub kinds m74, icons m84 and enabled
 // flags m50 by the party member kind (or by the kind of the character data), the "special" command m64[3]
 // (9 while an enemy is in state 0x22) and the skill of each command
-// NONMATCHING: 97.1% - register allocation (r28/r29) and the order of some stores of the cases; the slot loop
+// NONMATCHING: est 0, raw 143 - registers: the pointer of the last loop has 29 live neighbours (28 in the original)
 // inferred: an enemy that can act, with mC58.mC0 > 0, in state 0x22 (name invented)
 static inline bool HasEnemyState22_unk() {
     for (EnemyTask* enemy = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; enemy != 0;
@@ -1481,8 +1481,8 @@ void TacView::fn_805ABE74() {
         if (m54.m50[0]) {
             m54.m50[0] = IsGaugeFull_unk(chara);
         }
-        m54.m50[1] = ((chara->mStatus.m0C >> 2) & 1) ^ 1;
-        m54.m50[2] = ((chara->mStatus.m0C >> 2) & 1) ^ 1;
+        m54.m50[1] = (chara->mStatus.m0C & 4) != 4;
+        m54.m50[2] = (chara->mStatus.m0C & 4) != 4;
         m54.m84[0] = 5;
         m54.m84[1] = 5;
         m54.m84[2] = 4;
