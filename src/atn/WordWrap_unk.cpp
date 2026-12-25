@@ -234,7 +234,7 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
 
 // inferred: wraps `text` (fn_800DFB40, breaking at spaces) and splits the result into its lines
 void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t* text, float maxWidth, float size,
-                 float spacing, int a, int b, MeasureChar_unk measure) {
+                 int a, int b, float spacing, MeasureChar_unk measure) {
     std::basic_string<wchar_t> wrapped = fn_800DFB40(text, maxWidth, size, spacing, a, b, measure, 0);
     std::basic_string<wchar_t>::size_type pos = 0;
     for (;;) {

@@ -2151,8 +2151,8 @@ inline bool IsTableBusy_unk(const GameTaskTable_unk& table) {
 
 static inline void DrawDebugLine_unk(const wchar_t* text, float y, float size, float z) {
     float width = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
-    lbl_8087EEB0->fn_80061824(590.0f - width, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0xFFFFFFFF, 1, 1, 0, 0,
-                              0xFF000000);
+    lbl_8087EEB0->fn_80061824(590.0f - width, y, z, size, size, text, 0xFFFFFFFF, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f,
+        0xFF000000);
 }
 
 // inferred: hides the replay icons of the HUD and rewinds the first four

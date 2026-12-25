@@ -873,7 +873,8 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
         if (who != 0) {
             int w = fn_8006EF48(lbl_8087EEC8, 17.0f, who, 1, 1, 0.0f);
             if (w < 119) {
-                lbl_8087EEB0->fn_80061824(pos.x, pos.y, -10.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f, who, -1, 1, 1, 0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(pos.x, pos.y, -10.0f, 17.0f, 17.0f, who, -1, 1, 1, 0.0f, 0, 0, 0.0f,
+                    0.0f, 0xFF000000);
             } else {
                 float off = 0.0f;
                 if (i == mE4 && scroll < w) {

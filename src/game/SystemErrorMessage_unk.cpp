@@ -636,7 +636,8 @@ void ErrorManager::fn_803646C4() {
         for (unsigned int i = 0; i < 4; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sMessages[fn_8006BA30()][mError][i], 0x100);
-            lbl_8087EEB0->fn_80061824(80.0f, 1.1f * size * i + 80.0f, -100000.0f, size, size, 0.0f, 0.0f, 0.0f, text, -1, 1, 1, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(80.0f, 1.1f * size * i + 80.0f, -100000.0f, size, size, text, -1, 1, 1,
+                0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         }
     } else {
         if (mError == 0) {

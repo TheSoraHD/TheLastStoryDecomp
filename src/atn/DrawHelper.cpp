@@ -850,7 +850,7 @@ void DrawHelper::fn_800616C0(float x, float y, float z, float w, float h, const 
         buf = heap.get();
     }
     lbl_8087EEC8->fn_8006F2F0(buf, text, len);
-    fn_80061824(x, y, z, w, h, f6, 0.0f, 0.0f, buf, color, a, b, c, 0, 0xFF000000);
+    fn_80061824(x, y, z, w, h, buf, color, a, b, f6, c, 0, 0.0f, 0.0f, 0xFF000000);
 }
 
 #define DRAW_FONT_BODY(TYPE)                                                                                   \
@@ -894,8 +894,8 @@ void DrawHelper::fn_800616C0(float x, float y, float z, float w, float h, const 
     cmd->m64 = Vector2_unk(f7, f8);                                                                            \
     cmd->m6C = color2;
 
-void DrawHelper::fn_80061824(float x, float y, float z, float w, float h, float f6, float f7, float f8,
-                             const wchar_t* text, unsigned int color, int a, int b, int c, int d,
+void DrawHelper::fn_80061824(float x, float y, float z, float w, float h, const wchar_t* text,
+                             unsigned int color, int a, int b, float f6, int c, int d, float f7, float f8,
                              unsigned int color2) {
     DRAW_FONT_BODY(ComDrawFont)
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);

@@ -1369,8 +1369,8 @@ void BattleTask::vf14() {
         wchar_t text[32];
         swprintf(text, 32, L"%2d/%2d", aimed, total);
         float width = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 1, 1, 0.0f);
-        fn_800F7250()->fn_80061824(pos.x - 0.5f * width, pos.y, 10.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text,
-                                   0xFFFFFFFF, 1, 1, 0, 0, 0xFF000000);
+        fn_800F7250()->fn_80061824(pos.x - 0.5f * width, pos.y, 10.0f, 12.0f, 12.0f, text, 0xFFFFFFFF, 1, 1,
+            0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
     }
 
     int mode = lbl_8087F0A8->mDrawHateInfo;
@@ -1404,8 +1404,8 @@ void BattleTask::vf14() {
                 if (mode == 1) {
                     sprintf(text, "Timer:%d/%d\0", entry->m6DC, entry->m6E0);
                     lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1,
-                                               1, 0, 0, 0xFF000000);
+                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, 0xAFFFFFFF, 1, 1, 0.0f,
+                        0, 0, 0.0f, 0.0f, 0xFF000000);
                     y += 12.0f;
                     for (int j = 0; j < mCharaCount; j++) {
                         CharaTask* other = charas[j].mChara;
@@ -1417,12 +1417,12 @@ void BattleTask::vf14() {
                             color = 0xAFAFFFAF;
                         }
                         swprintf(wtext, 256, L"%d", fn_80103484(entry->mChara, charas[j].mChara));
-                        fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0,
-                                                   0, 0xFF000000);
+                        fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0, 0,
+                            0.0f, 0.0f, 0xFF000000);
                         sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
                         lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1,
-                                                   1, 0, 0, 0xFF000000);
+                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f,
+                            0, 0, 0.0f, 0.0f, 0xFF000000);
                         y += 12.0f;
                     }
                 } else if (mode == 2) {
@@ -1436,12 +1436,12 @@ void BattleTask::vf14() {
                             color = 0xAFFFAFAF;
                         }
                         swprintf(wtext, 256, L"%d", fn_80103484(charas[j].mChara, entry->mChara));
-                        fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0,
-                                                   0, 0xFF000000);
+                        fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0, 0,
+                            0.0f, 0.0f, 0xFF000000);
                         sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
                         lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1,
-                                                   1, 0, 0, 0xFF000000);
+                        fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f,
+                            0, 0, 0.0f, 0.0f, 0xFF000000);
                         y += 12.0f;
                     }
                 }
@@ -1481,13 +1481,13 @@ void BattleTask::vf14() {
                     unsigned int color = hated == other ? 0xAFFFAFAF : 0xAFFFFFFF;
                     wchar_t wtext[256];
                     swprintf(wtext, 256, L"%d", m391E0[i].m[j]);
-                    fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0, 0,
-                                               0xFF000000);
+                    fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0, 0, 0.0f,
+                        0.0f, 0xFF000000);
                     char text[256];
                     sprintf(text, "[%d: %s]", other->m58, other->m60->m0C);
                     lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
-                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1,
-                                               0, 0, 0xFF000000);
+                    fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, wtext, color, 1, 1, 0.0f, 0,
+                        0, 0.0f, 0.0f, 0xFF000000);
                     y += 12.0f;
                 }
             }
@@ -1574,8 +1574,8 @@ void BattleTask::vf14() {
             if (0.0f <= screen.z && screen.z <= 1.0f) {
                 wchar_t wtext[256];
                 fn_800DD3FC(wtext, L"%d: %s\0", shot->mData->mId, shot->mData->mName);
-                fn_800F7250()->fn_80061824(screen.x, screen.y, 0.0f, 14.0f, 14.0f, 0.0f, 0.0f, 0.0f, wtext,
-                                           0xFFFFFFFF, 1, 1, 0, 0, 0xFF000000);
+                fn_800F7250()->fn_80061824(screen.x, screen.y, 0.0f, 14.0f, 14.0f, wtext, 0xFFFFFFFF, 1, 1,
+                    0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
             }
         }
     }

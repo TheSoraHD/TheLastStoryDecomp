@@ -171,13 +171,14 @@ void StrapTask::vf14() {
     case 4: {
         alpha = MIN(alpha, m4C / 15.0f);
         std::vector<std::basic_string<wchar_t> > lines;
-        fn_800E0000(&lines, TextWord_unk(lbl_8087F1E4, 0x38F), 560.0f, 20.0f, 0.0f, 1, 1, 0);
+        fn_800E0000(&lines, TextWord_unk(lbl_8087F1E4, 0x38F), 560.0f, 20.0f, 1, 1, 0.0f, 0);
         for (unsigned int i = 0; i < lines.size(); i++) {
             float w = fn_8006EF48(lbl_8087EEC8, 20.0f, lines[i].c_str(), 1, 1, 0.0f);
             float x = 0.5f * (640.0f - w);
             float y = 30.0f * i + 50.0f;
             unsigned int color = ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF;
-            lbl_8087EEB0->fn_80061824(x, y, 0.0f, 20.0f, 20.0f, 0.0f, 0.0f, 0.0f, lines[i].c_str(), color, 1, 1, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(x, y, 0.0f, 20.0f, 20.0f, lines[i].c_str(), color, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
         }
         return;
     }

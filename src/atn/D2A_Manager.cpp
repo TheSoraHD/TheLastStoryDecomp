@@ -334,7 +334,7 @@ extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size) {
 }
 
 // inferred: width of a text with its icons
-extern "C" float fn_801F14FC(const wchar_t* text, int arg, int font, float size, float spacing) {
+extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg, int font, float spacing) {
     float width = 0.0f;
     const wchar_t* p = text;
     do {

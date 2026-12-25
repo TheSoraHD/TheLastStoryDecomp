@@ -2398,7 +2398,7 @@ void GameUI::fn_803D2A6C() {
                     break;
                 }
                 if (text != 0) {
-                    fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
+                    fn_800E0000(&lines, text, 100000.0f, 16.0f, 1, 1, 0.0f, 0);
                     while (lines.size() < 3) {
                         lines.push_back(std::basic_string<wchar_t>(L"\0"));
                     }
@@ -3866,7 +3866,7 @@ void GameUI::fn_803DBD44() {
             m1148->mFrame = 0.0f;
             m1148->mSpeed = 1.0f;
             std::vector<std::basic_string<wchar_t> > lines;
-            fn_800E0000(&lines, text, 256.0f, 16.0f, 0.0f, 1, 1, 0);
+            fn_800E0000(&lines, text, 256.0f, 16.0f, 1, 1, 0.0f, 0);
             for (unsigned int i = 0; i < 5; i++) {
                 char name[32];
                 sprintf(name, "text%d", i);

@@ -446,7 +446,7 @@ void MenuCommonTask::fn_804A3C24(const wchar_t* text, int id) {
         return;
     }
     std::vector<std::basic_string<wchar_t> > lines;
-    fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
+    fn_800E0000(&lines, text, 100000.0f, 16.0f, 1, 1, 0.0f, 0);
     while (lines.size() < 3) {
         lines.push_back(std::basic_string<wchar_t>(L""));
     }
@@ -1158,8 +1158,8 @@ void MenuCommonTask::fn_804A7DD4(int id) {
         float y = 120.0f;
         fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x36F), item->mName);
         float w = fn_8006EF48(lbl_8087EEC8, 14.0f, text, 1, 1, 0.0f);
-        lbl_8087EEB0->fn_80061824(590.0f - w, y, 0.0f, 14.0f, 14.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1, 0, 0,
-                                  0xFF000000);
+        lbl_8087EEB0->fn_80061824(590.0f - w, y, 0.0f, 14.0f, 14.0f, text, -1, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f,
+            0xFF000000);
     }
 }
 

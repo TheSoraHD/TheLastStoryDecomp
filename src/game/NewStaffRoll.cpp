@@ -242,10 +242,10 @@ void NewStaffRoll::vf14() {
                 float w = fn_8006EF48(lbl_8087EEC8, line.mSize, line.mText, 1, 1, 0.0f);
                 float x = __GetX_unk(line.mAlign, width, w);
                 lbl_8087EEB0->mA0 = 19;
-                lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, -1.05f, line.mSize, line.mSize, 0.0f, 0.0f, 0.0f,
-                                          line.mText, 0xFF000000, 1, 1, 0, 0, 0xFF000000);
-                lbl_8087EEB0->fn_80061824(x, y, -1.05f, line.mSize, line.mSize, 0.0f, 0.0f, 0.0f, line.mText, -1, 1, 1,
-                                          0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, -1.05f, line.mSize, line.mSize, line.mText,
+                    0xFF000000, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(x, y, -1.05f, line.mSize, line.mSize, line.mText, -1, 1, 1, 0.0f, 0,
+                    0, 0.0f, 0.0f, 0xFF000000);
                 lbl_8087EEB0->mA0 = 18;
             }
         }

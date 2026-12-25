@@ -5286,25 +5286,25 @@ void CharaTask::fn_80149A30() {
                 wchar_t text[256];
                 lbl_8087EEC8->fn_8006F2F0(text, fn_8017C904(), 256);
                 float w = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 1, 1, 0.0f);
-                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1,
-                                          0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, text, -1, 1, 1, 0.0f, 0,
+                    0, 0.0f, 0.0f, 0xFF000000);
                 y += 12.0f;
                 swprintf(text, 256, L"ControlMode %d, %d", m55C, m560);
                 w = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 1, 1, 0.0f);
-                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1,
-                                          0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, text, -1, 1, 1, 0.0f, 0,
+                    0, 0.0f, 0.0f, 0xFF000000);
                 y += 12.0f;
                 swprintf(text, 256, L"Motion(blend, speed) wt(%.2f, %.2f) wk(%.2f, %.2f) rn(%.2f, %.2f)",
                          mMotion.fn_8013C3E4(0), mMotion.GetMotionSpeed(0), mMotion.fn_8013C3E4(1),
                          mMotion.GetMotionSpeed(1), mMotion.fn_8013C3E4(2), mMotion.GetMotionSpeed(2));
                 w = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 1, 1, 0.0f);
-                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1,
-                                          0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, text, -1, 1, 1, 0.0f, 0,
+                    0, 0.0f, 0.0f, 0xFF000000);
                 y += 12.0f;
                 swprintf(text, 256, L"inertia %.2f", m570);
                 w = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 1, 1, 0.0f);
-                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1,
-                                          0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, text, -1, 1, 1, 0.0f, 0,
+                    0, 0.0f, 0.0f, 0xFF000000);
                 y += 12.0f;
             }
         }
@@ -5319,8 +5319,8 @@ void CharaTask::fn_80149A30() {
                 sprintf(buf, "Area: ---\0", area->mName);
             }
             lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
-            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
         }
         if (lbl_8087F0A8->mDrawCharaStatus != 0 && mType != 5 && dist < 62500.0f && screen.z > 0.0f && screen.z < 1.0f) {
@@ -5329,8 +5329,8 @@ void CharaTask::fn_80149A30() {
             char buf[256];
             sprintf(buf, "%d: %s (%s)\0", m58, m60->m0C, fn_8017C904());
             lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
-            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             if (mType == 0) {
                 float explosion = mStatus.m42C;
@@ -5341,28 +5341,28 @@ void CharaTask::fn_80149A30() {
             } else {
                 swprintf(text, 256, L"Lv %d   Ten %.3f", mStatus.mParamB.m78, mStatus.m228);
             }
-            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             swprintf(text, 256, L"HP %.2f   MP %.2f   %c", mStatus.m04, mStatus.m08,
                      mStatus.IsState_unk(0x20) ? 'D' : ' ');
-            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             swprintf(text, 256, L"Atk %.2f   MAtk %.2f", mStatus.mParamB.m00, mStatus.mParamB.m04);
-            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             swprintf(text, 256, L"Def %.2f   MDef %.2f", mStatus.mParamB.m08, mStatus.mParamB.m0C);
-            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
-                                      0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0, 0,
+                0.0f, 0.0f, 0xFF000000);
             y += 12.0f;
             for (unsigned int i = 0; i < m12D0.mSize; i++) {
                 CharaHit_unk* hit = &m12D0.mData[i];
                 if (hit->mHit != 0 && hit->m04 == 0) {
                     fn_800DD3FC(text, L"CIRCLE [%d:%s] count=%d\0", hit->mHit->mId, hit->mHit->mName, hit->m08);
-                    lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
-                                              0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0,
+                        0, 0.0f, 0.0f, 0xFF000000);
                     y += 12.0f;
                 }
             }
@@ -5370,8 +5370,8 @@ void CharaTask::fn_80149A30() {
                 CharaStatusRef_unk* ref = &mStatus.mRefs.mData[i];
                 if (fn_8021BE98(name, ref->mEntry) != 0) {
                     fn_800DD3FC(text, L"SP [%s] count=%d\0", name, ref->m0C);
-                    lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
-                                              0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0,
+                        0, 0.0f, 0.0f, 0xFF000000);
                     y += 12.0f;
                 }
             }
@@ -5379,8 +5379,8 @@ void CharaTask::fn_80149A30() {
                 if (mStatus.IsState_unk(1 << i)) {
                     sprintf(buf, "COND [%s] count=%d\0", sStatusNames_unk[i], mStatus.fn_801333A4(1 << i));
                     lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
-                    lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
-                                              0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, text, 0xAFFFFFFF, 1, 1, 0.0f, 0,
+                        0, 0.0f, 0.0f, 0xFF000000);
                     y += 12.0f;
                 }
             }
@@ -5419,8 +5419,8 @@ void CharaTask::fn_80149A30() {
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                 if (screen.z > 0.0f && screen.z < 1.0f) {
-                    lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text,
-                                              0xA000FFFF, 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, text,
+                        0xA000FFFF, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             } else if (mStatus.IsState_unk(1)) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
@@ -5429,8 +5429,8 @@ void CharaTask::fn_80149A30() {
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                 if (screen.z > 0.0f && screen.z < 1.0f) {
-                    lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text,
-                                              0xD0AA88AA, 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, text,
+                        0xD0AA88AA, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             } else if (mStatus.IsState_unk(0x400000)) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
@@ -5439,8 +5439,8 @@ void CharaTask::fn_80149A30() {
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                 if (screen.z > 0.0f && screen.z < 1.0f) {
-                    lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text,
-                                              0xC0AA88FF, 1, 1, 0, 0, 0xFF000000);
+                    lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y, 0.0f, size, size, text,
+                        0xC0AA88FF, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             }
         }
@@ -5483,8 +5483,8 @@ void CharaTask::fn_80149A30() {
             if (lbl_8087F430 != 0 && lbl_8087F430->mCamera.m7FC != 6) {
                 screen.y = MIN(MAX(screen.y, 0.1f * lbl_8087EEE0->mHeight), 0.9f * lbl_8087EEE0->mHeight - size);
             }
-            lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y - 12.0f - m12C8, 0.0f, size, size, 0.0f, 0.0f, 0.0f,
-                                      text, color, 1, 1, 0, 0, 0xFF000000);
+            lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y - 12.0f - m12C8, 0.0f, size, size, text,
+                color, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         } else if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
             if (mC58.m11C.m01 == 0) {
                 return;
@@ -5498,8 +5498,8 @@ void CharaTask::fn_80149A30() {
             float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y - 12.0f - m12C8, 0.0f, size, size, 0.0f, 0.0f,
-                                          0.0f, text, color, 1, 1, 0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y - 12.0f - m12C8, 0.0f, size, size,
+                    text, color, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
             }
         } else if (m55C == 6 && m560 == 96 && !mStatus.fn_80134290()) {
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
@@ -5508,8 +5508,8 @@ void CharaTask::fn_80149A30() {
             float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
             if (screen.z > 0.0f && screen.z < 1.0f) {
-                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y - 12.0f - m12C8, 0.0f, size, size, 0.0f, 0.0f,
-                                          0.0f, text, 0xA0FFC040, 1, 1, 0, 0, 0xFF000000);
+                lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, screen.y - 12.0f - m12C8, 0.0f, size, size,
+                    text, 0xA0FFC040, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
             }
         }
     }

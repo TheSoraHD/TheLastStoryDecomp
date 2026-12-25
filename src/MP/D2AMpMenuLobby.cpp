@@ -1198,16 +1198,16 @@ void D2AMpMenuLobby::vf14() {
     unsigned char flags = lbl_8087F610->m5B4;
     if (flags & 4) {
         float size = 16.0f;
-        lbl_8087EEB0->fn_80061824(181.0f, 81.0f, 0.0f, size, size, 0.0f, 0.0f, 0.0f, L"\x5168\x54E1\x6226\x58EB",
-                                  0xFF000000, 1, 1, 0, 0, 0xFF000000);
-        lbl_8087EEB0->fn_80061824(180.0f, 80.0f, 0.0f, size, size, 0.0f, 0.0f, 0.0f, L"\x5168\x54E1\x6226\x58EB",
-                                  0xFFFFFF00, 1, 1, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(181.0f, 81.0f, 0.0f, size, size, L"\x5168\x54E1\x6226\x58EB", 0xFF000000, 1,
+            1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(180.0f, 80.0f, 0.0f, size, size, L"\x5168\x54E1\x6226\x58EB", 0xFFFFFF00, 1,
+            1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
     } else if (flags & 8) {
         float size = 16.0f;
-        lbl_8087EEB0->fn_80061824(181.0f, 81.0f, 0.0f, size, size, 0.0f, 0.0f, 0.0f,
-                                  L"\x5168\x54E1\x9B54\x6CD5\x4F7F\x3044", 0xFF000000, 1, 1, 0, 0, 0xFF000000);
-        lbl_8087EEB0->fn_80061824(180.0f, 80.0f, 0.0f, size, size, 0.0f, 0.0f, 0.0f,
-                                  L"\x5168\x54E1\x9B54\x6CD5\x4F7F\x3044", 0xFFFFFF00, 1, 1, 0, 0, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(181.0f, 81.0f, 0.0f, size, size, L"\x5168\x54E1\x9B54\x6CD5\x4F7F\x3044",
+            0xFF000000, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+        lbl_8087EEB0->fn_80061824(180.0f, 80.0f, 0.0f, size, size, L"\x5168\x54E1\x9B54\x6CD5\x4F7F\x3044",
+            0xFFFFFF00, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
     }
 }
 
@@ -1333,7 +1333,8 @@ void D2AMpMenuLobby::fn_804C0F88() {
 static inline void DrawMark_unk(const MpRect_unk& rect, unsigned int color, int item) {
     atn::DrawHelper* helper = lbl_8087EEB0;
     const wchar_t* tex = lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, item);
-    helper->fn_80061824(rect.x, rect.y, -10.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f, tex, color, 1, 1, 0, 0, 0xFF000000);
+    helper->fn_80061824(rect.x, rect.y, -10.0f, 17.0f, 17.0f, tex, color, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f,
+        0xFF000000);
 }
 // inferred: draw of the map list (states 7-9): the list of the game mode, the cursor on the entry mDB4 and the
 // names of the maps (grey when not selectable); updates the number of entries

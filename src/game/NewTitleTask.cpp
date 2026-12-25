@@ -1451,15 +1451,15 @@ void NewTitleTask::vf14() {
         const wchar_t* title = L"Voice Select";
         float height = 3.0f * (size + space);
         float w = fn_8006EF48(lbl_8087EEC8, size, title, 1, 1, 0.0f);
-        dh->fn_80061824(0.5f * lbl_8087EEE0->mWidth - 0.5f * w, 0.5f * (lbl_8087EEE0->mHeight - height), z, size, size,
-                        0.0f, 0.0f, 0.0f, title, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
+        dh->fn_80061824(0.5f * lbl_8087EEE0->mWidth - 0.5f * w, 0.5f * (lbl_8087EEE0->mHeight - height), z,
+            size, size, title, 0x96FFFA96, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             lbl_8087EEC8->fn_8006F2F0(text, lbl_80793940[i].mName, 0x100);
             tw = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
             y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
-            dh->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
+            dh->fn_80061824(x, y, z, size, size, text, 0x96FFFA96, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
             if (i == mCursorPos) {
                 dh->fn_8006144C(x, y + size, x + tw, y + size, 0x96FFFA96, z);
             }
