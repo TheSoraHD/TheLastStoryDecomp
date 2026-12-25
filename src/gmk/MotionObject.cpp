@@ -488,22 +488,22 @@ void MotionObject::vf4C(CharaTask* chara) {
     }
 }
 
-int MotionObject::vf5C() {
+int MotionObject::vf5C() const {
     return mColli[m54].mTarget != 0;
 }
 
-float MotionObject::vf58() {
+float MotionObject::vf58() const {
     if (vf5C() != 0) {
         return mColli[m54].mTarget->mSphere.mSphere.mRadius;
     }
     return 0.0f;
 }
 
-atn::Vector3 MotionObject::vf54() {
+atn::Vector3 MotionObject::vf54() const {
     return vf5C() != 0 ? mColli[m54].mTarget->mSphere.mSphere.mCenter : m6C;
 }
 
-atn::ColliBase* MotionObject::vf50() {
+const atn::ColliBase* MotionObject::vf50() const {
     if (vf5C() != 0) {
         return &mColli[m54].mTarget->mSphere;
     }

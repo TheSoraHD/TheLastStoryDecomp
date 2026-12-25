@@ -751,19 +751,19 @@ atn::Model* FragileObject::vf38() {
     return &mModelBefore;
 }
 
-int FragileObject::vf5C() {
+int FragileObject::vf5C() const {
     return m54 < 4;
 }
 
-float FragileObject::vf58() {
+float FragileObject::vf58() const {
     return mSphere.mSphere.mRadius;
 }
 
-atn::Vector3 FragileObject::vf54() {
+atn::Vector3 FragileObject::vf54() const {
     return mSphere.mSphere.mCenter;
 }
 
-atn::ColliBase* FragileObject::vf50() {
+const atn::ColliBase* FragileObject::vf50() const {
     return &mSphere;
 }
 

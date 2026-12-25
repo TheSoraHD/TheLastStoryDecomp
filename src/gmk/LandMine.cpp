@@ -205,7 +205,7 @@ int LandMine::vf60() {
     return ret;
 }
 
-atn::Vector3 LandMine::vf54() {
+atn::Vector3 LandMine::vf54() const {
     return mColli.mSphere.mCenter;
 }
 
