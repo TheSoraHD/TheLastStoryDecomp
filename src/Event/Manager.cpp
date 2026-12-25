@@ -2706,8 +2706,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
 static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
-    int index = device->fn_80049B74(name) - 1;
-    return index != -1;
+    return device->fn_80049B74(name) - 1 != -1;
 }
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
