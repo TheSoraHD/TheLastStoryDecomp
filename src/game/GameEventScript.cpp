@@ -548,37 +548,60 @@ inline int GameEventScript::CanStart_unk(int event) {
 }
 
 
-// inferred: the field value is in the range of the event (as the start of fn_80398590; name invented)
-static inline int EventInRange_unk(int event) {
-    const ScriptEventRange_unk* e = (const ScriptEventRange_unk*)event;
-    bool pass = true;
-    int value = lbl_8087F430->m10D0;
-    if (!e->IsAlways_unk() && !e->Contains_unk(value)) {
-        pass = false;
+// inferred: as FindEvent_unk, with the id by reference (name invented)
+static inline int EventById_unk(GameEventScript* self, const int& key) {
+    ScriptEventNode_unk* node = self->mEvents.mRoot;
+    int id = key;
+    ScriptEventNode_unk* found = self->mEvents.End_unk();
+    while (node != 0) {
+        if (!(node->mValue.first < id)) {
+            found = node;
+            node = node->mLeft;
+        } else {
+            node = node->mRight;
+        }
     }
-    return pass;
+    if (found == self->mEvents.End_unk() || id < found->mValue.first) {
+        found = self->mEvents.End_unk();
+    }
+    if (found != self->mEvents.End_unk()) {
+        int* base = &self->m64[id / 10000];
+        return *base + found->mValue.second;
+    }
+    return 0;
 }
 
-// inferred: one of the scripts has an event in range (name invented)
+// inferred: one of the scripts has an event whose range has the field value (name invented)
 inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scripts) {
     for (unsigned int j = 0; j < scripts.size(); j++) {
-        int event = FindEvent_unk(scripts[j]);
-        if (event != 0 && EventInRange_unk(event)) {
-            return 1;
+        int event = EventById_unk(this, scripts[j]);
+        const int& ev = event; // inferred: the size of the array is read again in every turn (0x80395A38)
+        if (ev != 0) {
+            const ScriptEventRange_unk* e = (const ScriptEventRange_unk*)ev;
+            bool pass = true;
+            int value = lbl_8087F430->m10D0;
+            if (!e->IsAlways_unk() && !e->Contains_unk(value)) {
+                pass = false;
+            }
+            if (pass) {
+                return 1;
+            }
         }
     }
     return 0;
 }
 
-// NONMATCHING: 93.1% (logica revisada 2026-12-23) - the loops of HasEventInRange_unk become ctr loops here (the original keeps the
-// counter and reloads the size) and registers
 // inferred: picks the script of every point of the scene: characters (npcs, enemies, friends), then event
 // boxes and spheres; with `check` (towns) the points without an event in range are disabled (flag 0x10)
 void GameEventScript::fn_80395848(int check) {
     UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, (CharaTask*)0);
     UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, (CharaTask*)0);
     UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, (CharaTask*)lbl_8087F8A0->mHead);
-    GameScene* scene = mScene;
+    // inferred: the scene is read again for every list (mScene, r29 at 0x803958D8 and r27 at 0x80395CC0)
+    GameScene* current;
+    GameScene*& now = current;
+    now = mScene;
+    GameScene* scene = now;
     for (unsigned int i = 0; i < scene->mE4.size(); i++) {
         gs::EventBox& box = scene->mE4[i];
         if (box.m2C < 0) {
@@ -604,10 +627,11 @@ void GameEventScript::fn_80395848(int check) {
                         m104[i].mFlags |= 1;
                         m104[i].m20 = box.m38;
                         m104[i].m1C = box.m3C;
+                        atn::ColliBox& colli = m104[i];
                         if ((e->mB8 & 4) == 4) {
-                            m104[i].mFlags |= 0x20;
+                            colli.mFlags |= 0x20;
                         } else {
-                            m104[i].mFlags &= ~0x20;
+                            colli.mFlags &= ~0x20;
                         }
                     } else {
                         m104[i].mFlags &= ~1;
@@ -622,7 +646,8 @@ void GameEventScript::fn_80395848(int check) {
             }
         }
     }
-    scene = mScene;
+    now = mScene;
+    scene = now;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
         gs::EventSphere& sphere = scene->mEC[i];
         if (sphere.m20 < 0) {
