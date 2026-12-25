@@ -343,19 +343,25 @@ extern "C" MP::Manager2* lbl_8087F610;                              // inferred:
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
 extern "C" int fn_80444EFC(CharaTask* chara);
 
+// inferred: leader of the party (name invented)
+static inline CharaTask* LeaderOf_unk() { return lbl_8087F8A0->mHead; }
+
 // inferred: gets the entry `index` (drawn when negative) of the drop table `table`: the items used at once
 // (kind 3 or flag 0x100) are applied to the leader, the money is added and the other items go to the bag;
 // `message` shows the message of the battle. Returns 0 without a table or an entry (game/BattleTask)
-// NONMATCHING: 90.21% (logica revisada 2026-12-23) - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
-// function (stack frame 0x80); the found entry is handled inside `if (i >= 0)` with one `return 1`
 int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, int arg, int* outCode, int* outCount, int* outAdded) {
     TreasureBox_unk* t = fn_8021E444(table);
     if (t == 0) {
         return 0;
     }
-    int i = index < 0 ? t->fn_8021E5A4(Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
+    Inventory* inv;
+    int i = index < 0 ? t->fn_8021E5A4((inv = Inventory::instance_) != 0 ? inv->fn_8044909C() : 0) : index;
     if (i >= 0) {
-        TreasureItem_unk* entry = &t->mItems[i];
+    // inferred: a list of one entry (the loop of one turn is why the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23,
+    // 0x804440E4-0x804440FC, and `add r18, r3, r0` before the first load)
+    TreasureItem_unk* first = &t->mItems[i];
+    for (int n = 0; n < 1; n++) {
+        TreasureItem_unk* entry = &first[(unsigned int)n];
         ItemParamEntry_unk* item = fn_80211480(entry->mId);
         if (item == 0) {
             this->AddItem(1, 1, 1, 0, 0, 1, 1);
@@ -363,7 +369,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
             int code = entry->mId;
             int count = entry->mNum;
             if ((int)item->mItemKind == 3 || (item->mAC & 0x100) == 0x100) {
-                CharaTask* leader = lbl_8087F8A0->mHead;
+                CharaTask* leader = LeaderOf_unk();
                 HitInfo_unk* hit = item->mC4 > 0 ? fn_80219E6C(item->mC4) : 0;
                 if (leader != 0 && hit != 0) {
                     DamageResult_unk result;
@@ -426,6 +432,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
                 }
             }
         }
+    }
         return 1;
     }
     return 0;
@@ -596,6 +603,13 @@ int Inventory::fn_80444C48() {
     return 0x58;
 }
 
+// inferred: multiplier of the money dropped by the progress of the story (m10D0 / 100000)
+const float lbl_80754730[8] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f, 0.0f};
+
+// inferred: normal function (neither static nor inline) that the linker removed, inlined in fn_80444EFC: its 1.0f and the table
+// go before the constants of fn_80444C50 in the pools (0x80886AE8, 0x80754730); name invented
+float BaseRate_unk() { return 1.0f; }
+
 // inferred: texture rectangle of the icon `icon`
 atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     int x = icon % 16;
@@ -648,9 +662,6 @@ extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
 
 extern "C" ChapterEntry_unk* fn_802085E0(int type, int map); // db/ChapterList_unk
 
-// inferred: multiplier of the money dropped by the progress of the story (m10D0 / 100000)
-const float lbl_80754730[8] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f, 0.0f};
-
 // inferred: `base` raised by a random fraction of itself (0-100 %); name invented
 static inline float RandScale_unk(float base) {
     return base + base * ((rand() % 1001) / 1000.0f);
@@ -676,7 +687,7 @@ extern "C" int fn_80444EFC(CharaTask* chara) {
             level = 0;
         }
     }
-    float rate = 1.0f;
+    float rate = BaseRate_unk();
     if (lbl_8087F430 != 0) {
         int v = lbl_8087F430->m10D0;
         progress = 600000;
