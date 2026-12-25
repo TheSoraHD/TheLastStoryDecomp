@@ -269,15 +269,14 @@ void Scene::fn_800C2B24(const Vector2_unk* pos, const Vector2_unk* size, const c
     mFloorLight.m14 = Vector2_unk(0.0f, 0.0f);
 }
 
-// NONMATCHING: 95.3% (logica comparada con audit/emu.py 2026-12-23) - FPR numbers (the original allocates the 1.0f before the
-// normal) and the schedule that follows. The reflection matrix is written here: the constructor and fn_800C2EE0 inline it
+// inferred: The reflection matrix is written here: the constructor and fn_800C2EE0 inline it
 void Scene::fn_800C2C20(const Plane_unk* plane) {
-    mPlane.mNormal = plane->mNormal;
-    mPlane.mDist = plane->mDist;
+    mPlane = *plane;
+    const float& one = 1.0f; // inferred: loaded once, before the normal (0x800C2C78)
     Matrix3x4 m;
-    Vector3 r0(-2.0f * plane->mNormal.x * plane->mNormal.x + 1.0f, -2.0f * plane->mNormal.x * plane->mNormal.y, -2.0f * plane->mNormal.x * plane->mNormal.z);
-    Vector3 r1(-2.0f * plane->mNormal.y * plane->mNormal.x, -2.0f * plane->mNormal.y * plane->mNormal.y + 1.0f, -2.0f * plane->mNormal.y * plane->mNormal.z);
-    Vector3 r2(-2.0f * plane->mNormal.z * plane->mNormal.x, -2.0f * plane->mNormal.z * plane->mNormal.y, -2.0f * plane->mNormal.z * plane->mNormal.z + 1.0f);
+    Vector3 r0(-2.0f * plane->mNormal.x * plane->mNormal.x + one, -2.0f * plane->mNormal.x * plane->mNormal.y, -2.0f * plane->mNormal.x * plane->mNormal.z);
+    Vector3 r1(-2.0f * plane->mNormal.y * plane->mNormal.x, -2.0f * plane->mNormal.y * plane->mNormal.y + one, -2.0f * plane->mNormal.y * plane->mNormal.z);
+    Vector3 r2(-2.0f * plane->mNormal.z * plane->mNormal.x, -2.0f * plane->mNormal.z * plane->mNormal.y, -2.0f * plane->mNormal.z * plane->mNormal.z + one);
     Vector3 t(-2.0f * plane->mNormal.x * plane->mDist, -2.0f * plane->mNormal.y * plane->mDist, -2.0f * plane->mNormal.z * plane->mDist);
     SetRows_unk(m, r0, r1, r2, t);
     mReflect = m;
