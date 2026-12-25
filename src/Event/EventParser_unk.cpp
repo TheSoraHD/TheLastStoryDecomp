@@ -956,3 +956,9 @@ int Sequence::fn_8057D8C0() {
 }
 
 } // namespace Event
+
+namespace std {
+// inferred: explicit instantiation: the original has the slow path of push_back<Path> (0x8057DB14) in front of the
+// construct of the allocator (0x8057DC38), behind the last function of the file
+template void vector<Event::Path>::__push_back_slow_unk(const Event::Path&);
+} // namespace std
