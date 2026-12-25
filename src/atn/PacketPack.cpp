@@ -5545,14 +5545,11 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 99.74% (logica revisada 2026-12-23) - over the inline budget as in the original (the padded fn_804E80C8): every accessor
-// is called with bl; left: own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
-// causas2-20261217: references, an inline of the block or of the getter: equal or worse)
+// Over the inline budget as in the original (the padded fn_804E80C8): every accessor is called with bl.
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
-    int slot;
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
-    slot = fn_804CF424(own->GetModel_unk());
+    const int slot = fn_804CF424(own->GetModel_unk());
     if (own->GetModel_unk()->fn_80139F2C(slot) >= 0) {
         PPNetMsg_unk<PPCharaState_unk, 0x35> msg(0x1017);
         PPCharaState_unk* data = msg.GetData_unk();
@@ -5579,28 +5576,27 @@ void PPManager2_unk::fn_804E7AC0() {
         if (!player->mFlags.mActive || (player->mAid & 0xF) != (fn_804D1694())->fn_804D6198()) {
             continue;
         }
-        CharaTask*& chara = player->mRef.mChara;
-        if (chara == 0 || chara->IsFrozen_unk() != 0) {
+        if (player->mRef.mChara == 0 || player->mRef.mChara->IsFrozen_unk() != 0) {
             continue;
         }
-        const int slot = fn_804CF424(chara->GetModel_unk());
-        if (chara->GetModel_unk()->fn_80139F2C(slot) < 0) {
+        const int slot = fn_804CF424(player->mRef.mChara->GetModel_unk());
+        if (player->mRef.mChara->GetModel_unk()->fn_80139F2C(slot) < 0) {
             continue;
         }
         PPNetMsg_unk<PPCharaState2_unk, 0x3A> msg(0x101E);
         PPCharaState2_unk* data = msg.GetData_unk();
-        data->mPos = *chara->fn_8013C38C();
-        data->mMove = *chara->fn_804E8090(0) - *chara->fn_804E8090(1);
-        if (chara->fn_8013C3A8() != 0 && chara->fn_804E80A0() < 3) {
+        data->mPos = *player->mRef.mChara->fn_8013C38C();
+        data->mMove = *player->mRef.mChara->fn_804E8090(0) - *player->mRef.mChara->fn_804E8090(1);
+        if (player->mRef.mChara->fn_8013C3A8() != 0 && player->mRef.mChara->fn_804E80A0() < 3) {
             data->mMove *= 0.1f;
         }
-        data->mRotY = chara->GetRot_unk()->y;
-        data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
-        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[chara->fn_804E80B8()])->mPos);
-        pos.z -= chara->fn_804E80C0();
+        data->mRotY = player->mRef.mChara->GetRot_unk()->y;
+        data->mTurn = atn::WrapAngle_unk(player->mRef.mChara->fn_804E80A8(0) - player->mRef.mChara->fn_804E80A8(1));
+        atn::Vector3 pos((&player->mRef.mChara->GetModel_unk()->fn_80147A00()[player->mRef.mChara->fn_804E80B8()])->mPos);
+        pos.z -= player->mRef.mChara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
-        fn_804E80C8(&data->mFA4, chara->fn_804E81C4());
-        fn_804CF374(&data->mMotion, chara->GetModel_unk(), slot);
+        fn_804E80C8(&data->mFA4, player->mRef.mChara->fn_804E81C4());
+        fn_804CF374(&data->mMotion, player->mRef.mChara->GetModel_unk(), slot);
         data->mIndex = player->mAid;
         data->mIsChara = 0;
         fn_804D1694();
