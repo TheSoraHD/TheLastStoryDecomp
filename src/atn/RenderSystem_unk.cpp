@@ -832,9 +832,9 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
 // inferred: ARGB word to GXColor (as in atn/GraphicsDevice.cpp)
 static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor color;
-    color.b = argb;
     color.r = argb >> 16;
     color.g = argb >> 8;
+    color.b = argb;
     color.a = argb >> 24;
     return color;
 }
@@ -845,11 +845,7 @@ inline unsigned int ColorToARGB_unk(const atn::Color& c) {
     unsigned int g = ColorChannel_unk(c.g);
     unsigned int b = ColorChannel_unk(c.b);
     unsigned int a = ColorChannel_unk(c.a);
-    unsigned int argb = a << 24;
-    argb |= r << 16;
-    argb |= g << 8;
-    argb |= b;
-    return argb;
+    return b | ((g << 8) | ((a << 24) | (r << 16)));
 }
 
 // inferred: write gather pipe of the GX FIFO (as in atn/DrawHelper.cpp)
@@ -907,16 +903,18 @@ void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
     float z = lbl_8087D90C;
+    int w = width;
+    int h = height;
     GXPosition3f32(x, y, z);
     GXColor4u8(c0.r, c0.g, c0.b, c0.a);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition3f32((int)width + x, y, z);
+    GXPosition3f32(w + x, y, z);
     GXColor4u8(c1.r, c1.g, c1.b, c1.a);
     GXTexCoord2f32(1.0f, 0.0f);
-    GXPosition3f32((int)width + x, (int)height + y, z);
+    GXPosition3f32(w + x, h + y, z);
     GXColor4u8(c3.r, c3.g, c3.b, c3.a);
     GXTexCoord2f32(1.0f, 1.0f);
-    GXPosition3f32(x, (int)height + y, z);
+    GXPosition3f32(x, h + y, z);
     GXColor4u8(c2.r, c2.g, c2.b, c2.a);
     GXTexCoord2f32(0.0f, 1.0f);
     lbl_8087EEE0->fn_80076A28(&state);

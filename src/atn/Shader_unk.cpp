@@ -10,6 +10,15 @@
 #include "std/new.h"
 #include "atn/DebugMessages_unk.h"
 
+inline ShaderLODEntry_unk::ShaderLODEntry_unk() {}
+
+namespace std {
+// inferred: own copy of the insert of one element, see its definition at the end
+template <>
+ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_unk* pos, const ShaderLODEntry_unk& x,
+                                                                 const bool& flag);
+} // namespace std
+
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
@@ -163,9 +172,23 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
-// NONMATCHING: 98.3% - the original loads desc->mA48 before the member stores and allocates the
-// loop registers in another order; tried locals declared before the loop (with the stage built by a
-// new-expression, `name` declared before the loop gives 96.4%).
+namespace atn {
+// inferred: written for this type (the weak copy of the constructor of the entries, 0x800C442C, goes in front of the
+// ones of Sort_unk: its first reference is in a normal inline, not in a member of the template)
+template <>
+inline void SimpleArray<ShaderTexEntry_unk>::Resize_unk(int n, int heap) {
+    if (mData != 0) {
+        delete[] mData;
+    }
+    mSize = n;
+    if (mSize != 0) {
+        mData = new ((MemoryTag)heap, "", "", 0) ShaderTexEntry_unk[mSize];
+    } else {
+        mData = 0;
+    }
+}
+} // namespace atn
+
 // inferred: const parameter: its first field is read before the stores of the members
 ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDesc((atn::ShaderDesc_unk*)desc) {
     mTextures.Resize_unk(desc->mA48, 6);
@@ -279,3 +302,46 @@ void ShaderLOD_unk::fn_800C4F70(atn::MindowsFolder* parent) {
     }
     std::vector<int> unused;
 }
+
+namespace std {
+// inferred: insert of one element of the list (0x800C507C): the generic one of std/vector.h, with the growth check and
+// the second copy one inline level below (as the list of game/ShopIdentify, 0x8058A3AC); names invented
+static inline bool __expand_list_unk(vector<ShaderLODEntry_unk>& v, unsigned int n) {
+    vector<ShaderLODEntry_unk>& list = v;
+    return list.__expand_by_unk(n);
+}
+static inline void __copy_tail_unk(vector<ShaderLODEntry_unk>* v, ShaderLODEntry_unk* old, unsigned int idx,
+                                   ShaderLODEntry_unk* dst) {
+    __vec_copy_unk(old + idx, old + v->mSize, dst + 1);
+}
+template <>
+ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_unk* pos, const ShaderLODEntry_unk& x,
+                                                                 const bool& flag) {
+    typedef ShaderLODEntry_unk T;
+    if (this->mSize < this->mCap || __expand_list_unk(*this, 1)) {
+        T* last = this->mData + this->mSize;
+        const T* px = &x;
+        if (pos <= px && px < last) {
+            px++;
+        }
+        this->mSize++;
+        __vec_copy_backward_unk(pos, last, last + 1);
+        *pos = *px;
+    } else {
+        T* old = this->mData;
+        size_type idx = pos - old;
+        size_type cap = __grow_cap_unk(1);
+        this->mData = __vec_alloc_sel_unk<T>::alloc(cap);
+        this->mCap = cap;
+        this->mData[idx] = x;
+        if (old != 0) {
+            T* dst = __vec_copy_unk(old, old + idx, this->mData);
+            __copy_tail_unk(this, old, idx, dst);
+            ::operator delete(old);
+        }
+        this->mSize++;
+        pos = this->mData + idx;
+    }
+    return pos;
+}
+} // namespace std

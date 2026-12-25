@@ -184,6 +184,7 @@ struct ShaderTex_unk {
 
 // inferred: one level of detail of a material: a shader and the distance where it starts
 struct ShaderLODEntry_unk {
+    ShaderLODEntry_unk(); // inferred: written (the copy goes member by member, 0x800C507C); defined in atn/Shader_unk.cpp
     ShaderTex_unk* mShader;
     float mDistance;
 };

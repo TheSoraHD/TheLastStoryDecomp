@@ -1144,8 +1144,6 @@ TexStage_unk* Material_unk::fn_80080528(int id) const {
 }
 
 // inferred: copy of another material (the stages get their own UV transforms)
-// NONMATCHING: 99.5% (causas7: orden natural de los campos y CopyStage_unk; est 83 -> 0) - only registers: the id of the
-// stage search (r0 in the original) and the offset of the first loop
 static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
     dst.mName = src.mName;
     dst.mId = src.mId;
@@ -1161,6 +1159,25 @@ static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
     dst.mWrapT = src.mWrapT;
     dst.mMinFilter = src.mMinFilter;
     dst.mMagFilter = src.mMagFilter;
+}
+
+// inferred: stage of the material by index (names invented; the reference taken from it goes after the counters)
+static inline const TexStage_unk& StageAt_unk(const Material_unk& material, int i) { return material.m0C[i]; }
+
+// inferred: stage of a texture animation. The id is kept in a one field struct: in the original it takes r0 and the
+// id of each stage r4, that is, it is assigned after all the temporaries of the search
+struct StageKey_unk {
+    int mId;
+};
+static inline TexStage_unk* StageOf_unk(Material_unk* material, const TexAnim_unk& anim) {
+    StageKey_unk key;
+    key.mId = anim.mStageId;
+    for (int i = 0; i < material->m4A; i++) {
+        if (material->m0C[i].mId == key.mId) {
+            return &material->m0C[i];
+        }
+    }
+    return 0;
 }
 
 void Material_unk::fn_80080584(const Material_unk& o) {
@@ -1200,14 +1217,14 @@ void Material_unk::fn_80080584(const Material_unk& o) {
     m4A = o.m4A;
     m0C = new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
-        CopyStage_unk(o.m0C[i], m0C[i]);
+        const TexStage_unk& src = StageAt_unk(o, i);
+        CopyStage_unk(src, m0C[i]);
     }
     m4B = o.m4B;
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     for (int i = 0; i < m4B; i++) {
         m10[i] = o.m10[i];
-        int id = m10[i].mStageId;
-        m10[i].mStage = FindStage_unk(id);
+        m10[i].mStage = StageOf_unk(this, m10[i]);
     }
     m3C = o.m3C;
     m38.r = o.m38.r;
