@@ -36,7 +36,7 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by i
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (two flags at 0xC4/0xC8 are
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
 extern "C" atn::EffectManager* lbl_8087F3C0;

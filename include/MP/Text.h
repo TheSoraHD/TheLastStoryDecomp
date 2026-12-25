@@ -16,7 +16,7 @@ public:
     virtual int vf0C();
     void fn_80505FC4(const wchar_t* data, unsigned long size); // inferred: reads the texts
     // inferred: text `id` (the menus read it inline: MP/D2AMpMenu*.cpp); name invented
-    const wchar_t* Get_unk(int id) { return mTexts[id].mPtr != 0 ? mTexts[id].mPtr : lbl_808813D0; }
+    const wchar_t* Get_unk(int id) { return mTexts[id].mPtr != 0 ? mTexts[id].mPtr : &lbl_808813D0; }
 
     atn::ptr_string_base<wchar_t, 0> mTexts[0x139]; // 0x48
     atn::LH_Binary mLoader;                          // 0xA10

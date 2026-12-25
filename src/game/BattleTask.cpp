@@ -87,7 +87,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
 // boost::function3, std::allocator<function_base>)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -123,12 +123,10 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
 
 // inferred: data of this file, in the order of its .rodata/.sdata2: names of the effect files and of the
 // battle sounds (const pointers of .sdata2 to strings of .rodata), tables of .rodata
-// inferred: empty text (shared by the text tables of MP/); the first constant of the file, 8-aligned. It is
-// zero inside .sdata2 in the original, so it needs explicit_zero_data
-#pragma push
-#pragma explicit_zero_data on
-extern "C" const wchar_t lbl_808813D0[2] = L"";
-#pragma pop
+// inferred: the empty text of atn::ptr_string_base<wchar_t> (shared with the text tables of MP/): one zero character. A scalar
+// and not an array: the original has it in .sdata2 (first object of the section of this file, 8-aligned) and MWCC sends every
+// zero array, struct or string to .sbss2
+extern "C" const wchar_t lbl_808813D0 = 0;
 extern "C" const char* const lbl_808813D4 = "/data/d2anime/ui_seek.d2a";
 extern "C" const char* const lbl_808813D8 = "/data/d2anime/ui_seek_arow.d2a";
 extern "C" const char* const lbl_808813DC = "/d2anime/res/icon_damage.texture";

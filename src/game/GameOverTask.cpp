@@ -42,7 +42,7 @@ extern "C" GameOverD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int
 typedef atn::D2A_DrawRect GameOverPoint_unk;
 extern "C" void fn_804A39EC(GameOverD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered

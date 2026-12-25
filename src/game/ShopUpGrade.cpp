@@ -1796,7 +1796,7 @@ static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
     return table->mStrings[id].mPtr;
 }
 static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
-    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : &lbl_808813D0;
 }
 void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, int price, int need, int num,
                               int have) {

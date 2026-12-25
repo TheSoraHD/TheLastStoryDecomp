@@ -59,7 +59,7 @@ extern "C" atn::Task* lbl_8087F8A0;
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" void* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int lbl_8087DCCC;

@@ -618,7 +618,7 @@ atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     return atn::Vector4_unk(x * size, y * size, (x + 1) * size, (y + 1) * size);
 }
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
 static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
@@ -626,7 +626,7 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     if (w[id] != 0) {
         return w[id];
     }
-    return lbl_808813D0;
+    return &lbl_808813D0;
 }
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
