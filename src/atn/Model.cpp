@@ -1238,26 +1238,27 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
 // inferred: adds to `out` the world boxes of the joints of the tree from `node` (and its next siblings) whose
 // bounding sphere is in the frustum; `arg` (the view matrix of vf14) is passed down unused. fn_8008F5F8 is inline (the original
 // expands it here and keeps its weak copy right after this function)
-// NONMATCHING: 89.3% (logica comparada con audit/emu.py 2026-12-23) - copies of the box corners (the original copies the box to the scaled one in place) and
-// registers of the inlined fn_8008F5F8
 void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
     using namespace atn;
     ModelLod_unk* lod = &this->mLods[this->mMtx.m48];
     while (node != 0) {
-        bool mesh = node->m2C != 0;
-        bool visible = node->m70 != 0 && mesh;
+        bool visible = node->m2C != 0;
+        if (node->m70 == 0) {
+            visible = false;
+        }
         if (visible) {
             Sphere sphere;
             sphere.mCenter = (JointBoxMin_unk(node) + JointBoxMax_unk(node)) * 0.5f;
-            Vector3 d = JointBoxMin_unk(node) - JointBoxMax_unk(node);
-            sphere.mRadius = PSVECMag(&d) * 0.5f;
+            sphere.mRadius = PSVECMag(&(JointBoxMin_unk(node) - JointBoxMax_unk(node))) * 0.5f;
             sphere.mRadius *= this->mAC;
             PSMTXMultVec(this->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
             if (frustum->fn_8004FF58(&sphere)) {
-                AABB_unk box(node->m58, node->m64);
-                AABB_unk scaled = box.fn_80070B60(this->mAC);
-                AABB_unk world = fn_8008F5F8(scaled, this->mMtx.mNodes.mData[node->m18]);
-                *out = out->Merge_unk(world);
+                AABB_unk box;
+                box.mMin = JointBoxMin_unk(node);
+                box.mMax = JointBoxMax_unk(node);
+                box = box.fn_80070B60(this->mAC);
+                box = fn_8008F5F8(box, this->mMtx.mNodes.mData[node->m18]);
+                *out = out->Merge_unk(box);
             }
         }
         if (node->m20 != -1) {
