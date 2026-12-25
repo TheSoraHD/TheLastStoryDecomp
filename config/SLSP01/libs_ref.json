@@ -8920,7 +8920,7 @@
    "-i libs/RVL_SDK/include/"
   ],
   "category": "sdk",
-  "matching": false
+  "matching": true
  },
  {
   "name": "msc/src/RVL_SDK/dwc/dwc_nonport.c",
