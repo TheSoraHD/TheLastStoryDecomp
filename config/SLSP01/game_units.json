@@ -13,7 +13,7 @@
    "atn::Font_unk",
    "atn::FontInfo_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Binary.cpp",

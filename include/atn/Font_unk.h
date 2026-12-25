@@ -92,6 +92,7 @@ struct FontCodePair_unk {
 class Font_unk {
 public:
     Font_unk(); // 0x8006C8F8
+    ~Font_unk(); // inferred: inline, defined in atn/Font_unk.cpp behind the constructor (order of the weak copies)
     int fn_8006F2F0(wchar_t*, const char*, unsigned int);
     int fn_8006F548(std::basic_string<wchar_t>& dst, const char* src); // inferred: SJIS to std::wstring
     int fn_8006F420(char*, const wchar_t*, unsigned int);
