@@ -36,6 +36,12 @@ struct default_delete<T[]> {
 } // namespace detail
 
 namespace tr1 {
+
+// inferred: declared before shared_ptr_deleter and with its destructor outside the class: its weak copy (0x8001A3A4) goes between
+// shared_ptr_deleter::dispose and ~shared_ptr_deleter in game/AiTarget
+template <class T, class D>
+struct __hold_ptr_unk;
+
 namespace detail {
 
 // inferred: reference counts at 0x04/0x08; release() is out of line (0x806952C4)
@@ -76,11 +82,7 @@ public:
 template <class T, class D>
 struct __hold_ptr_unk {
     __hold_ptr_unk(T* p, D& d) : mPtr(p), mDeleter(d) {}
-    ~__hold_ptr_unk() {
-        if (mPtr != 0) {
-            mDeleter(mPtr);
-        }
-    }
+    ~__hold_ptr_unk();
     T* release() {
         T* p = mPtr;
         mPtr = 0;
@@ -89,6 +91,13 @@ struct __hold_ptr_unk {
     T* mPtr;
     D& mDeleter;
 };
+
+template <class T, class D>
+__hold_ptr_unk<T, D>::~__hold_ptr_unk() {
+    if (mPtr != 0) {
+        mDeleter(mPtr);
+    }
+}
 
 // inferred: the destructor of runtime_error tests the address of its shared_ptr twice before the
 // release (0x8013A43C), so the pointer and the count live in a base class with the destructor

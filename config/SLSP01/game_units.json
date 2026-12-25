@@ -47,7 +47,7 @@
    "boost::bad_function_call",
    "std::runtime_error"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SongManager.cpp",
