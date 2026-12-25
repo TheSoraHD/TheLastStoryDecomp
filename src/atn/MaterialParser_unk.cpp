@@ -42,6 +42,39 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
 
+// inferred: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
+// arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
+// with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
+// functions of this file give the same code with both.
+template <>
+inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(size_type pos1, size_type n1, const char* s, const size_type n2) const {
+    const char* p;
+    size_type sz;
+    if (!is_long()) {
+        p = (const char*)this + 1;
+        sz = mShort.mSize & 0x7F;
+    } else {
+        p = mLong.mData;
+        sz = mLong.mSize;
+    }
+    if (pos1 > sz) {
+        pos1 = sz;
+    }
+    size_type rlen = __min(sz - pos1, n1);
+    struct { size_type n; } len = {__min(rlen, n2)};
+    int r = memcmp(p + pos1, s, len.n);
+    if (r == 0) {
+        if (rlen < n2) {
+            return -1;
+        } else if (rlen == n2) {
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+    return r;
+}
+
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {
     "Name",     "Shader",   "MatColor",   "AmbColor",  "MatSrc",    "SpecSrc",   "AmbSrc",    "SpecColor",
@@ -458,6 +491,16 @@ inline TexStage_unk* Material_unk::FindStage_unk(int id) {
     return 0;
 }
 
+// inferred: the same search with the id by reference (the original keeps the id of an animation in r0, 0x8007E854)
+static inline TexStage_unk* FindStageRef_unk(Material_unk* mat, const int& id) {
+    for (int i = 0; i < mat->m4A; i++) {
+        if (mat->m0C[i].mId == id) {
+            return &mat->m0C[i];
+        }
+    }
+    return 0;
+}
+
 // inferred: order of the texture stages (by id)
 struct TexStageLess_unk {
     bool operator()(const TexStage_unk& a, const TexStage_unk& b) const { return a.mId < b.mId; }
@@ -617,8 +660,6 @@ inline void SortStages_unk(T* first, T* last) {
 }
 
 // inferred: reads one material block of a material file and returns the end of what it read
-// NONMATCHING: 99% (est 12) - the two compares of case 14 (the original passes the arguments of memcmp from
-// locals, as in a function with asm after them: CharaTask 0x8013CB68) and the register of `id` in the last loop
 const char* Material_unk::fn_8007C46C(const char* path, const char* data, int size) {
     int len = 0;
     atn::SimpleVector<TexStage_unk> stages;
@@ -760,40 +801,56 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     int stageId = FindName_unk(sTexNames, tex, len);
                     anim.mStageId = stageId;
                     p = fn_8007A994(tex + len, sTokenDelims, &len);
-                    anim.m08 = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.m08 = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.m0C = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.m0C = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.m10 = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.m10 = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.mScrollU = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.mScrollU = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.mScrollV = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.mScrollV = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.m1C = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.m1C = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.m20 = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.m20 = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.m24 = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.m24 = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.mIndScrollU = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.mIndScrollU = value;
                     p = fn_8007A994(p + len, sTokenDelims, &len);
-                    anim.mIndScrollV = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    anim.mIndScrollV = value;
                     anim.mInd = anim.m1C != 0.0f || anim.m20 != 0.0f || anim.m24 != 0.0f ||
                                 anim.mIndScrollU != 0.0f || anim.mIndScrollV != 0.0f;
                     if (p[len] == ',') {
                         p = fn_8007A994(p + len, sTokenDelims, &len);
-                        anim.mWaveU.x = fn_800DC288(p);
+                        value = fn_800DC288(p);
+                        anim.mWaveU.x = value;
                         p = fn_8007A994(p + len, sTokenDelims, &len);
-                        anim.mWaveU.y = fn_800DC288(p);
+                        value = fn_800DC288(p);
+                        anim.mWaveU.y = value;
                         p = fn_8007A994(p + len, sTokenDelims, &len);
-                        anim.mWaveU.z = fn_800DC288(p);
+                        value = fn_800DC288(p);
+                        anim.mWaveU.z = value;
                         p = fn_8007A994(p + len, sTokenDelims, &len);
-                        anim.mWaveV.x = fn_800DC288(p);
+                        value = fn_800DC288(p);
+                        anim.mWaveV.x = value;
                         p = fn_8007A994(p + len, sTokenDelims, &len);
-                        anim.mWaveV.y = fn_800DC288(p);
+                        value = fn_800DC288(p);
+                        anim.mWaveV.y = value;
                         p = fn_8007A994(p + len, sTokenDelims, &len);
-                        anim.mWaveV.z = fn_800DC288(p);
+                        value = fn_800DC288(p);
+                        anim.mWaveV.z = value;
                         anim.mWave = anim.mWaveU.x != 0.0f || anim.mWaveU.y != 0.0f || anim.mWaveU.z != 0.0f ||
                                      anim.mWaveV.x != 0.0f || anim.mWaveV.y != 0.0f || anim.mWaveV.z != 0.0f;
                     }
@@ -802,7 +859,8 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 }
                 case 8:
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    m30 = fn_800DC288(p);
+                    value = fn_800DC288(p);
+                    m30 = value;
                     break;
                 case 15: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
@@ -881,10 +939,12 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
     }
     m4B = anims.mSize;
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
+    TexAnim_unk* a;
     for (int i = 0; i < m4B; i++) {
         m10[i] = anims[i];
-        int id = m10[i].mStageId;
-        m10[i].mStage = FindStage_unk(id);
+        a = &m10[i];
+        const int& id = (int)a->mStageId;
+        a->mStage = FindStageRef_unk(this, id);
     }
     fn_80081080(shader);
     fn_80081D00();
