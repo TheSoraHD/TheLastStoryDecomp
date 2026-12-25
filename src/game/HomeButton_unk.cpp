@@ -249,12 +249,12 @@ int HBMRsoCalc(HBMControllerData& con) {
 }
 
 // inferred: draws the menu
-// NONMATCHING: 84.54% (logica revisada 2026-12-23) - the original stores the high words (0x4330) of the two int->float conversions
-// at the start of the function; here they are stored next to the conversion (tried named locals,
-// function-scope matrix, an inline returning the matrix).
 void HBMRsoDraw() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     atn::Matrix44_unk proj;
+    // inferred: never read: the original writes the high words of the two int->float conversions
+    // (lis r0, 0x4330; stw 0x88(r1); stw 0x90(r1)) at the entry, before GXSetColorUpdate
+    float aspect = (float)rs->mWidth / (float)rs->mHeight;
     GXSetColorUpdate(1);
     if (rs->mWide == 0) {
         float scale = 1.0f;
@@ -268,7 +268,9 @@ void HBMRsoDraw() {
     rs->fn_80071E04();
     {
         atn::Matrix44_unk ortho;
-        C_MTXOrtho(ortho.m, 0.0f, (float)rs->mHeight, 0.0f, (float)rs->mWidth, 0.0f, -100.0f);
+        int height = rs->mHeight;
+        int width = rs->mWidth;
+        C_MTXOrtho(ortho.m, 0.0f, height, 0.0f, width, 0.0f, -100.0f);
         __Mtx44Copy(proj.m, ortho.m);
     }
     rs->fn_80071D74(proj.m);

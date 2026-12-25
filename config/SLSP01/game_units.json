@@ -3674,7 +3674,7 @@
  {
   "name": "game/HomeButton_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/SpText_unk.cpp",
