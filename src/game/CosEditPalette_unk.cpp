@@ -527,14 +527,27 @@ int CosEditProtector::fn_801D6A88() {
     return 0;
 }
 
-// NONMATCHING: 98.55% (logica revisada 2026-12-23) - register coloring of the list data pointer and the level pointer
+// inferred: values in structs of one field: the original of 0x801D6AB0 loads the zero of the two counts first (li r8, 0 at
+// 0x801D6AC4, stored at 0x801D6AF8) and gives r31, r30 and r29 to the slot, the list data and the level in that order; with
+// plain locals the data loses to the level and the zero takes r0. About 170 forms tried
+struct ListCount_unk {
+    unsigned int n;
+};
+struct SlotIter_unk {
+    int* p;
+};
+struct PartData_unk {
+    CosEditPart_unk* p;
+};
 void CosEditProtector::fn_801D6AB0() {
+    ListCount_unk count = {0};
     int slots[4] = {0, 2, 3, 1};
-    CosEditPart_unk* data = mPartLists[0].mData; // inferred: kept in a register in the original
-    mPartLists[0].mSize = 0;
-    mPartLists[1].mSize = 0;
-    for (int i = 0; i < 4; i++) {
-        int slot = slots[i];
+    SlotIter_unk it = {slots};
+    PartData_unk data = {mPartLists[0].mData};
+    mPartLists[0].mSize = count.n;
+    mPartLists[1].mSize = count.n;
+    for (int i = 0; i < 4; i++, it.p++) {
+        int slot = *it.p;
         chr::CharaEquip_unk* equip = fn_801CE648(slot);
         if (equip->m00C == 0) {
             OptionParts_unk* parts = fn_801CE7E8(slot);
@@ -553,7 +566,7 @@ void CosEditProtector::fn_801D6AB0() {
                         part.mSlot = slot;
                         part.mIndex = j;
                         if (mPartLists[0].size() < 128) {
-                            new (&data[mPartLists[0].mSize]) CosEditPart_unk(part);
+                            new (&data.p[mPartLists[0].mSize]) CosEditPart_unk(part);
                             mPartLists[0].mSize++;
                         }
                     }
