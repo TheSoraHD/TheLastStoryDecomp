@@ -143,6 +143,12 @@ TacView::TacView(atn::Task* parent)
     }
 }
 
+// inferred: clears one slot (no calls: removed by the linker). The original emits the weak constructor of the
+// slot (0x805A7600) here, between the ones used by the constructor of TacView and ~TacView; name invented
+void ClearSlot_unk(TacViewSlot_unk* slot) {
+    *slot = TacViewNewSlot_unk();
+}
+
 TacView::~TacView() {
     lbl_8087F9F8 = 0;
 }
@@ -1106,6 +1112,17 @@ static inline float BodyRadius_unk(const CharaTask* c) {
 // inferred: radius of an effect at its current scale (name invented)
 static inline float RadiusOf_unk(const SkillEffect* e) { return e->m5C * e->m28; }
 
+// inferred: both are the same character, or both are effects (name invented)
+static inline bool IsSameSel_unk(const TacViewSel_unk& a, const TacViewSel_unk& b) {
+    if (a.mState == 0 && b.mState == 0) {
+        return a.m04 == b.m04;
+    }
+    if (a.mState == 1 && b.mState == 1) {
+        return true;
+    }
+    return false;
+}
+
 // inferred: moves the cursor of the view with the stick `move` (mode 1: to the nearest slot in that direction, or
 // along the links of the current one; `reset` forces it), or, in modes 0 and 4 with the hints on (`free`), shows
 // the info window of the effect or enemy nearest to `pos`
@@ -1143,8 +1160,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                     if (dist < r * r && dist < best) {
                         best = dist;
                         sel.mTarget = 0;
-                        sel.mState = 0;
-                        sel.m04 = c;
+                        sel.fn_805AB1B0(c);
                     }
                 }
             }
@@ -1184,7 +1200,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
             if (sector == 8) {
                 return;
             }
-            if (cur.mState == 2) {
+            if (!cur.fn_805AB1C0()) {
                 TacViewSlot_unk* nearest[8];
                 memset(nearest, 0, sizeof(nearest));
                 float bestDist[8];
@@ -1221,15 +1237,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
             } else {
                 for (unsigned int i = 0; i < mSlots.mSize; i++) {
                     TacViewSlot_unk* slot = &mSlots.mData[i];
-                    bool same;
-                    if (slot->mSel.mState == 0 && cur.mState == 0) {
-                        same = slot->mSel.m04 == cur.m04;
-                    } else if (slot->mSel.mState == 1 && cur.mState == 1) {
-                        same = true;
-                    } else {
-                        same = false;
-                    }
-                    if (same) {
+                    if (IsSameSel_unk(slot->mSel, cur)) {
                         int order[3];
                         order[0] = sector;
                         order[1] = (sector + 1) % 8;
@@ -1274,8 +1282,8 @@ extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
 }
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
 // inferred: weak copy 0x805ABD6C (name invented)
-// inferred: adds a party member that is set up (weak copy 0x805AB1D8, name invented)
-extern "C" inline void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
+// inferred: adds a party member that is set up (0x805AB1D8, name invented)
+extern "C" void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
     if (chara != 0 && chara->mType != 0) {
         list->push_back(chara);
     }
@@ -1334,7 +1342,7 @@ void TacView::fn_805AB828(int mode) {
                 continue;
             }
             TacViewNewSlot_unk slot;
-            slot.fn_805AB1B0(chara);
+            slot.mSel.fn_805AB1B0(chara);
             mSlots.push_back(slot);
         }
     } else if (mode == 1) {
@@ -1343,7 +1351,7 @@ void TacView::fn_805AB828(int mode) {
             if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && chara->fn_800F530C()->mC0 != 0 &&
                 static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {
                 TacViewNewSlot_unk slot;
-                slot.fn_805AB1B0(chara);
+                slot.mSel.fn_805AB1B0(chara);
                 mSlots.push_back(slot);
             }
         }
@@ -1357,7 +1365,7 @@ void TacView::fn_805AB828(int mode) {
         }
         for (unsigned int j = 0; j < mSlots.size(); j++) {
             TacViewSlot_unk* other = &mSlots[j];
-            if (j != i && other->fn_805AB1C0()) {
+            if (j != i && other->mSel.fn_805AB1C0()) {
                 // inferred: the slot starts as TacViewChara_unk (type, character, object)
                 atn::Vector3 dir = ((const TacViewChara_unk*)other)->fn_805AE138() -
                                    ((const TacViewChara_unk*)slot)->fn_805AE138();

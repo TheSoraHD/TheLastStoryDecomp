@@ -56,6 +56,12 @@ class TacViewCharaList_unk : public atn::FixedArray_unk<TacViewChara_unk, 16> {}
 
 // inferred: cursor state of TacView (1 on a target, 2 none; names invented)
 struct TacViewSel_unk {
+    // inferred: weak copies 0x805AB1B0 and 0x805AB1C0 (first used by TacView::fn_805AA94C; also fn_805AB828)
+    void fn_805AB1B0(CharaTask* chara) {
+        mState = 0;
+        m04 = chara;
+    }
+    bool fn_805AB1C0() const { return mState != 2; }
     int mState;
     CharaTask* m04; // inferred: character (TacView::m48, compared by GameUI)
     SkillEffect* mTarget; // inferred: magic circle aimed at (owner m08)
@@ -86,12 +92,6 @@ struct TacViewAim_unk {
 // (weak copy 0x805A7600) clears the whole entry after the cursor state. Names invented.
 struct TacViewSlot_unk {
     TacViewSlot_unk() {} // inferred: cleared by TacViewSlots_unk
-    // inferred: weak copies 0x805AB1B0 and 0x805AB1C0 (fn_805AB828)
-    void fn_805AB1B0(CharaTask* chara) {
-        mSel.mState = 0;
-        mSel.m04 = chara;
-    }
-    bool fn_805AB1C0() const { return mSel.mState != 2; }
     TacViewSel_unk mSel;
     // inferred: nearest slot in each of the 8 directions of fn_805A6D20 (filled by fn_805AB828)
     TacViewSlot_unk* mNear[8];
