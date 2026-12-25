@@ -3189,7 +3189,7 @@
   "classes": [
    "ShopBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopBuySell.cpp",
