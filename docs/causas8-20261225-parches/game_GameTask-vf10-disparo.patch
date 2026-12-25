@@ -1,0 +1,31 @@
+--- a/src/game/GameTask.cpp
++++ b/src/game/GameTask.cpp
+@@ -1139,7 +1139,7 @@
+     }
+     return last;
+ }
+-static inline void EraseRange_unk(atn::SimpleVector<unsigned int>& v, int index, int count) {
++static inline void EraseRange_unk(atn::SimpleVector<unsigned int>& v, int index, const int& count) {
+     for (unsigned int i = index; i < v.mSize - count; i++) {
+         v.mData[i] = v.mData[i + count];
+     }
+@@ -1355,8 +1355,8 @@
+     lbl_8087EFA8->m240 = blur;
+ }
+ 
+-// NONMATCHING: 99.98% - the address of the upgrades in the delete of lbl_8087F460 (from the object in the original, from the
+-// inventory here): it needs the range test of the member ids folded from two reads, which breaks UniqueErase_unk
++// NONMATCHING: 99.95% - registers of the size and the data in UniqueErase_unk (twice) and of the leader in the test of HasC48_unk,
++// and the address of the upgrades in the delete of lbl_8087F460 (from the object in the original, from the inventory here)
+ void GameTask::vf10() {
+     m5744++;
+     m5744 = m5744 < 107999970 ? m5744 : 107999970;
+@@ -1384,7 +1384,7 @@
+                 if (map != 0 && map->mMembers != 0) {
+                     for (int i = 0; map->mMembers[i] >= 0; i++) {
+                         int chara = map->mMembers[i];
+-                        if (chara >= 199900 && chara <= 199999) {
++                        if (chara >= 199900 && map->mMembers[i] <= 199999) {
+                             chara = fn_80219544(Inventory::instance_->mOrder[chara % 100]);
+                         }
+                         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
