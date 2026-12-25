@@ -2047,7 +2047,7 @@
   "classes": [
    "GameUI"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GimmickCommon.cpp",

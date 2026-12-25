@@ -1,3 +1,7 @@
+// inferred: the constructor of std::wstring from a pointer is defined out of the class in MSL (its copy is with the template
+// instances at the end of the unit, before 0x803E6D4C), and push_back in the class (its copy follows the constructor of the vector)
+#define STD_STRING_CTOR_OUT_UNK
+#define STD_VECTOR_PUSH_IN_CLASS_UNK
 #include "db/CharaIdTable_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/D2A_Common.h"
@@ -195,6 +199,24 @@ static inline void ClearPlain_unk(std::vector<T>& list) {
 
 // Wrapper structs with constructors (W262C_unk, W25CC_unk, W2568_unk, MarkerList_unk) were needed for the
 // scheduling windows and the loop bounds of the arrays.
+inline void GameUICounter_unk::fn_803CF734() {
+    mCount = 0;
+}
+
+inline void GameUI::fn_803CF740() {
+    mC38.mSize = 0;
+}
+
+inline void GameUI::fn_803CF74C() {
+    mD40.m00 = 0;
+    mD40.m10 = 0;
+    mD40.mPos = lbl_807C7030;
+    mD40.m14 = 0;
+    mD40.m18 = 0;
+    mD40.m1C = 0.0f;
+    mD3C = 0;
+}
+
 GameUI::GameUI(atn::Task* parent)
     : atn::Task(parent), m48(0.0f), m4C(-1.0f), m834(0), mD84(0), mD88(0),
       mD8C(0), mDA4(0), mDA8(0), mDAC(0), mDB0(0), mDC8(0), m1118(0), m1130(0), m1140(0), m1144(0), m1148(0), m114C(0), m1150(0), m1154(0), m1170(0), m15B4(0), m15B8(0),
@@ -254,7 +276,7 @@ GameUI::GameUI(atn::Task* parent)
     }
     mA84 = 0;
     mA88 = 0;
-    m8D0.mSize = 0;
+    ((GameUICounter_unk*)&m8D0)->fn_803CF734();
     m73C = 0;
     m740 = 0;
     m744 = 0;
@@ -340,22 +362,10 @@ GameUI::GameUI(atn::Task* parent)
     fn_803CF74C();
 }
 
-void GameUICounter_unk::fn_803CF734() {
-    mCount = 0;
-}
-
-void GameUI::fn_803CF740() {
-    mC38.mCount = 0;
-}
-
-void GameUI::fn_803CF74C() {
-    mD40.m00 = 0;
-    mD40.m10 = 0;
-    mD40.mPos = lbl_807C7030;
-    mD40.m14 = 0;
-    mD40.m18 = 0;
-    mD40.m1C = 0.0f;
-    mD3C = 0;
+// inferred: a plain function, inlined in fn_803E0D84 and in the last user of the list (the linker drops the copy): the copy
+// of clear() goes here (0x803CF78C); name invented
+void ClearListEntries_unk(std::vector<GameUIListEntry_unk>& list) {
+    list.clear();
 }
 
 GameUI::~GameUI() {
@@ -370,25 +380,29 @@ int GameUI::vf0C() {
     return 0;
 }
 
+inline float GameUIDuration_unk::fn_803CFC6C() {
+    return mData.mEndFrame;
+}
+
 void GameUI::vf10() {
     fn_803E668C();
-    if (m840 != 0 && !m840->IsFlag_unk(4) && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 &&
+    if (m840 != 0 && !m840->IsFrozen_unk() && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 &&
         lbl_8087F430->m10D8->IsFlag_unk(2) && ((GameScene*)lbl_8087F430->m10D8)->fn_803CC900() > 0) {
         if (mSeState == 0) {
-            if (m840->mFrame >= 4.0f) {
+            if (m840->GetFrame_unk() >= 4.0f) {
                 fn_800C31F4(lbl_80750618[4], 0, -1, 0.6f);
                 mSeState++;
             }
         } else if (mSeState % 2 == 1) {
-            if (m840->mFrame < 4.0f) {
+            if (m840->GetFrame_unk() < 4.0f) {
                 mSeState = (mSeState + 1) % 14;
             }
         } else if (mSeState % 2 == 0) {
-            if (m840->mFrame >= 4.0f) {
+            if (m840->GetFrame_unk() >= 4.0f) {
                 mSeState = (mSeState + 1) % 14;
             }
         }
-    } else if (m83C == 0 || m83C->IsFlag_unk(4)) {
+    } else if (m83C == 0 || m83C->IsFrozen_unk()) {
         mSeState = 0;
     }
     for (GameUIEntry_unk* e = m3F0.begin(); e != m3F0.end();) {
@@ -416,10 +430,6 @@ void GameUI::vf10() {
             }
         }
     }
-}
-
-float GameUIDuration_unk::fn_803CFC6C() {
-    return mData.mEndFrame;
 }
 
 void GameUI::vf14() {}
@@ -1449,7 +1459,9 @@ struct GameUITarget_unk {
     CharaTask* mChara;
 };
 // inferred: returns the target by value (weak copy 0x803D71DC; name invented)
-inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, CharaTask* chara) {
+// inferred: a template: its copy (0x803D71DC) goes with the ones of the class templates
+template <class C>
+inline GameUITarget_unk MakeTarget_unk(atn::Vector3 pos, C* chara) {
     return GameUITarget_unk(pos, chara);
 }
 
@@ -2179,7 +2191,7 @@ void GameUI::fn_803D2A6C() {
                 for (int i = 0; i < 8; i++) {
                     atn::D3AnimeInstance* open = 0;
                     atn::D3AnimeInstance* loop = 0;
-                    if (i < (int)((atn::FixedArrayBase_unk*)&mC38)->size()) {
+                    if (i < (int)mC38.size()) {
                         GameUIMarker_unk* mk = &mC38[i];
                         float frame = 0.0f;
                         atn::Vector3 dir = *fn_80121F00()->fn_80122550()->GetCamera_unk()->GetPosition_unk() - mk->mPos;
@@ -2245,8 +2257,8 @@ void GameUI::fn_803D2A6C() {
                                 if (mk->m00 != 5 && open->GetTask()->GetFrame_unk() > frame) {
                                     open->GetTask()->Rewind_unk();
                                 }
-                                unsigned int active = ((atn::FixedArrayBase_unk*)&mC38)->size();
-                                for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
+                                unsigned int active = mC38.size();
+                                for (unsigned int j = 0; j < mC38.size(); j++) {
                                     if (mC38[j].m18 != 0) {
                                         active--;
                                     }
@@ -2315,8 +2327,8 @@ void GameUI::fn_803D2A6C() {
                     }
                 }
             }
-            mD6C = ((atn::FixedArrayBase_unk*)&mC38)->size();
-            for (unsigned int j = 0; j < ((atn::FixedArrayBase_unk*)&mC38)->size(); j++) {
+            mD6C = mC38.size();
+            for (unsigned int j = 0; j < mC38.size(); j++) {
                 if (mC38[j].m18 != 0) {
                     mD6C--;
                 }
@@ -2705,8 +2717,6 @@ void GameUI::fn_803D2A6C() {
     }
 }
 
-// inferred: the copy of push_back (and its "vector length error") follows the weak copies of fn_803D2A6C
-template void std::vector<std::basic_string<wchar_t> >::push_back(const std::basic_string<wchar_t>& x);
 
 // inferred: centre and radius of a character for the hate lines (the battle collision when bit C31 of
 // BattleCharaTask::m14A8 is set; names invented)
@@ -2756,6 +2766,12 @@ static inline void LineRotate_unk(atn::Matrix3x4& self, const atn::Vector3& rot)
     PSMTXConcat(self.m, p->m, t.m);
     self = t;
 }
+// inferred: test of CharaStatus::m434 in fn_803D83A8; a plain function, inlined there (the linker drops the copy): its
+// 180.0f is in the pool before the 1.5f of fn_803D7850; name invented
+float GetLimit_unk() {
+    return 180.0f;
+}
+
 // inferred: hate line `index` from `from` to `to` (between the edges of their collisions): the end slides
 // towards the target over five frames when `slide` (m78), the two effects of m1554/m1584 are placed along
 // the line (the colour by the kind of attack of `from`)
@@ -3023,7 +3039,7 @@ void GameUI::fn_803D83A8() {
                         int n = 0;
                         if (c->mStatus.m430 > 0 && (c->mStatus.m18 & 8) != 8) {
                             fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], c, &offset, 0);
-                            if (c->mStatus.m434 < 180.0f) {
+                            if (c->mStatus.m434 < GetLimit_unk()) {
                                 fn_803E4E58((atn::D3AnimeInstance*)m5BC[i][n++], m2788.mData[i].mChara, &offset, 0);
                             }
                             if (c->mStatus.m434 < 90.0f) {
@@ -3922,7 +3938,8 @@ inline bool IsCursorOn_unk(const TacViewSel_unk& sel) {
     return sel.mState != 2;
 }
 
-extern "C" void fn_803E6D4C(GameUIWindow_unk* window, chr::CharaData_unk* data); // inferred: job and attribute icons
+template <class T>
+void SetJobIcons_unk(T* window, chr::CharaData_unk* data); // inferred: job and attribute icons
 
 // inferred: fills the window of slot `slot` with `chara` (leader mark, position over the head or in the
 // middle of the screen when `selected`, level and skill name); in the tactical view (`tactical`) only the
@@ -3956,7 +3973,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int tactical, int selected)
             window->SetValue1_unk("basePoint", 0, 15.0f + x);
             window->SetValue1_unk("basePoint", 1, y - 15.0f);
         }
-        fn_803E6D4C(window, chara->m5C);
+        SetJobIcons_unk(window, chara->m5C);
         int level = chara->mStatus.mParamB.m78;
         if (chara->mType == 2) {
             level = chara->mStatus.fn_80133BD8(1);
@@ -4749,7 +4766,7 @@ void GameUI::fn_803E0D84() {
             }
         }
     }
-    m30C.clear();
+    ClearListEntries_unk(m30C);
 }
 
 extern "C" ChaseManager* lbl_8087F098;
@@ -5677,38 +5694,38 @@ void GameUI::fn_803E3C78(const GameUIMarker_unk& marker) {
     }
     int index = -1;
     float dist = (marker.mPos - player->mPos).LengthSq_unk();
-    for (unsigned int i = 0; i < mC38.mCount; i++) {
-        GameUIMarker_unk* it = &mC38.m[i];
+    for (unsigned int i = 0; i < mC38.mSize; i++) {
+        GameUIMarker_unk* it = &mC38.mData[i];
         if (dist < (it->mPos - player->mPos).LengthSq_unk()) {
             if (mC38.full()) {
-                mC38.mCount--;
+                mC38.mSize--;
             }
-            mC38.insert(&mC38.m[i], marker);
+            mC38.insert(&mC38.mData[i], marker);
             index = i;
             break;
         }
     }
     if (index < 0 && !mC38.full()) {
         mC38.PushBack_unk(marker);
-        index = mC38.mCount - 1;
+        index = mC38.mSize - 1;
     }
     if (index >= 0 && marker.m14 != 0) {
         for (int i = 0; i < index; i++) {
-            if (mC38[i].m14 != 0) {
+            if (mC38.mData[(unsigned int)i].m14 != 0) {
                 mC38[index].m14 = 0;
                 break;
             }
         }
-        for (unsigned int i = index + 1; i < mC38.mCount; i++) {
-            GameUIMarker_unk* m = &mC38.m[i];
+        for (unsigned int i = index + 1; i < mC38.mSize; i++) {
+            GameUIMarker_unk* m = &mC38.mData[i];
             if (m->m14 != 0) {
                 m->m14 = 0;
             }
         }
     }
-    for (unsigned int i = 0; i < mC38.mCount; i++) {
-        if (mC38.m[i].m14 != 0) {
-            mD40 = mC38.m[i];
+    for (unsigned int i = 0; i < mC38.mSize; i++) {
+        if (mC38.mData[i].m14 != 0) {
+            mD40 = mC38.mData[i];
             mD3C = 1;
             return;
         }
@@ -5851,7 +5868,7 @@ void GameUI::fn_803E454C() {
     m25CC.m00 = 0;
     m2568.m00 = 0;
     fn_803E32EC();
-    m30C.clear();
+    ClearListEntries_unk(m30C);
     m85C.mSize = 0;
     m1150 = 0;
     if (m1140 != 0) {
@@ -5870,7 +5887,7 @@ void GameUI::fn_803E454C() {
     m2620 = 0;
     m2624 = 0;
     m3F0.mSize = 0;
-    mC38.mCount = 0;
+    mC38.mSize = 0;
     fn_803CF74C();
     fn_803E4510();
     if (mD8C == 1) {
@@ -6537,17 +6554,19 @@ bool GameUI::fn_803E6C88(unsigned int id) {
     return false;
 }
 
-extern "C" void fn_803E746C(GameUIWindow_unk* task, int job);
+template <class T>
+void SetJobIcon_unk(T* task, int job);
 
-// inferred: same as fn_803DD160 for a character window (D2A_TaskInstanceBase<64, 8>)
-// NONMATCHING: 97.7% - register allocation, as fn_803DD160 (task r31, strings r30, colour anchor r29)
-extern "C" void fn_803E6D4C(GameUIWindow_unk* task, chr::CharaData_unk* data) {
+// inferred: same as fn_803DD160 for a character window (D2A_TaskInstanceBase<64, 8>); a template, as SetJobIcon_unk: the
+// two instances (0x803E6D4C, 0x803E746C) are the last functions of the unit, behind the copy of the constructor of std::wstring
+template <class T>
+void SetJobIcons_unk(T* task, chr::CharaData_unk* data) {
     if (data == 0 || task == 0) {
         return;
     }
     task->SetValue0_unk("job01", 1.0f);
     task->SetValue0_unk("job02", 0.0f);
-    fn_803E746C(task, data->m120[2]);
+    SetJobIcon_unk(task, data->m120[2]);
     int attr = (signed char)data->m120[0];
     if (attr == 2) {
         task->SetValue0_unk("attr01", 1.0f);
@@ -6604,7 +6623,8 @@ extern "C" void fn_803E6D4C(GameUIWindow_unk* task, chr::CharaData_unk* data) {
 }
 
 // inferred: same as fn_803DD90C for a character window (D2A_TaskInstanceBase<64, 8>)
-extern "C" void fn_803E746C(GameUIWindow_unk* task, int job) {
+template <class T>
+void SetJobIcon_unk(T* task, int job) {
     if (job == 4) {
         task->SetValues2_unk("jobUv01ma", atn::Vector4_unk(0.5f, 0.0f, 0.75f, 0.25f));
         task->SetValues2_unk("jobUv01mb", atn::Vector4_unk(0.5f, 0.0f, 0.75f, 0.25f));
