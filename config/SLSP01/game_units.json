@@ -1534,7 +1534,7 @@
   "classes": [
    "Em101LittleZesya"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em101LittleZesyaSecond.cpp",
