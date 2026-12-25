@@ -71,7 +71,6 @@ public:
 
     inline void Step_unk();
     inline void UpdateAll_unk(int skip);
-    inline void DeleteAll_unk(); // inferred: deletes the characters // inferred: updates the characters // inferred: starts the next character when its turn comes
 
     int mLoop;      // 0xF4: "PARAM" 1: inferred: loop the path
     int mF8;        // "PARAM" 3: inferred: 0 = simulate 1500 frames on start

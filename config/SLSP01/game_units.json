@@ -2475,7 +2475,7 @@
   "classes": [
    "gmk::CharaPathMove"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "RecycleBuffer_gmk/ItemSlotAnime.cpp",

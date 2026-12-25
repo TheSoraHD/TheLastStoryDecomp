@@ -5,6 +5,23 @@
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
 
+// inferred: the destroy loop of the strings with the size in a local, as in game/MapPartsArea (the count of ~CharaPathMove
+// opens r27, 0x8043D898, before the loop that deletes the characters takes its registers)
+namespace std {
+template <>
+inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    string* p = mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+} // namespace std
+
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
@@ -52,15 +69,10 @@ CharaPathMove::CharaPathMove(atn::Task* parent, int id, int arg)
     Clear_unk(mPoints);
 }
 
-void CharaPathMove::DeleteAll_unk() {
+CharaPathMove::~CharaPathMove() {
     for (unsigned int i = 0; i < mCharas.size(); i++) {
         delete mCharas[i];
     }
-}
-
-// NONMATCHING: 99.72% (causas6, 0/6) - registers of the counter and the offset of the delete loop (r28, r27).
-CharaPathMove::~CharaPathMove() {
-    DeleteAll_unk();
     Clear_unk(mCharas);
     ClearList_unk(mPoints);
 }
