@@ -193,7 +193,7 @@ public:
     virtual int vf40(GimmickMsg_unk* msg) { return 0; } // 0x80012714: inferred: receives a message
     virtual int vf44(GimmickHitMsg_unk* msg) { return 0; } // 0x800FA4F4
     virtual int vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag); // 0x803EDE34
-    virtual void vf4C(CharaTask* chara) {} // inferred: one argument (Cannonball and MotionObject use it as a CharaTask*)
+    virtual void vf4C(CharaTask* chara); // 0x803EDF1C: inferred: one argument (Cannonball and MotionObject use it as a CharaTask*); out of line: BattleCharaTask calls it and keeps no copy
     // inferred: collision of the gimmick (an atn::ColliSphere for most: callers read the radius at
     // 0x48, Em204BigMulue casts it to ColliSphere)
     virtual atn::ColliBase* vf50() { return 0; } // 0x802AEABC

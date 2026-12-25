@@ -643,3 +643,5 @@ int GimmickCommon::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int fl
     }
     return 0;
 }
+
+void GimmickCommon::vf4C(CharaTask* chara) {}
