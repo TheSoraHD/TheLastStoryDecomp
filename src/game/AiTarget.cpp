@@ -1577,20 +1577,6 @@ int AIManager::fn_80019E88(atn::Vector3* out, int* kind, int point, gs::HideLink
     return 0;
 }
 
-namespace std {
-namespace tr1 {
-namespace detail {
-
-// 0x8001A34C
-template <class T, class D>
-void* shared_ptr_deleter<T, D>::get_deleter(const type_info& ti) const {
-    return ti == typeid(D) ? (void*)&mPair : 0;
-}
-
-} // namespace detail
-} // namespace tr1
-} // namespace std
-
 // inferred: stands in for the functions of the unit not written yet that call an empty
 // boost::function0 (they instantiate the throw of bad_function_call); not in the original
 void fn_runtime_error_unk(boost::function0<void>& f) {

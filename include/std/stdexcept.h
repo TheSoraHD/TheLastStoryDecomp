@@ -11,6 +11,7 @@
 // std::detail::default_delete<char[]>). Member names are invented.
 
 #include <exception>
+#include <typeinfo>
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -61,7 +62,8 @@ template <class T, class D>
 class shared_ptr_deleter : public shared_ptr_deleter_common {
 public:
     shared_ptr_deleter(T* p, const D& d) : mPair(p, d) {}
-    virtual void* get_deleter(const type_info& ti) const;
+    // 0x8001A34C
+    virtual void* get_deleter(const type_info& ti) const { return ti == typeid(D) ? (void*)&mPair : 0; }
     virtual void dispose() { ((D&)mPair)(mPair.mPtr); }
 
     __ptr_deleter_pair_unk<T, D> mPair;
@@ -107,11 +109,7 @@ template <class T>
 class shared_ptr : public __shared_ptr_base_unk<T> {
 public:
     template <class Y, class D>
-    shared_ptr(Y* p, D d) : __shared_ptr_base_unk<T>(p) {
-        __hold_ptr_unk<Y, D> hold(p, d);
-        this->mCntrl = new detail::shared_ptr_deleter<Y, D>(p, d);
-        hold.release();
-    }
+    shared_ptr(Y* p, D d);
     T* get() const { return this->mPtr; }
 };
 
@@ -143,6 +141,20 @@ public:
 private:
     tr1::shared_ptr<char> mWhat;
 };
+
+namespace tr1 {
+
+// inferred: defined after its users in the header: the copy of shared_ptr_deleter is then the last class of the block of
+// RTTI and vtables (.data of game/AiTarget, game/CharaTask, chr/ControlDamage and chr/ControlStickByQuark)
+template <class T>
+template <class Y, class D>
+inline shared_ptr<T>::shared_ptr(Y* p, D d) : __shared_ptr_base_unk<T>(p) {
+    __hold_ptr_unk<Y, D> hold(p, d);
+    this->mCntrl = new detail::shared_ptr_deleter<Y, D>(p, d);
+    hold.release();
+}
+
+} // namespace tr1
 
 } // namespace std
 

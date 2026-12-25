@@ -283,7 +283,10 @@ public:
     // inferred: matches the weak copy 0x8000EB8C: n2 is const and passed by address to __min (a
     // constant n2 stays folded and a strlen result stays in its register: game/CharaTask 0x8013CB68),
     // the first __min takes the size first, and the tail returns directly
-    int compare(size_type pos1, size_type n1, const T* s, const size_type n2) const {
+    // inferred: `pos1` clamped, not tested with the error of compare(pos1, n1, s, n2): the .data of game/CharaTask
+    // (0x8077C6CC) does not have the string "basic_string: out_of_range" of a copy of that error, although compare(const T*)
+    // is inlined there; the size keeps operator== out of line in atn/EffectSequencer_unk (0x802438D4)
+    int __compare_unk(size_type pos1, size_type n1, const T* s, const size_type n2) const {
         const T* p;
         size_type sz;
         if (!is_long()) {
@@ -294,7 +297,7 @@ public:
             sz = mLong.mSize;
         }
         if (pos1 > sz) {
-            __msl_error("basic_string: out_of_range");
+            pos1 = sz;
         }
         size_type rlen = __min(sz - pos1, n1);
         int r = memcmp(p + pos1, s, __min(rlen, n2) * sizeof(T));
@@ -309,7 +312,13 @@ public:
         }
         return r;
     }
-    int compare(const T* s) const { return compare(0, size(), s, Traits::length(s)); }
+    int compare(size_type pos1, size_type n1, const T* s, size_type n2) const {
+        if (pos1 > size()) {
+            __msl_error("basic_string: out_of_range");
+        }
+        return __compare_unk(pos1, n1, s, n2);
+    }
+    int compare(const T* s) const { return __compare_unk(0, size(), s, Traits::length(s)); }
     // inferred: inlined in operator== (atn/MaterialParser_unk 0x8007DAA4)
     int compare(const basic_string& str) const {
         const T* p;
@@ -322,7 +331,7 @@ public:
             n = str.mLong.mSize;
         }
         const size_type len = n;
-        return compare(0, size(), p, len);
+        return __compare_unk(0, size(), p, len);
     }
 
     // inferred: inlined in boost::char_separator (0x800EC7F0)

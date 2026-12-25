@@ -666,7 +666,7 @@
   "classes": [
    "CharaTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaserGuard.cpp",
