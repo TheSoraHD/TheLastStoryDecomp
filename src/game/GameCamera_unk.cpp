@@ -3325,7 +3325,6 @@ void GameCamera::fn_8038DDE0(const CharaTask* chara) {
     fn_80389678(chara);
 }
 
-// NONMATCHING: 89.3% (logica revisada 2026-12-23) - float registers of the two blends (84.9 -> 89.3 with the lerp inlines)
 // inferred: blends over 30 frames from the camera saved on the first frame to the default mode
 static inline atn::Vector3 LerpPosV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) { return (b - a) * t + a; } // inferred: name invented
 static inline float LerpFovy_unk(float a, float b, float t) { return t * (b - a) + a; } // inferred: name invented
@@ -3341,11 +3340,12 @@ void GameCamera::fn_8038DF5C(const CharaTask* chara) {
     m8F0 = 0;
     float t = (float)m808 / 30.0f;
     float k = 0.5f * (1.0f + (float)sin(3.1415927f * t - 1.5707964f));
+    float fovy = mCamera.mFovy;
     atn::Vector3 pos = LerpPosV_unk(m80C, mCamera.mPos, k);
     atn::Vector3 target = LerpPosV_unk(m818, mCamera.mTarget, k);
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
-    mCamera.mFovy = LerpFovy_unk(m830, mCamera.mFovy, k);
+    mCamera.mFovy = k * (fovy - m830) + m830;
     mCamera.fn_8004B378();
     fn_80392964(1, 1, 1, 1);
     if (++m808 >= 30) {
@@ -3473,15 +3473,14 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
     }
 }
 
+static inline float EyeRadius_unk(const GameConfig_unk* config) { return config->m08C; } // inferred: name invented
+static inline void AddHeight_unk(atn::Vector3* p, float h) { p->y += h; } // inferred: name invented
 // inferred: keeps the eye out of the walls for the bird view (fn_8038C928 and the camera of the default mode): a ray
 // from target2 (30 above it, or the collision radius on maps with a ceiling) to the eye at the same height pulls
 // the eye in front of the wall; on maps with a ceiling it is tried a second time 10 higher, and while the target
 // cannot see the eye (m89C, up to 8 frames) the eye is blended towards the wall
-// NONMATCHING: 92.0% (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) - order of the loads of the ray ends (the original reloads from.z, here from.z is forwarded
-// with frsp in both branches; top after the result as in fn_8038E540, in the second branch seen copied first and
-// to before from.y) and the float registers of the radius and the step
 void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param, atn::Vector3* pos,
-                             atn::Vector3* target, atn::Vector3* target2) {
+                             atn::Vector3* target, const atn::Vector3* target2) {
     bool ceiling = false;
     bool map = false;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
@@ -3493,10 +3492,12 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
     if (!ceiling) {
         float radius = lbl_8087F0A8->m08C;
         atn::ColliResult_unk result;
-        float top = 50.0f + pos->y;
+        float over = 50.0f;
+        float top = over + pos->y;
         atn::Vector3 from = *target2;
-        from.y += 30.0f;
         atn::Vector3 to = *pos;
+        float up = 30.0f;
+        from.y += up;
         to.y = from.y;
         atn::Vector3 dir = to - from;
         PSVECNormalize(&dir, &dir);
@@ -3510,14 +3511,14 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
             *pos = hit;
         }
     } else {
-        float radius = lbl_8087F0A8->m08C;
+        float radius = EyeRadius_unk(lbl_8087F0A8);
         atn::ColliResult_unk result;
         atn::Vector3 from;
         atn::Vector3 to;
         atn::Vector3 seen = *target;
         from = *target2;
         to = *pos;
-        from.y += radius;
+        AddHeight_unk(&from, radius);
         to.y = from.y;
         atn::Vector3 dir = to - from;
         PSVECNormalize(&dir, &dir);
@@ -3537,7 +3538,8 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
         from = *pos;
         to = *target;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
-            seen = result.m10;
+            const atn::Vector3& hit = result.m10;
+            seen = hit;
         }
         from = seen;
         to = *pos;
@@ -4001,33 +4003,51 @@ static inline bool TacViewMoving_unk(TacView* view) {
     return moving;
 }
 
+// inferred: HasCeiling_unk as one condition (the flags come out in the registers of fn_80390A88; name invented)
+static inline bool HasCeil_unk() {
+    return lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mEC != 0;
+}
+static inline void AddViewHeight2_unk(atn::Vector3* p) {
+    if (!HasCeil_unk()) {
+        p->y += ViewHeight_unk();
+    }
+}
 // inferred: `p` raised by the radius of the eye (and by the view height on maps without a ceiling)
 static inline atn::Vector3 RaisedPos_unk(const atn::Vector3& p) {
     atn::Vector3 r = p;
     float height = lbl_8087F0A8->m08C;
     r.y += height;
-    AddViewHeight_unk(&r);
+    AddViewHeight2_unk(&r);
     return r;
 }
 
 // inferred: a + b - c by components; name invented
 static inline atn::Vector3 SumDiff_unk(const atn::Vector3& a, const atn::Vector3& b, const atn::Vector3& c) {
+    float sz, sy, sx;
     float z = a.z;
     float y = a.y;
     float x = a.x;
-    z += b.z;
-    y += b.y;
-    x += b.x;
-    float dz = z - c.z;
-    float dy = y - c.y;
-    float dx = x - c.x;
-    return atn::Vector3(dx, dy, dz);
+    sx = x + b.x;
+    sy = y + b.y;
+    sz = z + b.z;
+    atn::Vector3 r;
+    r.x = sx - c.x;
+    r.y = sy - c.y;
+    r.z = sz - c.z;
+    return r;
 }
 // inferred: name invented
 static inline TacView* View_unk() {
     return lbl_8087F9F8;
 }
 // inferred: name invented
+// inferred: accessors of the free camera: center, point, position of a hit, point at a height
+// (names invented)
+static inline const atn::Vector3& CenterOf_unk(const GameCamera* c) { return c->m8BC; }
+static inline const atn::Vector3& PointOf_unk(const GameCamera* c) { return c->m8A4; }
+static inline atn::Vector3 HitOf_unk(const atn::ColliResult_unk& r) { return r.m10; }
+static inline CharaTask* MovedChara_unk(const TacView* view) { return view->m15AC; }
+static inline void EyePos_unk(atn::Vector3& d, const atn::Vector3& s, const float& g, float r) { d = s; d.y = g + r; }
 static inline float Scaled_unk(float a, float b) {
     return a * b;
 }
@@ -4035,8 +4055,6 @@ static inline float Scaled_unk(float a, float b) {
 // within m8E8 ? 800 : 400 of m8BC (the view point of TacView while it moves it), swept against the walls (three
 // tries up the steps on maps with a ceiling); while the view is open the point follows the cursor; the right
 // stick and the buttons 2/3 turn the yaw (neither while TacView moves its point, mA70, without mA78)
-// NONMATCHING: 98.6% (est 0; Wii/1.5) - registers: the two flags of HasCeiling_unk (r22/r23 in the original), the copies of the points, the
-// sum of the three points (FPR) and the two negations of `n`
 void GameCamera::fn_80390A88() {
     if (m8E0 == 0) {
         return;
@@ -4052,10 +4070,10 @@ void GameCamera::fn_80390A88() {
         move.z = 0.0f;
     }
     int free = lbl_8087F9F8->mA70 == 0;
-    float radius = lbl_8087F0A8->m08C;
-    atn::Vector3 pos = m8A4;
+    float radius = EyeRadius_unk(lbl_8087F0A8);
+    atn::Vector3 pos = PointOf_unk(this);
     pos.y += radius;
-    AddViewHeight_unk(&pos);
+    AddViewHeight2_unk(&pos);
     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 != 0) {
         TacViewSel_unk sel;
         sel.mState = lbl_8087F9F8->m48.mState;
@@ -4080,7 +4098,7 @@ void GameCamera::fn_80390A88() {
         if (m8E8) {
             maxDist *= 2.0f;
         }
-        atn::Vector3 center = m8BC;
+        atn::Vector3 center = CenterOf_unk(this);
         int follow = 1;
         if (lbl_8087F9F8->mAim.mMode == 1) {
             if (!TacViewMoving_unk(lbl_8087F9F8)) {
@@ -4094,8 +4112,9 @@ void GameCamera::fn_80390A88() {
         }
         if (follow) {
             const atn::Vector3& at = m8A4;
+            const atn::Vector3& mv = move;
             atn::Vector3 eye(at);
-            atn::Vector3 dir = move;
+            atn::Vector3 dir(mv);
             atn::Vector3 d = SumDiff_unk(eye, move, center);
             if (PSVECMag(&d) > 0.0f) {
                 eye += move;
@@ -4117,7 +4136,7 @@ void GameCamera::fn_80390A88() {
         }
     }
     unsigned int mask = 0x80000008;
-    if (HasCeiling_unk()) {
+    if (HasCeil_unk()) {
         mask = 0x08000000;
         pos.y += m8C8 - m8A4.y;
         move.y = 0.5f * -radius + move.y;
@@ -4127,13 +4146,10 @@ void GameCamera::fn_80390A88() {
             lbl_8087F9F8->fn_805AA82C(&m8A4);
         } else {
             atn::ColliResult_unk result;
-            if (HasCeiling_unk()) {
+            if (HasCeil_unk()) {
                 int tries = 0;
                 bool aimed = false;
-                bool sub = false;
-                if (lbl_8087F9F8 != 0 && lbl_8087F9F8->m15AC != 0) {
-                    sub = true;
-                }
+                bool sub = lbl_8087F9F8 != 0 && MovedChara_unk(lbl_8087F9F8) != 0;
                 if (sub && !(lbl_8087F9F8->m15AC->IsPlayer() ? true : false)) {
                     aimed = true;
                 }
@@ -4142,14 +4158,16 @@ void GameCamera::fn_80390A88() {
                     if (lbl_8087EE98->fn_8004D388(&result, &pos, &move, mask, 0, -1, radius)) {
                         atn::Vector3 d = result.m10 - pos;
                         if (result.m10.y - (float)floor > 20.0f) {
-                            atn::Vector3 from = result.m10;
-                            atn::Vector3 to = result.m10;
+                            atn::Vector3 from = HitOf_unk(result);
+                            atn::Vector3 to = HitOf_unk(result);
                             to.y -= 2.0f * radius;
                             tries++;
                             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, -1) &&
                                 result.m28.x * result.m28.x + result.m28.z * result.m28.z > 0.001f &&
                                 move.x * move.x + move.z * move.z > 0.001f) {
-                                atn::Vector3 n(-result.m28.x, 0.0f, -result.m28.z);
+                                float nz = -result.m28.z;
+                                float nx = -result.m28.x;
+                                atn::Vector3 n(nx, 0.0f, nz);
                                 PSVECNormalize(&n, &n);
                                 move.y = 0.0f;
                                 float dot = PSVECDotProduct(&n, &move);
@@ -4173,8 +4191,7 @@ void GameCamera::fn_80390A88() {
                         m8A4 += move;
                         break;
                     }
-                    pos = m8A4;
-                    pos.y = m8C8 + radius;
+                    EyePos_unk(pos, m8A4, m8C8, radius);
                 } while (tries < 3);
             } else {
                 lbl_8087EE98->fn_8004D388(&result, &pos, &move, mask, 0, 0, radius);
