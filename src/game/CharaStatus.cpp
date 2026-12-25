@@ -22,6 +22,26 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
 
+struct RandomPick_unk {
+    int mThreshold;
+    int mValue;
+};
+
+// inferred: a file static at the top: in .rodata (0x80737258) it goes before the constants of the first functions
+static const RandomPick_unk sRandomPicks_unk[6] = {{30, 0}, {50, 1}, {70, 2}, {80, 3}, {90, 4}, {100, 5}};
+
+// inferred: fixed levels for some kinds of character (0x80737288); names invented
+struct FixedLevel_unk {
+    int mKind;
+    int mLevelA;
+    int mLevelB;
+};
+static const FixedLevel_unk sFixedLevels[15] = {
+    {0x31475, 30, 70}, {0x31472, 35, 75}, {0x31476, 40, 80}, {0x315DF, 30, 70}, {0x315E0, 35, 75},
+    {0x315E1, 40, 80}, {0x31642, 40, 80}, {0x328FD, 40, 80}, {0x328FE, 35, 75}, {0xAAEC8, 20, 20},
+    {0xAAEC5, 38, 38}, {0xAAEC7, 65, 65}, {0xAAEC6, 77, 77}, {0xAAEC4, 99, 99}, {0xAAECB, 90, 90},
+};
+
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" GameTask* lbl_8087F430;
@@ -1446,18 +1466,6 @@ int CharaStatus::fn_801334CC(int level) {
     return need;
 }
 
-// inferred: fixed levels for some kinds of character (0x80737288); names invented
-struct FixedLevel_unk {
-    int mKind;
-    int mLevelA;
-    int mLevelB;
-};
-static const FixedLevel_unk sFixedLevels[15] = {
-    {0x31475, 30, 70}, {0x31472, 35, 75}, {0x31476, 40, 80}, {0x315DF, 30, 70}, {0x315E0, 35, 75},
-    {0x315E1, 40, 80}, {0x31642, 40, 80}, {0x328FD, 40, 80}, {0x328FE, 35, 75}, {0xAAEC8, 20, 20},
-    {0xAAEC5, 38, 38}, {0xAAEC7, 65, 65}, {0xAAEC6, 77, 77}, {0xAAEC4, 99, 99}, {0xAAECB, 90, 90},
-};
-
 inline const FixedLevel_unk* FindFixedLevel_unk(int kind) {
     for (int i = 0; i < 15; i++) {
         if (kind == sFixedLevels[i].mKind) {
@@ -1734,11 +1742,6 @@ bool CharaStatus::fn_801342B0() {
 
 extern "C" int rand();
 
-struct RandomPick_unk {
-    int mThreshold;
-    int mValue;
-};
-
 extern "C" void* fn_8021AF50(int stat);
 
 void CharaStatus::fn_801342D0(const ItemParamEntry_unk* item, int stat) {
@@ -1817,7 +1820,6 @@ void CharaStatus::fn_801342D0(const ItemParamEntry_unk* item, int stat) {
 }
 
 void CharaStatus::fn_8013459C() {
-    static const RandomPick_unk sTable[6] = {{30, 0}, {50, 1}, {70, 2}, {80, 3}, {90, 4}, {100, 5}};
     if (lbl_8087F0A8->mPlayer.mEnemyRandOfs != 0) {
         bool active = false;
         if (lbl_8087F430 != 0 && lbl_8087F430->m5694 != 0) {
@@ -1826,8 +1828,8 @@ void CharaStatus::fn_8013459C() {
         if (active) {
             int r = rand() % 100;
             for (int i = 0; i < 6; i++) {
-                if (r < sTable[i].mThreshold) {
-                    m424 = sTable[i].mValue;
+                if (r < sRandomPicks_unk[i].mThreshold) {
+                    m424 = sRandomPicks_unk[i].mValue;
                     break;
                 }
             }

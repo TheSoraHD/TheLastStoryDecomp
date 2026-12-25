@@ -558,6 +558,18 @@ struct Weight4_unk {
     float m[4];
 };
 
+// inferred: empties the sort lists; a plain function, inlined in fn_802368B0 (the linker drops the copy): its 999999.0f
+// and -999999.0f are in the pool before the constants of fn_80235BF8; name invented
+void ResetSort_unk() {
+    sStripCount = 0;
+    sModelCount = 0;
+    sVertUsed = 0;
+    sStripNear = 999999.0f;
+    sStripFar = -999999.0f;
+    sModelNear = 999999.0f;
+    sModelFar = -999999.0f;
+}
+
 // inferred: draws the deferred strips of sBuf: 0x40000 with an indirect texture (heat haze), 0x80000
 // with seven texture coordinates towards the screen position of the center (radial blur)
 extern "C" void fn_80235BF8() {
@@ -719,13 +731,7 @@ void EffectSystem_unk::fn_8023686C(float rate) {
 // inferred: draw: queues the primitives of the effects, then draws them sorted
 void EffectSystem_unk::fn_802368B0(void* arg) {
     lbl_8087EEE0->fn_80072914(0);
-    sStripCount = 0;
-    sModelCount = 0;
-    sVertUsed = 0;
-    sStripNear = 999999.0f;
-    sStripFar = -999999.0f;
-    sModelNear = 999999.0f;
-    sModelFar = -999999.0f;
+    ResetSort_unk();
     fn_8022D478((int)arg);
     fn_80234CD8();
     fn_80235BF8();
