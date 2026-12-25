@@ -511,7 +511,10 @@ const char* lbl_80791018[36] = {
     "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
     "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
 };
-static const char* sVoices_unk[2] = {"VO_AR001_210", "VO_AR003_620"};
+// inferred: two voices that nothing uses (the linker removed the pointers from .sdata; their names stay in .rodata,
+// 0x80759AF0 and 0x80759B00)
+const char* sVoiceA_unk = "VO_AR001_210";
+const char* sVoiceB_unk = "VO_AR003_620";
 const char* lbl_807910A8[] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
 extern "C" const char* const lbl_808875AC = "SE_DG009_003_MP";
 
@@ -1407,6 +1410,9 @@ MP::Manager2::Manager2(atn::Task* parent)
     m2B7C->mDelay = 99999;
     m2B7C->mActive = 1;
 }
+
+// inferred: stage of each index of the debug menu (0x80759B78: nothing uses it); name invented
+extern "C" const int lbl_80759B78[23] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20, 12};
 
 // inferred: frees the two sequence tables of a peer; name invented
 static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
@@ -3949,6 +3955,46 @@ CharaTask* PPManager2_unk::fn_804DD3F0() {
 // inferred: chooses the stage (slot value mB0) of the player `aid`: one that no player (and no entry of m998C)
 // has yet, else any one, from the order of the game mode (for a team player, of the side 4/8 of m5B4); with
 // `arg` 12 or 21 (21 in game mode 2); the own value of a main player is kept in its slot
+// inferred: a stage of `table` that no player has (at random; any of them when all are taken)
+static inline int PickFreeStage_unk(const int* table, int num) {
+    int counts[21];
+    for (int i = 0; i < num; i++) {
+        counts[i] = 0;
+        for (int j = 0; j < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); j++) {
+            PPPlayer_unk* other = fn_800F7F90()->fn_804D5F0C(j);
+            if (other->mFlags.mActive == 1 && other->mB0 == table[i]) {
+                counts[i]++;
+            }
+        }
+        PPManager2_unk* mgr2 = fn_800F7F90();
+        for (int j = 0; j < 8; j++) {
+            if (table[i] == mgr2->m998C[j]) {
+                counts[i]++;
+            }
+        }
+    }
+    int free = 0;
+    for (int i = 0; i < num; i++) {
+        if (counts[i] == 0) {
+            free++;
+        }
+    }
+    if (free != 0) {
+        int pick = (int)(free * (rand() / 32767.0f));
+        int n = 0;
+        for (int i = 0; i < num; i++) {
+            if (counts[i] == 0) {
+                if (pick == n) {
+                    return table[i];
+                }
+                n++;
+            }
+        }
+    } else {
+        return table[(int)(num * (rand() / 32767.0f))];
+    }
+    return -1;
+}
 int PPManager2_unk::fn_804DD574(unsigned int aid, int arg) {
     PPPlayer_unk* player = fn_804DD158(aid & 0xF);
     if (player == 0) {
@@ -3964,8 +4010,8 @@ int PPManager2_unk::fn_804DD574(unsigned int aid, int arg) {
     }
     int result;
     if (arg == 0) {
-        const int* table;
         int num;
+        const int* table;
         if (teamPlayer != 0) {
             if (this->mMode == 2) {
                 if (this->mSet.m5B4 & 4) {
@@ -3997,51 +4043,11 @@ int PPManager2_unk::fn_804DD574(unsigned int aid, int arg) {
             table = lbl_80759BD4;
             num = 21;
         }
-        int counts[21];
-        PPManager2_unk* mgr2 = fn_800F7F90();
-        for (int i = 0; i < num; i++) {
-            counts[i] = 0;
-            for (int j = 0; j < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); j++) {
-                PPPlayer_unk* other = mgr2->fn_804D5F0C(j);
-                if (other->mFlags.mActive == 1 && other->mB0 == table[i]) {
-                    counts[i]++;
-                }
-            }
-            for (int j = 0; j < 8; j++) {
-                if (table[i] == mgr2->m998C[j]) {
-                    counts[i]++;
-                }
-            }
-        }
-        int free = 0;
-        for (int i = 0; i < num; i++) {
-            if (counts[i] == 0) {
-                free++;
-            }
-        }
-        if (free != 0) {
-            int pick = (int)(free * (rand() / 32767.0f));
-            int n = 0;
-            result = -1;
-            for (int i = 0; i < num; i++) {
-                if (counts[i] == 0) {
-                    if (pick == n) {
-                        result = table[i];
-                        break;
-                    }
-                    n++;
-                }
-            }
-        } else {
-            result = table[(int)(num * (rand() / 32767.0f))];
-        }
+        result = PickFreeStage_unk(table, num);
     } else if (this->mMode == 2) {
         result = 21;
     } else {
-        result = 12;
-        if ((int)(2.0f * (rand() / 32767.0f)) == 0) {
-            result = 21;
-        }
+        result = (int)(2.0f * (rand() / 32767.0f)) == 0 ? 21 : 12;
     }
     if (teamPlayer == 0) {
         player->mB0 = result;
