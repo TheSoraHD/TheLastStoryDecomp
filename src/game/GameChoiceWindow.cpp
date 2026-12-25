@@ -416,7 +416,7 @@ void GameChoiceWindow::fn_803B4C38() {
     std::basic_string<wchar_t> text(mMessage->mText);
     fn_803B3D2C(&text);
     std::vector<std::basic_string<wchar_t> > lines;
-    fn_800E0000(&lines, text.c_str(), 100000.0f, 13.0f, 0.0f, 1, 1, 0);
+    fn_800E0000(&lines, text.c_str(), 100000.0f, 13.0f, 1, 1, 0.0f, 0);
     mCount = lines.size();
     while (lines.size() < 4) {
         lines.push_back(std::basic_string<wchar_t>(L"\0"));

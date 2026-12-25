@@ -16,7 +16,7 @@ extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* tabl
 
 // inferred: text helpers of other files (automatic names)
 extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size);
-extern "C" float fn_801F14FC(const wchar_t* text, int arg1, int font, float size, float spacing); // inferred: width
+extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg1, int font, float spacing); // inferred: width
 extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
 
 #include "atn/D2A_IconRect_unk.h"
@@ -141,7 +141,7 @@ void D2A_Message::vf18() {
         sLines.clear();
     }
     float size = rect.w;
-    fn_800E0000(&sLines, mText.mValue[0].data(), 100000.0f, size, 0.0f, 1, mFont, fn_801F1418);
+    fn_800E0000(&sLines, mText.mValue[0].data(), 100000.0f, size, 1, mFont, 0.0f, fn_801F1418);
     for (unsigned int i = 0; i < sLines.size(); i++) {
         std::basic_string<wchar_t>::size_type pos = sLines[i].rfind(L'\r');
         if (pos != std::basic_string<wchar_t>::npos) {
@@ -150,7 +150,7 @@ void D2A_Message::vf18() {
     }
     for (unsigned int i = 0; i < sLines.size(); i++) {
         float x = 0.0f;
-        float width = fn_801F14FC(sLines[i].data(), 1, mFont, rect.w, 0.0f);
+        float width = fn_801F14FC(sLines[i].data(), rect.w, 1, mFont, 0.0f);
         if (mAlign == 1) {
             x = 0.5f * -width;
         }
