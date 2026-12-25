@@ -300,28 +300,6 @@ extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTas
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
-// inferred: turns towards m14E4 by `rate` of the difference (inlined in the states); name invented
-inline void EnemyQuarkFirst::TurnTo_unk(float rate) {
-    atn::Vector3 dir = m14E4->mPos - mPos;
-    if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
-    }
-    atn::Vector3 rot = dir.ToRotation_unk();
-    rot.z = 0.0f;
-    float d = rot.y - mRot.y;
-    float y;
-    if (d > 3.1415927f) {
-        y = rate * (d - 6.2831855f) + mRot.y;
-    } else if (d < -3.1415927f) {
-        y = rate * (6.2831855f + d) + mRot.y;
-    } else {
-        y = rate * d + mRot.y;
-    }
-    atn::WrapAngle_unk(y - mRot.y);
-    mRot.y = y;
-    atn::WrapAngle_unk(y);
-}
-
 // inferred: plays motion `motion` on track 0 (inlined in the states); name invented
 inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
     mMotion.m34C = 1;
@@ -668,38 +646,55 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 
 // inferred: the counter attack reaches m14E4 (name invented)
 inline bool EnemyQuarkFirst::CanHitTarget_unk(HitInfo_unk* hit) {
-    return m14E4->IsActive_unk() && lbl_8087F048->fn_800FBA9C(this, m14E4, hit, -1, 0.0f) >= 0;
+    if (m14E4->IsActive_unk() && lbl_8087F048->fn_800FBA9C(this, m14E4, hit, -1, 0.0f) >= 0) {
+        return true;
+    }
+    return false;
 }
 
-// inferred: TurnTo_unk that also tells whether the turn is at least 0 degrees (always true; the test
-// is kept in the original); name invented
-inline bool EnemyQuarkFirst::TurnToCheck_unk(float rate) {
-    atn::Vector3 dir = m14E4->mPos - mPos;
-    if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
-    }
-    atn::Vector3 rot = dir.ToRotation_unk();
+// inferred: point between `a` and `b` (name invented)
+static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+// inferred: the attack of the final scene on the party leader (name invented)
+static inline void ShootEnd_unk(BattleTask* mgr, CharaTask* c, const CharaTask* s) {
+    mgr->fn_800FAB80(c, fn_80219E6C(0x780), mgr->fn_800F8548(), &s->mPos, &s->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+}
+static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', c->mRot.y);
+    PSMTXMultVec(m, &dir, &dir);
+    return dir;
+}
+// inferred: as QuarkPlayEffect_unk, with the vectors below the color on the stack (name invented)
+static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
     rot.z = 0.0f;
-    float d = rot.y - mRot.y;
-    float y;
-    if (d > 3.1415927f) {
-        y = rate * (d - 6.2831855f) + mRot.y;
-    } else if (d < -3.1415927f) {
-        y = rate * (6.2831855f + d) + mRot.y;
-    } else {
-        y = rate * d + mRot.y;
-    }
-    float diff = atn::WrapAngle_unk(y - mRot.y);
-    mRot.y = y;
-    atn::WrapAngle_unk(y);
-    return (float)__fabs(57.295776f * diff) >= 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-
+static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float fovy, int keep) {
+    t->m01 = t->m00;
+    t->m00 = 1;
+    t->mPos = pos;
+    t->m24 = fovy;
+    t->m04 = keep != 0 ? t->m08 : 0;
+}
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8
-// NONMATCHING: 95.6% (logica comparada con audit/emupath.py 2026-12-23) - register and stack allocation; the original keeps the dead 57.3 * angle test
-// of the turn of state 2 (TurnToCheck_unk) and allocates the counter-attack control before its
-// direction
+// NONMATCHING: 99.9% (0/78) - only registers: the 0.0f of the pitch of the first camera (the original numbers it after the
+// fields copied from m51C; here it is shared with the 0.0f of the constructor) and `field` of state 8 (r5/r6)
 void EnemyQuarkFirst::vf108() {
     atn::Vector3 rot = mRot;
     float dist = 0.0f;
@@ -720,9 +715,7 @@ void EnemyQuarkFirst::vf108() {
                 atn::Vector3 step = mC58.m0C.m58;
                 dist = PSVECSquareMag(&step);
                 if (dist > 0.0001f) {
-                    atn::Vector3 dir = step;
-                    PSVECNormalize(&dir, &dir);
-                    rot = dir.ToRotation_unk();
+                    rot = step.GetNormalize().ToRotation_unk();
                 } else {
                     rot = mRot;
                 }
@@ -757,9 +750,7 @@ void EnemyQuarkFirst::vf108() {
                 atn::Vector3 step = mC58.m0C.m58;
                 dist = PSVECSquareMag(&step);
                 if (dist > 0.0001f) {
-                    atn::Vector3 dir = step;
-                    PSVECNormalize(&dir, &dir);
-                    rot = dir.ToRotation_unk();
+                    rot = step.GetNormalize().ToRotation_unk();
                 } else {
                     rot = mRot;
                 }
@@ -787,13 +778,10 @@ void EnemyQuarkFirst::vf108() {
                 } else if (mMotion.mTracks[0].m08 >= 22.0f) {
                     mPos = m14EC;
                 } else if (mMotion.mTracks[0].m08 >= 20.0f) {
-                    float t = (mMotion.mTracks[0].m08 - 20.0f) * 0.5f;
-                    mPos = (m14EC - m14F8) * t + m14F8;
+                    mPos = LerpTo_unk(m14F8, m14EC, (mMotion.mTracks[0].m08 - 20.0f) / 2.0f);
                 } else {
                     mPos = m14F8;
-                    if (m14E4 != 0) {
-                        TurnTo_unk(0.2f);
-                    }
+                    QuarkTurnOnly_unk(this, 0.2f);
                 }
                 float cur = mMotion.mTracks[0].m08;
                 if (cur >= 21.0f && cur <= 25.0f) {
@@ -824,36 +812,17 @@ void EnemyQuarkFirst::vf108() {
                     mPos.y = 0.0f;
                     mPos.z = 0.0f;
                     m14E4 = lbl_8087F8A0->mHead;
-                    if (m14E4 != 0) {
-                        if (TurnToCheck_unk(1.0f)) {
-                        }
-                    }
+                    QuarkTurn_unk(this, 1.0f, 0.0f);
                     lbl_8087F430->fn_80370AE4(0xCE, 1);
                     EnemyQuarkSecond* second = (EnemyQuarkSecond*)m1540;
                     second->fn_80344DF4();
                     m1540->mPos = mPos;
                     m1540->mRot = mRot;
                     fn_80232B7C(&m1534, 0);
-                    Color4f_unk color;
-                    atn::Vector3 rot2;
-                    atn::Vector3 pos;
-                    rot2.x = 0.0f;
-                    rot2.y = 0.0f;
-                    rot2.z = 0.0f;
-                    pos.x = 0.0f;
-                    pos.y = 0.0f;
-                    pos.z = 0.0f;
-                    color.r = 1.0f;
-                    color.g = 1.0f;
-                    color.b = 1.0f;
-                    color.a = 1.0f;
-                    lbl_8087F3C0->fn_8023A8B4(&m1534, &mMotion, 0, pos, rot2, color, -1, -1, 1, 1.0f);
+                    QuarkPlayEffectAt_unk(&m1534, &mMotion);
                     lbl_8087F3C0->fn_8023A108(&m1534, 0, 10);
                     fn_800C31F4("SE_DG040_105", 0, -1, 1.0f);
-                    CharaTask* head = lbl_8087F8A0->mHead;
-                    BattleTask* mgr = lbl_8087F048;
-                    int id = mgr->fn_800F8548();
-                    mgr->fn_800FAB80(head, fn_80219E6C(0x780), id, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+                    ShootEnd_unk(lbl_8087F048, lbl_8087F8A0->mHead, this);
                     return;
                 }
                 break;
@@ -885,11 +854,7 @@ void EnemyQuarkFirst::vf108() {
                 look.y += 15.0f;
                 if (m157C == 0) {
                     GameCameraParam_unk param;
-                    param.m00 = 15.0f;
-                    param.m04 = 0.7853982f;
-                    param.m08 = 0.0f;
                     param.m0C = field->mCamera.m51C.m0C;
-                    param.m10 = 8.0f;
                     param.m14 = field->mCamera.m51C.m14;
                     param.m18 = field->mCamera.m51C.m18;
                     param.m1C = field->mCamera.m51C.m1C;
@@ -900,6 +865,10 @@ void EnemyQuarkFirst::vf108() {
                     param.m30 = field->mCamera.m51C.m30;
                     param.m34 = field->mCamera.m51C.m34;
                     param.m38 = field->mCamera.m51C.m38;
+                    param.m08 = 0.0f;
+                    param.m04 = 0.7853982f;
+                    param.m00 = 15.0f;
+                    param.m10 = 8.0f;
                     field->mCamera.m834 = this;
                     field->mCamera.m46C.SetMode_unk(4, param);
                     field->mCamera.fn_8026610C(look, 0.0f, 0);
@@ -929,11 +898,7 @@ void EnemyQuarkFirst::vf108() {
             if (m560 == 0x8D && mMotion.mTracks[0].m00 == 0x16E && mControl->vf30() == 0 && !m14E4->mFlag5 &&
                 CanHitTarget_unk(fn_80219E6C(0xE3))) {
                 if (!(m14E4->m55C == 6 && m14E4->m560 == 0x8E)) {
-                    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', mRot.y);
-                    PSMTXMultVec(m, &dir, &dir);
-                    m14E4->fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlDamageLastOne(m14E4, &dir, 9));
+                    m14E4->fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlDamageLastOne(m14E4, &FrontOf_unk(this), 9));
                     m14E4->mMotion.mTracks[0].m08 = mMotion.mTracks[0].m08;
                 }
             }
@@ -954,11 +919,7 @@ void EnemyQuarkFirst::vf108() {
                     pos.y += 15.0f;
                     if (m157C == 0) {
                         GameCameraParam_unk param;
-                    param.m00 = 15.0f;
-                    param.m04 = 0.7853982f;
-                    param.m08 = -0.43633232f;
                     param.m0C = field->mCamera.m51C.m0C;
-                    param.m10 = 8.0f;
                     param.m14 = field->mCamera.m51C.m14;
                     param.m18 = field->mCamera.m51C.m18;
                     param.m1C = field->mCamera.m51C.m1C;
@@ -969,11 +930,15 @@ void EnemyQuarkFirst::vf108() {
                     param.m30 = field->mCamera.m51C.m30;
                     param.m34 = field->mCamera.m51C.m34;
                     param.m38 = field->mCamera.m51C.m38;
+                    param.m08 = -0.43633232f;
+                    param.m04 = 0.7853982f;
+                    param.m00 = 15.0f;
+                    param.m10 = 8.0f;
                     field->mCamera.m834 = this;
                     field->mCamera.m46C.SetMode_unk(4, param);
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
-                    field->mCamera.fn_8026610C(look, 0.0f, 0);
+                    SetCamTarget_unk(&field->mCamera.mTarget, look, 0.0f, 0);
                     m157C = 1;
                     } else {
                         field->mCamera.m834 = this;
