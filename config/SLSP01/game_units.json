@@ -288,12 +288,12 @@
  {
   "name": "atn/MotionBank_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/MtRandom_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NandManager.cpp",
@@ -1464,7 +1464,7 @@
   "classes": [
    "atn::EffectManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectSequencer_unk.cpp",

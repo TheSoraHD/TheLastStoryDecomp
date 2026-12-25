@@ -74,6 +74,8 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "std/istream.h"
+#include "std/locale_facet_dtor_unk.h"
+#include "std/locale_late_unk.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 

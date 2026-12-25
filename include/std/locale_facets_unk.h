@@ -19,7 +19,7 @@ namespace std {
 class locale::facet {
 protected:
     explicit facet(size_t refs = 0) : refs_(refs) {}
-    virtual ~facet() {}
+    virtual inline ~facet(); // inferred: defined in std/locale_facet_dtor_unk.h
 
     size_t refs_;
 };
@@ -94,6 +94,42 @@ inline const Facet& use_facet(const locale& loc) {
     return *(const Facet*)f;
 }
 
+// inferred: a narrow literal as a string of the character type (weak copy 0x80243514); defined with the other late templates
+template <class C>
+basic_string<C> __literal(const char* s, C);
+// inferred: numpunct before num_put: the vtables and RTTI go in reverse order (.data of atn/EffectManager.cpp, 0x80783C20)
+template <class C>
+class numpunct : public locale::facet {
+public:
+    typedef C char_type;
+    typedef basic_string<C> string_type;
+
+    // inferred: inlined in num_put::do_put(bool) (0x8023C0C0); the names are literals of .data
+    explicit numpunct(size_t refs = 0);
+
+    char_type decimal_point() const { return do_decimal_point(); }
+    char_type thousands_sep() const { return do_thousands_sep(); }
+    string_type grouping() const { return do_grouping(); }
+    string_type truename() const;
+    string_type falsename() const;
+
+    static locale::id id;
+
+protected:
+    virtual char_type do_decimal_point() const { return decimal_point_; }
+    virtual char_type do_thousands_sep() const { return thousands_sep_; }
+    virtual string_type do_grouping() const { return grouping_; }
+    virtual string_type do_truename() const;
+    virtual string_type do_falsename() const;
+
+    char_type decimal_point_;  // 0x08
+    char_type thousands_sep_;  // 0x09
+    // inferred: mutable: the const methods copy them as non const objects (0x8024069C)
+    mutable string grouping_;          // 0x0C
+    mutable string_type truename_;     // 0x18
+    mutable string_type falsename_;    // 0x24
+};
+
 template <class C, class O = ostreambuf_iterator<C> >
 class num_put : public locale::facet {
 public:
@@ -133,9 +169,6 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
 }
 
 // inferred: a narrow literal as a string of the character type (weak copy 0x80243514)
-inline string __literal(const char* s, char) {
-    return string(s);
-}
 
 // inferred: the ios_base flags used by num_put (only used here; dec 0x02, hex 0x08, oct 0x40)
 enum {
@@ -202,45 +235,9 @@ inline void __reverse_unk(I first, I last) {
 template <class C>
 inline void __set_name_unk(basic_string<C>& s, const basic_string<C>& n) { s = n; }
 
-template <class C>
-class numpunct : public locale::facet {
-public:
-    typedef C char_type;
-    typedef basic_string<C> string_type;
-
-    // inferred: inlined in num_put::do_put(bool) (0x8023C0C0); the names are literals of .data
-    explicit numpunct(size_t refs = 0) : locale::facet(refs), decimal_point_('.'), thousands_sep_(',') {
-        __set_name_unk(truename_, __literal("true", C()));
-        __set_name_unk(falsename_, __literal("false", C()));
-    }
-
-    char_type decimal_point() const;
-    char_type thousands_sep() const;
-    string_type grouping() const;
-    string_type truename() const;
-    string_type falsename() const;
-
-    static locale::id id;
-
-protected:
-    virtual ~numpunct();
-    virtual char_type do_decimal_point() const;
-    virtual char_type do_thousands_sep() const;
-    virtual string_type do_grouping() const;
-    virtual string_type do_truename() const;
-    virtual string_type do_falsename() const;
-
-    char_type decimal_point_;  // 0x08
-    char_type thousands_sep_;  // 0x09
-    // inferred: mutable: the const methods copy them as non const objects (0x8024069C)
-    mutable string grouping_;          // 0x0C
-    mutable string_type truename_;     // 0x18
-    mutable string_type falsename_;    // 0x24
-};
 
 template <class C>
 locale::id numpunct<C>::id;
-
 
 template <class C>
 typename numpunct<C>::string_type numpunct<C>::truename() const {
@@ -258,48 +255,15 @@ template <class C>
 typename numpunct<C>::string_type numpunct<C>::do_falsename() const {
     return falsename_;
 }
-template <class C>
-typename numpunct<C>::char_type numpunct<C>::do_decimal_point() const {
-    return decimal_point_;
-}
-template <class C>
-typename numpunct<C>::string_type numpunct<C>::grouping() const {
-    return do_grouping();
-}
-template <class C>
-typename numpunct<C>::string_type numpunct<C>::do_grouping() const {
-    return grouping_;
-}
-template <class C>
-typename numpunct<C>::char_type numpunct<C>::do_thousands_sep() const {
-    return thousands_sep_;
-}
-template <class C>
-numpunct<C>::~numpunct() {}
+
+
 
 // inferred: inserts the thousands separator in the integer part of a formatted float (the digits before the
 // decimal point dp, or the whole string), following the grouping (weak copy 0x802428D8)
+template <class C, class U>
+int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGroup);
 template <class C, class S>
-void __put_grouping_float(C dp, C sep, const S& grouping, S& s) {
-    if (grouping.size() != 0 && s.size() > 1) {
-        typename S::size_type pos = s.find(dp);
-        if (pos == S::npos) {
-            pos = s.size();
-        }
-        typename S::size_type gi = 0;
-        unsigned char g = grouping.data()[0];
-        unsigned int cnt = 0;
-        while (--pos != 0) {
-            if (++cnt == g) {
-                s.replace(pos, 0, 1, sep);
-                if (++gi < grouping.size()) {
-                    g = grouping[gi];
-                }
-                cnt = 0;
-            }
-        }
-    }
-}
+void __put_grouping_float(C dp, C sep, const S& grouping, S& s);
 
 // inferred: use_facet for the numpunct of a locale: here the table of the locale is read before the facet is built
 // (0x802430A8; the ctype ones read it after)
@@ -347,66 +311,6 @@ struct __fmtmask_unk {
 
     int v_;
 };
-template <class C, class U>
-int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGroup) {
-    locale loc = str.getloc();
-    if (v == 0) {
-        *buf = ct.widen('0');
-        return 1;
-    }
-    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
-    unsigned int base = 10;
-    switch (str.flags() & __basefield_unk) {
-    case __oct_unk:
-        base = 8;
-        break;
-    case __hex_unk:
-        base = 16;
-        break;
-    }
-    C* p = buf;
-    string g = np.grouping();
-    bool group = g.size() != 0;
-    unsigned int gi = 0;
-    unsigned char cnt = 0;
-    unsigned char gsize = 0;
-    if (group) {
-        gsize = g[0];
-        if (gsize == 0) {
-            group = false;
-        }
-    }
-    if (noGroup) {
-        group = false;
-    }
-    C sep = group ? np.thousands_sep() : C();
-    bool upper = (__fmtmask_unk(str.flags()) & __fmtmask_unk(__uppercase_unk)).v_;
-    while (v != 0) {
-        U d = v % base;
-        C c;
-        if (d < 10) {
-            c = ct.widen((char)('0' + d));
-        } else if (upper) {
-            c = ct.widen((char)('A' - 10 + d));
-        } else {
-            c = ct.widen((char)('a' - 10 + d));
-        }
-        *p++ = c;
-        v /= base;
-        if (v != 0 && group && ++cnt == gsize) {
-            *p++ = sep;
-            if (++gi < g.size()) {
-                gsize = g[gi];
-                if (gsize == 0) {
-                    group = false;
-                }
-            }
-            cnt = 0;
-        }
-    }
-    __reverse_unk(buf, p);
-    return p - buf;
-}
 
 // inferred: writes a prefix and a body padded with the fill character to the width of the stream (before them
 // unless left or internal adjusted, between them when internal, after them when left), then clears the width
@@ -553,23 +457,6 @@ inline O __put_hex_unk(O out, ios_base& str, C fill, U v) {
     return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
 }
 // inferred: the same with the digits in a buffer of the caller (0x8023FD90: one object with the text and the digits)
-template <class C, class O, class U>
-inline O __put_hex_to_unk(O out, ios_base& str, C fill, U v, C (&buf)[0x20]) {
-    int npre = 0;
-    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
-    C pre[3]; // inferred: larger than the two characters used (a 2 byte array is written before the flags are read)
-    if ((str.flags() & __showbase_unk) != 0) {
-        pre[0] = ct.widen('0');
-        if ((str.flags() & __uppercase_unk) != 0) {
-            pre[1] = ct.widen('X');
-        } else {
-            pre[1] = ct.widen('x');
-        }
-        npre = 2;
-    }
-    int n = __put_digits_unk(str, v, buf, ct, false);
-    return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
-}
 
 // inferred: decimal output of an unsigned integer (inlined by the integer do_put; name invented)
 template <class C, class O, class U>
@@ -597,6 +484,23 @@ inline O __put_sdec_unk(O out, ios_base& str, C fill, S v) {
     }
     C buf[0x28];
     int n = __put_digits_unk(str, (U)v, buf, ct, false);
+    return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
+}
+template <class C, class O, class U>
+inline O __put_hex_to_unk(O out, ios_base& str, C fill, U v, C (&buf)[0x20]) {
+    int npre = 0;
+    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+    C pre[3]; // inferred: larger than the two characters used (a 2 byte array is written before the flags are read)
+    if ((str.flags() & __showbase_unk) != 0) {
+        pre[0] = ct.widen('0');
+        if ((str.flags() & __uppercase_unk) != 0) {
+            pre[1] = ct.widen('X');
+        } else {
+            pre[1] = ct.widen('x');
+        }
+        npre = 2;
+    }
+    int n = __put_digits_unk(str, v, buf, ct, false);
     return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
 }
 
