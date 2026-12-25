@@ -2038,7 +2038,7 @@
   "classes": [
    "GameSoundControl"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameTimer.cpp",
