@@ -2,7 +2,7 @@
 
 Decisiones de causas7 (`docs/causas7-20261224.md`, P1-P4). El usuario pide el 2026-12-25 aplicar las recomendadas. Secuencial, sin agentes. Base: main 2749432c.
 
-Funciones 17826 -> **17828 / 18114** (+3128 B), codigo 94,09 -> **94,13 %**, unidades 932, lost 0, sin bajadas, labelcheck y rep100 iguales. ColliTest_unk re-emparejada con `pdbatch.sh`.
+Funciones 17826 -> **17828 / 18114** (+3128 B), codigo 94,09 -> **94,13 %** (enlazado 54,19 -> 54,31 %), datos 85,76 -> 85,77 %, unidades 932 -> **933** (SkillEffect), lost 0, sin bajadas, labelcheck y rep100 iguales. ColliTest_unk re-emparejada con `pdbatch.sh`.
 
 | | Que | Resultado |
 |---|---|---|
@@ -23,8 +23,12 @@ Funciones 17826 -> **17828 / 18114** (+3128 B), codigo 94,09 -> **94,13 %**, uni
 | Ademas, copias debiles en `.text`: orden, de mas o de menos | 40 | 1284 |
 | No enlaza, agota el tiempo o es un `auto_` | 10 | 365 |
 
-16 unidades (y `bte/bd`) no tienen ninguna funcion pendiente: 688 KB, 9,2 puntos de codigo enlazado. CharaTask y GameUI son mas de la mitad.
+Al empezar, 16 unidades (y `bte/bd`) no tenian ninguna funcion pendiente: 686 KB, 9,4 puntos de codigo enlazado. CharaTask y GameUI son mas de la mitad.
 
-- **SkillEffect: resuelta, sin aplicar.** El corte con SkillEffectManager esta 4 bytes antes de tiempo: fn_8059AB94 es el `nonnull` de `boost::function1<void, SkillEffect*>` y es de SkillEffect. Con el corte en 0x8059AB98, `linktest.py` da 0 bytes distintos y el arbol sigue en `main.dol: OK`, lost 0 (probado en un clon). Parche: `docs/decisiones-20261225-parches/game_SkillEffect-corte.patch`; ademas hay que renombrar fn_8059AB94 a `nonnull__Q35boost48function1<v,P11SkillEffect,Q23std12allocator<v>>5dummyFv` y poner `matching: true`.
+- **SkillEffect: resuelta y enlazada (corte aprobado por el usuario, 2026-12-25).** El corte con SkillEffectManager estaba 4 bytes antes de tiempo: fn_8059AB94 es el `nonnull` de `boost::function1<void, SkillEffect*>` y es de SkillEffect. Con el corte en 0x8059AB98, `linktest.py` da 0 bytes distintos y el arbol sigue en `main.dol: OK`, lost 0. fn_8059AB94 queda con su nombre, `nonnull__Q35boost48function1<v,P11SkillEffect,Q23std12allocator<v>>5dummyFv`.
 - **Mismo sintoma, sin mirar:** RenderSystem_unk (sobra un `nonnull` de 4 bytes y falta fn_800C16BC, tambien de 4: parece solo el nombre) y BattleCharaTask (sobra `vf4C__13GimmickCommon`, 4 bytes).
 - El aviso solo cubre lo que se ve con las funciones pendientes como estan hoy: al cerrarlas pueden aparecer o desaparecer copias.
+
+## Regla nueva para las formas raras (usuario, 2026-12-25)
+
+Una funcion agotada puede llevar cualquier forma sin `asm`, `#pragma`, `goto` ni `volatile`, aunque no sea de un tipo de la lista, si: llega al 100 % y `emu.py` da igual; el original muestra el rastro; se han probado antes al menos 40 formas naturales; lleva `// inferred:`; y queda en una tabla para que el usuario la revise al final.
