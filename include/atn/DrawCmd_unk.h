@@ -28,6 +28,8 @@ struct DrawCmd_unk {
     inline DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx, atn::Scene* lens,
                        void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
                        DrawCallback_unk cb);
+    inline DrawCmd_unk(unsigned int, Material_unk*, DrawMesh_unk*, Mtx*, atn::Scene*, void*, DrawArray_unk*, DrawColor_unk,
+                       void*, void*, ModelCallback_unk); // inferred: the one of the default arguments
     inline void SetSortKey_unk(); // inferred: weak copy 0x800BC438 (atn/RenderSetting_unk)
 
     int m00; // inferred: sort key
@@ -59,11 +61,15 @@ struct DrawSortKey_unk {
 };
 
 template <class T, int N>
-struct DrawQueue_unk {
-    DrawQueue_unk() : mSize(0) {} // inferred: 0x800BC874 clears the size before building the elements
-    inline void push_back(const T& v);
+struct DrawQueueBase_unk {
+    DrawQueueBase_unk() : mSize(0) {} // inferred: 0x800BC874 clears the size before building the elements
     unsigned int mSize;
     T mData[N];
+};
+template <class T, int N>
+struct DrawQueue_unk : public DrawQueueBase_unk<T, N> {
+    DrawQueue_unk() {}
+    inline void push_back(const T& v);
 };
 
 #endif

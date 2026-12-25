@@ -93,7 +93,7 @@ public:
 // inferred from the vtable __vt__Q23atn9Layer2D3D (0x80778F90)
 class Layer2D3D : public Layer3D {
 public:
-    Layer2D3D() : Layer3D("2D 3D Object") {}
+    Layer2D3D() : Layer3D("2D 3D Object", -1, -1, 0) {}
     virtual void vf1C();
 };
 
