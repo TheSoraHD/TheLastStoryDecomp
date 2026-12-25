@@ -3874,7 +3874,7 @@
   "classes": [
    "GameCamera"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/DebugInfo_unk.cpp",

@@ -163,6 +163,10 @@ GameCamera::GameCamera()
 // inferred: the camera at 0x00 is a member (destroyed with -1)
 GameCamera::~GameCamera() {}
 
+extern "C" float fn_800DC288(const char* s); // inferred: string to float
+// inferred: angle of the csv in radians (a normal function that fn_8037E12C inlines: its constant goes before the ones of
+// fn_8037DD00, .sdata2 0x80885920); name invented
+float CsvAngle_unk(const char* s) { return 0.017453292f * fn_800DC288(s); }
 // inferred: default parameters of the camera modes (also called by the constructor): the box camera (m738) and the
 // event camera (m774) are copies of m51C, m6FC a copy of m6C0 (their m34 is copied, not set)
 void GameCamera::fn_8037DD00() {
@@ -309,7 +313,8 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // 60 added); "fixRotY" blends into the fixed camera over 30 frames (none on the first map load), otherwise over
 // `frames` frames from the parameters of the hips mode
 void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
-    GameCameraParam_unk base(m51C);
+    GameCameraParam_unk base;
+    base = m51C;
     atn::Csv csv((const char*)data, size);
     while (csv.fn_8005BBF8()) {
         if (camera != atoi(csv.fn_8005B9CC())) {
@@ -355,8 +360,8 @@ void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
         }
         GameCameraParam_unk param;
         param.m00 = fn_800DC288(csv.fn_8005B9CC());
-        param.m04 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-        param.m08 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+        param.m04 = CsvAngle_unk(csv.fn_8005B9CC());
+        param.m08 = CsvAngle_unk(csv.fn_8005B9CC());
         param.m0C = fn_800DC288(csv.fn_8005B9CC());
         param.m10 = fn_800DC288(csv.fn_8005B9CC());
         param.m14 = fn_800DC288(csv.fn_8005B9CC());
@@ -402,6 +407,12 @@ void GameCameraModeParam_unk::fn_8037E89C(int mode, const GameCameraParam_unk& p
         mStep = step;
         mWeight = 1.0f;
     }
+}
+
+// inferred: function without calls that the linker removed: the weak copy of the copy constructor (0x8037E964) goes after
+// fn_8037E89C, which does not use it (name invented)
+GameCameraParam_unk GetModeParam_unk(const GameCameraModeParam_unk& mode) {
+    return mode.mParam;
 }
 
 // inferred: debug menu items (atn debug menu, as in gmk/SwingObject.cpp and gmk/Ocean.cpp)
@@ -459,6 +470,13 @@ void GameCamera::fn_8037EF30(int a, int b, float f) {
     fn_8037EF48(lbl_8087F8A0->mHead, a, b, f);
 }
 
+// inferred: math helpers (weak copies 0x8037F640 and 0x8037F664, after their first user)
+extern "C" inline float fn_8037F640(float x) {
+    return cos(x);
+}
+extern "C" inline float fn_8037F664(float x) {
+    return sin(x);
+}
 // inferred: camera behind the character (or looking from it to its target mFC4/mFC0) at the parameters m51C;
 // with `place` the camera is put there at once (out of the walls), with `reset` the turn speeds mA0C are cleared;
 // `speed` < 0 takes SetConfig::mTurnSpeed
@@ -499,8 +517,8 @@ void GameCamera::fn_8037EF48(CharaTask* chara, int place, int reset, float speed
         target = chara->mPos;
         target.y += m51C.m10;
         m868 = target;
-        target.x += m51C.m0C * (float)cos(3.1415927f + chara->mRot.y);
-        target.z += -m51C.m0C * (float)sin(3.1415927f + chara->mRot.y);
+        target.x += m51C.m0C * fn_8037F640(3.1415927f + chara->mRot.y);
+        target.z += -m51C.m0C * fn_8037F664(3.1415927f + chara->mRot.y);
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 1.0f;
@@ -515,7 +533,7 @@ void GameCamera::fn_8037EF48(CharaTask* chara, int place, int reset, float speed
         }
         mCamera.SetPosition(pos);
         mCamera.SetTarget_unk(target);
-        mCamera.mFovy = m51C.m04;
+        mCamera.fn_8037F688(m51C.m04);
         mCamera.fn_8004B378();
         fn_80392964(1, 1, 1, 1);
         lbl_8087F0A8->mInput.fn_80124BE4();
@@ -640,9 +658,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" inline float fn_80011220(float x) {
     return __fabs(x);
 }
-extern "C" inline float fn_8037F664(float x) {
-    return sin(x);
-}
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
@@ -668,9 +683,6 @@ inline void atn::Camera::SetUpVector(const atn::Vector3& v) {
 // inferred: collision world (weak copy; as in gmk/Cannonball.cpp)
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
-}
-extern "C" inline float fn_8037F640(float x) {
-    return cos(x);
 }
 
 extern "C" double asin(double x);
@@ -1099,7 +1111,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         rx = fn_800A56A8(lbl_8087EF70, 0, 2, 0);
         ry = fn_800A56A8(lbl_8087EF70, 0, 3, 0);
     }
-    if (lbl_8087F610 != 0 && chara->m58C == 2 && c->fn_8015EB2C()) {
+    if (lbl_8087F610 != 0 && ((CharaTask*)chara)->fn_80382A00() == 2 && c->fn_8015EB2C()) {
         rx += fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         ry += fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     }
@@ -1553,9 +1565,8 @@ void GameCamera::fn_8038378C(const CharaTask* chara) {
 // slowed down by 0.01 * m1C each frame (fn_80384188, fn_80385B48)
 extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3* center, const atn::Vector3* axis,
                             const GameCameraParam_unk* param, int slow, float input, float rate) {
-    const float dead = 0.2f;
-    if ((float)__fabs(input) > dead) {
-        float speed = (input - (input > 0.0f ? dead : -dead)) / 0.8f;
+    if ((float)__fabs(input) > 0.2f) {
+        float speed = (input - (input > 0.0f ? 0.2f : -0.2f)) / 0.8f;
         speed *= rate;
         speed *= slow ? 0.5f : 1.0f;
         speed *= param->m1C;
@@ -1713,7 +1724,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         dir.z = 1.0f;
         atn::Matrix3x4 m = fn_800109E0(angle);
         PSMTXMultVec(m.m, &dir, &dir);
-        atn::VecAssign_unk(target, dir * mCamera.mDist);
+        atn::VecAssign_unk(target, dir * mCamera.fn_80385B40());
     }
     float side874 = m874.x;
     float up874 = m874.y;
@@ -1913,7 +1924,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (chara->m55C == 6) {
         switch (chara->m560) {
         case 30:
-            if (chara->mControl.get() != 0 && static_cast<chr::ControlMagic*>(chara->mControl.get())->m1D) {
+            if (((CharaTask*)chara)->fn_80387540() != 0 && static_cast<chr::ControlMagic*>(((CharaTask*)chara)->fn_80387540())->m1D) {
                 casting = 1;
             }
             break;
@@ -2815,7 +2826,7 @@ void GameCamera::fn_8038B148(const CharaTask* chara) {
         m830 = mCamera.mFovy;
         float x = -m5D0.m0C;
         float y = m5D0.m10;
-        if (chara->mC48 == 2 || (chara->mC48 == 3 && chara->mFlag29)) {
+        if (((CharaTask*)chara)->fn_8038B648() == 2 || (((CharaTask*)chara)->fn_8038B648() == 3 && chara->mFlag29)) {
             x = -x - 0.5f;
         }
         m874.x = x;
