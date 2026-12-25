@@ -611,7 +611,7 @@ struct Manager2 : public atn::Task {
     // inferred: weak copies of game/GameUI (0x803D6DF4, 0x803D6E1C, 0x803D7060); PacketPack calls them out of line
     bool IsWaiting_unk() const {
         bool r = false;
-        if (mStateVar.mValue == 30 && m50C < 5) {
+        if (mStateVar.mValue == 30 && GetM50C_unk() < 5) {
             r = true;
         }
         return r;

@@ -397,9 +397,6 @@ void Actor::fn_8000DB24(Sequence* seq, int kind, int id) {
 // inferred: instantiated behind their first caller, as in the original (their "vector length error" opens the
 // string pool)
 } // namespace Event
-// inferred: explicit instantiations at namespace scope (standard C++), at the same place in the unit
-template void std::vector<ColorF_unk>::push_back(const ColorF_unk& x);
-template void std::vector<int>::push_back(const int& x);
 namespace Event {
 
 void Actor::fn_8000E474(Sequence* seq, int kind, int id) {

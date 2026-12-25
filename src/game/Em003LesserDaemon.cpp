@@ -1653,3 +1653,6 @@ void Em003LesserDaemon::InitDebug_unk() {
     group->fn_800874C8("BarrierHitCount2", &m1628[2], 0, 100000, 1, 0, 0);
     group->fn_800874C8("BarrierHitCount3", &m1628[4], 0, 100000, 1, 0, 0);
 }
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

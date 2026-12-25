@@ -1,3 +1,4 @@
+#include "atn/Mindows_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
@@ -364,8 +365,6 @@ int Em203GreaterDaemon::vf0C() {
     return 0;
 }
 
-// inferred: the "vector length error" of push_back is in the string pool right after the keys of vf0C
-template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 
 // inferred: translation of a node matrix (as in game/Em208Queen.cpp; name invented)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -2231,3 +2230,12 @@ atn::Vector3 Em203GreaterDaemon::vfD8(CharaTask* target) {
 float Em203GreaterDaemon::vfE0(const atn::Vector3& dir) {
     return 0.94247788f + mRot.y;
 }
+
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x807456B9)
+void Em203GreaterDaemonMenu_unk(atn::MindowsFolder* parent, int* values) {
+    atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
+    group->fn_80087994("DebugDisp", &values[0], 0, 0);
+}
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

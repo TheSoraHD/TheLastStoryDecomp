@@ -352,6 +352,9 @@ extern "C" float fn_801F14FC(const wchar_t* text, int arg, int font, float size,
     return width;
 }
 
+template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
+    std::basic_string<wchar_t>::size_type n) const;
+
 // The original is over the inlining budget and calls all its inline helpers out of line (weak copies
 // 0x801F1818-0x801F19D0): the asserts of the D2A_MsgPiece_unk constructor put it over.
 // inferred: splits a line in pieces of text and icons
@@ -395,9 +398,6 @@ extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_st
 
 // push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
 // behind fn_801F1658 (after the substring constructor of std::wstring, as in the string pool)
-template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
-    std::basic_string<wchar_t>::size_type n) const;
-template void std::vector<D2A_MsgPiece_unk>::push_back(const D2A_MsgPiece_unk& x);
 
 // inferred: width of the icon `icon`
 extern "C" float fn_801F1E7C(int icon, float size) {

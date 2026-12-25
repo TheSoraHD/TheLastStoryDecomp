@@ -1,12 +1,5 @@
 #include "std/string.h"
-#include "std/vector.h"
-
-namespace std {
-
-// inferred: the original emits this weak copy among the out-of-line inlines of fn_8011FFF8 (0x801207D4);
-// its "vector length error" opens the string pool
-template void vector<string>::push_back(const string& x);
-} // namespace std
+#include "std/vector_string.h"
 
 #include "atn/RenderSetting_unk.h"
 #include "atn/SoundRef.h"

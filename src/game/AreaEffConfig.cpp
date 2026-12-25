@@ -99,10 +99,6 @@ void AreaEffConfig::fn_80041D44() {
     }
 }
 
-// push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
-// behind fn_80041D44 and its "vector length error" goes to the pool before the string literals
-template void std::vector<atn::static_string<32> >::push_back(const atn::static_string<32>& x);
-template void std::vector<AreaEffEntry_unk>::push_back(const AreaEffEntry_unk& x);
 
 // NONMATCHING: register allocation - the outer count and the strength-reduced offset of the inner
 // loop take r27/r28 swapped (tried index types, declaration orders and size in the condition)

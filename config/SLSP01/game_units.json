@@ -1597,14 +1597,14 @@
   "classes": [
    "Em203GreaterDaemon"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em203GreaterDaemonRed.cpp",
   "classes": [
    "Em203GreaterDaemonRed"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em203GreaterDaemonRedMp.cpp",
@@ -2047,7 +2047,7 @@
   "classes": [
    "GameUI"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GimmickCommon.cpp",

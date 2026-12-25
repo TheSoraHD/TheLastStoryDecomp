@@ -66,6 +66,36 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 #include "math/Color4f_unk.h"
+
+// inferred: element of the reallocation buffer by index (names invented); in fn_802D67F8 the address of the
+// start of the buffer is computed before the index (0x802D6A74), which the generic copies of std/vector.h do not
+static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
+template <>
+inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
+    for (; n != 0; n--) {
+        BufAt_unk(this, this->mSize) = x;
+        this->mSize++;
+    }
+}
+// inferred: as the generic one, with the size in bytes in a local (0x802D6AC4)
+template <>
+inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
+    unsigned int bytes;
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
+    mStart -= n;
+    bytes = n * sizeof(EnemyTask*);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
@@ -442,10 +472,6 @@ int Em301LShade::vf0C() {
     return 0;
 }
 
-// push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
-// behind vf0C and its "vector length error" goes to the pool before the literals of the next functions
-template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
-template void std::vector<EnemyTask*>::push_back(EnemyTask* const& x);
 
 static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
     self->fn_80144710();
@@ -1519,35 +1545,6 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 
-// inferred: element of the reallocation buffer by index (names invented); in fn_802D67F8 the address of the
-// start of the buffer is computed before the index (0x802D6A74), which the generic copies of std/vector.h do not
-static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-// inferred: as the generic one, with the size in bytes in a local (0x802D6AC4)
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
-    unsigned int bytes;
-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
-    mStart -= n;
-    bytes = n * sizeof(EnemyTask*);
-    memcpy(this->mData + mStart, first, bytes);
-    memset(first, 0, bytes);
-    this->mSize += n;
-}
 // inferred: calls the reinforcements: two members of "reinforce_chara" (four the first time) appear at
 // the "reinforce_point" places (names invented)
 void Em301LShade::fn_802D67F8(int index) {
@@ -1628,3 +1625,6 @@ void Em301LShade::vf104() {}
 void Em301LShade::vf100(int state) {}
 
 void Em301LShade::vfFC() {}
+
+// inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
+template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);

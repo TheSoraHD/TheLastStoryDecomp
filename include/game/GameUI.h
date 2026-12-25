@@ -434,27 +434,7 @@ public:
         atn::D3AnimeInstance* m18;
         atn::D3AnimeInstance* m1C;
     } mB38[8];
-    // inferred: count and markers (names invented)
-    struct MarkerList_unk {
-        MarkerList_unk() : mCount(0) {}
-        // inferred: same members as FixedArray_unk (game/CharaStatus.h)
-        bool full() const { return mCount >= 8; }
-        GameUIMarker_unk& operator[](unsigned int i) { return m[i]; } // inferred: weak copy 0x803D73A4
-        void insert(GameUIMarker_unk* it, const GameUIMarker_unk& x) {
-            unsigned int pos = it - m;
-            for (unsigned int i = mCount; i > pos; i--) {
-                m[i] = m[i - 1];
-            }
-            m[pos] = x;
-            mCount++;
-        }
-        void PushBack_unk(const GameUIMarker_unk& x) {
-            new (&m[mCount]) GameUIMarker_unk(x);
-            mCount++;
-        }
-        unsigned int mCount;
-        GameUIMarker_unk m[8];
-    } mC38;                                    // 0xC38
+    atn::FixedArray_unk<GameUIMarker_unk, 8> mC38; // 0xC38: inferred: markers (size and operator[] called out of line)
     int mD3C;                                  // 0xD3C
     GameUIMarker_unk mD40;                     // 0xD40
     atn::Vector3 mD60; // inferred: screen position of the action menu (fn_803D2A6C)
