@@ -623,6 +623,16 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
+// inferred: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
+enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
+
+// inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
+template <class T>
+inline void SortStages_unk(T* first, T* last) {
+    TexStageLess_unk comp;
+    Sort_unk(first, last, comp);
+}
+
 // inferred: reads one material block of a material file and returns the end of what it read
 // NONMATCHING: 97.0% (logica comparada con audit/emupath.py 2026-12-23) - FIND_NAME leaves a cmpwi/bne after each loop (the original has the shape of a lookup with return, but the inline function puts the parser over the inlining budget) and register allocation
 const char* Material_unk::fn_8007C46C(const char* path, const char* data, int size) {
@@ -631,9 +641,10 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
     atn::SimpleVector<TexAnim_unk> anims;
     char name[0x100];
     char shader[0x100];
-    const char* p = fn_8007A994(data, sLineDelims, &len);
-    p = fn_8007A994(p + len, sTokenDelims, &len);
+    const char* p = fn_8007A994(data, sLineDelims, &len) + len;
+    p = fn_8007A994(p, sTokenDelims, &len);
     int n;
+    float value;
     while (p != 0 && p - data < size && p[0] == '\t') {
         if (p[1] == 'M' && p[2] == 'B' && p[3] == '_') {
             while (p[len] != '\n') {
@@ -646,13 +657,12 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
             len = 0;
         } else {
             n = len;
-            int key;
-            FIND_NAME(key, sMaterialKeys, p + 1, n - 1);
+            int key = FindName_unk(sMaterialKeys, p + 1, len - 1);
             if (key == -1) {
-                int tex;
-                FIND_NAME(tex, sTexNames, p + 1, n - 1);
+                int tex = FindName_unk(sTexNames, p + 1, len - 1);
                 TexStage_unk stage(tex);
-                p = stage.fn_8007B260(path, this, p + len);
+                p += len;
+                p = stage.fn_8007B260(path, this, p);
                 len = 0;
                 stages.push_back(stage);
             } else {
@@ -679,8 +689,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 case 4: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int src;
-                    FIND_NAME(src, sColorSrcNames, p, len);
+                    int src = FindName_unk(sColorSrcNames, p, len);
                     if (src == 0) {
                         m4E = 1;
                     } else if (src == 1) {
@@ -690,8 +699,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 }
                 case 5: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int src;
-                    FIND_NAME(src, sColorSrcNames, p, len);
+                    int src = FindName_unk(sColorSrcNames, p, len);
                     if (src == 0) {
                         m4F = 1;
                     } else if (src == 1) {
@@ -701,8 +709,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 }
                 case 6: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int src;
-                    FIND_NAME(src, sColorSrcNames, p, len);
+                    int src = FindName_unk(sColorSrcNames, p, len);
                     if (src == 0) {
                         m50 = 1;
                         m51 = 1;
@@ -713,64 +720,96 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 }
                 case 2: {
-                    const char* delims = sTokenDelims;
-                    mColor.r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    mColor.g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    mColor.b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    mColor.a = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.r = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.g = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.b = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    mColor.a = 255.0f * value;
                     break;
                 }
                 case 3: {
-                    const char* delims = sTokenDelims;
-                    m1C.r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    m1C.g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    m1C.b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m1C.r = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m1C.g = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m1C.b = 255.0f * value;
                     break;
                 }
                 case 7: {
-                    const char* delims = sTokenDelims;
-                    m20.r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    m20.g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    m20.b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m20.r = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m20.g = 255.0f * value;
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    value = fn_800DC288(p);
+                    m20.b = 255.0f * value;
                     break;
                 }
                 case 16:
                 case 17:
                 case 18: {
-                    const char* delims = sTokenDelims;
-                    int reg = key - 16;
-                    mTevColor[reg].r = 255.0f * fn_800DC288(p = fn_8007A994(p + n, delims, &len));
-                    mTevColor[reg].g = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    mTevColor[reg].b = 255.0f * fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    int reg = (key -= 16);
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    mTevColor[reg].r = 255.0f * fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    mTevColor[reg].g = 255.0f * fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    mTevColor[reg].b = 255.0f * fn_800DC288(p);
                     break;
                 }
                 case 19: {
                     const char* tex = fn_8007A994(p + n, sTokenDelims, &len);
                     TexAnim_unk anim;
-                    int stageId;
-                    FIND_NAME(stageId, sTexNames, tex, len);
+                    int stageId = FindName_unk(sTexNames, tex, len);
                     anim.mStageId = stageId;
-                    const char* delims = sTokenDelims;
-                    anim.m08 = fn_800DC288(p = fn_8007A994(tex + len, delims, &len));
-                    anim.m0C = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m10 = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mScrollU = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mScrollV = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m1C = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m20 = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.m24 = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mIndScrollU = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
-                    anim.mIndScrollV = fn_800DC288(p = fn_8007A994(p + len, delims, &len));
+                    p = fn_8007A994(tex + len, sTokenDelims, &len);
+                    anim.m08 = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.m0C = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.m10 = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.mScrollU = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.mScrollV = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.m1C = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.m20 = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.m24 = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.mIndScrollU = fn_800DC288(p);
+                    p = fn_8007A994(p + len, sTokenDelims, &len);
+                    anim.mIndScrollV = fn_800DC288(p);
                     anim.mInd = anim.m1C != 0.0f || anim.m20 != 0.0f || anim.m24 != 0.0f ||
                                 anim.mIndScrollU != 0.0f || anim.mIndScrollV != 0.0f;
                     if (p[len] == ',') {
-                        const char* delims2 = sTokenDelims;
-                        anim.mWaveU.x = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveU.y = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveU.z = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveV.x = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveV.y = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
-                        anim.mWaveV.z = fn_800DC288(p = fn_8007A994(p + len, delims2, &len));
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        anim.mWaveU.x = fn_800DC288(p);
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        anim.mWaveU.y = fn_800DC288(p);
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        anim.mWaveU.z = fn_800DC288(p);
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        anim.mWaveV.x = fn_800DC288(p);
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        anim.mWaveV.y = fn_800DC288(p);
+                        p = fn_8007A994(p + len, sTokenDelims, &len);
+                        anim.mWaveV.z = fn_800DC288(p);
                         anim.mWave = anim.mWaveU.x != 0.0f || anim.mWaveU.y != 0.0f || anim.mWaveU.z != 0.0f ||
                                      anim.mWaveV.x != 0.0f || anim.mWaveV.y != 0.0f || anim.mWaveV.z != 0.0f;
                     }
@@ -778,10 +817,12 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 }
                 case 8:
-                    m30 = fn_800DC288(p = fn_8007A994(p + n, sTokenDelims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    m30 = fn_800DC288(p);
                     break;
                 case 15: {
-                    float brightness = fn_800DC288(p = fn_8007A994(p + n, sTokenDelims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    float brightness = fn_800DC288(p);
                     m34 = 0;
                     if (brightness < 1.0f) {
                         m34 = 3;
@@ -810,8 +851,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     break;
                 case 13: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
-                    int mode;
-                    FIND_NAME(mode, sDrawModeNames, p, len);
+                    int mode = FindName_unk(sDrawModeNames, p, len);
                     if (mode == 4 || mode == 7) {
                         m48 |= 2;
                     }
@@ -831,11 +871,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 case 14: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
                     std::string s(p, len);
-                    if (s.compare("OFF") == 0) {
-                        m4C = 0;
-                    } else {
-                        m4C = s.compare("ON") != 0 ? 2 : 3;
-                    }
+                    m4C = s == "OFF" ? kLight0_unk : s == "ON" ? kLight3_unk : kLight2_unk;
                     break;
                 }
                 case 20:
@@ -845,17 +881,17 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                     }
                     break;
                 case 21:
-                    m44 = fn_800DC12C(p = fn_8007A994(p + n, sTokenDelims, &len));
+                    p = fn_8007A994(p + n, sTokenDelims, &len);
+                    m44 = fn_800DC12C(p);
                     break;
                 }
             }
         }
         p = fn_8007A994(p + len, sTokenDelims, &len);
     }
-    TexStageLess_unk comp;
-    Sort_unk(stages.mData, stages.mData + stages.mSize, comp);
+    SortStages_unk(stages.mData, stages.mData + stages.mSize);
     m4A = stages.mSize;
-    m0C = m4A != 0 ? new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A] : 0;
+    m0C = m4A == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
         m0C[i] = stages[i];
     }
@@ -863,7 +899,8 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     for (int i = 0; i < m4B; i++) {
         m10[i] = anims[i];
-        m10[i].mStage = FindStage_unk(m10[i].mStageId);
+        int id = m10[i].mStageId;
+        m10[i].mStage = FindStage_unk(id);
     }
     fn_80081080(shader);
     fn_80081D00();
