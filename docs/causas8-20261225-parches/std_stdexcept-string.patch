@@ -1,0 +1,139 @@
+diff -ru a/config/SLSP01/game_units.json b/config/SLSP01/game_units.json
+--- a/config/SLSP01/game_units.json	2026-12-25 02:30:04.487878487 +0000
++++ b/config/SLSP01/game_units.json	2026-12-25 02:30:04.577642753 +0000
+@@ -666,7 +666,7 @@
+   "classes": [
+    "CharaTask"
+   ],
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "game/ChaserGuard.cpp",
+diff -ru a/include/std/stdexcept.h b/include/std/stdexcept.h
+--- a/include/std/stdexcept.h	2026-12-25 02:30:04.468434097 +0000
++++ b/include/std/stdexcept.h	2026-12-25 02:30:04.515392762 +0000
+@@ -11,6 +11,7 @@
+ // std::detail::default_delete<char[]>). Member names are invented.
+ 
+ #include <exception>
++#include <typeinfo>
+ 
+ extern "C" unsigned long strlen(const char* s);
+ extern "C" char* strcpy(char* dst, const char* src);
+@@ -61,7 +62,8 @@
+ class shared_ptr_deleter : public shared_ptr_deleter_common {
+ public:
+     shared_ptr_deleter(T* p, const D& d) : mPair(p, d) {}
+-    virtual void* get_deleter(const type_info& ti) const;
++    // 0x8001A34C
++    virtual void* get_deleter(const type_info& ti) const { return ti == typeid(D) ? (void*)&mPair : 0; }
+     virtual void dispose() { ((D&)mPair)(mPair.mPtr); }
+ 
+     __ptr_deleter_pair_unk<T, D> mPair;
+@@ -107,11 +109,7 @@
+ class shared_ptr : public __shared_ptr_base_unk<T> {
+ public:
+     template <class Y, class D>
+-    shared_ptr(Y* p, D d) : __shared_ptr_base_unk<T>(p) {
+-        __hold_ptr_unk<Y, D> hold(p, d);
+-        this->mCntrl = new detail::shared_ptr_deleter<Y, D>(p, d);
+-        hold.release();
+-    }
++    shared_ptr(Y* p, D d);
+     T* get() const { return this->mPtr; }
+ };
+ 
+@@ -144,6 +142,20 @@
+     tr1::shared_ptr<char> mWhat;
+ };
+ 
++namespace tr1 {
++
++// inferred: defined after its users in the header: the copy of shared_ptr_deleter is then the last class of the block of
++// RTTI and vtables (.data of game/AiTarget, game/CharaTask, chr/ControlDamage and chr/ControlStickByQuark)
++template <class T>
++template <class Y, class D>
++inline shared_ptr<T>::shared_ptr(Y* p, D d) : __shared_ptr_base_unk<T>(p) {
++    __hold_ptr_unk<Y, D> hold(p, d);
++    this->mCntrl = new detail::shared_ptr_deleter<Y, D>(p, d);
++    hold.release();
++}
++
++} // namespace tr1
++
+ } // namespace std
+ 
+ #endif
+diff -ru a/include/std/string.h b/include/std/string.h
+--- a/include/std/string.h	2026-12-25 02:30:04.467878486 +0000
++++ b/include/std/string.h	2026-12-25 02:30:04.515556942 +0000
+@@ -283,7 +283,10 @@
+     // inferred: matches the weak copy 0x8000EB8C: n2 is const and passed by address to __min (a
+     // constant n2 stays folded and a strlen result stays in its register: game/CharaTask 0x8013CB68),
+     // the first __min takes the size first, and the tail returns directly
+-    int compare(size_type pos1, size_type n1, const T* s, const size_type n2) const {
++    // inferred: `pos1` clamped, not tested with the error of compare(pos1, n1, s, n2): the .data of game/CharaTask
++    // (0x8077C6CC) does not have the string "basic_string: out_of_range" of a copy of that error, although compare(const T*)
++    // is inlined there; the size keeps operator== out of line in atn/EffectSequencer_unk (0x802438D4)
++    int __compare_unk(size_type pos1, size_type n1, const T* s, const size_type n2) const {
+         const T* p;
+         size_type sz;
+         if (!is_long()) {
+@@ -294,7 +297,7 @@
+             sz = mLong.mSize;
+         }
+         if (pos1 > sz) {
+-            __msl_error("basic_string: out_of_range");
++            pos1 = sz;
+         }
+         size_type rlen = __min(sz - pos1, n1);
+         int r = memcmp(p + pos1, s, __min(rlen, n2) * sizeof(T));
+@@ -309,7 +312,13 @@
+         }
+         return r;
+     }
+-    int compare(const T* s) const { return compare(0, size(), s, Traits::length(s)); }
++    int compare(size_type pos1, size_type n1, const T* s, size_type n2) const {
++        if (pos1 > size()) {
++            __msl_error("basic_string: out_of_range");
++        }
++        return __compare_unk(pos1, n1, s, n2);
++    }
++    int compare(const T* s) const { return __compare_unk(0, size(), s, Traits::length(s)); }
+     // inferred: inlined in operator== (atn/MaterialParser_unk 0x8007DAA4)
+     int compare(const basic_string& str) const {
+         const T* p;
+@@ -322,7 +331,7 @@
+             n = str.mLong.mSize;
+         }
+         const size_type len = n;
+-        return compare(0, size(), p, len);
++        return __compare_unk(0, size(), p, len);
+     }
+ 
+     // inferred: inlined in boost::char_separator (0x800EC7F0)
+diff -ru a/src/game/AiTarget.cpp b/src/game/AiTarget.cpp
+--- a/src/game/AiTarget.cpp	2026-12-25 02:30:04.474976520 +0000
++++ b/src/game/AiTarget.cpp	2026-12-25 02:30:04.577252453 +0000
+@@ -1577,20 +1577,6 @@
+     return 0;
+ }
+ 
+-namespace std {
+-namespace tr1 {
+-namespace detail {
+-
+-// 0x8001A34C
+-template <class T, class D>
+-void* shared_ptr_deleter<T, D>::get_deleter(const type_info& ti) const {
+-    return ti == typeid(D) ? (void*)&mPair : 0;
+-}
+-
+-} // namespace detail
+-} // namespace tr1
+-} // namespace std
+-
+ // inferred: stands in for the functions of the unit not written yet that call an empty
+ // boost::function0 (they instantiate the throw of bad_function_call); not in the original
+ void fn_runtime_error_unk(boost::function0<void>& f) {
