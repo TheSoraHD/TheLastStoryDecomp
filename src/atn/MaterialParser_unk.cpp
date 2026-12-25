@@ -502,8 +502,13 @@ static inline TexStage_unk* FindStageRef_unk(Material_unk* mat, const int& id) {
 }
 
 // inferred: order of the texture stages (by id)
-struct TexStageLess_unk {
-    bool operator()(const TexStage_unk& a, const TexStage_unk& b) const { return a.mId < b.mId; }
+inline bool operator<(const TexStage_unk& a, const TexStage_unk& b) { return a.mId < b.mId; }
+
+// inferred: the default functor of the sort (std::less); a template: its operator() (0x8007FAC8) is emitted after the
+// functions of the sort, as the members of the class templates
+template <class T>
+struct Less_unk {
+    bool operator()(const T& a, const T& b) const { return a < b; }
 };
 
 // 0x8007ED30
@@ -655,7 +660,7 @@ enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
 // inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
 template <class T>
 inline void SortStages_unk(T* first, T* last) {
-    TexStageLess_unk comp;
+    Less_unk<T> comp;
     Sort_unk(first, last, comp);
 }
 
