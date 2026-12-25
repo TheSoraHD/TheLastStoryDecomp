@@ -433,25 +433,17 @@ TexAnim_unk::TexAnim_unk()
 
 #include "atn/ColorF_unk.h"
 
-// NONMATCHING: 90.6% (logica comparada con audit/emu.py 2026-12-23) - instruction scheduling of the three white ToGX conversions (the original keeps
-// 255 * 1.0 in f0 and converts into f1, and saves r30 as well)
 Material_unk::Material_unk(ShaderTex_unk* shader)
     : m00(0), m04(0), m08(shader), m0C(0), m10(0), mColor(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()),
       m1C(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()), m20(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()), m30(0.0f),
       m34(0), m3C(0), m40(0), m44(0), m48(0), m49(0), m4A(0), m4B(0), m4C(-1), m4D(0), m4E(0), m4F(0), m50(0),
       m51(0) {
-    mTevColor[0].r = mColor.r;
-    mTevColor[0].g = mColor.g;
-    mTevColor[0].b = mColor.b;
-    mTevColor[0].a = 0;
-    mTevColor[1].r = mColor.r;
-    mTevColor[1].g = mColor.g;
-    mTevColor[1].b = mColor.b;
-    mTevColor[1].a = 0;
-    mTevColor[2].r = mColor.r;
-    mTevColor[2].g = mColor.g;
-    mTevColor[2].b = mColor.b;
-    mTevColor[2].a = 0;
+    for (int i = 0; i < 3; i++) {
+        mTevColor[i].r = mColor.r;
+        mTevColor[i].g = mColor.g;
+        mTevColor[i].b = mColor.b;
+        mTevColor[i].a = 0;
+    }
     m14_0 = 0;
     m14_1 = 7;
     m14_4 = 0;
