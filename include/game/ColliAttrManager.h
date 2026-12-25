@@ -20,6 +20,7 @@ public:
     // inferred: data of one attribute (0x70 bytes; names invented)
     struct Entry_unk {
         Entry_unk() : mId(0) {}
+        void SetSe_unk(int i, const char* name) { mSe[i] = name; } // inferred: name invented
         int mId;                    // 0x00: attribute id
         atn::EffFile mRes[1];      // 0x04: effect
         atn::static_string<32> mSe[3];  // 0x10: sounds
