@@ -279,7 +279,7 @@ void ShopColor::vf1C(int state) {
 
 void ShopColor::vf20(int result) {
     if (result == 5) {
-        fn_80584D78(&mEntries5C[mDC], m25B24);
+        fn_80584D78(&mEntries5C.mData[mDC], m25B24);
         fn_80581FD8();
         fn_80117228(25);
         vf1C(5);

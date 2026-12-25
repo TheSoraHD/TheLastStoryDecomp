@@ -749,11 +749,6 @@ MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1) {
     m294 = 0;
 }
 
-// inferred: the equipment sets of the inventory are copied one by one into the save data and back (struct
-// assignments of 0x40 bytes); the save data types them as GameSaveEquipExtra_unk
-static inline Inventory::Equip_unk& AsEquip_unk(GameSaveEquipExtra_unk& e) {
-    return *(Inventory::Equip_unk*)&e;
-}
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
@@ -790,7 +785,7 @@ void GameSaveInventory_unk::fn_803BB584() {
         m0004[i] = *(const GameSaveEquipExtra_unk*)&inv->mEquipSetA[i];
     }
     for (int i = 0; i < 7; i++) {
-        AsEquip_unk(mExtras[i]) = inv->mEquipShown[i];
+        mExtras[i] = *(const GameSaveEquipExtra_unk*)&inv->mEquipShown[i];
     }
     for (int i = 0; i < 28; i++) {
         const MP::SaveElemB_unk* src = &inv->mUpgrades[i];
@@ -880,7 +875,7 @@ void GameSaveInventory_unk::fn_803BC2D4() {
             dst = m0004[i];
         }
         for (int i = 0; i < 7; i++) {
-            static_cast<Inventory::Equip_unk&>(inv->mEquipShown[i]) = AsEquip_unk(mExtras[i]);
+            *(GameSaveEquipExtra_unk*)&inv->mEquipShown[i] = mExtras[i];
         }
         for (int i = 0; i < 28; i++) {
             MP::SaveElemB_unk* dst = &inv->mUpgrades[i];

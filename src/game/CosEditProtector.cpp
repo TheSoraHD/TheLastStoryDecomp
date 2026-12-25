@@ -935,14 +935,14 @@ void CosEditProtector::vf64() {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 1.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&EquipSetAt_unk(Inventory::instance_, i)->mProtectors[0].mId, mBB8[i], &m50[mB8C],
+                fn_801D77A0(EquipSetAt_unk(Inventory::instance_, i)->mIds, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], -1);
             }
         } else {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 0.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 1.0f);
             for (unsigned int i = 0; i < (unsigned int)mSetCount; i++) {
-                fn_801D77A0(&Inventory::instance_->mEquipSetB[mSets[i].mId].mProtectors[0].mId, mBB8[i], &m50[mB8C],
+                fn_801D77A0(Inventory::instance_->mEquipSetB[mSets[i].mId].mIds, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], mSets[i].m04);
             }
         }

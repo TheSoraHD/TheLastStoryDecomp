@@ -3189,7 +3189,7 @@
   "classes": [
    "ShopBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopBuySell.cpp",
@@ -3217,7 +3217,7 @@
   "classes": [
    "ShopUpGrade"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SkillEffect.cpp",
@@ -3844,7 +3844,7 @@
   "classes": [
    "Inventory"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ColliTest_unk.cpp",

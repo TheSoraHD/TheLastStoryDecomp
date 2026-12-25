@@ -95,7 +95,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
     if (lbl_8087F0A8->m18C != 0 && slot == 0) {
         int member = fn_80219558(m40C->m50);
         if (member < 7) {
-            int* colors = &Inventory::instance_->mEquipShown[member].mProtectors[0].mId;
+            int* colors = Inventory::instance_->mEquipShown[member].mIds;
             for (int i = 0; i < 8; i++) {
                 colors[i] = rand() % 64;
             }
@@ -305,7 +305,7 @@ void CharaEquip_unk::fn_80564340() {
                     *m424 = equip->m08;
                     fn_8020C4C8(equip->mIds, &*m430, (OptionColorOut_unk*)m424);
                 } else {
-                    fn_8020C4C8(&Inventory::instance_->mEquipShown[member].mProtectors[0].mId, &*m430,
+                    fn_8020C4C8(Inventory::instance_->mEquipShown[member].mIds, &*m430,
                                 (OptionColorOut_unk*)m424);
                 }
             }

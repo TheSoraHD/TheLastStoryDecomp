@@ -217,7 +217,7 @@ void ShopBuySell::vf14() {
     case 7:
         fn_8058621C();
         if (mF8 != 0 && mCursor < mF8) {
-            ShopEntry64_unk* entry = &mEntries64[mCursor];
+            ShopEntry64_unk* entry = &mEntries64.mData[mCursor];
             fn_80586620(entry->m00);
             fn_80581008(entry->m00);
             fn_80581570(entry->m00, entry->m54);
@@ -238,7 +238,7 @@ void ShopBuySell::vf14() {
     case 8:
         fn_8058621C();
         if (mF8 != 0 && mCursor < mF8) {
-            ShopEntry64_unk* entry = &mEntries64[mCursor];
+            ShopEntry64_unk* entry = &mEntries64.mData[mCursor];
             fn_80586620(entry->m00);
             fn_80581570(entry->m00, entry->m54);
         }
@@ -315,14 +315,14 @@ void ShopBuySell::vf1C(int state) {
     case 8:
         m25B40 = 0;
         m25B24 = 1;
-        m25B28 = fn_805848E0(&mEntries64[mCursor]);
+        m25B28 = fn_805848E0(&mEntries64.mData[mCursor]);
         m25B2C->mFrame = 0.0f;
         break;
     case 6:
         m25B40 = 0;
         m25B24 = 1;
-        if (mEntries5C[mDC].m48 != 0) {
-            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C[mDC].m00);
+        if (mEntries5C.mData[mDC].m48 != 0) {
+            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C.mData[mDC].m00);
         } else {
             m25B28 = 1;
         }
@@ -333,7 +333,7 @@ void ShopBuySell::vf1C(int state) {
 
 void ShopBuySell::vf20(int result) {
     if (result == 5) {
-        fn_80584D78(&mEntries5C[mDC], m25B24);
+        fn_80584D78(&mEntries5C.mData[mDC], m25B24);
         fn_80581FD8();
         fn_80117228(25);
         vf1C(5);
@@ -377,7 +377,7 @@ void ShopBuySell::fn_80585E80() {
     mScrollTop = mScroll.mTop;
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
-        int error = fn_8058482C(&mEntries64[mCursor]);
+        int error = fn_8058482C(&mEntries64.mData[mCursor]);
         if (error == 0) {
             fn_80117228(1);
             vf1C(8);
@@ -396,7 +396,7 @@ void ShopBuySell::fn_80585FD4() {
     fn_80580B50();
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
-        fn_805849E8(&mEntries64[mCursor], m25B24);
+        fn_805849E8(&mEntries64.mData[mCursor], m25B24);
         vf38((const char*)mFile.fn_80470580(), mFile.fn_8047059C());
         fn_80117228(25);
         vf1C(7);
@@ -412,7 +412,7 @@ void ShopBuySell::fn_805860F0() {
     } else if (mPrevState == 7) {
         fn_8058621C();
         if (mF8 != 0 && mCursor < mF8) {
-            ShopEntry64_unk* entry = &mEntries64[mCursor];
+            ShopEntry64_unk* entry = &mEntries64.mData[mCursor];
             fn_80586620(entry->m00);
             fn_80581008(entry->m00);
         }
@@ -421,7 +421,7 @@ void ShopBuySell::fn_805860F0() {
     } else if (mPrevState == 6) {
         fn_805807A4();
         if (m32FC != 0 && mDC < m32FC) {
-            ShopEntry5C_unk* entry = &mEntries5C[mDC];
+            ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
             fn_80581008(entry->m00);
             fn_805811DC(entry->m00);
             fn_80581570(entry->m00, entry->m48);
@@ -432,7 +432,7 @@ void ShopBuySell::fn_805860F0() {
 
 // inferred: shows the list of the items of the bag (the entry through an accessor; names invented)
 static inline ShopEntry64_unk* Entry_unk(ShopBuySell* self, int i) {
-    return &self->mEntries64[i];
+    return &self->mEntries64.mData[i];
 }
 void ShopBuySell::fn_8058621C() {
     ShopEntry64_unk* entry;
@@ -441,7 +441,7 @@ void ShopBuySell::fn_8058621C() {
     mD4->mFlags &= ~4;
     ((atn::D2A_Task*)mD4)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     if (mCursor < mF8) {
-        ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", party->fn_80444564(mEntries64[mCursor].m00), 0);
+        ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", party->fn_80444564(mEntries64.mData[mCursor].m00), 0);
     }
     int count = mF8;
     fn_80584750(mA8, mScroll.mTop, count, 10);
