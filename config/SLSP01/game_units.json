@@ -2399,7 +2399,7 @@
   "classes": [
    "gmk::PassBoard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/WaterLevel.cpp",
