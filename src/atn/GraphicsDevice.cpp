@@ -1436,8 +1436,6 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     GXSetTevAlphaOp(stage1, 0, 0, 0, 1, 0);
 }
 
-CharaLightData_unk* lbl_8087EEE8; // inferred: projector of the effect of flag bit 2 (fn_80073194)
-CharaLightData_unk* lbl_8087EEEC; // inferred: projector of the effect of flag bit 3
 
 
 // inferred: effect of the light map (simple with atn::RenderConfig m18C set)
@@ -1451,21 +1449,22 @@ static inline int LightMapMode_unk() {
 
 // inferred: sets up the TEV for a material and the effects of the flags (bit 0: texture coordinates
 // split by type; bits 1-5: effects added after the material). The last setup is cached in the device.
-// NONMATCHING: 99.9% - only the order of `stw mShaderDesc` and the null test of the cache block (~900 forms)
 void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int flags, CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow) {
+    static CharaLightData_unk* sLight;  // inferred: projector of the effect of flag bit 2 (fn_80073194)
+    static CharaLightData_unk* sLight2; // inferred: projector of the effect of flag bit 3
     if (lbl_8087EFA8->m204 != 0 && this->mShaderDesc != 0 && this->mShaderDesc == desc && this->mShaderFlags == flags &&
-        (!(flags & 8) || lbl_8087EEEC == light2) && (!(flags & 4) || lbl_8087EEE8 == light) &&
+        (!(flags & 8) || sLight2 == light2) && (!(flags & 4) || sLight == light) &&
         (shadow == 0 || !(flags & 0x20) || this->mShadow == shadow)) {
         return;
     }
     this->mShaderDesc = desc;
     this->mShaderFlags = flags;
-    lbl_8087EEE8 = light;
-    lbl_8087EEEC = light2;
+    sLight = light;
+    sLight2 = light2;
     this->mShadow = shadow;
     if (desc == 0) {
-        lbl_8087EEE8 = 0;
-        lbl_8087EEEC = 0;
+        sLight = 0;
+        sLight2 = 0;
         return;
     }
     int dual = flags & 1;
@@ -1604,15 +1603,15 @@ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int f
             }
         }
         if (flags & 4) {
-            if (lbl_8087EEE8 != 0 && FitsTev_unk(&stats, 3)) {
-                fn_80073194(&stats, this->mShaderFlags, lbl_8087EEE8);
+            if (sLight != 0 && FitsTev_unk(&stats, 3)) {
+                fn_80073194(&stats, this->mShaderFlags, sLight);
             } else {
                 this->mShaderFlags &= ~4;
             }
         }
         if (flags & 8) {
-            if (lbl_8087EEEC != 0 && FitsTev_unk(&stats, 3)) {
-                fn_80073194(&stats, this->mShaderFlags, lbl_8087EEEC);
+            if (sLight2 != 0 && FitsTev_unk(&stats, 3)) {
+                fn_80073194(&stats, this->mShaderFlags, sLight2);
             } else {
                 this->mShaderFlags &= ~8;
             }
