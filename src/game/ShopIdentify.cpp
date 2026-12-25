@@ -270,8 +270,8 @@ void ShopIdentify::vf1C(int state) {
     case 6:
         m25B40 = 0;
         m25B24 = 1;
-        if (mEntries5C[mDC].m48 != 0) {
-            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C[mDC].m00);
+        if (mEntries5C.mData[mDC].m48 != 0) {
+            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C.mData[mDC].m00);
         } else {
             m25B28 = 1;
         }
@@ -294,7 +294,7 @@ void ShopIdentify::vf20(int result) {
         vf1C(8);
         (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
     } else if (result == 5) {
-        fn_80584D78(&mEntries5C[mDC], m25B24);
+        fn_80584D78(&mEntries5C.mData[mDC], m25B24);
         fn_80581FD8();
         fn_80117228(25);
         vf1C(5);
@@ -447,7 +447,7 @@ void ShopIdentify::fn_80589958() {
     } else if (mPrevState == 6) {
         fn_805807A4();
         if (m32FC != 0 && mDC < m32FC) {
-            ShopEntry5C_unk* entry = &mEntries5C[mDC];
+            ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
             fn_80581008(entry->m00);
             fn_805811DC(entry->m00);
             fn_80581570(entry->m00, entry->m48);
@@ -561,7 +561,7 @@ static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
     return t->mStrings[i].mPtr;
 }
 static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
-    return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : lbl_808813D0;
+    return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : &lbl_808813D0;
 }
 static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
     return &data->m10;

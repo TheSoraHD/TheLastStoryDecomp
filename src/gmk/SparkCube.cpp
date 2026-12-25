@@ -377,22 +377,22 @@ int SparkCube::vf60() {
     return m54 != 3;
 }
 
-atn::ColliBase* SparkCube::vf50() {
+const atn::ColliBase* SparkCube::vf50() const {
     return &mColli;
 }
 
-atn::Vector3 SparkCube::vf54() {
+atn::Vector3 SparkCube::vf54() const {
     float z = mModel.mMtx.m[2][3];
     float y = mModel.mMtx.m[1][3];
     float x = mModel.mMtx.m[0][3];
     return atn::Vector3(x, y, z);
 }
 
-float SparkCube::vf58() {
+float SparkCube::vf58() const {
     return mModel.fn_80094F98().mRadius;
 }
 
-int SparkCube::vf5C() {
+int SparkCube::vf5C() const {
     return m54 == 1;
 }
 

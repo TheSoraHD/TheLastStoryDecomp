@@ -327,7 +327,7 @@ static inline int F31_unk(PlayerTask* p) { return p->mFlag31; }
 static inline const wchar_t* Txt_unk(int id) {
     const atn::ptr_string_base<wchar_t, 0>* t = lbl_8087F1E4->mStrings;
     const wchar_t* s = reinterpret_cast<const wchar_t* const*>(t)[id];
-    s = s != 0 ? s : lbl_808813D0;
+    s = s != 0 ? s : &lbl_808813D0;
     return s;
 }
 // inferred: draws the popups: the text of each one (damage, heal, text kinds 3/4/5/8) over its screen

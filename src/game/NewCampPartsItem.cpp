@@ -357,7 +357,7 @@ void NewCampPartsItem::vf30() {
     fn_8051B164();
 }
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the item is in the category
 extern "C" int fn_8021150C(int id);                                   // inferred: order of the item in its table
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);   // inferred: swprintf

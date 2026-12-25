@@ -185,9 +185,11 @@ ctype<wchar_t>::ctype(size_t refs) : locale::facet(refs) {
 
 ctype<wchar_t>::~ctype() {}
 
-// NONMATCHING: 95.5% - registers of the search
 const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, mask* vec) const {
-    for (; low < high; ++low, ++vec) {
+    // inferred: the flag is a second exit of the loop that never happens. Trace: the original computes the count before
+    // its only guard (addi, subf, srwi, mtctr, cmplw, bge), which MWCC does only in loops with two exits (do_scan_is)
+    int more = 1;
+    for (; low < high && more; ++low, ++vec) {
         *vec = __range_map_unk<mask>::find(table_, *low);
     }
     return high;
@@ -214,17 +216,19 @@ const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* low, const wch
     return low;
 }
 
-// NONMATCHING: 95.4% - registers of the search
 const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
+    // inferred: second exit, see do_is
+    int more = 1;
+    for (; low < high && more; ++low) {
         *low = __range_map_unk<wchar_t>::find(upper_, *low);
     }
     return high;
 }
 
-// NONMATCHING: 95.4% - registers of the search
 const wchar_t* ctype<wchar_t>::do_tolower(wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
+    // inferred: second exit, see do_is
+    int more = 1;
+    for (; low < high && more; ++low) {
         *low = __range_map_unk<wchar_t>::find(lower_, *low);
     }
     return high;

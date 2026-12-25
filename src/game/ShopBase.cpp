@@ -1,3 +1,5 @@
+#include "atn/Task.h"
+#include "atn/Csv.h"
 #include "game/ShopBase.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
@@ -9,7 +11,6 @@
 #include "game/Inventory.h"
 #include "game/MenuCommonTask.h"
 #include "game/MarketTask.h"
-#include "atn/Csv.h"
 #include "math/Vec.h"
 #include "std/new.h"
 #include "game/MslSort_unk.h"
@@ -24,7 +25,7 @@ inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
     if (table->mStrings[id].mPtr != 0) {
         return table->mStrings[id].mPtr;
     }
-    return lbl_808813D0;
+    return &lbl_808813D0;
 }
 
 extern "C" int sprintf(char* s, const char* format, ...);
@@ -57,7 +58,7 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int fn_800DD3FC(wchar_t* buf, const wchar_t* format, ...); // inferred: swprintf
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
 // Only the members used here (the full class is in atn/D2A_Task.h, whose extern "C" declarations
@@ -167,8 +168,52 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                // inferred: font
 // inferred: debug menu items (atn/MindowsCommon.h: AddBool, AddInt)
 
-// NONMATCHING: 97.11% - registers of the arguments and the this+0x20000 base: the original recomputes it
-// (addis) after the array loops, here it is kept from the loop end
+// inferred: an entry being filled (cleared by its constructor)
+struct ShopNew64_unk : public ShopEntry64_unk {
+    ShopNew64_unk() { Clear_unk(); }
+};
+struct ShopNew5C_unk : public ShopEntry5C_unk {
+    ShopNew5C_unk() { Clear_unk(); }
+};
+
+// inferred: values in a struct of one field. The original of 0x8057F280 gives r24 to the end of the first loop
+// (0x8057F2F8) and to the counters of the two layout loops (0x8057F538, 0x8057F594) after everything else
+// (strings and group in r25, offsets in r26): plain locals take r24 before them. 60 natural forms tried
+struct ShopEnd64_unk {
+    ShopEntry64_unk* p;
+};
+struct ShopIndex_unk {
+    int i;
+};
+
+inline ShopEntries64_unk::ShopEntries64_unk() {
+    ShopEntry64_unk* p = mData;
+    ShopEnd64_unk end;
+    end.p = mData + 128;
+    do {
+        p->Clear_unk();
+        p++;
+    } while (p < end.p);
+}
+
+inline ShopEntries5C_unk::ShopEntries5C_unk() {
+    ShopEntry5C_unk* end;
+    ShopEntry5C_unk* p;
+    p = mData;
+    end = mData + 1536;
+    do {
+        p->Clear_unk();
+        p++;
+    } while (p < end);
+}
+
+// inferred: the size through a reference and in a local (register order of 0x8057F280)
+static inline const unsigned int& SizeOf_unk(const std::vector<ShopBought_unk>& v) { return v.mSize; }
+static inline void ClearBought_unk(std::vector<ShopBought_unk>& v) {
+    unsigned int n = SizeOf_unk(v);
+    v.mSize = SizeOf_unk(v) - n;
+}
+
 ShopBase::ShopBase(atn::Task* parent, int kind, int a, int b)
     : atn::Task(parent), mParent(parent), mKind(kind), m50(a), m54(b), mTitle(0), mName(0), m6C(0), m78(0),
       m7C(-1), m84(0), m8C(0), mDC(0), mE0(0), mState(0), mEC(0), mF0(0), mF8(0), m32FC(0), m25B14(0),
@@ -178,7 +223,7 @@ ShopBase::ShopBase(atn::Task* parent, int kind, int a, int b)
     m25B00 = 6;
     mF8 = 0;
     m32FC = 0;
-    m25B30.clear();
+    ClearBought_unk(m25B30);
     if (m54 > 0 && lbl_8087F490 != 0 && lbl_8087F490->m262C.m0C == 0) {
         lbl_8087F490->fn_803E627C(b);
         m25B3C = 1;
@@ -189,12 +234,18 @@ ShopBase::ShopBase(atn::Task* parent, int kind, int a, int b)
     (m80 = fn_801F3FF8(this, "/data/d2anime/camp_info2.d2a", 0))->fn_800D246C(1);
     (m90 = fn_801F3FF8(this, "/data/d2anime/shop_material_content2.d2a", 0))->fn_800D246C(1);
     (m94 = fn_801F3FF8(this, "/data/d2anime/shop_material_content3.d2a", 0))->fn_800D246C(1);
-    for (int i = 0; i < 2; i++) {
-        (m98[i] = CreateLayout_unk(this, "/data/d2anime/shop_upgrade_skill_list.d2a"))->fn_800D246C(1);
+    {
+        ShopIndex_unk k;
+        for (k.i = 0; k.i < 2; k.i++) {
+            (m98[k.i] = CreateLayout_unk(this, "/data/d2anime/shop_upgrade_skill_list.d2a"))->fn_800D246C(1);
+        }
     }
     (mA8 = fn_801F3FF8(this, "/data/d2anime/shop_material_list_base.d2a", 0))->fn_800D246C(1);
-    for (int i = 0; i < 10; i++) {
-        (mAC[i] = CreateLayout_unk(this, "/data/d2anime/shop_material_list.d2a"))->fn_800D246C(1);
+    {
+        ShopIndex_unk k;
+        for (k.i = 0; k.i < 10; k.i++) {
+            (mAC[k.i] = CreateLayout_unk(this, "/data/d2anime/shop_material_list.d2a"))->fn_800D246C(1);
+        }
     }
     (mD4 = fn_801F3FF8(this, "/data/d2anime/shop_material_content.d2a", 0))->fn_800D246C(1);
     (mD8 = fn_801F3FF8(this, "/data/d2anime/shop_material_noitem.d2a", 0))->fn_800D246C(1);
@@ -353,7 +404,7 @@ void ShopBase::fn_8057FF38() {
             fn_80117228(11);
         } else {
             Inventory* inv = Inventory::Order();
-            ShopEntry5C_unk* entry = &mEntries5C[mDC];
+            ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
             int error;
             if (entry->m48 != 0 && inv->fn_804444E8(entry->m00) <= 0) {
                 error = 10;
@@ -379,7 +430,7 @@ void ShopBase::fn_805800FC() {
     fn_80580B50();
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
-        ShopEntry5C_unk* entry = &mEntries5C[mDC];
+        ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
         int price = entry->m04 * m25B24;
         if (price + Inventory::instance_->mMoney >= 999999) {
             fn_80581964(1, 5, 0);
@@ -463,7 +514,7 @@ int ShopBase::vf3C() {
 void ShopBase::fn_80580580() {
     fn_805807A4();
     if (m32FC != 0 && mDC < m32FC) {
-        ShopEntry5C_unk* entry = &mEntries5C[mDC];
+        ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
         fn_80581008(entry->m00);
         if (entry->m48 != 0) {
             fn_805811DC(entry->m00);
@@ -486,7 +537,7 @@ void ShopBase::fn_80580580() {
 void ShopBase::fn_80580690() {
     fn_805807A4();
     if (m32FC != 0 && mDC < m32FC) {
-        ShopEntry5C_unk* entry = &mEntries5C[mDC];
+        ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
         fn_80581008(entry->m00);
         if (entry->m48 != 0) {
             fn_805811DC(entry->m00);
@@ -511,7 +562,7 @@ void ShopBase::fn_805807A4() {
     ((atn::D2A_Task*)mD4)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     int num = m32FC;
     if (mDC < num) {
-        ShopEntry5C_unk* entry = &mEntries5C[mDC];
+        ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
         if (entry->m48 != 0) {
             ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", inv->fn_804444E8(entry->m00), 0);
         } else {
@@ -527,7 +578,7 @@ void ShopBase::fn_805807A4() {
         mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&point);
         int index = i + mScroll.mTop;
         if (index < m32FC) {
-            ShopEntry5C_unk* entry = &mEntries5C[index];
+            ShopEntry5C_unk* entry = &mEntries5C.mData[index];
             ItemParamEntry_unk* item = fn_80211480(entry->m00);
             int icon;
             if (entry->m48 != 0) {
@@ -849,7 +900,7 @@ inline int GetPrice_unk(ItemParamEntry_unk* item, int num, float rate) {
 
 void ShopBase::vf38(const char* data, int size) {
     atn::Csv csv;
-    ShopEntry64_unk entry;
+    ShopNew64_unk entry;
     if (MarketTask::sInstance != 0) {
         MarketTask::sInstance->fn_804A26DC();
     }
@@ -907,7 +958,7 @@ void ShopBase::vf38(const char* data, int size) {
             } else {
                 entry.m04 = GetPrice_unk(item, entry.m58, entry.m48);
             }
-            new (&mEntries64[mF8]) ShopEntry64_unk(entry);
+            new (&mEntries64.mData[mF8]) ShopEntry64_unk(entry);
             mF8++;
         }
     } while (csv.fn_8005BBF8());
@@ -915,7 +966,7 @@ void ShopBase::vf38(const char* data, int size) {
 
 // inferred: item declared before id in both loops (registers of the original)
 void ShopBase::fn_80581FD8() {
-    ShopEntry5C_unk entry;
+    ShopNew5C_unk entry;
     float b = mKind == 4 ? 2.0f : 1.0f;
     float c = mKind == 4 ? 1.2f : 1.0f;
     m32FC = 0;
@@ -933,7 +984,7 @@ void ShopBase::fn_80581FD8() {
                 entry.m50 = item->fn_80211648();
                 entry.m54 = (int)item;
                 entry.m58 = fn_8021150C(entry.m00);
-                new (&mEntries5C[m32FC]) ShopEntry5C_unk(entry);
+                new (&mEntries5C.mData[m32FC]) ShopEntry5C_unk(entry);
                 m32FC++;
             }
         }
@@ -951,11 +1002,11 @@ void ShopBase::fn_80581FD8() {
             entry.m50 = 1;
             entry.m54 = (int)item;
             entry.m58 = fn_8021150C(entry.m00);
-            new (&mEntries5C[m32FC]) ShopEntry5C_unk(entry);
+            new (&mEntries5C.mData[m32FC]) ShopEntry5C_unk(entry);
             m32FC++;
         }
     }
-    MslSort_unk(&mEntries5C[0], &mEntries5C[m32FC], ShopEntryLess_unk());
+    MslSort_unk(&mEntries5C.mData[0], &mEntries5C.mData[m32FC], ShopEntryLess_unk());
     mScroll.mCount = m32FC;
     if (mScroll.mCursor >= mScroll.mCount) {
         int last = mScroll.mCount - 1;
@@ -1101,4 +1152,10 @@ void ShopBase::vf40() {
     if (mState == 5) {
         fn_80581FD8();
     }
+}
+
+// inferred: function without calls that the linker removed: its L"" is the last string of the wide pool (the pool of
+// the original is aligned to 4, 0x80796824: MWCC aligns it to 8 when its size, 0x18 without it, is a multiple of 8)
+void ClearNum_unk(ShopLayout_unk* layout) {
+    layout->SetText_unk("num", L"");
 }

@@ -64,7 +64,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 

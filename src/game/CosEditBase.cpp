@@ -638,7 +638,7 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
     a = slot + member * 4;
     if (b) {
         if (m210 < 0 && m214 >= 0) {
-            Inventory::Equip_unk& shown = Inventory::instance_->mEquipShown[member];
+            Inventory::EquipSet_unk& shown = Inventory::instance_->mEquipShown[member];
             if (m218) {
                 shown = Inventory::instance_->mEquipSetB[m214];
             } else {

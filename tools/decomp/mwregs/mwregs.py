@@ -13,7 +13,7 @@ def norm(l):
 def dump(unit,name):
     c=subprocess.run(['ninja','-t','commands',f'build/SLSP01/src/{unit}.o'],cwd=R,capture_output=True,text=True).stdout.strip().split('\n')[-1].split(' && ')[0]
     import shlex
-    a=[y.replace('Wii/1.5','Wii/1.3') for y in shlex.split(c) if not y.endswith('sjiswrap.exe') and y!='-MMD'];subprocess.run(['python3',D+'/sjis.py',R,SJ],capture_output=True);os.makedirs(TMP,exist_ok=True);a[a.index('-o')+1]=TMP;out=TMP+'/d.json'
+    a=[y.replace('Wii/1.5','Wii/1.3').replace('Wii/1.0','Wii/1.3').replace('Wii/1.1','Wii/1.3') for y in shlex.split(c) if not y.endswith('sjiswrap.exe') and y!='-MMD'];subprocess.run(['python3',D+'/sjis.py',R,SJ],capture_output=True);os.makedirs(TMP,exist_ok=True);a[a.index('-o')+1]=TMP;out=TMP+'/d.json'
     if os.path.exists(out):os.remove(out)
     e=dict(os.environ,MW_OUT=out,MW_FUNC=name)
     r=subprocess.run(['timeout','580','gdb','-q','-batch','-x',D+'/mwregs_gdb.py','--args']+a,cwd=SJ,env=e,capture_output=True,text=True)
@@ -66,9 +66,9 @@ def analyse(unit,sym,full=False,recs=None):
                 else:
                     for b in c:votes[v][b]+=1
         want={v:c.most_common(1)[0][0] for v,c in votes.items()}
-        if os.environ.get('ORD'):   # orden de prioridad de los registros salvados: variable, nuestro, original, vecinos, uso
+        if os.environ.get('ORD'):   # (ORD=0: todos) orden de prioridad de los registros salvados: variable, nuestro, original, vecinos, uso
             for k,v in enumerate(p['order']):
-                if col[v]>=13:print(k,'v%d'%v,N[v]['obj'],'ours',col[v],'want',want.get(v),'deg',len(N[v]['adj']),(where[v][0],ours[where[v][0]]) if where[v] else '','*' if v in want and want[v]!=col[v] else '')
+                if col[v]>=13 or os.environ['ORD']=='0':print(k,'v%d'%v,N[v]['obj'],'ours',col[v],'want',want.get(v),'deg',len(N[v]['adj']),(where[v][0],ours[where[v][0]]) if where[v] else '','*' if v in want and want[v]!=col[v] else '')
         order=p['order'];bad=[v for v in order if v in want and want[v]!=col[v]]
         x=dict(simfail=sum(s[v]!=col[v] for v in order),orden=len(order),pases=len(P),cruzados=len(bad),
                conflicto=sum(len(c)>1 and c.most_common(2)[1][1]*2>c.most_common(1)[0][1] for c in votes.values()))

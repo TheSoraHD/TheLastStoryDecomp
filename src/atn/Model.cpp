@@ -2346,7 +2346,7 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
-Model::Sphere_unk Model::fn_80094F98() {
+Model::Sphere_unk Model::fn_80094F98() const {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
         if (mB4 >= 0) {

@@ -100,7 +100,7 @@ typedef struct KPADMplsRaw2_unk
 typedef struct KPADMplsWork_unk
 {
     f32 decay;                                        // 0x000
-    void (*callback)(KPADChannel chan, KPADMPStatus mp); // 0x004
+    void (*callback)(KPADChannel chan, KPADMPStatus* mp); // 0x004
     KPADMplsChan_unk ch[WPAD_MAX_CONTROLLERS];        // 0x008
 } KPADMplsWork_unk;
 
@@ -166,8 +166,38 @@ void fn_80658DF0(KPADChannel chan)
     }
 }
 
-// inferred: requests a zero-drift reset (inlined; KMPLSStartCalibration of KMPLS.c: also resets the history)
-static void set_reset_req(KPADChannel chan)
+// inferred: not static (inlined in fn_8065AA80): its constants are in .sdata2 before those of the functions below
+void set_mode(KPADChannel chan, s32 mode)
+{
+    KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
+    if (kp_mpls_work_unk == NULL)
+        return;
+    if (c->mode != mode)
+    {
+        c->countScale[0][0] = 0.0;
+    }
+    c->mode = mode;
+    c->scale[0] = 1.0 / ((360.0 / kp_mpls_unk_tbl_a[c->mode][0]) * kp_mpls_unk_tbl_b[c->mode][0]);
+    c->scale[1] = 1.0 / ((360.0 / kp_mpls_unk_tbl_a[c->mode][1]) * kp_mpls_unk_tbl_b[c->mode][1]);
+    c->scale[2] = 1.0 / ((360.0 / kp_mpls_unk_tbl_a[c->mode][2]) * kp_mpls_unk_tbl_b[c->mode][2]);
+}
+
+// inferred: function removed by the linker (KPADInitMpls_unk is an invented name): nothing else of the unit writes the
+// work area pointer nor `decay`. Trace: the original has the 0.5f of fn_80659DF0 in .sdata2 between the constants of
+// set_mode and the 0.03f of set_reset_req, so a function without code in the .dol used it first, here
+void KPADInitMpls_unk(void* work)
+{
+    s32 i;
+    kp_mpls_work_unk = (KPADMplsWork_unk*)work;
+    for (i = 0; i < WPAD_MAX_CONTROLLERS; i++)
+        set_mode(i, 2);
+    kp_mpls_work_unk->callback = NULL;
+    kp_mpls_work_unk->decay = 0.5f;
+}
+
+// inferred: requests a zero-drift reset (inlined in its callers; KMPLSStartCalibration of KMPLS.c: also resets the
+// history). Not static: its 0.03f is in the .sdata2 of the original before the functions that inline it
+void set_reset_req(KPADChannel chan)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
     if (kp_mpls_work_unk == NULL)
@@ -175,6 +205,16 @@ static void set_reset_req(KPADChannel chan)
     c->resetReq = TRUE;
     c->m0C4 = 0.03f;
     reset_hist(chan);
+}
+
+// inferred: function removed by the linker (KPADWorkMplsCalibration of the SDK). Trace: the -1.0f of fn_80659220 is in
+// .sdata2 between the 0.03f of set_reset_req and the constants of fn_80658F50
+f32 KPADWorkMplsCalibration(KPADChannel chan)
+{
+    KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
+    if (kp_mpls_work_unk == NULL || !c->resetReq)
+        return -1.0f;
+    return c->m0C4;
 }
 
 BOOL fn_80658F30(void)
@@ -551,35 +591,35 @@ s32 fn_80659D00(KPADMplsChan_unk* c, KPADUnifiedWpadStatus* uwp)
 
 // inferred: integrates the Motion Plus samples of this read (zero-drift detection with a history of the
 // last samples of each axis)
-// NONMATCHING: 96.4% - (1) the original computes the end index of the history loop before the start index
-// (subf before subi; the loop of read_mpls of KMPLS.c, robojumper/sdk_2009-12-11, gives 97.4: registers);
-// (2) the status passed by value to the callback is copied member by member (Vec, Vec,
-// KPADMPDir) in the original, as one block here (a member-wise local copy changes the register allocation)
+// inferred: the callback takes a pointer to a local copy filled member by member (three copies, one address, in the
+// original)
 void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
 {
+    s32 minX;
+    s32 v;
+    KPADMplsChan_unk* c;
+    KPADUnifiedWpadStatus* uwp;
+    s32 minY;
     s32 cntX;
     s32 cntY;
     s32 thX;
     s32 thY;
-    s32 minX;
+    s32 minZ;
     s32 thZ;
     s32 rangeX;
     s32 rangeY;
     s32 rangeZ;
     s32 n;
     u8 update;
-    s32 v;
-    KPADMplsChan_unk* c;
-    KPADUnifiedWpadStatus* uwp;
     s32 cntZ;
-    s32 minY;
-    s32 minZ;
     Vec old;
     s32 i;
     s32 d;
     s32 h;
-    s32 lo, hi;
-    s32 j, end;
+    s32 lo;
+    s32 hi;
+    s32 j;
+    s32 end;
     f32 range;
     f32 power;
     f32 r;
@@ -627,7 +667,10 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
         i = idx - count - 1;
         if (i < 0)
             i += KPAD_MAX_SAMPLES + c->exBufLen;
-        uwp = i >= KPAD_MAX_SAMPLES ? &c->exRingBuf[i - KPAD_MAX_SAMPLES] : &c->uniRingBuf[i];
+        if (i >= KPAD_MAX_SAMPLES)
+            uwp = &c->exRingBuf[i - KPAD_MAX_SAMPLES];
+        else
+            uwp = &c->uniRingBuf[i];
         old = c->last;
         c->last = c->status.mpls;
         if (uwp->u.core.err != WPAD_ERR_OK)
@@ -663,8 +706,8 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
             c->status.mpls.x = v;
             lo = v - rangeX;
             hi = v + rangeX;
-            end = (u8)(c->histIdx - n);
-            j = (u8)(c->histIdx - 1);
+            j = (c->histIdx - 1) & 0xFF;
+            end = (c->histIdx - n) & 0xFF;
             do
             {
                 h = c->hist[0][j];
@@ -682,7 +725,10 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
             r *= r;
             c->status.mpls.x += r * ((f32)v / (f32)cntX - c->status.mpls.x);
             if (update)
-                c->zero[0] += r * power * (c->status.mpls.x - c->zero[0]);
+            {
+                r *= power;
+                c->zero[0] += r * (c->status.mpls.x - c->zero[0]);
+            }
             c->status.mpls.x = c->scale[0] * (c->status.mpls.x - c->zero[0]);
             if (c->zeroPlayEnabled)
             {
@@ -725,8 +771,8 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
             c->status.mpls.y = v;
             lo = v - rangeY;
             hi = v + rangeY;
-            end = (u8)(c->histIdx - n);
-            j = (u8)(c->histIdx - 1);
+            j = (c->histIdx - 1) & 0xFF;
+            end = (c->histIdx - n) & 0xFF;
             do
             {
                 h = c->hist[1][j];
@@ -744,7 +790,10 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
             r *= r;
             c->status.mpls.y += r * ((f32)v / (f32)cntY - c->status.mpls.y);
             if (update)
-                c->zero[1] += r * power * (c->status.mpls.y - c->zero[1]);
+            {
+                r *= power;
+                c->zero[1] += r * (c->status.mpls.y - c->zero[1]);
+            }
             c->status.mpls.y = c->scale[1] * (c->status.mpls.y - c->zero[1]);
             if (c->zeroPlayEnabled)
             {
@@ -787,8 +836,8 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
             c->status.mpls.z = v;
             lo = v - rangeZ;
             hi = v + rangeZ;
-            end = (u8)(c->histIdx - n);
-            j = (u8)(c->histIdx - 1);
+            j = (c->histIdx - 1) & 0xFF;
+            end = (c->histIdx - n) & 0xFF;
             do
             {
                 h = c->hist[2][j];
@@ -806,7 +855,10 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
             r *= r;
             c->status.mpls.z += r * ((f32)v / (f32)cntZ - c->status.mpls.z);
             if (update)
-                c->zero[2] += r * power * (c->status.mpls.z - c->zero[2]);
+            {
+                r *= power;
+                c->zero[2] += r * (c->status.mpls.z - c->zero[2]);
+            }
             c->status.mpls.z = c->scale[2] * (c->status.mpls.z - c->zero[2]);
             if (c->zeroPlayEnabled)
             {
@@ -848,7 +900,11 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
         c->status.angle.z += c->interval * c->status.mpls.z;
         fn_80659860(c);
         if (kp_mpls_work_unk->callback)
-            kp_mpls_work_unk->callback(chan, c->status);
+            {
+                KPADMPStatus st;
+                st.mpls = c->status.mpls; st.angle = c->status.angle; st.dir = c->status.dir;
+                kp_mpls_work_unk->callback(chan, &st);
+            }
     } while (--count != 0);
     kp_mpls_work_unk->callback = NULL;
     }
@@ -897,21 +953,6 @@ void fn_8065AA50(KPADChannel chan, KPADUnifiedWpadStatus* uniRingBuf, KPADUnifie
 }
 
 
-static void set_mode(KPADChannel chan, s32 mode)
-{
-    KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
-    if (kp_mpls_work_unk == NULL)
-        return;
-    if (c->mode != mode)
-    {
-        c->countScale[0][0] = 0.0;
-    }
-    c->mode = mode;
-    c->scale[0] = 1.0 / ((360.0 / kp_mpls_unk_tbl_a[c->mode][0]) * kp_mpls_unk_tbl_b[c->mode][0]);
-    c->scale[1] = 1.0 / ((360.0 / kp_mpls_unk_tbl_a[c->mode][1]) * kp_mpls_unk_tbl_b[c->mode][1]);
-    c->scale[2] = 1.0 / ((360.0 / kp_mpls_unk_tbl_a[c->mode][2]) * kp_mpls_unk_tbl_b[c->mode][2]);
-}
-
 static f32 revise_dir(KPADChannel chan)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
@@ -931,11 +972,13 @@ static f32 revise_dir(KPADChannel chan)
 }
 
 // inferred: Motion Plus update of one read (called from KPADiRead)
-// NONMATCHING: 99.8% - only the order of the parameter copies in the prologue (mr r28, r7 first; KMPLSRead of
-// KMPLS.c takes the status as a void* copied to a local: same registers, same order)
-void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, KPADStatus* sp, f64 interval)
+// inferred: the status is a void* copied to a local (KMPLSRead). The second, redundant copy of it when the
+// controller is connected is the trace of the original: the prologue copies r7 before r3-r6 (8065AAB4), which
+// MWCC only does when another copy of that register follows in the first block and is removed later
+void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, void* statusp, f64 interval)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
+    KPADStatus* sp = statusp;
     u32 type;
     s32 mode;
     u8 st;
@@ -944,6 +987,7 @@ void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, KPADSta
     mode = 2;
     if (WPADProbe(chan, (WPADDeviceType*)&type) != WPAD_ERR_NO_CONTROLLER && ((type >= 5 && type <= 7) || type == 250))
     {
+        sp = statusp;
         st = WPADiGetMplsStatus(chan);
         if (st == 4)
         {
@@ -1001,7 +1045,7 @@ void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, KPADSta
     mp->dir = c->status.dir;
 }
 
-void fn_8065AEB0(void (*callback)(KPADChannel chan, KPADMPStatus mp))
+void fn_8065AEB0(void (*callback)(KPADChannel chan, KPADMPStatus* mp))
 {
     if (kp_mpls_work_unk == NULL)
         return;

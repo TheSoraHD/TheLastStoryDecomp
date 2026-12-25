@@ -698,7 +698,17 @@ public:
 
     // inferred: insertion of one POD element (0x80694790, 0x80694C38); the out-of-line helper takes an
     // empty tag by value (its byte is cleared on the stack before each call)
-    T* insert(T* pos, const T& x) { return __insert_one_unk(pos, x, __vec_pod_tag_unk()); }
+    // inferred: the position travels in an iterator (a struct with the pointer), as in the MSL; the increment of the
+    // pointer goes before `this` in the calls of range_map::insert
+    struct __iter_unk {
+        T* p_;
+    };
+    T* insert(__iter_unk pos, const T& x) { return __insert_one_unk(pos.p_, x, __vec_pod_tag_unk()); }
+    T* insert(T* pos, const T& x) {
+        __iter_unk i;
+        i.p_ = pos;
+        return insert(i, x);
+    }
     // inferred: inlined in __locale_imp::replace (pointer elements, new ones are null)
     void resize(size_t n) {
         if (n > this->size_) {
@@ -955,13 +965,31 @@ struct __range_map_unk {
     typedef __range_entry_unk<T> entry;
     typedef vector<entry> table;
 
+    // inferred: comparison and advance by helpers (as the iterator class and functor of the MSL lower_bound): the middle
+    // element is then no variable but a repeated expression, which gets its register after all the others
+    static bool __less_unk(const entry& e, const wchar_t& c) { return e.hi_ < c; }
+    static const entry* __next_unk(const entry* p, int n) { return p + n; }
     static const entry* __lower_bound_unk(const entry* first, const entry* last, const wchar_t& c) {
         int n = last - first;
         while (n > 0) {
             int half = n / 2;
-            const entry* mid = first + half;
-            if (mid->hi_ < c) {
-                first = mid + 1;
+            if (__less_unk(*__next_unk(first, half), c)) {
+                first = __next_unk(first, half) + 1;
+                n -= half + 1;
+            } else {
+                n = half;
+            }
+        }
+        return first;
+    }
+    // inferred: the search of insert compares two entries (its key is read again in the loop and hoisted out of it)
+    static bool __less2_unk(const entry& a, const entry& b) { return a.hi_ < b.lo_; }
+    static const entry* __lower_bound2_unk(const entry* first, const entry* last, const entry& c) {
+        int n = last - first;
+        while (n > 0) {
+            int half = n / 2;
+            if (__less2_unk(*__next_unk(first, half), c)) {
+                first = __next_unk(first, half) + 1;
                 n -= half + 1;
             } else {
                 n = half;
@@ -988,7 +1016,6 @@ struct __range_map_unk {
     static bool __contains_unk(const entry& e, const wchar_t& c) { return !(c < e.lo_) && !(e.hi_ < c); }
 };
 
-// NONMATCHING: 91.4% - registers of the search and order of the arguments of the inserts
 template <class T>
 void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, const T& vlo, const T& vhi) {
     entry e;
@@ -1002,7 +1029,7 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
     }
     e.mul_ = mul;
     e.add_ = vlo - mul * lo;
-    entry* i = (entry*)__lower_bound_unk(t.begin(), t.end(), e.lo_);
+    entry* i = (entry*)__lower_bound2_unk(t.begin(), t.end(), e);
     const table& tt = t;
     bool miss = i == tt.end() || e.hi_ < i->lo_;
     if (miss) {
@@ -1020,8 +1047,9 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
         *i = e;
     }
     if (e.hi_ < old.hi_) {
+        i = (entry*)__next_unk(t.begin(), idx + 1);
         old.lo_ = e.hi_ + 1;
-        t.insert(t.begin() + (idx + 1), old);
+        t.insert(i, old);
     }
 }
 
@@ -1035,7 +1063,10 @@ public:
 
 protected:
     virtual ~ctype();
-    virtual bool do_is(mask m, wchar_t c) const { return (mask)(__range_map_unk<mask>::find(table_, c) & m) != 0; }
+    virtual bool do_is(mask m, wchar_t c) const {
+        mask v = __range_map_unk<mask>::find(table_, c);
+        return (mask)(v & m) != 0;
+    }
     virtual const wchar_t* do_is(const wchar_t* low, const wchar_t* high, mask* vec) const;
     virtual const wchar_t* do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const;
     virtual const wchar_t* do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const;

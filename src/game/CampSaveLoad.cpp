@@ -770,7 +770,7 @@ MP::SaveElemB_unk::~SaveElemB_unk() {}
 
 extern "C" int fn_8006BA30(); // inferred: language of the game
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // inferred: sets a text of a layout with every argument by reference (name invented; approved by the user
 // 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)

@@ -66,11 +66,11 @@ static inline void SetCount_unk(Inventory* inventory, int index, int count) {
 inline Inventory::Item_unk::Item_unk() : mCode(0), mCount(0), m08(0), m0C(0) {}
 
 inline Inventory::EquipSet_unk::EquipSet_unk() {
-    int* ids = &mProtectors[0].mId;
+    int* ids = mIds;
     for (int i = 0; i < 8; i++) {
         ids[i] = -1;
     }
-    memset(mWeapons, 0, 0x20);
+    memset(m20, 0, 0x20);
 }
 
 // inferred: clears the data (as in game/CharaStatus.cpp)
@@ -86,8 +86,21 @@ inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
     m90 = 0;
 }
 
-// NONMATCHING: 96.59% (logica revisada 2026-12-23) - registers (the original keeps a dead k * 4 in the last loop and adds the offset of the
-// player before the one of the array)
+// inferred: item of a palette, as Inventory::fn_80444828 but with the text taken before the counter (the copy inlined
+// in the constructor, 0x80443734-0x8044380C, has the registers of this order; the function has those of the other)
+static inline int FindPaletteItem_unk(int palette) {
+    atn::FixedString_unk<8> name = fn_8020BD3C(palette);
+    const char* key = name.c_str();
+    int i = 0;
+    for (; i < fn_802114D8(); i++) {
+        ItemParamEntry_unk* entry = fn_802114E0(i);
+        if (entry && entry->m114.Equals_unk(key)) {
+            return entry->mId;
+        }
+    }
+    return 0;
+}
+
 Inventory::Inventory()
     : mLoaded(1), mDB0C(1), mDB10(1), mDB14(0), mDB18(-1), mDB1C(-1), mDB20(-1), mDB24(0), mDB28(0) {
     mMoney = 1000;
@@ -96,7 +109,7 @@ Inventory::Inventory()
     mExpEntries.clear();
     m6014 = 0;
     m6018 = 0;
-    for (int i = 0; i < 19; i++) {
+    for (short i = 0; i < 19; i++) {
         mOrder[i] = i;
     }
     for (int i = 0; i < 0x600; i++) {
@@ -128,10 +141,7 @@ Inventory::Inventory()
             AddItem(451, 1, 1, 0, 0, 1, 1);
         }
     }
-    const int(*equip)[4] = lbl_80754650;
-    if (lbl_8087F0A8->m194 != 0) {
-        equip = lbl_807546C0;
-    }
+    const int(*equip)[4] = lbl_8087F0A8->m194 != 0 ? lbl_807546C0 : lbl_80754650;
     for (int p = 0; p < 7; p++) {
         for (int j = 0; j < 4; j++) {
             mEquip[p].mProtectors[j].mId = equip[p][j % 2];
@@ -149,7 +159,7 @@ Inventory::Inventory()
         int* colors = fn_8020C000(p);
         if (colors != 0) {
             for (int k = 0; k < 8; k++) {
-                (&mEquipSetB[p].mProtectors[0].mId)[k] = colors[k];
+                mEquipSetB[p].mIds[k] = colors[k];
             }
         }
     }
@@ -157,8 +167,8 @@ Inventory::Inventory()
         int* colors = fn_8020C000(p);
         if (colors != 0) {
             for (int k = 0; k < 8; k++) {
-                (&mEquipShown[p].mProtectors[0].mId)[k] = colors[k];
-                SetCount_unk(this, fn_8021150C(fn_80444828(colors[k])), 1);
+                mEquipShown[p].mIds[k] = colors[k];
+                SetCount_unk(this, fn_8021150C(FindPaletteItem_unk(colors[k])), 1);
             }
         }
     }
@@ -333,19 +343,25 @@ extern "C" MP::Manager2* lbl_8087F610;                              // inferred:
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
 extern "C" int fn_80444EFC(CharaTask* chara);
 
+// inferred: leader of the party (name invented)
+static inline CharaTask* LeaderOf_unk() { return lbl_8087F8A0->mHead; }
+
 // inferred: gets the entry `index` (drawn when negative) of the drop table `table`: the items used at once
 // (kind 3 or flag 0x100) are applied to the leader, the money is added and the other items go to the bag;
 // `message` shows the message of the battle. Returns 0 without a table or an entry (game/BattleTask)
-// NONMATCHING: 90.21% (logica revisada 2026-12-23) - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
-// function (stack frame 0x80); the found entry is handled inside `if (i >= 0)` with one `return 1`
 int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, int arg, int* outCode, int* outCount, int* outAdded) {
     TreasureBox_unk* t = fn_8021E444(table);
     if (t == 0) {
         return 0;
     }
-    int i = index < 0 ? t->fn_8021E5A4(Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
+    Inventory* inv;
+    int i = index < 0 ? t->fn_8021E5A4((inv = Inventory::instance_) != 0 ? inv->fn_8044909C() : 0) : index;
     if (i >= 0) {
-        TreasureItem_unk* entry = &t->mItems[i];
+    // inferred: a list of one entry (the loop of one turn is why the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23,
+    // 0x804440E4-0x804440FC, and `add r18, r3, r0` before the first load)
+    TreasureItem_unk* first = &t->mItems[i];
+    for (int n = 0; n < 1; n++) {
+        TreasureItem_unk* entry = &first[(unsigned int)n];
         ItemParamEntry_unk* item = fn_80211480(entry->mId);
         if (item == 0) {
             this->AddItem(1, 1, 1, 0, 0, 1, 1);
@@ -353,7 +369,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
             int code = entry->mId;
             int count = entry->mNum;
             if ((int)item->mItemKind == 3 || (item->mAC & 0x100) == 0x100) {
-                CharaTask* leader = lbl_8087F8A0->mHead;
+                CharaTask* leader = LeaderOf_unk();
                 HitInfo_unk* hit = item->mC4 > 0 ? fn_80219E6C(item->mC4) : 0;
                 if (leader != 0 && hit != 0) {
                     DamageResult_unk result;
@@ -416,6 +432,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
                 }
             }
         }
+    }
         return 1;
     }
     return 0;
@@ -586,6 +603,13 @@ int Inventory::fn_80444C48() {
     return 0x58;
 }
 
+// inferred: multiplier of the money dropped by the progress of the story (m10D0 / 100000)
+const float lbl_80754730[8] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f, 0.0f};
+
+// inferred: normal function (neither static nor inline) that the linker removed, inlined in fn_80444EFC: its 1.0f and the table
+// go before the constants of fn_80444C50 in the pools (0x80886AE8, 0x80754730); name invented
+float BaseRate_unk() { return 1.0f; }
+
 // inferred: texture rectangle of the icon `icon`
 atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     int x = icon % 16;
@@ -594,7 +618,7 @@ atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     return atn::Vector4_unk(x * size, y * size, (x + 1) * size, (y + 1) * size);
 }
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
 static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
@@ -602,7 +626,7 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     if (w[id] != 0) {
         return w[id];
     }
-    return lbl_808813D0;
+    return &lbl_808813D0;
 }
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
@@ -638,9 +662,6 @@ extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
 
 extern "C" ChapterEntry_unk* fn_802085E0(int type, int map); // db/ChapterList_unk
 
-// inferred: multiplier of the money dropped by the progress of the story (m10D0 / 100000)
-const float lbl_80754730[8] = {1.0f, 1.0f, 1.1f, 1.5f, 2.0f, 3.0f, 3.0f, 0.0f};
-
 // inferred: `base` raised by a random fraction of itself (0-100 %); name invented
 static inline float RandScale_unk(float base) {
     return base + base * ((rand() % 1001) / 1000.0f);
@@ -666,7 +687,7 @@ extern "C" int fn_80444EFC(CharaTask* chara) {
             level = 0;
         }
     }
-    float rate = 1.0f;
+    float rate = BaseRate_unk();
     if (lbl_8087F430 != 0) {
         int v = lbl_8087F430->m10D0;
         progress = 600000;

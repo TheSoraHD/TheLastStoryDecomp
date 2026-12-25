@@ -74,9 +74,12 @@ public:
         EquipSlot_unk mWeapons[4];    // 0x20: inferred: the last two are unused (-1, Inventory constructor)
     };
     // inferred: the equipment shown and the costume sets are built with the ids at -1 and the rest
-    // cleared (Inventory constructor; same as GameSaveEquipExtra_unk), unlike mEquip; name invented
-    struct EquipSet_unk : public Equip_unk {
+    // cleared (Inventory constructor; same as GameSaveEquipExtra_unk), unlike mEquip; an array of ids (the
+    // constructor 0x80442FF4 indexes it as such); name invented
+    struct EquipSet_unk {
         EquipSet_unk(); // inferred: body in game/ItemManager_unk.cpp
+        int mIds[8];    // 0x00: inferred: palettes (fn_8020C000)
+        int m20[8];     // 0x20: always 0
     };
 
     Inventory(); // 0x80442FF4

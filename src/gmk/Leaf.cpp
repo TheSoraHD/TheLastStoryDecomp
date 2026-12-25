@@ -409,7 +409,7 @@ void Leaf::vf6C(atn::MindowsFolder* menu) {
     group->fn_8008771C("size", &mSize, 0.1f, 9999.0f, 0.1f, 0, 0);
 }
 
-float Leaf::vf58() {
+float Leaf::vf58() const {
     return mSize;
 }
 

@@ -196,11 +196,10 @@ public:
     virtual void vf4C(CharaTask* chara); // 0x803EDF1C: inferred: one argument (Cannonball and MotionObject use it as a CharaTask*); out of line: BattleCharaTask calls it and keeps no copy
     // inferred: collision of the gimmick (an atn::ColliSphere for most: callers read the radius at
     // 0x48, Em204BigMulue casts it to ColliSphere)
-    virtual atn::ColliBase* vf50() { return 0; } // 0x802AEABC
-    // NONMATCHING (standalone): psq_st and stfs of the copy are in the other order
-    virtual atn::Vector3 vf54() { return m6C; } // 0x800EB488: inferred: position
-    virtual float vf58() { return 0.0f; }  // 0x800FA4EC
-    virtual int vf5C() { return 0; }       // 0x80017944
+    virtual const atn::ColliBase* vf50() const { return 0; } // 0x802AEABC
+    virtual atn::Vector3 vf54() const { return m6C; } // 0x800EB488: inferred: position
+    virtual float vf58() const { return 0.0f; }  // 0x800FA4EC
+    virtual int vf5C() const { return 0; }       // 0x80017944
     virtual int vf60() { return 0; }       // 0x801B7794
     virtual int vf64(int arg) { return 0; } // 0x803A04B8
     // 0x800E2FDC: inferred: two arguments (gmk::Item passes desc->m20 and 0; gmk::DropItem stores the first)

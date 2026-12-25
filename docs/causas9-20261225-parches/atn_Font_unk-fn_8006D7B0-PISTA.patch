@@ -1,0 +1,115 @@
+diff --git a/src/atn/Font_unk.cpp b/src/atn/Font_unk.cpp
+index 4410525..0ab2bc1 100644
+--- a/src/atn/Font_unk.cpp
++++ b/src/atn/Font_unk.cpp
+@@ -295,15 +295,23 @@ extern "C" void GXBegin(int type, int fmt, unsigned short n);
+ extern "C" double floor(double x);
+ 
+ // inferred: draws the pending quads (written out at every use in the original: no calls)
++static inline void V3_unk(const FontVertex_unk& v) {
++    GXPosition3f32(v.mPos.x, v.mPos.y, v.mPos.z);
++    GXColor1u32((v.mColor << 8) | (v.mColor >> 24));
++    GXTexCoord2f32(v.mUV.u, v.mUV.v);
++}
++static inline void V2_unk(const FontVertex_unk& v) {
++    GXPosition2f32(v.mPos.x, v.mPos.y);
++    GXColor1u32((v.mColor << 8) | (v.mColor >> 24));
++    GXTexCoord2f32(v.mUV.u, v.mUV.v);
++}
+ #define FONT_FLUSH(tex)                                                                                       \
+     if ((flags & 4) == 4) {                                                                                   \
+         lbl_8087EEE0->fn_800763C0(0, tex);                                                                    \
+         GXBegin(0x80, 0, count * 4);                                                                          \
+         for (int fi = 0; fi < count; fi++) {                                                                  \
+             for (int fj = 0; fj < 4; fj++) {                                                                  \
+-                GXPosition3f32(this->mVertices[fi][fj].mPos.x, this->mVertices[fi][fj].mPos.y, this->mVertices[fi][fj].mPos.z);                                  \
+-                GXColor1u32((this->mVertices[fi][fj].mColor << 8) | (this->mVertices[fi][fj].mColor >> 24));                                    \
+-                GXTexCoord2f32(this->mVertices[fi][fj].mUV.u, this->mVertices[fi][fj].mUV.v);                                                   \
++                V3_unk(this->mVertices[fi][fj]); \
+             }                                                                                                 \
+         }                                                                                                     \
+     } else {                                                                                                  \
+@@ -311,17 +319,14 @@ extern "C" double floor(double x);
+         GXBegin(0x80, 0, count * 4);                                                                          \
+         for (int fi = 0; fi < count; fi++) {                                                                  \
+             for (int fj = 0; fj < 4; fj++) {                                                                  \
+-                GXPosition2f32(this->mVertices[fi][fj].mPos.x, this->mVertices[fi][fj].mPos.y);                                                 \
+-                GXColor1u32((this->mVertices[fi][fj].mColor << 8) | (this->mVertices[fi][fj].mColor >> 24));                                    \
+-                GXTexCoord2f32(this->mVertices[fi][fj].mUV.u, this->mVertices[fi][fj].mUV.v);                                                   \
++                V2_unk(this->mVertices[fi][fj]); \
+             }                                                                                                 \
+         }                                                                                                     \
+     }
+ 
+ // inferred: position of a corner in the text matrix
+-static inline Vector3 TextPos_unk(const Mtx m, float x, float y) {
+-    Vector3 p;
+-    p = Vector3(x, y, 0.0f);
++static inline Vector3 TextPos_unk(const Mtx m, const Vector3& v) {
++    Vector3 p = v;
+     PSMTXMultVec(m, &p, &p);
+     return p;
+ }
+@@ -329,10 +334,10 @@ static inline Vector3 TextPos_unk(const Mtx m, float x, float y) {
+ // inferred: adds the quad of a character (the four corners first, then the vertices)
+ #define FONT_QUAD(l, t, r, b, col)                                                                            \
+     {                                                                                                         \
+-        pos[0] = TextPos_unk(this->m33268, l, t);                                                     \
+-        pos[1] = TextPos_unk(this->m33268, r, t);                                                     \
+-        pos[2] = TextPos_unk(this->m33268, r, b);                                                     \
+-        pos[3] = TextPos_unk(this->m33268, l, b);                                                     \
++        pos[0] = TextPos_unk(this->m33268, Vector3(l, t, 0.0f));                                                     \
++        pos[1] = TextPos_unk(this->m33268, Vector3(r, t, 0.0f));                                                     \
++        pos[2] = TextPos_unk(this->m33268, Vector3(r, b, 0.0f));                                                     \
++        pos[3] = TextPos_unk(this->m33268, Vector3(l, b, 0.0f));                                                     \
+         FontVertex_unk& qv0 = this->mVertices[count][0];                                                       \
+         FontVertex_unk& qv1 = this->mVertices[count][1];                                                       \
+         FontVertex_unk& qv2 = this->mVertices[count][2];                                                       \
+@@ -373,18 +378,26 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
+                 }
+                 FontInfo_unk& info = this->mInfos[ref.mFont][ref.mStyle][ref.mSize];
+                 FontGlyph_unk& g = info.mGlyphs[ref.mGlyph];
++                float gw2;
++                float u1;
++                float v1;
++                float left;
++                float top;
++                float right;
++                float bottom;
++                curTex = &this->mTextures[ref.mFont][ref.mStyle][ref.mSize];
+                 float a = g.m08 / 32767.0f;
++                float dead = g.m0A / 32767.0f;
+                 float b = g.m0C / 32767.0f;
+                 float gw = g.m0A / 32767.0f;
+-                float u0 = g.m02 / 32767.0f;
+-                float v0 = g.m04 / 32767.0f;
++                const float& u0 = g.m02 / 32767.0f;
++                const float& v0 = g.m04 / 32767.0f;
+                 float uw = g.m06 / 32767.0f;
+                 float a2 = 2.0f * a;
+-                float gw2 = 2.0f * gw;
++                gw2 = 2.0f * gw;
+                 float b2 = 2.0f * b;
+-                float u1 = u0 + uw;
+-                float v1 = v0 + info.m0C;
+-                curTex = &this->mTextures[ref.mFont][ref.mStyle][ref.mSize];
++                u1 = u0 + uw;
++                v1 = v0 + info.m0C;
+                 // inferred: after the 2.0f products (.sdata2 has 2.0f before 0.1f)
+                 float base = floor(info.m14 * height + 0.1f);
+                 float off;
+@@ -407,10 +420,10 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
+                     }
+                 }
+                 w -= size * Kerning_unk();
+-                float top = y + base;
+-                float bottom = top + height;
+-                float left = off + w + x;
+-                float right = gw2 * size + left;
++                top = y + base;
++                bottom = top + height;
++                left = off + w + x;
++                right = gw2 * size + left;
+                 if ((flags & 2) == 2 && pass == 0) {
+                     FONT_QUAD(left + ox, top + oy, right + ox, bottom + oy, shadowColor)
+                 } else if ((flags & 8) == 8 && pass == 0) {

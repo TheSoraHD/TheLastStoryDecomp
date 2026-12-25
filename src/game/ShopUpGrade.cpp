@@ -102,22 +102,10 @@ static const int sParamMsg[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
 static const int sWeaponRows[3] = {0, 4, 2};
 static const int sArmorRows[3] = {1, 3, 2};
 
-// inferred: entries of the top menus of the four shops
-static const int sMenuItems0[4] = {0, 1, 3, 4};
-static const int sMenuItems1[5] = {0, 1, 2, 3, 4};
-static const int sMenuItems2[3] = {1, 3, 4};
-static const ShopUpGradeMenu_unk sMenus[4] = {
-    {sMenuItems0, 4},
-    {sMenuItems1, 5},
-    {sMenuItems2, 3},
-    {sMenuItems2, 3},
-};
-
 ShopUpGrade* ShopUpGrade::sInstance;
 
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
+// inferred: path of a layout through an inline (the loops of 0x8058AC90 keep it in a register)
+static inline const char* Path_unk(const char* path) { return path; }
 
 inline WeaponParamEntry_unk::~WeaponParamEntry_unk() {}
 
@@ -158,7 +146,6 @@ ShopUpGrade* ShopUpGrade::fn_8058ABF4(atn::Task* parent, int a, int b, int mode)
     return sInstance;
 }
 
-// NONMATCHING: 94.66% (logica revisada 2026-12-23) - inside the inlined WeaponParamEntry_unk/EquipParamEntry_unk constructors the original keeps this + 0x20000 in a saved register across memset
 ShopUpGrade::ShopUpGrade(atn::Task* parent, int a, int b, int mode)
     : ShopBase(parent, 2, a, b), mMode(mode), m26070(0), mTopCursor(0), m26078(0), m2607C(0), m26080(-1),
       mSortOrder(0), mTab(0), mReloadNum(0), m26108(-1), m2610C(-1), m26110(-1) {
@@ -183,20 +170,20 @@ ShopUpGrade::ShopUpGrade(atn::Task* parent, int a, int b, int mode)
     (mNoItem = fn_801F3FF8(this, "/data/d2anime/shop_material_noitem.d2a", 0))->fn_800D246C(1);
     (mListBase = fn_801F3FF8(this, "/data/d2anime/shop_material_list_base.d2a", 0))->fn_800D246C(1);
     for (int i = 0; i < 10; i++) {
-        (mList[i] = CreateLayout_unk(this, "/data/d2anime/shop_color_list.d2a"))->fn_800D246C(1);
+        (mList[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list.d2a")))->fn_800D246C(1);
     }
-    (mColor = CreateLayout_unk(this, "/data/d2anime/shop_color_list.d2a"))->fn_800D246C(1);
-    (mColorNoItem = CreateLayout_unk(this, "/data/d2anime/shop_color_list_noitem.d2a"))->fn_800D246C(1);
+    (mColor = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list.d2a")))->fn_800D246C(1);
+    (mColorNoItem = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list_noitem.d2a")))->fn_800D246C(1);
     for (int i = 0; i < 2; i++) {
-        (mSkill[i] = CreateLayout_unk(this, "/data/d2anime/shop_upgrade_skill_list.d2a"))->fn_800D246C(1);
-        (mSkillBlue[i] = CreateLayout_unk(this, "/data/d2anime/shop_upgrade_skill_blue.d2a"))->fn_800D246C(1);
+        (mSkill[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_upgrade_skill_list.d2a")))->fn_800D246C(1);
+        (mSkillBlue[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_upgrade_skill_blue.d2a")))->fn_800D246C(1);
     }
     for (int i = 0; i < 3; i++) {
-        (mColors[i] = CreateLayout_unk(this, "/data/d2anime/shop_color_list.d2a"))->fn_800D246C(1);
+        (mColors[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("/data/d2anime/shop_color_list.d2a")))->fn_800D246C(1);
     }
     for (int i = 0; i < 3; i++) {
-        (mStatusUp[i] = CreateLayout_unk(this, "data/d2anime/weapon_status_up_loop.d2a"))->fn_800D246C(1);
-        (mStatusDown[i] = CreateLayout_unk(this, "data/d2anime/weapon_status_down_loop.d2a"))->fn_800D246C(1);
+        (mStatusUp[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("data/d2anime/weapon_status_up_loop.d2a")))->fn_800D246C(1);
+        (mStatusDown[i] = D2A_TaskInstance32_unk::Create(this, Path_unk("data/d2anime/weapon_status_down_loop.d2a")))->fn_800D246C(1);
     }
     mEffect[0] = 0;
     (mEffect[1] = fn_801F3FF8(this, "data/d2anime/ui_upgrade00.d2a", 0))->fn_800D246C(1);
@@ -416,8 +403,8 @@ void ShopUpGrade::vf1C(int state) {
     case 6:
         m25B40 = 0;
         m25B24 = 1;
-        if (mEntries5C[mDC].m48 != 0) {
-            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C[mDC].m00);
+        if (mEntries5C.mData[mDC].m48 != 0) {
+            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C.mData[mDC].m00);
         } else {
             m25B28 = 1;
         }
@@ -549,7 +536,7 @@ void ShopUpGrade::vf20(int result) {
         fn_80117228(1);
         vf1C(1);
     } else if (result == 5) {
-        fn_80584D78(&mEntries5C[mDC], m25B24);
+        fn_80584D78(&mEntries5C.mData[mDC], m25B24);
         fn_80581FD8();
         fn_80117228(0x19);
         vf1C(5);
@@ -558,6 +545,17 @@ void ShopUpGrade::vf20(int result) {
         vf1C(4);
     }
 }
+
+// inferred: entries of the top menus of the four shops (after the table of vf20 in .rodata, 0x80761CBC)
+static const int sMenuItems0[4] = {0, 1, 3, 4};
+static const int sMenuItems1[5] = {0, 1, 2, 3, 4};
+static const int sMenuItems2[3] = {1, 3, 4};
+const ShopUpGradeMenu_unk ShopUpGrade::sMenus[4] = {
+    {sMenuItems0, 4},
+    {sMenuItems1, 5},
+    {sMenuItems2, 3},
+    {sMenuItems2, 3},
+};
 
 void ShopUpGrade::fn_8058C74C() {
     fn_805847EC(1);
@@ -808,7 +806,7 @@ void ShopUpGrade::fn_8058D6D8() {
     } else if (mPrevState == 6) {
         fn_805807A4();
         if (m32FC != 0 && mDC < m32FC) {
-            ShopEntry5C_unk* entry = &mEntries5C[mDC];
+            ShopEntry5C_unk* entry = &mEntries5C.mData[mDC];
             fn_80581008(entry->m00);
             fn_805811DC(entry->m00);
             fn_80581570(entry->m00, entry->m48);
@@ -934,40 +932,49 @@ static inline int IsTargetOf_unk(int mode, EquipParamEntry_unk* param) {
 // functions (0x8058ECD4-0x8058EEEC, 0x8058FE8C-0x8058FF08)
 // inferred: operator-/== copy the pointers to locals and >= is !(<) (the original reuses the loaded pointers
 // and materializes i < j in the partition of the inlined copies)
-class ShopUpGradeIter_unk {
+// inferred: a class template and template functions (the original emits the operators with the templates of the sort:
+// comparisons and swap before SortMedian_unk/SortSelect_unk, members after them, 0x8058ECD4-0x8058FF18)
+template <class T>
+class ShopSortIter_unk {
 public:
-    ShopUpGradeIter_unk(ShopUpGradeEntry_unk* const& p) : mPtr(p) {}
-    ShopUpGradeIter_unk& operator=(const ShopUpGradeIter_unk& o) {
+    ShopSortIter_unk(T* const& p) : mPtr(p) {}
+    ShopSortIter_unk<T>& operator=(const ShopSortIter_unk<T>& o) {
         mPtr = o.mPtr;
         return *this;
     }
-    ShopUpGradeEntry_unk& operator*() const { return *mPtr; }
-    ShopUpGradeIter_unk& operator++() {
+    T& operator*() const { return *mPtr; }
+    ShopSortIter_unk<T>& operator++() {
         mPtr++;
         return *this;
     }
-    ShopUpGradeIter_unk& operator--() {
+    ShopSortIter_unk<T>& operator--() {
         mPtr--;
         return *this;
     }
-    ShopUpGradeEntry_unk* operator+(int n) const { return mPtr + n; }
-    ShopUpGradeEntry_unk* operator-(int n) const { return mPtr + -n; }
-    int operator-(const ShopUpGradeIter_unk& o) const {
-        ShopUpGradeEntry_unk* a = mPtr;
-        ShopUpGradeEntry_unk* b = o.mPtr;
+    ShopSortIter_unk operator+(int n) const { return ShopSortIter_unk(mPtr + n); }
+    ShopSortIter_unk operator-(int n) const { return ShopSortIter_unk(mPtr + -n); }
+    int operator-(const ShopSortIter_unk<T>& o) const {
+        T* a = mPtr;
+        T* b = o.mPtr;
         return a - b;
     }
-    bool operator==(const ShopUpGradeIter_unk& o) const {
-        ShopUpGradeEntry_unk* a = mPtr;
-        ShopUpGradeEntry_unk* b = o.mPtr;
-        return a == b;
-    }
-    bool operator!=(const ShopUpGradeIter_unk& o) const { return mPtr != o.mPtr; }
-    bool operator<(const ShopUpGradeIter_unk& o) const { return mPtr < o.mPtr; }
-    bool operator>=(const ShopUpGradeIter_unk& o) const { return !(*this < o); }
 
-    ShopUpGradeEntry_unk* mPtr;
+    T* mPtr;
 };
+typedef ShopSortIter_unk<ShopUpGradeEntry_unk> ShopUpGradeIter_unk;
+
+template <class T>
+inline bool operator==(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) {
+    T* a = x.mPtr;
+    T* b = y.mPtr;
+    return a == b;
+}
+template <class T>
+inline bool operator>=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return !(x < y); }
+template <class T>
+inline bool operator<(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return x.mPtr < y.mPtr; }
+template <class T>
+inline bool operator!=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return x.mPtr != y.mPtr; }
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -1133,8 +1140,9 @@ struct ShopUpGradeLessD_unk {
 } // namespace
 
 // inferred: std::swap of two lines (0x8058ED28)
-inline void Swap_unk(ShopUpGradeEntry_unk& a, ShopUpGradeEntry_unk& b) {
-    ShopUpGradeEntry_unk tmp = a;
+template <class T>
+inline void Swap_unk(T& a, T& b) {
+    T tmp = a;
     a = b;
     b = tmp;
 }
@@ -1165,7 +1173,8 @@ inline It MinElement_unk(It first, It last, Cmp& comp) {
 }
 
 // inferred: swap of two elements of the selection sort when they are not the same one (name invented)
-inline void SwapDistinct_unk(ShopUpGradeEntry_unk& a, ShopUpGradeEntry_unk& b) {
+template <class T>
+inline void SwapDistinct_unk(T& a, T& b) {
     if (&a != &b) {
         Swap_unk(a, b);
     }
@@ -1305,11 +1314,18 @@ static inline Inventory* InventoryOf_unk() {
 static inline Inventory::Equip_unk* EquipOf_unk(int member) {
     return &Inventory::instance_->mEquip[member];
 }
-// NONMATCHING: 99.37% (logica revisada 2026-12-23) - r0/r4 of the zero of the local list and of the size of mItems.clear()
+// inferred: count in a struct of one field, set before mItems is emptied: the original loads the zero of members.mSize
+// in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40). 150 natural forms tried
+struct ShopUpGradeCount_unk {
+    unsigned int n;
+};
 void ShopUpGrade::fn_8058DB10() {
     Inventory* party = InventoryOf_unk();
-    mItems.clear();
+    ShopUpGradeCount_unk count = {0};
+    std::vector<ShopUpGradeEntry_unk>& items = mItems;
+    items.clear();
     atn::FixedArray_unk<int, 8> members;
+    members.mSize = count.n;
     members.push_back(0);
     MemberList_unk* in = fn_80217D9C(lbl_8087F430->m10D0);
     if (in != 0) {
@@ -1780,7 +1796,7 @@ static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
     return table->mStrings[id].mPtr;
 }
 static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
-    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : &lbl_808813D0;
 }
 void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, int price, int need, int num,
                               int have) {

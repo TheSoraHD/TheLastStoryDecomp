@@ -294,27 +294,42 @@ static inline const T& Max_unk(const T& a, const T& b) {
     return a < b ? b : a;
 }
 
-// inferred: the size of a channel read through an inline (name invented)
-static inline unsigned int SizeOf_unk(const XsfCurveSet_unk::Channel_unk& ch) { return ch.mSize; }
+// inferred: left child read through a reference (fn_805BF660 loads it again after the test; name invented)
+static inline XsfKeyNode_unk* const& LeftOf_unk(XsfKeyNode_unk* const& node) {
+    return node->mLeft;
+}
 
 // inferred: time range of the keys of all the channels
-// NONMATCHING: 95.97% - the original tests the size == 0 twice on the same compare (we reload mSize) and
-// its decrement of end() reloads node->mLeft (the form `node = node->mLeft`, which takes fn_805BF214 off
-// 100 %); 79.2 -> 95.97 with the size accessor, the dereference of the iterator and mLength = mEnd - mStart.
+// inferred: the original did not go through the IRO optimizer: it tests size == 0 twice on the same compare
+// (0x805BF68C/0x805BF690) and keeps a dead branch behind another (0x805BF70C/0x805BF710). A variable with an
+// alignment attribute gives that; which one had it is not known (here `start`, 4 bytes: nothing else changes).
 void XsfCurveSet_unk::fn_805BF660() {
-    float start = 3.4028235e38f;
+    float start __attribute__((aligned(4))) = 3.4028235e38f;
     float end = 1.1754944e-38f;
     for (int i = 0; i < 13; i++) {
         if (mChannels[i].mSize != 0) {
             if (mChannels[i].mSize == 0) {
-            } else if (SizeOf_unk(mChannels[i]) == 1) {
+            } else if (mChannels[i].mSize == 1) {
                 XsfKeyIter_unk first(mChannels[i].Begin_unk());
                 start = Min_unk((*first).first, start);
                 end = Max_unk((*first).first, end);
             } else {
                 XsfKeyNode_unk* last = mChannels[i].End_unk();
                 XsfKeyIter_unk first(mChannels[i].Begin_unk());
-                XsfKeyNode_unk::Prev_unk(last);
+                // inferred: XsfKeyNode_unk::Prev_unk
+                if (LeftOf_unk(last) != 0) {
+                    last = last->mLeft;
+                    XsfKeyNode_unk* right;
+                    while ((right = last->mRight) != 0) {
+                        last = right;
+                    }
+                } else {
+                    XsfKeyNode_unk* parent;
+                    while (last == (parent = last->Parent_unk())->mLeft) {
+                        last = parent;
+                    }
+                    last = parent;
+                }
                 start = Min_unk((*first).first, start);
                 end = Max_unk(last->mValue.first, end);
             }

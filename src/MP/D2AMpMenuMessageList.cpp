@@ -334,12 +334,12 @@ void D2AMpMenuMessageList::fn_804C50C0() {
         MpMessageRef_unk* ref = &save->mMessages[i + sPage * 10];
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
         if (msg != 0) {
-            const wchar_t* text = msg->mText != 0 ? msg->mText : lbl_808813D0;
+            const wchar_t* text = msg->mText != 0 ? msg->mText : &lbl_808813D0;
             if (text != 0) {
                 float off = i == mAC ? scroll : 0.0f;
-                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -100.0f, 17.0f, 17.0f, msg->mText != 0 ? msg->mText : lbl_808813D0, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
+                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -100.0f, 17.0f, 17.0f, msg->mText != 0 ? msg->mText : &lbl_808813D0, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
                 if (i == mAC) {
-                    float w = fn_8006EF48(lbl_8087EEC8, 17.0f, msg->mText != 0 ? msg->mText : lbl_808813D0, 1, 1, 0.0f);
+                    float w = fn_8006EF48(lbl_8087EEC8, 17.0f, msg->mText != 0 ? msg->mText : &lbl_808813D0, 1, 1, 0.0f);
                     if (scroll > w) {
                         mB0 = 0.0f;
                     }

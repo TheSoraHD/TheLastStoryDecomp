@@ -39,6 +39,11 @@ struct ShopUpGradeMenu_unk {
     int mCount;
 };
 
+// inferred: rows kept by value as members of the shop: types of their own (one more constructor level: the original
+// keeps this + 0x20000 across the memset of each row, 0x8058ACDC-0x8058B058)
+struct ShopWeapon_unk : public WeaponParamEntry_unk {};
+struct ShopEquip_unk : public EquipParamEntry_unk {};
+
 // inferred from __vt__11ShopUpGrade (0x80796A44): upgrade shop (singleton, 0x8087F9E0); mMode selects the
 // shop (0: upgrade, 1: Rotta, 2-3: extra upgrade)
 class ShopUpGrade : public ShopBase {
@@ -94,9 +99,9 @@ public:
     ShopD2A_unk* mCursorAnime;       // 0x25BE8
     ShopD2A_unk* mSort;              // 0x25BEC
     ItemParamEntry_unk mItem;        // 0x25BF0: inferred: item after the upgrade
-    WeaponParamEntry_unk mWeapon;    // 0x25D28
-    EquipParamEntry_unk mEquipA;     // 0x25E58
-    EquipParamEntry_unk mEquipB;     // 0x25F64
+    ShopWeapon_unk mWeapon;          // 0x25D28
+    ShopEquip_unk mEquipA;           // 0x25E58
+    ShopEquip_unk mEquipB;           // 0x25F64
     int m26070;
     int mTopCursor;                  // 0x26074
     int m26078;
@@ -114,6 +119,7 @@ public:
     int m26110;
     int m26114;
 
+    static const ShopUpGradeMenu_unk sMenus[4]; // 0x80761D08
     static ShopUpGrade* sInstance;
 };
 

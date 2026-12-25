@@ -13,14 +13,14 @@ public:
 
     // inferred: text of entry `id`, or the empty text
     // inferred: const accessor (game/MenuCommon_unk: the table stays in r0 and the index in r3); name invented
-    const wchar_t* GetPairConst_unk(int id) const { return mStrings[id].mPtr != 0 ? mStrings[id].mPtr : lbl_808813D0; }
-    const wchar_t* GetPair_unk(int id) { return mStrings[id].mPtr != 0 ? mStrings[id].mPtr : lbl_808813D0; }
+    const wchar_t* GetPairConst_unk(int id) const { return mStrings[id].mPtr != 0 ? mStrings[id].mPtr : &lbl_808813D0; }
+    const wchar_t* GetPair_unk(int id) { return mStrings[id].mPtr != 0 ? mStrings[id].mPtr : &lbl_808813D0; }
     // inferred: the game also reads the table as 32-bit words: word 2 * i + 1 is the text of entry i (a
     // 32-bit layout; on a 64-bit build this must become mStrings[id >> 1].mPtr)
     const wchar_t* Get_unk(int id) {
         return reinterpret_cast<const wchar_t* const*>(mStrings)[id] != 0
                    ? reinterpret_cast<const wchar_t* const*>(mStrings)[id]
-                   : lbl_808813D0;
+                   : &lbl_808813D0;
     }
 
     atn::ptr_string_base<wchar_t, 0> mStrings[0x203];
@@ -32,10 +32,10 @@ extern "C" TextTable_unk* lbl_8087F1E4;
 // of entry id) and the text of entry `id`. Names invented.
 inline const wchar_t* TextWord_unk(TextTable_unk* t, int i) {
     const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
-    return w[i] != 0 ? w[i] : lbl_808813D0;
+    return w[i] != 0 ? w[i] : &lbl_808813D0;
 }
 inline const wchar_t* TextPair_unk(TextTable_unk* t, int id) {
-    return t->mStrings[id].mPtr != 0 ? t->mStrings[id].mPtr : lbl_808813D0;
+    return t->mStrings[id].mPtr != 0 ? t->mStrings[id].mPtr : &lbl_808813D0;
 }
 
 #endif

@@ -1,3 +1,13 @@
+#include "std/string.h"
+namespace std {
+// inferred: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
+// (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
+template <>
+inline unsigned long char_traits<char>::length(const char* s) {
+    unsigned int n = strlen(s);
+    return n;
+}
+} // namespace std
 #include "atn/Segment_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/D2A_Data.h"
@@ -774,24 +784,30 @@ inline atn::SoundObject* Keep_unk(atn::SoundRef& sound) {
     return p;
 }
 
-// NONMATCHING: 99.2% (logica comparada con audit/semev.py 2026-12-23) - registers: the null of the first GetParam_unk copies `handle` (mr r4, r27) in the original,
-// the literals are in r25 and their strlen in r27 (swapped here); the bool of case 2 is set after the load
+// inferred: integer value of a parameter (name invented)
+static inline int IntV_unk(ActionParam_unk* p) { return p->m04.i; }
 int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         int is3D, noKeep, loop;
-        atn::SoundObject* handle = 0;
+        // inferred: the null of the first GetParam_unk copies this zero (mr r4, r27)
+        struct Kept_unk {
+            Kept_unk() : p(0) {}
+            atn::SoundObject* p;
+        };
+        Kept_unk kept;
+        atn::SoundObject*& handle = kept.p;
         if (lbl_8087F540->mC4 == 0) {
             arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
             AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
-            is3D = arg->GetParam_unk(1)->m04.i;
+            is3D = IntV_unk(arg->GetParam_unk(1));
             atn::Vector3 pos = arg->fn_805384CC(2);
             float volume = arg->GetParam_unk(7)->m04.f;
             float range = arg->GetParam_unk(8)->m04.f;
             float pitch = arg->GetParam_unk(9)->m04.f;
-            noKeep = arg->GetParam_unk(10)->m04.i;
-            loop = arg->GetParam_unk(11)->m04.i;
+            noKeep = IntV_unk(arg->GetParam_unk(10));
+            loop = IntV_unk(arg->GetParam_unk(11));
             if (entry != 0) {
                 if (entry->m08 == "SONG_PLAY") {
                     if (SongManager::sInstance != 0) {

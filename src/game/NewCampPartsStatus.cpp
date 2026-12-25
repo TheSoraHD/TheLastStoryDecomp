@@ -61,9 +61,9 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 struct NewCampStatusText_unk {
-    const wchar_t* Get_unk() { return mText != 0 ? mText : lbl_808813D0; }
+    const wchar_t* Get_unk() { return mText != 0 ? mText : &lbl_808813D0; }
     int m00;
     const wchar_t* mText;
 };

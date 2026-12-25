@@ -178,7 +178,7 @@ void LogMessageTask::vf14() {
     }
 }
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
 extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
@@ -212,7 +212,7 @@ static inline unsigned long TextLength_unk(const wchar_t* s) {
 // inferred: reference to a wide text, the empty text for null (0x804796DC); names invented
 struct WTextRef_unk {
     WTextRef_unk(const wchar_t* s) : mText(s) {}
-    const wchar_t* c_str() const { return mText != 0 ? mText : lbl_808813D0; }
+    const wchar_t* c_str() const { return mText != 0 ? mText : &lbl_808813D0; }
     unsigned long size() const { return wcslen(c_str()); }
     const wchar_t* mText;
 };

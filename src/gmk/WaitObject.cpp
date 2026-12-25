@@ -558,9 +558,9 @@ void WaitObject::vf4C(CharaTask* chara) {
     }
 }
 
-atn::ColliBase* WaitObject::vf50() {
+const atn::ColliBase* WaitObject::vf50() const {
     for (unsigned int i = 0; i < mTriggers.mSize; i++) {
-        WaitTrigger_unk& t = mTriggers.mData[i];
+        const WaitTrigger_unk& t = mTriggers.mData[i];
         if (t.mState == m54 && t.mType == 5 && IsSet_unk(mStates[m54].mColli)) {
             return ColliOf_unk(mStates[m54]);
         }
@@ -568,20 +568,20 @@ atn::ColliBase* WaitObject::vf50() {
     return 0;
 }
 
-atn::Vector3 WaitObject::vf54() {
-    atn::ColliSphere* target = (atn::ColliSphere*)vf50();
+atn::Vector3 WaitObject::vf54() const {
+    const atn::ColliSphere* target = (const atn::ColliSphere*)vf50();
     if (target != 0) {
         return target->mSphere.mCenter;
     }
     return lbl_807C7030;
 }
 
-float WaitObject::vf58() {
-    atn::ColliSphere* target = (atn::ColliSphere*)vf50();
+float WaitObject::vf58() const {
+    const atn::ColliSphere* target = (const atn::ColliSphere*)vf50();
     return target != 0 ? target->mSphere.mRadius : 0.0f;
 }
 
-int WaitObject::vf5C() {
+int WaitObject::vf5C() const {
     return vf58() > 0.0f;
 }
 

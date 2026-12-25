@@ -554,7 +554,7 @@ inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* te
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
-extern "C" const wchar_t lbl_808813D0[2];             // inferred: empty text
+extern "C" const wchar_t lbl_808813D0;             // inferred: empty text
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
 static inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
@@ -935,14 +935,14 @@ void CosEditProtector::vf64() {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 1.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&EquipSetAt_unk(Inventory::instance_, i)->mProtectors[0].mId, mBB8[i], &m50[mB8C],
+                fn_801D77A0(EquipSetAt_unk(Inventory::instance_, i)->mIds, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], -1);
             }
         } else {
             SetTaskFloat_unk(mSortBase->GetTask(), "sortID", 0.0f);
             SetTaskFloat_unk(mSortBase->GetTask(), "sortSub", 1.0f);
             for (unsigned int i = 0; i < (unsigned int)mSetCount; i++) {
-                fn_801D77A0(&Inventory::instance_->mEquipSetB[mSets[i].mId].mProtectors[0].mId, mBB8[i], &m50[mB8C],
+                fn_801D77A0(Inventory::instance_->mEquipSetB[mSets[i].mId].mIds, mBB8[i], &m50[mB8C],
                             (atn::D3AnimeInstance*)mLists[1].mItems[i], mSets[i].m04);
             }
         }
