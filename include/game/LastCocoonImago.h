@@ -17,7 +17,7 @@ struct WarpPoint;
 class LastCocoonImago : public EnemyTask {
 public:
     LastCocoonImago(atn::Task* parent, EnemyInfo_unk* info); // 0x80458270
-    virtual ~LastCocoonImago();                              // 0x8045F9A0
+    virtual ~LastCocoonImago() {} // inferred: inline, as the four below (weak copies, in reverse order of declaration)
     virtual int vf0C();                                      // 0x80458590
     virtual void vf10();                                     // 0x8045883C
     virtual void vf20();                                     // 0x8045B594
@@ -29,7 +29,7 @@ public:
     virtual void vf54(); // 0x8045A8F0: inferred: places the hit spheres of the attacks
     virtual atn::Vector3 vf64(int center);                   // 0x80459EBC
     virtual void vf80(const atn::Vector3& pos, const atn::Vector3& dir); // 0x8045C83C
-    virtual float vf90();                                    // 0x8045F998
+    virtual float vf90() { return 5.0f; } // inferred: weak copy 0x8045F998
     virtual int vfB8(wchar_t* name);                         // 0x80459F24
     virtual int vfBC(atn::ColliBase*);                       // 0x80459FB8
     virtual void vfCC(atn::Vector3* out, const atn::Vector3& dir); // 0x8045F6E0
@@ -55,6 +55,7 @@ public:
     void fn_8045ECC4(); // inferred: mode 12 (motion 0x31), stops and sends message 5 to m18F8
     // inferred: starts a mode (names invented)
     void SetMode_unk(int mode);
+    virtual float vfD4() { return 2.2f; } // inferred: weak copy 0x8045F990
     // inferred: position of the "neck" node (0x8045F914; the literal is in the .data pool of the
     // inline member, as in Em203GreaterDaemonRed)
     virtual atn::Vector3 GetTacViewPosition() const {
@@ -64,8 +65,7 @@ public:
         float x = m[0][3];
         return atn::Vector3(x, y, z);
     }
-    virtual float vfD4();                                    // 0x8045F990
-    virtual float vfDC();                                    // 0x8045F90C
+    virtual float vfDC() { return 0.7f; } // inferred: weak copy 0x8045F90C
     virtual int vfE4();                                      // 0x8045F6A0
     // inferred: override of BattleCharaTask::vfEC (slot 0xEC of the vtable of the original; it was fn_8045D224): mode
     // update, holds the gimmick motion, frame 120 disables the capsules

@@ -350,7 +350,7 @@ struct Model : public ModelBase {
     // inferred: accessors called out of line from CharaTask (names keep the address)
     Node_unk* fn_80147A00() { return m21C.mData; }
     typedef atn::Sphere Sphere_unk;
-    Sphere_unk fn_80094F98(); // inferred: bounding sphere (passed to MapManager::FindArea)
+    Sphere_unk fn_80094F98() const; // inferred: bounding sphere (passed to MapManager::FindArea)
     AABB_unk fn_80095300();   // inferred: bounding box in world space
     float GetMotionFrame(int track) const { return mTracks[track].m08; } // weak copy 0x80139550
     // inferred: inline setters (weak copies 0x80139F24, 0x80139F3C, 0x80357F38, 0x8013C554; inlined by

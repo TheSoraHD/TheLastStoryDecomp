@@ -1,0 +1,37 @@
+diff --git a/src/Event/Manager.cpp b/../scratch-E2/withst.cpp
+index 293f7f6..cbe68e1 100644
+--- a/src/Event/Manager.cpp
++++ b/../scratch-E2/withst.cpp
+@@ -3271,13 +3271,31 @@ struct LightFixIntensity_unk {
+ static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
+     return (camera->mTarget - camera->mPos).GetNormalize();
+ }
++struct SRef_unk { SceneSetting_unk* p; };
++static inline SRef_unk At1_unk(LightFixDir_unk* f, unsigned int i) { SRef_unk r; r.p = &f->mConfig->m110[i]; return r; }
++static inline SceneSetting_unk* At2_unk(LightFixDir_unk* f, unsigned int i) { SceneSetting_unk* r = &f->mConfig->m110[i]; return r; }
++static inline int Id_unk(const SceneSetting_unk* s) { return s->mId; }
++static inline int Id2_unk(const SceneSetting_unk& s) { int id = s.mId; return id; }
++static inline const int& Id3_unk(const SceneSetting_unk& s) { return s.mId; }
++static inline bool Is_unk(const SceneSetting_unk& s, const MapArea* a) { return a->mHash == s.mId; }
++static inline bool Is2_unk(const MapArea* a, const SceneSetting_unk& s) { return a->mHash == s.mId; }
++static inline bool Is3_unk(const MapArea* a, const SceneSetting_unk* s) { const SceneSetting_unk* q = s; return a->mHash == q->mId; }
++static inline SRef_unk At3_unk(EventConfig_unk* f, unsigned int i) { SRef_unk r; r.p = &f->m110[i]; return r; }
++static inline SRef_unk At4_unk(std::vector<SceneSetting_unk>& v, unsigned int i) { SRef_unk r; r.p = &v[i]; return r; }
++static inline SRef_unk At5_unk(std::vector<SceneSetting_unk>& v, unsigned int i) { SRef_unk r; r.p = v.begin() + i; return r; }
++static inline bool Is6_unk(const MapArea* a, LightFixDir_unk* f, unsigned int i) { return a->mHash == At1_unk(f, i).p->mId; }
++static inline bool Is7_unk(const MapArea* a, LightFixDir_unk* f, unsigned int i) { SRef_unk r; r.p = &f->mConfig->m110[i]; return a->mHash == r.p->mId; }
++static inline int H_unk(const MapArea* a) { return a->mHash; }
++static inline const int& HR_unk(const MapArea* a) { return a->mHash; }
++static inline SRef_unk At8_unk(SceneSetting_unk& s) { SRef_unk r; r.p = &s; return r; }
++static inline SRef_unk At9_unk(SceneSetting_unk* s) { SRef_unk r; r.p = s; return r; }
+ void fn_8048F1DC(MapArea* area, void* arg) {
+     LightFixDir_unk* fix = (LightFixDir_unk*)arg;
+     if (fix->mType != 1) {
+         return;
+     }
+     for (unsigned int i = 0; i < fix->mConfig->m110.size(); i++) {
+-        if (area->mHash == fix->mConfig->m110[i].mId) {
++        if (area->mHash == At8_unk(fix->mConfig->m110[i]).p->mId) {
+             atn::Vector3 dir = fn_8047C1D8(ViewDir_unk(fix->mCamera),
+                             *fix->mConfig->m110[i].mLight.GetDir_unk(), fix->mRatio);
+             area->GetScene_unk().GetLight(0)->SetDir_unk(dir);

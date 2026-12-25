@@ -107,15 +107,25 @@ struct __hold_ptr_unk {
     D& deleter_;
 };
 
+// inferred: object of one word that nobody reads (`li r0, 0; stw r0, 16(r31)` before the owner in locale::__global,
+// 0x80692800); its type is not known
+template <class T>
+struct __zero_unk {
+    __zero_unk() : v_(0) {}
+    ~__zero_unk() {}
+    T* v_;
+};
+
 // inferred: owner of the pointer while shared_ptr(Y*) allocates its counter (destructor 0x80695138)
 template <class T, class D>
 struct __hold_one_unk {
-    explicit __hold_one_unk(T* p) : ptr_(p) {}
+    __hold_one_unk() : ptr_(0) {}
     ~__hold_one_unk() {
         if (ptr_ != 0) {
             delete ptr_;
         }
     }
+    void reset(T* p) { ptr_ = p; }
     void release() { ptr_ = 0; }
     T* ptr_;
 };
@@ -125,7 +135,9 @@ class shared_ptr {
 public:
     template <class Y>
     explicit shared_ptr(Y* p) : ptr_(p) {
-        __hold_one_unk<Y, std::detail::default_delete<Y> > hold(p);
+        __hold_one_unk<Y, std::detail::default_delete<Y> > hold;
+        __zero_unk<Y> z;
+        hold.reset(p);
         cntrl_ = new detail::shared_ptr_deleter<Y, std::detail::default_delete<Y> >(p);
         hold.release();
     }
@@ -192,6 +204,11 @@ private:
 class length_error : public logic_error {
 public:
     explicit length_error(const char* what_arg) : logic_error(what_arg) {}
+};
+
+class out_of_range : public logic_error {
+public:
+    explicit out_of_range(const char* what_arg) : logic_error(what_arg) {}
 };
 
 typedef unsigned long size_t;
@@ -294,6 +311,7 @@ struct char_traits;
 
 template <>
 struct char_traits<char> {
+    static unsigned long length(const char* s) { return strlen(s); }
     typedef char char_type;
     typedef int int_type;
     static int_type eof() { return -1; }
@@ -397,7 +415,7 @@ public:
         flags_ |= flags;
         return old;
     }
-    locale getloc() const;
+    locale getloc() const _MSL_CANT_THROW;
     unsigned short flags() const { return flags_; }
     iostate rdstate() const { return state_; }
     iostate exceptions() const { return exceptions_; }
@@ -497,7 +515,7 @@ public:
     }
     basic_string(const T* s) {
         __zero();
-        size_type n = strlen(s);
+        size_type n = Traits::length(s);
         reserve(n);
         do_replace(0, 0, s, s + n, random_access_iterator_tag());
     }
@@ -641,6 +659,10 @@ struct __vec_imp_unk : public __vec_base_unk<T> {};
 
 // inferred: temporary buffer of the reallocation of resize ({data, size, capacity, &capacity of the vector,
 // first element}); its fields are cleared through a word pointer and it is freed by the storage destructor
+// inferred: empty tag passed by value (its byte is cleared before each call, 0x80692114-0x80692694); every step of
+// resize has an overload that adds it, one inline level more (order of the stack slots)
+struct __vec_true_unk {};
+
 template <class T>
 struct __vec_split_unk : public __vec_storage_unk<T> {
     __vec_split_unk(void* alloc) {
@@ -651,12 +673,18 @@ struct __vec_split_unk : public __vec_storage_unk<T> {
         alloc_ = alloc;
         start_ = 0;
     }
+    // inferred: the size is cleared in the destructor (stw after the null test of `this`, 0x806925C0)
+    ~__vec_split_unk() throw() { this->size_ = 0; }
     T* begin() { return this->data_ + start_; }
-    void __append_zero_unk(size_t n) {
+    void __allocate_unk(size_t n) { __allocate_unk(n, __vec_true_unk()); }
+    void __append_zero_unk(size_t n) { __append_zero_unk(n, __vec_true_unk()); }
+    void __push_front_unk(T* first, T* last) { __push_front_unk(first, last, __vec_true_unk()); }
+    void __allocate_unk(size_t n, __vec_true_unk);
+    void __append_zero_unk(size_t n, __vec_true_unk) {
         memset(begin() + this->size_, 0, n * sizeof(T));
         this->size_ += n;
     }
-    void __push_front_unk(T* first, T* last) {
+    void __push_front_unk(T* first, T* last, __vec_true_unk) {
         size_t n = ((char*)last - (char*)first) / (int)sizeof(T);
         start_ -= n;
         memcpy(this->data_ + start_, first, n * sizeof(T));
@@ -698,60 +726,107 @@ public:
 
     // inferred: insertion of one POD element (0x80694790, 0x80694C38); the out-of-line helper takes an
     // empty tag by value (its byte is cleared on the stack before each call)
-    T* insert(T* pos, const T& x) { return __insert_one_unk(pos, x, __vec_pod_tag_unk()); }
+    // inferred: the position travels in an iterator (a struct with the pointer), as in the MSL; the increment of the
+    // pointer goes before `this` in the calls of range_map::insert
+    struct __iter_unk {
+        T* p_;
+    };
+    T* insert(__iter_unk pos, const T& x) { return __insert_one_unk(pos.p_, x, __vec_pod_tag_unk()); }
+    T* insert(T* pos, const T& x) {
+        __iter_unk i;
+        i.p_ = pos;
+        return insert(i, x);
+    }
     // inferred: inlined in __locale_imp::replace (pointer elements, new ones are null)
     void resize(size_t n) {
         if (n > this->size_) {
             __append_unk(n - this->size_);
         } else if (n < this->size_) {
-            size_t k = this->size_ - n;
-            size_t& size = this->size_;
-            size -= k;
+            __erase_end_unk(this->size_ - n);
         }
+    }
+    void __append_unk(size_t n) { __append_unk(n, __vec_true_unk()); }
+    void __erase_end_unk(size_t n) { __erase_end_unk(n, __vec_true_unk()); }
+    void __erase_end_unk(size_t n, __vec_true_unk) {
+        size_t& size = this->size_;
+        size -= n;
     }
 
 private:
     struct __vec_pod_tag_unk {};
     T* __insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk);
-    size_t __grow_cap_unk(size_t n);
-    void __check_grow_unk(size_t n);
-    // inferred: growth without the length check (resize computes it and drops the result)
-    size_t __recommend_cap_unk(size_t n) {
-        size_t cap = this->cap_;
-        if (cap < max_size() / 3) {
+    // inferred: capacity after growing by n; insert computes it twice, first with the result dropped (__expand_by_unk)
+    const size_t& __cap_ref_unk() const { return this->cap_; }
+    static size_t __next_cap_unk(size_t cap, const size_t& n) {
+        if (cap < size_t(-1) / sizeof(T) / 3) {
             cap += __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
-        } else if (cap < max_size() / 3 * 2) {
-            cap += __vec_max_unk(size_t((cap + 1) / 2), n);
+        } else if (cap < size_t(-1) / sizeof(T) / 3 * 2) {
+            size_t g = (cap + 1) / 2;
+            cap += __vec_max_unk(g, n);
         } else {
-            cap = max_size();
+            cap = size_t(-1) / sizeof(T);
         }
         return cap;
     }
-    void __append_unk(size_t n) {
+    static void __next_cap_out_unk(size_t cap, const size_t& n, size_t& r) {
+        if (cap < size_t(-1) / sizeof(T) / 3) {
+            r = cap + __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
+        } else if (cap < size_t(-1) / sizeof(T) / 3 * 2) {
+            r = cap + __vec_max_unk(size_t((cap + 1) / 2), n);
+        } else {
+            r = size_t(-1) / sizeof(T);
+        }
+    }
+    static void __drop_cap_unk(size_t cap, const size_t& n) {
+        if (cap < size_t(-1) / sizeof(T) / 3) {
+            cap += __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
+        } else if (cap < size_t(-1) / sizeof(T) / 3 * 2) {
+            size_t g = (cap + 1) / 2;
+            cap += __vec_max_unk(g, n);
+        } else {
+            cap = size_t(-1) / sizeof(T);
+        }
+    }
+    bool __expand_by_unk(size_t n);
+    void __check_len_unk(size_t cap, size_t n);
+    size_t __grow_by_unk(size_t n);
+    void __check_cap_unk(size_t cap);
+    // inferred: one inline level more: the exception object goes below the other two on the stack
+    void __check_cap2_unk(size_t cap) { __check_cap_unk(cap); }
+    static T* __copy_n_unk(const T* first, size_t n, T* dst) {
+        memmove(dst, first, n * sizeof(T));
+        return dst + n;
+    }
+    void __append_unk(size_t n, __vec_true_unk) {
         if (n > this->cap_ || this->size_ > this->cap_ - n) {
-            __check_grow_unk(this->size_ + n - this->cap_);
-            __recommend_cap_unk(this->size_ + n - this->cap_);
+            __expand_append_unk(this->size_ + n - this->cap_);
         } else {
             memset(this->data_ + this->size_, 0, n * sizeof(T));
             this->size_ += n;
             return;
         }
-        {
-            __vec_split_unk<T> buf(&this->cap_);
-            size_t cap = __grow_cap_unk(this->size_ + n - this->cap_);
-            buf.data_ = (T*)::operator new(cap * sizeof(T));
-            buf.cap_ = cap;
-            buf.start_ = this->size_;
-            buf.__append_zero_unk(n);
-            buf.__push_front_unk(this->data_, this->data_ + this->size_);
-            this->size_ = 0;
-            __vec_swap_unk(this->cap_, buf.cap_);
-            __vec_swap_unk(this->data_, buf.data_);
-            __vec_swap_unk(this->size_, buf.size_);
-        }
+        __realloc_append_unk(n);
     }
-    // inferred: length check and growth; insert computes it once and drops the result
-    size_t __recommend_unk(size_t n);
+    void __realloc_append_unk(size_t n) {
+        __vec_split_unk<T> buf(&this->cap_);
+        size_t cap = __grow_append1_unk(n);
+        buf.__allocate_unk(cap);
+        buf.start_ = this->size_;
+        buf.__append_zero_unk(n);
+        buf.__push_front_unk(this->data_, this->data_ + this->size_);
+        __swap_out_unk(buf);
+    }
+    void __swap_out_unk(__vec_split_unk<T>& buf) { __swap_out_unk(buf, __vec_true_unk()); }
+    void __swap_out_unk(__vec_split_unk<T>& buf, __vec_true_unk) {
+        this->size_ = 0;
+        __vec_swap_unk(this->cap_, buf.cap_);
+        __vec_swap_unk(this->data_, buf.data_);
+        this->size_ = buf.size_;
+    }
+    void __expand_append_unk(size_t n) { __expand_append_unk(this->cap_, n, __vec_true_unk()); }
+    void __expand_append_unk(size_t cap, size_t n, __vec_true_unk);
+    size_t __grow_append_unk(size_t n);
+    size_t __grow_append1_unk(size_t n) { return __grow_append_unk(n); }
     static T* __copy_unk(const T* first, const T* last, T* dst) {
         size_t n = last - first;
         memmove(dst, first, n * sizeof(T));
@@ -759,18 +834,23 @@ private:
     }
     static T* __move_backward_unk(const T* first, const T* last, T* dlast) {
         size_t n = last - first;
-        T* d = dlast - n;
-        memmove(d, first, n * sizeof(T));
-        return d;
+        dlast -= n;
+        memmove(dlast, first, n * sizeof(T));
+        return dlast;
     }
 };
 
-// NONMATCHING: 93% - stack slots of the length (max by reference) and of the throw temporaries
+template <class T>
+void vector<T>::__check_cap_unk(size_t cap) {
+    if (cap > max_size()) {
+        throw length_error("vector length error");
+    }
+}
+
 template <class T>
 T* vector<T>::__insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk) {
-    if (this->size_ >= this->cap_) {
-        __recommend_unk(1);
-    } else {
+    const size_t* cap0 = &this->cap_;
+    if (this->size_ < *cap0 || __expand_by_unk(1)) {
         T* last = this->data_ + this->size_;
         const T* px = &x;
         if (pos <= px && px < last) {
@@ -779,54 +859,77 @@ T* vector<T>::__insert_one_unk(T* pos, const T& x, __vec_pod_tag_unk) {
         ++this->size_;
         __move_backward_unk(pos, last, last + 1);
         *pos = *px;
-        return pos;
+    } else {
+        T* old = this->data_;
+        size_t idx = pos - old;
+        size_t cap = __grow_by_unk(1);
+        __check_cap2_unk(cap);
+        this->data_ = (T*)::operator new(cap * sizeof(T));
+        this->cap_ = cap;
+        this->data_[idx] = x;
+        if (old != 0) {
+            T* d = __copy_n_unk(old, (old + idx) - old, this->data_);
+            __copy_unk(old + idx, old + this->size_, d + 1);
+            ::operator delete(old);
+        }
+        ++this->size_;
+        pos = this->data_ + idx;
     }
-    T* old = this->data_;
-    size_t idx = pos - old;
-    size_t cap = __grow_cap_unk(1);
-    T* p = (T*)::operator new(cap * sizeof(T));
-    this->cap_ = cap;
-    this->data_ = p;
-    p[idx] = x;
-    if (old != 0) {
-        T* d = __copy_unk(old, old + idx, this->data_);
-        __copy_unk(old + idx, old + this->size_, d + 1);
-        ::operator delete(old);
-    }
-    ++this->size_;
-    return this->data_ + idx;
+    return pos;
 }
 
 template <class T>
-size_t vector<T>::__recommend_unk(size_t n) {
-    size_t cap = this->cap_;
+void vector<T>::__check_len_unk(size_t cap, size_t n) {
     if (max_size() - cap < n) {
         throw length_error("vector length error");
     }
-    if (cap < max_size() / 3) {
-        cap += __vec_max_unk(size_t((cap + 1) * 3 / 5), n);
-    } else if (cap < max_size() / 3 * 2) {
-        cap += __vec_max_unk(size_t((cap + 1) / 2), n);
-    } else {
-        cap = max_size();
-    }
-    return cap;
 }
 
 template <class T>
-void vector<T>::__check_grow_unk(size_t n) {
-    if (n > max_size() - this->cap_) {
-        throw length_error("vector length error");
-    }
+bool vector<T>::__expand_by_unk(size_t n) {
+    size_t cap = __cap_ref_unk();
+    __check_len_unk(cap, n);
+    __drop_cap_unk(cap, n);
+    return false;
 }
 
 template <class T>
-size_t vector<T>::__grow_cap_unk(size_t n) {
-    size_t cap = __recommend_unk(n);
-    if (cap > max_size()) {
+void vector<T>::__expand_append_unk(size_t cap, size_t n, __vec_true_unk) {
+    if (n > max_size() - cap) {
         throw length_error("vector length error");
     }
-    return cap;
+    __drop_cap_unk(cap, n);
+}
+
+template <class T>
+size_t vector<T>::__grow_append_unk(size_t k) {
+    const size_t n = this->size_ + k - this->cap_;
+    size_t cap = this->cap_;
+    if (n > max_size() - cap) {
+        throw length_error("vector length error");
+    }
+    size_t r;
+    __next_cap_out_unk(cap, n, r);
+    return r;
+}
+
+template <class T>
+void __vec_split_unk<T>::__allocate_unk(size_t n, __vec_true_unk) {
+    if (n > size_t(-1) / sizeof(T)) {
+        throw length_error("vector length error");
+    }
+    this->data_ = (T*)::operator new(n * sizeof(T));
+    this->cap_ = n;
+}
+
+template <class T>
+size_t vector<T>::__grow_by_unk(size_t n) {
+    size_t cap = __cap_ref_unk();
+    if (max_size() - cap < n) {
+        throw length_error("vector length error");
+    }
+    size_t c = __next_cap_unk(cap, n);
+    return c;
 }
 
 // inferred: the facet table of a locale (vector of facet pointers at 0x00, the name at 0x0C)
@@ -955,13 +1058,31 @@ struct __range_map_unk {
     typedef __range_entry_unk<T> entry;
     typedef vector<entry> table;
 
+    // inferred: comparison and advance by helpers (as the iterator class and functor of the MSL lower_bound): the middle
+    // element is then no variable but a repeated expression, which gets its register after all the others
+    static bool __less_unk(const entry& e, const wchar_t& c) { return e.hi_ < c; }
+    static const entry* __next_unk(const entry* p, int n) { return p + n; }
     static const entry* __lower_bound_unk(const entry* first, const entry* last, const wchar_t& c) {
         int n = last - first;
         while (n > 0) {
             int half = n / 2;
-            const entry* mid = first + half;
-            if (mid->hi_ < c) {
-                first = mid + 1;
+            if (__less_unk(*__next_unk(first, half), c)) {
+                first = __next_unk(first, half) + 1;
+                n -= half + 1;
+            } else {
+                n = half;
+            }
+        }
+        return first;
+    }
+    // inferred: the search of insert compares two entries (its key is read again in the loop and hoisted out of it)
+    static bool __less2_unk(const entry& a, const entry& b) { return a.hi_ < b.lo_; }
+    static const entry* __lower_bound2_unk(const entry* first, const entry* last, const entry& c) {
+        int n = last - first;
+        while (n > 0) {
+            int half = n / 2;
+            if (__less2_unk(*__next_unk(first, half), c)) {
+                first = __next_unk(first, half) + 1;
                 n -= half + 1;
             } else {
                 n = half;
@@ -988,7 +1109,6 @@ struct __range_map_unk {
     static bool __contains_unk(const entry& e, const wchar_t& c) { return !(c < e.lo_) && !(e.hi_ < c); }
 };
 
-// NONMATCHING: 91.4% - registers of the search and order of the arguments of the inserts
 template <class T>
 void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, const T& vlo, const T& vhi) {
     entry e;
@@ -1002,7 +1122,7 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
     }
     e.mul_ = mul;
     e.add_ = vlo - mul * lo;
-    entry* i = (entry*)__lower_bound_unk(t.begin(), t.end(), e.lo_);
+    entry* i = (entry*)__lower_bound2_unk(t.begin(), t.end(), e);
     const table& tt = t;
     bool miss = i == tt.end() || e.hi_ < i->lo_;
     if (miss) {
@@ -1020,8 +1140,9 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
         *i = e;
     }
     if (e.hi_ < old.hi_) {
+        i = (entry*)__next_unk(t.begin(), idx + 1);
         old.lo_ = e.hi_ + 1;
-        t.insert(t.begin() + (idx + 1), old);
+        t.insert(i, old);
     }
 }
 
@@ -1035,7 +1156,10 @@ public:
 
 protected:
     virtual ~ctype();
-    virtual bool do_is(mask m, wchar_t c) const { return (mask)(__range_map_unk<mask>::find(table_, c) & m) != 0; }
+    virtual bool do_is(mask m, wchar_t c) const {
+        mask v = __range_map_unk<mask>::find(table_, c);
+        return (mask)(v & m) != 0;
+    }
     virtual const wchar_t* do_is(const wchar_t* low, const wchar_t* high, mask* vec) const;
     virtual const wchar_t* do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const;
     virtual const wchar_t* do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const;
@@ -1295,6 +1419,10 @@ typename basic_streambuf<C, T>::int_type basic_streambuf<C, T>::overflow(int_typ
     return T::eof();
 }
 
+// inferred: declared in this order and with sentry::~sentry and __set_cvt_unk where they are: the weak copies of the
+// iostream unit follow it (0x8068C4E0-0x80691E50)
+template <class C, class T>
+class basic_istream;
 template <class C, class T>
 class basic_ostream;
 
@@ -1347,11 +1475,7 @@ public:
     class sentry {
     public:
         explicit sentry(basic_ostream& os);
-        ~sentry() {
-            if (!os_.fail() && (os_.flags() & ios_base::unitbuf) && !flushing_) {
-                os_.flush();
-            }
-        }
+        ~sentry();
         operator bool() const { return ok_; }
 
         bool ok_;
@@ -1386,6 +1510,13 @@ basic_ostream<C, T>::sentry::sentry(basic_ostream& os) : ok_(false), flushing_(f
         if (os_.exceptions() & os_.rdstate()) {
             throw;
         }
+    }
+}
+
+template <class C, class T>
+basic_ostream<C, T>::sentry::~sentry() {
+    if (!os_.fail() && (os_.flags() & ios_base::unitbuf) && !flushing_) {
+        os_.flush();
     }
 }
 
@@ -1463,9 +1594,6 @@ protected:
     virtual std::streamsize read(char* s, std::streamsize n) = 0;
     virtual std::streamoff seek(std::streamoff off, int whence) = 0;
 
-    int flush_put();
-    int empty_get();
-    std::streamsize fill_get();
     // inferred: caches the codecvt facet of loc and its properties (inlined in the constructor and imbue)
     void __set_cvt_unk(const std::locale& loc) {
         a_codecvt_ = &std::use_facet<cvt>(loc);
@@ -1473,6 +1601,9 @@ protected:
         encoding_ = a_codecvt_->encoding();
         max_length_ = a_codecvt_->max_length();
     }
+    int flush_put();
+    int empty_get();
+    std::streamsize fill_get();
     // inferred: sets up the get and put areas over the buffer (inlined in setbuf)
     void __init_areas_unk() {
         this->setg(0, 0, 0);
@@ -1532,21 +1663,6 @@ protected:
     bool owns_buffer_;     // 0x4B
     bool m4C_;             // 0x4C
     bool text_mode_unk_;   // 0x4D: inferred: counts '\n' as two characters when seeking back
-};
-
-template <class C, class T = std::char_traits<C> >
-class console_outputbuf : public bufferedbuf<C, T> {
-public:
-    explicit console_outputbuf(_FILE* file);
-    virtual ~console_outputbuf() {}
-
-protected:
-    virtual int sync();
-    virtual std::streamsize write(const char* s, std::streamsize n);
-    virtual std::streamsize read(char* s, std::streamsize n);
-    virtual std::streamoff seek(std::streamoff off, int whence);
-
-    _FILE* file_; // 0x50
 };
 
 template <class C, class T = std::char_traits<C> >
@@ -1642,6 +1758,21 @@ protected:
     bool buffered_;         // 0x36
     bool has_saved_;        // 0x37
     bool can_putback_;      // 0x38
+};
+
+template <class C, class T = std::char_traits<C> >
+class console_outputbuf : public bufferedbuf<C, T> {
+public:
+    explicit console_outputbuf(_FILE* file);
+    virtual ~console_outputbuf() {}
+
+protected:
+    virtual int sync();
+    virtual std::streamsize write(const char* s, std::streamsize n);
+    virtual std::streamsize read(char* s, std::streamsize n);
+    virtual std::streamoff seek(std::streamoff off, int whence);
+
+    _FILE* file_; // 0x50
 };
 
 template <class C, class T>

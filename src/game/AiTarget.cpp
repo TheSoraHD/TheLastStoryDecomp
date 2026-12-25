@@ -66,6 +66,13 @@ extern "C" GameTask* lbl_8087F430;
 
 // inferred: names shown by AIManager::vf14 (file statics addressed from the start of .rodata): states of
 // CharaC58_unk::m00, modes of CharaC58_unk::mMode and kinds of character (AIManager::m78)
+// inferred: table that nothing reads now (kinds of point of a menu that was removed): its strings go before the ones of the
+// states (0x8072FCAC)
+static const char* const sPointNames_unk[] = {
+    "\x83\x8F\x81\x5B\x83\x76",         // warp
+    "\x83\x7C\x83\x43\x83\x93\x83\x67\x88\xDA\x93\xAE", // point move
+    "\x89\x42\x82\xEA\x82\xE9",         // hide
+};
 static const char* const sStateNames_unk[] = {
     "\x8F\x89\x8A\xFA\x8F\xF3\x91\xD4", // initial state
     "\x91\xD2\x8B\x40",                 // wait
@@ -547,11 +554,10 @@ void AIManager::vf14() {
         if (dh != 0) {
             char buf[256];
             float z = -100.0f;
-            float step, size, x, y;
-            x = 10.0f;
-            y = 330.0f;
-            step = 14.0f;
-            size = 13.0f;
+            float step = 14.0f;
+            float size = 13.0f;
+            float x = 10.0f;
+            float y = 330.0f;
             dh->fn_80060D58(x, y, z, 320.0f, 120.0f, 0x44000000);
             x += 5.0f;
             y += 5.0f;
@@ -1577,8 +1583,9 @@ int AIManager::fn_80019E88(atn::Vector3* out, int* kind, int point, gs::HideLink
     return 0;
 }
 
-// inferred: stands in for the functions of the unit not written yet that call an empty
-// boost::function0 (they instantiate the throw of bad_function_call); not in the original
-void fn_runtime_error_unk(boost::function0<void>& f) {
-    f();
+// inferred: function without calls, dropped by the linker (name invented): it uses a std::exception, because the weak copy of
+// ~exception (0x8001A228) comes right after the last function of the unit and before the ones of runtime_error, that name it later
+int AiTargetError_unk() {
+    std::exception e;
+    return 0;
 }

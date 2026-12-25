@@ -218,7 +218,7 @@ struct TextRef_unk {
 };
 // inferred: text or the empty string (name invented)
 static inline const wchar_t* StrOrEmpty_unk(const wchar_t* text) {
-    return text != 0 ? text : lbl_808813D0;
+    return text != 0 ? text : &lbl_808813D0;
 }
 void SoftKeyboard::fn_80504C00() {
     char name[0x40] = {0};
@@ -368,7 +368,7 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
         if (texts->mTexts[id].mPtr != 0) {
             label.m = texts->mTexts[id].mPtr;
         } else {
-            label.m = lbl_808813D0;
+            label.m = &lbl_808813D0;
         }
         const atn::ptr_string_base<wchar_t, 0> random(label.m);
         if (wcslen(StrOrEmpty_unk(label.m)) != 0) {
@@ -448,7 +448,7 @@ void SoftKeyboard::fn_80505970() {
     } else {
         D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 0);
         const wchar_t* msg = lbl_8087F1E4->mStrings[0x1CC].mPtr;
-        D2ACommonDialog::sInstance->fn_804AD000(msg != 0 ? msg : lbl_808813D0, 0);
+        D2ACommonDialog::sInstance->fn_804AD000(msg != 0 ? msg : &lbl_808813D0, 0);
         D2ACommonDialog::sInstance->fn_804ACD10();
         m25AC = 4;
     }

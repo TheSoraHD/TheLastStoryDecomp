@@ -13,7 +13,7 @@
    "atn::Font_unk",
    "atn::FontInfo_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Binary.cpp",
@@ -37,7 +37,7 @@
   "classes": [
    "Xsca_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/AiTarget.cpp",
@@ -47,7 +47,7 @@
    "boost::bad_function_call",
    "std::runtime_error"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SongManager.cpp",
@@ -214,7 +214,7 @@
  {
   "name": "atn/GraphicsDevice.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Keyboard.cpp",
@@ -396,14 +396,14 @@
    "ColorMatrixParam_unk",
    "GammaParams_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/RenderSystem_unk.cpp",
   "classes": [
    "RenderSystem_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SequenceControl.cpp",
@@ -418,7 +418,7 @@
    "ShaderTex_unk",
    "ShaderLOD_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ShaderManager_unk.cpp",
@@ -543,7 +543,7 @@
   "classes": [
    "BattleCharaTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/BattleResult.cpp",
@@ -557,7 +557,7 @@
   "classes": [
    "BattleTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Behavior_unk.cpp",
@@ -916,7 +916,7 @@
    "chr::ControlDuckUnderA",
    "chr::ControlInteractionBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlLadder.cpp",
@@ -1117,7 +1117,7 @@
  {
   "name": "atn/D2A_MessageTable_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Reference.cpp",
@@ -1371,7 +1371,7 @@
  {
   "name": "db/PlayerParam_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/TreasureBoxTable_unk.cpp",
@@ -1799,7 +1799,7 @@
   "classes": [
    "Em316LaserSphere"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em316LastLaser.cpp",
@@ -1909,7 +1909,7 @@
    "EnvSePoint",
    "EnvSeBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EquipItemData.cpp",
@@ -2151,7 +2151,7 @@
   "classes": [
    "gmk::Bat"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/PigeonManager.cpp",
@@ -2228,7 +2228,7 @@
   "classes": [
    "gmk::Lemon"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Banana.cpp",
@@ -2475,7 +2475,7 @@
   "classes": [
    "gmk::CharaPathMove"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "RecycleBuffer_gmk/ItemSlotAnime.cpp",
@@ -2504,7 +2504,7 @@
   "classes": [
    "LastCocoonImago"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LastCocoonQuadruped.cpp",
@@ -2717,7 +2717,7 @@
   "classes": [
    "MapPartsGimmickLoc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Gun.cpp",
@@ -2758,7 +2758,7 @@
   "classes": [
    "MapPartsLocatorSet"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/Text.cpp",
@@ -3100,7 +3100,7 @@
    "Event::ActionActorMotion",
    "Event::ActionActorPosition"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/ActionCameraMode.cpp",
@@ -3138,7 +3138,7 @@
    "Event::ActionAnimationPlay",
    "Event::ActionEffectPlay"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/CharaEquip_unk.cpp",
@@ -3189,7 +3189,7 @@
   "classes": [
    "ShopBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopBuySell.cpp",
@@ -3217,7 +3217,7 @@
   "classes": [
    "ShopUpGrade"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/SkillEffect.cpp",
@@ -3231,7 +3231,7 @@
   "classes": [
    "SkillEffectManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "nw4r/DvdSoundArchive.cpp",
@@ -3337,7 +3337,7 @@
  {
   "name": "atn/XsfParser_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Bezier_unk.cpp",
@@ -3401,10 +3401,15 @@
  },
  {
   "name": "atn/FileUtil_unk.cpp",
+  "classes": [],
+  "matching": true
+ },
+ {
+  "name": "atn/DebugMessages_unk.cpp",
   "classes": [
    "DebugMessages_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Geometry_unk.cpp",
@@ -3416,7 +3421,7 @@
  {
   "name": "atn/BoneCalc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "AI/AiUtil_unk.cpp",
@@ -3518,7 +3523,7 @@
   "classes": [
    "gmk::DropItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/HomeButtonMenu.cpp",
@@ -3844,12 +3849,12 @@
   "classes": [
    "Inventory"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/ColliTest_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectSystem_unk.cpp",

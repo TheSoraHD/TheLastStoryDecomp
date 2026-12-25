@@ -1056,3 +1056,11 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - **WUD `fn_80670C70`, `SyncHandler`, `WUDiVirginStandardSync`, `WUDiDeleteDevice` e ipcclt `IpcReplyHandler`:** no era un bloqueo del compilador. La variable o el miembro lleva `aligned(32)` y MWCC no pasa el optimizador IRO por esas funciones. La decision D-I2 de causas6 (ipcclt con GC/3.0a5.2) ya no hace falta.
 - **D2A_Texture 0x801F94F4** (unas 345 formas): el parametro `id` es `int`.
 - **TeamAI 0x805AF614, 0x805B01C0 y 0x805B0D6C** (la misma funcion): iteradores de `std::map` comparados como objetos.
+
+## causas9 (2026-12-25)
+
+- **Ya no son bloqueos:** GraphicsDevice 0x80074EC8 y RenderSystem 0x800BFCB4 (eran `static` locales, tras unas 9000 formas), BoneCalc_unk 0x8009A5CC y 0x8009ADA4 (`empty()` con un local con nombre, no un `aligned`), BattleTask 0x800F5314 y 0x8010B398, ModelDraw 0x8009D58C, Font_unk 0x8006D7B0, KPADMpls_unk, dwc_lanmatch y `locale::replace`.
+- **Unidades al 100 % que no enlazan:** Gecko_ExceptionPPC (1 byte) y bte/bd: el relleno de detras no se consigue con `align` en `splits.txt` (probado; cambia el SHA-1). ControlAppear: el orden de un RTTI de boost::bind. TextParser_unk: faltan las vtables de iostream de una funcion quitada. MSL locale: ver `docs/causas9-20261225-qS.md`.
+- **Dos funciones con el mismo sintoma sin forma:** THPPlayer 0x805B602C y 0x805B5AD4 (frontera de bloque sin los dos `b`, ~140 formas).
+- LayerOcclusionCPU 0x800B5528: `fsel; fmr` donde `__fsel` da `fsel; frsp`; parece una inline `asm`, no aprobada, y en la prueba no bastaba.
+- Mas de 1000 combinaciones sin mover nada: LayerShadow 0x800B8964 (cuando se carga `0xFFFFFF`), Ocean 0x804188A0 (interpolacion).

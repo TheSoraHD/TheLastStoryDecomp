@@ -33,6 +33,7 @@
 #include "atn/LoadHandle.h"
 #include "game/CrowdManager.h"
 #include "game/CharaTask.h"
+#include "gmk/DropItem.h"
 #include "gmk/Cannonball.h"
 #include "game/GameUI.h"
 #include "game/BattleCharaTask.h"
@@ -268,7 +269,7 @@ extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name 
 
 
 
-extern "C" const wchar_t lbl_808813D0[2];
+extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
 static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
@@ -276,7 +277,7 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     if (w[id] != 0) {
         return w[id];
     }
-    return lbl_808813D0;
+    return &lbl_808813D0;
 }
 extern "C" ChaseManager* lbl_8087F098;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;

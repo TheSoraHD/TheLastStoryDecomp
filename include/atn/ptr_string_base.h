@@ -1,7 +1,7 @@
 #ifndef ATN_PTR_STRING_BASE_H
 #define ATN_PTR_STRING_BASE_H
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 namespace atn {
 // inferred: pointer to a string owned elsewhere (vptr + pointer; constructor 0x8020C4B0; see
@@ -12,7 +12,7 @@ public:
     ptr_string_base() : mPtr(0) {}
     ptr_string_base(const T* p) : mPtr((T*)p) {} // inferred: atn/SoftKeyboardU.cpp
     virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : lbl_808813D0; }
+    const T* c_str() const { return mPtr != 0 ? mPtr : &lbl_808813D0; }
     ptr_string_base& operator=(const ptr_string_base& o) {
         mPtr = (T*)o.c_str();
         return *this;

@@ -179,6 +179,7 @@ struct PPPlayer_unk {
         }
         fn_804D1F6C();
     }
+    ~PPPlayer_unk();
     void fn_804D1F6C();
     unsigned int fn_804EE4F0(const void*);
     void fn_804EE834();
@@ -252,13 +253,30 @@ namespace std {
 // inferred: reallocation of the resize of the player slots (weak copies 0x804FC8CC growth, 0x804FF3D0 storage of
 // the buffer, 0x804FCA34 new slots, 0x804FE2DC move of the old slots, 0x804FC9C0 buffer destructor), as the
 // push_back of include/Event/EventVector_unk.h. Names invented.
+// inferred: buffer of the reallocation (its destructor, weak copy 0x804FF050, is called out of line)
+template <class T>
+struct PPSplit_unk : public __vec_split_gbase_unk<T> {
+    PPSplit_unk(void* alloc) : __vec_split_gbase_unk<T>(alloc), mStart(0) {}
+    ~PPSplit_unk();
+    void __append_n_unk(unsigned int n);
+    void __push_front_unk(T* first, T* last);
+    // inferred: the first argument (the new size) is not used
+    void __reserve_unk(unsigned int, unsigned int cap);
+    T* begin() { return this->mData + mStart; }
+    unsigned int mStart;
+};
+template <class T>
+__declspec(noinline) PPSplit_unk<T>::~PPSplit_unk() {
+    T* first = begin();
+    T* last = first + this->mSize;
+    while (last > first) {
+        (--last)->~T();
+    }
+    this->mSize = 0;
+}
 template <class T>
 struct __vec_pp_unk {
     static unsigned int __grow_by_unk(vector<T>& v, unsigned int n);
-    // inferred: the first argument (the new size) is not used
-    static void __reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap);
-    static void __append_n_unk(__vec_split_unk<T>& buf, unsigned int n);
-    static void __push_front_unk(__vec_split_unk<T>& buf, T* first, T* last);
 };
 
 // inferred: growth without the length check of the new capacity
@@ -279,19 +297,19 @@ __declspec(noinline) unsigned int __vec_pp_unk<T>::__grow_by_unk(vector<T>& v, u
 }
 
 template <class T>
-__declspec(noinline) void __vec_pp_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap) {
+__declspec(noinline) void PPSplit_unk<T>::__reserve_unk(unsigned int, unsigned int cap) {
     if (cap > (unsigned int)-1 / sizeof(T)) {
         __msl_error("vector length error");
     }
-    buf.mData = __vec_alloc_sel_unk<T>::alloc(cap);
-    buf.mCap = cap;
+    this->mData = __vec_alloc_sel_unk<T>::alloc(cap);
+    this->mCap = cap;
 }
 
 template <class T>
 static inline void __pp_construct_unk(T* p, const T& x) { new (p) T(x); }
 // inferred: n new slots at the end, each a copy of a default constructed one (names invented)
 template <class T>
-static inline void __pp_fill_unk(__vec_split_unk<T>& buf, unsigned int n) {
+static inline void __pp_fill_unk(PPSplit_unk<T>& buf, unsigned int n) {
     T* p = buf.begin() + buf.mSize;
     for (; n != 0; n--, p++) {
         __pp_construct_unk(p, T());
@@ -299,19 +317,19 @@ static inline void __pp_fill_unk(__vec_split_unk<T>& buf, unsigned int n) {
     }
 }
 template <class T>
-__declspec(noinline) void __vec_pp_unk<T>::__append_n_unk(__vec_split_unk<T>& buf, unsigned int n) {
-    __pp_fill_unk(buf, n);
+__declspec(noinline) void PPSplit_unk<T>::__append_n_unk(unsigned int n) {
+    __pp_fill_unk(*this, n);
 }
 
 template <class T>
-__declspec(noinline) void __vec_pp_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* last) {
-    T* p = buf.begin();
+__declspec(noinline) void PPSplit_unk<T>::__push_front_unk(T* first, T* last) {
+    T* p = begin();
     while (last > first) {
         --p;
         --last;
         new (p) T(*last);
-        buf.mStart--;
-        buf.mSize++;
+        mStart--;
+        this->mSize++;
     }
 }
 
@@ -404,6 +422,26 @@ struct PPResult_unk {
     int m6B0C;
     int m6B10;
     int m6B14[8];                     // inferred: per aid values of message 0x35
+};
+
+// inferred: settings of the session (0x5C bytes, MP::Manager2 + 0x55C): one struct with its own constructor (its last
+// values are stored before the two memset, 0x804D0498-0x804D04C4); defined in atn/PacketPack.cpp; names invented
+struct PPSettings_unk {
+    PPSettings_unk();
+    int m55C;                         // inferred: values of messages 0x0C and 0x0E
+    int m560;                         // inferred: settings of message 0x0F (m560-m598)
+    int m564;                         // inferred: also the time limit of the game (seconds)
+    int m568;
+    int m56C[8];                      // inferred: warp point kept per player slot (fn_804EAA84)
+    int m58C[3];                      // inferred: weighted choices (fn_804E679C)
+    int m598;
+    int m59C;                         // inferred: aid of the server
+    int m5A0;
+    int m5A4;
+    int m5A8;
+    int m5AC;                         // inferred: the settings of message 0x0F arrived
+    int m5B0;
+    unsigned char m5B4;
 };
 
 // inferred: state variable of MP::Manager2 (value and last value set); names invented
@@ -827,7 +865,7 @@ struct Manager2 : public atn::Task {
     }
     int IsState30_unk() const { return mStateVar.mValue == 30; }              // MP/CharaListeners_unk, game/GameUI
     // inferred: the level and the last attack of the characters are shown (byte of m5A8; GameUI::fn_803D022C)
-    unsigned char IsShowLevel_unk() const { return m5A8; }
+    unsigned char IsShowLevel_unk() const { return mSet.m5A8; }
     bool IsStarting_unk() { return mStateVar.mValue == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
     int GetPlayerCount_unk() const { return mPlayers.size(); }     // gmk/Brazier
     // inferred: player of the session with an aid (MP/D2AMpMenuLobby)
@@ -884,21 +922,7 @@ struct Manager2 : public atn::Task {
     int m550;
     int m554;
     int m558;
-    int m55C;                         // inferred: values of messages 0x0C and 0x0E
-    int m560;                         // inferred: settings of message 0x0F (m560-m598)
-    int m564;                         // inferred: also the time limit of the game (seconds)
-    int m568;
-    PPWords_unk<8> m56C;              // inferred: warp point kept per player slot (fn_804EAA84)
-    PPWords_unk<3> m58C;              // inferred: weighted choices (fn_804E679C)
-    int m598;
-    int m59C;                         // inferred: aid of the server
-    int m5A0;
-    int m5A4;
-    int m5A8;
-    int m5AC;                         // inferred: the settings of message 0x0F arrived
-    int m5B0;
-    unsigned char m5B4;
-    unsigned char m05B5[0x5B8 - 0x5B5];
+    PPSettings_unk mSet;              // 0x55C
     long long mStartTime;             // 0x5B8: inferred: OSGetTime of the start of the game
     int m5C0;
     int m5C4;                         // inferred: "Respawn time"

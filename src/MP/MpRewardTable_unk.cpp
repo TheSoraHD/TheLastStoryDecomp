@@ -21,7 +21,7 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" int rand();
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables)
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the text tables)
 
 // ---------------------------------------------------------------------------------------------
 // inferred: rewards of the online mode ("begin" <id> ... "end" rows, "PVP"/"RAID" lists)

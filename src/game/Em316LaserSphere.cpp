@@ -22,7 +22,59 @@
 #include "std/string_members.h"
 #include <boost/tokenizer.hpp>
 #include "atn/ColliBase.h"
+#include "macros.h"
 #include "game/BattleTask.h"
+
+namespace std {
+// inferred: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
+// capacity is read through a reference in the test and in the dead growth (r30, 0x8031ACE0), the address of the element
+// is an iterator returned by value (addi r28, r28, 4 at 0x8031AD68) and the ranges are copied by their size in bytes
+// (0x8031AF10). Names invented.
+typedef vector<Em316LaserSphere*> LaserVector_unk;
+struct LaserIter_unk {
+    Em316LaserSphere* const* mPtr;
+    LaserIter_unk(Em316LaserSphere* const* p) : mPtr(p) {}
+    LaserIter_unk& operator++() {
+        ++mPtr;
+        return *this;
+    }
+};
+inline LaserIter_unk __laser_iter_unk(Em316LaserSphere* const& x) {
+    return LaserIter_unk(&x);
+}
+inline const unsigned int& __laser_cap_unk(const LaserVector_unk* v) {
+    return v->mCap;
+}
+inline void __laser_recommend_unk(unsigned int cap, const unsigned int& n) {
+    unsigned int max = (unsigned int)-1 / sizeof(void*);
+    if (cap < max / 3) {
+        cap += __vec_max_unk<unsigned int>((cap + 1) * 3 / 5, n);
+    } else if (cap < max / 3 * 2) {
+        cap += __vec_max_unk<unsigned int>((cap + 1) / 2, n);
+    } else {
+        cap = max;
+    }
+}
+// inferred: a template so that its message goes to the file pool (as in std/vector.h)
+template <class V>
+bool __laser_expand_by_unk(V* v, unsigned int n) {
+    const unsigned int& cap = __laser_cap_unk(v);
+    if (n > (unsigned int)-1 / sizeof(void*) - cap) {
+        __msl_error("vector length error");
+    }
+    __laser_recommend_unk(cap, n);
+    return false;
+}
+inline Em316LaserSphere** __laser_copy_unk(Em316LaserSphere** first, Em316LaserSphere** last, Em316LaserSphere** dst) {
+    unsigned int bytes = (last - first) * sizeof(void*);
+    memmove(dst, first, bytes);
+    return (Em316LaserSphere**)((char*)dst + bytes);
+}
+// inferred: defined at the end of the file, where the original has it
+template <>
+Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x, const bool&);
+} // namespace std
+
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -299,6 +351,7 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
 // inferred: color as four floats (as in game/Em315Coffin.cpp; constructor from GXColor: weak copy 0x8000DD14
 // in Event/Puppeteer_CharaTask)
 struct ColorF_unk {
+    ColorF_unk(const GXColor& color); // 0x8000DD14 (weak copy of another file)
     ColorF_unk() {}
     GXColor ToGX() const {
         GXColor c;
@@ -310,12 +363,6 @@ struct ColorF_unk {
     }
     float r, g, b, a;
 };
-extern "C" inline void fn_8000DD14(ColorF_unk* c, const GXColor* g) {
-    c->r = g->r / 255.0f;
-    c->g = g->g / 255.0f;
-    c->b = g->b / 255.0f;
-    c->a = g->a / 255.0f;
-}
 // inferred: sets the color of a material (weak copy 0x80316F9C)
 inline float LaserMaxF_unk(float a, float b) {
     return a > b ? a : b;
@@ -324,23 +371,19 @@ inline float LaserMinF_unk(float a, float b) {
     return a < b ? a : b;
 }
 
-// NONMATCHING: 79.53% - over the inline budget as the original now (empty asserts in fn_80316F74), but the
-// original calls GetModel_unk once and builds another boost::function. Before: it calls fn_80266154, fn_80316E38, fn_80316F74,
-// fn_80316F9C, fn_80316FC0, fn_8000DD14, fn_8000DD98 and the boost::function constructor out of line, while
-// here everything is inlined (state functions of the switch included); written to place its strings and
-// floats in the pools
+// inferred: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
+// fn_80316E38, fn_80316F74, fn_80316F9C, ToGX, fn_8000DD98 and the constructors of the color and of boost::function
 // logica revisada 2026-12-23
 void Em316LaserSphere::vf10() {
-    atn::ModelBase* models = m1648;
     for (int i = 2; i >= 0; i--) {
         atn::Matrix3x4* m;
         if (i == 0) {
             m = mMotion.fn_80266154();
         } else {
-            m = (m1648[i - 1].GetModel_unk())->fn_80266154();
+            m = ((atn::Model*)&m1648[i - 1])->fn_80266154();
         }
-        fn_80316E38(models[i].GetModel_unk(), m);
-        models[i].GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
+        fn_80316E38(((atn::Model*)&m1648[i]), m);
+        ((atn::Model*)&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
     }
     fn_80317EA0();
     m14C0++;
@@ -386,31 +429,24 @@ void Em316LaserSphere::vf10() {
             fn_803176D0();
             sShared_unk = 1;
         }
-        if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000) || mStatus.IsState_unk(0x1000000)) {
+        if (fn_80316F74(&mStatus) || (mStatus.m0C & 0x800000) == 0x800000 || (mStatus.m0C & 0x1000000) == 0x1000000) {
             Material_unk* material = mMotion.fn_80092954("em316_light");
-            GXColor g = material->fn_8000DD98();
-            ColorF_unk c;
-            fn_8000DD14(&c, &g);
-            c.r = LaserMaxF_unk(0.2f, c.r - 0.1f);
-            c.g = LaserMaxF_unk(0.2f, c.g - 0.1f);
-            c.b = LaserMaxF_unk(0.2f, c.b - 0.1f);
-            GXColor out = c.ToGX();
-            material->fn_80316F9C(&out);
+            ColorF_unk c(material->fn_8000DD98());
+            c.r = MAX(0.2f, c.r - 0.1f);
+            c.g = MAX(0.2f, c.g - 0.1f);
+            c.b = MAX(0.2f, c.b - 0.1f);
+            material->fn_80316F9C(c.ToGX());
         } else {
             Material_unk* material = mMotion.fn_80092954("em316_light");
-            GXColor g = material->fn_8000DD98();
-            ColorF_unk c;
-            fn_8000DD14(&c, &g);
-            c.r = LaserMinF_unk(0.6f, 0.1f + c.r);
-            c.g = LaserMinF_unk(0.6f, 0.1f + c.g);
-            c.b = LaserMinF_unk(0.6f, 0.1f + c.b);
-            GXColor out = c.ToGX();
-            material->fn_80316F9C(&out);
+            ColorF_unk c(material->fn_8000DD98());
+            c.r = MIN(0.6f, 0.1f + c.r);
+            c.g = MIN(0.6f, 0.1f + c.g);
+            c.b = MIN(0.6f, 0.1f + c.b);
+            material->fn_80316F9C(c.ToGX());
         }
         for (int i = 2; i >= 0; i--) {
-            Material_unk* dst = models[i].GetModel_unk()->fn_80092954("em316_light");
-            GXColor col = (mMotion.fn_80092954("em316_light"))->fn_8000DD98();
-            dst->fn_80316F9C(&col);
+            Material_unk* dst = ((atn::Model*)&m1648[i])->fn_80092954("em316_light");
+            dst->fn_80316F9C(mMotion.fn_80092954("em316_light")->fn_8000DD98());
         }
     }
     fn_80318720();
@@ -770,6 +806,19 @@ static inline unsigned int IsFlag6_unk(const CharaTask* c) {
     return c->mFlag6;
 }
 
+// inferred: rate of the step of fn_80319384, slower in the states 0x800000 and 0x1000000. A normal function defined
+// here (its 0.34f is in front of the constants of fn_80318AA4 in .sdata2, 0x80884DAC); name invented
+float StepRate_unk(CharaStatus* status) {
+    float rate = 0.34f;
+    if (fn_80316F74(status) || status->IsState_unk(0x800000)) {
+        rate *= 0.1f;
+    }
+    if (status->IsState_unk(0x1000000)) {
+        rate *= 0.01f;
+    }
+    return rate;
+}
+
 int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
     if (chara->IsActive_unk()) {
         if (chara->m55C == 6 && chara->m560 == 30) {
@@ -877,13 +926,7 @@ static inline void StepTo_unk(Em316LaserSphere* self, float t) {
 }
 
 void Em316LaserSphere::fn_80319384() {
-    float rate = 0.34f;
-    if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000)) {
-        rate *= 0.1f;
-    }
-    if (mStatus.IsState_unk(0x1000000)) {
-        rate *= 0.01f;
-    }
+    float rate = StepRate_unk(&mStatus);
     float frame = lbl_8087EFA8->m3A4;
     m151C += rate * frame;
     float t = m151C < 1.0f ? m151C : 1.0f;
@@ -1172,3 +1215,41 @@ void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
 int Em316LaserSphere::vfE4() {
     return m58C == 8;
 }
+
+namespace std {
+template <>
+Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x,
+                                                     const bool&) {
+    if (this->mSize < __laser_cap_unk(this) || __laser_expand_by_unk(this, 1)) {
+        Em316LaserSphere** last = this->mData + this->mSize;
+        LaserIter_unk it = __laser_iter_unk(x);
+        if (pos <= it.mPtr && it.mPtr < last) {
+            ++it;
+        }
+        this->mSize++;
+        {
+            unsigned int n = last - pos;
+            Em316LaserSphere** result = last + 1;
+            result -= n;
+            memmove(result, pos, n * sizeof(void*));
+        }
+        *pos = *it.mPtr;
+    } else {
+        Em316LaserSphere** old = this->mData;
+        size_type idx = pos - old;
+        size_type cap = __grow_cap_unk(1);
+        Em316LaserSphere** p = __vec_alloc_sel_unk<Em316LaserSphere*>::alloc(cap);
+        this->mData = p;
+        this->mCap = cap;
+        p[idx] = x;
+        if (old != 0) {
+            Em316LaserSphere** dst = __laser_copy_unk(old, old + idx, this->mData);
+            __laser_copy_unk(old + idx, old + this->mSize, dst + 1);
+            ::operator delete(old);
+        }
+        this->mSize++;
+        pos = this->mData + idx;
+    }
+    return pos;
+}
+} // namespace std

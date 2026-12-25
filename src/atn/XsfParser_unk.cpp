@@ -22,10 +22,6 @@ static inline unsigned int __Swap32_unk(unsigned int x) {
     return r;
 }
 
-static inline void __SwapInPlace32_unk(unsigned int* p) {
-    __stwbrx(*p, p, 0);
-}
-
 static inline void __SwapInPlace16_unk(unsigned short* p) {
     __sthbrx(*p, p, 0);
 }
@@ -88,6 +84,21 @@ extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* cu
     }
 }
 
+// inferred: byte swap as a C expression (the terms in the order of the rlwimi at 0x805BEB98; MWCC stores a
+// swapped word with stwbrx)
+#define XSF_SWAP32_UNK(x) (((x) << 24) | (((x) >> 8) & 0xFF00) | ((x) >> 24) | (((x) << 8) & 0xFF0000))
+
+// inferred: header of a chunk in the byte order of the machine (name invented)
+static inline void SwapHeader_unk(XsfChunk_unk* p) {
+    unsigned short* type = &p->mType;
+    unsigned short* flags = &p->mFlags;
+    unsigned int size = p->mSize;
+    unsigned int swapped = XSF_SWAP32_UNK(size);
+    p->mSize = swapped;
+    __SwapInPlace16_unk(type);
+    __SwapInPlace16_unk(flags);
+}
+
 static const char sMagic[] = "XSF@";
 static const char sMagicSwapped[] = "@FSX";
 
@@ -103,14 +114,22 @@ XsfFile_unk::XsfFile_unk(void* data) {
 
 XsfFile_unk::~XsfFile_unk() {}
 
-// NONMATCHING: 94.6% (logica comparada con audit/emu.py 2026-12-23) - register allocation of the magic addresses and of the swap loop
+// inferred: like fn_805BF660, the original did not go through the IRO optimizer: the result of the swap of a size keeps a
+// register of its own (size in r3, addresses in r5 and r4 at 0x805BEBFC-0x805BEC18) and the two magics are swapped
+// into r3 and r0 before both copies (0x805BEB98-0x805BEBBC). An alignment attribute on a variable gives that.
 void XsfFile_unk::fn_805BEB54() {
     unsigned int magic = *(unsigned int*)sMagic;
     unsigned int swapped = *(unsigned int*)sMagicSwapped;
-    unsigned int value = *mData;
-    if (fn_8006969C() != 0) {
-        magic = __Swap32_unk(magic);
-        swapped = __Swap32_unk(swapped);
+    unsigned int* data = mData;
+    unsigned int value = *data;
+    int swap __attribute__((aligned(4))) = fn_8006969C();
+    if (swap != 0) {
+        unsigned int s;
+        unsigned int m;
+        m = XSF_SWAP32_UNK(magic);
+        s = XSF_SWAP32_UNK(swapped);
+        magic = m;
+        swapped = s;
     }
     if (value == magic) {
         mValid = 1;
@@ -120,9 +139,7 @@ void XsfFile_unk::fn_805BEB54() {
         mSwapped = 1;
         for (XsfChunk_unk* p = (XsfChunk_unk*)(mData + 1); p->mSize != 0;
              p = (XsfChunk_unk*)((char*)p + p->mSize)) {
-            __SwapInPlace32_unk(&p->mSize);
-            __SwapInPlace16_unk(&p->mType);
-            __SwapInPlace16_unk(&p->mFlags);
+            SwapHeader_unk(p);
         }
     } else {
         mValid = 0;
@@ -294,27 +311,42 @@ static inline const T& Max_unk(const T& a, const T& b) {
     return a < b ? b : a;
 }
 
-// inferred: the size of a channel read through an inline (name invented)
-static inline unsigned int SizeOf_unk(const XsfCurveSet_unk::Channel_unk& ch) { return ch.mSize; }
+// inferred: left child read through a reference (fn_805BF660 loads it again after the test; name invented)
+static inline XsfKeyNode_unk* const& LeftOf_unk(XsfKeyNode_unk* const& node) {
+    return node->mLeft;
+}
 
 // inferred: time range of the keys of all the channels
-// NONMATCHING: 95.97% - the original tests the size == 0 twice on the same compare (we reload mSize) and
-// its decrement of end() reloads node->mLeft (the form `node = node->mLeft`, which takes fn_805BF214 off
-// 100 %); 79.2 -> 95.97 with the size accessor, the dereference of the iterator and mLength = mEnd - mStart.
+// inferred: the original did not go through the IRO optimizer: it tests size == 0 twice on the same compare
+// (0x805BF68C/0x805BF690) and keeps a dead branch behind another (0x805BF70C/0x805BF710). A variable with an
+// alignment attribute gives that; which one had it is not known (here `start`, 4 bytes: nothing else changes).
 void XsfCurveSet_unk::fn_805BF660() {
-    float start = 3.4028235e38f;
+    float start __attribute__((aligned(4))) = 3.4028235e38f;
     float end = 1.1754944e-38f;
     for (int i = 0; i < 13; i++) {
         if (mChannels[i].mSize != 0) {
             if (mChannels[i].mSize == 0) {
-            } else if (SizeOf_unk(mChannels[i]) == 1) {
+            } else if (mChannels[i].mSize == 1) {
                 XsfKeyIter_unk first(mChannels[i].Begin_unk());
                 start = Min_unk((*first).first, start);
                 end = Max_unk((*first).first, end);
             } else {
                 XsfKeyNode_unk* last = mChannels[i].End_unk();
                 XsfKeyIter_unk first(mChannels[i].Begin_unk());
-                XsfKeyNode_unk::Prev_unk(last);
+                // inferred: XsfKeyNode_unk::Prev_unk
+                if (LeftOf_unk(last) != 0) {
+                    last = last->mLeft;
+                    XsfKeyNode_unk* right;
+                    while ((right = last->mRight) != 0) {
+                        last = right;
+                    }
+                } else {
+                    XsfKeyNode_unk* parent;
+                    while (last == (parent = last->Parent_unk())->mLeft) {
+                        last = parent;
+                    }
+                    last = parent;
+                }
                 start = Min_unk((*first).first, start);
                 end = Max_unk(last->mValue.first, end);
             }

@@ -86,7 +86,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
-extern "C" const wchar_t lbl_808813D0[2];
+extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: item data of an id, null for 0 (name invented)
@@ -2878,7 +2878,7 @@ static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
     return table->mStrings[id].mPtr;
 }
 static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
-    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : &lbl_808813D0;
 }
 // inferred: the result screen is waiting (as MP::Manager2::IsWaiting_unk, with the two values through accessors)
 static inline int StateOf_unk(const MP::Manager2* m) {

@@ -165,46 +165,44 @@ ControlThroughRope::ControlThroughRope(Chara_unk* chara, const atn::Vector3& a, 
     mChara->fn_801446F0();
 }
 
-void ControlDiveIntoWater::GetBodyPos_unk(atn::Vector3& out) {
-    MtxPtr node = mChara->mMotion.GetNodeMtx_unk("neck");
-    if (node == 0) {
-        node = mChara->mMotion.GetNodeMtx_unk("spine1");
-    }
-    if (node == 0) {
-        node = mChara->mMotion.GetNodeMtx_unk("hips");
-    }
-    if (node == 0) {
-        node = mChara->mMotion.GetNodeMtx_unk("reference");
-    }
-    if (node != 0) {
-        out.Set_unk(node[0][3], node[1][3], node[2][3]);
-    } else {
-        out = mChara->mPos;
-    }
-}
-
-// NONMATCHING: 97.6% - register allocation and stack slots of the rotation vectors.
-ControlDiveIntoWater::ControlDiveIntoWater(Chara_unk* chara, const atn::Vector3& a, const atn::Vector3& b)
-    : ControlInteractionBase(chara, 2, 0x5F) {
-    m24 = b - a;
-    m24.y = 0.0f;
-    if (!((float)__fabs(PSVECSquareMag(&m24)) < 1.1920929e-7f)) {
-        PSVECNormalize(&m24, &m24);
-    }
-    atn::Vector3 rot = m24.ToRotation_unk();
-    mChara->mRot = atn::Vector3(mChara->mRot.x, rot.y, mChara->mRot.z);
-    atn::Vector3 pos;
-    GetBodyPos_unk(pos);
-    m18 = pos;
-}
-
 // inferred: the character of a control read through an inline (as in chr/ControlMountle.cpp; name invented)
 static inline Chara_unk* CharaOf_unk(const ControlDiveIntoWater* control) {
     return control->mChara;
 }
 
-// NONMATCHING: 98.01% - `ret` and `this` one saved register lower than in the original (the node position
-// copy is right with the character read through CharaOf_unk)
+atn::Vector3 ControlDiveIntoWater::GetBodyPos_unk() {
+    MtxPtr node = CharaOf_unk(this)->mMotion.GetNodeMtx_unk("neck");
+    if (node == 0) {
+        node = CharaOf_unk(this)->mMotion.GetNodeMtx_unk("spine1");
+    }
+    if (node == 0) {
+        node = CharaOf_unk(this)->mMotion.GetNodeMtx_unk("hips");
+    }
+    if (node == 0) {
+        node = CharaOf_unk(this)->mMotion.GetNodeMtx_unk("reference");
+    }
+    if (node != 0) {
+        return ((atn::Matrix3x4*)node)->GetTrans_unk();
+    }
+    return mChara->mPos;
+}
+
+ControlDiveIntoWater::ControlDiveIntoWater(Chara_unk* chara, const atn::Vector3& a, const atn::Vector3& b)
+    : ControlInteractionBase(chara, 2, 0x5F) {
+    atn::Vector3 d = b - a;
+    m24 = d;
+    m24.y = 0.0f;
+    if (!((float)__fabs(PSVECSquareMag(&m24)) < 1.1920929e-7f)) {
+        PSVECNormalize(&m24, &m24);
+    }
+    atn::Vector3 turn;
+    atn::Vector3 rot = m24.ToRotation_unk();
+    turn.Set_unk(mChara->mRot.x, rot.y, mChara->mRot.z);
+    mChara->mRot = turn;
+    m18 = GetBodyPos_unk();
+}
+
+
 int ControlDiveIntoWater::vf0C() {
     int ret = 0;
     float frame = mChara->mMotion.mTracks[0].m08;
@@ -213,8 +211,7 @@ int ControlDiveIntoWater::vf0C() {
         mChara->mMotion.fn_80097C08(0, 0x5D, 1.0f, 1, 0, 1, 0.1f);
         ret = 1;
     }
-    atn::Vector3 pos;
-    GetBodyPos_unk(pos);
+    atn::Vector3 pos = GetBodyPos_unk();
     if (mChara->mMotion.mTracks[0].m08 < 30.0f && lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010A308(&m18, &pos, mChara->m5B0);
     }

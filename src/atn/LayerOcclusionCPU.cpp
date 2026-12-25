@@ -225,7 +225,6 @@ void LayerOcclusionCPU::vf1C() {
     m2C = 0;
 }
 
-// NONMATCHING: 99.4% - the row pointers of the conversion loop swap registers
 void LayerOcclusionCPU::vf20() {
     for (int i = 0; i < 4; i++) {
         int size = 32 >> i;
@@ -243,13 +242,14 @@ void LayerOcclusionCPU::vf20() {
         unsigned char* tex = sTexData;
         float* buf = mBuffers[0];
         for (int y = 0; y < 32; y++) {
+            unsigned char* dst = tex + y * 32;
             for (int x = 0; x < 32; x++) {
                 float v = buf[y * 32 + x];
                 int c = (int)(255.0f * v);
                 if (v == 1.0f) {
                     c = 0;
                 }
-                tex[y * 32 + x] = c;
+                *dst++ = c;
             }
         }
         fn_800C0D4C(sTexData, 1, 32, 32);
@@ -561,32 +561,35 @@ inline int ClampRow_unk(int v, const int& lo, const int& hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// NONMATCHING: 91.6% (logica comparada con audit/emu.py 2026-12-23) - the farthest depth goes through __fsel and frsp here (fsel + fmr in the original),
-// stack slots of the bounds, registers of the edge walks
-// inferred: draws the convex polygon `verts` (x, y, depth; screen coordinates of the 32x32 buffer) into the
-// occlusion buffer with its farthest depth: finds the top edge, walks the left and right edges down to the
-// bottom vertex (fn_800B543C) and fills the spans
+// inferred: larger of two depths; name invented
+inline float MaxDepth_unk(float a, float b) {
+    float d = a - b;
+    return __fsel(d, a, b);
+}
+
+// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-23) - `fsel; fmr` in the original, `fsel; frsp` here (__fsel
+// returns a double: the original looks like an inline asm of one instruction) and the order of the induction variables
 void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     struct Point_unk {
         int x;
         int y;
     };
-    int minX = (int)verts[0];
-    int maxX = minX;
-    int minY = (int)verts[1];
-    int maxY = minY;
     Point_unk pts[16];
-    pts[0].x = minX;
-    pts[0].y = minY;
+    pts[0].x = (int)verts[0];
+    pts[0].y = (int)verts[1];
+    int maxY = pts[0].y;
+    int minY = pts[0].y;
+    int maxX = pts[0].x;
+    int minX = pts[0].x;
     float depth = verts[2];
     int top = 0;
     int bottom = 0;
     const float* v = verts + 3;
-    for (int i = 1; i < count; i++, v += 3) {
+    for (int i = 1; i < count; v += 3, i++) {
         pts[i].x = (int)v[0];
         pts[i].y = (int)v[1];
         float z = v[2];
-        depth = __fsel(depth - z, depth, z);
+        depth = MaxDepth_unk(depth, z);
         minX = Min_unk(minX, pts[i].x);
         maxX = Max_unk(maxX, pts[i].x);
         if (pts[i].y < minY) {
@@ -611,7 +614,7 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     }
     int left = (first + count + 1) % count;
     int dir = -1;
-    int flat = left != right;
+    int flat = right != left;
     if (flat) {
         if (pts[left].x > pts[right].x) {
             int t = left;
@@ -620,8 +623,8 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
             dir = 1;
         }
     } else {
-        int prev = (left + count - 1) % count;
         int next = (right + 1) % count;
+        int prev = (left + count - 1) % count;
         if ((pts[next].x - pts[left].x) * (pts[prev].y - pts[left].y) -
                 (pts[next].y - pts[left].y) * (pts[prev].x - pts[left].x) <
             0) {
@@ -633,13 +636,13 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     }
     int yEnd = ClampRow_unk(maxY, lbl_8087D888, lbl_8087D88C);
     int yStart = ClampRow_unk(minY, lbl_8087D890, lbl_8087D894);
-    int rows = flat + (maxY - minY) - 1;
+    int rows = flat + (maxY - minY - 1);
     if (flat + (yEnd - yStart) - 1 <= 0) {
         return;
     }
     int skip = (flat == 0);
     do {
-        int next = (count + left + dir) % count;
+        int next = (left + dir + count) % count;
         fn_800B543C(pts[left].x, pts[left].y, pts[next].x, pts[next].y, 1, skip);
         skip = 0;
         left = next;
@@ -647,7 +650,7 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     skip = (flat == 0);
     int back = -dir;
     do {
-        int next = (count + right + back) % count;
+        int next = (right + back + count) % count;
         fn_800B543C(pts[right].x - 1, pts[right].y, pts[next].x - 1, pts[next].y, 0, skip);
         skip = 0;
         right = next;
@@ -657,8 +660,9 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     for (int y = y0; y < y0 + rows; y++) {
         if ((unsigned int)y <= 31) {
             LayerOcclusionCPU::Span_unk* span = &this->m28[y];
-            float* p = &buffer[y * 32 + span->mLeft];
-            for (int x = span->mLeft; x <= span->mRight && x < 32; x++, p++) {
+            float* row = &buffer[y * 32];
+            float* p = &row[span->mLeft];
+            for (int x = span->mLeft; x <= span->mRight && x < 32; p++, x++) {
                 if (x >= 0 && *p > depth) {
                     *p = depth;
                 }

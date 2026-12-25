@@ -1,0 +1,26 @@
+diff --git a/include/gmk/Ocean.h b/include/gmk/Ocean.h
+index 27beff3..8b9d881 100644
+--- a/include/gmk/Ocean.h
++++ b/include/gmk/Ocean.h
+@@ -15,7 +15,7 @@ namespace gmk {
+ // height (fn_804188A0). The name is in the DOL (__vt__Q23gmk5Ocean, 0x500 bytes).
+ class Ocean : public GimmickCommon {
+ public:
+-    atn::Vector3 fn_804188A0(const atn::Vector3*);
++    atn::Vector3 fn_804188A0(atn::Vector3*);
+     // inferred: one sine wave (names invented)
+     struct Wave_unk {
+         Wave_unk() : mAmp(0.0f), mSpeed(1.0f), mPhase(0.0f) {}
+diff --git a/src/gmk/Ocean.cpp b/src/gmk/Ocean.cpp
+index d5b66c3..5224c15 100644
+--- a/src/gmk/Ocean.cpp
++++ b/src/gmk/Ocean.cpp
+@@ -140,7 +140,7 @@ inline float Bilinear_unk(const float* c, float u, float w) {
+     return c[0] * ((1.0f - u) * (1.0f - w)) + c[1] * (u * (1.0f - w)) + c[2] * ((1.0f - u) * w) + c[3] * (u * w);
+ }
+ // logica revisada 2026-12-23
+-atn::Vector3 gmk::Ocean::fn_804188A0(const atn::Vector3* pos) {
++atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
+     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
+     atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
+     PSMTXInverse(inv.m, inv.m);

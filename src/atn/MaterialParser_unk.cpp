@@ -433,25 +433,17 @@ TexAnim_unk::TexAnim_unk()
 
 #include "atn/ColorF_unk.h"
 
-// NONMATCHING: 90.6% (logica comparada con audit/emu.py 2026-12-23) - instruction scheduling of the three white ToGX conversions (the original keeps
-// 255 * 1.0 in f0 and converts into f1, and saves r30 as well)
 Material_unk::Material_unk(ShaderTex_unk* shader)
     : m00(0), m04(0), m08(shader), m0C(0), m10(0), mColor(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()),
       m1C(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()), m20(ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f).ToGX()), m30(0.0f),
       m34(0), m3C(0), m40(0), m44(0), m48(0), m49(0), m4A(0), m4B(0), m4C(-1), m4D(0), m4E(0), m4F(0), m50(0),
       m51(0) {
-    mTevColor[0].r = mColor.r;
-    mTevColor[0].g = mColor.g;
-    mTevColor[0].b = mColor.b;
-    mTevColor[0].a = 0;
-    mTevColor[1].r = mColor.r;
-    mTevColor[1].g = mColor.g;
-    mTevColor[1].b = mColor.b;
-    mTevColor[1].a = 0;
-    mTevColor[2].r = mColor.r;
-    mTevColor[2].g = mColor.g;
-    mTevColor[2].b = mColor.b;
-    mTevColor[2].a = 0;
+    for (int i = 0; i < 3; i++) {
+        mTevColor[i].r = mColor.r;
+        mTevColor[i].g = mColor.g;
+        mTevColor[i].b = mColor.b;
+        mTevColor[i].a = 0;
+    }
     m14_0 = 0;
     m14_1 = 7;
     m14_4 = 0;
@@ -1144,8 +1136,6 @@ TexStage_unk* Material_unk::fn_80080528(int id) const {
 }
 
 // inferred: copy of another material (the stages get their own UV transforms)
-// NONMATCHING: 99.5% (causas7: orden natural de los campos y CopyStage_unk; est 83 -> 0) - only registers: the id of the
-// stage search (r0 in the original) and the offset of the first loop
 static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
     dst.mName = src.mName;
     dst.mId = src.mId;
@@ -1161,6 +1151,25 @@ static inline void CopyStage_unk(const TexStage_unk& src, TexStage_unk& dst) {
     dst.mWrapT = src.mWrapT;
     dst.mMinFilter = src.mMinFilter;
     dst.mMagFilter = src.mMagFilter;
+}
+
+// inferred: stage of the material by index (names invented; the reference taken from it goes after the counters)
+static inline const TexStage_unk& StageAt_unk(const Material_unk& material, int i) { return material.m0C[i]; }
+
+// inferred: stage of a texture animation. The id is kept in a one field struct: in the original it takes r0 and the
+// id of each stage r4, that is, it is assigned after all the temporaries of the search
+struct StageKey_unk {
+    int mId;
+};
+static inline TexStage_unk* StageOf_unk(Material_unk* material, const TexAnim_unk& anim) {
+    StageKey_unk key;
+    key.mId = anim.mStageId;
+    for (int i = 0; i < material->m4A; i++) {
+        if (material->m0C[i].mId == key.mId) {
+            return &material->m0C[i];
+        }
+    }
+    return 0;
 }
 
 void Material_unk::fn_80080584(const Material_unk& o) {
@@ -1200,14 +1209,14 @@ void Material_unk::fn_80080584(const Material_unk& o) {
     m4A = o.m4A;
     m0C = new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
-        CopyStage_unk(o.m0C[i], m0C[i]);
+        const TexStage_unk& src = StageAt_unk(o, i);
+        CopyStage_unk(src, m0C[i]);
     }
     m4B = o.m4B;
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     for (int i = 0; i < m4B; i++) {
         m10[i] = o.m10[i];
-        int id = m10[i].mStageId;
-        m10[i].mStage = FindStage_unk(id);
+        m10[i].mStage = StageOf_unk(this, m10[i]);
     }
     m3C = o.m3C;
     m38.r = o.m38.r;

@@ -313,8 +313,15 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
         MtxPtr node = 0;
         atn::Model* model = target->fn_8001296C();
         if (model != 0) {
-            node = GetNodeMtxByHash_unk(model, arg->GetParamAt_unk(2)->GetHash_unk());
+            unsigned int hash = arg->GetParamAt_unk(2)->GetHash_unk();
+            node = GetNodeMtxByHash_unk(model, hash);
             if (node != 0) {
+                // inferred: a call that is never made (a switch left at 0): it names GetAxisZ_unk before GetCurve_unk, and
+                // the weak copies follow that order (0x80551DDC, 0x80551DF8)
+                int useAxis = 0;
+                if (useAxis != 0) {
+                    pos = GetAxisZ_unk(*(atn::Matrix3x4*)node);
+                }
                 pos.Set_unk(0.0f, 0.0f, 0.0f);
             }
         }
@@ -780,6 +787,17 @@ static inline float Fade_unk(float angle, float t, int fadeIn, int fadeOut, int 
     }
     return angle;
 }
+// inferred: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
+// has 0.5, 4.0, 2.0 and 3.0 in this order (0x80887E50-0x80887E5C) between the ones of ActionActorPosition::vf0C and the 32767.0 of
+// ActionActorEyes::fn_80553A74, and the functions that use 0.5, 4.0 and 3.0 come much later
+float EaseEyes_unk(float t) {
+    if (t < 0.5f) {
+        return 4.0f * t * t * t;
+    }
+    t = 2.0f * t;
+    return t * t * (3.0f - t);
+}
+
 void ActionActorEyes::fn_80553A74(Action* arg, float now) {
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();

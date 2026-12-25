@@ -1,0 +1,27 @@
+--- a/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
++++ b/libs/PowerPC_EABI_Support/src/MSL_C++/msl_iostream_unk.h
+@@ -808,19 +808,19 @@
+         __realloc_append_unk(n);
+     }
+     void __realloc_append_unk(size_t n) {
+-        __vec_split_unk<T> buf(&this->cap_);
++        __vec_split_unk<int> buf(&this->cap_);
+         size_t cap = __grow_append1_unk(n);
+         buf.__allocate_unk(cap);
+         buf.start_ = this->size_;
+         buf.__append_zero_unk(n);
+-        buf.__push_front_unk(this->data_, this->data_ + this->size_);
++        buf.__push_front_unk((int*&)this->data_, (int*&)this->data_ + this->size_);
+         __swap_out_unk(buf);
+     }
+-    void __swap_out_unk(__vec_split_unk<T>& buf) { __swap_out_unk(buf, __vec_true_unk()); }
+-    void __swap_out_unk(__vec_split_unk<T>& buf, __vec_true_unk) {
++    void __swap_out_unk(__vec_split_unk<int>& buf) { __swap_out_unk(buf, __vec_true_unk()); }
++    void __swap_out_unk(__vec_split_unk<int>& buf, __vec_true_unk) {
+         this->size_ = 0;
+         __vec_swap_unk(this->cap_, buf.cap_);
+-        __vec_swap_unk(this->data_, buf.data_);
++        __vec_swap_unk((int*&)this->data_, buf.data_);
+         this->size_ = buf.size_;
+     }
+     void __expand_append_unk(size_t n) { __expand_append_unk(this->cap_, n, __vec_true_unk()); }

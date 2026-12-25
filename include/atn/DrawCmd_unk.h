@@ -25,9 +25,11 @@ typedef atn::Color DrawColor_unk;
 struct DrawCmd_unk {
     // inferred: its default arguments (added by the definition in atn/RenderSystem_unk.cpp) build the commands
     // of mCmds in the constructor 0x800BC874
-    inline DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, atn::Scene* lens, Mtx* mtx,
+    inline DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx, atn::Scene* lens,
                        void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
                        DrawCallback_unk cb);
+    inline DrawCmd_unk(unsigned int, Material_unk*, DrawMesh_unk*, Mtx*, atn::Scene*, void*, DrawArray_unk*, DrawColor_unk,
+                       void*, void*, ModelCallback_unk); // inferred: the one of the default arguments
     inline void SetSortKey_unk(); // inferred: weak copy 0x800BC438 (atn/RenderSetting_unk)
 
     int m00; // inferred: sort key
@@ -42,23 +44,32 @@ struct DrawCmd_unk {
     DrawColor_unk m24;
     void* m34;
     void* m38;
-    DrawCallback_unk m3C;
+    // inferred: the callbacks one by one (0x8009DB74 copies them word by word, not by pairs)
+    void (*mFunc1)(void*, void*); // 0x3C
+    void (*mFunc2)(void*, void*);
+    void* mArg1;
+    void* mArg2;
 };
 
 struct DrawSortKey_unk {
     void fn_800BECF0(unsigned int);
-    DrawSortKey_unk() {}
-    DrawSortKey_unk(int key, int index) : mKey(key), mIndex(index) {}
+    // inferred: no constructor (0x8009DABC keeps both stores of the temporary); names invented
+    void Set_unk(int key, int index) { mKey = key; mIndex = index; }
+    int GetIndex_unk() const { return mIndex; }
     int mKey;
     int mIndex;
 };
 
 template <class T, int N>
-struct DrawQueue_unk {
-    DrawQueue_unk() : mSize(0) {} // inferred: 0x800BC874 clears the size before building the elements
-    inline void push_back(const T& v);
+struct DrawQueueBase_unk {
+    DrawQueueBase_unk() : mSize(0) {} // inferred: 0x800BC874 clears the size before building the elements
     unsigned int mSize;
     T mData[N];
+};
+template <class T, int N>
+struct DrawQueue_unk : public DrawQueueBase_unk<T, N> {
+    DrawQueue_unk() {}
+    inline void push_back(const T& v);
 };
 
 #endif

@@ -79,7 +79,6 @@ __locale_imp::~__locale_imp() throw() {
     }
 }
 
-// NONMATCHING: 91% - the original has eight one-byte temporaries (stb 0) in the inlined resize (unknown origin)
 void __locale_imp::replace(locale::facet* f, size_t id) {
     ++f->refs_;
     if (id >= facets_.size()) {
@@ -97,6 +96,12 @@ void __locale_imp::replace(locale::facet* f, size_t id) {
     p = f;
 }
 
+// inferred: function without callers that the linker dropped (its strings "basic_string: out_of_range" and
+// "!std::exception!!std::logic_error!!std::out_of_range!!" are in the pool between the ones of replace and "C")
+void __string_out_of_range_unk() {
+    throw out_of_range("basic_string: out_of_range");
+}
+
 // inferred: the classic locale, built once under the locale mutex (guard 0x808803B0, object 0x808803B8)
 const locale& locale::classic() throw() {
     Metrowerks::scoped_lock<Metrowerks::recursive_mutex> lock(__locale_imp_mutex_unk());
@@ -105,8 +110,6 @@ const locale& locale::classic() throw() {
 }
 
 // inferred: guard 0x808803A5, object 0x808803A8
-// NONMATCHING: 98% - a zero word stored before the owner in shared_ptr(Y*) and the "basic_string: out_of_range" strings of a
-// function that the linker dropped; with both, 99.58% (docs/causas8-20261225-parches/MSL_locale-__global.patch: s/n of the string)
 locale& locale::__global() throw() {
     static locale global_(classic());
     return global_;
@@ -185,9 +188,11 @@ ctype<wchar_t>::ctype(size_t refs) : locale::facet(refs) {
 
 ctype<wchar_t>::~ctype() {}
 
-// NONMATCHING: 95.5% - registers of the search
 const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, mask* vec) const {
-    for (; low < high; ++low, ++vec) {
+    // inferred: the flag is a second exit of the loop that never happens. Trace: the original computes the count before
+    // its only guard (addi, subf, srwi, mtctr, cmplw, bge), which MWCC does only in loops with two exits (do_scan_is)
+    int more = 1;
+    for (; low < high && more; ++low, ++vec) {
         *vec = __range_map_unk<mask>::find(table_, *low);
     }
     return high;
@@ -214,17 +219,19 @@ const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* low, const wch
     return low;
 }
 
-// NONMATCHING: 95.4% - registers of the search
 const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
+    // inferred: second exit, see do_is
+    int more = 1;
+    for (; low < high && more; ++low) {
         *low = __range_map_unk<wchar_t>::find(upper_, *low);
     }
     return high;
 }
 
-// NONMATCHING: 95.4% - registers of the search
 const wchar_t* ctype<wchar_t>::do_tolower(wchar_t* low, const wchar_t* high) const {
-    for (; low < high; ++low) {
+    // inferred: second exit, see do_is
+    int more = 1;
+    for (; low < high && more; ++low) {
         *low = __range_map_unk<wchar_t>::find(lower_, *low);
     }
     return high;
@@ -342,8 +349,6 @@ int __decimal_unk::__round_dir_unk(size_t n) const {
 
 // inferred: the first n digits rounded half to even, as characters; a carry out of the first digit adds one
 // to the exponent
-// NONMATCHING: 97.9% - the result of the inlined __round_dir_unk lives in r3 (r4 in the original), which moves
-// the registers of the carry loop
 string __decimal_unk::__round_unk(int n, long& exp) const {
     if (n <= 0) {
         return string();
@@ -353,7 +358,8 @@ string __decimal_unk::__round_unk(int n, long& exp) const {
     if (n < digits.size()) {
         int dir = __round_dir_unk(n);
         if (dir >= 0) {
-            string::iterator p = r.end() - 1;
+            string::iterator last = r.end() - 1;
+            string::iterator& p = last; // inferred: alias (r5 at 0x80693CFC, begin() in r6 at 0x80693D38)
             bool up = dir == 1;
             if (dir == 0) {
                 up = *p % 2 != 0;

@@ -2329,3 +2329,10 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas8) En MSL `push_back` esta definido en la clase `vector` y `basic_string(const T*)` fuera de la clase: decide donde salen sus copias debiles y el orden de las cadenas de `__allocate`.
 - (causas8) El literal compuesto `(T){..}` vale en el C++ de MWCC y su hueco de pila va por debajo de los locales con nombre.
 - (causas8) Una copia debil usada solo por su direccion (`nonnull` de `boost::function`) sale al final de `.text`.
+- (causas9) Un global que solo usa una funcion y cuyos stores o cargas no se dejan ordenar es un `static` local: MWCC no ordena sus accesos con los demas stores (GraphicsDevice 0x80074EC8, RenderSystem 0x800BFCB4).
+- (causas9) `aligned(4)` en un local basta para que la funcion no pase por el optimizador IRO, sin cambiar el tipo ni el marco (atn/XsfParser_unk). Pero `cntlzw; srwi.` en vez de `cmpwi` suele ser otra cosa: una inline que devuelve un local con nombre (BoneCalc_unk).
+- (causas9) `tools/decomp/pragscan.py` compila con cada pragma de optimizacion on/off y dice que pase se comporta distinto; solo diagnostico. `mwregs/passscan.py`, lo mismo mirando el compilador por dentro.
+- (causas9) Constantes de `.sdata2` de una ayudante: con `static inline` no se reservan donde esta escrita; como funcion normal si, y el enlazador la quita.
+- (causas9) `@stringBase0`/`@wstringBase0` se alinean a 8 solo si su tamano es multiplo de 8: 4 bytes de diferencia en el pool = falta o sobra una cadena.
+- (causas9) En `.sdata2` MWCC solo deja a cero escalares y punteros `const`: un texto vacio del original ahi es `const wchar_t x = 0;`, no un array.
+- (causas9) Con todo el arbol: `char_traits::length` con `unsigned int` en `std/string.h` pierde 10 funciones y no gana ninguna; la copia de `std::string` por el campo de bits pierde 2. No repetir.

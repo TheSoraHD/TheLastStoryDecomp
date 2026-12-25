@@ -20,7 +20,10 @@ typedef D2A_TaskInstance32_unk ShopLayout_unk;
 // inferred: entry of the first list of the shop (0x64 bytes, 128 entries; cleared by the constructor
 // 0x8057F280); names invented
 struct ShopEntry64_unk {
-    ShopEntry64_unk() : m00(0), m04(0) {
+    ShopEntry64_unk() {}
+    void Clear_unk() {
+        m00 = 0;
+        m04 = 0;
         memset(m08, 0, sizeof(m08));
         Reset_unk();
     }
@@ -46,7 +49,12 @@ struct ShopEntry64_unk {
 };
 // inferred: entry of the second list of the shop (0x5C bytes, 1536 entries); names invented
 struct ShopEntry5C_unk {
-    ShopEntry5C_unk() : m00(0), m04(0) { memset(m08, 0, sizeof(m08)); }
+    ShopEntry5C_unk() {}
+    void Clear_unk() {
+        m00 = 0;
+        m04 = 0;
+        memset(m08, 0, sizeof(m08));
+    }
     int m00; // inferred: item id
     int m04;
     char m08[0x40];
@@ -55,6 +63,18 @@ struct ShopEntry5C_unk {
     int m50;
     int m54;
     int m58;
+};
+
+// inferred: arrays of the two lists, cleared by their own constructors (0x8057F280 computes the address
+// this + 0x20000 again after the loop of the second one: the end of the loop is a local);
+// their constructors are inline in game/ShopBase.cpp
+struct ShopEntries64_unk {
+    ShopEntries64_unk();
+    ShopEntry64_unk mData[128];
+};
+struct ShopEntries5C_unk {
+    ShopEntries5C_unk();
+    ShopEntry5C_unk mData[1536];
 };
 
 // inferred: record of a purchase (fn_805849E8 pushes {id, m5C} of the entry); names invented
@@ -154,9 +174,9 @@ public:
     int mF0;
     int mF4;
     int mF8;
-    ShopEntry64_unk mEntries64[128]; // 0xFC
+    ShopEntries64_unk mEntries64; // 0xFC
     int m32FC;
-    ShopEntry5C_unk mEntries5C[1536]; // 0x3300
+    ShopEntries5C_unk mEntries5C; // 0x3300
     int m25B00;
     ShopScroll_unk mScroll; // 0x25B04
     int m25B14;

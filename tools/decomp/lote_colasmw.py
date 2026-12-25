@@ -16,6 +16,6 @@ for p in sorted(glob.glob('/tmp/mwb?.json')):
 json.dump([[*k,v] for k,v in M.items()],open('/home/claude/scratch/mw7.json','w'))
 for p in glob.glob(A+'cola-*.tsv'):
     q=p.split('cola-')[1][:-4];L=[l.split('\t') for l in open(p).read().strip().split('\n')]
-    out=[L[0]+['mw']]+[l+[M.get((l[1],l[2]),'')] for l in L[1:]]
+    out=[L[0]+['mw']]+[l+[M.get((l[0],l[4] if len(l)>4 else ""),'')] for l in L[1:]]
     open(A+'q%s.tsv'%q,'w').write('\n'.join('\t'.join(l) for l in out)+'\n')
 print(len(M),'con mw')

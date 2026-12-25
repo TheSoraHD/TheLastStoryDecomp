@@ -140,6 +140,7 @@ struct BattleShots_unk {
         BattleShot_unk& operator*() const;
         BattleShot_unk* operator->() const;
         iterator& operator++();
+        iterator operator++(int);
         bool operator!=(iterator) const;
         BattleShots_unk* mRing;
         unsigned int mIndex;
@@ -260,6 +261,7 @@ public:
     void fn_8010C3E4(); // inferred: updates the hate table m391E0
     CharaTask* fn_8010C948(CharaTask* chara); // inferred: the character `chara` hates most
     CharaTask* GetHated_unk(CharaTask*); // inferred: inline form of fn_8010C948 (vf14), defined in game/BattleTask.cpp
+    CharaTask* CharaAt_unk(int); // inferred: inline, defined in game/BattleTask.cpp
     void fn_80105DCC(CharaTask* chara, atn::Model* model, int level); // inferred: charge effect of the level
     Bullet* fn_801010A0();       // inferred: free bullet
     HomingBullet* fn_801010E8(); // inferred: free homing bullet

@@ -134,7 +134,12 @@ static void DWCi_LanTeamKeyCallback(int keyid, int index, void* outbuf, void* us
 static void DWCi_LanKeyListCallback(int keytype, void* keybuffer, void* userdata);
 static int DWCi_LanCountCallback(int keytype, void* userdata);
 static void DWCi_LanAddErrorCallback(int error, char* errmsg, void* userdata);
-static void DWCi_LanQuickSort(u32* v, int left, int right);
+static void DWCi_LanQuickSort(u32* v, s32 left, s32 right);
+
+// inferred: accessor of the GT2 state (invented name)
+static DWCLanGT2* DWCi_LanGetGT2(void) {
+    return spGT2;
+}
 
 static GT2Connection* DWCi_LanGetConnection(int index) {
     int slot = spGT2->connIndex[index];
@@ -182,14 +187,24 @@ void fn_806A8280(DWCLanSendCallback callback) {
     spCntl->sendCallback = callback;
 }
 
-// NONMATCHING: 90.32% - the inlined DWCi_LanQuickSort keeps the same register/CSE difference as
-// the standalone function (see below), which shifts the saved registers of the whole function
-// (target saves r24-r31, we save r26-r31). The rest of the control flow matches.
+// inferred: number of players through an accessor (its register, r26 at 806A8554, goes before the shared addresses)
+static int DWCi_LanGetNumPlayers(void) {
+    return spCntl->numPlayers;
+}
+
+// inferred: collects and sorts the addresses of the servers found (inlined in fn_806A8290)
+static void DWCi_LanSort(int num) {
+    int i;
+    for (i = 0; i < num; i++) {
+        spSB->addrs[i] = SBServerGetPublicInetAddress(ServerBrowserGetServer(spSB->handle, i));
+    }
+    DWCi_LanQuickSort(spSB->addrs, 0, num - 1);
+}
+
 void fn_806A8290(void) {
     int i;
     int num;
     int count;
-    int myIndex;
     u32 addr;
 
     if (spCntl == NULL) {
@@ -238,15 +253,12 @@ void fn_806A8290(void) {
 
     case 1:
         count = ServerBrowserCount(spSB->handle);
-        num = spCntl->numPlayers;
+        num = DWCi_LanGetNumPlayers();
         if (count < num) {
             break;
         }
         spSB->active = 0;
-        for (i = 0; i < num; i++) {
-            spSB->addrs[i] = SBServerGetPublicInetAddress(ServerBrowserGetServer(spSB->handle, i));
-        }
-        DWCi_LanQuickSort(spSB->addrs, 0, num - 1);
+        DWCi_LanSort(num);
         addr = spSB->addrs[0];
         if (addr != spCntl->mAddr) {
             spCntl->state = 5;
@@ -257,8 +269,7 @@ void fn_806A8290(void) {
         break;
 
     case 3:
-        myIndex = spCntl->myIndex;
-        if (myIndex == -1) {
+        if (spCntl->myIndex == -1) {
             break;
         }
         for (i = spCntl->numPlayers - 1; i > 0; i--) {
@@ -268,7 +279,7 @@ void fn_806A8290(void) {
             if (DWCi_LanGetConnection(i) != NULL) {
                 continue;
             }
-            if (i > myIndex) {
+            if (i > spCntl->myIndex) {
                 spCntl->state = 6;
                 addr = spCntl->players[i].addr;
                 gt2Connect(spGT2->socket, DWCi_LanAddConnection(i),
@@ -471,10 +482,8 @@ static void DWCi_LanClosedCallback(GT2Connection connection, int reason) {
     DWC_Printf(DWC_REPORTFLAG_INFO, "cn_closed (%d)\n", reason);
 }
 
-// NONMATCHING: 99.13% - volatile register choice at the start (target loads spCntl into r3 and
-// the state into r5, we use r7/r3) and in the inlined send loop. Tried: local for the state or
-// spCntl, other declaration orders, a block-local index for the 3/6/7 case, other parameter
-// types/counts.
+// inferred: the GT2 state is read through its accessor in all but one place. Trace: the original loads spCntl into r3 and
+// its state into r5 (806A9438, 806A944C), which needs the values of six more inlined calls
 static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection connection, u32 ip,
                                            u16 port, int latency, void* message, int len) {
     BOOL accepted = FALSE;
@@ -487,12 +496,12 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
         spCntl->state = 2;
         // fallthrough
     case 2:
-        if (spGT2->numConnected >= spCntl->numPlayers) {
+        if (DWCi_LanGetGT2()->numConnected >= spCntl->numPlayers) {
             break;
         }
-        index = spGT2->numConnected++;
+        index = DWCi_LanGetGT2()->numConnected++;
         *DWCi_LanAddConnection(index) = connection;
-        gt2Accept(connection, &spGT2->callbacks);
+        gt2Accept(connection, &DWCi_LanGetGT2()->callbacks);
         accepted = TRUE;
         if (spGT2->numConnected == spCntl->numPlayers) {
             spCntl->state = 4;
@@ -500,10 +509,10 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
             spCntl->msg.type = 0;
             memset(spCntl->msg.addrs, 0, sizeof(spCntl->msg.addrs));
             spCntl->msg.addrs[0] = spCntl->mAddr;
-            for (i = 1; i < spGT2->numConnected; i++) {
+            for (i = 1; i < DWCi_LanGetGT2()->numConnected; i++) {
                 spCntl->msg.addrs[i] = gt2GetRemoteIP(*DWCi_LanGetConnection(i));
             }
-            for (i = 1; i < spGT2->numConnected; i++) {
+            for (i = 1; i < DWCi_LanGetGT2()->numConnected; i++) {
                 fn_806A8E80(i, &spCntl->msg, sizeof(DWCLanMessage), TRUE);
             }
         }
@@ -521,7 +530,7 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
             }
             *DWCi_LanAddConnection(j) = connection;
         }
-        gt2Accept(connection, &spGT2->callbacks);
+        gt2Accept(connection, &DWCi_LanGetGT2()->callbacks);
         accepted = TRUE;
         break;
     default:
@@ -533,20 +542,17 @@ static void DWCi_LanConnectAttemptCallback(GT2Socket socket, GT2Connection conne
                gt2AddressToString(ip, port, NULL), spCntl->state);
 }
 
-static void DWCi_LanSwap(u32* v, int i, int j) {
+static void DWCi_LanSwap(u32* v, s32 i, s32 j) {
     u32 tmp = v[i];
     v[i] = v[j];
     v[j] = tmp;
 }
 
-// NONMATCHING: 83.77% - same instructions except that the target keeps last * 4 of each inlined
-// level in a saved register and addresses v[last + 1] of the next level as (v + last * 4)[1],
-// while we recompute (last + 1) * 4 (two fewer saved registers). Tried: K&R swap(v, ++last, i),
-// swap through pointers, swap written out, if (left < right) form, other declaration orders,
-// static inline / inline helpers.
-static void DWCi_LanQuickSort(u32* v, int left, int right) {
-    int i;
-    int last;
+// inferred: s32 (long) everywhere, also in the swap: with int the index of the next inlined level is computed again
+// instead of being taken from last * 4
+static void DWCi_LanQuickSort(u32* v, s32 left, s32 right) {
+    s32 i;
+    s32 last;
 
     if (left >= right) {
         return;

@@ -51,9 +51,6 @@ static inline void GammaMenu_unk(GammaParams_unk* gamma, atn::MindowsFolder* men
         menu->fn_8008771C(name, (float*)((char*)gamma->mGamma + i * 4), -10.0f, 10.0f, 0.01f, 0, 0);
     }
 }
-// NONMATCHING: 99.90% (causas8: est 109 -> 3, one store out of place) - closes with the kernel of BloomParam_unk as a
-// member with its own constructor (docs/causas8-20261225-parches/atn_RenderSetting_unk-ctor.patch), but that header
-// change takes MapTask fn_8049ED90, the constructor of NewTitleTask and the one of Event::Manager off 100%
 atn::RenderConfig::RenderConfig()
     : m000(0), m004(0), m008(0), m00C(0), m010(0), m014(0), m018(0), m01C(0), m020(0), m024(0), m028(0), m02C(0),
       m030(0), m034(10), m038(0), m03C(0.0f, 0.0f, 0.0f, 1.0f), m050(0), mDof(),
@@ -179,11 +176,11 @@ atn::RenderConfig::RenderConfig()
     g10->fn_8008771C("Strength Scale", &m054.mStrengthScale, 0.0f, 1.0f, 0.02f, 0, 0);
     g10->fn_800874C8("Dark Steps", &m054.mDarkSteps, 0, 64, 1, 0, 0);
     g10->fn_80087858("Blur Angle", &m054.mBlurAngle, -180.0f, 180.0f, 2.0f, 0, 0);
-    g10->fn_8008771C("Kernel0", &m054.mKernel[0], 0.0f, 100.0f, 0.1f, 0, 0);
-    g10->fn_8008771C("Kernel1", &m054.mKernel[1], 0.0f, 100.0f, 0.1f, 0, 0);
-    g10->fn_8008771C("Kernel2", &m054.mKernel[2], 0.0f, 100.0f, 0.1f, 0, 0);
-    g10->fn_8008771C("Kernel3", &m054.mKernel[3], 0.0f, 100.0f, 0.1f, 0, 0);
-    g10->fn_8008771C("Kernel4", &m054.mKernel[4], 0.0f, 100.0f, 0.1f, 0, 0);
+    g10->fn_8008771C("Kernel0", &m054.mKernel.m[0], 0.0f, 100.0f, 0.1f, 0, 0);
+    g10->fn_8008771C("Kernel1", &m054.mKernel.m[1], 0.0f, 100.0f, 0.1f, 0, 0);
+    g10->fn_8008771C("Kernel2", &m054.mKernel.m[2], 0.0f, 100.0f, 0.1f, 0, 0);
+    g10->fn_8008771C("Kernel3", &m054.mKernel.m[3], 0.0f, 100.0f, 0.1f, 0, 0);
+    g10->fn_8008771C("Kernel4", &m054.mKernel.m[4], 0.0f, 100.0f, 0.1f, 0, 0);
     atn::MindowsFolder* g11 = g3->fn_8008937C("DoF");
     g11->fn_80087994("*Dof Enabled", &mDof.mEnabled, 0, 0);
     g11->fn_80087994("Dof Debug", &mDof.mDebug, 0, 0);

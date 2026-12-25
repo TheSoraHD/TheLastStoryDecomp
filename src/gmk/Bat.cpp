@@ -99,9 +99,6 @@ inline float RandMax_unk(float max) {
 static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }
-inline void SetRand_unk(float& v, float max) {
-    v = max * Rand_unk();
-}
 inline void CopyStr_unk(char* dst, const char* src) {
     memcpy(dst, src, strlen(src) + 1);
 }
@@ -229,7 +226,9 @@ void Bat::fn_80403308() {
         mBats.mData[i].mModel.mTracks[0].m0C = 1.2f;
         PlayMotion_unk(&mBats.mData[i].mModel, 0);
         mBats.mData[i].mModel.mTracks[0].m08 = mBats.mData[i].mModel.fn_80097D7C(0);
-        mBats.mData[i].mPos.Set_unk(40.0f * Rand_unk() - 20.0f, 0.0f, 40.0f * Rand_unk() - 20.0f);
+        // inferred: the random numbers are written here, not through Rand_unk (40.0f goes before 1000.0f in .sdata2)
+        mBats.mData[i].mPos.Set_unk(40.0f * (rand() % 1001 / 1000.0f) - 20.0f, 0.0f,
+                                    40.0f * (rand() % 1001 / 1000.0f) - 20.0f);
         mBats.mData[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
         mBats.mData[i].mStateNo = 1;
         mBats.mData[i].mModel.fn_80092A4C();
@@ -337,7 +336,8 @@ void Bat::fn_80404064(int i) {
 // inferred: random turn and height of the flight (name invented)
 inline void Bat::InitFly_unk(int i) {
     mBats[i].mAngle = atn::DegToRad_unk(20.0f * Rand_unk() - 10.0f);
-    SetRand_unk(mBats[i].mHeight, 10.0f);
+    BatUnit_unk& b = mBats[i];
+    b.mHeight = 10.0f * Rand_unk();
 }
 
 // inferred: sine and cosine through a float parameter (names invented)
@@ -347,44 +347,47 @@ static inline float SinF_unk(float a) {
 static inline float CosF_unk(float a) {
     return cos(a);
 }
-// inferred: from the point `p` of the gimmick to `to` (name invented)
-static inline atn::Vector3 ToPoint_unk(const atn::Vector3& to, const atn::Vector3& base, const atn::Vector3& p) {
-    return to - (base + p);
-}
 // inferred: direction of the gimmick on the ground (x = sin, y = cos of the yaw; name invented)
 inline atn::Vector2_unk Bat::Dir_unk() {
     return atn::Vector2_unk(SinF_unk(m78.y), CosF_unk(m78.y));
 }
 
-// inferred: control point of the first curve, between the bat and the player (name invented)
-inline void Bat::SetCtrl_unk(int i, const atn::Vector3& cam, float h, atn::Vector2_unk& dir) {
-    mBats[i].mCtrl = ToPoint_unk(cam, m6C, mBats[i].mPos);
+void Bat::fn_80404290(int i) {
+    // inferred: empty statements (as empty asserts) so that the function is not inlined in vf40,
+    // which calls it out of line
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    mBats[i].mStart = mBats[i].mPos;
+    InitFly_unk(i);
+    // inferred: the head of the list as a plain task (registers: the player goes to r26, behind the hoisted constants)
+    atn::Task* head = lbl_8087F8A0->mHead;
+    CharaTask* player = (CharaTask*)head;
+    atn::Vector3 cam = player->mPos;
+    float h = 25.0f + player->mPos.y;
+    atn::Vector2_unk v;
+    // control point of the first curve, between the bat and the player
+    mBats[i].mCtrl = cam - (m6C + mBats[i].mPos);
     mBats[i].mCtrl *= 0.4f;
-    float rise = h / 2.5f;
     mBats[i].mCtrl.y = cam.y - m6C.y;
     mBats[i].mCtrl.x += 3.0f * mBats[i].mAngle;
-    mBats[i].mCtrl.y += rise + mBats[i].mHeight;
+    mBats[i].mCtrl.y += h / 2.5f + mBats[i].mHeight;
     mBats[i].mCtrl.z += 3.0f * mBats[i].mAngle;
-    __Vec2Set_unk(dir, SinF_unk(m78.y), CosF_unk(m78.y));
+    __Vec2Set_unk(v, SinF_unk(m78.y), CosF_unk(m78.y));
     float len = PSVECMag(&mBats[i].mCtrl);
-    mBats[i].mCtrl.x = 0.5f * mBats[i].mCtrl.x + 0.5f * (dir.x * len);
-    mBats[i].mCtrl.z = 0.5f * mBats[i].mCtrl.z + 0.5f * (dir.y * len);
-}
-
-// inferred: end of the first curve, above the player (name invented)
-inline void Bat::SetEnd_unk(int i, atn::Vector3& cam, float h, atn::Vector2_unk& v) {
+    mBats[i].mCtrl.x = 0.5f * mBats[i].mCtrl.x + 0.5f * (v.x * len);
+    mBats[i].mCtrl.z = 0.5f * mBats[i].mCtrl.z + 0.5f * (v.y * len);
+    cam = player->mPos;
+    // end of the first curve, above the player
     cam.y += h + mBats[i].mHeight;
-    atn::Vector3 pos = m6C + mBats[i].mStart;
-    mBats[i].mEnd = cam - pos;
-    float s = sin(mBats[i].mAngle);
-    BatUnit_unk& b = mBats[i];
-    float c = cos(b.mAngle);
-    mBats[i].mEnd.x = c * mBats[i].mEnd.x - b.mEnd.z * s;
-    s = sin(mBats[i].mAngle);
-    BatUnit_unk& b2 = mBats[i];
-    c = cos(b2.mAngle);
-    mBats[i].mEnd.z = c * mBats[i].mEnd.z + b2.mEnd.x * s;
-
+    mBats[i].mEnd = cam - (m6C + mBats[i].mStart);
+    mBats[i].mEnd.x = mBats[i].mEnd.x * CosF_unk(mBats[i].mAngle) -
+                       mBats[i].mEnd.z * SinF_unk(mBats[i].mAngle);
+    mBats[i].mEnd.z = mBats[i].mEnd.z * CosF_unk(mBats[i].mAngle) +
+                       mBats[i].mEnd.x * SinF_unk(mBats[i].mAngle);
     __Vec2Set_unk(v, mBats[i].mEnd.x, mBats[i].mEnd.z);
     if (v.x * v.x + v.y * v.y < 0.1f) {
         mBats[i].mEnd.x *= 10.0f;
@@ -400,28 +403,6 @@ inline void Bat::SetEnd_unk(int i, atn::Vector3& cam, float h, atn::Vector2_unk&
         mBats[i].mEnd.x *= -1.0f;
         mBats[i].mEnd.z *= -1.0f;
     }
-}
-
-// NONMATCHING: order of the loads of the control point (the player height is read again between them) and registers
-// logica revisada 2026-12-23
-void Bat::fn_80404290(int i) {
-    // inferred: empty statements (as empty asserts) so that the function is not inlined in vf40,
-    // which calls it out of line
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    ((void)0);
-    mBats[i].mStart = mBats[i].mPos;
-    InitFly_unk(i);
-    CharaTask* player = lbl_8087F8A0->mHead;
-    atn::Vector3 cam = player->mPos;
-    float h = 25.0f + cam.y;
-    atn::Vector2_unk v;
-    SetCtrl_unk(i, cam, h, v);
-    cam = player->mPos;
-    SetEnd_unk(i, cam, h, v);
 }
 
 } // namespace gmk

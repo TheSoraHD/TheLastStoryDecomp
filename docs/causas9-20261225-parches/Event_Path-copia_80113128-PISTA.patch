@@ -1,0 +1,97 @@
+diff --git a/include/std/string.h b/include/std/string.h
+index e2122ae..ea79c8b 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -148,8 +148,8 @@ public:
+     // inferred: inlined in boost::tokenizer::begin (0x800EC654): a short string is copied word by
+     // word, a long one through reserve and the range replace
+     basic_string(const basic_string& str) {
+-        if (!str.is_long()) {
+-            mRaw = str.mRaw;
++if (!str.L2()) {
++ mRaw = str.mRaw;
+         } else {
+             __zero();
+             reserve(str.mLong.mSize);
+@@ -390,6 +390,7 @@ private:
+     // inferred: read through a word pointer, so the long bit is reloaded after stores that may
+     // alias (inlined compare in EquipItemData::EquipItemData, 0x80363284)
+     bool is_long() const { return *(const unsigned long*)this >> 31; }
++    bool L2() const { return mFlags.mIsLong; }
+     // inferred: clears the three words through a word pointer (the object address then stays in
+     // a register for the calls that follow, 0x804732DC)
+     void __zero() {
+diff --git a/include/std/vector.h b/include/std/vector.h
+index 54d8208..fdaa3c1 100644
+--- a/include/std/vector.h
++++ b/include/std/vector.h
+@@ -632,7 +632,7 @@ public:
+     }
+     T* __insert_one_unk(T* pos, const T& x, const bool& flag);
+ 
+-private:
++public:
+     // inferred: growth of resize (0x801FFA04, pointer elements); the length check is defined out
+     // of the class (its "vector length error" goes to the file pool) and auto-inlined
+     void __append_unk(size_type n) {
+diff --git a/src/Event/Path.cpp b/src/Event/Path.cpp
+index 372bbb9..891afdc 100644
+--- a/src/Event/Path.cpp
++++ b/src/Event/Path.cpp
+@@ -2,10 +2,56 @@
+ // event looks from an eye target to a look target (actors, nodes, offsets or paths), moves
+ // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
+ // shaken, and driven by a camera animation (Xsca).
++#include "Event/PathCubic.h"
++#include "std/vector.h"
++#include "Event/EventSpVector_unk.h"
++#include "Event/PathCubic.h"
++
++namespace std {
++// inferred: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
++// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
++// implicit copy constructor uses them. Names invented.
++template <class T>
++unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
++template <class T>
++const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
++template <class T>
++const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
++}
++namespace std {
++template <>
++inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
++}
++}
++namespace std {
++template <>
++inline vector<float>::vector(const vector<float>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__copy_init_unk(x.mData, x.mData + x.mSize);
++}
++}
+ #include "atn/RenderSetting_unk.h"
+ #include "atn/GraphicsDevice.h"
+ #include "atn/XsfCurveSet_unk.h"
+ #include "Event/Path.h"
++namespace std {
++template <>
++inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
++ MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK;
++__copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
++}
++template <>
++inline void vector<Event::PathPoint_unk>::__init_unk(const Event::PathPoint_unk* first, const Event::PathPoint_unk* last) {
++size_type n = __copy_count_unk(first, last);
++ if (n != 0) { __check_length_unk(n);
++this->mData = __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(n);
++ this->mCap = n;
++__construct_at_end_unk(first, last);}
++
++}
++}
+ #include "Event/MotionData.h"
+ #include "Event/Manager.h"
+ #include "Event/Sequence.h"

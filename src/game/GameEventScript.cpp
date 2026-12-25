@@ -2,6 +2,25 @@
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
 #include "std/vector_string_push_unk.h"
+
+namespace std {
+// inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
+// the count of ~GameEventScript is ahead of the objects of the two maps, 0x80394620-0x8039465C)
+template <>
+inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    string* data = mData;
+    string* p = data + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+} // namespace std
+
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/SoundManager.h"
@@ -353,19 +372,24 @@ static inline void SetLog_unk(GameEventScript* self, int on) {
             if (self->m37C != 0) {
                 lbl_8087EEB8->fn_80069D48("EventScript Log START");
                 if (self->m364.mSize == 0) {
-                    self->m364.Resize_unk(self->mScene->m80.size(), 1);
+                    unsigned int n = self->mScene->m80.size();
+                    self->m364.Resize_unk(n, 1);
                 }
                 if (self->m36C.mSize == 0) {
-                    self->m36C.Resize_unk(self->mScene->m88.size(), 1);
+                    unsigned int n = self->mScene->m88.size();
+                    self->m36C.Resize_unk(n, 1);
                 }
                 if (self->m374.mSize == 0) {
-                    self->m374.Resize_unk(self->mScene->m90.size(), 1);
+                    unsigned int n = self->mScene->m90.size();
+                    self->m374.Resize_unk(n, 1);
                 }
                 if (self->m354.mSize == 0) {
-                    self->m354.Resize_unk(self->mScene->mE4.size(), 1);
+                    unsigned int n = self->mScene->mE4.size();
+                    self->m354.Resize_unk(n, 1);
                 }
                 if (self->m35C.mSize == 0) {
-                    self->m35C.Resize_unk(self->mScene->mEC.size(), 1);
+                    unsigned int n = self->mScene->mEC.size();
+                    self->m35C.Resize_unk(n, 1);
                 }
             } else {
                 lbl_8087EEB8->fn_80069D48("EventScript Log END");
@@ -374,8 +398,6 @@ static inline void SetLog_unk(GameEventScript* self, int on) {
     }
 }
 
-// NONMATCHING: 99.45% - registers: the size of the logs (r29 vs r27) and the tree objects and roots
-// (r28/r27 swapped)
 GameEventScript::~GameEventScript() {
     SetLog_unk(this, 0);
 }
@@ -526,37 +548,60 @@ inline int GameEventScript::CanStart_unk(int event) {
 }
 
 
-// inferred: the field value is in the range of the event (as the start of fn_80398590; name invented)
-static inline int EventInRange_unk(int event) {
-    const ScriptEventRange_unk* e = (const ScriptEventRange_unk*)event;
-    bool pass = true;
-    int value = lbl_8087F430->m10D0;
-    if (!e->IsAlways_unk() && !e->Contains_unk(value)) {
-        pass = false;
+// inferred: as FindEvent_unk, with the id by reference (name invented)
+static inline int EventById_unk(GameEventScript* self, const int& key) {
+    ScriptEventNode_unk* node = self->mEvents.mRoot;
+    int id = key;
+    ScriptEventNode_unk* found = self->mEvents.End_unk();
+    while (node != 0) {
+        if (!(node->mValue.first < id)) {
+            found = node;
+            node = node->mLeft;
+        } else {
+            node = node->mRight;
+        }
     }
-    return pass;
+    if (found == self->mEvents.End_unk() || id < found->mValue.first) {
+        found = self->mEvents.End_unk();
+    }
+    if (found != self->mEvents.End_unk()) {
+        int* base = &self->m64[id / 10000];
+        return *base + found->mValue.second;
+    }
+    return 0;
 }
 
-// inferred: one of the scripts has an event in range (name invented)
+// inferred: one of the scripts has an event whose range has the field value (name invented)
 inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scripts) {
     for (unsigned int j = 0; j < scripts.size(); j++) {
-        int event = FindEvent_unk(scripts[j]);
-        if (event != 0 && EventInRange_unk(event)) {
-            return 1;
+        int event = EventById_unk(this, scripts[j]);
+        const int& ev = event; // inferred: the size of the array is read again in every turn (0x80395A38)
+        if (ev != 0) {
+            const ScriptEventRange_unk* e = (const ScriptEventRange_unk*)ev;
+            bool pass = true;
+            int value = lbl_8087F430->m10D0;
+            if (!e->IsAlways_unk() && !e->Contains_unk(value)) {
+                pass = false;
+            }
+            if (pass) {
+                return 1;
+            }
         }
     }
     return 0;
 }
 
-// NONMATCHING: 93.1% (logica revisada 2026-12-23) - the loops of HasEventInRange_unk become ctr loops here (the original keeps the
-// counter and reloads the size) and registers
 // inferred: picks the script of every point of the scene: characters (npcs, enemies, friends), then event
 // boxes and spheres; with `check` (towns) the points without an event in range are disabled (flag 0x10)
 void GameEventScript::fn_80395848(int check) {
     UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, (CharaTask*)0);
     UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, (CharaTask*)0);
     UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, (CharaTask*)lbl_8087F8A0->mHead);
-    GameScene* scene = mScene;
+    // inferred: the scene is read again for every list (mScene, r29 at 0x803958D8 and r27 at 0x80395CC0)
+    GameScene* current;
+    GameScene*& now = current;
+    now = mScene;
+    GameScene* scene = now;
     for (unsigned int i = 0; i < scene->mE4.size(); i++) {
         gs::EventBox& box = scene->mE4[i];
         if (box.m2C < 0) {
@@ -582,10 +627,11 @@ void GameEventScript::fn_80395848(int check) {
                         m104[i].mFlags |= 1;
                         m104[i].m20 = box.m38;
                         m104[i].m1C = box.m3C;
+                        atn::ColliBox& colli = m104[i];
                         if ((e->mB8 & 4) == 4) {
-                            m104[i].mFlags |= 0x20;
+                            colli.mFlags |= 0x20;
                         } else {
-                            m104[i].mFlags &= ~0x20;
+                            colli.mFlags &= ~0x20;
                         }
                     } else {
                         m104[i].mFlags &= ~1;
@@ -600,7 +646,8 @@ void GameEventScript::fn_80395848(int check) {
             }
         }
     }
-    scene = mScene;
+    now = mScene;
+    scene = now;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
         gs::EventSphere& sphere = scene->mEC[i];
         if (sphere.m20 < 0) {
@@ -2580,8 +2627,120 @@ int GameEventScript::fn_8039CC24(int id) {
     return FindEvent_unk(id);
 }
 
-// inferred: handlers of the commands, by index (member function pointers in .rodata)
-extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
+// inferred: handlers of the commands, by index
+static const ScriptCmdFn_unk sCmdFn_unk[] = {
+    &GameEventScript::fn_8039D178, // 0
+    &GameEventScript::fn_8039D1E8, // 1
+    &GameEventScript::fn_8039D3E0, // 2
+    &GameEventScript::fn_8039D4C4, // 3
+    &GameEventScript::fn_8039D930, // 4
+    &GameEventScript::fn_8039D9B0, // 5
+    &GameEventScript::fn_8039DA10, // 6
+    &GameEventScript::fn_8039DA38, // 7
+    &GameEventScript::fn_8039E280, // 8
+    &GameEventScript::fn_8039E80C, // 9
+    &GameEventScript::fn_8039E834, // 10
+    &GameEventScript::fn_8039E8A8, // 11
+    &GameEventScript::fn_8039E9C4, // 12
+    &GameEventScript::fn_8039E9D4, // 13
+    &GameEventScript::fn_8039EA50, // 14
+    &GameEventScript::fn_8039EACC, // 15
+    &GameEventScript::fn_8039F08C, // 16
+    &GameEventScript::fn_8039F600, // 17
+    &GameEventScript::fn_8039F7D8, // 18
+    &GameEventScript::fn_8039F878, // 19
+    &GameEventScript::fn_803A0040, // 20
+    &GameEventScript::fn_803A02C8, // 21
+    &GameEventScript::fn_803A03A0, // 22
+    &GameEventScript::fn_803A03C8, // 23
+    &GameEventScript::fn_803A04C0, // 24
+    &GameEventScript::fn_803A0520, // 25
+    &GameEventScript::fn_803A064C, // 26
+    &GameEventScript::fn_803A08D4, // 27
+    &GameEventScript::fn_803A0AB8, // 28
+    &GameEventScript::fn_803A0B1C, // 29
+    &GameEventScript::fn_803A0B80, // 30
+    &GameEventScript::fn_803A0BE4, // 31
+    &GameEventScript::fn_803A0C48, // 32
+    &GameEventScript::fn_803A0CAC, // 33
+    &GameEventScript::fn_803A0D10, // 34
+    &GameEventScript::fn_803A0D74, // 35
+    &GameEventScript::fn_803A0F4C, // 36
+    &GameEventScript::fn_803A1B20, // 37
+    &GameEventScript::fn_803A2154, // 38
+    &GameEventScript::fn_803A2210, // 39
+    &GameEventScript::fn_803A24A4, // 40
+    &GameEventScript::fn_803A26F4, // 41
+    &GameEventScript::fn_803A330C, // 42
+    &GameEventScript::fn_803A3444, // 43
+    &GameEventScript::fn_803A3654, // 44
+    &GameEventScript::fn_803A372C, // 45
+    &GameEventScript::fn_803A39F8, // 46
+    &GameEventScript::fn_803A3BF4, // 47
+    &GameEventScript::fn_803A3CA8, // 48
+    &GameEventScript::fn_803A3D20, // 49
+    &GameEventScript::fn_803A3FFC, // 50
+    &GameEventScript::fn_803A4400, // 51
+    &GameEventScript::fn_803A4474, // 52
+    &GameEventScript::fn_803A450C, // 53
+    &GameEventScript::fn_803A4568, // 54
+    &GameEventScript::fn_803A47A4, // 55
+    &GameEventScript::fn_803A48A8, // 56
+    &GameEventScript::fn_803A4A7C, // 57
+    &GameEventScript::fn_803A5118, // 58
+    &GameEventScript::fn_803A5384, // 59
+    &GameEventScript::fn_803A54C0, // 60
+    &GameEventScript::fn_803A5650, // 61
+    &GameEventScript::fn_803A5804, // 62
+    &GameEventScript::fn_803A5A10, // 63
+    &GameEventScript::fn_803A5A8C, // 64
+    &GameEventScript::fn_803A5CDC, // 65
+    &GameEventScript::fn_803A5F14, // 66
+    &GameEventScript::fn_803A5F88, // 67
+    &GameEventScript::fn_803A5FF8, // 68
+    &GameEventScript::fn_803A61CC, // 69
+    &GameEventScript::fn_803A61F4, // 70
+    &GameEventScript::fn_803A6230, // 71
+    &GameEventScript::fn_803A6324, // 72
+    &GameEventScript::fn_803A6410, // 73
+    &GameEventScript::fn_803A66B0, // 74
+    &GameEventScript::fn_803A6744, // 75
+    &GameEventScript::fn_803A68B8, // 76
+    &GameEventScript::fn_803A6B9C, // 77
+    &GameEventScript::fn_803A6CDC, // 78
+    &GameEventScript::fn_803A6E24, // 79
+    &GameEventScript::fn_803A6F68, // 80
+    &GameEventScript::fn_803A6F90, // 81
+    &GameEventScript::fn_803A7124, // 82
+    &GameEventScript::fn_803A7954, // 83
+    &GameEventScript::fn_803A7BB0, // 84
+    &GameEventScript::fn_803A7C28, // 85
+    &GameEventScript::fn_803A7CC0, // 86
+    &GameEventScript::fn_803A7EB8, // 87
+    &GameEventScript::fn_803A7FBC, // 88
+    &GameEventScript::fn_803A81F8, // 89
+    &GameEventScript::fn_803A8284, // 90
+    &GameEventScript::fn_803A83FC, // 91
+    &GameEventScript::fn_803A8464, // 92
+    &GameEventScript::fn_803A90E8, // 93
+    &GameEventScript::fn_803A9138, // 94
+    &GameEventScript::fn_803A9558, // 95
+    &GameEventScript::fn_803A98C4, // 96
+    &GameEventScript::fn_803A9C40, // 97
+    &GameEventScript::fn_803AA5E4, // 98
+    &GameEventScript::fn_803AA82C, // 99
+    &GameEventScript::fn_803AA954, // 100
+    &GameEventScript::fn_803AAA74, // 101
+    &GameEventScript::fn_803AAAE4, // 102
+    &GameEventScript::fn_803AAC60, // 103
+    &GameEventScript::fn_803AAD58, // 104
+    &GameEventScript::fn_803AADCC, // 105
+    &GameEventScript::fn_803AAF74, // 106
+    &GameEventScript::fn_803AB06C, // 107
+    &GameEventScript::fn_803AB144, // 108
+    &GameEventScript::fn_803AB1F4, // 109
+    &GameEventScript::fn_803AB328, // 110
+};
 
 // inferred: the script that runs and its first command (names invented)
 static inline ScriptData_unk* RunningData_unk(const GameEventScript* self) {
@@ -2647,7 +2806,7 @@ int GameEventScript::fn_8039CF8C(ScriptData_unk* data, ScriptCmd_unk* cmd) {
                 }
                 break;
             }
-            (this->*lbl_8074F0B0[cmd->mCmd])(result, cmd);
+            (this->*sCmdFn_unk[cmd->mCmd])(result, cmd);
         }
         if (result.mWait != 0) {
             return 0;

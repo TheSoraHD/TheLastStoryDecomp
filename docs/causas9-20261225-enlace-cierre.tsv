@@ -1,0 +1,84 @@
+Event/Puppeteer_CharaTask	6193685	.text:tamano+8 sobran=fn_80011E98__Q25Event5ActorFiPQ25Event8Sequenceiiif(1C4) faltan=fn_80011E98__Q25Event5ActorFiPQ25Event8Sequenceiiif(1BC) primero=__dt__13IntVector_unkFv@8000D760 | .data:orden sobran=- faltan=- primero=@STRING@__allocate__Q23std20__vec_word_alloc_unkFUi@80775A88
+game/AreaEffConfig	5159	.text:orden sobran=- faltan=- primero=__ct__Q23atn5ColorFv@80041B8C
+atn/AABBTree	8	solo bytes
+atn/ColliCalc_unk	72	solo bytes
+atn/DrawHelper	1411	.rodata:orden sobran=- faltan=- primero=lbl_80731170@80731170 | .data:orden sobran=- faltan=- primero=__vt__Q23atn10DrawHelper@807777C0
+atn/LensFlare	5831765	.text:tamano+16 sobran=fn_80078938__Q23atn9LensFlareFf(710) faltan=fn_80078938__Q23atn9LensFlareFf(700) primero=vf14__Q23atn9LensFlareFPCQ23atn9Matrix3x4PCQ23atn7Vector3PC11Frustum_unkPQ23atn8AABB_unk@8
+atn/MaterialParser_unk	5925116	.text:tamano+24 sobran=fn_8007C46C__12Material_unkFPCcPCci(2598) faltan=fn_8007C46C__12Material_unkFPCcPCci(2580) primero=__ct__12TexStage_unkFv@8007E9EC
+atn/SmallAllocator_8	6254253	.text:tamano+708 sobran=__ct__Q23atn17SmallAllocator<6>FPCQ23atn19SmallPoolConfig_unk(70),fn_80082CAC__Q23atn13MemoryManagerFv(608),__dt__14MemoryMode_unkFv(330),__dl__FPv(1A4) faltan=fn_80082CAC__Q23atn13MemoryManagerFv(600),__dt__14MemoryMode_unkFv(210),__dl__FPv(78) primero=fn_80081E54@80081E54 | .rodata:tamano-704 sobran=- faltan=sSmall8Config(0),sSmall6Config(0) primero=- | .data:orden sobran=- faltan=- primero=__vt__Q23atn17SmallAllocator<8>@80778598
+atn/Model	52401	.text:simbolos sobran=fn_800909B0(298),fn_80097E80__Q23atn5ModelFi(828) faltan=fn_800909B0(2A8),fn_80097E80__Q23atn5ModelFi(818) primero=__ct__Q23atn14SimpleArray<i>Fv@80089C7C | .data:tamano-32 sobran=- faltan=@STRING@__allocate__Q23std75vector<Q23std59basic_string<c,Q23std14char(0) primero=-
+atn/ModelDraw_unk	66256	.sdata2:orden sobran=- faltan=- primero=-
+atn/Motion_unk	15	solo bytes
+atn/LayerOcclusionCPU	53	solo bytes
+atn/LayerShadow	6088147	.text:tamano-1136 sobran=__ml__Q23atn7Vector3CFf(28),__ct__Q23atn8AABB_unkFRCQ23atn7Vector3RCQ23atn7Vector3(24),GetNormalize__Q23atn7Vector3CFv(18),Normalize_unk__Q23atn7Vector3Fv(8) faltan=vf10__Q23atn11LayerShadowFPv(F80) primero=vf10__Q23atn11LayerShadowFPv@800B79E4 | .rodata:tamano+1920 sobran=- faltan=- primero=- | .data:tamano+1920 sobran=@STRING@__allocate__Q23std20vector<Q23atn5Light>FUi(0),@STRING@__ct__Q23atn9Layer2D3DFv(0),@STRING@__ct__Q23atn13LayerZPrePassFv(0),@STRING@__ct__Q23atn14LayerPrerenderFv(0) faltan=- primero=-
+atn/Scene	5853394	.text:tamano-60 sobran=__ct__Q23atn5SceneFv(530),fn_800C2EE0(188) faltan=__ct__Q23atn5SceneFv(540),fn_800C2EE0(1B4) primero=__dt__Q23atn8LH_SceneFv@800C1F5C | .rodata:tamano+64 sobran=- faltan=- primero=- | .sdata:tamano+64 sobran=sSortOffset(0),@STRING@Resize_unk__Q23atn33SimpleArray<18ShaderTexEntry_unk>Fii@0(0),@STRING@Resize_unk__Q23atn33SimpleArray<18ShaderTexEntry_unk>Fii(0),@STRING@Resize_unk__20TextAnimArray_unk<f>Fi@0(0) faltan=- primero=-
+atn/TextureComposite	888	.text:simbolos sobran=fn_800D6BE0(264),fn_800D6E48(360) faltan=fn_800D6BE0(268),fn_800D6E48(35C) primero=fn_800D6E48@800D6E48
+atn/TextAnimation	4276264	.text:tamano-8 sobran=fn_800D9960__Q23atn13TextAnimationFPQ23atn17TextAnimEntry_unkii(105C) faltan=size__Q23std59basic_string<w,Q23std14char_traits<w>,Q23std12allocator<(20),fn_800D9960__Q23atn13TextAnimationFPQ23atn17TextAnimEntry_unkii(1044) primero=size__Q23std59basic_string<w,Q23std14char_traits<w>,Q23std12allocator<w>>CFv@800D9890 | .data:orden sobran=- faltan=- primero=@STRING@__allocate__Q23std33vector<Q23atn17TextAnimEntry_unk>FUi@807798A0
+atn/TextParser_unk	LINKFAIL 2 mwldeppc.exe Linker Error: undefined: 'std::basic_stringbuf<char, std::char_traits<char>, std::allocator<char>>::__vt' Referenced from 'boost::lexical_cast<Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12 allocator mwldeppc.exe Linker Error: undefined: 'std::basic_stringbuf<char, st
+Event/Path	15929	.text:orden sobran=- faltan=- primero=DegToRad_unk__3atnFf@801125F8
+game/CharaFaceControl	27	.bss:orden sobran=- faltan=- primero=lbl_807C7AF8@807C7AF8
+game/ChaserNpc	26	solo bytes
+game/ChaseManager	985	.text:orden sobran=- faltan=- primero=vf14__12ChaseManagerFv@80183584
+game/ColliAttrManager	45	solo bytes
+chr/ControlAppear	200	.rodata:orden sobran=- faltan=- primero=lbl_80738D14@80738D14
+chr/ControlAttackBase	14	solo bytes
+chr/ControlDamage	908	.data:simbolos sobran=- faltan=__RTTI__Q35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>(0),__RTTI__Q35boost3_bi96bind_t<v,Q35boost4_mfi17mf0<v,9CharaTask>,Q35boo(0) primero=__RTTI__Q35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list
+game/CosEditPalette_unk	3454047	.text:tamano+4 sobran=fn_801D6C1C__16CosEditProtectorFi(36C) faltan=fn_801D6C1C__16CosEditProtectorFi(368) primero=fn_801D6F84__16CosEditProtectorFv@801D6F84
+game/CrowdManager	12	solo bytes
+atn/D2A_Manager	1488	.text:orden sobran=- faltan=- primero=__as__Q23std59basic_string<w,Q23std14char_traits<w>,Q23std12allocator<w>>FRCQ23std59basic_
+atn/D2A_Message	3362029	.text:tamano-4 sobran=vf18__Q23atn11D2A_MessageFv(918) faltan=vf18__Q23atn11D2A_MessageFv(91C) primero=__sinit_\D2A_Message_cpp@801F33A8
+atn/D3AnimeInstance	8	solo bytes
+db/ChaseParam_unk	53	solo bytes
+db/OptionParts_unk	4	.sdata2:tamano+10248 sobran=gap_11_8088069C_sdata2(0),gap_11_80880834_sdata2(0),gap_11_8088086C_sdata2(0),gap_11_80880994_sdata2(0) faltan=- primero=-
+atn/ptr_string_base_char_0	4577118	.text:tamano-28 sobran=fn_8021F47C(65C) faltan=fn_8021F47C(678) primero=__ct__14VoiceEntry_unkFv@8021FAF4 | .sdata:tamano-8 sobran=- faltan=- primero=-
+atn/EffectSystem_unk	4490208	.text:tamano+40 sobran=fn_8022DD1C__14EffectInst_unkFP14EffectSlot_unkPQ23atn9Matrix3x4PQ23at(1DCC),fn_8023193C__14EffectInst_unkFP15EffectParam_unkP14EffectSlot_unkPQ23a(FA4) faltan=fn_8022DD1C__14EffectInst_unkFP14EffectSlot_unkPQ23atn9Matrix3x4PQ23at(1DA8),fn_8023193C__14EffectInst_unkFP15EffectParam_unkP14EffectSlot_unkPQ23a(FA0) primero=fn_8022FAC4__16EffectSystem_unkFPviiPCvPCQ23atn7Vector3PCQ23atn7Vector3PC11Color4f_unkiif@ | .ctors:tamano-48 sobran=- faltan=- primero=-
+atn/EfpHandle_unk	4341078	.text:tamano-16 sobran=fn_802371BC(34C) faltan=fn_802371BC(35C) primero=__ct__Q23atn7EffFileFv@80237518 | .ctors:tamano+16 sobran=- faltan=- primero=- | .sbss:simbolos sobran=__msl_ios_init_unk(0),__msl_wios_init_unk(0) faltan=- primero=lbl_8087F3B8@8087F3B8
+game/Em002_01BlackSkelton	24	solo bytes
+game/em005_doppel_ganger	4459615	.text:tamano-12 sobran=vf10__17Em005DoppelGangerFv(1684),vf3C__17Em005DoppelGangerFP10HitMsg_unki(1AC),fn_802531F4__17Em005DoppelGangerFv(48C) faltan=vf10__17Em005DoppelGangerFv(1688),vf3C__17Em005DoppelGangerFP10HitMsg_unki(1B0),fn_802531F4__17Em005DoppelGangerFv(490) primero=vf54__17Em005DoppelGangerFv@802529CC | .ctors:tamano+16 sobran=- faltan=- primero=- | .rodata:tamano+64 sobran=- faltan=- primero=- | .sbss:tamano+128 sobran=@GUARD@assign_to<Q35boost3_bi170bind_t<v,Q35boost4_mfi38mf1<v,9CharaTa(0),@GUARD@assign_to<Q35boost3_bi169bind_t<v,Q35boost4_mfi38mf1<v,9CharaTa(0),sAngle_unk(0),sShared_unk(0) faltan=- primero=- | .sdata2:tamano+128 sobran=- faltan=- primero=-
+game/Em201ZanGurgFinal	75	solo bytes
+game/Em204BigMulue	3214	.text:orden sobran=- faltan=- primero=vf0C__13Em204BigMulueFv@802AC590 | .data:orden sobran=- faltan=- primero=@STRING@__allocate__Q23std29vector<19BigMulueCapsule_unk>FUi@80786068
+game/Em316LastLaser	3606639	.text:tamano-12 sobran=vf10__14Em316LastLaserFv(B70) faltan=vf10__14Em316LastLaserFv(B7C) primero=vf14__14Em316LastLaserFv@8031C530
+game/Em403WarLion	27	solo bytes
+game/EnemyQuarkFirst	210	solo bytes
+game/GameTask	127146	.text:orden sobran=- faltan=- primero=fn_8036635C@8036635C | .rodata:tamano+8 sobran=- faltan=- primero=lbl_8074D9D0@8074D9D0
+game/GameEventScript	3605011	.text:tamano+84 sobran=fn_80399734__15GameEventScriptFv(1428),fn_8039DB2C__15GameEventScriptFR16ScriptResult_unkPC13ScriptCmd_unk(758),fn_8039E328__15GameEventScriptFR16ScriptResult_unkPC13ScriptCmd_unk(4E8) faltan=fn_80399734__15GameEventScriptFv(13DC),fn_8039DB2C__15GameEventScriptFR16ScriptResult_unkPC13ScriptCmd_unk(754),fn_8039E328__15GameEventScriptFR16ScriptResult_unkPC13ScriptCmd_unk(4E4) primero=__dt__Q23std8bad_castFv@80394068 | .ctors:tamano-80 sobran=- faltan=- primero=- | .rodata:tamano-64 sobran=- faltan=- primero=lbl_8074EFE0@8074EFE0 | .data:tamano+552 sobran=- faltan=- primero=jumptable_8078A7B8@8078A7B8 | .sdata:orden sobran=- faltan=- primero=@STRING@Resize_unk__Q23atn28SimpleArray<13ScriptLog_unk>Fii@0@8087DD40 | .sbss:tamano-576 sobran=- faltan=@GUARD@vf10__15GameEventScriptFv@sFrameCmds(0) primero=-
+game/GameChoiceWindow	1970719	.text:tamano+4 sobran=fn_803B35FC__15GameMessageListFPCwUi(4A8) faltan=fn_803B35FC__15GameMessageListFPCwUi(4A4) primero=__ct__11GameMessageFv@803B3AA0 | .rodata:simbolos sobran=sEmpty_unk(0) faltan=- primero=sAliases_unk@8074FC40 | .sdata:tamano-8 sobran=- faltan=- primero=lbl_8087DD80@8087DD80 | .sdata2:tamano+160 sobran=sPath(0),gap_11_80885CB4_sdata2(0) faltan=- primero=-
+game/GameSaveData_unk	69	solo bytes
+game/GameSoundControl	5	solo bytes
+gmk/SwingObject	19	solo bytes
+gmk/Ocean	207	solo bytes
+gmk/InteractionSpot	47	solo bytes
+gmk/WindyItem	56	solo bytes
+gmk/Chain	2695121	.text:tamano+96 sobran=fn_8043B9E0__Q23gmk5ChainFv(958),fn_8043CF58__Q23gmk5ChainFv(66C) faltan=fn_8043B9E0__Q23gmk5ChainFv(954),fn_8043CF58__Q23gmk5ChainFv(610) primero=__ct__Q23gmk14ChainJoint_unkFv@8043C334 | .rodata:tamano-64 sobran=- faltan=- primero=- | .sdata2:tamano-64 sobran=- faltan=- primero=-
+game/HColliData_unk	4	solo bytes
+atn/LoadManager_unk	1166368	.text:tamano-4 sobran=fn_8046BF88(23C) faltan=fn_8046BF88(240) primero=fn_8046C1C8@8046C1C8
+atn/Loader	133586	.rodata:orden sobran=- faltan=- primero=-
+Event/Manager	1092947	.text:tamano-4 sobran=resize__Q23std22vector<Q23atn7Vector3>FUi(408),fn_8048A968__Q25Event15EffectLists_unkFi(610),fn_8048B720__Q25Event7ManagerFPQ25Event9Curve_unkf(580) faltan=resize__Q23std22vector<Q23atn7Vector3>FUi(3E4),fn_8048A968__Q25Event15EffectLists_unkFi(634),fn_8048B720__Q25Event7ManagerFPQ25Event9Curve_unkf(584) primero=GetFog__Q23atn5SceneFv@8047C770 | .rodata:orden sobran=- faltan=- primero=lbl_80756334@80756334 | .data:orden sobran=- faltan=- primero=@STRING@__allocate__Q23std34vector<Q25Event16SceneSetting_unk>FUi@80790168
+game/MapTask	2559046	.text:tamano-1732 sobran=__vc__Q23std17vector<P7MapArea>FUi(10),size__Q23std17vector<P7MapArea>CFv(8),__vc__Q23std32vector<Q27MapArea12MatColorInfo>FUi(10),size__Q23std32vector<Q27MapArea12MatColorInfo>CFv(8) faltan=fn_804A0F80__7MapTaskFv(CCC) primero=fn_8049E480__7MapTaskFv@8049E480 | .rodata:tamano+1728 sobran=- faltan=- primero=-
+game/MiniMapTask	936512	.text:tamano-8 sobran=fn_804A9EB4__11MiniMapTaskFv(5D4) faltan=fn_804A9EB4__11MiniMapTaskFv(5DC) primero=fn_804A9E44__11MiniMapTaskFv@804A9E44
+MP/D2AMpMenuSetMessage	7	.sbss:simbolos sobran=sCustomData__2MP(0) faltan=sCustomData(0) primero=sCustomData@8087F5E8
+atn/PacketPack	2205139	.text:tamano-116 sobran=__ct__Q22MP8Manager2FPQ23atn4Task(10D8),fn_804E9360__Q22MP8Manager2Fv(88C) faltan=__ct__Q22MP8Manager2FPQ23atn4Task(10D4),fn_804E9360__Q22MP8Manager2Fv(904) primero=__ct__21MpMessageCategory_unkFv@804D13FC | .ctors:tamano+112 sobran=- faltan=- primero=- | .rodata:tamano+128 sobran=- faltan=- primero=- | .bss:tamano+128 sobran=- faltan=- primero=- | .sbss:tamano+128 sobran=__msl_ios_init_unk(0),__msl_ios_init_unk(0),__msl_wios_init_unk(0),__msl_wios_init_unk(0) faltan=- primero=- | .sdata2:tamano+128 sobran=sPath(0) faltan=- primero=-
+MP/MpRewardTable_unk	1979641	.text:tamano+60 sobran=fn_80506D94(52C),__dt__15MpTextEntry_unkFv(40) faltan=fn_80506D94(530) primero=__ct__15MpTextEntry_unkFv@805072C4 | .rodata:tamano-64 sobran=- faltan=- primero=- | .data:tamano-64 sobran=- faltan=@wstringBase0(0) primero=-
+atn/PPDATAU	44	solo bytes
+game/NewCampPartsGmk	331	.rodata:orden sobran=- faltan=- primero=lbl_8075B320@8075B320
+game/NewCampPartsMapSelect	632	.rodata:orden sobran=- faltan=- primero=lbl_8075BD28@8075BD28
+game/NewCampPartsOption	1801659	.text:tamano+12 sobran=vf14__18NewCampPartsOptionFv(1434) faltan=vf14__18NewCampPartsOptionFv(1428) primero=__dt__21NewCampOptionPage_unkFv@805226A4 | .rodata:simbolos sobran=sOnOff0(0),sChoices1(0),sChoices2(0),sChoices3(0) faltan=- primero=lbl_8075C380@8075C380
+game/NewCampTask	1825286	.text:tamano-36 sobran=GetPos_unk__Q25Event15EffectLists_unkCFf(3AC),fn_805305D0__11NewCampTaskFv(704),fn_80530DB4__11NewCampTaskFv(1F4) faltan=GetPos_unk__Q25Event15EffectLists_unkCFf(3CC),fn_805305D0__11NewCampTaskFv(700),fn_80530DB4__11NewCampTaskFv(1FC) primero=ResetPostFx_unk__Q23atn12RenderConfigFv@8052B7F8 | .ctors:tamano+32 sobran=- faltan=- primero=- | .rodata:tamano+64 sobran=- faltan=- primero=-
+game/NewTitleTask	48	.rodata:orden sobran=- faltan=- primero=@stringBase0@8075D5B0 | .data:orden sobran=- faltan=- primero=@STRING@__allocate__Q23std26vector<16TitleGimmick_unk>FUi@80793A58
+Event/Sequence	LINKFAIL 18 mwldeppc.exe Linker Error: undefined: '@STRING@__allocate__Q23std28vector<Q25Event10MotionData>FUi' Referenced from 'Event::ParseMOID_unk(unsigned int,int,const char*,Event::ParserState_unk*)' in EventParser_unk.o mwldeppc.exe Linker Error: undefined: '@STRING@__allocate__Q23std28vector<
+game/Np131LivingArmor	10	solo bytes
+Event/EventParser_unk	279	solo bytes
+game/StrapTask	99	solo bytes
+game/TacView	67236	.text:orden sobran=- faltan=- primero=__ct__18TacViewNewSlot_unkFv@805A7600 | .rodata:orden sobran=- faltan=- primero=@stringBase0@807639F8 | .data:orden sobran=- faltan=- primero=- | .bss:tamano-16 sobran=- faltan=- primero=-
+atn/THPPlayer_unk	51	solo bytes
+game/TutorialTask	191649	.text:orden sobran=- faltan=- primero=__dt__16TutorialPage_unkFv@805B9EC8 | .rodata:tamano+24 sobran=sMovies(0) faltan=- primero=lbl_80763F08@80763F08 | .data:tamano-32 sobran=- faltan=sMovies(0),__RTTI__12TutorialTask(0) primero=sMovies@80797960
+smg2/src/RVL_SDK/bte/bd	2	solo bytes
+msc/src/RVL_SDK/kpad/KPADMplsMath_unk	742264	.text:tamano+32 sobran=fn_8065AFB0(37C),fn_8065B320(320) faltan=fn_8065AFB0(36C),fn_8065B320(308) primero=fn_8065B320@8065B320
+PowerPC_EABI_Support/src/MSL_C++/locale	686908	extab:simbolos sobran=- faltan=@etb_80007684(0),@etb_8000768C(0),@etb_80007694(0),@etb_80007754(0) primero=@etb_80007684@80007684 | extabindex:tamano+40 sobran=- faltan=@eti_80007F9C(0),@eti_80007FA8(0),@eti_80007FB4(0),@eti_80007FC0(0) primero=@eti_80007F9C@80007F9C | .text:tamano+172 sobran=__dt__Q23std37__vec_split_unk<PQ33std6locale5facet>Fv(74),__dt__Q33std3tr132__zero_unk<Q23std12__locale_imp>Fv(40) faltan=do_widen__Q23std8ctype<c>CFc(8) primero=__dt__Q23std28vector<PQ33std6locale5facet>Fv@80691E68 | .ctors:tamano-224 sobran=- faltan=- primero=- | .rodata:tamano-64 sobran=- faltan=- primero=lbl_807665A0@807665A0 | .data:orden sobran=- faltan=- primero=__vt__Q43std3tr16detail92shared_ptr_deleter<Q23std12__locale_imp,Q33std6detail36default_de | .sdata:orden sobran=- faltan=- primero=__RTTI__Q43std3tr16detail92shared_ptr_deleter<Q23std12__locale_imp,Q33std6detail36default_ | .sbss:tamano-8 sobran=- faltan=- primero=__id_count___Q33std6locale2id@80880390
+PowerPC_EABI_Support/src/Runtime/Gecko_ExceptionPPC	1	extab:simbolos sobran=- faltan=@etb_80007BE4(0),@etb_80007BEC(0),@etb_80007BF4(0),@etb_80007BFC(0) primero=@etb_80007BE4@80007BE4 | extabindex:simbolos sobran=- faltan=@eti_80008140(0),@eti_8000814C(0),@eti_80008158(0),@eti_80008164(0) primero=@eti_80008140@80008140
+RVL_SDK/src/revolution/net/NETAES	43264	.text:tamano+8 sobran=fn_80699888(3F4) faltan=fn_80699888(3EC) primero=NETAESCreateEx@80699C74
+auto_03_806A81FC_text	LINKFAIL 1 mwldeppc.exe Usage Error: Specified file 'build/SLSP01/src/auto_03_806A81FC_text.o' not found Errors caused tool to abort.
+auto_03_806B315C_text	LINKFAIL 1 mwldeppc.exe Usage Error: Specified file 'build/SLSP01/src/auto_03_806B315C_text.o' not found Errors caused tool to abort.
+auto_03_806CF02C_text	LINKFAIL 1 mwldeppc.exe Usage Error: Specified file 'build/SLSP01/src/auto_03_806CF02C_text.o' not found Errors caused tool to abort.
+auto_03_806D49BC_text	LINKFAIL 1 mwldeppc.exe Usage Error: Specified file 'build/SLSP01/src/auto_03_806D49BC_text.o' not found Errors caused tool to abort.
+auto_03_80727E4C_text	LINKFAIL 1 mwldeppc.exe Usage Error: Specified file 'build/SLSP01/src/auto_03_80727E4C_text.o' not found Errors caused tool to abort.

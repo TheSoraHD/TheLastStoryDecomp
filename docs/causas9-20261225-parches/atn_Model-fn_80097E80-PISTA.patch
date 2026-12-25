@@ -1,0 +1,69 @@
+diff --git a/src/atn/Model.cpp b/src/atn/Model.cpp
+index 37a3725..ddf8a86 100644
+--- a/src/atn/Model.cpp
++++ b/src/atn/Model.cpp
+@@ -2746,9 +2746,9 @@ void Model::fn_80097D9C(Model* src) {
+ }
+ 
+ // inferred: compares the start of a string with a name (inlined in fn_80097E80); name invented
+-static inline int CompareStart_unk(const char* path, const char* name) {
+-    std::string file = fn_8006B174(std::string(path));
+-    return strncmp(file.c_str(), name, strlen(name));
++static inline int CmpA_unk(const std::string& s, const char* name) {
++    unsigned long n = strlen(name);
++    return strncmp(s.c_str(), name, n);
+ }
+ 
+ // inferred: updates the motion of the model: advances and samples every track into the shared pose buffer
+@@ -2770,17 +2770,19 @@ int Model::fn_80097E80(int advance) {
+     unsigned int eyeL = fn_800DC6B4("eye_L");
+     unsigned int eyeR = fn_800DC6B4("eye_R");
+     if (mTracks[0].m04 != 0) {
+-        Res_unk* res;
++        LH_Motion* motion;
+         const int* remap;
++        MotionPose_unk* pose;
++        Res_unk* res;
++        int i;
+         float speed = lbl_8087EFA8->m3A4;
+         float dt = m350 * speed;
+         res = (Res_unk*)mLods[mMtx.m48].m08;
+         remap = mLods[mMtx.m48].m10.GetData_unk();
+-        MotionPose_unk* pose = &sNodePoses[0x300];
+-        int i;
++        pose = &sNodePoses[0x300];
+         for (i = 0; i < m34C; i++) {
+             Track_unk* t = &mTracks[i];
+-            LH_Motion* motion = t->m04;
++            motion = t->m04;
+             if (motion == 0) {
+                 continue;
+             }
+@@ -2807,7 +2809,7 @@ int Model::fn_80097E80(int advance) {
+                     }
+                 }
+                 if (m3C0 >= 0) {
+-                    int cmp = CompareStart_unk(motion->fn_80473F18(), m3C8);
++                    int cmp = CmpA_unk(fn_8006B174(std::string(motion->fn_80473F18())), m3C8);
+                     if (cmp != 0) {
+                         pose[m3C0].mPos.y *= m3C4;
+                     }
+@@ -2826,7 +2828,7 @@ int Model::fn_80097E80(int advance) {
+                     }
+                 }
+                 if (m3C0 >= 0) {
+-                    int cmp = CompareStart_unk(motion->fn_80473F18(), m3C8);
++                    int cmp = CmpA_unk(fn_8006B174(std::string(motion->fn_80473F18())), m3C8);
+                     if (cmp != 0) {
+                         out[m3C0].mPos.y *= m3C4;
+                     }
+@@ -2874,7 +2876,8 @@ int Model::fn_80097E80(int advance) {
+     fn_80098DD8(advance);
+     fn_800991D0(advance);
+     if (m35C) {
+-        m35C((MotionBuffer*)m21C.mData, GetRes_unk()->m44);
++        MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
++        m35C(buffer, GetRes_unk()->m44);
+     }
+     return 1;
+ }

@@ -213,13 +213,13 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXPixModeSync();
     // inferred: blur in two directions
     {
-        float* const& kernel = lbl_8087EFA8->m054.mKernel;
+        float* const& kernel = lbl_8087EFA8->m054.mKernel.m;
         fn_800A981C(&m24, image0, w, h, 6, kernel, 0,
                     CosF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurWidth_unk(lbl_8087EFA8),
                     -SinF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurWidth_unk(lbl_8087EFA8));
     }
     {
-        float* const& kernel = lbl_8087EFA8->m054.mKernel;
+        float* const& kernel = lbl_8087EFA8->m054.mKernel.m;
         fn_800A981C(&m04, image0, w, h, 6, kernel, 0,
                     -SinF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurHeight_unk(lbl_8087EFA8),
                     CosF_unk(lbl_8087EFA8->m054.mBlurAngle) * BlurHeight_unk(lbl_8087EFA8));

@@ -39,7 +39,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_8021F094();                      // inferred: number of tutorials
 #include "db/TutorialTable_unk.h"
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 // inferred: category of the list (kind of tutorial and message id)
 struct NewCampHintCategory_unk {

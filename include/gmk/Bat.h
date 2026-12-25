@@ -53,8 +53,6 @@ public:
     float Bezier_unk(int index);
     void InitFly_unk(int index);
     atn::Vector2_unk Dir_unk();
-    void SetCtrl_unk(int index, const atn::Vector3& cam, float h, atn::Vector2_unk& dir);
-    void SetEnd_unk(int index, atn::Vector3& cam, float h, atn::Vector2_unk& v);
 
     int mNum;                            // 0xF4: "NUM"
     unsigned char mStarted;              // 0xF8

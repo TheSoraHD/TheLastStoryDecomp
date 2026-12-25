@@ -20,44 +20,11 @@ extern "C" std::string fn_8006B174(const std::string& path); // inferred: file n
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 std::string fn_8006B0C8(const std::string& path);            // inferred: directory of a path
 
-extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst,
-                            unsigned long n); // inferred: PSMTXMultVecArray
 
-#include "atn/AABB_unk.h"
+#include "atn/AABBTransform_unk.h"
 #include "game/TownTask.h"
 #include "game/GameConfig_unk.h"
 
-
-// inferred: box of the 8 corners of `box` transformed by `m` (same shape as ProjectBox_unk of
-// atn/Geometry_unk.cpp, with a 3x4 matrix)
-static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
-    float maxZ = box->mMax.z;
-    float maxY = box->mMax.y;
-    float maxX = box->mMax.x;
-    float minX = box->mMin.x;
-    float minY = box->mMin.y;
-    float minZ = box->mMin.z;
-    atn::Vector3 corners[8];
-    corners[0] = atn::Vector3(maxX, maxY, maxZ);
-    corners[1] = atn::Vector3(minX, maxY, maxZ);
-    corners[2] = atn::Vector3(maxX, minY, maxZ);
-    corners[3] = atn::Vector3(minX, minY, maxZ);
-    corners[4] = atn::Vector3(maxX, maxY, minZ);
-    corners[5] = atn::Vector3(minX, maxY, minZ);
-    corners[6] = atn::Vector3(maxX, minY, minZ);
-    corners[7] = atn::Vector3(minX, minY, minZ);
-    PSMTXMultVecArray(m, corners, corners, 8);
-    atn::Vector3 max(corners[0]);
-    atn::Vector3 min(corners[0]);
-    __VecMinMax(&min.x, &max.x, &corners[1].x, &min.x, &max.x);
-    __VecMinMax(&min.x, &max.x, &corners[2].x, &min.x, &max.x);
-    __VecMinMax(&min.x, &max.x, &corners[3].x, &min.x, &max.x);
-    __VecMinMax(&min.x, &max.x, &corners[4].x, &min.x, &max.x);
-    __VecMinMax(&min.x, &max.x, &corners[5].x, &min.x, &max.x);
-    __VecMinMax(&min.x, &max.x, &corners[6].x, &min.x, &max.x);
-    __VecMinMax(&min.x, &max.x, &corners[7].x, &min.x, &max.x);
-    return atn::AABB_unk(min, max);
-}
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -221,20 +188,23 @@ void MapPartsLocatorSet::vf14() {
     }
 }
 
-// NONMATCHING: 87.94% (logica revisada 2026-12-23) - the original reads the box of each instance twice (two copies of min and max,
-// z through frsp) and lays out the corner temporaries differently
+// inferred: the empty box is written here (vectors of the box above the corners in the stack), and the same
+// `local` takes the corners by value and the transformed box (the original reads the instance three times)
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
-    atn::AABB_unk box = MapPartsBase::vf24(tree);
+    atn::AABB_unk box;
+    box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
+    box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        atn::ModelBase::Res_unk* res = mInstances.mData[i]->mInst.mData->mModel.GetRes_unk();
-        if (res != 0) {
-            atn::AABB_unk local(res->mMin, res->mMax);
-            box = box.Merge_unk(TransformBox_unk(mInstances.mData[i]->mInst.mMtx.m, &local));
+        if (mInstances.mData[i]->mInst.mData->mModel.GetRes_unk() != 0) {
+            atn::AABB_unk local;
+            local.mMin = mInstances.mData[i]->mInst.mData->mModel.GetRes_unk()->GetMin_unk();
+            local.mMax = mInstances.mData[i]->mInst.mData->mModel.GetRes_unk()->GetMax_unk();
+            local = fn_8008F5F8(local, mInstances.mData[i]->mInst.mMtx);
+            box = box.Merge_unk(local);
         }
     }
     if (mHasMerged) {
-        atn::AABB_unk merged = mMerged->GetModel_unk()->fn_80095300();
-        box = box.Merge_unk(merged);
+        box = box.Merge_unk(mMerged->GetModel_unk()->fn_80095300());
     }
     return box;
 }

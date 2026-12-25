@@ -65,7 +65,7 @@
    "-func_align 16"
   ],
   "category": "sdk",
-  "matching": false
+  "matching": true
  },
  {
   "name": "msc/src/RVL_SDK/kpad/KPADMplsMath_unk.c",
@@ -4604,7 +4604,7 @@
    "-enum min"
   ],
   "category": "mw",
-  "matching": false
+  "matching": true
  },
  {
   "name": "PowerPC_EABI_Support/src/MSL_C++/locale.cpp",
@@ -8920,7 +8920,7 @@
    "-i libs/RVL_SDK/include/"
   ],
   "category": "sdk",
-  "matching": false
+  "matching": true
  },
  {
   "name": "msc/src/RVL_SDK/dwc/dwc_nonport.c",

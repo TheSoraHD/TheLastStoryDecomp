@@ -27,6 +27,15 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
+#include "atn/Light_unk.h"
+#include "std/vector_object_cap_unk.h"
+namespace std {
+// inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h, as in Event/Manager)
+template <>
+inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
+    __vec_object_cap_unk<atn::Light>::__push_unk(*this, x);
+}
+} // namespace std
 #include "atn/SceneAddLight_unk.h"
 #include "atn/PostFxManager.h"
 
@@ -39,8 +48,6 @@ extern "C" void DCFlushRange(void* address, unsigned long size);
 extern "C" int lbl_8087D8F8 = 0;
 #pragma pop
 extern "C" int lbl_8087D8FC = 255;
-extern "C" float lbl_8087D908; // defined at the end of the file
-extern "C" float lbl_8087D90C;
 extern "C" float lbl_8087D81C;
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active (set by LayerShadow/Layer3D)
@@ -244,11 +251,12 @@ inline void DrawCmd_unk::SetSortKey_unk() {
 // inferred: the commands of mCmds are built with the default color and callback as temporaries and
 // their sort key (0x800BC874)
 inline DrawCmd_unk::DrawCmd_unk(unsigned int flags = 0, Material_unk* mat = 0, DrawMesh_unk* mesh = 0,
-                                atn::Scene* lens = 0, Mtx* mtx = 0, void* vtx = 0, DrawArray_unk* arrays = 0,
+                                Mtx* mtx = 0, atn::Scene* lens = 0, void* vtx = 0, DrawArray_unk* arrays = 0,
                                 DrawColor_unk color = DrawColor_unk(1.0f, 1.0f, 1.0f, 1.0f), void* m34 = 0,
-                                void* m38 = &lbl_8087D81C, DrawCallback_unk cb = ModelCallback_unk())
+                                void* m38 = &lbl_8087D81C, ModelCallback_unk cb = ModelCallback_unk())
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
-      m38(m38), m3C(cb) {
+      m38(m38), mFunc1(cb.mFunc1), mFunc2(cb.mFunc2), mArg1(cb.mArg1),
+      mArg2(cb.mArg2) {
     SetSortKey_unk();
 }
 
@@ -264,21 +272,33 @@ atn::RenderManager::RenderManager()
       m8E0(boost::function<void(void*)>(), 0), m8F8(boost::function<void(void*)>(), 0), mResolveCount(0), m54960(0),
       m54964(0) {
     // inferred: initialize render cameras, callbacks, the default scene, and its render layers.
-    // NONMATCHING: 97.2% (logica comparada con audit/emupath.py 2026-12-23), equivalent - stack slots of the color/callback temporaries of the DrawCmd_unk
-    // default arguments, the growth path of AddLight_unk and registers.
-    unsigned char* self = (unsigned char*)this;
-    memset(self + 0x50, 0, 0x50);
-    memset(self + 0xA0, 0, 0x50);
-    memset(self, 0, 0x50);
+    memset(mPassHeads, 0, sizeof(mPassHeads));
+    memset(mPassCounts, 0, sizeof(mPassCounts));
+    memset(mLayers, 0, sizeof(mLayers));
+    // inferred: empty asserts (the original has all its candidates inlined: it needs about 12 more statements of its
+    // own to fit in the inlining budget)
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
+    ((void)0);
     atn::Scene* scene = new ((MemoryTag)6, "", "", 0) atn::Scene();
     lbl_8087EFB8 = scene;
-    *(void**)(self + 0x2FC) = scene;
+    mScene = scene;
     Light_unk light;
     atn::Vector3 direction;
     direction = atn::Vector3(-2.0f, -3.0f, 4.0f);
     direction.Normalize_unk();
     light.fn_800790D0(direction, LightColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
-    mScene->AddLight_unk(light);
+    scene = mScene;
+    scene->AddLight_unk(light);
 
     atn::MindowsFolder* menuGroup = lbl_8087EFA8->m04C->fn_8008937C("Reflection");
     mScene->fn_800C2E30(menuGroup);
@@ -301,39 +321,33 @@ atn::RenderManager::RenderManager()
     menuGroup->fn_8008771C("LS G", &mScene->mLS.g, 0.0f, 1.0f, 0.01f, 0, 0);
     menuGroup->fn_8008771C("LS B", &mScene->mLS.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
-    // The layer pointer table occupies the first 20 words of RenderSystem.
-    atn::IRenderLayer** layers = (atn::IRenderLayer**)self;
-    layers[2] = new ((MemoryTag)6, "", "", 0) atn::LayerPrerender();
-    layers[3] = new ((MemoryTag)6, "", "", 0) atn::LayerShadow();
-    layers[0] = new ((MemoryTag)6, "", "", 0) atn::LayerOcclusionCPU();
-    layers[4] = new ((MemoryTag)6, "", "", 0) atn::LayerReflect();
-    layers[5] = 0;
-    layers[1] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Composite");
+    mLayers[2] = new ((MemoryTag)6, "", "", 0) atn::LayerPrerender();
+    mLayers[3] = new ((MemoryTag)6, "", "", 0) atn::LayerShadow();
+    mLayers[0] = new ((MemoryTag)6, "", "", 0) atn::LayerOcclusionCPU();
+    mLayers[4] = new ((MemoryTag)6, "", "", 0) atn::LayerReflect();
+    mLayers[5] = 0;
+    mLayers[1] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Composite");
     // inferred: m14 is 0 in the original for five of the layers (fourth argument of the constructor)
-    layers[10] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Outline", -1, 1, 0);
-    layers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
-    layers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
-    layers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1, 0);
-    layers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
-    layers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect", -1, -1, 0);
-    layers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
-    layers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug", -1, -1, 0);
-    layers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
-    layers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
-    layers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");
+    mLayers[10] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Outline", -1, 1, 0);
+    mLayers[6] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Object", 9, -1);
+    mLayers[7] = new ((MemoryTag)6, "", "", 0) atn::LayerZPrePass();
+    mLayers[8] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Alpha", 10, -1, 0);
+    mLayers[9] = new ((MemoryTag)6, "", "", 0) atn::LayerPost3D();
+    mLayers[11] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("Effect", -1, -1, 0);
+    mLayers[12] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Effect");
+    mLayers[13] = new ((MemoryTag)6, "", "", 0) atn::Layer3D("3D Debug", -1, -1, 0);
+    mLayers[14] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
+    mLayers[15] = new ((MemoryTag)6, "", "", 0) atn::Layer2DBlur();
+    mLayers[18] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("2D Object");
     // inferred: Layer2D3D passes the 0 in its constructor in the original (over the inlining budget here)
-    atn::Layer2D3D* layer2D3D = new ((MemoryTag)6, "", "", 0) atn::Layer2D3D();
-    if (layer2D3D != 0) {
-        layer2D3D->m14 = 0;
-    }
-    layers[16] = layer2D3D;
-    layers[17] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
-    layers[19] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Debug");
+    mLayers[16] = new ((MemoryTag)6, "", "", 0) atn::Layer2D3D();
+    mLayers[17] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
+    mLayers[19] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Debug");
 
     atn::MindowsFolder* layerMenu = lbl_8087EFA8->m04C->fn_8008937C("Layers");
     for (int i = 0; i < 20; ++i) {
-        if (layers[i] != 0) {
-            layers[i]->vf0C(layerMenu);
+        if (mLayers[i] != 0) {
+            mLayers[i]->vf0C(layerMenu);
         }
     }
 }
@@ -458,6 +472,11 @@ static inline void SetTexProjections_unk(atn::RenderManager* manager) {
     SetProjection3_unk(manager, work4);
 }
 
+// inferred: size of the virtual screen (normal functions, inlined here and dropped by the linker: their constants go in
+// front of the ones of fn_800BDBC8 in the pool, 0x808810B0); names invented
+float ScreenWidth_unk() { return 640.0f; }
+float ScreenHeight_unk() { return 448.0f; }
+
 // inferred: draws the frame: sorts the draw lists of the passes, then lets each layer queue and draw them.
 void atn::RenderManager::fn_800BDBC8() {
     atn::GraphicsDevice_unk* device = Device_unk();
@@ -489,12 +508,12 @@ void atn::RenderManager::fn_800BDBC8() {
     if (lbl_8087EFA8->m01C != 0 && device->mWide != 0) {
         float extent;
         float safe = 514.2857f;
-        float w = 640.0f;
+        float w = ScreenWidth_unk();
         extent = w - safe;
         float left = w - 0.5f * extent;
         float right = 0.5f * extent;
         float top = 0.0f;
-        float bottom = 448.0f;
+        float bottom = ScreenHeight_unk();
         lbl_8087EEB0->mA0 = 0x13;
         lbl_8087EEB0->fn_8006144C(left, top, left, bottom, 0xFFFF0000, 0.0f);
         lbl_8087EEB0->fn_8006144C(right, bottom, right, top, 0xFFFF0000, 0.0f);
@@ -502,8 +521,9 @@ void atn::RenderManager::fn_800BDBC8() {
     }
 
     if (lbl_8087EFA8->m018 != 0) {
-        float my = 0.095999986f;
-        float mx = 0.07800001f;
+        float my, mx;
+        mx = 0.07800001f;
+        my = 0.095999986f;
         float left = 640.0f * mx;
         float top = 448.0f * my;
         float right = 640.0f * (1.0f - mx);
@@ -832,9 +852,9 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
 // inferred: ARGB word to GXColor (as in atn/GraphicsDevice.cpp)
 static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor color;
-    color.b = argb;
     color.r = argb >> 16;
     color.g = argb >> 8;
+    color.b = argb;
     color.a = argb >> 24;
     return color;
 }
@@ -845,11 +865,7 @@ inline unsigned int ColorToARGB_unk(const atn::Color& c) {
     unsigned int g = ColorChannel_unk(c.g);
     unsigned int b = ColorChannel_unk(c.b);
     unsigned int a = ColorChannel_unk(c.a);
-    unsigned int argb = a << 24;
-    argb |= r << 16;
-    argb |= g << 8;
-    argb |= b;
-    return argb;
+    return b | ((g << 8) | ((a << 24) | (r << 16)));
 }
 
 // inferred: write gather pipe of the GX FIFO (as in atn/DrawHelper.cpp)
@@ -881,6 +897,8 @@ static inline void GXTexCoord2f32(float s, float t) {
 void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::Color color2,
                                       atn::Color color3, unsigned int width, unsigned int height, float x,
                                       float y) {
+    static float sFar = -16777215.0f; // inferred: statics of the function (their loads are not ordered with the stores)
+    static float sDepth = 1.0f;
     atn::GraphicsDevice_unk* device = lbl_8087EEE0;
     atn::GXStateBits_unk state = device->mState;
     device->fn_80076760(8, 1);
@@ -899,24 +917,25 @@ void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::
     GXSetVtxAttrFmt(0, 11, 1, 5, 0);
     GXSetVtxAttrFmt(0, 13, 1, 4, 0);
     float projection[4][4];
-    C_MTXOrtho(projection, 0.0f, (int)height, 0.0f, (int)width, 0.0f, lbl_8087D908);
+    C_MTXOrtho(projection, 0.0f, (int)height, 0.0f, (int)width, 0.0f, sFar);
     GXSetProjection(projection, 1);
     float position[3][4];
     PSMTXIdentity(position);
     GXLoadPosMtxImm(position, 0);
     GXSetCurrentMtx(0);
     GXBegin(0x80, 0, 4);
-    float z = lbl_8087D90C;
-    GXPosition3f32(x, y, z);
+    int w = width;
+    int h = height;
+    GXPosition3f32(x, y, sDepth);
     GXColor4u8(c0.r, c0.g, c0.b, c0.a);
     GXTexCoord2f32(0.0f, 0.0f);
-    GXPosition3f32((int)width + x, y, z);
+    GXPosition3f32(w + x, y, sDepth);
     GXColor4u8(c1.r, c1.g, c1.b, c1.a);
     GXTexCoord2f32(1.0f, 0.0f);
-    GXPosition3f32((int)width + x, (int)height + y, z);
+    GXPosition3f32(w + x, h + y, sDepth);
     GXColor4u8(c3.r, c3.g, c3.b, c3.a);
     GXTexCoord2f32(1.0f, 1.0f);
-    GXPosition3f32(x, (int)height + y, z);
+    GXPosition3f32(x, h + y, sDepth);
     GXColor4u8(c2.r, c2.g, c2.b, c2.a);
     GXTexCoord2f32(0.0f, 1.0f);
     lbl_8087EEE0->fn_80076A28(&state);
@@ -1351,5 +1370,3 @@ atn::Scene* atn::RenderManager::fn_800C16B4() {
 
 // inferred: near plane and z of the 2D projection (.sdata of this unit; defined last, after the two sOffset of
 // the Sort_unk instances, which come first in the original)
-extern "C" float lbl_8087D908 = -16777215.0f;
-extern "C" float lbl_8087D90C = 1.0f;

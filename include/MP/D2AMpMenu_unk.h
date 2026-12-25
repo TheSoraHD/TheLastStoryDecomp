@@ -24,7 +24,7 @@ typedef atn::D2A_Task MpD2A_unk;
 // inferred: the draw rectangle of a pane (atn::D2A_DrawRect: x, y, w, h, z, cleared by its constructor)
 typedef atn::D2A_DrawRect MpRect_unk;
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 
 } // namespace MP
 

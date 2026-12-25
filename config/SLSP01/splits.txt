@@ -160,10 +160,14 @@ atn/DrawHelper.cpp:
 	.sdata2     start:0x808809A0 end:0x808809E8
 
 atn/FileUtil_unk.cpp:
-	.text       start:0x80068DB0 end:0x8006A09C
+	.text       start:0x80068DB0 end:0x800696C8
+	.sdata2     start:0x808809E8 end:0x808809F0
+
+atn/DebugMessages_unk.cpp:
+	.text       start:0x800696C8 end:0x8006A09C
 	.rodata     start:0x80731390 end:0x80731408
 	.sbss       start:0x8087EEB8 end:0x8087EEC0
-	.sdata2     start:0x808809E8 end:0x80880A08
+	.sdata2     start:0x808809F0 end:0x80880A08
 
 atn/FadeCommon.cpp:
 	.text       start:0x8006A09C end:0x8006A950
@@ -661,7 +665,7 @@ game/BattleTask.cpp:
 	.bss        start:0x807C7840 end:0x807C7858
 	.sdata      start:0x8087D978 end:0x8087D980
 	.sbss       start:0x8087F048 end:0x8087F050
-	.sdata2     start:0x808813D4 end:0x808815F8
+	.sdata2     start:0x808813D0 end:0x808815F8
 
 Event/Behavior_unk.cpp:
 	.text       start:0x8010D98C end:0x8010DB94
@@ -4693,7 +4697,7 @@ msc/src/RVL_SDK/kpad/KPADMpls_unk.c:
 	.sdata2     start:0x80888938 end:0x808889C0
 
 msc/src/RVL_SDK/kpad/KPADMplsMath_unk.c:
-	.text       start:0x8065AED0 end:0x8065B8E0
+	.text       start:0x8065AED0 end:0x8065B8E0 align:16
 	.data       start:0x807B8A70 end:0x807B8A98
 	.sdata2     start:0x808889C0 end:0x808889D0
 
