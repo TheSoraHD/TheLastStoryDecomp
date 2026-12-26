@@ -518,7 +518,7 @@
   "classes": [
    "atn::TextAnimation"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/VideoTHP.cpp",

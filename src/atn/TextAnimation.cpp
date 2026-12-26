@@ -66,10 +66,6 @@ namespace std {
 
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
 template <>
-inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::TextAnimEntry_unk& x) {
-    __vec_object_unk<atn::TextAnimEntry_unk>::__push_unk(*this, x);
-}
-template <>
 inline void __vec_object_unk<Event::PathLengths_unk>::__construct_unk(Event::PathLengths_unk* p, const Event::PathLengths_unk& x) {
     new (p) vector<float>(x);
 }
@@ -89,6 +85,10 @@ inline void vector<Event::PathLengths_unk>::__push_unk(size_type, const Event::P
     __vec_object_unk<Event::PathLengths_unk>::__push_unk(*this, x);
 }
 
+template <>
+inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::TextAnimEntry_unk& x) {
+    __vec_object_unk<atn::TextAnimEntry_unk>::__push_unk(*this, x);
+}
 } // namespace std
 
 using namespace atn;
@@ -142,11 +142,19 @@ static inline float ValF_unk(const std::vector<float>& v, int i) {
     return x;
 }
 
+// inferred: length of a text: an inline function of this file with the code of size() (0x800D9890: the weak copy of
+// size() itself is in atn/D2A_Manager.cpp, 0x801F1970, and the linker keeps only one). A template: its copy is
+// between those of the members of vector. Name invented.
+template <class T>
+struct TextUtil_unk {
+    static unsigned int Length_unk(const std::basic_string<T>& text) { return text.size(); }
+};
+
 // inferred: advances the texts one frame
 void TextAnimation::fn_800D9560() {
     float step = lbl_8087EFA8->m3A4;
     for (int i = 0; i < (int)this->m48.size(); i++) {
-        int len = this->m48[i].mText.size();
+        int len = TextUtil_unk<wchar_t>::Length_unk(this->m48[i].mText);
         if (len <= 0) {
             break;
         }
@@ -455,8 +463,6 @@ void TextAnimation::fn_800DAA3C(int arg) {
 }
 
 
-// NONMATCHING: 99.4% - operandos del mullw; el original llama al destructor de vector<float> por la copia
-// 0x8000D844, que symbols.txt llama Event::PathLengths_unk::~PathLengths_unk (Event/Puppeteer_CharaTask)
 // inferred: adds a text
 void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     TextAnimation* self = this;
@@ -464,7 +470,7 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     if (text->m40 != 0) {
         for (int i = 0; i < (int)self->m48.size(); i++) {
             if (self->m48[i].mSlot == text->mSlot) {
-                restart += (int)self->m78[i] + (self->m48[i].mText.size() - 1) * (int)self->m6C[i];
+                restart += (int)self->m78[i] + (TextUtil_unk<wchar_t>::Length_unk(self->m48[i].mText) - 1) * (int)self->m6C[i];
             }
         }
     }
@@ -473,7 +479,7 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     self->m48.back().ResetTime_unk();
     self->m54.push_back(0);
     Event::PathLengths_unk times;
-    for (int i = 0; i < (int)text->mText.size(); i++) {
+    for (int i = 0; i < (int)TextUtil_unk<wchar_t>::Length_unk(text->mText); i++) {
         times.push_back(0.0f);
     }
     self->m60.push_back(times);
