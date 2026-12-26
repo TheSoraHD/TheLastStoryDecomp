@@ -263,15 +263,8 @@ namespace std {
 // (0x80790168-0x807901D6: light settings, curves, color matrices, list)
 template <>
 Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n);
-// inferred: and this one here, the first definition (the last message, 0x807901BC)
-template <>
-inline __list_node_unk<int>* list<int>::__allocate() {
-    void* p = ::operator new(sizeof(__list_node_unk<int>));
-    if (p == 0) {
-        __msl_error("Memory allocation failure");
-    }
-    return (__list_node_unk<int>*)p;
-}
+// inferred: and this one instantiated here, the first one (the last message, 0x807901BC)
+template __list_node_unk<int>* list<int>::__allocate();
 // inferred: weak copies 0x80482400 (behind its first user) and 0x8049003C (in front of the reallocation): the generic
 // ones of std/vector.h, specialized here for their place in the object file
 template <>
