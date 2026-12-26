@@ -105,8 +105,8 @@ namespace std {
 // inferred: MSL <typeinfo>; std::bad_cast derives from std::exception
 class bad_cast : public exception {
 public:
-    virtual ~bad_cast();
-    virtual const char* what() const;
+    virtual ~bad_cast() {}
+    virtual const char* what() const { return "bad_cast"; }
 };
 } // namespace std
 
@@ -118,7 +118,7 @@ class bad_lexical_cast : public std::bad_cast {
 public:
     bad_lexical_cast(const std::type_info& source_type_arg, const std::type_info& target_type_arg)
         : source(&source_type_arg), target(&target_type_arg) {}
-    virtual ~bad_lexical_cast();
+    virtual ~bad_lexical_cast() {}
     virtual const char* what() const {
         return "bad lexical cast: source type value could not be interpreted as target";
     }
@@ -360,10 +360,6 @@ GameEventScript::GameEventScript(atn::Task* parent, const char* path, int area, 
     memset(m154, 0, sizeof(m154));
 }
 
-std::bad_cast::~bad_cast() {}
-
-boost::bad_lexical_cast::~bad_lexical_cast() {}
-
 // inferred: starts or stops the log of the checked events (name invented)
 static inline void SetLog_unk(GameEventScript* self, int on) {
     if (self->m37C != on) {
@@ -402,7 +398,6 @@ GameEventScript::~GameEventScript() {
     SetLog_unk(this, 0);
 }
 
-extern "C" const char lbl_8078B394[];
 
 // inferred: `event` is the address of the event record (fn_8039CC24); m04/m08: range of the field value m10D0
 struct ScriptEventRange_unk {
@@ -1679,6 +1674,78 @@ extern "C" const char* const lbl_8074EF78[9] = {
     "SE_UICOM_011", "SE_UI001_019", "SE_UI001_020", "SE_UICOM_045",
 };
 
+// inferred: distance of two points (name invented)
+static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+
+// inferred: the camera mode has not changed for 15 frames (as IsCameraStable_unk; name invented)
+static inline int IsRest_unk() {
+    int a;
+    int b;
+    int& mode = a;
+    int& next = b;
+    next = lbl_8087F430->mCamera.m800;
+    mode = lbl_8087F430->mCamera.m7FC;
+    if (mode != next || lbl_8087F430->mCamera.m808 < 15) {
+        return 0;
+    }
+    return 1;
+}
+
+// inferred: the value of a new entry (name invented; one inline for the two uses: the original has a single
+// constant, 0x8087DD38, for all of them). In a port: return a static const bool
+static inline const bool& NotDone_unk() {
+    return bool();
+}
+
+// inferred: Done_unk (map::operator[]) with the value found through an alias (names invented)
+static inline bool IsDoneBefore_unk(const int& key, int first) {
+    return first < key;
+}
+static inline bool& Done2_unk(GameEventScript& s, const int& key) {
+    ScriptDoneNode_unk* pred;
+    bool leftmost;
+    bool left;
+    ScriptDoneNode_unk* parent = s.mDone.FindInsertPos_unk(key, pred, left, leftmost);
+    ScriptDonePair_unk* value;
+    ScriptDonePair_unk*& v = value;
+    if (pred == 0 || IsDoneBefore_unk(key, (v = &pred->mValue)->first)) {
+        v = &s.mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, NotDone_unk()))->mValue;
+    }
+    return value->second;
+}
+// inferred: as GameEventScript::FindEvent_unk, with the found node declared first (name invented)
+static inline int EventAt_unk(GameEventScript& s, int id) {
+    ScriptEventNode_unk* found = s.mEvents.End_unk();
+    ScriptEventNode_unk* node = s.mEvents.mRoot;
+    while (node != 0) {
+        if (!(node->mValue.first < id)) {
+            found = node;
+            node = node->mLeft;
+        } else {
+            node = node->mRight;
+        }
+    }
+    if (found == s.mEvents.End_unk() || id < found->mValue.first) {
+        found = s.mEvents.End_unk();
+    }
+    if (found != s.mEvents.End_unk()) {
+        int* base = &s.m64[id / 10000];
+        return *base + found->mValue.second;
+    }
+    return 0;
+}
+
+// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
+// from right to left: the original loads m800 first)
+static inline int IsCameraStable_unk(int mode, int next, int wait) {
+    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
+        return 0;
+    }
+    return 1;
+}
+
 static inline bool CanLook_unk();
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
@@ -1686,7 +1753,6 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 // inferred: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
 // look tests are written in place: as inline helpers the function goes over the inline budget (R3).
-// NONMATCHING: 90.4% (logica revisada 2026-12-23) - registers and stack slots
 void GameEventScript::fn_80399734() {
     m98 = 0;
     m9C = 4;
@@ -1694,6 +1760,7 @@ void GameEventScript::fn_80399734() {
     PlayerTask* leader = LeaderSphere_unk(own);
     GameUIElem1C_unk hint;
     GameScene* scene = mScene;
+    GameTask* field;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
         gs::EventSphere& sphere = scene->mEC[i];
         bool stop = false;
@@ -1705,7 +1772,22 @@ void GameEventScript::fn_80399734() {
         ScriptNpcFlag_unk& state = m10C[group];
         if (state.m00 >= 0) {
             mA4 = state.m00;
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[state.m00]);
+            // inferred: the id is read step by step, each value in a local written through an alias, so that they
+            // stay variables (the original gives r6 and r7 to the node and the found node of the search, 0x80399968
+            // and 0x8039996C, and r5 to the id, 0x80399984; with the plain expression the found node takes r3)
+            gs::EventSphere* at;
+            gs::EventSphere*& atRef = at;
+            const int* ids;
+            const int*& idsRef = ids;
+            int offset;
+            int& offsetRef = offset;
+            int id;
+            int& idRef = id;
+            atRef = &scene->mEC[group];
+            idsRef = at->m18.mData;
+            offsetRef = state.m00 * (int)sizeof(int);
+            idRef = *(const int*)((const char*)ids + offset);
+            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)EventAt_unk(*this, id);
             if (e != 0) {
                 bool start = false;
                 switch (e->m0C) {
@@ -1794,22 +1876,26 @@ void GameEventScript::fn_80399734() {
                     start = true;
                     break;
                 case 3: {
-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
+                    GameTask* found = lbl_8087F430;
+                    GameTask* const& field = found;
+                    atn::ColliSphereShape_unk bounds;
+                    bounds.mCenter = sphere.mPos;
+                    bounds.mRadius = sphere.m14;
                     if (CanLook_unk()) {
-                        atn::ColliCapsuleShape_unk segment;
-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
-                        segment.mEnd -= segment.mStart;
-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
-                        segment.mEnd = segment.mEnd * 1200.0f + segment.mStart;
+                        atn::Vector3 line[2];
+                        line[0] = field->mCamera.mCamera.mPos;
+                        line[1] = field->mCamera.mCamera.mTarget;
+                        line[1] -= line[0];
+                        PSVECNormalize(&line[1], &line[1]);
+                        line[1] *= 1200.0f;
+                        line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
                             } else {
-                                GameCamera& cam = lbl_8087F430->mCamera;
-                                ok = cam.m7FC == cam.m800 && cam.m808 >= 15;
+                                ok = IsRest_unk();
                             }
                             if (ok) {
                                 start = true;
@@ -1819,23 +1905,26 @@ void GameEventScript::fn_80399734() {
                     break;
                 }
                 case 7: {
-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
+                    field = lbl_8087F430;
                     bool seen = false;
+                    atn::ColliSphereShape_unk bounds;
+                    bounds.mCenter = sphere.mPos;
+                    bounds.mRadius = sphere.m14;
                     if (CanLook_unk()) {
-                        atn::ColliCapsuleShape_unk segment;
-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
-                        segment.mEnd -= segment.mStart;
-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
-                        segment.mEnd = segment.mEnd * 80.0f + segment.mStart;
+                        atn::Vector3 line[2];
+                        line[0] = field->mCamera.mCamera.mPos;
+                        line[1] = field->mCamera.mCamera.mTarget;
+                        line[1] -= line[0];
+                        PSVECNormalize(&line[1], &line[1]);
+                        line[1] *= 80.0f;
+                        line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
                             } else {
-                                GameCamera& cam = lbl_8087F430->mCamera;
-                                ok = cam.m7FC == cam.m800 && cam.m808 >= 15;
+                                ok = IsRest_unk();
                             }
                             if (ok) {
                                 seen = true;
@@ -1844,10 +1933,11 @@ void GameEventScript::fn_80399734() {
                                 }
                                 mD4 = e->m00;
                                 if (mF8 == 0) {
-                                    mF8 = e->m00;
+                                    mF8 = mD4;
                                 }
                                 mD8++;
-                                if (mD8 > sLookDelays_unk[lbl_8087F430->fn_80370174(0x121)]) {
+                                int mode = lbl_8087F430->fn_80370174(0x121);
+                                if (mD8 > sLookDelays_unk[mode]) {
                                     mD8 = 0;
                                     start = true;
                                     fn_803935FC(5, 1.0f);
@@ -1861,18 +1951,20 @@ void GameEventScript::fn_80399734() {
                     break;
                 }
                 case 4: {
-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
+                    atn::ColliSphereShape_unk bounds;
+                    bounds.mCenter = sphere.mPos;
+                    bounds.mRadius = sphere.m14;
                     GameCamera& camera = lbl_8087F430->mCamera;
                     if (CanLook_unk()) {
-                        atn::ColliCapsuleShape_unk segment;
-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
-                        segment.mEnd -= segment.mStart;
-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
-                        segment.mEnd = segment.mEnd * 1200.0f + segment.mStart;
+                        atn::Vector3 line[2];
+                        line[0] = camera.mCamera.mPos;
+                        line[1] = camera.mCamera.mTarget;
+                        line[1] -= line[0];
+                        PSVECNormalize(&line[1], &line[1]);
+                        line[1] *= 1200.0f;
+                        line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        atn::Vector3 toCenter = bounds.mCenter - camera.mCamera.mPos;
-                        float dist = PSVECMag(&toCenter);
+                        float dist = Distance_unk(hit.mCenter, camera.mCamera.mPos);
                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
                         atn::Vector3 hi(bounds.mRadius, bounds.mRadius, 0.0f);
                         atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
@@ -1886,15 +1978,16 @@ void GameEventScript::fn_80399734() {
                         atn::Vector3 p2 = bounds.mCenter + hi;
                         p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
                         atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
-                        atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f,
-                                              0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
+                        atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
+                        size.x += 12.0f;
+                        size.y += 12.0f;
                         bool seen = false;
-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
                             } else {
-                                ok = camera.m7FC == camera.m800 && camera.m808 >= 15;
+                                ok = IsRest_unk();
                             }
                             if (ok) {
                                 seen = true;
@@ -1905,10 +1998,10 @@ void GameEventScript::fn_80399734() {
                             }
                         }
                         if (!seen && dist < 1200.0f) {
-                            if (fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius) ||
+                            if (fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius) ||
                                 (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
-                                lbl_8087F490->fn_803E3050(bounds.mCenter, atn::Vector3(center.x, center.y, p1.z), size,
-                                                          dist);
+                                atn::Vector3 at(center.x, center.y, p1.z);
+                                lbl_8087F490->fn_803E3050(bounds.mCenter, at, size, dist);
                             }
                         }
                     }
@@ -1918,7 +2011,7 @@ void GameEventScript::fn_80399734() {
                 if (start) {
                     for (int j = 0; j < e->mCount; j++) {
                         if (e->mConds[j].m00 < 0) {
-                            Done_unk(e->m00) = true;
+                            Done2_unk(*this, e->m00) = true;
                             break;
                         }
                     }
@@ -2101,11 +2194,6 @@ static inline void SetFront_unk(PlayerTask* leader, atn::Vector3& front) {
     Mtx m;
     PSMTXRotRad(m, 'y', leader->mRot.y);
     PSMTXMultVec(m, &front, &front);
-}
-
-// inferred: distance of two points (name invented)
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
 }
 
 // inferred: the events of the character points that start by approach: first the camera event (kind 7) of
@@ -2397,7 +2485,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
     if (pred == 0 || IsDoneLess_unk(*(v = &pred->mValue), key)) {
-        v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()))->mValue;
+        v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, NotDone_unk()))->mValue;
     }
     return v->second;
 }
@@ -2742,18 +2830,33 @@ static const ScriptCmdFn_unk sCmdFn_unk[] = {
     &GameEventScript::fn_803AB328, // 110
 };
 
-// inferred: the script that runs and its first command (names invented)
-static inline ScriptData_unk* RunningData_unk(const GameEventScript* self) {
-    return self->m94;
-}
-static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
-    return &data->mCmds;
+// inferred: the window is open or closed, not moving (name invented)
+static inline bool IsReady_unk(const GameMessageWindow* window) {
+    return window->IsShown_unk() || window->mState == 0;
 }
 
-// inferred: the end of the commands of `data` (walks all of them from `first`; name invented)
-static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* data, ScriptCmd_unk* first) {
-    ScriptCmd_unk* end = first;
+// inferred: label command `id` of `data` (as FindLabel_unk; name invented)
+static inline ScriptCmd_unk* FindIn_unk(GameEventScript* self, ScriptData_unk* data, int id) {
+    ScriptCmd_unk* cmd = &data->mCmds;
     for (unsigned int i = 0; i < data->mCmdCount; i++) {
+        if (cmd->mCmd == 9 && (cmd->m04 & 1) != 1 && static_cast<ScriptArgs_unk*>(cmd)->m08 == id) {
+            return cmd;
+        }
+        cmd = self->NextCmd_unk(cmd);
+    }
+    return 0;
+}
+
+// inferred: the first command of a script (name invented)
+static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
+    ScriptCmd_unk* first = &data->mCmds;
+    return first;
+}
+
+// inferred: the end of `*count` commands (walks all of them from `first`; name invented)
+static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, unsigned int* count, ScriptCmd_unk* first) {
+    ScriptCmd_unk* end = first;
+    for (unsigned int i = 0; i < *count; i++) {
         end = self->NextCmd_unk(end);
     }
     return end;
@@ -2762,7 +2865,7 @@ static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* d
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
 int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
-    if (cmd == 0 || cmd >= EndCmd_unk(this, RunningData_unk(this), FirstCmd_unk(m94))) {
+    if (cmd == 0 || cmd >= EndCmd_unk(this, &m94->mCmdCount, FirstCmd_unk(m94))) {
         return 0;
     }
     if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
@@ -3012,7 +3115,6 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 94.7% (logica revisada 2026-12-23) - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -3031,7 +3133,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else if (mB4 >= args->m10) {
         result.mNext = NextCmd_unk(cmd);
-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
+        result.mWait = !IsReady_unk(window);
     } else {
         result.SetNext_unk(cmd, 1);
         if (++mB4 >= args->m10) {
@@ -3067,8 +3169,6 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 96.0% (logica comparada con audit/semev.py 2026-12-23) - the inlined fn_8039CCD0 differs as that function does, and the label search
-// branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptChoiceArgs_unk* args = static_cast<const ScriptChoiceArgs_unk*>(cmd);
@@ -3102,7 +3202,7 @@ void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else {
         result.mNext = mAC;
-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
+        result.mWait = !IsReady_unk(window);
     }
 }
 
@@ -3167,7 +3267,6 @@ void GameEventScript::fn_8039EACC(ScriptResult_unk& result, const ScriptCmd_unk*
     result = ScriptResult_unk(NextCmd_unk(args), 1);
 }
 
-// NONMATCHING: 95.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits for a yes/no choice of the message window (choice 0: m0C/m10, else m14/m18, as
 // kind/label of fn_8039E328), after mBC frames
 void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -3198,7 +3297,7 @@ void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk*
         } else if (mC0 == 1) {
             result.mNext = 0;
         } else {
-            result.mNext = FindLabel_unk(mC4);
+            result.mNext = FindIn_unk(this, m94, mC4);
         }
         if (lbl_8087F0A8->m0B8 != 0) {
             if (!fn_8039CCD0(result.mNext)) {
@@ -7106,15 +7205,6 @@ int GameEventScript::fn_803AC230() {
 
 extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
 
-// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
-// from right to left: the original loads m800 first)
-static inline int IsCameraStable_unk(int mode, int next, int wait) {
-    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
-        return 0;
-    }
-    return 1;
-}
-
 // the line is written even when nothing is hit (as the original)
 // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
 // the action 36 is held (debug input) or the camera mode is stable (with `wait`, for 15 frames)
@@ -7322,4 +7412,3 @@ __declspec(noinline) int GameEventScript::fn_803ACF88(int index, const atn::Sphe
 }
 
 
-const char* std::bad_cast::what() const { return lbl_8078B394; }
