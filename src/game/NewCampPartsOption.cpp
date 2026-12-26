@@ -1184,21 +1184,19 @@ void NewCampPartsOption::fn_80525800() {
 }
 
 
+// inferred: the common menu (name invented)
+static inline MenuCommonTask* MenuOf_unk() { return MenuCommonTask::sInstance; }
 // inferred: shows the help line of an option (name invented)
 inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
-    MenuCommonTask* menu;
     if (def->mHelp.mId >= 0) {
         if (def->mHelp.mId == 0xF4241) {
             if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-                menu = MenuCommonTask::sInstance;
-                menu->fn_804A3C24(fn_80116FC0(0, 0xF4258), 1);
+                MenuOf_unk()->fn_804A3C24(fn_80116FC0(0, 0xF4258), 1);
             } else {
-                menu = MenuCommonTask::sInstance;
-                menu->fn_804A3C24(fn_80116EB8(&def->mHelp), 1);
+                MenuOf_unk()->fn_804A3C24(fn_80116EB8(&def->mHelp), 1);
             }
         } else {
-            menu = MenuCommonTask::sInstance;
-            menu->fn_804A3C24(fn_80116EB8(&def->mHelp), 1);
+            MenuOf_unk()->fn_804A3C24(fn_80116EB8(&def->mHelp), 1);
         }
     }
 }
@@ -1206,7 +1204,6 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
 static inline void* Pad_unk() {
     return lbl_8087EF70;
 }
-// NONMATCHING: 99.86% (logica revisada 2026-12-23) - r30/r31 of the pad and the option swapped; the original evaluates MenuCommonTask::sInstance first (a member call?)
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
     void* pad = Pad_unk();
     m84 = count;
@@ -1280,9 +1277,15 @@ void NewCampPartsOption::fn_80525A08(int count, int ofs) {
         fn_805256C4(0, 0);
         fn_80117228(2);
     }
+    // inferred: the index and the offset of the option are locals of an enum (the original gives r0 to the table and r3 to
+    // `mE4` and to `mE4 * 0x18`, which it reads and multiplies apart: 0x80525E40-0x80525E54); with integers or with
+    // `&defs[mE4]` the table goes to r3
+    enum OptionInt_unk { OPTION_INT_MAX_UNK = 0x7fffffff };
     const NewCampOptionDef_unk* defs = sPages[mE8];
     if (defs != 0) {
-        ShowHelp_unk(&defs[mE4]);
+        OptionInt_unk index = (OptionInt_unk)mE4;
+        OptionInt_unk ofs = (OptionInt_unk)(index * sizeof(NewCampOptionDef_unk));
+        ShowHelp_unk((const NewCampOptionDef_unk*)((const char*)defs + ofs));
     }
 }
 
