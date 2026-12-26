@@ -2737,7 +2737,7 @@
    "ColliObjectData_unk",
    "ColliTreeData_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/HomingBullet.cpp",

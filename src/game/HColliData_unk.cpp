@@ -151,10 +151,21 @@ static inline void SwapSphere_unk(char* p) {
     SwapF32p_unk(*(float*)(p + 0x18));
     SwapF32x3_unk((float*)(p + 0x0C));
 }
+// inferred: the swapped word goes through a local of an enum type (the optimizer does not fold its copy): each one takes
+// a neighbour from the lis of the division of chunk 0x205, which then goes after the count (r26, 0x8043F6C0; the count
+// in r31, 0x8043F6B8); names invented
+enum SwappedWord_unk {
+    SWAPPED_WORD_MIN_UNK = 0,
+    SWAPPED_WORD_MAX_UNK = 0xFFFFFFFF
+};
+static inline void SwapWord_unk(void* p) {
+    SwappedWord_unk word = (SwappedWord_unk)Swap32_unk(*(u32_unk*)p);
+    *(u32_unk*)p = word;
+}
 static inline void SwapObject_unk(char* p) {
-    SwapU32x_unk(p);
-    SwapU32x_unk(p + 4);
-    SwapU32x_unk(p + 8);
+    SwapWord_unk(p);
+    SwapWord_unk(p + 4);
+    SwapWord_unk(p + 8);
 }
 static inline void SwapWords_unk(char* p, u32_unk n) {
     for (u32_unk j = 0; j < n; j++) {
@@ -170,12 +181,10 @@ static inline void SwapWords_unk(char* p, u32_unk n) {
     }
 }
 
-// NONMATCHING: 99.87% - the count (r31 in the original) and the hoisted lis of the division by 0x44 (r26) take each
-// other's register: the lis has 28 live neighbours in the first round
 // logica revisada 2026-12-23
 void ColliObjectData_unk::fn_8043F694() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
-    const u32_unk& count = mFile.GetChunkCount();
+    u32_unk count = mFile.GetChunkCount();
     for (u32_unk i = 0; i < count; i++, c++) {
         switch (c->mType) {
         case 0x205:
