@@ -72,9 +72,13 @@ template <class C, class T = char_traits<C> >
 class basic_iostream : public basic_istream<C, T>, public basic_ostream<C, T> {
 public:
     // inferred: basic_ios is initialized once, by the basic_istream part
-    explicit basic_iostream(basic_streambuf<C, T>* sb) : basic_istream<C, T>(sb) {}
+    explicit basic_iostream(basic_streambuf<C, T>* sb);
     virtual ~basic_iostream() {}
 };
+
+// inferred: not inline: see the order of the destructors of game/GameEventScript (0x803940E8, 0x80394190)
+template <class C, class T>
+basic_iostream<C, T>::basic_iostream(basic_streambuf<C, T>* sb) : basic_istream<C, T>(sb) {}
 
 // inferred: the areas start empty on the string. Not inline: see the order of the destructors of atn/TextParser_unk (0x800E0AC0)
 template <class C, class T, class A>
