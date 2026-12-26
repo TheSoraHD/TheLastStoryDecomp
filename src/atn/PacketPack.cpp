@@ -3002,8 +3002,16 @@ void PPManager2_unk::fn_804D8910() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-// NONMATCHING: 97% - registers and the address of the sequence of an aid (the original adds the index to the manager
-// before the high half of the offset)
+// inferred: address of the sequence of an aid in one of the arrays of the manager (`offset`: word of the array).
+// The original adds aid * 4 to the manager first, then the high half of the offset, and keeps that sum in a saved
+// register (add r3, r30, r0; addis r18, r3, 1; lwz -0x65ac(r18) at 0x804D9C8C; same at 0x804D91F0): &mgr->m9A54[aid]
+// always adds the high half before the index
+static inline int* PPSeqAt_unk(PPManager2_unk* mgr, int aid, int offset) {
+    int* p = (int*)mgr;
+    p += aid;
+    return p + offset;
+}
+
 // inferred: answers of the other players to the requests of their sequence m99F4 (per aid): a request that timed
 // out (-2) or failed (-1) closes the room with the error 158, an answered one (1) is freed and marked -2; when
 // every other player answered, m9A74[1] is set
@@ -3011,24 +3019,27 @@ void PPManager2_unk::fn_804D90E0() {
     int done = 0;
     int count = 0;
     PPPlayer_unk* own = PPFindSlot_unk(this, lbl_8087F628->GetMyAid_unk());
-    for (unsigned int i = 0; i < this->mPlayers.size(); i++) {
+    for (int i = 0; i < this->mPlayers.size(); i++) {
         PPPlayer_unk* player = &this->mPlayers[i];
         if (player->mFlags.mActive != 1 || own->mAid == player->mAid) {
             continue;
         }
         count++;
-        int* seq = &this->m99F4[player->mAid];
+        int* seq = PPSeqAt_unk(this, player->mAid, 0x99F4 / 4); // &m99F4[aid]
         if (*seq >= 0) {
-            int state = ((PPManager2_unk*)lbl_8087F610)->fn_804F5E38((unsigned char)*seq);
+            PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+            int state = mgr->fn_804F5E38((unsigned char)*seq);
             if (state == -2) {
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == -1) {
-                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+                mgr = PPManager2Ref_unk();
+                mgr->fn_804F5C9C((unsigned char)*seq);
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == 1) {
-                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+                mgr = PPManager2Ref_unk();
+                mgr->fn_804F5C9C((unsigned char)*seq);
                 *seq = -2;
             }
         }
@@ -3097,8 +3108,6 @@ static inline int GetNumHosts_unk(atn::net::Manager* net) {
     }
 }
 
-// NONMATCHING: 95.19% (logica revisada 2026-12-23) - registers (the loop offset and the address of the sequence; the zero of the inlined
-// fn_804F5C9C is copied from the counter in the original)
 // inferred: answers of the other players to the request of message 0x1040 (sequence m9A54 per aid, -1 when
 // none): a request that timed out (-2) or failed (-1) closes the room with the error 158; an answered one (1),
 // or any when this machine is alone, is freed and marked -2. Always 1
@@ -3108,16 +3117,18 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
         if (player->mFlags.mActive != 1 || own->mAid == player->mAid) {
             continue;
         }
-        int* seq = &this->m9A54[player->mAid];
+        int* seq = PPSeqAt_unk(this, player->mAid, 0x9A54 / 4); // &m9A54[aid]
         if (*seq < 0) {
             continue;
         }
-        int state = ((PPManager2_unk*)lbl_8087F610)->fn_804F5E38((unsigned char)*seq);
+        PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+        int state = mgr->fn_804F5E38((unsigned char)*seq);
         if (state == -2) {
             *seq = -3;
             fn_804FB470(158, 9);
         } else if (state == -1) {
-            PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+            mgr = PPManager2Ref_unk();
+            mgr->fn_804F5C9C((unsigned char)*seq);
             *seq = -3;
             fn_804FB470(158, 9);
         } else {
@@ -3128,7 +3139,9 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
                 done = true;
             }
             if (done == true) {
-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+                int now = *seq;
+                mgr = (PPManager2_unk*)lbl_8087F610;
+                mgr->fn_804F5C9C((unsigned char)now);
                 *seq = -2;
             }
         }
