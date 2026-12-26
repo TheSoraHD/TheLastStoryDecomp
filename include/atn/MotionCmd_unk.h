@@ -14,7 +14,7 @@ struct MotionCmd_unk {
     void fn_800A0A68(atn::Model*, const atn::LH_Motion*);
     void fn_800A1060();
 
-    MotionCmd_unk() { mKey = 0; mData = 0; } // inferred: weak ctor 0x80097BF4
+    MotionCmd_unk(); // inferred: weak ctor 0x80097BF4 (defined in atn/Model.cpp)
     ~MotionCmd_unk() { fn_800A1060(); }
     unsigned long long mKey; // 0x00
     short* mData;            // 0x08
