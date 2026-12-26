@@ -2716,8 +2716,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// NONMATCHING: 95% - the original turns the result of the stream test into a bool (subfic/or/srwi.) and gives the
-// length of the inlined string comparison r31
+// NONMATCHING: registers only (est 0) - the length of the inlined string comparison has to be r31
 // inferred: collects the voices of the sequence (audio channels of the sections of kind 1), from the
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
@@ -2744,8 +2743,8 @@ void Manager::fn_80488E00(Sequence* seq) {
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
-                                    !(seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
-                                      data->GetName_unk())) {
+                                    !(data->GetName_unk() ==
+                                      seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
                                     mVoices.push_back(ManagerEntry_unk(action, frame + action->m10));
                                 }
                             }
@@ -3271,19 +3270,21 @@ struct LightFixIntensity_unk {
 
 // inferred: AutoLightFix, direction of the light of a map area (callback): between the view direction of
 // the camera and the light of the settings of the area
-// NONMATCHING: 99.50% - registers of the loop over the light settings (the frame matches with the view
-// direction as a temporary, patch mixto-20261116 qH)
 // inferred: view direction of the camera; name invented
 static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
     return (camera->mTarget - camera->mPos).GetNormalize();
 }
+// inferred: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
+// address goes behind the hash, the index and the configuration (r8 at 0x8048F240). Name invented.
+enum SettingAddress_unk { SETTING_ADDRESS_NONE };
 void fn_8048F1DC(MapArea* area, void* arg) {
     LightFixDir_unk* fix = (LightFixDir_unk*)arg;
     if (fix->mType != 1) {
         return;
     }
     for (unsigned int i = 0; i < fix->mConfig->m110.size(); i++) {
-        if (area->mHash == fix->mConfig->m110[i].mId) {
+        SettingAddress_unk setting = (SettingAddress_unk)(int)&fix->mConfig->m110[i];
+        if (area->mHash == ((SceneSetting_unk*)setting)->mId) {
             atn::Vector3 dir = fn_8047C1D8(ViewDir_unk(fix->mCamera),
                             *fix->mConfig->m110[i].mLight.GetDir_unk(), fix->mRatio);
             area->GetScene_unk().GetLight(0)->SetDir_unk(dir);
