@@ -3835,7 +3835,7 @@
   "classes": [
    "CosEditProtector"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditItemList_unk.cpp",
