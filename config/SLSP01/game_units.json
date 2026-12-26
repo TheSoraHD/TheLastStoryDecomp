@@ -1425,7 +1425,7 @@
    "atn::EfpFile",
    "atn::EffFile"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DLMalloc_unk.cpp",

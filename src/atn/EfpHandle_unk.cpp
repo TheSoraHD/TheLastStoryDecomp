@@ -12,16 +12,8 @@ extern "C" int fn_802386FC(void* res, int frames); // inferred: (EffectRes_unk.c
 #include "std/ios_init.h"
 
 
-// inferred: 64-bit value in a struct with an array member: it is not scalarised, so its copy leaves
-// dead stores on the stack like the original
-struct Swap64_unk {
-    unsigned long long mValue[1];
-};
-
-// NONMATCHING: 74.74% (logica comparada con audit/emu.py 2026-12-23) - the 16/32-bit swap expressions are recognised as sthbrx/stwbrx and the
-// loops are unrolled as in the original (while (count-- > 0)), but the 16-bit loop uses lhzu
-// (update form) instead of offsets + separate addresses, the 64-bit body schedules differently
-// and the saved registers are shifted by one (r26-r31 vs r25-r31 in the original)
+// The 16-bit values are read and written as short (with unsigned short MWCC uses lhzu) and the 64-bit result is a double
+// (inferred: its two words stay on the stack, 0x802373B4 and 0x8023740C, although nobody reads them).
 // inferred: swaps `data` in place following `desc`; returns the size processed
 extern "C" int fn_802371BC(unsigned char* data, const SwapDesc_unk* desc) {
     int size = 0;
@@ -35,8 +27,8 @@ extern "C" int fn_802371BC(unsigned char* data, const SwapDesc_unk* desc) {
                 break;
             case 1:
                 while (count-- > 0) {
-                    int v = *(unsigned short*)data;
-                    *(unsigned short*)data = ((v & 0xFF) << 8) | ((v & 0xFF00) >> 8);
+                    unsigned short v = *(short*)data;
+                    *(short*)data = ((v & 0xFF) << 8) | ((v & 0xFF00) >> 8);
                     size += 2;
                     data += 2;
                 }
@@ -52,12 +44,11 @@ extern "C" int fn_802371BC(unsigned char* data, const SwapDesc_unk* desc) {
             case 3:
                 while (count-- > 0) {
                     unsigned long long v = *(unsigned long long*)data;
-                    Swap64_unk r;
-                    r.mValue[0] = (v >> 56) | ((v >> 40) & 0x000000000000FF00ULL) |
-                        ((v >> 24) & 0x0000000000FF0000ULL) | ((v >> 8) & 0x00000000FF000000ULL) |
-                        ((v << 8) & 0x000000FF00000000ULL) | ((v << 24) & 0x0000FF0000000000ULL) |
-                        ((v << 40) & 0x00FF000000000000ULL) | (v << 56);
-                    *(Swap64_unk*)data = r;
+                    double r;
+                    *(unsigned long long*)&r = (v >> 56) | (v << 56) | ((v >> 8) & 0x00000000FF000000ULL) | ((v << 8) & 0x000000FF00000000ULL) |
+                        ((v >> 24) & 0x0000000000FF0000ULL) | ((v << 24) & 0x0000FF0000000000ULL) |
+                        ((v >> 40) & 0x000000000000FF00ULL) | ((v << 40) & 0x00FF000000000000ULL);
+                    *(unsigned long long*)data = *(unsigned long long*)&r;
                     size += 8;
                     data += 8;
                 }
