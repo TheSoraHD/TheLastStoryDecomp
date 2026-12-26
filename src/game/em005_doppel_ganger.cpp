@@ -262,10 +262,15 @@ inline void Em005DoppelGanger::Move_unk() {
     fn_8013CB68(rot, 1, dist, m568);
 }
 
+// inferred: two tests of the phase; the original leaves the first value in r4 (0x80251B28, 0x80253590)
 inline int Em005DoppelGanger::IsHiddenPhase_unk() {
     int r = 1;
-    if (m14BC == 2) {
-        r = 0;
+    if (m14BC != 0) {
+        if (m14BC == 2) {
+            r = 0;
+        }
+    } else {
+        r = 1;
     }
     return r;
 }
@@ -275,21 +280,15 @@ static inline const int& MaxHp_unk(const CharaStatus& s) {
     return s.mParamB.m84;
 }
 
-static inline void Fire_unk(Em005DoppelGanger* self) {
-    HitInfo_unk* data = fn_80219E6C(0x6D6);
-    atn::Vector3 pos = self->mPos;
-    CopyRobotTask* robot = self->m14FC;
-    if (robot != 0) {
-        MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
-        pos = atn::Vector3(m[0][3], m[1][3], m[2][3]);
-        pos.z = 2.0f * sOffsetB_unk.z - pos.z;
-    }
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx rm;
-    PSMTXRotRad(rm, 'y', self->mRot.y);
-    PSMTXMultVec(rm, &dir, &dir);
-    lbl_8087F048->fn_800F8574(self, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
+// inferred: front of a rotation about y (name invented)
+static inline atn::Vector3 FrontOf_unk(const float& angle) {
+    atn::Vector3 front(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, &front, &front);
+    return front;
 }
+
 
 static inline void MoveW_unk(Em005DoppelGanger* self) {
     self->Move_unk();
@@ -313,12 +312,36 @@ static inline void UpdateAi_unk(Em005DoppelGanger* self) {
     }
 }
 
-static inline void FaceTo_unk(CharaTask* self, CharaTask* target) {
-    self->mRot = (target->mPos - self->mPos).ToRotationZ_unk();
+// inferred: position of a node matrix (name invented)
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-static inline void Fire2_unk(Em005DoppelGanger* self) {
-    Fire_unk(self);
+// inferred: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
+// of vf10 are the ones of the original)
+static inline void Shoot_unk(Em005DoppelGanger* self) {
+    CharaTask* target = self->mC58.mC4;
+    if (target != 0) {
+        atn::Vector3 d = target->mPos - self->mPos;
+        self->mRot = d.ToRotationZ_unk();
+    }
+    float frame = self->mMotion.mTracks[0].m08;
+    if (frame >= self->mMotion.fn_80097D7C(0)) {
+        self->ResetStep_unk();
+        self->m58C = 0;
+        self->fn_8016E970(3);
+    } else if ((float)__fabs(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
+        HitInfo_unk* data = fn_80219E6C(0x6D6);
+        atn::Vector3 pos = self->mPos;
+        CopyRobotTask* robot = self->m14FC;
+        if (robot != 0) {
+            MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
+            pos = NodePos_unk(m);
+            pos.z = 2.0f * sOffsetB_unk.z - pos.z;
+        }
+        atn::Vector3 dir = FrontOf_unk(self->mRot.y);
+        lbl_8087F048->fn_800F8574(self, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
+    }
 }
 
 // inferred: hit points over the maximum (name invented)
@@ -361,9 +384,6 @@ public:
 
 } // namespace
 
-// NONMATCHING: 99.9% (logica comparada con audit/emupath.py 2026-12-23) - the dead li r4,1 before li r4,0 of IsHiddenPhase_unk after m14BC = 2 (ternary,
-// if/else, ||, switch and a local tried), and the stack slots of the rotation of case 9 (FaceTo_unk) are
-// 0x30 above the original (0/1/2 levels of FaceTo_unk and Fire_unk tried)
 void Em005DoppelGanger::vf10() {
     if (m151C != 0) {
         m151C = 0;
@@ -637,18 +657,7 @@ void Em005DoppelGanger::vf10() {
             break;
         }
         case 9: {
-            CharaTask* target = mC58.mC4;
-            if (target != 0) {
-                FaceTo_unk(this, target);
-            }
-            float frame = mMotion.mTracks[0].m08;
-            if (frame >= mMotion.fn_80097D7C(0)) {
-                ResetStep_unk();
-                m58C = 0;
-                fn_8016E970(3);
-            } else if ((float)__fabs(mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
-                Fire2_unk(this);
-            }
+            Shoot_unk(this);
             break;
         }
         case 10:
@@ -881,8 +890,6 @@ void Em005DoppelGanger::fn_80252E6C() {
     }
 }
 
-// NONMATCHING: 99.1% - stack slots of the rotation matrix of the route branch against the front of the
-// source, and the li r4 of the hide call (10 variants)
 void Em005DoppelGanger::fn_802531F4() {
     if (m55C == 6) {
         Move_unk();
@@ -907,10 +914,7 @@ void Em005DoppelGanger::fn_802531F4() {
     if (src != 0) {
         mPos = src->mPos;
         mPos.z = 2.0f * sOffsetB_unk.z - mPos.z;
-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', src->mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        atn::Vector3 front = FrontOf_unk(src->mRot.y);
         float angle = acos(-1.0f * PSVECDotProduct(&front, &sSphereOffset_unk));
         if (front.x < 0.0f) {
             angle *= -1.0f;
