@@ -413,38 +413,43 @@ void CosEditProtector::fn_801D6390() {
 }
 
 // inferred: toggles the option parts of an option (inlined in fn_801D6560)
-inline void CosEditProtector::ToggleOption_unk(int slot, int index) {
-    unsigned int* bits;
-    OptionParts_unk* parts = fn_801CE7E8(slot);
-    bits = fn_801CE87C(slot);
-    chr::CharaEquip_unk* equip = fn_801CF334()->mChara->m680[slot];
-    OptionLevelList_unk* list = fn_8020DB18(equip->m414->mA8, slot);
-    if (bits && list) {
-        OptionLevel_unk* level = &list->mLevels[index];
-        for (unsigned int i = 0; i < 3; i++) {
-            if (level->mHashes[i]) {
-                int bit = parts->fn_8020D608(level->mHashes[i]);
-                if (bit >= 0) {
-                    unsigned int mask = 1 << bit;
-                    if ((mask & *bits) == mask) {
-                        *bits &= ~mask;
-                    } else {
-                        *bits |= mask;
-                    }
-                    equip->fn_805657CC(equip->m008, bits);
-                }
-            }
-        }
+// inferred: equipment `slot` of the shown character (name invented)
+static inline chr::CharaEquip_unk* EquipOf_unk(CosEditProtector* menu, int slot) {
+    chr::CharaEquip_unk* equip = menu->fn_801CF334()->mChara->m680[slot];
+    return equip;
+}
+// inferred: sets the option parts of `mask`, or clears them if all are set (name invented)
+static inline void ToggleBits_unk(unsigned int* bits, unsigned int mask) {
+    if ((mask & *bits) == mask) {
+        *bits &= ~mask;
+    } else {
+        *bits |= mask;
     }
 }
 
-// NONMATCHING: 99.12% (logica revisada 2026-12-23) - register coloring of the inlined ToggleOption_unk
 void CosEditProtector::fn_801D6560() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (mPartLists[0].mSize) {
             CosEditPart_unk& part = mPartLists[0].mData[m80];
-            ToggleOption_unk(part.mSlot, part.mIndex);
+            int slot = part.mSlot;
+            int index = part.mIndex;
+            OptionParts_unk* parts = fn_801CE7E8(slot);
+            unsigned int* bits = fn_801CE87C(slot);
+            chr::CharaEquip_unk* equip = EquipOf_unk(this, slot);
+            OptionLevelList_unk* list = fn_8020DB18(equip->m414->mA8, slot);
+            if (bits && list) {
+                OptionLevel_unk* level = &list->mLevels[index];
+                for (unsigned int i = 0; i < 3; i++) {
+                    if (level->mHashes[i]) {
+                        int bit = parts->fn_8020D608(level->mHashes[i]);
+                        if (bit >= 0) {
+                            ToggleBits_unk(bits, 1 << bit);
+                            equip->fn_805657CC(equip->m008, bits);
+                        }
+                    }
+                }
+            }
             fn_80117228(0xF);
             fn_801D6C1C(m1BB4);
         }
