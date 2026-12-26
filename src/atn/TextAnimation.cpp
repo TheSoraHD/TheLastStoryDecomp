@@ -19,6 +19,30 @@ inline float floorf(float x) {
     return floor(x);
 }
 
+#include "std/vector.h"
+namespace std {
+// inferred: copy of the lists of times (m60), as in Event/Sequence.cpp: the end of the range goes through an inline
+// function (r24, behind the count and the new storage: 0x800DB72C) and the new storage is written through a
+// reference (r26, in front of the constants: 0x800DBA38). Names invented.
+template <class T>
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+template <>
+inline vector<float>::vector(const vector<float>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const float* first = x.mData;
+    const float* last = __copy_end_unk(x);
+    size_type n = last - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        vector<float>& self = *this;
+        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
+        self.mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
+
 #include "atn/TextAnimation.h"
 
 // inferred: the size in a local of its own (as gmk/CharaPathMove.cpp: the loop of ~TextAnimation that destroys m60
