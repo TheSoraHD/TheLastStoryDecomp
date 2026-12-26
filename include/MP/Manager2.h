@@ -895,8 +895,7 @@ struct Manager2 : public atn::Task {
     int m348;                         // inferred: room of the next game (fn_804D9BF4)
     int m34C;
     int m350;
-    int m354;
-    atn::net::NewNetPlayerInfo_unk m358[8]; // inferred: built with the default values (L"<none>")
+    atn::net::NetPlayers_unk m354;    // inferred: copy of the players of the session (constructor in atn/PacketPack.cpp)
     int m4F8;
     PPStateVar_unk mStateVar;         // 0x4FC: inferred: mValue is the state (30 = in game)
     int m504;                         // inferred: reset to -1 when the match ends (fn_804FB220)
