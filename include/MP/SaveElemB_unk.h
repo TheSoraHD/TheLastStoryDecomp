@@ -7,7 +7,7 @@ namespace MP {
 
 // inferred: part of SaveElemB_unk (0x14 bytes): id and four floats (-1, 1, 1, -1); names invented
 struct SaveElemBPart_unk {
-    inline SaveElemBPart_unk(); // defined in game/GameSaveData_unk.cpp
+    inline void Init_unk(); // defined in game/GameSaveData_unk.cpp
     short mId;
     short m02;
     float m04;
@@ -15,7 +15,7 @@ struct SaveElemBPart_unk {
     float m0C;
     float m10;
 };
-// inferred: list of the parts, a struct of its own (the constructor of SaveElemB_unk loops over it); name invented
+// inferred: list of the parts, a struct of its own (the constructor of SaveElemBParts_unk loops over it); name invented
 struct SaveElemBList_unk {
     SaveElemBPart_unk m[32];
 };

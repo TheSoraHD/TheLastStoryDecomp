@@ -8,7 +8,7 @@
 #include "gmk/SeTable.h"
 #include "atn/SoundRef.h"
 
-// game/GameChoiceWindow.cpp (0x803B35FC-0x803B7944): the message table of a scene and the message,
+// game/GameMessageList.cpp (0x803B35FC-0x803B42E8), game/GameChoiceWindow.cpp (0x803B42E8-0x803B7944): the message table of a scene and the message,
 // choice and text windows (class names from the RTTI; member names invented).
 
 // inferred: layout anime task of the windows (made by D2A_TaskInstanceBase<32, 8>::Create)

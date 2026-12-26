@@ -81,6 +81,21 @@ int MiniMapTask::vf0C() {
     return 0;
 }
 
+// inferred: the minimap is drawn directly (no texture; weak copy 0x804A9E44)
+inline int MiniMapTask::fn_804A9E44() {
+    return m160C;
+}
+// inferred: camera setters (declared in atn/Camera_unk.h; weak copies 0x804A9E54/0x804A9E64)
+inline void atn::Camera::SetPosition(float x, float y, float z) {
+    mPos.x = x;
+    mPos.y = y;
+    mPos.z = z;
+}
+inline void atn::Camera::SetTarget(float x, float y, float z) {
+    mTarget.x = x;
+    mTarget.y = y;
+    mTarget.z = z;
+}
 #define MINIMAP_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 // inferred: column of a matrix (as in gmk/PigeonManager.cpp)
 inline atn::Vector3 MiniMapCol_unk(const atn::Matrix3x4& m, int i) {
@@ -142,11 +157,22 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: keeps the rgb of the material colour and sets its alpha
-static inline void MiniMapSetAlpha_unk(Material_unk* material, float alpha) {
-    ColorF_unk color(material->fn_8000DD98());
-    color.a = alpha;
-    material->mColor = color.ToGX();
+// inferred: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
+// 0x10), else mode 1. A normal function that vf14 inlines three times and the linker removes: its 0.99f
+// (0x80887278) goes before the constants of vf14 in the pool (name invented)
+void MiniMapSetLayerAlpha_unk(atn::Model* model, const char* name, float alpha) {
+    Material_unk* material = model->fn_80092954(name);
+    if (material != 0) {
+        ColorF_unk color(material->fn_8000DD98());
+        color.a = alpha;
+        material->mColor = color.ToGX();
+        if (alpha < 0.99f) {
+            material->fn_8007FAF0(3);
+            model->mFlags |= 0x10;
+        } else {
+            material->fn_8007FAF0(1);
+        }
+    }
 }
 
 #define MINIMAP_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
@@ -185,48 +211,10 @@ void MiniMapTask::vf14() {
     }
     m1608 = lower ? MINIMAP_MAX_UNK(0.2f, m1608 - 0.05f) : MINIMAP_MIN_UNK(1.0f, 0.05f + m1608);
     m208.mFlags &= ~0x10;
-    // inferred: alpha of the house/line/road materials (rgb kept): translucent below 0.99 (draw mode 3 and the
-    // model flag 0x10), else mode 1
-    {
-        float alpha = m1608;
-        Material_unk* material = m208.fn_80092954("m_house_alpha");
-        if (material != 0) {
-            MiniMapSetAlpha_unk(material, alpha);
-            if (alpha < 0.99f) {
-                material->fn_8007FAF0(3);
-                m208.mFlags |= 0x10;
-            } else {
-                material->fn_8007FAF0(1);
-            }
-        }
-    }
-    {
-        float alpha = m1608;
-        Material_unk* material = m208.fn_80092954("m_line_alpha");
-        if (material != 0) {
-            MiniMapSetAlpha_unk(material, alpha);
-            if (alpha < 0.99f) {
-                material->fn_8007FAF0(3);
-                m208.mFlags |= 0x10;
-            } else {
-                material->fn_8007FAF0(1);
-            }
-        }
-    }
-    {
-        float alpha = m1608;
-        Material_unk* material = m208.fn_80092954("m_road_alpha");
-        if (material != 0) {
-            MiniMapSetAlpha_unk(material, alpha);
-            if (alpha < 0.99f) {
-                material->fn_8007FAF0(3);
-                m208.mFlags |= 0x10;
-            } else {
-                material->fn_8007FAF0(1);
-            }
-        }
-    }
-    if (m160C != 0) {
+    MiniMapSetLayerAlpha_unk(&m208, "m_house_alpha", m1608);
+    MiniMapSetLayerAlpha_unk(&m208, "m_line_alpha", m1608);
+    MiniMapSetLayerAlpha_unk(&m208, "m_road_alpha", m1608);
+    if (fn_804A9E44() != 0) {
         fn_804A9EB4();
         return;
     }
@@ -311,20 +299,18 @@ void MiniMapTask::vf14() {
                                       markerSize * m->mScale, 0.0f, 0.0f, 1.0f, 1.0f);
         }
     }
-    m640.mProjType = 1;
+    m640.fn_804A9E4C(1);
     m640.SetPosition(pos.x, 100.0f, pos.z);
     m640.SetTarget(pos.x, 0.0f, pos.z);
-    m640.mUp.x = 0.0f;
-    m640.mUp.y = 0.0f;
-    m640.mUp.z = -1.0f;
+    m640.fn_804A9E74(0.0f, 0.0f, -1.0f);
     float h = m5FC * (float)GetGraphics_unk()->mHeight;
     h = h / scale;
     h = h * (m5E8 / 256.0f);
-    float aspect = (float)GetGraphics_unk()->mWidth / (float)GetGraphics_unk()->mHeight;
-    m640.mTop = 0.5f * h;
-    m640.mBottom = 0.5f * -h;
-    m640.mRight = 0.5f * h * aspect;
-    m640.mLeft = 0.5f * -h * aspect;
+    float aspect = (float)GetGraphics_unk()->fn_804A9E84() / (float)GetGraphics_unk()->fn_804A9E8C();
+    m640.fn_804A9E94(0.5f * h);
+    m640.fn_804A9E9C(0.5f * -h);
+    m640.fn_804A9EA4(0.5f * -h * aspect);
+    m640.fn_804A9EAC(0.5f * h * aspect);
     m640.fn_8004B378();
     atn::RenderManager::instance_->AddRender(this, 2, 0.0f);
     atn::RenderManager::instance_->AddRender(this, 16, 0.0f);
@@ -337,27 +323,32 @@ inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), v);
 }
 
-static inline float MapMul_unk(float a, float b) {
-    return a * b;
-}
-static inline float MapSub_unk(float a, float b) {
-    return a - b;
-}
-// inferred: position of a point of the map on the screen (x and z of the map, 52 / m5FC pixels per unit)
-inline void MiniMapToScreen_unk(atn::Vector3& out, const atn::Vector3& p, float sx, float scale) {
-    float y = 0.0f;
-    float ox = -50.0f;
-    float oz = 70.0f;
-    float x = MapMul_unk((p.x + ox) * sx, scale);
-    float z = MapMul_unk(p.z + oz, scale);
-    out.y = y * scale;
-    out.x = 0.5f * GetGraphics_unk()->GetWidth_unk() + x;
-    out.z = 0.5f * GetGraphics_unk()->GetHeight_unk() + z;
+// inferred: turns a point of the map into its position on the screen, in place (x and z of the map, 52 / m5FC
+// pixels per unit)
+static inline void MiniMapToScreen_unk(atn::Vector3& v, float sx, float scale) {
+    v.y = 0.0f;
+    v.x += -50.0f;
+    v.z += 70.0f;
+    v.x *= sx;
+    v *= scale;
+    v.x += 0.5f * GetGraphics_unk()->GetWidth_unk();
+    v.z += 0.5f * GetGraphics_unk()->GetHeight_unk();
 }
 
-// NONMATCHING: 98.6% (same logic) - only floating-point registers: in the original the three results of
-// the conversion and its 0.0f are taken before the constants of the head, and m620.r before them in the loop;
-// a xoris of the loop comes one place later
+// inferred: ToU32 of the colour with the channel by reference (0x804AA13C: the red one is taken before the
+// results of the position); names invented
+static inline unsigned int MiniMapColorToU8_unk(const float& f) {
+    unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
+    return u;
+}
+static inline unsigned int MiniMapArgb_unk(const atn::Color& c) {
+    unsigned int r = MiniMapColorToU8_unk(c.r);
+    unsigned int g = MiniMapColorToU8_unk(c.g);
+    unsigned int b = MiniMapColorToU8_unk(c.b);
+    unsigned int a = MiniMapColorToU8_unk(c.a);
+    return (a << 24) | (r << 16) | (g << 8) | b;
+}
+
 // inferred: places the frame of the minimap (position of the leader on the map, turned with it) and draws
 // the active markers (a point of the size m63C in the colour m620 under each, then the marker in its colour
 // through the mask textures)
@@ -369,8 +360,8 @@ void MiniMapTask::fn_804A9EB4() {
     CharaManager<PlayerTask>* players = lbl_8087F8A0;
     CharaTask* leader = players->mHead;
     atn::Vector3 pos = leader->mPos;
-    float rot = MapSub_unk(leader->mRot.y, 3.1415927f);
-    MiniMapToScreen_unk(pos, pos, sx, scale);
+    float rot = leader->mRot.y - 3.1415927f;
+    MiniMapToScreen_unk(pos, sx, scale);
     m5D8->MeltTask();
     atn::D2A_DrawRect base;
     base.x = pos.x;
@@ -390,12 +381,12 @@ void MiniMapTask::fn_804A9EB4() {
         if (m->m04 != -1 && !lbl_8087F430->fn_80370174(m->m04)) {
             continue;
         }
-        atn::Vector3 screen;
-        MiniMapToScreen_unk(screen, m->mPos, sx, scale);
-        lbl_8087EEB0->fn_8005E3E4(m620.ToU32(), &m1A8, screen.x - 0.5f * m63C * m->mScale,
+        atn::Vector3 screen(m->mPos.x, 0.0f, m->mPos.z);
+        MiniMapToScreen_unk(screen, sx, scale);
+        lbl_8087EEB0->fn_8005E3E4(MiniMapArgb_unk(m620), &m1A8, screen.x - 0.5f * m63C * m->mScale,
                                   screen.z - 0.5f * m63C * m->mScale, 10.0f, m63C * m->mScale, m63C * m->mScale,
                                   0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-        lbl_8087EEB0->fn_8005E7F4(m->mColor.ToU32(), &mB8, &m148, screen.x - 0.5f * m638 * m->mScale,
+        lbl_8087EEB0->fn_8005E7F4(MiniMapArgb_unk(m->mColor), &mB8, &m148, screen.x - 0.5f * m638 * m->mScale,
                                   screen.z - 0.5f * m638 * m->mScale, 10.0f, m638 * m->mScale, m638 * m->mScale,
                                   0.0f, 0.0f, 1.0f, 1.0f);
     }
@@ -539,10 +530,6 @@ void MiniMapTask::vf18(atn::RenderManager* view) {
 
 // ---- vf10: draw of the minimap into a 256x256 texture and of that texture with the mask (over the
 // inlining budget in the original: the accessors are weak copies) ----
-// inferred: the minimap is drawn directly (no texture)
-__declspec(noinline) inline int MiniMapTask::fn_804A9E44() {
-    return this->m160C;
-}
 // inferred: flag 4 of the model (the model has transparent parts)
 // inferred: empty release assert
 #define MM_ASSERT_UNK(x) ((void)0)
@@ -646,18 +633,6 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     layer->fn_804ABF00(flags);
     view->SetCamera_unk(saved);
     (GetGraphics_unk())->fn_80071D68(saved.fn_804ABEE4()->m);
-}
-
-// inferred: camera setters (declared in atn/Camera_unk.h; weak copies 0x804A9E54/0x804A9E64)
-inline void atn::Camera::SetPosition(float x, float y, float z) {
-    mPos.x = x;
-    mPos.y = y;
-    mPos.z = z;
-}
-inline void atn::Camera::SetTarget(float x, float y, float z) {
-    mTarget.x = x;
-    mTarget.y = y;
-    mTarget.z = z;
 }
 
 // inferred: draws the minimap model with its orthographic camera: the transparent parts first

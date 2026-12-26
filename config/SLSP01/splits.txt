@@ -2106,11 +2106,16 @@ game/GameLoadBackground.cpp:
 	.rodata     start:0x8074FC08 end:0x8074FC40
 	.data       start:0x8078B400 end:0x8078B460
 
+game/GameMessageList.cpp:
+	.text       start:0x803B35FC end:0x803B42E8
+	.rodata     start:0x8074FC40 end:0x8074FC88
+	.sdata      start:0x8087DD70 end:0x8087DD88
+
 game/GameChoiceWindow.cpp:
-	.text       start:0x803B35FC end:0x803B7944
-	.rodata     start:0x8074FC40 end:0x8074FF48
+	.text       start:0x803B42E8 end:0x803B7944
+	.rodata     start:0x8074FC88 end:0x8074FF48
 	.data       start:0x8078B460 end:0x8078B508
-	.sdata      start:0x8087DD70 end:0x8087DD98
+	.sdata      start:0x8087DD88 end:0x8087DD98
 	.sbss       start:0x8087F468 end:0x8087F470
 	.sdata2     start:0x80885C18 end:0x80885C58
 

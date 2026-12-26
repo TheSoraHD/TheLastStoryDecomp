@@ -1990,13 +1990,20 @@
   "matching": true
  },
  {
+  "name": "game/GameMessageList.cpp",
+  "classes": [
+   "GameMessageList"
+  ],
+  "matching": true
+ },
+ {
   "name": "game/GameChoiceWindow.cpp",
   "classes": [
    "GameTextMessageWindow",
    "GameMessageWindow",
    "GameChoiceWindow"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameVoice.cpp",
@@ -2029,7 +2036,7 @@
    "GameSaveParty_unk",
    "GameSaveSlot_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameScene.cpp",
@@ -2827,7 +2834,7 @@
   "classes": [
    "MiniMapTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2ACommonDialog.cpp",
