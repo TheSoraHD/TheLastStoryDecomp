@@ -2834,7 +2834,7 @@
   "classes": [
    "MiniMapTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2ACommonDialog.cpp",
