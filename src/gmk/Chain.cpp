@@ -350,19 +350,13 @@ void Chain::fn_8043CF58() {
                 mJoints.mData[i].m1C = rot;
             } else {
                 if (i != 0) {
-                    // inferred: the destination through a reference to a converted pointer (r3, before the source: 0x8043D364)
-                    const void* const& to = &mJoints.mData[i].m1C;
-                    const ChainJoint_unk* from = &mJoints.mData[i - 1];
-                    __MtxCopy(((atn::Matrix3x4*)to)->m, from->m1C.m);
+                    __MtxCopy(mJoints.mData[i].m1C.m, mJoints.mData[i - 1].m1C.m);
                 }
                 PlaceJoint_unk(mJoints.mData[i].m1C, mJoints.mData[i].m04);
             }
         } else {
             if (i != 0) {
-                // inferred: the destination through a reference to a converted pointer (r3, before the source: 0x8043D364)
-                const void* const& to = &mJoints.mData[i].m1C;
-                const ChainJoint_unk* from = &mJoints.mData[i - 1];
-                __MtxCopy(((atn::Matrix3x4*)to)->m, from->m1C.m);
+                __MtxCopy(mJoints.mData[i].m1C.m, mJoints.mData[i - 1].m1C.m);
             }
             PlaceJoint_unk(mJoints.mData[i].m1C, mJoints.mData[i].m04);
         }
