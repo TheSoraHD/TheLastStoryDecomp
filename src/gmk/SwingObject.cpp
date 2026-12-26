@@ -482,17 +482,16 @@ inline void PlayPartEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* ow
     mgr->fn_8023A8B4(efp, 0, owner, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: world matrices of the nodes of a swinging map part (shared by its loading and update; name
-// invented)
-inline void CalcNodes_unk(SwingPart_unk* part) {
-    part->mInst.fn_8009EB20();
-    Mtx* nodes = (Mtx*)part->m98.get();
-    if (nodes == 0) {
-        return;
-    }
-    SwingPartInst_unk* data = (SwingPartInst_unk*)part->mInst.mData;
-    Mtx* local = data->mNodes;
-    int count = data->m17C->mNumNodes;
+// inferred: world matrices of the nodes of a swinging map part (shared by its loading and update). The count and the
+// local matrices are read by accessors and the loop is two inlines further in: the counter of the loop then goes before
+// the bases of m9C/mA0/mA4 (r28, r29) and the count after them (r27): 0x80400084; names invented
+inline int NumNodes_unk(void* inst) {
+    return ((SwingPartInst_unk*)inst)->m17C->mNumNodes;
+}
+inline Mtx* LocalNodes_unk(SwingPartInst_unk* inst) {
+    return inst->mNodes;
+}
+inline void ConcatNodes_unk(SwingPart_unk* part, Mtx* nodes, Mtx* local, int count) {
     atn::Matrix3x4 mtx = part->mInst.mMtx;
     atn::Matrix3x4 t;
     for (int i = 0; i < count; i++) {
@@ -500,8 +499,21 @@ inline void CalcNodes_unk(SwingPart_unk* part) {
         *(atn::Matrix3x4*)nodes[i] = t;
     }
 }
+inline void UpdateNodes_unk(SwingPart_unk* part, Mtx* nodes, Mtx* local, int count) {
+    ConcatNodes_unk(part, nodes, local, count);
+}
+inline void CalcNodes_unk(SwingPart_unk* part) {
+    part->mInst.fn_8009EB20();
+    if (part->m98.get() == 0) {
+        return;
+    }
+    Mtx* nodes = (Mtx*)part->m98.get();
+    SwingPartInst_unk* data = (SwingPartInst_unk*)part->mInst.mData;
+    int count = NumNodes_unk(data);
+    Mtx* local = LocalNodes_unk(data);
+    UpdateNodes_unk(part, nodes, local, count);
+}
 
-// NONMATCHING: 99.90% - the three loads of m98 for m9C/mA0/mA4 take r26/r27 (r28/r29 in the original)
 // inferred: loading of a swinging map part (1 when ready)
 int SwingPart_unk::fn_803FFF40() {
     switch (m90) {
@@ -522,12 +534,9 @@ int SwingPart_unk::fn_803FFF40() {
             int count = ((SwingPartInst_unk*)mInst.mData)->m17C->mNumNodes;
             Mtx* nodes = (Mtx*)new ((MemoryTag)6, "", "", 0) atn::Matrix3x4[count];
             m98.reset((atn::Matrix3x4*)nodes);
-            Mtx* base = (Mtx*)m98.get();
-            m9C = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[0], 0);
-            base = (Mtx*)m98.get();
-            mA0 = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[1], 0);
-            base = (Mtx*)m98.get();
-            mA4 = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[2], 0);
+            m9C = (Mtx*)m98.get() + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[0], 0);
+            mA0 = (Mtx*)m98.get() + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[1], 0);
+            mA4 = (Mtx*)m98.get() + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[2], 0);
             mInst.m80 = m98.get();
         }
         if ((m134 & 2) != 2) {
