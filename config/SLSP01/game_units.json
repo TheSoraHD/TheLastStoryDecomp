@@ -2962,7 +2962,7 @@
   "classes": [
    "NewCampPartsGmk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsHint.cpp",
