@@ -1,6 +1,16 @@
 // MP::Manager2 / MP::ManagerMP (multiplayer manager) and the static helpers around them; the
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
+#include "std/vector.h"
+
+// inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
+// MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
+// written before those of the players and of the characters
+template <class T>
+struct ListenerGrow_unk {
+    static void Insert(std::vector<T>& v, unsigned int n, const T& x);
+};
+
 #include "atn/Task.h"
 #include "atn/net/Manager.h"
 #include "MP/CryptMP.h"
@@ -1283,6 +1293,110 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 } // namespace net
 } // namespace atn
 
+extern "C" void itow(int value, wchar_t* buf, int radix);
+// inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
+// in .data in the original)
+struct PPDebugNames_unk {
+    static const wchar_t* MatchType(int type) {
+        switch (type) {
+        case 0:
+            return L"ANYBODY";
+        case 1:
+            return L"FRIEND";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* Mode(int mode) {
+        switch (mode) {
+        case 0:
+            return L"PVP_PLAYER";
+        case 1:
+            return L"PVP_TEAM";
+        case 2:
+            return L"RAID";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* Stage(int stage) {
+        switch (stage) {
+        case 0:
+            return L"STAGE_01";
+        case 1:
+            return L"STAGE_02";
+        case 2:
+            return L"STAGE_03";
+        case 3:
+            return L"STAGE_04";
+        case 4:
+            return L"STAGE_05";
+        case 5:
+            return L"STAGE_06";
+        case 6:
+            return L"STAGE_07";
+        case 7:
+            return L"STAGE_08";
+        case 8:
+            return L"STAGE_09";
+        case 9:
+            return L"STAGE_10";
+        case 10:
+            return L"RANDOM";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* State(int state) {
+        switch (state) {
+        case -1:
+            return L"ERROR";
+        case 0:
+            return L"INIT";
+        case 3:
+            return L"INIT3";
+        case 5:
+            return L"WAIT_INIT";
+        case 7:
+            return L"OFFLINE";
+        case 8:
+            return L"REGISTER";
+        case 9:
+            return L"WAIT_REG";
+        case 10:
+            return L"MENU";
+        case 11:
+            return L"WAIT_JOIN";
+        case 12:
+            return L"LOBBY";
+        case 18:
+            return L"LOAD";
+        case 19:
+            return L"WAIT_LOAD";
+        case 26:
+            return L"WAIT_SYNC";
+        case 30:
+            return L"PLAY";
+        case 31:
+            return L"PLAY_END";
+        case 33:
+            return L"FINISH";
+        case 38:
+            return L"RANK_LOAD_TOPRANKING";
+        case 39:
+            return L"RANK_LOAD_NEARRANKING";
+        case 40:
+            return L"RANK_LOAD_FRIENDRANKING";
+        case 41:
+            return L"RANK_WAIT_LOAD_RANKING";
+        case 42:
+            return L"RANK_SHOW";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+};
+
 // inferred: push_back of the listeners, inlined in the constructor of MP::Manager2 (0x804D0E58-0x804D1178): the steps of
 // std/vector.h written for this element. The original keeps the temporaries of the first capacity check (0x1C, 0x14 and
 // 0x18 of the stack) above those of the second (0x08, 0x10 and 0x0C), and reads the capacity again for each of them.
@@ -1333,22 +1447,8 @@ static inline void AppendListener_unk(ListenerSplit_unk& buf, CharaListener_unk*
     buf.mSize++;
     *(CharaListener_unk*)((char*)start + offset) = x;
 }
-template <>
-inline void ListenerVector_unk::__insert_realloc_unk(size_type n, const CharaListener_unk& x) {
-    ListenerSplit_unk buf(&this->mCap);
-    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
-    buf.mData = __allocate(cap);
-    buf.mCap = cap;
-    buf.mStart = this->mSize;
-    AppendListener_unk(buf, ListenerStart_unk(buf), x);
-    CharaListener_unk* first = this->mData;
-    buf.__push_front_unk(first, first + this->mSize);
-    this->mSize = 0;
-    __vec_swap_unk(this->mCap, buf.mCap);
-    __vec_swap_unk(this->mData, buf.mData);
-    this->mSize = buf.mSize;
-    buf.mSize = 0;
-}
+// inferred: a template, so that the "Memory allocation failure" literal of the listeners (0x80791748) is written before those of the
+// players and the characters
 template <>
 inline void ListenerVector_unk::__push_unk(size_type n, const CharaListener_unk& x) {
     if (n < this->mCap) {
@@ -1356,7 +1456,7 @@ inline void ListenerVector_unk::__push_unk(size_type n, const CharaListener_unk&
         return;
     }
     ExpandListeners_unk(1, this->mCap);
-    __insert_realloc_unk(1, x);
+    ListenerGrow_unk<CharaListener_unk>::Insert(*this, 1, x);
 }
 // inferred: adds a listener of the characters
 static inline void PushListener_unk(CharaListeners_unk* listeners, const CharaListener_unk& listener) {
@@ -4337,109 +4437,6 @@ int PPManager2_unk::fn_804DE2F8(int mode) {
     return 1;
 }
 
-extern "C" void itow(int value, wchar_t* buf, int radix);
-// inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
-// in .data in the original)
-struct PPDebugNames_unk {
-    static const wchar_t* MatchType(int type) {
-        switch (type) {
-        case 0:
-            return L"ANYBODY";
-        case 1:
-            return L"FRIEND";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* Mode(int mode) {
-        switch (mode) {
-        case 0:
-            return L"PVP_PLAYER";
-        case 1:
-            return L"PVP_TEAM";
-        case 2:
-            return L"RAID";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* Stage(int stage) {
-        switch (stage) {
-        case 0:
-            return L"STAGE_01";
-        case 1:
-            return L"STAGE_02";
-        case 2:
-            return L"STAGE_03";
-        case 3:
-            return L"STAGE_04";
-        case 4:
-            return L"STAGE_05";
-        case 5:
-            return L"STAGE_06";
-        case 6:
-            return L"STAGE_07";
-        case 7:
-            return L"STAGE_08";
-        case 8:
-            return L"STAGE_09";
-        case 9:
-            return L"STAGE_10";
-        case 10:
-            return L"RANDOM";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* State(int state) {
-        switch (state) {
-        case -1:
-            return L"ERROR";
-        case 0:
-            return L"INIT";
-        case 3:
-            return L"INIT3";
-        case 5:
-            return L"WAIT_INIT";
-        case 7:
-            return L"OFFLINE";
-        case 8:
-            return L"REGISTER";
-        case 9:
-            return L"WAIT_REG";
-        case 10:
-            return L"MENU";
-        case 11:
-            return L"WAIT_JOIN";
-        case 12:
-            return L"LOBBY";
-        case 18:
-            return L"LOAD";
-        case 19:
-            return L"WAIT_LOAD";
-        case 26:
-            return L"WAIT_SYNC";
-        case 30:
-            return L"PLAY";
-        case 31:
-            return L"PLAY_END";
-        case 33:
-            return L"FINISH";
-        case 38:
-            return L"RANK_LOAD_TOPRANKING";
-        case 39:
-            return L"RANK_LOAD_NEARRANKING";
-        case 40:
-            return L"RANK_LOAD_FRIENDRANKING";
-        case 41:
-            return L"RANK_WAIT_LOAD_RANKING";
-        case 42:
-            return L"RANK_SHOW";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-};
 #include "game/GimmickManager.h"
 #include "gmk/Cannonball.h"
 #include "gmk/Item.h"
@@ -10551,3 +10548,21 @@ int PPManager2_unk::fn_804FC7E0(atn::FixedArray_unk<gs::WarpPoint*, 32>* list, i
 
 // inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);
+
+// inferred: see its declaration at the top
+template <class T>
+inline void ListenerGrow_unk<T>::Insert(std::vector<T>& v, unsigned int n, const T& x) {
+    std::__vec_split_unk<T> buf(&v.mCap);
+    unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
+    buf.mData = std::__vec_alloc_sel_unk<T>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+    AppendListener_unk(buf, ListenerStart_unk(buf), x);
+    T* first = v.mData;
+    buf.__push_front_unk(first, first + v.mSize);
+    v.mSize = 0;
+    std::__vec_swap_unk(v.mCap, buf.mCap);
+    std::__vec_swap_unk(v.mData, buf.mData);
+    v.mSize = buf.mSize;
+    buf.mSize = 0;
+}
