@@ -158,7 +158,7 @@
   "classes": [
    "atn::AABBTree"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/AudioDevice.cpp",
