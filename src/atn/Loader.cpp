@@ -10,7 +10,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/PfsArchive_unk.h"
 #include "atn/FileList.h"
-#include "std/string.h"
+#include "std/string_members.h"
 #include <string.h>
 
 extern "C" char* strstr(const char* s, const char* sub);
@@ -28,6 +28,10 @@ extern "C" std::string fn_8006B174(const std::string& path); // inferred: file n
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 
 extern "C" void fn_8046C1C8();
+struct _FILE_unk;
+extern "C" _FILE_unk* fopen(const char* path, const char* mode);
+extern "C" int fprintf(_FILE_unk* file, const char* format, ...);
+extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
@@ -712,6 +716,22 @@ void Loader::fn_8046F2C4() {
     fn_8046EF08(this, "preload/title06.pk", "preload/title06.pkh", 1);
     fn_8046EF08(this, "preload/title07.pk", "preload/title07.pkh", 1);
     fn_8046EF08(this, "preload/title08.pk", "preload/title08.pkh", 1);
+}
+
+// inferred: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
+// string pool of the original keeps "wt" and the format after "preload/title08.pk" (0x80755AF7), and no function of
+// the .dol uses them (approved 2026-12-22 for the strings of dropped functions)
+void DumpCores_unk(Loader* loader, const char* path) {
+    _FILE_unk* file = fopen(path, "wt");
+    if (file != 0) {
+        for (std::list<LoadCore*>::iterator it = loader->mList.begin(); it != loader->mList.end(); ++it) {
+            LoadCore* core = *it;
+            char type[0x40];
+            core->vf10(type);
+            fprintf(file, "%08x %s ref=%d %s pack=%d\n", core->m48, core->mPath, core->mRefCount, type, core->m58);
+        }
+        fclose(file);
+    }
 }
 
 } // namespace atn
