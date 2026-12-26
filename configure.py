@@ -368,6 +368,10 @@ def load_ref_libs() -> List[Dict[str, Any]]:
         options = {}
         if unit["name"].startswith("gamespy/"):
             options["source"] = "gamespy/src/" + unit["name"][len("gamespy/"):]
+        # [section, symbol value, new size]: the last symbol of the section is shorter than in the original object
+        # (only bte/bd and Gecko_ExceptionPPC, approved by the user 2026-12-26; see tools/decomp/padsym.py)
+        if "pad_symbol" in unit:
+            options["pad_symbol"] = unit["pad_symbol"]
         libs[key]["objects"].append(
             Object(Matching if unit.get("matching") else NonMatching, unit["name"], **options)
         )

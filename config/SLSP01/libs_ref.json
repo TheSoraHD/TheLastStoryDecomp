@@ -6914,7 +6914,12 @@
    "-Cpp_exceptions on"
   ],
   "category": "mw",
-  "matching": false
+  "matching": true,
+  "pad_symbol": [
+   "extab",
+   "0x94",
+   "0x14"
+  ]
  },
  {
   "name": "RVL_SDK/src/revolution/ncd/ncdsystem.c",
@@ -18974,7 +18979,12 @@
    "-DREVOLUTION"
   ],
   "category": "sdk",
-  "matching": false
+  "matching": true,
+  "pad_symbol": [
+   ".sbss2",
+   "0x00",
+   "0x08"
+  ]
  },
  {
   "name": "RVL_SDK/src/revolution/exi/EXIBios.c",

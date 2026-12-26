@@ -63,6 +63,8 @@ class Object:
             "extra_clang_flags": [],
             "lib": None,
             "mw_version": None,
+            # [section, symbol value, new size]: lengthen the last symbol of a section (tools/decomp/padsym.py)
+            "pad_symbol": None,
             "progress_category": None,
             "scratch_preset_id": None,
             "shift_jis": None,
@@ -689,6 +691,14 @@ def generate_build_ninja(
     mwcc_sjis_extab_cmd = f'{CHAIN}{mwcc_sjis_cmd} && {dtk} extab clean --padding "$extab_padding" $out $out'
     mwcc_sjis_extab_implicit: List[Optional[Path]] = [*mwcc_sjis_implicit, dtk]
 
+    # MWCC with symbol padding (tools/decomp/padsym.py)
+    padsym = Path("tools") / "decomp" / "padsym.py"
+    padsym_cmd = f"$python {padsym} $out $pad_symbol"
+    mwcc_padsym_cmd = f"{CHAIN}{mwcc_cmd} && {padsym_cmd}"
+    mwcc_padsym_implicit: List[Optional[Path]] = [*mwcc_implicit, padsym]
+    mwcc_sjis_padsym_cmd = f"{CHAIN}{mwcc_sjis_cmd} && {padsym_cmd}"
+    mwcc_sjis_padsym_implicit: List[Optional[Path]] = [*mwcc_sjis_implicit, padsym]
+
     # MWLD
     mwld = compiler_path / "mwldeppc.exe"
     mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"
@@ -775,6 +785,28 @@ def generate_build_ninja(
         depfile="$basefile.d",
         deps="gcc",
     )
+
+    n.newline()
+
+    n.comment("MWCC build (with symbol padding)")
+    n.rule(
+        name="mwcc_padsym",
+        command=mwcc_padsym_cmd,
+        description="MWCC $out",
+        depfile="$basefile.d",
+        deps="gcc",
+    )
+    n.newline()
+
+    n.comment("MWCC build (with UTF-8 to Shift JIS wrapper and symbol padding)")
+    n.rule(
+        name="mwcc_sjis_padsym",
+        command=mwcc_sjis_padsym_cmd,
+        description="MWCC $out",
+        depfile="$basefile.d",
+        deps="gcc",
+    )
+    n.newline()
 
     n.comment("Assemble asm")
     n.rule(
@@ -1035,7 +1067,16 @@ def generate_build_ninja(
                 "basefile": obj.src_obj_path.with_suffix(""),
             }
 
-            if obj.options["shift_jis"] and obj.options["extab_padding"] is not None:
+            if obj.options["pad_symbol"] is not None:
+                sjis = obj.options["shift_jis"]
+                build_rule = "mwcc_sjis_padsym" if sjis else "mwcc_padsym"
+                build_implcit = (
+                    mwcc_sjis_padsym_implicit if sjis else mwcc_padsym_implicit
+                )
+                variables["pad_symbol"] = " ".join(
+                    str(i) for i in obj.options["pad_symbol"]
+                )
+            elif obj.options["shift_jis"] and obj.options["extab_padding"] is not None:
                 build_rule = "mwcc_sjis_extab"
                 build_implcit = mwcc_sjis_extab_implicit
                 variables["extab_padding"] = "".join(
