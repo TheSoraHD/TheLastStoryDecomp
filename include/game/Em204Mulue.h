@@ -227,13 +227,17 @@ struct BigMulueCapsule_unk {
 
 // inferred: "DamageSphere" line: a damage sphere on a node (m14 is the node position of the frame);
 // names invented
-struct BigMulueSphere_unk {
-    BigMulueSphere_unk() {}
-    std::string mNode;
+// inferred: a class template: the weak copies of its constructor and destructor (0x802AD358, 0x802AD36C) are behind the
+// push_back of the capsules (0x802ACD3C), a member of a class template; the inlines of plain classes go before it
+template <class T>
+struct BigMulueSphereT_unk {
+    BigMulueSphereT_unk() {}
+    std::basic_string<T> mNode;
     float mScale;
     float m10;
     atn::Vector3 m14;
 };
+typedef BigMulueSphereT_unk<char> BigMulueSphere_unk;
 
 
 // inferred from __vt__13Em204BigMulue (0x80785F0C): the big mulue, driven by the SpecialEnemyBase state

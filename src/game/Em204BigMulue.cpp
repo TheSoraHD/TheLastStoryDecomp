@@ -19,15 +19,41 @@
 
 namespace std {
 
-// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+// inferred: element destruction of the two vectors, defined below: the weak copies of the element destructors are
+// behind fn_802AC8E8 (0x802ACCB4, 0x802AD36C) and not behind the constructor, the first user of the vectors
+inline void __destroy_capsule_unk(BigMulueCapsule_unk* p);
+inline void __destroy_sphere_unk(BigMulueSphere_unk* p);
 template <>
-inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
-    __vec_object_unk<BigMulueCapsule_unk>::__push_unk(*this, x);
+inline void __vec_storage_unk<BigMulueCapsule_unk>::__shrink_unk(unsigned int newSize) {
+    BigMulueCapsule_unk* p = mData + mSize;
+    unsigned int n = mSize - newSize;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_capsule_unk(p);
+    }
 }
+// inferred: the destroy loop of the spheres with the size in a local, as the strings of gmk/CharaPathMove.cpp: its count
+// opens r27 (0x802B22C8) before the vector of the capsules takes its registers (r27, r28 and r29 at 0x802B232C)
 template <>
-inline void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x) {
-    __vec_object_unk<BigMulueSphere_unk>::__push_unk(*this, x);
+inline void __vec_storage_unk<BigMulueSphere_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    BigMulueSphere_unk* p = mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_sphere_unk(p);
+    }
 }
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h); defined behind fn_802AC8E8, its user, which
+// asks for the copies in the order of the original (capsules 0x802ACC94-0x802ACD3C, spheres 0x802AD358-0x802AD3D4)
+template <>
+void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x);
+template <>
+void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x);
 
 } // namespace std
 
@@ -268,7 +294,18 @@ void Em204BigMulue::fn_802AC8E8(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
+namespace std {
 
+template <>
+inline void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x) {
+    __vec_object_unk<BigMulueSphere_unk>::__push_unk(*this, x);
+}
+template <>
+inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
+    __vec_object_unk<BigMulueCapsule_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 // inferred: bits 6 and 31 of the character flags read through const accessors (the original loads the flag
 // word once for both tests, as IsFlag25_unk in game/Em202ForestSpider.cpp); names invented
@@ -338,6 +375,17 @@ void Em204BigMulue::vf10() {
         }
     }
 }
+namespace std {
+
+inline void __destroy_capsule_unk(BigMulueCapsule_unk* p) {
+    p->~BigMulueCapsule_unk();
+}
+inline void __destroy_sphere_unk(BigMulueSphere_unk* p) {
+    p->~BigMulueSphereT_unk();
+}
+
+} // namespace std
+
 
 void Em204BigMulue::vf14() {
     fn_80149A30();
@@ -1209,21 +1257,28 @@ struct BigMulueShot_unk : public BulletShot_unk {
 };
 
 // inferred: shot at `to` from the hips (name invented)
+// The two addresses of the shot go through locals of an enum type: the compiler propagates pointers, structs of one field
+// and references, and then `&dir` and `&(to - hips)` have 30 neighbours instead of 28 and leave r26/r27 (0x802B1D24)
+enum BigMulueWord_unk {
+    MULUE_WORD_NONE_UNK = 0,
+    MULUE_WORD_MAX_UNK = 0x7FFFFFFF
+};
 static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to) {
     Bullet* bullet = lbl_8087F048->fn_801010A0();
     if (bullet != 0) {
         atn::Vector3 hips = GetNodePos_unk(self->GetModel_unk()->GetNodeMtx_unk("hips"));
         atn::Vector3 dir = (to - hips).GetNormalize();
         BigMulueShot_unk shot;
+        BigMulueWord_unk effect = (BigMulueWord_unk)(int)&self->m1A6C;
         shot.m00 = 2.0f;
-        shot.m04 = &self->m1A6C;
+        shot.m04 = (atn::EffFile*)(int)effect;
         shot.m08 = 0;
-        shot.m0C = self->m1540;
+        BigMulueWord_unk skill = (BigMulueWord_unk)(int)self->m1540;
+        shot.m0C = (HitInfo_unk*)(int)skill;
         bullet->fn_8010EE78(&shot, &hips, &dir, self, -1, 0, -1.0f);
     }
 }
 
-// NONMATCHING: 98.77% - allocation of the saved registers (r24-r31), as Em204MulueMp::fn_802B55B0
 void Em204BigMulue::fn_802B1B50(int fire) {
     if (m1540 == 0) {
         return;
@@ -1275,7 +1330,6 @@ float Em204BigMulue::vf90() {
     return 0.9f;
 }
 
-// NONMATCHING: 99.15% - r27/r28/r29 of the inlined vector destructors
 Em204BigMulue::~Em204BigMulue() {}
 
 // inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
