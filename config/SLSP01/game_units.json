@@ -1112,7 +1112,7 @@
   "classes": [
    "atn::D2A_Message"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_MessageTable_unk.cpp",
