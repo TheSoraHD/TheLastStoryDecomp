@@ -834,7 +834,7 @@
    "chr::ControlGuard",
    "chr::ControlDamage"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlDetect.cpp",
