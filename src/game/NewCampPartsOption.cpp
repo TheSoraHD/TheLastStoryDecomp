@@ -1404,6 +1404,14 @@ void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
     }
 }
 
+// inferred: the constructor also releases the (empty) array: the original keeps the dead __dla call
+NewCampOptionPage_unk::NewCampOptionPage_unk() : mAnime(0), mCount(0) {
+    mItems.Reset_unk(0);
+}
+
+NewCampOptionItem_unk::NewCampOptionItem_unk()
+    : mKind(0), mIndex(0), mValue(0), mCount(0), mEnabled(1), mShow(1), mAnime(0), mChoices(0) {}
+
 void NewCampOptionPage_unk::fn_805266BC(int index, int kind, atn::Task* parent) {
     NewCampOptionItem_unk* item = &mItems[index];
     item->mKind = kind;

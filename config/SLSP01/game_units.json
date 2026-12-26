@@ -3002,7 +3002,7 @@
   "classes": [
    "NewCampPartsOption"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsStatus.cpp",

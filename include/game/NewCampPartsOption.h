@@ -53,7 +53,7 @@ struct NewCampOptionDef_unk {
 
 // inferred: state of an option (0x20 bytes, constructor 0x80526690); names invented
 struct NewCampOptionItem_unk {
-    NewCampOptionItem_unk() : mKind(0), mIndex(0), mValue(0), mCount(0), mEnabled(1), mShow(1), mAnime(0), mChoices(0) {}
+    NewCampOptionItem_unk(); // 0x80526690
     // inferred: kinds 10 and 11 are bars (option_bar*.d2a)
     bool IsBar_unk() const { return (unsigned int)(mKind - 10) <= 1; }
     void fn_80526358(int cursor, atn::D3Anime* page); // inferred: places and updates the d2anime
@@ -71,8 +71,7 @@ struct NewCampOptionItem_unk {
 
 // inferred: page of options (0xC bytes, constructor 0x8052665C, destructor 0x805226A4); names invented
 struct NewCampOptionPage_unk {
-    // inferred: the constructor also releases the (empty) array: the original keeps the dead __dla call
-    NewCampOptionPage_unk() : mAnime(0), mCount(0) { mItems.Reset_unk(0); }
+    NewCampOptionPage_unk(); // 0x8052665C
     // inferred: creates the d2anime of option `index` (weak copy 0x805266BC)
     void fn_805266BC(int index, int kind, atn::Task* parent);
     // inferred: inline helpers of the constructor and vf1C (names invented)
