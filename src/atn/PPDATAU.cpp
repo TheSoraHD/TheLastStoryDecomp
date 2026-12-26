@@ -155,12 +155,8 @@ void PacketPack::fn_8050DE5C() {
     fn_8050DC58(1, -1);
 }
 
-// NONMATCHING: 99.5% - register allocation: the aid count and the end of the second loop swap
-// r30/r31, and the inline lookup loads the id before the list end. Tried: the end declared first or
-// after the count, local ends in the inner loops, the lookup inline with and without a local end.
 void PacketPack::fn_8050DEA8() {
     unsigned char* aids;
-    std::list<PPUser_unk>::iterator end;
     int count = fn_8050BA68(&aids);
     for (int i = 0; i < count; i++) {
         if (aids[i] != lbl_8087F628->GetMyAid_unk()) {
@@ -177,8 +173,10 @@ void PacketPack::fn_8050DEA8() {
             }
         }
     }
-    end = mUsers.end();
-    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != end; ++it) {
+    // inferred: walked with const_iterator (the copy of the end keeps its own register: r31 is the count, 0x8050DEC0)
+    const std::list<PPUser_unk>& l = mUsers;
+    std::list<PPUser_unk>::const_iterator end = l.end();
+    for (std::list<PPUser_unk>::const_iterator it = l.begin(); it != end; ++it) {
         if ((*it).mActive == 1) {
             int found = 0;
             for (int i = 0; i < count; i++) {
