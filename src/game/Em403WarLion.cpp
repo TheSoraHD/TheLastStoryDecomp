@@ -115,12 +115,10 @@ inline void Em403WarLion::SetState_unk(int state) {
 
 Em403WarLion::Em403WarLion(atn::Task* parent, void* data)
     : EnemyTask(parent, data), m14B0(0.0f), m14B4(0.0f), m14B8(0.0f), m14BC(0), m14C0(0), m14C4(0), m14C8(0),
-      m14CC(0), m14D0(0), m14D4(0), m14DC(0.0f, 0.0f, 0.0f), m14E8(0.0f, 0.0f, 0.0f), m14F4(0), m1598(0),
+      m14CC(0), m14D0(0), m14D4(0), m14F4(0), m1598(0),
       m15CC(0), m15D0(0), m15D4(0), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m15E8(0), m15EC(0), m15F0(0),
-      m15F4(0) {
+      m15F4(0), m160C(0) {
     mFlag22 = 1;
-    m1608.mRes = 0;
-    m160C = 0;
     mStatus.mParamB.m9C |= 0x10;
     m1524.Reset_unk();
     m15FC.LoadRequest("/effect/ef_bs001a.efp");

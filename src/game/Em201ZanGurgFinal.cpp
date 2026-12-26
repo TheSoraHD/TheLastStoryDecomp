@@ -2354,20 +2354,12 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 // inferred: smaller of two values, as a macro (name invented)
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: start and top height of the shield falling (.sdata); names invented
-// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
-#pragma push
-#pragma explicit_zero_data on
-float lbl_8087DC30 = 0.0f;
-#pragma pop
-float lbl_8087DC34 = 50.0f;
-
 // inferred: small helpers of fn_8026DB8C (names invented)
 static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
-static inline float LerpF_unk(float a, float b, float t) {
-    return a + t * (b - a);
+static inline float LerpF_unk(const float& a, const float& b, float t) {
+    return (b - a) * t + a;
 }
 // inferred: m = rot_y * rot_x * rot_z (shield in flight)
 static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -2416,11 +2408,10 @@ static inline void ShootLand_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* 
 static inline float FlyTime_unk(const Em201ZanGurgFinal* self) {
     return self->m1668;
 }
-// inferred: height of the falling shield at `t` (parabola between the two values)
+// inferred: height of the falling shield at `t` (parabola from 0 to 50). The two literals go by reference: the
+// original keeps them in .sdata (0x8087DC30, 0x8087DC34)
 static inline float FallHeight_unk(const float& t) {
-    float h = 1.0f - 2.0f * t;
-    h = 1.0f - h * h;
-    return LerpF_unk(lbl_8087DC30, lbl_8087DC34, h);
+    return LerpF_unk(0.0f, 50.0f, 1.0f - (1.0f - 2.0f * t) * (1.0f - 2.0f * t));
 }
 // inferred: SetShieldMtx_unk with the scale as in gmk/MapLift.cpp (three lengths as arguments)
 static inline float MaxOf_unk(const atn::Vector3& s) {
@@ -2440,8 +2431,6 @@ static inline void SetShieldMtx2_unk(chr::CharaPart_unk* part, const atn::Matrix
     model->m54 = MaxScale2_unk(m);
 }
 
-// NONMATCHING: 99.6% (5/43) - only the FPR of case 1: the original keeps lbl_8087DC34/lbl_8087DC30 in f7/f8 (temporaries)
-// and loads the y of the two points first; ~2000 forms of the parabola in docs/causas7-20261224-qN2.md
 // inferred: update of the shield that left the hand: 0 = flying to the target (and back), 1 = falling, 2 = on
 // the ground (the leader can take it), 3 = taken by the leader
 void Em201ZanGurgFinal::fn_8026DB8C() {

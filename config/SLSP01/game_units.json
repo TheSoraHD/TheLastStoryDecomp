@@ -844,7 +844,7 @@
    "chr::ControlGuard",
    "chr::ControlDamage"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlDetect.cpp",
@@ -1570,7 +1570,7 @@
   "classes": [
    "Em201ZanGurgFinal"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em202_01_BSpider.cpp",
@@ -1830,7 +1830,7 @@
   "classes": [
    "Em403WarLion"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyFieldMagician.cpp",
