@@ -1820,7 +1820,7 @@
   "classes": [
    "Em403WarLion"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyFieldMagician.cpp",
