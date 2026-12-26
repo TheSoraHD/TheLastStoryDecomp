@@ -6,9 +6,6 @@
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
 
-// inferred: explicit instantiation; without it ~SmallAllocator<6> inlines the manager constructor
-template atn::SmallAllocator<6>::SmallAllocator(const SmallPoolConfig_unk*);
-
 extern "C" void OSLockMutex(OSMutex_unk* mutex);
 extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
 extern "C" void* OSGetMEM1ArenaHi();
@@ -75,6 +72,12 @@ atn::MemoryManager* atn::MemoryManager::Instance() {
 
 atn::MemoryManager::MemoryManager()
     : mMode(0), mAlign(0x20), mSmall8(sSmall8Config), mSmall6(sSmall6Config), mUseMutex(0) {
+    // inferred: three asserts compiled out in the release build. With exactly three statements more the constructor
+    // still fits in MemoryManager::Instance and stops fitting where Instance comes inside operator delete, which
+    // calls it (0x800846B0, and 0x80082B04, 0x80082B90, 0x80082C5C and 0x800842CC in the destructors)
+    ((void)0);
+    ((void)0);
+    ((void)0);
     fn_80082CAC();
 }
 
@@ -317,7 +320,6 @@ MemoryMode_unk::MemoryMode_unk(int mode, unsigned long align) {
     mgr->mAlign = align;
 }
 
-// NONMATCHING: 42.5% - the operator delete part inlines the manager constructor (see __dl__FPv)
 MemoryMode_unk::~MemoryMode_unk() {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
     mgr->mMode = 0;
@@ -334,10 +336,6 @@ void* operator new(__msl_size_t size) {
     return mgr->fn_800832AC(size, mgr->mAlign, 0);
 }
 
-// NONMATCHING: 0% (structure) - the original calls the manager constructor fn_80082970 out of
-// line inside the inlined MemoryManager::Instance; ours inlines it like operator new does. The constructor,
-// MemoryManager::Instance, the destructors and operator delete call each other (a cycle), and the order in
-// which MWCC resolves it decides which copies get the constructor inlined.
 void operator delete(void* p) {
     atn::MemoryManager::Instance()->Free(p);
 }
