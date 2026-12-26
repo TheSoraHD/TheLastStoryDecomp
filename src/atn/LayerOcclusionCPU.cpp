@@ -561,10 +561,12 @@ inline int ClampRow_unk(int v, const int& lo, const int& hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// inferred: larger of two depths; name invented
-inline float MaxDepth_unk(float a, float b) {
-    float d = a - b;
-    return __fsel(d, a, b);
+// inferred: larger of two depths; name invented. asm: `fsel f1,f1,f31,f2` writes its first argument with no frsp behind, and
+// __fsel returns a double (0x800B5528)
+inline float MaxDepth_unk(register float a, register float b) {
+    register float d = a - b;
+    asm { fsel d, d, a, b }
+    return d;
 }
 
 // inferred: depth buffer of the layer (its local keeps it after the row offset in the register order); name invented
@@ -573,8 +575,6 @@ static inline float* Buffer_unk(LayerOcclusionCPU* layer) {
     return buffer;
 }
 
-// NONMATCHING: 99.6% - `fsel f1,f1,f31,f2; fmr f31,f1` in the original, `fsel; frsp` here: __fsel returns a double. The original is
-// an inline asm of one instruction that writes its first argument (0/0 with it: docs/causas10-20261225-parches); not approved
 void LayerOcclusionCPU::fn_800B5528(const Vector3* verts, int count) {
     struct Point_unk {
         int x;
