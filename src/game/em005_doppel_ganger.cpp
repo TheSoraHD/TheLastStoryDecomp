@@ -132,8 +132,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
-// NONMATCHING: 99.6% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters (same
-// as Em101ElderZesya / Em201ZanGurg)
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(240), m14C4(0), m14F8(0),
       m14FC(0), m1500(0), m1504(0), m1510(0), m1514(0), m1518(0), m151C(1), m1520(0), m1524(4), m1528(0),
@@ -734,8 +732,6 @@ void Em005DoppelGanger::vf14() {
     fn_80149A30();
 }
 
-// NONMATCHING: 98.98% - the original keeps an unreachable `b` after the `return` of the id test (5
-// variants: switch, else if, goto, empty branch, double return)
 void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
     if (m14BC == 0) {
         if (msg->mAttacker != m1504) {
@@ -750,8 +746,13 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
                 lbl_8087F430->fn_80370AE4(0xE9, 1);
             }
         } else {
-            HitInfo_unk* data = msg->mData;
-            if (data != 0) {
+            // inferred: one-turn loop (accepted hits leave it with `break`); the original keeps its second,
+            // unreachable `b` to the end of the function (0x80252BE4)
+            do {
+                HitInfo_unk* data = msg->mData;
+                if (data == 0) {
+                    break;
+                }
                 int id = data->mId;
                 if (id == 200) {
                     m14B4 = 0;
@@ -763,11 +764,14 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
                     msg->mAttacker->vf7C(1);
                     msg->m90 = 0;
                     msg->m84 = 2;
-                    return;
-                } else if (id != 208 && id != 10000) {
-                    return;
+                } else {
+                    if (id != 208 && id != 10000) {
+                        return;
+                    }
+                    break;
                 }
-            }
+                return;
+            } while (0);
         }
     } else if (m14BC == 2 && m58C == 8) {
         return;
@@ -1041,6 +1045,21 @@ void Em005DoppelGanger::fn_80253C9C() {
         m58C = 0;
         fn_8016E970(3);
     }
+}
+
+// inferred: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
+// names stay in @stringBase0, between "rightwepoint" and the std::string messages (0x80743BF0). Name invented.
+void Em005DoppelGanger::fn_DebugMenu_unk() {
+    atn::MindowsFolder* group = m1550.Load("em005_DoppelGanger");
+    group->fn_80087994("DebugDisp", &m1554, 0, 0);
+}
+
+// inferred: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
+// the original has 0.7f and 10.0f (0x8088339C) before the 110.0f that ControlCall::vf0C loads first. Name invented.
+atn::Vector3 CallPoint_unk(const atn::Vector3& pos, const atn::Vector3& dir, float range) {
+    atn::Vector3 p = pos + dir * range * 0.7f;
+    p.y += 10.0f;
+    return p;
 }
 
 namespace {

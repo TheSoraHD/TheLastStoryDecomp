@@ -1511,7 +1511,7 @@
   "classes": [
    "Em005DoppelGanger"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em006DarkMaster.cpp",
