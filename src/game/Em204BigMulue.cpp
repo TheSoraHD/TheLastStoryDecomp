@@ -1209,21 +1209,28 @@ struct BigMulueShot_unk : public BulletShot_unk {
 };
 
 // inferred: shot at `to` from the hips (name invented)
+// The two addresses of the shot go through locals of an enum type: the compiler propagates pointers, structs of one field
+// and references, and then `&dir` and `&(to - hips)` have 30 neighbours instead of 28 and leave r26/r27 (0x802B1D24)
+enum BigMulueWord_unk {
+    MULUE_WORD_NONE_UNK = 0,
+    MULUE_WORD_MAX_UNK = 0x7FFFFFFF
+};
 static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to) {
     Bullet* bullet = lbl_8087F048->fn_801010A0();
     if (bullet != 0) {
         atn::Vector3 hips = GetNodePos_unk(self->GetModel_unk()->GetNodeMtx_unk("hips"));
         atn::Vector3 dir = (to - hips).GetNormalize();
         BigMulueShot_unk shot;
+        BigMulueWord_unk effect = (BigMulueWord_unk)(int)&self->m1A6C;
         shot.m00 = 2.0f;
-        shot.m04 = &self->m1A6C;
+        shot.m04 = (atn::EffFile*)(int)effect;
         shot.m08 = 0;
-        shot.m0C = self->m1540;
+        BigMulueWord_unk skill = (BigMulueWord_unk)(int)self->m1540;
+        shot.m0C = (HitInfo_unk*)(int)skill;
         bullet->fn_8010EE78(&shot, &hips, &dir, self, -1, 0, -1.0f);
     }
 }
 
-// NONMATCHING: 98.77% - allocation of the saved registers (r24-r31), as Em204MulueMp::fn_802B55B0
 void Em204BigMulue::fn_802B1B50(int fire) {
     if (m1540 == 0) {
         return;
