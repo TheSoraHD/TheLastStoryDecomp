@@ -1,0 +1,106 @@
+diff --git a/src/Event/EventParser_unk.cpp b/src/Event/EventParser_unk.cpp
+index d64ac6b..e75d09f 100644
+--- a/src/Event/EventParser_unk.cpp
++++ b/src/Event/EventParser_unk.cpp
+@@ -33,32 +33,42 @@ template <class T>
+ const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
+ template <class T>
+ const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+-template <>
+-inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
+-    MSL_VEC_ASSERT10_UNK;
+-    MSL_VEC_ASSERT10_UNK;
+-    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+-}
+-template <>
+-inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
+-    size_type n = __copy_count_unk(first, last);
+-    if (n != 0) {
+-        __check_length_unk(n);
+-        this->mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
+-        this->mCap = n;
+-        __construct_at_end_unk(first, last);
+-    }
+-}
+-template <>
+-inline void vector<float>::__init_unk(const float* first, const float* last) {
+-    size_type n = __copy_count_unk(first, last);
+-    if (n != 0) {
+-        __check_length_unk(n);
+-        this->mData = __vec_alloc_sel_unk<float>::alloc(n);
+-        this->mCap = n;
+-        __construct_at_end_unk(first, last);
+-    }
+-}
++
++template <class T> inline unsigned int Cn2(const T* f, const T* l) { unsigned int n = l - f; return n; }
++template <class T> inline T* CkA(unsigned int p) { if (p == 0) { __msl_error("Memory allocation failure"); } return (T*)p; }
++template <class T> inline T* R1(unsigned int n) { return (T*)::operator new(n * sizeof(T)); }
++template <class T> inline T* AlA(unsigned int n) { T* p = (T*)::operator new(n * sizeof(T)); if (p == 0) { __msl_error("Memory allocation failure"); } return p; }
++template <class T> inline T* AlB(unsigned int n) { T* p = R1<T>(n); if (p == 0) { __msl_error("Memory allocation failure"); } return p; }
++template <class T> inline T* AlC(unsigned int n) { return CkA<T>((unsigned int)::operator new(n * sizeof(T))); }
++template <class T> inline T* AlD(unsigned int n) { return CkA<T>((unsigned int)R1<T>(n)); }
++template <class T> inline T* AlE(unsigned int n) { n = n * sizeof(T); n = (unsigned int)::operator new(n); return CkA<T>(n); }
++template <class T> inline T* AlF(unsigned int n) { void* p = ::operator new(n * sizeof(T)); return CkA<T>((unsigned int)p); }
++template <class T> inline void AlO(T*& r, unsigned int n) { r = (T*)::operator new(n * sizeof(T)); if (r == 0) { __msl_error("Memory allocation failure"); } }
++template <class T> inline long Cn3(const T* f, const T* l) { return l - f; }
++
++template <class T> inline T* EndV(vector<T>& v) { return v.mData + v.mSize; }
++template <class T> inline T* EndC(const vector<T>& v) { return v.mData + v.mSize; }
++template <class T> inline T* EndP(vector<T>* const& v) { return v->mData + v->mSize; }
++template <class T> inline T* BegV(vector<T>& v) { return v.mData; }
++template <class T> inline T*& RefD(vector<T>& v) { return v.mData; }
++template <class T> inline void StR(vector<T>& v, T* const& p, const unsigned int& n) { v.mData = p; v.mCap = n; }
++template <class T> inline void StV(vector<T>& v, T* p, unsigned int n) { v.mData = p; v.mCap = n; }
++template <class T> inline void StW(T*& d, unsigned int& c, T* p, unsigned int n) { d = p; c = n; }
++template <class T> inline void Mv(vector<T>& v, const T* first, const T* last) { memmove(v.mData + v.mSize, first, (last - first) * sizeof(T)); v.mSize += Cn3<T>(first, last); }
++template <class T> inline void MvR(vector<T>& v, const T*& first, const T* const& last) { memmove(v.mData + v.mSize, first, (last - first) * sizeof(T)); v.mSize += Cn3<T>(first, last); }
++template <class T> inline void MvE(vector<T>& v, const T* first, const T* last) { memmove(EndV(v), first, (last - first) * sizeof(T)); v.mSize += Cn3<T>(first, last); }
++template <class T> inline void MvD(vector<T>& v, const T* first, const T* last) { T* d = v.mData + v.mSize; memmove(d, first, (last - first) * sizeof(T)); v.mSize += Cn3<T>(first, last); }
++template <class T> inline void MvS(vector<T>& v, const T* first, const T* last) { unsigned int s = v.mSize; memmove(v.mData + s, first, (last - first) * sizeof(T)); v.mSize += Cn3<T>(first, last); }
++
++template <class T> inline int Cd1(const T* f, const T* l) { int n = (const char*)l - (const char*)f; n /= (int)sizeof(T); return n; }
++template <class T> inline unsigned int Cd2(const T* const& f, const T* const& l) { return l - f; }
++template <class T> inline int Cd4(const T* f, const T* l) { return l - f; }
++template <> inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) { size_type n = Cd4(first, last); if (n != 0) { __check_length_unk(n); vector<Event::PathCubic_unk>& w = *this; w.mData = AlA<Event::PathCubic_unk>(n); w.mCap = n; __construct_at_end_unk(first, last); } }
++template <> inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) { MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; __init_unk(__copy_begin_unk(x), __copy_end_unk(x)); }
++inline unsigned int __add_unk(unsigned int a, unsigned int b) { return a + b; }
++template <> inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) { memmove(this->mData + this->mSize, first, (last - first) * sizeof(float)); this->mSize = __add_unk(this->mSize, __dist_unk(first, last)); }
++template <> inline void vector<float>::__init_unk(const float* first, const float* last) { size_type n = Cd4(first, last); if (n != 0) { __check_length_unk(n); vector<float>& w = *this; w.mData = AlA<float>(n); w.mCap = n; __construct_at_end_unk(first, last); } }
++template <> inline vector<float>::vector(const vector<float>& x) { MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; __init_unk(__copy_begin_unk(x), __copy_end_unk(x)); }
+ }
+ #include "Event/Path.h"
+ namespace std {
+@@ -85,26 +95,15 @@ inline T* __copy_alloc_unk(unsigned int n) {
+     n = (unsigned int)::operator new(n);
+     return vector<T>::__allocate(n);
+ }
+-// inferred: the ends of the range go through inline functions, as begin() and end() of MSL
+-template <>
+-inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
+-    MSL_VEC_ASSERT10_UNK;
+-    MSL_VEC_ASSERT10_UNK;
+-    __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+-}
+-template <>
+-inline void vector<Event::PathPoint_unk>::__init_unk(const Event::PathPoint_unk* first, const Event::PathPoint_unk* last) {
+-    size_type n = last - first;
+-    if (n != 0) {
+-        __check_length_unk(n);
+-        this->mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+-        this->mCap = n;
+-        __construct_at_end_unk(first, last);
+-    }
+-}
++template <> inline void vector<Event::PathPoint_unk>::__init_unk(const Event::PathPoint_unk* first, const Event::PathPoint_unk* last) { if (last - first != 0) { size_type n = last - first; __check_length_unk(n); this->mData = AlE<Event::PathPoint_unk>(n); this->mCap = n; __construct_at_end_unk(first, last); } }
++template <> inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) { MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x)); }
+ } // namespace std
+ #include "Event/Sequence.h"
+ #include "Event/EventVector_unk.h"
++namespace std {
++inline void __ca_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
++template <> inline void __vec_split_unk<Event::Path>::__append_n_unk(unsigned int n, const Event::Path& x) { Event::Path* p = mStart + this->mData + this->mSize; for (; n != 0; n--, p++) { __ca_unk(p, x); this->mSize++; } }
++}
+ #include "Event/Cut.h"
+ #include "Event/Action.h"
+ #include "Event/Path.h"
