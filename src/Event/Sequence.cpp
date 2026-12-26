@@ -1,4 +1,22 @@
 #include "Event/EventSpVector_unk.h"
+
+namespace Event {
+struct Actor;
+class Path;
+}
+// inferred: the classes of the helpers are named here first: MWCC emits their weak copies in reverse order (0x80544650-
+// 0x80545CE4: growth, buffer and move of Actor, buffer and move of Path, storage of Path and of Actor)
+namespace std {
+template <class T> struct __vec_event_reserve_unk;
+template <class T> struct __vec_event_buf_unk;
+template <class T> struct __vec_event_grow_unk;
+typedef __vec_event_reserve_unk<Event::Actor> __actor_reserve_unk;
+typedef __vec_event_reserve_unk<Event::Path> __path_reserve_unk;
+typedef __vec_event_buf_unk<Event::Path> __path_buf_unk;
+typedef __vec_event_buf_unk<Event::Actor> __actor_buf_unk;
+typedef __vec_event_grow_unk<Event::Path> __path_grow_unk;
+typedef __vec_event_grow_unk<Event::Actor> __actor_grow_unk;
+}
 #include "Event/PathCubic.h"
 
 namespace std {
@@ -145,6 +163,32 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
+// inferred: never called (the linker removes it): storage of the lists of the sequence; the messages of
+// std::vector<T>::__allocate of the lists of data are in the .data of this file in the original (0x80794480-0x807945E9), in
+// the order of the members mB8 to m184, and no function that is left uses those of mC4 to m144. Names invented.
+namespace Event {
+template <class T>
+static inline void AllocList_unk(std::vector<T>& list, unsigned int n) {
+    list.mData = std::vector<T>::__allocate(n);
+    list.mCap = n;
+}
+void AllocLists_unk(Sequence* seq, std::vector<ActorPair_unk>* pairs, unsigned int n) {
+    AllocList_unk(seq->mB8, n);
+    AllocList_unk<MotionData>(seq->mC4, n);
+    AllocList_unk<AnimationData>(seq->mD4, n);
+    AllocList_unk<EffectData>(seq->mE4, n);
+    AllocList_unk<ModelData>(seq->mF4, n);
+    AllocList_unk<DummyData>(seq->m104, n);
+    AllocList_unk<StringData>(seq->m114, n);
+    AllocList_unk<CameraData>(seq->m124, n);
+    AllocList_unk<PoseData>(seq->m134, n);
+    AllocList_unk<MovieData>(seq->m144, n);
+    AllocList_unk<Path>(seq->m154, n);
+    AllocList_unk<Actor>(seq->m164, n);
+    AllocList_unk(seq->m184, n);
+    AllocList_unk(*pairs, n);
+}
+} // namespace Event
 #include "Event/EventVector_unk.h"
 
 namespace std {
@@ -152,15 +196,14 @@ namespace std {
 // of the strings: 0x8 and 0xC for the first one)
 inline void __construct_path_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
-inline void __vec_event_unk<Event::Path>::__push_front_loop_unk(__vec_split_unk<Event::Path>& buf, Event::Path* first,
-                                                                Event::Path* last) {
-    Event::Path* p = buf.begin();
+inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path* first, Event::Path* last) {
+    Event::Path* p = begin();
     while (first < last) {
         --p;
         --last;
         __construct_path_unk(p, *last);
-        buf.mStart--;
-        buf.mSize++;
+        mStart--;
+        this->mSize++;
     }
 }
 } // namespace std
@@ -234,21 +277,18 @@ namespace std {
 // pointers and the new size from the bytes: the difference is computed again for memmove (0x80544340) and shared by
 // the other two (r30, 0x805442BC and 0x8054436C)
 template <>
-inline void vector<chr::CharaEquip_unk*>::__init_unk(chr::CharaEquip_unk* const* first, chr::CharaEquip_unk* const* last) {
-    size_type n = (const int*)last - (const int*)first;
+inline void vector<chr::CharaEquip_unk*>::__copy_init_unk(chr::CharaEquip_unk* const* first, chr::CharaEquip_unk* const* last) {
+    chr::CharaEquip_unk* const* end;
+    chr::CharaEquip_unk* const*& endRef = end; // inferred: the end in its register (r26, 0x805442B8) behind the storage
+    endRef = last;
+    size_type n = (const int*)end - (const int*)first;
     if (n != 0) {
         __check_length_unk(n);
         this->mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
         this->mCap = n;
-        memmove(this->mData + this->mSize, first, (last - first) * sizeof(chr::CharaEquip_unk*));
-        this->mSize += ((const char*)last - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
+        memmove(this->mData + this->mSize, first, (end - first) * sizeof(chr::CharaEquip_unk*));
+        this->mSize += ((const char*)end - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
     }
-}
-template <>
-inline vector<chr::CharaEquip_unk*>::vector(const vector<chr::CharaEquip_unk*>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
 } // namespace std
 
@@ -311,7 +351,7 @@ inline __vec_split_gbase_unk<__entry_unk>::~__vec_split_gbase_unk() {
 }
 inline void* __entry_alloc_unk(vector<__entry_unk>& v) { return &v.mCap; }
 inline unsigned int __recommend_entries_unk(vector<__entry_unk>& v, unsigned int n) {
-    return __vec_event_unk<__entry_unk>::__grow_by_unk(v, n);
+    return __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, n);
 }
 // inferred: expand_by: only the dead growth is left; it never grows in place
 inline bool __expand_entries_unk(vector<__entry_unk>& v, unsigned int n) {
@@ -333,8 +373,8 @@ inline void __push_front_entries_unk(__vec_split_unk<__entry_unk>& buf, vector<_
 }
 inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     __vec_split_unk<__entry_unk> buf(__entry_alloc_unk(v));
-    unsigned int cap = __vec_event_unk<__entry_unk>::__grow_by_unk(v, v.mSize + 1 - v.mCap);
-    __vec_event_unk<__entry_unk>::__reserve_unk(buf, 0, cap);
+    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.mSize + 1 - v.mCap);
+    __vec_event_reserve_unk<__entry_unk>::__reserve_unk(buf, 0, cap);
     buf.mStart = v.mSize;
     buf.push_back(x);
     __push_front_entries_unk(buf, v);
@@ -389,9 +429,6 @@ inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsi
 
 namespace Event {
 
-// inferred: explicit specialization defined at the end of the file (declared before its first use)
-template <>
-Actor* DataList_unk<Actor>::Add_unk(const char*, int);
 // inferred: declared inline in Event/Actor.h
 inline ActorPair_unk::ActorPair_unk() {}
 
@@ -1532,21 +1569,23 @@ void DummyData::vf0C() {}
 
 void DummyData::vf08() {}
 
-template <>
-Actor* DataList_unk<Actor>::Add_unk(const char* name, int arg) {
-    push_back(Actor(mOwner, name, arg));
+template <class T>
+T* DataList_unk<T>::Add_unk(const char* name, int arg) {
+    this->push_back(T(mOwner, name, arg));
     return &this->back();
 }
 
-// inferred: never called (the linker removes it): its push_back<Path> emits here the weak copies of the
+// inferred: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
 // reallocation of vector<Path> that the original keeps in this file (0x80544748, 0x80545290, 0x805455CC,
-// 0x80545B90) and that Event/EventParser_unk.cpp calls; it takes the slow path directly, so that the construct
-// and the slow path of push_back<Path> stay in Event/EventParser_unk.cpp (0x8057DC38, 0x8057DB14) as in the
-// original
-template <>
-Path* DataList_unk<Path>::AddSlow_unk(const char* name, int arg) {
-    this->__push_back_slow_unk(Path(mOwner, name, arg));
-    return &this->back();
+// 0x80545B90) and that Event/EventParser_unk.cpp calls. It appends nothing: the copies that append (0x8057DB14,
+// 0x8057DC38, 0x8057E274) are in Event/EventParser_unk.cpp in the original
+template <class T>
+T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
+    std::__vec_event_unk<T>::__reserve_more_unk(*this, n);
+    return this->mData;
 }
+
+// inferred: never called (the linker removes it): see AllocLists_unk
+void GrowPaths_unk(Sequence* seq, int n) { seq->m154.AddSlow_unk("", n); }
 
 } // namespace Event
