@@ -503,7 +503,7 @@ public:
     vector(size_type, const T&);
     // inferred: weak copy 0x8032B6F8 (float elements)
     explicit vector(size_type n);
-    void __init_n_unk(size_type);
+    void __init_n_unk(size_type n);
     // inferred: declarations without parameter names (each name takes an @N in every unit)
     template <class Iterator> vector(Iterator, Iterator);
     // inferred: weak copies 0x80513D34 and 0x80513EC4 (game/NewCampPartsGmk.cpp)
@@ -529,15 +529,8 @@ public:
     ~vector() {}
     // inferred: weak copies 0x8052E980 (atn::Light) and 0x8052EEBC (atn::Camera), first used by
     // game/NewCampTask.cpp (the copy of an atn::Scene); defined in std/vector_assign.h (only included by
-    // that file: a body here takes @N labels in every unit that includes this header). operator= itself is written
-    // here: the weak copies are emitted between the implicit ones of their user (0x8052E980), not at the end
-    vector& operator=(const vector& x) {
-        if (this != &x) {
-            __assign_unk(x.mData, x.mData + x.mSize);
-        }
-        return *this;
-    }
-    void __assign_unk(const T*, const T*);
+    // that file: a body here takes @N labels in every unit that includes this header)
+    vector& operator=(const vector&);
 
     T* begin() { return this->mData; }
     T* end() { return this->mData + this->mSize; }
