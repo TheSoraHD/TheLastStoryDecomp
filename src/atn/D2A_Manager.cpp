@@ -55,11 +55,9 @@ typedef atn::Vector4_unk D2A_IconUV_unk;
 
 namespace std {
 
-// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+// defined behind fn_801F1658: the copies of the piece come after those of the string
 template <>
-inline void vector<D2A_MsgPiece_unk>::__push_unk(size_type, const D2A_MsgPiece_unk& x) {
-    __vec_object_unk<D2A_MsgPiece_unk>::__push_unk(*this, x);
-}
+void vector<D2A_MsgPiece_unk>::__push_unk(size_type, const D2A_MsgPiece_unk& x);
 
 } // namespace std
 
@@ -173,8 +171,9 @@ struct D2A_IconUVPair_unk {
     D2A_IconUV_unk mMask;
 };
 
-// NONMATCHING (__sinit, 98.55%): the original gives r3 to the table and r4 to the first temporary
-// (ours the other way round); tried a 2D array, a pair with a constructor and an array member
+// NONMATCHING (__sinit 0x801F1EA0, 98.55%): the original gives r3 to the table and r4 to the first temporary (ours the
+// other way round); it matches, and the unit links, with a paired-single copy that takes the source first (asm not
+// approved: docs/causas10-20261225-parches/atn_D2A_Manager-sinit.patch)
 static D2A_IconUVPair_unk sIconUVs[17] = {
     {D2A_IconUV_unk(0.0f, 0.0f, 1.0f, 1.0f), D2A_IconUV_unk(0.0f, 0.0f, 1.0f, 1.0f)},
     {D2A_IconUV_unk(0.0f, 0.5f, 0.25f, 0.75f), D2A_IconUV_unk(0.0f, 0.0f, 0.25f, 0.25f)},
@@ -354,9 +353,11 @@ extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg, int font,
 
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
     std::basic_string<wchar_t>::size_type n) const;
+template std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>& str);
+template void std::basic_string<wchar_t>::clear();
 
 // The original is over the inlining budget and calls all its inline helpers out of line (weak copies
-// 0x801F1818-0x801F19D0): the asserts of the D2A_MsgPiece_unk constructor put it over.
+// 0x801F1818-0x801F19D0).
 // inferred: splits a line in pieces of text and icons
 extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line) {
     D2A_MsgPiece_unk piece;
@@ -395,6 +396,16 @@ extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_st
         start += piece.mText.size();
     }
 }
+
+namespace std {
+
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+template <>
+inline void vector<D2A_MsgPiece_unk>::__push_unk(size_type, const D2A_MsgPiece_unk& x) {
+    __vec_object_unk<D2A_MsgPiece_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 // push_back is defined out of the class (include/std/vector.h): instantiated here so that it is emitted
 // behind fn_801F1658 (after the substring constructor of std::wstring, as in the string pool)
