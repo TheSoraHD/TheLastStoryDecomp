@@ -1060,7 +1060,14 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 ## causas9 (2026-12-25)
 
 - **Ya no son bloqueos:** GraphicsDevice 0x80074EC8 y RenderSystem 0x800BFCB4 (eran `static` locales, tras unas 9000 formas), BoneCalc_unk 0x8009A5CC y 0x8009ADA4 (`empty()` con un local con nombre, no un `aligned`), BattleTask 0x800F5314 y 0x8010B398, ModelDraw 0x8009D58C, Font_unk 0x8006D7B0, KPADMpls_unk, dwc_lanmatch y `locale::replace`.
-- **Unidades al 100 % que no enlazan:** Gecko_ExceptionPPC (1 byte) y bte/bd: el relleno de detras no se consigue con `align` en `splits.txt` (probado; cambia el SHA-1). ControlAppear: el orden de un RTTI de boost::bind. TextParser_unk: faltan las vtables de iostream de una funcion quitada. MSL locale: ver `docs/causas9-20261225-qS.md`.
+- **Unidades al 100 % que no enlazan:** Gecko_ExceptionPPC (1 byte) y bte/bd: el relleno de detras no se consigue con `align` en `splits.txt` (probado; cambia el SHA-1). ControlAppear: el orden de un RTTI de boost::bind. (TextParser_unk y MSL locale, que estaban aqui, enlazan desde causas10.)
 - **Dos funciones con el mismo sintoma sin forma:** THPPlayer 0x805B602C y 0x805B5AD4 (frontera de bloque sin los dos `b`, ~140 formas).
 - LayerOcclusionCPU 0x800B5528: `fsel; fmr` donde `__fsel` da `fsel; frsp`; parece una inline `asm`, no aprobada, y en la prueba no bastaba.
 - Mas de 1000 combinaciones sin mover nada: LayerShadow 0x800B8964 (cuando se carga `0xFFFFFF`), Ocean 0x804188A0 (interpolacion).
+
+## causas10 (2026-12-26)
+
+- **Ya no son bloqueos:** todo el grupo Z de GameTask, TacView, GameSoundControl, ControlAttackBase, Np131LivingArmor, CrowdManager, Motion_unk, SwingObject, SmallAllocator_8 (`vf0C`), D2AMpMenuSetMessage, TutorialTask y Em002_01BlackSkelton. Casi siempre, un local `enum` o un alias en tres pasos.
+- **Solo falta un permiso:** THPPlayer (`volatile`), LayerOcclusionCPU (`fsel` en `asm`; `__fsel` da `fsel; frsp`) y D2A_Manager `__sinit` (copia paired-single). Con el parche dan 0/0.
+- **Siguen igual tras miles de formas:** Em403WarLion 0x80322C68, ControlDamage 0x801ADC14, Em201ZanGurgFinal 0x8026DB8C, em005 (las tres), GameSaveData 0x803BB3C0, OptionParts 0x8020CC64, WindyItem 0x8043A530 (no es la ventana de planificacion: medido con relleno), Puppeteer 0x8000F1EC y PacketPack (siete).
+- **GameEventScript `StringSize_unk`, InteractionSpot `FrontZ_unk` y la funcion muerta de Path:** probadas otras formas al integrar; ninguna natural enlaza.

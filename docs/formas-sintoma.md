@@ -274,3 +274,22 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (enlace) `@stringBase0` 4 bytes antes -> MWCC lo alinea a 8 solo si su tamano es multiplo de 8: falta o sobra una cadena. Un byte de `extab` -> `throw()`/`nothrow` en una llamada.
 - (enlace) `lbl_` de 4 bytes a cero en `.sdata` sin definir -> son los `""` de inlines (`@STRING@funcion`): escribirlos en la inline.
 - (enlace) Conversion int -> float de `.rodata` delante o detras de una tabla `static const` -> la tabla va antes o despues de la primera funcion que convierte.
+
+## causas10-20261225 (lo que mas cerro o enlazo; todas, por cola, en `docs/formas-causas10.md`: grep ahi)
+- (registros, LO PRIMERO en una C o Z) Copias o constantes cruzadas que nada mueve -> el valor en un local de tipo `enum` (`E n = (E)v.mSize;`): el optimizador propaga un `int`, un puntero o un struct de un campo, y un `enum` no. Cerro unas quince (GameSoundControl, TacView, Loader, Manager, Em002_01...). Regla de las 40; en 64 bits, nunca con punteros.
+- (registros) `this`, un parametro o un puntero en el registro contrario -> alias en tres pasos: `T* p; T*& r = p; r = x;` (ColliAttrManager, GameEventScript, SmallAllocator_8).
+- (registros) Fin de rango cruzado con el iterador -> en dos pasos (`T* last = v.mData; last += v.mSize;`) (GameTask vf10), o leer los extremos dos veces, una para la cuenta (Event/Path).
+- (registros) Puntero reservado detras de todas las cuentas -> la reserva comparte variable con el tamano (`n = n * sizeof(T); n = (unsigned int)::operator new(n);`) (EventParser, Path, NewCampTask).
+- (registros) `__push_front_unk` especializado con los bytes cruzados -> los bytes por una inline por valor (Np131LivingArmor, CrowdManager).
+- (registros) Destructor con dos vectores y registros cruzados en uno -> mirar la cuenta del OTRO, el que se destruye antes (Em204BigMulue, TextAnimation).
+- (registros) Puntero de una tabla leido en un bucle -> `const T* const& p = tabla[i];` con conversion de tipo: temporal de numero bajo (TutorialTask).
+- (registros) Copia de matriz con origen y destino cruzados -> `__MtxCopy(a.m, b.m)` directa, sin `operator=` (Chain).
+- (orden) Un `add`, `lwz` o `mr` corrido justo detras de un `bl` -> el resultado por una inline o un local de mas (ChaserNpc).
+- (orden) `lwz r0,X; stw r0,X` suelto -> un struct entero asignado sobre si mismo (NewCampTask).
+- (pila) `stfs` o huecos en otro orden -> cada operacion por una inline que devuelve por valor y los locales con nombre juntos arriba (Chain, Em316LastLaser). Dos huecos int -> float cruzados = una conversion que nadie lee, antes.
+- (estructura) Todo cambia y nada casa en una funcion grande -> es el presupuesto de inline: medir con relleno en el arnes y partir `x = k * f(p = g())` en sentencias (MaterialParser, EnemyQuarkFirst).
+- (metodo) `emu.py` distinto con los bytes iguales -> `tools/decomp/emunames.sh`: los estaticos `@LOCAL@`/`@GUARD@`/`@N` van a otra direccion en cada `.o`.
+- (enlace) Cadenas de `__allocate` en otro orden -> salen al reves de la definicion o instanciacion: instanciacion explicita arriba, especializacion al final (Event/Manager, NewCampTask).
+- (enlace) Copia debil fuera de sitio -> cuerpo dentro de la clase plantilla = detras de su usuaria; fuera = al final; clase normal -> plantilla con `typedef`; funcion corta «debil» entre vecinas -> funcion normal sin `inline`.
+- (enlace) Tablas de `.rodata` delante de las cadenas y direccionadas una a una -> son de otro fichero solo de datos (GameTaskTables_unk).
+- (enlace) Vtables y RTTI de iostream o locale -> orden inverso al de instanciacion; las pide una funcion que quito el enlazador (TextParser_unk, locale). Objeto de una palabra en la pila = etiqueta pasada por valor (`__tag_unk()`), no una clase con destructor.
