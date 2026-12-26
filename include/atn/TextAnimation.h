@@ -51,7 +51,7 @@ public:
     virtual void vf10();
     virtual void vf14();
     void fn_800D9560();
-    void fn_800D9960(TextAnimEntry_unk*, int, int);
+    void fn_800D9960(TextAnimEntry_unk*, int, int) const;
     void fn_800DAA3C(int);
     void fn_800DAB68(TextAnimEntry_unk* text);
     void fn_800DBC1C();
