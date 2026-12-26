@@ -308,7 +308,36 @@ static inline bool IterNe_unk(A a, B b) {
     return a.mNode != b.mNode;
 }
 
-// NONMATCHING: 99.74% - registers: the end of the mList search goes in r0 and the next node of the first loop in r26
+// inferred: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
+// (r4, 0x8046DFB0) and gives the end of the search the first register (r0, 0x8046DF94); an unsigned int is folded away
+enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };
+static inline bool IsHash_unk(std::list<LoadCore*>::const_iterator it, unsigned int hash) {
+    PathHash_unk other = (PathHash_unk)(*it)->m48;
+    return hash == (unsigned int)other;
+}
+// inferred: search of a path hash (0x8046DF90)
+static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<LoadCore*>& list, unsigned int hash) {
+    std::list<LoadCore*>::const_iterator it = list.begin();
+    while (it != list.end() && !IsHash_unk(it, hash)) {
+        ++it;
+    }
+    return it;
+}
+// inferred: std::list::erase with the next node in a struct of one field: the original keeps it in r26, after the
+// locals of the second loop (0x8046DE44, 0x8046DEAC); with a plain local it goes in r30
+static inline std::list<LoadCore*>::iterator EraseCore_unk(std::list<LoadCore*>& list, std::list<LoadCore*>::iterator pos) {
+    struct {
+        std::__list_node_base_unk* mNode;
+    } next;
+    std::__list_node_base_unk* node = pos.mNode;
+    next.mNode = node->mNext;
+    node->mPrev->mNext = next.mNode;
+    node->mNext->mPrev = node->mPrev;
+    ::operator delete(node);
+    list.mSize--;
+    return std::list<LoadCore*>::iterator(next.mNode);
+}
+
 void Loader::vf10() {
     std::list<LoadCore*>::iterator end;
     std::list<LoadCore*>::iterator it;
@@ -327,10 +356,10 @@ void Loader::vf10() {
             } else {
                 fn_8046F5CC(core);
             }
-            it = mList.erase(it);
+            it = EraseCore_unk(mList, it);
         } else if (pending == 0 && core->GetState_unk() == 5) {
             delete core;
-            it = mList.erase(it);
+            it = EraseCore_unk(mList, it);
         } else {
             ++it;
         }
@@ -345,8 +374,7 @@ void Loader::vf10() {
                 break;
             }
         } else if ((*p).mCore->mRefCount <= 0) {
-            const std::list<LoadCore*>& cl = mList;
-            mList.erase(__find_if_unk(cl.begin(), cl.end(), __HashIs_unk((*p).mCore->m48)));
+            mList.erase(FindHash_unk(mList, (*p).mCore->m48));
             delete (*p).mCore;
             p = mPending.erase(p);
         } else {
