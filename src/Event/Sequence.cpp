@@ -984,8 +984,9 @@ Cut* Sequence::fn_80540A08() {
 
 // inferred: index of a cut (-1 if missing)
 int Sequence::fn_80541198(Cut* cut) {
+    Cut* target = cut; // inferred: read once (0x805414CC: r6 in the inlined copy of fn_8054136C)
     for (unsigned int i = 0; i < mB8.size(); i++) {
-        if (cut == mB8[i].get()) {
+        if (target == mB8[i].get()) {
             return i;
         }
     }
@@ -1045,23 +1046,22 @@ Label* Sequence::fn_805412A8(int index) {
 
 inline Cut* Sequence::FindCutByIndex_unk(int index) {
     for (int i = 0; i < (int)mB8.size(); i++) {
-        Cut* cut = mB8[i].get();
-        if (index == cut->mIndex) {
-            return cut;
+        if (index == mB8[i].get()->mIndex) {
+            return mB8[i].get();
         }
     }
     return 0;
 }
 
 // inferred: jumps to a label (0x8000: to the start of a cut)
-// NONMATCHING: 99.2% - registers of the two inlined searches (cut in r5, index in r6 in the original)
 void Sequence::fn_8054136C(int label) {
     if (label == -1) {
         return;
     }
     if (label & 0x8000) {
         int index = label & ~0x8000;
-        Cut* cut = FindCutByIndex_unk(index);
+        Sequence* seq = this; // inferred: the search gives the cut its register (r5 at 0x80541398) before the index
+        Cut* cut = seq->FindCutByIndex_unk(index);
         fn_80541520(fn_80541198(cut), 0);
     } else {
         Label* found = fn_805412A8(label);
