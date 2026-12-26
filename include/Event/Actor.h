@@ -67,7 +67,12 @@ struct ActorAnim_unk {
 
 // inferred: eye movement of an actor (0x34 bytes at 0x18C, cleared by its constructor; names invented)
 struct ActorEyes_unk {
-    ActorEyes_unk() { Clear_unk(); }
+    // inferred: nobody reads `none` (the compiler drops it): two more uses of -1 in front of the memset are what puts the
+    // vtable of Event::Actor in r3 and stores it before the arguments of the memset (0x8000D5B0-0x8000D5D0)
+    ActorEyes_unk() {
+        int none[2] = {-1, -1};
+        Clear_unk();
+    }
     void Clear_unk() { memset(this, 0, sizeof(ActorEyes_unk)); }
     int m00;             // inferred: frames left of the current eye movement (ActionActorEyes)
     atn::Vector3 m04;    // inferred: goal of the eyes
@@ -79,6 +84,8 @@ struct ActorEyes_unk {
 // inferred: an actor of the event (0x1C0 bytes)
 struct Actor : public CommonData {
     Actor(class Sequence* owner, const char* name, int arg); // 0x8000D528
+    // inferred: written, not implicit (order of the weak destructors behind the constructor, 0x8000D760-0x8000D8BF)
+    ~Actor() {}
     virtual void vf08();
     virtual void vf0C();
     virtual int vf10() const;
@@ -110,7 +117,6 @@ struct Actor : public CommonData {
     atn::Vector3 fn_80010B68() const; // inferred: rotation of the actor
     atn::Model* fn_8001296C();     // inferred: same code as fn_80012A1C
     atn::Model* fn_80012A1C();     // inferred: model of the actor (0 if none)
-    inline atn::Model* GetModel_unk(); // inferred: inlined copy of fn_8001296C (Event/Puppeteer_CharaTask.cpp)
     MtxPtr fn_80012AC4(unsigned int node) const; // inferred: node matrix of the actor (ActionEffectPlay)
     void fn_8001268C(int msg, int state); // inferred: message to a gimmick actor
     void fn_8000EE8C();            // inferred: update (Event::Sequence::vf10)

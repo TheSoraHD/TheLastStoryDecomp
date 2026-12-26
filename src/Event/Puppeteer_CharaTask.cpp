@@ -267,7 +267,6 @@ void Puppeteer<atn::Model>::vf14() {
     m48->fn_8008CD60();
 }
 
-// NONMATCHING: registers of the vtable and of the memset arguments (r3/r4 swapped)
 Actor::Actor(Sequence* owner, const char* name, int id)
     : CommonData(owner, name, id), m20(0), m58(-1) {
     m1C = 0;
