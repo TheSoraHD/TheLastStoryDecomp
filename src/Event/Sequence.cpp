@@ -114,6 +114,26 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 }
 } // namespace std
 
+#include "math/Vec.h"
+namespace std {
+// inferred: copy of the points of a curve (0x80542684): the ends of the range go through inline functions, as begin() and
+// end() of MSL, and the start is read again for the count: it takes its register (r30, 0x805426B0) in front of the end (r29)
+template <>
+inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const atn::Vector3* first = __copy_begin_unk(x);
+    const atn::Vector3* last = __copy_end_unk(x);
+    size_type n = __copy_dist_unk(__copy_begin_unk(x), last);
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
+
 #include "atn/D2A_Data.h"
 // Event/Sequence.cpp (0x8053D0F4-0x80546000): Event::Sequence, the task that owns the cuts and the data
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
