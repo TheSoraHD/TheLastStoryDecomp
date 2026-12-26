@@ -685,7 +685,7 @@
   "classes": [
    "ChaserNpc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaseManager.cpp",
