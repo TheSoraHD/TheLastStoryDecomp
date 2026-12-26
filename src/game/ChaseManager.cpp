@@ -315,6 +315,8 @@ void ChaseManager::vf10() {
     }
 }
 
+void ChaseManager::vf14() {}
+
 void ChaseManager::fn_80183588(int id) {
     if (id == 0) {
         CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
@@ -394,10 +396,38 @@ void ChaseManager::fn_80183930() {
     }
 }
 
-// NONMATCHING: 99.2% - the inlined fn_801826E0 puts 0/1 in r0/r4 swapped; tried a direct body, an early return and a
-// shared inline helper
+// inferred: second half of fn_801826E0 (the characters stop and the sound goes back); name invented
+static inline void StopCharas_unk(ChaseManager* self) {
+    self->mFrames = 0;
+    for (unsigned int i = 0; i < self->mCharas.mSize; i++) {
+        if (self->mCharas.mData[i] != (CharaTask*)lbl_8087F8A0->mHead) {
+            self->mCharas.mData[i]->fn_8015A184();
+        }
+    }
+    if (lbl_8087F418 != 0) {
+        lbl_8087F418->fn_80360780(0, 8, 0x3C);
+    }
+}
+
+// inferred: values of mState (names invented)
+enum ChaseState_unk {
+    CHASE_IDLE_UNK,
+    CHASE_ON_UNK
+};
+
+// inferred: body of fn_80182874 with the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other
+// way round in fn_80182874 and fn_801826E0: 0x80183970); name invented
+static inline void Release_unk(ChaseManager* self) {
+    self->mCatcher = 0;
+    self->mCaught = 0;
+    ChaseState_unk state = CHASE_ON_UNK;
+    self->mState = state;
+    self->mGuards.mSize = 0;
+}
+
 void ChaseManager::fn_80183948() {
-    if (mState != 0) {
-        fn_801826E0();
+    if (GetState_unk() != 0) {
+        Release_unk(this);
+        StopCharas_unk(this);
     }
 }

@@ -692,7 +692,7 @@
   "classes": [
    "ChaseManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ColliAttrManager.cpp",
