@@ -2944,10 +2944,31 @@ int Manager::fn_8048B3B8(int type) {
     return id;
 }
 
+// inferred: position inside the segment `segment` of a curve path (0 at its start). The same as
+// EffectLists_unk::GetRate_unk with the length read here: 0x8048B720 and the weak copy of GetPos_unk (0x8052DAD8) want
+// one node of difference in the block of the Bezier point. Name invented.
+static inline float GetSegmentRate_unk(const EffectLists_unk* path, const float& d, int segment) {
+    return d == 0.0f ? 0.0f : d / path->mLengths[segment];
+}
+// inferred: EffectLists_unk::GetPos_unk with GetSegmentRate_unk. Name invented.
+static inline atn::Vector3 GetPathPos_unk(const EffectLists_unk* path, float x) {
+    if (x <= 0.0f) {
+        return path->mPoints[0];
+    }
+    if (x >= 1.0f) {
+        return path->mPoints[path->mPoints.size() - 1];
+    }
+    float d = path->m0C * x;
+    for (int i = 0; i < path->m1C; i++) {
+        if (d <= path->mLengths[i]) {
+            return path->GetCurvePoint_unk(i, GetSegmentRate_unk(path, d, i));
+        }
+        d -= path->mLengths[i];
+    }
+    return lbl_807C7030;
+}
 // inferred: value at `t` of a curve: integral over [0, t] of the curve (and of the second one), or the
 // height of the curve path where its first coordinate is `t` (bisection, ten steps)
-// NONMATCHING: 89.4% (logica revisada 2026-12-23) - scheduling and stack slots of the inlined Bezier point (the original evaluates the
-// third control point first); the parameter t is reused as the bisection step (kept on the stack)
 float Manager::fn_8048B720(Curve_unk* curve, float t) {
     float v = t;
     if (curve->m04 != 0) {
@@ -2956,20 +2977,19 @@ float Manager::fn_8048B720(Curve_unk* curve, float t) {
             v += Integral_unk(curve->m08, 0.0f, t);
         }
     } else if (curve->m0C != 0) {
-        float x;
-        t = 0.5f;
-        x = 0.5f;
         atn::Vector3 p(0.0f, 0.0f, 0.0f);
+        t = 0.5f;
+        float step = 0.5f;
         for (int i = 0; i < 10; i++) {
-            p = curve->m0C->GetPos_unk(x);
-            if ((float)__fabs(v - p.x) < 0.001f) {
+            p = GetPathPos_unk(curve->m0C, t);
+            if (atn::Abs_unk(v - p.x) < 0.001f) {
                 break;
             }
-            t *= 0.5f;
+            step *= 0.5f;
             if (v > p.x) {
-                x += t;
+                t += step;
             } else {
-                x -= t;
+                t -= step;
             }
         }
         v = p.y;

@@ -141,13 +141,18 @@ struct FloatVector_unk : public std::vector<float> {};
 // their lengths and the total. The members are weak copies first emitted by Event/Manager.cpp
 // (0x8048A264-0x8048AF9C). Names invented.
 struct EffectLists_unk {
+    // inferred: clear of a list of elements without a destructor: the old size goes through a local of an enum type,
+    // which the optimizer does not propagate (0x8048A290 lwz r0, 0x8048A2A0 lwz r6). Names invented.
+    enum Count_unk { COUNT_ZERO };
     EffectLists_unk() { Clear_unk(); } // inferred: built by the reader of "CURV" (Event/EventParser_unk)
-    // NONMATCHING: 59.09% - the original clears the points before loading the size of the lengths
+    // inferred: the zero of the number of segments is loaded first (0x8048A294 li r5)
     void Clear_unk() {
+        Count_unk none = COUNT_ZERO;
         mPoints.clear();
         m0C = 0.0f;
-        mLengths.clear();
-        m1C = 0;
+        Count_unk lengths = (Count_unk)mLengths.mSize;
+        mLengths.mSize -= lengths;
+        m1C = none;
     }
     // inferred: the copy is in an inline helper over the inline budget: Set_unk keeps its tiny members
     // (size, operator[]) and calls Clear_unk, the two resize and fn_8048A968 (docs/inlining.md, R5)
