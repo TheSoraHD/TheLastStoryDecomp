@@ -689,9 +689,16 @@ static inline bool IsNoReset_unk(const unsigned int& flags) {
     return ((flags >> 24) & 1) == 1;
 }
 
+// inferred: copies the node edits of a model to an empty list (inlined in fn_8000F1EC). Name invented.
+static inline void CopyEdits_unk(atn::SimpleVector<PoseKey_unk>& list, const atn::SimpleVector<PoseKey_unk>& edits) {
+    list.Resize_unk(edits.size());
+    for (unsigned int i = 0; i < list.mSize; i++) {
+        list.mData[i] = edits[i];
+    }
+}
+
 // inferred: start of the event: saves in m18 and m24 the state of the character that fn_8000FAE8 gives back
 // (control mode, task and collision flags, node edits, physics bones) and takes the character over
-// NONMATCHING: 99.9% (logica comparada con audit/semev.py 2026-12-23) - m1C (r6) and the node edits of m24 (r7) swapped in the block that saves the bits of m18
 void Actor::fn_8000F1EC() {
     if (m18_0 == 1) {
         return;
@@ -722,7 +729,18 @@ void Actor::fn_8000F1EC() {
         m18_21 = ToBool_unk(GetChara_unk()->mFlag18);
         m18_22 = ToBool_unk(GetChara_unk()->m1220.m10);
         CharaTask* chara = ((Puppeteer<CharaTask>*)m1C)->m48;
-        m24.m00 = chara->GetModel_unk()->mD8;
+        // inferred: the list is emptied here, with the old data in a local: it takes its register (r7, 0x8000F35C) behind
+        // the character (r6, 0x8000F358)
+        const atn::SimpleVector<PoseKey_unk>& edits = chara->GetModel_unk()->mD8;
+        atn::SimpleVector<PoseKey_unk>& saved = m24.m00;
+        saved.mSize = 0;
+        saved.mCapacity = 0;
+        PoseKey_unk* old = saved.mData;
+        if (old != 0) {
+            delete[] old;
+            saved.mData = 0;
+        }
+        CopyEdits_unk(saved, edits);
         m24.m0C = GetChara_unk()->m674;
         m24.m10 = GetChara_unk()->mPos;
         m24.m1C = GetChara_unk()->mRot;
