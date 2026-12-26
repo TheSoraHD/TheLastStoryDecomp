@@ -6895,13 +6895,13 @@ static inline int PPIsBot_unk(PPPlayer_unk* player) {
 extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     int id = kind;
     int old;
-    PPManager2_unk* mgr = fn_800F7F90();
-    if (mgr->mStateVar.mValue != 30) {
+    if (fn_800F7F90()->mStateVar.mValue != 30) {
         return;
     }
+    PPManager2_unk* mgr = fn_800F7F90();
     switch (id) {
     case 5: {
-        PPPlayer_unk* player = FindByChara_unk(mgr, chara);
+        PPPlayer_unk* player = PPSlotOfChara_unk(mgr, chara);
         if (player == 0) {
             break;
         }
@@ -6947,11 +6947,11 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
                 if (ev->mAttacker->fn_8016F3D0(ev->mTarget, 1)) {
                     continue;
                 }
-                mgr = fn_800F7F90();
                 int points = 10;
-                if (PPIsBot_unk(FindByChara_unk(mgr, ev->mTarget))) {
+                if (PPIsBot_unk(PPSlotOfChara_unk(fn_800F7F90(), ev->mTarget))) {
                     points /= 2;
                 }
+                mgr = fn_800F7F90();
                 bool last = !(PPRemain_unk(mgr) < 0);
                 if (last) {
                     last = PPRemain_unk(mgr) < 60;
@@ -6999,7 +6999,8 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
             lbl_8087F048->fn_801031D0(ev->mAttacker, ev->mTarget, 0);
         }
         // inferred: the slot of the own player is searched and not used
-        PPOwnPlayer_unk(fn_800F7F90());
+        mgr = fn_800F7F90();
+        PPOwnPlayer_unk(mgr);
         NetMsgI_unk<PPMsgAttack_unk, 0x8C> msg(0);
         if (id == 7) {
             id = 0x1022;
