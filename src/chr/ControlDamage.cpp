@@ -1,5 +1,7 @@
 // Hit reactions: damage, guard, dodge, knockdown and getting up, revival, falling to death, guard
 // broken and the reaction of the enemies (ControlDamageLastOne).
+// inferred: before chr/ControlBase.h (order of the RTTI in .data, 0x807800F8)
+#include "chr/FuncPair_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
@@ -9,7 +11,6 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "game/GameVoice.h"
-#include "chr/FuncPair_unk.h"
 #include "game/GimmickCommon.h"
 #include "gmk/Lemon.h"
 #include "atn/LoadHandle.h"
