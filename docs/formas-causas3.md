@@ -55,3 +55,19 @@ Detalle en `docs/causas3-20261218-q<cola>.md`. Salieron de `docs/formas-sintoma.
 - (O) Tres campos cargados una vez al principio y comparados en una cadena de `if` -> la cadena en una inline con los campos por valor (MapTask fn_8049ED90). | Puntero global releido antes de su prueba de nulo tras usarlo -> la prueba con un accesor `T* const&` (fn_80385B48; en fn_80384188 baja el fuzzy).
 - (O) Campo de un parametro cargado entre las copias de un vector -> local con nombre (`float h = param->m10;`), y la componente en un local para el orden de f0/f3 (fn_8038E23C).
 
+
+# De causas2 (K2, I, E), traidas de formas-sintoma.md en causas11
+- Contador y puntero que suben juntos -> no hay puntero: `dst[n++] = x`, `src[i]`. `addi ptr; addi i` -> `it++, i++`. `add rE, rBase, rDesp` cada vuelta o `mulli` repetido -> `a[(unsigned int)i]` solo en esa expresion.
+- Direccion de fila sacada del bucle interior -> `a[i][j] = id++; f(a[i][j])`. Constantes `li r0; stw` de una en una -> bucle `a[i] = id++`.
+- `int` de comparacion o de un bit con registro cambiado -> `bool` (y al reves). `li rX, 0` compartido por miembro y local -> `int n = 0; m = n;`.
+- Tabla global leida una vez para varias busquedas inlinadas -> `T* t = Escena_unk();`; id/indice/objeto rotados -> el id como primer parametro del buscador.
+- Global de configuracion con campos de un solo bloque -> puntero al bloque (`&g->mPlayer`, accesor real), no al global.
+- `add rD, rA, rB` al reves en `MAX(..) + x` -> el MAX en su local. Valor que gana a constantes -> inline con `c ? a : b`.
+- Relectura en `p[i]->f() && p[i]->m == x` -> `p[i]` por inline que devuelve `T* const&`. `add` de `this + i*8` repetido -> la segunda lectura con `((Base*)this)->m`.
+- Banderas: pruebas sin recargar y escritura con recarga -> struct de banderas por `const&` en las pruebas; compartida con la prueba siguiente -> local del llamador por `const unsigned int&`.
+- `switch` de una inline bool que el original no materializa -> el bloque entero en un metodo inline con `return` dentro. `cmpwi 1; beq; cmpwi 2; beq` a los dos brazos de un ternario -> `if (x == 1 || x == 2)`.
+- `beq X; b fin; b fin` -> `if (c) { switch { default: return; } } else { return; }`.
+- Local que reutiliza otro bucle -> uno nuevo por vuelta. Local float detras de los parametros -> `const float& u = expr;`.
+- Cuatro componentes cargadas de w a x -> color como temporal de cuatro componentes. `lfs/stfs` al FIFO al reves -> vertice entero por una inline. Capsula con cargas entrelazadas -> el radio en un local antes.
+- `addi` del destino antes que el del temporal -> inline `Turn_unk(d, m, v) { d = v; MultVec }`. Objetivo de camara sin plegar -> parametro `GameCameraTarget_unk* const&`.
+- `push_back`: cuenta leida una vez y conservada -> pasarla por valor. `<iostream>` incluido despues de la inline con el static -> orden de `.bss`.
