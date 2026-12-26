@@ -236,7 +236,7 @@
    "atn::SmallAllocator<6>",
    "atn::SmallAllocator<8>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DLAllocator.cpp",
