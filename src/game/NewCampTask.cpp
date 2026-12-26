@@ -838,7 +838,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: reads camp_config.csv: the damage effect of the camp starts from the one of the render settings
 // ("angle", "color" r g b a, "scale", "zoom")
 // inferred: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
-// auto-inlined into fn_805305D0 and the out-of-line copy is removed by the linker (approved exception)
+// without calls (fn_805305D0 pushes the element itself, one inline level less) and removed by the linker
 void NewCampAddElem_unk(const NewCampElem_unk& elem) {
     sElems_unk.push_back(elem);
 }
