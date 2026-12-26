@@ -958,7 +958,8 @@ void NewCampPartsMapSelect::vf28() {
     }
 }
 
-// NONMATCHING: 97.11% (logica revisada 2026-12-23) - scheduling of the inlined SetCursorPoint_unk (same as vf30)
+// NONMATCHING: 97.11% (logica revisada 2026-12-23) - 2/2 with docs/causas3-20261218-parches: the store of m19A8 is scheduled before the
+// load of m19A4 (causas11 qC: ~400 forms)
 void NewCampPartsMapSelect::vf2C() {
     if (fn_80521010()) {
         return;
@@ -1236,8 +1237,8 @@ static inline int FindArea_unk(const char* name) {
     }
     return -1;
 }
-// NONMATCHING: 99.97% (logica revisada 2026-12-23) - only the offsets of ";" and "%s" in @stringBase0 (the strings of vf10/vf14, not written
-// yet, go before them)
+// NONMATCHING: 99.97% (logica revisada 2026-12-23) - `lis`/`addi` of @stringBase0 in one virtual register in the original (hoisted by the
+// optimizer), two in ours: the loop of FindArea_unk is between the two literals (causas11 qC)
 void NewCampPartsMapSelect::fn_80520634() {
     atn::Csv csv;
     MapSelectPoint_unk point;

@@ -3012,7 +3012,7 @@
   "classes": [
    "NewCampPartsOption"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsStatus.cpp",
@@ -3287,7 +3287,7 @@
   "classes": [
    "StrapTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Sword.cpp",
@@ -3845,7 +3845,7 @@
   "classes": [
    "CosEditProtector"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditItemList_unk.cpp",
