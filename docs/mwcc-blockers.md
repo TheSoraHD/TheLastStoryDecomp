@@ -1070,4 +1070,4 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - **Ya no son bloqueos:** todo el grupo Z de GameTask, TacView, GameSoundControl, ControlAttackBase, Np131LivingArmor, CrowdManager, Motion_unk, SwingObject, SmallAllocator_8 (`vf0C`), D2AMpMenuSetMessage, TutorialTask y Em002_01BlackSkelton. Casi siempre, un local `enum` o un alias en tres pasos.
 - **Solo falta un permiso:** THPPlayer (`volatile`), LayerOcclusionCPU (`fsel` en `asm`; `__fsel` da `fsel; frsp`) y D2A_Manager `__sinit` (copia paired-single). Con el parche dan 0/0.
 - **Siguen igual tras miles de formas:** Em403WarLion 0x80322C68, ControlDamage 0x801ADC14, Em201ZanGurgFinal 0x8026DB8C, em005 (las tres), GameSaveData 0x803BB3C0, OptionParts 0x8020CC64, WindyItem 0x8043A530 (no es la ventana de planificacion: medido con relleno), Puppeteer 0x8000F1EC y PacketPack (siete).
-- **GameEventScript `StringSize_unk`, InteractionSpot `FrontZ_unk` y la funcion muerta de Path:** probadas otras formas al integrar; ninguna natural enlaza.
+- **InteractionSpot `FrontZ_unk` y la funcion muerta de Path:** probadas otras formas al integrar; ninguna natural enlaza.
