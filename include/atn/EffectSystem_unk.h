@@ -211,7 +211,7 @@ struct EffectSlot_unk;
 // EffectSystem_unk::mInsts; fields named by use, the size is not known yet)
 struct EffectInst_unk {
     int fn_8022D328(int);
-    void fn_8022DD1C(EffectSlot_unk*, atn::Matrix3x4*, atn::Matrix3x4*, atn::Scene*);
+    void fn_8022DD1C(EffectSlot_unk*, atn::Matrix3x4*, const atn::Matrix3x4*, atn::Scene*);
     void fn_80230F3C(const EffectSlot_unk*);
     void fn_80231754(EffectSlot_unk*, float*);
     int fn_8023193C(EffectParam_unk*, EffectSlot_unk*, const atn::Vector3*, float*, int) const;

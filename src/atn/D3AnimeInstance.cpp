@@ -99,13 +99,29 @@ inline void ScaleMtx_unk(Matrix3x4& mtx, const Vector3& v) {
     __MtxCopy(mtx.m, m);
 }
 
-// inferred: column lengths (scale) of a matrix (inline, names invented)
-inline float GetScaleX_unk(const Matrix3x4& m) { return PSVECMag(&Vector3(m.m[0][0], m.m[1][0], m.m[2][0])); }
-inline float GetScaleY_unk(const Matrix3x4& m) { return PSVECMag(&Vector3(m.m[0][1], m.m[1][1], m.m[2][1])); }
-inline float GetScaleZ_unk(const Matrix3x4& m) { return PSVECMag(&Vector3(m.m[0][2], m.m[1][2], m.m[2][2])); }
+// inferred: column lengths (scale) and position of a matrix (inline, names invented)
+inline float GetScaleX_unk(const Matrix3x4& m) {
+    float z = m.m[2][0];
+    float y = m.m[1][0];
+    Vector3 v(m.m[0][0], y, z);
+    return PSVECMag(&v);
+}
+inline float GetScaleY_unk(const Matrix3x4& m) {
+    float z = m.m[2][1];
+    float y = m.m[1][1];
+    Vector3 v(m.m[0][1], y, z);
+    return PSVECMag(&v);
+}
+inline float GetScaleZ_unk(const Matrix3x4& m) {
+    float z = m.m[2][2];
+    float y = m.m[1][2];
+    Vector3 v(m.m[0][2], y, z);
+    return PSVECMag(&v);
+}
+inline Vector3 GetScale_unk(const Matrix3x4& m) { return Vector3(GetScaleX_unk(m), GetScaleY_unk(m), GetScaleZ_unk(m)); }
+inline Vector3 GetPos_unk(const Matrix3x4& m) { return Vector3(m.m[0][3], m.m[1][3], m.m[2][3]); }
 
 // inferred: 1 / x, or 0 when x is too small (inline, name invented)
-inline Vector3 GetPos_unk(const Matrix3x4& m) { float y = m.m[1][3]; return Vector3(m.m[0][3], y, m.m[2][3]); }
 inline float SafeInv_unk(float x) {
     return Abs_unk(x) < 1.1920929e-7f ? 0.0f : 1.0f / x;
 }
@@ -119,8 +135,6 @@ inline bool IsVisible_unk(const Vector3& pos) {
     return !IsCulled_unk(frustum, sphere);
 }
 
-// NONMATCHING: 99.72% - only r4/r5 swapped for the busy flag and the reloaded task pointer in the
-// inlined load check (same as D3Anime::vf14)
 void D3AnimeInstance::vf14() {
     if (UpdateLoad_unk() != 0) {
         return;
@@ -136,14 +150,9 @@ void D3AnimeInstance::vf14() {
     }
 }
 
-// NONMATCHING: 93.82% - same code and stack; float register numbers differ (position, the scale
-// reloads and the fabs/compare values of the inverse scale)
 void D3AnimeInstance::SetMatrix(const Matrix3x4& m) {
     Vector3 inv;
-    float sz = GetScaleZ_unk(m);
-    float sy = GetScaleY_unk(m);
-    float sx = GetScaleX_unk(m);
-    mScale = Vector3(sx, sy, sz);
+    mScale = GetScale_unk(m);
     mPos = GetPos_unk(m);
     mRot = m;
     mRot.m[0][3] = 0.0f;

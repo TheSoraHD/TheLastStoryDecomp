@@ -236,7 +236,7 @@
    "atn::SmallAllocator<6>",
    "atn::SmallAllocator<8>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DLAllocator.cpp",
@@ -1173,7 +1173,7 @@
   "classes": [
    "atn::D3AnimeInstance"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/MotionData.cpp",
@@ -3866,7 +3866,7 @@
   "classes": [
    "EffectSystem_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/MaterialParser_unk.cpp",
