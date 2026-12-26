@@ -221,6 +221,8 @@ extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
+#include "atn/RenderReset_unk.h"
+
 int NewCampTask::vf0C() {
     (ResMgr_unk())->fn_8046ECDC(0);
     if (m60 == 0) {
@@ -319,7 +321,7 @@ void NewCampTask::vf10() {
     }
     if (m1360 != 0) {
         fn_80530DB4();
-        m1360 = 0;
+        m1360 = SetConfig::sInstance->fn_8052C0E8();
     }
     fn_8052D468();
     int idle = 1;
@@ -387,7 +389,6 @@ void NewCampTask::vf14() {
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 #include "atn/PostFxManager.h"
-#include "atn/RenderReset_unk.h"
 
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
@@ -952,7 +953,6 @@ void NewCampTask::fn_80530D88(int set, atn::ModelBase* model) {
     ((atn::Model*)model)->fn_8008C828(0);
 }
 
-// NONMATCHING: 97.67% (logica revisada 2026-12-23) - the original copies the alpha of the fog color again as a word after the assignment
 void NewCampTask::fn_80530DB4() {
     m1354 = 0;
     m1358 = 0;
@@ -971,5 +971,9 @@ void NewCampTask::fn_80530DB4() {
     mOption->vf48();
     mProtector->vf48();
     mHint->vf48();
-    m460->GetArea_unk()->mAreas[0]->mScene.mFog.mColor = atn::Color(0.68235296f, 0.7254902f, 0.76862746f, 1.0f);
+    // the settings are read, changed and set again: only the last word of the copy is left (0x80530F84)
+    atn::Scene& scene = m460->GetArea_unk()->mAreas[0]->mScene;
+    atn::FogSettings& fog = *scene.GetFog();
+    fog.mColor = atn::Color(0.68235296f, 0.7254902f, 0.76862746f, 1.0f);
+    scene.mFog = fog;
 }

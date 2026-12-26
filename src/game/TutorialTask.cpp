@@ -492,9 +492,7 @@ static inline OutputIterator Transform_unk(InputIterator first, InputIterator la
 }
 
 // inferred: tutorials with a movie (compared with the name of the tutorial)
-static const char* sMovies[5] = {"tt005", "tt006", "tt007", "tt007b", "tt009"};
-// NONMATCHING: 99.8% (logica comparada con audit/emupath.py 2026-12-23) - only the registers of `name` and of the entry
-// of sMovies (r23/r24)
+static char* sMovies[5] = {"tt005", "tt006", "tt007", "tt007b", "tt009"};
 void TutorialTask::fn_805BB654() {
     atn::Csv csv((const char*)mFile.fn_80470580(), mFile.fn_8047059C());
     while (csv.fn_8005BBF8() != 0) {
@@ -525,7 +523,10 @@ void TutorialTask::fn_805BB654() {
                     std::string base = fn_8006B2D8(name);
                     Transform_unk((char*)base.data(), (char*)&*base.end(), (char*)base.data(), ToLower_unk());
                     for (unsigned int i = 0; i < 5; i++) {
-                        if (base == sMovies[i]) {
+                        // a temporary: the conversion to const char* (its register, r24, is taken before the one of
+                        // `name`, 0x805BB97C)
+                        const char* const& movie = sMovies[i];
+                        if (base == movie) {
                             path = fn_8006AFF8("movie/" + base + "_" + fn_8006BA38() + ".", fn_8006AC08(name));
                             break;
                         }

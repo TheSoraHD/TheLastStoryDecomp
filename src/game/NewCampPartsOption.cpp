@@ -366,33 +366,27 @@ inline bool IsMoving_unk(NewCampOptionItem_unk* item) {
     return false;
 }
 
-// inferred: stops the choice animation at its end (name invented)
-inline void NewCampOptionItem_unk::Update_unk() {
-    atn::D3AnimeInstance* anime = mAnime;
-    if (IsMoving_unk(this) && anime->GetTask() != 0) {
-        NewCampOptionInst_unk* inst = GetInst_unk(anime);
-        if (inst->mSpeed < 0.0f) {
-            if (inst->mFrame <= 0.0f) {
-                inst->mSpeed = 0.0f;
-            }
-        } else if (inst->IsEnd_unk()) {
-            inst->mFrame = 0.0f;
-            inst->mSpeed = 0.0f;
-        }
-    }
-}
-
 // inferred: item of a page (the index by reference; names of the inline helpers invented)
 static inline NewCampOptionItem_unk& ItemOf_unk(NewCampOptionPage_unk& page, const int& j) {
     return page.mItems[j];
 }
 
-// NONMATCHING: 99.35% (logica revisada 2026-12-23) - register allocation of the page/item loop (r29-r31); tried page/item pointers and an item inline
 void NewCampPartsOption::vf10() {
     vf20();
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < mPages[i].mCount; j++) {
-            mPages[i].mItems[j].Update_unk();
+            atn::D3AnimeInstance* anime = mPages[i].mItems[j].mAnime;
+            if (IsMoving_unk(&mPages[i].mItems[j]) && anime->GetTask() != 0) {
+                NewCampOptionInst_unk* inst = anime->GetTask();
+                if (inst->mSpeed < 0.0f) {
+                    if (inst->mFrame <= 0.0f) {
+                        inst->mSpeed = 0.0f;
+                    }
+                } else if (inst->IsEnd_unk()) {
+                    inst->mFrame = 0.0f;
+                    inst->mSpeed = 0.0f;
+                }
+            }
         }
     }
     if (mD4 > 0.0f) {
