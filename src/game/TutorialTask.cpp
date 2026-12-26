@@ -56,9 +56,13 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 // HomeButtonMenu: game/HomeButtonMenu.h
 
 static const char* const sSe = "SE_UICOM_022";
-// inferred: tutorials with a movie (compared with the name of the tutorial)
-static const char* const sMovies[5] = {"tt005", "tt006", "tt007", "tt007b", "tt009"};
 
+
+TutorialPage_unk::~TutorialPage_unk() {
+    if (mVideo != 0) {
+        delete mVideo;
+    }
+}
 
 TutorialTask* TutorialTask::fn_805B9F50(atn::Task* parent, int id, CharaTask* chara) {
     return new ((MemoryTag)4, "", "", 0) TutorialTask(parent, id, chara);
@@ -128,11 +132,6 @@ int TutorialTask::vf0C() {
     return 0;
 }
 
-// inferred: weak copy 0x805BA920 of an inline accessor of the motion loader (name invented)
-inline int HasMotion_unk(atn::LH_Motion* motion) {
-    return motion->m08 != 0;
-}
-
 void TutorialTask::fn_805BA354(const Camera_unk* camera) {
     for (unsigned int i = 0; i < 4; i++) {
         TutorialPage_unk* page = &mPages[i];
@@ -170,6 +169,11 @@ static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const cha
 
 
 // inferred: pos.z read into a local before the Vector2 store (load order of the original)
+// inferred: accessor of the motion loader (0x805BA920; name invented)
+int HasMotion_unk(atn::LH_Motion* motion) {
+    return motion->m08 != 0;
+}
+
 void TutorialTask::fn_805BA934() {
     m84 = 0.0f;
     m5B4 = 0;
@@ -487,6 +491,8 @@ static inline OutputIterator Transform_unk(InputIterator first, InputIterator la
     return out;
 }
 
+// inferred: tutorials with a movie (compared with the name of the tutorial)
+static const char* sMovies[5] = {"tt005", "tt006", "tt007", "tt007b", "tt009"};
 // NONMATCHING: 99.8% (logica comparada con audit/emupath.py 2026-12-23) - only the registers of `name` and of the entry
 // of sMovies (r23/r24)
 void TutorialTask::fn_805BB654() {
@@ -761,8 +767,11 @@ void TutorialPopup::vf10() {
     }
 }
 
-// inferred: reads the lines of the popup from its csv (layout, wait, type)
-// NONMATCHING: 98.5% - register allocation (this, the csv data and the string temporaries)
+// inferred: comparison with a literal, the text by reference (its register, r26, is taken before the ones of the two
+// temporary strings: 0x805BD0B4); name invented
+static inline bool IsText_unk(const std::string& s, const char* const& text) {
+    return s.compare(text) == 0;
+}
 void TutorialPopup::fn_805BCF04() {
     atn::Csv csv((const char*)mFile.fn_80470580(), mFile.fn_8047059C());
     while (csv.fn_8005BBF8() != 0) {
@@ -771,7 +780,7 @@ void TutorialPopup::fn_805BCF04() {
             TutorialPopupLine_unk* line = &mLines.m[index];
             line->mEnabled = 1;
             std::string name = fn_8006B46C(std::string(mData->m08.mStr));
-            bool temp = fn_8006AC08(std::string(mData->m08.mStr)) == "d2b" && fn_8006AA20(name.c_str()) != 0;
+            bool temp = IsText_unk(fn_8006AC08(std::string(mData->m08.mStr)), "d2b") && fn_8006AA20(name.c_str()) != 0;
             if (temp) {
                 csv.fn_8005B9CC();
                 line->mLayout = fn_801F3FF8(this, name.c_str(), 0);
