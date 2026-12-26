@@ -73,6 +73,12 @@ atn::SoundRef fn_805A70D4(int id, float volume) {
     return fn_800C31F4(sSoundNames[id], 0, -1, volume);
 }
 
+// inferred: index of sSkillParams_unk (names invented). An enum: with an int local fn_805ABE74 changes registers
+enum TacViewSkill_unk {
+    TAC_VIEW_SKILL_0_UNK,
+    TAC_VIEW_SKILL_5_UNK = 5
+};
+
 // inferred: skills shown by the view (filled by the constructor; 0x807C95B0)
 static HitInfo_unk sSkillParams_unk[6];
 
@@ -141,6 +147,12 @@ TacView::TacView(atn::Task* parent)
             sSkillParams_unk[i].mText = lbl_8087F1E4->GetPair_unk(sTexts2[i]);
         }
     }
+}
+
+// inferred: clears one slot (no calls: removed by the linker). The original emits the weak constructor of the
+// slot (0x805A7600) here, between the ones used by the constructor of TacView and ~TacView; name invented
+void ClearSlot_unk(TacViewSlot_unk* slot) {
+    *slot = TacViewNewSlot_unk();
 }
 
 TacView::~TacView() {
@@ -1106,11 +1118,14 @@ static inline float BodyRadius_unk(const CharaTask* c) {
 // inferred: radius of an effect at its current scale (name invented)
 static inline float RadiusOf_unk(const SkillEffect* e) { return e->m5C * e->m28; }
 
+// inferred: slot `i` of the view (name invented)
+static inline TacViewSlot_unk* SlotAt_unk(TacView* v, unsigned int i) {
+    return &v->mSlots.mData[i];
+}
+
 // inferred: moves the cursor of the view with the stick `move` (mode 1: to the nearest slot in that direction, or
 // along the links of the current one; `reset` forces it), or, in modes 0 and 4 with the hints on (`free`), shows
 // the info window of the effect or enemy nearest to `pos`
-// NONMATCHING: est 0, raw 8 (logica comparada con audit/emupath.py 2026-12-23) - in the last loop slot is in r31 (r21 in the original: one
-// live neighbour too many) and k in r21 (r24)
 void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free, int reset) {
     if (mA78 == 0 || mA78 == 4) {
         if (SetConfig::sInstance->mTacviewHint != 0 && free != 0 && lbl_8087F490->mD90.m00 == 0) {
@@ -1143,8 +1158,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                     if (dist < r * r && dist < best) {
                         best = dist;
                         sel.mTarget = 0;
-                        sel.mState = 0;
-                        sel.m04 = c;
+                        sel.fn_805AB1B0(c);
                     }
                 }
             }
@@ -1192,12 +1206,12 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                     bestDist[k] = 1e16f;
                 }
                 for (unsigned int i = 0; i < mSlots.mSize; i++) {
-                    TacViewSlot_unk* slot = &mSlots.mData[i];
-                    if (slot->mSel.mState == 2) {
+                    TacViewSlot_unk* slot = SlotAt_unk(this, i);
+                    const TacViewSel_unk& sel = slot->mSel;
+                    if (!sel.fn_805AB1C0()) {
                         continue;
                     }
-                    if (mA78 == 1 && slot->mSel.mState == 0 &&
-                        ((CharaTask*)m54.mType)->fn_8016F3D0(slot->mSel.m04, 1)) {
+                    if (mA78 == 1 && sel.mState == 0 && ((CharaTask*)m54.mType)->fn_8016F3D0(sel.m04, 1)) {
                         continue;
                     }
                     // inferred: the slot starts as TacViewChara_unk (type, character, object), as in fn_805AB828
@@ -1234,9 +1248,10 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                         order[0] = sector;
                         order[1] = (sector + 1) % 8;
                         order[2] = sector > 0 ? sector - 1 : 7;
+                        TacViewSlot_unk* next;
                         for (int k = 0; k < 3; k++) {
-                            TacViewSlot_unk* next;
-                            if ((next = slot->mNear[order[k]]) != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
+                            next = slot->mNear[order[k]];
+                            if (next != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
                                                ((CharaTask*)m54.mType)->fn_8016F3D0(next->mSel.m04, 1))) {
                                 static_cast<TacViewSel_unk&>(m48) = next->mSel;
                                 mA80 = 10;
@@ -1274,8 +1289,8 @@ extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
 }
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
 // inferred: weak copy 0x805ABD6C (name invented)
-// inferred: adds a party member that is set up (weak copy 0x805AB1D8, name invented)
-extern "C" inline void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
+// inferred: adds a party member that is set up (0x805AB1D8, name invented)
+extern "C" void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
     if (chara != 0 && chara->mType != 0) {
         list->push_back(chara);
     }
@@ -1334,7 +1349,7 @@ void TacView::fn_805AB828(int mode) {
                 continue;
             }
             TacViewNewSlot_unk slot;
-            slot.fn_805AB1B0(chara);
+            slot.mSel.fn_805AB1B0(chara);
             mSlots.push_back(slot);
         }
     } else if (mode == 1) {
@@ -1343,7 +1358,7 @@ void TacView::fn_805AB828(int mode) {
             if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && chara->fn_800F530C()->mC0 != 0 &&
                 static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {
                 TacViewNewSlot_unk slot;
-                slot.fn_805AB1B0(chara);
+                slot.mSel.fn_805AB1B0(chara);
                 mSlots.push_back(slot);
             }
         }
@@ -1357,7 +1372,7 @@ void TacView::fn_805AB828(int mode) {
         }
         for (unsigned int j = 0; j < mSlots.size(); j++) {
             TacViewSlot_unk* other = &mSlots[j];
-            if (j != i && other->fn_805AB1C0()) {
+            if (j != i && other->mSel.fn_805AB1C0()) {
                 // inferred: the slot starts as TacViewChara_unk (type, character, object)
                 atn::Vector3 dir = ((const TacViewChara_unk*)other)->fn_805AE138() -
                                    ((const TacViewChara_unk*)slot)->fn_805AE138();
@@ -1402,7 +1417,6 @@ static inline bool IsGaugeFull_unk(CharaTask* chara) {
 // inferred: commands of the character under the cursor (m54): kinds m64, sub kinds m74, icons m84 and enabled
 // flags m50 by the party member kind (or by the kind of the character data), the "special" command m64[3]
 // (9 while an enemy is in state 0x22) and the skill of each command
-// NONMATCHING: 97.1% - register allocation (r28/r29) and the order of some stores of the cases; the slot loop
 // inferred: an enemy that can act, with mC58.mC0 > 0, in state 0x22 (name invented)
 static inline bool HasEnemyState22_unk() {
     for (EnemyTask* enemy = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; enemy != 0;
@@ -1472,8 +1486,8 @@ void TacView::fn_805ABE74() {
         if (m54.m50[0]) {
             m54.m50[0] = IsGaugeFull_unk(chara);
         }
-        m54.m50[1] = ((chara->mStatus.m0C >> 2) & 1) ^ 1;
-        m54.m50[2] = ((chara->mStatus.m0C >> 2) & 1) ^ 1;
+        m54.m50[1] = (chara->mStatus.m0C & 4) != 4;
+        m54.m50[2] = (chara->mStatus.m0C & 4) != 4;
         m54.m84[0] = 5;
         m54.m84[1] = 5;
         m54.m84[2] = 4;
@@ -1562,6 +1576,7 @@ void TacView::fn_805ABE74() {
         }
         m54.m50[3] = on;
     }
+    TacViewSkill_unk skill;
     for (int i = 0; i < 4; i++) {
         int type = m54.m64[i];
         if (type < 0) {
@@ -1586,7 +1601,8 @@ void TacView::fn_805ABE74() {
                 }
             }
         } else {
-            m54.m54[i] = &sSkillParams_unk[type - 6];
+            skill = (TacViewSkill_unk)(type - 6);
+            m54.m54[i] = &sSkillParams_unk[skill];
         }
         if (m54.m54[i] == 0) {
             m54.m50[i] = 0;
@@ -1758,7 +1774,8 @@ void TacView::fn_805AC758() {
                 }
             }
             while (lines.size() < 3) {
-                lines.push_back(std::basic_string<wchar_t>(L""));
+                // inferred: an explicit nul: @wstringBase0 (0x80797728) goes on for 2 to 8 bytes after the empty string
+                lines.push_back(std::basic_string<wchar_t>(L"\0"));
             }
             std::basic_string<wchar_t> message = lines[0] + lines[1] + lines[2];
             lbl_8087F490->fn_803E4978(message.c_str());

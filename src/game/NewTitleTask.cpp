@@ -1374,13 +1374,7 @@ void NewTitleTask::vf10() {
 
 // inferred: 0..1 to 0..255 (rounded)
 static inline unsigned int ToU8_unk(float c) {
-    if (c >= 1.0f) {
-        return 0xFF;
-    }
-    if (c <= 0.0f) {
-        return 0;
-    }
-    return (unsigned int)(255.0f * c + 0.5f);
+    return c >= 1.0f ? 0xFF : (c <= 0.0f ? 0 : (unsigned int)(255.0f * c + 0.5f));
 }
 
 // inferred: colour packed as ARGB (0..255 each)
@@ -1389,20 +1383,22 @@ static inline unsigned int PackColor_unk(const atn::Color& c) {
     unsigned int g = ToU8_unk(c.g);
     unsigned int b = ToU8_unk(c.b);
     unsigned int a = ToU8_unk(c.a);
-    unsigned int w = a << 24 | r << 16;
-    w = g << 8 | w;
-    w = b | w;
-    return w;
+    return a << 24 | r << 16 | g << 8 | b;
 }
 
-// inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
-// NONMATCHING: 99.7% (logica revisada 2026-12-23) - est 0: the string bases and the text colour take a register before the pointers (r27/r28/r29
-// rotated) and two int to float slots swapped
 // inferred: the blend of the area lists of the map is over (bool helper: the result goes through mfcr)
 inline bool IsAreaBlendDone_unk(const MapTask* map) {
     return map->m110 >= 1.0f;
 }
 
+// inferred: panes "aspectSD" of the three logo layouts: offset of the 4:3 screen (name invented)
+static inline void SetLogoAspect_unk(NewTitleTask* t, int wide) {
+    SetPaneValue_unk(&t->mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
+    SetPaneValue_unk(&t->mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
+    SetPaneValue_unk(&t->mLogoNm->mData.m10, "aspectSD", 0.0f);
+}
+
+// inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
 void NewTitleTask::vf14() {
     atn::DrawHelper* dh = lbl_8087EEB0;
     if (dh == 0) {
@@ -1430,10 +1426,7 @@ void NewTitleTask::vf14() {
         }
         mMap->fn_804A0F58(mAreas[m2E0].mArea, 0.0f, mAreas[m2E0].mTime);
     }
-    int wide = lbl_8087EEE0->mWide;
-    SetPaneValue_unk(&mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
-    SetPaneValue_unk(&mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : mCam.mAspectOfs);
-    SetPaneValue_unk(&mLogoNm->mData.m10, "aspectSD", 0.0f);
+    SetLogoAspect_unk(this, lbl_8087EEE0->mWide);
     float size;
     float z;
     float x;
@@ -1448,6 +1441,9 @@ void NewTitleTask::vf14() {
         state = mPrevState;
     }
     if (state == 14) {
+        // inferred: nobody reads it; the original has one more int to float conversion before these (its stack slots
+        // 0x2D8/0x2E0 start with the second one)
+        float width = lbl_8087EEE0->mWidth;
         const wchar_t* title = L"Voice Select";
         float height = 3.0f * (size + space);
         float w = fn_8006EF48(lbl_8087EEC8, size, title, 1, 1, 0.0f);
@@ -1496,12 +1492,27 @@ void NewTitleTask::vf14() {
 namespace std {
 // inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers (0x80536CA8)
 template <>
+struct __vec_grow_sel_unk<TitleMapArea_unk> {
+    static void __alloc_split_unk(vector<TitleMapArea_unk>& v, __vec_split_unk<TitleMapArea_unk>& buf, unsigned int n) {
+        v.__alloc_split_unk(buf, n);
+    }
+};
+} // namespace std
+
+namespace std {
+// inferred: the buffer of the reallocation is allocated by the member of vector, as for pointers and numbers (0x80536CA8)
+template <>
 struct __vec_grow_sel_unk<TitleGimmick_unk> {
     static void __alloc_split_unk(vector<TitleGimmick_unk>& v, __vec_split_unk<TitleGimmick_unk>& buf, unsigned int n) {
         v.__alloc_split_unk(buf, n);
     }
 };
 } // namespace std
+
+// inferred: adds a map area to the list (name invented)
+static inline void AddArea_unk(std::vector<TitleMapArea_unk>& list, const TitleMapArea_unk& area) {
+    list.push_back(area);
+}
 
 // inferred: adds a gimmick to the list (name invented)
 static inline void AddGimmick_unk(std::vector<TitleGimmick_unk>& list, const TitleGimmick_unk& gimmick) {
@@ -1583,7 +1594,7 @@ void NewTitleTask::fn_80536CA8() {
             TitleMapArea_unk area;
             area.mArea = fn_800DC12C(csv.fn_8005B9CC());
             area.mTime = fn_800DC288(csv.fn_8005B9CC());
-            mAreas.push_back(area);
+            AddArea_unk(mAreas, area);
         }
     } while (csv.fn_8005BBF8() != 0);
     mParamFile.fn_80473F88();
