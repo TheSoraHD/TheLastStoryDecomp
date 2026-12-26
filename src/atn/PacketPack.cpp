@@ -1238,25 +1238,19 @@ inline MP::PacketPackMP::PacketPackMP() {
     fn_8050E510(m14);
 }
 
-// inferred: frees the two sequence tables of a peer; name invented
-static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
-    void* a = u.m08;
-    if (a != 0) {
-        atn::MemoryManager::Instance()->Free(a);
-        u.m08 = 0;
-    }
-    void* b = u.m0C;
-    if (b != 0) {
-        atn::MemoryManager::Instance()->Free(b);
-        u.m0C = 0;
-    }
-}
-// NONMATCHING: 98.03% (logica revisada 2026-12-23) - r27/r28 of the list and of the peer in the destructor of the list (the copy inlined in
-// MP::PacketPackMP::~PacketPackMP matches)
 // inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
 inline atn::net::PacketPack::~PacketPack() {
     for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
-        PPFreeUser_unk(*it);
+        std::list<PPUser_unk>::iterator& pos = it;
+        PPUser_unk& user = *pos;
+        if (user.m08 != 0) {
+            atn::MemoryManager::Instance()->Free(user.m08);
+            user.m08 = 0;
+        }
+        if (user.m0C != 0) {
+            atn::MemoryManager::Instance()->Free(user.m0C);
+            user.m0C = 0;
+        }
     }
     mUsers.erase(mUsers.begin(), mUsers.end());
 }
