@@ -180,16 +180,21 @@ struct EffectLists_unk {
         return lbl_807C7030;
     }
     int GetCount_unk() const { return mPoints.size(); }
-    // inferred: point of a cubic Bezier segment (control points 3 * segment to 3 * segment + 3)
+    // inferred: point of a cubic Bezier segment (control points 3 * segment to 3 * segment + 3). The factor 3 and the
+    // sum are references to temporaries: f13 and the lowest stack slot of the weak copy 0x8052DAD8
     atn::Vector3 GetCurvePoint_unk(int segment, float t) const {
+        const float& k = 3.0f;
         float u = 1.0f - t;
         int i = segment * 3;
-        return mPoints[i] * u * u * u + mPoints[i + 1] * 3.0f * t * u * u + mPoints[i + 2] * 3.0f * t * t * u +
-               mPoints[i + 3] * t * t * t;
+        const atn::Vector3& p = mPoints[i] * u * u * u + mPoints[i + 1] * k * t * u * u +
+                                mPoints[i + 2] * k * t * t * u + mPoints[i + 3] * t * t * t;
+        return p;
     }
-    // inferred: point at `x` in [0, 1] of the whole path (by length)
-    // NONMATCHING: 84.22% (logica revisada 2026-12-23) (weak copy 0x8052DAD8 in game/NewCampTask.cpp) - the original frame is 0x20 bytes
-    // larger (as fn_8048A968) and the registers of the Bezier terms differ
+    // inferred: position inside a segment of the length `length` (0 at its start)
+    static float GetRate_unk(const float& d, const float& length) {
+        return d == 0.0f ? 0.0f : d / length;
+    }
+    // inferred: point at `x` in [0, 1] of the whole path (by length; weak copy 0x8052DAD8 in game/NewCampTask.cpp)
     atn::Vector3 GetPos_unk(float x) const {
         if (x <= 0.0f) {
             return mPoints[0];
@@ -200,15 +205,8 @@ struct EffectLists_unk {
         float d = m0C * x;
         for (int i = 0; i < m1C; i++) {
             if (d <= mLengths[i]) {
-                float s;
-                if (d == 0.0f) {
-                    s = 0.0f;
-                } else {
-                    s = d / mLengths[i];
-                }
-                // inferred: the point in a local, then the copy to the result (stack slots of the original)
-                atn::Vector3 p = GetCurvePoint_unk(i, s);
-                return p;
+                float s = GetRate_unk(d, mLengths[i]);
+                return GetCurvePoint_unk(i, s);
             }
             d -= mLengths[i];
         }

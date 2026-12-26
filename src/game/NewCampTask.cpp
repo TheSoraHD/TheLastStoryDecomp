@@ -36,6 +36,7 @@
 #include "game/NewCampPartsBase.h"
 #include "atn/Csv.h"
 #include "std/vector_assign.h"
+#include "atn/CameraVectorAssign_unk.h"
 #include "atn/Lerp_unk.h"
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -78,6 +79,77 @@ struct NewCampElem_unk {
     ElemColor_unk mBase;  // 0x24
     ElemColor_unk mAfter; // 0x44
 };
+namespace std {
+
+// inferred: push_back of the elements of the csv (0x80530814), with the storage pieces of std/vector.h written for
+// this element: the registers of the whole loop depend on them (0x805306E0). Names invented.
+
+// inferred: the size in bytes and the new storage share one variable: the storage takes its register (r17) behind the
+// new capacity (r24)
+template <>
+inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
+    n = n * sizeof(NewCampElem_unk);
+    n = (unsigned int)::operator new(n);
+    if (n == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return (NewCampElem_unk*)n;
+}
+
+// inferred: the old capacity by reference: its register (r24) is taken between the constants of the loop
+static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, const unsigned int& cap, const unsigned int& n) {
+    unsigned int grown;
+    if (cap < v.max_size() / 3) {
+        grown = cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < v.max_size() / 3 * 2) {
+        grown = cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        grown = v.max_size();
+    }
+    return grown;
+}
+static inline unsigned int NewCampNextCap_unk(vector<NewCampElem_unk>& v, unsigned int size, unsigned int n) {
+    unsigned int old = v.mCap;
+    const unsigned int& cap = old;
+    unsigned int need = size + n - cap;
+    if (need > v.max_size() - cap) {
+        __msl_error("vector length error");
+    }
+    unsigned int grown = NewCampGrow_unk(v, cap, need);
+    if (grown > v.max_size()) {
+        __msl_error("vector length error");
+    }
+    return grown;
+}
+static inline void NewCampReserve_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf, unsigned int size,
+                               unsigned int n) {
+    unsigned int cap = NewCampNextCap_unk(v, size, n);
+    buf.mData = vector<NewCampElem_unk>::__allocate(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+}
+static inline void NewCampSwap_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf) {
+    buf.__push_front_resize_unk(v.mData, v.mData + v.mSize);
+    v.mSize = 0;
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    v.mSize = buf.mSize;
+    buf.mSize = 0;
+}
+template <>
+inline void vector<NewCampElem_unk>::__push_unk(size_type n, const NewCampElem_unk& x) {
+    if (n < this->mCap) {
+        this->__push_fast_unk(n, x);
+        return;
+    }
+    __expand_by_cap_unk(1, this->mCap);
+    __vec_split_unk<NewCampElem_unk> buf(&this->mCap);
+    NewCampReserve_unk(*this, buf, n, 1);
+    buf.__append_copies_unk(1, x);
+    NewCampSwap_unk(*this, buf);
+}
+
+} // namespace std
 static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the constructor
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
 
@@ -843,7 +915,7 @@ void NewCampTask::fn_805305D0() {
         elem.mAfter.mShadow.r = fn_800DC12C(csv.fn_8005B9CC());
         elem.mAfter.mShadow.g = fn_800DC12C(csv.fn_8005B9CC());
         elem.mAfter.mShadow.b = fn_800DC12C(csv.fn_8005B9CC());
-        NewCampAddElem_unk(elem);
+        sElems_unk.push_back(elem);
     } while (csv.fn_8005BBF8());
     m1344.fn_80473F88();
 }
