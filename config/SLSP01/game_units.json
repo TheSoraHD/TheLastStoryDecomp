@@ -1855,7 +1855,7 @@
   "classes": [
    "EnemyQuarkFirst"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyQuarkSecond.cpp",
