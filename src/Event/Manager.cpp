@@ -1720,9 +1720,11 @@ inline MapTask* GetCurrentMap_unk() {
     return map;
 }
 
-// NONMATCHING: 98.3% (logica comparada con audit/semev.py 2026-12-23) - scheduling of the default damage constants and registers of m110.clear()
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
+// inferred: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
+// Name invented.
+enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
@@ -1730,14 +1732,23 @@ void Manager::fn_80482ED8() {
     atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view;
     if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
-        m1AB0.mBloom = rs->m054;
-        m1AB0.m88 = rs->mDof;
-        m1AB0.mB8 = rs->m240;
-        m1AB0.mDC = rs->m374;
-        rs->m374 = DamageEffectParam_unk();
-        m1AB0.m100 = rs->m2AC;
+        // inferred: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
+        // (0x80483080 li r7)
+        atn::RenderConfig* p;
+        atn::RenderConfig*& config = p;
+        config = rs;
+        atn::RenderConfig* const& target = rs;
+        m1AB0.mBloom = config->m054;
+        m1AB0.m88 = config->mDof;
+        m1AB0.mB8 = config->m240;
+        m1AB0.mDC = config->m374;
+        DamageEffectParam_unk none;
+        target->m374 = none;
+        m1AB0.m100 = config->m2AC;
         m1AB0.m120.Get_unk(view->fn_800C16B4());
-        m1AB0.m110.clear();
+        ListSize_unk count = (ListSize_unk)m1AB0.m110.mSize;
+        ListSize_unk size = (ListSize_unk)m1AB0.m110.mSize;
+        m1AB0.m110.mSize = size - count;
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
         MapTask* map = GetCurrentMap_unk();
