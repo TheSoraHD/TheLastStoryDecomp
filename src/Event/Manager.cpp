@@ -2789,7 +2789,28 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// NONMATCHING: registers only (est 0) - the length of the inlined string comparison has to be r31
+// inferred: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
+// accessor: the length of the inlined string comparison is allocated before them (r31 at 0x804890EC). Names invented.
+static inline bool IsSameId_unk(int a, int b) { return a == b; }
+static inline void FindVoiceData_unk(StringData*& out, DataList_unk<StringData>& list, int id) {
+    for (int i = 0, n = list.size(); i < n; i++) {
+        StringData* p = &list[i];
+        if (IsSameId_unk(id, p->m14)) {
+            out = p;
+            return;
+        }
+    }
+    out = 0;
+}
+static inline StringData* FindVoiceData_unk(DataList_unk<StringData>& list, int id) {
+    for (int i = 0, n = list.size(); i < n; i++) {
+        StringData* p = &list[i];
+        if (IsSameId_unk(id, p->m14)) {
+            return p;
+        }
+    }
+    return 0;
+}
 // inferred: collects the voices of the sequence (audio channels of the sections of kind 1), from the
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
@@ -2799,26 +2820,31 @@ static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
+    Section* section;
+    Channel* channel;
+    Action* action;
+    StringData* data;
     Cut* cut = seq->FindCutByIndex_unk(seq->m94);
     int frame = 0;
     while (cut != 0) {
         for (int i = 0; i < (int)cut->mSections.size(); i++) {
-            Section* section = cut->GetSection_unk(i);
+            section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
             if (section->m14 != 0 && section->m0C == 1) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
-                    Channel* channel = section->GetChannel_unk(j);
+                    channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
                     if (channel->m10 != 0 && channel->m0C == 5) {
                         int k = 0;
                         if ((int)channel->mActions.size() > 0)
                         for (; k < (int)channel->mActions.size(); k++) {
-                            Action* action = channel->GetAction_unk(k);
-                            StringData* data = seq->m114.Find_unk(action->GetParam_unk(0)->m04.i);
+                            action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
+                            FindVoiceData_unk(data, seq->m114, action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
                                     !(data->GetName_unk() ==
-                                      seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
-                                    mVoices.push_back(ManagerEntry_unk(action, frame + action->m10));
+                                      FindVoiceData_unk(seq->m114, (mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
+                                    int start = frame + action->m10;
+                                    mVoices.push_back(ManagerEntry_unk(action, start));
                                 }
                             }
                         }
