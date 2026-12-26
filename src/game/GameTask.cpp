@@ -9,6 +9,7 @@
 #include "atn/Task.h"
 #include "atn/NandManager.h"
 #include "game/GameTask.h"
+#include "game/GameTaskTables_unk.h"
 #include "atn/AudioDevice.h"
 #include "chr/ControlWallUp.h"
 #include "game/PopupTask.h"
@@ -331,6 +332,14 @@ inline ColorMatrixParam_unk::ColorMatrixParam_unk(int enabled)
     SetRow_unk(mRows[3], RsVector4_unk(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
+// inferred: weak copy 0x80366364, behind the constructor (the other files only call it)
+inline GameMessage::~GameMessage() {}
+
+// inferred: weak copy 0x8036635C, behind the constructor (also called by atn/PacketPack)
+extern "C" inline void* fn_8036635C() {
+    return lbl_8087F8A8;
+}
+
 GameTask::GameTask(atn::Task* parent, const Option& option)
     : atn::Task(parent), mOption(option), m10D0(0), m10D4(0), m10D8(0), m10DC(0), m10E0(0), m54E4(0), m54E8(15),
       m54EC(0), m54F0(0), m555C(0), m5560(0), m5564(0), m5568(0), m556C(0),
@@ -429,7 +438,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (!fn_8036555C(option.mType, option.mMap, option.mSub)) {
         lbl_8087F048->fn_800F2C9C();
-        lbl_8087F8A8->fn_8054A9A8();
+        ((PopupTask*)fn_8036635C())->fn_8054A9A8();
     }
     lbl_8087EF8C->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(option.mType, option.mMap, option.mSub) ? 4 : 2);
     fn_800EF588(option.mType, option.mMap);
@@ -483,13 +492,6 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     fn_8037177C();
 }
-
-// inferred: returns lbl_8087F8A8 (called by atn/PacketPack)
-extern "C" void* fn_8036635C() {
-    return lbl_8087F8A8;
-}
-
-GameMessage::~GameMessage() {}
 
 extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
 
@@ -594,9 +596,6 @@ static inline int GetDungeonId_unk(const char* id) {
     return dungeon;
 }
 
-// inferred: dungeons with a clear condition (lbl_8074DAF8)
-extern const int sDungeonIds_unk[];
-
 static inline int IsDungeonListed_unk(const char* id) {
     int dungeon = GetDungeonId_unk(id);
     for (int i = 0; sDungeonIds_unk[i] > 0; i++) {
@@ -606,14 +605,6 @@ static inline int IsDungeonListed_unk(const char* id) {
     }
     return 0;
 }
-
-// inferred: global flag that marks a dungeon as cleared (lbl_8074DA2C)
-struct DungeonFlag_unk {
-    int mDungeon;
-    int mFlag;
-    int mValue;
-};
-extern const DungeonFlag_unk sDungeonFlags_unk[];
 
 static inline const DungeonFlag_unk* FindDungeonFlag_unk(const char* id) {
     int dungeon = GetDungeonId_unk(id);
@@ -1123,7 +1114,21 @@ inline void GameTask::SetDungeonLevel_unk(int type, int id, int sub) {
 static inline gs::WarpPoint* At_unk(const atn::SimpleArray<gs::WarpPoint>& a, unsigned int i) {
     return &a.mData[i];
 }
+// inferred: name invented
+static inline gs::WarpPoint* WarpPoints_unk(const GameScene* scene) {
+    gs::WarpPoint* points = scene->m78.mData;
+    return points;
+}
 static inline gs::WarpPoint* FindWarpPoint_unk(GameScene* scene, int id) {
+    for (unsigned int i = 0; i < scene->m78.size(); i++) {
+        if (WarpPoints_unk(scene)[i].mId == id) {
+            return &WarpPoints_unk(scene)[i];
+        }
+    }
+    return 0;
+}
+// inferred: same search through At_unk (field start, vf14); name invented
+static inline gs::WarpPoint* FindWarpPointAt_unk(GameScene* scene, int id) {
     for (unsigned int i = 0; i < scene->m78.size(); i++) {
         if (id == At_unk(scene->m78, i)->mId) {
             return At_unk(scene->m78, i);
@@ -1161,14 +1166,14 @@ static inline unsigned int* AdjacentFind_unk(unsigned int* first, unsigned int* 
     }
     return last;
 }
-static inline void EraseRange_unk(atn::SimpleVector<unsigned int>& v, int index, int count) {
-    for (unsigned int i = index; i < v.mSize - count; i++) {
-        v.mData[i] = v.mData[i + count];
-    }
-    v.mSize = v.mSize - count;
-}
+// inferred: index of a word of the list (an enum: MWCC keeps it as a variable of its own; name invented)
+enum VecIndex_unk {
+    VEC_INDEX_FIRST_UNK
+};
+// inferred: sorted list without the repeated words (std::unique and erase inlined)
 static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
-    unsigned int* last = v.mData + v.mSize;
+    unsigned int* last = v.mData;
+    last += v.mSize;
     unsigned int* it = AdjacentFind_unk(v.mData, last);
     if (it != last) {
         for (unsigned int* p = it + 2; p != last; p++) {
@@ -1178,10 +1183,14 @@ static inline void UniqueErase_unk(atn::SimpleVector<unsigned int>& v) {
         }
         it++;
     }
-    unsigned int* first = v.mData;
-    unsigned int* end = first + v.mSize;
+    unsigned int* end = v.mData + v.mSize;
     if (it != end) {
-        EraseRange_unk(v, it - first, end - it);
+        VecIndex_unk index = (VecIndex_unk)(it - v.mData);
+        int count = end - it;
+        for (unsigned int i = index; i < v.mSize - count; i++) {
+            v.mData[i] = v.mData[i + count];
+        }
+        v.mSize = v.mSize - count;
     }
 }
 static inline bool IsFadeEnd_unk(const atn::FadeColor* p) {
@@ -1263,7 +1272,6 @@ static inline void SkipFrames_unk(GameTask* t, int frames) {
 }
 
 // inferred: dungeons that do not count (lbl_8074DB70)
-extern const int sDungeonExcluded_unk[];
 
 static inline int IsDungeonExcluded_unk(const char* id) {
     int dungeon = GetDungeonId_unk(id);
@@ -1362,9 +1370,6 @@ static inline void DisableMotionBlur_unk() {
     lbl_8087EFA8->m240 = blur;
 }
 
-// NONMATCHING: 99.97% - registers of the size and the data in UniqueErase_unk (twice; docs/causas8-20261225-parches/
-// GU2-GameTask-vf10-iterador.patch) and the address of the upgrades in the delete of lbl_8087F460 (needs the range test of the member
-// ids folded from two reads)
 void GameTask::vf10() {
     m5744++;
     m5744 = m5744 < 107999970 ? m5744 : 107999970;
@@ -1392,7 +1397,7 @@ void GameTask::vf10() {
                 if (map != 0 && map->mMembers != 0) {
                     for (int i = 0; map->mMembers[i] >= 0; i++) {
                         int chara = map->mMembers[i];
-                        if (chara >= 199900 && chara <= 199999) {
+                        if (chara >= 199900 && map->mMembers[i] <= 199999) {
                             chara = fn_80219544(Inventory::instance_->mOrder[chara % 100]);
                         }
                         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
@@ -2160,11 +2165,6 @@ void GameTask::vf10() {
     }
 }
 
-// inferred: sound names of the field (lbl_8074DA10; replay icons use 5 and 6)
-static const char* const sFieldSounds_unk[] = {
-    "SE_UI001_002", "SE_UI001_007", "SE_UI001_016", "SE_UICOM_003", "SE_UICOM_001", "SE_UI001_012", "SE_UI001_013",
-};
-
 // inferred: one line of the debug text, right aligned at x 590
 // inferred: the table of the next field is being loaded (name invented)
 inline bool IsTableBusy_unk(const GameTaskTable_unk& table) {
@@ -2430,7 +2430,7 @@ void GameTask::vf14() {
         if (m56E4 == 0) {
             GameScene* scene = m10D8;
             PlayerTask* player = lbl_8087F8A0->mHead;
-            gs::WarpPoint* warp = FindWarpPoint_unk(scene, m56E8);
+            gs::WarpPoint* warp = FindWarpPointAt_unk(scene, m56E8);
             if (warp != 0) {
                 player->mPos = warp->mPos;
                 player->mRot = atn::Vector3(0.0f, warp->m14, 0.0f);
@@ -4138,7 +4138,6 @@ void GameTask::fn_8037177C() {
 
 // inferred: helpers defined further down (inline)
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
-inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s);
 extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx);
 extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 
@@ -4155,7 +4154,7 @@ static inline void TurnAxes_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
         atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
     }
 }
-static inline void TurnYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     atn::Matrix3x4* p = &m;
@@ -4163,6 +4162,19 @@ static inline void TurnYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     TurnAxes_unk(p, rot);
     PSMTXConcat(mtx.m, p->m, t.m);
     mtx = t;
+}
+extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
+// inferred: *this = *this * scale(s) (weak copy, called by game/TutorialTask; name invented)
+inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 sm;
+    PSMTXScale(sm.m, s.x, s.y, s.z);
+    PSMTXConcat(mtx.m, sm.m, t.m);
+    mtx = t;
+}
+
+inline atn::Vector3* CharaTask::GetScale_unk() {
+    return &m540;
 }
 // inferred: turns a vector by a matrix (name invented)
 static inline void TurnMtx_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
@@ -4280,7 +4292,7 @@ void GameTask::fn_80371790() {
             c->GetModel_unk()->fn_8013C554(0, 1.0f);
             c->GetModel_unk()->SetMotionSpeed(0, 1.0f);
             atn::Matrix3x4 mtx = fn_800F80A8(&pos);
-            TurnYXZ_unk(mtx, rot);
+            RotateYXZ_unk(mtx, rot);
             Scale_unk(mtx, *c->GetScale_unk());
             fn_80316E38(c->GetModel_unk(), &mtx);
             c->GetModel_unk()->fn_80097E80(1);
@@ -4455,56 +4467,14 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
 
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: *this = *this * rot_y * rot_x * rot_z (weak copy; name invented)
-inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    Mtx rz;
-    Mtx tz;
-    Mtx rx;
-    Mtx tx;
-    Mtx ry;
-    Mtx ty;
-    atn::Matrix3x4* p = &m;
-    p->SetIdentity();
-    if (0.0f != rot.y) {
-        PSMTXRotRad(ry, 'y', rot.y);
-        PSMTXConcat(p->m, ry, ty);
-        __MtxCopy(p->m, ty);
-    }
-    if (0.0f != rot.x) {
-        PSMTXRotRad(rx, 'x', rot.x);
-        PSMTXConcat(p->m, rx, tx);
-        __MtxCopy(p->m, tx);
-    }
-    if (0.0f != rot.z) {
-        PSMTXRotRad(rz, 'z', rot.z);
-        PSMTXConcat(p->m, rz, tz);
-        __MtxCopy(p->m, tz);
-    }
-    PSMTXConcat(mtx.m, p->m, t.m);
-    mtx = t;
-}
-
-// inferred: *this = *this * scale(s) (weak copy, called by game/TutorialTask; name invented)
-inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 sm;
-    PSMTXScale(sm.m, s.x, s.y, s.z);
-    PSMTXConcat(mtx.m, sm.m, t.m);
-    mtx = t;
-}
 
 inline void atn::EffectManager::SetPaused_unk(int paused) {
     mPaused = paused;
 }
 inline CharaLook_unk* CharaTask::GetLook_unk() {
     return &mLook;
-}
-inline atn::Vector3* CharaTask::GetScale_unk() {
-    return &m540;
 }
 inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
@@ -5369,12 +5339,6 @@ int GameTask::fn_8037587C(int type, int id, int sub) {
     return cleared;
 }
 
-// inferred: global flag holding the level of some dungeons (lbl_8074DB88)
-struct DungeonLevel_unk {
-    int mDungeon;
-    int mFlag;
-};
-extern const DungeonLevel_unk sDungeonLevels_unk[];
 
 static inline int GetDungeonLevelFlag_unk(int dungeon) {
     for (int i = 0; sDungeonLevels_unk[i].mDungeon > 0; i++) {
@@ -5642,24 +5606,6 @@ void GameTask::fn_80376730() {
         }
     }
 }
-
-// inferred: dungeon tables (.rodata 0x8074DA2C-0x8074DBC0), defined after their users
-const DungeonFlag_unk sDungeonFlags_unk[] = {
-    {902, 15, 100}, {912, 15, 100}, {1000, 16, 100}, {7100, 16, 100}, {1700, 17, 100}, {1800, 18, 100},
-    {1100, 19, 100}, {700, 20, 100}, {300, 21, 100}, {2300, 22, 100}, {905, 23, 100}, {915, 23, 100},
-    {906, 24, 100}, {916, 24, 100}, {4200, 25, 100}, {100, 26, 100}, {-1, -1, -1},
-};
-
-const int sDungeonIds_unk[] = {
-    400, 800, 902, 912, 1000, 7100, 4800, 600, 1700, 1800, 1900, 1100, 700, 300, 2000,
-    2200, 2300, 905, 915, 3200, 6300, 2500, 2600, 906, 916, 4200, 6700, 100, -1, 0,
-};
-
-const int sDungeonExcluded_unk[] = {800, 4800, 600, 300, 3200, -1};
-
-const DungeonLevel_unk sDungeonLevels_unk[] = {
-    {902, 203}, {912, 203}, {905, 204}, {915, 204}, {906, 205}, {916, 205}, {-1, -1},
-};
 
 // inferred: counts down the pause of the field (m58 frames before it stops, m54 frames of pause)
 void GamePauseTask::vf10() {
