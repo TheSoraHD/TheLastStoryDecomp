@@ -132,7 +132,7 @@ namespace std {
 // std::string). Name invented.
 inline void __copy_construct_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
-inline void __vec_split_unk<Event::Path>::__append_n_unk(unsigned int n, const Event::Path& x) {
+inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, const Event::Path& x) {
     Event::Path* p = mStart + this->mData + this->mSize;
     for (; n != 0; n--, p++) {
         __copy_construct_unk(p, x);
@@ -465,7 +465,7 @@ inline DummyData::DummyData(Sequence* owner, const char* name, int id) : CommonD
 inline Path::Path(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), m18(1) {}
 inline ModelData::ModelData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), m24(0) {}
 
-// inferred: generic version (the actors have an explicit specialization in Event/Sequence.cpp)
+// inferred: same as the one of Event/Sequence.cpp (0x80543108, the actors)
 template <class T>
 T* DataList_unk<T>::Add_unk(const char* name, int arg) {
     this->push_back(T(mOwner, name, arg));

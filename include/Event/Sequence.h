@@ -14,8 +14,8 @@
 #include "Event/CommonData.h"
 #include "Event/MotionData.h"
 #include "Event/Path.h"
-#include "Event/StringData.h"
 #include "Event/DummyData.h"
+#include "Event/StringData.h"
 #include "Event/Actor.h"
 #include "game/IntVector_unk.h"
 #include "atn/ResRef_unk.h"
@@ -74,7 +74,6 @@ public:
         SEQ_ASSERT100_UNK;
         SEQ_ASSERT100_UNK;
     }
-    void SetOwner_unk(Sequence* owner);
     // inferred: entry with the id `id` (template member emitted at the end of Event/ActionActorPosition.cpp,
     // 0x8055A400; defined there)
     T* Find_unk(int id);
@@ -87,13 +86,13 @@ public:
         }
         return true;
     }
-    // inferred: appends a new entry made from the owner and returns it (r3 = &back()); only the actors have
-    // one, an explicit specialization defined at the end of Event/Sequence.cpp (0x80543108, before the template
-    // instances)
+    // inferred: appends a new entry made from the owner and returns it (r3 = &back()); defined at the end of
+    // Event/Sequence.cpp (the one of the actors, 0x80543108) and in Event/EventParser_unk.cpp. Declared before
+    // SetOwner_unk, as its copy comes out before 0x805436B0
     T* Add_unk(const char* name, int arg);
+    void SetOwner_unk(Sequence* owner);
     // inferred: never called (the linker removes it); defined for Event::Path at the end of Event/Sequence.cpp
-    // to emit the weak copies of the reallocation of vector<Path> there (a specialization of Add_unk would
-    // replace the generic one of Event/EventParser_unk.cpp on other compilers). Name invented.
+    // to emit the weak copies of the reallocation of vector<Path> there. Name invented.
     T* AddSlow_unk(const char*, int);
 
     Sequence* mOwner;
@@ -106,6 +105,20 @@ void DataList_unk<T>::SetOwner_unk(Sequence* owner) {
     mOwner = owner;
 }
 
+
+// inferred: the lists in the order of the members of Sequence (their weak copies come out in reverse order: Actor first,
+// 0x80543108)
+typedef DataList_unk<MotionData> MotionDataList_unk;
+typedef DataList_unk<AnimationData> AnimationDataList_unk;
+typedef DataList_unk<EffectData> EffectDataList_unk;
+typedef DataList_unk<ModelData> ModelDataList_unk;
+typedef DataList_unk<DummyData> DummyDataList_unk;
+typedef DataList_unk<StringData> StringDataList_unk;
+typedef DataList_unk<CameraData> CameraDataList_unk;
+typedef DataList_unk<PoseData> PoseDataList_unk;
+typedef DataList_unk<MovieData> MovieDataList_unk;
+typedef DataList_unk<Path> PathList_unk;
+typedef DataList_unk<Actor> ActorList_unk;
 
 // inferred: message slot of the sequence (0x24 bytes, four at 0x1F0; names invented)
 struct ScreenEffect_unk {
@@ -239,11 +252,57 @@ struct EffectLists_unk {
     int m1C;                           // inferred: number of segments
 };
 
-// inferred: entry of the list at 0x184 of the sequence (0x24 bytes)
-struct EffectEntry24_unk {
+// inferred: entry of the list at 0x184 of the sequence (0x24 bytes): an id and its value, as std::pair. Name invented.
+template <class T>
+struct ListEntry_unk {
     int m00;
-    EffectLists_unk m04;
+    T m04;
 };
+typedef ListEntry_unk<EffectLists_unk> EffectEntry24_unk;
+} // namespace Event
+namespace std {
+// inferred: storage of a vector of these entries: as the generic one of std/vector.h, but clear takes the end pointer
+// before the count (weak copy 0x8053E588: the end in r30 and the count in r29). A partial specialization and not one of
+// clear() alone: the weak copy of the original comes out with those of the other templates (0x8053E3B0-0x8053E658)
+template <class U>
+struct __vec_storage_unk<Event::ListEntry_unk<U> > {
+    typedef Event::ListEntry_unk<U> T;
+    __vec_storage_unk() : mData(0), mSize(0), mCap(0) {}
+    ~__vec_storage_unk() {
+        if (mData != 0) {
+            __shrink_unk(0);
+            ::operator delete(mData);
+        }
+    }
+    unsigned int __size_unk() const { return mSize; }
+    void clear() {
+        T* p = mData + mSize;
+        unsigned int n = mSize;
+        unsigned int& size = mSize;
+        size -= n;
+        for (; n != 0; n--) {
+            --p;
+            p->~T();
+        }
+    }
+    void __shrink_unk(unsigned int newSize) {
+        T* p = mData + mSize;
+        unsigned int n = mSize - newSize;
+        unsigned int& size = mSize;
+        size -= n;
+        for (; n != 0; n--) {
+            --p;
+            p->~T();
+        }
+    }
+    __vec_allocator_unk<T>& __alloc_unk() { return *(__vec_allocator_unk<T>*)&mCap; }
+
+    T* mData;
+    unsigned int mSize;
+    unsigned int mCap;
+};
+} // namespace std
+namespace Event {
 
 // inferred: one byte flags at 0x58 of the sequence (names invented)
 struct SequenceState_unk {

@@ -3064,7 +3064,7 @@
    "Event::StringData",
    "Event::DummyData"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Np131LivingArmor.cpp",
