@@ -1990,6 +1990,13 @@
   "matching": true
  },
  {
+  "name": "game/GameMessageList.cpp",
+  "classes": [
+   "GameMessageList"
+  ],
+  "matching": true
+ },
+ {
   "name": "game/GameChoiceWindow.cpp",
   "classes": [
    "GameTextMessageWindow",
