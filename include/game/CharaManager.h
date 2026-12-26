@@ -41,6 +41,10 @@ public:
         return mNextId;
     }
 
+    // inferred: weak copy 0x8052C990 (game/NewCampTask.cpp, NpcTask): emitted behind push_back, with the members of
+    // templates
+    T* fn_8052C990() { return mHead; }
+
     T* mHead;    // 0x48
     int mCount;  // 0x4C
     int mNextId; // 0x50
