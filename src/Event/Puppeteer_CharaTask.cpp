@@ -1321,12 +1321,20 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
 }
 
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) the original jumps to the end when the kind is not 7 or 1 (no null character) and
-// schedules the bool arguments differently; tried the check of the kind first and nested ifs
+// inferred: character of a puppet (0 if none), the pointer by reference: it is read again for the model (0x80011EE0 r4,
+// 0x80011F34 r3). Name invented.
+template <class T>
+static inline CharaTask* CharaOf_unk(T* const& puppet) {
+    return puppet != 0 ? ((Puppeteer<CharaTask>*)puppet)->m48 : 0;
+}
+
 // inferred: plays the facial motion `face` (the motions 239-318 are copied from the motion data of the
 // sequence first)
 void Actor::fn_80011E98(int face, Sequence* seq, int eyes, int head, int hair, float speed) {
-    CharaTask* chara = fn_800128FC();
+    if (m20 != 7 && m20 != 1) {
+        return;
+    }
+    CharaTask* chara = CharaOf_unk(m1C);
     if (chara != 0) {
         atn::Model* model = fn_8001296C();
         if ((unsigned int)(face - 239) <= 79) {
@@ -1336,7 +1344,10 @@ void Actor::fn_80011E98(int face, Sequence* seq, int eyes, int head, int hair, f
             }
             model->fn_80097A9C(face, &data->m18->mMotion);
         }
-        chara->m1188.SetMotion(face, eyes != 0, head != 0, hair != 0, speed, 0.0f);
+        bool eyesOn = eyes ? true : false;
+        bool headOn = head ? true : false;
+        CharaFaceControl* control = &chara->m1188;
+        control->SetMotion(face, eyesOn, headOn, hair ? true : false, speed, 0.0f);
     }
 }
 
