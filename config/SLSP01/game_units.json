@@ -3866,7 +3866,7 @@
   "classes": [
    "EffectSystem_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/MaterialParser_unk.cpp",
