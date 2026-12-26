@@ -3,6 +3,68 @@
 // declaration order.
 #include "std/vector.h"
 #include "std/string_members.h"
+#include "math/Vec.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+// inferred: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
+// std/vector_object_unk.h with the inline level of each one that gives the stack slots of the original (dead growth at
+// 0x8-0x10, growth of the reallocation at 0x14-0x1C). Before the headers that use the vector. Names invented.
+static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
+    if (n > room) {
+        __msl_error("vector length error");
+    }
+}
+static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const unsigned int& n) {
+    if (cap < 0x15555555u / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < 0x15555555u / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = 0x15555555;
+    }
+    return cap;
+}
+static inline void __vec_points_grow_unk(unsigned int cap, const unsigned int& n) {
+    __vec_points_recommend_unk(cap, n);
+}
+// inferred: expand_by: its growth is dead code
+static inline void __vec_points_expand_unk(vector<atn::Vector3>& v, unsigned int n) {
+    unsigned int cap = v.mCap;
+    __vec_points_check_unk(n, 0x15555555 - cap);
+    __vec_points_grow_unk(cap, n);
+}
+static inline void __vec_points_realloc_unk(vector<atn::Vector3>& v, unsigned int n) {
+    typedef __vec_object_unk<atn::Vector3> Impl;
+    __vec_object_buf_unk<atn::Vector3> buf(Impl::__alloc_ref_unk(v));
+    Impl::__reserve_buf_unk(v, buf, n);
+    Impl::__append_copies_unk(buf, n, atn::Vector3());
+    Impl::__swap_out_unk(v, buf);
+}
+static inline void __vec_points_append_n_unk(vector<atn::Vector3>& v, unsigned int n) { v.__append_n_unk(n); }
+static inline void __vec_points_append_unk(vector<atn::Vector3>& v, unsigned int n) {
+    unsigned int cap = v.mCap;
+    if (n > cap || v.mSize > cap - n) {
+        unsigned int need = __vec_sum_unk(&v, n) - v.mCap;
+        __vec_points_expand_unk(v, need);
+    } else {
+        __vec_points_append_n_unk(v, n);
+        return;
+    }
+    __vec_points_realloc_unk(v, n);
+}
+static inline void __vec_points_append1_unk(vector<atn::Vector3>& v, unsigned int n) { __vec_points_append_unk(v, n); }
+template <>
+inline void vector<atn::Vector3>::__append_unk(size_type n) {
+    __vec_points_append1_unk(*this, n);
+}
+static inline void __vec_points_resize_unk(vector<atn::Vector3>& v, unsigned int n) { v.__resize_unk(n); }
+template <>
+inline void vector<atn::Vector3>::resize(size_type n) {
+    __vec_points_resize_unk(*this, n);
+}
+} // namespace std
+
 #include "Event/PathCubic.h"
 namespace Event {
 struct Curve_unk;
@@ -1720,9 +1782,11 @@ inline MapTask* GetCurrentMap_unk() {
     return map;
 }
 
-// NONMATCHING: 98.3% (logica comparada con audit/semev.py 2026-12-23) - scheduling of the default damage constants and registers of m110.clear()
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
+// inferred: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
+// Name invented.
+enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
@@ -1730,14 +1794,23 @@ void Manager::fn_80482ED8() {
     atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view;
     if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
-        m1AB0.mBloom = rs->m054;
-        m1AB0.m88 = rs->mDof;
-        m1AB0.mB8 = rs->m240;
-        m1AB0.mDC = rs->m374;
-        rs->m374 = DamageEffectParam_unk();
-        m1AB0.m100 = rs->m2AC;
+        // inferred: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
+        // (0x80483080 li r7)
+        atn::RenderConfig* p;
+        atn::RenderConfig*& config = p;
+        config = rs;
+        atn::RenderConfig* const& target = rs;
+        m1AB0.mBloom = config->m054;
+        m1AB0.m88 = config->mDof;
+        m1AB0.mB8 = config->m240;
+        m1AB0.mDC = config->m374;
+        DamageEffectParam_unk none;
+        target->m374 = none;
+        m1AB0.m100 = config->m2AC;
         m1AB0.m120.Get_unk(view->fn_800C16B4());
-        m1AB0.m110.clear();
+        ListSize_unk count = (ListSize_unk)m1AB0.m110.mSize;
+        ListSize_unk size = (ListSize_unk)m1AB0.m110.mSize;
+        m1AB0.m110.mSize = size - count;
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
         MapTask* map = GetCurrentMap_unk();
@@ -2716,7 +2789,28 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// NONMATCHING: registers only (est 0) - the length of the inlined string comparison has to be r31
+// inferred: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
+// accessor: the length of the inlined string comparison is allocated before them (r31 at 0x804890EC). Names invented.
+static inline bool IsSameId_unk(int a, int b) { return a == b; }
+static inline void FindVoiceData_unk(StringData*& out, DataList_unk<StringData>& list, int id) {
+    for (int i = 0, n = list.size(); i < n; i++) {
+        StringData* p = &list[i];
+        if (IsSameId_unk(id, p->m14)) {
+            out = p;
+            return;
+        }
+    }
+    out = 0;
+}
+static inline StringData* FindVoiceData_unk(DataList_unk<StringData>& list, int id) {
+    for (int i = 0, n = list.size(); i < n; i++) {
+        StringData* p = &list[i];
+        if (IsSameId_unk(id, p->m14)) {
+            return p;
+        }
+    }
+    return 0;
+}
 // inferred: collects the voices of the sequence (audio channels of the sections of kind 1), from the
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
@@ -2726,26 +2820,31 @@ static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
+    Section* section;
+    Channel* channel;
+    Action* action;
+    StringData* data;
     Cut* cut = seq->FindCutByIndex_unk(seq->m94);
     int frame = 0;
     while (cut != 0) {
         for (int i = 0; i < (int)cut->mSections.size(); i++) {
-            Section* section = cut->GetSection_unk(i);
+            section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
             if (section->m14 != 0 && section->m0C == 1) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
-                    Channel* channel = section->GetChannel_unk(j);
+                    channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
                     if (channel->m10 != 0 && channel->m0C == 5) {
                         int k = 0;
                         if ((int)channel->mActions.size() > 0)
                         for (; k < (int)channel->mActions.size(); k++) {
-                            Action* action = channel->GetAction_unk(k);
-                            StringData* data = seq->m114.Find_unk(action->GetParam_unk(0)->m04.i);
+                            action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
+                            FindVoiceData_unk(data, seq->m114, action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
                                     !(data->GetName_unk() ==
-                                      seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
-                                    mVoices.push_back(ManagerEntry_unk(action, frame + action->m10));
+                                      FindVoiceData_unk(seq->m114, (mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
+                                    int start = frame + action->m10;
+                                    mVoices.push_back(ManagerEntry_unk(action, start));
                                 }
                             }
                         }
@@ -2944,10 +3043,31 @@ int Manager::fn_8048B3B8(int type) {
     return id;
 }
 
+// inferred: position inside the segment `segment` of a curve path (0 at its start). The same as
+// EffectLists_unk::GetRate_unk with the length read here: 0x8048B720 and the weak copy of GetPos_unk (0x8052DAD8) want
+// one node of difference in the block of the Bezier point. Name invented.
+static inline float GetSegmentRate_unk(const EffectLists_unk* path, const float& d, int segment) {
+    return d == 0.0f ? 0.0f : d / path->mLengths[segment];
+}
+// inferred: EffectLists_unk::GetPos_unk with GetSegmentRate_unk. Name invented.
+static inline atn::Vector3 GetPathPos_unk(const EffectLists_unk* path, float x) {
+    if (x <= 0.0f) {
+        return path->mPoints[0];
+    }
+    if (x >= 1.0f) {
+        return path->mPoints[path->mPoints.size() - 1];
+    }
+    float d = path->m0C * x;
+    for (int i = 0; i < path->m1C; i++) {
+        if (d <= path->mLengths[i]) {
+            return path->GetCurvePoint_unk(i, GetSegmentRate_unk(path, d, i));
+        }
+        d -= path->mLengths[i];
+    }
+    return lbl_807C7030;
+}
 // inferred: value at `t` of a curve: integral over [0, t] of the curve (and of the second one), or the
 // height of the curve path where its first coordinate is `t` (bisection, ten steps)
-// NONMATCHING: 89.4% (logica revisada 2026-12-23) - scheduling and stack slots of the inlined Bezier point (the original evaluates the
-// third control point first); the parameter t is reused as the bisection step (kept on the stack)
 float Manager::fn_8048B720(Curve_unk* curve, float t) {
     float v = t;
     if (curve->m04 != 0) {
@@ -2956,20 +3076,19 @@ float Manager::fn_8048B720(Curve_unk* curve, float t) {
             v += Integral_unk(curve->m08, 0.0f, t);
         }
     } else if (curve->m0C != 0) {
-        float x;
-        t = 0.5f;
-        x = 0.5f;
         atn::Vector3 p(0.0f, 0.0f, 0.0f);
+        t = 0.5f;
+        float step = 0.5f;
         for (int i = 0; i < 10; i++) {
-            p = curve->m0C->GetPos_unk(x);
-            if ((float)__fabs(v - p.x) < 0.001f) {
+            p = GetPathPos_unk(curve->m0C, t);
+            if (atn::Abs_unk(v - p.x) < 0.001f) {
                 break;
             }
-            t *= 0.5f;
+            step *= 0.5f;
             if (v > p.x) {
-                x += t;
+                t += step;
             } else {
-                x -= t;
+                t -= step;
             }
         }
         v = p.y;
