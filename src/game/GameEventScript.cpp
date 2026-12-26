@@ -2742,18 +2742,33 @@ static const ScriptCmdFn_unk sCmdFn_unk[] = {
     &GameEventScript::fn_803AB328, // 110
 };
 
-// inferred: the script that runs and its first command (names invented)
-static inline ScriptData_unk* RunningData_unk(const GameEventScript* self) {
-    return self->m94;
-}
-static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
-    return &data->mCmds;
+// inferred: the window is open or closed, not moving (name invented)
+static inline bool IsReady_unk(const GameMessageWindow* window) {
+    return window->IsShown_unk() || window->mState == 0;
 }
 
-// inferred: the end of the commands of `data` (walks all of them from `first`; name invented)
-static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* data, ScriptCmd_unk* first) {
-    ScriptCmd_unk* end = first;
+// inferred: label command `id` of `data` (as FindLabel_unk; name invented)
+static inline ScriptCmd_unk* FindIn_unk(GameEventScript* self, ScriptData_unk* data, int id) {
+    ScriptCmd_unk* cmd = &data->mCmds;
     for (unsigned int i = 0; i < data->mCmdCount; i++) {
+        if (cmd->mCmd == 9 && (cmd->m04 & 1) != 1 && static_cast<ScriptArgs_unk*>(cmd)->m08 == id) {
+            return cmd;
+        }
+        cmd = self->NextCmd_unk(cmd);
+    }
+    return 0;
+}
+
+// inferred: the first command of a script (name invented)
+static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
+    ScriptCmd_unk* first = &data->mCmds;
+    return first;
+}
+
+// inferred: the end of `*count` commands (walks all of them from `first`; name invented)
+static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, unsigned int* count, ScriptCmd_unk* first) {
+    ScriptCmd_unk* end = first;
+    for (unsigned int i = 0; i < *count; i++) {
         end = self->NextCmd_unk(end);
     }
     return end;
@@ -2762,7 +2777,7 @@ static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* d
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
 int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
-    if (cmd == 0 || cmd >= EndCmd_unk(this, RunningData_unk(this), FirstCmd_unk(m94))) {
+    if (cmd == 0 || cmd >= EndCmd_unk(this, &m94->mCmdCount, FirstCmd_unk(m94))) {
         return 0;
     }
     if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
@@ -3012,7 +3027,6 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 94.7% (logica revisada 2026-12-23) - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -3031,7 +3045,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else if (mB4 >= args->m10) {
         result.mNext = NextCmd_unk(cmd);
-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
+        result.mWait = !IsReady_unk(window);
     } else {
         result.SetNext_unk(cmd, 1);
         if (++mB4 >= args->m10) {
@@ -3067,8 +3081,6 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 96.0% (logica comparada con audit/semev.py 2026-12-23) - the inlined fn_8039CCD0 differs as that function does, and the label search
-// branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptChoiceArgs_unk* args = static_cast<const ScriptChoiceArgs_unk*>(cmd);
@@ -3102,7 +3114,7 @@ void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else {
         result.mNext = mAC;
-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
+        result.mWait = !IsReady_unk(window);
     }
 }
 
@@ -3167,7 +3179,6 @@ void GameEventScript::fn_8039EACC(ScriptResult_unk& result, const ScriptCmd_unk*
     result = ScriptResult_unk(NextCmd_unk(args), 1);
 }
 
-// NONMATCHING: 95.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits for a yes/no choice of the message window (choice 0: m0C/m10, else m14/m18, as
 // kind/label of fn_8039E328), after mBC frames
 void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -3198,7 +3209,7 @@ void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk*
         } else if (mC0 == 1) {
             result.mNext = 0;
         } else {
-            result.mNext = FindLabel_unk(mC4);
+            result.mNext = FindIn_unk(this, m94, mC4);
         }
         if (lbl_8087F0A8->m0B8 != 0) {
             if (!fn_8039CCD0(result.mNext)) {
