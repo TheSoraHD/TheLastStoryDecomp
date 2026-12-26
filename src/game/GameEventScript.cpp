@@ -105,7 +105,7 @@ namespace std {
 // inferred: MSL <typeinfo>; std::bad_cast derives from std::exception
 class bad_cast : public exception {
 public:
-    virtual ~bad_cast();
+    virtual ~bad_cast() {}
     virtual const char* what() const { return "bad_cast"; }
 };
 } // namespace std
@@ -118,7 +118,7 @@ class bad_lexical_cast : public std::bad_cast {
 public:
     bad_lexical_cast(const std::type_info& source_type_arg, const std::type_info& target_type_arg)
         : source(&source_type_arg), target(&target_type_arg) {}
-    virtual ~bad_lexical_cast();
+    virtual ~bad_lexical_cast() {}
     virtual const char* what() const {
         return "bad lexical cast: source type value could not be interpreted as target";
     }
@@ -359,10 +359,6 @@ GameEventScript::GameEventScript(atn::Task* parent, const char* path, int area, 
     }
     memset(m154, 0, sizeof(m154));
 }
-
-std::bad_cast::~bad_cast() {}
-
-boost::bad_lexical_cast::~bad_lexical_cast() {}
 
 // inferred: starts or stops the log of the checked events (name invented)
 static inline void SetLog_unk(GameEventScript* self, int on) {
