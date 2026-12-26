@@ -406,19 +406,55 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
     }
 }
 
-// NONMATCHING: 98.36% - saved registers (the original keeps the description in the lowest one, r22);
-// the projected modes (1-4) come after the mode-0 block as in the original
+// inferred: name invented
+static inline void Swap_unk(float& a, float& b) {
+    float t = a;
+    a = b;
+    b = t;
+}
+
+// inferred: pointers in objects of one member: the original gives them the last saved registers (r23 and r22), behind
+// the parameters and the offset of the loop; names invented
+struct DrawDescRef_unk {
+    DrawDesc_unk* p;
+};
+struct DrawMtxRef_unk {
+    atn::Matrix3x4* p;
+};
+
+// inferred: as FindStage_unk, with the counter of the caller and the stage in a local (registers of the count and of the
+// address of the stage, r3 and r6); name invented
+static inline TexStage_unk* SearchStage_unk(int& i, Material_unk* mat, DrawTexEntry_unk* entry) {
+    TexStage_unk* stage;
+    int n = mat->m4A;
+    int id = entry->mId;
+    for (i = 0; i < n && (stage = &mat->m0C[i], stage->mId < id); i++) {
+    }
+    if (i < n && id == mat->m0C[i].mId) {
+        return &mat->m0C[(unsigned int)i];
+    }
+    return entry->mBind;
+}
+
+// inferred: the projected modes (1-4) come after the mode-0 block as in the original
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
+    int texMtx = 0x40;
     int i;
     DrawTexMtxSrc_unk* src;
-    int texMtx = 0x40;
     i = 0;
-    DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
-    for (; i < desc->mTexGens.mSize; i++) {
-        src = desc->mTexMtxs[i];
-        DrawTexGen_unk* gen = desc->mTexGens[i];
-        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTextures[((DrawShader_unk*)mat->m08)->mOrder[i]]);
-        Mtx uvm;
+    Mtx uvm;
+    atn::Matrix3x4 m;
+    DrawMtxRef_unk rot;
+    rot.p = &m;
+    DrawDescRef_unk desc;
+    desc.p = ((DrawShader_unk*)mat->m08)->mDesc;
+    for (; i < desc.p->mTexGens.mSize; i++) {
+        int j;
+        src = desc.p->mTexMtxs.GetData_unk()[i];
+        DrawTexGen_unk* gen = desc.p->mTexGens.mData[i];
+        int n = ((DrawShader_unk*)mat->m08)->mOrder.mData[i];
+        DrawTexEntry_unk* tx = ((DrawShader_unk*)mat->m08)->mTextures.mData;
+        TexStage_unk* stage = SearchStage_unk(j, mat, &tx[n]);
         UvMtx_unk(uvm, stage->mUv);
         int mode = src->m10;
         int skinned = mesh->m14 == -1;
@@ -434,23 +470,18 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
         } else {
             if (skinned == 0) {
                 if (mode != 4) {
-                    atn::Matrix3x4 m(mtx[mesh->m14]);
+                    m = *(atn::Matrix3x4*)&mtx[mesh->m14];
                     m.m[0][3] = 0.0f;
                     m.m[1][3] = 0.0f;
                     m.m[2][3] = 0.0f;
-                    GXLoadTexMtxImm(m.m, gen->m18, 0);
+                    GXLoadTexMtxImm(rot.p->m, gen->m18, 0);
                 } else {
                     GXLoadTexMtxImm(mtx[mesh->m14], gen->m18, 0);
                 }
             }
             atn::Matrix3x4 proj = atn::RenderManager::instance_->fn_800C0900(src->m10, src->m14, src->m18, 0);
-            float t;
-            t = uvm[0][2];
-            uvm[0][2] = uvm[0][3];
-            uvm[0][3] = t;
-            t = uvm[1][2];
-            uvm[1][2] = uvm[1][3];
-            uvm[1][3] = t;
+            Swap_unk(uvm[0][2], uvm[0][3]);
+            Swap_unk(uvm[1][2], uvm[1][3]);
             Mtx out;
             PSMTXConcat(uvm, proj.m, out);
             GXLoadTexMtxImm(out, texMtx, 0);
