@@ -3049,7 +3049,7 @@
   "classes": [
    "Np131LivingArmor"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NpcManager.cpp",
