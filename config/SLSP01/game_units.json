@@ -276,7 +276,12 @@
  {
   "name": "atn/ModelDraw_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/DrawEntry_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/ModelInstance.cpp",
