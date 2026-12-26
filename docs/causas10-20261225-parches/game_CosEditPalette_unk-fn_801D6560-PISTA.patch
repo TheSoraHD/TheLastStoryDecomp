@@ -1,0 +1,20 @@
+# PISTA (causas10 qC): 0/20 -> 0/14. ToggleOption con el indice como primer parametro y los locales declarados arriba. Faltan slot detras de equip, level delante de i y el pad entre los dos.
+diff --git a/src/game/CosEditPalette_unk.cpp b/src/game/CosEditPalette_unk.cpp
+index d335eb9..d8a67c1 100644
+--- a/src/game/CosEditPalette_unk.cpp
++++ b/src/game/CosEditPalette_unk.cpp
+@@ -439,12 +439,13 @@ inline void CosEditProtector::ToggleOption_unk(int slot, int index) {
+ }
+ 
+ // NONMATCHING: 99.12% (logica revisada 2026-12-23) - register coloring of the inlined ToggleOption_unk
++static inline void To_unk(CosEditProtector* p, int index, int slot) { unsigned int* bits; OptionParts_unk* parts; unsigned int i; chr::CharaEquip_unk* equip; OptionLevel_unk* level; OptionLevelList_unk* list; parts = p->fn_801CE7E8(slot); bits = p->fn_801CE87C(slot); equip = p->fn_801CF334()->mChara->m680[slot]; list = fn_8020DB18(equip->m414->mA8, slot); if (bits != 0 && list != 0) { level = &list->mLevels[index]; for (i = 0; i < 3; i++) { if (level->mHashes[i]) { int bit = parts->fn_8020D608(level->mHashes[i]); if (bit >= 0) { unsigned int mask = 1 << bit; if ((mask & *bits) == mask) { *bits &= ~mask; } else { *bits |= mask; } equip->fn_805657CC(equip->m008, bits); } } } } }
+ void CosEditProtector::fn_801D6560() {
+     void* pad = lbl_8087EF70;
+     if (fn_800A555C(pad, 0, 4)) {
+         if (mPartLists[0].mSize) {
+             CosEditPart_unk& part = mPartLists[0].mData[m80];
+-            ToggleOption_unk(part.mSlot, part.mIndex);
++            To_unk(this, part.mIndex, part.mSlot);
+             fn_80117228(0xF);
+             fn_801D6C1C(m1BB4);
+         }
