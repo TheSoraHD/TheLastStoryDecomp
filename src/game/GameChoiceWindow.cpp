@@ -196,6 +196,12 @@ int GameChoiceWindow::fn_803B4C24() {
     return mState == 3;
 }
 
+// inferred: font size of the choices, in a normal function that the linker removed: its 13.0f (0x80885C38) goes before
+// the 100000.0f (0x80885C3C) of its only user, which loads them the other way round (name invented)
+float ChoiceSize_unk() {
+    return 13.0f;
+}
+
 // inferred: splits the text of the message into the (up to four) choices, one per line, and sets their
 // texts; the empty choices are disabled (all of them empty: the first one stays enabled)
 void GameChoiceWindow::fn_803B4C38() {
@@ -204,7 +210,7 @@ void GameChoiceWindow::fn_803B4C38() {
     std::basic_string<wchar_t> text(mMessage->mText);
     fn_803B3D2C(&text);
     std::vector<std::basic_string<wchar_t> > lines;
-    fn_800E0000(&lines, text.c_str(), 100000.0f, 13.0f, 1, 1, 0.0f, 0);
+    fn_800E0000(&lines, text.c_str(), 100000.0f, ChoiceSize_unk(), 1, 1, 0.0f, 0);
     mCount = lines.size();
     while (lines.size() < 4) {
         lines.push_back(std::basic_string<wchar_t>(L"\0"));

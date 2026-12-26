@@ -2003,7 +2003,7 @@
    "GameMessageWindow",
    "GameChoiceWindow"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameVoice.cpp",
