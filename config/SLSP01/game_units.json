@@ -1940,12 +1940,17 @@
   "matching": true
  },
  {
+  "name": "game/GameTaskTables_unk.cpp",
+  "classes": [],
+  "matching": true
+ },
+ {
   "name": "game/GameTask.cpp",
   "classes": [
    "GamePauseTask",
    "GameTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameOverTask.cpp",
