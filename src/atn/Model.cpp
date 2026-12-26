@@ -1427,9 +1427,14 @@ struct SkinWeight2_unk {
 };
 
 // inferred: matrix scaled by a weight, through the constructor of 12 floats (the temporary is stored whole; name invented)
-inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
+inline atn::Matrix3x4 MulMtxScalar_unk(const atn::Matrix3x4& a, float w) {
     return atn::Matrix3x4(a.m[0][0] * w, a.m[0][1] * w, a.m[0][2] * w, a.m[0][3] * w, a.m[1][0] * w, a.m[1][1] * w,
                           a.m[1][2] * w, a.m[1][3] * w, a.m[2][0] * w, a.m[2][1] * w, a.m[2][2] * w, a.m[2][3] * w);
+}
+
+// inferred: second inline level (order of the float registers of the products in fn_800909B0; name invented)
+inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
+    return MulMtxScalar_unk(a, w);
 }
 
 // inferred: element-wise sum (name invented)
@@ -1449,9 +1454,8 @@ inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
 }
 
 // inferred: out[i] = mats[a] * wa + mats[b] * wb for each weight
-// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
-// matrices and weights are not const (with const pointers MWCC moves the loads of the second matrix above the
-// stores of the first one: 45%)
+// inferred: the weights are not const (with a const pointer MWCC moves the loads of the second matrix above the
+// stores of the first one)
 extern "C" void fn_800909B0(atn::Matrix3x4* out, const atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
     for (int i = 0; i < n; i++) {
         *out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
@@ -1490,9 +1494,9 @@ struct SkinWeight4_unk {
 // the third matrix between the stores of the sum, 17 saved float registers)
 extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
-        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
-        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
+        **out = MulMtxScalar_unk(mats[w->mIndex0], w->mWeight0);
+        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex1], w->mWeight1));
+        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex2], w->mWeight2));
         w++;
         (*out)++;
     }
@@ -1502,10 +1506,10 @@ extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 // NONMATCHING: 82.5% (logica comparada con audit/emu.py 2026-12-23) - as fn_80090C58 (float registers of the scaled temporaries and the sums)
 extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
-        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
-        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
-        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex3], w->mWeight3));
+        **out = MulMtxScalar_unk(mats[w->mIndex0], w->mWeight0);
+        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex1], w->mWeight1));
+        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex2], w->mWeight2));
+        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex3], w->mWeight3));
         w++;
         (*out)++;
     }
