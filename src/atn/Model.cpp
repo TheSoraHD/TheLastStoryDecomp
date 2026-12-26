@@ -3461,3 +3461,11 @@ void ModelLengthErrors_unk(unsigned int n, unsigned int max) {
         __msl_error("basic_string: length_error");
     }
 }
+
+#include "std/vector_string.h"
+
+// inferred: the last object of .data of the original (0x80778910) is the literal of std::vector<std::string>::__allocate
+// and no function left in the unit uses it: the linker removed its user. Name and body invented.
+void ModelNames_unk(std::vector<std::string>& names, const std::string& name) {
+    names.push_back(name);
+}
