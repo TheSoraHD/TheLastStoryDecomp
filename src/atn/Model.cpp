@@ -1089,7 +1089,6 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
     }
 }
 
-
 // inferred: the bounding sphere is computed and dropped (as in the original; name invented)
 static inline void CalcSphere_unk(ModelBase* model) {
     model->GetModel_unk()->fn_80094F98();
@@ -1291,7 +1290,6 @@ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const 
     }
 }
 
-
 namespace atn {
 
 // inferred: shadow caster test of atn/LayerShadow.cpp: bounding sphere of the model in world space (the one
@@ -1437,6 +1435,17 @@ inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
     return MulMtxScalar_unk(a, w);
 }
 
+// inferred: copies from the start of the object, as the copy constructor of Matrix3x4 (registers of the products
+// in fn_80090C58 and fn_800910D4; name invented)
+inline void CopyMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
+    __MtxCopy(*(Mtx*)&d, *(const Mtx*)&s);
+}
+
+// inferred: name invented
+inline void AssignMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
+    CopyMtx_unk(d, s);
+}
+
 // inferred: element-wise sum (name invented)
 inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
     d.m[0][0] += a.m[0][0];
@@ -1490,26 +1499,23 @@ struct SkinWeight4_unk {
 };
 
 // inferred: **out = mats[a] * wa + mats[b] * wb + mats[c] * wc for each weight, advancing *out
-// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
-// the third matrix between the stores of the sum, 17 saved float registers)
 extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        **out = MulMtxScalar_unk(mats[w->mIndex0], w->mWeight0);
-        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex1], w->mWeight1));
-        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex2], w->mWeight2));
+        AssignMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex0], w->mWeight0));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
         w++;
         (*out)++;
     }
 }
 
 // inferred: same with four joints
-// NONMATCHING: 82.5% (logica comparada con audit/emu.py 2026-12-23) - as fn_80090C58 (float registers of the scaled temporaries and the sums)
 extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        **out = MulMtxScalar_unk(mats[w->mIndex0], w->mWeight0);
-        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex1], w->mWeight1));
-        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex2], w->mWeight2));
-        AddMtx_unk(**out, MulMtxScalar_unk(mats[w->mIndex3], w->mWeight3));
+        AssignMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex0], w->mWeight0));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex3], w->mWeight3));
         w++;
         (*out)++;
     }
@@ -1887,7 +1893,6 @@ void Sort_unk(T* first, T* last, Compare comp) {
         }
     }
 }
-
 
 namespace atn {
 
@@ -3119,7 +3124,6 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
         pose->m00 |= 4;
     }
 }
-
 
 // inferred: samples the additive tracks 4 and 5 (after the main tracks and the fading track 3): with full weight
 // the motion replaces the node poses, else it is blended in with the track weight m10 (and the previous motion
