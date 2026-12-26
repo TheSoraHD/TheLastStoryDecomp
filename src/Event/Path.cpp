@@ -273,7 +273,8 @@ void EventCamera_unk::fn_80112918(int a, int b, int id) {
 }
 
 // inferred: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
-// 0x80112960) come out behind fn_80112918, so a function that used them was here. Name and body invented.
+// 0x80112960) come out behind fn_80112918, so a function that used them was here (ten forms without it do not
+// put them there). Name and body invented.
 void fn_ResetTarget_unk(EventCamera_unk* camera) {
     const atn::Vector3* target = camera->GetTarget_unk();
     camera->SetTarget_unk(*target);
