@@ -170,8 +170,24 @@ void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, i
 
 namespace atn {
 
-// NONMATCHING: 97% - same instructions, volatile registers of the pool search numbered differently (the
-// original gives the pool index the first register and mConfig the last)
+// inferred: takes the block `bit` of the word: the pool of the word, its address and the counts of the pool. An
+// inline function: its locals get their registers (r5-r8, 0x800836A8) before those of vf0C. Name invented.
+template <int N>
+static inline void* TakeBlock_unk(SmallAllocator<N>* self, const SmallPoolConfig_unk* const& config, unsigned int* word,
+                                  int bit) {
+    unsigned long group = word - self->mPools[0].mBitmap;
+    int pool = 0;
+    for (; group >= config[pool].mCount; pool++) {
+        group -= config[pool].mCount;
+    }
+    SmallPool_unk& p = self->mPools[pool];
+    unsigned long blockSize = config[pool].mSize;
+    void* ret = p.mBase + bit * blockSize + group * (blockSize << 5);
+    p.mUsed++;
+    p.mPeak = p.mPeak > p.mUsed ? p.mPeak : p.mUsed;
+    return ret;
+}
+
 template <int N>
 void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap, const char* name) {
     const SmallPoolConfig_unk* config = mConfig;
@@ -188,17 +204,12 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
                 unsigned int mask = 1 << bit;
                 if ((mask & bits) != mask) {
                     *word |= mask;
-                    int pool = 0;
-                    unsigned long group = word - mPools[0].mBitmap;
-                    for (const SmallPoolConfig_unk* c = mConfig; group >= c->mCount; c++, pool++) {
-                        group -= mConfig[pool].mCount;
-                    }
-                    SmallPool_unk& p = mPools[pool];
-                    unsigned long blockSize = mConfig[pool].mSize;
-                    void* ret = p.mBase + bit * blockSize + group * (blockSize << 5);
-                    p.mUsed++;
-                    p.mPeak = p.mPeak > p.mUsed ? p.mPeak : p.mUsed;
-                    return ret;
+                    // inferred: written through a reference: a variable of vf0C behind `bit` (mConfig in r10
+                    // and bit in r9: 0x8008368C, 0x800836BC)
+                    const SmallPoolConfig_unk* first;
+                    const SmallPoolConfig_unk*& configs = first;
+                    configs = mConfig;
+                    return TakeBlock_unk(this, configs, word, bit);
                 }
             }
         }
