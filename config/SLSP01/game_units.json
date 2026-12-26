@@ -1173,7 +1173,7 @@
   "classes": [
    "atn::D3AnimeInstance"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/MotionData.cpp",
