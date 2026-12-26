@@ -174,6 +174,12 @@ void InteractionSpot::vf10() {
 
 // inferred: picks the farthest free NPC (between 50 and 150 units) that can walk to the nearer spot
 // and faces it
+// inferred: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
+// drops: its 1.0f is in .sdata2 (0x8088670C) in front of the 2500.0f that fn_8042917C uses first; name invented
+float FrontZ_unk() {
+    return 1.0f;
+}
+
 CharaTask* InteractionSpot::fn_8042917C(CharaTask* other) {
     float bestDist = 2500.0f;
     CharaTask* best = 0;
@@ -214,7 +220,7 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* other) {
             float dist = SqLength_unk(d);
             if (dist < 22500.0f && dist > bestDist) {
                 PSVECNormalize(&d, &d);
-                atn::Vector3 front(0.0f, 0.0f, 1.0f);
+                atn::Vector3 front(0.0f, 0.0f, FrontZ_unk());
                 Mtx m;
                 PSMTXRotRad(m, 'y', npc->mRot.y);
                 PSMTXMultVec(m, &front, &front);
