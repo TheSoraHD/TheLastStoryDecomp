@@ -828,6 +828,12 @@ static inline void SetCameraOffsetY_unk(float y) {
     lbl_8087F430->mCamera.mOffset = offset;
 }
 
+// inferred: matrix of the node called `name` (inlined in fn_8000FAE8; the weak copy of GetNodeMtx_unk(const char*) comes
+// out behind fn_80012D34, so it is not used here). Name invented.
+static inline MtxPtr NodeMtx_unk(atn::Model* model, const char* name) {
+    return model->GetNodeMtx_unk(model->GetNodeNoByName(name, 0));
+}
+
 // inferred: end of the event: gives back to the character the state that fn_8000F1EC saved in m18 and m24
 // (flags, control mode, motions, node edits, position, physics bones)
 void Actor::fn_8000FAE8() {
@@ -906,7 +912,7 @@ void Actor::fn_8000FAE8() {
             CharaTask* const& mount = chara->m13FC;
             if (mount != 0) {
                 chara->m13FC->fn_80176ACC();
-                MtxPtr node = chara->m13FC->GetModel_unk()->GetNodeMtx_unk("seatpoint");
+                MtxPtr node = NodeMtx_unk(chara->m13FC->GetModel_unk(), "seatpoint");
                 if (node != 0) {
                     chara->mF1C = (int)node;
                 }
@@ -1223,29 +1229,6 @@ extern "C" unsigned int fn_800119B8() {
     return 8;
 }
 
-// inferred: model of the actor (same code as fn_8001296C; inlined in fn_800119C0)
-inline atn::Model* Actor::GetModel_unk() {
-    switch (m20) {
-    case 7:
-    case 1:
-        if (m1C != 0) {
-            return GetChara_unk()->GetModel_unk();
-        }
-        return 0;
-    case 2:
-        return m1C != 0 ? ((GimmickCommon*)m1C)->vf38() : 0;
-    case 3:
-        if (m1C != 0) {
-            return ((Puppeteer<atn::Model>*)m1C)->m48;
-        }
-        return 0;
-    case 4:
-    case 6:
-        return 0;
-    }
-    return 0;
-}
-
 // inferred: plays the motion `motion` on the actor (Event::BehaviorGesture): `kind` picks the track of a
 // character (0 the base one, or the fifth when the motion is of type 4; 2 and 3 fixed), `seqp` is the
 // sequence holding the motion data (Event::Sequence)
@@ -1253,7 +1236,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
                         float frame) {
     Sequence* seq = (Sequence*)seqp;
     if (m20 == 7 || m20 == 1) {
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         if ((unsigned int)(motion - 239) <= 79) {
             MotionData* data = seq->mC4.Find_unk(motion);
             if (data == 0) {
@@ -1295,7 +1278,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         if (motion < 239) {
             return;
         }
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         model->fn_80097A9C(motion - 229, &seq->mC4.Find_unk(motion)->m18->mMotion);
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
@@ -1308,7 +1291,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
             return;
         }
         int slot = motion - 239;
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         model->fn_80097A9C(slot, &seq->mC4.Find_unk(motion)->m18->mMotion);
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
@@ -1360,7 +1343,7 @@ static inline int MotionOf_unk(CharaTask* chara, int slot) {
 void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame) {
     if (m20 == 7 || m20 == 1) {
         int motion = MotionOf_unk(GetChara_unk(), slot);
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
@@ -1595,7 +1578,8 @@ CharaTask* Actor::fn_80012934() {
     return 0;
 }
 
-// inferred: model of the actor (same code as fn_80012A1C)
+// inferred: model of the actor (same code as fn_80012A1C; the compiler inlines it in fn_800119C0 and fn_80012054, which
+// are in front of it: the weak copy of vf38 comes out behind this function, 0x80012A14)
 atn::Model* Actor::fn_8001296C() {
     switch (m20) {
     case 7:
@@ -1605,10 +1589,7 @@ atn::Model* Actor::fn_8001296C() {
         }
         return 0;
     case 2:
-        if (m1C != 0) {
-            return ((GimmickCommon*)m1C)->vf38();
-        }
-        return 0;
+        return m1C != 0 ? ((GimmickCommon*)m1C)->vf38() : 0;
     case 3:
         if (m1C != 0) {
             return ((Puppeteer<atn::Model>*)m1C)->m48;
