@@ -4675,6 +4675,14 @@ int PPManager2_unk::fn_804DE884() {
     return 1;
 }
 
+#include "atn/DrawHelper.h"
+// inferred: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
+// (0x80887604, 0x80887608) between the constants of fn_804DE884 and those of fn_804EAA84, which do not use them
+void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
+    lbl_8087EEB0->fn_800616C0(x, y, 0.0f, 16.0f, 16.0f, first, 0xFFFFFFFF, 0.0f, 1, 1, 0);
+    lbl_8087EEB0->fn_800616C0(x, y + 15.0f, 0.0f, 16.0f, 16.0f, second, 0xFFFFFFFF, 0.0f, 1, 1, 0);
+}
+
 extern "C" void fn_800C3124(const char* group); // inferred: unloads a sound group
 
 // inferred: end of the game: deletes the game task and the characters of the players (the team players lose
@@ -9673,7 +9681,6 @@ extern "C" int fn_804F7F34() {
 }
 
 #include "atn/RenderManager.h"
-#include "atn/DrawHelper.h"
 
 
 // NONMATCHING: 99.03% - offsets of the strings in @stringBase0 and @wstringBase0 (the literals of the functions
