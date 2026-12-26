@@ -233,6 +233,22 @@ inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& 
         Impl::__realloc_unk(*this, 1, x);
     }
 }
+// inferred: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
+// loaded after the size (0x8048B26C lwz r0, 0x8048B270 li r4): one of them goes through a local of an enum type,
+// which the optimizer does not propagate. Name invented.
+enum CurveWord_unk { CURVE_WORD_NONE };
+template <>
+inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int n, const Event::Curve_unk& x) {
+    for (; n != 0; n--) {
+        Event::Curve_unk* p = begin() + this->mSize;
+        p->mId = x.mId;
+        CurveWord_unk second = (CurveWord_unk)(int)x.m08;
+        p->m04 = x.m04;
+        p->m08 = (atn::Curve*)second;
+        p->m0C = x.m0C;
+        this->mSize++;
+    }
+}
 } // namespace std
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
@@ -2902,8 +2918,6 @@ void Curve_unk::fn_80489D08(int type) {
 }
 
 // inferred: adds a time curve of type `type` with the next free id
-// NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
-// growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B048(int type) {
     int id = 1;
     for (int i = 0; i < (int)m23A0.size(); i++) {
@@ -2911,19 +2925,13 @@ int Manager::fn_8048B048(int type) {
             id = m23A0[i].mId + 1;
         }
     }
-    Curve_unk curve;
-    curve.mId = id;
-    curve.m04 = 0;
-    curve.m08 = 0;
-    curve.m0C = 0;
+    Curve_unk curve(id);
     m23A0.push_back(curve);
     m23A0[m23A0.size() - 1].fn_80489D08(type);
     return id;
 }
 
 // inferred: adds a move curve of type `type` with the next free id
-// NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
-// growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B3B8(int type) {
     int id = 1;
     for (int i = 0; i < (int)m2394.size(); i++) {
@@ -2931,11 +2939,7 @@ int Manager::fn_8048B3B8(int type) {
             id = m2394[i].mId + 1;
         }
     }
-    Curve_unk curve;
-    curve.mId = id;
-    curve.m04 = 0;
-    curve.m08 = 0;
-    curve.m0C = 0;
+    Curve_unk curve(id);
     m2394.push_back(curve);
     m2394[m2394.size() - 1].fn_80489D08(type);
     return id;
