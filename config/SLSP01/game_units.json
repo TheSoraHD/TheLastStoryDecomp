@@ -1968,7 +1968,7 @@
    "boost::bad_lexical_cast",
    "std::bad_cast"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameLoadTask.cpp",
