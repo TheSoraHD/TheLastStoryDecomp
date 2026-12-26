@@ -685,21 +685,21 @@
   "classes": [
    "ChaserNpc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaseManager.cpp",
   "classes": [
    "ChaseManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ColliAttrManager.cpp",
   "classes": [
    "ColliAttrManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlBreakOpen.cpp",
@@ -1056,7 +1056,7 @@
   "classes": [
    "CrowdManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CrowdSimulation.cpp",
@@ -2366,7 +2366,7 @@
   "classes": [
    "gmk::InteractionSpot"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/MapLift.cpp",

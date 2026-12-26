@@ -132,28 +132,32 @@ void ColliAttrManager::fn_80183D00(int id, int arg1, int arg2) {
     }
 }
 
-// inferred: compiled-out assertions (the original calls this function out of line from
-// fn_80183D00; without four more statements MWCC inlines it there)
-#define ASSERT_UNK(x) ((void)0)
+// inferred: name of an effect (names invented)
+struct EffName_unk {
+    const char* mName;
+};
 
-// NONMATCHING: 90.91% - register allocation: the original keeps `this` in r31 (here r26) and the
-// other variables one register lower (tried also: early return, local se pointer, mData[index])
 // logica revisada 2026-12-23
 void ColliAttrManager::fn_80183FFC(int index, int id) {
-    ASSERT_UNK(this != 0);
-    ASSERT_UNK(index >= 0);
-    ASSERT_UNK(index < mEntries.mSize);
-    ASSERT_UNK(id >= 0);
+    // inferred: the manager through an alias of a local (r31, the first register given: 0x80184010)
+    ColliAttrManager* manager;
+    ColliAttrManager*& self = manager;
+    self = this;
     ColliAttrEntry_unk* data = fn_8020B1E0(id);
     if (data != 0) {
-        mEntries[index].mId = id;
+        // inferred: name of the effect in a struct of one field (its address is computed from r3, the value just
+        // returned, before mEntries is read, and mEff[0] is read again from data: 0x80184030, 0x80184054)
+        EffName_unk name;
+        name.mName = data->mEff;
+        const char*& eff = name.mName;
+        self->mEntries[index].mId = id;
         char path[0x20];
-        sprintf(path, "/effect/%s", data->mEff);
+        sprintf(path, "/effect/%s", eff);
         if (data->mEff[0] != 0) {
-            mEntries[index].mRes->LoadRequest(path);
+            self->mEntries[index].mRes->LoadRequest(path);
         }
         for (int i = 0; i < 3; i++) {
-            mEntries[index].mSe[i] = data->mSe[i];
+            self->mEntries[index].mSe[i] = data->mSe[i];
         }
     }
 }
