@@ -30,7 +30,7 @@
  {
   "name": "atn/THPPlayer_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Xsca_unk.cpp",
@@ -355,7 +355,7 @@
   "classes": [
    "atn::LayerOcclusionCPU"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LayerPost3D.cpp",
@@ -1105,7 +1105,7 @@
   "classes": [
    "atn::D2A_Manager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Message.cpp",
