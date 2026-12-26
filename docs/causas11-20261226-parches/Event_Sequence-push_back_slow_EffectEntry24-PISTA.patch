@@ -1,0 +1,106 @@
+diff --git a/src/Event/Sequence.cpp b/src/Event/Sequence.cpp
+index 902bccb..3d74e29 100644
+--- a/src/Event/Sequence.cpp
++++ b/src/Event/Sequence.cpp
+@@ -116,24 +116,24 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>&
+ 
+ #include "math/Vec.h"
+ namespace std {
+-// inferred: copy of the points of a curve (0x80542684): the ends of the range go through inline functions, as begin() and
+-// end() of MSL, and the start is read again for the count: it takes its register (r30, 0x805426B0) in front of the end (r29)
+-template <>
+-inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
+-    MSL_VEC_ASSERT10_UNK;
+-    MSL_VEC_ASSERT10_UNK;
+-    const atn::Vector3* first = __copy_begin_unk(x);
+-    const atn::Vector3* last = __copy_end_unk(x);
+-    size_type n = __copy_dist_unk(__copy_begin_unk(x), last);
+-    if (n != 0) {
+-        __check_length_unk(n);
+-        this->mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
+-        this->mCap = n;
+-        __construct_at_end_unk(first, last);
+-    }
++typedef atn::Vector3 V3;
++template <class T> inline int Cd4(const T* f, const T* l) { return l - f; }
++template <class T> inline unsigned int Cn2(const T* f, const T* l) { unsigned int n = l - f; return n; }
++template <class T> inline int Cd1(const T* f, const T* l) { int n = (const char*)l - (const char*)f; n /= (int)sizeof(T); return n; }
++template <class T> inline long Cdl(const T* f, const T* l) { return l - f; }
++template <> inline V3* vector<V3>::__allocate(size_type n) { if (n == 0) { __msl_error("Memory allocation failure"); } return (V3*)n; }
++template <> inline V3* __vec_alloc_sel_unk<V3>::alloc(unsigned int n) { void* p = ::operator new(n * sizeof(V3)); return vector<V3>::__allocate((unsigned int)p); }
++inline unsigned int By(unsigned int n) { return n * sizeof(V3); }
++struct CN3 { unsigned int n; };
++inline V3* Rn(unsigned int n) { return (V3*)::operator new(n * sizeof(V3)); }
++inline V3* AlH(unsigned int n) { return vector<V3>::__allocate((unsigned int)::operator new(By(n))); }
++inline V3* AlE(unsigned int n) { n = n * sizeof(V3); n = (unsigned int)::operator new(n); return vector<V3>::__allocate(n); }
++inline V3* AlC(unsigned int n) { return vector<V3>::__allocate((unsigned int)::operator new(n * sizeof(V3))); }
++inline V3* AlB(unsigned int n) { V3* p = Rn(n); return vector<V3>::__allocate((unsigned int)p); }
++inline V3* AlN(unsigned int n) { CN3 s; s.n = (unsigned int)::operator new(n * sizeof(V3)); return vector<V3>::__allocate(s.n); }
++inline V3* AlS(unsigned int n) { return __vec_alloc_sel_unk<V3>::alloc(n); }
++template <> inline vector<V3>::vector(const vector<V3>& x) { MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; const V3* first = __copy_begin_unk(x); const V3* last = __copy_end_unk(x); size_type n = Cdl<V3>(__copy_begin_unk(x), last); if (n != 0) { __check_length_unk(n); this->mData = AlS(n); this->mCap = n; V3* p = this->mData + this->mSize; for (; first != last; ++first, ++p) { new (p) V3(*first); ++this->mSize; } } }
+ }
+-} // namespace std
+-
+ #include "atn/D2A_Data.h"
+ // Event/Sequence.cpp (0x8053D0F4-0x80546000): Event::Sequence, the task that owns the cuts and the data
+ // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
+@@ -246,6 +246,59 @@ inline vector<chr::CharaEquip_unk*>::vector(const vector<chr::CharaEquip_unk*>&
+ }
+ } // namespace std
+ 
++namespace std {
++typedef Event::EffectEntry24_unk E24;
++inline void DR_unk(E24* first, E24* last) { while (last > first) { (--last)->~E24(); } }
++inline void DR2_unk(E24* first, E24* last) { DR_unk(first, last); }
++inline void Fv_unk(__vec_split_unk<E24>& b) { E24* first = b.begin(); E24* last = first + b.mSize; while (last > first) { (--last)->~E24(); } b.mSize = 0; }
++struct PtE_unk { E24* p; };
++inline unsigned int Zs_unk(unsigned int& s) { unsigned int n = s; s = 0; return n; }
++inline void DRa_unk(E24* a, E24* b) { E24* first; E24*& q = first; q = a; E24* last; E24*& r = last; r = b; while (last > first) { (--last)->~E24(); } }
++inline void DRb_unk(E24* first, unsigned int n) { E24* last = first + n; while (last > first) { (--last)->~E24(); } }
++inline void DRc_unk(__vec_split_unk<E24>& b) { DR_unk(b.begin(), b.begin() + b.mSize); }
++template <> inline __vec_split_gbase_unk<E24>::__vec_split_gbase_unk(void* alloc) { void* a = alloc; unsigned int* w = (unsigned int*)this; w[0] = 0; w[1] = 0; w[2] = 0; mAlloc = a; }
++template <> inline void __vec_split_unk<E24>::__destroy_front_unk() { E24* first = begin(); for (E24* last = first + this->mSize; last > first;) { --last; last->~E24(); } this->mSize = 0; }
++template <> inline __vec_split_gbase_unk<E24>::~__vec_split_gbase_unk() { if (mData != 0) { __vec_split_gbase_unk<E24>* self = this; unsigned int n = self->mSize; E24* p = self->mData + n; self->mSize = 0; for (; n != 0; n--) { --p; p->~E24(); } ::operator delete(mData); } }
++
++inline void Sw3_unk(vector<E24>& v, __vec_split_unk<E24>& buf) { __vec_swap_unk(v.mCap, buf.mCap); __vec_swap_unk(v.mData, buf.mData); __vec_swap_unk(v.mSize, buf.mSize); }
++inline void Sw5_unk(vector<E24>& v, __vec_split_unk<E24>& buf) { Sw3_unk(v, buf); }
++inline void Sw4_unk(__vec_split_unk<E24>& buf, vector<E24>& v) { __vec_swap_unk(v.mCap, buf.mCap); __vec_swap_unk(v.mData, buf.mData); __vec_swap_unk(v.mSize, buf.mSize); }
++inline void* AlAd_unk(vector<E24>& v) { return &v.mCap; }
++inline void CC_unk(E24* p, const E24& x) { new (p) E24(x); }
++inline void CCr_unk(E24* const& p, const E24& x) { new (p) E24(x); }
++inline void CCa_unk(E24* p, const E24& x) { E24* q = p; new (q) E24(x); }
++inline E24* Slot_unk(__vec_split_unk<E24>& buf) { return buf.mStart + buf.mData + buf.mSize; }
++inline void PF4_unk(__vec_split_unk<E24>& buf, E24* first, E24* last);
++inline bool ExpC_unk(vector<E24>& v, unsigned int n, unsigned int c) { v.__expand_by_cap_unk(n, c); return false; }
++inline bool Exp_unk(vector<E24>& v, unsigned int n) { return v.__expand_by_unk(n); }
++inline bool Exp2_unk(vector<E24>& v, unsigned int n) { return Exp_unk(v, n); }
++template <class T> inline void Swz_unk(T& a, T& b) { T t = b; b = a; a = t; }
++template <class T> inline unsigned int GrA_unk(vector<T>& v, unsigned int cap, const unsigned int& n) { if (cap < v.max_size() / 3) { cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n); } else if (cap < v.max_size() / 3 * 2) { cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n); } else { cap = v.max_size(); } return cap; }
++template <class T> inline unsigned int GrB_unk(vector<T>& v, unsigned int cap, unsigned int n) { return GrA_unk(v, cap, n); }
++template <class T> inline unsigned int GrC_unk(vector<T>& v, unsigned int n) { if (n > v.max_size() - v.mCap) { __msl_error("vector length error"); } return GrA_unk(v, v.mCap, n); }
++template <class T> inline unsigned int GrD_unk(vector<T>& v, unsigned int n) { if (n > v.max_size() - v.mCap) { __msl_error("vector length error"); } return GrB_unk(v, v.mCap, n); }
++template <class T> inline unsigned int GrE_unk(vector<T>& v, unsigned int n) { return __vec_event_unk<T>::__grow_by_unk(v, n); }
++inline bool ExR_unk(vector<E24>& v, unsigned int n) { GrC_unk(v, n); return false; }
++inline bool ExV_unk(vector<E24>& v, unsigned int n) { GrD_unk(v, n); return false; }
++inline bool ExM_unk(vector<E24>& v, unsigned int n) { GrE_unk(v, n); return false; }
++template <class F> struct Dm {};
++inline void SetB_unk(__vec_split_unk<E24>& buf, unsigned int cap, unsigned int st) { if (cap > (unsigned int)-1 / sizeof(E24)) { __msl_error("vector length error"); } buf.mData = __vec_alloc_sel_unk<E24>::alloc(cap); buf.mCap = cap; buf.mStart = st; }
++inline void AlR_unk(vector<E24>& v, __vec_split_unk<E24>& buf, unsigned int n) { SetB_unk(buf, GrC_unk(v, v.mSize + n - v.mCap), v.mSize); }
++inline void AlV_unk(vector<E24>& v, __vec_split_unk<E24>& buf, unsigned int n) { SetB_unk(buf, GrD_unk(v, v.mSize + n - v.mCap), v.mSize); }
++inline void AlM_unk(vector<E24>& v, __vec_split_unk<E24>& buf, unsigned int n) { SetB_unk(buf, GrE_unk(v, v.mSize + n - v.mCap), v.mSize); }
++inline void AlSp_unk(vector<E24>& v, __vec_split_unk<E24>& buf, unsigned int n) { v.__alloc_split_unk(buf, n); }
++inline void AlSp2_unk(vector<E24>& v, __vec_split_unk<E24>& buf, unsigned int n) { AlSp_unk(v, buf, n); }
++inline void PF_unk(__vec_split_unk<E24>& buf, E24* first, E24* last) { E24* p = buf.mStart + buf.mData; while (first < last) { --p; --last; new (p) E24(*last); buf.mStart--; buf.mSize++; } }
++inline void PF3_unk(__vec_split_unk<E24>& buf, E24* first, E24* last) { PF_unk(buf, first, last); }
++inline void PF5_unk(__vec_split_unk<E24>& buf, E24* first, E24* last) { PF3_unk(buf, first, last); }
++inline void PF6_unk(__vec_split_unk<E24>& buf, vector<E24>& v) { PF_unk(buf, v.mData, v.mData + v.mSize); }
++inline void PF7_unk(__vec_split_unk<E24>& buf, vector<E24>& v) { PF3_unk(buf, v.mData, v.mData + v.mSize); }
++inline void PF2_unk(__vec_split_unk<E24>& buf, E24* first, E24* last) { E24* p = buf.mStart + buf.mData; while (first < last) { --p; --last; CC_unk(p, *last); buf.mStart--; buf.mSize++; } }
++inline void PF4_unk(__vec_split_unk<E24>& buf, E24* first, E24* last) { PF2_unk(buf, first, last); }
++inline void Rl_unk(vector<E24>& v, const E24& x) { __vec_split_unk<E24> buf(AlAd_unk(v)); __vec_event_unk<E24>::__reserve_unk(buf, 0, __vec_event_unk<E24>::__grow_by_unk(v, v.mSize + 1 - v.mCap)); buf.mStart = v.mSize; buf.push_back(x); PF6_unk(buf, v); __vec_swap_unk(v.mCap, buf.mCap); __vec_swap_unk(v.mData, buf.mData); __vec_swap_unk(v.mSize, buf.mSize); }
++inline void Sl_unk(vector<E24>& v, const E24& x) { if (ExM_unk(v, 1)) { v.__alloc_unk().construct(v.mData + v.mSize++, x); } else { Rl_unk(v, x); } }
++template <> inline void vector<E24>::__push_back_slow_unk(const E24& x) { MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; MSL_VEC_ASSERT10_UNK; Sl_unk(*this, x); }
++}
+ namespace std {
+ // inferred: push_back of the cuts (see Event/EventSpVector_unk.h)
+ template <>
