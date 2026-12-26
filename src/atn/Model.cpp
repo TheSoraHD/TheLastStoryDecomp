@@ -821,13 +821,6 @@ void ModelBase::fn_8008C950() {
 }
 
 
-// inferred: view matrix through a reflection matrix (name invented)
-Matrix3x4 ReflectView_unk(const Mtx view, const Matrix3x4& reflect) {
-    Matrix3x4 mtx(view);
-    mtx = MulMtx_unk(reflect, mtx);
-    return mtx;
-}
-
 // inferred: matrix of a node (name invented); the weak copy of operator[] const (0x80091C00) comes after fn_80091A90, its
 // first user
 static inline Matrix3x4& NodeAt_unk(const SimpleArray<Matrix3x4>& nodes, unsigned int i) {
@@ -899,6 +892,25 @@ static inline MtxPtr NodeMtx_unk(const ModelBase* model, int index) {
 
 static inline Vector3 TransOf_unk(const Mtx m) {
     return Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// inferred: reflection matrix of the scene of the model (name invented)
+static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
+    return SceneOr_unk(model->m1DC)->mReflect;
+}
+
+// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
+// reflection pass) and update of the skinning matrices with it; name invented. A plain function (expanded in vf10; the linker
+// removes it) defined here: the weak copies of the matrix constructor, assignment and product (0x8008CCE8, 0x8008CD1C and
+// 0x8008CD50) are in front of fn_8008CD60
+void UpdateView_unk(ModelBase* model, RenderManager* view) {
+    Matrix3x4 mtx(view->mCamera.mView.m);
+    if ((model->mFlags & 0x400) == 0x400 && view->m2F8 == 4) {
+        mtx = MulMtx_unk(ReflectOf_unk(model), mtx);
+    }
+    if (view->m2F8 != 10) {
+        model->fn_80091A90(mtx.m);
+    }
 }
 
 // inferred: the occlusion and reflection conditions are the inlines IsReady_unk and IsReflected_unk, shared with
@@ -1108,22 +1120,6 @@ static inline void CalcSphere_unk(ModelBase* model) {
     model->GetModel_unk()->fn_80094F98();
 }
 
-// inferred: reflection matrix of the scene of the model (name invented)
-static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
-    return SceneOr_unk(model->m1DC)->mReflect;
-}
-
-// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
-// reflection pass) and update of the skinning matrices with it; name invented
-static inline void UpdateView_unk(ModelBase* model, RenderManager* view) {
-    Matrix3x4 mtx = view->mCamera.mView;
-    if ((model->mFlags & 0x400) == 0x400 && view->GetPass_unk() == 4) {
-        mtx = MulMtx_unk(ReflectOf_unk(model), mtx);
-    }
-    if (view->GetPass_unk() != 10) {
-        model->fn_80091A90(mtx.m);
-    }
-}
 
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
