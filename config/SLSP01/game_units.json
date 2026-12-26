@@ -2036,7 +2036,7 @@
    "GameSaveParty_unk",
    "GameSaveSlot_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameScene.cpp",
