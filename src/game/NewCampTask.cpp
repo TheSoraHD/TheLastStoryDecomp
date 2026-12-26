@@ -869,9 +869,6 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values
-// NONMATCHING: 94% - only the inlined push_back of sElems_unk: the original keeps the size read by push_back for the growth
-// and one variable for the capacity (est 0 with __push_unk specialized; then &buf must win over this: causas7 qO)
-// logica revisada 2026-12-23
 void NewCampTask::fn_805305D0() {
     atn::Csv csv;
     csv.SetData((const char*)m1344.fn_80470580(), m1344.fn_8047059C());
