@@ -25,7 +25,6 @@ struct PathPoint_unk {
 // inferred: path of the event cameras (class name from the vtable, 0x84 bytes). The point
 // editor of game/PathData_unk.cpp works on the same object.
 // inferred: path (the owner m04 is the scene the points are relative to)
-// NONMATCHING: implicit copy constructor 95.7% (Event/Path.cpp) - r6/r7 swapped between the vtable and m08
 class Path : public CommonData {
 public:
     void fn_80547EA0(PathPoint_unk*);

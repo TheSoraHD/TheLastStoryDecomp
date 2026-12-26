@@ -37,6 +37,23 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
         __construct_at_end_unk(first, last);
     }
 }
+// inferred: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
+// the copy of Event::ActorAnim_unk (0x80543C00) it takes its register (r26, 0x80543E58) behind the new storage of the
+// first vector (r30, 0x80543C6C), and in the copy of IntVector_unk (0x805444C0) behind the count
+template <>
+inline vector<int>::vector(const vector<int>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const int* first = __copy_begin_unk(x);
+    const int* last = __copy_end_unk(x);
+    size_type n = __copy_count_unk(first, __copy_end_unk(x));
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<int>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
 } // namespace std
 
 #include "atn/D2A_Data.h"

@@ -2,10 +2,96 @@
 // event looks from an eye target to a look target (actors, nodes, offsets or paths), moves
 // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
 // shaken, and driven by a camera animation (Xsca).
+#include "std/string.h"
+#include "std/vector.h"
+#include "Event/EventSpVector_unk.h"
+#include "Event/PathCubic.h"
+namespace std {
+// inferred: the long bit read through an inline function returning bool (0x80113158: cntlzw/srwi twice, with the first
+// word in r6). Name invented.
+template <class F>
+inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
+template <>
+inline string::basic_string(const string& str) {
+    if (!__long_bit_unk(str.mFlags)) {
+        mRaw = str.mRaw;
+    } else {
+        __zero();
+        reserve(str.mLong.mSize);
+        do_replace(0, 0, str.mLong.mData, str.mLong.mData + str.mLong.mSize, random_access_iterator_tag());
+    }
+}
+}
+
+namespace std {
+// inferred: copies of the vectors of Event::Path (0x80113128): the ends of the range and the count go through inline
+// functions, as begin(), end() and distance() of MSL (order of the registers). Names invented.
+template <class T>
+unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
+template <class T>
+const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
+template <class T>
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+template <>
+inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+template <>
+inline vector<float>::vector(const vector<float>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __copy_init_unk(x.mData, x.mData + x.mSize);
+}
+} // namespace std
+
 #include "atn/RenderSetting_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "Event/Path.h"
+namespace std {
+// inferred: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
+// one body for both, either the copy of Event::Path (0x80113128) or the growth of push_back (fn_80112B64) gets other registers.
+// Specialized members of std::vector and of its helper; the parameter holds the address.
+template <>
+inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
+    if (n == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return (Event::PathPoint_unk*)n;
+}
+template <>
+inline Event::PathPoint_unk* __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(unsigned int n) {
+    void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
+    return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
+}
+// inferred: the size in bytes and the new storage share one variable: in the copy the new storage takes its register
+// (r26 at 0x801132D0) behind the counts of all the other vectors. Name invented.
+template <class T>
+inline T* __copy_alloc_unk(unsigned int n) {
+    n = n * sizeof(T);
+    n = (unsigned int)::operator new(n);
+    return vector<T>::__allocate(n);
+}
+// inferred: the ends of the range are read again for the count (0x80113274: the end in r31, in front of the start in
+// r30; with one read it takes r25)
+template <>
+inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const Event::PathPoint_unk* first = __copy_begin_unk(x);
+    const Event::PathPoint_unk* last = __copy_end_unk(x);
+    size_type n = __copy_count_unk(__copy_begin_unk(x), __copy_end_unk(x));
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
+
 #include "Event/MotionData.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
@@ -128,7 +214,7 @@ EventCamera_unk::EventCamera_unk()
     m288 = 0.0f;
     m3FC = -1.0f;
     m3F0 = lbl_807C7030;
-    m1FC = 1.0471976f;
+    m1FC = atn::DegToRad_unk(60.0f);
     m200 = 0.05f;
     mPos.x = 200.0f;
     mPos.y = 200.0f;
@@ -184,6 +270,13 @@ void EventCamera_unk::fn_80112918(int a, int b, int id) {
     m284 = a;
     m286 = b;
     m28C = lbl_8087F540->fn_8048B3B8(id);
+}
+
+// inferred: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
+// 0x80112960) come out behind fn_80112918, so a function that used them was here. Name and body invented.
+void fn_ResetTarget_unk(EventCamera_unk* camera) {
+    const atn::Vector3* target = camera->GetTarget_unk();
+    camera->SetTarget_unk(*target);
 }
 
 void EventCamera_unk::fn_80112974(int on, float a, float b) {
@@ -291,7 +384,7 @@ void EventCamera_unk::fn_801139E4(const CameraTarget_unk& at, int resetAngles, f
     m1F4 = 3;
     m240 = at;
     m228 = fn_80112A00(m240, 0.0f);
-    m204 = m228 + (mPos - m228).GetNormalize() * dist;
+    m204 = m228 + (*GetPosition_unk() - m228).GetNormalize() * dist;
     m258 = roll;
     if (lbl_8087F540->mC4) {
         fn_801162A4(0);
@@ -470,7 +563,7 @@ void EventCamera_unk::fn_801146A4() {
     atn::VecAssign_unk(y, mView.GetRow_unk(1) * shake.y);
     atn::VecAssign_unk(z, mView.GetRow_unk(2) * shake.z);
     atn::VecAssign_unk(shake, x + y + z);
-    mPos = pos + shake;
+    SetPosition(pos + shake);
     mTarget = target + shake;
     m3FC += 1.0;
 }
