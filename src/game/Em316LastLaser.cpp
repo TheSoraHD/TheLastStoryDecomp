@@ -107,23 +107,39 @@ inline void LaserTrace::Reset_unk() {
     m38.fn_800CB5C8(0, 0);
 }
 
-// inferred: the same as Reset_unk for the destructor, with the iterator that erase() returns (it is another
-// variable for the compiler: r29 after `this` in the original; name invented)
-static inline void Release_unk(LaserTrace* t) {
-    LaserIt_unk it;
-    LaserIt_unk& next = it;
-    next = t->m28.begin();
+// inferred: a number of points (name invented). An enum: the copy of an integer is propagated by the compiler
+enum LaserCount_unk {
+    LASER_COUNT_NONE_UNK = 0,
+    LASER_COUNT_MAX_UNK = 0x7FFFFFFF
+};
+
+// inferred: moves the points [it + 1, end) one place down (name invented)
+static inline void CloseGap_unk(LaserIt_unk it, LaserIt_unk end) {
+    memmove(it, it + 1, (end - it - 1) * sizeof(*it));
+}
+
+// inferred: the same as Reset_unk for the destructor (names invented). The number of points is a local of the
+// destructor, written before each comparison and each erase: the iterator goes to r29 after `this` in ~LaserTrace
+// (0x8031D594) and to r31 before it in the copy inlined in ~Em316LastLaser (0x8031B594)
+static inline void ReleasePoints_unk(LaserTrace* trace, LaserCount_unk& count) {
+    LaserTrace* t = trace;
+    LaserIt_unk const& it = t->m28.begin();
     t->m04 = 0;
     t->m34 = 0;
-    while (it != t->m28.end()) {
+    while ((count = (LaserCount_unk)t->m28.mSize, it != t->m28.mData + count)) {
         lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
         delete *it;
-        next = t->m28.erase(it);
+        CloseGap_unk(it, t->m28.end());
+        count = (LaserCount_unk)t->m28.mSize;
+        t->m28.mSize = count - 1;
     }
     if (lbl_8087F3C0->fn_80239D58(t, 0) != 0) {
         lbl_8087F3C0->fn_80239DAC(t, 0, 0);
     }
     t->m38.fn_800CB5C8(0, 0);
+}
+static inline void Release_unk(LaserTrace* t, LaserCount_unk& count) {
+    ReleasePoints_unk(t, count);
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
@@ -152,8 +168,6 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
     m14C8 = lbl_807C7030;
 }
 
-// NONMATCHING: 97.31% (causas6, 2/223) - only registers: the iterator of the inlined ~LaserTrace is the first one of
-// the allocation in the original (r31)
 Em316LastLaser::~Em316LastLaser() {
     m1538.Reset_unk();
 }
@@ -692,7 +706,8 @@ LaserTrace::LaserTrace()
 
 // logica revisada 2026-12-23
 LaserTrace::~LaserTrace() {
-    Release_unk(this);
+    LaserCount_unk count;
+    Release_unk(this, count);
 }
 
 // inferred: restarts the trail at `pos` (static of the file, see fn_8031E078; called by fn_8031D350)

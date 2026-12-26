@@ -1806,7 +1806,7 @@
   "classes": [
    "Em316LastLaser"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em401_01_WhiteLeoPard.cpp",
