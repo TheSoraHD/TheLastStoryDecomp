@@ -291,7 +291,8 @@ template <>
 inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting_unk& x) {
     size_type n = this->mSize;
     if (n < this->mCap) {
-        this->__push_fast_unk(n, x);
+        this->__alloc_unk().construct(this->mData + n, x);
+        this->mSize++;
         return;
     }
     __push_back_slow_unk(x);
@@ -1679,12 +1680,6 @@ void fn_80481B9C(MapArea* area, void* arg) {
     entry.mId = area->mHash;
     config->m110.push_back(entry);
 }
-// inferred: never called (the linker removes it): the original has the weak copy of the copy constructor of
-// the 2D vector here (0x804827CC), behind construct (0x80482400) and not behind Manager::vf10. Name invented.
-atn::Vec2_unk CopyVec2_unk(const atn::Vec2_unk& v) {
-    return v;
-}
-
 // inferred: argument of fn_804827D8 and fn_80482E4C (built by fn_80483E80 and fn_80487BB4): the
 // event settings, the next entry (fn_80482E4C), blend or set, and the blend rate. Names invented.
 struct SceneApply_unk {

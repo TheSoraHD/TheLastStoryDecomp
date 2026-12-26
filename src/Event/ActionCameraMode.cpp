@@ -525,7 +525,7 @@ int ActionCameraEffect::vf0C(Action* arg, int phase) {
             HazeParam_unk haze;
             haze.mEnabled = arg->GetParam_unk(1)->m04.i;
             haze.mWarp = arg->GetParam_unk(2)->m04.f;
-            atn::Vector2_unk v;
+            atn::Vec2_unk v;
             v.x = arg->GetParam_unk(3)->m04.f;
             v.y = arg->GetParam_unk(4)->m04.f;
             if (v.x <= 0.0f) {
