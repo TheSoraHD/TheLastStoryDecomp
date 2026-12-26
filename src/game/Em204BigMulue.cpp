@@ -19,6 +19,21 @@
 
 namespace std {
 
+// inferred: element destruction of the two vectors, defined below: the weak copies of the element destructors are
+// behind fn_802AC8E8 (0x802ACCB4, 0x802AD36C) and not behind the constructor, the first user of the vectors
+inline void __destroy_capsule_unk(BigMulueCapsule_unk* p);
+inline void __destroy_sphere_unk(BigMulueSphere_unk* p);
+template <>
+inline void __vec_storage_unk<BigMulueCapsule_unk>::__shrink_unk(unsigned int newSize) {
+    BigMulueCapsule_unk* p = mData + mSize;
+    unsigned int n = mSize - newSize;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        __destroy_capsule_unk(p);
+    }
+}
 // inferred: the destroy loop of the spheres with the size in a local, as the strings of gmk/CharaPathMove.cpp: its count
 // opens r27 (0x802B22C8) before the vector of the capsules takes its registers (r27, r28 and r29 at 0x802B232C)
 template <>
@@ -30,18 +45,15 @@ inline void __vec_storage_unk<BigMulueSphere_unk>::__shrink_unk(unsigned int new
     r -= n;
     for (; n != 0; n--) {
         --p;
-        p->~BigMulueSphere_unk();
+        __destroy_sphere_unk(p);
     }
 }
-// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h); defined behind fn_802AC8E8, its user, which
+// asks for the copies in the order of the original (capsules 0x802ACC94-0x802ACD3C, spheres 0x802AD358-0x802AD3D4)
 template <>
-inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
-    __vec_object_unk<BigMulueCapsule_unk>::__push_unk(*this, x);
-}
+void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x);
 template <>
-inline void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x) {
-    __vec_object_unk<BigMulueSphere_unk>::__push_unk(*this, x);
-}
+void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x);
 
 } // namespace std
 
@@ -282,7 +294,18 @@ void Em204BigMulue::fn_802AC8E8(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
+namespace std {
 
+template <>
+inline void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x) {
+    __vec_object_unk<BigMulueSphere_unk>::__push_unk(*this, x);
+}
+template <>
+inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
+    __vec_object_unk<BigMulueCapsule_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 // inferred: bits 6 and 31 of the character flags read through const accessors (the original loads the flag
 // word once for both tests, as IsFlag25_unk in game/Em202ForestSpider.cpp); names invented
@@ -352,6 +375,17 @@ void Em204BigMulue::vf10() {
         }
     }
 }
+namespace std {
+
+inline void __destroy_capsule_unk(BigMulueCapsule_unk* p) {
+    p->~BigMulueCapsule_unk();
+}
+inline void __destroy_sphere_unk(BigMulueSphere_unk* p) {
+    p->~BigMulueSphereT_unk();
+}
+
+} // namespace std
+
 
 void Em204BigMulue::vf14() {
     fn_80149A30();
