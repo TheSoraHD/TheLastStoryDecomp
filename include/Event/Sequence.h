@@ -180,20 +180,21 @@ struct EffectLists_unk {
         return lbl_807C7030;
     }
     int GetCount_unk() const { return mPoints.size(); }
-    // inferred: point of a cubic Bezier segment (control points 3 * segment to 3 * segment + 3). The factor 3 and the
-    // sum are references to temporaries: f13 and the lowest stack slot of the weak copy 0x8052DAD8
+    // inferred: point of a cubic Bezier segment (control points 3 * segment to 3 * segment + 3). The point is
+    // assigned to a local and returned (one more copy in 0x8048A968 and 0x8052DAD8)
     atn::Vector3 GetCurvePoint_unk(int segment, float t) const {
-        const float& k = 3.0f;
         float u = 1.0f - t;
         int i = segment * 3;
-        const atn::Vector3& p = mPoints[i] * u * u * u + mPoints[i + 1] * k * t * u * u +
-                                mPoints[i + 2] * k * t * t * u + mPoints[i + 3] * t * t * t;
+        atn::Vector3 p;
+        p = mPoints[i] * u * u * u + mPoints[i + 1] * 3.0f * t * u * u +
+            mPoints[i + 2] * 3.0f * t * t * u + mPoints[i + 3] * t * t * t;
         return p;
     }
     // inferred: position inside a segment of the length `length` (0 at its start)
     static float GetRate_unk(const float& d, const float& length) {
         return d == 0.0f ? 0.0f : d / length;
     }
+    static float GetDistance_unk(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).Length_unk(); }
     // inferred: point at `x` in [0, 1] of the whole path (by length; weak copy 0x8052DAD8 in game/NewCampTask.cpp)
     atn::Vector3 GetPos_unk(float x) const {
         if (x <= 0.0f) {
@@ -205,26 +206,23 @@ struct EffectLists_unk {
         float d = m0C * x;
         for (int i = 0; i < m1C; i++) {
             if (d <= mLengths[i]) {
-                float s = GetRate_unk(d, mLengths[i]);
-                return GetCurvePoint_unk(i, s);
+                return GetCurvePoint_unk(i, GetRate_unk(d, mLengths[i]));
             }
             d -= mLengths[i];
         }
         return lbl_807C7030;
     }
     // inferred: length of a segment, sampled 64 times (weak copy 0x8048A968)
-    // NONMATCHING: 82.69% - the original frame is 0x20 bytes larger (one more copy of the points) and it keeps
-    // 1/64 and the int-to-float constant on the stack
     float fn_8048A968(int segment) {
         float length = 0.0f;
         float t = 0.0f;
         atn::Vector3 prev;
         prev = GetCurvePoint_unk(segment, t);
         for (int i = 0; i < 64; i++) {
-            t = (float)(i + 1) * 0.015625f;
+            t = (float)(i + 1) / 64.0f;
             atn::Vector3 p;
             p = GetCurvePoint_unk(segment, t);
-            length += (p - prev).Length_unk();
+            length += GetDistance_unk(p, prev);
             prev = p;
         }
         return length;

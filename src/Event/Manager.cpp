@@ -233,6 +233,22 @@ inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& 
         Impl::__realloc_unk(*this, 1, x);
     }
 }
+// inferred: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
+// loaded after the size (0x8048B26C lwz r0, 0x8048B270 li r4): one of them goes through a local of an enum type,
+// which the optimizer does not propagate. Name invented.
+enum CurveWord_unk { CURVE_WORD_NONE };
+template <>
+inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int n, const Event::Curve_unk& x) {
+    for (; n != 0; n--) {
+        Event::Curve_unk* p = begin() + this->mSize;
+        p->mId = x.mId;
+        CurveWord_unk second = (CurveWord_unk)(int)x.m08;
+        p->m04 = x.m04;
+        p->m08 = (atn::Curve*)second;
+        p->m0C = x.m0C;
+        this->mSize++;
+    }
+}
 } // namespace std
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
@@ -2700,8 +2716,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// NONMATCHING: 95% - the original turns the result of the stream test into a bool (subfic/or/srwi.) and gives the
-// length of the inlined string comparison r31
+// NONMATCHING: registers only (est 0) - the length of the inlined string comparison has to be r31
 // inferred: collects the voices of the sequence (audio channels of the sections of kind 1), from the
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
@@ -2728,8 +2743,8 @@ void Manager::fn_80488E00(Sequence* seq) {
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
-                                    !(seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
-                                      data->GetName_unk())) {
+                                    !(data->GetName_unk() ==
+                                      seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
                                     mVoices.push_back(ManagerEntry_unk(action, frame + action->m10));
                                 }
                             }
@@ -2902,8 +2917,6 @@ void Curve_unk::fn_80489D08(int type) {
 }
 
 // inferred: adds a time curve of type `type` with the next free id
-// NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
-// growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B048(int type) {
     int id = 1;
     for (int i = 0; i < (int)m23A0.size(); i++) {
@@ -2911,19 +2924,13 @@ int Manager::fn_8048B048(int type) {
             id = m23A0[i].mId + 1;
         }
     }
-    Curve_unk curve;
-    curve.mId = id;
-    curve.m04 = 0;
-    curve.m08 = 0;
-    curve.m0C = 0;
+    Curve_unk curve(id);
     m23A0.push_back(curve);
     m23A0[m23A0.size() - 1].fn_80489D08(type);
     return id;
 }
 
 // inferred: adds a move curve of type `type` with the next free id
-// NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
-// growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B3B8(int type) {
     int id = 1;
     for (int i = 0; i < (int)m2394.size(); i++) {
@@ -2931,11 +2938,7 @@ int Manager::fn_8048B3B8(int type) {
             id = m2394[i].mId + 1;
         }
     }
-    Curve_unk curve;
-    curve.mId = id;
-    curve.m04 = 0;
-    curve.m08 = 0;
-    curve.m0C = 0;
+    Curve_unk curve(id);
     m2394.push_back(curve);
     m2394[m2394.size() - 1].fn_80489D08(type);
     return id;
@@ -3267,19 +3270,21 @@ struct LightFixIntensity_unk {
 
 // inferred: AutoLightFix, direction of the light of a map area (callback): between the view direction of
 // the camera and the light of the settings of the area
-// NONMATCHING: 99.50% - registers of the loop over the light settings (the frame matches with the view
-// direction as a temporary, patch mixto-20261116 qH)
 // inferred: view direction of the camera; name invented
 static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
     return (camera->mTarget - camera->mPos).GetNormalize();
 }
+// inferred: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
+// address goes behind the hash, the index and the configuration (r8 at 0x8048F240). Name invented.
+enum SettingAddress_unk { SETTING_ADDRESS_NONE };
 void fn_8048F1DC(MapArea* area, void* arg) {
     LightFixDir_unk* fix = (LightFixDir_unk*)arg;
     if (fix->mType != 1) {
         return;
     }
     for (unsigned int i = 0; i < fix->mConfig->m110.size(); i++) {
-        if (area->mHash == fix->mConfig->m110[i].mId) {
+        SettingAddress_unk setting = (SettingAddress_unk)(int)&fix->mConfig->m110[i];
+        if (area->mHash == ((SceneSetting_unk*)setting)->mId) {
             atn::Vector3 dir = fn_8047C1D8(ViewDir_unk(fix->mCamera),
                             *fix->mConfig->m110[i].mLight.GetDir_unk(), fix->mRatio);
             area->GetScene_unk().GetLight(0)->SetDir_unk(dir);
