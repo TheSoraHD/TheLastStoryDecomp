@@ -204,6 +204,29 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int l
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace std {
+// inferred: copy of a list of equipment (0x80544294): the count is taken from the words, the bytes to move from the
+// pointers and the new size from the bytes: the difference is computed again for memmove (0x80544340) and shared by
+// the other two (r30, 0x805442BC and 0x8054436C)
+template <>
+inline void vector<chr::CharaEquip_unk*>::__init_unk(chr::CharaEquip_unk* const* first, chr::CharaEquip_unk* const* last) {
+    size_type n = (const int*)last - (const int*)first;
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
+        this->mCap = n;
+        memmove(this->mData + this->mSize, first, (last - first) * sizeof(chr::CharaEquip_unk*));
+        this->mSize += ((const char*)last - (const char*)first) / (int)sizeof(chr::CharaEquip_unk*);
+    }
+}
+template <>
+inline vector<chr::CharaEquip_unk*>::vector(const vector<chr::CharaEquip_unk*>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+} // namespace std
+
+namespace std {
 // inferred: push_back of the cuts (see Event/EventSpVector_unk.h)
 template <>
 inline void vector<boost::shared_ptr<Event::Cut> >::__push_unk(size_type n, const boost::shared_ptr<Event::Cut>& x) {
