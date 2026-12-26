@@ -18,11 +18,7 @@ struct TutorialEntry_unk; // db/TutorialTable_unk.h
 // inferred: page of a tutorial (0x4C bytes, "database/tutorial/<name>"); names invented
 struct TutorialPage_unk {
     TutorialPage_unk() : mEnabled(0), mLayout(0), mVideo(0), mVideoLayout(0) {} // 0x805BA118
-    ~TutorialPage_unk() {                                                         // 0x805B9EC8
-        if (mVideo != 0) {
-            delete mVideo;
-        }
-    }
+    ~TutorialPage_unk();                                                          // 0x805B9EC8
 
     int mEnabled;           // 0x00
     atn::D2A_Task* mLayout; // 0x04
@@ -51,7 +47,6 @@ class TutorialTask : public atn::Task {
 public:
     static TutorialTask* fn_805B9F50(atn::Task* parent, int id, CharaTask* chara); // inferred: creates the task
     TutorialTask(atn::Task* parent, int id, CharaTask* chara); // 0x805B9FC4
-    virtual ~TutorialTask() {}                                 // 0x805BD3AC
     virtual int vf0C();                                        // 0x805BA168
     virtual void vf10();                                       // 0x805BAC14
     virtual void vf14();                                       // 0x805BB59C
@@ -102,7 +97,6 @@ class TutorialPopup : public atn::Task {
 public:
     static TutorialPopup* fn_805BC6C8(atn::Task* parent, int id, CharaTask* chara); // inferred: creates the task
     TutorialPopup(atn::Task* parent, int id, CharaTask* chara); // 0x805BC73C
-    virtual ~TutorialPopup() {}                                 // 0x805BD44C
     virtual int vf0C();                                         // 0x805BC9F0
     virtual void vf10();                                        // 0x805BCCFC
     void fn_805BCF04();                                         // inferred: reads the lines
