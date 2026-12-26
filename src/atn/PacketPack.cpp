@@ -3998,7 +3998,7 @@ static inline int PickFreeStage_unk(const int* table, int num) {
     int counts[21];
     for (int i = 0; i < num; i++) {
         counts[i] = 0;
-        for (int j = 0; j < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); j++) {
+        for (int j = 0; j < (int)PPManager2Ref_unk()->mPlayers.size(); j++) {
             PPPlayer_unk* other = fn_800F7F90()->fn_804D5F0C(j);
             if (other->mFlags.mActive == 1 && other->mB0 == table[i]) {
                 counts[i]++;
@@ -4034,13 +4034,12 @@ static inline int PickFreeStage_unk(const int* table, int num) {
     return -1;
 }
 
-// NONMATCHING: 98.16% (causas9) - registers only: the manager of the search loops (r11) comes after the constants in the original,
-// and the count and the aid of the first search are swapped (r6/r7)
 // inferred: chooses the stage (slot value mB0) of the player `aid`: one that no player (and no entry of m998C)
 // has yet, else any one, from the order of the game mode (for a team player, of the side 4/8 of m5B4); with
 // `arg` 12 or 21 (21 in game mode 2); the own value of a main player is kept in its slot
 int PPManager2_unk::fn_804DD574(unsigned int aid, int arg) {
-    PPPlayer_unk* player = fn_804DD158(aid & 0xF);
+    unsigned int playerAid = aid & 0xF;
+    PPPlayer_unk* player = fn_804DD158(playerAid);
     if (player == 0) {
         return -1;
     }
