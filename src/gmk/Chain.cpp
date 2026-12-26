@@ -261,33 +261,67 @@ void Chain::fn_8043CA58() {
     delete[] tmp;
 }
 
-// NONMATCHING: 91.04% - stack layout of the vector/quaternion temporaries (declaration order).
+// inferred: helpers of fn_8043CF58: results by value (each temporary under the named vectors and quaternions: stack
+// slots 0x08, 0x18, 0x28 and 0x38) and copied through an inline; names invented
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 c;
+    PSVECCrossProduct(&a, &b, &c);
+    return c;
+}
+static inline atn::Quaternion_unk QuatOf_unk(const atn::Matrix3x4& m) {
+    atn::Quaternion_unk q;
+    C_QUATMtx(&q, (MtxPtr)m.m);
+    return q;
+}
+static inline atn::Quaternion_unk AxisQuat_unk(const atn::Vector3& axis, float a) {
+    atn::Quaternion_unk q;
+    C_QUATRotAxisRad(&q, (atn::Vector3*)&axis, a);
+    return q;
+}
+static inline atn::Quaternion_unk QuatMul_unk(const atn::Quaternion_unk& a, const atn::Quaternion_unk& b) {
+    atn::Quaternion_unk q;
+    PSQUATMultiply((atn::Quaternion_unk*)&a, (atn::Quaternion_unk*)&b, &q);
+    return q;
+}
+static inline void QuatAssign_unk(atn::Quaternion_unk& dst, const atn::Quaternion_unk& src) {
+    dst = src;
+}
+static inline float AcosOf_unk(float x) {
+    return acos(x);
+}
+static inline void PlaceJoint_unk(atn::Matrix3x4& m, const atn::Vector3& pos) {
+    m.m[0][3] = pos.x;
+    m.m[1][3] = pos.y;
+    m.m[2][3] = pos.z;
+}
+
 // logica revisada 2026-12-23
 void Chain::fn_8043CF58() {
     atn::Matrix3x4 rot;
     for (int i = 0; i < mNumJoints - 1; i++) {
-        atn::Vector3 d = mJoints.mData[i + 1].m04 - mJoints.mData[i].m04;
-        atn::Vector3 dir = d;
+        atn::Vector3 dir;
+        atn::VecAssign_unk(dir, mJoints.mData[i + 1].m04 - mJoints.mData[i].m04);
         if (PSVECMag(&dir) > 0.00001f) {
-            atn::Vector3 cur = dir;
+            atn::Quaternion_unk q0;
+            atn::Quaternion_unk qr;
+            atn::Quaternion_unk r;
+            atn::Vector3 cur;
             atn::Vector3 prev;
+            atn::Vector3 axis;
+            atn::VecAssign_unk(cur, dir);
             if (i == 0) {
-                atn::Vector3 p = mJoints2.mData[i + 1].m04 - mJoints2.mData[i].m04;
-                prev = p;
+                atn::VecAssign_unk(prev, mJoints2.mData[i + 1].m04 - mJoints2.mData[i].m04);
             } else {
-                atn::Vector3 p = mJoints.mData[i].m04 - mJoints.mData[i - 1].m04;
-                prev = p;
+                atn::VecAssign_unk(prev, mJoints.mData[i].m04 - mJoints.mData[i - 1].m04);
             }
             PSVECNormalize(&prev, &prev);
             PSVECNormalize(&cur, &cur);
-            atn::Vector3 c;
-            PSVECCrossProduct(&prev, &cur, &c);
-            atn::Vector3 axis = c;
+            atn::VecAssign_unk(axis, Cross_unk(prev, cur));
             PSVECNormalize(&axis, &axis);
             float dot = PSVECDotProduct(&prev, &cur);
             dot = dot > 1.0f ? 1.0f : (dot < -1.0f ? -1.0f : dot);
             if (dot < 1.0f) {
-                float a = acos(dot);
+                float a = AcosOf_unk(dot);
                 rot.SetIdentity();
                 if (i == 0) {
                     rot = mJoints2.mData[i].m1C;
@@ -297,20 +331,16 @@ void Chain::fn_8043CF58() {
                 rot.m[0][3] = 0.0f;
                 rot.m[1][3] = 0.0f;
                 rot.m[2][3] = 0.0f;
-                atn::Quaternion_unk q;
-                C_QUATMtx(&q, rot.m);
-                atn::Quaternion_unk q0 = q;
-                atn::Quaternion_unk r;
+                QuatAssign_unk(q0, QuatOf_unk(rot));
                 if (PSVECMag(&axis) > 0.0f) {
-                    atn::Quaternion_unk t;
-                    C_QUATRotAxisRad(&t, &axis, a);
-                    r = t;
+                    QuatAssign_unk(r, AxisQuat_unk(axis, a));
                 } else {
-                    r = atn::Quaternion_unk(0.0f, 0.0f, 0.0f, 1.0f);
+                    r.x = 0.0f;
+                    r.y = 0.0f;
+                    r.z = 0.0f;
+                    r.w = 1.0f;
                 }
-                atn::Quaternion_unk res;
-                PSQUATMultiply(&r, &q0, &res);
-                atn::Quaternion_unk qr = res;
+                QuatAssign_unk(qr, QuatMul_unk(r, q0));
                 Mtx m;
                 PSMTXQuat(m, &qr);
                 __MtxCopy(rot.m, m);
@@ -320,25 +350,25 @@ void Chain::fn_8043CF58() {
                 mJoints.mData[i].m1C = rot;
             } else {
                 if (i != 0) {
-                    mJoints.mData[i].m1C = mJoints.mData[i - 1].m1C;
+                    // inferred: the destination through a reference to a converted pointer (r3, before the source: 0x8043D364)
+                    const void* const& to = &mJoints.mData[i].m1C;
+                    const ChainJoint_unk* from = &mJoints.mData[i - 1];
+                    __MtxCopy(((atn::Matrix3x4*)to)->m, from->m1C.m);
                 }
-                mJoints.mData[i].m1C.m[0][3] = mJoints.mData[i].m04.x;
-                mJoints.mData[i].m1C.m[1][3] = mJoints.mData[i].m04.y;
-                mJoints.mData[i].m1C.m[2][3] = mJoints.mData[i].m04.z;
+                PlaceJoint_unk(mJoints.mData[i].m1C, mJoints.mData[i].m04);
             }
         } else {
             if (i != 0) {
-                mJoints.mData[i].m1C = mJoints.mData[i - 1].m1C;
+                // inferred: the destination through a reference to a converted pointer (r3, before the source: 0x8043D364)
+                const void* const& to = &mJoints.mData[i].m1C;
+                const ChainJoint_unk* from = &mJoints.mData[i - 1];
+                __MtxCopy(((atn::Matrix3x4*)to)->m, from->m1C.m);
             }
-            mJoints.mData[i].m1C.m[0][3] = mJoints.mData[i].m04.x;
-            mJoints.mData[i].m1C.m[1][3] = mJoints.mData[i].m04.y;
-            mJoints.mData[i].m1C.m[2][3] = mJoints.mData[i].m04.z;
+            PlaceJoint_unk(mJoints.mData[i].m1C, mJoints.mData[i].m04);
         }
     }
     mJoints.mData[mNumJoints - 1].m1C = rot;
-    mJoints.mData[mNumJoints - 1].m1C.m[0][3] = mJoints.mData[mNumJoints - 1].m04.x;
-    mJoints.mData[mNumJoints - 1].m1C.m[1][3] = mJoints.mData[mNumJoints - 1].m04.y;
-    mJoints.mData[mNumJoints - 1].m1C.m[2][3] = mJoints.mData[mNumJoints - 1].m04.z;
+    PlaceJoint_unk(mJoints.mData[mNumJoints - 1].m1C, mJoints.mData[mNumJoints - 1].m04);
     for (int i = 0; i < mNumJoints; i++) {
         MtxPtr node = mModel.GetModel_unk()->GetNodeMtx_unk(mJoints.mData[i].mNode);
         *(atn::Matrix3x4*)node = mJoints.mData[i].m1C;

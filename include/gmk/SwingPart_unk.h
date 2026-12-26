@@ -42,7 +42,8 @@ struct SwingPart_unk {
     Mtx* m9C;                 // inferred: matrices of the three swing nodes
     Mtx* mA0;
     Mtx* mA4;
-    gmk::SwingCore_unk mCore; // 0xA8
+    gmk::SwingParam_unk mParams[2]; // 0xA8
+    gmk::SwingCore_unk mCore; // 0xF0
     atn::EfpFile mEfp;        // 0x128
     unsigned int m134;        // 0x134: inferred: flags (1, 2: no effect)
 };

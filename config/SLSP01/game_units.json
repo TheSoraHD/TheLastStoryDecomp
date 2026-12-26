@@ -2142,7 +2142,7 @@
   "classes": [
    "gmk::SwingObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Leaf.cpp",
@@ -2737,7 +2737,7 @@
    "ColliObjectData_unk",
    "ColliTreeData_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/HomingBullet.cpp",
