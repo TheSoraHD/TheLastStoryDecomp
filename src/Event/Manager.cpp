@@ -3,6 +3,68 @@
 // declaration order.
 #include "std/vector.h"
 #include "std/string_members.h"
+#include "math/Vec.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+// inferred: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
+// std/vector_object_unk.h with the inline level of each one that gives the stack slots of the original (dead growth at
+// 0x8-0x10, growth of the reallocation at 0x14-0x1C). Before the headers that use the vector. Names invented.
+static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
+    if (n > room) {
+        __msl_error("vector length error");
+    }
+}
+static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const unsigned int& n) {
+    if (cap < 0x15555555u / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < 0x15555555u / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = 0x15555555;
+    }
+    return cap;
+}
+static inline void __vec_points_grow_unk(unsigned int cap, const unsigned int& n) {
+    __vec_points_recommend_unk(cap, n);
+}
+// inferred: expand_by: its growth is dead code
+static inline void __vec_points_expand_unk(vector<atn::Vector3>& v, unsigned int n) {
+    unsigned int cap = v.mCap;
+    __vec_points_check_unk(n, 0x15555555 - cap);
+    __vec_points_grow_unk(cap, n);
+}
+static inline void __vec_points_realloc_unk(vector<atn::Vector3>& v, unsigned int n) {
+    typedef __vec_object_unk<atn::Vector3> Impl;
+    __vec_object_buf_unk<atn::Vector3> buf(Impl::__alloc_ref_unk(v));
+    Impl::__reserve_buf_unk(v, buf, n);
+    Impl::__append_copies_unk(buf, n, atn::Vector3());
+    Impl::__swap_out_unk(v, buf);
+}
+static inline void __vec_points_append_n_unk(vector<atn::Vector3>& v, unsigned int n) { v.__append_n_unk(n); }
+static inline void __vec_points_append_unk(vector<atn::Vector3>& v, unsigned int n) {
+    unsigned int cap = v.mCap;
+    if (n > cap || v.mSize > cap - n) {
+        unsigned int need = __vec_sum_unk(&v, n) - v.mCap;
+        __vec_points_expand_unk(v, need);
+    } else {
+        __vec_points_append_n_unk(v, n);
+        return;
+    }
+    __vec_points_realloc_unk(v, n);
+}
+static inline void __vec_points_append1_unk(vector<atn::Vector3>& v, unsigned int n) { __vec_points_append_unk(v, n); }
+template <>
+inline void vector<atn::Vector3>::__append_unk(size_type n) {
+    __vec_points_append1_unk(*this, n);
+}
+static inline void __vec_points_resize_unk(vector<atn::Vector3>& v, unsigned int n) { v.__resize_unk(n); }
+template <>
+inline void vector<atn::Vector3>::resize(size_type n) {
+    __vec_points_resize_unk(*this, n);
+}
+} // namespace std
+
 #include "Event/PathCubic.h"
 namespace Event {
 struct Curve_unk;
