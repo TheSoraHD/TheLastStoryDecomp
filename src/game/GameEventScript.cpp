@@ -4,11 +4,10 @@
 // the order of these headers is the one of the names of the classes in .rodata, backwards (0x8074F5F8-0x8074F7C0)
 #include "std/bad_cast_unk.h"
 #include "std/string.h"
-typedef std::string::size_type StringSize_unk; // inferred: std::string is instantiated here (see above)
+#include "std/vector_string_push_unk.h"
 #include "atn/Task.h"
 #include "std/locale_facet_unk.h"
 #include "game/LexicalCast_unk.h"
-#include "std/vector_string_push_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;

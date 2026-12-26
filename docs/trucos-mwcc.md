@@ -2343,3 +2343,4 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas10) Un `@stringBase0` que mide unos bytes menos que el original puede ser solo relleno: enlazar con `linktest.py` antes de buscar una cadena.
 - (causas10) El constructor de copia de `atn::Matrix3x4` copia desde el inicio del objeto (`__MtxCopy(*(Mtx*)this, *(const Mtx*)&o)`); `operator=`, desde `m`. Cambiar tambien `operator=` pierde 28 funciones.
 - (causas10) `operator=` de `std::vector` esta en la clase y llama a una funcion aparte: asi salen sus copias en su sitio (NewCampTask).
+- (causas10) Nombre RTTI de una clase de plantilla fuera de sitio en `.rodata`: mirar que cabecera la instancia primero; basta mover un `#include` (GameEventScript, `basic_string`).
