@@ -19,6 +19,20 @@
 
 namespace std {
 
+// inferred: the destroy loop of the spheres with the size in a local, as the strings of gmk/CharaPathMove.cpp: its count
+// opens r27 (0x802B22C8) before the vector of the capsules takes its registers (r27, r28 and r29 at 0x802B232C)
+template <>
+inline void __vec_storage_unk<BigMulueSphere_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    BigMulueSphere_unk* p = mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~BigMulueSphere_unk();
+    }
+}
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
 template <>
 inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
@@ -1282,7 +1296,6 @@ float Em204BigMulue::vf90() {
     return 0.9f;
 }
 
-// NONMATCHING: 99.15% - r27/r28/r29 of the inlined vector destructors
 Em204BigMulue::~Em204BigMulue() {}
 
 // inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
