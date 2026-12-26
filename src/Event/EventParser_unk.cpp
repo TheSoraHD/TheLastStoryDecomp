@@ -51,7 +51,7 @@ inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& 
     MSL_VEC_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
-// inferred: the sum goes through an inline function (0x8057E7D0: the size in r3 and the count in r0)
+// inferred: the sum goes through an inline function (0x8057E800: the size in r3 and the count in r0)
 inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
 template <>
 inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
@@ -128,7 +128,7 @@ inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& 
 #include "Event/Sequence.h"
 #include "Event/EventVector_unk.h"
 namespace std {
-// inferred: the copy of the element one inline level deeper (0x8057E2D8: stack slots 8 and 0xC of the tags of the two
+// inferred: the copy of the element one inline level deeper (0x8057E33C and 0x8057E3B4: stack slots 8 and 0x14 of the tags of the two
 // std::string). Name invented.
 inline void __copy_construct_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
 template <>
