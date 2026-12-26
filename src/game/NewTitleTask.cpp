@@ -173,6 +173,12 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
 
 #include "game/ResetShutdown.h"
 #include "std/vector_assign.h"
+namespace std {
+// inferred: specialized and defined at the end of the file: "vector length error" comes after the strings of all the
+// functions in the pool, and not with the weak copies of the assignments behind vf0C
+template <>
+void __vec_check_room_unk(const unsigned int& need, unsigned int room);
+}
 
 // inferred: as in game/GameTask.cpp
 inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
@@ -1598,4 +1604,13 @@ void NewTitleTask::fn_80536CA8() {
         }
     } while (csv.fn_8005BBF8() != 0);
     mParamFile.fn_80473F88();
+}
+
+namespace std {
+template <>
+inline void __vec_check_room_unk(const unsigned int& need, unsigned int room) {
+    if (need > room) {
+        __msl_error("vector length error");
+    }
+}
 }

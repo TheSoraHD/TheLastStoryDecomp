@@ -95,11 +95,8 @@ inline void __vec_assign_unk(vector<T>& v, const T* first, const T* last) {
 }
 
 template <class T>
-inline vector<T>& vector<T>::operator=(const vector& x) {
-    if (this != &x) {
-        __vec_assign_unk(*this, (const T*)x.mData, (const T*)(x.mData + x.mSize));
-    }
-    return *this;
+inline void vector<T>::__assign_unk(const T* first, const T* last) {
+    __vec_assign_range_unk(*this, first, last);
 }
 
 } // namespace std

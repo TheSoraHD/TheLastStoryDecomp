@@ -3016,7 +3016,7 @@
   "classes": [
    "NewCampTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewStaffRoll.cpp",
