@@ -36,6 +36,7 @@
 #include "game/NewCampPartsBase.h"
 #include "atn/Csv.h"
 #include "std/vector_assign.h"
+#include "atn/CameraVectorAssign_unk.h"
 #include "atn/Lerp_unk.h"
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -78,6 +79,77 @@ struct NewCampElem_unk {
     ElemColor_unk mBase;  // 0x24
     ElemColor_unk mAfter; // 0x44
 };
+namespace std {
+
+// inferred: push_back of the elements of the csv (0x80530814), with the storage pieces of std/vector.h written for
+// this element: the registers of the whole loop depend on them (0x805306E0). Names invented.
+
+// inferred: the size in bytes and the new storage share one variable: the storage takes its register (r17) behind the
+// new capacity (r24)
+template <>
+inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
+    n = n * sizeof(NewCampElem_unk);
+    n = (unsigned int)::operator new(n);
+    if (n == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return (NewCampElem_unk*)n;
+}
+
+// inferred: the old capacity by reference: its register (r24) is taken between the constants of the loop
+static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, const unsigned int& cap, const unsigned int& n) {
+    unsigned int grown;
+    if (cap < v.max_size() / 3) {
+        grown = cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < v.max_size() / 3 * 2) {
+        grown = cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        grown = v.max_size();
+    }
+    return grown;
+}
+static inline unsigned int NewCampNextCap_unk(vector<NewCampElem_unk>& v, unsigned int size, unsigned int n) {
+    unsigned int old = v.mCap;
+    const unsigned int& cap = old;
+    unsigned int need = size + n - cap;
+    if (need > v.max_size() - cap) {
+        __msl_error("vector length error");
+    }
+    unsigned int grown = NewCampGrow_unk(v, cap, need);
+    if (grown > v.max_size()) {
+        __msl_error("vector length error");
+    }
+    return grown;
+}
+static inline void NewCampReserve_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf, unsigned int size,
+                               unsigned int n) {
+    unsigned int cap = NewCampNextCap_unk(v, size, n);
+    buf.mData = vector<NewCampElem_unk>::__allocate(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+}
+static inline void NewCampSwap_unk(vector<NewCampElem_unk>& v, __vec_split_unk<NewCampElem_unk>& buf) {
+    buf.__push_front_resize_unk(v.mData, v.mData + v.mSize);
+    v.mSize = 0;
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    v.mSize = buf.mSize;
+    buf.mSize = 0;
+}
+template <>
+inline void vector<NewCampElem_unk>::__push_unk(size_type n, const NewCampElem_unk& x) {
+    if (n < this->mCap) {
+        this->__push_fast_unk(n, x);
+        return;
+    }
+    __expand_by_cap_unk(1, this->mCap);
+    __vec_split_unk<NewCampElem_unk> buf(&this->mCap);
+    NewCampReserve_unk(*this, buf, n, 1);
+    buf.__append_copies_unk(1, x);
+    NewCampSwap_unk(*this, buf);
+}
+
+} // namespace std
 static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the constructor
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
 
@@ -149,6 +221,8 @@ extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
+#include "atn/RenderReset_unk.h"
+
 int NewCampTask::vf0C() {
     (ResMgr_unk())->fn_8046ECDC(0);
     if (m60 == 0) {
@@ -247,7 +321,7 @@ void NewCampTask::vf10() {
     }
     if (m1360 != 0) {
         fn_80530DB4();
-        m1360 = 0;
+        m1360 = SetConfig::sInstance->fn_8052C0E8();
     }
     fn_8052D468();
     int idle = 1;
@@ -315,7 +389,6 @@ void NewCampTask::vf14() {
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 #include "atn/PostFxManager.h"
-#include "atn/RenderReset_unk.h"
 
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
@@ -766,7 +839,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: reads camp_config.csv: the damage effect of the camp starts from the one of the render settings
 // ("angle", "color" r g b a, "scale", "zoom")
 // inferred: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
-// auto-inlined into fn_805305D0 and the out-of-line copy is removed by the linker (approved exception)
+// without calls (fn_805305D0 pushes the element itself, one inline level less) and removed by the linker
 void NewCampAddElem_unk(const NewCampElem_unk& elem) {
     sElems_unk.push_back(elem);
 }
@@ -797,9 +870,6 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values
-// NONMATCHING: 94% - only the inlined push_back of sElems_unk: the original keeps the size read by push_back for the growth
-// and one variable for the capacity (est 0 with __push_unk specialized; then &buf must win over this: causas7 qO)
-// logica revisada 2026-12-23
 void NewCampTask::fn_805305D0() {
     atn::Csv csv;
     csv.SetData((const char*)m1344.fn_80470580(), m1344.fn_8047059C());
@@ -843,7 +913,7 @@ void NewCampTask::fn_805305D0() {
         elem.mAfter.mShadow.r = fn_800DC12C(csv.fn_8005B9CC());
         elem.mAfter.mShadow.g = fn_800DC12C(csv.fn_8005B9CC());
         elem.mAfter.mShadow.b = fn_800DC12C(csv.fn_8005B9CC());
-        NewCampAddElem_unk(elem);
+        sElems_unk.push_back(elem);
     } while (csv.fn_8005BBF8());
     m1344.fn_80473F88();
 }
@@ -883,7 +953,6 @@ void NewCampTask::fn_80530D88(int set, atn::ModelBase* model) {
     ((atn::Model*)model)->fn_8008C828(0);
 }
 
-// NONMATCHING: 97.67% (logica revisada 2026-12-23) - the original copies the alpha of the fog color again as a word after the assignment
 void NewCampTask::fn_80530DB4() {
     m1354 = 0;
     m1358 = 0;
@@ -902,5 +971,9 @@ void NewCampTask::fn_80530DB4() {
     mOption->vf48();
     mProtector->vf48();
     mHint->vf48();
-    m460->GetArea_unk()->mAreas[0]->mScene.mFog.mColor = atn::Color(0.68235296f, 0.7254902f, 0.76862746f, 1.0f);
+    // the settings are read, changed and set again: only the last word of the copy is left (0x80530F84)
+    atn::Scene& scene = m460->GetArea_unk()->mAreas[0]->mScene;
+    atn::FogSettings& fog = *scene.GetFog();
+    fog.mColor = atn::Color(0.68235296f, 0.7254902f, 0.76862746f, 1.0f);
+    scene.mFog = fog;
 }

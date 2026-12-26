@@ -43,19 +43,54 @@ static std::vector<MapModelCache_unk*>& GetMapModels_unk() {
     return sModels;
 }
 
-// NONMATCHING: 99.82% (logica comparada con audit/emupath.py 2026-12-23) - iterator register of the second loop, pool name of the vector allocation error
+// inferred: push_back of the map models, the pieces of std/vector.h with the size of the new storage in a local of the
+// caller. The original allots the new storage (r25, 0x8009FD10) behind the constants of the loops; with the size in a temporary
+// of the inline it has one neighbour more and takes r31. Names invented.
+static inline void AppendModel_unk(std::__vec_split_unk<MapModelCache_unk*>& buf, MapModelCache_unk* const& model,
+                                   unsigned int& index) {
+    index = buf.mSize;
+    buf.begin()[index] = model;
+    buf.mSize = index + 1;
+}
+static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* const& model,
+                                  unsigned int& index) {
+    std::__vec_split_unk<MapModelCache_unk*> buf(&list.mCap);
+    std::__vec_grow_sel_unk<MapModelCache_unk*>::__alloc_split_unk(list, buf, 1);
+    AppendModel_unk(buf, model, index);
+    buf.__push_front_unk(list.mData, list.mData + list.mSize);
+    list.mSize = 0;
+    std::__vec_swap_unk(list.mCap, buf.mCap);
+    std::__vec_swap_unk(list.mData, buf.mData);
+    list.mSize = buf.mSize;
+    buf.mSize = 0;
+}
+static inline void PushSlow_unk(std::vector<MapModelCache_unk*>& list, unsigned int n, MapModelCache_unk* const& model,
+                                unsigned int& index) {
+    unsigned int cap = list.mCap;
+    if (n < cap) {
+        list.__push_fast_unk(n, model);
+        return;
+    }
+    list.__expand_by_cap_unk(1, cap);
+    GrowModels_unk(list, model, index);
+}
+static inline void PushModel_unk(std::vector<MapModelCache_unk*>& list, MapModelCache_unk* const& model,
+                                 unsigned int& index) {
+    unsigned int n = list.size();
+    PushSlow_unk(list, n, model, index);
+}
+
 extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     std::basic_string<char> name = fn_8006B174(std::basic_string<char>(path));
     unsigned int hash = fn_800DC6B4(name.c_str());
-    MapModelCache_unk** it;
-    for (it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
+    for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
         if (*it != 0 && hash == (*it)->m224) {
             return *it;
         }
     }
     MapModelCache_unk* model = new ((MemoryTag)6, "", "", 0) MapModelCache_unk(path);
     int found = 0;
-    for (it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
+    for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
         if (*it == 0) {
             *it = model;
             found = 1;
@@ -63,7 +98,8 @@ extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
         }
     }
     if (!found) {
-        GetMapModels_unk().push_back(model);
+        unsigned int index;
+        PushModel_unk(GetMapModels_unk(), model, index);
     }
     return model;
 }

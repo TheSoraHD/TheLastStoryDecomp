@@ -71,22 +71,12 @@ struct ScriptTreeData_unk {
     }
     // inferred: the release asserts of the parents are evaluated (as AudioMap_unk::Destroy of
     // atn/AudioDevice.cpp): they make the body big enough for the inliner to expand two levels
-    void Destroy_unk(Node* node) {
-        if (node->mLeft != 0) {
-            (void)((Node*)node->mLeft->mParent == node);
-            Destroy_unk(node->mLeft);
-        }
-        if (node->mRight != 0) {
-            (void)((Node*)node->mRight->mParent == node);
-            Destroy_unk(node->mRight);
-        }
-        delete node;
-    }
     Node* End_unk() { return (Node*)&mRoot; }
     // inferred: MSL __tree::find_insert_position / insert_node (weak copies 0x8039BEA4 and 0x803AD3D8 for the
     // map; as AudioMap_unk of atn/AudioDevice.cpp)
     Node* FindInsertPos_unk(const int& key, Node*& pred, bool& left, bool& leftmost);
     Node* InsertNode_unk(Node* parent, bool left, bool leftmost, const typename Node::Value& value);
+    void Destroy_unk(Node* node);
     static Node* Allocate_unk() {
         Node* p = (Node*)::operator new(sizeof(Node));
         if (p == 0) {
@@ -162,6 +152,19 @@ Node* ScriptTreeData_unk<Node>::InsertNode_unk(Node* parent, bool left, bool lef
     }
     return node;
 }
+
+template <class Node>
+void ScriptTreeData_unk<Node>::Destroy_unk(Node* node) {
+    if (node->mLeft != 0) {
+        (void)((Node*)node->mLeft->mParent == node);
+        Destroy_unk(node->mLeft);
+    }
+    if (node->mRight != 0) {
+        (void)((Node*)node->mRight->mParent == node);
+        Destroy_unk(node->mRight);
+    }
+    delete node;
+}
 // inferred: the layers of std::map / std::set over the tree (the destructor tests the object five times)
 template <class Node>
 struct ScriptTreeL4_unk : public ScriptTreeData_unk<Node> {
@@ -181,7 +184,7 @@ struct ScriptTree_unk : public ScriptTreeL2_unk<Node> {
 };
 // inferred: 0x18-byte entry of the logs of GameEventScript (constructor 0x803AB948; names invented)
 struct ScriptLog_unk {
-    ScriptLog_unk() : m00(0), m04(0), m08(0), m0C(0), m10(-1), m14(-1) {}
+    ScriptLog_unk();
     int m00;
     int m04;
     int m08;
@@ -240,14 +243,21 @@ public:
     // inferred: talk flags, markers and approach events of the character points of one manager (weak copies
     // of vf10; names invented)
     template <class Manager>
+    void ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcSetPoint>& points,
+                            atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind);
+    template <class Manager>
     void TalkCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcSetPoint>& points,
                         atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind);
+    template <class Point>
+    int CountCharas_unk(atn::SimpleArray<Point>& points, atn::SimpleArray<ScriptNpcFlag_unk>& flags,
+                               int kind, CharaTask* leader, const atn::Vector3& pos, unsigned int mask, float range);
+    template <class Sphere>
+    int CountSpheres_unk(atn::SimpleArray<Sphere>& spheres,
+                                atn::SimpleArray<ScriptNpcFlag_unk>& states, CharaTask* leader,
+                                const atn::Vector3& pos, unsigned int mask, float range);
     template <class Manager>
     void CharaMarkers_unk(Manager* manager, atn::SimpleArray<gs::NpcSetPoint>& points,
                           atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind);
-    template <class Manager>
-    void ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::NpcSetPoint>& points,
-                            atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind);
     // inferred: script of the character points of one manager (weak copies 0x803965FC friends, 0x803972A8
     // enemies, 0x80397BEC npcs; name invented)
     template <class Manager>
@@ -267,6 +277,7 @@ public:
     inline int CanStartArg_unk(int event, int arg); // inferred: body of fn_80398590 (name invented)
     inline int CanStart_unk(int event); // inferred: fn_80398590 testing every condition (name invented)
     int fn_8039CCD0(const ScriptCmd_unk* cmd); // inferred: the next enabled command is a choice
+    inline int RunFrame_unk(); // inferred: runs the command that waits (vf10; name invented)
     int fn_8039CF8C(ScriptData_unk* data, ScriptCmd_unk* cmd); // inferred: runs the script from cmd (0: waits)
     inline int FindEvent_unk(int id); // inferred: address of the event `id`, 0 if missing (defined in the .cpp)
     int fn_8039CC24(int id);             // inferred: event with the given id
@@ -279,11 +290,6 @@ public:
     int fn_803AC088(); // inferred: count of the reachable talk events (flag 16)
     int fn_803AC230(); // inferred: count of the reachable talk events (flags 16 and 32)
     // inferred: helpers of fn_803AC088/fn_803AC230 (weak copies 0x803AEA24 and 0x803AE718; names invented)
-    inline int CountCharas_unk(atn::SimpleArray<gs::NpcSetPoint>& points, atn::SimpleArray<ScriptNpcFlag_unk>& flags,
-                               int kind, CharaTask* leader, const atn::Vector3& pos, unsigned int mask, float range);
-    inline int CountSpheres_unk(atn::SimpleArray<gs::EventSphere>& spheres,
-                                atn::SimpleArray<ScriptNpcFlag_unk>& states, CharaTask* leader,
-                                const atn::Vector3& pos, unsigned int mask, float range);
     // inferred: the camera looks at `chara` within `range`; `line` receives the segment of the camera
     int fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait, float range);
     int fn_803AC708(CharaTask* chara);
@@ -295,9 +301,7 @@ public:
     void fn_803ACD08();
 
     // inferred: next command after `cmd` (inline; out-of-line copy 0x8039CCB4)
-    ScriptCmd_unk* NextCmd_unk(ScriptCmd_unk* cmd) {
-        return (ScriptCmd_unk*)((char*)cmd + lbl_8074ED24[cmd->mCmd]);
-    }
+    ScriptCmd_unk* NextCmd_unk(ScriptCmd_unk* cmd);
     ScriptCmd_unk* NextCmd_unk(const ScriptCmd_unk* cmd) {
         return (ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]);
     }

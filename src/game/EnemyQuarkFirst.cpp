@@ -309,7 +309,7 @@ inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
 }
 
 // inferred: angle `a` moved towards `b` by `rate` of the difference, the short way (name invented)
-static inline float QuarkLerpAngle_unk(float a, float b, float rate) {
+float QuarkLerpAngle_unk(float a, float b, float rate) {
     float d = b - a;
     float y;
     if (d > 3.1415927f) {
@@ -324,7 +324,9 @@ static inline float QuarkLerpAngle_unk(float a, float b, float rate) {
 
 // inferred: turns towards m14E4 by `rate` of the difference; true if the turn reaches `limit` degrees (always with 0:
 // the original keeps the dead comparison, 0x80335EC4-0x80335EC8); name invented
-static inline bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
+// inferred: plain functions, as QuarkLerpAngle_unk above (the linker drops them): their constants come in the original
+// .sdata2 before those of vf100, which inlines them
+bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
         if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
@@ -684,6 +686,12 @@ static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
+// inferred: target of the field camera (name invented)
+static inline GameCameraTarget_unk* CamTargetOf_unk(GameTask* field) {
+    GameCameraTarget_unk* target = &field->mCamera.mTarget;
+    return target;
+}
+// inferred: GameCamera::fn_8026610C with the target as a parameter (name invented)
 static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float fovy, int keep) {
     t->m01 = t->m00;
     t->m00 = 1;
@@ -693,8 +701,6 @@ static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::V
 }
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8
-// NONMATCHING: 99.9% (0/78) - only registers: the 0.0f of the pitch of the first camera (the original numbers it after the
-// fields copied from m51C; here it is shared with the 0.0f of the constructor) and `field` of state 8 (r5/r6)
 void EnemyQuarkFirst::vf108() {
     atn::Vector3 rot = mRot;
     float dist = 0.0f;
@@ -731,7 +737,10 @@ void EnemyQuarkFirst::vf108() {
         case 9: {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0)) {
-                PlayMotion_unk(0x174, 1);
+                mMotion.m34C = 1;
+                mMotion.mTracks[0].m20 = 1.0f;
+                mMotion.mTracks[0].m0C = 1.0f;
+                mMotion.fn_80097C08(0, 0x174, 0.0f, 1, 0, 1, 0.1f);
             }
             if (m14C0 > m150C) {
                 mFlag31 = 1;
@@ -853,24 +862,18 @@ void EnemyQuarkFirst::vf108() {
                 atn::Vector3 look = mPos;
                 look.y += 15.0f;
                 if (m157C == 0) {
-                    GameCameraParam_unk param;
-                    param.m0C = field->mCamera.m51C.m0C;
-                    param.m14 = field->mCamera.m51C.m14;
-                    param.m18 = field->mCamera.m51C.m18;
-                    param.m1C = field->mCamera.m51C.m1C;
-                    param.m20 = field->mCamera.m51C.m20;
-                    param.m24 = field->mCamera.m51C.m24;
-                    param.m28 = field->mCamera.m51C.m28;
-                    param.m2C = field->mCamera.m51C.m2C;
-                    param.m30 = field->mCamera.m51C.m30;
-                    param.m34 = field->mCamera.m51C.m34;
-                    param.m38 = field->mCamera.m51C.m38;
+                    GameCameraParam_unk param = field->mCamera.m51C;
                     param.m08 = 0.0f;
                     param.m04 = 0.7853982f;
                     param.m00 = 15.0f;
                     param.m10 = 8.0f;
                     field->mCamera.m834 = this;
-                    field->mCamera.m46C.SetMode_unk(4, param);
+                    if (field->mCamera.m46C.mMode != 4) {
+                        field->mCamera.m46C.mMode = 4;
+                        field->mCamera.m46C.mParam = param;
+                        field->mCamera.m46C.mStep = 0.05f;
+                        field->mCamera.m46C.mWeight = 1.0f;
+                    }
                     field->mCamera.fn_8026610C(look, 0.0f, 0);
                     m157C = 1;
                 } else {
@@ -935,10 +938,15 @@ void EnemyQuarkFirst::vf108() {
                     param.m00 = 15.0f;
                     param.m10 = 8.0f;
                     field->mCamera.m834 = this;
-                    field->mCamera.m46C.SetMode_unk(4, param);
+                                        if (field->mCamera.m46C.mMode != 4) {
+                        field->mCamera.m46C.mMode = 4;
+                        field->mCamera.m46C.mParam = param;
+                        field->mCamera.m46C.mStep = 0.05f;
+                        field->mCamera.m46C.mWeight = 1.0f;
+                    }
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
-                    SetCamTarget_unk(&field->mCamera.mTarget, look, 0.0f, 0);
+                    SetCamTarget_unk(CamTargetOf_unk(field), look, 0.0f, 0);
                     m157C = 1;
                     } else {
                         field->mCamera.m834 = this;

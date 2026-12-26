@@ -10,6 +10,7 @@
 #include "std/string_members.h"
 #include "atn/Light_unk.h"
 #include "atn/Scene.h"
+#include "atn/CameraVector_unk.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -36,13 +37,13 @@ struct NewCampGmkName_unk {
     char mName[0x20];
     int m20;
 };
+static const char* const sMenuBack = "menu_back";
 static const NewCampGmkName_unk sGmkNames[13] = {
     {"menu_back30_0000", 0}, {"menu_back30_0007", 0}, {"menu_back30_0004", 0}, {"menu_back30_0009", 0},
     {"menu_back30_0001", 0}, {"menu_back30_0002", 0}, {"menu_back30_0008", 0}, {"menu_back30_0006", 0},
     {"", 0},                 {"", 0},                 {"menu_back20_0001", 1}, {"menu_back21_0001", 1},
     {"", 0},
 };
-static const char* const sMenuBack = "menu_back";
 
 
 struct ScenePair_unk {

@@ -22,7 +22,8 @@ public:
     void fn_80182788(ChaserGuard* guard, CharaTask* target); // inferred: catch
     void fn_80182874();                                      // inferred: release
     CharaTask* fn_80183860(const atn::Vector3* pos);         // inferred: chased character
-    virtual void vf14() {}           // 0x80183584
+    virtual void vf14();             // 0x80183584
+    int GetState_unk() const { return mState; } // inferred: name invented
     void fn_801826E0(); // inferred: stops the chase
     void fn_80182890(); // inferred: resets the chase
     void fn_80183588(int id); // inferred: adds a chased character (0: the player)

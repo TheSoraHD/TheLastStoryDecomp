@@ -1,0 +1,35 @@
+# THPReadBuffer::isValid volatile: cierra 0x805B602C (244 B) y 0x805B5AD4 (540 B) y enlaza atn/THPPlayer_unk (5,7 KB).
+# Rastro: los diez stw de isValid no se mezclan con lo que sigue (0x805B608C-0x805B60B8; 0x805B5C68-0x805B5C74); lo escribe el callback de lectura del DVD.
+# volatile: excluido por la regla de las formas raras; pendiente de decision del usuario.
+diff --git a/src/atn/THPPlayer_unk.cpp b/src/atn/THPPlayer_unk.cpp
+index f4a29b0..95fb007 100644
+--- a/src/atn/THPPlayer_unk.cpp
++++ b/src/atn/THPPlayer_unk.cpp
+@@ -82,7 +82,7 @@ struct THPAudioInfo {
+ struct THPReadBuffer {
+     u8* ptr;
+     s32 frameNumber;
+-    BOOL isValid;
++    volatile BOOL isValid; // inferred: volatile (set by the DVD callback): no load goes over its stores (0x805B60B0, 0x805B5C68)
+ };
+ 
+ struct THPTextureSet {
+@@ -316,9 +316,6 @@ u32 fn_805B5A4C(void) {
+     return 0;
+ }
+ 
+-// NONMATCHING: 95.74% - the original stores the same zero register for isValid and validSample;
+-// here the read buffer loop gets a second one (tried both stores' types, loop counter types, the
+-// body order, two loops).
+ // THPSimpleSetBuffer
+ BOOL fn_805B5AD4(u8* buffer) {
+     s16 i;
+@@ -446,8 +443,6 @@ void fn_805B6018(void) {
+     SimpleControl.audioState = 0;
+ }
+ 
+-// NONMATCHING: 93.3% (logica comparada con audit/emu.py 2026-12-23) - with a 16-bit counter only the order of the movieDataOffsets/firstFrameSize/
+-// targetVolume loads and the zero/base registers (r6/r7) are left.
+ // THPSimpleLoadStop
+ BOOL fn_805B602C(void) {
+     s16 i;

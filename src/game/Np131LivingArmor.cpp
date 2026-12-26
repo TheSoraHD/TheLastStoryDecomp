@@ -63,6 +63,10 @@ int Np131LivingArmor::vf0C() {
     return 0;
 }
 
+// inferred: size in bytes of `n` elements (name invented)
+static inline unsigned int StandBytes_unk(unsigned int n) {
+    return n * sizeof(GimmickCommon*);
+}
 // inferred: this copy of the buffer's move keeps the size in bytes in a local (registers of the push_back of
 // PickArmorStand_unk); same code as the generic one of std/vector.h, where the local breaks other elements
 namespace std {
@@ -70,7 +74,7 @@ template <>
 inline void __vec_split_unk<GimmickCommon*>::__push_front_unk(GimmickCommon** first, GimmickCommon** last) {
     unsigned int n = ((char*)last - (char*)first) / (int)sizeof(GimmickCommon*);
     mStart -= n;
-    unsigned int bytes = n * sizeof(GimmickCommon*);
+    unsigned int bytes = StandBytes_unk(n);
     memcpy(this->mData + mStart, first, bytes);
     memset(first, 0, bytes);
     this->mSize += n;
@@ -250,8 +254,6 @@ void Np131LivingArmor::vfC0(void* draw) {
     }
 }
 
-// NONMATCHING: 99.9% - registers of the move of the old elements in the inlined push_back (`&buf` r21 and the size in
-// bytes r20, swapped here)
 void Np131LivingArmor::fn_80546B84() {
     if (m14DC != 0 && m14DC->m54 != 2) {
         m14DC = PickArmorStand_unk();

@@ -4,44 +4,14 @@
 #include "std/string.h"
 
 // inferred: piece of a line of text: a string or an icon (mIcon >= 0) (atn/D2A_Manager.cpp, atn/D2A_Message.cpp); name invented
-// The empty asserts (debug build only) of the constructor count against the inline budget of
-// fn_801F1658, which calls its inline helpers out of line as the original does.
-#define D2AMSG_ASSERT_UNK(x) ((void)0)
-struct D2A_MsgPiece_unk {
-    D2A_MsgPiece_unk() {
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-        D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0); D2AMSG_ASSERT_UNK(this != 0);
-    }
-    std::basic_string<wchar_t> mText;
+// inferred: a class template: the copies of its constructor and destructor go with those of the members of std::wstring
+// (0x801F18F4, between clear and size), and MWCC puts the copies of ordinary inline functions first
+template <class T>
+struct D2A_MsgPieceT_unk {
+    D2A_MsgPieceT_unk() {}
+    std::basic_string<T> mText;
     int mIcon; // 0x0C
 };
+typedef D2A_MsgPieceT_unk<wchar_t> D2A_MsgPiece_unk;
 
 #endif

@@ -12,17 +12,9 @@
 #include "std/ostream.h"
 #include "std/vector.h"
 
+#include "std/locale_facet_unk.h"
+
 namespace std {
-
-// inferred: reference-counted base of the facets (the deleting destructors of the facets only test the
-// count argument)
-class locale::facet {
-protected:
-    explicit facet(size_t refs = 0) : refs_(refs) {}
-    virtual inline ~facet(); // inferred: defined in std/locale_facet_dtor_unk.h
-
-    size_t refs_;
-};
 
 // inferred: index of a facet in the locale tables, given on first use from a global count (0x8087F360 area;
 // the ids are zero-initialized and their guards are set by the __sinit of the file)

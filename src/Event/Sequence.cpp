@@ -17,23 +17,98 @@ inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& 
     MSL_VEC_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
 }
+// inferred: count of a range as a signed difference (distance() of MSL): in the move of vector<Event::Path> (0x805455CC)
+// the counts take their registers behind the ends of the ranges
+template <class T>
+int __copy_dist_unk(const T* first, const T* last) { return last - first; }
 template <>
 inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
-    size_type n = __copy_count_unk(first, last);
+    size_type n = __copy_dist_unk(first, last);
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
-        this->mCap = n;
+        // inferred: stored through a reference: the storage takes its register in front of the constants of the loop
+        vector<Event::PathCubic_unk>& self = *this;
+        self.mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
+        self.mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+// inferred: the sum goes through an inline function (0x80545B44: the size in r3 and the count in r0)
+inline unsigned int __add_size_unk(unsigned int a, unsigned int b) { return a + b; }
+template <>
+inline void vector<float>::__construct_at_end_unk(const float*& first, const float* const& last) {
+    memmove(this->mData + this->mSize, first, (last - first) * sizeof(float));
+    this->mSize = __add_size_unk(this->mSize, __dist_unk(first, last));
+}
+template <>
+inline void vector<float>::__init_unk(const float* first, const float* last) {
+    size_type n = __copy_dist_unk(first, last);
+    if (n != 0) {
+        __check_length_unk(n);
+        vector<float>& self = *this;
+        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
+        self.mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
 template <>
-inline void vector<float>::__init_unk(const float* first, const float* last) {
-    size_type n = __copy_count_unk(first, last);
+inline vector<float>::vector(const vector<float>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+// inferred: the end of the range goes through an inline function, as end() of MSL, and is read again for the count: in
+// the copy of Event::ActorAnim_unk (0x80543C00) it takes its register (r26, 0x80543E58) behind the new storage of the
+// first vector (r30, 0x80543C6C), and in the copy of IntVector_unk (0x805444C0) behind the count
+template <>
+inline vector<int>::vector(const vector<int>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const int* first = __copy_begin_unk(x);
+    const int* last = __copy_end_unk(x);
+    size_type n = __copy_count_unk(first, __copy_end_unk(x));
     if (n != 0) {
         __check_length_unk(n);
-        this->mData = __vec_alloc_sel_unk<float>::alloc(n);
+        this->mData = __vec_alloc_sel_unk<int>::alloc(n);
         this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
+#include "Event/Path.h"
+namespace std {
+// inferred: copy of vector<PathPoint_unk> as in Event/Path.cpp: the size in bytes and the new storage share one variable
+// and __allocate only checks it (r17 at 0x8054577C, behind the constants of the loop)
+template <class T>
+unsigned int __copy_count2_unk(const T* first, const T* last) {
+    unsigned int n = last - first;
+    return n;
+}
+template <>
+inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
+    if (n == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return (Event::PathPoint_unk*)n;
+}
+template <class T>
+inline T* __copy_alloc_unk(unsigned int n) {
+    n = n * sizeof(T);
+    n = (unsigned int)::operator new(n);
+    return vector<T>::__allocate(n);
+}
+template <>
+inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const Event::PathPoint_unk* first = __copy_begin_unk(x);
+    const Event::PathPoint_unk* last = __copy_end_unk(x);
+    size_type n = __copy_count2_unk(__copy_begin_unk(x), __copy_end_unk(x));
+    if (n != 0) {
+        __check_length_unk(n);
+        vector<Event::PathPoint_unk>& self = *this;
+        self.mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+        self.mCap = n;
         __construct_at_end_unk(first, last);
     }
 }
@@ -45,6 +120,24 @@ inline void vector<float>::__init_unk(const float* first, const float* last) {
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
 #include "Event/EventVector_unk.h"
+
+namespace std {
+// inferred: the element is made one inline level deeper than in the generic loop (stack slots of the two iterator tags
+// of the strings: 0x8 and 0xC for the first one)
+inline void __construct_path_unk(Event::Path* p, const Event::Path& x) { new (p) Event::Path(x); }
+template <>
+inline void __vec_event_unk<Event::Path>::__push_front_loop_unk(__vec_split_unk<Event::Path>& buf, Event::Path* first,
+                                                                Event::Path* last) {
+    Event::Path* p = buf.begin();
+    while (first < last) {
+        --p;
+        --last;
+        __construct_path_unk(p, *last);
+        buf.mStart--;
+        buf.mSize++;
+    }
+}
+} // namespace std
 #include "game/GameTask.h"
 #include "Event/Cut.h"
 #include "Event/Action.h"

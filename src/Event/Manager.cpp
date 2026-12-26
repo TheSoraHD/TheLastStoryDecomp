@@ -3,6 +3,68 @@
 // declaration order.
 #include "std/vector.h"
 #include "std/string_members.h"
+#include "math/Vec.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+// inferred: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
+// std/vector_object_unk.h with the inline level of each one that gives the stack slots of the original (dead growth at
+// 0x8-0x10, growth of the reallocation at 0x14-0x1C). Before the headers that use the vector. Names invented.
+static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
+    if (n > room) {
+        __msl_error("vector length error");
+    }
+}
+static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const unsigned int& n) {
+    if (cap < 0x15555555u / 3) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < 0x15555555u / 3 * 2) {
+        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = 0x15555555;
+    }
+    return cap;
+}
+static inline void __vec_points_grow_unk(unsigned int cap, const unsigned int& n) {
+    __vec_points_recommend_unk(cap, n);
+}
+// inferred: expand_by: its growth is dead code
+static inline void __vec_points_expand_unk(vector<atn::Vector3>& v, unsigned int n) {
+    unsigned int cap = v.mCap;
+    __vec_points_check_unk(n, 0x15555555 - cap);
+    __vec_points_grow_unk(cap, n);
+}
+static inline void __vec_points_realloc_unk(vector<atn::Vector3>& v, unsigned int n) {
+    typedef __vec_object_unk<atn::Vector3> Impl;
+    __vec_object_buf_unk<atn::Vector3> buf(Impl::__alloc_ref_unk(v));
+    Impl::__reserve_buf_unk(v, buf, n);
+    Impl::__append_copies_unk(buf, n, atn::Vector3());
+    Impl::__swap_out_unk(v, buf);
+}
+static inline void __vec_points_append_n_unk(vector<atn::Vector3>& v, unsigned int n) { v.__append_n_unk(n); }
+static inline void __vec_points_append_unk(vector<atn::Vector3>& v, unsigned int n) {
+    unsigned int cap = v.mCap;
+    if (n > cap || v.mSize > cap - n) {
+        unsigned int need = __vec_sum_unk(&v, n) - v.mCap;
+        __vec_points_expand_unk(v, need);
+    } else {
+        __vec_points_append_n_unk(v, n);
+        return;
+    }
+    __vec_points_realloc_unk(v, n);
+}
+static inline void __vec_points_append1_unk(vector<atn::Vector3>& v, unsigned int n) { __vec_points_append_unk(v, n); }
+template <>
+inline void vector<atn::Vector3>::__append_unk(size_type n) {
+    __vec_points_append1_unk(*this, n);
+}
+static inline void __vec_points_resize_unk(vector<atn::Vector3>& v, unsigned int n) { v.__resize_unk(n); }
+template <>
+inline void vector<atn::Vector3>::resize(size_type n) {
+    __vec_points_resize_unk(*this, n);
+}
+} // namespace std
+
 #include "Event/PathCubic.h"
 namespace Event {
 struct Curve_unk;
@@ -197,6 +259,31 @@ inline void vector<int>::__push_unk(size_type n, const int& x) {
 } // namespace std
 
 namespace std {
+// inferred: defined at the end of the file: the messages of the allocations come out in reverse order of definition
+// (0x80790168-0x807901D6: light settings, curves, color matrices, list)
+template <>
+Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n);
+// inferred: and this one instantiated here, the first one (the last message, 0x807901BC)
+template __list_node_unk<int>* list<int>::__allocate();
+// inferred: weak copies 0x80482400 (behind its first user) and 0x8049003C (in front of the reallocation): the generic
+// ones of std/vector.h, specialized here for their place in the object file
+template <>
+inline void __vec_allocator_unk<Event::SceneSetting_unk>::construct(Event::SceneSetting_unk* p, const Event::SceneSetting_unk& x) {
+    new (p) Event::SceneSetting_unk(x);
+}
+template <>
+bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n);
+template <>
+void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x);
+template <>
+inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::SceneSetting_unk& x) {
+    if (__expand_by_unk(1)) {
+        this->__alloc_unk().construct(this->mData + this->mSize, x);
+        ++this->mSize;
+    } else {
+        __insert_realloc_unk(1, x);
+    }
+}
 // inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
 // slow path stays out of line (Event::fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and the
 // reallocation 0x80490098)
@@ -209,19 +296,6 @@ inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting
     }
     __push_back_slow_unk(x);
 }
-// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
-// reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
-template <>
-inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
-    unsigned int* const& a = &this->mCap;
-    __vec_split_unk<Event::SceneSetting_unk> buf(a);
-    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
-    buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
-    buf.mCap = cap;
-    buf.mStart = this->mSize;
-    buf.__append_copies_unk(n, x);
-    __swap_out_unk(buf);
-}
 // inferred: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
 // the size read directly in the test (it stays in r0 and the buffer &buf in r31, as in the original)
 template <>
@@ -231,6 +305,22 @@ inline void vector<ColorMatrixParam_unk>::push_back(const ColorMatrixParam_unk& 
         Impl::__push_fast_unk(*this, this->mSize, x);
     } else if (!Impl::__expand_by_unk(*this, 1)) {
         Impl::__realloc_unk(*this, 1, x);
+    }
+}
+// inferred: insertion of a curve in the buffer of a full vector, field by field: the zero of the three pointers is
+// loaded after the size (0x8048B26C lwz r0, 0x8048B270 li r4): one of them goes through a local of an enum type,
+// which the optimizer does not propagate. Name invented.
+enum CurveWord_unk { CURVE_WORD_NONE };
+template <>
+inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int n, const Event::Curve_unk& x) {
+    for (; n != 0; n--) {
+        Event::Curve_unk* p = begin() + this->mSize;
+        p->mId = x.mId;
+        CurveWord_unk second = (CurveWord_unk)(int)x.m08;
+        p->m04 = x.m04;
+        p->m08 = (atn::Curve*)second;
+        p->m0C = x.m0C;
+        this->mSize++;
     }
 }
 } // namespace std
@@ -537,6 +627,20 @@ atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, float t) 
 }
 
 namespace Event {
+
+// inferred: before fn_8047C88C: its accessors are the weak copies 0x8047C770-0x8047C88C
+void SceneSetting_unk::Get_unk(atn::Scene* scene) {
+    mFog = *scene->GetFog();
+    mAmbient = scene->GetAmbientLight();
+    mLS = scene->GetLS_unk();
+    m3C = *scene->fn_8047C778();
+    mGodRay = *scene->fn_8047C780();
+    mShadow = *scene->fn_8047C7D4();
+    mColorMatrix = *scene->fn_8047C7DC();
+    mHaze = *scene->fn_8047C848();
+    m148 = scene->mReflectChara;
+    mLight = *scene->GetLight(0);
+}
 
 void SceneSetting_unk::fn_8047C88C(atn::Scene* scene) {
     *scene->GetFog() = mFog;
@@ -1566,18 +1670,6 @@ void Manager::fn_80481A20() {
     }
 }
 // inferred: inverse of fn_8047C88C; only inlined (fn_80481B9C), so the linker strips it
-void SceneSetting_unk::Get_unk(atn::Scene* scene) {
-    mFog = *scene->GetFog();
-    mAmbient = scene->GetAmbientLight();
-    mLS = scene->GetLS_unk();
-    m3C = *scene->fn_8047C778();
-    mGodRay = *scene->fn_8047C780();
-    mShadow = *scene->fn_8047C7D4();
-    mColorMatrix = *scene->fn_8047C7DC();
-    mHaze = *scene->fn_8047C848();
-    m148 = scene->mReflectChara;
-    mLight = *scene->GetLight(0);
-}
 
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {
@@ -1586,6 +1678,11 @@ void fn_80481B9C(MapArea* area, void* arg) {
     entry.Get_unk(&area->GetScene_unk());
     entry.mId = area->mHash;
     config->m110.push_back(entry);
+}
+// inferred: never called (the linker removes it): the original has the weak copy of the copy constructor of
+// the 2D vector here (0x804827CC), behind construct (0x80482400) and not behind Manager::vf10. Name invented.
+atn::Vec2_unk CopyVec2_unk(const atn::Vec2_unk& v) {
+    return v;
 }
 
 // inferred: argument of fn_804827D8 and fn_80482E4C (built by fn_80483E80 and fn_80487BB4): the
@@ -1704,9 +1801,11 @@ inline MapTask* GetCurrentMap_unk() {
     return map;
 }
 
-// NONMATCHING: 98.3% (logica comparada con audit/semev.py 2026-12-23) - scheduling of the default damage constants and registers of m110.clear()
 // inferred: saves the render settings, the light settings of the scene and of the map areas, the
 // map and the BGM before an event (once: m1AB0.m00)
+// inferred: enum type of the old size of a cleared list, which the optimizer does not propagate (0x80483408 lwz r7).
+// Name invented.
+enum ListSize_unk { LIST_SIZE_ZERO };
 void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
@@ -1714,14 +1813,23 @@ void Manager::fn_80482ED8() {
     atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view;
     if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
-        m1AB0.mBloom = rs->m054;
-        m1AB0.m88 = rs->mDof;
-        m1AB0.mB8 = rs->m240;
-        m1AB0.mDC = rs->m374;
-        rs->m374 = DamageEffectParam_unk();
-        m1AB0.m100 = rs->m2AC;
+        // inferred: two more copies of the pointer: the constants of the default parameters are loaded that much earlier
+        // (0x80483080 li r7)
+        atn::RenderConfig* p;
+        atn::RenderConfig*& config = p;
+        config = rs;
+        atn::RenderConfig* const& target = rs;
+        m1AB0.mBloom = config->m054;
+        m1AB0.m88 = config->mDof;
+        m1AB0.mB8 = config->m240;
+        m1AB0.mDC = config->m374;
+        DamageEffectParam_unk none;
+        target->m374 = none;
+        m1AB0.m100 = config->m2AC;
         m1AB0.m120.Get_unk(view->fn_800C16B4());
-        m1AB0.m110.clear();
+        ListSize_unk count = (ListSize_unk)m1AB0.m110.mSize;
+        ListSize_unk size = (ListSize_unk)m1AB0.m110.mSize;
+        m1AB0.m110.mSize = size - count;
         MapManager::instance_->fn_80491528(fn_80481B9C, &m1AB0);
         m1AB0.m11C = atn::RenderManager::instance_->fn_800C16B4()->m074;
         MapTask* map = GetCurrentMap_unk();
@@ -1799,9 +1907,8 @@ __declspec(noinline) void Manager::fn_80483E94(int arg) {
 // inferred: color matrix of the map area at the target of the current camera, copied into the render
 // settings (uses the manager instance, not this)
 ColorMatrixParam_unk* Manager::fn_80483F70() {
-    Manager* manager = lbl_8087F540;
     ColorMatrixParam_unk* dst = &lbl_8087EFA8->m324;
-    atn::Sphere sphere(manager->mCameras[manager->m1A38].mTarget, 30.0f);
+    atn::Sphere sphere(lbl_8087F540->GetCamera_unk()->mTarget, 30.0f);
     if (MapManager::instance_ != 0) {
         MapArea* area = MapManager::instance_->FindArea(sphere);
         if (area != 0) {
@@ -1831,8 +1938,10 @@ void Manager::fn_804846FC(const atn::Vector3& dir, int color) {
                                (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24)));
     MapManager::instance_->fn_80491528(fn_80482D90, light);
 }
-// inferred: first light of the scene of the render view (weak copy 0x804848C4); name invented
-inline atn::Light* GetViewLight_unk(atn::RenderManager* view) {
+
+// inferred: first light of the scene of the render view (0x804848C4: a normal function, it comes out between its
+// neighbours and not behind its first user); name invented
+atn::Light* GetViewLight_unk(atn::RenderManager* view) {
     return view->mScene->GetLight(0);
 }
 
@@ -1873,10 +1982,6 @@ void Manager::fn_80484D40(atn::Vector2_unk scale, atn::Vector2_unk pos, float ra
 inline atn::Vector2_unk Scale_unk(const atn::Vector2_unk& v, float s) {
     return atn::Vector2_unk(v.x * s, v.y * s);
 }
-// inferred: the same for the 2D vectors of the manager (Manager::vf10)
-inline atn::Vec2_unk Scale_unk(const atn::Vec2_unk& v, float s) {
-    return atn::Vec2_unk(v.x * s, v.y * s);
-}
 
 // inferred: moves the light and grows it towards `scale` (cloud map shown) or shrinks it
 void Manager::fn_80484D64(atn::Vector2_unk scale, atn::Vector2_unk pos) {
@@ -1899,6 +2004,10 @@ void Manager::fn_80484D64(atn::Vector2_unk scale, atn::Vector2_unk pos) {
         m1EB8.mSize.x -= d.x;
         m1EB8.mSize.y -= d.y;
     }
+}
+// inferred: the same for the 2D vectors of the manager (Manager::vf10; 0x80484E6C, a normal function)
+atn::Vec2_unk Scale_unk(const atn::Vec2_unk& v, float s) {
+    return atn::Vec2_unk(v.x * s, v.y * s);
 }
 
 // inferred: removes the light of the manager from the render scene and from the map areas
@@ -2700,8 +2809,28 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// NONMATCHING: 95% - the original turns the result of the stream test into a bool (subfic/or/srwi.) and gives the
-// length of the inlined string comparison r31
+// inferred: sound data with the id `id`. The pointers of the loops are plain locals of the function, not results of an
+// accessor: the length of the inlined string comparison is allocated before them (r31 at 0x804890EC). Names invented.
+static inline bool IsSameId_unk(int a, int b) { return a == b; }
+static inline void FindVoiceData_unk(StringData*& out, DataList_unk<StringData>& list, int id) {
+    for (int i = 0, n = list.size(); i < n; i++) {
+        StringData* p = &list[i];
+        if (IsSameId_unk(id, p->m14)) {
+            out = p;
+            return;
+        }
+    }
+    out = 0;
+}
+static inline StringData* FindVoiceData_unk(DataList_unk<StringData>& list, int id) {
+    for (int i = 0, n = list.size(); i < n; i++) {
+        StringData* p = &list[i];
+        if (IsSameId_unk(id, p->m14)) {
+            return p;
+        }
+    }
+    return 0;
+}
 // inferred: collects the voices of the sequence (audio channels of the sections of kind 1), from the
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
 // inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
@@ -2711,26 +2840,31 @@ static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
+    Section* section;
+    Channel* channel;
+    Action* action;
+    StringData* data;
     Cut* cut = seq->FindCutByIndex_unk(seq->m94);
     int frame = 0;
     while (cut != 0) {
         for (int i = 0; i < (int)cut->mSections.size(); i++) {
-            Section* section = cut->GetSection_unk(i);
+            section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
             if (section->m14 != 0 && section->m0C == 1) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
-                    Channel* channel = section->GetChannel_unk(j);
+                    channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
                     if (channel->m10 != 0 && channel->m0C == 5) {
                         int k = 0;
                         if ((int)channel->mActions.size() > 0)
                         for (; k < (int)channel->mActions.size(); k++) {
-                            Action* action = channel->GetAction_unk(k);
-                            StringData* data = seq->m114.Find_unk(action->GetParam_unk(0)->m04.i);
+                            action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
+                            FindVoiceData_unk(data, seq->m114, action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
-                                    !(seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
-                                      data->GetName_unk())) {
-                                    mVoices.push_back(ManagerEntry_unk(action, frame + action->m10));
+                                    !(data->GetName_unk() ==
+                                      FindVoiceData_unk(seq->m114, (mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk())) {
+                                    int start = frame + action->m10;
+                                    mVoices.push_back(ManagerEntry_unk(action, start));
                                 }
                             }
                         }
@@ -2902,8 +3036,6 @@ void Curve_unk::fn_80489D08(int type) {
 }
 
 // inferred: adds a time curve of type `type` with the next free id
-// NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
-// growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B048(int type) {
     int id = 1;
     for (int i = 0; i < (int)m23A0.size(); i++) {
@@ -2911,19 +3043,13 @@ int Manager::fn_8048B048(int type) {
             id = m23A0[i].mId + 1;
         }
     }
-    Curve_unk curve;
-    curve.mId = id;
-    curve.m04 = 0;
-    curve.m08 = 0;
-    curve.m0C = 0;
+    Curve_unk curve(id);
     m23A0.push_back(curve);
     m23A0[m23A0.size() - 1].fn_80489D08(type);
     return id;
 }
 
 // inferred: adds a move curve of type `type` with the next free id
-// NONMATCHING: 97.8% (logica comparada con audit/semev.py 2026-12-23) - inlined push_back (known family: size/capacity in r5/r4, stack slots of the
-// growth temporaries, order of the element copy) and the __allocate message (lbl_80790184)
 int Manager::fn_8048B3B8(int type) {
     int id = 1;
     for (int i = 0; i < (int)m2394.size(); i++) {
@@ -2931,20 +3057,37 @@ int Manager::fn_8048B3B8(int type) {
             id = m2394[i].mId + 1;
         }
     }
-    Curve_unk curve;
-    curve.mId = id;
-    curve.m04 = 0;
-    curve.m08 = 0;
-    curve.m0C = 0;
+    Curve_unk curve(id);
     m2394.push_back(curve);
     m2394[m2394.size() - 1].fn_80489D08(type);
     return id;
 }
 
+// inferred: position inside the segment `segment` of a curve path (0 at its start). The same as
+// EffectLists_unk::GetRate_unk with the length read here: 0x8048B720 and the weak copy of GetPos_unk (0x8052DAD8) want
+// one node of difference in the block of the Bezier point. Name invented.
+static inline float GetSegmentRate_unk(const EffectLists_unk* path, const float& d, int segment) {
+    return d == 0.0f ? 0.0f : d / path->mLengths[segment];
+}
+// inferred: EffectLists_unk::GetPos_unk with GetSegmentRate_unk. Name invented.
+static inline atn::Vector3 GetPathPos_unk(const EffectLists_unk* path, float x) {
+    if (x <= 0.0f) {
+        return path->mPoints[0];
+    }
+    if (x >= 1.0f) {
+        return path->mPoints[path->mPoints.size() - 1];
+    }
+    float d = path->m0C * x;
+    for (int i = 0; i < path->m1C; i++) {
+        if (d <= path->mLengths[i]) {
+            return path->GetCurvePoint_unk(i, GetSegmentRate_unk(path, d, i));
+        }
+        d -= path->mLengths[i];
+    }
+    return lbl_807C7030;
+}
 // inferred: value at `t` of a curve: integral over [0, t] of the curve (and of the second one), or the
 // height of the curve path where its first coordinate is `t` (bisection, ten steps)
-// NONMATCHING: 89.4% (logica revisada 2026-12-23) - scheduling and stack slots of the inlined Bezier point (the original evaluates the
-// third control point first); the parameter t is reused as the bisection step (kept on the stack)
 float Manager::fn_8048B720(Curve_unk* curve, float t) {
     float v = t;
     if (curve->m04 != 0) {
@@ -2953,20 +3096,19 @@ float Manager::fn_8048B720(Curve_unk* curve, float t) {
             v += Integral_unk(curve->m08, 0.0f, t);
         }
     } else if (curve->m0C != 0) {
-        float x;
-        t = 0.5f;
-        x = 0.5f;
         atn::Vector3 p(0.0f, 0.0f, 0.0f);
+        t = 0.5f;
+        float step = 0.5f;
         for (int i = 0; i < 10; i++) {
-            p = curve->m0C->GetPos_unk(x);
-            if ((float)__fabs(v - p.x) < 0.001f) {
+            p = GetPathPos_unk(curve->m0C, t);
+            if (atn::Abs_unk(v - p.x) < 0.001f) {
                 break;
             }
-            t *= 0.5f;
+            step *= 0.5f;
             if (v > p.x) {
-                x += t;
+                t += step;
             } else {
-                x -= t;
+                t -= step;
             }
         }
         v = p.y;
@@ -3267,19 +3409,21 @@ struct LightFixIntensity_unk {
 
 // inferred: AutoLightFix, direction of the light of a map area (callback): between the view direction of
 // the camera and the light of the settings of the area
-// NONMATCHING: 99.50% - registers of the loop over the light settings (the frame matches with the view
-// direction as a temporary, patch mixto-20261116 qH)
 // inferred: view direction of the camera; name invented
 static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
     return (camera->mTarget - camera->mPos).GetNormalize();
 }
+// inferred: address of a light setting kept in a local of an enum type, which the optimizer does not propagate: the
+// address goes behind the hash, the index and the configuration (r8 at 0x8048F240). Name invented.
+enum SettingAddress_unk { SETTING_ADDRESS_NONE };
 void fn_8048F1DC(MapArea* area, void* arg) {
     LightFixDir_unk* fix = (LightFixDir_unk*)arg;
     if (fix->mType != 1) {
         return;
     }
     for (unsigned int i = 0; i < fix->mConfig->m110.size(); i++) {
-        if (area->mHash == fix->mConfig->m110[i].mId) {
+        SettingAddress_unk setting = (SettingAddress_unk)(int)&fix->mConfig->m110[i];
+        if (area->mHash == ((SceneSetting_unk*)setting)->mId) {
             atn::Vector3 dir = fn_8047C1D8(ViewDir_unk(fix->mCamera),
                             *fix->mConfig->m110[i].mLight.GetDir_unk(), fix->mRatio);
             area->GetScene_unk().GetLight(0)->SetDir_unk(dir);
@@ -3417,3 +3561,33 @@ extern "C" atn::Vector2_unk lbl_807C8AB0[3] = {
     atn::Vector2_unk(0.5f, 0.5f),
     atn::Vector2_unk(0.95f, 0.8f),
 };
+
+namespace std {
+template <>
+inline Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n) {
+    Event::Curve_unk* p = (Event::Curve_unk*)::operator new(n * sizeof(Event::Curve_unk));
+    if (p == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return p;
+}
+template <>
+inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
+    __vec_points_check_unk(n, max_size() - this->mCap);
+    __recommend_ref_unk(n);
+    return false;
+}
+// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
+// reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
+template <>
+inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
+    unsigned int* const& a = &this->mCap;
+    __vec_split_unk<Event::SceneSetting_unk> buf(a);
+    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    buf.__append_copies_unk(n, x);
+    __swap_out_unk(buf);
+}
+} // namespace std

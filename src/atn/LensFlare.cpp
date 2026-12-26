@@ -223,7 +223,7 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
 
 namespace atn {
 
-// NONMATCHING: 89.7% (causas7: axisX/axisY are the camera rows reused as the screen axes; est 147 -> 53) - scheduling of
+// NONMATCHING: 89.8% (causas7: axisX/axisY are the camera rows reused as the screen axes; est 147 -> 53) - scheduling of
 // the sun quad (dead code: built and not drawn, as in the original): ours adds the sums before storing the products
 // inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
@@ -260,7 +260,8 @@ void LensFlare::fn_80078938(float alpha) {
     rs->fn_80076760(9, 7);
     rs->fn_80076760(10, 0);
     lbl_8087EEE0->fn_80072914(1);
-    Matrix3x4 identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+    Matrix3x4 identity;
+    identity.SetIdentity();
     GXLoadPosMtxImm(identity.m, 0);
     GXSetCurrentMtx(0);
     Vector3 screen = rm->GetScreenPosition(sun);

@@ -144,7 +144,8 @@ int Bat::vf0C() {
 }
 
 inline void Bat::UpdateModel_unk(int i) {
-    atn::Matrix3x4 mtx = lbl_807C7060;
+    atn::Matrix3x4 mtx;
+    mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, m78 + mBats.mData[i].mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);

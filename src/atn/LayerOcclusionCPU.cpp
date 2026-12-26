@@ -506,7 +506,7 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
                 lbl_807C74A0[s2] = polys[0][2];
             }
         }
-        fn_800B5528(&polys[0][0].x, n);
+        fn_800B5528(&polys[0][0], n);
     }
 }
 
@@ -567,29 +567,40 @@ inline float MaxDepth_unk(float a, float b) {
     return __fsel(d, a, b);
 }
 
-// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-23) - `fsel; fmr` in the original, `fsel; frsp` here (__fsel
-// returns a double: the original looks like an inline asm of one instruction) and the order of the induction variables
-void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
+// inferred: depth buffer of the layer (its local keeps it after the row offset in the register order); name invented
+static inline float* Buffer_unk(LayerOcclusionCPU* layer) {
+    float* buffer = layer->mBuffers[0];
+    return buffer;
+}
+
+// NONMATCHING: 99.6% - `fsel f1,f1,f31,f2; fmr f31,f1` in the original, `fsel; frsp` here: __fsel returns a double. The original is
+// an inline asm of one instruction that writes its first argument (0/0 with it: docs/causas10-20261225-parches); not approved
+void LayerOcclusionCPU::fn_800B5528(const Vector3* verts, int count) {
     struct Point_unk {
         int x;
         int y;
     };
+    int bottom;
+    int maxX;
+    float depth;
+    int i;
+    int minX;
+    int top;
+    int maxY;
+    int minY;
     Point_unk pts[16];
-    pts[0].x = (int)verts[0];
-    pts[0].y = (int)verts[1];
-    int maxY = pts[0].y;
-    int minY = pts[0].y;
-    int maxX = pts[0].x;
-    int minX = pts[0].x;
-    float depth = verts[2];
-    int top = 0;
-    int bottom = 0;
-    const float* v = verts + 3;
-    for (int i = 1; i < count; v += 3, i++) {
-        pts[i].x = (int)v[0];
-        pts[i].y = (int)v[1];
-        float z = v[2];
-        depth = MaxDepth_unk(depth, z);
+    pts[0].x = (int)verts[0].x;
+    pts[0].y = (int)verts[0].y;
+    maxY = pts[0].y;
+    minY = pts[0].y;
+    maxX = pts[0].x;
+    minX = pts[0].x;
+    depth = verts[0].z;
+    bottom = top = 0;
+    for (i = 1; i < count; i++) {
+        pts[i].x = (int)verts[i].x;
+        pts[i].y = (int)verts[i].y;
+        depth = MaxDepth_unk(depth, verts[i].z);
         minX = Min_unk(minX, pts[i].x);
         maxX = Max_unk(maxX, pts[i].x);
         if (pts[i].y < minY) {
@@ -655,7 +666,7 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
         skip = 0;
         right = next;
     } while (right != bottom);
-    float* buffer = this->mBuffers[0];
+    float* buffer = Buffer_unk(this);
     int y0 = minY + 1 - flat;
     for (int y = y0; y < y0 + rows; y++) {
         if ((unsigned int)y <= 31) {

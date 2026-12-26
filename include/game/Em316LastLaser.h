@@ -26,7 +26,6 @@ public:
     LaserTrace();          // 0x8031D4F4
     virtual ~LaserTrace(); // 0x8031D57C
     inline void Reset_unk();
-    inline void Update_unk(); // inferred: stops the sound when off, ages the points (name invented)
     void fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal); // inferred: extends the trail
 
     int m04;

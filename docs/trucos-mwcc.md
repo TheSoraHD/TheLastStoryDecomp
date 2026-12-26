@@ -2336,3 +2336,10 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas9) `@stringBase0`/`@wstringBase0` se alinean a 8 solo si su tamano es multiplo de 8: 4 bytes de diferencia en el pool = falta o sobra una cadena.
 - (causas9) En `.sdata2` MWCC solo deja a cero escalares y punteros `const`: un texto vacio del original ahi es `const wchar_t x = 0;`, no un array.
 - (causas9) Con todo el arbol: `char_traits::length` con `unsigned int` en `std/string.h` pierde 10 funciones y no gana ninguna; la copia de `std::string` por el campo de bits pierde 2. No repetir.
+- (causas10) MWCC no propaga la copia de un local de tipo `enum`: es la forma de tener un nodo mas en el reparto de registros o en la planificacion. Con `int`, puntero, struct de un campo o `const&` la copia desaparece.
+- (causas10) Las vtables y el RTTI salen en orden inverso al de instanciacion de las clases; las cadenas de `__allocate`, al reves del orden de definicion o instanciacion de `__allocate`.
+- (causas10) Miembro de plantilla definido dentro de la clase: su copia sale detras de su primera usuaria. Definido fuera: al final del `.o`. Que un constructor de plantilla sea `inline` o no cambia cuando se instancian sus destructores.
+- (causas10) `__attribute__((nothrow))` en una declaracion mueve los rangos de `extab`.
+- (causas10) Un `@stringBase0` que mide unos bytes menos que el original puede ser solo relleno: enlazar con `linktest.py` antes de buscar una cadena.
+- (causas10) El constructor de copia de `atn::Matrix3x4` copia desde el inicio del objeto (`__MtxCopy(*(Mtx*)this, *(const Mtx*)&o)`); `operator=`, desde `m`. Cambiar tambien `operator=` pierde 28 funciones.
+- (causas10) `operator=` de `std::vector` esta en la clase y llama a una funcion aparte: asi salen sus copias en su sitio (NewCampTask).

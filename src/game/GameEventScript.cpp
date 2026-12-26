@@ -1,6 +1,13 @@
 // game/GameEventScript.cpp (0x803935AC-0x803B27F8): event script unit (GameEventScript,
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
+// the order of these headers is the one of the names of the classes in .rodata, backwards (0x8074F5F8-0x8074F7C0)
+#include "std/bad_cast_unk.h"
+#include "std/string.h"
+typedef std::string::size_type StringSize_unk; // inferred: std::string is instantiated here (see above)
+#include "atn/Task.h"
+#include "std/locale_facet_unk.h"
+#include "game/LexicalCast_unk.h"
 #include "std/vector_string_push_unk.h"
 
 namespace std {
@@ -94,77 +101,12 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "std/string_members.h"
 #include "std/istream.h"
 #include "std/locale_facet_dtor_unk.h"
+#include "std/num_put_float_unk.h"
 #include "std/locale_late_unk.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" BattleTask* lbl_8087F048;
-
-namespace std {
-
-// inferred: MSL <typeinfo>; std::bad_cast derives from std::exception
-class bad_cast : public exception {
-public:
-    virtual ~bad_cast();
-    virtual const char* what() const;
-};
-} // namespace std
-
-namespace boost {
-
-// inferred: Boost 1.34 lexical_cast.hpp (the source and target type_info pointers at 0x04/0x08,
-// 0x80393F64)
-class bad_lexical_cast : public std::bad_cast {
-public:
-    bad_lexical_cast(const std::type_info& source_type_arg, const std::type_info& target_type_arg)
-        : source(&source_type_arg), target(&target_type_arg) {}
-    virtual ~bad_lexical_cast();
-    virtual const char* what() const {
-        return "bad lexical cast: source type value could not be interpreted as target";
-    }
-
-private:
-    const std::type_info* source;
-    const std::type_info* target;
-};
-
-// inferred: the game is built with BOOST_NO_EXCEPTIONS (defined in atn/Util_unk.cpp)
-void throw_exception(const std::exception& e);
-
-namespace detail {
-
-// inferred: Boost 1.34 lexical_stream on a std::stringstream; the precision is
-// numeric_limits<int>::digits10 + 1 (stored 10, 0x80393E94)
-template <typename Target, typename Source>
-class lexical_stream {
-public:
-    lexical_stream() {
-        stream.unsetf(std::ios_base::skipws);
-        stream.precision(10);
-    }
-    bool operator<<(const Source& input) { return !(stream << input).fail(); }
-    bool operator>>(std::string& output) {
-        output = stream.str();
-        return true;
-    }
-
-private:
-    std::stringstream stream;
-};
-
-} // namespace detail
-
-// inferred: weak copy 0x80393BEC (boost::lexical_cast<std::string>(const int&))
-template <typename Target, typename Source>
-inline Target lexical_cast(const Source& arg) {
-    detail::lexical_stream<Target, Source> interpreter;
-    Target result;
-    if (!(interpreter << arg && interpreter >> result)) {
-        throw_exception(bad_lexical_cast(typeid(Source), typeid(Target)));
-    }
-    return result;
-}
-} // namespace boost
 
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" TownTask* lbl_8087FA20;
@@ -271,34 +213,151 @@ struct ScriptMotionArgs_unk : public ScriptCmd_unk {
     char mName[0x20]; // 0x14
     int m34;          // inferred: flags (bit 0: wait)
 };
-extern "C" const char* const lbl_8074EF78[];
+// the tables of the unit go before its functions (their short strings are the first ones of .sdata2, 0x80885AD0)
+// inferred: frames the camera rests on a camera event (kind 7) before it starts, by the field flag 0x121
+// (.rodata 0x8074EEE0; name invented)
+// inferred: names of the kinds of menu (.rodata 0x8074E440; nobody uses the table; name invented)
+static const char* const sMenuNames_unk[] = {"NONE", "\203V\203\207\203b\203v"};
+// inferred: names of the script commands (Shift-JIS, debug output; .rodata of this unit)
+extern "C" const char* const lbl_8074EB1C[111] = {
+    "\225\317\220\224\203Z\203b\203g",
+    "\203E\203F\203C\203g",
+    "\203t\203F\201[\203h",
+    "\203\217\201[\203v",
+    "\203}\203b\203v\203`\203F\203\223\203W",
+    "\203Q\201[\203\200\203I\201[\203o\201[",
+    "\203R\203\201\203\223\203g",
+    "\203\201\203b\203Z\201[\203W",
+    "\221I\221\360\216\210",
+    "\203\211\203x\203\213",
+    "\203\211\203x\203\213\203W\203\203\203\223\203v",
+    "\217\360\214\217\225\252\212\362",
+    "\203X\203N\203\212\203v\203g\217I\227\271",
+    "\216\213\223_\221\200\215\354\212J\216n",
+    "\216\213\223_\221\200\215\354\217I\227\271",
+    "\225\252\212\362\203Q\201[\203g",
+    "\203|\203C\203\223\203g\210\332\223\256",
+    "AI\225\317\215X",
+    "\203`\203\203\203v\203^\201[\225\317\215X",
+    "\203L\203\203\203\211\217\356\225\361\216\346\223\276",
+    "\203o\203g\203\213\220\335\222\350",
+    "\203M\203~\203b\203N\220\247\214\344",
+    "\203o\203g\203\213\203G\203\212\203A\220\335\222\350",
+    "\203M\203~\203b\203N\217\356\225\361\216\346\223\276",
+    "\203|\203C\203\223\203g\215\304\224z\222u",
+    "\203L\203\203\203\211\217\356\225\361\220\335\222\350",
+    "\203M\203~\203b\203N\221_\202\244",
+    "\203L\203\203\203\211\203N\203^\201[\221_\202\244",
+    "\203`\201[\203\200\210\332\223\256",
+    "\203`\201[\203\200\211B\202\352\202\351",
+    "\203`\201[\203\200\215\207\227\254",
+    "\203`\201[\203\200\215s\223\256\217\211\212\372\211\273",
+    "\203`\201[\203\200\212\256\227\271\217\210\227\235",
+    "\203`\201[\203\200\203M\203~\203b\203N\221_\202\244",
+    "\203`\201[\203\200\203L\203\203\203\211\221_\202\244",
+    "\203`\201[\203\200\217\356\225\361\216\346\223\276",
+    "\203`\201[\203\200\217\356\225\361\220\335\222\350",
+    "\203C\203x\203\223\203g\213N\223\256/\222\342\216~",
+    "BGM\225\317\215X",
+    "\203\202\201[\203V\203\207\203\223\220\335\222\350",
+    "\203Q\201[\203\200\203N\203\212\203A",
+    "\203L\203\203\203\211\203R\203\223\203g\203\215\201[\203\213",
+    "\203\202\201[\203V\203\207\203\223\203Z\203b\203g\220\335\222\350",
+    "\222n\226\312\227h\202\352\202\351",
+    "\203o\203g\203\213\217\363\221\324",
+    "\222n\214`\203C\203\223\203^\203\211\203N\203V\203\207\203\223",
+    "\203o\201[\203h\203r\203\205\201[",
+    "\203J\203\201\203\211\225\317\215X",
+    "\203`\203F\203b\203N\203|\203C\203\223\203g",
+    "\203L\203\203\203\211\215s\223\256\216\346\223\276",
+    "\203A\203C\203e\203\200\220\247\214\344",
+    "\222\207\212\324\202\314\215\354\220\355",
+    "\203A\203C\203e\203\200\217\356\225\361\216\346\223\276",
+    "\203J\203\201\203\211\227h\202\352\202\351",
+    "\203I\203v\203V\203\207\203\223\203p\201[\203c",
+    "SE\215\304\220\266/\222\342\216~",
+    "\203`\201[\203\200\222\207\212\324\202\360\214\304\202\324",
+    "\203X\203L\203\213\224\255\223\256",
+    "\220\355\223\254\225s\224\134",
+    "\203o\203g\203\213\220\250\227\315\220\335\222\350",
+    "\221\200\215\354\203L\203\203\203\211\225\317\215X",
+    "\203`\201[\203\200\202\302\202\242\202\304\202\242\202\255",
+    "\216\232\226\213",
+    "\203\215\203O\225\134\216\246",
+    "\203`\203F\203C\203X\217\356\225\361\216\346\223\276",
+    "\203`\203F\203C\203X\217\356\225\361\220\335\222\350",
+    "\225`\211\346\220\335\222\350",
+    "\203p\203b\203h\220\247\214\344",
+    "IF\212J\216n",
+    "IF\217I\227\271",
+    "\203J\203\201\203\211\220\247\214\344",
+    "\203C\203x\203\223\203g\217\356\225\361\216\346\223\276",
+    "\203A\203\212\201[\203i\217\356\225\361\216\346\223\276",
+    "\203A\203\212\201[\203i\217\356\225\361\220\335\222\350",
+    "\214Q\217W\220\335\222\350",
+    "\203\214\201[\203_\201[\220\335\222\350",
+    "\203}\203b\203v\203p\201[\203c\220\335\222\350",
+    "\225\363\224\240\203A\203C\203e\203\200\223\374\216\350",
+    "\203^\203C\203}\201[\220\335\222\350",
+    "\203L\203\203\203\211\203M\203~\203b\203N\221\200\215\354",
+    "\221\225\224\365\225i\220\247\214\344",
+    "\203L\203\203\203\211\217\363\221\324\210\331\217\355\216\346\223\276",
+    "\203J\203\201\203\211\222\215\226\332",
+    "\203L\203\203\203\211\203y\203A\203A\203N\203V\203\207\203\223",
+    "\203J\203\201\203\211\203\212\203Z\203b\203g",
+    "\212C\211j\202\254",
+    "\203V\203\207\203b\203v",
+    "\211\314\220\247\214\344\216\346\223\276",
+    "\211\314\220\247\214\344\220\335\222\350",
+    "\203C\203\223\203x\203\223\203g\203\212\217\356\225\361\216\346\223\276",
+    "\203C\203\223\203x\203\223\203g\203\212\217\356\225\361\220\335\222\350",
+    "\203\212\203v\203\214\203C",
+    "\224\340\203A\203N\203V\203\207\203\223",
+    "\203^\203C\203g\203\213\202\311\226\337\202\351",
+    "\203G\203\214\203x\201[\203^\201[\212J\216n",
+    "\203G\203\214\203x\201[\203^\201[\217I\227\271",
+    "\203}\203b\203v\203`\203F\203\223\203W\217\200\224\365",
+    "\225\363\224\240\203A\203N\203V\203\207\203\223",
+    "\203\202\203f\203\213\203R\203\223\203X\203g\203\214\203C\203\223",
+    "\203L\203\203\203\211\203N\203^\201[\223\307\202\335\215\236\202\335",
+    "\203L\203\203\203\211\203N\203^\201[\211\360\225\372",
+    "\203}\203b\203v\203\212\203\223\203N\212J\202\255",
+    "\214o\214\261\222l",
+    "\203}\203b\203v\203G\203\212\203A\220\335\222\350",
+    "\203}\203b\203v\226\274\225\134\216\246",
+    "\203`\203\203\203v\203^\201[IF\212J\216n",
+    "PICK\217\356\225\361\220\335\222\350",
+    "2D\225\134\216\246",
+    "\203L\203\203\203\211\203N\203^\201[\221I\221\360",
+    "\203Z\201[\203u\211\346\226\312\212J\202\255",
+    "\212X\202\311\226\337\202\351",
+};
+static const char* const sFlagScopes_unk[] = {"L", "G"};
+static const char* const sValueTypes_unk[] = {"", "L", "G", "Rand"};
+static const char* const sFlagOps_unk[] = {"=", "+=", "-=", "*=", "/=", "==", "!=", "<", "<=", ">", ">="};
+// inferred: sizes of the script commands in bytes (declared in game/EventScriptCmd_unk.h)
+extern "C" const int lbl_8074ED24[111] = {
+    28, 16, 20, 20, 28, 8, 136, 24, 56, 140, 12, 44, 8, 40, 8, 28,
+    32, 24, 12, 32, 16, 24, 24, 32, 8, 32, 32, 28, 40, 40, 32, 24,
+    44, 36, 36, 36, 36, 36, 36, 60, 24, 44, 36, 24, 28, 32, 28, 28,
+    24, 40, 40, 44, 40, 36, 68, 60, 40, 44, 36, 48, 32, 48, 44, 40,
+    32, 32, 32, 28, 44, 24, 36, 36, 44, 44, 40, 40, 68, 32, 36, 44,
+    40, 40, 32, 40, 32, 32, 40, 44, 44, 36, 36, 28, 52, 36, 48, 44,
+    48, 52, 80, 32, 32, 40, 40, 40, 40, 44, 44, 40, 40, 40, 32,
+};
+static const int sLookDelays_unk[] = {90, 30};
+// inferred: UI sound names (.rodata of this unit)
+extern "C" const char* const lbl_8074EF78[9] = {
+    "SE_UICOM_001", "SE_UICOM_004", "SE_UICOM_005", "SE_UICOM_006", "SE_UICOM_008",
+    "SE_UICOM_011", "SE_UI001_019", "SE_UI001_020", "SE_UICOM_045",
+};
+extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"}; // inferred: names of the kinds of event
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
 #include "atn/Copy_unk.h"
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
 
-inline CharaTask* GameEventScript::GetChara_unk(int kind, int id) const {
-    CharaTask* chara = 0;
-    switch (kind) {
-    case 0:
-        chara = mDC != 0 ? lbl_8087F8A0->mHead : lbl_8087F8A0->FindByChara_unk(1);
-        break;
-    case 1:
-        chara = NpcManager::sInstance->Find_unk(id);
-        if (lbl_8087FA20 != 0 && chara != 0 && chara->IsFlag_unk(1)) {
-            chara = 0;
-        }
-        break;
-    case 2:
-        chara = EnemyManager::sInstance->Find_unk(id);
-        break;
-    case 3:
-        chara = lbl_8087F8A0->Find_unk(id);
-        break;
-    }
-    return chara;
-}
 
 // inferred: plays a sound with the sound category of the event scripts (5); called from the
 // script commands
@@ -360,49 +419,12 @@ GameEventScript::GameEventScript(atn::Task* parent, const char* path, int area, 
     memset(m154, 0, sizeof(m154));
 }
 
-std::bad_cast::~bad_cast() {}
-
-boost::bad_lexical_cast::~bad_lexical_cast() {}
-
-// inferred: starts or stops the log of the checked events (name invented)
-static inline void SetLog_unk(GameEventScript* self, int on) {
-    if (self->m37C != on) {
-        self->m37C = on;
-        if (lbl_8087EEB8 != 0) {
-            if (self->m37C != 0) {
-                lbl_8087EEB8->fn_80069D48("EventScript Log START");
-                if (self->m364.mSize == 0) {
-                    unsigned int n = self->mScene->m80.size();
-                    self->m364.Resize_unk(n, 1);
-                }
-                if (self->m36C.mSize == 0) {
-                    unsigned int n = self->mScene->m88.size();
-                    self->m36C.Resize_unk(n, 1);
-                }
-                if (self->m374.mSize == 0) {
-                    unsigned int n = self->mScene->m90.size();
-                    self->m374.Resize_unk(n, 1);
-                }
-                if (self->m354.mSize == 0) {
-                    unsigned int n = self->mScene->mE4.size();
-                    self->m354.Resize_unk(n, 1);
-                }
-                if (self->m35C.mSize == 0) {
-                    unsigned int n = self->mScene->mEC.size();
-                    self->m35C.Resize_unk(n, 1);
-                }
-            } else {
-                lbl_8087EEB8->fn_80069D48("EventScript Log END");
-            }
-        }
-    }
-}
+static inline void SetLog_unk(GameEventScript* self, int on);
 
 GameEventScript::~GameEventScript() {
     SetLog_unk(this, 0);
 }
 
-extern "C" const char lbl_8078B394[];
 
 // inferred: `event` is the address of the event record (fn_8039CC24); m04/m08: range of the field value m10D0
 struct ScriptEventRange_unk {
@@ -466,6 +488,40 @@ void GameEventScript::fn_80394C68() {
     mB0 = 0;
     mD4 = -1;
     mD8 = 0;
+}
+
+// inferred: starts or stops the log of the checked events (name invented)
+static inline void SetLog_unk(GameEventScript* self, int on) {
+    if (self->m37C != on) {
+        self->m37C = on;
+        if (lbl_8087EEB8 != 0) {
+            if (self->m37C != 0) {
+                lbl_8087EEB8->fn_80069D48("EventScript Log START");
+                if (self->m364.mSize == 0) {
+                    unsigned int n = self->mScene->m80.size();
+                    self->m364.Resize_unk(n, 1);
+                }
+                if (self->m36C.mSize == 0) {
+                    unsigned int n = self->mScene->m88.size();
+                    self->m36C.Resize_unk(n, 1);
+                }
+                if (self->m374.mSize == 0) {
+                    unsigned int n = self->mScene->m90.size();
+                    self->m374.Resize_unk(n, 1);
+                }
+                if (self->m354.mSize == 0) {
+                    unsigned int n = self->mScene->mE4.size();
+                    self->m354.Resize_unk(n, 1);
+                }
+                if (self->m35C.mSize == 0) {
+                    unsigned int n = self->mScene->mEC.size();
+                    self->m35C.Resize_unk(n, 1);
+                }
+            } else {
+                lbl_8087EEB8->fn_80069D48("EventScript Log END");
+            }
+        }
+    }
 }
 
 // inferred: clears bit 1 of the flags of the character point `id` (points of the scene through a reference)
@@ -1096,29 +1152,7 @@ void GameEventScript::vf10() {
         lbl_8087F430->mCamera.mTarget.mPos = LookPos_unk(mE4);
     }
     if (m8C != 0) {
-        // inferred: the commands that go on every frame (the others are run once by fn_8039CF8C)
-        static ScriptCmdFn_unk sFrameCmds[111] = {
-            0, &GameEventScript::fn_8039D274, 0, 0, &GameEventScript::fn_8039D99C, &GameEventScript::fn_8039DA00, 0,
-            &GameEventScript::fn_8039DB2C, &GameEventScript::fn_8039E328, 0, 0, 0, 0, 0, 0,
-            &GameEventScript::fn_8039EBB8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            &GameEventScript::fn_803A1DB0, 0, &GameEventScript::fn_803A2378, &GameEventScript::fn_803A2600,
-            &GameEventScript::fn_803A2E20, 0, &GameEventScript::fn_803A362C, &GameEventScript::fn_803A36D8, 0,
-            &GameEventScript::fn_803A3AB4, 0, 0, 0, 0, 0, 0, 0, 0, 0, &GameEventScript::fn_803A49F4, 0, 0, 0, 0, 0,
-            &GameEventScript::fn_803A59D4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            &GameEventScript::fn_803A7D94, 0, 0, 0, 0, 0, &GameEventScript::fn_803A8470, 0,
-            &GameEventScript::fn_803A914C, &GameEventScript::fn_803A956C, &GameEventScript::fn_803A98EC,
-            &GameEventScript::fn_803A9DBC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &GameEventScript::fn_803AB1B0,
-            &GameEventScript::fn_803AB26C, &GameEventScript::fn_803AB368};
-        ScriptResult_unk result;
-        (this->*sFrameCmds[m90->mCmd])(result, m90);
-        int done;
-        if (result.mWait != 0) {
-            done = 0;
-        } else if (result.mNext != 0) {
-            done = fn_8039CF8C(m94, result.mNext);
-        } else {
-            done = 1;
-        }
+        int done = RunFrame_unk();
         if (done == 0) {
             return;
         }
@@ -1541,143 +1575,78 @@ void GameEventScript::fn_80399148() {
     }
 }
 
-// inferred: frames the camera rests on a camera event (kind 7) before it starts, by the field flag 0x121
-// (.rodata 0x8074EEE0; name invented)
-// inferred: names of the kinds of menu (.rodata 0x8074E440; nobody uses the table; name invented)
-static const char* const sMenuNames_unk[] = {"NONE", "\203V\203\207\203b\203v"};
-// inferred: names of the script commands (Shift-JIS, debug output; .rodata of this unit)
-extern "C" const char* const lbl_8074EB1C[111] = {
-    "\225\317\220\224\203Z\203b\203g",
-    "\203E\203F\203C\203g",
-    "\203t\203F\201[\203h",
-    "\203\217\201[\203v",
-    "\203}\203b\203v\203`\203F\203\223\203W",
-    "\203Q\201[\203\200\203I\201[\203o\201[",
-    "\203R\203\201\203\223\203g",
-    "\203\201\203b\203Z\201[\203W",
-    "\221I\221\360\216\210",
-    "\203\211\203x\203\213",
-    "\203\211\203x\203\213\203W\203\203\203\223\203v",
-    "\217\360\214\217\225\252\212\362",
-    "\203X\203N\203\212\203v\203g\217I\227\271",
-    "\216\213\223_\221\200\215\354\212J\216n",
-    "\216\213\223_\221\200\215\354\217I\227\271",
-    "\225\252\212\362\203Q\201[\203g",
-    "\203|\203C\203\223\203g\210\332\223\256",
-    "AI\225\317\215X",
-    "\203`\203\203\203v\203^\201[\225\317\215X",
-    "\203L\203\203\203\211\217\356\225\361\216\346\223\276",
-    "\203o\203g\203\213\220\335\222\350",
-    "\203M\203~\203b\203N\220\247\214\344",
-    "\203o\203g\203\213\203G\203\212\203A\220\335\222\350",
-    "\203M\203~\203b\203N\217\356\225\361\216\346\223\276",
-    "\203|\203C\203\223\203g\215\304\224z\222u",
-    "\203L\203\203\203\211\217\356\225\361\220\335\222\350",
-    "\203M\203~\203b\203N\221_\202\244",
-    "\203L\203\203\203\211\203N\203^\201[\221_\202\244",
-    "\203`\201[\203\200\210\332\223\256",
-    "\203`\201[\203\200\211B\202\352\202\351",
-    "\203`\201[\203\200\215\207\227\254",
-    "\203`\201[\203\200\215s\223\256\217\211\212\372\211\273",
-    "\203`\201[\203\200\212\256\227\271\217\210\227\235",
-    "\203`\201[\203\200\203M\203~\203b\203N\221_\202\244",
-    "\203`\201[\203\200\203L\203\203\203\211\221_\202\244",
-    "\203`\201[\203\200\217\356\225\361\216\346\223\276",
-    "\203`\201[\203\200\217\356\225\361\220\335\222\350",
-    "\203C\203x\203\223\203g\213N\223\256/\222\342\216~",
-    "BGM\225\317\215X",
-    "\203\202\201[\203V\203\207\203\223\220\335\222\350",
-    "\203Q\201[\203\200\203N\203\212\203A",
-    "\203L\203\203\203\211\203R\203\223\203g\203\215\201[\203\213",
-    "\203\202\201[\203V\203\207\203\223\203Z\203b\203g\220\335\222\350",
-    "\222n\226\312\227h\202\352\202\351",
-    "\203o\203g\203\213\217\363\221\324",
-    "\222n\214`\203C\203\223\203^\203\211\203N\203V\203\207\203\223",
-    "\203o\201[\203h\203r\203\205\201[",
-    "\203J\203\201\203\211\225\317\215X",
-    "\203`\203F\203b\203N\203|\203C\203\223\203g",
-    "\203L\203\203\203\211\215s\223\256\216\346\223\276",
-    "\203A\203C\203e\203\200\220\247\214\344",
-    "\222\207\212\324\202\314\215\354\220\355",
-    "\203A\203C\203e\203\200\217\356\225\361\216\346\223\276",
-    "\203J\203\201\203\211\227h\202\352\202\351",
-    "\203I\203v\203V\203\207\203\223\203p\201[\203c",
-    "SE\215\304\220\266/\222\342\216~",
-    "\203`\201[\203\200\222\207\212\324\202\360\214\304\202\324",
-    "\203X\203L\203\213\224\255\223\256",
-    "\220\355\223\254\225s\224\134",
-    "\203o\203g\203\213\220\250\227\315\220\335\222\350",
-    "\221\200\215\354\203L\203\203\203\211\225\317\215X",
-    "\203`\201[\203\200\202\302\202\242\202\304\202\242\202\255",
-    "\216\232\226\213",
-    "\203\215\203O\225\134\216\246",
-    "\203`\203F\203C\203X\217\356\225\361\216\346\223\276",
-    "\203`\203F\203C\203X\217\356\225\361\220\335\222\350",
-    "\225`\211\346\220\335\222\350",
-    "\203p\203b\203h\220\247\214\344",
-    "IF\212J\216n",
-    "IF\217I\227\271",
-    "\203J\203\201\203\211\220\247\214\344",
-    "\203C\203x\203\223\203g\217\356\225\361\216\346\223\276",
-    "\203A\203\212\201[\203i\217\356\225\361\216\346\223\276",
-    "\203A\203\212\201[\203i\217\356\225\361\220\335\222\350",
-    "\214Q\217W\220\335\222\350",
-    "\203\214\201[\203_\201[\220\335\222\350",
-    "\203}\203b\203v\203p\201[\203c\220\335\222\350",
-    "\225\363\224\240\203A\203C\203e\203\200\223\374\216\350",
-    "\203^\203C\203}\201[\220\335\222\350",
-    "\203L\203\203\203\211\203M\203~\203b\203N\221\200\215\354",
-    "\221\225\224\365\225i\220\247\214\344",
-    "\203L\203\203\203\211\217\363\221\324\210\331\217\355\216\346\223\276",
-    "\203J\203\201\203\211\222\215\226\332",
-    "\203L\203\203\203\211\203y\203A\203A\203N\203V\203\207\203\223",
-    "\203J\203\201\203\211\203\212\203Z\203b\203g",
-    "\212C\211j\202\254",
-    "\203V\203\207\203b\203v",
-    "\211\314\220\247\214\344\216\346\223\276",
-    "\211\314\220\247\214\344\220\335\222\350",
-    "\203C\203\223\203x\203\223\203g\203\212\217\356\225\361\216\346\223\276",
-    "\203C\203\223\203x\203\223\203g\203\212\217\356\225\361\220\335\222\350",
-    "\203\212\203v\203\214\203C",
-    "\224\340\203A\203N\203V\203\207\203\223",
-    "\203^\203C\203g\203\213\202\311\226\337\202\351",
-    "\203G\203\214\203x\201[\203^\201[\212J\216n",
-    "\203G\203\214\203x\201[\203^\201[\217I\227\271",
-    "\203}\203b\203v\203`\203F\203\223\203W\217\200\224\365",
-    "\225\363\224\240\203A\203N\203V\203\207\203\223",
-    "\203\202\203f\203\213\203R\203\223\203X\203g\203\214\203C\203\223",
-    "\203L\203\203\203\211\203N\203^\201[\223\307\202\335\215\236\202\335",
-    "\203L\203\203\203\211\203N\203^\201[\211\360\225\372",
-    "\203}\203b\203v\203\212\203\223\203N\212J\202\255",
-    "\214o\214\261\222l",
-    "\203}\203b\203v\203G\203\212\203A\220\335\222\350",
-    "\203}\203b\203v\226\274\225\134\216\246",
-    "\203`\203\203\203v\203^\201[IF\212J\216n",
-    "PICK\217\356\225\361\220\335\222\350",
-    "2D\225\134\216\246",
-    "\203L\203\203\203\211\203N\203^\201[\221I\221\360",
-    "\203Z\201[\203u\211\346\226\312\212J\202\255",
-    "\212X\202\311\226\337\202\351",
-};
-static const char* const sFlagScopes_unk[] = {"L", "G"};
-static const char* const sValueTypes_unk[] = {"", "L", "G", "Rand"};
-static const char* const sFlagOps_unk[] = {"=", "+=", "-=", "*=", "/=", "==", "!=", "<", "<=", ">", ">="};
-// inferred: sizes of the script commands in bytes (declared in game/EventScriptCmd_unk.h)
-extern "C" const int lbl_8074ED24[111] = {
-    28, 16, 20, 20, 28, 8, 136, 24, 56, 140, 12, 44, 8, 40, 8, 28,
-    32, 24, 12, 32, 16, 24, 24, 32, 8, 32, 32, 28, 40, 40, 32, 24,
-    44, 36, 36, 36, 36, 36, 36, 60, 24, 44, 36, 24, 28, 32, 28, 28,
-    24, 40, 40, 44, 40, 36, 68, 60, 40, 44, 36, 48, 32, 48, 44, 40,
-    32, 32, 32, 28, 44, 24, 36, 36, 44, 44, 40, 40, 68, 32, 36, 44,
-    40, 40, 32, 40, 32, 32, 40, 44, 44, 36, 36, 28, 52, 36, 48, 44,
-    48, 52, 80, 32, 32, 40, 40, 40, 40, 44, 44, 40, 40, 40, 32,
-};
-static const int sLookDelays_unk[] = {90, 30};
-// inferred: UI sound names (.rodata of this unit)
-extern "C" const char* const lbl_8074EF78[9] = {
-    "SE_UICOM_001", "SE_UICOM_004", "SE_UICOM_005", "SE_UICOM_006", "SE_UICOM_008",
-    "SE_UICOM_011", "SE_UI001_019", "SE_UI001_020", "SE_UICOM_045",
-};
+
+// inferred: distance of two points (name invented)
+static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return PSVECMag(&(a - b));
+}
+
+// inferred: the camera mode has not changed for 15 frames (as IsCameraStable_unk; name invented)
+static inline int IsRest_unk() {
+    int a;
+    int b;
+    int& mode = a;
+    int& next = b;
+    next = lbl_8087F430->mCamera.m800;
+    mode = lbl_8087F430->mCamera.m7FC;
+    if (mode != next || lbl_8087F430->mCamera.m808 < 15) {
+        return 0;
+    }
+    return 1;
+}
+
+// inferred: adds an event not done yet (name invented; one inline for the two uses: the original has a single
+// bool() constant, 0x8087DD38)
+static inline ScriptDoneNode_unk* InsertDone_unk(GameEventScript& s, ScriptDoneNode_unk* parent, const bool& left, const bool& leftmost, const int& key) {
+    return s.mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()));
+}
+
+// inferred: Done_unk (map::operator[]) with the value found through an alias (names invented)
+static inline bool IsDoneBefore_unk(const int& key, int first) {
+    return first < key;
+}
+static inline bool& Done2_unk(GameEventScript& s, const int& key) {
+    ScriptDoneNode_unk* pred;
+    bool leftmost;
+    bool left;
+    ScriptDoneNode_unk* parent = s.mDone.FindInsertPos_unk(key, pred, left, leftmost);
+    ScriptDonePair_unk* value;
+    ScriptDonePair_unk*& v = value;
+    if (pred == 0 || IsDoneBefore_unk(key, (v = &pred->mValue)->first)) {
+        v = &InsertDone_unk(s, parent, left, leftmost, key)->mValue;
+    }
+    return value->second;
+}
+// inferred: as GameEventScript::FindEvent_unk, with the found node declared first (name invented)
+static inline int EventAt_unk(GameEventScript& s, int id) {
+    ScriptEventNode_unk* found = s.mEvents.End_unk();
+    ScriptEventNode_unk* node = s.mEvents.mRoot;
+    while (node != 0) {
+        if (!(node->mValue.first < id)) {
+            found = node;
+            node = node->mLeft;
+        } else {
+            node = node->mRight;
+        }
+    }
+    if (found == s.mEvents.End_unk() || id < found->mValue.first) {
+        found = s.mEvents.End_unk();
+    }
+    if (found != s.mEvents.End_unk()) {
+        int* base = &s.m64[id / 10000];
+        return *base + found->mValue.second;
+    }
+    return 0;
+}
+
+// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
+// from right to left: the original loads m800 first)
+static inline int IsCameraStable_unk(int mode, int next, int wait) {
+    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
+        return 0;
+    }
+    return 1;
+}
 
 static inline bool CanLook_unk();
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
@@ -1686,7 +1655,6 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 // inferred: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
 // character points: 3 looked at from 1200 units, 4 examined, 7 camera event after 90 or 30 frames). The
 // look tests are written in place: as inline helpers the function goes over the inline budget (R3).
-// NONMATCHING: 90.4% (logica revisada 2026-12-23) - registers and stack slots
 void GameEventScript::fn_80399734() {
     m98 = 0;
     m9C = 4;
@@ -1694,6 +1662,7 @@ void GameEventScript::fn_80399734() {
     PlayerTask* leader = LeaderSphere_unk(own);
     GameUIElem1C_unk hint;
     GameScene* scene = mScene;
+    GameTask* field;
     for (unsigned int i = 0; i < scene->mEC.size(); i++) {
         gs::EventSphere& sphere = scene->mEC[i];
         bool stop = false;
@@ -1705,7 +1674,22 @@ void GameEventScript::fn_80399734() {
         ScriptNpcFlag_unk& state = m10C[group];
         if (state.m00 >= 0) {
             mA4 = state.m00;
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[state.m00]);
+            // inferred: the id is read step by step, each value in a local written through an alias, so that they
+            // stay variables (the original gives r6 and r7 to the node and the found node of the search, 0x80399968
+            // and 0x8039996C, and r5 to the id, 0x80399984; with the plain expression the found node takes r3)
+            gs::EventSphere* at;
+            gs::EventSphere*& atRef = at;
+            const int* ids;
+            const int*& idsRef = ids;
+            int offset;
+            int& offsetRef = offset;
+            int id;
+            int& idRef = id;
+            atRef = &scene->mEC[group];
+            idsRef = at->m18.mData;
+            offsetRef = state.m00 * (int)sizeof(int);
+            idRef = *(const int*)((const char*)ids + offset);
+            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)EventAt_unk(*this, id);
             if (e != 0) {
                 bool start = false;
                 switch (e->m0C) {
@@ -1794,22 +1778,26 @@ void GameEventScript::fn_80399734() {
                     start = true;
                     break;
                 case 3: {
-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
+                    GameTask* found = lbl_8087F430;
+                    GameTask* const& field = found;
+                    atn::ColliSphereShape_unk bounds;
+                    bounds.mCenter = sphere.mPos;
+                    bounds.mRadius = sphere.m14;
                     if (CanLook_unk()) {
-                        atn::ColliCapsuleShape_unk segment;
-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
-                        segment.mEnd -= segment.mStart;
-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
-                        segment.mEnd = segment.mEnd * 1200.0f + segment.mStart;
+                        atn::Vector3 line[2];
+                        line[0] = field->mCamera.mCamera.mPos;
+                        line[1] = field->mCamera.mCamera.mTarget;
+                        line[1] -= line[0];
+                        PSVECNormalize(&line[1], &line[1]);
+                        line[1] *= 1200.0f;
+                        line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
                             } else {
-                                GameCamera& cam = lbl_8087F430->mCamera;
-                                ok = cam.m7FC == cam.m800 && cam.m808 >= 15;
+                                ok = IsRest_unk();
                             }
                             if (ok) {
                                 start = true;
@@ -1819,23 +1807,26 @@ void GameEventScript::fn_80399734() {
                     break;
                 }
                 case 7: {
-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
+                    field = lbl_8087F430;
                     bool seen = false;
+                    atn::ColliSphereShape_unk bounds;
+                    bounds.mCenter = sphere.mPos;
+                    bounds.mRadius = sphere.m14;
                     if (CanLook_unk()) {
-                        atn::ColliCapsuleShape_unk segment;
-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
-                        segment.mEnd -= segment.mStart;
-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
-                        segment.mEnd = segment.mEnd * 80.0f + segment.mStart;
+                        atn::Vector3 line[2];
+                        line[0] = field->mCamera.mCamera.mPos;
+                        line[1] = field->mCamera.mCamera.mTarget;
+                        line[1] -= line[0];
+                        PSVECNormalize(&line[1], &line[1]);
+                        line[1] *= 80.0f;
+                        line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
                             } else {
-                                GameCamera& cam = lbl_8087F430->mCamera;
-                                ok = cam.m7FC == cam.m800 && cam.m808 >= 15;
+                                ok = IsRest_unk();
                             }
                             if (ok) {
                                 seen = true;
@@ -1844,10 +1835,11 @@ void GameEventScript::fn_80399734() {
                                 }
                                 mD4 = e->m00;
                                 if (mF8 == 0) {
-                                    mF8 = e->m00;
+                                    mF8 = mD4;
                                 }
                                 mD8++;
-                                if (mD8 > sLookDelays_unk[lbl_8087F430->fn_80370174(0x121)]) {
+                                int mode = lbl_8087F430->fn_80370174(0x121);
+                                if (mD8 > sLookDelays_unk[mode]) {
                                     mD8 = 0;
                                     start = true;
                                     fn_803935FC(5, 1.0f);
@@ -1861,18 +1853,20 @@ void GameEventScript::fn_80399734() {
                     break;
                 }
                 case 4: {
-                    atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
+                    atn::ColliSphereShape_unk bounds;
+                    bounds.mCenter = sphere.mPos;
+                    bounds.mRadius = sphere.m14;
                     GameCamera& camera = lbl_8087F430->mCamera;
                     if (CanLook_unk()) {
-                        atn::ColliCapsuleShape_unk segment;
-                        segment.mStart = lbl_8087F430->mCamera.mCamera.mPos;
-                        segment.mEnd = lbl_8087F430->mCamera.mCamera.mTarget;
-                        segment.mEnd -= segment.mStart;
-                        PSVECNormalize(&segment.mEnd, &segment.mEnd);
-                        segment.mEnd = segment.mEnd * 1200.0f + segment.mStart;
+                        atn::Vector3 line[2];
+                        line[0] = camera.mCamera.mPos;
+                        line[1] = camera.mCamera.mTarget;
+                        line[1] -= line[0];
+                        PSVECNormalize(&line[1], &line[1]);
+                        line[1] *= 1200.0f;
+                        line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        atn::Vector3 toCenter = bounds.mCenter - camera.mCamera.mPos;
-                        float dist = PSVECMag(&toCenter);
+                        float dist = Distance_unk(hit.mCenter, camera.mCamera.mPos);
                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
                         atn::Vector3 hi(bounds.mRadius, bounds.mRadius, 0.0f);
                         atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
@@ -1886,15 +1880,16 @@ void GameEventScript::fn_80399734() {
                         atn::Vector3 p2 = bounds.mCenter + hi;
                         p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
                         atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
-                        atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f,
-                                              0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
+                        atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
+                        size.x += 12.0f;
+                        size.y += 12.0f;
                         bool seen = false;
-                        if (fn_80051B70(&segment, &hit) && fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
                             } else {
-                                ok = camera.m7FC == camera.m800 && camera.m808 >= 15;
+                                ok = IsRest_unk();
                             }
                             if (ok) {
                                 seen = true;
@@ -1905,10 +1900,10 @@ void GameEventScript::fn_80399734() {
                             }
                         }
                         if (!seen && dist < 1200.0f) {
-                            if (fn_803ABE54(&segment.mStart, &hit.mCenter, hit.mRadius) ||
+                            if (fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius) ||
                                 (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
-                                lbl_8087F490->fn_803E3050(bounds.mCenter, atn::Vector3(center.x, center.y, p1.z), size,
-                                                          dist);
+                                atn::Vector3 at(center.x, center.y, p1.z);
+                                lbl_8087F490->fn_803E3050(bounds.mCenter, at, size, dist);
                             }
                         }
                     }
@@ -1918,7 +1913,7 @@ void GameEventScript::fn_80399734() {
                 if (start) {
                     for (int j = 0; j < e->mCount; j++) {
                         if (e->mConds[j].m00 < 0) {
-                            Done_unk(e->m00) = true;
+                            Done2_unk(*this, e->m00) = true;
                             break;
                         }
                     }
@@ -2101,11 +2096,6 @@ static inline void SetFront_unk(PlayerTask* leader, atn::Vector3& front) {
     Mtx m;
     PSMTXRotRad(m, 'y', leader->mRot.y);
     PSMTXMultVec(m, &front, &front);
-}
-
-// inferred: distance of two points (name invented)
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
 }
 
 // inferred: the events of the character points that start by approach: first the camera event (kind 7) of
@@ -2397,7 +2387,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
     if (pred == 0 || IsDoneLess_unk(*(v = &pred->mValue), key)) {
-        v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()))->mValue;
+        v = &InsertDone_unk(*this, parent, left, leftmost, key)->mValue;
     }
     return v->second;
 }
@@ -2462,10 +2452,10 @@ void GameEventScript::fn_8039B7B0() {
     }
 }
 
-extern "C" const char* const lbl_8074EB1C[]; // inferred: names of the script commands
-extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"}; // inferred: names of the kinds of event
+template ScriptDoneNode_unk* ScriptTreeData_unk<ScriptDoneNode_unk>::FindInsertPos_unk(const int&, ScriptDoneNode_unk*&, bool&, bool&);
 
-// NONMATCHING: 99.97% - offsets in @stringBase0 (the strings of the unwritten functions before it are missing)
+extern "C" const char* const lbl_8074EB1C[]; // inferred: names of the script commands
+
 // inferred: debug display of the running event (kind, id, page and command)
 void GameEventScript::vf14() {
     if (lbl_8087F0A8->mDebugSceneFlag != 0) {
@@ -2513,6 +2503,8 @@ __declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const ScriptFi
         EventOffset_unk(index * 10000 + m70[index][i].mId) = m70[index][i].mOffset;
     }
 }
+
+template ScriptEventNode_unk* ScriptTreeData_unk<ScriptEventNode_unk>::FindInsertPos_unk(const int&, ScriptEventNode_unk*&, bool&, bool&);
 
 // inferred: names of the kinds of flag, of the kinds of value and of the operators in the log lines
 // (.rodata 0x8074ECD8, 0x8074ECE8, 0x8074ECF8; names invented)
@@ -2626,6 +2618,14 @@ inline int GameEventScript::FindEvent_unk(int id) {
 int GameEventScript::fn_8039CC24(int id) {
     return FindEvent_unk(id);
 }
+
+ScriptCmd_unk* GameEventScript::NextCmd_unk(ScriptCmd_unk* cmd) {
+    return (ScriptCmd_unk*)((char*)cmd + lbl_8074ED24[cmd->mCmd]);
+}
+
+// inferred: sounds of fn_803A914C and fn_803A956C by m08 and m0C (before the table of commands in .rodata)
+extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}}; // inferred: sounds of the start of the swing
+extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}}; // inferred: sounds of the end of the shake
 
 // inferred: handlers of the commands, by index
 static const ScriptCmdFn_unk sCmdFn_unk[] = {
@@ -2742,18 +2742,33 @@ static const ScriptCmdFn_unk sCmdFn_unk[] = {
     &GameEventScript::fn_803AB328, // 110
 };
 
-// inferred: the script that runs and its first command (names invented)
-static inline ScriptData_unk* RunningData_unk(const GameEventScript* self) {
-    return self->m94;
-}
-static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
-    return &data->mCmds;
+// inferred: the window is open or closed, not moving (name invented)
+static inline bool IsReady_unk(const GameMessageWindow* window) {
+    return window->IsShown_unk() || window->mState == 0;
 }
 
-// inferred: the end of the commands of `data` (walks all of them from `first`; name invented)
-static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* data, ScriptCmd_unk* first) {
-    ScriptCmd_unk* end = first;
+// inferred: label command `id` of `data` (as FindLabel_unk; name invented)
+static inline ScriptCmd_unk* FindIn_unk(GameEventScript* self, ScriptData_unk* data, int id) {
+    ScriptCmd_unk* cmd = &data->mCmds;
     for (unsigned int i = 0; i < data->mCmdCount; i++) {
+        if (cmd->mCmd == 9 && (cmd->m04 & 1) != 1 && static_cast<ScriptArgs_unk*>(cmd)->m08 == id) {
+            return cmd;
+        }
+        cmd = self->NextCmd_unk(cmd);
+    }
+    return 0;
+}
+
+// inferred: the first command of a script (name invented)
+static inline ScriptCmd_unk* FirstCmd_unk(ScriptData_unk* data) {
+    ScriptCmd_unk* first = &data->mCmds;
+    return first;
+}
+
+// inferred: the end of `*count` commands (walks all of them from `first`; name invented)
+static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, unsigned int* count, ScriptCmd_unk* first) {
+    ScriptCmd_unk* end = first;
+    for (unsigned int i = 0; i < *count; i++) {
         end = self->NextCmd_unk(end);
     }
     return end;
@@ -2762,7 +2777,7 @@ static inline ScriptCmd_unk* EndCmd_unk(GameEventScript* self, ScriptData_unk* d
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
 int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
-    if (cmd == 0 || cmd >= EndCmd_unk(this, RunningData_unk(this), FirstCmd_unk(m94))) {
+    if (cmd == 0 || cmd >= EndCmd_unk(this, &m94->mCmdCount, FirstCmd_unk(m94))) {
         return 0;
     }
     if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
@@ -2777,6 +2792,33 @@ int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
         return 1;
     }
     return 0;
+}
+
+// inferred: goes on with the command that waits, then with the rest of its script; 0 if it still waits (name
+// invented; defined here: its table is after the ones of fn_80399734, 0x8078A80C)
+inline int GameEventScript::RunFrame_unk() {
+    // inferred: the commands that go on every frame (the others are run once by fn_8039CF8C)
+    static ScriptCmdFn_unk sFrameCmds[111] = {
+        0, &GameEventScript::fn_8039D274, 0, 0, &GameEventScript::fn_8039D99C, &GameEventScript::fn_8039DA00, 0,
+        &GameEventScript::fn_8039DB2C, &GameEventScript::fn_8039E328, 0, 0, 0, 0, 0, 0,
+        &GameEventScript::fn_8039EBB8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        &GameEventScript::fn_803A1DB0, 0, &GameEventScript::fn_803A2378, &GameEventScript::fn_803A2600,
+        &GameEventScript::fn_803A2E20, 0, &GameEventScript::fn_803A362C, &GameEventScript::fn_803A36D8, 0,
+        &GameEventScript::fn_803A3AB4, 0, 0, 0, 0, 0, 0, 0, 0, 0, &GameEventScript::fn_803A49F4, 0, 0, 0, 0, 0,
+        &GameEventScript::fn_803A59D4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        &GameEventScript::fn_803A7D94, 0, 0, 0, 0, 0, &GameEventScript::fn_803A8470, 0,
+        &GameEventScript::fn_803A914C, &GameEventScript::fn_803A956C, &GameEventScript::fn_803A98EC,
+        &GameEventScript::fn_803A9DBC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &GameEventScript::fn_803AB1B0,
+        &GameEventScript::fn_803AB26C, &GameEventScript::fn_803AB368};
+    ScriptResult_unk result;
+    (this->*sFrameCmds[m90->mCmd])(result, m90);
+    if (result.mWait != 0) {
+        return 0;
+    } else if (result.mNext != 0) {
+        return fn_8039CF8C(m94, result.mNext);
+    } else {
+        return 1;
+    }
 }
 
 // inferred: runs the commands of `data` from `cmd`; 0 when a command waits, 1 at the end
@@ -3012,7 +3054,6 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 94.7% (logica revisada 2026-12-23) - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -3031,7 +3072,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else if (mB4 >= args->m10) {
         result.mNext = NextCmd_unk(cmd);
-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
+        result.mWait = !IsReady_unk(window);
     } else {
         result.SetNext_unk(cmd, 1);
         if (++mB4 >= args->m10) {
@@ -3067,8 +3108,6 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 96.0% (logica comparada con audit/semev.py 2026-12-23) - the inlined fn_8039CCD0 differs as that function does, and the label search
-// branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptChoiceArgs_unk* args = static_cast<const ScriptChoiceArgs_unk*>(cmd);
@@ -3102,7 +3141,7 @@ void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else {
         result.mNext = mAC;
-        result.mWait = !(window->IsShown_unk() || window->mState == 0);
+        result.mWait = !IsReady_unk(window);
     }
 }
 
@@ -3167,7 +3206,6 @@ void GameEventScript::fn_8039EACC(ScriptResult_unk& result, const ScriptCmd_unk*
     result = ScriptResult_unk(NextCmd_unk(args), 1);
 }
 
-// NONMATCHING: 95.4% (logica comparada con audit/semev.py 2026-12-23) - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits for a yes/no choice of the message window (choice 0: m0C/m10, else m14/m18, as
 // kind/label of fn_8039E328), after mBC frames
 void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -3198,7 +3236,7 @@ void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk*
         } else if (mC0 == 1) {
             result.mNext = 0;
         } else {
-            result.mNext = FindLabel_unk(mC4);
+            result.mNext = FindIn_unk(this, m94, mC4);
         }
         if (lbl_8087F0A8->m0B8 != 0) {
             if (!fn_8039CCD0(result.mNext)) {
@@ -6238,7 +6276,6 @@ static inline void HoldLeaderFlag_unk(int hold) {
         }
     }
 }
-extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}}; // inferred: sounds of the start of the swing
 
 // inferred: makes the leader walk to the place m14 (m10: 0x01 no walk), waits for it and for the
 // camera, fades out and swings the camera for mC0 frames (as fn_803A956C, with a cosine)
@@ -6337,7 +6374,6 @@ void GameEventScript::fn_803A9558(ScriptResult_unk& result, const ScriptCmd_unk*
     fn_803A956C(result, cmd);
 }
 
-extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}}; // inferred: sounds of the end of the shake
 
 // inferred: shakes the camera for mC0 frames (m0C: direction, m10 flags: 0x04 no shake, 0x10 no sound,
 // 0x20 vertical, 0x80 holds the leader), then plays the sound m08/m0C
@@ -6937,6 +6973,8 @@ void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
     }
 }
 
+inline ScriptLog_unk::ScriptLog_unk() : m00(0), m04(0), m08(0), m0C(0), m10(-1), m14(-1) {}
+
 // inferred: while the log is on (m37C), writes the change of a flag of the field made outside the scripts
 // (scope 0: local "L", 1: global "G") as a line into m384
 void GameEventScript::fn_803AB96C(int scope, unsigned int index, int old, int value) {
@@ -6981,10 +7019,46 @@ int GameEventScript::fn_803ABFD4(atn::Task* chara) {
     return 0;
 }
 
-// Both helpers are called out of line in the original (__declspec(noinline), weak copies at the end of the unit)
+int GameEventScript::fn_803AC088() {
+    PlayerTask* leader;
+    if (lbl_8087F8A0 == 0 || (leader = lbl_8087F8A0->mHead) == 0 || lbl_8087F430 == 0 ||
+        !lbl_8087F430->IsFlag_unk(2)) {
+        return 0;
+    }
+    atn::Vector3 pos = leader->mColli.m48;
+    if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
+        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
+    }
+    float range = 500.0f;
+    int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 16, range);
+    count += CountCharas_unk(mScene->m88, m11C, 2, leader, pos, 16, range);
+    count += CountCharas_unk(mScene->m90, m124, 3, leader, pos, 16, range);
+    return count + CountSpheres_unk(mScene->mEC, m10C, leader, pos, 16, range);
+}
+
+int GameEventScript::fn_803AC230() {
+    PlayerTask* leader;
+    if (lbl_8087F8A0 == 0 || (leader = lbl_8087F8A0->mHead) == 0 || lbl_8087F430 == 0 ||
+        !lbl_8087F430->IsFlag_unk(2)) {
+        return 0;
+    }
+    atn::Vector3 pos = leader->mColli.m48;
+    if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
+        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
+    }
+    float range = 500.0f;
+    int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 48, range);
+    count += CountCharas_unk(mScene->m88, m11C, 2, leader, pos, 48, range);
+    count += CountCharas_unk(mScene->m90, m124, 3, leader, pos, 48, range);
+    return count + CountSpheres_unk(mScene->mEC, m10C, leader, pos, 48, range);
+}
+
+// Both helpers are called out of line in the original (__declspec(noinline)); defined after their users: the weak copies go with the
+// other member templates, 0x803AE718
 // inferred: characters of the set points with a picked event of kind 4 (without the flags `mask`) that the
 // leader can reach: in range and in sight (or the field flag 206)
-__declspec(noinline) inline int GameEventScript::CountCharas_unk(atn::SimpleArray<gs::NpcSetPoint>& points,
+template <class Point>
+__declspec(noinline) int GameEventScript::CountCharas_unk(atn::SimpleArray<Point>& points,
                                             atn::SimpleArray<ScriptNpcFlag_unk>& flags, int kind, CharaTask* leader,
                                             const atn::Vector3& pos, unsigned int mask, float range) {
     int count = 0;
@@ -7036,7 +7110,8 @@ static inline int FindEventAt_unk(GameEventScript* self, int id, ScriptEventNode
 }
 
 // inferred: same for the event spheres (the ray is shortened at both ends)
-__declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArray<gs::EventSphere>& spheres,
+template <class Sphere>
+__declspec(noinline) int GameEventScript::CountSpheres_unk(atn::SimpleArray<Sphere>& spheres,
                                              atn::SimpleArray<ScriptNpcFlag_unk>& states, CharaTask* leader,
                                              const atn::Vector3& pos, unsigned int mask, float range) {
     int count = 0;
@@ -7070,50 +7145,7 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
     return count;
 }
 
-int GameEventScript::fn_803AC088() {
-    PlayerTask* leader;
-    if (lbl_8087F8A0 == 0 || (leader = lbl_8087F8A0->mHead) == 0 || lbl_8087F430 == 0 ||
-        !lbl_8087F430->IsFlag_unk(2)) {
-        return 0;
-    }
-    atn::Vector3 pos = leader->mColli.m48;
-    if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
-        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
-    }
-    float range = 500.0f;
-    int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 16, range);
-    count += CountCharas_unk(mScene->m88, m11C, 2, leader, pos, 16, range);
-    count += CountCharas_unk(mScene->m90, m124, 3, leader, pos, 16, range);
-    return count + CountSpheres_unk(mScene->mEC, m10C, leader, pos, 16, range);
-}
-
-int GameEventScript::fn_803AC230() {
-    PlayerTask* leader;
-    if (lbl_8087F8A0 == 0 || (leader = lbl_8087F8A0->mHead) == 0 || lbl_8087F430 == 0 ||
-        !lbl_8087F430->IsFlag_unk(2)) {
-        return 0;
-    }
-    atn::Vector3 pos = leader->mColli.m48;
-    if (leader->m55C == 1 && lbl_8087F430->mCamera.m7FC == 0) {
-        pos = leader->mColli.m3C + atn::Vector3(0.0f, leader->m5B4, 0.0f);
-    }
-    float range = 500.0f;
-    int count = CountCharas_unk(mScene->m80, m114, 1, leader, pos, 48, range);
-    count += CountCharas_unk(mScene->m88, m11C, 2, leader, pos, 48, range);
-    count += CountCharas_unk(mScene->m90, m124, 3, leader, pos, 48, range);
-    return count + CountSpheres_unk(mScene->mEC, m10C, leader, pos, 48, range);
-}
-
 extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
-
-// inferred: the camera mode is not changing (with `wait`, for 15 frames); the two modes as parameters (evaluated
-// from right to left: the original loads m800 first)
-static inline int IsCameraStable_unk(int mode, int next, int wait) {
-    if (mode != next || (wait != 0 && lbl_8087F430->mCamera.m808 < 15)) {
-        return 0;
-    }
-    return 1;
-}
 
 // the line is written even when nothing is hit (as the original)
 // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
@@ -7321,5 +7353,26 @@ __declspec(noinline) int GameEventScript::fn_803ACF88(int index, const atn::Sphe
     return hit;
 }
 
+inline CharaTask* GameEventScript::GetChara_unk(int kind, int id) const {
+    CharaTask* chara = 0;
+    switch (kind) {
+    case 0:
+        chara = mDC != 0 ? lbl_8087F8A0->mHead : lbl_8087F8A0->FindByChara_unk(1);
+        break;
+    case 1:
+        chara = NpcManager::sInstance->Find_unk(id);
+        if (lbl_8087FA20 != 0 && chara != 0 && chara->IsFlag_unk(1)) {
+            chara = 0;
+        }
+        break;
+    case 2:
+        chara = EnemyManager::sInstance->Find_unk(id);
+        break;
+    case 3:
+        chara = lbl_8087F8A0->Find_unk(id);
+        break;
+    }
+    return chara;
+}
 
-const char* std::bad_cast::what() const { return lbl_8078B394; }
+

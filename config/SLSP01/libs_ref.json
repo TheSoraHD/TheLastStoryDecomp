@@ -4643,7 +4643,7 @@
    "-enum min"
   ],
   "category": "mw",
-  "matching": false
+  "matching": true
  },
  {
   "name": "PowerPC_EABI_Support/src/MSL_C++/shared_ptr_unk.cpp",

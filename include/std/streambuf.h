@@ -22,6 +22,7 @@ public:
 
     virtual ~basic_streambuf();
     int pubsync() { return sync(); }
+    streamsize sputn(const char_type* s, streamsize n) { return xsputn(s, n); }
     // inferred: inlined in num_put::do_put (atn/EffectManager 0x8023C0C0)
     int_type sputc(char_type c) {
         if (mPptr < mEpptr) {

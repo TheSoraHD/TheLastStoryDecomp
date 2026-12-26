@@ -22,10 +22,6 @@ extern "C" void fn_80099010(void* pose, atn::Model::NodeRes_unk* node);   // inf
 extern "C" void fn_80098948(void* dst, int arg, void* a, void* b, float t); // inferred: blends two poses
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-// inferred: work buffer of fn_800A0548 (0x12 bytes are cleared before each call)
-extern "C" {
-short lbl_807C7AF8[0xC];
-}
 
 #include "atn/MotionBuffer.h"
 
@@ -180,6 +176,9 @@ static inline atn::Model::Node_unk* NodePoses_unk(atn::Model* model) {
 // again after fn_800A0548, 0x8011E628/0x8011E64C)
 void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::PoseKey_unk>* edits,
                                    float weight) {
+    // inferred: work buffer of fn_800A0548 (0x12 bytes are cleared before each call), local to the function: in .bss it
+    // goes behind the static of the boost::function of Initialize (0x807C7AF0)
+    static short work[0xC];
     if (!entry->IsActive_unk()) {
         return;
     }
@@ -252,10 +251,10 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
                     continue;
                 }
             }
-            memset(lbl_807C7AF8, 0, 0x12);
+            memset(work, 0, 0x12);
             pose.m00 = 0;
             if (full) {
-                if (motion->fn_800A0548(&poses[index], node->m14, lbl_807C7AF8, entry->m00) == 0 &&
+                if (motion->fn_800A0548(&poses[index], node->m14, work, entry->m00) == 0 &&
                     (node->m14 == neck || node->m14 == head)) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
@@ -263,7 +262,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
                 }
             } else {
                 float w2 = (node->m14 == neck || node->m14 == head) ? w * m7C : w;
-                if (motion->fn_800A0548(&pose, node->m14, lbl_807C7AF8, entry->m00) != 0) {
+                if (motion->fn_800A0548(&pose, node->m14, work, entry->m00) != 0) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
                     fn_80098948(&poses[index], 1, &((MotionPose_unk*)poses)[index], &pose, w2);
@@ -307,12 +306,31 @@ void CharaFaceControl::SetMotion(int motion, bool eyes, bool head, bool hair,
     m44[m5C].clear();
 }
 
-// inferred: copies the keys of a motion through an inline (name invented)
-template <class A>
-static inline void SetKeys_unk(A& dst, const A& src) {
-    dst = src;
+// inferred: copy of the keys of a motion, element by element through inlines (names invented)
+static inline int NodeCount_unk(const atn::SimpleArray<int>& nodes) {
+    return nodes.mSize;
 }
-// NONMATCHING: 99.52% (logica revisada 2026-12-23) - registers of the inlined SimpleArray copy (counter, source and destination rotated)
+static inline void ResizeNodes_unk(atn::SimpleArray<int>& nodes, int n) {
+    nodes.Resize_unk(n, 0);
+}
+static inline void CopyNodes_unk(atn::SimpleArray<int>& dst, const atn::SimpleArray<int>& src) {
+    for (unsigned int i = 0; i < dst.mSize; i++) {
+        dst.mData[i] = src[i];
+    }
+}
+static inline void CopyKey_unk(CharaFaceControl::MotionPart& dst, const CharaFaceControl::MotionPart& src) {
+    dst.m00 = src.m00;
+    dst.m04 = src.m04;
+    ResizeNodes_unk(dst.m08, NodeCount_unk(src.m08));
+    CopyNodes_unk(dst.m08, src.m08);
+}
+static inline void SetKeys_unk(atn::SimpleArray<CharaFaceControl::MotionPart>& dst,
+                               const atn::SimpleArray<CharaFaceControl::MotionPart>& src) {
+    dst.Resize_unk(src.mSize, 0);
+    for (unsigned int i = 0; i < dst.mSize; i++) {
+        CopyKey_unk(dst.mData[i], src[i]);
+    }
+}
 void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& keys, bool eyes, bool head,
                                    float speed, float weight) {
     if (m04[m5C].IsActive_unk()) {

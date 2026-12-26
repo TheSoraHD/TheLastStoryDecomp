@@ -283,7 +283,7 @@
  {
   "name": "atn/Motion_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/MotionBank_unk.cpp",
@@ -452,7 +452,7 @@
    "std::basic_ios<char, std::char_traits<char>>",
    "std::basic_stringbuf<char, std::char_traits<char>, std::allocator<char>>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Sound3dListener.cpp",
@@ -504,7 +504,7 @@
   "classes": [
    "atn::TextureComposite"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/CompositeIntensityTintMulti.cpp",
@@ -518,7 +518,7 @@
   "classes": [
    "atn::TextAnimation"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/VideoTHP.cpp",
@@ -592,7 +592,7 @@
   "classes": [
    "Event::Path"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CampSaveLoad.cpp",
@@ -619,7 +619,7 @@
    "CharaFaceControl",
    "FaceData_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MotionCommand_unk.cpp",
@@ -685,21 +685,21 @@
   "classes": [
    "ChaserNpc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaseManager.cpp",
   "classes": [
    "ChaseManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ColliAttrManager.cpp",
   "classes": [
    "ColliAttrManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlBreakOpen.cpp",
@@ -735,7 +735,7 @@
    "chr::ControlAttack",
    "chr::ControlAttackBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlStickByQuark.cpp",
@@ -1056,7 +1056,7 @@
   "classes": [
    "CrowdManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CrowdSimulation.cpp",
@@ -1112,7 +1112,7 @@
   "classes": [
    "atn::D2A_Message"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_MessageTable_unk.cpp",
@@ -1403,7 +1403,7 @@
   "classes": [
    "atn::ptr_string_base<char, 0>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/DialogHead.cpp",
@@ -1425,7 +1425,7 @@
    "atn::EfpFile",
    "atn::EffFile"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DLMalloc_unk.cpp",
@@ -1450,14 +1450,14 @@
  {
   "name": "atn/LoadManager_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Loader.cpp",
   "classes": [
    "atn::Loader"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectManager.cpp",
@@ -1483,7 +1483,7 @@
   "classes": [
    "Em002_01BlackSkelton"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em002_02SkeltonKing.cpp",
@@ -1630,7 +1630,7 @@
   "classes": [
    "Em204BigMulue"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em204MulueMp.cpp",
@@ -1806,7 +1806,7 @@
   "classes": [
    "Em316LastLaser"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em401_01_WhiteLeoPard.cpp",
@@ -1855,7 +1855,7 @@
   "classes": [
    "EnemyQuarkFirst"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyQuarkSecond.cpp",
@@ -1940,12 +1940,17 @@
   "matching": true
  },
  {
+  "name": "game/GameTaskTables_unk.cpp",
+  "classes": [],
+  "matching": true
+ },
+ {
   "name": "game/GameTask.cpp",
   "classes": [
    "GamePauseTask",
    "GameTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameOverTask.cpp",
@@ -1968,7 +1973,7 @@
    "boost::bad_lexical_cast",
    "std::bad_cast"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameLoadTask.cpp",
@@ -2038,7 +2043,7 @@
   "classes": [
    "GameSoundControl"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameTimer.cpp",
@@ -2137,7 +2142,7 @@
   "classes": [
    "gmk::SwingObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Leaf.cpp",
@@ -2361,7 +2366,7 @@
   "classes": [
    "gmk::InteractionSpot"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/MapLift.cpp",
@@ -2667,7 +2672,7 @@
    "Event::PostSequence",
    "Event::SequenceRoot"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapManager.cpp",
@@ -2732,7 +2737,7 @@
    "ColliObjectData_unk",
    "ColliTreeData_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/HomingBullet.cpp",
@@ -2893,7 +2898,7 @@
   "classes": [
    "MP::D2AMpMenuSetMessage"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuSetRule.cpp",
@@ -2962,7 +2967,7 @@
   "classes": [
    "NewCampPartsGmk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsHint.cpp",
@@ -3011,7 +3016,7 @@
   "classes": [
    "NewCampTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewStaffRoll.cpp",
@@ -3025,7 +3030,7 @@
   "classes": [
    "NewTitleTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Node.cpp",
@@ -3049,7 +3054,7 @@
   "classes": [
    "Np131LivingArmor"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NpcManager.cpp",
@@ -3279,7 +3284,7 @@
   "classes": [
    "TacView"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TeamAI_unk.cpp",
@@ -3315,7 +3320,7 @@
    "TutorialPopup",
    "TutorialTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/NetManager.cpp",
@@ -3871,7 +3876,7 @@
    "TexAnim_unk",
    "TexUv_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameCamera_unk.cpp",

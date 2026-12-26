@@ -141,13 +141,18 @@ struct FloatVector_unk : public std::vector<float> {};
 // their lengths and the total. The members are weak copies first emitted by Event/Manager.cpp
 // (0x8048A264-0x8048AF9C). Names invented.
 struct EffectLists_unk {
+    // inferred: clear of a list of elements without a destructor: the old size goes through a local of an enum type,
+    // which the optimizer does not propagate (0x8048A290 lwz r0, 0x8048A2A0 lwz r6). Names invented.
+    enum Count_unk { COUNT_ZERO };
     EffectLists_unk() { Clear_unk(); } // inferred: built by the reader of "CURV" (Event/EventParser_unk)
-    // NONMATCHING: 59.09% - the original clears the points before loading the size of the lengths
+    // inferred: the zero of the number of segments is loaded first (0x8048A294 li r5)
     void Clear_unk() {
+        Count_unk none = COUNT_ZERO;
         mPoints.clear();
         m0C = 0.0f;
-        mLengths.clear();
-        m1C = 0;
+        Count_unk lengths = (Count_unk)mLengths.mSize;
+        mLengths.mSize -= lengths;
+        m1C = none;
     }
     // inferred: the copy is in an inline helper over the inline budget: Set_unk keeps its tiny members
     // (size, operator[]) and calls Clear_unk, the two resize and fn_8048A968 (docs/inlining.md, R5)
@@ -180,16 +185,22 @@ struct EffectLists_unk {
         return lbl_807C7030;
     }
     int GetCount_unk() const { return mPoints.size(); }
-    // inferred: point of a cubic Bezier segment (control points 3 * segment to 3 * segment + 3)
+    // inferred: point of a cubic Bezier segment (control points 3 * segment to 3 * segment + 3). The point is
+    // assigned to a local and returned (one more copy in 0x8048A968 and 0x8052DAD8)
     atn::Vector3 GetCurvePoint_unk(int segment, float t) const {
         float u = 1.0f - t;
         int i = segment * 3;
-        return mPoints[i] * u * u * u + mPoints[i + 1] * 3.0f * t * u * u + mPoints[i + 2] * 3.0f * t * t * u +
-               mPoints[i + 3] * t * t * t;
+        atn::Vector3 p;
+        p = mPoints[i] * u * u * u + mPoints[i + 1] * 3.0f * t * u * u +
+            mPoints[i + 2] * 3.0f * t * t * u + mPoints[i + 3] * t * t * t;
+        return p;
     }
-    // inferred: point at `x` in [0, 1] of the whole path (by length)
-    // NONMATCHING: 84.22% (logica revisada 2026-12-23) (weak copy 0x8052DAD8 in game/NewCampTask.cpp) - the original frame is 0x20 bytes
-    // larger (as fn_8048A968) and the registers of the Bezier terms differ
+    // inferred: position inside a segment of the length `length` (0 at its start)
+    static float GetRate_unk(const float& d, const float& length) {
+        return d == 0.0f ? 0.0f : d / length;
+    }
+    static float GetDistance_unk(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).Length_unk(); }
+    // inferred: point at `x` in [0, 1] of the whole path (by length; weak copy 0x8052DAD8 in game/NewCampTask.cpp)
     atn::Vector3 GetPos_unk(float x) const {
         if (x <= 0.0f) {
             return mPoints[0];
@@ -200,33 +211,23 @@ struct EffectLists_unk {
         float d = m0C * x;
         for (int i = 0; i < m1C; i++) {
             if (d <= mLengths[i]) {
-                float s;
-                if (d == 0.0f) {
-                    s = 0.0f;
-                } else {
-                    s = d / mLengths[i];
-                }
-                // inferred: the point in a local, then the copy to the result (stack slots of the original)
-                atn::Vector3 p = GetCurvePoint_unk(i, s);
-                return p;
+                return GetCurvePoint_unk(i, GetRate_unk(d, mLengths[i]));
             }
             d -= mLengths[i];
         }
         return lbl_807C7030;
     }
     // inferred: length of a segment, sampled 64 times (weak copy 0x8048A968)
-    // NONMATCHING: 82.69% - the original frame is 0x20 bytes larger (one more copy of the points) and it keeps
-    // 1/64 and the int-to-float constant on the stack
     float fn_8048A968(int segment) {
         float length = 0.0f;
         float t = 0.0f;
         atn::Vector3 prev;
         prev = GetCurvePoint_unk(segment, t);
         for (int i = 0; i < 64; i++) {
-            t = (float)(i + 1) * 0.015625f;
+            t = (float)(i + 1) / 64.0f;
             atn::Vector3 p;
             p = GetCurvePoint_unk(segment, t);
-            length += (p - prev).Length_unk();
+            length += GetDistance_unk(p, prev);
             prev = p;
         }
         return length;

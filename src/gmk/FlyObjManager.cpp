@@ -148,7 +148,8 @@ void FlyObj::fn_80427870() {
         mRot.x = 1.5707964f;
     }
     mModel.fn_80092A4C();
-    atn::Matrix3x4 mtx = lbl_807C7060;
+    atn::Matrix3x4 mtx;
+    mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);

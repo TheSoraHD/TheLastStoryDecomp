@@ -56,20 +56,25 @@ Em002_01BlackSkelton::Em002_01BlackSkelton(atn::Task* parent, void* data)
 
 Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 
-// NONMATCHING: 94.38% - same instructions; the flag word 0x12A4 and the size of m14BC get other
-// registers (the original ors the loaded word into a new register)
-// logica revisada 2026-12-23
+// inferred: words read into locals of an enum type (names invented): m14A8 in r6 and the number of m14BC in r9, loaded
+// before the stores of the block (0x80247854, 0x80247864); integers are propagated and the four loads change places
+enum SkeltonWord_unk {
+    SKELTON_WORD_NONE_UNK = 0,
+    SKELTON_WORD_MAX_UNK = 0x7FFFFFFF
+};
 int Em002_01BlackSkelton::vf0C() {
     if (fn_8013655C() == 0 && m14D0.IsLoading() == 0) {
         m14B0 = 0;
         m14B4 = 0;
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 0;
-        mFlag25 = 1;
         mFlag15 = 1;
+        mFlag25 = 1;
         m14CC = 60;
-        m14A8 &= ~0x04000000;
-        m14BC.__shrink_unk(0);
+        SkeltonWord_unk flags = (SkeltonWord_unk)m14A8;
+        m14A8 = flags & ~0x04000000;
+        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.mSize;
+        m14BC.mSize = m14BC.mSize - count;
         mStatus.m18 |= 0x40;
         mStatus.m18 |= 0x80;
         mStatus.m18 |= 0x100;

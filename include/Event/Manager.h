@@ -144,6 +144,8 @@ struct EventConfig_unk {
 // optional second one (types 0-7, normalised so that their integral over [0, 1] is 1) or a curve path of
 // the sequence (types 8+). POD (pushed with the POD path of push_back). Names invented.
 struct Curve_unk {
+    // inferred: with a constructor the elements of a full vector are moved word by word (0x8048B2F0)
+    Curve_unk(int id) : mId(id), m04(0), m08(0), m0C(0) {}
     void fn_80489D08(int type); // inferred: sets the type
 
     int mId;

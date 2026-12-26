@@ -107,23 +107,39 @@ inline void LaserTrace::Reset_unk() {
     m38.fn_800CB5C8(0, 0);
 }
 
-// inferred: the same as Reset_unk for the destructor, with the iterator that erase() returns (it is another
-// variable for the compiler: r29 after `this` in the original; name invented)
-static inline void Release_unk(LaserTrace* t) {
-    LaserIt_unk it;
-    LaserIt_unk& next = it;
-    next = t->m28.begin();
+// inferred: a number of points (name invented). An enum: the copy of an integer is propagated by the compiler
+enum LaserCount_unk {
+    LASER_COUNT_NONE_UNK = 0,
+    LASER_COUNT_MAX_UNK = 0x7FFFFFFF
+};
+
+// inferred: moves the points [it + 1, end) one place down (name invented)
+static inline void CloseGap_unk(LaserIt_unk it, LaserIt_unk end) {
+    memmove(it, it + 1, (end - it - 1) * sizeof(*it));
+}
+
+// inferred: the same as Reset_unk for the destructor (names invented). The number of points is a local of the
+// destructor, written before each comparison and each erase: the iterator goes to r29 after `this` in ~LaserTrace
+// (0x8031D594) and to r31 before it in the copy inlined in ~Em316LastLaser (0x8031B594)
+static inline void ReleasePoints_unk(LaserTrace* trace, LaserCount_unk& count) {
+    LaserTrace* t = trace;
+    LaserIt_unk const& it = t->m28.begin();
     t->m04 = 0;
     t->m34 = 0;
-    while (it != t->m28.end()) {
+    while ((count = (LaserCount_unk)t->m28.mSize, it != t->m28.mData + count)) {
         lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
         delete *it;
-        next = t->m28.erase(it);
+        CloseGap_unk(it, t->m28.end());
+        count = (LaserCount_unk)t->m28.mSize;
+        t->m28.mSize = count - 1;
     }
     if (lbl_8087F3C0->fn_80239D58(t, 0) != 0) {
         lbl_8087F3C0->fn_80239DAC(t, 0, 0);
     }
     t->m38.fn_800CB5C8(0, 0);
+}
+static inline void Release_unk(LaserTrace* t, LaserCount_unk& count) {
+    ReleasePoints_unk(t, count);
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
@@ -152,8 +168,6 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
     m14C8 = lbl_807C7030;
 }
 
-// NONMATCHING: 97.31% (causas6, 2/223) - only registers: the iterator of the inlined ~LaserTrace is the first one of
-// the allocation in the original (r31)
 Em316LastLaser::~Em316LastLaser() {
     m1538.Reset_unk();
 }
@@ -223,21 +237,31 @@ static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::
     return m;
 }
 
-// inferred: stops the sound of the trail when it is off and removes the points whose time is over
-inline void LaserTrace::Update_unk() {
-    if (m04 == 0) {
-        if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
-            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
+// inferred: iterator of the trail passed to erase(): a struct of one field (the original reads mData into r4 at
+// 0x8031C48C and computes `it + 1` after the end: the copy of the iterator is not propagated); name invented
+struct LaserPos_unk {
+    LaserPos_unk(LaserIt_unk p) : mPtr(p) {}
+    LaserIt_unk mPtr;
+};
+
+// inferred: stops the sound of the trail when it is off and removes the points whose time is over (name invented)
+static inline void UpdateTrace_unk(LaserTrace* t) {
+    if (t->m04 == 0) {
+        if (lbl_8087F3C0->fn_80239D58(t, 0) != 0) {
+            lbl_8087F3C0->fn_80239DAC(t, 0, 0);
         }
-        m38.fn_800CB5C8(10, 0);
+        t->m38.fn_800CB5C8(10, 0);
     }
-    LaserPoint_unk** it = m28.begin();
-    while (it != m28.end()) {
+    LaserIt_unk it;
+    LaserIt_unk& next = it;
+    next = t->m28.begin();
+    while (it != t->m28.end()) {
         (*it)->m4C--;
         if ((*it)->m4C <= 0) {
             lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
             delete *it;
-            m28.erase(it);
+            LaserPos_unk pos(it);
+            next = t->m28.erase(pos.mPtr);
         } else {
             it++;
         }
@@ -254,10 +278,27 @@ static inline bool CanTarget_unk(CharaTask* chara) {
     return chara->IsFree_unk() && !chara->IsGrappled_unk();
 }
 
-// inferred: distance from `pos` to the "spine1" node of the target (computed and not used; name invented). A static
-// function of the file: its literal is in @stringBase0 (an inline member would put it in @STRING@)
-static inline float SpineDist_unk(const atn::Vector3& pos, CharaTask* target) {
-    MtxPtr mtx = target->mMotion.GetNodeMtx_unk("spine1");
+// inferred: the nearest player that can be aimed at becomes the target (name invented)
+static inline void PickTarget_unk(Em316LastLaser* self) {
+    PlayerTask* p;
+    CharaTask* best = 0;
+    float bestDist = 1e16f;
+    for (p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+        if (CanTarget_unk(p)) {
+            float d = LengthSq_unk(p->mPos - self->mPos);
+            if (d < bestDist) {
+                best = p;
+                bestDist = d;
+            }
+        }
+    }
+    self->m14B8 = best;
+}
+
+// inferred: position of the "spine1" node of the target, or 10 over its feet (name invented). Static functions of
+// the file: the literal is in @stringBase0 (an inline member would put it in @STRING@)
+static inline atn::Vector3 SpinePos_unk(CharaTask* target) {
+    MtxPtr mtx = target->GetModel_unk()->GetNodeMtx_unk("spine1");
     atn::Vector3 p(0.0f, 0.0f, 0.0f);
     if (mtx != 0) {
         p = GetNodePos_unk(mtx);
@@ -265,6 +306,12 @@ static inline float SpineDist_unk(const atn::Vector3& pos, CharaTask* target) {
         p = target->mPos;
         p.y += 10.0f;
     }
+    return p;
+}
+
+// inferred: distance from `pos` to it (computed and not used; name invented)
+static inline float SpineDist_unk(const atn::Vector3& pos, CharaTask* target) {
+    atn::Vector3 p = SpinePos_unk(target);
     return (pos - p).Length_unk();
 }
 
@@ -273,39 +320,42 @@ inline atn::Vector3 CharaPos_unk(CharaTask* chara) {
     return chara->mPos;
 }
 
+// inferred: turns to a point or to a character (names invented). The levels give the stack slots of the original: the
+// copy of the position over the temporaries of the rotation (0xBC, 0xB0, 0xA4, 0x98)
+static inline void TurnToPos_unk(CharaTask* self, const atn::Vector3& pos) {
+    self->mRot = (pos - self->mPos).GetNormalize().ToRotation_unk();
+}
+static inline void LookAtPos_unk(CharaTask* self, const atn::Vector3& pos) {
+    TurnToPos_unk(self, pos);
+}
+static inline void TurnTo_unk(CharaTask* self, CharaTask* target) {
+    LookAtPos_unk(self, CharaPos_unk(target));
+}
+static inline void LookAt_unk(CharaTask* self, CharaTask* target) {
+    TurnTo_unk(self, target);
+}
+
 // inferred: collision capsule standing on the position (own version of CharaTask::vf20; name invented)
 inline void Em316LastLaser::UpdateColli_unk() {
+    m620 = m5B0;
     m614 = mPos + m5A4;
     m614.y += m5B0;
-    m620 = m5B0;
-    atn::Vector3 a(mPos);
+    atn::Vector3 a;
     atn::Vector3 b(mPos);
+    a = b;
     b.y += 0.1f;
     mColli.m3C = a;
     mColli.m48 = b;
     mColli.m54 = m5B0;
 }
 
-// NONMATCHING: 95.45% - stack slot of the copy of the target position (the original creates it before the
-// temporaries of GetNormalized/ToRotation), r28-r31 assignment and the string of "spine1" (@STRING@ of the
-// inline helper instead of @stringBase0)
 // inferred: update: picks the nearest free player, runs the state and casts the laser forward
 // logica revisada 2026-12-23
 void Em316LastLaser::vf10() {
+    int state = m58C;
     mC58.mC8 = (int)mC58.mC4;
-    if (m58C - 7U > 2) {
-        CharaTask* best = 0;
-        float bestDist = 1e16f;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (CanTarget_unk(p)) {
-                float d = LengthSq_unk(p->mPos - mPos);
-                if (d < bestDist) {
-                    best = p;
-                    bestDist = d;
-                }
-            }
-        }
-        m14B8 = best;
+    if (state - 7U > 2) {
+        PickTarget_unk(this);
         m14A8 |= 0x04000000;
     } else {
         m14A8 &= ~0x04000000;
@@ -350,7 +400,7 @@ void Em316LastLaser::vf10() {
             break;
         default:
             if (m14B8 != 0) {
-                mRot = (CharaPos_unk(m14B8) - mPos).GetNormalize().ToRotation_unk();
+                LookAt_unk(this, m14B8);
             }
             if (CharaTask* target = m14B8) {
                 SpineDist_unk(mPos, target);
@@ -373,10 +423,10 @@ void Em316LastLaser::vf10() {
         atn::ColliResult_unk result;
         if (lbl_8087EE98->fn_8004ED34(&result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
             to = result.m10;
-            m1538.fn_8031E8BC(to, result.m28);
+            m1538.fn_8031E8BC(result.m10, result.m28);
         }
     }
-    m1538.Update_unk();
+    UpdateTrace_unk(&m1538);
 }
 
 void Em316LastLaser::vf14() {
@@ -656,7 +706,8 @@ LaserTrace::LaserTrace()
 
 // logica revisada 2026-12-23
 LaserTrace::~LaserTrace() {
-    Release_unk(this);
+    LaserCount_unk count;
+    Release_unk(this, count);
 }
 
 // inferred: restarts the trail at `pos` (static of the file, see fn_8031E078; called by fn_8031D350)

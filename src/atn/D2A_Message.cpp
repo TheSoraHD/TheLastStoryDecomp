@@ -103,8 +103,44 @@ template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basi
 
 namespace atn {
 
-// NONMATCHING: 91.29% (logica revisada 2026-12-23) - same code shape; register allocation differs (this in r21 instead of r31)
-// and the reserve keeps the new storage in a register instead of the buffer
+// inferred: ARGB colour of the text, one local per channel, in the order r, g, b, a (0x801F31FC)
+static inline unsigned int MsgArgb_unk(const D2A_DrawColor& c) {
+    unsigned int r = MsgToU8_unk(c.r);
+    unsigned int g = MsgToU8_unk(c.g);
+    unsigned int b = MsgToU8_unk(c.b);
+    unsigned int a = MsgToU8_unk(c.a);
+    return (a << 24) | (r << 16) | (g << 8) | b;
+}
+// inferred: whether the text has an outline (name invented)
+static inline int HasOutline_unk(const D2A_Message* message) { return message->mOutline; }
+
+typedef std::basic_string<wchar_t> MsgLine_unk;
+// inferred: moves [first, last) behind the elements of the new storage as raw bytes. A byte difference: (data + size) - data
+// is not folded (0x801F2C44), as in std/vector_wstring_push_unk.h
+static inline void AppendLines_unk(std::__vec_storage_unk<MsgLine_unk>& buf, MsgLine_unk* first, MsgLine_unk* last) {
+    int n = ((char*)last - (char*)first) / (int)sizeof(MsgLine_unk);
+    memcpy(buf.mData + buf.mSize, first, n * sizeof(MsgLine_unk));
+    memset(first, 0, n * sizeof(MsgLine_unk));
+    buf.mSize += n;
+}
+// inferred: std::vector<std::wstring>::reserve. The size in an enum: the original gives the address of the list r28
+// (0x801F2C1C), before the count (r17, 0x801F2C54); with an integer the size is propagated and they are swapped
+enum LineCount_unk { kLineCountNone_unk = 0, kLineCountMax_unk = 0x7fffffff };
+static inline void ReserveLines_unk(std::vector<MsgLine_unk>& lines, unsigned int n) {
+    if (lines.mCap < n) {
+        std::__vec_storage_unk<MsgLine_unk> buf;
+        buf.mData = std::__vec_alloc_sel_unk<MsgLine_unk>::alloc(n);
+        buf.mCap = n;
+        LineCount_unk size = (LineCount_unk)lines.mSize;
+        MsgLine_unk* first = lines.mData;
+        MsgLine_unk* last = first + (unsigned int)size;
+        AppendLines_unk(buf, first, last);
+        std::__vec_swap_unk(lines.mCap, buf.mCap);
+        std::__vec_swap_unk(lines.mData, buf.mData);
+        std::__vec_swap_unk(lines.mSize, buf.mSize);
+    }
+}
+
 void D2A_Message::vf18() {
     D2A_DrawRect rect;
     D2A_DrawColor color;
@@ -135,13 +171,12 @@ void D2A_Message::vf18() {
     }
     outlineColor.a *= color.a;
     if (!sLinesReady) {
-        sLines.reserve(30);
+        ReserveLines_unk(sLines, 30);
         sLinesReady = true;
     } else {
         sLines.clear();
     }
-    float size = rect.w;
-    fn_800E0000(&sLines, mText.mValue[0].data(), 100000.0f, size, 1, mFont, 0.0f, fn_801F1418);
+    fn_800E0000(&sLines, mText.mValue[0].data(), 100000.0f, rect.w, 1, mFont, 0.0f, fn_801F1418);
     for (unsigned int i = 0; i < sLines.size(); i++) {
         std::basic_string<wchar_t>::size_type pos = sLines[i].rfind(L'\r');
         if (pos != std::basic_string<wchar_t>::npos) {
@@ -165,11 +200,9 @@ void D2A_Message::vf18() {
             D2A_MsgPiece_unk* piece = &pieces[j];
             if (piece->mIcon < 0) {
                 const wchar_t* text = piece->mText.data();
-                unsigned int oc = (MsgToU8_unk(outlineColor.a) << 24) | (MsgToU8_unk(outlineColor.r) << 16) |
-                                  (MsgToU8_unk(outlineColor.g) << 8) | MsgToU8_unk(outlineColor.b);
-                int outlined = mOutline;
-                unsigned int c = (MsgToU8_unk(color.a) << 24) | (MsgToU8_unk(color.r) << 16) |
-                                 (MsgToU8_unk(color.g) << 8) | MsgToU8_unk(color.b);
+                unsigned int oc = MsgArgb_unk(outlineColor);
+                int outlined = HasOutline_unk(this);
+                unsigned int c = MsgArgb_unk(color);
                 lbl_8087EEB0->fn_80061824(x, rect.y, rect.z, rect.w, rect.h, text, c, 1, mFont, 0.0f, outlined,
                     m0E, outline.x, outline.y, oc);
                 x += fn_8006EF48(lbl_8087EEC8, rect.w, text, 1, mFont, 0.0f);

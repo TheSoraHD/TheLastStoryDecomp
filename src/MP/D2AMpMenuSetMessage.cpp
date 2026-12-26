@@ -937,8 +937,8 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
 }
 
 // inferred: fills the message list of the current category and list
-// NONMATCHING: 99.93% (logica comparada con audit/emupath.py 2026-12-23) - r29/r31 swapped in the third loop (this + 4n and L"")
 void D2AMpMenuSetMessage::fn_804CCB54() {
+    const wchar_t* empty;
     unsigned int index;
     unsigned int n = 0;
     wchar_t unused[0x20] = {0};
@@ -957,11 +957,12 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
             i++;
         }
     }
+    empty = L"";
     for (; index < count; index++) {
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
         if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0 && (int)n < 8) {
             mF0[n] = index;
-            SetPaneText_unk(LayoutOf_unk(m74[n]), "string0029(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m74[n]), "string0029(1)", empty);
             n++;
         }
     }

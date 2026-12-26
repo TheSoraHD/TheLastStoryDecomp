@@ -1,0 +1,110 @@
+diff --git a/src/atn/DrawHelper.cpp b/src/atn/DrawHelper.cpp
+index 309f499..b4b19ca 100644
+--- a/src/atn/DrawHelper.cpp
++++ b/src/atn/DrawHelper.cpp
+@@ -913,36 +913,35 @@ void DrawHelper::fn_80061AE4(float x, float y, float z, float w, float h, const
+ // NONMATCHING: 94.82% - same instructions; float/int register allocation differs from the start (z, the
+ // scales and the sizes) and the ready flag of the texture checks is li instead of mr
+ // logica revisada 2026-12-23
++static inline void ADS(DrawUV2_unk& d, const DrawUV2_unk& s) { d = s; }
++static inline float ClampG_unk(float size, float lim) { float c = Abs_unk(size / 2.0f); c = (c < lim) ? c : lim; float s = size / Abs_unk(size); return s * c; }
+ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsigned int color, void* tex0, void* tex1,
+                              int arg, float offsetX, float offsetY, float scaleX, float scaleY) {
++    float top;
++    float height;
++    float cw;
++    float ch;
++    float innerW;
++    float innerH;
++float depth = z;
+     ComDrawWindow* cmd = m04.New_unk<ComDrawWindow>();
+     if (cmd == 0) {
+         return;
+     }
+-    float left = x + offsetX;
+-    float top = y + offsetY;
+-    float width = w - 2.0f * offsetX;
+-    float height = h - 2.0f * offsetY;
+-    float texW = (int)GXGetTexObjWidth(&((Texture_unk*)tex0)->mObj);
+-    float texH = (int)GXGetTexObjHeight(&((Texture_unk*)tex0)->mObj);
+-    float cw = Abs_unk(0.5f * width);
+-    float limW = texW * scaleX;
+-    cw = (cw < limW) ? cw : limW;
+-    cw = cw * (width / Abs_unk(width));
+-    float ch = Abs_unk(0.5f * height);
+-    float limH = texH * scaleY;
+-    ch = (ch < limH) ? ch : limH;
+-    ch = ch * (height / Abs_unk(height));
+-    float innerW = width - 2.0f * cw;
+-    float innerH = height - 2.0f * ch;
+-    DrawUV2_unk uvs[4];
+-    uvs[0] = DrawUV2_unk(0.0f, 0.0f, 1.0f, 1.0f);
+-    uvs[1] = DrawUV2_unk(1.0f, 0.0f, 0.0f, 1.0f);
+-    uvs[2] = DrawUV2_unk(1.0f, 1.0f, 0.0f, 0.0f);
+-    uvs[3] = DrawUV2_unk(0.0f, 1.0f, 1.0f, 0.0f);
+-    Vector2_unk corners[4] = {Vector2_unk(left, top), Vector2_unk(left + (width - cw), top),
++float left = x; left += offsetX;
++top = y + offsetY;
++float width = w - 2.0f * offsetX;
++height = h - 2.0f * offsetY;
++float texW = (int)GXGetTexObjWidth(&((Texture_unk*)tex0)->mObj); float texH = (int)GXGetTexObjHeight(&((Texture_unk*)tex0)->mObj);
++cw = ClampG_unk(width, texW * scaleX); ch = ClampG_unk(height, texH * scaleY);
++innerW = width - 2.0f * cw;
++innerH = height - 2.0f * ch;
++Vector2_unk corners[4] = {Vector2_unk(left, top), Vector2_unk(left + (width - cw), top),
+                               Vector2_unk(left + (width - cw), top + (height - ch)),
+                               Vector2_unk(left, top + (height - ch))};
++DrawUV2_unk uvs[4];
++ADS(uvs[0], DrawUV2_unk(0.0f, 0.0f, 1.0f, 1.0f)); ADS(uvs[1], DrawUV2_unk(1.0f, 0.0f, 0.0f, 1.0f)); ADS(uvs[2], DrawUV2_unk(1.0f, 1.0f, 0.0f, 0.0f)); ADS(uvs[3], DrawUV2_unk(0.0f, 1.0f, 1.0f, 0.0f));
++    
+     Vector3 p;
+     for (int i = 0; i < 4; i++) {
+         DrawMaskVertex_unk* v = m04.NewArray_unk<DrawMaskVertex_unk>(4);
+@@ -969,22 +968,22 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsign
+     }
+     Vector3 centers[4];
+     Vector3 sizes[4];
+-    sizes[1].y = cw;
+-    sizes[0].y = ch;
+-    sizes[0].x = innerW + 2.0f * (0.001f * cw);
+-    centers[0].y = 0.5f * ch + top;
+-    sizes[3].y = cw;
+-    sizes[1].x = innerH + 2.0f * (0.001f * ch);
+-    centers[2].x = 0.5f * innerW + (left + cw);
+-    centers[3].x = 0.5f * cw + left;
+-    sizes[3].x = innerH + 2.0f * (0.001f * ch);
+-    centers[1].y = 0.5f * innerH + (top + ch);
+-    centers[2].y = 0.5f * ch + (top + (height - ch));
+-    centers[1].x = 0.5f * cw + (left + (width - cw));
+-    centers[0].x = 0.5f * innerW + (left + cw);
+-    sizes[2].y = ch;
+-    centers[3].y = 0.5f * innerH + (top + ch);
+-    sizes[2].x = innerW + 2.0f * (0.001f * cw);
++centers[0].x = left + cw + 0.5f * innerW;
++sizes[0].x = innerW + 2.0f * (0.001f * cw);
++sizes[0].y = ch;
++centers[0].y = top + 0.5f * ch;
++centers[1].x = left + (width - cw) + 0.5f * cw;
++centers[1].y = top + ch + 0.5f * innerH;
++centers[2].x = left + cw + 0.5f * innerW;
++centers[3].y = top + ch + 0.5f * innerH;
++sizes[1].x = innerH + 2.0f * (0.001f * ch);
++sizes[1].y = cw;
++centers[3].x = left + 0.5f * cw;
++centers[2].y = top + (height - ch) + 0.5f * ch;
++sizes[2].x = innerW + 2.0f * (0.001f * cw);
++sizes[2].y = ch;
++sizes[3].x = innerH + 2.0f * (0.001f * ch);
++sizes[3].y = cw;
+     for (int j = 0; j < 4; j++) {
+         DrawMaskVertex_unk* v = m04.NewArray_unk<DrawMaskVertex_unk>(4);
+         if (v == 0) {
+@@ -1022,7 +1021,7 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsign
+         cmd->m30 = 0;
+     }
+     cmd->m34 = arg;
+-    atn::RenderManager::instance_->AddRender(cmd, mA0, z);
++    atn::RenderManager::instance_->AddRender(cmd, mA0, depth);
+ }
+ 
+ void DrawHelper::fn_80062908(ColliObject* colli, int a, int b, int c, int d, float z) {

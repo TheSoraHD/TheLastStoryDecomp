@@ -260,13 +260,21 @@ inline ReadSlot_unk* Reader_unk::GetFree_unk() {
     return 0;
 }
 
-// NONMATCHING: 99.16% - the original loads the position twice from the stack (erase and *it; tried
-// the copy explicit, a const reference, the request assigned apart). The erase is list::erase(const_iterator).
+// inferred: position of an iterator in an enum. The original loads the position twice from the stack (0x8046BFBC in r3 for the
+// erase, 0x8046BFC0 in r5 for the request): MWCC joins both loads unless one of them goes through a variable that it
+// does not propagate and the other has the type of the node
+enum NodePos_unk { kNodePosNone_unk = 0, kNodePosMax_unk = 0x7fffffff };
+static inline NodePos_unk PosOf_unk(const std::list<ReadRequest_unk*>::const_iterator& it) {
+    NodePos_unk pos = (NodePos_unk)(int)it.mNode;
+    return pos;
+}
+
+// The erase is list::erase(const_iterator).
 extern "C" void fn_8046BF88(Reader_unk* reader) {
     while (reader->mList.size() != 0) {
         std::list<ReadRequest_unk*>::const_iterator it = fn_8046BEE4(reader);
-        ReadRequest_unk* req = *it;
-        reader->mList.erase(it);
+        ReadRequest_unk* req = ((std::__list_node_unk<ReadRequest_unk*>*&)it.mNode)->mData;
+        reader->mList.erase(std::list<ReadRequest_unk*>::const_iterator((std::__list_node_base_unk*)(int)PosOf_unk(it)));
         LoadCore* core = req->mCore;
         if (core->mRefCount == 0 && strstr(core->mPath, ".pk") == 0) {
             core->m05 = 1;

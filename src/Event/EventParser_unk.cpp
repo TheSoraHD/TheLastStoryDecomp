@@ -2,6 +2,107 @@
 // The data is a list of chunks (tag, size, data); each tag has a handler in a table (.rodata 0x80760DE8)
 // that fills the Event::Sequence being loaded. Handler names are built from the tags; the other names are
 // invented.
+#include "std/string.h"
+#include "Event/EventSpVector_unk.h"
+#include "Event/PathCubic.h"
+
+namespace std {
+// inferred: the long bit read through an inline function returning bool (0x8057DC74: cntlzw/srwi twice, with the first
+// word in r6). Name invented.
+template <class F>
+inline bool __long_bit_unk(const F& flags) { return flags.mIsLong; }
+template <>
+inline string::basic_string(const string& str) {
+    if (!__long_bit_unk(str.mFlags)) {
+        mRaw = str.mRaw;
+    } else {
+        __zero();
+        reserve(str.mLong.mSize);
+        do_replace(0, 0, str.mLong.mData, str.mLong.mData + str.mLong.mSize, random_access_iterator_tag());
+    }
+}
+}
+
+namespace std {
+// inferred: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
+// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
+// implicit copy constructor uses them. Names invented.
+template <class T>
+unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
+template <class T>
+const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
+template <class T>
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+template <>
+inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+template <>
+inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
+    size_type n = __copy_count_unk(first, last);
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+template <>
+inline void vector<float>::__init_unk(const float* first, const float* last) {
+    size_type n = __copy_count_unk(first, last);
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<float>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+}
+#include "Event/Path.h"
+namespace std {
+// inferred: the check of the new storage (its message is the weak string of __allocate). The callers reserve it: with
+// one body for both, either the copy of Event::Path (0x8057DC38) or the growth of push_back (ParsePOIN_unk) gets other registers.
+// Specialized members of std::vector and of its helper; the parameter holds the address.
+template <>
+inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type n) {
+    if (n == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return (Event::PathPoint_unk*)n;
+}
+template <>
+inline Event::PathPoint_unk* __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(unsigned int n) {
+    void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
+    return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
+}
+// inferred: the size in bytes and the new storage share one variable: in the copy the new storage takes its register
+// (r25 at 0x8057DDEC) behind the counts of all the other vectors. Name invented.
+template <class T>
+inline T* __copy_alloc_unk(unsigned int n) {
+    n = n * sizeof(T);
+    n = (unsigned int)::operator new(n);
+    return vector<T>::__allocate(n);
+}
+// inferred: the ends of the range go through inline functions, as begin() and end() of MSL
+template <>
+inline vector<Event::PathPoint_unk>::vector(const vector<Event::PathPoint_unk>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __copy_init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+template <>
+inline void vector<Event::PathPoint_unk>::__init_unk(const Event::PathPoint_unk* first, const Event::PathPoint_unk* last) {
+    size_type n = last - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __copy_alloc_unk<Event::PathPoint_unk>(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
 #include "Event/Sequence.h"
 #include "Event/EventVector_unk.h"
 #include "Event/Cut.h"

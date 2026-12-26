@@ -71,15 +71,11 @@ inline void UseMark_unk(NewCampPartsEntry_unk* entries, NewCampPartsEntry_unk*& 
         }
     }
 }
-// inferred: route effects shown between two areas (fn_80520B04, fn_80521A00): the area of the cursor and
-// the chapters (GameTask::m10D0) in which the route is open; point 500 + index; names invented
+// inferred: an area and the chapters (GameTask::m10D0) in which it is open; names invented
 struct MapSelectRouteEffect_unk {
     int mArea;
     int mMin;
     int mMax;
-};
-static const MapSelectRouteEffect_unk sRouteEffects[5] = {
-    {0, 201000, 999999}, {1, 201000, 999999}, {0, 408000, 999999}, {2, 408000, 999999}, {1, 204000, 999999},
 };
 extern "C" atn::SoundRef fn_80117228(int id);                   // inferred: plays a system sound effect
 // inferred: changes the map
@@ -129,16 +125,6 @@ static inline int IsCastleCamp_unk(int type, int id) {
 extern "C" int fn_800DC12C(const char* s); // inferred: atoi
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
-// inferred: areas of the points in map_param.csv (names invented)
-static const char* const sAreas[3] = {"MAIN", "VOLNO", "GURG"};
-static inline int FindArea_unk(const char* name) {
-    for (int i = 0; i < 3; i++) {
-        if (strcmp(sAreas[i], name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_805115D0(atn::Task* task, int a, int b, float c, float d);
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
@@ -1235,6 +1221,21 @@ int NewCampPartsMapSelect::fn_805201EC(int* point) {
     return 1;
 }
 
+// inferred: route effects shown between two areas (fn_80520B04, fn_80521A00): the area of the cursor and
+// the chapters (GameTask::m10D0) in which the route is open; point 500 + index; names invented
+static const MapSelectRouteEffect_unk sRouteEffects[5] = {
+    {0, 201000, 999999}, {1, 201000, 999999}, {0, 408000, 999999}, {2, 408000, 999999}, {1, 204000, 999999},
+};
+// inferred: areas of the points in map_param.csv (names invented)
+static const char* const sAreas[3] = {"MAIN", "VOLNO", "GURG"};
+static inline int FindArea_unk(const char* name) {
+    for (int i = 0; i < 3; i++) {
+        if (strcmp(sAreas[i], name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 // NONMATCHING: 99.97% (logica revisada 2026-12-23) - only the offsets of ";" and "%s" in @stringBase0 (the strings of vf10/vf14, not written
 // yet, go before them)
 void NewCampPartsMapSelect::fn_80520634() {

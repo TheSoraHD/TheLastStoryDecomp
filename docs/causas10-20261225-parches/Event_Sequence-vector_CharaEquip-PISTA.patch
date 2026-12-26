@@ -1,0 +1,37 @@
+diff --git a/src/Event/Sequence.cpp b/src/Event/Sequence.cpp
+index 2767de4..5215164 100644
+--- a/src/Event/Sequence.cpp
++++ b/src/Event/Sequence.cpp
+@@ -203,6 +203,32 @@ extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: path w
+ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
+ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
+ 
++namespace std {
++// inferred: the pointers are copied as words (0x80544294: the count is divided again after memmove, as in the copy of
++// vector<int>, 0x805444C0)
++inline long __word_dist_unk(const int* first, const int* last) { return last - first; }
++template <>
++inline void vector<chr::CharaEquip_unk*>::__construct_at_end_unk(chr::CharaEquip_unk* const*& first, chr::CharaEquip_unk* const* const& last) {
++    memmove(this->mData + this->mSize, first, ((const int*)last - (const int*)first) * sizeof(int));
++    this->mSize += __word_dist_unk((const int*)first, (const int*)last);
++}
++template <>
++inline void vector<chr::CharaEquip_unk*>::__init_unk(chr::CharaEquip_unk* const* first, chr::CharaEquip_unk* const* last) {
++    size_type n = last - first;
++    if (n != 0) {
++        __check_length_unk(n);
++        this->mData = __vec_alloc_sel_unk<chr::CharaEquip_unk*>::alloc(n);
++        this->mCap = n;
++        __construct_at_end_unk(first, last);
++    }
++}
++template <>
++inline vector<chr::CharaEquip_unk*>::vector(const vector<chr::CharaEquip_unk*>& x) {
++    MSL_VEC_ASSERT10_UNK;
++    MSL_VEC_ASSERT10_UNK;
++    __init_unk(x.mData, x.mData + x.mSize);
++}
++}
+ namespace std {
+ // inferred: push_back of the cuts (see Event/EventSpVector_unk.h)
+ template <>
