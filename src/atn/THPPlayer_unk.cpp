@@ -82,7 +82,7 @@ struct THPAudioInfo {
 struct THPReadBuffer {
     u8* ptr;
     s32 frameNumber;
-    volatile BOOL isValid; // inferred: volatile (set by the DVD callback): no load goes over its stores (0x805B60B0, 0x805B5C68)
+    BOOL isValid;
 };
 
 struct THPTextureSet {
@@ -316,6 +316,9 @@ u32 fn_805B5A4C(void) {
     return 0;
 }
 
+// NONMATCHING: 95.74% - the original stores the same zero register for isValid and validSample;
+// here the read buffer loop gets a second one (tried both stores' types, loop counter types, the
+// body order, two loops).
 // THPSimpleSetBuffer
 BOOL fn_805B5AD4(u8* buffer) {
     s16 i;
@@ -443,6 +446,8 @@ void fn_805B6018(void) {
     SimpleControl.audioState = 0;
 }
 
+// NONMATCHING: 93.3% (logica comparada con audit/emu.py 2026-12-23) - with a 16-bit counter only the order of the movieDataOffsets/firstFrameSize/
+// targetVolume loads and the zero/base registers (r6/r7) are left.
 // THPSimpleLoadStop
 BOOL fn_805B602C(void) {
     s16 i;
