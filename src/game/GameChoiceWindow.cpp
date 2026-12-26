@@ -35,13 +35,13 @@ static const char* const sTextLayout_unk = "/data/d2anime/ui_friend_mes.d2a";
 
 // inferred: parses the message CSV: a first pass counts the messages and the text length, the second
 // one fills them (the texts lose the "\r" that are not followed by a line feed)
-// NONMATCHING: 98.8% - the BOM test of the CsvU constructor keeps size / 2 - 1 in another register (the
-// original computes size / 2 - 2 from size / 2); the rest are the registers that follow
+// NONMATCHING: 99.86% - size / 2 stays in a volatile register (the original keeps it in r26 up to the second
+// reading, which computes size / 2 - 2 from it); the counter of the second skipping loop follows
 void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
     if (data == 0) {
         return;
     }
-    atn::CsvU csv(data, size / 2 - 1);
+    atn::CsvU csv(data, (int)(size / 2) - 1);
     unsigned int count = 0;
     unsigned int length = 0;
     for (unsigned int i = 0; i < 4; i++) {
@@ -58,7 +58,8 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
     } while (csv.fn_8005BBF8() != 0);
     mTexts.Resize_unk(length, 1);
     mMessages.Resize_unk(count, 1);
-    csv.SetData(data, size / 2 - 1);
+    csv.SetData(data, (int)(size / 2) - 1);
+    GameMessage* msg;
     unsigned int pos = 0;
     unsigned int index = 0;
     for (unsigned int i = 0; i < 4; i++) {
@@ -67,7 +68,7 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
     char name[0x10];
     do {
         if (fn_800DC1DC(csv.fn_8005B9CC()) != 1) {
-            GameMessage* msg = &mMessages.mData[index];
+            msg = &mMessages.mData[(int)index];
             csv.fn_8005B9CC();
             msg->mId = fn_800DC1DC(csv.fn_8005B9CC());
             msg->m04 = fn_800DC1DC(csv.fn_8005B9CC());
