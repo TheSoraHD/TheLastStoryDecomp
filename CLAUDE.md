@@ -40,7 +40,7 @@ Repo `TheSoraHD/TheLastStoryDecomp` (plantilla decomp-toolkit + objdiff + ninja)
    - paired-single cuantizado GQR6 solo en `atn/ModelDraw_unk fn_8009BF3C` (`SetGQR6_unk`, `SetMatColor_unk`); el de `LH_Binary` **no** está aprobado;
    - asm de MetroTRK `targsupp.c`: cuatro stubs `asm` con `nofralloc` y `twi 31, r0, 0; blr` (el original es un `.s`), aprobado 2026-11-01;
    - MetroTRK `__exception.s` (`gTRKInterruptVectorTable`, `.init` 0x800043C4-0x800062F8): fichero `.s` ensamblado con el `as` de binutils (el original es un `.s`), aprobado 2026-11-03;
-   - asm paired-single de `atn/Model` `fn_80099F74` y `fn_8009A018` (skinning en la cache bloqueada, `nofralloc`), aprobado en `prompt-model` 2026-11-02;
+   - asm paired-single de `atn/ModelSkin_unk` (antes en `atn/Model`) `fn_80099F74` y `fn_8009A018` (skinning en la cache bloqueada, `nofralloc`), aprobado en `prompt-model` 2026-11-02;
    - asm inline paired-single de Nintendo en NW4R math (`ss_nw4r/src/math`: `SinCosFIdx`, `MTX34Zero`; fuente publica de NW4R), aprobado 2026-11-07;
    - `lwz` del puntero de pila (`0(r1)`) en `nw4r::db::VPanic` (`nw4r/src/db/db_assert.cpp`), aprobado 2026-11-07;
    - `#pragma ppc_iro_level 0` en `nw4r::snd::detail::AxManager::Init`; `-opt nostrength` solo en `dwc/src/base/dwc_base64.c`.
