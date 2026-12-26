@@ -2361,7 +2361,7 @@
   "classes": [
    "gmk::InteractionSpot"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/MapLift.cpp",

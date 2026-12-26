@@ -30,7 +30,7 @@ inline void GameScene::FindSpots_unk(gs::InteractionPoint** spots, int id) {
 }
 inline gs::InteractionPoint* GameScene::FindLinkA_unk(gs::InteractionPoint* spot) {
     for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
-        gs::InteractionConnection& link = mCC.mData[i];
+        const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m00) {
             return &mC4.mData[link.m04];
         }
@@ -39,7 +39,7 @@ inline gs::InteractionPoint* GameScene::FindLinkA_unk(gs::InteractionPoint* spot
 }
 inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot) {
     for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
-        gs::InteractionConnection& link = mCC.mData[i];
+        const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m04) {
             return &mC4.mData[link.m00];
         }
@@ -102,14 +102,16 @@ int InteractionSpot::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.07% - register allocation only (the target keeps the table in r7 and returns the spot
-// in the register of the id); the three searches go through FindSpots_unk. Tried: table/field/id locals,
-// reference and reversed comparisons, a static FindSpots with the table as parameter, a result local or
-// a spot pointer in FindSpot_unk.
+// inferred: field table of the game task through a getter (it takes r7, behind the result and the offsets of the
+// three searches: 0x80428CA8); name invented
+static inline GameScene* Table_unk() {
+    return lbl_8087F430->m10D8;
+}
+
 void InteractionSpot::Start() {
     m6C = mDesc->mPos;
     m78.y = mDesc->mRotY;
-    GameScene* table = lbl_8087F430->m10D8;
+    GameScene* table = Table_unk();
     table->FindSpots_unk(mSpot, mDesc->m20);
     m10C = table->fn_803C1560(&mSpot[0]->mPos, 0, 0, 0, 1, -1.0f);
     fn_8042952C(0);
