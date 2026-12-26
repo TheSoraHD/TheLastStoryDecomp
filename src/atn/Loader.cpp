@@ -323,19 +323,16 @@ static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<
     }
     return it;
 }
-// inferred: std::list::erase with the next node in a struct of one field: the original keeps it in r26, after the
-// locals of the second loop (0x8046DE44, 0x8046DEAC); with a plain local it goes in r30
+// inferred: std::list::erase reading the next node again for the link: the next node goes in r26 (0x8046DE44, 0x8046DEAC),
+// after the locals of the second loop; with the erase of std/list.h it goes in r30
 static inline std::list<LoadCore*>::iterator EraseCore_unk(std::list<LoadCore*>& list, std::list<LoadCore*>::iterator pos) {
-    struct {
-        std::__list_node_base_unk* mNode;
-    } next;
     std::__list_node_base_unk* node = pos.mNode;
-    next.mNode = node->mNext;
-    node->mPrev->mNext = next.mNode;
+    std::__list_node_base_unk* next = node->mNext;
+    node->mPrev->mNext = node->mNext;
     node->mNext->mPrev = node->mPrev;
     ::operator delete(node);
     list.mSize--;
-    return std::list<LoadCore*>::iterator(next.mNode);
+    return std::list<LoadCore*>::iterator(next);
 }
 
 void Loader::vf10() {
