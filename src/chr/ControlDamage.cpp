@@ -1,5 +1,7 @@
 // Hit reactions: damage, guard, dodge, knockdown and getting up, revival, falling to death, guard
 // broken and the reaction of the enemies (ControlDamageLastOne).
+// inferred: before chr/ControlBase.h (order of the RTTI in .data, 0x807800F8)
+#include "chr/FuncPair_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
@@ -9,7 +11,6 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "game/GameVoice.h"
-#include "chr/FuncPair_unk.h"
 #include "game/GimmickCommon.h"
 #include "gmk/Lemon.h"
 #include "atn/LoadHandle.h"
@@ -301,9 +302,6 @@ static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
     return res.m10;
 }
 
-// NONMATCHING: 98.1% - the inlined fn_801AE41C loads mChara again (the original keeps a second
-// model pointer), the lens accessor reloads m1DC three times, and r3/r4 are swapped in the
-// arguments of the two sounds.
 int ControlKnockdown::vf0C() {
     int result = 0;
     CharaTask* chara = mChara;
@@ -319,7 +317,11 @@ int ControlKnockdown::vf0C() {
             c->m6B8 = atn::Vector3(0.0f, 0.0f, 0.0f);
         }
         if (m38 && model->fn_80097D40(0x3D)) {
-            atn::Vector3 from = mChara->mPos;
+            atn::Vector3 from;
+            // inferred: address of `from` through a reference, taken before the copy (as `model` in
+            // ControlDamageLastOne::vf0C): with it the result of fn_801AE41C is in r27 (0x801ADC4C)
+            const atn::Vector3* const& start = &from;
+            from = mChara->mPos;
             from.y += mChara->m620;
             atn::Vector3 to(0.0f, 0.0f, 2.0f + mChara->m620);
             Mtx mtx;
@@ -327,7 +329,7 @@ int ControlKnockdown::vf0C() {
             PSMTXMultVec(mtx, &to, &to);
             to += from;
             atn::ColliResult_unk res;
-            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if ((fn_801404F8())->fn_8004ED34(&res, start, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 atn::ColliBase* colli = (atn::ColliBase*)res.m38;
                 if ((colli->mFlags & 8) == 8 && m20) {
                     GimmickCommon* gimmick = (GimmickCommon*)colli->m0C;

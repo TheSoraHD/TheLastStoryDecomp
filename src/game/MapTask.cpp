@@ -28,6 +28,19 @@
 #include "atn/Lerp_unk.h"
 #include "atn/RenderReset_unk.h"
 
+// inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
+namespace atn {
+inline Vec2_unk operator-(const Vec2_unk& a, const Vec2_unk& b) {
+    return Vec2_unk(a.x - b.x, a.y - b.y);
+}
+inline Vec2_unk operator+(const Vec2_unk& a, const Vec2_unk& b) {
+    return Vec2_unk(a.x + b.x, a.y + b.y);
+}
+inline Vec2_unk operator*(const Vec2_unk& a, float s) {
+    return Vec2_unk(a.x * s, a.y * s);
+}
+} // namespace atn
+
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 

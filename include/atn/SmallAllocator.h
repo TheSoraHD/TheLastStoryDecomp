@@ -47,13 +47,7 @@ public:
     virtual void vf1C() {}
 
     // inferred: size of the bitmaps and blocks of all the pools
-    unsigned long GetSize_unk() const {
-        unsigned long total = 0;
-        for (int i = 0; i < mCount; i++) {
-            total += mConfig[i].mCount * (mConfig[i].mSize << 5) + mConfig[i].mCount * 4;
-        }
-        return total;
-    }
+    unsigned long GetSize_unk(); // body in atn/SmallAllocator_8.cpp
     // inferred: places the bitmaps, then the blocks, in buf
     void Setup_unk(void* buf) {
         unsigned char* p = (unsigned char*)buf;

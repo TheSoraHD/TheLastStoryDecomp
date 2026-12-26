@@ -119,43 +119,6 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
-// inferred: draws a texture of texW x texH over the screen (4:3 or 16:9); name invented
-static inline float Ratio_unk(int a, int b) {
-    return (float)a / (float)b;
-}
-inline void DrawScreen_unk(atn::Texture_unk* tex, unsigned int color, float texW, float texH) {
-    float w = texW;
-    float h = texH;
-    atn::GraphicsDevice_unk* render = lbl_8087EEE0;
-    float sx = Ratio_unk(render->mWidth, render->mRMode.viWidth);
-    float scrW = render->mWidth;
-    float sy = Ratio_unk(render->mHeight, render->mRMode.viHeight);
-    float kx = 1.0f;
-    float ky = 1.0f;
-    float x0;
-    if (render->mWide != 0) {
-        sx = 1.0f;
-        kx = 1.3333334f;
-        x0 = 30.0f;
-    } else {
-        ky = 0.88f;
-        x0 = 3.0f;
-    }
-    float fx = kx * sx;
-    float fy = sy * ky;
-    h *= fy;
-    float s = (sy * fx) / ky;
-    w /= s;
-    scrW *= s;
-    float x = 0.5f * (scrW - texW) + x0;
-    float y = 0.0f;
-    lbl_8087EEB0->fn_8005DFC8(color, tex, 1, x, y, 0.0f, w, h);
-}
-
-// NONMATCHING: 94% (0/13 with docs/causas9-20261225-parches: FPR of sx, sy and of the first numerator) (logica revisada 2026-12-23) - FPR allocation (alpha in f31 vs f29, constants of the line loop). The original
-// loads the 20.0f/0.0f arguments once per use (the 0.0f twice in one call: z and f6-f8), ours shares them;
-// tried named/extern/static const floats, inline text helpers taking the string and the size. `y` as a
-// local in DrawScreen_unk and the screen width after the ratio of the widths: 85.9 -> 91.6.
 // inferred: draws the strap texture (two pages alternating every 150 frames) or the message of states 3-4
 void StrapTask::vf14() {
     float alpha = 1.0f;
@@ -183,5 +146,37 @@ void StrapTask::vf14() {
         return;
     }
     }
-    DrawScreen_unk(&m54[page], ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF, 1024.0f, 512.0f);
+    // inferred: draws the page (a texture of 1024 x 512) over the screen, 4:3 or 16:9
+    atn::GraphicsDevice_unk* render = lbl_8087EEE0;
+    float w = 1024.0f;
+    float h = 512.0f;
+    float x0;
+    float scrW;
+    float kx;
+    float sx;
+    float sy;
+    float ky;
+    scrW = render->mWidth;
+    // inferred: height of the screen, never read: the int to float conversions take the slots 0x20 and 0x18 in turn, and the
+    // original gives 0x20 to the width twice in a row (0x805A6924, 0x805A6940): one conversion between them was removed
+    float scrH = render->mHeight;
+    sx = (float)render->mWidth / (int)render->mRMode.viWidth;
+    sy = (float)render->mHeight / (int)render->mRMode.viHeight;
+    kx = 1.0f;
+    ky = 1.0f;
+    if (render->mWide != 0) {
+        kx = 1.3333334f;
+        sx = 1.0f;
+        x0 = 30.0f;
+    } else {
+        ky = 0.88f;
+        x0 = 3.0f;
+    }
+    float s = sy * (kx * sx) / ky;
+    h *= sy * ky;
+    w /= s;
+    scrW *= s;
+    float x = 0.5f * (scrW - 1024.0f) + x0;
+    float y = 0.0f;
+    lbl_8087EEB0->fn_8005DFC8(((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF, &m54[page], 1, x, y, 0.0f, w, h);
 }

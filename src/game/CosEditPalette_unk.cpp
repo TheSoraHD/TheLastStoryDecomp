@@ -413,38 +413,43 @@ void CosEditProtector::fn_801D6390() {
 }
 
 // inferred: toggles the option parts of an option (inlined in fn_801D6560)
-inline void CosEditProtector::ToggleOption_unk(int slot, int index) {
-    unsigned int* bits;
-    OptionParts_unk* parts = fn_801CE7E8(slot);
-    bits = fn_801CE87C(slot);
-    chr::CharaEquip_unk* equip = fn_801CF334()->mChara->m680[slot];
-    OptionLevelList_unk* list = fn_8020DB18(equip->m414->mA8, slot);
-    if (bits && list) {
-        OptionLevel_unk* level = &list->mLevels[index];
-        for (unsigned int i = 0; i < 3; i++) {
-            if (level->mHashes[i]) {
-                int bit = parts->fn_8020D608(level->mHashes[i]);
-                if (bit >= 0) {
-                    unsigned int mask = 1 << bit;
-                    if ((mask & *bits) == mask) {
-                        *bits &= ~mask;
-                    } else {
-                        *bits |= mask;
-                    }
-                    equip->fn_805657CC(equip->m008, bits);
-                }
-            }
-        }
+// inferred: equipment `slot` of the shown character (name invented)
+static inline chr::CharaEquip_unk* EquipOf_unk(CosEditProtector* menu, int slot) {
+    chr::CharaEquip_unk* equip = menu->fn_801CF334()->mChara->m680[slot];
+    return equip;
+}
+// inferred: sets the option parts of `mask`, or clears them if all are set (name invented)
+static inline void ToggleBits_unk(unsigned int* bits, unsigned int mask) {
+    if ((mask & *bits) == mask) {
+        *bits &= ~mask;
+    } else {
+        *bits |= mask;
     }
 }
 
-// NONMATCHING: 99.12% (logica revisada 2026-12-23) - register coloring of the inlined ToggleOption_unk
 void CosEditProtector::fn_801D6560() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (mPartLists[0].mSize) {
             CosEditPart_unk& part = mPartLists[0].mData[m80];
-            ToggleOption_unk(part.mSlot, part.mIndex);
+            int slot = part.mSlot;
+            int index = part.mIndex;
+            OptionParts_unk* parts = fn_801CE7E8(slot);
+            unsigned int* bits = fn_801CE87C(slot);
+            chr::CharaEquip_unk* equip = EquipOf_unk(this, slot);
+            OptionLevelList_unk* list = fn_8020DB18(equip->m414->mA8, slot);
+            if (bits && list) {
+                OptionLevel_unk* level = &list->mLevels[index];
+                for (unsigned int i = 0; i < 3; i++) {
+                    if (level->mHashes[i]) {
+                        int bit = parts->fn_8020D608(level->mHashes[i]);
+                        if (bit >= 0) {
+                            ToggleBits_unk(bits, 1 << bit);
+                            equip->fn_805657CC(equip->m008, bits);
+                        }
+                    }
+                }
+            }
             fn_80117228(0xF);
             fn_801D6C1C(m1BB4);
         }
@@ -589,12 +594,25 @@ void CosEditProtector::fn_801D6AB0() {
     }
 }
 
-// NONMATCHING: 92.13% (logica revisada 2026-12-23) - one more saved register: the address of the UV argument copy is hoisted
-// out of the loop and `list` does not share its register with the item offset
+// inferred: accessors of fn_801D6C1C (names invented): face of the shown character, a list of parts and the levels of
+// the option parts of a piece
+static inline int ShownFace_unk(CosEditProtector* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+typedef atn::FixedArray_unk<CosEditPart_unk, 128> CosEditPartList_unk;
+static inline CosEditPartList_unk* PartList_unk(CosEditProtector* menu) {
+    CosEditPartList_unk* list = &menu->mPartLists[0];
+    return list;
+}
+static inline OptionLevelList_unk* LevelsOf_unk(chr::CharaEquip_unk* equip, int slot) {
+    OptionLevelList_unk* levels = fn_8020DB18(equip->m414->mA8, slot);
+    return levels;
+}
+
 void CosEditProtector::fn_801D6C1C(int cursor) {
-    atn::FixedArray_unk<CosEditPart_unk, 128>* list = &mPartLists[0];
+    CosEditPartList_unk* list = PartList_unk(this);
     int n = 0; // inferred: list shown (only the first one is used; kept in a register in the original)
-    m84 = list->mSize;
+    m84 = list->size();
     m8C = 13;
     if (m80 >= m84) {
         cursor = MAX(0, m84 - 1);
@@ -611,30 +629,37 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
         if (cursor >= 0 && cursor < m84) {
             int slot = list->mData[cursor].mSlot;
             if (slot == 0 || slot == 2) {
-                fn_801D4E74(fn_801CF334()->mFace, task, 2);
+                fn_801D4E74(ShownFace_unk(this), task, 2);
             } else {
-                fn_801D4E74(fn_801CF334()->mFace, task, 3);
+                fn_801D4E74(ShownFace_unk(this), task, 3);
             }
         } else {
-            fn_801D4E74(fn_801CF334()->mFace, task, -1);
+            fn_801D4E74(ShownFace_unk(this), task, -1);
         }
     }
     int member = fn_801CF334()->mFace;
     for (int i = 0; i < m8C; i++) {
-        atn::D2A_TaskInstanceBase<32, 8>* item = mLists[2].mItems[i]->GetTask();
+        atn::D2A_TaskInstanceBase<32, 8>* item;
+        OptionParts_unk* parts;
+        int set;
+        unsigned int k;
+        int slot;
+        item = mLists[2].mItems[i]->GetTask();
         int index = m88 + i;
         if (index >= 0 && index < (int)mPartLists[n].mSize) {
             CosEditPart_unk& part = mPartLists[n].mData[index];
-            int slot = part.mSlot;
+            slot = part.mSlot;
             chr::CharaEquip_unk* equip = fn_801CE648(slot);
             unsigned int* bits = fn_801CE87C(slot);
-            OptionParts_unk* parts = fn_801CE7E8(slot);
-            OptionLevelList_unk* levels = fn_8020DB18(equip->m414->mA8, slot);
-            OptionLevel_unk* level = &levels->mLevels[part.mIndex];
-            item->SetText_unk("item01", level->mName.mStr);
-            int set = 1;
+            parts = fn_801CE7E8(slot);
+            OptionLevelList_unk* levels = LevelsOf_unk(equip, slot);
+            int idx = part.mIndex;
+            item->SetText_unk("item01", levels->mLevels[idx].mName.mStr);
+            set = 1;
             if (bits) {
-                for (unsigned int k = 0; k < 3; k++) {
+                OptionLevel_unk* level = levels->mLevels;
+                level += idx;
+                for (k = 0; k < 3; k++) {
                     if (level->mHashes[k]) {
                         unsigned int mask = 1 << parts->fn_8020D608(level->mHashes[k]);
                         if ((mask & *bits) != mask) {

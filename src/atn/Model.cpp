@@ -81,10 +81,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
 extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r, float t);
-extern "C" unsigned long LCLoadData(void* dst, void* src, unsigned long size);
-extern "C" void LCQueueWait(unsigned long len);
-extern "C" void fn_80099F74(const SkinWeight2_unk* w, const atn::Matrix3x4* mats, atn::Matrix3x4* out, int n);
-extern "C" void fn_8009A018(const SkinWeight3_unk* w, const atn::Matrix3x4* mats, atn::Matrix3x4* out, int n);
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
 extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
@@ -165,6 +161,9 @@ namespace atn {
 // inferred: defined here, not inline in the class: the original emits them right after MaterialSet_unk
 // (0x80089C28/0x80089CE4) and its 0.0f is the first float of .sdata2
 ModelLod_unk::ModelLod_unk() : m08(0), m0C(0.0f) {}
+
+// inferred: weak copy 0x80089C8C, between the two members of ModelLod_unk
+inline LH_Model::~LH_Model() {}
 
 ModelLod_unk::~ModelLod_unk() {
     mHandle.fn_80473F88();
@@ -367,14 +366,7 @@ unsigned int ModelBase::fn_8008B138() {
     return mLods[0].mHandle.fn_80473F34();
 }
 
-// inferred: binds the textures of the materials from the directory of the model (name invented)
-inline void BindTextures_unk(ModelBase* self) {
-    std::string dir = fn_8006B0C8(std::string(self->fn_8008B130()));
-    for (unsigned int i = 0; i < self->m104.mMaterials.size(); i++) {
-        TexGetter_unk getter = boost::bind(&ModelBase::fn_80095B08, self, _1);
-        self->m104.mMaterials.mData[i]->fn_80080C20(dir, getter);
-    }
-}
+inline void BindTextures_unk(ModelBase* self); // defined after fn_8008B978
 
 // inferred: some texture of the materials is still loading (name invented)
 inline int TexLoading_unk(ModelBase* m) {
@@ -560,6 +552,15 @@ void ModelBase::fn_8008B978(int unbound) {
         BindTextures_unk(this);
         m20C_31_24 = 4;
         mFlag2_unk = 1;
+    }
+}
+
+// inferred: binds the textures of the materials from the directory of the model (name invented)
+inline void BindTextures_unk(ModelBase* self) {
+    std::string dir = fn_8006B0C8(std::string(self->fn_8008B130()));
+    for (unsigned int i = 0; i < self->m104.mMaterials.size(); i++) {
+        TexGetter_unk getter = boost::bind(&ModelBase::fn_80095B08, self, _1);
+        self->m104.mMaterials.mData[i]->fn_80080C20(dir, getter);
     }
 }
 
@@ -820,6 +821,12 @@ void ModelBase::fn_8008C950() {
 }
 
 
+// inferred: matrix of a node (name invented); the weak copy of operator[] const (0x80091C00) comes after fn_80091A90, its
+// first user
+static inline Matrix3x4& NodeAt_unk(const SimpleArray<Matrix3x4>& nodes, unsigned int i) {
+    return nodes.mData[i];
+}
+
 // inferred: the occlusion data of the model needs no test (flag 2, no occlusion data, or ready), as in
 // fn_8008CD60; name invented
 static inline bool IsReady_unk(ModelBase* model) {
@@ -880,11 +887,30 @@ static inline unsigned int FlagsOf_unk(const ModelBase* model) {
 }
 
 static inline MtxPtr NodeMtx_unk(const ModelBase* model, int index) {
-    return (index < 0) ? 0 : model->mMtx.mNodes[index].m;
+    return (index < 0) ? 0 : NodeAt_unk(model->mMtx.mNodes, index).m;
 }
 
 static inline Vector3 TransOf_unk(const Mtx m) {
     return Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// inferred: reflection matrix of the scene of the model (name invented)
+static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
+    return SceneOr_unk(model->m1DC)->mReflect;
+}
+
+// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
+// reflection pass) and update of the skinning matrices with it; name invented. A plain function (expanded in vf10; the linker
+// removes it) defined here: the weak copies of the matrix constructor, assignment and product (0x8008CCE8, 0x8008CD1C and
+// 0x8008CD50) are in front of fn_8008CD60
+void UpdateView_unk(ModelBase* model, RenderManager* view) {
+    Matrix3x4 mtx(view->mCamera.mView.m);
+    if ((model->mFlags & 0x400) == 0x400 && view->m2F8 == 4) {
+        mtx = MulMtx_unk(ReflectOf_unk(model), mtx);
+    }
+    if (view->m2F8 != 10) {
+        model->fn_80091A90(mtx.m);
+    }
 }
 
 // inferred: the occlusion and reflection conditions are the inlines IsReady_unk and IsReflected_unk, shared with
@@ -950,7 +976,7 @@ void ModelBase::vf18(RenderManager* view) {
     if (m20C_31_24 == 8) {
         fn_8008D78C(view);
         if (mFlag6_unk) {
-            fn_80091684(view->mCamera.mView.m, mLods[mMtx.m48].m10.mData);
+            fn_80091684(view->mCamera.mView.m, mLods[GetMtx_unk()->m48].m10.mData);
         }
         if (m20C_0) {
             fn_80095CD0();
@@ -992,7 +1018,7 @@ static inline Sphere ShadowSphere_unk(ModelBase* model) {
     Matrix3x4 mtx = model->mMtx;
     if (model->mB0 >= 0) {
         if (model->mB4 >= 0) {
-            mtx = MtxScale_unk(MtxAdd_unk(model->mMtx.mNodes[model->mB0], model->mMtx.mNodes[model->mB4]),
+            mtx = MtxScale_unk(MtxAdd_unk(NodeAt_unk(model->mMtx.mNodes, model->mB0), NodeAt_unk(model->mMtx.mNodes, model->mB4)),
                                0.5f);
         } else {
             mtx = model->mMtx.mNodes.mData[model->mB0];
@@ -1044,7 +1070,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
         }
     }
     if (mFlag6_unk && !IsReady_unk(this)) {
-        if (lbl_8087EFA8->m1D0 != 0 && view->m2F8 != 0 && LacksFlag_unk(mFlags, 0x2000000)) {
+        if (lbl_8087EFA8->m1D0 != 0 && view->GetPass_unk() != 0 && LacksFlag_unk(mFlags, 0x2000000)) {
             AABB_unk box;
             if (LacksFlag_unk(this, 1)) {
                 const float& r = sphere.mRadius;
@@ -1089,28 +1115,11 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
     }
 }
 
-
 // inferred: the bounding sphere is computed and dropped (as in the original; name invented)
 static inline void CalcSphere_unk(ModelBase* model) {
     model->GetModel_unk()->fn_80094F98();
 }
 
-// inferred: reflection matrix of the scene of the model (name invented)
-static inline const Matrix3x4& ReflectOf_unk(ModelBase* model) {
-    return SceneOr_unk(model->m1DC)->mReflect;
-}
-
-// inferred: view matrix of the camera (through the reflection matrix of the scene for the mirrored models in the
-// reflection pass) and update of the skinning matrices with it; name invented
-static inline void UpdateView_unk(ModelBase* model, RenderManager* view) {
-    Matrix3x4 mtx = view->mCamera.mView;
-    if ((model->mFlags & 0x400) == 0x400 && view->GetPass_unk() == 4) {
-        mtx = MulMtx_unk(ReflectOf_unk(model), mtx);
-    }
-    if (view->GetPass_unk() != 10) {
-        model->fn_80091A90(mtx.m);
-    }
-}
 
 // inferred: draw: picks the level of detail (with the LOD bias of the render settings in the shadow and
 // reflection passes), updates the skinning matrices for the view and draws (fn_8008E818)
@@ -1214,7 +1223,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
         mats = m15C;
         matRemap = &m15C->m08[mtx->m48];
     }
-    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&mtx->m38,
+    DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.GetData_unk(), (DrawColor_unk*)&mtx->m38,
                         (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &GetModel_unk()->fn_80094F98(), remap, mFlags,
                         SceneOr_unk(m1DC),
                         (int)m208.get(), &DrawCallback_unk(mCallback));
@@ -1290,7 +1299,6 @@ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const 
         node = (node->m24 != -1) ? ((ModelBase::Res_unk*)lod->m08)->m48[node->m24] : 0;
     }
 }
-
 
 namespace atn {
 
@@ -1417,19 +1425,28 @@ extern "C" void fn_800908FC(atn::Matrix3x4* out, const atn::Matrix3x4* a, const 
     }
 }
 
-// inferred: skinning weights of a vertex block with two joints (0x14 bytes); names invented
-struct SkinWeight2_unk {
-    int m00;
-    int mIndex0;
-    float mWeight0;
-    int mIndex1;
-    float mWeight1;
-};
+#include "atn/SkinWeight_unk.h"
 
 // inferred: matrix scaled by a weight, through the constructor of 12 floats (the temporary is stored whole; name invented)
-inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
+inline atn::Matrix3x4 MulMtxScalar_unk(const atn::Matrix3x4& a, float w) {
     return atn::Matrix3x4(a.m[0][0] * w, a.m[0][1] * w, a.m[0][2] * w, a.m[0][3] * w, a.m[1][0] * w, a.m[1][1] * w,
                           a.m[1][2] * w, a.m[1][3] * w, a.m[2][0] * w, a.m[2][1] * w, a.m[2][2] * w, a.m[2][3] * w);
+}
+
+// inferred: second inline level (order of the float registers of the products in fn_800909B0; name invented)
+inline atn::Matrix3x4 ScaleMtx_unk(const atn::Matrix3x4& a, float w) {
+    return MulMtxScalar_unk(a, w);
+}
+
+// inferred: copies from the start of the object, as the copy constructor of Matrix3x4 (registers of the products
+// in fn_80090C58 and fn_800910D4; name invented)
+inline void CopyMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
+    __MtxCopy(*(Mtx*)&d, *(const Mtx*)&s);
+}
+
+// inferred: name invented
+inline void AssignMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
+    CopyMtx_unk(d, s);
 }
 
 // inferred: element-wise sum (name invented)
@@ -1449,9 +1466,8 @@ inline void AddMtx_unk(atn::Matrix3x4& d, const atn::Matrix3x4& a) {
 }
 
 // inferred: out[i] = mats[a] * wa + mats[b] * wb for each weight
-// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers of the scaled matrices (the 12-float constructor stores the second one whole before the sum); the
-// matrices and weights are not const (with const pointers MWCC moves the loads of the second matrix above the
-// stores of the first one: 45%)
+// inferred: the weights are not const (with a const pointer MWCC moves the loads of the second matrix above the
+// stores of the first one)
 extern "C" void fn_800909B0(atn::Matrix3x4* out, const atn::Matrix3x4* mats, SkinWeight2_unk* w, int n) {
     for (int i = 0; i < n; i++) {
         *out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
@@ -1461,36 +1477,10 @@ extern "C" void fn_800909B0(atn::Matrix3x4* out, const atn::Matrix3x4* mats, Ski
     }
 }
 
-// inferred: skinning weights of a vertex block with three joints (0x1C bytes); names invented
-struct SkinWeight3_unk {
-    int m00;
-    int mIndex0;
-    float mWeight0;
-    int mIndex1;
-    float mWeight1;
-    int mIndex2;
-    float mWeight2;
-};
-
-// inferred: skinning weights of a vertex block with four joints (0x24 bytes); names invented
-struct SkinWeight4_unk {
-    int m00;
-    int mIndex0;
-    float mWeight0;
-    int mIndex1;
-    float mWeight1;
-    int mIndex2;
-    float mWeight2;
-    int mIndex3;
-    float mWeight3;
-};
-
 // inferred: **out = mats[a] * wa + mats[b] * wb + mats[c] * wc for each weight, advancing *out
-// NONMATCHING: 85.4% (logica comparada con audit/emu.py 2026-12-23) - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
-// the third matrix between the stores of the sum, 17 saved float registers)
 extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
+        AssignMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex0], w->mWeight0));
         AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
         AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
         w++;
@@ -1499,10 +1489,9 @@ extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 }
 
 // inferred: same with four joints
-// NONMATCHING: 82.5% (logica comparada con audit/emu.py 2026-12-23) - as fn_80090C58 (float registers of the scaled temporaries and the sums)
 extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
+        AssignMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex0], w->mWeight0));
         AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
         AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
         AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex3], w->mWeight3));
@@ -1624,6 +1613,15 @@ void ModelBase::fn_80091A90(const Mtx m) {
     }
 }
 
+// inferred: matrix of a node of the model, null for no node (inlined in fn_80091C10; name invented)
+void NodeOrNull_unk(const Matrix3x4*& node, const ModelBase* model, int index) {
+    if (index < 0) {
+        node = 0;
+    } else {
+        node = &model->mMtx.mNodes[index];
+    }
+}
+
 void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
     const Matrix3x4* s;
     Res_unk* data = (Res_unk*)mLods[0].m08;
@@ -1635,7 +1633,7 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
                 mMtx.mNodes.mData[joint->m18].SetIdentity();
             }
         } else {
-            if (index < 0) s = 0; else s = &src->mMtx.mNodes[index];
+            NodeOrNull_unk(s, src, index);
             mMtx.mNodes.mData[joint->m18] = *s;
         }
     }
@@ -1709,35 +1707,6 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
 // inferred: out[i] = root * b[i] * a[i]
 // NONMATCHING: 97.6% - register allocation of the pointers
 extern "C" void DCZeroRange(void* addr, unsigned long size);
-extern "C" asm void fn_80099F74(register const SkinWeight2_unk* w, register const atn::Matrix3x4* mats, register atn::Matrix3x4* out, register int n);
-extern "C" asm void fn_8009A018(register const SkinWeight3_unk* w, register const atn::Matrix3x4* mats, register atn::Matrix3x4* out, register int n);
-
-
-// inferred: double-buffered transfer of an array to the locked cache, 32 entries a block (buffers at
-// 0xE0001800 and right after the first one); names invented
-template <class T>
-struct LCStream_unk {
-    LCStream_unk(const T* src, int count) {
-        mSrc = src;
-        mCount = count;
-        mIndex = 0;
-        mBuf[0] = (T*)0xE0001800;
-        mBuf[1] = (T*)(0xE0001800 + 32 * sizeof(T) + 32);
-    }
-    unsigned long Load_unk(int count) {
-        mOffset[mIndex] = (unsigned long)mSrc & 31;
-        unsigned long n = LCLoadData(mBuf[mIndex], (char*)mSrc - mOffset[mIndex], count * sizeof(T));
-        mSrc += count;
-        mCount -= count;
-        return n;
-    }
-
-    const T* mSrc;
-    int mCount;
-    int mIndex;
-    T* mBuf[2];
-    int mOffset[2];
-};
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the
@@ -1884,7 +1853,6 @@ void Sort_unk(T* first, T* last, Compare comp) {
     }
 }
 
-
 namespace atn {
 
 void Model::fn_80091CFC(const char* node) {
@@ -1949,6 +1917,8 @@ void Model::fn_80092A00(float alpha) {
 
 extern "C" double tan(double x);
 
+int LodOf_unk(Model* model); // defined before fn_80095300
+
 // inferred: picks the level of detail from the distance of the bounding sphere to the camera, scaled by
 // the field of view (the bounding sphere fn_80094F98 is inlined, as in the original)
 void Model::fn_80092A4C() {
@@ -1967,7 +1937,7 @@ void Model::fn_80092A4C() {
     mMtx.m48 = m20C_23_16 - 1;
     float limit = min * (t1 / t0);
     while (mMtx.m48 != 0) {
-        float lod = mLods[mMtx.m48].m0C;
+        float lod = mLods[LodOf_unk(this)].m0C;
         if ((float)__fabs(lod) < 1.1920929e-07f) {
             lod = lbl_8087EFA8->m20C[mMtx.m48 - 1]; // inferred: "LOD: Distance 1-3" of the render settings
         }
@@ -2371,9 +2341,9 @@ Model::Sphere_unk Model::fn_80094F98() const {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
         if (mB4 >= 0) {
-            mtx = MtxScale_unk(MtxAdd_unk(mMtx.mNodes[mB0], mMtx.mNodes[mB4]), 0.5f);
+            mtx = MtxScale_unk(MtxAdd_unk(NodeAt_unk(mMtx.mNodes, mB0), NodeAt_unk(mMtx.mNodes, mB4)), 0.5f);
         } else {
-            mtx = mMtx.mNodes[mB0];
+            mtx = NodeAt_unk(mMtx.mNodes, mB0);
         }
     }
     float scale = m54 * mAC;
@@ -2381,6 +2351,11 @@ Model::Sphere_unk Model::fn_80094F98() const {
     sphere.mCenter = MulPoint_unk(mtx, mSphere.mCenter);
     sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
+}
+
+// inferred: level of detail that the model draws (name invented)
+int LodOf_unk(Model* model) {
+    return model->GetMtx_unk()->m48;
 }
 
 // inferred: over the inline budget (R3) as the original: every accessor, matrix product and box
@@ -2663,6 +2638,12 @@ int Model::vf20() {
     return busy;
 }
 
+// inferred: weak copy 0x80097BF4, after vf20
+inline MotionCmd_unk::MotionCmd_unk() {
+    mKey = 0;
+    mData = 0;
+}
+
 void Model::fn_80097C08(int track, int motion, float blend, int loop, int force, int arg5, float speed) {
     if (force != 0 || motion != mTracks[track].m00) {
         Track_unk& t = mTracks[track];
@@ -2744,10 +2725,36 @@ void Model::fn_80097D9C(Model* src) {
     }
 }
 
-// inferred: compares the start of a string with a name (inlined in fn_80097E80); name invented
-static inline int CompareStart_unk(const char* path, const char* name) {
-    std::string file = fn_8006B174(std::string(path));
-    return strncmp(file.c_str(), name, strlen(name));
+// inferred: words of a std::string (names invented); the destructor puts it below the path in the stack (0x58 and 0x64)
+struct StringWords_unk {
+    ~StringWords_unk() {}
+    unsigned int mIsLong : 1;
+    unsigned int mCap : 31;
+    unsigned int mSize;
+    char* mData;
+};
+
+// inferred: fn_8006B174 with its result as plain words (it returns a std::string through the same hidden pointer)
+typedef StringWords_unk (*FileNameFn_unk)(const std::string& path);
+
+// inferred: compares the start of a file name with a name and releases it (inlined in fn_80097E80); name invented.
+// The original tests the long bit of the string once and keeps it in r16 across strncmp for the release
+// (0x8009811C and 0x80098134, 0x800982B0 and 0x800982C8); ~basic_string always reads the bit again
+static inline int CompareFile_unk(const StringWords_unk& file, const char* name) {
+    unsigned long n = strlen(name);
+    const char* start = name;
+    bool isLong = file.mIsLong;
+    int cmp = strncmp(!isLong ? (const char*)&file + 1 : file.mData, start, n);
+    if (isLong) {
+        ::operator delete(file.mData);
+    }
+    return cmp;
+}
+
+// inferred: the pose buffer of a track (name invented)
+inline MotionPose_unk* PoseBuffer_unk(int i) {
+    MotionPose_unk* p = &sNodePoses[i * 0x100];
+    return p;
 }
 
 // inferred: updates the motion of the model: advances and samples every track into the shared pose buffer
@@ -2769,17 +2776,21 @@ int Model::fn_80097E80(int advance) {
     unsigned int eyeL = fn_800DC6B4("eye_L");
     unsigned int eyeR = fn_800DC6B4("eye_R");
     if (mTracks[0].m04 != 0) {
+        LH_Motion* motion;
+        Track_unk* tracks;
+        MotionPose_unk* pose;
         Res_unk* res;
         const int* remap;
+        int i;
+        tracks = mTracks;
+        pose = &sNodePoses[0x300];
         float speed = lbl_8087EFA8->m3A4;
         float dt = m350 * speed;
         res = (Res_unk*)mLods[mMtx.m48].m08;
-        remap = mLods[mMtx.m48].m10.GetData_unk();
-        MotionPose_unk* pose = &sNodePoses[0x300];
-        int i;
+        remap = mLods[mMtx.m48].m10.mData;
         for (i = 0; i < m34C; i++) {
             Track_unk* t = &mTracks[i];
-            LH_Motion* motion = t->m04;
+            motion = t->m04;
             if (motion == 0) {
                 continue;
             }
@@ -2806,13 +2817,13 @@ int Model::fn_80097E80(int advance) {
                     }
                 }
                 if (m3C0 >= 0) {
-                    int cmp = CompareStart_unk(motion->fn_80473F18(), m3C8);
+                    int cmp = CompareFile_unk(((FileNameFn_unk)fn_8006B174)(std::string(motion->fn_80473F18())), m3C8);
                     if (cmp != 0) {
                         pose[m3C0].mPos.y *= m3C4;
                     }
                 }
             } else {
-                MotionPose_unk* out = &sNodePoses[i * 0x100];
+                MotionPose_unk* out = PoseBuffer_unk(i);
                 if (t->m20 > 0.0f) {
                     memset(out, 0, m21C.mSize * sizeof(Node_unk));
                     for (int j = 0; j < res->m44; j++) {
@@ -2825,7 +2836,7 @@ int Model::fn_80097E80(int advance) {
                     }
                 }
                 if (m3C0 >= 0) {
-                    int cmp = CompareStart_unk(motion->fn_80473F18(), m3C8);
+                    int cmp = CompareFile_unk(((FileNameFn_unk)fn_8006B174)(std::string(motion->fn_80473F18())), m3C8);
                     if (cmp != 0) {
                         out[m3C0].mPos.y *= m3C4;
                     }
@@ -2843,18 +2854,18 @@ int Model::fn_80097E80(int advance) {
         }
         if (m34C != 1) {
             bool first = true;
-            for (i = 0; i < m34C; i++) {
-                Track_unk* t = &mTracks[i];
+            for (int k = 0; k < m34C; k++) {
+                Track_unk* t = &tracks[k];
                 if (t->m04 == 0 || t->m20 <= 0.0f) {
                     continue;
                 }
-                MotionPose_unk* src = &sNodePoses[i * 0x100];
+                MotionPose_unk* src = &sNodePoses[k * 0x100];
                 if (first) {
                     memcpy(pose, src, m21C.mSize * sizeof(Node_unk));
                     first = false;
                 } else {
-                    float w = t->m20 / (t->m20 + mTracks[i - 1].m20);
-                    if (i == 1) {
+                    float w = t->m20 / (t->m20 + mTracks[k - 1].m20);
+                    if (k == 1) {
                         fn_80098948(pose, m21C.mSize, sNodePoses, src, w);
                     } else {
                         fn_80098948(pose, m21C.mSize, pose, src, w);
@@ -2873,7 +2884,8 @@ int Model::fn_80097E80(int advance) {
     fn_80098DD8(advance);
     fn_800991D0(advance);
     if (m35C) {
-        m35C((MotionBuffer*)m21C.mData, GetRes_unk()->m44);
+        MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+        m35C(buffer, GetRes_unk()->m44);
     }
     return 1;
 }
@@ -3116,7 +3128,6 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
     }
 }
 
-
 // inferred: samples the additive tracks 4 and 5 (after the main tracks and the fading track 3): with full weight
 // the motion replaces the node poses, else it is blended in with the track weight m10 (and the previous motion
 // m24 with its weight m2C while it fades out); the parts the motion does not set come from the bind pose of the
@@ -3223,222 +3234,6 @@ int ModelBase::GetRenderType_unk() {
 }
 } // namespace atn
 
-// inferred: skin matrices of the two-joint weights: out[i] = mats[w.mIndex0] * w.mWeight0 +
-// mats[w.mIndex1] * w.mWeight1 (paired singles on the locked cache; asm approved for this function)
-extern "C" asm void fn_80099F74(register const SkinWeight2_unk* w, register const atn::Matrix3x4* mats,
-                     register atn::Matrix3x4* out, register int n) {
-    nofralloc
-    mtctr r6
-    subi r5, r5, 0x8
-L_80099F7C:
-    lwz r7, 0x4(r3)
-    lwz r8, 0xc(r3)
-    lfs f0, 0x8(r3)
-    lfs f1, 0x10(r3)
-    mulli r7, r7, 0x30
-    mulli r8, r8, 0x30
-    psq_lux f2, r7, r4, 0, 0
-    psq_lu f3, 0x8(r7), 0, 0
-    psq_lu f4, 0x8(r7), 0, 0
-    psq_lu f5, 0x8(r7), 0, 0
-    psq_lu f6, 0x8(r7), 0, 0
-    psq_lu f7, 0x8(r7), 0, 0
-    psq_lux f8, r8, r4, 0, 0
-    psq_lu f9, 0x8(r8), 0, 0
-    psq_lu f10, 0x8(r8), 0, 0
-    psq_lu f11, 0x8(r8), 0, 0
-    psq_lu f12, 0x8(r8), 0, 0
-    psq_lu f13, 0x8(r8), 0, 0
-    ps_muls0 f2, f2, f0
-    ps_muls0 f3, f3, f0
-    ps_muls0 f4, f4, f0
-    ps_muls0 f5, f5, f0
-    ps_muls0 f6, f6, f0
-    ps_muls0 f7, f7, f0
-    ps_madds0 f2, f8, f1, f2
-    ps_madds0 f3, f9, f1, f3
-    ps_madds0 f4, f10, f1, f4
-    ps_madds0 f5, f11, f1, f5
-    ps_madds0 f6, f12, f1, f6
-    ps_madds0 f7, f13, f1, f7
-    psq_stu f2, 0x8(r5), 0, 0
-    psq_stu f3, 0x8(r5), 0, 0
-    psq_stu f4, 0x8(r5), 0, 0
-    psq_stu f5, 0x8(r5), 0, 0
-    psq_stu f6, 0x8(r5), 0, 0
-    psq_stu f7, 0x8(r5), 0, 0
-    addi r3, r3, 0x14
-    bdnz L_80099F7C
-    blr
-}
-
-// inferred: same with three joints (SkinWeight3_unk, 0x1C bytes; asm approved for this function)
-extern "C" asm void fn_8009A018(register const SkinWeight3_unk* w, register const atn::Matrix3x4* mats,
-                     register atn::Matrix3x4* out, register int n) {
-    nofralloc
-    mtctr r6
-    subi r5, r5, 0x8
-L_8009A020:
-    lwz r7, 0x4(r3)
-    lwz r8, 0xc(r3)
-    lfs f0, 0x8(r3)
-    lfs f1, 0x10(r3)
-    mulli r7, r7, 0x30
-    mulli r8, r8, 0x30
-    psq_lux f2, r7, r4, 0, 0
-    psq_lu f3, 0x8(r7), 0, 0
-    psq_lu f4, 0x8(r7), 0, 0
-    psq_lu f5, 0x8(r7), 0, 0
-    psq_lu f6, 0x8(r7), 0, 0
-    psq_lu f7, 0x8(r7), 0, 0
-    psq_lux f8, r8, r4, 0, 0
-    psq_lu f9, 0x8(r8), 0, 0
-    psq_lu f10, 0x8(r8), 0, 0
-    psq_lu f11, 0x8(r8), 0, 0
-    psq_lu f12, 0x8(r8), 0, 0
-    psq_lu f13, 0x8(r8), 0, 0
-    ps_muls0 f2, f2, f0
-    ps_muls0 f3, f3, f0
-    ps_muls0 f4, f4, f0
-    ps_muls0 f5, f5, f0
-    ps_muls0 f6, f6, f0
-    ps_muls0 f7, f7, f0
-    ps_madds0 f2, f8, f1, f2
-    ps_madds0 f3, f9, f1, f3
-    ps_madds0 f4, f10, f1, f4
-    ps_madds0 f5, f11, f1, f5
-    ps_madds0 f6, f12, f1, f6
-    ps_madds0 f7, f13, f1, f7
-    lwz r8, 0x14(r3)
-    lfs f1, 0x18(r3)
-    mulli r8, r8, 0x30
-    psq_lux f8, r8, r4, 0, 0
-    psq_lu f9, 0x8(r8), 0, 0
-    psq_lu f10, 0x8(r8), 0, 0
-    psq_lu f11, 0x8(r8), 0, 0
-    psq_lu f12, 0x8(r8), 0, 0
-    psq_lu f13, 0x8(r8), 0, 0
-    ps_madds0 f2, f8, f1, f2
-    ps_madds0 f3, f9, f1, f3
-    ps_madds0 f4, f10, f1, f4
-    ps_madds0 f5, f11, f1, f5
-    ps_madds0 f6, f12, f1, f6
-    ps_madds0 f7, f13, f1, f7
-    psq_stu f2, 0x8(r5), 0, 0
-    psq_stu f3, 0x8(r5), 0, 0
-    psq_stu f4, 0x8(r5), 0, 0
-    psq_stu f5, 0x8(r5), 0, 0
-    psq_stu f6, 0x8(r5), 0, 0
-    psq_stu f7, 0x8(r5), 0, 0
-    addi r3, r3, 0x1c
-    bdnz L_8009A020
-    blr
-}
-
-// inferred: skin matrices of the two-joint weights, streamed through the locked cache
-// inferred: the block pointer is declared before the loop (registers of the queue count and the block)
-extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n) {
-    if (n == 0) {
-        return;
-    }
-    LCStream_unk<SkinWeight2_unk> stream(w, n);
-    int first;
-    first = (n >= 32) ? 32 : n;
-    if (first != 0) {
-        stream.Load_unk(first);
-    }
-    SkinWeight2_unk* cur;
-    unsigned long pending = 0;
-    do {
-        int count = (n > 32) ? 32 : n;
-        cur = stream.mBuf[stream.mIndex] + stream.mOffset[stream.mIndex];
-        stream.mIndex = (stream.mIndex + 1) % 2;
-        unsigned long loads;
-        int next = (stream.mCount >= 32) ? 32 : stream.mCount;
-        if (next != 0) {
-            loads = stream.Load_unk(next);
-        } else {
-            loads = 0;
-        }
-        LCQueueWait(pending + loads);
-        pending = 0;
-        fn_80099F74(cur, mats, out, count);
-        out += count;
-        n -= count;
-    } while (n > 0);
-}
-
-// inferred: same with three joints; the output pointer is advanced
-extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
-    if (n == 0) {
-        return;
-    }
-    int first;
-    LCStream_unk<SkinWeight3_unk> stream(w, n);
-    first = (n >= 32) ? 32 : n;
-    if (first != 0) {
-        stream.Load_unk(first);
-    }
-    SkinWeight3_unk* cur;
-    unsigned long pending = 0;
-    do {
-        int count = (n > 32) ? 32 : n;
-        cur = stream.mBuf[stream.mIndex] + stream.mOffset[stream.mIndex];
-        stream.mIndex = (stream.mIndex + 1) % 2;
-        int next = (stream.mCount >= 32) ? 32 : stream.mCount;
-        unsigned long loads;
-        if (next != 0) {
-            loads = stream.Load_unk(next);
-        } else {
-            loads = 0;
-        }
-        LCQueueWait(pending + loads);
-        pending = 0;
-        fn_8009A018(cur, mats, *out, count);
-        *out += count;
-        n -= count;
-    } while (n > 0);
-}
-
-extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root) {
-    const Mtx* pa = a;
-    const Mtx* pb = b;
-    while (n != 0) {
-        PSMTXConcat(*pb, *pa, *out);
-        PSMTXConcat(root, *out, *out);
-        out++;
-        n--;
-        pa++;
-        pb++;
-    }
-}
-
-// inferred: out[i] = root * mats[index[i]] * a[i]
-extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root) {
-    const int* p = index;
-    const Mtx* pa = a;
-    while (n != 0) {
-        PSMTXConcat(mats[*p], *pa, *out);
-        PSMTXConcat(root, *out, *out);
-        out++;
-        pa++;
-        p++;
-        n--;
-    }
-}
-
-__declspec(noinline) void ModelPose_unk::fn_8009A584(const atn::Matrix3x4& root) {
-    if (m00->m44 > 0) {
-        fn_8009A5CC(0, &root, 0);
-    }
-}
-
-__declspec(noinline) void ModelPose_unk::fn_8009A5A8(const atn::Matrix3x4& root, const atn::MotionBuffer* motion) {
-    if (m00->m44 > 0) {
-        fn_8009ADA4(0, motion, &root, 0);
-    }
-}
-
 // inferred: the last strings of the pool of the original (after "spine") are the range checks of std::map
 // and std::string instantiations that the linker removes; written as one function without callers. Name and
 // body invented.
@@ -3452,4 +3247,12 @@ void ModelLengthErrors_unk(unsigned int n, unsigned int max) {
     if (n > max - 2) {
         __msl_error("basic_string: length_error");
     }
+}
+
+#include "std/vector_string.h"
+
+// inferred: the last object of .data of the original (0x80778910) is the literal of std::vector<std::string>::__allocate
+// and no function left in the unit uses it: the linker removed its user. Name and body invented.
+void ModelNames_unk(std::vector<std::string>& names, const std::string& name) {
+    names.push_back(name);
 }

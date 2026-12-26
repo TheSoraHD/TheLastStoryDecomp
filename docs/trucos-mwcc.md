@@ -2344,3 +2344,6 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (causas10) El constructor de copia de `atn::Matrix3x4` copia desde el inicio del objeto (`__MtxCopy(*(Mtx*)this, *(const Mtx*)&o)`); `operator=`, desde `m`. Cambiar tambien `operator=` pierde 28 funciones.
 - (causas10) `operator=` de `std::vector` esta en la clase y llama a una funcion aparte: asi salen sus copias en su sitio (NewCampTask).
 - (causas10) Nombre RTTI de una clase de plantilla fuera de sitio en `.rodata`: mirar que cabecera la instancia primero; basta mover un `#include` (GameEventScript, `basic_string`).
+- El enlazador coloca por simbolos: si el ultimo de una seccion mide menos que en el original, el tamano de la seccion sale corto en `_rom_copy_info`/`_bss_init_info`; `pad_symbol` (`tools/decomp/padsym.py`) lo alarga (causas11-20261226).
+- El contador de un enum anonimo (`@enum$N`) suma las declaraciones de TODAS las cabeceras anteriores; en ControlAppear, 8147 frente a 24281, sin combinacion natural (causas11-20261226).
+- MWCC reparte por vecinos vivos: con 29 o mas (GPR) una variable sale en la primera vuelta y con 28 o menos en la segunda; `tools/decomp/mwregs/mwx.py` lo ensena por variante (causas11-20261226).

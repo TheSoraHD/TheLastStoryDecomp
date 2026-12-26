@@ -267,7 +267,7 @@ atn/MindowsCommon.cpp:
 	.sdata2     start:0x80880BD0 end:0x80880BF8
 
 atn/Model.cpp:
-	.text       start:0x800899DC end:0x8009A5CC
+	.text       start:0x800899DC end:0x80099F74
 	.rodata     start:0x80732248 end:0x80732638
 	.data       start:0x80778840 end:0x80778930
 	.bss        start:0x807C7268 end:0x807C7270
@@ -275,18 +275,25 @@ atn/Model.cpp:
 	.sbss       start:0x8087EF18 end:0x8087EF28
 	.sdata2     start:0x80880BF8 end:0x80880C38
 
+atn/ModelSkin_unk.cpp:
+	.text       start:0x80099F74 end:0x8009A584
+
 atn/BoneCalc_unk.cpp:
-	.text       start:0x8009A5CC end:0x8009B93C
+	.text       start:0x8009A584 end:0x8009B93C
 	.data       start:0x80778930 end:0x80778958
 	.sdata2     start:0x80880C38 end:0x80880C48
 
 atn/ModelDraw_unk.cpp:
-	.text       start:0x8009B93C end:0x8009E5A0
+	.text       start:0x8009B93C end:0x8009E1E4
 	.rodata     start:0x80732638 end:0x807326B8
 	.bss        start:0x807C7270 end:0x807C73A0
 	.sdata      start:0x8087D818 end:0x8087D81C
 	.sbss       start:0x8087EF28 end:0x8087EF40
-	.sdata2     start:0x80880C48 end:0x80880C78
+	.sdata2     start:0x80880C48 end:0x80880C70
+
+atn/DrawEntry_unk.cpp:
+	.text       start:0x8009E1E4 end:0x8009E5A0
+	.sdata2     start:0x80880C70 end:0x80880C78
 
 atn/ModelInstance.cpp:
 	.text       start:0x8009E5A0 end:0x8009F70C
@@ -2106,11 +2113,16 @@ game/GameLoadBackground.cpp:
 	.rodata     start:0x8074FC08 end:0x8074FC40
 	.data       start:0x8078B400 end:0x8078B460
 
+game/GameMessageList.cpp:
+	.text       start:0x803B35FC end:0x803B42E8
+	.rodata     start:0x8074FC40 end:0x8074FC88
+	.sdata      start:0x8087DD70 end:0x8087DD88
+
 game/GameChoiceWindow.cpp:
-	.text       start:0x803B35FC end:0x803B7944
-	.rodata     start:0x8074FC40 end:0x8074FF48
+	.text       start:0x803B42E8 end:0x803B7944
+	.rodata     start:0x8074FC88 end:0x8074FF48
 	.data       start:0x8078B460 end:0x8078B508
-	.sdata      start:0x8087DD70 end:0x8087DD98
+	.sdata      start:0x8087DD88 end:0x8087DD98
 	.sbss       start:0x8087F468 end:0x8087F470
 	.sdata2     start:0x80885C18 end:0x80885C58
 

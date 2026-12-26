@@ -150,7 +150,10 @@ static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* b
     __VecMinMax(&min.x, &max.x, &corners[5].x, &min.x, &max.x);
     __VecMinMax(&min.x, &max.x, &corners[6].x, &min.x, &max.x);
     __VecMinMax(&min.x, &max.x, &corners[7].x, &min.x, &max.x);
-    return atn::AABB_unk(min, max);
+    atn::AABB_unk r;
+    r.mMin = min;
+    r.mMax = max;
+    return r;
 }
 
 namespace atn {
@@ -183,23 +186,33 @@ AABB_unk LayerShadow::fn_800B6C70(float step, const AABB_unk& box) {
 }
 
 // inferred: orthographic light camera looking along `dir` that covers `box`
-// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-25; est 14, raw 28) - one node of the schedule in the copy of the camera and in the limits
 // inferred: the render camera written through a reference accessor (with the member written directly
 // the frustum copy of Camera_unk::operator= gets its base and loop pointers swapped)
 static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+
+// inferred: accessors: with the camera read through both, the copy of it is scheduled as in the original; names invented
+static inline atn::RenderManager* View_unk() { return atn::RenderManager::instance_; }
+static inline const Camera_unk& CameraOf_unk(const atn::RenderManager* view) { return view->mCamera; }
+
+// inferred: vector times a length; name invented
+static inline Vector3 Scaled_unk(const Vector3& v, float k) { return v * k; }
+
+// inferred: middle of two points from their sum; name invented
+static inline Vector3 HalfOf_unk(const Vector3& sum) {
+    float half = 0.5f;
+    return Scaled_unk(sum, half);
+}
 
 // inferred: direction from the position to the target; name invented
 static inline Vector3 LookDir_unk(const Camera_unk& camera) { return (camera.mTarget - camera.mPos).GetNormalize(); }
 
 Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
-    float half = 0.5f;
-    Vector3 center = (box.mMax + box.mMin) * half;
+    Vector3 center = HalfOf_unk(box.mMax + box.mMin);
     float t = 0.0f;
     box.fn_8006FAB0(&t, &center, &dir);
-    const Camera_unk& src = atn::RenderManager::instance_->mCamera;
-    Camera_unk cam(src);
+    Camera_unk cam(CameraOf_unk(View_unk()));
     cam.mProjType = 1;
-    Vector3 eye = center + dir * (2.0f * t);
+    Vector3 eye = center + Scaled_unk(dir, 2.0f * t);
     Vector3 target;
     VecAssign_unk(target, center);
     Vector3 up(0.0f, 1.0f, 0.0f);
@@ -216,11 +229,11 @@ Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
     C_MTXLookAt(view, &eye, &up, &target);
     AABB_unk b = TransformBox_unk(view, &box);
     float top = b.mMax.y, bottom = b.mMin.y, left = b.mMin.x, right = b.mMax.x;
-    float back = -b.mMax.z;
     cam.mTop = top;
     cam.mBottom = bottom;
     cam.mLeft = left;
     cam.mRight = right;
+    float back = -b.mMax.z;
     Vector3 pos = eye + LookDir_unk(cam) * back;
     cam.mPos = pos;
     float nearZ = 0.0f;

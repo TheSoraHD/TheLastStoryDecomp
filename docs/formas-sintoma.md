@@ -130,21 +130,7 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - DIFF_REPLACE con el mismo texto -> el global es `extern` en nuestro `.o`: definirlo. `bl` a "constructor" de 0xC bytes sobre un miembro ya construido -> es un metodo que pone los valores.
 - PacketPack: `tools/decomp/fastvar.py` (variantes en 2 s); menus: `laysweep.py`.
 
-## Nuevas de causas2 (K2, I, E)
-- Contador y puntero que suben juntos -> no hay puntero: `dst[n++] = x`, `src[i]`. `addi ptr; addi i` -> `it++, i++`. `add rE, rBase, rDesp` cada vuelta o `mulli` repetido -> `a[(unsigned int)i]` solo en esa expresion.
-- Direccion de fila sacada del bucle interior -> `a[i][j] = id++; f(a[i][j])`. Constantes `li r0; stw` de una en una -> bucle `a[i] = id++`.
-- `int` de comparacion o de un bit con registro cambiado -> `bool` (y al reves). `li rX, 0` compartido por miembro y local -> `int n = 0; m = n;`.
-- Tabla global leida una vez para varias busquedas inlinadas -> `T* t = Escena_unk();`; id/indice/objeto rotados -> el id como primer parametro del buscador.
-- Global de configuracion con campos de un solo bloque -> puntero al bloque (`&g->mPlayer`, accesor real), no al global.
-- `add rD, rA, rB` al reves en `MAX(..) + x` -> el MAX en su local. Valor que gana a constantes -> inline con `c ? a : b`.
-- Relectura en `p[i]->f() && p[i]->m == x` -> `p[i]` por inline que devuelve `T* const&`. `add` de `this + i*8` repetido -> la segunda lectura con `((Base*)this)->m`.
-- Banderas: pruebas sin recargar y escritura con recarga -> struct de banderas por `const&` en las pruebas; compartida con la prueba siguiente -> local del llamador por `const unsigned int&`.
-- `switch` de una inline bool que el original no materializa -> el bloque entero en un metodo inline con `return` dentro. `cmpwi 1; beq; cmpwi 2; beq` a los dos brazos de un ternario -> `if (x == 1 || x == 2)`.
-- `beq X; b fin; b fin` -> `if (c) { switch { default: return; } } else { return; }`.
-- Local que reutiliza otro bucle -> uno nuevo por vuelta. Local float detras de los parametros -> `const float& u = expr;`.
-- Cuatro componentes cargadas de w a x -> color como temporal de cuatro componentes. `lfs/stfs` al FIFO al reves -> vertice entero por una inline. Capsula con cargas entrelazadas -> el radio en un local antes.
-- `addi` del destino antes que el del temporal -> inline `Turn_unk(d, m, v) { d = v; MultVec }`. Objetivo de camara sin plegar -> parametro `GameCameraTarget_unk* const&`.
-- `push_back`: cuenta leida una vez y conservada -> pasarla por valor. `<iostream>` incluido despues de la inline con el static -> orden de `.bss`.
+## causas2 (K2, I, E): al final de `docs/formas-causas3.md`
 
 ## causas3-20261218: las ~50 formas, en `docs/formas-causas3.md` (grep ahi por el sintoma)
 
@@ -293,3 +279,17 @@ Lee el sintoma en `estdiff.py`/`odiff2.py` y prueba la forma. Cada linea: sintom
 - (enlace) Copia debil fuera de sitio -> cuerpo dentro de la clase plantilla = detras de su usuaria; fuera = al final; clase normal -> plantilla con `typedef`; funcion corta «debil» entre vecinas -> funcion normal sin `inline`.
 - (enlace) Tablas de `.rodata` delante de las cadenas y direccionadas una a una -> son de otro fichero solo de datos (GameTaskTables_unk).
 - (enlace) Vtables y RTTI de iostream o locale -> orden inverso al de instanciacion; las pide una funcion que quito el enlazador (TextParser_unk, locale). Objeto de una palabra en la pila = etiqueta pasada por valor (`__tag_unk()`), no una clase con destructor.
+
+## causas11-20261226 (lo que mas cerro o enlazo; todas, por cola, en `docs/formas-causas11.md`: grep ahi)
+- (metodo, LO PRIMERO en una grande con todo corrido) `tools/decomp/mwregs/mwx.py`: escribir el orden de reparto del original y corregir UNA variable cada vez; 28 vecinos o menos = 2a vuelta, 29 o mas = primera (NewCampPartsOption vf14, PacketPack 0x804EB934, StrapTask).
+- (registros) Subexpresion comun que va detras de los locales con nombre -> local asignado solo dentro de una rama y leido en otra con la misma condicion (GameMessageList).
+- (registros) Variable que nada mueve -> escrita por una referencia: `T* p; T*& r = p; r = ..` (SmallAllocator_8, ColliCalc_unk); bandera detras de `&local` -> `T* const& p = &local;` ANTES de su primera asignacion (ControlDamage).
+- (registros) Puntero que cae ENTRE los temporales de dos inlines iguales -> nace en una inline de dentro que hace la primera sentencia y lo devuelve; los `@N` van al reves dentro de cada nivel (ColliCalc_unk).
+- (registros) FPR de una formula o una posicion -> sin locales: expresion entera, constantes literales por `const float&`, `v.x *= s` en el sitio (ZanGurgFinal, MiniMapTask); inline que DEVUELVE el vector (D3AnimeInstance).
+- (registros) Copias de matriz al reves -> primero el `const` de cada puntero de la firma (EffectSystem); productos al reves -> un nivel mas de inline (Model 0x800909B0).
+- (registros) Listas vaciadas seguidas -> leer juntos los tamanos de las dos ultimas (Em403WarLion). Fin de una lista cruzado -> `const std::list&` y `const_iterator` (PPDATAU).
+- (estructura) `bl` a un constructor que en las vecinas va en linea -> barrer 0..40 `((void)0)` en ESE constructor (SmallAllocator_8). Ceros izados uno a uno, `this` en la pila -> `aligned(4)` en un local, funcion sin IRO (PacketPack 0x804E9360).
+- (orden) `li` muerto delante de otro -> la inline prueba el estado dos veces; `b` inalcanzable -> `do { .. break; .. } while (0);` (em005).
+- (enlace) Copia `nonnull` de boost::function con funciones detras, dos `@wstringBase0`, o cuatro bytes a cero delante de una constante alineada a 8 en `.sdata2` -> son dos ficheros: corte nuevo (Model, ModelDraw_unk, GameChoiceWindow).
+- (enlace) Copia debil delante de su primera usuaria, o constante de un bloque repetido delante de las de su funcion -> ayudante NORMAL (ni `static` ni `inline`) ahi, usada en linea (Model, MiniMapTask).
+- (enlace) RTTI de `boost::bind` que «falta» y vtables corridas 8 -> sobra delante el RTTI de otra clase: su cabecera, la primera (ControlDamage).

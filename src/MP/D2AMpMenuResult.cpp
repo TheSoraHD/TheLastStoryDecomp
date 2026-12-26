@@ -527,7 +527,7 @@ void D2AMpMenuResult::fn_804C76EC() {
             continue;
         }
         PPPlayer_unk* player = &list[(unsigned int)i];
-        atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m358[list[(unsigned int)i].mAid];
+        atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[list[(unsigned int)i].mAid];
         CharaIdEntry_unk* chara = fn_8020924C(list[(unsigned int)i].mB0 + 700000);
         int gain = lbl_8087F610->fn_804E4D70(player);
         int exp;
@@ -608,7 +608,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
     for (int i = 0; i < (int)list.size(); i++) {
         if (list[(unsigned int)i].mFlags.mActive == 1) {
             PPPlayer_unk* player = &list[(unsigned int)i];
-            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m358[player->mAid];
+            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[player->mAid];
             int gain = lbl_8087F610->fn_804E4D70(player);
             int exp;
             if (player->mFlags.m30) {
@@ -695,7 +695,7 @@ void D2AMpMenuResult::fn_804C822C() {
     SetPaneText_unk(LayoutOf_unk(mC4), "string0013(1)", str);
     for (int i = 0; i < (int)list.size(); i++) {
         if (list[(unsigned int)i].mFlags.mActive == 1) {
-            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m358[list[(unsigned int)i].mAid];
+            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[list[(unsigned int)i].mAid];
             PPPlayer_unk* player = &list[(unsigned int)i];
             if (player != 0) {
                 int item = result->m6B14[player->mAid];

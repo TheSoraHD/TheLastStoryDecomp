@@ -225,14 +225,9 @@ struct NetPlayerInfo_unk {
     int m30;           // 0x30
 };
 
-// inferred: player information with its default values (Manager2::m358; name invented)
-struct NewNetPlayerInfo_unk : public NetPlayerInfo_unk {
-    NewNetPlayerInfo_unk() { Reset_unk(); }
-};
-
 // inferred: list of the players of the session; all its entries are reset at the start (name invented)
 struct NetPlayers_unk : public FixedArray_unk<NetPlayerInfo_unk, 8> {
-    NetPlayers_unk(); // inline, in src/atn/NetManager.cpp
+    NetPlayers_unk(); // inline, in atn/NetManager.cpp and atn/PacketPack.cpp (Manager2::m354)
 };
 
 // inferred: error code queue (0xBE80): the oldest entry is dropped when it is full

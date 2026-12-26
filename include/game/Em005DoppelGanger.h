@@ -33,6 +33,7 @@ public:
     inline void ResetStep_unk();
     void fn_80253884(); // inferred: state 1 (spell / move along the route)
     inline void Move_unk();
+    void fn_DebugMenu_unk(); // inferred: removed by the linker (only its strings are left)
     inline int IsHiddenPhase_unk();
     inline float HpRate_unk();
     void fn_802531F4(); // inferred: state of the appearance (copies the character and shows itself)

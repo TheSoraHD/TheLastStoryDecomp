@@ -98,7 +98,7 @@ void PostFxRain::fn_800B0A70() {
 }
 
 // inferred: scale matrix (its vector is a local of the inline)
-static inline void ScaleMtx_unk(Matrix3x4& m, const Vector2_unk& scale) {
+static inline void ScaleMtx_unk(Matrix3x4& m, const Vec2_unk& scale) {
     Vector3 s(scale.x, scale.y, 1.0f);
     PSMTXScale(m.m, s.x, s.y, s.z);
 }
@@ -122,7 +122,7 @@ void PostFxRain::fn_800B0CD4() {
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     HazeParam_unk* heat = m54;
-    Vector2_unk scale = heat->mScale;
+    Vec2_unk scale = heat->mScale;
     m58 += heat->mScroll.x;
     m5C += heat->mScroll.y;
     if (m5C > scale.y) {

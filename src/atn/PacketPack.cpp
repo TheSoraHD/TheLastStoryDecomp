@@ -1,6 +1,16 @@
 // MP::Manager2 / MP::ManagerMP (multiplayer manager) and the static helpers around them; the
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
+#include "std/vector.h"
+
+// inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
+// MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
+// written before those of the players and of the characters
+template <class T>
+struct ListenerGrow_unk {
+    static void Insert(std::vector<T>& v, unsigned int n, const T& x);
+};
+
 #include "atn/Task.h"
 #include "atn/net/Manager.h"
 #include "MP/CryptMP.h"
@@ -1238,25 +1248,19 @@ inline MP::PacketPackMP::PacketPackMP() {
     fn_8050E510(m14);
 }
 
-// inferred: frees the two sequence tables of a peer; name invented
-static inline void PPFreeUser_unk(atn::net::PPUser_unk& u) {
-    void* a = u.m08;
-    if (a != 0) {
-        atn::MemoryManager::Instance()->Free(a);
-        u.m08 = 0;
-    }
-    void* b = u.m0C;
-    if (b != 0) {
-        atn::MemoryManager::Instance()->Free(b);
-        u.m0C = 0;
-    }
-}
-// NONMATCHING: 98.03% (logica revisada 2026-12-23) - r27/r28 of the list and of the peer in the destructor of the list (the copy inlined in
-// MP::PacketPackMP::~PacketPackMP matches)
 // inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
 inline atn::net::PacketPack::~PacketPack() {
     for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
-        PPFreeUser_unk(*it);
+        std::list<PPUser_unk>::iterator& pos = it;
+        PPUser_unk& user = *pos;
+        if (user.m08 != 0) {
+            atn::MemoryManager::Instance()->Free(user.m08);
+            user.m08 = 0;
+        }
+        if (user.m0C != 0) {
+            atn::MemoryManager::Instance()->Free(user.m0C);
+            user.m0C = 0;
+        }
     }
     mUsers.erase(mUsers.begin(), mUsers.end());
 }
@@ -1267,6 +1271,9 @@ inline MP::ManagerMP* CreateManager_unk() {
 }
 inline MP::PacketPackMP* CreatePacker_unk() {
     return new ((MemoryTag)1, "", "", 0) MP::PacketPackMP;
+}
+inline MP::PacketPackMP* MakePacker_unk() {
+    return CreatePacker_unk();
 }
 inline atn::net::NetRanking_unk* CreateRanking_unk() {
     return new ((MemoryTag)1, "", "", 0) atn::net::NetRanking_unk;
@@ -1286,25 +1293,202 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 } // namespace net
 } // namespace atn
 
-// inferred: append of the buffer of std::vector<CharaListener_unk> with the count in a local: the element is stored
-// before the new size (0x804D0D8C)
+extern "C" void itow(int value, wchar_t* buf, int radix);
+// inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
+// in .data in the original)
+struct PPDebugNames_unk {
+    static const wchar_t* MatchType(int type) {
+        switch (type) {
+        case 0:
+            return L"ANYBODY";
+        case 1:
+            return L"FRIEND";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* Mode(int mode) {
+        switch (mode) {
+        case 0:
+            return L"PVP_PLAYER";
+        case 1:
+            return L"PVP_TEAM";
+        case 2:
+            return L"RAID";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* Stage(int stage) {
+        switch (stage) {
+        case 0:
+            return L"STAGE_01";
+        case 1:
+            return L"STAGE_02";
+        case 2:
+            return L"STAGE_03";
+        case 3:
+            return L"STAGE_04";
+        case 4:
+            return L"STAGE_05";
+        case 5:
+            return L"STAGE_06";
+        case 6:
+            return L"STAGE_07";
+        case 7:
+            return L"STAGE_08";
+        case 8:
+            return L"STAGE_09";
+        case 9:
+            return L"STAGE_10";
+        case 10:
+            return L"RANDOM";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+    static const wchar_t* State(int state) {
+        switch (state) {
+        case -1:
+            return L"ERROR";
+        case 0:
+            return L"INIT";
+        case 3:
+            return L"INIT3";
+        case 5:
+            return L"WAIT_INIT";
+        case 7:
+            return L"OFFLINE";
+        case 8:
+            return L"REGISTER";
+        case 9:
+            return L"WAIT_REG";
+        case 10:
+            return L"MENU";
+        case 11:
+            return L"WAIT_JOIN";
+        case 12:
+            return L"LOBBY";
+        case 18:
+            return L"LOAD";
+        case 19:
+            return L"WAIT_LOAD";
+        case 26:
+            return L"WAIT_SYNC";
+        case 30:
+            return L"PLAY";
+        case 31:
+            return L"PLAY_END";
+        case 33:
+            return L"FINISH";
+        case 38:
+            return L"RANK_LOAD_TOPRANKING";
+        case 39:
+            return L"RANK_LOAD_NEARRANKING";
+        case 40:
+            return L"RANK_LOAD_FRIENDRANKING";
+        case 41:
+            return L"RANK_WAIT_LOAD_RANKING";
+        case 42:
+            return L"RANK_SHOW";
+        default:
+            return L"UNSUPPORTED";
+        }
+    }
+};
+
+// inferred: push_back of the listeners, inlined in the constructor of MP::Manager2 (0x804D0E58-0x804D1178): the steps of
+// std/vector.h written for this element. The original keeps the temporaries of the first capacity check (0x1C, 0x14 and
+// 0x18 of the stack) above those of the second (0x08, 0x10 and 0x0C), and reads the capacity again for each of them.
+typedef std::vector<CharaListener_unk> ListenerVector_unk;
+typedef std::__vec_split_unk<CharaListener_unk> ListenerSplit_unk;
+namespace std {
 template <>
-inline void std::__vec_split_unk<CharaListener_unk>::__append_copies_unk(unsigned int n, const CharaListener_unk& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        CharaListener_unk* p = begin();
-        this->mSize = size + 1;
-        p[size] = x;
+inline __vec_split_gbase_unk<CharaListener_unk>::__vec_split_gbase_unk(void* alloc) {
+    void* const& owner = alloc;
+    mData = 0;
+    mSize = 0;
+    mCap = 0;
+    mAlloc = owner;
+}
+} // namespace std
+static inline unsigned int ListenerMax_unk() {
+    return 0xFFFFFFFFu / sizeof(CharaListener_unk);
+}
+static inline void CheckListeners_unk(unsigned int n, unsigned int cap) {
+    if (n > ListenerMax_unk() - cap) {
+        __msl_error("vector length error");
     }
 }
+static inline unsigned int RecommendListeners_unk(unsigned int cap, const unsigned int& n) {
+    if (cap < ListenerMax_unk() / 3) {
+        cap += std::__vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+    } else if (cap < ListenerMax_unk() / 3 * 2) {
+        cap += std::__vec_max_unk((unsigned int)((cap + 1) / 2), n);
+    } else {
+        cap = ListenerMax_unk();
+    }
+    return cap;
+}
+static inline unsigned int NextListeners_unk(unsigned int cap, const unsigned int& n) {
+    return RecommendListeners_unk(cap, n);
+}
+static inline void ExpandListeners_unk(unsigned int n, unsigned int cap) {
+    CheckListeners_unk(n, cap);
+    NextListeners_unk(cap, n);
+}
+// inferred: start of the elements of the new buffer (offset in a local: slwi r5, r4, 3; add r7, r27, r5)
+static inline CharaListener_unk* ListenerStart_unk(ListenerSplit_unk& buf) {
+    unsigned int offset = buf.mStart * sizeof(CharaListener_unk);
+    return (CharaListener_unk*)((char*)buf.mData + offset);
+}
+static inline void AppendListener_unk(ListenerSplit_unk& buf, CharaListener_unk* start, const CharaListener_unk& x) {
+    unsigned int offset = buf.mSize * sizeof(CharaListener_unk);
+    buf.mSize++;
+    *(CharaListener_unk*)((char*)start + offset) = x;
+}
+// inferred: a template, so that the "Memory allocation failure" literal of the listeners (0x80791748) is written before those of the
+// players and the characters
+template <>
+inline void ListenerVector_unk::__push_unk(size_type n, const CharaListener_unk& x) {
+    if (n < this->mCap) {
+        this->__push_fast_unk(n, x);
+        return;
+    }
+    ExpandListeners_unk(1, this->mCap);
+    ListenerGrow_unk<CharaListener_unk>::Insert(*this, 1, x);
+}
 // inferred: adds a listener of the characters
+static inline void PushListener_unk(CharaListeners_unk* listeners, const CharaListener_unk& listener) {
+    listeners->mList.push_back(listener);
+}
 static inline void AddListener_unk(CharaListeners_unk* listeners, int id, void (*func)(int, CharaTask*, void*)) {
     CharaListener_unk listener = {id, func};
-    listeners->mList.push_back(listener);
+    PushListener_unk(listeners, listener);
+}
+// inferred: the rows are cleared by a loop of the constructor: the end of the rows is not shared with the address of
+// the lists behind them
+inline MpRewardRows_unk::MpRewardRows_unk() {
+    MpRewardRow_unk* row = mData;
+    MpRewardRow_unk* end = mData + 32;
+    do {
+        row->Clear_unk();
+        row++;
+    } while (row < end);
 }
 // inferred: Wi-Fi session (mC215 is the local play)
 static inline void SetWifi_unk(atn::net::Manager* manager, int local) {
     manager->mC215 = local == 0;
+}
+// inferred: as in atn/NetManager.cpp (there the end is taken directly)
+inline atn::net::NetPlayers_unk::NetPlayers_unk() {
+    NetPlayerInfo_unk* player = mData;
+    NetPlayerInfo_unk* last = mData + 8;
+    NetPlayerInfo_unk* end = last;
+    do {
+        player->Reset_unk();
+        player++;
+    } while (player < end);
 }
 inline PPSettings_unk::PPSettings_unk()
     : m55C(10), m560(0), m564(300), m568(50), m598(0), m59C(-1), m5A0(6), m5A8(0), m5AC(0), m5B0(1), m5B4(0) {
@@ -1313,12 +1497,10 @@ inline PPSettings_unk::PPSettings_unk()
     m5A4 = 0;
 }
 
-// NONMATCHING: 99.14% (causas9) - the end of the rows of MpRewardTable_unk (r28) is reused as the address of mPvp[0] (the
-// original computes it again from this); the other registers follow
 // inferred: MP::Manager2 ctor: creates the network singletons, the debug menu "Multiplayer", the menus and
 // the managers of the multiplayer mode
 MP::Manager2::Manager2(atn::Task* parent)
-    : atn::Task(parent), m354(0) {
+    : atn::Task(parent) {
 
     if (HomeButtonMenu::sInstance != 0 && HomeButtonMenu::sInstance->m88 == 1) {
         HomeButtonMenu::sInstance->m88 = 0;
@@ -1328,7 +1510,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     }
     lbl_8087F628 = lbl_8087F618;
     if (lbl_8087F61C == 0) {
-        lbl_8087F61C = CreatePacker_unk();
+        lbl_8087F61C = MakePacker_unk();
     }
     lbl_8087F62C = lbl_8087F61C;
     if (lbl_8087F630 > 0) {
@@ -1447,8 +1629,8 @@ MP::Manager2::Manager2(atn::Task* parent)
         GameVoice::fn_803E836C(this);
         lbl_8087F498->mNumChannels = 3;
     }
-    m9774.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
-    m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
+    m9774.mPos = atn::Vector3(0.0f, -99500.0f, 0.0f);
+    m9774.mTarget = atn::Vector3(0.0f, -99500.0f, 10.0f);
     m9774.fn_8037F688(1.0471976f);
     atn::EffectManager::fn_80239798(this, 0x240, 0x480, 8, 0x180);
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
@@ -3002,8 +3184,16 @@ void PPManager2_unk::fn_804D8910() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-// NONMATCHING: 97% - registers and the address of the sequence of an aid (the original adds the index to the manager
-// before the high half of the offset)
+// inferred: address of the sequence of an aid in one of the arrays of the manager (`offset`: word of the array).
+// The original adds aid * 4 to the manager first, then the high half of the offset, and keeps that sum in a saved
+// register (add r3, r30, r0; addis r18, r3, 1; lwz -0x65ac(r18) at 0x804D9C8C; same at 0x804D91F0): &mgr->m9A54[aid]
+// always adds the high half before the index
+static inline int* PPSeqAt_unk(PPManager2_unk* mgr, int aid, int offset) {
+    int* p = (int*)mgr;
+    p += aid;
+    return p + offset;
+}
+
 // inferred: answers of the other players to the requests of their sequence m99F4 (per aid): a request that timed
 // out (-2) or failed (-1) closes the room with the error 158, an answered one (1) is freed and marked -2; when
 // every other player answered, m9A74[1] is set
@@ -3011,24 +3201,27 @@ void PPManager2_unk::fn_804D90E0() {
     int done = 0;
     int count = 0;
     PPPlayer_unk* own = PPFindSlot_unk(this, lbl_8087F628->GetMyAid_unk());
-    for (unsigned int i = 0; i < this->mPlayers.size(); i++) {
+    for (int i = 0; i < this->mPlayers.size(); i++) {
         PPPlayer_unk* player = &this->mPlayers[i];
         if (player->mFlags.mActive != 1 || own->mAid == player->mAid) {
             continue;
         }
         count++;
-        int* seq = &this->m99F4[player->mAid];
+        int* seq = PPSeqAt_unk(this, player->mAid, 0x99F4 / 4); // &m99F4[aid]
         if (*seq >= 0) {
-            int state = ((PPManager2_unk*)lbl_8087F610)->fn_804F5E38((unsigned char)*seq);
+            PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+            int state = mgr->fn_804F5E38((unsigned char)*seq);
             if (state == -2) {
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == -1) {
-                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+                mgr = PPManager2Ref_unk();
+                mgr->fn_804F5C9C((unsigned char)*seq);
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == 1) {
-                PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+                mgr = PPManager2Ref_unk();
+                mgr->fn_804F5C9C((unsigned char)*seq);
                 *seq = -2;
             }
         }
@@ -3097,8 +3290,6 @@ static inline int GetNumHosts_unk(atn::net::Manager* net) {
     }
 }
 
-// NONMATCHING: 95.19% (logica revisada 2026-12-23) - registers (the loop offset and the address of the sequence; the zero of the inlined
-// fn_804F5C9C is copied from the counter in the original)
 // inferred: answers of the other players to the request of message 0x1040 (sequence m9A54 per aid, -1 when
 // none): a request that timed out (-2) or failed (-1) closes the room with the error 158; an answered one (1),
 // or any when this machine is alone, is freed and marked -2. Always 1
@@ -3108,16 +3299,18 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
         if (player->mFlags.mActive != 1 || own->mAid == player->mAid) {
             continue;
         }
-        int* seq = &this->m9A54[player->mAid];
+        int* seq = PPSeqAt_unk(this, player->mAid, 0x9A54 / 4); // &m9A54[aid]
         if (*seq < 0) {
             continue;
         }
-        int state = ((PPManager2_unk*)lbl_8087F610)->fn_804F5E38((unsigned char)*seq);
+        PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+        int state = mgr->fn_804F5E38((unsigned char)*seq);
         if (state == -2) {
             *seq = -3;
             fn_804FB470(158, 9);
         } else if (state == -1) {
-            PPManager2Ref_unk()->fn_804F5C9C((unsigned char)*seq);
+            mgr = PPManager2Ref_unk();
+            mgr->fn_804F5C9C((unsigned char)*seq);
             *seq = -3;
             fn_804FB470(158, 9);
         } else {
@@ -3128,7 +3321,9 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
                 done = true;
             }
             if (done == true) {
-                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
+                int now = *seq;
+                mgr = (PPManager2_unk*)lbl_8087F610;
+                mgr->fn_804F5C9C((unsigned char)now);
                 *seq = -2;
             }
         }
@@ -3991,7 +4186,7 @@ static inline int PickFreeStage_unk(const int* table, int num) {
     int counts[21];
     for (int i = 0; i < num; i++) {
         counts[i] = 0;
-        for (int j = 0; j < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); j++) {
+        for (int j = 0; j < (int)PPManager2Ref_unk()->mPlayers.size(); j++) {
             PPPlayer_unk* other = fn_800F7F90()->fn_804D5F0C(j);
             if (other->mFlags.mActive == 1 && other->mB0 == table[i]) {
                 counts[i]++;
@@ -4027,13 +4222,12 @@ static inline int PickFreeStage_unk(const int* table, int num) {
     return -1;
 }
 
-// NONMATCHING: 98.16% (causas9) - registers only: the manager of the search loops (r11) comes after the constants in the original,
-// and the count and the aid of the first search are swapped (r6/r7)
 // inferred: chooses the stage (slot value mB0) of the player `aid`: one that no player (and no entry of m998C)
 // has yet, else any one, from the order of the game mode (for a team player, of the side 4/8 of m5B4); with
 // `arg` 12 or 21 (21 in game mode 2); the own value of a main player is kept in its slot
 int PPManager2_unk::fn_804DD574(unsigned int aid, int arg) {
-    PPPlayer_unk* player = fn_804DD158(aid & 0xF);
+    unsigned int playerAid = aid & 0xF;
+    PPPlayer_unk* player = fn_804DD158(playerAid);
     if (player == 0) {
         return -1;
     }
@@ -4243,109 +4437,6 @@ int PPManager2_unk::fn_804DE2F8(int mode) {
     return 1;
 }
 
-extern "C" void itow(int value, wchar_t* buf, int radix);
-// inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
-// in .data in the original)
-struct PPDebugNames_unk {
-    static const wchar_t* MatchType(int type) {
-        switch (type) {
-        case 0:
-            return L"ANYBODY";
-        case 1:
-            return L"FRIEND";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* Mode(int mode) {
-        switch (mode) {
-        case 0:
-            return L"PVP_PLAYER";
-        case 1:
-            return L"PVP_TEAM";
-        case 2:
-            return L"RAID";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* Stage(int stage) {
-        switch (stage) {
-        case 0:
-            return L"STAGE_01";
-        case 1:
-            return L"STAGE_02";
-        case 2:
-            return L"STAGE_03";
-        case 3:
-            return L"STAGE_04";
-        case 4:
-            return L"STAGE_05";
-        case 5:
-            return L"STAGE_06";
-        case 6:
-            return L"STAGE_07";
-        case 7:
-            return L"STAGE_08";
-        case 8:
-            return L"STAGE_09";
-        case 9:
-            return L"STAGE_10";
-        case 10:
-            return L"RANDOM";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-    static const wchar_t* State(int state) {
-        switch (state) {
-        case -1:
-            return L"ERROR";
-        case 0:
-            return L"INIT";
-        case 3:
-            return L"INIT3";
-        case 5:
-            return L"WAIT_INIT";
-        case 7:
-            return L"OFFLINE";
-        case 8:
-            return L"REGISTER";
-        case 9:
-            return L"WAIT_REG";
-        case 10:
-            return L"MENU";
-        case 11:
-            return L"WAIT_JOIN";
-        case 12:
-            return L"LOBBY";
-        case 18:
-            return L"LOAD";
-        case 19:
-            return L"WAIT_LOAD";
-        case 26:
-            return L"WAIT_SYNC";
-        case 30:
-            return L"PLAY";
-        case 31:
-            return L"PLAY_END";
-        case 33:
-            return L"FINISH";
-        case 38:
-            return L"RANK_LOAD_TOPRANKING";
-        case 39:
-            return L"RANK_LOAD_NEARRANKING";
-        case 40:
-            return L"RANK_LOAD_FRIENDRANKING";
-        case 41:
-            return L"RANK_WAIT_LOAD_RANKING";
-        case 42:
-            return L"RANK_SHOW";
-        default:
-            return L"UNSUPPORTED";
-        }
-    }
-};
 #include "game/GimmickManager.h"
 #include "gmk/Cannonball.h"
 #include "gmk/Item.h"
@@ -4584,6 +4675,14 @@ int PPManager2_unk::fn_804DE884() {
     return 1;
 }
 
+#include "atn/DrawHelper.h"
+// inferred: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
+// (0x80887604, 0x80887608) between the constants of fn_804DE884 and those of fn_804EAA84, which do not use them
+void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
+    lbl_8087EEB0->fn_800616C0(x, y, 0.0f, 16.0f, 16.0f, first, 0xFFFFFFFF, 0.0f, 1, 1, 0);
+    lbl_8087EEB0->fn_800616C0(x, y + 15.0f, 0.0f, 16.0f, 16.0f, second, 0xFFFFFFFF, 0.0f, 1, 1, 0);
+}
+
 extern "C" void fn_800C3124(const char* group); // inferred: unloads a sound group
 
 // inferred: end of the game: deletes the game task and the characters of the players (the team players lose
@@ -4717,7 +4816,7 @@ struct PPMsgResult_unk {
 };
 // inferred: copy of a network player kept by the manager; name invented
 static inline atn::net::NetPlayerInfo_unk& PPNetPlayer_unk(PPManager2_unk* mgr, int i) {
-    return mgr->m358[i];
+    return mgr->m354.mData[i];
 }
 // inferred: slot of the own player; name invented
 static inline PPPlayer_unk* PPOwnPlayer_unk(PPManager2_unk* mgr) {
@@ -4809,8 +4908,8 @@ void PPManager2_unk::fn_804E448C() {
             break;
         }
     }
-    this->m354 = 8;
-    for (unsigned int i = 0; i < this->m354; i++) {
+    this->m354.mSize = 8;
+    for (unsigned int i = 0; i < this->m354.mSize; i++) {
         PPNetPlayer_unk(this, i) = lbl_8087F628->mPlayers[i];
     }
     NetMsgI_unk<PPMsgResult_unk> msg(0x1012);
@@ -6007,25 +6106,45 @@ inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     gimmick->vf40(msg);
     fn_8014F8F4()->mEnabled = enabled;
 }
-// NONMATCHING: 86.98% (logica revisada 2026-12-23) - the original materializes the server test (cntlzw) before the branch, keeps the manager,
-// the loop offset and the zeros on the stack (register pressure) and builds the messages in another order
+// inferred: aid of the server as atn::net::Manager::GetServerAid_unk, with the two cases as statements: the value keeps the
+// register of a local of the inline (r20, 0x804E9884) and is truncated again for the comparison (clrlwi r4, r20, 24)
+static inline unsigned char PPServerAid_unk(const atn::net::Manager* net) {
+    if (net->mC215 == 0) {
+        unsigned char aid;
+        if (net->mFlags.mB12) {
+            aid = 0;
+        } else {
+            aid = fn_806B1250();
+        }
+        return aid;
+    } else {
+        return 0;
+    }
+}
+
 // inferred: drops the players that left: a slot whose player is not connected any more is cleared (m10 = 2);
 // its character is disabled and, on the server, the cannonballs it carried fall (message 3) and the items it held
 // go back (messages 6 and 1). In the game (state 30) a new server drops what the old one held. In the lobby of game
 // mode 1 the teams are cleared when a player left; in the game fn_804E9C64 follows
 void PPManager2_unk::fn_804E9360() {
-    bool left = false;
+    // inferred: MWCC does not run its IRO optimizer on a function that names an aligned variable: the original keeps the server
+    // test as a value (subf; cntlzw; srwi. at 0x804E9590), loads lbl_8087F628 after the choice of the aid (0x804E9434) and one
+    // zero per inlined message and list (r17, r18, r22-r28)
+    bool left __attribute__((aligned(4))) = false;
+    int enabledItem;
+    int enabledBall;
+    PPPlayer_unk* player;
     for (int i = 0; i < (int)this->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &this->mPlayers.begin()[i];
+        player = &this->mPlayers.begin()[i];
         unsigned char aid = IsTeamPlayer_unk(player) == 1 ? player->mAid & 0xF : player->mAid;
         atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(aid);
         if (info == 0 || !info->mFlags.mConnected) {
             if (player->mFlags.mActive == 1) {
+                player->mAid = 0xFF;
+                player->mDC.fn_80501288(0);
                 PPPlayerFlags_unk flags;
                 *(unsigned int*)&flags = 0;
                 flags.m10 = 2;
-                player->mAid = 0xFF;
-                player->mDC.fn_80501288(0);
                 player->mB0 = 0;
                 left = true;
                 player->mD38[4] = 0;
@@ -6049,19 +6168,23 @@ void PPManager2_unk::fn_804E9360() {
                         if (gimmick->m50 == 7) {
                             gmk::Cannonball* cannon = (gmk::Cannonball*)gimmick;
                             if (i == cannon->m520) {
-                                GimmickMsg_unk msg(3);
+                                GimmickMsg_unk msg;
+                                msg.mType = 3;
                                 msg.m10 = player->mRef.mChara;
                                 msg.m08 = 0;
                                 msg.mVec = gimmick->m6C;
                                 msg.mVec.y += 2.0f;
                                 msg.m0C = 1;
                                 cannon->m520 = 0xFF;
-                                PPSendGimmick_unk(gimmick, &msg);
+                                enabledBall = fn_8014F8F4()->mEnabled;
+                                fn_8014F8F4()->mEnabled = 1;
+                                gimmick->vf40(&msg);
+                                fn_8014F8F4()->mEnabled = enabledBall;
                             }
                         } else if (gimmick->m50 == 8) {
                             gmk::Item* item = (gmk::Item*)gimmick;
                             if (item->mDrop != 0 && i == item->mDrop->m29C) {
-                                int enabled = fn_8014F8F4()->mEnabled;
+                                enabledItem = fn_8014F8F4()->mEnabled;
                                 fn_8014F8F4()->mEnabled = 1;
                                 GimmickMsg_unk drop(6);
                                 item->mDrop->vf40(&drop);
@@ -6069,7 +6192,7 @@ void PPManager2_unk::fn_804E9360() {
                                 GimmickMsg_unk back(1);
                                 item->vf40(&back);
                                 item->fn_803FC65C();
-                                fn_8014F8F4()->mEnabled = enabled;
+                                fn_8014F8F4()->mEnabled = enabledItem;
                             }
                         }
                     }
@@ -6080,13 +6203,14 @@ void PPManager2_unk::fn_804E9360() {
         }
     }
     if (this->mStateVar.mValue == 30 && this->m50C == 0) {
-        unsigned char server = lbl_8087F628->GetServerAid_unk();
+        unsigned char server = PPServerAid_unk(lbl_8087F628);
         if (server != this->m997A[0]) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->mHead; gimmick != 0; gimmick = gimmick->m5C) {
                 if (gimmick->m50 == 7) {
                     gmk::Cannonball* cannon = (gmk::Cannonball*)gimmick;
                     if (cannon->m520 != 0xFF && (gimmick->m54 == 1 || gimmick->m54 == 4)) {
-                        GimmickMsg_unk msg(3);
+                        GimmickMsg_unk msg;
+                        msg.mType = 3;
                         msg.m10 = 0;
                         msg.m08 = 0;
                         msg.mVec = gimmick->m6C;
@@ -6757,7 +6881,6 @@ struct PPEventDamage_unk {
     int m1C;
     unsigned int m20;
 };
-// NONMATCHING: 99% - est 0, registers: old (r28) has to be given out after the slot of the second loop and before mgr
 // inferred: listener of the characters (registered by the constructor of MP::Manager2), only in the game (state 30):
 // 5 a character is knocked down (the countdown of the own side, a quick message, a voice and a sound), 6 and 7 a
 // hit computed here (the score of the one that knocked down a character, fn_804E8BF4, the hate and messages 0x1021
@@ -6769,6 +6892,14 @@ struct PPEventDamage_unk {
 static inline int PPIsMate_unk(PPPlayer_unk* player, PPManager2_unk* mgr) {
     return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
+// inferred: adds the points and counts the gain (0x804EC410-0x804EC5F0); name invented
+static inline void PPAddScore_unk(PPManager2_unk*& mgr, PPPlayer_unk* player, CharaTask* who, int points) {
+    int old = PPReadScore_unk(player->mDCScore);
+    mgr->fn_804DB1C4(who, points);
+    if (old < player->mDCScore) {
+        player->mE0++;
+    }
+}
 // inferred: the slot exists and is of a team player (name invented)
 static inline int PPIsBot_unk(PPPlayer_unk* player) {
     if (player != 0) {
@@ -6778,14 +6909,13 @@ static inline int PPIsBot_unk(PPPlayer_unk* player) {
 }
 extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     int id = kind;
-    int old;
-    PPManager2_unk* mgr = fn_800F7F90();
-    if (mgr->mStateVar.mValue != 30) {
+    if (fn_800F7F90()->mStateVar.mValue != 30) {
         return;
     }
+    PPManager2_unk* mgr = fn_800F7F90();
     switch (id) {
     case 5: {
-        PPPlayer_unk* player = FindByChara_unk(mgr, chara);
+        PPPlayer_unk* player = PPSlotOfChara_unk(mgr, chara);
         if (player == 0) {
             break;
         }
@@ -6814,15 +6944,19 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     case 6:
     case 7: {
         HitEvent_unk* ev = (HitEvent_unk*)arg;
+        // inferred: the manager of the loop also has a reference name, and it is written again next to the locals `cur`
+        // (0x804EC410, 0x804EC838) without being read: r25 and r27 there, and r27 in the points (0x804EBFA4)
+        PPManager2_unk* list;
+        PPManager2_unk*& again = list;
         if (ev->mFlag31 != 0) {
             PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
-            for (int i = 0; i < (int)(mgr = fn_800F7F90())->mPlayers.size(); i++) {
-                PPPlayer_unk* player = PPSlot_unk(mgr, i);
+            for (int i = 0; i < (int)(list = fn_800F7F90())->mPlayers.size(); i++) {
+                PPPlayer_unk* player = PPSlot_unk(list, i);
                 if (player->mRef.mChara == 0) {
                     continue;
                 }
                 if (player->mFlags.m30 != 1 &&
-                    !PPIsMate_unk(&mgr->mPlayers[i], mgr)) {
+                    !PPIsMate_unk(&list->mPlayers[i], list)) {
                     continue;
                 }
                 if (player->mRef.mChara != ev->mAttacker || ev->mAttacker == 0) {
@@ -6831,14 +6965,14 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
                 if (ev->mAttacker->fn_8016F3D0(ev->mTarget, 1)) {
                     continue;
                 }
-                mgr = fn_800F7F90();
                 int points = 10;
-                if (PPIsBot_unk(FindByChara_unk(mgr, ev->mTarget))) {
+                if (PPIsBot_unk(PPSlotOfChara_unk(fn_800F7F90(), ev->mTarget))) {
                     points /= 2;
                 }
-                bool last = !(PPRemain_unk(mgr) < 0);
+                again = fn_800F7F90();
+                bool last = !(PPRemain_unk(again) < 0);
                 if (last) {
-                    last = PPRemain_unk(mgr) < 60;
+                    last = PPRemain_unk(again) < 60;
                 }
                 if (last) {
                     points <<= 1;
@@ -6849,26 +6983,22 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
                                PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker)
                                : 0;
                 points += more * 5;
-                CharaTask* who = player->mRef.mChara;
-                old = player->mDCScore;
-                mgr = PPManager2Ref_unk();
-                mgr->fn_804DB1C4(who, points);
-                if (old < player->mDCScore) {
-                    player->mE0++;
-                }
+                PPManager2_unk* cur = fn_800F7F90();
+                list = fn_800F7F90();
+                PPAddScore_unk(cur, player, player->mRef.mChara, points);
                 if (player == own) {
                     (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
                 }
                 break;
             }
-            PPManager2_unk* list;
-            for (int i = 0; i < (int)(list = fn_800F7F90())->mPlayers.size(); i++) {
-                PPPlayer_unk* player = PPSlot_unk(list, i);
+            PPManager2_unk* list2;
+            for (int i = 0; i < (int)(list2 = fn_800F7F90())->mPlayers.size(); i++) {
+                PPPlayer_unk* player = PPSlot_unk(list2, i);
                 if (!player->mFlags.mActive || player->mRef.mChara == 0) {
                     continue;
                 }
                 if (player->mFlags.m30 != 1 &&
-                    !PPIsMate_unk(&list->mPlayers[i], list)) {
+                    !PPIsMate_unk(&list2->mPlayers[i], list2)) {
                     continue;
                 }
                 if ((player->mRef.mChara == ev->mAttacker || player->mRef.mChara == ev->mTarget) &&
@@ -6883,7 +7013,9 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
             lbl_8087F048->fn_801031D0(ev->mAttacker, ev->mTarget, 0);
         }
         // inferred: the slot of the own player is searched and not used
-        PPOwnPlayer_unk(fn_800F7F90());
+        PPManager2_unk* cur = PPManager2Ref_unk();
+        list = PPManager2Ref_unk();
+        PPListSlot_unk(cur, lbl_8087F628->GetMyAid_unk());
         NetMsgI_unk<PPMsgAttack_unk, 0x8C> msg(0);
         if (id == 7) {
             id = 0x1022;
@@ -9556,7 +9688,6 @@ extern "C" int fn_804F7F34() {
 }
 
 #include "atn/RenderManager.h"
-#include "atn/DrawHelper.h"
 
 
 // NONMATCHING: 99.03% - offsets of the strings in @stringBase0 and @wstringBase0 (the literals of the functions
@@ -10432,3 +10563,21 @@ int PPManager2_unk::fn_804FC7E0(atn::FixedArray_unk<gs::WarpPoint*, 32>* list, i
 
 // inferred: explicit instantiation: the string of reserve() goes before the ones of do_replace() in the pool
 template void std::basic_string<char>::reserve(std::basic_string<char>::size_type);
+
+// inferred: see its declaration at the top
+template <class T>
+inline void ListenerGrow_unk<T>::Insert(std::vector<T>& v, unsigned int n, const T& x) {
+    std::__vec_split_unk<T> buf(&v.mCap);
+    unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
+    buf.mData = std::__vec_alloc_sel_unk<T>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = v.mSize;
+    AppendListener_unk(buf, ListenerStart_unk(buf), x);
+    T* first = v.mData;
+    buf.__push_front_unk(first, first + v.mSize);
+    v.mSize = 0;
+    std::__vec_swap_unk(v.mCap, buf.mCap);
+    std::__vec_swap_unk(v.mData, buf.mData);
+    v.mSize = buf.mSize;
+    buf.mSize = 0;
+}

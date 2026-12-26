@@ -1,7 +1,7 @@
 // atn/BoneCalc_unk.cpp: calculo recursivo de las matrices de los huesos de un modelo (nombre de fichero
 // inventado).
 //
-// fn_8009A5CC (0x7D8, llamada por ModelPose_unk::fn_8009A584) recorre los nodos desde la pose de reposo y
+// fn_8009A584 y fn_8009A5A8 llaman a la primera funcion de cada pareja con el nodo 0. fn_8009A5CC (0x7D8, llamada por ModelPose_unk::fn_8009A584) recorre los nodos desde la pose de reposo y
 // fn_8009ADA4 (0xB94, llamada por ModelPose_unk::fn_8009A5A8 y
 // atn::PBoneBasic::vf10) recorre los nodos desde un motion. La funcion vacia del final (0x8009B938) es
 // boost::function3<...>::dummy::nonnull de ModelNodeCallback_unk, que emite el `if (callback)`; las tres
@@ -96,6 +96,18 @@ static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matr
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;
+}
+
+void ModelPose_unk::fn_8009A584(const atn::Matrix3x4& root) {
+    if (m00->m44 > 0) {
+        fn_8009A5CC(0, &root, 0);
+    }
+}
+
+void ModelPose_unk::fn_8009A5A8(const atn::Matrix3x4& root, const atn::MotionBuffer* motion) {
+    if (m00->m44 > 0) {
+        fn_8009ADA4(0, motion, &root, 0);
+    }
 }
 
 // inferred: computes the matrices of the joint `joint`, its next siblings and their children from the bind pose

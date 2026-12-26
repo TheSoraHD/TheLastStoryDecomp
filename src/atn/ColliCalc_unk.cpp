@@ -60,8 +60,6 @@ struct ColliCalcTriangle_unk {
     Vector3 mNormal;
     Vector3 mCenter;
     float mRadius;
-    // inferred: triangle transformed to world space (name invented)
-    void Set_unk(const ColliTriangle_unk& src, const Matrix3x4* mtx, float scale);
 };
 
 // inferred: point transformed by a matrix (name invented)
@@ -80,18 +78,36 @@ inline Vector3 __TransformNormal_unk(const Matrix3x4* m, const Vector3& v) {
     return r;
 }
 
-inline void ColliCalcTriangle_unk::Set_unk(const ColliTriangle_unk& src, const Matrix3x4* mtx, float scale) {
+// inferred: stores a transformed point (name invented)
+inline void SetTransformed_unk(Vector3& dst, const Matrix3x4* m, const Vector3& v) {
+    dst = __Transform_unk(m, v);
+}
+
+// inferred: first vertex of the triangle in world space; returns the triangle, and the rest of the copy goes through that
+// pointer: the original numbers it (r18) between the temporaries of the second vertex (r19) and of the first one (r17).
+// Name invented
+inline ColliCalcTriangle_unk* StartTriangle_unk(ColliCalcTriangle_unk* tri, const ColliTriangle_unk& src,
+                                                const Matrix3x4* mtx) {
+    ColliCalcTriangle_unk* dst = tri;
+    dst->mVertex[0] = __Transform_unk(mtx, ((ColliTriangle_unk&)src).Vertex_unk(0));
+    return dst;
+}
+
+// inferred: triangle transformed to world space (name invented)
+inline ColliCalcTriangle_unk* TransformTriangle_unk(ColliCalcTriangle_unk* tri, const ColliTriangle_unk& src,
+                                                    const Matrix3x4* mtx, float scale) {
     Vector3 n;
-    mVertex[0] = __Transform_unk(mtx, ((ColliTriangle_unk&)src).Vertex_unk(0));
-    mVertex[1] = __Transform_unk(mtx, ((ColliTriangle_unk&)src).Vertex_unk(1));
-    mVertex[2] = __Transform_unk(mtx, ((ColliTriangle_unk&)src).Vertex_unk(2));
-    mCenter = __Transform_unk(mtx, ((ColliTriangle_unk&)src).Center_unk());
+    ColliCalcTriangle_unk* dst = StartTriangle_unk(tri, src, mtx);
+    SetTransformed_unk(dst->mVertex[1], mtx, ((ColliTriangle_unk&)src).Vertex_unk(1));
+    SetTransformed_unk(dst->mVertex[2], mtx, ((ColliTriangle_unk&)src).Vertex_unk(2));
+    SetTransformed_unk(dst->mCenter, mtx, ((ColliTriangle_unk&)src).Center_unk());
     Matrix3x4 rot = mtx->GetRotation_unk();
     n = ((ColliTriangle_unk&)src).Normal_unk();
     PSMTXMultVec(rot.m, &n, &n);
     PSVECNormalize(&n, &n);
-    mNormal = n;
-    mRadius = src.mRadius * scale;
+    dst->mNormal = n;
+    dst->mRadius = src.mRadius * scale;
+    return dst;
 }
 
 extern "C" int fn_80059660(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliObjTriList_unk* list,
@@ -120,8 +136,11 @@ extern "C" int fn_80059660(ColliResult_unk* results, int max, const ColliSphereS
     return n;
 }
 
-// NONMATCHING: 98.54% - numeracion de GPR: src/atributo en r24 en el original (aqui r17, con las direcciones
-// de los temporales de pila una por encima). El puntero al triangulo estatico en un local (r18, como el original)
+// inferred: triangle in an object of one member (its register, r24, is behind the offset of the loop, r25); name invented
+struct ColliObjTriRef_unk {
+    ColliObjTriangle_unk* p;
+};
+
 extern "C" int fn_80059784(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c,
                            ColliObjTriList_unk* list, const Matrix3x4* mtx, const ColliSphereShape_unk* bound,
                            unsigned int mask, int attr, float scale) {
@@ -131,18 +150,17 @@ extern "C" int fn_80059784(ColliResult_unk* results, int max, const ColliCapsule
     if (fn_80051B70(c, bound) == 0) {
         return 0;
     }
-    ColliCalcTriangle_unk* t;
-    ColliTriangle_unk* src;
-    int n;
+    // inferred: written through a reference, so that the pointer returned by the inline is kept
+    ColliCalcTriangle_unk* moved;
+    ColliCalcTriangle_unk*& t = moved;
+    int n = 0;
     unsigned int i;
-    ColliAttr_unk* a;
-    n = 0;
     for (i = 0; i < list->mCount; i++) {
-        src = &list->mTriangles[i].mTri;
+        ColliObjTriRef_unk src;
+        src.p = &list->mTriangles[i];
         static ColliCalcTriangle_unk tri;
-        t = &tri;
-        t->Set_unk(*src, mtx, scale);
-        a = list->mTriangles[i].mAttr;
+        t = TransformTriangle_unk(&tri, src.p->mTri, mtx, scale);
+        ColliAttr_unk* a = list->mTriangles[i].mAttr;
         if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_80054038(results, c, (ColliTriangle_unk*)t) != 0) {
             n++;
             results->m34 = a;

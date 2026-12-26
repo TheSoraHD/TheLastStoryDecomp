@@ -43,7 +43,14 @@ extern "C" int fn_8021150C(int code);                     // inferred: index of 
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)
-inline MP::SaveElemBPart_unk::SaveElemBPart_unk() : mId(-1), m02(0), m04(-1.0f), m08(1.0f), m0C(1.0f), m10(-1.0f) {}
+inline void MP::SaveElemBPart_unk::Init_unk() {
+    mId = -1;
+    m02 = 0;
+    m04 = -1.0f;
+    m08 = 1.0f;
+    m0C = 1.0f;
+    m10 = -1.0f;
+}
 
 inline GameSaveFlags_unk::GameSaveFlags_unk() : mState(0), mSpotCount(0) {
     memset(mFlags, 0, sizeof(mFlags));
@@ -741,8 +748,15 @@ void GameSaveGimmicks_unk::fn_803BB248() {
     }
 }
 
-// NONMATCHING: 98.8% (est 0) - registers of the loop over the parts (begin r7, end r6, end of the rest r5 in the original)
+// inferred: the loop over the parts is written here and not the one of the compiler for an array of a class with a
+// constructor: the original takes the end again from the first part (0x803BB524)
 inline MP::SaveElemBParts_unk::SaveElemBParts_unk() : m00(-1) {
+    SaveElemBPart_unk* first = m04.m;
+    SaveElemBPart_unk* part = first;
+    do {
+        part->Init_unk();
+        part++;
+    } while (part < first + 32);
     m284 = 0;
 }
 MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1) {

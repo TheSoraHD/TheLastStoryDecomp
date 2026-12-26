@@ -1,0 +1,208 @@
+diff --git a/include/Event/Actor.h b/include/Event/Actor.h
+index 29b1571..b0e81bf 100644
+--- a/include/Event/Actor.h
++++ b/include/Event/Actor.h
+@@ -106,6 +106,7 @@ struct Actor : public CommonData {
+     void fn_80012638(int on);
+     void fn_8001271C(int on);
+     void fn_80012774(int on);
++    void Offset_unk(const atn::Vector3& v);
+     void fn_80012CBC(const atn::Vector3& pos, float speed);
+     void fn_80012CE4(const atn::Vector3& pos, float speed);
+     void fn_80012D0C(float speed);
+diff --git a/include/math/Vec.h b/include/math/Vec.h
+index a2deb4e..12a6cc2 100644
+--- a/include/math/Vec.h
++++ b/include/math/Vec.h
+@@ -511,20 +511,36 @@ struct Matrix44_unk {
+ 
+ // inferred: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk
+ // 0x80011034).
++} // namespace atn
++
++// inferred: fabs of a float (weak copy 0x80011220; Abs_unk is another function, 0x80013404)
++inline double FabsD_unk(double x) {
++    return __fabs(x);
++}
++extern "C" inline float fn_80011220(float x) {
++    return FabsD_unk(x);
++}
++// inferred: atan2f of MSL (its float parameters: `frsp f4, f2` and `fmr f2, f4` at 0x80010C50 and 0x80010CA0)
++inline float Atan2f_unk(float y, float x) {
++    return atan2(y, x);
++}
++
++namespace atn {
++
+ inline void Vector3::fn_80139F60() {
+     Vector3 r;
+-    if (Abs_unk(z) < 1.1920929e-7f) {
++    if (fn_80011220(z) < 1.1920929e-7f) {
+         r.y = x > 0.0f ? 1.5707964f : -1.5707964f;
+     } else {
+-        r.y = atan2(x, z);
++        r.y = Atan2f_unk(x, z);
+     }
+     Matrix44_unk m44(Matrix3x4::fn_8013A13C(-r.y));
+     Vector3 v(*this);
+     PSMTX44MultVec(m44.m, &v, &v);
+-    if (Abs_unk(v.z) < 1.1920929e-7f) {
++    if (fn_80011220(v.z) < 1.1920929e-7f) {
+         r.x = -(v.y > 0.0f ? 1.5707964f : -1.5707964f);
+     } else {
+-        r.x = -(float)atan2(v.y, v.z);
++        r.x = -Atan2f_unk(v.y, v.z);
+     }
+     r.z = 0.0f;
+     *this = r;
+diff --git a/include/std/string.h b/include/std/string.h
+index e2122ae..b22cb19 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -98,13 +98,7 @@ public:
+     // inferred: two empty asserts: under R5 of docs/inlining.md the destructors of classes with two
+     // strings (boost::char_separator, the tokenizer) count as more than 4 statements in the original
+     // (called out of line in LoadSeTableTask::vf0C, 0x803EEEDC); no other function changes
+-    ~basic_string() {
+-        ((void)0);
+-        ((void)0);
+-        if (is_long()) {
+-            ::operator delete(mLong.mData);
+-        }
+-    }
++    ~basic_string();
+ 
+     // 0x80013DC4 (char): same instructions as the original (only the string pool offset differs
+     // in a test file), checked with a standalone compile.
+@@ -437,6 +431,15 @@ private:
+     };
+ };
+ 
++template <class T, class Tr, class A>
++basic_string<T, Tr, A>::~basic_string() {
++    ((void)0);
++    ((void)0);
++    if (is_long()) {
++        ::operator delete(mLong.mData);
++    }
++}
++
+ // inferred: inlined in atn/MaterialParser_unk (0x8007DAA4): sizes first, then compare
+ template <class T, class Tr, class A>
+ bool operator==(const basic_string<T, Tr, A>& lhs, const basic_string<T, Tr, A>& rhs) {
+diff --git a/src/Event/Puppeteer_CharaTask.cpp b/src/Event/Puppeteer_CharaTask.cpp
+index 0955f19..0664c87 100644
+--- a/src/Event/Puppeteer_CharaTask.cpp
++++ b/src/Event/Puppeteer_CharaTask.cpp
+@@ -1,5 +1,6 @@
+ // Event/Puppeteer_CharaTask.cpp (0x8000CBD0-0x800142C4): Event::Puppeteer<CharaTask>, Event::Puppeteer<atn::Model>
+ // and Event::Actor, the actors of an event sequence.
++#include "std/vector.h"
+ #include "Event/Puppeteer.h"
+ #include "math/VecAssign_unk.h"
+ #include "Event/Actor.h"
+@@ -24,6 +25,12 @@
+ #include "std/string_members.h"
+ #include "atn/DebugMessages_unk.h"
+ 
++// inferred: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
++// front of ~__vec_split_unk<int> (0x80013D60-0x800142C4). Name invented.
++void AppendName_unk(std::string& s, const char* p) {
++    s.reserve(16);
++    s.replace(0, 1, p, p + 1);
++}
+ extern "C" GameTask* lbl_8087F430; // inferred: the field
+ 
+ extern "C" void* memset(void* dst, int c, unsigned long n);
+@@ -1093,7 +1100,7 @@ void Actor::fn_80010490(const atn::Vector3& rot) {
+ 
+ // inferred: rotation of the z axis of a matrix (inlined; name invented)
+ inline atn::Vector3 ZRotation_unk(const atn::Matrix3x4& m) {
+-    return atn::Vector3(m.m[2][0], m.m[2][1], m.m[2][2]).ToRotationZ_unk();
++    return atn::Vector3(m.m[2][0], m.m[2][1], m.m[2][2]).ToRotation_unk();
+ }
+ 
+ // inferred: rotation of the actor (radians; for a model or a dummy, from the z axis of its matrix)
+@@ -1119,7 +1126,7 @@ atn::Vector3 Actor::fn_80010B68() const {
+     case 3: {
+         Puppeteer<atn::Model>* p = (Puppeteer<atn::Model>*)m1C;
+         if (p != 0) {
+-            return -p->GetTarget_unk()->mMtx.GetRow_unk(2).ToRotationZ_unk();
++            return -p->GetTarget_unk()->mMtx.GetRow_unk(2).ToRotation_unk();
+         }
+         break;
+     }
+@@ -1652,6 +1659,11 @@ MtxPtr Actor::fn_80012AC4(unsigned int node) const {
+     return 0;
+ }
+ 
++// inferred: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
++void Actor::Offset_unk(const atn::Vector3& v) {
++    mC4 += v;
++}
++
+ void Actor::fn_80012CBC(const atn::Vector3& pos, float speed) {
+     if (m20 == 7 || m20 == 1) {
+         GetChara_unk()->mLook.fn_80129954(pos, speed);
+@@ -1673,11 +1685,6 @@ void Actor::fn_80012D0C(float speed) {
+ // ---- fn_80012D34 and its helpers (over the inlining budget: weak copies at 0x800132EC-0x80013484) ----
+ } // namespace Event
+ // inferred: *this = m * *this (declared in math/Vec.h; weak copy 0x80011410)
+-// inferred: fabs (weak copy 0x80011220)
+-extern "C" inline float fn_80011220(float x) {
+-    double r = __fabs(x);
+-    return r;
+-}
+ // inferred: the vectors differ (weak copy 0x80013444)
+ extern "C" inline int fn_80013444(const atn::Vector3* a, const atn::Vector3* b) {
+     return !(a->x == b->x && a->y == b->y && a->z == b->z);
+diff --git a/src/game/CharaTask.cpp b/src/game/CharaTask.cpp
+index bf407ca..5180310 100644
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -1256,7 +1256,6 @@ void CharaTask::fn_8013A258() {
+     }
+ }
+ 
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ extern "C" float fn_80122560(float x); // inferred: fabs (weak copy of another helper)
+ extern "C" int fn_8003F440(CharaTask* chara, SkillRef_unk* data);
+ 
+diff --git a/src/game/Em306GurgBeast.cpp b/src/game/Em306GurgBeast.cpp
+index d4928da..cd38618 100644
+--- a/src/game/Em306GurgBeast.cpp
++++ b/src/game/Em306GurgBeast.cpp
+@@ -30,7 +30,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+ extern "C" double cos(double x);
+ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
+-extern "C" float fn_80011220(float x);       // inferred: fabs (weak copy of another file)
+ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
+ BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
+ ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
+diff --git a/src/game/Em312DarkServant.cpp b/src/game/Em312DarkServant.cpp
+index 69bf903..93c2996 100644
+--- a/src/game/Em312DarkServant.cpp
++++ b/src/game/Em312DarkServant.cpp
+@@ -24,7 +24,6 @@ class EffectManager;
+ extern "C" atn::EffectManager* lbl_8087F3C0;
+ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
+ extern "C" int rand();
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ // inferred: effect manager methods (as in game/CharaTask.cpp)
+ class BattleTask;
+ BattleTask* fn_8013A194();
+diff --git a/src/game/GameCamera_unk.cpp b/src/game/GameCamera_unk.cpp
+index ea51c8f..1039f6d 100644
+--- a/src/game/GameCamera_unk.cpp
++++ b/src/game/GameCamera_unk.cpp
+@@ -655,9 +655,6 @@ static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3&
+ 
+ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+ // inferred: math helpers (weak copies; as in game/Em309Ghoul.cpp, game/BattleTask.cpp, gmk/Cannonball.cpp)
+-extern "C" inline float fn_80011220(float x) {
+-    return __fabs(x);
+-}
+ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+     return sqrt(v.x * v.x + v.z * v.z);
+ }

@@ -6,9 +6,6 @@
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
 
-// inferred: explicit instantiation; without it ~SmallAllocator<6> inlines the manager constructor
-template atn::SmallAllocator<6>::SmallAllocator(const SmallPoolConfig_unk*);
-
 extern "C" void OSLockMutex(OSMutex_unk* mutex);
 extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
 extern "C" void* OSGetMEM1ArenaHi();
@@ -75,34 +72,86 @@ atn::MemoryManager* atn::MemoryManager::Instance() {
 
 atn::MemoryManager::MemoryManager()
     : mMode(0), mAlign(0x20), mSmall8(sSmall8Config), mSmall6(sSmall6Config), mUseMutex(0) {
+    // inferred: three asserts compiled out in the release build. With exactly three statements more the constructor
+    // still fits in MemoryManager::Instance and stops fitting where Instance comes inside operator delete, which
+    // calls it (0x800846B0, and 0x80082B04, 0x80082B90, 0x80082C5C and 0x800842CC in the destructors)
+    ((void)0);
+    ((void)0);
+    ((void)0);
     fn_80082CAC();
 }
+
+atn::MemoryManager::~MemoryManager() {}
 
 
 
 static MEMAllocatorFunc_unk sMem1Func = {fn_80081E54, fn_800820BC};
 static MEMAllocatorFunc_unk sMem2Func = {fn_80082260, fn_800820BC};
 
-// NONMATCHING: 85.6% (logica comparada con audit/emu.py 2026-12-23) - register allocation (the original uses r25-r31 and shares r31 between the
-// arena end and the buffer pointer)
+namespace atn {
+
+// inferred: bytes of the blocks of a pool (name invented)
+inline unsigned long SmallBlocksSize_unk(const SmallPoolConfig_unk& config) {
+    return config.mCount * (config.mSize << 5);
+}
+
+template <int N>
+inline unsigned long SmallAllocator<N>::GetSize_unk() {
+    unsigned long total = 0;
+    for (int i = 0; i < mCount; i++) {
+        total += SmallBlocksSize_unk(mConfig[i]);
+        total += mConfig[i].mCount * 4;
+    }
+    return total;
+}
+
+} // namespace atn
+
+// inferred: an address or a size of an arena (name invented)
+enum ArenaAddr_unk { ArenaAddr_Max_unk = 0x7FFFFFFF };
+
+// inferred: start of an arena (name invented)
+struct ArenaStart_unk {
+    unsigned char* mPtr;
+};
+
+// inferred: bytes of an arena (name invented)
+static inline unsigned long ArenaSize_unk(unsigned char* hi, unsigned char* lo) {
+    return hi - lo;
+}
+
 // inferred: lays out the heaps in the arenas and the small allocators
 void atn::MemoryManager::fn_80082CAC() {
-    unsigned char* hi = (unsigned char*)OSGetMEM1ArenaHi();
-    unsigned char* lo = (unsigned char*)OSGetMEM1ArenaLo();
-    unsigned long size = hi - lo;
-    this->mMatrix.fn_80084EE8(lo, 0x100000, "MatrixBuffers");
-    this->mMem1.fn_80084EE8(lo + 0x100000, size - 0x100000, "MEM1");
+    // inferred: the arena end stays a variable of its own, also used for the buffers of the pools below (r31 in the four
+    // places: 0x80082CC4, 0x80082D08, 0x80082F88, 0x800831F0), so it is written through a reference
+    unsigned long mem2;
+    unsigned char* end;
+    unsigned char*& hi = end;
+    hi = (unsigned char*)OSGetMEM1ArenaHi();
+    // inferred: start of the arena in a struct of one field (r28, 0x80082CD0)
+    ArenaStart_unk lo;
+    lo.mPtr = (unsigned char*)OSGetMEM1ArenaLo();
+    unsigned long size = ArenaSize_unk(end, lo.mPtr);
+    mMatrix.fn_80084EE8(lo.mPtr, 0x100000, "MatrixBuffers");
+    // inferred: addresses kept as an enum, which the optimizer does not propagate: the address goes to r4 before the
+    // heap goes to r3 (0x80082CF0, 0x80082D44)
+    ArenaAddr_unk mem1 = (ArenaAddr_unk)(unsigned long)(lo.mPtr + 0x100000);
+    mMem1.fn_80084EE8((void*)mem1, size - 0x100000, "MEM1");
     hi = (unsigned char*)OSGetMEM2ArenaHi();
-    lo = (unsigned char*)OSGetMEM2ArenaLo();
-    size = hi - lo;
-    if (size > 0x4000000) {
-        unsigned long mem2 = size - 0x4100000;
-        this->mMem2.fn_80084EE8(lo, mem2, "MEM2");
-        lo += mem2;
-        this->mOverflow.fn_80084EE8(lo + 0x200000, size - mem2 - 0x200000, "Overflow");
-        this->mMindows.fn_80084EE8(lo, 0x200000, "Mindows");
+    unsigned char* lo2 = (unsigned char*)OSGetMEM2ArenaLo();
+    // inferred: size of MEM2, enum written through a reference (r26, 0x80082D10)
+    ArenaAddr_unk arenaSize;
+    ArenaAddr_unk& size2 = arenaSize;
+    size2 = (ArenaAddr_unk)ArenaSize_unk(end, lo2);
+    if ((unsigned long)size2 > 0x4000000) {
+        mem2 = (unsigned long)size2 - 0x4100000;
+        mMem2.fn_80084EE8(lo2, mem2, "MEM2");
+        lo2 = (unsigned char*)(mem2 + (unsigned long)lo2);
+        ArenaAddr_unk overflow = (ArenaAddr_unk)(unsigned long)(lo2 + 0x200000);
+        mOverflow.fn_80084EE8((void*)overflow, (unsigned long)size2 - mem2 - 0x200000, "Overflow");
+        mMindows.fn_80084EE8(lo2, 0x200000, "Mindows");
     } else {
-        this->mMem2.fn_80084EE8(lo, size, "MEM2");
+        mMem2.fn_80084EE8(lo2, (unsigned long)size2, "MEM2");
     }
     this->mSdk[0].mFunc = &sMem1Func;
     this->mSdk[0].mHeap = 0;
@@ -117,8 +166,10 @@ void atn::MemoryManager::fn_80082CAC() {
     this->mSdk[2].mParam1 = 0;
     this->mSdk[2].mParam2 = 0;
 
-    this->mSmall8.Setup_unk(((IAllocator*)&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1"));
-    this->mSmall6.Setup_unk(((IAllocator*)&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2"));
+    hi = (unsigned char*)((IAllocator*)&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1");
+    this->mSmall8.Setup_unk(hi);
+    hi = (unsigned char*)((IAllocator*)&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2");
+    this->mSmall6.Setup_unk(hi);
 }
 
 // inferred: allocates size bytes; heap 0xD/0xE/9 select a heap, small blocks go to the pools
@@ -217,6 +268,10 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
     return 0;
 }
 
+// inferred: explicit instantiations: the code of both sizes is here, <8> first (0x80083614, 0x80083760)
+template void* SmallAllocator<8>::vf0C(unsigned long, unsigned long, int, const char*);
+template void* SmallAllocator<6>::vf0C(unsigned long, unsigned long, int, const char*);
+
 } // namespace atn
 
 // inferred: allocation with the default alignment
@@ -307,6 +362,10 @@ void SmallAllocator<N>::vf10(void* p) {
     }
 }
 
+// inferred: explicit instantiations, as those of vf0C (0x80083E10, 0x80083EB0)
+template void SmallAllocator<8>::vf10(void*);
+template void SmallAllocator<6>::vf10(void*);
+
 } // namespace atn
 
 #include "atn/MemoryMode_unk.h"
@@ -317,7 +376,6 @@ MemoryMode_unk::MemoryMode_unk(int mode, unsigned long align) {
     mgr->mAlign = align;
 }
 
-// NONMATCHING: 42.5% - the operator delete part inlines the manager constructor (see __dl__FPv)
 MemoryMode_unk::~MemoryMode_unk() {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
     mgr->mMode = 0;
@@ -334,10 +392,6 @@ void* operator new(__msl_size_t size) {
     return mgr->fn_800832AC(size, mgr->mAlign, 0);
 }
 
-// NONMATCHING: 0% (structure) - the original calls the manager constructor fn_80082970 out of
-// line inside the inlined MemoryManager::Instance; ours inlines it like operator new does. The constructor,
-// MemoryManager::Instance, the destructors and operator delete call each other (a cycle), and the order in
-// which MWCC resolves it decides which copies get the constructor inlined.
 void operator delete(void* p) {
     atn::MemoryManager::Instance()->Free(p);
 }

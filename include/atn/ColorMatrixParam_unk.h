@@ -11,6 +11,7 @@ class MindowsFolder;
 #include "atn/Csv.h"
 #include "atn/Color.h"
 #include "atn/Vector4_unk.h"
+#include "atn/Vec2_unk.h"
 
 typedef atn::CsvBase<char, '\t', '\r', '"'> RsCsv_unk;
 
@@ -116,10 +117,10 @@ struct HazeParam_unk {
     int mEnabled;                // 0x00
     int mDebug;                  // 0x04
     float mWarp;                 // 0x08
-    atn::Vector2_unk mScroll;    // 0x0C
-    atn::Vector2_unk mScale;     // 0x14
-    atn::Vector2_unk mPos;       // 0x1C
-    atn::Vector2_unk mSize;      // 0x24
+    atn::Vec2_unk mScroll;       // 0x0C
+    atn::Vec2_unk mScale;        // 0x14
+    atn::Vec2_unk mPos;          // 0x1C
+    atn::Vec2_unk mSize;         // 0x24
     RsVector4_unk mFade;         // 0x2C
 };
 

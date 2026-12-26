@@ -25,25 +25,7 @@
 #include "atn/FixedArray.h"
 #include "macros.h"
 
-// inferred: up to four lights sorted by distance (atn/LightUtil_unk.cpp). The two selectors are
-// called here on uninitialized temporaries: they return the set by value (declared here as
-// static members; include/atn/Light_unk.h declares them as members of an existing set, which
-// gives the same symbols)
-namespace atn {
-struct Light;
-}
-typedef atn::Light Light_unk;
-struct LightList_unk;
-struct LightSet_unk {
-    LightSet_unk();
-    static LightSet_unk fn_8007A36C(LightList_unk* list, const atn::Vector3& pos, float radius, int arg);
-    static LightSet_unk fn_8007A41C(LightList_unk* list);
-
-    int mCount;
-    Light_unk* mLight[4];
-    float mDist[4];
-};
-extern "C" LightList_unk* lbl_8087EEF8;
+#include "atn/LightSetFree_unk.h"
 
 extern "C" double cos(double x);
 extern "C" double sin(double x);
@@ -172,65 +154,7 @@ static inline TexStage_unk* FindStage_unk(Material_unk* mat, DrawTexEntry_unk* e
 }
 
 
-// inferred: mesh of a model (DrawArray_unk: atn/ModelVtx_unk.h)
-struct DrawList_unk {
-    unsigned char m00[0x10];
-    unsigned int m10;
-    void* m14;
-};
-struct DrawSubMesh_unk {
-    unsigned char m00[0x10];
-    int m10[10]; // inferred: matrix of each slot (-1 ends)
-    unsigned char m38_pad[0x38 - 0x38];
-    DrawList_unk* m38;
-};
-struct DrawMesh_unk {
-    unsigned char m00[4];
-    unsigned int m04;
-    unsigned char m08[0x14 - 0x08];
-    int m14; // inferred: matrix (-1: skinned)
-    unsigned char m18[0x20 - 0x18];
-    int m20;
-    unsigned char m24[0x4C - 0x24];
-    int m4C;
-    DrawSubMesh_unk** m50;
-    DrawArray_unk* m54;
-};
-
-// inferred: part of a node: material and mesh (12 bytes)
-struct DrawPart_unk {
-    int m00; // inferred: material
-    int m04; // inferred: mesh
-    int m08;
-};
-struct DrawNode_unk {
-    unsigned char m00[0x10];
-    const char* m10; // inferred: name
-    unsigned char m14[0x18 - 0x14];
-    int m18; // inferred: index
-    unsigned char m1C[0x70 - 0x1C];
-    int m70;
-    DrawPart_unk* m74;
-};
-struct DrawModel_unk {
-    unsigned char m00[0x40];
-    DrawMesh_unk** m40;
-    unsigned char m44[0x48 - 0x44];
-    DrawNode_unk** m48;
-    unsigned char m4C[0x50 - 0x4C];
-    void* m50[1];
-};
-
-struct DrawRemap_unk {
-    int mCount;
-    int* mData;
-};
-struct DrawMaterials_unk {
-    int mCount;
-    Material_unk** mData;
-};
-
-
+#include "atn/DrawModel_unk.h"
 
 // inferred: draw command of a mesh (include/atn/DrawCmd_unk.h)
 inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx,
@@ -406,19 +330,55 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
     }
 }
 
-// NONMATCHING: 98.36% - saved registers (the original keeps the description in the lowest one, r22);
-// the projected modes (1-4) come after the mode-0 block as in the original
+// inferred: name invented
+static inline void Swap_unk(float& a, float& b) {
+    float t = a;
+    a = b;
+    b = t;
+}
+
+// inferred: pointers in objects of one member: the original gives them the last saved registers (r23 and r22), behind
+// the parameters and the offset of the loop; names invented
+struct DrawDescRef_unk {
+    DrawDesc_unk* p;
+};
+struct DrawMtxRef_unk {
+    atn::Matrix3x4* p;
+};
+
+// inferred: as FindStage_unk, with the counter of the caller and the stage in a local (registers of the count and of the
+// address of the stage, r3 and r6); name invented
+static inline TexStage_unk* SearchStage_unk(int& i, Material_unk* mat, DrawTexEntry_unk* entry) {
+    TexStage_unk* stage;
+    int n = mat->m4A;
+    int id = entry->mId;
+    for (i = 0; i < n && (stage = &mat->m0C[i], stage->mId < id); i++) {
+    }
+    if (i < n && id == mat->m0C[i].mId) {
+        return &mat->m0C[(unsigned int)i];
+    }
+    return entry->mBind;
+}
+
+// inferred: the projected modes (1-4) come after the mode-0 block as in the original
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
+    int texMtx = 0x40;
     int i;
     DrawTexMtxSrc_unk* src;
-    int texMtx = 0x40;
     i = 0;
-    DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
-    for (; i < desc->mTexGens.mSize; i++) {
-        src = desc->mTexMtxs[i];
-        DrawTexGen_unk* gen = desc->mTexGens[i];
-        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTextures[((DrawShader_unk*)mat->m08)->mOrder[i]]);
-        Mtx uvm;
+    Mtx uvm;
+    atn::Matrix3x4 m;
+    DrawMtxRef_unk rot;
+    rot.p = &m;
+    DrawDescRef_unk desc;
+    desc.p = ((DrawShader_unk*)mat->m08)->mDesc;
+    for (; i < desc.p->mTexGens.mSize; i++) {
+        int j;
+        src = desc.p->mTexMtxs.GetData_unk()[i];
+        DrawTexGen_unk* gen = desc.p->mTexGens.mData[i];
+        int n = ((DrawShader_unk*)mat->m08)->mOrder.mData[i];
+        DrawTexEntry_unk* tx = ((DrawShader_unk*)mat->m08)->mTextures.mData;
+        TexStage_unk* stage = SearchStage_unk(j, mat, &tx[n]);
         UvMtx_unk(uvm, stage->mUv);
         int mode = src->m10;
         int skinned = mesh->m14 == -1;
@@ -434,23 +394,18 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
         } else {
             if (skinned == 0) {
                 if (mode != 4) {
-                    atn::Matrix3x4 m(mtx[mesh->m14]);
+                    m = *(atn::Matrix3x4*)&mtx[mesh->m14];
                     m.m[0][3] = 0.0f;
                     m.m[1][3] = 0.0f;
                     m.m[2][3] = 0.0f;
-                    GXLoadTexMtxImm(m.m, gen->m18, 0);
+                    GXLoadTexMtxImm(rot.p->m, gen->m18, 0);
                 } else {
                     GXLoadTexMtxImm(mtx[mesh->m14], gen->m18, 0);
                 }
             }
             atn::Matrix3x4 proj = atn::RenderManager::instance_->fn_800C0900(src->m10, src->m14, src->m18, 0);
-            float t;
-            t = uvm[0][2];
-            uvm[0][2] = uvm[0][3];
-            uvm[0][3] = t;
-            t = uvm[1][2];
-            uvm[1][2] = uvm[1][3];
-            uvm[1][3] = t;
+            Swap_unk(uvm[0][2], uvm[0][3]);
+            Swap_unk(uvm[1][2], uvm[1][3]);
             Mtx out;
             PSMTXConcat(uvm, proj.m, out);
             GXLoadTexMtxImm(out, texMtx, 0);
@@ -474,10 +429,16 @@ static inline GXColor ToGXColor_unk(const float* c) {
     return k;
 }
 
+// inferred: white of the konst colour 1 of a material: one constant when only the colours are set again (0x80880C50, read
+// at 0x8009C0F4) and another when the whole state is set (0x80880C54, 0x8009C390); names invented
+static const GXColor sWhiteSame_unk = {0xFF, 0xFF, 0xFF, 0xFF};
+static const GXColor sWhite_unk = {0xFF, 0xFF, 0xFF, 0xFF};
+
 // inferred: material and ambient colours of a material: mc = mat->m18 / 255 * color * 255 and
 // ac = lens->m0C * (mat->m1C / 255) * 255. Its locals are laid out in ascending order (an inline in
 // the original). The register pointers are declared first so that the compiler sets them up before
 // the conversions (in a separate helper with parameters they are set up after them).
+template <bool same>
 static inline void SetMatColor_unk(Material_unk* mat, atn::Scene* lens, DrawColor_unk* color) {
     GXColor mc = mat->mColor;
     GXColor ac;
@@ -524,9 +485,10 @@ static inline void SetMatColor_unk(Material_unk* mat, atn::Scene* lens, DrawColo
     GXSetChanMatColor(4, mc);
     if (mat->m4E == 1) {
         GXSetTevKColor(1, mc);
+    } else if (same) {
+        GXSetTevKColor(1, sWhiteSame_unk);
     } else {
-        GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-        GXSetTevKColor(1, white);
+        GXSetTevKColor(1, sWhite_unk);
     }
     GXSetTevKColor(2, ToGXColor_unk(&lens->mLS.r));
     GXSetChanAmbColor(4, ac);
@@ -567,11 +529,11 @@ void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawCo
     }
     if (mat == sLastMat_unk && lbl_8087EFA8->m3A0 != 0) {
         fn_8009DCE0(mat);
-        SetMatColor_unk(mat, lens, color);
+        SetMatColor_unk<true>(mat, lens, color);
         return;
     }
     SetMatTev_unk(mat);
-    SetMatColor_unk(mat, lens, color);
+    SetMatColor_unk<false>(mat, lens, color);
     fn_8009C508(mat);
     fn_8009C688(mat);
     fn_8009C84C(mat);
@@ -1121,60 +1083,4 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
         cmd->mFunc2(cmd->mArg1, cmd->mArg2);
     }
     sShadowRecv_unk = 0;
-}
-
-
-// inferred: the column lengths through ColLen_unk (z first, as MaxScale_unk of gmk/ArenaFloor.cpp) and the callbacks
-// copied member by member (one word at a time in the original)
-// inferred: length of a column of a matrix (name invented, as in gmk/ArenaFloor.cpp)
-static inline float ColLen_unk(const Mtx m, int i) {
-    return atn::Vector3(m[0][i], m[1][i], m[2][i]).Length_unk();
-}
-
-DrawEntry_unk::DrawEntry_unk(atn::LH_Model* model, Mtx* mtx, Mtx* nodes, int m18, DrawColor_unk* color,
-                             DrawMaterials_unk* mats, DrawRemap_unk* remap, const atn::Sphere* sphere, int* m40,
-                             unsigned int flags, atn::Scene* lens, int m98, const DrawCallback_unk* cb)
-    : m00(-1), m04(flags), m08(model), m10(mtx), m14(nodes), m18(m18), m1C(color), m20(mats), m24(remap), m28(0),
-      m30(*sphere), m40(m40), m44(0), m48(0), m4C(0), m50(0), m54(0), m58(0), m5C(0),
-      m60(), m84(lens) {
-    m88.mFunc1 = cb->mFunc1;
-    m88.mFunc2 = cb->mFunc2;
-    m88.mArg1 = cb->mArg1;
-    m88.mArg2 = cb->mArg2;
-    this->m98 = m98;
-    m0C = (DrawModel_unk*)m08->fn_80475DF8();
-    Mtx& m = *m10;
-    float sz = ColLen_unk(m, 2);
-    float sy = ColLen_unk(m, 1);
-    float sx = ColLen_unk(m, 0);
-    atn::Vector3 scale(sx, sy, sz);
-    // inferred: MAX macro (the inner maximum is evaluated twice in the original)
-    m2C = MAX(scale.x, MAX(scale.y, scale.z));
-    if (m30.mRadius < 15.0f || (m04 & 4) == 4) {
-        m28 = 1;
-    }
-    m60 = LightSet_unk::fn_8007A36C(lbl_8087EEF8, atn::Vector3(m30.mCenter), m30.mRadius, (int)m84);
-}
-
-void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root) {
-    int visible = 1;
-    if ((((entry->m04 & 8) == 8 && lbl_8087EFA8->m104.mEnabled != 0) || lbl_8087EFA8->m13C != 0) &&
-        lbl_8087EFA8->m150 != 0) {
-        if ((&atn::RenderManager::instance_->mShadowCamera.mFrustum)->fn_8004FF58(&entry->m30) == 0) {
-            visible = 0;
-        }
-    }
-    for (unsigned int i = 0; i < entry->m54; i++) {
-        DrawNode_unk* node = entry->m0C->m48[entry->m50[i]];
-        int index = entry->m40 != 0 ? entry->m40[node->m18] : node->m18;
-        if (entry->m44[index] == 0) {
-            continue;
-        }
-        if (entry->m48 != 0 && !(node->m10[0] == 'o' && node->m10[1] == 'p' && node->m10[2] == '_')) {
-            continue;
-        }
-        for (int j = 0; j < node->m70; j++) {
-            fn_8009D58C(entry, node, &node->m74[j], visible);
-        }
-    }
 }

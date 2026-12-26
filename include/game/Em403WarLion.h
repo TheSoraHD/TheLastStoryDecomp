@@ -78,20 +78,50 @@ struct WarLionPath_unk {
     WarLionPathList_unk m44;
 };
 
+// inferred: size of a list through a reference, and its clear (as in gmk/CharaPathMove.cpp)
+template <class V>
+static inline const unsigned int& WarLionSize_unk(const V& v) {
+    return v.mSize;
+}
+template <class V>
+static inline void WarLionClear_unk(V& v) {
+    unsigned int n = WarLionSize_unk(v);
+    v.mSize = WarLionSize_unk(v) - n;
+}
+// inferred: empties two lists; both sizes are read first (registers of 0x80322D8C-0x80322DA0)
+template <class A, class B>
+static inline void WarLionClear2_unk(A& a, B& b) {
+    unsigned int n = WarLionSize_unk(a);
+    unsigned int m = WarLionSize_unk(b);
+    a.mSize = WarLionSize_unk(a) - n;
+    b.mSize = WarLionSize_unk(b) - m;
+}
+// inferred: vector that its constructor clears twice (names invented); the original computes `this + 0x15fc`
+// before the stores of the constructor (0x80322C9C), as with six stores more that the compiler drops
+struct WarLionVec_unk : public atn::Vector3 {
+    WarLionVec_unk() : atn::Vector3(0.0f, 0.0f, 0.0f) { Clear_unk(); }
+    using atn::Vector3::operator=;
+    void Clear_unk() {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+    }
+};
+
 // inferred: empties the vectors (as gmk/CharaPathMove.cpp)
 inline void WarLionPath_unk::Reset_unk() {
     m00 = 0;
     m04 = 0.0f;
     m08 = lbl_807C7030;
     m14 = lbl_807C7030;
-    m20.__shrink_unk(0);
-    m2C.__shrink_unk(0);
-    m38.__shrink_unk(0);
-    m44.__shrink_unk(0);
+    WarLionClear_unk(m20);
+    WarLionClear_unk(m2C);
+    WarLionClear2_unk(m38, m44);
 }
 
-// inferred: same as ResHandle, but cleared in the body of the constructor (name invented)
+// inferred: same as ResHandle (name invented)
 struct WarLionRes_unk {
+    WarLionRes_unk() : mRes(0) {}
     atn::MindowsFolder* Load(const char* name) {
         if (mRes == 0 && lbl_8087EF10 != 0) {
             mRes = lbl_8087EF10->mRoot.fn_8008937C(name);
@@ -182,8 +212,8 @@ public:
     int m14D0;
     int m14D4;
     int m14D8;
-    atn::Vector3 m14DC;
-    atn::Vector3 m14E8;
+    WarLionVec_unk m14DC;
+    WarLionVec_unk m14E8;
     int m14F4;
     int m14F8;
     int m14FC;

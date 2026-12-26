@@ -267,7 +267,6 @@ void Puppeteer<atn::Model>::vf14() {
     m48->fn_8008CD60();
 }
 
-// NONMATCHING: registers of the vtable and of the memset arguments (r3/r4 swapped)
 Actor::Actor(Sequence* owner, const char* name, int id)
     : CommonData(owner, name, id), m20(0), m58(-1) {
     m1C = 0;
@@ -689,9 +688,16 @@ static inline bool IsNoReset_unk(const unsigned int& flags) {
     return ((flags >> 24) & 1) == 1;
 }
 
+// inferred: copies the node edits of a model to an empty list (inlined in fn_8000F1EC). Name invented.
+static inline void CopyEdits_unk(atn::SimpleVector<PoseKey_unk>& list, const atn::SimpleVector<PoseKey_unk>& edits) {
+    list.Resize_unk(edits.size());
+    for (unsigned int i = 0; i < list.mSize; i++) {
+        list.mData[i] = edits[i];
+    }
+}
+
 // inferred: start of the event: saves in m18 and m24 the state of the character that fn_8000FAE8 gives back
 // (control mode, task and collision flags, node edits, physics bones) and takes the character over
-// NONMATCHING: 99.9% (logica comparada con audit/semev.py 2026-12-23) - m1C (r6) and the node edits of m24 (r7) swapped in the block that saves the bits of m18
 void Actor::fn_8000F1EC() {
     if (m18_0 == 1) {
         return;
@@ -722,7 +728,18 @@ void Actor::fn_8000F1EC() {
         m18_21 = ToBool_unk(GetChara_unk()->mFlag18);
         m18_22 = ToBool_unk(GetChara_unk()->m1220.m10);
         CharaTask* chara = ((Puppeteer<CharaTask>*)m1C)->m48;
-        m24.m00 = chara->GetModel_unk()->mD8;
+        // inferred: the list is emptied here, with the old data in a local: it takes its register (r7, 0x8000F35C) behind
+        // the character (r6, 0x8000F358)
+        const atn::SimpleVector<PoseKey_unk>& edits = chara->GetModel_unk()->mD8;
+        atn::SimpleVector<PoseKey_unk>& saved = m24.m00;
+        saved.mSize = 0;
+        saved.mCapacity = 0;
+        PoseKey_unk* old = saved.mData;
+        if (old != 0) {
+            delete[] old;
+            saved.mData = 0;
+        }
+        CopyEdits_unk(saved, edits);
         m24.m0C = GetChara_unk()->m674;
         m24.m10 = GetChara_unk()->mPos;
         m24.m1C = GetChara_unk()->mRot;
@@ -810,6 +827,12 @@ static inline void SetCameraOffsetY_unk(float y) {
     lbl_8087F430->mCamera.mOffset = offset;
 }
 
+// inferred: matrix of the node called `name` (inlined in fn_8000FAE8; the weak copy of GetNodeMtx_unk(const char*) comes
+// out behind fn_80012D34, so it is not used here). Name invented.
+static inline MtxPtr NodeMtx_unk(atn::Model* model, const char* name) {
+    return model->GetNodeMtx_unk(model->GetNodeNoByName(name, 0));
+}
+
 // inferred: end of the event: gives back to the character the state that fn_8000F1EC saved in m18 and m24
 // (flags, control mode, motions, node edits, position, physics bones)
 void Actor::fn_8000FAE8() {
@@ -888,7 +911,7 @@ void Actor::fn_8000FAE8() {
             CharaTask* const& mount = chara->m13FC;
             if (mount != 0) {
                 chara->m13FC->fn_80176ACC();
-                MtxPtr node = chara->m13FC->GetModel_unk()->GetNodeMtx_unk("seatpoint");
+                MtxPtr node = NodeMtx_unk(chara->m13FC->GetModel_unk(), "seatpoint");
                 if (node != 0) {
                     chara->mF1C = (int)node;
                 }
@@ -1205,29 +1228,6 @@ extern "C" unsigned int fn_800119B8() {
     return 8;
 }
 
-// inferred: model of the actor (same code as fn_8001296C; inlined in fn_800119C0)
-inline atn::Model* Actor::GetModel_unk() {
-    switch (m20) {
-    case 7:
-    case 1:
-        if (m1C != 0) {
-            return GetChara_unk()->GetModel_unk();
-        }
-        return 0;
-    case 2:
-        return m1C != 0 ? ((GimmickCommon*)m1C)->vf38() : 0;
-    case 3:
-        if (m1C != 0) {
-            return ((Puppeteer<atn::Model>*)m1C)->m48;
-        }
-        return 0;
-    case 4:
-    case 6:
-        return 0;
-    }
-    return 0;
-}
-
 // inferred: plays the motion `motion` on the actor (Event::BehaviorGesture): `kind` picks the track of a
 // character (0 the base one, or the fifth when the motion is of type 4; 2 and 3 fixed), `seqp` is the
 // sequence holding the motion data (Event::Sequence)
@@ -1235,7 +1235,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
                         float frame) {
     Sequence* seq = (Sequence*)seqp;
     if (m20 == 7 || m20 == 1) {
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         if ((unsigned int)(motion - 239) <= 79) {
             MotionData* data = seq->mC4.Find_unk(motion);
             if (data == 0) {
@@ -1277,7 +1277,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         if (motion < 239) {
             return;
         }
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         model->fn_80097A9C(motion - 229, &seq->mC4.Find_unk(motion)->m18->mMotion);
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
@@ -1290,7 +1290,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
             return;
         }
         int slot = motion - 239;
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         model->fn_80097A9C(slot, &seq->mC4.Find_unk(motion)->m18->mMotion);
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
@@ -1303,12 +1303,20 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
 }
 
 
-// NONMATCHING: (logica comparada con audit/semev.py 2026-12-23; logica revisada 2026-12-23) the original jumps to the end when the kind is not 7 or 1 (no null character) and
-// schedules the bool arguments differently; tried the check of the kind first and nested ifs
+// inferred: character of a puppet (0 if none), the pointer by reference: it is read again for the model (0x80011EE0 r4,
+// 0x80011F34 r3). Name invented.
+template <class T>
+static inline CharaTask* CharaOf_unk(T* const& puppet) {
+    return puppet != 0 ? ((Puppeteer<CharaTask>*)puppet)->m48 : 0;
+}
+
 // inferred: plays the facial motion `face` (the motions 239-318 are copied from the motion data of the
 // sequence first)
 void Actor::fn_80011E98(int face, Sequence* seq, int eyes, int head, int hair, float speed) {
-    CharaTask* chara = fn_800128FC();
+    if (m20 != 7 && m20 != 1) {
+        return;
+    }
+    CharaTask* chara = CharaOf_unk(m1C);
     if (chara != 0) {
         atn::Model* model = fn_8001296C();
         if ((unsigned int)(face - 239) <= 79) {
@@ -1318,7 +1326,10 @@ void Actor::fn_80011E98(int face, Sequence* seq, int eyes, int head, int hair, f
             }
             model->fn_80097A9C(face, &data->m18->mMotion);
         }
-        chara->m1188.SetMotion(face, eyes != 0, head != 0, hair != 0, speed, 0.0f);
+        bool eyesOn = eyes ? true : false;
+        bool headOn = head ? true : false;
+        CharaFaceControl* control = &chara->m1188;
+        control->SetMotion(face, eyesOn, headOn, hair ? true : false, speed, 0.0f);
     }
 }
 
@@ -1331,7 +1342,7 @@ static inline int MotionOf_unk(CharaTask* chara, int slot) {
 void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame) {
     if (m20 == 7 || m20 == 1) {
         int motion = MotionOf_unk(GetChara_unk(), slot);
-        atn::Model* model = GetModel_unk();
+        atn::Model* model = fn_8001296C();
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
@@ -1566,7 +1577,8 @@ CharaTask* Actor::fn_80012934() {
     return 0;
 }
 
-// inferred: model of the actor (same code as fn_80012A1C)
+// inferred: model of the actor (same code as fn_80012A1C; the compiler inlines it in fn_800119C0 and fn_80012054, which
+// are in front of it: the weak copy of vf38 comes out behind this function, 0x80012A14)
 atn::Model* Actor::fn_8001296C() {
     switch (m20) {
     case 7:
@@ -1576,10 +1588,7 @@ atn::Model* Actor::fn_8001296C() {
         }
         return 0;
     case 2:
-        if (m1C != 0) {
-            return ((GimmickCommon*)m1C)->vf38();
-        }
-        return 0;
+        return m1C != 0 ? ((GimmickCommon*)m1C)->vf38() : 0;
     case 3:
         if (m1C != 0) {
             return ((Puppeteer<atn::Model>*)m1C)->m48;

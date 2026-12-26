@@ -16,19 +16,52 @@
 
 namespace std {
 
+// inferred: one class per step: the weak copies come out grouped by class (0x80544650-0x80545CE4).
+template <class T>
+struct __vec_event_reserve_unk {
+    // inferred: the first argument (the new size) is not used
+    static void __reserve_unk(__vec_split_gbase_unk<T>& buf, unsigned int, unsigned int cap);
+};
+// inferred: buffer of the reallocation (__split_buffer of MSL): the start index, the copies and the move are its own
+// members (their weak copies come out together, 0x80544840-0x80545B8F). As __vec_split_unk of std/vector.h
+template <class T>
+struct __vec_event_buf_unk : public __vec_split_gbase_unk<T> {
+    __vec_event_buf_unk(void* alloc) : __vec_split_gbase_unk<T>(alloc), mStart(0) {}
+    ~__vec_event_buf_unk() { __destroy_front_unk(); }
+    void __destroy_front_unk() {
+        T* first = begin();
+        T* last = first + this->mSize;
+        while (last > first) {
+            (--last)->~T();
+        }
+        this->mSize = 0;
+    }
+    T* begin() { return this->mData + mStart; }
+    void __append_copies_unk(unsigned int n, const T& x) { __append_n_unk(n, x); }
+    void __append_n_unk(unsigned int n, const T& x) {
+        T* p = mStart + this->mData + this->mSize;
+        for (; n != 0; n--, p++) {
+            new (p) T(x);
+            this->mSize++;
+        }
+    }
+    void __push_front_unk(T* first, T* last);
+    void __push_front_loop_unk(T* first, T* last);
+    unsigned int mStart;
+};
+template <class T>
+struct __vec_event_grow_unk {
+    static unsigned int __grow_by_unk(vector<T>& v, unsigned int n);
+};
 template <class T>
 struct __vec_event_unk {
-    static unsigned int __grow_by_unk(vector<T>& v, unsigned int n);
-    // inferred: the first argument (the new size) is not used
-    static void __reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap);
-    static void __push_front_unk(__vec_split_unk<T>& buf, T* first, T* last);
-    static void __push_front_loop_unk(__vec_split_unk<T>& buf, T* first, T* last);
     static void __realloc_unk(vector<T>& v, unsigned int n, const T& x);
+    static void __reserve_more_unk(vector<T>& v, unsigned int n);
 };
 
 // inferred: growth without the length check of the new capacity
 template <class T>
-unsigned int __vec_event_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n) {
+unsigned int __vec_event_grow_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n) {
     if (n > v.max_size() - v.mCap) {
         __msl_error("vector length error");
     }
@@ -46,7 +79,7 @@ unsigned int __vec_event_unk<T>::__grow_by_unk(vector<T>& v, unsigned int n) {
 // inferred: the assertions only count for the inlining budget (R5 of docs/inlining.md: without them the
 // function is small enough to be inlined into the slow path)
 template <class T>
-void __vec_event_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, unsigned int cap) {
+void __vec_event_reserve_unk<T>::__reserve_unk(__vec_split_gbase_unk<T>& buf, unsigned int, unsigned int cap) {
     MSL_VEC_ASSERT_UNK(0);
     MSL_VEC_ASSERT_UNK(0);
     MSL_VEC_ASSERT_UNK(0);
@@ -60,30 +93,50 @@ void __vec_event_unk<T>::__reserve_unk(__vec_split_unk<T>& buf, unsigned int, un
 
 // inferred: moves the old elements in front of the copies, last one first (comparing first < last)
 template <class T>
-void __vec_event_unk<T>::__push_front_unk(__vec_split_unk<T>& buf, T* first, T* last) {
-    __push_front_loop_unk(buf, first, last);
+void __vec_event_buf_unk<T>::__push_front_unk(T* first, T* last) {
+    __push_front_loop_unk(first, last);
 }
 
 template <class T>
-void __vec_event_unk<T>::__push_front_loop_unk(__vec_split_unk<T>& buf, T* first, T* last) {
-    T* p = buf.begin();
+void __vec_event_buf_unk<T>::__push_front_loop_unk(T* first, T* last) {
+    T* p = begin();
     while (first < last) {
         --p;
         --last;
         new (p) T(*last);
-        buf.mStart--;
-        buf.mSize++;
+        mStart--;
+        this->mSize++;
     }
+}
+
+// inferred: only for DataList_unk<Path>::AddSlow_unk of Event/Sequence.cpp (a function that the linker removes): the
+// reallocation without new elements. The assertions only count for the inlining budget (the growth, the storage and the
+// move are called, as in __realloc_unk)
+template <class T>
+void __vec_event_unk<T>::__reserve_more_unk(vector<T>& v, unsigned int n) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __vec_event_buf_unk<T> buf(&v.mCap);
+    unsigned int cap = __vec_event_grow_unk<T>::__grow_by_unk(v, v.mSize + n - v.mCap);
+    __vec_event_reserve_unk<T>::__reserve_unk(buf, v.mSize + n, cap);
+    buf.mStart = v.mSize;
+    buf.__push_front_unk(v.mData, v.mData + v.mSize);
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    __vec_swap_unk(v.mSize, buf.mSize);
 }
 
 template <class T>
 void __vec_event_unk<T>::__realloc_unk(vector<T>& v, unsigned int n, const T& x) {
-    __vec_split_unk<T> buf(&v.mCap);
-    unsigned int cap = __grow_by_unk(v, v.mSize + n - v.mCap);
-    __reserve_unk(buf, v.mSize + n, cap);
+    __vec_event_buf_unk<T> buf(&v.mCap);
+    unsigned int cap = __vec_event_grow_unk<T>::__grow_by_unk(v, v.mSize + n - v.mCap);
+    __vec_event_reserve_unk<T>::__reserve_unk(buf, v.mSize + n, cap);
     buf.mStart = v.mSize;
     buf.__append_copies_unk(n, x);
-    __push_front_unk(buf, v.mData, v.mData + v.mSize);
+    buf.__push_front_unk(v.mData, v.mData + v.mSize);
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
     __vec_swap_unk(v.mSize, buf.mSize);
@@ -140,19 +193,6 @@ inline void vector<Event::Actor>::push_back(const Event::Actor& x) {
     __push_actor_unk(this, x);
 }
 
-// inferred: clear of the effect entries takes the end pointer before the count (weak copy 0x8053E588)
-template <>
-inline void __vec_storage_unk<Event::EffectEntry24_unk>::clear() {
-    Event::EffectEntry24_unk* p = mData + mSize;
-    unsigned int n = mSize;
-    unsigned int& size = mSize;
-    size -= n;
-    for (; n != 0; n--) {
-        --p;
-        p->~EffectEntry24_unk();
-    }
-}
-
 template <>
 inline void vector<Event::Actor>::__insert_realloc_unk(size_type n, const Event::Actor& x) {
     __vec_event_unk<Event::Actor>::__realloc_unk(*this, n, x);
@@ -186,27 +226,34 @@ inline void vector<Event::Path>::push_back(const Event::Path& x) {
     }
 }
 
-// inferred: the copy of vector<ColorF_unk> (weak copy 0x80544398) takes the range of the source through two
-// inline accessors (the generic copy of std/vector.h reads mData and mSize directly; changing it there moves the
-// registers of vector<atn::Light> in game/NewCampPartsGmk.cpp). Names invented.
-template <class T>
-inline const T* __vec_cbegin_unk(const vector<T>& v) { return v.mData; }
-template <class T>
-inline const T* __vec_cend_unk(const vector<T>& v) { return v.mData + v.mSize; }
-
+// inferred: the copies of vector<ColorF_unk> (weak copy 0x80544398) and vector<Event::ActorPair_unk> (0x80543F60): the end
+// of the range through a reference: it takes its register (r31) in front of the start. Only __init_unk is specialized: the
+// copy constructors stay generic, so their weak copies come out in the order of use (Event/Sequence.cpp).
 template <>
-inline vector<ColorF_unk>::vector(const vector<ColorF_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __init_unk(__vec_cbegin_unk(x), __vec_cend_unk(x));
+inline void vector<ColorF_unk>::__init_unk(const ColorF_unk* first, const ColorF_unk* last) {
+    const ColorF_unk* end;
+    const ColorF_unk*& endRef = end;
+    endRef = last;
+    size_type n = end - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<ColorF_unk>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, end);
+    }
 }
-
-// inferred: same form for vector<Event::ActorPair_unk> (weak copy 0x80543F60)
 template <>
-inline vector<Event::ActorPair_unk>::vector(const vector<Event::ActorPair_unk>& x) {
-    MSL_VEC_ASSERT10_UNK;
-    MSL_VEC_ASSERT10_UNK;
-    __init_unk(__vec_cbegin_unk(x), __vec_cend_unk(x));
+inline void vector<Event::ActorPair_unk>::__init_unk(const Event::ActorPair_unk* first, const Event::ActorPair_unk* last) {
+    const Event::ActorPair_unk* end;
+    const Event::ActorPair_unk*& endRef = end;
+    endRef = last;
+    size_type n = end - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<Event::ActorPair_unk>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, end);
+    }
 }
 
 } // namespace std
