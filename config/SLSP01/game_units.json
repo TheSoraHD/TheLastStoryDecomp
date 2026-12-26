@@ -1483,7 +1483,7 @@
   "classes": [
    "Em002_01BlackSkelton"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em002_02SkeltonKing.cpp",
