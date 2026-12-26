@@ -3277,7 +3277,7 @@
   "classes": [
    "StrapTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Sword.cpp",

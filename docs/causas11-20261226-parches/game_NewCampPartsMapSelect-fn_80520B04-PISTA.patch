@@ -1,0 +1,78 @@
+# PISTA (causas11 qC): 0/116 -> 0/106; quedan 10 variables corridas UN registro por open (necesita ser la tercera bloqueada, r29, y queda sin bloquear con 23 vecinos)
+diff --git a/src/game/NewCampPartsMapSelect.cpp b/src/game/NewCampPartsMapSelect.cpp
+index e310cad..22221b9 100644
+--- a/src/game/NewCampPartsMapSelect.cpp
++++ b/src/game/NewCampPartsMapSelect.cpp
+@@ -1275,6 +1275,12 @@ void NewCampPartsMapSelect::fn_80520634() {
+ // r24-r20 to chapter, flag, i, id and this); tried other declaration orders and an inline helper
+ void NewCampPartsMapSelect::fn_80520B04() {
+     mRoutes.clear();
++    int open; int& ro = open;
++    int entry;
++    int state;
++    int mapType;
++    int mapId;
++    int mapSubId;
+     int chapter = 0;
+     int flag = 0;
+     if (lbl_8087F430 != 0) {
+@@ -1286,7 +1292,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
+         MapLinkJump_unk* data = fn_80216544(id, chapter, flag);
+         const char* text = fn_80216700(id, chapter, flag);
+         if (id > 0 && data != 0 && text != 0) {
+-            int state = *text;
++            state = *text;
+             if (state != 0 && id < 500) {
+                 MapSelectPoint_unk* point = FindPoint_unk(id);
+                 if (state == 2 && lbl_8087F430 != 0) {
+@@ -1295,17 +1301,17 @@ void NewCampPartsMapSelect::fn_80520B04() {
+                         state = 1;
+                     }
+                 }
+-                int open = 1;
+-                int mapType = data->mType;
+-                int mapId = data->mMap;
+-                int mapSubId = data->mPoint;
+-                int entry = data->mEntry;
++                ro = 1;
++                mapType = data->mType;
++                mapId = data->mMap;
++                mapSubId = data->mPoint;
++                entry = data->mEntry;
+                 if (((NewCampTask*)m48)->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
+                     lbl_8087F430->fn_80370174(point->m04) == 0) {
+-                    open = 0;
++                    ro = 0;
+                 }
+                 if (point == 0 || point->m18 == 0) {
+-                    open = 0;
++                    ro = 0;
+                 }
+                 if (open) {
+                     new (&mRoutes.mData[mRoutes.mSize])
+@@ -1317,12 +1323,11 @@ void NewCampPartsMapSelect::fn_80520B04() {
+     }
+     MapTask* map = lbl_8087F430->GetCurrentMap();
+     int type = map->mType;
+-    int mapId = map->mId;
+-    int special;
+-    if (type == 2 && (mapId == 15 || mapId == 55)) {
+-        special = 1;
++    int mapNo = map->mId;
++    if (type == 2 && (mapNo == 15 || mapNo == 55)) {
++        ro = 1;
+     } else {
+-        special = 0;
++        ro = 0;
+     }
+     int start = 201;
+     fn_805201EC(&start);
+@@ -1332,7 +1337,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
+         int state = route->m08;
+         MapSelectPoint_unk* point = route->m00;
+         if ((state == 1 || state == 2) && lbl_8087F430 != 0) {
+-            if (special) {
++            if (open) {
+                 route->m08 = 1;
+                 if (point == 0 || point->m0C == 2) {
+                     route->m08 = 0;
