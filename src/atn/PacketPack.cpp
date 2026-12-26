@@ -4675,6 +4675,14 @@ int PPManager2_unk::fn_804DE884() {
     return 1;
 }
 
+#include "atn/DrawHelper.h"
+// inferred: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
+// (0x80887604, 0x80887608) between the constants of fn_804DE884 and those of fn_804EAA84, which do not use them
+void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
+    lbl_8087EEB0->fn_800616C0(x, y, 0.0f, 16.0f, 16.0f, first, 0xFFFFFFFF, 0.0f, 1, 1, 0);
+    lbl_8087EEB0->fn_800616C0(x, y + 15.0f, 0.0f, 16.0f, 16.0f, second, 0xFFFFFFFF, 0.0f, 1, 1, 0);
+}
+
 extern "C" void fn_800C3124(const char* group); // inferred: unloads a sound group
 
 // inferred: end of the game: deletes the game task and the characters of the players (the team players lose
@@ -6873,7 +6881,6 @@ struct PPEventDamage_unk {
     int m1C;
     unsigned int m20;
 };
-// NONMATCHING: 99% - est 0, registers: old (r28) has to be given out after the slot of the second loop and before mgr
 // inferred: listener of the characters (registered by the constructor of MP::Manager2), only in the game (state 30):
 // 5 a character is knocked down (the countdown of the own side, a quick message, a voice and a sound), 6 and 7 a
 // hit computed here (the score of the one that knocked down a character, fn_804E8BF4, the hate and messages 0x1021
@@ -6885,6 +6892,14 @@ struct PPEventDamage_unk {
 static inline int PPIsMate_unk(PPPlayer_unk* player, PPManager2_unk* mgr) {
     return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
+// inferred: adds the points and counts the gain (0x804EC410-0x804EC5F0); name invented
+static inline void PPAddScore_unk(PPManager2_unk*& mgr, PPPlayer_unk* player, CharaTask* who, int points) {
+    int old = PPReadScore_unk(player->mDCScore);
+    mgr->fn_804DB1C4(who, points);
+    if (old < player->mDCScore) {
+        player->mE0++;
+    }
+}
 // inferred: the slot exists and is of a team player (name invented)
 static inline int PPIsBot_unk(PPPlayer_unk* player) {
     if (player != 0) {
@@ -6894,7 +6909,6 @@ static inline int PPIsBot_unk(PPPlayer_unk* player) {
 }
 extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     int id = kind;
-    int old;
     if (fn_800F7F90()->mStateVar.mValue != 30) {
         return;
     }
@@ -6930,15 +6944,19 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
     case 6:
     case 7: {
         HitEvent_unk* ev = (HitEvent_unk*)arg;
+        // inferred: the manager of the loop also has a reference name, and it is written again next to the locals `cur`
+        // (0x804EC410, 0x804EC838) without being read: r25 and r27 there, and r27 in the points (0x804EBFA4)
+        PPManager2_unk* list;
+        PPManager2_unk*& again = list;
         if (ev->mFlag31 != 0) {
             PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
-            for (int i = 0; i < (int)(mgr = fn_800F7F90())->mPlayers.size(); i++) {
-                PPPlayer_unk* player = PPSlot_unk(mgr, i);
+            for (int i = 0; i < (int)(list = fn_800F7F90())->mPlayers.size(); i++) {
+                PPPlayer_unk* player = PPSlot_unk(list, i);
                 if (player->mRef.mChara == 0) {
                     continue;
                 }
                 if (player->mFlags.m30 != 1 &&
-                    !PPIsMate_unk(&mgr->mPlayers[i], mgr)) {
+                    !PPIsMate_unk(&list->mPlayers[i], list)) {
                     continue;
                 }
                 if (player->mRef.mChara != ev->mAttacker || ev->mAttacker == 0) {
@@ -6951,10 +6969,10 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
                 if (PPIsBot_unk(PPSlotOfChara_unk(fn_800F7F90(), ev->mTarget))) {
                     points /= 2;
                 }
-                mgr = fn_800F7F90();
-                bool last = !(PPRemain_unk(mgr) < 0);
+                again = fn_800F7F90();
+                bool last = !(PPRemain_unk(again) < 0);
                 if (last) {
-                    last = PPRemain_unk(mgr) < 60;
+                    last = PPRemain_unk(again) < 60;
                 }
                 if (last) {
                     points <<= 1;
@@ -6965,26 +6983,22 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
                                PPTeamSize_unk(((PPManager2_unk*)lbl_8087F610), ev->mAttacker)
                                : 0;
                 points += more * 5;
-                CharaTask* who = player->mRef.mChara;
-                old = player->mDCScore;
-                mgr = PPManager2Ref_unk();
-                mgr->fn_804DB1C4(who, points);
-                if (old < player->mDCScore) {
-                    player->mE0++;
-                }
+                PPManager2_unk* cur = fn_800F7F90();
+                list = fn_800F7F90();
+                PPAddScore_unk(cur, player, player->mRef.mChara, points);
                 if (player == own) {
                     (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
                 }
                 break;
             }
-            PPManager2_unk* list;
-            for (int i = 0; i < (int)(list = fn_800F7F90())->mPlayers.size(); i++) {
-                PPPlayer_unk* player = PPSlot_unk(list, i);
+            PPManager2_unk* list2;
+            for (int i = 0; i < (int)(list2 = fn_800F7F90())->mPlayers.size(); i++) {
+                PPPlayer_unk* player = PPSlot_unk(list2, i);
                 if (!player->mFlags.mActive || player->mRef.mChara == 0) {
                     continue;
                 }
                 if (player->mFlags.m30 != 1 &&
-                    !PPIsMate_unk(&list->mPlayers[i], list)) {
+                    !PPIsMate_unk(&list2->mPlayers[i], list2)) {
                     continue;
                 }
                 if ((player->mRef.mChara == ev->mAttacker || player->mRef.mChara == ev->mTarget) &&
@@ -6999,8 +7013,9 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
             lbl_8087F048->fn_801031D0(ev->mAttacker, ev->mTarget, 0);
         }
         // inferred: the slot of the own player is searched and not used
-        mgr = fn_800F7F90();
-        PPOwnPlayer_unk(mgr);
+        PPManager2_unk* cur = PPManager2Ref_unk();
+        list = PPManager2Ref_unk();
+        PPListSlot_unk(cur, lbl_8087F628->GetMyAid_unk());
         NetMsgI_unk<PPMsgAttack_unk, 0x8C> msg(0);
         if (id == 7) {
             id = 0x1022;
@@ -9673,7 +9688,6 @@ extern "C" int fn_804F7F34() {
 }
 
 #include "atn/RenderManager.h"
-#include "atn/DrawHelper.h"
 
 
 // NONMATCHING: 99.03% - offsets of the strings in @stringBase0 and @wstringBase0 (the literals of the functions
