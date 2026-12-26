@@ -735,7 +735,7 @@
    "chr::ControlAttack",
    "chr::ControlAttackBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlStickByQuark.cpp",
