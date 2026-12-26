@@ -118,18 +118,26 @@ void AreaEffConfig::fn_80041D44() {
 }
 
 
-// NONMATCHING: register allocation - the outer count and the strength-reduced offset of the inner
-// loop take r27/r28 swapped (tried index types, declaration orders and size in the condition)
+// inferred: name at a byte offset of the array (name invented)
+static inline const atn::static_string<32>& NameAt_unk(const atn::SimpleArray<atn::static_string<32> >& names,
+                                                       unsigned int offset) {
+    return *(const atn::static_string<32>*)((const char*)names.mData + offset);
+}
+
+// inferred: the inner loop steps a byte offset of its own, declared between the two counts: it takes r27, between
+// count (r28, 0x80043038) and n (r26, 0x8004305C); an indexed loop puts it in front of count
 const atn::D2A_DrawColor* AreaEffConfig::fn_80043014(int type, const char* name) {
     if (name != 0) {
         unsigned int count = mEntries.mSize;
+        unsigned int offset;
         unsigned int n;
         for (unsigned int i = 0; i < count; i++) {
             AreaEffEntry_unk& entry = mEntries[i];
             if (entry.mType == type) {
                 n = entry.mNames.mSize;
-                for (unsigned int j = 0; j < n; j++) {
-                    if (entry.mNames[j] == name) {
+                unsigned int j;
+                for (j = 0, offset = 0; j < n; offset += sizeof(atn::static_string<32>), j++) {
+                    if (NameAt_unk(entry.mNames, offset) == name) {
                         return &entry.mColor;
                     }
                 }
