@@ -109,11 +109,13 @@ public:
     inline void* GetWorkBuffer_unk();
 
     // inferred: marks the peer `id` as gone
+    // inferred: the id is read before the end of the list, as with const_iterator (0x8050E048); it only clears the mark
     void __Deactivate_unk(unsigned int id) {
-        std::list<PPUser_unk>::iterator end = mUsers.end();
-        for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != end; ++it) {
+        const std::list<PPUser_unk>& l = mUsers;
+        std::list<PPUser_unk>::const_iterator end = l.end();
+        for (std::list<PPUser_unk>::const_iterator it = l.begin(); it != end; ++it) {
             if (id == (*it).mId) {
-                (*it).mActive = 0;
+                ((PPUser_unk&)*it).mActive = 0;
                 return;
             }
         }
