@@ -259,6 +259,38 @@ inline void vector<int>::__push_unk(size_type n, const int& x) {
 } // namespace std
 
 namespace std {
+// inferred: defined at the end of the file: the messages of the allocations come out in reverse order of definition
+// (0x80790168-0x807901D6: light settings, curves, color matrices, list)
+template <>
+Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n);
+// inferred: and this one here, the first definition (the last message, 0x807901BC)
+template <>
+inline __list_node_unk<int>* list<int>::__allocate() {
+    void* p = ::operator new(sizeof(__list_node_unk<int>));
+    if (p == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return (__list_node_unk<int>*)p;
+}
+// inferred: weak copies 0x80482400 (behind its first user) and 0x8049003C (in front of the reallocation): the generic
+// ones of std/vector.h, specialized here for their place in the object file
+template <>
+inline void __vec_allocator_unk<Event::SceneSetting_unk>::construct(Event::SceneSetting_unk* p, const Event::SceneSetting_unk& x) {
+    new (p) Event::SceneSetting_unk(x);
+}
+template <>
+bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n);
+template <>
+void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x);
+template <>
+inline void vector<Event::SceneSetting_unk>::__push_back_slow_unk(const Event::SceneSetting_unk& x) {
+    if (__expand_by_unk(1)) {
+        this->__alloc_unk().construct(this->mData + this->mSize, x);
+        ++this->mSize;
+    } else {
+        __insert_realloc_unk(1, x);
+    }
+}
 // inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
 // slow path stays out of line (Event::fn_80481B9C calls expand_by 0x8049003C, construct 0x80482400 and the
 // reallocation 0x80490098)
@@ -270,19 +302,6 @@ inline void vector<Event::SceneSetting_unk>::push_back(const Event::SceneSetting
         return;
     }
     __push_back_slow_unk(x);
-}
-// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
-// reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
-template <>
-inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
-    unsigned int* const& a = &this->mCap;
-    __vec_split_unk<Event::SceneSetting_unk> buf(a);
-    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
-    buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
-    buf.mCap = cap;
-    buf.mStart = this->mSize;
-    buf.__append_copies_unk(n, x);
-    __swap_out_unk(buf);
 }
 // inferred: push_back of the color matrices of fn_80484088 (0x80484210): the pieces of std/vector_object_unk.h with
 // the size read directly in the test (it stays in r0 and the buffer &buf in r31, as in the original)
@@ -615,6 +634,20 @@ atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, float t) 
 }
 
 namespace Event {
+
+// inferred: before fn_8047C88C: its accessors are the weak copies 0x8047C770-0x8047C88C
+void SceneSetting_unk::Get_unk(atn::Scene* scene) {
+    mFog = *scene->GetFog();
+    mAmbient = scene->GetAmbientLight();
+    mLS = scene->GetLS_unk();
+    m3C = *scene->fn_8047C778();
+    mGodRay = *scene->fn_8047C780();
+    mShadow = *scene->fn_8047C7D4();
+    mColorMatrix = *scene->fn_8047C7DC();
+    mHaze = *scene->fn_8047C848();
+    m148 = scene->mReflectChara;
+    mLight = *scene->GetLight(0);
+}
 
 void SceneSetting_unk::fn_8047C88C(atn::Scene* scene) {
     *scene->GetFog() = mFog;
@@ -1644,18 +1677,6 @@ void Manager::fn_80481A20() {
     }
 }
 // inferred: inverse of fn_8047C88C; only inlined (fn_80481B9C), so the linker strips it
-void SceneSetting_unk::Get_unk(atn::Scene* scene) {
-    mFog = *scene->GetFog();
-    mAmbient = scene->GetAmbientLight();
-    mLS = scene->GetLS_unk();
-    m3C = *scene->fn_8047C778();
-    mGodRay = *scene->fn_8047C780();
-    mShadow = *scene->fn_8047C7D4();
-    mColorMatrix = *scene->fn_8047C7DC();
-    mHaze = *scene->fn_8047C848();
-    m148 = scene->mReflectChara;
-    mLight = *scene->GetLight(0);
-}
 
 // inferred: adds the light settings of a map area to the event settings (callback, see 0x804834E4)
 void fn_80481B9C(MapArea* area, void* arg) {
@@ -1664,6 +1685,11 @@ void fn_80481B9C(MapArea* area, void* arg) {
     entry.Get_unk(&area->GetScene_unk());
     entry.mId = area->mHash;
     config->m110.push_back(entry);
+}
+// inferred: never called (the linker removes it): the original has the weak copy of the copy constructor of
+// the 2D vector here (0x804827CC), behind construct (0x80482400) and not behind Manager::vf10. Name invented.
+atn::Vec2_unk CopyVec2_unk(const atn::Vec2_unk& v) {
+    return v;
 }
 
 // inferred: argument of fn_804827D8 and fn_80482E4C (built by fn_80483E80 and fn_80487BB4): the
@@ -1888,9 +1914,8 @@ __declspec(noinline) void Manager::fn_80483E94(int arg) {
 // inferred: color matrix of the map area at the target of the current camera, copied into the render
 // settings (uses the manager instance, not this)
 ColorMatrixParam_unk* Manager::fn_80483F70() {
-    Manager* manager = lbl_8087F540;
     ColorMatrixParam_unk* dst = &lbl_8087EFA8->m324;
-    atn::Sphere sphere(manager->mCameras[manager->m1A38].mTarget, 30.0f);
+    atn::Sphere sphere(lbl_8087F540->GetCamera_unk()->mTarget, 30.0f);
     if (MapManager::instance_ != 0) {
         MapArea* area = MapManager::instance_->FindArea(sphere);
         if (area != 0) {
@@ -1920,8 +1945,10 @@ void Manager::fn_804846FC(const atn::Vector3& dir, int color) {
                                (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24)));
     MapManager::instance_->fn_80491528(fn_80482D90, light);
 }
-// inferred: first light of the scene of the render view (weak copy 0x804848C4); name invented
-inline atn::Light* GetViewLight_unk(atn::RenderManager* view) {
+
+// inferred: first light of the scene of the render view (0x804848C4: a normal function, it comes out between its
+// neighbours and not behind its first user); name invented
+atn::Light* GetViewLight_unk(atn::RenderManager* view) {
     return view->mScene->GetLight(0);
 }
 
@@ -1962,10 +1989,6 @@ void Manager::fn_80484D40(atn::Vector2_unk scale, atn::Vector2_unk pos, float ra
 inline atn::Vector2_unk Scale_unk(const atn::Vector2_unk& v, float s) {
     return atn::Vector2_unk(v.x * s, v.y * s);
 }
-// inferred: the same for the 2D vectors of the manager (Manager::vf10)
-inline atn::Vec2_unk Scale_unk(const atn::Vec2_unk& v, float s) {
-    return atn::Vec2_unk(v.x * s, v.y * s);
-}
 
 // inferred: moves the light and grows it towards `scale` (cloud map shown) or shrinks it
 void Manager::fn_80484D64(atn::Vector2_unk scale, atn::Vector2_unk pos) {
@@ -1988,6 +2011,10 @@ void Manager::fn_80484D64(atn::Vector2_unk scale, atn::Vector2_unk pos) {
         m1EB8.mSize.x -= d.x;
         m1EB8.mSize.y -= d.y;
     }
+}
+// inferred: the same for the 2D vectors of the manager (Manager::vf10; 0x80484E6C, a normal function)
+atn::Vec2_unk Scale_unk(const atn::Vec2_unk& v, float s) {
+    return atn::Vec2_unk(v.x * s, v.y * s);
 }
 
 // inferred: removes the light of the manager from the render scene and from the map areas
@@ -3541,3 +3568,33 @@ extern "C" atn::Vector2_unk lbl_807C8AB0[3] = {
     atn::Vector2_unk(0.5f, 0.5f),
     atn::Vector2_unk(0.95f, 0.8f),
 };
+
+namespace std {
+template <>
+inline Event::Curve_unk* vector<Event::Curve_unk>::__allocate(size_type n) {
+    Event::Curve_unk* p = (Event::Curve_unk*)::operator new(n * sizeof(Event::Curve_unk));
+    if (p == 0) {
+        __msl_error("Memory allocation failure");
+    }
+    return p;
+}
+template <>
+inline bool vector<Event::SceneSetting_unk>::__expand_by_unk(size_type n) {
+    __vec_points_check_unk(n, max_size() - this->mCap);
+    __recommend_ref_unk(n);
+    return false;
+}
+// inferred: reallocation of the light settings (weak copy 0x80490098): the address of the capacity kept by
+// reference and the growth of __vec_grow_sel_unk written in place (registers of the buffer constructor)
+template <>
+inline void vector<Event::SceneSetting_unk>::__insert_realloc_unk(size_type n, const Event::SceneSetting_unk& x) {
+    unsigned int* const& a = &this->mCap;
+    __vec_split_unk<Event::SceneSetting_unk> buf(a);
+    unsigned int cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    buf.mData = __vec_alloc_sel_unk<Event::SceneSetting_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    buf.__append_copies_unk(n, x);
+    __swap_out_unk(buf);
+}
+} // namespace std
