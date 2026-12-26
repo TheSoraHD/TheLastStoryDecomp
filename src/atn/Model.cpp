@@ -2753,10 +2753,36 @@ void Model::fn_80097D9C(Model* src) {
     }
 }
 
-// inferred: compares the start of a string with a name (inlined in fn_80097E80); name invented
-static inline int CompareStart_unk(const char* path, const char* name) {
-    std::string file = fn_8006B174(std::string(path));
-    return strncmp(file.c_str(), name, strlen(name));
+// inferred: words of a std::string (names invented); the destructor puts it below the path in the stack (0x58 and 0x64)
+struct StringWords_unk {
+    ~StringWords_unk() {}
+    unsigned int mIsLong : 1;
+    unsigned int mCap : 31;
+    unsigned int mSize;
+    char* mData;
+};
+
+// inferred: fn_8006B174 with its result as plain words (it returns a std::string through the same hidden pointer)
+typedef StringWords_unk (*FileNameFn_unk)(const std::string& path);
+
+// inferred: compares the start of a file name with a name and releases it (inlined in fn_80097E80); name invented.
+// The original tests the long bit of the string once and keeps it in r16 across strncmp for the release
+// (0x8009811C and 0x80098134, 0x800982B0 and 0x800982C8); ~basic_string always reads the bit again
+static inline int CompareFile_unk(const StringWords_unk& file, const char* name) {
+    unsigned long n = strlen(name);
+    const char* start = name;
+    bool isLong = file.mIsLong;
+    int cmp = strncmp(!isLong ? (const char*)&file + 1 : file.mData, start, n);
+    if (isLong) {
+        ::operator delete(file.mData);
+    }
+    return cmp;
+}
+
+// inferred: the pose buffer of a track (name invented)
+inline MotionPose_unk* PoseBuffer_unk(int i) {
+    MotionPose_unk* p = &sNodePoses[i * 0x100];
+    return p;
 }
 
 // inferred: updates the motion of the model: advances and samples every track into the shared pose buffer
@@ -2778,17 +2804,21 @@ int Model::fn_80097E80(int advance) {
     unsigned int eyeL = fn_800DC6B4("eye_L");
     unsigned int eyeR = fn_800DC6B4("eye_R");
     if (mTracks[0].m04 != 0) {
+        LH_Motion* motion;
+        Track_unk* tracks;
+        MotionPose_unk* pose;
         Res_unk* res;
         const int* remap;
+        int i;
+        tracks = mTracks;
+        pose = &sNodePoses[0x300];
         float speed = lbl_8087EFA8->m3A4;
         float dt = m350 * speed;
         res = (Res_unk*)mLods[mMtx.m48].m08;
-        remap = mLods[mMtx.m48].m10.GetData_unk();
-        MotionPose_unk* pose = &sNodePoses[0x300];
-        int i;
+        remap = mLods[mMtx.m48].m10.mData;
         for (i = 0; i < m34C; i++) {
             Track_unk* t = &mTracks[i];
-            LH_Motion* motion = t->m04;
+            motion = t->m04;
             if (motion == 0) {
                 continue;
             }
@@ -2815,13 +2845,13 @@ int Model::fn_80097E80(int advance) {
                     }
                 }
                 if (m3C0 >= 0) {
-                    int cmp = CompareStart_unk(motion->fn_80473F18(), m3C8);
+                    int cmp = CompareFile_unk(((FileNameFn_unk)fn_8006B174)(std::string(motion->fn_80473F18())), m3C8);
                     if (cmp != 0) {
                         pose[m3C0].mPos.y *= m3C4;
                     }
                 }
             } else {
-                MotionPose_unk* out = &sNodePoses[i * 0x100];
+                MotionPose_unk* out = PoseBuffer_unk(i);
                 if (t->m20 > 0.0f) {
                     memset(out, 0, m21C.mSize * sizeof(Node_unk));
                     for (int j = 0; j < res->m44; j++) {
@@ -2834,7 +2864,7 @@ int Model::fn_80097E80(int advance) {
                     }
                 }
                 if (m3C0 >= 0) {
-                    int cmp = CompareStart_unk(motion->fn_80473F18(), m3C8);
+                    int cmp = CompareFile_unk(((FileNameFn_unk)fn_8006B174)(std::string(motion->fn_80473F18())), m3C8);
                     if (cmp != 0) {
                         out[m3C0].mPos.y *= m3C4;
                     }
@@ -2852,18 +2882,18 @@ int Model::fn_80097E80(int advance) {
         }
         if (m34C != 1) {
             bool first = true;
-            for (i = 0; i < m34C; i++) {
-                Track_unk* t = &mTracks[i];
+            for (int k = 0; k < m34C; k++) {
+                Track_unk* t = &tracks[k];
                 if (t->m04 == 0 || t->m20 <= 0.0f) {
                     continue;
                 }
-                MotionPose_unk* src = &sNodePoses[i * 0x100];
+                MotionPose_unk* src = &sNodePoses[k * 0x100];
                 if (first) {
                     memcpy(pose, src, m21C.mSize * sizeof(Node_unk));
                     first = false;
                 } else {
-                    float w = t->m20 / (t->m20 + mTracks[i - 1].m20);
-                    if (i == 1) {
+                    float w = t->m20 / (t->m20 + mTracks[k - 1].m20);
+                    if (k == 1) {
                         fn_80098948(pose, m21C.mSize, sNodePoses, src, w);
                     } else {
                         fn_80098948(pose, m21C.mSize, pose, src, w);
@@ -2882,7 +2912,8 @@ int Model::fn_80097E80(int advance) {
     fn_80098DD8(advance);
     fn_800991D0(advance);
     if (m35C) {
-        m35C((MotionBuffer*)m21C.mData, GetRes_unk()->m44);
+        MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+        m35C(buffer, GetRes_unk()->m44);
     }
     return 1;
 }
