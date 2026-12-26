@@ -129,7 +129,13 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
         __check_length_unk(n);
         this->mData = __vec_alloc_sel_unk<atn::Vector3>::alloc(n);
         this->mCap = n;
-        __construct_at_end_unk(first, last);
+        // inferred: the loop written here (not through __construct_at_end_unk): in the move of the entries of the slow
+        // push_back (0x80542D2C) the start keeps r19 and the end r29
+        atn::Vector3* p = this->mData + this->mSize;
+        for (; first != last; ++first, ++p) {
+            new (p) atn::Vector3(*first);
+            ++this->mSize;
+        }
     }
 }
 } // namespace std
@@ -243,6 +249,113 @@ inline vector<chr::CharaEquip_unk*>::vector(const vector<chr::CharaEquip_unk*>& 
     MSL_VEC_ASSERT10_UNK;
     MSL_VEC_ASSERT10_UNK;
     __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+} // namespace std
+
+namespace std {
+// inferred: slow path of push_back of the entries of m184 (0x805428A8). Same steps as __vec_event_unk
+// (Event/EventVector_unk.h), all inlined here; how many levels each one goes through decides the stack slots of the
+// growth temporaries (8-0x10 for the dead growth of expand_by, 0x14-0x1C for the real one) and the registers. All the
+// names are invented.
+typedef Event::EffectEntry24_unk __entry_unk;
+// inferred: enum type: the optimizer does not propagate a local of it
+enum __entry_index_unk { __entry_index_zero_unk = 0, __entry_index_max_unk = 0x7fffffff };
+
+inline __entry_unk* __entry_prev_unk(__entry_unk* p) { return p - 1; }
+inline __entry_unk* __entry_advance_unk(__entry_unk* p, unsigned int n) {
+    p += n;
+    return p;
+}
+// inferred: the position goes through a function that returns it: it gets its register (r17) behind the one of the
+// destructor of its lists (r16, 0x80542F1C)
+inline void __destroy_entries_unk(__entry_unk* first, unsigned int n) {
+    __entry_unk* last = first + n;
+    while (last > first) {
+        last = __entry_prev_unk(last);
+        last->~__entry_unk();
+    }
+}
+// inferred: the start index in an enum: the first entry in r20 (0x80542EF0) and the buffer in r15 (0x80542ECC)
+inline void __destroy_front_entries_unk(__entry_unk* data, unsigned int start, unsigned int n) {
+    __entry_index_unk index = (__entry_index_unk)start;
+    __destroy_entries_unk(__entry_advance_unk(data, (unsigned int)index), n);
+}
+template <>
+inline void __vec_split_unk<__entry_unk>::__destroy_front_unk() {
+    __destroy_front_entries_unk(this->mData, mStart, this->mSize);
+    this->mSize = 0;
+}
+// inferred: the address of the allocator is kept in a local before the fields are cleared (r6, 0x8054297C)
+template <>
+inline __vec_split_gbase_unk<__entry_unk>::__vec_split_gbase_unk(void* alloc) {
+    void* a = alloc;
+    unsigned int* w = (unsigned int*)this;
+    w[0] = 0;
+    w[1] = 0;
+    w[2] = 0;
+    mAlloc = a;
+}
+template <>
+inline __vec_split_gbase_unk<__entry_unk>::~__vec_split_gbase_unk() {
+    if (mData != 0) {
+        unsigned int n = mSize;
+        mSize = 0;
+        __entry_unk* p = mData + n;
+        while (n != 0) {
+            p = __entry_prev_unk(p);
+            p->~__entry_unk();
+            n--;
+        }
+        ::operator delete(mData);
+    }
+}
+inline void* __entry_alloc_unk(vector<__entry_unk>& v) { return &v.mCap; }
+inline unsigned int __recommend_entries_unk(vector<__entry_unk>& v, unsigned int n) {
+    return __vec_event_unk<__entry_unk>::__grow_by_unk(v, n);
+}
+// inferred: expand_by: only the dead growth is left; it never grows in place
+inline bool __expand_entries_unk(vector<__entry_unk>& v, unsigned int n) {
+    __recommend_entries_unk(v, n);
+    return false;
+}
+inline void __push_front_range_unk(__vec_split_unk<__entry_unk>& buf, __entry_unk* first, __entry_unk* last) {
+    __entry_unk* p = buf.mStart + buf.mData;
+    while (first < last) {
+        --p;
+        --last;
+        new (p) __entry_unk(*last);
+        buf.mStart--;
+        buf.mSize++;
+    }
+}
+inline void __push_front_entries_unk(__vec_split_unk<__entry_unk>& buf, vector<__entry_unk>& v) {
+    __push_front_range_unk(buf, v.mData, v.mData + v.mSize);
+}
+inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) {
+    __vec_split_unk<__entry_unk> buf(__entry_alloc_unk(v));
+    unsigned int cap = __vec_event_unk<__entry_unk>::__grow_by_unk(v, v.mSize + 1 - v.mCap);
+    __vec_event_unk<__entry_unk>::__reserve_unk(buf, 0, cap);
+    buf.mStart = v.mSize;
+    buf.push_back(x);
+    __push_front_entries_unk(buf, v);
+    __vec_swap_unk(v.mCap, buf.mCap);
+    __vec_swap_unk(v.mData, buf.mData);
+    __vec_swap_unk(v.mSize, buf.mSize);
+}
+inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) {
+    if (__expand_entries_unk(v, 1)) {
+        v.__alloc_unk().construct(v.mData + v.mSize, x);
+        ++v.mSize;
+    } else {
+        __realloc_entries_unk(v, x);
+    }
+}
+template <>
+inline void vector<__entry_unk>::__push_back_slow_unk(const __entry_unk& x) {
+    // inferred: the assertions only count for the inlining budget: Sequence::fn_8054204C calls this function
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __push_entry_slow_unk(*this, x);
 }
 } // namespace std
 
