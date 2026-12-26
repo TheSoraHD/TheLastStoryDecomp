@@ -2672,7 +2672,7 @@
    "Event::PostSequence",
    "Event::SequenceRoot"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapManager.cpp",

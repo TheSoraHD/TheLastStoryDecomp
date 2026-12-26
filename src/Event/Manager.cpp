@@ -1686,8 +1686,8 @@ void fn_80481B9C(MapArea* area, void* arg) {
     entry.mId = area->mHash;
     config->m110.push_back(entry);
 }
-// inferred: never called (the linker removes it): a function of the original between fn_80481B9C and fn_804827D8 that copies
-// a 2D vector, which is why its weak copy is at 0x804827CC, behind the copy of the light settings. Name invented.
+// inferred: never called (the linker removes it): the original has the weak copy of the copy constructor of
+// the 2D vector here (0x804827CC), behind construct (0x80482400) and not behind Manager::vf10. Name invented.
 atn::Vec2_unk CopyVec2_unk(const atn::Vec2_unk& v) {
     return v;
 }
