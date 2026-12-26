@@ -337,19 +337,27 @@ inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), v);
 }
 
+static inline float MapMul_unk(float a, float b) {
+    return a * b;
+}
+static inline float MapSub_unk(float a, float b) {
+    return a - b;
+}
 // inferred: position of a point of the map on the screen (x and z of the map, 52 / m5FC pixels per unit)
 inline void MiniMapToScreen_unk(atn::Vector3& out, const atn::Vector3& p, float sx, float scale) {
-    float y = 0.0f * scale;
-    float x = (p.x + -50.0f) * sx * scale;
-    float z = (p.z + 70.0f) * scale;
-    out.y = y;
+    float y = 0.0f;
+    float ox = -50.0f;
+    float oz = 70.0f;
+    float x = MapMul_unk((p.x + ox) * sx, scale);
+    float z = MapMul_unk(p.z + oz, scale);
+    out.y = y * scale;
     out.x = 0.5f * GetGraphics_unk()->GetWidth_unk() + x;
     out.z = 0.5f * GetGraphics_unk()->GetHeight_unk() + z;
 }
 
-// NONMATCHING: 97.80% (logica revisada 2026-12-23) - scheduling of the conversion of the leader position and some GPRs (stringBase0 in r30
-// instead of r26); the original multiplies 0.0f * scale at run time (with the 0.0f as a parameter of the inline
-// it does, but the head is scheduled worse: 94.5%)
+// NONMATCHING: 98.6% (same logic) - only floating-point registers: in the original the three results of
+// the conversion and its 0.0f are taken before the constants of the head, and m620.r before them in the loop;
+// a xoris of the loop comes one place later
 // inferred: places the frame of the minimap (position of the leader on the map, turned with it) and draws
 // the active markers (a point of the size m63C in the colour m620 under each, then the marker in its colour
 // through the mask textures)
@@ -358,9 +366,10 @@ void MiniMapTask::fn_804A9EB4() {
     float scale = 52.0f / m5FC;
     float aspect = (GetGraphics_unk())->fn_80076FF8();
     sx = 1.0f / (aspect / ((float)GetGraphics_unk()->GetWidth_unk() / (float)GetGraphics_unk()->GetHeight_unk()));
-    CharaTask* leader = lbl_8087F8A0->mHead;
+    CharaManager<PlayerTask>* players = lbl_8087F8A0;
+    CharaTask* leader = players->mHead;
     atn::Vector3 pos = leader->mPos;
-    float rot = leader->mRot.y - 3.1415927f;
+    float rot = MapSub_unk(leader->mRot.y, 3.1415927f);
     MiniMapToScreen_unk(pos, pos, sx, scale);
     m5D8->MeltTask();
     atn::D2A_DrawRect base;
