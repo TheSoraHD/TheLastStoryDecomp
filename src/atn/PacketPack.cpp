@@ -6101,8 +6101,8 @@ inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     gimmick->vf40(msg);
     fn_8014F8F4()->mEnabled = enabled;
 }
-// NONMATCHING: 86.98% (logica revisada 2026-12-23) - the original materializes the server test (cntlzw) before the branch, keeps the manager,
-// the loop offset and the zeros on the stack (register pressure) and builds the messages in another order
+// NONMATCHING: 86.98% (causas11) - the original looks compiled with fewer passes of the optimizer: only as a diagnostic, optimization level 3
+// gives 577 of 577 instructions, est 17, with the server test in an int local. What causes it in the source is not known
 // inferred: drops the players that left: a slot whose player is not connected any more is cleared (m10 = 2);
 // its character is disabled and, on the server, the cannonballs it carried fall (message 3) and the items it held
 // go back (messages 6 and 1). In the game (state 30) a new server drops what the old one held. In the lobby of game
