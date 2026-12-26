@@ -92,9 +92,11 @@ public:
         void* mAlloc;
         Node* mNode;
     };
-    // inferred: std::pair<iterator, bool> of insert (the bool bound to a const reference)
+    // inferred: std::pair<iterator, bool> of insert (the bool bound to a const reference: true and false are read from
+    // .sdata, 0x8021F904). With a destructor: the original keeps the stores of the result, which nobody reads
     struct InsertResult_unk {
         InsertResult_unk(Node* const& f, const bool& s) : first(f), second(s) {}
+        ~InsertResult_unk() {}
         Node* first;
         bool second;
     };
@@ -102,8 +104,8 @@ public:
     Node* InsertNode(Node* parent, bool left, bool leftmost, const Value& value);
     InsertResult_unk insert(const Value& value) {
         Node* pred;
-        bool left;
         bool leftmost;
+        bool left;
         Node* parent = FindInsertPos(value.first, pred, left, leftmost);
         if (pred == 0 || pred->mValue.first < value.first) {
             return InsertResult_unk(InsertNode(parent, left, leftmost, value), true);
@@ -112,6 +114,116 @@ public:
     }
 
 };
+
+// inferred: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original keeps the text in a register (r21, 0x8021F738), before its
+// length (r18), and fn_8021FC00 computes name + 2 each time (0x8021FC44, 0x8021FC78)
+static int ParseRowId_unk(const char* name) {
+    if (name == 0 || strlen(name) <= 2) {
+        return -1;
+    }
+    // inferred: a struct of one field (with a plain local the two registers are swapped)
+    struct {
+        const char* v;
+    } p;
+    p.v = name + 2;
+    std::string s(p.v);
+    for (;;) {
+        std::string::size_type pos = s.find("_");
+        if (pos == std::string::npos) {
+            break;
+        }
+        s.erase(pos, 1);
+    }
+    return atoi(s.c_str());
+}
+
+// The locals are declared in the order of the registers of the original (r25-r18).
+extern "C" void fn_8021F47C() {
+    int index;
+    const char* name1;
+    int pos;
+    const char* name2;
+    int i1;
+    int total = 0;
+    void* data;
+    VoiceEntry_unk* entry;
+    atn::Csv csv;
+    if (lbl_8087F350 == 0) {
+        unsigned long size;
+        data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
+        atn::SimpleVector<unsigned int> seen;
+        VoiceNameMap_unk<unsigned int, const char*> names;
+        csv.SetData((const char*)data, size);
+        while (csv.fn_8005BBF8() != 0) {
+            const char* field = csv.fn_8005B9CC();
+            if (field[0] == ';' || field[0] == '#') {
+                continue;
+            }
+            if (strcmp(field, "") != 0) {
+                continue;
+            }
+            if (strcmp(csv.fn_8005B9CC(), "") == 0) {
+                continue;
+            }
+            for (i1 = 0; i1 < 0x2B; i1++) {
+                name1 = csv.fn_8005B9CC();
+                bool found = false;
+                for (unsigned int j = 0; j < seen.mSize; j++) {
+                    if (seen[j] == fn_800DC6B4(name1)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    total += strlen(name1) + 1;
+                }
+            }
+            lbl_8087F354++;
+        }
+        lbl_8087F350 = new ((MemoryTag)1, "", "", 0) VoiceEntry_unk[lbl_8087F354];
+        lbl_8087F358 = new ((MemoryTag)1, "", "", 0) char[total];
+        pos = 0;
+        csv.SetData((const char*)data, size);
+        index = 0;
+        while (csv.fn_8005BBF8() != 0) {
+            const char* field = csv.fn_8005B9CC();
+            if (field[0] == ';' || field[0] == '#') {
+                continue;
+            }
+            if (strcmp(field, "") != 0) {
+                continue;
+            }
+            const char* idName = csv.fn_8005B9CC();
+            if (strcmp(idName, "") == 0) {
+                continue;
+            }
+            entry = &lbl_8087F350[index];
+            entry->mId = ParseRowId_unk(idName);
+            csv.fn_8005B9CC(); // inferred: a column that is not used
+            for (int i = 0; i < 0x2B; i++) {
+                name2 = csv.fn_8005B9CC();
+                const unsigned int& hash = fn_800DC6B4(name2);
+                VoiceNameMap_unk<unsigned int, const char*>::Node* it = names.find(hash);
+                if (it == names.end()) {
+                    sprintf(lbl_8087F358 + pos, "%s\0", name2);
+                    entry->mNames[i].mPtr = lbl_8087F358 + pos;
+                    VoiceNameMap_unk<unsigned int, const char*>::Value value;
+                    value.first = hash;
+                    value.second = lbl_8087F358 + pos;
+                    VoiceNameMap_unk<unsigned int, const char*>::InsertResult_unk res = names.insert(value);
+                    pos += strlen(name2) + 1;
+                } else {
+                    entry->mNames[i].mPtr = (char*)it->mValue.second;
+                }
+            }
+            for (int i = 0; i < 8; i++) {
+                entry->mParams[i] = atoi(csv.fn_8005B9CC());
+            }
+            index++;
+        }
+        lbl_8087F518->fn_8046DD20(data);
+    }
+}
 
 // inferred: parses "xx1_2_3" into 123 (the first two characters are a prefix)
 static int ParseId_unk(const char* name) {
@@ -127,88 +239,6 @@ static int ParseId_unk(const char* name) {
         s.erase(pos, 1);
     }
     return atoi(s.c_str());
-}
-
-// NONMATCHING: 93.8% (logica comparada con audit/semev.py 2026-12-23) - the original keeps the pair<iterator, bool> of map::insert on the stack (true/false
-// loaded from .sdata) and name + 2 of the inlined ParseId_unk in a register; registers and stack differ
-extern "C" void fn_8021F47C() {
-    atn::Csv csv;
-    if (lbl_8087F350 == 0) {
-        unsigned long size;
-        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        atn::SimpleVector<unsigned int> seen;
-        VoiceNameMap_unk<unsigned int, const char*> names;
-        csv.SetData((const char*)data, size);
-        int total = 0;
-        while (csv.fn_8005BBF8() != 0) {
-            const char* field = csv.fn_8005B9CC();
-            if (field[0] == ';' || field[0] == '#') {
-                continue;
-            }
-            if (strcmp(field, "") != 0) {
-                continue;
-            }
-            if (strcmp(csv.fn_8005B9CC(), "") == 0) {
-                continue;
-            }
-            for (int i = 0; i < 0x2B; i++) {
-                const char* name = csv.fn_8005B9CC();
-                bool found = false;
-                for (unsigned int j = 0; j < seen.mSize; j++) {
-                    if (seen[j] == fn_800DC6B4(name)) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    total += strlen(name) + 1;
-                }
-            }
-            lbl_8087F354++;
-        }
-        lbl_8087F350 = new ((MemoryTag)1, "", "", 0) VoiceEntry_unk[lbl_8087F354];
-        lbl_8087F358 = new ((MemoryTag)1, "", "", 0) char[total];
-        csv.SetData((const char*)data, size);
-        int pos = 0;
-        int index = 0;
-        while (csv.fn_8005BBF8() != 0) {
-            const char* field = csv.fn_8005B9CC();
-            if (field[0] == ';' || field[0] == '#') {
-                continue;
-            }
-            if (strcmp(field, "") != 0) {
-                continue;
-            }
-            const char* idName = csv.fn_8005B9CC();
-            if (strcmp(idName, "") == 0) {
-                continue;
-            }
-            VoiceEntry_unk* entry = &lbl_8087F350[index];
-            entry->mId = ParseId_unk(idName);
-            csv.fn_8005B9CC(); // inferred: a column that is not used
-            for (int i = 0; i < 0x2B; i++) {
-                const char* name = csv.fn_8005B9CC();
-                unsigned int hash = fn_800DC6B4(name);
-                VoiceNameMap_unk<unsigned int, const char*>::Node* it = names.find(hash);
-                if (it == names.end()) {
-                    sprintf(lbl_8087F358 + pos, "%s\0", name);
-                    entry->mNames[i].mPtr = lbl_8087F358 + pos;
-                    VoiceNameMap_unk<unsigned int, const char*>::Value value;
-                    value.first = hash;
-                    value.second = lbl_8087F358 + pos;
-                    names.insert(value);
-                    pos += strlen(name) + 1;
-                } else {
-                    entry->mNames[i].mPtr = (char*)it->mValue.second;
-                }
-            }
-            for (int i = 0; i < 8; i++) {
-                entry->mParams[i] = atoi(csv.fn_8005B9CC());
-            }
-            index++;
-        }
-        lbl_8087F518->fn_8046DD20(data);
-    }
 }
 
 extern "C" VoiceEntry_unk* fn_8021FC00(const char* name) {

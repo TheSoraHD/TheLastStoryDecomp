@@ -1403,7 +1403,7 @@
   "classes": [
    "atn::ptr_string_base<char, 0>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/DialogHead.cpp",
