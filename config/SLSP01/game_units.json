@@ -2142,7 +2142,7 @@
   "classes": [
    "gmk::SwingObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Leaf.cpp",

@@ -312,7 +312,7 @@ int SwingObject::vf0C() {
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         m54 = 1;
-        mCore.mCur = &mCore.mParams[0];
+        mCore.mCur = &mParams[0];
         fn_803EDB18(mModel.GetModel_unk());
         fn_803ECBD4(mModel.GetModel_unk(), 1);
         return 1;
@@ -391,7 +391,7 @@ void SwingObject::vf20() {
 }
 
 void SwingObject::vf24() {
-    LoadSwing_unk((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C(), mCore.mParams, mCore.mNodes, &mEfp);
+    LoadSwing_unk((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C(), mParams, mCore.mNodes, &mEfp);
 }
 
 // inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
@@ -411,7 +411,7 @@ void SwingObject::vf6C(atn::MindowsFolder* menu) {
     group->fn_800874C8("state", &m54, 0, 9999, 1, 0, 0);
     group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
     group->fn_80087994("isShow", &m9C, 0, 0);
-    param = mCore.mParams;
+    param = mParams;
     for (int i = 0; i < 2; i++) {
         char text[0x100];
         sprintf(text, "Param%d\0", i + 1);
@@ -440,10 +440,10 @@ void SwingObject::fn_803FFC50() {
         }
     }
     SwingParam_unk* param = 0;
-    if (m54 == 2 && mCore.mCur == &mCore.mParams[0]) {
-        param = &mCore.mParams[1];
-    } else if (m54 == 1 && mCore.mCur == &mCore.mParams[1]) {
-        param = &mCore.mParams[0];
+    if (m54 == 2 && mCore.mCur == &mParams[0]) {
+        param = &mParams[1];
+    } else if (m54 == 1 && mCore.mCur == &mParams[1]) {
+        param = &mParams[0];
     }
     if (param != 0 && mCore.mCur != param) {
         mCore.mCur = param;
@@ -464,7 +464,6 @@ static MapModelCache_unk* GetSwingData_unk(int id) {
     return fn_8009F788(sSwingPath_unk);
 }
 
-// NONMATCHING: 99.36% - registers of the inlined SwingCore_unk array constructor and the LH_Binary vtable
 SwingPart_unk::SwingPart_unk(int id, void* arg, SwingPartPos_unk* pos, unsigned int flags)
     : mInst(GetSwingData_unk(id)), m90(0), m94(pos), m98(0), m9C(0), mA0(0), mA4(0), m134(flags) {
     SwingPath_unk(sSwingPath_unk, id);
@@ -521,7 +520,7 @@ int SwingPart_unk::fn_803FFF40() {
         if (mInst.mData->fn_8009FFCC() != 0 || mLoader.fn_80473F50() != 0) {
             return 0;
         }
-        LoadSwing_unk((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C(), mCore.mParams, mCore.mNodes, &mEfp);
+        LoadSwing_unk((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C(), mParams, mCore.mNodes, &mEfp);
         mLoader.fn_80473F88();
         m90 = 1;
     case 1: {
@@ -545,7 +544,7 @@ int SwingPart_unk::fn_803FFF40() {
             PlayPartEfp_unk(lbl_8087F3C0, &mEfp, this);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
-        mCore.mCur = &mCore.mParams[0];
+        mCore.mCur = &mParams[0];
         UpdateSwing_unk(&mCore);
         CalcNodes_unk(this);
     }

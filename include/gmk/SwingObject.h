@@ -44,19 +44,20 @@ struct SwingCore_unk {
         mAngle0 = 0.0f;
     }
 
-    SwingParam_unk mParams[2];  // 0x00: normal and second state
-    SwingParam_unk* mCur;       // 0x48
-    int mNodes[3];              // 0x4C: "NODE" (hashes)
-    float mMaxWind;             // 0x58
-    float mWind;                // 0x5C
-    float mPhase;               // 0x60
-    float mAngle1;              // 0x64
-    float mAngle2;              // 0x68
-    float mTwistAngle;          // 0x6C
-    float mTime;                // 0x70
-    int mAxis1;                 // 0x74: "AXIS" 1 ("axis1")
-    int mAxis2;                 // 0x78: "AXIS" 2
-    float mAngle0;              // 0x7C
+    // inferred: the two parameter sets are members of the owner, in front of this struct (end of their array loop in r3,
+    // 0x803FFDA0)
+    SwingParam_unk* mCur;       // 0x00
+    int mNodes[3];              // 0x04: "NODE" (hashes)
+    float mMaxWind;             // 0x10
+    float mWind;                // 0x14
+    float mPhase;               // 0x18
+    float mAngle1;              // 0x1C
+    float mAngle2;              // 0x20
+    float mTwistAngle;          // 0x24
+    float mTime;                // 0x28
+    int mAxis1;                 // 0x2C: "AXIS" 1 ("axis1")
+    int mAxis2;                 // 0x30: "AXIS" 2
+    float mAngle0;              // 0x34
 };
 
 // inferred: object that swings in the wind (flags, lanterns): a model whose three nodes ("NODE") are
@@ -82,7 +83,8 @@ public:
 
     atn::ModelBase mModel;     // 0xF4: "MODEL"
     MtxPtr mNodeMtx[3];         // 0x308
-    SwingCore_unk mCore;        // 0x314
+    SwingParam_unk mParams[2];  // 0x314: normal and second state
+    SwingCore_unk mCore;        // 0x35C
     bool mHidden;               // 0x394
     atn::EfpFile mEfp;    // 0x398: "EFP"
     int m3A4; // inferred: unused (the object is 0x3A8 bytes)
