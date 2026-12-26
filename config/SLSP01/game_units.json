@@ -504,7 +504,7 @@
   "classes": [
    "atn::TextureComposite"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/CompositeIntensityTintMulti.cpp",
