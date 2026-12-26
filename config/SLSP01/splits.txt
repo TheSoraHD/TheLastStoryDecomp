@@ -267,7 +267,7 @@ atn/MindowsCommon.cpp:
 	.sdata2     start:0x80880BD0 end:0x80880BF8
 
 atn/Model.cpp:
-	.text       start:0x800899DC end:0x8009A5CC
+	.text       start:0x800899DC end:0x80099F74
 	.rodata     start:0x80732248 end:0x80732638
 	.data       start:0x80778840 end:0x80778930
 	.bss        start:0x807C7268 end:0x807C7270
@@ -275,18 +275,25 @@ atn/Model.cpp:
 	.sbss       start:0x8087EF18 end:0x8087EF28
 	.sdata2     start:0x80880BF8 end:0x80880C38
 
+atn/ModelSkin_unk.cpp:
+	.text       start:0x80099F74 end:0x8009A584
+
 atn/BoneCalc_unk.cpp:
-	.text       start:0x8009A5CC end:0x8009B93C
+	.text       start:0x8009A584 end:0x8009B93C
 	.data       start:0x80778930 end:0x80778958
 	.sdata2     start:0x80880C38 end:0x80880C48
 
 atn/ModelDraw_unk.cpp:
-	.text       start:0x8009B93C end:0x8009E5A0
+	.text       start:0x8009B93C end:0x8009E1E4
 	.rodata     start:0x80732638 end:0x807326B8
 	.bss        start:0x807C7270 end:0x807C73A0
 	.sdata      start:0x8087D818 end:0x8087D81C
 	.sbss       start:0x8087EF28 end:0x8087EF40
-	.sdata2     start:0x80880C48 end:0x80880C78
+	.sdata2     start:0x80880C48 end:0x80880C70
+
+atn/DrawEntry_unk.cpp:
+	.text       start:0x8009E1E4 end:0x8009E5A0
+	.sdata2     start:0x80880C70 end:0x80880C78
 
 atn/ModelInstance.cpp:
 	.text       start:0x8009E5A0 end:0x8009F70C

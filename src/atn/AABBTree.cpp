@@ -18,13 +18,23 @@ AABBTree::Handle AABBTree::fn_80045A24(const AABB_unk* box) {
     return Handle(this, mRoot->fn_80045D7C(box, 0));
 }
 
-// NONMATCHING: 97.4% - the original sets up the frustum argument (mr r3) after &root->mBounds
+// inferred: frustum as the argument of the visibility walk, converted from its own type; name invented
+static inline void* TestArg_unk(void* const& frustum) {
+    return frustum;
+}
+
+// inferred: the pointer reaches the first test through a copy that the register allocator merges (r24): the original sets up
+// `mr r3, r24` (0x80045AB0) one instruction later than `addi r4, r27, 0x1c` (0x80045AAC), and the other way round in the test
+// of the children (0x80045AF8)
 void AABBTree::vf18(RenderManager* view) {
     int* visible = mVisible.mData;
     if (lbl_8087EFA8->m1D4 != 0) {
         memset(visible, 0, mVisible.mSize);
-        void* frustum = &atn::RenderManager::instance_->mCamera.mFrustum;
-        mRoot->fn_80045C88(frustum, visible);
+        Frustum_unk* frustum = &atn::RenderManager::instance_->mCamera.mFrustum;
+        void* arg;
+        void*& ref = arg;
+        ref = TestArg_unk(frustum);
+        mRoot->fn_80045C88(arg, visible);
     } else {
         memset(visible, 1, mVisible.mSize);
     }

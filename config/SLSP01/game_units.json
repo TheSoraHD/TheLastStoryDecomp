@@ -158,7 +158,7 @@
   "classes": [
    "atn::AABBTree"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/AudioDevice.cpp",
@@ -266,12 +266,22 @@
    "atn::Model",
    "atn::ModelBase"
   ],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/ModelSkin_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/ModelDraw_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
+ },
+ {
+  "name": "atn/DrawEntry_unk.cpp",
+  "classes": [],
+  "matching": true
  },
  {
   "name": "atn/ModelInstance.cpp",
@@ -3759,7 +3769,7 @@
  {
   "name": "atn/ColliCalc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Csv_unk.cpp",
