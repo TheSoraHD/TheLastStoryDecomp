@@ -6101,25 +6101,45 @@ inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     gimmick->vf40(msg);
     fn_8014F8F4()->mEnabled = enabled;
 }
-// NONMATCHING: 86.98% (causas11) - the original looks compiled with fewer passes of the optimizer: only as a diagnostic, optimization level 3
-// gives 577 of 577 instructions, est 17, with the server test in an int local. What causes it in the source is not known
+// inferred: aid of the server as atn::net::Manager::GetServerAid_unk, with the two cases as statements: the value keeps the
+// register of a local of the inline (r20, 0x804E9884) and is truncated again for the comparison (clrlwi r4, r20, 24)
+static inline unsigned char PPServerAid_unk(const atn::net::Manager* net) {
+    if (net->mC215 == 0) {
+        unsigned char aid;
+        if (net->mFlags.mB12) {
+            aid = 0;
+        } else {
+            aid = fn_806B1250();
+        }
+        return aid;
+    } else {
+        return 0;
+    }
+}
+
 // inferred: drops the players that left: a slot whose player is not connected any more is cleared (m10 = 2);
 // its character is disabled and, on the server, the cannonballs it carried fall (message 3) and the items it held
 // go back (messages 6 and 1). In the game (state 30) a new server drops what the old one held. In the lobby of game
 // mode 1 the teams are cleared when a player left; in the game fn_804E9C64 follows
 void PPManager2_unk::fn_804E9360() {
-    bool left = false;
+    // inferred: MWCC does not run its IRO optimizer on a function that names an aligned variable: the original keeps the server
+    // test as a value (subf; cntlzw; srwi. at 0x804E9590), loads lbl_8087F628 after the choice of the aid (0x804E9434) and one
+    // zero per inlined message and list (r17, r18, r22-r28)
+    bool left __attribute__((aligned(4))) = false;
+    int enabledItem;
+    int enabledBall;
+    PPPlayer_unk* player;
     for (int i = 0; i < (int)this->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &this->mPlayers.begin()[i];
+        player = &this->mPlayers.begin()[i];
         unsigned char aid = IsTeamPlayer_unk(player) == 1 ? player->mAid & 0xF : player->mAid;
         atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(aid);
         if (info == 0 || !info->mFlags.mConnected) {
             if (player->mFlags.mActive == 1) {
+                player->mAid = 0xFF;
+                player->mDC.fn_80501288(0);
                 PPPlayerFlags_unk flags;
                 *(unsigned int*)&flags = 0;
                 flags.m10 = 2;
-                player->mAid = 0xFF;
-                player->mDC.fn_80501288(0);
                 player->mB0 = 0;
                 left = true;
                 player->mD38[4] = 0;
@@ -6143,19 +6163,23 @@ void PPManager2_unk::fn_804E9360() {
                         if (gimmick->m50 == 7) {
                             gmk::Cannonball* cannon = (gmk::Cannonball*)gimmick;
                             if (i == cannon->m520) {
-                                GimmickMsg_unk msg(3);
+                                GimmickMsg_unk msg;
+                                msg.mType = 3;
                                 msg.m10 = player->mRef.mChara;
                                 msg.m08 = 0;
                                 msg.mVec = gimmick->m6C;
                                 msg.mVec.y += 2.0f;
                                 msg.m0C = 1;
                                 cannon->m520 = 0xFF;
-                                PPSendGimmick_unk(gimmick, &msg);
+                                enabledBall = fn_8014F8F4()->mEnabled;
+                                fn_8014F8F4()->mEnabled = 1;
+                                gimmick->vf40(&msg);
+                                fn_8014F8F4()->mEnabled = enabledBall;
                             }
                         } else if (gimmick->m50 == 8) {
                             gmk::Item* item = (gmk::Item*)gimmick;
                             if (item->mDrop != 0 && i == item->mDrop->m29C) {
-                                int enabled = fn_8014F8F4()->mEnabled;
+                                enabledItem = fn_8014F8F4()->mEnabled;
                                 fn_8014F8F4()->mEnabled = 1;
                                 GimmickMsg_unk drop(6);
                                 item->mDrop->vf40(&drop);
@@ -6163,7 +6187,7 @@ void PPManager2_unk::fn_804E9360() {
                                 GimmickMsg_unk back(1);
                                 item->vf40(&back);
                                 item->fn_803FC65C();
-                                fn_8014F8F4()->mEnabled = enabled;
+                                fn_8014F8F4()->mEnabled = enabledItem;
                             }
                         }
                     }
@@ -6174,13 +6198,14 @@ void PPManager2_unk::fn_804E9360() {
         }
     }
     if (this->mStateVar.mValue == 30 && this->m50C == 0) {
-        unsigned char server = lbl_8087F628->GetServerAid_unk();
+        unsigned char server = PPServerAid_unk(lbl_8087F628);
         if (server != this->m997A[0]) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->mHead; gimmick != 0; gimmick = gimmick->m5C) {
                 if (gimmick->m50 == 7) {
                     gmk::Cannonball* cannon = (gmk::Cannonball*)gimmick;
                     if (cannon->m520 != 0xFF && (gimmick->m54 == 1 || gimmick->m54 == 4)) {
-                        GimmickMsg_unk msg(3);
+                        GimmickMsg_unk msg;
+                        msg.mType = 3;
                         msg.m10 = 0;
                         msg.m08 = 0;
                         msg.mVec = gimmick->m6C;
