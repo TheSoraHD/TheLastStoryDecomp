@@ -26,6 +26,11 @@ extern "C" const wchar_t lbl_808813D0; // inferred: empty text (shared by the te
 // ---------------------------------------------------------------------------------------------
 // inferred: rewards of the online mode ("begin" <id> ... "end" rows, "PVP"/"RAID" lists)
 
+// inferred: row built empty (the rows of the table are cleared by the constructor of the array)
+struct NewMpRewardRow_unk : public MpRewardRow_unk {
+    NewMpRewardRow_unk() { Clear_unk(); }
+};
+
 void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
     atn::Csv csv(data, size);
     while (csv.fn_8005BBF8()) {
@@ -76,7 +81,7 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
                 k++;
             }
         } else {
-            MpRewardRow_unk row;
+            NewMpRewardRow_unk row;
             row.mId = atoi(name);
             int k = 0;
             while (csv.fn_8005BBF8()) {

@@ -14,14 +14,19 @@ struct MpRewardValues_unk {
 };
 // inferred: row of the reward table (0x104 bytes; fn_8050652C): ids (0 ends the list) and their weights
 struct MpRewardRow_unk {
-    MpRewardRow_unk() { memset(this, 0, sizeof(*this)); }
+    MpRewardRow_unk() {}
+    void Clear_unk() { memset(this, 0, sizeof(*this)); }
     int mId;
     MpRewardValues_unk mIds;
     MpRewardValues_unk mWeights; // inferred: 10 when not positive
 };
 
+struct MpRewardRows_unk : public atn::FixedArray_unk<MpRewardRow_unk, 32> {
+    MpRewardRows_unk(); // inline, in atn/PacketPack.cpp
+};
+
 struct MpRewardTable_unk {
-    atn::FixedArray_unk<MpRewardRow_unk, 32> mRows; // 0x0000
+    MpRewardRows_unk mRows; // 0x0000
     void fn_805061C8(const char*, int);
     MpRewardRow_unk* fn_8050652C(int);
     int fn_8050655C(unsigned int, int, int);
