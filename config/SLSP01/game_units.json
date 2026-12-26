@@ -3660,7 +3660,7 @@
   "classes": [
    "Event::Sequence"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PathData_unk.cpp",
