@@ -1720,12 +1720,26 @@ static inline bool EffectVecDiffer_unk(const Vector3& a, const Vector3& b) {
     return !EffectVecEqual_unk(a, b);
 }
 
-// NONMATCHING: 98.4% - the curve results multiplied by the scale go through frsp in the original without
-// a store (m98.z, mB8, mCC); argument loads of fn_8022D790 scheduled differently; emitter*4 kept once
+// inferred: position (or direction) through a matrix, by value (its copy at sp+0x50, after the locals of the
+// function: 0x80231BE4)
+static inline Vector3 EffMul_unk(const atn::Matrix3x4& m, const Vector3& a) {
+    Vector3 v = a;
+    PSMTXMultVec(m.m, &v, &v);
+    return v;
+}
+
+// inferred: cross product by value (0x80232330)
+static inline Vector3 EffCross_unk(const Vector3& a, const Vector3& b) {
+    Vector3 c;
+    PSVECCrossProduct(&a, &b, &c);
+    return c;
+}
+
 // inferred: moves a slot one step: its texture frame, offset, position (velocity of the slot and of the
 // instance), size, direction, speed (curves or speed and damping; bounce on the ground), scale and color,
 // and the fade item and the direction of the movement; 1 when the slot ends (time out or transparent)
-int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Vector3* prev, float* mtx, int first) {
+int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, const Vector3* prev, float* mtx,
+                                int first) const {
     if (slot->m14 > 0.0f && slot->m14 <= slot->m18 && param->m50 != 0) {
         return 1;
     }
@@ -1734,15 +1748,17 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
         return 1;
     }
     if (slot->m1C->mType != 1) {
-        slot->m24 = fn_8022D790((EffectUV_unk*)&slot->m28, slot->m1C, (int)(slot->m18 * param->m23C), (int)slot->m14,
+        int frame = (int)(slot->m18 * param->m23C);
+        slot->m24 = fn_8022D790((EffectUV_unk*)&slot->m28, slot->m1C, frame, (int)slot->m14,
                                 &slot->m20, slot->m24);
     }
     if (first) {
         return 0;
     }
-    float t = slot->m18 / slot->m14;
+    float pen;
+    int emitter = param - this->mData->mParams;
     EffectAnimData_unk* data = this->mData;
-    int emitter = param - data->mParams;
+    float t = slot->m18 / slot->m14;
     if (data->mLocked == 0 || (data->mLocked[emitter] & 2) != 2) {
         if (EffectAnimFlag_unk(data, emitter, 2)) {
             int mul = param->m74 & 1;
@@ -1763,14 +1779,13 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
     }
     Vector3 ofs;
     if (0.0f != slot->m98.x || 0.0f != slot->m98.y || 0.0f != slot->m98.z) {
-        Vector3 v = slot->m98;
-        PSMTXMultVec(slot->mMtx.m, &v, &v);
-        ofs = v;
+        ofs = EffMul_unk(slot->mMtx, slot->m98);
     } else {
         ofs.x = ofs.y = ofs.z = 0.0f;
     }
     ofs += this->mVec;
-    slot->m8C += ofs * sTimeStep;
+    float step = sTimeStep;
+    slot->m8C += Vector3(ofs.x * step, ofs.y * step, ofs.z * step);
     slot->m80 = slot->m74;
     slot->m80 += slot->m8C;
     slot->fn_80231508();
@@ -1814,10 +1829,9 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
             slot->m98.z = fn_8023329C(9, emitter, data, mul, t, slot->m100.z);
             slot->m98 *= this->mA8;
         } else {
-            float scale = this->mA8;
-            slot->m98.x += sTimeStep * (param->m170 * scale);
-            slot->m98.y += sTimeStep * (param->m174 * scale);
-            slot->m98.z += sTimeStep * (param->m178 * scale);
+            slot->m98.x += sTimeStep * (param->m170 * this->mA8);
+            slot->m98.y += sTimeStep * (param->m174 * this->mA8);
+            slot->m98.z += sTimeStep * (param->m178 * this->mA8);
             if (sFrameStep != 0) {
                 slot->m98.x *= param->m17C;
                 slot->m98.y *= param->m180;
@@ -1836,15 +1850,13 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
             float ground = param->m258;
             if ((this->m10 & 2) == 2) {
                 atn::Matrix3x4* m = (atn::Matrix3x4*)mtx;
-                Vector3 pos = m->GetTrans_unk();
-                ground += pos.y;
+                ground += m->GetTrans_unk().y;
             }
             if (bottom <= ground) {
-                float pen;
                 slot->m98.y = slot->m98.y * -param->m24C;
                 if (slot->m98.y < sTimeStep * gravity) {
+                    slot->m98.y = 0.0f;
                     pen = 0.0f;
-                    slot->m98.y = pen;
                     Vector3 rel = slot->m80 - (slot->m74 + slot->m8C);
                     slot->m8C.y = ground + (radius + pen) - (slot->m74.y + rel.y);
                 } else {
@@ -1878,10 +1890,7 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
                     float round = 3.1415927f * (2.0f * radius);
                     float turns = PSVECMag(&move) / round;
                     slot->m180 += param->m254 * (6.2831855f * turns);
-                    Vector3 down(0.0f, -1.0f, 0.0f);
-                    Vector3 axis;
-                    PSVECCrossProduct(&move, &down, &axis);
-                    slot->m184 = axis;
+                    slot->m184 = EffCross_unk(move, Vector3(0.0f, -1.0f, 0.0f));
                     PSVECNormalize(&slot->m184, &slot->m184);
                 }
             }
@@ -1895,10 +1904,9 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
             slot->mB8 = fn_8023329C(2, emitter, data, mul, t, slot->mE4.z);
             (*(Vector3*)&slot->mB0) *= this->mA8;
         } else {
-            float scale = this->mA8;
-            slot->mB0 += sTimeStep * (param->m134 * scale);
-            slot->mB4 += sTimeStep * (param->m138 * scale);
-            slot->mB8 += sTimeStep * (param->m13C * scale);
+            slot->mB0 += sTimeStep * (param->m134 * this->mA8);
+            slot->mB4 += sTimeStep * (param->m138 * this->mA8);
+            slot->mB8 += sTimeStep * (param->m13C * this->mA8);
             if (sFrameStep != 0) {
                 slot->mB0 *= param->m140;
                 slot->mB4 *= param->m144;
@@ -1911,9 +1919,10 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
         }
     }
     if (data->mLocked == 0 || (data->mLocked[emitter] & 0x10) != 0x10) {
-        unsigned int flags = data->mAnimFlags[emitter];
+        unsigned int flags = data->mAnimFlags[(unsigned int)emitter];
         int mul = param->m8C & 1;
-        switch ((int)(flags >> 4 & 1) + (int)(flags >> 5 & 1)) {
+        int curves = (int)(flags >> 4 & 1); // inferred: 0x8023249C, the count of curves (alpha, color)
+        switch (curves + (int)(flags >> 5 & 1)) {
         case 0:
             slot->mBC.r += sTimeStep * param->m1B4;
             slot->mBC.g += sTimeStep * param->m1B8;

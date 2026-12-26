@@ -214,7 +214,7 @@ struct EffectInst_unk {
     void fn_8022DD1C(EffectSlot_unk*, atn::Matrix3x4*, atn::Matrix3x4*, atn::Scene*);
     void fn_80230F3C(const EffectSlot_unk*);
     void fn_80231754(EffectSlot_unk*, float*);
-    int fn_8023193C(EffectParam_unk*, EffectSlot_unk*, atn::Vector3*, float*, int);
+    int fn_8023193C(EffectParam_unk*, EffectSlot_unk*, const atn::Vector3*, float*, int) const;
     EffectInst_unk(); // 0x8022BDB4
     EffectInst_unk* m00;    // 0x00: inferred: previous of the list (EffectNode_unk::mPrev, atn/EffectRes_unk.cpp)
     EffectInst_unk* mNext;  // 0x04

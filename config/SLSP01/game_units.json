@@ -504,7 +504,7 @@
   "classes": [
    "atn::TextureComposite"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/CompositeIntensityTintMulti.cpp",
@@ -1112,7 +1112,7 @@
   "classes": [
    "atn::D2A_Message"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_MessageTable_unk.cpp",
@@ -1403,7 +1403,7 @@
   "classes": [
    "atn::ptr_string_base<char, 0>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/DialogHead.cpp",
@@ -1425,7 +1425,7 @@
    "atn::EfpFile",
    "atn::EffFile"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DLMalloc_unk.cpp",
@@ -1450,14 +1450,14 @@
  {
   "name": "atn/LoadManager_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Loader.cpp",
   "classes": [
    "atn::Loader"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectManager.cpp",

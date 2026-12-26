@@ -10,7 +10,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/PfsArchive_unk.h"
 #include "atn/FileList.h"
-#include "std/string.h"
+#include "std/string_members.h"
 #include <string.h>
 
 extern "C" char* strstr(const char* s, const char* sub);
@@ -28,6 +28,10 @@ extern "C" std::string fn_8006B174(const std::string& path); // inferred: file n
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 
 extern "C" void fn_8046C1C8();
+struct _FILE_unk;
+extern "C" _FILE_unk* fopen(const char* path, const char* mode);
+extern "C" int fprintf(_FILE_unk* file, const char* format, ...);
+extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
@@ -304,7 +308,33 @@ static inline bool IterNe_unk(A a, B b) {
     return a.mNode != b.mNode;
 }
 
-// NONMATCHING: 99.74% - registers: the end of the mList search goes in r0 and the next node of the first loop in r26
+// inferred: hash of a path as an enum: the original keeps the hash of the visited element in a variable of its own
+// (r4, 0x8046DFB0) and gives the end of the search the first register (r0, 0x8046DF94); an unsigned int is folded away
+enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };
+static inline bool IsHash_unk(std::list<LoadCore*>::const_iterator it, unsigned int hash) {
+    PathHash_unk other = (PathHash_unk)(*it)->m48;
+    return hash == (unsigned int)other;
+}
+// inferred: search of a path hash (0x8046DF90)
+static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<LoadCore*>& list, unsigned int hash) {
+    std::list<LoadCore*>::const_iterator it = list.begin();
+    while (it != list.end() && !IsHash_unk(it, hash)) {
+        ++it;
+    }
+    return it;
+}
+// inferred: std::list::erase reading the next node again for the link: the next node goes in r26 (0x8046DE44, 0x8046DEAC),
+// after the locals of the second loop; with the erase of std/list.h it goes in r30
+static inline std::list<LoadCore*>::iterator EraseCore_unk(std::list<LoadCore*>& list, std::list<LoadCore*>::iterator pos) {
+    std::__list_node_base_unk* node = pos.mNode;
+    std::__list_node_base_unk* next = node->mNext;
+    node->mPrev->mNext = node->mNext;
+    node->mNext->mPrev = node->mPrev;
+    ::operator delete(node);
+    list.mSize--;
+    return std::list<LoadCore*>::iterator(next);
+}
+
 void Loader::vf10() {
     std::list<LoadCore*>::iterator end;
     std::list<LoadCore*>::iterator it;
@@ -323,10 +353,10 @@ void Loader::vf10() {
             } else {
                 fn_8046F5CC(core);
             }
-            it = mList.erase(it);
+            it = EraseCore_unk(mList, it);
         } else if (pending == 0 && core->GetState_unk() == 5) {
             delete core;
-            it = mList.erase(it);
+            it = EraseCore_unk(mList, it);
         } else {
             ++it;
         }
@@ -341,8 +371,7 @@ void Loader::vf10() {
                 break;
             }
         } else if ((*p).mCore->mRefCount <= 0) {
-            const std::list<LoadCore*>& cl = mList;
-            mList.erase(__find_if_unk(cl.begin(), cl.end(), __HashIs_unk((*p).mCore->m48)));
+            mList.erase(FindHash_unk(mList, (*p).mCore->m48));
             delete (*p).mCore;
             p = mPending.erase(p);
         } else {
@@ -712,6 +741,22 @@ void Loader::fn_8046F2C4() {
     fn_8046EF08(this, "preload/title06.pk", "preload/title06.pkh", 1);
     fn_8046EF08(this, "preload/title07.pk", "preload/title07.pkh", 1);
     fn_8046EF08(this, "preload/title08.pk", "preload/title08.pkh", 1);
+}
+
+// inferred: writes the list of loaded resources to a text file. Function without calls, dropped by the linker: the
+// string pool of the original keeps "wt" and the format after "preload/title08.pk" (0x80755AF7), and no function of
+// the .dol uses them (approved 2026-12-22 for the strings of dropped functions)
+void DumpCores_unk(Loader* loader, const char* path) {
+    _FILE_unk* file = fopen(path, "wt");
+    if (file != 0) {
+        for (std::list<LoadCore*>::iterator it = loader->mList.begin(); it != loader->mList.end(); ++it) {
+            LoadCore* core = *it;
+            char type[0x40];
+            core->vf10(type);
+            fprintf(file, "%08x %s ref=%d %s pack=%d\n", core->m48, core->mPath, core->mRefCount, type, core->m58);
+        }
+        fclose(file);
+    }
 }
 
 } // namespace atn
