@@ -1056,7 +1056,7 @@
   "classes": [
    "CrowdManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CrowdSimulation.cpp",
