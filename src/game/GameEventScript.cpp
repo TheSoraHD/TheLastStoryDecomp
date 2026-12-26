@@ -106,7 +106,7 @@ namespace std {
 class bad_cast : public exception {
 public:
     virtual ~bad_cast();
-    virtual const char* what() const;
+    virtual const char* what() const { return "bad_cast"; }
 };
 } // namespace std
 
@@ -402,7 +402,6 @@ GameEventScript::~GameEventScript() {
     SetLog_unk(this, 0);
 }
 
-extern "C" const char lbl_8078B394[];
 
 // inferred: `event` is the address of the event record (fn_8039CC24); m04/m08: range of the field value m10D0
 struct ScriptEventRange_unk {
@@ -1698,6 +1697,12 @@ static inline int IsRest_unk() {
     return 1;
 }
 
+// inferred: the value of a new entry (name invented; one inline for the two uses: the original has a single
+// constant, 0x8087DD38, for all of them). In a port: return a static const bool
+static inline const bool& NotDone_unk() {
+    return bool();
+}
+
 // inferred: Done_unk (map::operator[]) with the value found through an alias (names invented)
 static inline bool IsDoneBefore_unk(const int& key, int first) {
     return first < key;
@@ -1710,7 +1715,7 @@ static inline bool& Done2_unk(GameEventScript& s, const int& key) {
     ScriptDonePair_unk* value;
     ScriptDonePair_unk*& v = value;
     if (pred == 0 || IsDoneBefore_unk(key, (v = &pred->mValue)->first)) {
-        v = &s.mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()))->mValue;
+        v = &s.mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, NotDone_unk()))->mValue;
     }
     return value->second;
 }
@@ -2484,7 +2489,7 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     ScriptDoneNode_unk* parent = mDone.FindInsertPos_unk(key, pred, left, leftmost);
     ScriptDonePair_unk* v;
     if (pred == 0 || IsDoneLess_unk(*(v = &pred->mValue), key)) {
-        v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, bool()))->mValue;
+        v = &mDone.InsertNode_unk(parent, left, leftmost, ScriptDonePair_unk(key, NotDone_unk()))->mValue;
     }
     return v->second;
 }
@@ -7411,4 +7416,3 @@ __declspec(noinline) int GameEventScript::fn_803ACF88(int index, const atn::Sphe
 }
 
 
-const char* std::bad_cast::what() const { return lbl_8078B394; }
