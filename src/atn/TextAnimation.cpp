@@ -21,6 +21,23 @@ inline float floorf(float x) {
 
 #include "atn/TextAnimation.h"
 
+// inferred: the size in a local of its own (as gmk/CharaPathMove.cpp: the loop of ~TextAnimation that destroys m60
+// opens r27, 0x800DBE2C, before the loop of m48 takes its registers)
+namespace std {
+template <>
+inline void __vec_storage_unk<Event::PathLengths_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    Event::PathLengths_unk* p = mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~PathLengths_unk();
+    }
+}
+} // namespace std
+
 namespace std {
 
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
@@ -473,7 +490,6 @@ int TextAnimation::fn_800DBCC8() {
     return 1;
 }
 
-// NONMATCHING: 99.3% - registros (r27-r29) de la destruccion de m48
 TextAnimation::~TextAnimation() {
     lbl_8087F008 = 0;
 }
