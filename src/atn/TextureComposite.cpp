@@ -34,9 +34,14 @@ extern "C" void GXDrawDone();
 
 
 // inferred: reverses the four 2-bit indices of a byte (name invented)
-inline unsigned char SwapIdx_unk(unsigned char b) {
+inline unsigned char SwapIdx_unk(const unsigned char& b) {
     return ((b << 6) & 0xC0) | ((b << 2) & 0x30) | ((b >> 2) & 0xC) | ((b >> 6) & 3);
 }
+// inferred: one block of 4x4 pixels: two 565 colours and 16 indices of 2 bits (name invented)
+struct Dxt1Block_unk {
+    unsigned char mColors[4];
+    unsigned char mIndices[4];
+};
 // inferred: one DXT1 block to the GX CMPR order: colours byte-swapped, indices reversed (name
 // invented)
 inline void CmprBlock_unk(unsigned char* dst, int d, const unsigned char* src, int s) {
@@ -52,39 +57,41 @@ inline void CmprBlock_unk(unsigned char* dst, int d, const unsigned char* src, i
 
 // inferred: converts a DXT1 image (rows of 4x4 blocks) to GX CMPR (2x2 blocks per tile when the
 // image is wider than two blocks)
-// NONMATCHING: 74.7% (logica comparada con audit/emu.py 2026-12-23) - registers: the original keeps a dead block counter (y * bw, +1 per block)
-// next to the byte offset and spills the row counter and the height to the stack; tried the
-// orders of the terms of the destination index and of the bit swap (brute force).
 extern "C" void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int width, int height) {
     int bw = width / 4;
     int bh = height / 4;
     if (bw <= 2) {
         for (int y = 0; y < bh; y++) {
-            int i = y * bw * 8;
+            int i = y * bw;
             for (int x = 0; x < bw; x++) {
-                CmprBlock_unk(dst, i, src, i);
-                i += 8;
+                CmprBlock_unk(dst, i * 8, src, i * 8);
+                i++;
             }
         }
     } else {
         int half = bw / 2;
+        // inferred: block counter in a struct of one field: the original gives it r7, before the terms of the
+        // destination (r8 and r9, 0x800D6CF8); a plain local goes in r29 or r30
+        struct {
+            int i;
+        } block;
         for (int y = 0; y < bh; y++) {
-            int i = y * bw;
+            block.i = (unsigned int)y * bw;
             for (int x = 0; x < bw; x++) {
-                int dx = x / 2 * 4 % bw + x % 2 + y % 2 * 2;
+                int dx = y % 2 * 2;
+                dx += x / 2 * 4 % bw;
+                dx += x % 2;
                 int dy = y / 2 * 2 + x / half % 2;
-                CmprBlock_unk(dst, (dx + dy * bw) * 8, src, i * 8);
-                i++;
+                CmprBlock_unk(dst, (dx + dy * bw) * 8, src, block.i * sizeof(Dxt1Block_unk));
+                block.i++;
             }
         }
     }
 }
 
-// NONMATCHING: 63.2% (logica comparada con audit/emu.py 2026-12-23) - the pixel loop: the original loads the four bytes of a pixel before storing them (ours
-// interleaves load/store); tried temporaries, an inline writer, index/pointer forms and the store order
 // inferred: converts an ARGB8 image to GX CMPR in `dst` through two temporary buffers of the post effects
-// allocator (RGBA8 copy, then DXT1)
-extern "C" void fn_800D6E48(const unsigned char* src, unsigned char* dst, int width, int height) {
+// allocator (RGBA8 copy, then DXT1). `src` is not const: the four bytes are read before the first store (0x800D6F78)
+extern "C" void fn_800D6E48(unsigned char* src, unsigned char* dst, int width, int height) {
     unsigned long rgbaSize = GXGetTexBufferSize(width, height, 6, 0, 0);
     unsigned long dxtSize = GXGetTexBufferSize(width, height, 0xE, 0, 0);
     lbl_8087EF8C->mAlloc.mUsed = 0;
@@ -94,12 +101,16 @@ extern "C" void fn_800D6E48(const unsigned char* src, unsigned char* dst, int wi
     DCInvalidateRange(dxt, dxtSize);
     GXInvalidateTexAll();
     for (int i = 0; i < width * height; i++) {
-        const unsigned char* s = &src[i * 4];
+        unsigned char* s = &src[i * 4];
         unsigned char* d = &rgba[i * 4];
-        d[0] = s[1];
-        d[1] = s[2];
-        d[2] = s[3];
-        d[3] = s[0];
+        unsigned char a = s[0];
+        unsigned char r = s[1];
+        unsigned char g = s[2];
+        unsigned char bl = s[3];
+        d[0] = r;
+        d[1] = g;
+        d[2] = bl;
+        d[3] = a;
     }
     fn_8006945C(rgba, width, height, dxt);
     memset(rgba, 0, rgbaSize);

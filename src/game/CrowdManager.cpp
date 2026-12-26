@@ -201,6 +201,21 @@ void CrowdManager::fn_801EB078() {
 
 // inferred: one more destructor level than std::vector (three null checks of the address); name invented
 typedef std::vector<CrowdWalker_unk*> CrowdWalkerList_unk;
+// inferred: size in bytes of the moved elements by an inline (0x801EB4A8, as in game/Np131LivingArmor.cpp); name invented
+static inline unsigned int WalkerBytes_unk(unsigned int n) {
+    return n * sizeof(CrowdWalker_unk*);
+}
+namespace std {
+template <>
+inline void __vec_split_unk<CrowdWalker_unk*>::__push_front_unk(CrowdWalker_unk** first, CrowdWalker_unk** last) {
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(CrowdWalker_unk*);
+    mStart -= n;
+    unsigned int bytes = WalkerBytes_unk(n);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
+    this->mSize += n;
+}
+}
 
 // inferred: element of the reallocation buffer by index (names invented); in fn_801EB188 the address of the start of
 // the buffer is computed before the index, as in game/Em301LShade.cpp
@@ -225,7 +240,6 @@ static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: spawns an NPC on a random free walker between mInner and mKill from the camera (anywhere inside
 // mKill while m78 is set)
-// NONMATCHING: 99.9% - registers of the move of the old elements (storage pointer and size in bytes swapped)
 void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;

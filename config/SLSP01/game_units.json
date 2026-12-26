@@ -504,7 +504,7 @@
   "classes": [
    "atn::TextureComposite"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/CompositeIntensityTintMulti.cpp",
@@ -685,21 +685,21 @@
   "classes": [
    "ChaserNpc"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ChaseManager.cpp",
   "classes": [
    "ChaseManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ColliAttrManager.cpp",
   "classes": [
    "ColliAttrManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlBreakOpen.cpp",
@@ -1056,7 +1056,7 @@
   "classes": [
    "CrowdManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CrowdSimulation.cpp",
@@ -1112,7 +1112,7 @@
   "classes": [
    "atn::D2A_Message"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_MessageTable_unk.cpp",
@@ -1403,7 +1403,7 @@
   "classes": [
    "atn::ptr_string_base<char, 0>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/DialogHead.cpp",
@@ -1425,7 +1425,7 @@
    "atn::EfpFile",
    "atn::EffFile"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DLMalloc_unk.cpp",
@@ -1450,14 +1450,14 @@
  {
   "name": "atn/LoadManager_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Loader.cpp",
   "classes": [
    "atn::Loader"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/EffectManager.cpp",
@@ -1940,12 +1940,17 @@
   "matching": true
  },
  {
+  "name": "game/GameTaskTables_unk.cpp",
+  "classes": [],
+  "matching": true
+ },
+ {
   "name": "game/GameTask.cpp",
   "classes": [
    "GamePauseTask",
    "GameTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GameOverTask.cpp",
@@ -2361,7 +2366,7 @@
   "classes": [
    "gmk::InteractionSpot"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/MapLift.cpp",
