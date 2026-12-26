@@ -19,15 +19,52 @@ inline float floorf(float x) {
     return floor(x);
 }
 
+#include "std/vector.h"
+namespace std {
+// inferred: copy of the lists of times (m60), as in Event/Sequence.cpp: the end of the range goes through an inline
+// function (r24, behind the count and the new storage: 0x800DB72C) and the new storage is written through a
+// reference (r26, in front of the constants: 0x800DBA38). Names invented.
+template <class T>
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+template <>
+inline vector<float>::vector(const vector<float>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    const float* first = x.mData;
+    const float* last = __copy_end_unk(x);
+    size_type n = last - first;
+    if (n != 0) {
+        __check_length_unk(n);
+        vector<float>& self = *this;
+        self.mData = __vec_alloc_sel_unk<float>::alloc(n);
+        self.mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
+
 #include "atn/TextAnimation.h"
+
+// inferred: the size in a local of its own (as gmk/CharaPathMove.cpp: the loop of ~TextAnimation that destroys m60
+// opens r27, 0x800DBE2C, before the loop of m48 takes its registers)
+namespace std {
+template <>
+inline void __vec_storage_unk<Event::PathLengths_unk>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    Event::PathLengths_unk* p = mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~PathLengths_unk();
+    }
+}
+} // namespace std
 
 namespace std {
 
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
-template <>
-inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::TextAnimEntry_unk& x) {
-    __vec_object_unk<atn::TextAnimEntry_unk>::__push_unk(*this, x);
-}
 template <>
 inline void __vec_object_unk<Event::PathLengths_unk>::__construct_unk(Event::PathLengths_unk* p, const Event::PathLengths_unk& x) {
     new (p) vector<float>(x);
@@ -48,6 +85,10 @@ inline void vector<Event::PathLengths_unk>::__push_unk(size_type, const Event::P
     __vec_object_unk<Event::PathLengths_unk>::__push_unk(*this, x);
 }
 
+template <>
+inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::TextAnimEntry_unk& x) {
+    __vec_object_unk<atn::TextAnimEntry_unk>::__push_unk(*this, x);
+}
 } // namespace std
 
 using namespace atn;
@@ -101,11 +142,19 @@ static inline float ValF_unk(const std::vector<float>& v, int i) {
     return x;
 }
 
+// inferred: length of a text: an inline function of this file with the code of size() (0x800D9890: the weak copy of
+// size() itself is in atn/D2A_Manager.cpp, 0x801F1970, and the linker keeps only one). A template: its copy is
+// between those of the members of vector. Name invented.
+template <class T>
+struct TextUtil_unk {
+    static unsigned int Length_unk(const std::basic_string<T>& text) { return text.size(); }
+};
+
 // inferred: advances the texts one frame
 void TextAnimation::fn_800D9560() {
     float step = lbl_8087EFA8->m3A4;
     for (int i = 0; i < (int)this->m48.size(); i++) {
-        int len = this->m48[i].mText.size();
+        int len = TextUtil_unk<wchar_t>::Length_unk(this->m48[i].mText);
         if (len <= 0) {
             break;
         }
@@ -201,7 +250,7 @@ inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::operator=(T c) {
         p = mLong.mData;
     } else {
         mShortFlags.mSize = 1;
-        p = mShort.mData;
+        p = (T*)this + 1; // inferred: mShort.mData, from `this` (0x800D9ED8)
     }
     p[0] = c;
     p[1] = T();
@@ -236,12 +285,56 @@ struct TextAnimArray_unk {
     T* mData;
 };
 
-// NONMATCHING: 87.3% (logica revisada 2026-12-23) - registers, stack slots and the order of the call arguments (the original stores the alpha
-// through a frsp)
+// inferred: appends a character (one level of inline: the iterator tags at sp+0x8 and sp+0xC, 0x800D9E2C)
+static inline void TextAnimAppend_unk(std::basic_string<wchar_t>& text, const std::basic_string<wchar_t>& ch) {
+    text += ch;
+}
+
+// inferred: x and y by the paired-single copy of Vector2, z apart (0x800D9BB0)
+static inline void TextAnimSetVec_unk(TextAnimVec_unk& dst, const Vector3& src) {
+    (Vector2_unk&)dst = (Vector2_unk&)src;
+    dst.z = src.z;
+}
+
+// inferred: offset and alpha of the character i: the effect at its time (0..1), faded with mA4 / mA0
+static inline void TextAnimEffect_unk(const TextAnimation* self, const TextAnimEntry_unk* entry, int index,
+                                      TextAnimArray_unk<TextAnimVec_unk>& offsets, TextAnimArray_unk<float>& alphas,
+                                      int i) {
+    float t = self->m60[index][i];
+    float f;
+    if (t <= 0.0f) {
+        f = 0.0f;
+    } else {
+        f = t / self->m78[index];
+        f = f <= 1.0f ? f : 1.0f;
+    }
+    Vector3 v;
+    self->m90[entry->mAlign](&v, f);
+    TextAnimSetVec_unk(offsets.mData[i], v);
+    alphas.mData[i] = offsets.mData[i].z;
+    if (self->mA4 >= 0) {
+        alphas.mData[i] *= (float)self->mA4 / (float)self->mA0;
+    }
+}
+
+// inferred: Color::ToU32 with the channel by reference (the copy of the value of atn/Color.h takes the register
+// of the constants of the loop: f28-f31, 0x800D9CC0)
+static inline unsigned int TextAnimToU8_unk(const float& f) {
+    unsigned int u = f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
+    return u;
+}
+static inline unsigned int TextAnimToU32_unk(const Color& c) {
+    unsigned int ur = TextAnimToU8_unk(c.r);
+    unsigned int ug = TextAnimToU8_unk(c.g);
+    unsigned int ub = TextAnimToU8_unk(c.b);
+    unsigned int ua = TextAnimToU8_unk(c.a);
+    return (ua << 24) | (ur << 16) | (ug << 8) | ub;
+}
+
 // inferred: draws the text `entry` with `count` visible characters: each character gets the offset and the
 // alpha of the effect m90[mAlign] at its time, an outline (m24 & 1) or a shadow (m24 & 2), and is drawn four
 // times when bold (m24 & 4); the lines are separated by "\n" (also written as the two characters "\\n")
-void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) {
+void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) const {
     float shadow;
     float bold = 0.0f;
     if (entry->m24 & 4) {
@@ -258,22 +351,7 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
         alphas.Resize_unk(count);
         if (entry->mAlign < 4 && this->m90[entry->mAlign] != 0) {
             for (int i = 0; i < count; i++) {
-                float t = this->m60[index][i];
-                float f;
-                if (t <= 0.0f) {
-                    f = 0.0f;
-                } else {
-                    f = t / this->m78[index];
-                    f = f <= 1.0f ? f : 1.0f;
-                }
-                Vector3 v;
-                this->m90[entry->mAlign](&v, f);
-                // inferred: the effect writes a plain Vector3 that is copied into the array (psq copy)
-                static_cast<Vector3&>(offsets.mData[i]) = v;
-                alphas.mData[i] = v.z;
-                if (this->mA4 >= 0) {
-                    alphas.mData[i] *= (float)this->mA4 / (float)this->mA0;
-                }
+                TextAnimEffect_unk(this, entry, index, offsets, alphas, i);
             }
         }
         wchar_t buf[0x100];
@@ -285,7 +363,6 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
             }
         }
         int line = 0;
-        float pitch = 0.0f; // inferred: spacing between characters (always 0)
         wchar_t* context;
         wchar_t* tok = fn_800DC3C8(buf, L"\n", &context);
         float x = entry->mPos.x;
@@ -300,15 +377,22 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 x = entry->mPos.x - width;
                 break;
             }
+            float pitch = 0.0f; // inferred: spacing between characters (always 0)
+            // inferred: never read: the int to float slot of the next conversion is sp+0x288, not sp+0x280
+            // (0x800D9D9C), so there is one more conversion before it
+            float total = pitch * count;
             float spacing = pitch * (count - 1);
             std::basic_string<wchar_t> done(L"");
-            float px;
             for (int j = 0; j < count; j++) {
-                float alpha = alphas.mData[j];
-                float ox = offsets.mData[j].x;
-                float oy = offsets.mData[j].y;
-                int a = 255.0f * alpha;
-                Color color(entry->mColor.r, entry->mColor.g, entry->mColor.b, alpha);
+                Color color;
+                color.r = entry->mColor.r;
+                color.g = entry->mColor.g;
+                color.b = entry->mColor.b;
+                color.a = alphas.mData[(unsigned int)j];
+                int a = 255.0f * color.a;
+                float ox = offsets.mData[(unsigned int)j].x;
+                float oy = offsets.mData[(unsigned int)j].y;
+                float px;
                 std::basic_string<wchar_t> ch(L"");
                 ch = tok[j];
                 switch (entry->mKind) {
@@ -323,9 +407,9 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                     break;
                 }
                 px += fn_8006EF48(lbl_8087EEC8, entry->mSize, done.data(), 1, 1, 0.0f);
-                float py = oy + (entry->mSize * line + entry->mPos.y);
                 px = pitch * j + px;
-                done += ch;
+                float py = oy + (entry->mSize * line + entry->mPos.y);
+                TextAnimAppend_unk(done, ch);
                 if (entry->m24 & 1) {
                     lbl_8087EEB0->fn_80061824(px - shadow, py - shadow, -1.0f, entry->mSize, entry->mSize,
                         ch.data(), a << 24, 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
@@ -341,16 +425,16 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 }
                 if (entry->m24 & 4) {
                     lbl_8087EEB0->fn_80061824(px - bold, py - bold, -1.0f, entry->mSize, entry->mSize,
-                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                        ch.data(), TextAnimToU32_unk(color), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                     lbl_8087EEB0->fn_80061824(px - bold, py + bold, -1.0f, entry->mSize, entry->mSize,
-                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                        ch.data(), TextAnimToU32_unk(color), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                     lbl_8087EEB0->fn_80061824(px + bold, py + bold, -1.0f, entry->mSize, entry->mSize,
-                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                        ch.data(), TextAnimToU32_unk(color), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                     lbl_8087EEB0->fn_80061824(px + bold, py - bold, -1.0f, entry->mSize, entry->mSize,
-                        ch.data(), color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                        ch.data(), TextAnimToU32_unk(color), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 } else {
                     lbl_8087EEB0->fn_80061824(px, py, -1.0f, entry->mSize, entry->mSize, ch.data(),
-                        color.ToU32(), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
+                        TextAnimToU32_unk(color), 1, 1, 0.0f, 0, 0, 0.0f, 0.0f, 0xFF000000);
                 }
             }
             line++;
@@ -379,8 +463,6 @@ void TextAnimation::fn_800DAA3C(int arg) {
 }
 
 
-// NONMATCHING: 99.4% - operandos del mullw; el original llama al destructor de vector<float> por la copia
-// 0x8000D844, que symbols.txt llama Event::PathLengths_unk::~PathLengths_unk (Event/Puppeteer_CharaTask)
 // inferred: adds a text
 void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     TextAnimation* self = this;
@@ -388,7 +470,7 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     if (text->m40 != 0) {
         for (int i = 0; i < (int)self->m48.size(); i++) {
             if (self->m48[i].mSlot == text->mSlot) {
-                restart += (int)self->m78[i] + (self->m48[i].mText.size() - 1) * (int)self->m6C[i];
+                restart += (int)self->m78[i] + (TextUtil_unk<wchar_t>::Length_unk(self->m48[i].mText) - 1) * (int)self->m6C[i];
             }
         }
     }
@@ -397,7 +479,7 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     self->m48.back().ResetTime_unk();
     self->m54.push_back(0);
     Event::PathLengths_unk times;
-    for (int i = 0; i < (int)text->mText.size(); i++) {
+    for (int i = 0; i < (int)TextUtil_unk<wchar_t>::Length_unk(text->mText); i++) {
         times.push_back(0.0f);
     }
     self->m60.push_back(times);
@@ -438,7 +520,6 @@ int TextAnimation::fn_800DBCC8() {
     return 1;
 }
 
-// NONMATCHING: 99.3% - registros (r27-r29) de la destruccion de m48
 TextAnimation::~TextAnimation() {
     lbl_8087F008 = 0;
 }
