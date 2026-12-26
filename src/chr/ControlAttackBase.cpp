@@ -867,7 +867,32 @@ static inline const char* GetShotSe_unk(BulletShot_unk shot) {
 }
 
 static inline CharaTask* TargetOf_unk(HomingBullet* b) { return b->m88; }
-// NONMATCHING: 99.5% - volatile registers of the words of the shot copy (BulletShot_unk member by member).
+// inferred: Bullet::GetShot_unk with its four words read into locals of an enum type, declared from the last to the first
+// (names invented). The original numbers them backwards: r0, r4, r5, r6 for m60, m64, m68, m6C (0x8018D964-0x8018D978);
+// with pointers, integers or structs of one field the compiler propagates the copies and the four registers are swapped
+enum ShotWord_unk {
+    SHOT_WORD_NONE_UNK = 0,
+    SHOT_WORD_MAX_UNK = 0x7FFFFFFF
+};
+static inline BulletShot_unk ShotOf_unk(const Bullet* bullet) {
+    ShotWord_unk m6C;
+    ShotWord_unk m68;
+    ShotWord_unk m64;
+    ShotWord_unk m60;
+    BulletShot_unk shot;
+    shot.m00 = bullet->m5C;
+    m60 = (ShotWord_unk)(int)bullet->m60;
+    m64 = (ShotWord_unk)(int)bullet->m64;
+    m68 = (ShotWord_unk)(int)bullet->m68;
+    m6C = (ShotWord_unk)bullet->m6C;
+    shot.m04 = (atn::EffFile*)(int)m60;
+    shot.m08 = (atn::EfpFile*)(int)m64;
+    shot.m0C = (HitInfo_unk*)(int)m68;
+    shot.m10 = m6C;
+    shot.m14 = bullet->m70;
+    shot.m18 = bullet->m74;
+    return shot;
+}
 int ControlHitBackBullet::vf0C() {
     Motion_unk* motion = MotionOf_unk(mChara);
     int result = 0;
@@ -880,7 +905,7 @@ int ControlHitBackBullet::vf0C() {
             atn::Vector3 dir = center - bullet->m08;
             PSVECNormalize(&dir, &dir);
             mBullets.mData[i]->fn_80441E8C(&dir, mChara, target);
-            BulletShot_unk shot = mBullets.mData[i]->GetShot_unk();
+            BulletShot_unk shot = ShotOf_unk(mBullets.mData[i]);
             if (shot.m0C != 0) {
                 const char* se = GetShotSe_unk(shot);
                 if (se != 0) {

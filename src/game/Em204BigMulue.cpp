@@ -1208,6 +1208,21 @@ struct BigMulueShot_unk : public BulletShot_unk {
     }
 };
 
+// inferred: shot at `to` from the hips (name invented)
+static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to) {
+    Bullet* bullet = lbl_8087F048->fn_801010A0();
+    if (bullet != 0) {
+        atn::Vector3 hips = GetNodePos_unk(self->GetModel_unk()->GetNodeMtx_unk("hips"));
+        atn::Vector3 dir = (to - hips).GetNormalize();
+        BigMulueShot_unk shot;
+        shot.m00 = 2.0f;
+        shot.m04 = &self->m1A6C;
+        shot.m08 = 0;
+        shot.m0C = self->m1540;
+        bullet->fn_8010EE78(&shot, &hips, &dir, self, -1, 0, -1.0f);
+    }
+}
+
 // NONMATCHING: 98.77% - allocation of the saved registers (r24-r31), as Em204MulueMp::fn_802B55B0
 void Em204BigMulue::fn_802B1B50(int fire) {
     if (m1540 == 0) {
@@ -1221,20 +1236,8 @@ void Em204BigMulue::fn_802B1B50(int fire) {
     fn_800C344C("SE_EM204_014", &mPos, 0, -1, 1.0f);
     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
         if (c->CanAct_unk()) {
-            atn::Model* cm = &c->mMotion;
-            atn::Vector3 to = GetNodePos_unk(cm->GetNodeMtx_unk("hips"));
-            Bullet* bullet = lbl_8087F048->fn_801010A0();
-            if (bullet != 0) {
-                atn::Model* model = &mMotion;
-                atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
-                atn::Vector3 dir = (to - hips).GetNormalize();
-                BigMulueShot_unk shot;
-                shot.m00 = 2.0f;
-                shot.m04 = &m1A6C;
-                shot.m08 = 0;
-                shot.m0C = m1540;
-                bullet->fn_8010EE78(&shot, &hips, &dir, this, -1, 0, -1.0f);
-            }
+            atn::Vector3 to = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("hips"));
+            BigMulueFire_unk(this, to);
         }
     }
 }
