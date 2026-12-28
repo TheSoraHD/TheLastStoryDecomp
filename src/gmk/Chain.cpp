@@ -76,6 +76,25 @@ static inline void Move_unk(atn::Matrix3x4& m, float x, float y, float z) { m = 
 static inline void Move2_unk(atn::Matrix3x4& m, const atn::Vector3& p) { Move_unk(m, p.x, p.y - 1.4f, p.z); }
 namespace gmk {
 
+// inferred: matrix of a node, null for a missing node (Model::GetNodeMtx_unk with the pointer advanced in place: the
+// load of the node array shares the register of the result, 0x8043C9A4-0x8043C9B4)
+static inline atn::Matrix3x4* NodeMtx_unk(atn::Model* model, int node) {
+    atn::Matrix3x4* m;
+    if (node < 0) {
+        m = 0;
+    } else {
+        m = (atn::Matrix3x4*)model->mMtx.mNodes.mData;
+        m += node;
+    }
+    return m;
+}
+
+// inferred: updates the matrix of a joint from its node and returns its position (name invented)
+static inline atn::Vector3 UpdateJoint_unk(ChainJointArray_unk& joints, atn::Model* model, int i) {
+    joints.mData[i].m1C = *NodeMtx_unk(model, joints.mData[i].mNode);
+    return atn::Vector3(joints.mData[i].m1C.m[0][3], joints.mData[i].m1C.m[1][3], joints.mData[i].m1C.m[2][3]);
+}
+
 GimmickCommon* Chain::fn_8043B778(atn::Task* parent, GimmickDesc_unk* desc) {
     if (parent != 0) {
         new ((MemoryTag)12, "", "", 0) Chain(parent, desc);
@@ -184,7 +203,6 @@ void Chain::vf14() {
     }
 }
 
-// NONMATCHING: 99.74% - the address of the position temporary of the joint loop takes r5 (r4 in the original)
 void Chain::fn_8043C508() {
     m314 = m6C;
     atn::Matrix3x4 mtx = *(atn::Matrix3x4*)mTarget->mMotion.GetNodeMtx_unk(mNode);
@@ -207,8 +225,7 @@ void Chain::fn_8043C508() {
         mModel.GetModel_unk()->m54 = MaxScale_unk(m);
         mModel.GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
         for (int i = 0; i < mNumJoints; i++) {
-            mJoints2.mData[i].m1C = *(atn::Matrix3x4*)mModel.GetModel_unk()->GetNodeMtx_unk(mJoints2.mData[i].mNode);
-            atn::VecAssign_unk(mJoints2.mData[i].m04, mJoints2.mData[i].m1C.GetTrans_unk());
+            mJoints2.mData[i].m04 = UpdateJoint_unk(mJoints2, mModel.GetModel_unk(), i);
         }
     }
     fn_8043CA58();
