@@ -228,7 +228,7 @@
   "classes": [
    "atn::LensFlare"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SmallAllocator_8.cpp",
