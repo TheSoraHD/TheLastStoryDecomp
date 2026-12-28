@@ -241,24 +241,29 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
 
 // inferred: shuffles the values of the 16 rows of `pairs` (fields +4/+8, stopping at the first one
 // that is not positive) into `out`; returns 0 if there were none.
-// NONMATCHING: 94.47% (logica revisada 2026-12-23) - the original loads each value once into r5 before the size check and keeps
-// an unused counter in r7; registers of the erase loop (tried value locals, index/pointer loops,
-// pair struct forms: 10 attempts)
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs) {
     atn::FixedArray_unk<int, 16> values;
-    for (int i = 0; i < 16; ++i, pairs = (MpRewardPair_unk*)((char*)pairs + 8)) {
-        if (pairs->m04 <= 0) {
+    // inferred: nobody reads `last` (name invented): the original keeps a counter that it never reads (r7: li at
+    // 0x80506C1C, addi at 0x80506CB4) in a loop that runs on the count register and is not unrolled
+    int last[2] = {0};
+    for (int i = 0; i < 16; ++i) {
+        const int& first = pairs->m04;
+        if (first <= 0) {
             break;
         }
         if (values.size() < 16) {
-            values.push_back(pairs->m04);
+            values.push_back(first);
         }
-        if (pairs->m08 <= 0) {
+        const int& second = pairs->m08;
+        if (second <= 0) {
             break;
         }
         if (values.size() < 16) {
-            values.push_back(pairs->m08);
+            values.push_back(second);
         }
+        pairs = (MpRewardPair_unk*)((char*)pairs + 8);
+        last[0] = i;
+        last[0]++;
     }
     if (values.size() == 0) {
         return 0;
@@ -270,11 +275,7 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* 
         if (out->size() < 16) {
             out->push_back(values[k]);
         }
-        int* it = &values[k];
-        for (unsigned int j = (it - &values[0]); j < values.size() - 1; j++) {
-            values.mData[j] = values.mData[j + 1];
-        }
-        values.mSize = values.size() - 1;
+        values.erase(&values[k]);
     }
     return 1;
 }
