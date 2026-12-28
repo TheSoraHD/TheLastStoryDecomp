@@ -3752,7 +3752,7 @@
    "atn::Scene",
    "CharaLightData_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/atn_colli.cpp",
