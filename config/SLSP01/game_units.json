@@ -1301,7 +1301,7 @@
  {
   "name": "db/OptionParts_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/EquipParam_unk.cpp",
@@ -2490,7 +2490,7 @@
   "classes": [
    "gmk::Chain"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/CharaPathMove.cpp",

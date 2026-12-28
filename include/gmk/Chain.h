@@ -10,6 +10,8 @@ namespace gmk {
 // inferred: joint of the chain model (0x5C bytes, built with new[] from the "joint%d" nodes)
 struct ChainJoint_unk {
     ChainJoint_unk() : mNode(0), m04(0.0f, 0.0f, 0.0f), m10(0.0f, 0.0f, 0.0f), m4C(0.0f, 0.0f, 0.0f) {}
+    // inferred: copy through the assignment (order of the member addresses in 0x8043BB84-0x8043BB94)
+    ChainJoint_unk(const ChainJoint_unk& o) { *this = o; }
     int mNode;          // inferred: node index
     atn::Vector3 m04;
     atn::Vector3 m10;
@@ -26,6 +28,10 @@ struct ChainJointArray_unk {
         ChainJoint_unk* old = mData;
         mData = p;
         delete[] old;
+    }
+    ChainJoint_unk& operator[](int i) {
+        ChainJoint_unk* p = &mData[i];
+        return *p;
     }
     ChainJoint_unk* mData;
 };

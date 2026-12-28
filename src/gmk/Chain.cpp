@@ -74,7 +74,58 @@ static inline atn::Matrix3x4 Translated_unk(const atn::Matrix3x4& m, float x, fl
 }
 static inline void Move_unk(atn::Matrix3x4& m, float x, float y, float z) { m = Translated_unk(m, x, y, z); }
 static inline void Move2_unk(atn::Matrix3x4& m, const atn::Vector3& p) { Move_unk(m, p.x, p.y - 1.4f, p.z); }
+// inferred: translation matrix (the vector below the other temporaries of fn_8043B9E0, 0x44)
+static inline void SetTranslation_unk(atn::Matrix3x4& m, float x, float y, float z) {
+    atn::Vector3 v(x, y, z);
+    PSMTXTrans(m.m, v.x, v.y, v.z);
+}
+
+namespace std {
+// inferred: the growth of push_back with the allocation written here and not in __alloc_split_unk: one inline level less
+// (registers of the capacity, r23, and of the storage, r22, 0x8043BDF4 and 0x8043BE64; stack slots 8-0x10)
+template <>
+inline void vector<gmk::ChainJoint_unk>::__insert_realloc_unk(size_type n, const gmk::ChainJoint_unk& x) {
+    __vec_split_unk<gmk::ChainJoint_unk> buf(&this->mCap);
+    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    buf.mData = __vec_alloc_sel_unk<gmk::ChainJoint_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    buf.__append_copies_unk(n, x);
+    __swap_out_unk(buf);
+}
+} // namespace std
+
 namespace gmk {
+
+// inferred: adds a joint to the list (name invented)
+static inline void AddJoint_unk(std::vector<ChainJoint_unk>& joints, const ChainJoint_unk& joint) {
+    joints.push_back(joint);
+}
+
+// inferred: matrix of a node, null for a missing node (Model::GetNodeMtx_unk with the pointer advanced in place: the
+// load of the node array shares the register of the result, 0x8043C9A4-0x8043C9B4)
+static inline atn::Matrix3x4* NodeMtx_unk(atn::Model* model, int node) {
+    atn::Matrix3x4* m;
+    if (node < 0) {
+        m = 0;
+    } else {
+        m = (atn::Matrix3x4*)model->mMtx.mNodes.mData;
+        m += node;
+    }
+    return m;
+}
+
+// inferred: sets the matrix of a joint and returns its position (name invented)
+static inline atn::Vector3 SetJointMtx_unk(ChainJointArray_unk& joints, int i, const atn::Matrix3x4& m) {
+    joints.mData[i].m1C = m;
+    return atn::Vector3(joints.mData[i].m1C.m[0][3], joints.mData[i].m1C.m[1][3], joints.mData[i].m1C.m[2][3]);
+}
+
+// inferred: updates the matrix of a joint from its node and returns its position (name invented)
+static inline atn::Vector3 UpdateJoint_unk(ChainJointArray_unk& joints, atn::Model* model, int i) {
+    joints.mData[i].m1C = *NodeMtx_unk(model, joints.mData[i].mNode);
+    return atn::Vector3(joints.mData[i].m1C.m[0][3], joints.mData[i].m1C.m[1][3], joints.mData[i].m1C.m[2][3]);
+}
 
 GimmickCommon* Chain::fn_8043B778(atn::Task* parent, GimmickDesc_unk* desc) {
     if (parent != 0) {
@@ -104,14 +155,11 @@ int Chain::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 97.80% - the inlined std::vector<ChainJoint_unk>::push_back (growth of include/std/vector.h,
-// draft) and the copy loop of mJoints2
 // inferred: places the model, then collects the "joint1".."joint10" nodes into the two joint arrays
 // logica revisada 2026-12-23
 void Chain::fn_8043B9E0() {
-    atn::Vector3 pos(m6C.x, m6C.y - 1.4f, m6C.z);
     atn::Matrix3x4 mtx;
-    PSMTXTrans(mtx.m, pos.x, pos.y, pos.z);
+    SetTranslation_unk(mtx, m6C.x, m6C.y - 1.4f, m6C.z);
     *(atn::Matrix3x4*)mModel.GetModel_unk()->mMtx.m = mtx;
     mModel.GetModel_unk()->m54 = MaxScale_unk(mtx);
     mModel.GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
@@ -124,16 +172,15 @@ void Chain::fn_8043B9E0() {
         if (node >= 0) {
             joint.mNode = node;
             joint.m1C = *(atn::Matrix3x4*)mModel.GetModel_unk()->GetNodeMtx_unk(node);
-            joints.push_back(joint);
+            AddJoint_unk(joints, joint);
         }
     }
     mNumJoints = joints.size();
     if (mNumJoints > 0) {
         mJoints.reset(new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints]);
         for (int i = 0; i < mNumJoints; i++) {
-            mJoints.mData[i].mNode = joints[i].mNode;
-            mJoints.mData[i].m1C = joints[i].m1C;
-            mJoints.mData[i].m04 = mJoints.mData[i].m1C.GetTrans_unk();
+            mJoints[i].mNode = joints[i].mNode;
+            mJoints.mData[i].m04 = SetJointMtx_unk(mJoints, i, joints[i].m1C);
             if (i < mNumJoints - 1) {
                 atn::Vector3 d = joints[i + 1].m1C.GetTrans_unk() - joints[i].m1C.GetTrans_unk();
                 mJoints.mData[i].m58 = PSVECMag(&d);
@@ -145,12 +192,11 @@ void Chain::fn_8043B9E0() {
         }
         mJoints2.reset(new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints]);
         for (int i = 0; i < mNumJoints; i++) {
-            mJoints2.mData[i] = mJoints.mData[i];
+            mJoints2.mData[i] = mJoints[i];
         }
     }
 }
 
-// NONMATCHING: 99.95% - only the place of 90000.0f in .sdata2.
 void Chain::vf10() {
     if (SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 90000.0f) {
         return;
@@ -184,7 +230,6 @@ void Chain::vf14() {
     }
 }
 
-// NONMATCHING: 99.74% - the address of the position temporary of the joint loop takes r5 (r4 in the original)
 void Chain::fn_8043C508() {
     m314 = m6C;
     atn::Matrix3x4 mtx = *(atn::Matrix3x4*)mTarget->mMotion.GetNodeMtx_unk(mNode);
@@ -207,8 +252,7 @@ void Chain::fn_8043C508() {
         mModel.GetModel_unk()->m54 = MaxScale_unk(m);
         mModel.GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
         for (int i = 0; i < mNumJoints; i++) {
-            mJoints2.mData[i].m1C = *(atn::Matrix3x4*)mModel.GetModel_unk()->GetNodeMtx_unk(mJoints2.mData[i].mNode);
-            atn::VecAssign_unk(mJoints2.mData[i].m04, mJoints2.mData[i].m1C.GetTrans_unk());
+            mJoints2.mData[i].m04 = UpdateJoint_unk(mJoints2, mModel.GetModel_unk(), i);
         }
     }
     fn_8043CA58();

@@ -228,8 +228,10 @@ struct OptionGroup_unk {
     int mCount;
 };
 
+// inferred: address of the paths of fn_8020CC64 (only for 32 bits: the port uses the array itself)
+enum PathsAddr_unk { PATHS_NONE_unk = 0 };
+
 // inferred: builds the tinted textures of the option colours and sets them on the model
-// NONMATCHING: 99.61% - register numbering of the group/layer searches
 extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out) {
     OptionGroup_unk groups[0x20];
     unsigned int groupCount = 0;
@@ -282,10 +284,14 @@ extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionCol
         base = fn_8006AFF8(dir + "/textures/", base);
         std::string paths[6];
         atn::CompositeLayerDesc_unk layers[6];
+        // inferred: the address of the paths in a local of an integer type that the optimizer does not propagate:
+        // the original sets the register of the path (addi r22, r1, 0xa8 at 0x8020D1AC) before the one of the layer
+        // (addi r23, r25, 0x20 at 0x8020D1B4), but gives it a lower register
+        PathsAddr_unk addr = (PathsAddr_unk)(unsigned long)paths;
         for (int k = 0; k < group->mCount; k++) {
-            paths[k] = group->mLayers[k].mName.c_str();
-            paths[k] = fn_8006AFF8(dir + "/mask/", paths[k]);
-            layers[k].mPath = paths[k].c_str();
+            ((std::string*)addr)[k] = group->mLayers[k].mName.c_str();
+            ((std::string*)addr)[k] = fn_8006AFF8(dir + "/mask/", ((std::string*)addr)[k]);
+            layers[k].mPath = ((std::string*)addr)[k].c_str();
             memcpy(layers[k].mUse, group->mLayers[k].mUse, sizeof(layers[k].mUse));
             memcpy(layers[k].mColor, group->mLayers[k].mColor, sizeof(layers[k].mColor));
         }
