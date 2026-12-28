@@ -63,11 +63,94 @@ inline atn::SimpleArray<atn::static_string<32> >& atn::SimpleArray<atn::static_s
     return *this;
 }
 
-// inferred: the copy goes through the assignment above (Resize_unk with the name argument, "" of 0x80042EEC)
+// inferred: the same steps as the assignment above (Resize_unk with the name argument, "" of 0x80042EEC)
 template <>
 inline atn::SimpleArray<atn::static_string<32> >::SimpleArray(const atn::SimpleArray<atn::static_string<32> >& o) : mData(0) {
-    *this = o;
+    unsigned int n = o.size();
+    Resize_unk(n, 0, 0);
+    for (unsigned int i = 0; i < mSize; i++) {
+        mData[i] = o[i];
+    }
 }
+
+// inferred: push_back of the rows (weak copy 0x800427C8). The same steps as the generic one of std/vector.h, but the
+// number of inline levels of each step decides the order of the registers: the ones of the element built in place (r27,
+// r26, r25 at 0x800427FC-0x800428B8), of the appended one, of the moved ones and of the destruction of the buffer
+// (r25-r27 at 0x80042D18-0x80042DFC). Names invented.
+namespace std {
+typedef __vec_split_unk<AreaEffEntry_unk> __row_buf_unk;
+
+inline AreaEffEntry_unk* __row_advance_unk(AreaEffEntry_unk* p, unsigned int n) {
+    p += n;
+    return p;
+}
+inline void __append_rows_unk(__row_buf_unk& buf, AreaEffEntry_unk* p, unsigned int n, const AreaEffEntry_unk& x) {
+    for (; n != 0; n--, p++) {
+        new (p) AreaEffEntry_unk(x);
+        buf.mSize++;
+    }
+}
+inline void __push_front_rows_unk(__row_buf_unk& buf, AreaEffEntry_unk* p, AreaEffEntry_unk* first,
+                                  AreaEffEntry_unk* last) {
+    while (first < last) {
+        --p;
+        --last;
+        new (p) AreaEffEntry_unk(*last);
+        buf.mStart--;
+        buf.mSize++;
+    }
+}
+template <>
+inline void __vec_split_unk<AreaEffEntry_unk>::__destroy_front_unk() {
+    AreaEffEntry_unk* first = __row_advance_unk(this->mData, mStart);
+    AreaEffEntry_unk* last = first + this->mSize;
+    while (last > first) {
+        --last;
+        last->~AreaEffEntry_unk();
+    }
+    this->mSize = 0;
+}
+template <>
+inline __vec_split_gbase_unk<AreaEffEntry_unk>::~__vec_split_gbase_unk() {
+    if (mData != 0) {
+        unsigned int n = mSize;
+        mSize = 0;
+        AreaEffEntry_unk* p = __row_advance_unk(mData, n);
+        for (; n != 0; n--) {
+            --p;
+            p->~AreaEffEntry_unk();
+        }
+        ::operator delete(mData);
+    }
+}
+template <>
+inline void vector<AreaEffEntry_unk>::__insert_realloc_unk(size_type n, const AreaEffEntry_unk& x) {
+    __row_buf_unk buf(&this->mCap);
+    size_type cap = __grow_cap_unk(this->mSize + n - this->mCap);
+    buf.mData = __vec_alloc_sel_unk<AreaEffEntry_unk>::alloc(cap);
+    buf.mCap = cap;
+    buf.mStart = this->mSize;
+    __append_rows_unk(buf, buf.mStart + buf.mData + buf.mSize, n, x);
+    __push_front_rows_unk(buf, buf.mStart + buf.mData, this->mData, this->mData + this->mSize);
+    __vec_swap_unk(this->mCap, buf.mCap);
+    __vec_swap_unk(this->mData, buf.mData);
+    __vec_swap_unk(this->mSize, buf.mSize);
+}
+inline void __push_row_unk(vector<AreaEffEntry_unk>& v, unsigned int n, const AreaEffEntry_unk& x) {
+    unsigned int c = v.mCap;
+    if (n < c) {
+        v.__push_fast_unk(n, x);
+        return;
+    }
+    v.__expand_by_cap_unk(1, c);
+    v.__insert_realloc_unk(1, x);
+}
+template <>
+inline void vector<AreaEffEntry_unk>::__push_unk(size_type n, const AreaEffEntry_unk& x) {
+    __push_row_unk(*this, n, x);
+}
+} // namespace std
+
 // The original is over the inlining budget and calls every inline member out of line (weak copies
 // 0x8004203C-0x80042EEC and 0x80043130): the asserts of AreaEffEntry_unk() put it over.
 void AreaEffConfig::fn_80041D44() {
