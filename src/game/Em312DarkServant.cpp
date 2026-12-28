@@ -24,7 +24,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int rand();
-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 // inferred: effect manager methods (as in game/CharaTask.cpp)
 class BattleTask;
 BattleTask* fn_8013A194();

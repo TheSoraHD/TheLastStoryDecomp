@@ -30,7 +30,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" float fn_80011220(float x);       // inferred: fabs (weak copy of another file)
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)

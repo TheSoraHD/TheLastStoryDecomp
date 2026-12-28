@@ -175,22 +175,7 @@ struct EffectLists_unk {
         SEQ_ASSERT100_UNK;
         Set_unk(points.size(), &points[0]);
     }
-    void Set_unk(int n, const atn::Vector3* src) {
-        Clear_unk();
-        mPoints.resize(n);
-        for (int i = 0; i < n; i++) {
-            mPoints[i] = src[i];
-        }
-        if ((int)mPoints.size() < 4 ? false : (int)(mPoints.size() - 1) % 3 == 0) {
-            m0C = 0.0f;
-            m1C = (mPoints.size() - 1) / 3;
-            mLengths.resize(m1C);
-            for (int i = 0; i < m1C; i++) {
-                mLengths[i] = fn_8048A968(i);
-                m0C += mLengths[i];
-            }
-        }
-    }
+    inline void Set_unk(int n, const atn::Vector3* src); // inferred: defined in Event/EffectListsSet_unk.h
     atn::Vector3 GetPoint_unk(int i) const {
         if (i >= 0 && i < (int)mPoints.size()) {
             return mPoints[i];
@@ -410,7 +395,7 @@ public:
     int fn_8047F400(); // inferred: the sequence is ending (Event/Manager.cpp)
     int fn_8057D8C0(); // inferred: reads the chunks of the event data (Event/EventParser_unk.cpp)
     // inferred: inlined by the reader of "SEMS" (Event/EventParser_unk.cpp); name invented
-    void SetMessage_unk(const char* name) { m68 = name; }
+    inline void SetMessage_unk(const char* name); // inferred: defined in Event/EventParser_unk.cpp
 
     // inferred: flag setters (called out of line by the constructor)
     inline void SetFlag3_unk(int on); // inferred: defined in Event/Sequence.cpp

@@ -174,7 +174,6 @@ extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: next character of a manager list (weak copy 0x802A4094)
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);
 // inferred: model matrix (weak copy 0x80266154)
-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 BattleTask* fn_8013A194();
 
 // inferred: singleton accessor (weak copy, also called by game/GameUI.cpp)

@@ -235,6 +235,7 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 #include "game/GameVoice.h"
 #include "game/MapTask.h"
 #include "std/string_find_last_of.h"
+#include "Event/EffectListsSet_unk.h"
 // inferred: the messages of the out-of-line members of basic_string are in the pool of the original (weak
 // copies dropped by the linker)
 #include "std/string_substr.h"

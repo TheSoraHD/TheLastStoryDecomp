@@ -98,13 +98,7 @@ public:
     // inferred: two empty asserts: under R5 of docs/inlining.md the destructors of classes with two
     // strings (boost::char_separator, the tokenizer) count as more than 4 statements in the original
     // (called out of line in LoadSeTableTask::vf0C, 0x803EEEDC); no other function changes
-    ~basic_string() {
-        ((void)0);
-        ((void)0);
-        if (is_long()) {
-            ::operator delete(mLong.mData);
-        }
-    }
+    ~basic_string();
 
     // 0x80013DC4 (char): same instructions as the original (only the string pool offset differs
     // in a test file), checked with a standalone compile.
@@ -436,6 +430,15 @@ private:
         ShortFlags mShortFlags;
     };
 };
+
+template <class T, class Tr, class A>
+basic_string<T, Tr, A>::~basic_string() {
+    ((void)0);
+    ((void)0);
+    if (is_long()) {
+        ::operator delete(mLong.mData);
+    }
+}
 
 // inferred: inlined in atn/MaterialParser_unk (0x8007DAA4): sizes first, then compare
 template <class T, class Tr, class A>

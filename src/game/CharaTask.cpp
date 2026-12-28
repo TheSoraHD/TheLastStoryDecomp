@@ -1256,7 +1256,6 @@ void CharaTask::fn_8013A258() {
     }
 }
 
-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 extern "C" float fn_80122560(float x); // inferred: fabs (weak copy of another helper)
 extern "C" int fn_8003F440(CharaTask* chara, SkillRef_unk* data);
 

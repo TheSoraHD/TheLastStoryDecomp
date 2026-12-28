@@ -5,7 +5,7 @@
    "Event::Puppeteer<atn::Model>",
    "Event::Puppeteer<CharaTask>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Font_unk.cpp",

@@ -4187,7 +4187,6 @@ struct ScriptPlaceArgs_unk : public ScriptCmd_unk {
 
 extern "C" GameTask* fn_80121F00(); // inferred: field task (lbl_8087F430), weak copy
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/GameTask.cpp)
-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
 // inferred: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the

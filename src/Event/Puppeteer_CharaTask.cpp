@@ -1,5 +1,15 @@
 // Event/Puppeteer_CharaTask.cpp (0x8000CBD0-0x800142C4): Event::Puppeteer<CharaTask>, Event::Puppeteer<atn::Model>
 // and Event::Actor, the actors of an event sequence.
+#include "std/vector.h"
+#include "atn/ColorF_unk.h"
+
+// inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
+// std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
+// failure" strings come out in reverse order: 0x80775A88 (words), 0x80775AA4 (ColorF_unk), 0x80775AC0 (string). Name
+// invented.
+struct ActorColors_unk {
+    std::vector<ColorF_unk> mColors;
+};
 #include "Event/Puppeteer.h"
 #include "math/VecAssign_unk.h"
 #include "Event/Actor.h"
@@ -24,6 +34,12 @@
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 
+// inferred: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
+// front of ~__vec_split_unk<int> (0x80013D60-0x800142C4). Name invented.
+void AppendName_unk(std::string& s, const char* p) {
+    s.reserve(16);
+    s.replace(0, 1, p, p + 1);
+}
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -1093,7 +1109,7 @@ void Actor::fn_80010490(const atn::Vector3& rot) {
 
 // inferred: rotation of the z axis of a matrix (inlined; name invented)
 inline atn::Vector3 ZRotation_unk(const atn::Matrix3x4& m) {
-    return atn::Vector3(m.m[2][0], m.m[2][1], m.m[2][2]).ToRotationZ_unk();
+    return atn::Vector3(m.m[2][0], m.m[2][1], m.m[2][2]).ToRotation_unk();
 }
 
 // inferred: rotation of the actor (radians; for a model or a dummy, from the z axis of its matrix)
@@ -1119,7 +1135,7 @@ atn::Vector3 Actor::fn_80010B68() const {
     case 3: {
         Puppeteer<atn::Model>* p = (Puppeteer<atn::Model>*)m1C;
         if (p != 0) {
-            return -p->GetTarget_unk()->mMtx.GetRow_unk(2).ToRotationZ_unk();
+            return -p->GetTarget_unk()->mMtx.GetRow_unk(2).ToRotation_unk();
         }
         break;
     }
@@ -1652,6 +1668,11 @@ MtxPtr Actor::fn_80012AC4(unsigned int node) const {
     return 0;
 }
 
+// inferred: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
+void Actor::Offset_unk(const atn::Vector3& v) {
+    mC4 += v;
+}
+
 void Actor::fn_80012CBC(const atn::Vector3& pos, float speed) {
     if (m20 == 7 || m20 == 1) {
         GetChara_unk()->mLook.fn_80129954(pos, speed);
@@ -1673,11 +1694,6 @@ void Actor::fn_80012D0C(float speed) {
 // ---- fn_80012D34 and its helpers (over the inlining budget: weak copies at 0x800132EC-0x80013484) ----
 } // namespace Event
 // inferred: *this = m * *this (declared in math/Vec.h; weak copy 0x80011410)
-// inferred: fabs (weak copy 0x80011220)
-extern "C" inline float fn_80011220(float x) {
-    double r = __fabs(x);
-    return r;
-}
 // inferred: the vectors differ (weak copy 0x80013444)
 extern "C" inline int fn_80013444(const atn::Vector3* a, const atn::Vector3* b) {
     return !(a->x == b->x && a->y == b->y && a->z == b->z);

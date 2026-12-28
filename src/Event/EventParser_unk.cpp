@@ -89,7 +89,7 @@ inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type 
     return (Event::PathPoint_unk*)n;
 }
 template <>
-inline Event::PathPoint_unk* __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(unsigned int n) {
+inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
     void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
     return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
 }
@@ -145,6 +145,7 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
 #include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "std/string_members.h"
+#include "Event/EffectListsSet_unk.h"
 #include "std/vector_object_cap_unk.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -215,6 +216,11 @@ namespace Event {
 
 // inferred: declared inline in Event/Action.h
 inline ActionKey_unk::ActionKey_unk() {}
+
+// inferred: only declared in Event/Path.h and Event/Sequence.h: a body that assigns a string there instantiates its size()
+// before operator==, and Event/Puppeteer_CharaTask has the two weak copies in the opposite order (0x8000EB8C, 0x8000EC88)
+inline void Path::SetName2_unk(const char* name) { m1C = name; }
+inline void Sequence::SetMessage_unk(const char* name) { m68 = name; }
 
 // inferred: list of nodes owned by the reader (a class derived from std::vector, its destructor tests the
 // address four times)
