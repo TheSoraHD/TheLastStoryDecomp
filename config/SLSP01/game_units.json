@@ -132,7 +132,7 @@
    "atn::CsvBase<char, 44, 13, 34>",
    "AreaEffConfig"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ArenaTask.cpp",
@@ -1266,7 +1266,7 @@
  {
   "name": "db/ChaseParam_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/ChapterList_unk.cpp",

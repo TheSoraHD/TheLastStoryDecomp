@@ -11,32 +11,28 @@ extern "C" unsigned int fn_800DC6B4(const char* s);  // inferred: string hash
 
 // inferred: the constructor (0x80042740) and destructor (0x80041C0C) are emitted here as weak
 // copies (other files call these copies)
-template <int N, class C, class Tr>
-inline atn::static_string<N, C, Tr>::static_string() {
+template <>
+inline atn::static_string<32>::static_string() {
     mStr[0] = '\0';
 }
-template <int N, class C, class Tr>
-inline atn::static_string<N, C, Tr>::~static_string() {}
-
-// inferred: the new size of the buffer is a value kept from before the swaps, in a struct of one field: the original
-// loads the 0 into r4 before the three swaps (0x80042624) and stores it once, at the end (0x80042648)
 template <>
-inline void std::vector<atn::static_string<32> >::__swap_out_unk(std::__vec_split_unk<atn::static_string<32> >& buf) {
-    buf.__push_front_unk(this->mData, this->mData + this->mSize);
-    struct {
-        size_type n;
-    } cleared = {0};
-    __vec_swap_unk(this->mCap, buf.mCap);
-    __vec_swap_unk(this->mData, buf.mData);
-    this->mSize = buf.mSize;
-    buf.mSize = cleared.n;
+inline atn::static_string<32>::~static_string() {}
+
+// inferred: not called: the allocation of the names is asked for before the one of the rows, so its "Memory allocation
+// failure" (0x8077733C) comes behind (0x80777320)
+inline void ReserveNames_unk(std::vector<atn::static_string<32> >& names, unsigned int n) {
+    names.reserve(n);
 }
+
 AreaEffConfig* AreaEffConfig::fn_80041A80(atn::Task* parent, const char* path) {
     if (parent != 0) {
         return new ((MemoryTag)12, "", "", 0) AreaEffConfig(parent, path);
     }
     return 0;
 }
+
+// inferred: here, behind the constructor: the weak copy 0x80041B90 comes after the constructor of the colors
+inline AreaEffEntry_unk::~AreaEffEntry_unk() {}
 
 AreaEffConfig::~AreaEffConfig() {}
 
@@ -50,6 +46,12 @@ int AreaEffConfig::vf0C() {
     return 0;
 }
 
+// inferred: characters of a name of the array (name invented): the copies below do not ask for the weak copies of
+// operator[] and of the assignment of the names, which come out later (0x8004274C, 0x8004276C)
+static inline const char* NameOf_unk(const atn::SimpleArray<atn::static_string<32> >& names, unsigned int i) {
+    return names.mData[i].mStr;
+}
+
 // inferred: the copy of the names goes through the Resize_unk with the name argument (one pair of "" in
 // .sdata, weak copy 0x80042EEC); the other SimpleArray copies (CharaFaceControl) use Resize_unk(n, heap)
 template <>
@@ -58,7 +60,7 @@ inline atn::SimpleArray<atn::static_string<32> >& atn::SimpleArray<atn::static_s
     unsigned int n = o.size();
     Resize_unk(n, 0, 0);
     for (unsigned int i = 0; i < mSize; i++) {
-        mData[i] = o[i];
+        mData[i] = NameOf_unk(o, i);
     }
     return *this;
 }
@@ -69,7 +71,7 @@ inline atn::SimpleArray<atn::static_string<32> >::SimpleArray(const atn::SimpleA
     unsigned int n = o.size();
     Resize_unk(n, 0, 0);
     for (unsigned int i = 0; i < mSize; i++) {
-        mData[i] = o[i];
+        mData[i] = NameOf_unk(o, i);
     }
 }
 
@@ -151,8 +153,29 @@ inline void vector<AreaEffEntry_unk>::__push_unk(size_type n, const AreaEffEntry
 }
 } // namespace std
 
-// The original is over the inlining budget and calls every inline member out of line (weak copies
-// 0x8004203C-0x80042EEC and 0x80043130): the asserts of AreaEffEntry_unk() put it over.
+// inferred: the new size of the buffer is a value kept from before the swaps, in a struct of one field: the original
+// loads the 0 into r4 before the three swaps (0x80042624) and stores it once, at the end (0x80042648)
+template <>
+inline void std::vector<atn::static_string<32> >::__swap_out_unk(std::__vec_split_unk<atn::static_string<32> >& buf) {
+    buf.__push_front_unk(this->mData, this->mData + this->mSize);
+    struct {
+        size_type n;
+    } cleared = {0};
+    __vec_swap_unk(this->mCap, buf.mCap);
+    __vec_swap_unk(this->mData, buf.mData);
+    this->mSize = buf.mSize;
+    buf.mSize = cleared.n;
+}
+
+// inferred: not called (the linker drops it): the original has the weak copies of the assignment of the color
+// (0x80042108) and of c_str() (0x8004212C) in front of the ones of the vectors, so an inline function in front of
+// fn_80041D44 already used them
+inline void SetRow_unk(AreaEffEntry_unk& row, const std::string& kind, int type, const atn::D2A_DrawColor& color) {
+    row.mHash = fn_800DC6B4(kind.c_str());
+    row.mType = type;
+    row.mColor = color;
+}
+
 void AreaEffConfig::fn_80041D44() {
     int size = mBinary.fn_8047059C();
     atn::Csv csv((const char*)mBinary.fn_80470580(), size);
@@ -229,3 +252,6 @@ const atn::D2A_DrawColor* AreaEffConfig::fn_80043014(int type, const char* name)
     }
     return &mDefault[type];
 }
+
+// inferred: behind its use: the weak copy 0x80043130 is the last function of the file
+#include "atn/static_string_ctor.h"

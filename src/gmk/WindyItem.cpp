@@ -647,6 +647,12 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     mActive++;
 }
 
+// inferred: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
+// copy): its 2.0f (0x8088694C) comes in front of the 1.122462f of the loop (0x80886950)
+void SetPitch_unk(atn::SoundRef& sound, float pitch) {
+    sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
+}
+
 // inferred: update of a blown item (name unknown)
 void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
     switch (slot->mState) {
@@ -683,7 +689,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             for (int i = mEE4 - 1; i > 0; i--) {
                 pitch *= 1.122462f;
             }
-            sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
+            SetPitch_unk(sound, pitch);
             slot->mAnime.fn_80450778();
             slot->mState = 4;
         }
