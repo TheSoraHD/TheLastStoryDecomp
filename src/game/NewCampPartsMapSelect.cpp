@@ -273,7 +273,8 @@ void NewCampPartsMapSelect::vf40(atn::MindowsFolder* menu) {
 
 inline void NewCampPartsMapSelect::SetCursorPoint_unk(MapSelectPoint_unk* point) {
     if (point != 0) {
-        m480C = point->m18->mMtx.GetTrans_unk();
+        const atn::Matrix3x4& m = point->m18->mMtx;
+        m480C = atn::Vector3(m.m[0][3], m.m[1][3], m.m[2][3]);
         m480C -= m4800;
         m19B0 = m19A8 = point->m10;
     } else {
@@ -958,8 +959,6 @@ void NewCampPartsMapSelect::vf28() {
     }
 }
 
-// NONMATCHING: 97.11% (logica revisada 2026-12-23) - 2/2 with docs/causas3-20261218-parches: the store of m19A8 is scheduled before the
-// load of m19A4 (causas11 qC: ~400 forms)
 void NewCampPartsMapSelect::vf2C() {
     if (fn_80521010()) {
         return;
@@ -991,8 +990,12 @@ void NewCampPartsMapSelect::vf2C() {
                 m19A4 = 502;
                 break;
             }
+            // inferred: nobody reads `ids` (name invented): a dead store of the id is what puts the load of m19A4 (r6,
+            // 0x8051F8E0) in front of the store of m19A8 (0x8051F8E4); the store itself is removed
+            int id = m19A4;
+            int ids[2] = {id};
             m19A8 = m19B0;
-            SetCursorPoint_unk(FindPoint_unk(m19A4));
+            SetCursorPoint_unk(FindPoint_unk(id));
             fn_8051FB7C(4);
         }
         break;
