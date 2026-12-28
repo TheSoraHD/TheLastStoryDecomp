@@ -20,8 +20,6 @@
 
 #include "atn/MemoryMode_unk.h"
 
-
-
 extern "C" int lbl_8087D72C;
 extern "C" int lbl_8087D728;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
@@ -125,17 +123,6 @@ struct DrawLuminance_unk {
     float v[4];
 };
 static const DrawLuminance_unk sLuminance_unk = {{0.298912f, 0.586611f, 0.114478f, 0.0f}};
-
-
-
-
-
-
-
-
-
-
-
 
 // inferred: m * v by value (the copy of the result is kept on the stack)
 inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {

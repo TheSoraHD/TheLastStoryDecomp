@@ -47,8 +47,6 @@ __declspec(noinline) inline void DrawMaskVertex_unk::Set_unk(const Vector3& pos,
     __Vec4Copy(&mUV.u0, &uv.x);
 }
 
-
-
 } // namespace atn
 
 #endif
