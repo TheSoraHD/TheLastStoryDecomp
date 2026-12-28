@@ -132,7 +132,7 @@
    "atn::CsvBase<char, 44, 13, 34>",
    "AreaEffConfig"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ArenaTask.cpp",

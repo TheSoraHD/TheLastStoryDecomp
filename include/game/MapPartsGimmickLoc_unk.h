@@ -6,6 +6,7 @@
 #include "atn/Sphere.h"
 #include "atn/Color.h"
 #include "atn/static_string.h"
+#include "atn/static_string_ctor.h"
 #include "atn/Texture_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/ResLoader_unk.h"
