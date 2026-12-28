@@ -198,6 +198,12 @@ void LensFlare::vf10(RenderManager* arg) {
 
 } // namespace atn
 
+// inferred: half size of the sun quad (name invented). An ordinary function, inlined in fn_80078938 and removed by the linker: its constant
+// is in the pool (0x80880AF0) before those of fn_8007786C
+float LensSunSize_unk() {
+    return 50.0f;
+}
+
 // inferred: draws one flare element as a fan of 8 triangles around center
 extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& right, const atn::Vector3& up,
                             const LensColor_unk& color) {
@@ -223,23 +229,33 @@ extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& righ
 
 namespace atn {
 
-// NONMATCHING: 89.8% (causas7: axisX/axisY are the camera rows reused as the screen axes; est 147 -> 53) - scheduling of
-// the sun quad (dead code: built and not drawn, as in the original): ours adds the sums before storing the products
+// inferred: accessors of the render manager's camera and free vector operations (names invented). The sun quad depends on them: with the
+// members of Vector3, or one accessor less, its instructions and registers come out in another order
+static inline const Camera& LensCamera_unk(const RenderManager* rm) { return rm->mCamera; }
+static inline const Vector3& LensEye_unk(const Camera& camera) { return camera.mPos; }
+static inline const Matrix3x4& LensView_unk(const Camera& camera) { return camera.mView; }
+static inline Vector3 LensAdd_unk(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+static inline Vector3 LensSub_unk(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+static inline Vector3 LensMul_unk(const Vector3& a, float s) { return Vector3(a.x * s, a.y * s, a.z * s); }
+
 // inferred: draws the elements along the line from the screen center to the sun (`alpha`: their opacity); the
 // quad of the sun itself is built but not drawn (dead code of the original)
 void LensFlare::fn_80078938(float alpha) {
     RenderManager* rm = RenderManager::instance_;
     Light* light = rm->mScene->GetLight(0);
-    Vector3 dir(-light->mDir.x, -light->mDir.y, -light->mDir.z);
-    Vector3 sun = rm->mCamera.mPos + dir * 800.0f;
-    Vector3 axisX(rm->mCamera.mView.m[0][0], rm->mCamera.mView.m[0][1], rm->mCamera.mView.m[0][2]);
-    Vector3 axisY(rm->mCamera.mView.m[1][0], rm->mCamera.mView.m[1][1], rm->mCamera.mView.m[1][2]);
+    Vector3 dir = LensNeg_unk(light->mDir);
+    float halfY = LensSunSize_unk();
+    const float& size = LensSunSize_unk();
+    float halfX = size;
+    Vector3 sun = LensEye_unk(LensCamera_unk(rm)) + dir * 800.0f;
+    Vector3 axisX = LensView_unk(LensCamera_unk(rm)).GetRow_unk(0);
+    Vector3 axisY = rm->mCamera.mView.GetRow_unk(1);
     unsigned int color = 0xFFFFFFFF;
     LensVertex_unk v[4] = {
-        LensVertex_unk(sun + axisY * 50.0f - axisX * 50.0f, color, atn::Vector2_unk(0.0f, 0.0f)),
-        LensVertex_unk(sun + axisY * 50.0f + axisX * 50.0f, color, atn::Vector2_unk(1.0f, 0.0f)),
-        LensVertex_unk(sun - axisY * 50.0f - axisX * 50.0f, color, atn::Vector2_unk(0.0f, 1.0f)),
-        LensVertex_unk(sun - axisY * 50.0f + axisX * 50.0f, color, atn::Vector2_unk(1.0f, 1.0f)),
+        LensVertex_unk(LensSub_unk(LensAdd_unk(sun, LensMul_unk(axisY, halfY)), LensMul_unk(axisX, halfX)), color, Vector2_unk(0.0f, 0.0f)),
+        LensVertex_unk(LensAdd_unk(LensAdd_unk(sun, LensMul_unk(axisY, halfY)), LensMul_unk(axisX, halfX)), color, Vector2_unk(1.0f, 0.0f)),
+        LensVertex_unk(LensSub_unk(LensSub_unk(sun, LensMul_unk(axisY, halfY)), LensMul_unk(axisX, halfX)), color, Vector2_unk(0.0f, 1.0f)),
+        LensVertex_unk(LensAdd_unk(LensSub_unk(sun, LensMul_unk(axisY, halfY)), LensMul_unk(axisX, halfX)), color, Vector2_unk(1.0f, 1.0f)),
     };
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -266,19 +282,21 @@ void LensFlare::fn_80078938(float alpha) {
     GXSetCurrentMtx(0);
     Vector3 screen = rm->GetScreenPosition(sun);
     screen.z = 0.0f;
-    float width = lbl_8087EEE0->mWidth;
-    float height = lbl_8087EEE0->mHeight;
+    int screenWidth = lbl_8087EEE0->mWidth;
+    int screenHeight = lbl_8087EEE0->mHeight;
+    float width = screenWidth;
+    float height = screenHeight;
     Vector3 center(0.5f * width, 0.5f * height, 1.0f);
     Vector3 toSun(screen.x - center.x, screen.y - center.y, 0.0f);
-    axisY = Vector3(0.0f, 1.0f, 0.0f);
-    axisX = Vector3(1.0f, 0.0f, 0.0f);
+    VecAssign_unk(axisY, Vector3(0.0f, 1.0f, 0.0f));
+    VecAssign_unk(axisX, Vector3(1.0f, 0.0f, 0.0f));
     lbl_8087EEE0->fn_800761A8();
     for (unsigned int i = 0; i < mElems.mCount; i++) {
         LensFlareElem* e = &mElems[i];
         if (e->m00 != 0) {
             lbl_8087EEE0->fn_800763C0(0, &m20[e->m00 - 1]);
-            float aspect = height / width;
-            Vector3 right(axisY.x * e->m04, axisY.y * e->m04 * aspect, axisY.z * e->m04);
+            Vector3 right = axisY * e->m04;
+            right.y *= height / width;
             Vector3 up = axisX * e->m04;
             fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + toSun * e->m08, right, up,
                         LensColor_unk(e->m0C, e->m10, e->m14, alpha));
