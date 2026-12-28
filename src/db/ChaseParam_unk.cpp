@@ -17,95 +17,90 @@ extern "C" atn::Loader* lbl_8087F518;
 // names from the CSV keys)
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: accessor of the global object (the original loads the pointer before the call that
-// reads the value)
-static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
+// inferred: reads the next field of a row into a parameter (names invented): the address of the parameter is loaded
+// before the calls, as an argument
+static inline void ReadFloat_unk(atn::Csv& csv, float& value) { value = fn_800DC288(csv.fn_8005B9CC()); }
+static inline void ReadInt_unk(atn::Csv& csv, int& value) { value = fn_800DC12C(csv.fn_8005B9CC()); }
 
 #define DEG_TO_RAD 0.017453292f
 
 // inferred: loads /boot/chase_param.csv (one "key,value" row per parameter)
-// NONMATCHING: 99.05% - register allocation only: the original gives r31 to the zero constant (later
-// the string pool) and r30 to data (here swapped). The int copy of the size fixed the name/config
-// registers. Tried: declaration orders of path/size/data/len, literal path, casts, for(;;) loop,
-// releasing csv.m04, explicit zero local, int size.
 extern "C" void fn_8020A90C() {
-    const char* path = "/boot/chase_param.csv";
     unsigned long size = 0;
-    void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
-    int len = size;
-    atn::Csv csv((const char*)data, len);
+    void* data = lbl_8087F518->fn_8046DC5C("/boot/chase_param.csv", &size, 0x20);
+    atn::Csv csv((const char*)data, size);
     while (csv.fn_8005BBF8() != 0) {
         const char* name = csv.fn_8005B9CC();
         if (strcmp(name, "visSearchDistance") == 0) {
-            Config_unk()->m4DC.mVisSearchDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mVisSearchDistance);
         } else if (strcmp(name, "visChaseDistance") == 0) {
-            Config_unk()->m4DC.mVisChaseDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mVisChaseDistance);
         } else if (strcmp(name, "visAngle") == 0) {
             lbl_8087F0A8->m4DC.mVisAngle = DEG_TO_RAD * fn_800DC288(csv.fn_8005B9CC());
         }
         if (strcmp(name, "hearWalk") == 0) {
-            Config_unk()->m4DC.mHearWalk = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mHearWalk);
         }
         if (strcmp(name, "hearRun") == 0) {
-            Config_unk()->m4DC.mHearRun = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mHearRun);
         } else if (strcmp(name, "catchDistance") == 0) {
-            Config_unk()->m4DC.mCatchDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mCatchDistance);
         } else if (strcmp(name, "scanRate") == 0) {
             lbl_8087F0A8->m4DC.mScanRate = DEG_TO_RAD * fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(name, "walkSpeed") == 0) {
-            Config_unk()->m4DC.mWalkSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mWalkSpeed);
         } else if (strcmp(name, "runSpeed") == 0) {
-            Config_unk()->m4DC.mRunSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mRunSpeed);
         } else if (strcmp(name, "lostSpeed") == 0) {
-            Config_unk()->m4DC.mLostSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mLostSpeed);
         } else if (strcmp(name, "returnSpeed") == 0) {
-            Config_unk()->m4DC.mReturnSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mReturnSpeed);
         } else if (strcmp(name, "chaseDelay") == 0) {
-            Config_unk()->m4DC.mChaseDelay = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mChaseDelay);
         } else if (strcmp(name, "loseTime") == 0) {
-            Config_unk()->m4DC.mLoseTime = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mLoseTime);
         } else if (strcmp(name, "findTime") == 0) {
-            Config_unk()->m4DC.mFindTime = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mFindTime);
         } else if (strcmp(name, "waitTime") == 0) {
-            Config_unk()->m4DC.mWaitTime = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mWaitTime);
         } else if (strcmp(name, "catchDelay") == 0) {
-            Config_unk()->m4DC.mCatchDelay = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mCatchDelay);
         } else if (strcmp(name, "catchDamage") == 0) {
-            Config_unk()->m4DC.mCatchDamage = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m4DC.mCatchDamage);
         } else if (strcmp(name, "releaseSwingCount") == 0) {
-            Config_unk()->m4DC.mReleaseSwingCount = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mReleaseSwingCount);
         } else if (strcmp(name, "capturedTime") == 0) {
-            Config_unk()->m4DC.mCapturedTime = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m4DC.mCapturedTime);
         } else if (strcmp(name, "chWalkSpeed") == 0) {
-            Config_unk()->m53C.mChWalkSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChWalkSpeed);
         } else if (strcmp(name, "chMinSpeed") == 0) {
-            Config_unk()->m53C.mChMinSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChMinSpeed);
         } else if (strcmp(name, "chMaxSpeed") == 0) {
-            Config_unk()->m53C.mChMaxSpeed = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChMaxSpeed);
         } else if (strcmp(name, "chRunToWalkFrames") == 0) {
-            Config_unk()->m53C.mChRunToWalkFrames = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m53C.mChRunToWalkFrames);
         } else if (strcmp(name, "chRunToWalkDistance") == 0) {
-            Config_unk()->m53C.mChRunToWalkDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChRunToWalkDistance);
         } else if (strcmp(name, "chSeeRunDistance") == 0) {
-            Config_unk()->m53C.mChSeeRunDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChSeeRunDistance);
         } else if (strcmp(name, "chMinRunDistance") == 0) {
-            Config_unk()->m53C.mChMinRunDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChMinRunDistance);
         } else if (strcmp(name, "chRunStopDistance") == 0) {
-            Config_unk()->m53C.mChRunStopDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChRunStopDistance);
         } else if (strcmp(name, "chCatchDistance") == 0) {
-            Config_unk()->m53C.mChCatchDistance = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChCatchDistance);
         } else if (strcmp(name, "chCatchRest") == 0) {
-            Config_unk()->m53C.mChCatchRest = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m53C.mChCatchRest);
         } else if (strcmp(name, "chAcceleration") == 0) {
-            Config_unk()->m53C.mChAcceleration = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChAcceleration);
         } else if (strcmp(name, "chDeceleration") == 0) {
-            Config_unk()->m53C.mChDeceleration = fn_800DC288(csv.fn_8005B9CC());
+            ReadFloat_unk(csv, lbl_8087F0A8->m53C.mChDeceleration);
         } else if (strcmp(name, "chDecelerationFrames") == 0) {
-            Config_unk()->m53C.mChDecelerationFrames = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m53C.mChDecelerationFrames);
         } else if (strcmp(name, "chRunnerHit") == 0) {
-            Config_unk()->m53C.mChRunnerHit = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m53C.mChRunnerHit);
         } else if (strcmp(name, "chPlayerHit") == 0) {
-            Config_unk()->m53C.mChPlayerHit = fn_800DC12C(csv.fn_8005B9CC());
+            ReadInt_unk(csv, lbl_8087F0A8->m53C.mChPlayerHit);
         }
     }
     atn::FileFreeBuffer((char*)data, false);
