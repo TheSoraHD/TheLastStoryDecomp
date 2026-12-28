@@ -60,7 +60,7 @@ public:
         int count = lbl_8087F610->Messages_unk().GetCount_unk(category);
         for (int j = 0; j < count; j++) {
             MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(category, j);
-            if (msg != 0 && ((msg->m04 >> 8) & (1 << list)) != 0) {
+            if (msg != 0 && (msg->mBits.mLists & (1 << list)) != 0) {
                 found = 1;
                 break;
             }
@@ -76,7 +76,7 @@ public:
         mE8 = 0;
         for (unsigned int i = 0; i < count; i++) {
             MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, i);
-            if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
+            if (msg != 0 && (msg->mBits.mLists & (1 << m168)) != 0) {
                 mE8++;
             }
         }

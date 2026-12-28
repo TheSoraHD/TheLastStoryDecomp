@@ -13,6 +13,7 @@
 #include "atn/Task.h"
 #include "MP/Text.h"
 #include "MP/MpReward_unk.h"
+#include "MP/MpMessage_unk.h"
 #include "game/GameSaveData.h"
 
 extern "C" int atoi(const char* s);
@@ -279,32 +280,6 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* 
 }
 
 // ---------------------------------------------------------------------------------------------
-// inferred: message of the online lobby (0x1C bytes; constructor 0x805072C4, which clears the whole
-// object after constructing the string member). Same object as MpMessage_unk (MP/MpMessage_unk.h),
-// with the bit fields written by the reader.
-// inferred: the two bit field words are copied as a pair (their own struct)
-struct MpTextBits_unk {
-    unsigned int mLists : 24;  // 0x04: inferred: lists of the lobby where the message appears
-    unsigned int m04 : 8;
-    unsigned int mCategory : 8; // 0x08
-    unsigned int m08 : 24;
-};
-struct MpTextEntry_unk {
-    MpTextEntry_unk();
-    unsigned int mVoice;       // 0x00: inferred: sound id of the name
-    MpTextBits_unk mBits;
-    short m0C;                 // inferred: id of the name (fn_8021F3E8)
-    int m10;                   // inferred: character id of the speaker
-    atn::ptr_string_base<wchar_t, 0> mText; // 0x14
-};
-
-// inferred: message table of the online session (lbl_8087F610 + 0x2A50, MpMessageTable_unk of
-// MP/MpMessage_unk.h): 21 categories and the text buffer
-struct MpTextTable_unk {
-    atn::SimpleVector<MpTextEntry_unk> mCategories[21];
-    wchar_t* mText; // 0xFC
-};
-
 namespace atn {
 class Font_unk;
 }
@@ -313,11 +288,11 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// NONMATCHING: 97% (logica revisada 2026-12-23) - second address of the list in the inlined push_back, register
-// allocation, and the "" of new[] (the original has it after "RAID")
+// NONMATCHING: 98.4% (logica revisada 2026-12-23) - in the push_back the original computes the address of the list again
+// for reserve(8) (r28) and reads mSize there with lwzx; the other differences are the registers that follow from it
 // inferred: reads the message table of the lobby (message_table_xx.u16: an empty first field, the
 // sound name, the category (1-21), the text, 20 list flags, a value and the speaker)
-extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigned long size) {
+extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsigned long size) {
     atn::CsvU csv(data, size / 2);
     unsigned long total = 0;
     while (csv.fn_8005BBF8()) {
@@ -331,26 +306,26 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         }
         total += wcslen(csv.fn_8005B9CC()) + 1;
     }
-    table->mText = new ((MemoryTag)1, "", "", 0) wchar_t[total];
+    table->mFC = new ((MemoryTag)1, "", "", 0) wchar_t[total];
     csv.SetData(data, size / 2);
     unsigned long pos = 0;
     while (csv.fn_8005BBF8()) {
         if (*csv.fn_8005B9CC() != 0) {
             continue;
         }
-        MpTextEntry_unk e;
+        MpMessage_unk e;
         char name[0x100];
         atn::Font_unk* font = lbl_8087EEC8;
         font->fn_8006F420(name, csv.fn_8005B9CC(), 0x100);
         e.mVoice = lbl_8087EE90->fn_80049B74(name);
-        int category = fn_800DC1DC(csv.fn_8005B9CC());
-        e.mBits.mCategory = category - 1;
-        if (--category < 0 || category >= 21) {
+        int category = fn_800DC1DC(csv.fn_8005B9CC()) - 1;
+        e.mBits.mCategory = category;
+        if (category < 0 || 21 <= category) {
             continue;
         }
         const wchar_t* text = csv.fn_8005B9CC();
-        fn_800DD3FC(table->mText + pos, L"%s", text);
-        e.mText.mPtr = table->mText + pos;
+        fn_800DD3FC(table->mFC + pos, L"%s", text);
+        e.mText.mPtr = table->mFC + pos;
         pos += wcslen(text) + 1;
         e.mBits.mLists = 0;
         for (int i = 0; i < 20; i++) {
@@ -365,7 +340,7 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
     }
 }
 
-MpTextEntry_unk::MpTextEntry_unk() {
+MpMessage_unk::MpMessage_unk() {
     memset(this, 0, sizeof(*this));
 }
 
