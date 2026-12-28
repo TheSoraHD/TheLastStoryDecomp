@@ -1,4 +1,4 @@
-# Reglas comunes de los agentes (lote causas11-20261226)
+# Reglas comunes de los agentes (lote causas12-20261228)
 
 Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no preguntes, decide y apuntalo. Notas en espanol (ASCII en el codigo). El port no se toca.
 **Objetivo: unidades ENLAZADAS y bytes de codigo al 100 %.** Cada unidad de tu lista es solo tuya, hasta el final: cierras sus funciones, ordenas sus datos y sus copias debiles, pasas `linktest.py` y la dejas lista para `matching: true`. Subir el fuzzy sin cerrar no cuenta. No fuerces formas para llegar a una cifra.
@@ -11,12 +11,10 @@ Trabajas solo y en secuencia: no lances subagentes. No hay nadie mirando: no pre
 - Tokens: nunca ficheros enteros grandes; `fasm.py` por tramos, `odiff2.py | head -30`, `precommit.sh | tail -8`. Comandos largos en primer plano, `timeout 590`. Nada en segundo plano.
 
 ## Orden dentro de tu cola
-Tu `.tsv` tiene la cabecera; `mw` es el cambio que pide mwregs. `grupo`: **C** est 0-10; **M** 11-40; **E** 41 o mas (estructura); **Z** agotada. `enlace`: `codigo` = enlaza en cuanto cierren sus funciones; `orden` = hay datos o copias en otro sitio, se arregla ya; `tamano` = una funcion pendiente mide distinto; `falla` = la prueba no termina. `+pista` = parche a medias en `docs/causas*-parches/`. Casi nada es nuevo: lo que queda ha resistido entre uno y seis lotes. Un barrido mas de lo mismo no rinde.
-0. Una unidad al 100 % y sin enlazar tiene prioridad sobre cualquier funcion.
-1. Las que tienen parche casi hecho: **empieza por el parche, no por el fuente**.
-2. Las que nadie abrio en causas10.
-3. Las de pocas instrucciones que sean lo unico que falta en su unidad (reglas de las 20 y de las 40).
-4. Lo demas.
+El de la tabla de tu prompt, de arriba abajo, con lo que se sabe de cada unidad. No hay `.tsv`. Todo lo que queda ha resistido entre uno y siete lotes: un barrido mas de lo mismo no rinde.
+- Una unidad al 100 % y sin enlazar tiene prioridad sobre cualquier funcion.
+- Si hay parche en `docs/causas*-parches/`, **empieza por el parche, no por el fuente**.
+- **En todo lo que falle en registros, `tools/decomp/mwregs/mwx.py` primero** (README en esa carpeta): escribe en tus notas el orden de reparto que pide el original y el nuestro, y corrige **una variable cada vez**, comparando el orden y no el numero de diferencias. Es lo que cerro lo dificil de causas11.
 
 **Diagnostico antes que barrido.** Para cada funcion, escribe antes en tus notas: que registro, hueco o instruccion falta y que lo decide (`mwregs`, `mwregs/pases.py`, `pragscan.py`). Sin una hipotesis escrita no se lanza un barrido.
 **Lo primero en una que solo falla en registros:** un local de tipo `enum`, un alias en tres pasos y el fin del rango en dos (`formas.md`, seccion causas10).
@@ -24,16 +22,19 @@ Tu `.tsv` tiene la cabecera; `mw` es el cambio que pide mwregs. `grupo`: **C** e
 **Antes de cada funcion:** `grep -rn <direccion> docs/` y del nombre, su `NONMATCHING`, y `cat /home/claude/agentes/nueva-*.md` (lo que acaban de encontrar las demas colas). Lo descartado no se repite sin una idea nueva; una forma aparecida despues de esa nota si lo es. Las notas de Event/Manager anteriores al 2026-12-23 son de Wii/1.3 y esa unidad va con Wii/1.5. No se repiten los barridos generales de Wii/1.5, regperm ni formsweep.
 
 ## Decisiones ya tomadas
-- Las formas raras de causas8, 9 y 10, aprobadas, solo ahi. LayerOcclusionCPU y THPPlayer ya enlazan.
-- PacketPack: las plantillas con nombre inventado se revisan cuando la unidad enlace.
+- Las formas raras de causas8, 9, 10 y 11, aprobadas, solo ahi.
+- **No valen:** sentencias o asertos de relleno para MapTask 0x804A0F80 y LayerShadow 0x800B79E4, ni cabeceras elegidas por el numero para ControlAppear (se queda sin enlazar; no se trabaja).
 - Un `#pragma` solo vale donde la regla 2 de `CLAUDE.md` lo nombra (`explicit_zero_data` en `.sdata2`, no). `pragscan.py` es solo diagnostico.
 - Una diferencia de `emu.py` en una funcion con los bytes del original no bloquea: se apunta.
 - **Un global que solo usa una funcion puede ser un `static` local de ella** (`tools/decomp/staticlocal.py`). Ya buscado en todas: lista en `docs/decisiones-20261225b.md`.
 - **Descartado, medido con el arbol entero (no repetir):** `char_traits::length` con `unsigned int` en `std/string.h`; la copia de `std::string` por el campo de bits; el constructor de `ColliResult_unk` con el cero en un local para todos; `align` en `splits.txt` para `bte/bd` y Gecko_ExceptionPPC.
 
 ## Topes
-**30 min por funcion**; 1 h las de mas de 4 KB si `est` o `raw` bajan un tercio en los primeros 30; **10 min por barrido**. Al tope: nota con las formas contadas, parche si mejora, y siguiente. **Tope de tramo: 1 h 45 min.** Los barridos de miles de formas sobre dos o tres casi iguales no rinden.
-**Corte:** si a la hora no has cerrado nada ni has dejado dos funciones por debajo de `est` 10, termina el tramo (menos la cola PP, que no se corta).
+**Tramo: 1 h 45 min. Funcion: 40 min**, 1 h 15 min las de mas de 2 KB; **10 min por barrido**. Al tope: nota con las formas contadas (naturales y de barrido por separado), parche si mejora, y siguiente. Lo descartado solo se repite con una idea nueva escrita antes.
+**Corte:** si a la hora no has cerrado nada ni has dejado una funcion claramente mas cerca, termina el tramo.
+
+## CI de GitHub
+**Todo lo que `ninja` ejecute usa solo la biblioteca estandar de Python** (el contenedor del CI no tiene mas: en causas11 la main estuvo sin compilar por esto). Si anades o cambias un script que llama el build, pruebalo con `python3 -I -S`. La sesion principal mira el CI tras cada push.
 
 ## Metodo
 - **Casi iguales (C):** `mwregs` primero (`tools/decomp/mwregs/README.md`: que par esta cruzado y que orden lo arregla); agrupa por sintoma antes que por funcion; despues las formas de `/home/claude/agentes/formas.md` que casen, a mano y con juguete (`tools/decomp/juguete/`, `gs.py`). Si el cambio que pide mwregs no se mueve tras 4 formas, siguiente.
@@ -77,7 +78,7 @@ Las del grupo Z ya cumplen el recuento (compruebalo en sus notas).
 3. **20 formas naturales en vez de 40**, solo en una funcion que sea **lo unico** que impide enlazar una unidad de **10 KB o mas**: `linktest.py` tiene que dar 0 bytes con ella cerrada. Un barrido cuenta como mucho por 10. En las demas siguen siendo 40.
 `#pragma` y `goto` siguen sin valer fuera de lo que nombra la regla 2 de `CLAUDE.md`.
 
-Las que solo sirven para **enlazar** necesitan lo mismo, con el rastro en el sitio exacto del pool o del orden de enlace; antes, una instanciacion explicita. **Cada una en su commit y con su recuento de naturales y de barrido por separado: la que no lo traiga no se integra.** Todas en una tabla «Formas raras» de tus notas: unidad, funcion, direccion, bytes, forma, rastro y formas probadas (**naturales y de barrido por separado, contadas de verdad**), con las de la regla de las 40 aparte. La sesion principal las revisa antes de integrar. La que no cumpla: parche minimo en `docs/causas11-20261226-parches/<unidad con _>-<funcion>.patch`.
+Las que solo sirven para **enlazar** necesitan lo mismo, con el rastro en el sitio exacto del pool o del orden de enlace; antes, una instanciacion explicita. **Cada una en su commit y con su recuento de naturales y de barrido por separado: la que no lo traiga no se integra.** Todas en una tabla «Formas raras» de tus notas: unidad, funcion, direccion, bytes, forma, rastro y formas probadas (**naturales y de barrido por separado, contadas de verdad**), con las de la regla de las 40 aparte. La sesion principal las revisa antes de integrar. La que no cumpla: parche minimo en `docs/causas12-20261228-parches/<unidad con _>-<funcion>.patch`.
 Un alias de un local (`T*& e = element;`) es natural y vale.
 
 ## Perdidas y bajadas
@@ -90,7 +91,7 @@ Bajadas de funciones que no estaban al 100 %: 1 punto como mucho, solo por regis
 - `configure.py`, `tools/project.py`, flags y el resto de `config.yml`: no (el relleno `pad_symbol` es solo de `bte/bd` y Gecko_ExceptionPPC, y ya esta). mwcceppc bajo gdb con `mwregs`: si, solo lectura.
 - `std/string.h`, `std/string_members.h`, `std/vector.h`, `std/list.h`, `std/stdexcept.h` y `math/Vec.h` no se tocan: parche y aviso; lo mide la sesion principal con el arbol entero.
 - Cabeceras compartidas: solo si cierran o enlazan algo, con re-emparejado en lote (`labeldiff_units.py`, `relabel.sh`, `refmap2.py`) y avisando en las notas de que unidades has re-emparejado. En una muy incluida cada nombre de parametro gasta un `@N` (un accesor inline 4, `virtual ~X() {}` 7): compruebalo en cuatro unidades de familias distintas antes de compilar todo. Si una firma cambia de orden, repasa TODAS las llamadas: el compilador no avisa.
-- Las cabeceras de `Event/` son de la cola EV: si otra necesita cambiar una, parche y aviso.
+- Las cabeceras de `Event/` son de la cola EN y las de `atn/` de luces y escena, de L: si otra necesita cambiar una, parche y aviso.
 - **Una unidad, una sola cola:** no toques unidades que no esten en tu lista, salvo re-emparejar.
 
 ## Commits
@@ -99,6 +100,6 @@ Bajadas de funciones que no estaban al 100 %: 1 punto como mucho, solo por regis
 - Cada 30 min: `git diff > /home/claude/scratch-X/wip.patch`. Si te reanudan, sigue con la MISMA cola hasta la hora tope nueva que te den.
 
 ## Notas y final
-- `docs/causas11-20261226-qX.md`: hora de inicio; por funcion, direccion ENTERA (0x........), `est`/`raw` antes -> despues, forma, `emu.py`, formas probadas (naturales / barrido) o motivo del descarte en una linea; Unidades enlazadas; Formas raras; Perdidas; Bajadas; Parches; **Para el port**; **Formas nuevas** (seccion `## Formas nuevas`, una linea `- sintoma -> forma` cada una); decisiones. **Lo no trabajado, en un apartado `## Sin mirar`**, sin mezclar con lo que solo se leyo.
+- `docs/causas12-20261228-qX.md`: hora de inicio; por funcion, direccion ENTERA (0x........), `est`/`raw` antes -> despues, forma, `emu.py`, formas probadas (naturales / barrido) o motivo del descarte en una linea; Unidades enlazadas; Formas raras; Perdidas; Bajadas; Parches; **Para el port**; **Formas nuevas** (seccion `## Formas nuevas`, una linea `- sintoma -> forma` cada una); decisiones. **Lo no trabajado, en un apartado `## Sin mirar`**, sin mezclar con lo que solo se leyo.
 - Tope: el de tu prompt (mira `date`). **No termines antes si quedan funciones de tu lista sin mirar.**
 - Al acabar: todo en commits, `git status` limpio, y escribe `/home/claude/agentes/fin-X` (una linea: funciones y bytes cerrados por grupo, y unidades enlazadas). Responde solo con un resumen de 10 lineas como mucho.

@@ -5461,7 +5461,7 @@ dwc/src/base/dwc_report.c:
 	.bss        start:0x8085FF30 end:0x8085FF38
 
 dwc/src/base/dwc_ghttp.c:
-	.text       start:0x806A7A00 end:0x806A81FC
+	.text       start:0x806A7A00 end:0x806A8200
 	.data       start:0x807BD030 end:0x807BD140
 	.bss        start:0x8085FF38 end:0x8085FF40
 
@@ -5495,7 +5495,7 @@ dwc/src/base/dwc_login.c:
 	.bss        start:0x8085FF90 end:0x8085FF98
 
 dwc/src/base/dwc_main.c:
-	.text       start:0x806AF6A0 end:0x806B315C
+	.text       start:0x806AF6A0 end:0x806B3160
 	.rodata     start:0x8076B608 end:0x8076B620
 	.data       start:0x807BDCD0 end:0x807BE9D0
 	.bss        start:0x8085FF98 end:0x80860140
@@ -5517,7 +5517,7 @@ dwc/src/base/dwc_transport.c:
 	.bss        start:0x808608A8 end:0x808608B0
 
 dwc/src/base/dwc_transport_recv.c:
-	.text       start:0x806CEED0 end:0x806CF02C
+	.text       start:0x806CEED0 end:0x806CF030
 	.data       start:0x807C1C68 end:0x807C1CB8
 
 dwc/src/base/dwc_account.c:
@@ -5537,7 +5537,7 @@ dwc/src/enc/dwci_encsession.c:
 	.bss        start:0x80860D88 end:0x80860D90
 
 dwc/src/prof/dwc_prof.c:
-	.text       start:0x806D42E0 end:0x806D49BC
+	.text       start:0x806D42E0 end:0x806D49C0
 	.data       start:0x807C2908 end:0x807C29B8
 	.bss        start:0x80860D90 end:0x80860DC0
 
@@ -6110,7 +6110,7 @@ ss_nw4r/src/ut/ut_DvdLockedFileStream.cpp:
 	.sbss       start:0x80880558 end:0x80880570
 
 nw4r/src/ut/ut_CharWriter.cpp:
-	.text       start:0x807267D0 end:0x80727E4C
+	.text       start:0x807267D0 end:0x80727E50
 	.bss        start:0x8087D690 end:0x8087D6A0
 	.sbss       start:0x80880570 end:0x80880578
 	.sdata2     start:0x80889358 end:0x80889378
