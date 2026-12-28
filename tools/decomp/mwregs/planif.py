@@ -4,7 +4,8 @@ y 0x66a400/0x66a360/0x669f00 (unidades). sched(lista de textos de pases.py) devu
 Uso: planif.py <entrada.txt> <salida.txt> [Bn]: compara el modelo con los volcados de antes y despues. Solo biblioteca estandar.
 
 Eleccion en cada hueco (dos por ciclo), entre las listas que caben en su unidad: (1) la que ya no puede esperar (max - camino <= ciclo);
-(2) la que deja listas mas sucesoras (las que solo la esperan a ella); (3) el camino mas largo; (4) el octeto 9 de la tabla de instrucciones, el menor; (5) la primera del texto."""
+(2) la que deja listas mas sucesoras (las que solo la esperan a ella); (3) el camino mas largo; (4) el octeto 9 de la tabla de instrucciones, el menor; (5) la primera del texto. El (4) solo cuenta
+antes del reparto (0x775b38): con registros fisicos no hay desempate por instruccion."""
 import re,json,sys,os
 TAB=os.path.join(os.path.dirname(os.path.abspath(__file__)),'planif_tab.json')  # unidad, latencia, tres ocupaciones, serializa (0x75c7d0)
 _t=None
@@ -50,8 +51,12 @@ def build(ls,mem=None):
     for n in ns:n.dl=m-n.path
     return ns,m
 U_={2:'IU2'}
-def sched(ls,mem=None,why=None):
-    ns,m=build(ls,mem);todo=list(ns);out=[];cyc=0
+def sched(ls,mem=None,why=None,fis=None):
+    ns,m=build(ls,mem)
+    if fis is None:fis=not any(re.match(r'[rf](\d+)',x) and int(re.sub(r'\D','',x))>31 for n in ns for x in n.d+n.u)
+    if fis:
+        for n in ns:n.ord=0
+    todo=list(ns);out=[];cyc=0
     # unidades: estado u[k]=[instr,resto]; 0 rama, 1 IU1, 2 IU2 (o 1), 3-4 LSU, 5-7 FPU, 8 SRU
     u=[[None,0] for _ in range(9)];q=[];free=6;head=0
     def issue(n):
@@ -82,6 +87,7 @@ def sched(ls,mem=None,why=None):
                     if e[0] is x[0]:e[1]=1
                 x[0]=None
         for k in(1,4,7,8,0,2):done(k)
+        if u[5][0] is not None and u[5][0].op in('fdiv','fdivs'):done(5)
         T=tab()
         def mv(a,b,ix):
             if u[a][0] is not None and u[a][1]==0 and u[b][0] is None:u[b][0]=u[a][0];u[b][1]=T[u[a][0].op][ix];u[a][0]=None

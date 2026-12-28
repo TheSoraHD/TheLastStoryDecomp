@@ -226,7 +226,7 @@ BOOL fn_80658F30(void)
 void fn_8065A8B0(KPADChannel chan);
 void fn_8065AFB0(KPADMPDir* dir, f32 limit);
 f32 fn_8065AF20(Vec* v);
-void fn_8065B320(KPADMPDir* out, const Vec* a, const Vec* b);
+void fn_8065B320(KPADMPDir* out, Vec* a, Vec* b);
 void fn_8065B630(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out);
 void fn_8065B7F0(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out, f32 t);
 
