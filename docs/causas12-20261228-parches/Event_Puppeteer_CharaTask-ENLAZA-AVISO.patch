@@ -1,0 +1,735 @@
+diff --git a/config/SLSP01/game_units.json b/config/SLSP01/game_units.json
+index dbc8fc2..c4a8c3a 100644
+--- a/config/SLSP01/game_units.json
++++ b/config/SLSP01/game_units.json
+@@ -5,7 +5,7 @@
+    "Event::Puppeteer<atn::Model>",
+    "Event::Puppeteer<CharaTask>"
+   ],
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "atn/Font_unk.cpp",
+diff --git a/config/SLSP01/symbols.txt b/config/SLSP01/symbols.txt
+index 628846b..88c2566 100644
+--- a/config/SLSP01/symbols.txt
++++ b/config/SLSP01/symbols.txt
+@@ -3808,8 +3808,8 @@ __ct__Q23chr13ControlAppearFP9CharaTaskRCQ23atn7Vector3RCQ23atn7Vector3 = .text:
+ vf0C__Q23chr13ControlAppearFv = .text:0x801881C4; // type:function size:0x128
+ vf40__Q23chr13ControlAppearFv = .text:0x801882EC; // type:function size:0xFC
+ vf10__Q23chr13ControlAppearCFv = .text:0x801883E8; // type:function size:0x530
+-invoke__Q45boost6detail8function231void_function_obj_invoker0<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>,v>FRQ45boost6detail8function15function_buffer = .text:0x80188918; // type:function size:0x34
+-manage__Q45boost6detail8function239functor_manager<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>,Q23std12allocator<v>>FRCQ45boost6detail8function15function_bufferRQ45boost6detail8function15function_bufferQ45boost6detail8function30functor_manager_operation_type = .text:0x8018894C; // type:function size:0x124
++invoke__Q45boost6detail8function231void_function_obj_invoker0<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>,v>FRQ45boost6detail8function15function_buffer = .text:0x80188918; // type:function size:0x34
++manage__Q45boost6detail8function239functor_manager<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>,Q23std12allocator<v>>FRCQ45boost6detail8function15function_bufferRQ45boost6detail8function15function_bufferQ45boost6detail8function30functor_manager_operation_type = .text:0x8018894C; // type:function size:0x124
+ invoke__Q45boost6detail8function194void_function_obj_invoker0<Q35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>,v>FRQ45boost6detail8function15function_buffer = .text:0x80188A70; // type:function size:0x30
+ manage__Q45boost6detail8function202functor_manager<Q35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>,Q23std12allocator<v>>FRCQ45boost6detail8function15function_bufferRQ45boost6detail8function15function_bufferQ45boost6detail8function30functor_manager_operation_type = .text:0x80188AA0; // type:function size:0x124
+ vf1C__Q23chr13ControlAppearFv = .text:0x80188BC4; // type:function size:0x14
+@@ -23773,7 +23773,7 @@ __RTTI__Q25Event10CommonData = .data:0x80775A60; // type:object size:0x8
+ lbl_80775A68 = .data:0x80775A68; // type:object size:0x10
+ __RTTI__Q23atn4Task = .data:0x80775A78; // type:object size:0x8
+ __RTTI__Q23atn8TaskBase = .data:0x80775A80; // type:object size:0x8
+-@STRING@__allocate__Q23std20__vec_word_alloc_unkFUi = .data:0x80775A88; // type:object size:0x1A data:string
++@STRING@__allocate__Q23std26__vec_word_storage_unk<Pv>FUi = .data:0x80775A88; // type:object size:0x1A data:string
+ @STRING@__allocate__Q23std20vector<10ColorF_unk>FUi = .data:0x80775AA4; // type:object size:0x1A data:string
+ @STRING@__allocate__Q23std59basic_string<c,Q23std14char_traits<c>,Q23std12allocator<c>>FUl = .data:0x80775AC0; // type:object size:0x1A data:string
+ __vt__9AIManager = .data:0x80775AE0; // type:object size:0x1C
+@@ -25014,7 +25014,7 @@ __RTTI__Q23chr11ControlBase = .data:0x8077CCF8; // type:object size:0x8
+ @11990 = .data:0x8077CD18; // type:object size:0xC scope:local data:4byte
+ @12163 = .data:0x8077CD24; // type:object size:0xC scope:local data:4byte
+ __RTTI__Q35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list4<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>>> = .data:0x8077CD30; // type:object size:0x8 data:4byte
+-__RTTI__Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>> = .data:0x8077CD38; // type:object size:0x8 data:4byte
++__RTTI__Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>> = .data:0x8077CD38; // type:object size:0x8 data:4byte
+ __RTTI__Q35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>> = .data:0x8077CD40; // type:object size:0x8 data:4byte
+ __vt__Q23chr19ControlAppearCoffin = .data:0x8077CD48; // type:object size:0x60
+ lbl_8077CDA8 = .data:0x8077CDA8; // type:object size:0x10
+@@ -25030,7 +25030,7 @@ lbl_8077CF10 = .data:0x8077CF10; // type:object size:0x10
+ __RTTI__Q23chr13ControlAppear = .data:0x8077CF20; // type:object size:0x8
+ @STRING@allocate__Q23std195allocator<Q35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list4<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>>>>FUlPCv = .data:0x8077CF28; // type:object size:0x1A data:string
+ @STRING@allocate__Q23std175allocator<Q35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>>FUlPCv = .data:0x8077CF44; // type:object size:0x1A data:string
+-@STRING@allocate__Q23std212allocator<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>>FUlPCv = .data:0x8077CF60; // type:object size:0x1A data:string
++@STRING@allocate__Q23std212allocator<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>>FUlPCv = .data:0x8077CF60; // type:object size:0x1A data:string
+ __vt__Q23chr20ControlAttackLastOne = .data:0x8077CF80; // type:object size:0x64
+ lbl_8077CFE4 = .data:0x8077CFE4; // type:object size:0x14
+ __RTTI__Q23chr20ControlAttackLastOne = .data:0x8077CFF8; // type:object size:0x8
+@@ -29695,7 +29695,7 @@ lbl_807C7AF8 = .bss:0x807C7AF8; // type:object size:0x18
+ @22388 = .bss:0x807C7B10; // type:object size:0x10 scope:local
+ @LOCAL@assign_to<Q35boost3_bi216bind_t<v,Q35boost4_mfi89mf3<v,9CharaTask,PQ23atn9Matrix3x4,RCQ23atn9NodeChunk,RCQ23atn24ModelNodeCallbackContext>,Q35boost3_bi87list4<Q35boost3_bi18value<P9CharaTask>,Q25boost6arg<1>,Q25boost6arg<2>,Q25boost6arg<3>>>>__Q25boost127function3<v,PQ23atn9Matrix3x4,RCQ23atn9NodeChunk,RCQ23atn24ModelNodeCallbackContext,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi216bind_t<v,Q35boost4_mfi89mf3<v,9CharaTask,PQ23atn9Matrix3x4,RCQ23atn9NodeChunk,RCQ23atn24ModelNodeCallbackContext>,Q35boost3_bi87list4<Q35boost3_bi18value<P9CharaTask>,Q25boost6arg<1>,Q25boost6arg<2>,Q25boost6arg<3>>>_v@stored_vtable = .bss:0x807C7B20; // type:object size:0x8 data:4byte
+ @LOCAL@fn_8017C904__9CharaTaskFv@sName = .bss:0x807C7B28; // type:object size:0x20
+-@LOCAL@assign_to<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>_v@stored_vtable = .bss:0x807C7B48; // type:object size:0x8 data:4byte
++@LOCAL@assign_to<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>_v@stored_vtable = .bss:0x807C7B48; // type:object size:0x8 data:4byte
+ @LOCAL@assign_to<Q35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>_v@stored_vtable = .bss:0x807C7B50; // type:object size:0x8 data:4byte
+ @LOCAL@assign_to<Q35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list4<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list4<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>>>_v@stored_vtable = .bss:0x807C7B58; // type:object size:0x8 data:4byte
+ @LOCAL@assign_to<Q35boost3_bi170bind_t<v,Q35boost4_mfi38mf1<v,9CharaTask,PQ23chr11ControlBase>,Q35boost3_bi92list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi38value<PQ23chr22ControlCdnRestoreStone>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi170bind_t<v,Q35boost4_mfi38mf1<v,9CharaTask,PQ23chr11ControlBase>,Q35boost3_bi92list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi38value<PQ23chr22ControlCdnRestoreStone>>>_v@stored_vtable = .bss:0x807C7B60; // type:object size:0x8 data:4byte
+@@ -31544,7 +31544,7 @@ sInstance__9ChaserNpc = .sbss:0x8087F090; // type:object size:0x8 data:4byte
+ lbl_8087F098 = .sbss:0x8087F098; // type:object size:0x4 data:4byte
+ sInstance__16ColliAttrManager = .sbss:0x8087F0A0; // type:object size:0x8 data:4byte
+ lbl_8087F0A8 = .sbss:0x8087F0A8; // type:object size:0x8 data:4byte
+-@GUARD@assign_to<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8147ControlAppear_cpp>,Q35boost3_bi8value<f>>>_v@stored_vtable = .sbss:0x8087F0B0; // type:object size:0x1 data:byte
++@GUARD@assign_to<Q35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi186bind_t<v,Q35boost4_mfi21mf2<v,9CharaTask,i,f>,Q35boost3_bi124list3<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi48value<Q29MOTION_ID27@enum$8019ControlAppear_cpp>,Q35boost3_bi8value<f>>>_v@stored_vtable = .sbss:0x8087F0B0; // type:object size:0x1 data:byte
+ @GUARD@assign_to<Q35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi149bind_t<v,Q35boost4_mfi34mf1<v,9CharaTask,RCQ23atn7Vector3>,Q35boost3_bi75list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi21value<Q23atn7Vector3>>>_v@stored_vtable = .sbss:0x8087F0B1; // type:object size:0x1 data:byte
+ @GUARD@assign_to<Q35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list4<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi169bind_t<v,Q35boost4_mfi23mf3<v,9CharaTask,i,i,i>,Q35boost3_bi105list4<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>,Q35boost3_bi8value<b>>>_v@stored_vtable = .sbss:0x8087F0B2; // type:object size:0x1 data:byte
+ @GUARD@assign_to<Q35boost3_bi170bind_t<v,Q35boost4_mfi38mf1<v,9CharaTask,PQ23chr11ControlBase>,Q35boost3_bi92list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi38value<PQ23chr22ControlCdnRestoreStone>>>>__Q25boost33function0<v,Q23std12allocator<v>>FQ35boost3_bi170bind_t<v,Q35boost4_mfi38mf1<v,9CharaTask,PQ23chr11ControlBase>,Q35boost3_bi92list2<Q35boost3_bi18value<P9CharaTask>,Q35boost3_bi38value<PQ23chr22ControlCdnRestoreStone>>>_v@stored_vtable = .sbss:0x8087F0B8; // type:object size:0x1 data:byte
+diff --git a/include/Event/Actor.h b/include/Event/Actor.h
+index 29b1571..b0e81bf 100644
+--- a/include/Event/Actor.h
++++ b/include/Event/Actor.h
+@@ -106,6 +106,7 @@ struct Actor : public CommonData {
+     void fn_80012638(int on);
+     void fn_8001271C(int on);
+     void fn_80012774(int on);
++    void Offset_unk(const atn::Vector3& v);
+     void fn_80012CBC(const atn::Vector3& pos, float speed);
+     void fn_80012CE4(const atn::Vector3& pos, float speed);
+     void fn_80012D0C(float speed);
+diff --git a/include/Event/EffectListsSet_unk.h b/include/Event/EffectListsSet_unk.h
+new file mode 100644
+index 0000000..ff07ca4
+--- /dev/null
++++ b/include/Event/EffectListsSet_unk.h
+@@ -0,0 +1,33 @@
++#ifndef EVENT_EFFECTLISTSSET_UNK_H
++#define EVENT_EFFECTLISTSSET_UNK_H
++
++// inferred: body of Event::EffectLists_unk::Set_unk(int, const atn::Vector3*), out of Event/Sequence.h: read there, its
++// resize of a vector<float> instantiates the allocation of the word elements before the ones of string and
++// vector<ColorF_unk>, and Event/Puppeteer_CharaTask has the three "Memory allocation failure" strings
++// (0x80775A88-0x80775AC0) in the opposite order. Only included by its users (Event/Manager.cpp, Event/Sequence.cpp,
++// Event/EventParser_unk.cpp).
++
++#include "Event/Sequence.h"
++
++namespace Event {
++
++inline void EffectLists_unk::Set_unk(int n, const atn::Vector3* src) {
++    Clear_unk();
++    mPoints.resize(n);
++    for (int i = 0; i < n; i++) {
++        mPoints[i] = src[i];
++    }
++    if ((int)mPoints.size() < 4 ? false : (int)(mPoints.size() - 1) % 3 == 0) {
++        m0C = 0.0f;
++        m1C = (mPoints.size() - 1) / 3;
++        mLengths.resize(m1C);
++        for (int i = 0; i < m1C; i++) {
++            mLengths[i] = fn_8048A968(i);
++            m0C += mLengths[i];
++        }
++    }
++}
++
++} // namespace Event
++
++#endif
+diff --git a/include/Event/Path.h b/include/Event/Path.h
+index 157efeb..9525bef 100644
+--- a/include/Event/Path.h
++++ b/include/Event/Path.h
+@@ -37,7 +37,7 @@ public:
+     virtual void vf0C() {}
+     virtual int vf10() const { return 1; }
+     // inferred: inlined by the reader of "PANA" (Event/EventParser_unk.cpp); name invented
+-    void SetName2_unk(const char* name) { m1C = name; }
++    inline void SetName2_unk(const char* name); // inferred: defined in Event/EventParser_unk.cpp
+ 
+     int m18;
+     std::string m1C;
+diff --git a/include/Event/Sequence.h b/include/Event/Sequence.h
+index 5e259c8..48cd496 100644
+--- a/include/Event/Sequence.h
++++ b/include/Event/Sequence.h
+@@ -175,22 +175,7 @@ struct EffectLists_unk {
+         SEQ_ASSERT100_UNK;
+         Set_unk(points.size(), &points[0]);
+     }
+-    void Set_unk(int n, const atn::Vector3* src) {
+-        Clear_unk();
+-        mPoints.resize(n);
+-        for (int i = 0; i < n; i++) {
+-            mPoints[i] = src[i];
+-        }
+-        if ((int)mPoints.size() < 4 ? false : (int)(mPoints.size() - 1) % 3 == 0) {
+-            m0C = 0.0f;
+-            m1C = (mPoints.size() - 1) / 3;
+-            mLengths.resize(m1C);
+-            for (int i = 0; i < m1C; i++) {
+-                mLengths[i] = fn_8048A968(i);
+-                m0C += mLengths[i];
+-            }
+-        }
+-    }
++    inline void Set_unk(int n, const atn::Vector3* src); // inferred: defined in Event/EffectListsSet_unk.h
+     atn::Vector3 GetPoint_unk(int i) const {
+         if (i >= 0 && i < (int)mPoints.size()) {
+             return mPoints[i];
+@@ -410,7 +395,7 @@ public:
+     int fn_8047F400(); // inferred: the sequence is ending (Event/Manager.cpp)
+     int fn_8057D8C0(); // inferred: reads the chunks of the event data (Event/EventParser_unk.cpp)
+     // inferred: inlined by the reader of "SEMS" (Event/EventParser_unk.cpp); name invented
+-    void SetMessage_unk(const char* name) { m68 = name; }
++    inline void SetMessage_unk(const char* name); // inferred: defined in Event/EventParser_unk.cpp
+ 
+     // inferred: flag setters (called out of line by the constructor)
+     inline void SetFlag3_unk(int on); // inferred: defined in Event/Sequence.cpp
+diff --git a/include/math/Vec.h b/include/math/Vec.h
+index a2deb4e..6c4da18 100644
+--- a/include/math/Vec.h
++++ b/include/math/Vec.h
+@@ -509,19 +509,28 @@ struct Matrix44_unk {
+     float m[4][4];
+ };
+ 
+-// inferred: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk
+-// 0x80011034).
++} // namespace atn
++
++// inferred: fabs of a float (weak copy 0x80011220, behind ToRotation_unk; Abs_unk is another function, 0x80013404)
++extern "C" inline float fn_80011220(float x) {
++    return atn::AbsD_unk(x);
++}
++namespace atn {
++
++// inferred: in-place version of ToRotation_unk (weak copy 0x80139F60, inlined in ToRotation_unk 0x80011034). z is
++// rounded into a local for atan2 (frsp f4, f2; fmr f2, f4 at 0x80010C50 and 0x80010CA0, Actor::fn_80010B68)
+ inline void Vector3::fn_80139F60() {
+     Vector3 r;
+-    if (Abs_unk(z) < 1.1920929e-7f) {
++    if (fn_80011220(z) < 1.1920929e-7f) {
+         r.y = x > 0.0f ? 1.5707964f : -1.5707964f;
+     } else {
+-        r.y = atan2(x, z);
++        float fz = z;
++        r.y = atan2(x, fz);
+     }
+     Matrix44_unk m44(Matrix3x4::fn_8013A13C(-r.y));
+     Vector3 v(*this);
+     PSMTX44MultVec(m44.m, &v, &v);
+-    if (Abs_unk(v.z) < 1.1920929e-7f) {
++    if (fn_80011220(v.z) < 1.1920929e-7f) {
+         r.x = -(v.y > 0.0f ? 1.5707964f : -1.5707964f);
+     } else {
+         r.x = -(float)atan2(v.y, v.z);
+diff --git a/include/std/string.h b/include/std/string.h
+index e2122ae..b22cb19 100644
+--- a/include/std/string.h
++++ b/include/std/string.h
+@@ -98,13 +98,7 @@ public:
+     // inferred: two empty asserts: under R5 of docs/inlining.md the destructors of classes with two
+     // strings (boost::char_separator, the tokenizer) count as more than 4 statements in the original
+     // (called out of line in LoadSeTableTask::vf0C, 0x803EEEDC); no other function changes
+-    ~basic_string() {
+-        ((void)0);
+-        ((void)0);
+-        if (is_long()) {
+-            ::operator delete(mLong.mData);
+-        }
+-    }
++    ~basic_string();
+ 
+     // 0x80013DC4 (char): same instructions as the original (only the string pool offset differs
+     // in a test file), checked with a standalone compile.
+@@ -437,6 +431,15 @@ private:
+     };
+ };
+ 
++template <class T, class Tr, class A>
++basic_string<T, Tr, A>::~basic_string() {
++    ((void)0);
++    ((void)0);
++    if (is_long()) {
++        ::operator delete(mLong.mData);
++    }
++}
++
+ // inferred: inlined in atn/MaterialParser_unk (0x8007DAA4): sizes first, then compare
+ template <class T, class Tr, class A>
+ bool operator==(const basic_string<T, Tr, A>& lhs, const basic_string<T, Tr, A>& rhs) {
+diff --git a/include/std/vector.h b/include/std/vector.h
+index 8521031..a347fb4 100644
+--- a/include/std/vector.h
++++ b/include/std/vector.h
+@@ -111,7 +111,8 @@ inline void __vec_storage_unk<float>::clear() {
+ // referenced by 48 files); other elements use vector<T>::__allocate (one literal per type)
+ template <class T>
+ struct __vec_alloc_sel_unk;
+-struct __vec_word_alloc_unk {
++template <class U>
++struct __vec_word_storage_unk {
+     static void* __allocate(unsigned int n) {
+         void* p = ::operator new(n * sizeof(void*));
+         if (p == 0) {
+@@ -120,19 +121,13 @@ struct __vec_word_alloc_unk {
+         return p;
+     }
+ };
++typedef __vec_word_storage_unk<void*> __vec_word_alloc_unk;
++template <class T, int W>
++struct __vec_word_sel_unk;
+ template <class T>
+-struct __vec_alloc_sel_unk<T*> {
+-    static T** alloc(unsigned int n) { return (T**)__vec_word_alloc_unk::__allocate(n); }
++struct __vec_word_sel_unk<T, 1> {
++    static T* alloc(unsigned int n) { return (T*)__vec_word_alloc_unk::__allocate(n); }
+ };
+-template <>
+-struct __vec_alloc_sel_unk<int> {
+-    static int* alloc(unsigned int n) { return (int*)__vec_word_alloc_unk::__allocate(n); }
+-};
+-template <>
+-struct __vec_alloc_sel_unk<float> {
+-    static float* alloc(unsigned int n) { return (float*)__vec_word_alloc_unk::__allocate(n); }
+-};
+-
+ // inferred: pointer, int and float elements (the word types of __vec_word_alloc_unk) are copied with
+ // memmove (vector<int> member of Event::Path, 0x8057E244)
+ template <class T>
+@@ -794,17 +789,19 @@ public:
+ };
+ 
+ template <class T>
+-struct __vec_alloc_sel_unk {
++struct __vec_word_sel_unk<T, 0> {
+     static T* alloc(unsigned int n) { return vector<T>::__allocate(n); }
+ };
++template <class T>
++struct __vec_alloc_sel_unk : public __vec_word_sel_unk<T, __vec_word_unk<T>::value> {};
+ 
+ // inferred: each inline level reverses the stack slots of the callee (docs/trucos-mwcc.md): the slots of
+ // __grow_cap_unk (n, then the two max temporaries) come out as in the original with one more level for
+ // generic elements (ColorF_unk push_back 0x8000DE44: n at 0x8; KrakenCommand_unk 0x802D8854) and one level
+ // less for pointer, int and float elements (vector<int>::push_back, n at 0x10): an even number of levels
+ // (two) for those
+-template <class T>
+-struct __vec_grow_sel_unk {
++template <class T, int W>
++struct __vec_grow_word_unk {
+     static void __alloc_split_unk(vector<T>& v, __vec_split_unk<T>& buf, unsigned int n) {
+         unsigned int cap = v.__grow_cap_unk(v.mSize + n - v.mCap);
+         buf.mData = __vec_alloc_sel_unk<T>::alloc(cap);
+@@ -813,23 +810,13 @@ struct __vec_grow_sel_unk {
+     }
+ };
+ template <class T>
+-struct __vec_grow_sel_unk<T*> {
+-    static void __alloc_split_unk(vector<T*>& v, __vec_split_unk<T*>& buf, unsigned int n) {
+-        v.__alloc_split_unk(buf, n);
+-    }
+-};
+-template <>
+-struct __vec_grow_sel_unk<int> {
+-    static void __alloc_split_unk(vector<int>& v, __vec_split_unk<int>& buf, unsigned int n) {
+-        v.__alloc_split_unk(buf, n);
+-    }
+-};
+-template <>
+-struct __vec_grow_sel_unk<float> {
+-    static void __alloc_split_unk(vector<float>& v, __vec_split_unk<float>& buf, unsigned int n) {
++struct __vec_grow_word_unk<T, 1> {
++    static void __alloc_split_unk(vector<T>& v, __vec_split_unk<T>& buf, unsigned int n) {
+         v.__alloc_split_unk(buf, n);
+     }
+ };
++template <class T>
++struct __vec_grow_sel_unk : public __vec_grow_word_unk<T, __vec_word_unk<T>::value> {};
+ 
+ // inferred: expand_by with the capacity already read by push_back (its growth is dead code; n is taken by
+ // reference, so it keeps a stack slot in some copies, MapPartsBase push_back<atn::AABB_unk>)
+@@ -1052,19 +1039,6 @@ bool vector<T>::__expand_by_unk(size_type n) {
+     return false;
+ }
+ 
+-// inferred: resize of float elements (weak copy 0x8032BE88)
+-template <>
+-inline void vector<float>::__append_unk(size_type n) {
+-    if (n > this->mCap || this->mSize > this->mCap - n) {
+-        __check_grow_unk(__vec_sum_unk(this, n) - this->mCap);
+-        __recommend_cap_unk(size() + n);
+-    } else {
+-        this->__append_n_unk(n);
+-        return;
+-    }
+-    __append_realloc_unk(n);
+-}
+-
+ } // namespace std
+ 
+ #endif
+diff --git a/src/Event/EventParser_unk.cpp b/src/Event/EventParser_unk.cpp
+index dc6a10f..7e1e789 100644
+--- a/src/Event/EventParser_unk.cpp
++++ b/src/Event/EventParser_unk.cpp
+@@ -89,7 +89,7 @@ inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type
+     return (Event::PathPoint_unk*)n;
+ }
+ template <>
+-inline Event::PathPoint_unk* __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(unsigned int n) {
++inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
+     void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
+     return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
+ }
+@@ -145,6 +145,7 @@ inline void __vec_event_buf_unk<Event::Path>::__append_n_unk(unsigned int n, con
+ #include "Event/Path.h"
+ #include "Event/MotionData.h"
+ #include "std/string_members.h"
++#include "Event/EffectListsSet_unk.h"
+ #include "std/vector_object_cap_unk.h"
+ 
+ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
+@@ -216,6 +217,11 @@ namespace Event {
+ // inferred: declared inline in Event/Action.h
+ inline ActionKey_unk::ActionKey_unk() {}
+ 
++// inferred: only declared in Event/Path.h and Event/Sequence.h: a body that assigns a string there instantiates its size()
++// before operator==, and Event/Puppeteer_CharaTask has the two weak copies in the opposite order (0x8000EB8C, 0x8000EC88)
++inline void Path::SetName2_unk(const char* name) { m1C = name; }
++inline void Sequence::SetMessage_unk(const char* name) { m68 = name; }
++
+ // inferred: list of nodes owned by the reader (a class derived from std::vector, its destructor tests the
+ // address four times)
+ typedef std::vector<Node*> NodeList_unk;
+diff --git a/src/Event/Manager.cpp b/src/Event/Manager.cpp
+index 95d5836..9202e3a 100644
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -216,6 +216,7 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
+ #include "atn/Lerp_unk.h"
+ #include "nw4r/math/triangular.h"
+ #include "std/string_members.h"
++#include "Event/EffectListsSet_unk.h"
+ #include "std/vector_object_cap_unk.h"
+ #include "Event/DebugInfoColumnInl_unk.h"
+ 
+diff --git a/src/Event/Path.cpp b/src/Event/Path.cpp
+index 6010b96..6c65622 100644
+--- a/src/Event/Path.cpp
++++ b/src/Event/Path.cpp
+@@ -62,7 +62,7 @@ inline Event::PathPoint_unk* vector<Event::PathPoint_unk>::__allocate(size_type
+     return (Event::PathPoint_unk*)n;
+ }
+ template <>
+-inline Event::PathPoint_unk* __vec_alloc_sel_unk<Event::PathPoint_unk>::alloc(unsigned int n) {
++inline Event::PathPoint_unk* __vec_word_sel_unk<Event::PathPoint_unk, 0>::alloc(unsigned int n) {
+     void* p = ::operator new(n * sizeof(Event::PathPoint_unk));
+     return vector<Event::PathPoint_unk>::__allocate((unsigned int)p);
+ }
+@@ -151,10 +151,6 @@ extern "C" int fn_800A58D0(void* pad, int port);                     // inferred
+ inline void* GetPad_unk() {
+     return lbl_8087EF70;
+ }
+-// inferred: fabs (weak copy of another file)
+-extern "C" inline float fn_80011220(float x) {
+-    return __fabs(x);
+-}
+ 
+ // inferred: weak copy 0x80116BAC
+ inline Input_unk* GameConfig_unk::fn_80116BAC() {
+diff --git a/src/Event/Puppeteer_CharaTask.cpp b/src/Event/Puppeteer_CharaTask.cpp
+index 0955f19..07b890c 100644
+--- a/src/Event/Puppeteer_CharaTask.cpp
++++ b/src/Event/Puppeteer_CharaTask.cpp
+@@ -1,5 +1,15 @@
+ // Event/Puppeteer_CharaTask.cpp (0x8000CBD0-0x800142C4): Event::Puppeteer<CharaTask>, Event::Puppeteer<atn::Model>
+ // and Event::Actor, the actors of an event sequence.
++#include "std/vector.h"
++#include "atn/ColorF_unk.h"
++
++// inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
++// std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
++// failure" strings come out in reverse order: 0x80775A88 (words), 0x80775AA4 (ColorF_unk), 0x80775AC0 (string). Name
++// invented.
++struct ActorColors_unk {
++    std::vector<ColorF_unk> mColors;
++};
+ #include "Event/Puppeteer.h"
+ #include "math/VecAssign_unk.h"
+ #include "Event/Actor.h"
+@@ -24,6 +34,12 @@
+ #include "std/string_members.h"
+ #include "atn/DebugMessages_unk.h"
+ 
++// inferred: never called (the linker removes it): its direct uses make reserve and do_replace come out behind ~basic_string and in
++// front of ~__vec_split_unk<int> (0x80013D60-0x800142C4). Name invented.
++void AppendName_unk(std::string& s, const char* p) {
++    s.reserve(16);
++    s.replace(0, 1, p, p + 1);
++}
+ extern "C" GameTask* lbl_8087F430; // inferred: the field
+ 
+ extern "C" void* memset(void* dst, int c, unsigned long n);
+@@ -1093,7 +1109,7 @@ void Actor::fn_80010490(const atn::Vector3& rot) {
+ 
+ // inferred: rotation of the z axis of a matrix (inlined; name invented)
+ inline atn::Vector3 ZRotation_unk(const atn::Matrix3x4& m) {
+-    return atn::Vector3(m.m[2][0], m.m[2][1], m.m[2][2]).ToRotationZ_unk();
++    return atn::Vector3(m.m[2][0], m.m[2][1], m.m[2][2]).ToRotation_unk();
+ }
+ 
+ // inferred: rotation of the actor (radians; for a model or a dummy, from the z axis of its matrix)
+@@ -1119,7 +1135,7 @@ atn::Vector3 Actor::fn_80010B68() const {
+     case 3: {
+         Puppeteer<atn::Model>* p = (Puppeteer<atn::Model>*)m1C;
+         if (p != 0) {
+-            return -p->GetTarget_unk()->mMtx.GetRow_unk(2).ToRotationZ_unk();
++            return -p->GetTarget_unk()->mMtx.GetRow_unk(2).ToRotation_unk();
+         }
+         break;
+     }
+@@ -1652,6 +1668,11 @@ MtxPtr Actor::fn_80012AC4(unsigned int node) const {
+     return 0;
+ }
+ 
++// inferred: never called (the linker removes it): first use of `+=` (weak copy 0x80012C88, behind fn_80012AC4). Name invented.
++void Actor::Offset_unk(const atn::Vector3& v) {
++    mC4 += v;
++}
++
+ void Actor::fn_80012CBC(const atn::Vector3& pos, float speed) {
+     if (m20 == 7 || m20 == 1) {
+         GetChara_unk()->mLook.fn_80129954(pos, speed);
+@@ -1673,11 +1694,6 @@ void Actor::fn_80012D0C(float speed) {
+ // ---- fn_80012D34 and its helpers (over the inlining budget: weak copies at 0x800132EC-0x80013484) ----
+ } // namespace Event
+ // inferred: *this = m * *this (declared in math/Vec.h; weak copy 0x80011410)
+-// inferred: fabs (weak copy 0x80011220)
+-extern "C" inline float fn_80011220(float x) {
+-    double r = __fabs(x);
+-    return r;
+-}
+ // inferred: the vectors differ (weak copy 0x80013444)
+ extern "C" inline int fn_80013444(const atn::Vector3* a, const atn::Vector3* b) {
+     return !(a->x == b->x && a->y == b->y && a->z == b->z);
+diff --git a/src/Event/Sequence.cpp b/src/Event/Sequence.cpp
+index 3750378..6338b77 100644
+--- a/src/Event/Sequence.cpp
++++ b/src/Event/Sequence.cpp
+@@ -235,6 +235,7 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
+ #include "game/GameVoice.h"
+ #include "game/MapTask.h"
+ #include "std/string_find_last_of.h"
++#include "Event/EffectListsSet_unk.h"
+ // inferred: the messages of the out-of-line members of basic_string are in the pool of the original (weak
+ // copies dropped by the linker)
+ #include "std/string_substr.h"
+diff --git a/src/game/CharaTask.cpp b/src/game/CharaTask.cpp
+index bf407ca..5180310 100644
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -1256,7 +1256,6 @@ void CharaTask::fn_8013A258() {
+     }
+ }
+ 
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ extern "C" float fn_80122560(float x); // inferred: fabs (weak copy of another helper)
+ extern "C" int fn_8003F440(CharaTask* chara, SkillRef_unk* data);
+ 
+diff --git a/src/game/Em306GurgBeast.cpp b/src/game/Em306GurgBeast.cpp
+index d4928da..cd38618 100644
+--- a/src/game/Em306GurgBeast.cpp
++++ b/src/game/Em306GurgBeast.cpp
+@@ -30,7 +30,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+ extern "C" double cos(double x);
+ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
+ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
+-extern "C" float fn_80011220(float x);       // inferred: fabs (weak copy of another file)
+ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
+ BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
+ ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
+diff --git a/src/game/Em312DarkServant.cpp b/src/game/Em312DarkServant.cpp
+index 69bf903..93c2996 100644
+--- a/src/game/Em312DarkServant.cpp
++++ b/src/game/Em312DarkServant.cpp
+@@ -24,7 +24,6 @@ class EffectManager;
+ extern "C" atn::EffectManager* lbl_8087F3C0;
+ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
+ extern "C" int rand();
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ // inferred: effect manager methods (as in game/CharaTask.cpp)
+ class BattleTask;
+ BattleTask* fn_8013A194();
+diff --git a/src/game/Em315Coffin.cpp b/src/game/Em315Coffin.cpp
+index 25c4b86..17bc7f0 100644
+--- a/src/game/Em315Coffin.cpp
++++ b/src/game/Em315Coffin.cpp
+@@ -32,7 +32,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
+ #include "game/GameConfig_unk.h"
+ extern "C" GameConfig_unk* fn_800F52F8();
+ BattleTask* fn_8013A194();
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
+ extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
+ extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
+diff --git a/src/game/Em403WarLion.cpp b/src/game/Em403WarLion.cpp
+index 18e00d6..13ddc4f 100644
+--- a/src/game/Em403WarLion.cpp
++++ b/src/game/Em403WarLion.cpp
+@@ -174,7 +174,6 @@ extern "C" void fn_802657FC(CharaTask* chara, int state);
+ // inferred: next character of a manager list (weak copy 0x802A4094)
+ extern "C" CharaTask* fn_802A4094(CharaTask* chara);
+ // inferred: model matrix (weak copy 0x80266154)
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ BattleTask* fn_8013A194();
+ 
+ // inferred: singleton accessor (weak copy, also called by game/GameUI.cpp)
+diff --git a/src/game/EnemyQuarkFirst.cpp b/src/game/EnemyQuarkFirst.cpp
+index 62ce991..e7b4c0b 100644
+--- a/src/game/EnemyQuarkFirst.cpp
++++ b/src/game/EnemyQuarkFirst.cpp
+@@ -669,21 +669,15 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
+     PSMTXMultVec(m, &dir, &dir);
+     return dir;
+ }
+-// inferred: as QuarkPlayEffect_unk, with the vectors below the color on the stack (name invented)
++// inferred: as QuarkPlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
++// vf108 over the inlining budget) (name invented)
+ static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
+     atn::Vector3 pos;
+     atn::Vector3 rot;
+     Color4f_unk color;
+-    rot.x = 0.0f;
+-    rot.y = 0.0f;
+-    rot.z = 0.0f;
+-    pos.x = 0.0f;
+-    pos.y = 0.0f;
+-    pos.z = 0.0f;
+-    color.r = 1.0f;
+-    color.g = 1.0f;
+-    color.b = 1.0f;
+-    color.a = 1.0f;
++    rot.z = rot.y = rot.x = 0.0f;
++    pos.z = pos.y = pos.x = 0.0f;
++    color.a = color.b = color.g = color.r = 1.0f;
+     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+ }
+ // inferred: target of the field camera (name invented)
+diff --git a/src/game/GameCamera_unk.cpp b/src/game/GameCamera_unk.cpp
+index ea51c8f..1039f6d 100644
+--- a/src/game/GameCamera_unk.cpp
++++ b/src/game/GameCamera_unk.cpp
+@@ -655,9 +655,6 @@ static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3&
+ 
+ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+ // inferred: math helpers (weak copies; as in game/Em309Ghoul.cpp, game/BattleTask.cpp, gmk/Cannonball.cpp)
+-extern "C" inline float fn_80011220(float x) {
+-    return __fabs(x);
+-}
+ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+     return sqrt(v.x * v.x + v.z * v.z);
+ }
+diff --git a/src/game/GameEventScript.cpp b/src/game/GameEventScript.cpp
+index 73d62da..415ba61 100644
+--- a/src/game/GameEventScript.cpp
++++ b/src/game/GameEventScript.cpp
+@@ -4187,7 +4187,6 @@ struct ScriptPlaceArgs_unk : public ScriptCmd_unk {
+ 
+ extern "C" GameTask* fn_80121F00(); // inferred: field task (lbl_8087F430), weak copy
+ extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/GameTask.cpp)
+-extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
+ gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
+ 
+ // inferred: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the
+diff --git a/src/game/LastCocoonQuadruped.cpp b/src/game/LastCocoonQuadruped.cpp
+index 70e02dc..6ac073b 100644
+--- a/src/game/LastCocoonQuadruped.cpp
++++ b/src/game/LastCocoonQuadruped.cpp
+@@ -232,7 +232,6 @@ int LastCocoonQuadruped::vf0C() {
+ 
+ extern "C" GameTask* fn_80121F00();
+ // inferred: player input of the field (as in game/Em201ZanGurgFinal.cpp; weak copies with C names)
+-extern "C" float fn_80011220(float x); // inferred: fabs
+ 
+ // inferred: the camera of the mode is a switch (cases 6, 15-16, 17, 18 and default, in that order)
+ void LastCocoonQuadruped::vf10() {
+diff --git a/src/game/QuadrupedTask.cpp b/src/game/QuadrupedTask.cpp
+index d1c6031..78bde7f 100644
+--- a/src/game/QuadrupedTask.cpp
++++ b/src/game/QuadrupedTask.cpp
+@@ -352,77 +352,21 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
+     return 1;
+ }
+ 
+-// The original calls every inline helper and AI state of fn_805675FC out of line (over the inline budget);
+-// these empty asserts in a helper that it calls carry the missing cost.
++// inferred: release-mode assertions of fn_805675FC: the original calls every inline helper and AI state out of line (over
++// the inline budget) and these empty asserts carry the missing cost.
+ #define QUAD_ASSERT_UNK(x) ((void)0)
+-// inferred: fabs (weak copy 0x80011220, as in Event/Puppeteer_CharaTask.cpp)
+-extern "C" inline float fn_80011220(float x) {
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0);     QUAD_ASSERT_UNK(0); 
+-    double r = __fabs(x);
+-    return r;
+-}
++#define QUAD_ASSERT10_UNK                                                                                       \
++    QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0);         \
++    QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0); QUAD_ASSERT_UNK(0)
+ 
+ // inferred: moves the character with the AI state (mC58) or along the route
+ void QuadrupedTask::fn_805675FC() {
++    QUAD_ASSERT10_UNK;
++    QUAD_ASSERT10_UNK;
++    QUAD_ASSERT10_UNK;
++    QUAD_ASSERT10_UNK;
++    QUAD_ASSERT10_UNK;
++    QUAD_ASSERT10_UNK;
+     atn::Vector3 rot(mRot);
+     float speed = 0.0f;
+     float scale = 1.0f;
