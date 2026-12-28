@@ -72,6 +72,7 @@ struct ShadowColorF_unk {
         c.a = a * 255.0f;
         return c;
     }
+    operator GXColor() const { return ToGX_unk(); }
     float r, g, b, a;
 };
 
@@ -344,8 +345,6 @@ static inline void SetCamera_unk(atn::RenderManager* view, const Camera_unk& c) 
     CameraRef_unk(view) = c;
 }
 
-// NONMATCHING: 98% (logica comparada con audit/emu.py 2026-12-23) - order of the constant 0xFFFFFF and of the conversion
-// of the clear color (est 11, raw 22; causas6 K2)
 void LayerShadow::vf1C() {
     atn::RenderConfig* s = lbl_8087EFA8;
     int w = s->m158;
@@ -366,9 +365,9 @@ void LayerShadow::vf1C() {
     rs->fn_80076760(10, 1);
     GXSetViewport(0.0f, 0.0f, lbl_8087EFA8->m158, lbl_8087EFA8->m15C, 0.0f, 1.0f);
     ShadowColorF_unk clear(lbl_8087EEE0->mClearColor);
-    GXColor clear8 = clear.ToGX_unk();
+    GXColor clear8 = clear;
     ShadowColorF_unk black(0.0f, 0.0f, 0.0f, 1.0f);
-    GXSetCopyClear(black.ToGX_unk(), 0xFFFFFF);
+    GXSetCopyClear(black, 0xFFFFFF);
     CopyHalf_unk(w, h);
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
