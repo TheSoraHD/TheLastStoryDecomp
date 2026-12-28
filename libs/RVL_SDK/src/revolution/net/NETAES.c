@@ -140,38 +140,40 @@ static const u32 NETAESTd[256] = {
     0xA8017139, 0x0CB3DE08, 0xB4E49CD8, 0x56C19064, 0xCB84617B, 0x32B670D5, 0x6C5C7448, 0xB85742D0,
 };
 
-#define ROTL(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
-#define ROTR(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
+// inferred: rotate intrinsic. With shifts the compiler regroups the four xors of a round word as (a ^ b) ^ (c ^ d);
+// the original (0x80699610, 0x80699888) keeps d ^ (c ^ (a ^ b)).
+#define ROTL(x, n) __rlwinm(x, n, 0, 31)
+#define ROTR(x, n) __rlwinm(x, 32 - (n), 0, 31)
 
 static void fn_80699FA0(NETAESContext* context, void* dst, const void* src);
 static void fn_8069A03C(NETAESContext* context, void* dst, const void* src);
 
 static const NETAESMode NETAESModeCBC = {fn_80699FA0, fn_8069A03C};
 
-// NONMATCHING: 62.4% - same instructions per round, different scheduling/register allocation of
-// the round loop and the final round; tried rk placement, inline rotates, u8 index casts, local
-// table pointer, loop forms and declaration orders.
 static void fn_80699610(NETAESContext* context, u32* out, const u32* in) {
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
-    int r = context->rounds;
-    const u32* T = NETAESTe;
     const u32* rk = context->roundKey;
+    int r = context->rounds;
 
-    s0 = in[0] ^ rk[0];
-    s1 = in[1] ^ rk[1];
-    s2 = in[2] ^ rk[2];
-    s3 = in[3] ^ rk[3];
+    s0 = in[0];
+    s0 ^= rk[0];
+    s1 = in[1];
+    s1 ^= rk[1];
+    s2 = in[2];
+    s2 ^= rk[2];
+    s3 = in[3];
+    s3 ^= rk[3];
     rk += 4;
 
     while (--r) {
-        t0 = ROTR(T[s0 >> 24], 8) ^ ROTL(T[(s1 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s2 >> 8) & 0xFF], 8) ^ T[s3 & 0xFF];
-        t1 = ROTR(T[s1 >> 24], 8) ^ ROTL(T[(s2 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s3 >> 8) & 0xFF], 8) ^ T[s0 & 0xFF];
-        t2 = ROTR(T[s2 >> 24], 8) ^ ROTL(T[(s3 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s0 >> 8) & 0xFF], 8) ^ T[s1 & 0xFF];
-        t3 = ROTR(T[s3 >> 24], 8) ^ ROTL(T[(s0 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s1 >> 8) & 0xFF], 8) ^ T[s2 & 0xFF];
+        t0 = ROTR(NETAESTe[s0 >> 24], 8) ^ ROTL(NETAESTe[(s1 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTe[(s2 >> 8) & 0xFF], 8) ^ NETAESTe[s3 & 0xFF];
+        t1 = ROTR(NETAESTe[s1 >> 24], 8) ^ ROTL(NETAESTe[(s2 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTe[(s3 >> 8) & 0xFF], 8) ^ NETAESTe[s0 & 0xFF];
+        t2 = ROTR(NETAESTe[s2 >> 24], 8) ^ ROTL(NETAESTe[(s3 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTe[(s0 >> 8) & 0xFF], 8) ^ NETAESTe[s1 & 0xFF];
+        t3 = ROTR(NETAESTe[s3 >> 24], 8) ^ ROTL(NETAESTe[(s0 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTe[(s1 >> 8) & 0xFF], 8) ^ NETAESTe[s2 & 0xFF];
         s0 = t0 ^ rk[0];
         s1 = t1 ^ rk[1];
         s2 = t2 ^ rk[2];
@@ -191,35 +193,37 @@ static void fn_80699610(NETAESContext* context, u32* out, const u32* in) {
 
 #define XTIME(x) ((((x) & 0x7F7F7F7F) << 1) ^ ((((x) & 0x80808080) >> 7) * 0x1B))
 
-// NONMATCHING: 61.2% - InvMixColumns block uses different xor association and registers, and
-// the round loop is scheduled differently (same issue as fn_80699610).
+// inferred: InvMixColumns of one round key word, in place (name invented)
+static inline void InvMixColumn_unk(u32* p) {
+    u32 x, x2, t, x4;
+
+    x = *p;
+    x2 = XTIME(x);
+    x4 = XTIME(x2);
+    t = x ^ XTIME(x4);
+    t ^= x4 ^ ROTL(t, 8);
+    t ^= x2 ^ ROTL(t, 8);
+    t ^= x ^ ROTL(t, 8);
+    *p = t;
+}
+
 static void fn_80699888(NETAESContext* context, u32* out, const u32* in) {
     u32 s0, s1, s2, s3, t0, t1, t2, t3;
+    const u32* rk = context->roundKey;
     int r = context->rounds;
-    const u32* rk = context->roundKey + context->rounds * 4;
-    const u32* T;
 
+    rk += context->rounds * 4;
     if (context->needInvKey) {
-        u32 i;
-        int j;
+        u32 i, j;
 
         for (i = 1; i < context->rounds; i++) {
             for (j = 0; j < 4; j++) {
-                u32 x = context->roundKey[i * 4 + j];
-                u32 x2 = XTIME(x);
-                u32 x4 = XTIME(x2);
-                u32 t = x ^ XTIME(x4);
-
-                t ^= x4 ^ ROTL(t, 8);
-                t ^= x2 ^ ROTL(t, 8);
-                t ^= x ^ ROTL(t, 8);
-                context->roundKey[i * 4 + j] = t;
+                InvMixColumn_unk(&context->roundKey[i * 4 + j]);
             }
         }
         context->needInvKey = 0;
     }
 
-    T = NETAESTd;
     s0 = in[0] ^ rk[0];
     s1 = in[1] ^ rk[1];
     s2 = in[2] ^ rk[2];
@@ -227,14 +231,14 @@ static void fn_80699888(NETAESContext* context, u32* out, const u32* in) {
     rk -= 4;
 
     while (--r) {
-        t0 = ROTR(T[s0 >> 24], 8) ^ ROTL(T[(s3 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s2 >> 8) & 0xFF], 8) ^ T[s1 & 0xFF];
-        t1 = ROTR(T[s1 >> 24], 8) ^ ROTL(T[(s0 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s3 >> 8) & 0xFF], 8) ^ T[s2 & 0xFF];
-        t2 = ROTR(T[s2 >> 24], 8) ^ ROTL(T[(s1 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s0 >> 8) & 0xFF], 8) ^ T[s3 & 0xFF];
-        t3 = ROTR(T[s3 >> 24], 8) ^ ROTL(T[(s2 >> 16) & 0xFF], 16) ^
-             ROTL(T[(s1 >> 8) & 0xFF], 8) ^ T[s0 & 0xFF];
+        t0 = ROTR(NETAESTd[s0 >> 24], 8) ^ ROTL(NETAESTd[(s3 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTd[(s2 >> 8) & 0xFF], 8) ^ NETAESTd[s1 & 0xFF];
+        t1 = ROTR(NETAESTd[s1 >> 24], 8) ^ ROTL(NETAESTd[(s0 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTd[(s3 >> 8) & 0xFF], 8) ^ NETAESTd[s2 & 0xFF];
+        t2 = ROTR(NETAESTd[s2 >> 24], 8) ^ ROTL(NETAESTd[(s1 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTd[(s0 >> 8) & 0xFF], 8) ^ NETAESTd[s3 & 0xFF];
+        t3 = ROTR(NETAESTd[s3 >> 24], 8) ^ ROTL(NETAESTd[(s2 >> 16) & 0xFF], 16) ^
+             ROTL(NETAESTd[(s1 >> 8) & 0xFF], 8) ^ NETAESTd[s0 & 0xFF];
         s0 = t0 ^ rk[0];
         s1 = t1 ^ rk[1];
         s2 = t2 ^ rk[2];
@@ -242,14 +246,14 @@ static void fn_80699888(NETAESContext* context, u32* out, const u32* in) {
         rk -= 4;
     }
 
-    out[0] = (NETAESInvSbox[s0 >> 24] << 24) ^ (NETAESInvSbox[(s3 >> 16) & 0xFF] << 16) ^
-             (NETAESInvSbox[(s2 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s1 & 0xFF] ^ rk[0];
-    out[1] = (NETAESInvSbox[s1 >> 24] << 24) ^ (NETAESInvSbox[(s0 >> 16) & 0xFF] << 16) ^
-             (NETAESInvSbox[(s3 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s2 & 0xFF] ^ rk[1];
-    out[2] = (NETAESInvSbox[s2 >> 24] << 24) ^ (NETAESInvSbox[(s1 >> 16) & 0xFF] << 16) ^
-             (NETAESInvSbox[(s0 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s3 & 0xFF] ^ rk[2];
-    out[3] = (NETAESInvSbox[s3 >> 24] << 24) ^ (NETAESInvSbox[(s2 >> 16) & 0xFF] << 16) ^
-             (NETAESInvSbox[(s1 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s0 & 0xFF] ^ rk[3];
+    out[0] = rk[0] ^ (NETAESInvSbox[s0 >> 24] << 24) ^ (NETAESInvSbox[(s3 >> 16) & 0xFF] << 16) ^
+             (NETAESInvSbox[(s2 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s1 & 0xFF];
+    out[1] = rk[1] ^ (NETAESInvSbox[s1 >> 24] << 24) ^ (NETAESInvSbox[(s0 >> 16) & 0xFF] << 16) ^
+             (NETAESInvSbox[(s3 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s2 & 0xFF];
+    out[2] = rk[2] ^ (NETAESInvSbox[s2 >> 24] << 24) ^ (NETAESInvSbox[(s1 >> 16) & 0xFF] << 16) ^
+             (NETAESInvSbox[(s0 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s3 & 0xFF];
+    out[3] = rk[3] ^ (NETAESInvSbox[s3 >> 24] << 24) ^ (NETAESInvSbox[(s2 >> 16) & 0xFF] << 16) ^
+             (NETAESInvSbox[(s1 >> 8) & 0xFF] << 8) ^ NETAESInvSbox[s0 & 0xFF];
 }
 
 BOOL NETAESCreateEx(NETAESContext* context, const void* key, u32 keyLength, const void* iv,

@@ -58,7 +58,7 @@ def sched(ls,mem=None,why=None,fis=None):
         for n in ns:n.ord=0
     todo=list(ns);out=[];cyc=0
     # unidades: estado u[k]=[instr,resto]; 0 rama, 1 IU1, 2 IU2 (o 1), 3-4 LSU, 5-7 FPU, 8 SRU
-    u=[[None,0] for _ in range(9)];q=[];free=6;head=0
+    u=[[None,0] for _ in range(9)];q=[];free=6;rec=[]
     def issue(n):
         nonlocal free
         k=n.unit
@@ -68,8 +68,9 @@ def sched(ls,mem=None,why=None,fis=None):
         if free==0:return 0
         if n.unit==2:
             if u[1][0] is not None and u[2][0] is not None:return 0
-            for o in([u[1][0]] if u[1][0] else [])+([u[2][0]] if u[2][0] else []):
-                if any(r in o.d for r in n.u):return 0
+            if u[1][0] is not None or u[2][0] is not None:
+                for o in[u[1][0],u[2][0]]+rec:   # la segunda entera del ciclo no depende de la primera ni de las que acaban de salir
+                    if o is not None and any(r in o.d for r in n.u+n.d if r[0]=='r'):return 0
         elif u[n.unit][0] is not None:return 0
         if n.fl&4 and u[4][0] is not None and u[4][0].fl&4:return 0
         return 1
@@ -80,6 +81,7 @@ def sched(ls,mem=None,why=None,fis=None):
         for _ in range(2):
             if q and q[0][1]:q.pop(0);free+=1
             else:break
+        rec[:]=[u[k][0] for k in(1,2) if u[k][0] is not None and u[k][1]==0]
         def done(k):
             x=u[k]
             if x[0] is not None and x[1]==0:
