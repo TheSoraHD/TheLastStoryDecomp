@@ -33,7 +33,6 @@ f32 fn_8065AF20(Vec* v)
 
 // inferred: makes the three axes of an attitude orthonormal again (until the sum of the cross product
 // lengths reaches `limit`)
-// NONMATCHING: 90% - same operations; the original keeps fewer FPRs (no f27) and stores Z.y before Z.x
 void fn_8065AFB0(KPADMPDir* dir, f32 limit)
 {
     Vec c[3];
@@ -43,17 +42,20 @@ void fn_8065AFB0(KPADMPDir* dir, f32 limit)
 
     do
     {
-        len = sqrt(dir->X.x * dir->X.x + dir->X.y * dir->X.y + dir->X.z * dir->X.z);
+        len = dir->X.x * dir->X.x + dir->X.y * dir->X.y + dir->X.z * dir->X.z;
+        len = sqrt(len);
         inv = 1.0f / len;
         dir->X.x *= inv;
         dir->X.y *= inv;
         dir->X.z *= inv;
-        len = sqrt(dir->Y.x * dir->Y.x + dir->Y.y * dir->Y.y + dir->Y.z * dir->Y.z);
+        len = dir->Y.x * dir->Y.x + dir->Y.y * dir->Y.y + dir->Y.z * dir->Y.z;
+        len = sqrt(len);
         inv = 1.0f / len;
         dir->Y.x *= inv;
         dir->Y.y *= inv;
         dir->Y.z *= inv;
-        len = sqrt(dir->Z.x * dir->Z.x + dir->Z.y * dir->Z.y + dir->Z.z * dir->Z.z);
+        len = dir->Z.x * dir->Z.x + dir->Z.y * dir->Z.y + dir->Z.z * dir->Z.z;
+        len = sqrt(len);
         inv = 1.0f / len;
         dir->Z.x *= inv;
         dir->Z.y *= inv;
@@ -69,19 +71,22 @@ void fn_8065AFB0(KPADMPDir* dir, f32 limit)
         c[2].y = dir->X.z * dir->Y.x - dir->X.x * dir->Y.z;
         c[2].z = dir->X.x * dir->Y.y - dir->X.y * dir->Y.x;
 
-        len = sqrt(c[0].x * c[0].x + c[0].y * c[0].y + c[0].z * c[0].z);
+        len = c[0].x * c[0].x + c[0].y * c[0].y + c[0].z * c[0].z;
+        len = sqrt(len);
         inv = 1.0f / len;
         dir->X.x = 0.5f * (dir->X.x + inv * c[0].x);
         dir->X.y = 0.5f * (dir->X.y + inv * c[0].y);
         dir->X.z = 0.5f * (dir->X.z + inv * c[0].z);
         sum = len;
-        len = sqrt(c[1].x * c[1].x + c[1].y * c[1].y + c[1].z * c[1].z);
+        len = c[1].x * c[1].x + c[1].y * c[1].y + c[1].z * c[1].z;
+        len = sqrt(len);
         inv = 1.0f / len;
         dir->Y.x = 0.5f * (dir->Y.x + inv * c[1].x);
         dir->Y.y = 0.5f * (dir->Y.y + inv * c[1].y);
         dir->Y.z = 0.5f * (dir->Y.z + inv * c[1].z);
         sum += len;
-        len = sqrt(c[2].x * c[2].x + c[2].y * c[2].y + c[2].z * c[2].z);
+        len = c[2].x * c[2].x + c[2].y * c[2].y + c[2].z * c[2].z;
+        len = sqrt(len);
         inv = 1.0f / len;
         dir->Z.x = 0.5f * (dir->Z.x + inv * c[2].x);
         dir->Z.y = 0.5f * (dir->Z.y + inv * c[2].y);
@@ -92,19 +97,33 @@ void fn_8065AFB0(KPADMPDir* dir, f32 limit)
 
 // inferred: rotation that takes the direction `a` to `b` (both normalized), as the rows a, n, a x n mapped
 // to b, n, b x n (n = normalized a x b)
-// NONMATCHING: 53% - the products of a x b are reused for the a*b terms (const a, b), but the original keeps
-// one FPR less and does not schedule the first loads into the prologue
-void fn_8065B320(KPADMPDir* out, const Vec* a, const Vec* b)
+// inferred: the products live in f26-f31 across sqrt and are reused below, so they are named locals
+void fn_8065B320(KPADMPDir* out, Vec* a, Vec* b)
 {
     Vec n;
     Vec an;
     Vec bn;
     f32 len;
     f32 inv;
+    f32 ayBz;
+    f32 azBx;
+    f32 axBy;
+    f32 azBy;
+    f32 axBz;
+    f32 ayBx;
+    f32 nxy;
+    f32 nxz;
+    f32 nyz;
 
-    n.x = a->y * b->z - a->z * b->y;
-    n.y = a->z * b->x - a->x * b->z;
-    n.z = a->x * b->y - a->y * b->x;
+    ayBz = a->y * b->z;
+    azBy = a->z * b->y;
+    azBx = a->z * b->x;
+    axBz = a->x * b->z;
+    axBy = a->x * b->y;
+    ayBx = a->y * b->x;
+    n.x = ayBz - azBy;
+    n.y = azBx - axBz;
+    n.z = axBy - ayBx;
     len = sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
     if (len == 0.0f)
     {
@@ -122,13 +141,16 @@ void fn_8065B320(KPADMPDir* out, const Vec* a, const Vec* b)
     bn.y = b->z * n.x - b->x * n.z;
     bn.z = b->x * n.y - b->y * n.x;
     out->X.x = n.x * n.x + bn.x * an.x + b->x * a->x;
-    out->X.y = n.y * n.x + bn.y * an.x + b->y * a->x;
-    out->X.z = n.z * n.x + bn.z * an.x + b->z * a->x;
-    out->Y.x = n.x * n.y + bn.x * an.y + b->x * a->y;
+    nxy = n.y * n.x;
+    out->X.y = nxy + bn.y * an.x + axBy;
+    nxz = n.z * n.x;
+    out->X.z = nxz + bn.z * an.x + axBz;
+    out->Y.x = nxy + bn.x * an.y + ayBx;
     out->Y.y = n.y * n.y + bn.y * an.y + b->y * a->y;
-    out->Y.z = n.z * n.y + bn.z * an.y + b->z * a->y;
-    out->Z.x = n.x * n.z + bn.x * an.z + b->x * a->z;
-    out->Z.y = n.y * n.z + bn.y * an.z + b->y * a->z;
+    nyz = n.z * n.y;
+    out->Y.z = nyz + bn.z * an.y + ayBz;
+    out->Z.x = nxz + bn.x * an.z + azBx;
+    out->Z.y = nyz + bn.y * an.z + azBy;
     out->Z.z = n.z * n.z + bn.z * an.z + b->z * a->z;
 }
 
