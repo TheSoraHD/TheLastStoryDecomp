@@ -710,7 +710,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
 // inferred: a ray from `eye` to the near side of a sphere hits nothing (name invented)
 inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
     atn::Vector3 line[2];
-    line[0] = eye;
+    gmk::VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
     float len = PSVECMag(&d);
@@ -725,10 +725,9 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
 
 // inferred: number of blown items the player can see during a gust (called by GameScene; name
 // unknown)
-// NONMATCHING: 93.62% - the copy of eye.z is scheduled before the loads of the position and two
-// registers of the stack addresses are swapped (the ray through the SeeFrom_unk inline).
+// inferred: const: the loads of the position and of mEF4 do not depend on the stores to the ray (order at 0x8043A5F8)
 // logica revisada 2026-12-23
-int gmk::WindyItem::fn_8043A530() {
+int gmk::WindyItem::fn_8043A530() const {
     if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;
     }
@@ -739,7 +738,7 @@ int gmk::WindyItem::fn_8043A530() {
     atn::Vector3 eye = player->fn_801781B0();
     int count = 0;
     for (int i = 0; i < 8; i++) {
-        gmk::WindySlot_unk& slot = this->mSlots[i];
+        const gmk::WindySlot_unk& slot = this->mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
             if (SeeFrom_unk(eye, pos, this->mEF4)) {

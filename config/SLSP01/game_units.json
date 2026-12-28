@@ -2476,7 +2476,7 @@
   "classes": [
    "gmk::WindyItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/LottaSummon.cpp",
