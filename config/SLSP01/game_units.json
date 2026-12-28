@@ -193,7 +193,7 @@
    "atn::DrawHelper::ComDrawTexture",
    "atn::DrawHelper::ComDrawTextureAdd"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/FadeCommon.cpp",

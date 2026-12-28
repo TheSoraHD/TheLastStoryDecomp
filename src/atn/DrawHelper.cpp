@@ -126,131 +126,16 @@ struct DrawLuminance_unk {
 };
 static const DrawLuminance_unk sLuminance_unk = {{0.298912f, 0.586611f, 0.114478f, 0.0f}};
 
-// inferred: the commands in the order of their vtables (0x80777AB0 down to 0x807777D8) and without a written destructor: with
-// the implicit ones the weak copies at the end of the unit (0x80068B70 on) come out in the order of the original
-class DrawHelper::ComDrawLine : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
 
-    int m04;                 // inferred: 0 for the blend modes 6, 8 and 0xD
-    DrawVertex_unk* mVertex; // 0x08
-    int mPrim;               // 0x0C: GX primitive
-    int m10;
-    int mCount; // 0x14
-    unsigned char m18;
-};
 
-class DrawHelper::ComDrawTexture : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
 
-    int m04;
-    DrawTexVertex_unk* mVertex; // 0x08
-    GXTexObj* mTex;             // 0x0C
-    unsigned char m10;
-    unsigned char m11;
-};
 
-class DrawHelper::ComDrawTextureAdd : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
 
-    int m04;
-    DrawTexVertex_unk* mVertex; // 0x08
-    void* mTex;                 // 0x0C
-    unsigned char m10;
-    unsigned char m11;
-    int m14;
-};
 
-class DrawHelper::ComDrawTextureMono : public DrawHelper::ComDrawTexture {
-public:
-    virtual void vf10(RenderManager* view);
-};
 
-class DrawHelper::ComDrawTextureMaskMono : public DrawHelper::ComDrawTextureMask {
-public:
-    virtual void vf10(RenderManager* view);
-};
 
-class DrawHelper::ComDrawFont : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
 
-    int m04;
-    int m08;
-    unsigned int m0C; // inferred: flags (1, 4)
-    wchar_t* mText;   // 0x10
-    float m14;
-    float m18;
-    float m1C;
-    float m20;
-    unsigned int mColor; // 0x24
-    float m28;
-    unsigned char m2C;
-    unsigned char m2D;
-    Matrix3x4 mMtx; // 0x30
-    int m60;
-    Vector2_unk m64;
-    unsigned int m6C;
-};
 
-class DrawHelper::ComDrawFontSideFade : public DrawHelper::ComDrawFont {
-public:
-    virtual void vf10(RenderManager* view);
-
-    float m70;
-    float m74;
-    float m78;
-};
-
-class DrawHelper::ComDrawColliObject : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
-
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    ColliObject* mColli; // 0x14
-};
-
-class DrawHelper::ComDrawColliTree : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
-
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    ColliTree* mColli; // 0x14
-};
-
-class DrawHelper::ComDrawD3TextureMask : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
-
-    int m04;
-    DrawTexVertex_unk* mVertex; // 0x08
-    int m0C;
-    int m10;
-    int mCount; // 0x14
-    int m18;
-    int m1C;
-    int m20;
-};
-
-class DrawHelper::ComDrawWindow : public DrawHelper::DrawCommand {
-public:
-    virtual void vf10(RenderManager* view);
-
-    int m04;                         // inferred: 0 for the blend modes 6, 8 and 0xD
-    DrawMaskVertex_unk* mParts[8];   // 0x08: the 4 corners, then the 4 edges (4 vertices each)
-    Texture_unk* mTex0;              // 0x28: texture of the corners
-    Texture_unk* mTex1;              // 0x2C: texture of the edges
-    unsigned char m30;               // inferred: depth write
-    int m34;                         // inferred: blend type
-};
 
 // inferred: m * v by value (the copy of the result is kept on the stack)
 inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
@@ -910,39 +795,41 @@ void DrawHelper::fn_80061AE4(float x, float y, float z, float w, float h, const 
 
 // inferred: window frame of 9 parts drawn with a corner texture (tex0) masked by tex1: the 4 corners
 // keep the size of the texture (scaled, at most half the window) and the 4 edges are stretched between them
-// NONMATCHING: 94.82% - same instructions; float/int register allocation differs from the start (z, the
-// scales and the sizes) and the ready flag of the texture checks is li instead of mr
-// logica revisada 2026-12-23
+static inline void SetUV_unk(DrawUV2_unk& d, const DrawUV2_unk& s) {
+    d = s;
+}
+
+// Tamano del borde de la ventana: el de la textura, sin pasar de la mitad del lado y con el signo del lado.
+static inline float BorderSize_unk(float size, float limit) {
+    float half = Abs_unk(size / 2.0f);
+    half = (half < limit) ? half : limit;
+    float sign = size / Abs_unk(size);
+    return sign * half;
+}
+
 void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsigned int color, void* tex0, void* tex1,
                              int arg, float offsetX, float offsetY, float scaleX, float scaleY) {
     ComDrawWindow* cmd = m04.New_unk<ComDrawWindow>();
     if (cmd == 0) {
         return;
     }
-    float left = x + offsetX;
-    float top = y + offsetY;
-    float width = w - 2.0f * offsetX;
-    float height = h - 2.0f * offsetY;
+    x += offsetX;
+    y += offsetY;
+    w -= 2.0f * offsetX;
+    h -= 2.0f * offsetY;
     float texW = (int)GXGetTexObjWidth(&((Texture_unk*)tex0)->mObj);
     float texH = (int)GXGetTexObjHeight(&((Texture_unk*)tex0)->mObj);
-    float cw = Abs_unk(0.5f * width);
-    float limW = texW * scaleX;
-    cw = (cw < limW) ? cw : limW;
-    cw = cw * (width / Abs_unk(width));
-    float ch = Abs_unk(0.5f * height);
-    float limH = texH * scaleY;
-    ch = (ch < limH) ? ch : limH;
-    ch = ch * (height / Abs_unk(height));
-    float innerW = width - 2.0f * cw;
-    float innerH = height - 2.0f * ch;
+    float cw = BorderSize_unk(w, texW * scaleX);
+    float ch = BorderSize_unk(h, texH * scaleY);
+    float innerW = w - 2.0f * cw;
+    float innerH = h - 2.0f * ch;
+    Vector2_unk corners[4] = {Vector2_unk(x, y), Vector2_unk(x + (w - cw), y),
+                              Vector2_unk(x + (w - cw), y + (h - ch)), Vector2_unk(x, y + (h - ch))};
     DrawUV2_unk uvs[4];
-    uvs[0] = DrawUV2_unk(0.0f, 0.0f, 1.0f, 1.0f);
-    uvs[1] = DrawUV2_unk(1.0f, 0.0f, 0.0f, 1.0f);
-    uvs[2] = DrawUV2_unk(1.0f, 1.0f, 0.0f, 0.0f);
-    uvs[3] = DrawUV2_unk(0.0f, 1.0f, 1.0f, 0.0f);
-    Vector2_unk corners[4] = {Vector2_unk(left, top), Vector2_unk(left + (width - cw), top),
-                              Vector2_unk(left + (width - cw), top + (height - ch)),
-                              Vector2_unk(left, top + (height - ch))};
+    SetUV_unk(uvs[0], DrawUV2_unk(0.0f, 0.0f, 1.0f, 1.0f));
+    SetUV_unk(uvs[1], DrawUV2_unk(1.0f, 0.0f, 0.0f, 1.0f));
+    SetUV_unk(uvs[2], DrawUV2_unk(1.0f, 1.0f, 0.0f, 0.0f));
+    SetUV_unk(uvs[3], DrawUV2_unk(0.0f, 1.0f, 1.0f, 0.0f));
     Vector3 p;
     for (int i = 0; i < 4; i++) {
         DrawMaskVertex_unk* v = m04.NewArray_unk<DrawMaskVertex_unk>(4);
@@ -969,22 +856,26 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsign
     }
     Vector3 centers[4];
     Vector3 sizes[4];
-    sizes[1].y = cw;
+    float innerX = x + cw;
+    float padX = 0.001f * cw;
+    float padY = 0.001f * ch;
+    centers[0].y = y + 0.5f * ch;
+    centers[1].x = x + (w - cw) + 0.5f * cw;
+    centers[1].y = y + ch + 0.5f * innerH;
+    float bottom = y + (h - ch);
+    centers[0].x = innerX + 0.5f * innerW;
+    centers[2].x = innerX + 0.5f * innerW;
+    centers[2].y = bottom + 0.5f * ch;
+    centers[3].x = x + 0.5f * cw;
+    centers[3].y = y + ch + 0.5f * innerH;
+    sizes[0].x = innerW + 2.0f * padX;
     sizes[0].y = ch;
-    sizes[0].x = innerW + 2.0f * (0.001f * cw);
-    centers[0].y = 0.5f * ch + top;
-    sizes[3].y = cw;
-    sizes[1].x = innerH + 2.0f * (0.001f * ch);
-    centers[2].x = 0.5f * innerW + (left + cw);
-    centers[3].x = 0.5f * cw + left;
-    sizes[3].x = innerH + 2.0f * (0.001f * ch);
-    centers[1].y = 0.5f * innerH + (top + ch);
-    centers[2].y = 0.5f * ch + (top + (height - ch));
-    centers[1].x = 0.5f * cw + (left + (width - cw));
-    centers[0].x = 0.5f * innerW + (left + cw);
+    sizes[1].x = innerH + 2.0f * padY;
+    sizes[1].y = cw;
+    sizes[2].x = innerW + 2.0f * padX;
     sizes[2].y = ch;
-    centers[3].y = 0.5f * innerH + (top + ch);
-    sizes[2].x = innerW + 2.0f * (0.001f * cw);
+    sizes[3].x = innerH + 2.0f * padY;
+    sizes[3].y = cw;
     for (int j = 0; j < 4; j++) {
         DrawMaskVertex_unk* v = m04.NewArray_unk<DrawMaskVertex_unk>(4);
         if (v == 0) {
