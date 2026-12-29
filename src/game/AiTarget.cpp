@@ -1167,7 +1167,7 @@ extern "C" int fn_80018C80(AIManager* ai, CharaTask* chara, int arg4, int arg5, 
 }
 
 // codegen: the scene through TableOf_unk, the front vector assigned from a temporary and the distance by
-// VecAssign_unk (Val_unk probe and the stack slots of the original)
+// VecAssign_unk (stack slots of the original)
 // inferred: random move point seen from `pos` facing `dir` (cone of `range` degrees) between the distances
 // min and max, linked to the nearest point (weighted by m1C when arg4 >= 0)
 int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int arg3, int arg4, int arg5, int mask,

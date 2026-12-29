@@ -339,7 +339,7 @@ inline void Em203GreaterDaemon::StartFly_unk() {
 
 // The frames are read into a local before fn_80097D7C, and the end test of the default state is written in
 // place (as an inline bool its result is kept in a register).
-// inferred: frame speed of the render settings (name invented; read through an inline, found with the Val_unk probe)
+// inferred: frame speed of the render settings (name invented; read through an inline)
 static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
     return setting->m3A4;
 }
@@ -1384,7 +1384,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
 }
 
 // inferred: state 21 (grand attack: breathes on all the party, one after the other); the frame read through
-// FrameOf_unk (Val_unk probe) and arguments -1, -1, 1 of the effect, as the other calls
+// FrameOf_unk and arguments -1, -1, 1 of the effect, as the other calls
 void Em203GreaterDaemon::fn_8028F1D0() {
     if (m14B4 == 0) {
         if (FrameOf_unk(mMotion) > mMotion.fn_80097D7C(0)) {

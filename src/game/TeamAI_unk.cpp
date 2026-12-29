@@ -557,11 +557,11 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &side);
         float half = 0.5f;
         atn::VecAssign_unk(line.mStart, (target + center) * half - side);
-        atn::VecAssign_unk(line.mEnd, (target + center) * half + side);
+        line.mEnd = (target + center) * half + side;
         atn::VecAssign_unk(axis, side * 2.0f);
     } else if (mode == 4) {
         atn::VecAssign_unk(line.mStart, target);
-        atn::VecAssign_unk(line.mEnd, center);
+        line.mEnd = center;
         atn::VecAssign_unk(axis, target - center);
     }
     TeamDistMap_unk charas;

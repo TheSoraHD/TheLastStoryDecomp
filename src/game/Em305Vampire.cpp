@@ -25,6 +25,7 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "math/VecAssign_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" int atoi(const char* s);
@@ -653,7 +654,7 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
     float best = 1e16f;
     for (unsigned int i = 0; i < m14E8.size(); i++) {
         atn::Vector3 d;
-        __VecCopy(&d.x, &(mPos - m14E8[i]->mPos).x);
+        atn::VecAssign_unk(d, mPos - m14E8[i]->mPos);
         if (d.LengthSq_unk() < best) {
             best = d.LengthSq_unk();
             found = i;
@@ -663,7 +664,7 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
 }
 
 // codegen: the hit points read into a local before the division (f3/f4/f5 of the rate) and the distance
-// copied with __VecCopy from the temporary in NearestWeakenPoint_unk (r28/r29 of the two vectors)
+// copied from the temporary in NearestWeakenPoint_unk (r28/r29 of the two vectors)
 // inferred: state 13 (weakened): weaken level from the hit points and nearest point of the weaken route
 void Em305Vampire::fn_802EB61C() {
     float frame = mMotion.mTracks[0].m08;

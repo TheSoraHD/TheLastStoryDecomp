@@ -693,25 +693,25 @@ void Em204Mulue::fn_802A7970() {
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftforearm")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1"));
         SetCapsule_unk(m168C, a, b, r);
     }
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightforearm")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1"));
         SetCapsule_unk(m16E4, a, b, r);
     }
     {
         float r = 5.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftleg")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot"));
         SetCapsule_unk(m173C, a, b, r);
     }
     {
         float r = 5.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightleg")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"));
         SetCapsule_unk(m1794, a, b, r);
     }
     {
@@ -1024,7 +1024,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
             PSMTXMultVec(m.m, &v, &v);
             if (player != 0) {
                 atn::Vector3 h;
-                __VecCopy(&h.x, &v.x);
+                atn::VecAssign_unk(h, v);
                 h.y = 0.0f;
                 h.Normalize_unk();
                 if (PSVECDotProduct(&dir, &h) > 0.9659258f) {

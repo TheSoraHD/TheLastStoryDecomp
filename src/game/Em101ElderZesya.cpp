@@ -944,7 +944,7 @@ void Em101ElderZesya::fn_802598DC() {
             best = i;
         }
     }
-    atn::VecAssign_unk(m1694, m14BC[best]);
+    m1694 = m14BC[best];
 }
 
 // inferred: plays a barrier effect with the color of its kind (name invented)

@@ -43,7 +43,7 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
 }
 
 
-// The chained assignment of a and GolemAssign_unk for b keep the copy registers (r3/r4) in order.
+// The chained assignment of a and the inline for b keep the copy registers (r3/r4) in order.
 void Em209BigGolem::vf20() {
     atn::Vector3 a;
     atn::Vector3 b;

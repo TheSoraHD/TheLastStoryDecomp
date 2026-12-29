@@ -1271,13 +1271,13 @@ void Em203GreaterDaemonRed::fn_802997B8() {
     }
 }
 
-// inferred: centre point of the arena (name invented; read through an inline, found with the Val_unk probe)
+// inferred: centre point of the arena (name invented; read through an inline)
 static inline atn::Vector3 CenterOf_unk(const Em203GreaterDaemonRed* self) {
     return self->m1558;
 }
 
 // inferred: state 21 (walks to the centre of the arena, then casts the thunder)
-// inferred: the centre through CenterOf_unk into a local (Val_unk probe) and the distance test as 10 < dist
+// inferred: the centre through CenterOf_unk into a local and the distance test as 10 < dist
 void Em203GreaterDaemonRed::fn_80299A7C() {
     atn::Vector3 center = CenterOf_unk(this);
     atn::Vector3 dir = center - mPos;

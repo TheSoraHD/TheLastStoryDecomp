@@ -1049,7 +1049,6 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
 }
 
 // inferred: state 15 (moves from m157C to m1588 in 54 frames, then hovers); the frame test through FrameOf_unk
-// (Val_unk probe)
 void Em203GreaterDaemonRedMp::fn_802A17CC() {
     float t = mMotion.mTracks[0].m08 / 54.0f;
     mPos = LerpTo_unk(m157C, m1588, 1.0f < t ? 1.0f : t);
@@ -1405,8 +1404,8 @@ extern "C" inline float fn_802A40A8(float min, float max) {
     return (max - min) * ((float)rand() / 32767.0f) + min;
 }
 
-// inferred: default homing parameters of the shots of fn_802A3D80 (as DaemonHoming_unk of
-// game/Em203GreaterDaemon.cpp)
+// inferred: default homing parameters of the shots of fn_802A3D80 (as HomingDefaults_unk of
+// game/HomingBullet.h)
 // codegen: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
 // inline function out of line there, docs/inlining.md R3)
 extern "C" inline void fn_802A4120(HomingParam_unk* param) {

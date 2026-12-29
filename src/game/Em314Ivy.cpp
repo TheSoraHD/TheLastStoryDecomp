@@ -20,6 +20,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include "game/EnemySteps_unk.h"
+#include "math/VecAssign_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: color as four floats (name invented)
@@ -173,7 +174,7 @@ static inline void UpdateColli_unk(Em314Ivy* p) {
     atn::Vector3 base = p->mPos;
     MtxPtr ref = p->mMotion.GetNodeMtx_unk("reference");
     if (ref != 0) {
-        __VecCopy(&base.x, &GetNodePos_unk(ref).x);
+        atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
     p->m620 = p->m5B0;
     p->m614 = base + p->m5A4;

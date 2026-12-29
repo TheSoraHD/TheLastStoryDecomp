@@ -1465,7 +1465,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
     }
 }
 
-// inferred: number of kept hits (name invented; read through an inline, found with the Val_unk probe)
+// inferred: number of kept hits (name invented; read through an inline)
 static inline unsigned int CountOf_unk(const QuarkHits_unk& hits) {
     return hits.mCount;
 }
@@ -1473,7 +1473,7 @@ static inline unsigned int CountOf_unk(const QuarkHits_unk& hits) {
 // inferred: pulls bullet `b` towards `target` in the stick attack; a bullet that arrives is kept (its skill,
 // at most 32) and removed. Not a member: the original is a function of the file with the enemy as first
 // argument (name keeps the address)
-// inferred: the count through CountOf_unk (Val_unk probe), the distance with Length_unk and the turn through
+// inferred: the count through CountOf_unk, the distance with Length_unk and the turn through
 // LerpTo_unk copied with VecAssign_unk
 static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& target) {
     atn::Vector3 pos = b->m08;
@@ -2076,7 +2076,7 @@ void EnemyQuarkSecond::fn_80344DF4() {
 // from 5 above is free (direction from the target to this, the hit constructed once before the loop)
 // inferred: v rotated by m (as CharaTask::vfD8; name invented)
 static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vector3& dst) {
-    atn::VecAssign_unk(dst, src);
+    dst = src;
     PSMTXMultVec(m, &dst, &dst);
 }
 

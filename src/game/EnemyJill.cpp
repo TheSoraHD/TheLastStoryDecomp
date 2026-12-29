@@ -488,7 +488,7 @@ void EnemyJill::fn_8032F6A8() {
     }
 }
 
-// inferred: number of entries of a ring (name invented; read through an inline, found with the Val_unk probe)
+// inferred: number of entries of a ring (name invented; read through an inline)
 static inline unsigned int CountOf_unk(const JillRing_unk& ring) {
     return ring.mCount;
 }

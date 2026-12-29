@@ -921,7 +921,7 @@ static inline void Wrap_unk(int& i, int n) {
 // inferred: middle point of the party
 static inline atn::Vector3 PartyCenter_unk() {
     atn::Vector3 center;
-    atn::VecAssign_unk(center, lbl_807C7030);
+    center = lbl_807C7030;
     int count = 1;
     center = lbl_8087F8A0->mHead->mPos;
     for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {

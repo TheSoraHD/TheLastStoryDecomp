@@ -19,6 +19,7 @@
 #include "game/CharaFlags_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "math/VecAssign_unk.h"
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -639,7 +640,7 @@ void Em310Gargoyle::fn_8030C490() {
     }
 }
 
-// codegen: the points are copied with __VecCopy (with operator= the source/destination addresses get r3/r4 swapped)
+// codegen: the first point is copied with __VecCopy (with operator= its addresses get r3/r4 swapped)
 // inferred: state 8: lands in three legs (start -> control point -> first seat -> second seat); at the end the
 // gargoyle stays on the seat (state 6) and the "neck" hit capsule follows
 void Em310Gargoyle::fn_8030CBC0() {
@@ -648,23 +649,23 @@ void Em310Gargoyle::fn_8030CBC0() {
     case 0:
         m1590 += m14C4 / (m15AC - m15A0).Length_unk();
         __VecCopy(&points[0].x, &m1594.x);
-        __VecCopy(&points[1].x, &m15A0.x);
-        __VecCopy(&points[2].x, &m15AC.x);
-        __VecCopy(&points[3].x, &m15B8.x);
+        points[1] = m15A0;
+        points[2] = m15AC;
+        points[3] = m15B8;
         break;
     case 1:
         m1590 += m14C4 / (m15B8 - m15AC).Length_unk();
         __VecCopy(&points[0].x, &m15A0.x);
-        __VecCopy(&points[1].x, &m15AC.x);
-        __VecCopy(&points[2].x, &m15B8.x);
-        __VecCopy(&points[3].x, &m15C4.x);
+        points[1] = m15AC;
+        points[2] = m15B8;
+        points[3] = m15C4;
         break;
     case 2:
         m1590 += m14C4 / (m15C4 - m15B8).Length_unk();
         __VecCopy(&points[0].x, &m15AC.x);
-        __VecCopy(&points[1].x, &m15B8.x);
-        __VecCopy(&points[2].x, &m15C4.x);
-        __VecCopy(&points[3].x, &m15C4.x);
+        points[1] = m15B8;
+        points[2] = m15C4;
+        points[3] = m15C4;
         break;
     }
     fn_8030B74C(points, m1590);
@@ -736,7 +737,7 @@ void Em310Gargoyle::fn_8030D0D8() {
     m15C4 = FindSeat_unk(table, mData.mSeats[m14E8].m04)->mPos;
     m1590 = 0.0f;
     m14B0 = 0;
-    __VecCopy(&m15E4.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")).x);
+    atn::VecAssign_unk(m15E4, GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")));
     fn_800EB7A0();
 }
 

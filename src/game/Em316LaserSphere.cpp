@@ -440,7 +440,7 @@ inline CharaTask* SharedTarget_unk(Em316LaserSphere* sphere) {
     return sphere->m14D4;
 }
 
-// inferred: the character is active, free and not grappled (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
+// inferred: the character is active, free and not grappled (as IsBurstTarget_unk of game/BurstHelpers_unk.h)
 inline bool SphereCanAct_unk(CharaTask* c) {
     bool free;
     bool active;
@@ -558,7 +558,7 @@ void Em316LaserSphere::fn_80317EA0() {
 inline float LaserRand_unk(float lo, float hi) {
     return lo + (hi - lo) * ((float)rand() / 32767.0f);
 }
-// inferred: rotation matrix y, x, z (as ZesyaRotZYX_unk of game/Em101LittleZesya.cpp; name invented)
+// inferred: rotation matrix y, x, z (as SetRotZYX_unk of game/VecHelpers_unk.h; name invented)
 inline void LaserRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
     p->SetIdentity();
     if (0.0f != rot.y) {

@@ -405,7 +405,7 @@ void Em101LittleZesya::fn_8025E100() {
         mMotion.mTracks[0].m08 = 0.0f;
         if (target != 0) {
             int point = lbl_8087F430->m10D8->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
-            atn::VecAssign_unk(*dest, lbl_8087F430->m10D8->m98[point - 1].mPos);
+            *dest = lbl_8087F430->m10D8->m98[point - 1].mPos;
             m1558 = (target->mPos - *dest).ToRotationZ_unk().y;
             atn::Vector3 e = *dest - target->mPos;
             e.y = 0.0f;

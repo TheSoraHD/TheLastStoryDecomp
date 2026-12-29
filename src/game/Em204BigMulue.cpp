@@ -393,8 +393,8 @@ void Em204BigMulue::vf20() {
     float radius = 0.1f * m5B0;
     atn::Vector3 a;
     atn::Vector3 b;
-    __VecCopy(&a.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")).x);
-    __VecCopy(&b.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")).x);
+    atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
+    b = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
     b.y -= 1.0f;
     mColli.m3C = a;
     mColli.m48 = b;
