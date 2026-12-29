@@ -474,9 +474,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
                 atn::Vector3 rot = msg->m28.ToRotation_unk();
                 fn_80232B7C(0, 0);
                 PlayEffect_unk(&m15F4, &mMotion);
-                if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xEC, 1);
-                }
+                SetFlagOnce_unk(0xEC);
                 if (m58C - 17U > 2 && m58C != 7 && m58C != 9) {
                     msg->m10 *= 0.0f;
                 }
@@ -493,9 +491,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         }
         msg->m48 = 1;
         msg->m0C |= 0x8008;
-        if (lbl_8087F430->fn_80370A78(0xEB) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEB, 1);
-        }
+        SetFlagOnce_unk(0xEB);
         if (m58C - 17U <= 2 || m58C == 7) {
             goto hit_unk;
         }
@@ -1260,11 +1256,7 @@ void Em201ZanGurgFinal::fn_8026A34C() {
         fn_80232B7C(&m15AC, 0);
         PlayEffect_unk(&m15AC, &mMotion);
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 60.0f) < 1.1920929e-7f) {
-        GameTask* field = lbl_8087F430;
-        field->mCamera.mShake.mFrame %= 2;
-        field->mCamera.mShake.mLength = 35;
-        field->mCamera.mShake.mWidth = 0.3f;
-        field->mCamera.mShake.mHeight = 0.3f;
+        ShakeCamera_unk(lbl_8087F430, 35, 0.3f, 0.3f);
         lbl_8087F9E8->fn_8059C32C(0);
     }
 }
@@ -1916,9 +1908,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 lbl_8087F490->m764 = hint;
             }
             if ((&lbl_8087F0A8->mInput)->fn_801231D0(2)) {
-                if (lbl_8087F430->fn_80370A78(0xF1) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xF1, 1);
-                }
+                SetFlagOnce_unk(0xF1);
                 m1660 = 3;
                 PlayerTask* user = lbl_8087F8A0->mHead;
                 WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;

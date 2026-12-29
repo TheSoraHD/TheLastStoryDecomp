@@ -71,4 +71,11 @@ static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::V
     t->m04 = keep != 0 ? t->m08 : 0;
 }
 
+// inferred: sets the event flag `flag` of the field unless it is already set
+static inline void SetFlagOnce_unk(int flag) {
+    if (lbl_8087F430->fn_80370A78(flag) == 0) {
+        lbl_8087F430->fn_80370AE4(flag, 1);
+    }
+}
+
 #endif

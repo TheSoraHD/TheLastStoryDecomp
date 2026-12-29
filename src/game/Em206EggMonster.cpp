@@ -275,9 +275,7 @@ void Em206EggMonster::vf10() {
                 lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if (mMotion.mTracks[0].m08 >= 55.1f && mMotion.mTracks[0].m08 <= 56.0f) {
                 fn_802C653C();
-                if (lbl_8087F430->fn_80370A78(0xF8) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xF8, 1);
-                }
+                SetFlagOnce_unk(0xF8);
                 BattleTask* mgr = lbl_8087F048;
                 HitInfo_unk* data = fn_80219E6C(0x57C);
                 mgr->fn_800FAB80(this, data, m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -354,9 +352,7 @@ void Em206EggMonster::vf10() {
         }
     }
     if (((CharaTask*)lbl_8087F8A0->mHead)->mFlag28) {
-        if (lbl_8087F430->fn_80370A78(0xFD) == 0) {
-            lbl_8087F430->fn_80370AE4(0xFD, 1);
-        }
+        SetFlagOnce_unk(0xFD);
     } else if (lbl_8087F430->fn_80370A78(0xFD) != 0) {
         lbl_8087F430->fn_80370AE4(0xFD, 0);
     }
@@ -1231,11 +1227,7 @@ void Em206EggMonster::fn_802C6DF4() {
         }
         lbl_8087F048->fn_800FAB80(this, data, 2000, &pos, &lbl_807C7030, 0, 30, -1, -1, 0.0f, 1.0f);
         fn_800C31F4("SE_EM206_035", 0, -1, 1.0f);
-        GameTask* field = lbl_8087F430;
-        field->mCamera.mShake.mFrame %= 2;
-        field->mCamera.mShake.mLength = 10;
-        field->mCamera.mShake.mWidth = 1.5f;
-        field->mCamera.mShake.mHeight = 1.5f;
+        ShakeCamera_unk(lbl_8087F430, 10, 1.5f, 1.5f);
         m14D0 = 0;
         lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
         m14D4 = 0;

@@ -48,6 +48,7 @@
 #include "game/QuarkHelpers_unk.h"
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
@@ -500,9 +501,7 @@ void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
             m58C = 16;
             QuarkPlayMotion_unk(&mMotion, 0x38, 0, 0, 0.25f);
             m14BC = 1;
-            if (lbl_8087F430->fn_80370A78(0xC9) == 0) {
-                lbl_8087F430->fn_80370AE4(0xC9, 1);
-            }
+            SetFlagOnce_unk(0xC9);
             lbl_8087F430->fn_80370320(0x389, 1, 0);
             m14A8 &= ~0x04000000;
             fn_800C31F4("SE_DG040_109", 0, -1, 1.0f);
@@ -913,10 +912,7 @@ void EnemyQuarkStand::fn_803494AC() {
             m14B4++;
             // inferred: not read in the original either (it has its three stores)
             atn::Vector3 unused(0.0f, 0.0f, 90.0f);
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 7.0f;
-            field->mCamera.mShake.mHeight = 8.0f;
+            ShakeCamera_unk(field, 10, 7.0f, 8.0f);
             atn::Vector3 off(0.0f, 0.0f, 65.0f);
             atn::Matrix3x4 m;
             SetRotZYX_unk(m, mRot);
@@ -1014,11 +1010,7 @@ void EnemyQuarkStand::fn_8034A194() {
         }
         if (mMotion.mTracks[0].m08 >= 21.0f) {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m1548, lbl_8087F048->fn_800F8548(), 0.0f, 30, -1);
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 1.0f;
-            field->mCamera.mShake.mHeight = 1.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 1.0f);
             m14B4++;
         }
     } else {
@@ -1038,11 +1030,7 @@ void EnemyQuarkStand::fn_8034A644() {
         }
         if (mMotion.mTracks[0].m08 >= 33.0f) {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m1544, lbl_8087F048->fn_800F8548(), 0.0f, 30, -1);
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 2.0f;
-            field->mCamera.mShake.mHeight = 3.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 2.0f, 3.0f);
             m14B4++;
         }
     } else if (m14B4 == 1) {
@@ -1051,11 +1039,7 @@ void EnemyQuarkStand::fn_8034A644() {
         }
         if (mMotion.mTracks[0].m08 >= 61.0f) {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m1548, lbl_8087F048->fn_800F8548(), 0.0f, 30, -1);
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 2.0f;
-            field->mCamera.mShake.mHeight = 3.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 2.0f, 3.0f);
             m14B4++;
         }
     } else {
@@ -1108,11 +1092,7 @@ void EnemyQuarkStand::fn_8034AE48() {
         mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 30.0f) {
             QuarkHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 1.0f;
-            field->mCamera.mShake.mHeight = 1.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 1.0f);
             m15DC.mStart = mPos;
             m15DC.mTarget += QuarkFrontOf_unk(this) * 10.0f;
             m14B4++;
@@ -1122,11 +1102,7 @@ void EnemyQuarkStand::fn_8034AE48() {
         mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 39.0f) {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m1538, lbl_8087F048->fn_800F8548(), 0.0f, 30, -1);
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 1.0f;
-            field->mCamera.mShake.mHeight = 1.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 1.0f);
             m14B4++;
         }
     } else {
@@ -1181,10 +1157,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m16A8, 0, mMotion.mTracks[0].m0C);
         if (mMotion.mTracks[0].m08 >= 88.0f) {
             GameTask* f = lbl_8087F430;
-            f->mCamera.mShake.mFrame %= 2;
-            f->mCamera.mShake.mLength = 10;
-            f->mCamera.mShake.mWidth = 4.0f;
-            f->mCamera.mShake.mHeight = 5.0f;
+            ShakeCamera_unk(f, 10, 4.0f, 5.0f);
             if (m17E4 != 0 && m17EC == 0) {
                 atn::Vector3 pos = m17E4->mPos - QuarkFrontOf_unk(this) * 0.5f;
                 BattleTask* mgr = lbl_8087F048;
@@ -1998,9 +1971,7 @@ void EnemyQuarkStand::fn_803520D8() {
     m58C = 16;
     QuarkPlayMotion_unk(&mMotion, 0x38, 0, 0, 0.25f);
     m14BC = 1;
-    if (lbl_8087F430->fn_80370A78(0xC9) == 0) {
-        lbl_8087F430->fn_80370AE4(0xC9, 1);
-    }
+    SetFlagOnce_unk(0xC9);
     lbl_8087F430->fn_80370320(0x389, 1, 0);
     m14A8 &= ~0x4000000;
     fn_800C31F4("SE_DG040_109", 0, -1, 1.0f);
@@ -2050,11 +2021,7 @@ void EnemyQuarkStand::fn_803524E4() {
                 m1A24++;
                 if (m1A24 % 4 == 0) {
                     fn_800C344C("SE_MB003_003", &it->m04, 0, -1, 1.0f);
-                    GameTask* field = lbl_8087F430;
-                    field->mCamera.mShake.mFrame %= 2;
-                    field->mCamera.mShake.mLength = 3;
-                    field->mCamera.mShake.mWidth = 0.0f;
-                    field->mCamera.mShake.mHeight = 1.0f;
+                    ShakeCamera_unk(lbl_8087F430, 3, 0.0f, 1.0f);
                 }
             }
             it++;
@@ -2090,11 +2057,7 @@ void EnemyQuarkStand::fn_803526A8() {
                 m1CB8++;
                 if (m1CB8 % 3 == 0) {
                     fn_800C344C("SE_EM203_004", &it->m00, 0, -1, 1.0f);
-                    GameTask* field = lbl_8087F430;
-                    field->mCamera.mShake.mFrame %= 2;
-                    field->mCamera.mShake.mLength = 3;
-                    field->mCamera.mShake.mWidth = 0.0f;
-                    field->mCamera.mShake.mHeight = 1.0f;
+                    ShakeCamera_unk(lbl_8087F430, 3, 0.0f, 1.0f);
                 }
             }
             it++;

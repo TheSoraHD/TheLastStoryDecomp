@@ -36,6 +36,7 @@
 #include "math/Color4f_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 struct Pad_unk;
@@ -661,9 +662,7 @@ void Em204Mulue::fn_802A74A4() {
     float angle = fn_802A7910(fn_802A7964(rot.y - mRot.y));
     PlayerTask* player = lbl_8087F8A0->mHead;
     if (m15E4 >= 60 && (player->fn_801789D8(0x9C, 0) || player->fn_801789D8(0xA0, 0))) {
-        if (lbl_8087F430->fn_80370A78(0xDC) == 0) {
-            lbl_8087F430->fn_80370AE4(0xDC, 1);
-        }
+        SetFlagOnce_unk(0xDC);
         m14F4 = 6;
         m15E4 = 0;
     } else if (m15E4 < m14BC) {
@@ -1127,9 +1126,7 @@ void Em204Mulue::fn_802AA534() {
                 PlayMotion_unk(0x141, 0, 1.0f);
                 PlayerTask* player = lbl_8087F8A0->mHead;
                 if (player->fn_801789D8(0x9C, 0) || player->fn_801789D8(0xA0, 0)) {
-                    if (lbl_8087F430->fn_80370A78(0xDC) == 0) {
-                        lbl_8087F430->fn_80370AE4(0xDC, 1);
-                    }
+                    SetFlagOnce_unk(0xDC);
                 }
                 return;
             }

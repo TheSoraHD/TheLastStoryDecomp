@@ -372,9 +372,7 @@ void LastCocoonImago::vf10() {
             m18EC = 1;
         }
         if (m195C > 0 && ++m195C > 150) {
-            if (lbl_8087F430->fn_80370A78(0xD1) == 0) {
-                lbl_8087F430->fn_80370AE4(0xD1, 1);
-            }
+            SetFlagOnce_unk(0xD1);
         }
     }
     if (m197C != 0 && m58C != 15) {
@@ -427,9 +425,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
             GimmickMsg_unk gm;
             gm.mType = m1958 % 2 == 0 ? 2 : 6;
             m18F8->vf40(&gm);
-            if (lbl_8087F430->fn_80370A78(0xD3) == 0) {
-                lbl_8087F430->fn_80370AE4(0xD3, 1);
-            }
+            SetFlagOnce_unk(0xD3);
         }
         return;
     }
@@ -491,9 +487,7 @@ void LastCocoonImago::vf40(HitMsg_unk* msg) {
     if (msg->mData->mId == 0x1791) {
         atn::Vector3 dir = msg->m28 * 0.5f;
         if (m18EC != 0) {
-            if (lbl_8087F430->fn_80370A78(0xCF) == 0) {
-                lbl_8087F430->fn_80370AE4(0xCF, 1);
-            }
+            SetFlagOnce_unk(0xCF);
             dir = m18F4->mPos - mPos;
             dir.y = 0.0f;
             dir.Normalize_unk();
@@ -516,9 +510,7 @@ void LastCocoonImago::vf40(HitMsg_unk* msg) {
         m18D4[1].mCount = 15;
     }
     if (m18EC == 0 && fn_8029F3AC(&mStatus) < 0.7f) {
-        if (lbl_8087F430->fn_80370A78(0xCE) == 0) {
-            lbl_8087F430->fn_80370AE4(0xCE, 1);
-        }
+        SetFlagOnce_unk(0xCE);
     }
 }
 
@@ -826,9 +818,7 @@ void LastCocoonImago::fn_8045BFFC() {
         } else if (m18EC != 0) {
             if (m18F0 != 0) {
                 Attack_unk(this, Front_unk(), 10, 0x14D);
-                if (lbl_8087F430->fn_80370A78(0xD2) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xD2, 1);
-                }
+                SetFlagOnce_unk(0xD2);
             } else {
                 Charge_unk();
             }
@@ -1022,9 +1012,7 @@ void LastCocoonImago::vfEC() {
     }
     if (m14C0 == 120) {
         LastCocoonImago::vf38(0);
-        if (lbl_8087F430->fn_80370A78(0xCD) == 0) {
-            lbl_8087F430->fn_80370AE4(0xCD, 1);
-        }
+        SetFlagOnce_unk(0xCD);
     } else {
         mMotion.fn_80097D7C(0);
     }
@@ -1167,9 +1155,7 @@ void LastCocoonImago::fn_8045DF34() {
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14BC++;
             mMotion.fn_80097C08(0, 0x30, 1.0f, 1, 0, 1, 0.1f);
-            if (lbl_8087F430->fn_80370A78(0xD0) == 0) {
-                lbl_8087F430->fn_80370AE4(0xD0, 1);
-            }
+            SetFlagOnce_unk(0xD0);
         }
     } else {
         m18F8->vf38()->mTracks[0].m08 = m18F8->vf38()->fn_80097D7C(0);

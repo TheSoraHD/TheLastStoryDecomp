@@ -517,9 +517,7 @@ void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
             lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             mStatus.fn_80133130(4, 600, 0);
             m14C0 = 3;
-            if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                lbl_8087F430->fn_80370AE4(0xE6, 1);
-            }
+            SetFlagOnce_unk(0xE6);
         }
     }
 }
@@ -952,9 +950,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
         GameScene* table = lbl_8087F430->m10D8;
         if (m150C == ((GameScene*)table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f) && m1514 > m1518) {
             if (m14C8 != 0) {
-                if (lbl_8087F430->fn_80370A78(0x14) == 0) {
-                    lbl_8087F430->fn_80370AE4(0x14, 1);
-                }
+                SetFlagOnce_unk(0x14);
             } else {
                 PlayMotion_unk(0x144, 0, 0, 1.0f);
                 m14B4 = 2;
@@ -1121,9 +1117,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         return;
     }
     if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
-        if (lbl_8087F430->fn_80370A78(0x97) == 0) {
-            lbl_8087F430->fn_80370AE4(0x97, 1);
-        }
+        SetFlagOnce_unk(0x97);
     }
     if (mMotion.mTracks[0].m08 >= 32.0f && mMotion.mTracks[0].m08 < 33.0f) {
         atn::Vector3 pos(0.0f, 0.0f, 30.0f);
@@ -1257,9 +1251,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
     }
     if (m14DC != 0 && mMotion.mTracks[0].m08 < 41.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 40.0f) {
         ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
-        if (lbl_8087F430->fn_80370A78(0xA0) == 0) {
-            lbl_8087F430->fn_80370AE4(0xA0, 1);
-        }
+        SetFlagOnce_unk(0xA0);
     }
     if (m14DC != 0 && mMotion.mTracks[0].m08 < 44.0f) {
         atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();

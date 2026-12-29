@@ -904,9 +904,7 @@ void Em206CocoonMp::fn_802BE9C8() {
         fn_8016E970(3);
     }
     if (mMotion.mTracks[0].m08 >= 55.1f && m1904 == 0) {
-        if (lbl_8087F430->fn_80370A78(0x96) == 0) {
-            lbl_8087F430->fn_80370AE4(0x96, 1);
-        }
+        SetFlagOnce_unk(0x96);
         m1520 = m1520 == 0;
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, fn_80219E6C(0x57C), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);

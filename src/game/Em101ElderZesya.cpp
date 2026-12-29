@@ -310,11 +310,7 @@ void Em101ElderZesya::vf10() {
                 }
             }
             if (m15EC % 16 == 15) {
-                GameTask* field = lbl_8087F430;
-                field->mCamera.mShake.mFrame %= 2;
-                field->mCamera.mShake.mLength = 10;
-                field->mCamera.mShake.mWidth = 0.15f;
-                field->mCamera.mShake.mHeight = 0.15f;
+                ShakeCamera_unk(lbl_8087F430, 10, 0.15f, 0.15f);
                 fn_800C31F4("SE_DG036_014", 0, -1, 1.0f);
             }
             m1650 = 1;
@@ -900,9 +896,7 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
                 fn_80259AB4(index, 2);
                 m15F4 = 1;
                 m15EC = 0;
-                if (lbl_8087F430->fn_80370A78(200) == 0) {
-                    lbl_8087F430->fn_80370AE4(200, 1);
-                }
+                SetFlagOnce_unk(200);
             }
         }
         return;

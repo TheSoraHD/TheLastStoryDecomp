@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -410,9 +411,7 @@ void Em005DoppelGanger::vf10() {
                         lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 16);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 8);
-                        if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                            lbl_8087F430->fn_80370AE4(0xE6, 1);
-                        }
+                        SetFlagOnce_unk(0xE6);
                     }
                 }
                 b->fn_805991E0();
@@ -617,9 +616,7 @@ void Em005DoppelGanger::vf10() {
         lbl_8087F3D8 = 1;
     }
     if (m14BC != 0 && mStatus.IsState_unk(4)) {
-        if (lbl_8087F430->fn_80370A78(0xEB) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEB, 1);
-        }
+        SetFlagOnce_unk(0xEB);
     }
 }
 
@@ -650,9 +647,7 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
                 msg->m10.Normalize_unk();
             }
             msg->m10 *= 8.0f;
-            if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
-                lbl_8087F430->fn_80370AE4(0xE9, 1);
-            }
+            SetFlagOnce_unk(0xE9);
         } else {
             // inferred: one-turn loop (accepted hits leave it with `break`); the original keeps its second,
             // unreachable `b` to the end of the function (0x80252BE4)
@@ -775,9 +770,7 @@ void Em005DoppelGanger::fn_80252E6C() {
             StartMotion_unk(mMotion, 0x14B, 0, 1);
             m1544 = 0;
             m1540 = m1540 < 60 ? m1540 : 60;
-            if (lbl_8087F430->fn_80370A78(0xE7) == 0) {
-                lbl_8087F430->fn_80370AE4(0xE7, 1);
-            }
+            SetFlagOnce_unk(0xE7);
         }
     } else {
         m14C4 = 0;

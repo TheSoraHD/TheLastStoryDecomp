@@ -932,9 +932,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             m14B4 = 2;
         } else if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
-            if (lbl_8087F430->fn_80370A78(0x97) == 0) {
-                lbl_8087F430->fn_80370AE4(0x97, 1);
-            }
+            SetFlagOnce_unk(0x97);
         } else if (mMotion.mTracks[0].m08 >= 32.0f && mMotion.mTracks[0].m08 < 33.0f) {
             fn_80232B7C(this, 1002);
             atn::Vector3 pos(0.0f, 0.0f, 30.0f);

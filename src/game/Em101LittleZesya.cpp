@@ -32,6 +32,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -662,9 +663,7 @@ void Em101LittleZesya::vf40(HitMsg_unk* msg) {
     float rate = mStatus.m04 / (float)mStatus.mParamB.m84;
     if (IsHalfHp_unk(rate)) {
         if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
-            if (lbl_8087F430->fn_80370A78(0x6B) == 0) {
-                lbl_8087F430->fn_80370AE4(0x6B, 1);
-            }
+            SetFlagOnce_unk(0x6B);
         }
         if (m15BC == 0) {
             ZesyaWarp_unk warp;

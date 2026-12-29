@@ -34,6 +34,7 @@
 #include "game/ListGrowAt_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -154,9 +155,7 @@ inline atn::ColliSphere::Sphere_unk* SphereOf_unk(atn::ColliSphere* c) {
 // inferred: flag 0xEC while the magic control is casting (name invented)
 static inline void CheckMagic_unk(Em101ElderZesyaSecond* self) {
     if (self->m560 == 30 && self->mControl && (static_cast<chr::ControlMagic*>(self->mControl.get()))->m1D != 0) {
-        if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEC, 1);
-        }
+        SetFlagOnce_unk(0xEC);
     }
 }
 
@@ -250,9 +249,7 @@ void Em101ElderZesyaSecond::vf10() {
                 PlayBarrier_unk(this);
                 fn_800C344C(sSounds_unk[0], &mPos, 0, -1, 1.0f);
                 int flag = m15D4 == 0 ? 0xE9 : 0xEA;
-                if (lbl_8087F430->fn_80370A78(flag) == 0) {
-                    lbl_8087F430->fn_80370AE4(flag, 1);
-                }
+                SetFlagOnce_unk(flag);
                 ShowCharaMessage_unk(this, 0xA5);
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFB8 = 0.0f;
@@ -343,9 +340,7 @@ void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
             }
             if (ok != 0) {
                 if (m15D0 != 0) {
-                    if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                        lbl_8087F430->fn_80370AE4(0xE6, 1);
-                    }
+                    SetFlagOnce_unk(0xE6);
                     m15D0 = 0;
                 }
                 fn_8025C624();
@@ -560,11 +555,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1574, &mMotion);
     fn_800C344C(sSounds_unk[1], &mPos, 0, -1, 1.0f);
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame %= 2;
-    field->mCamera.mShake.mLength = 5;
-    field->mCamera.mShake.mWidth = 1.0f;
-    field->mCamera.mShake.mHeight = 2.0f;
+    ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 2.0f);
     m15DC++;
     if (m15DC < 2) {
         m15D4 = 0;

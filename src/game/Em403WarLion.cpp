@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -1131,11 +1132,7 @@ void Em403WarLion::fn_803288C4() {
         if (mMotion.mTracks[0].m08 >= 40.0f) {
             m14C4 = 1;
             lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x675), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 4.0f;
-            field->mCamera.mShake.mHeight = 10.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 4.0f, 10.0f);
         }
     } else if (m14C4 == 1) {
         float frame = mMotion.mTracks[0].m08;

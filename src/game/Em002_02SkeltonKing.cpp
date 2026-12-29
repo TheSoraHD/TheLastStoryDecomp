@@ -4,6 +4,7 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 
 // codegen: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
@@ -161,9 +162,7 @@ void Em002_02SkeltonKing::fn_80249588() {
             if (mTarget != 0) {
                 mTarget->fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlThrownSkelton(mTarget, to, fn_80219E6C(0x69F)));
                 mTarget = 0;
-                if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xE6, 1);
-                }
+                SetFlagOnce_unk(0xE6);
             }
         }
         float frame = mMotion.mTracks[0].m08;

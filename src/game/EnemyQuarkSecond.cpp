@@ -42,6 +42,7 @@
 #include <math.h>
 #include "game/BurstHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -1719,10 +1720,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             fn_801765D8();
         }
         if (mMotion.mTracks[0].m08 >= 108.0f && m14B4 == 1) {
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 30;
-            field->mCamera.mShake.mWidth = 0.0f;
-            field->mCamera.mShake.mHeight = 10.0f;
+            ShakeCamera_unk(field, 30, 0.0f, 10.0f);
             m14B4++;
         }
         if (mMotion.mTracks[0].m08 >= 110.0f) {

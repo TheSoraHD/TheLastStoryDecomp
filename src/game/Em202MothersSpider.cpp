@@ -21,6 +21,7 @@
 #include <math.h>
 #include "game/ListGrowSize_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -615,9 +616,7 @@ void Em202MothersSpider::vf184() {
                     m1908[i]->fn_8016EB48(0, 0, 0);
                     m1908[i]->fn_8015E7A0(fwd * 25.0f, -1, 0);
                     if (m1908[i]->mType == 0) {
-                        if (lbl_8087F430->fn_80370A78(0xE8) == 0) {
-                            lbl_8087F430->fn_80370AE4(0xE8, 1);
-                        }
+                        SetFlagOnce_unk(0xE8);
                     } else if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
                         lbl_8087F430->fn_80370AE4(0xE9, 1);
                     }

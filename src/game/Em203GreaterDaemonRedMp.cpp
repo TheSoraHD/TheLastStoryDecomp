@@ -337,9 +337,7 @@ void Em203GreaterDaemonRedMp::vf10() {
     }
     if (m1650 != 0) {
         m1654--;
-        if (lbl_8087F430->fn_80370A78(100) == 0) {
-            lbl_8087F430->fn_80370AE4(100, 1);
-        }
+        SetFlagOnce_unk(100);
     }
     if (m58C == 2) {
         GameTask* field = lbl_8087F430;

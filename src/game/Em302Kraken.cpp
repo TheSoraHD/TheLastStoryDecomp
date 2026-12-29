@@ -903,9 +903,7 @@ void Em302Kraken::fn_802DB534() {
                 m15D8 = 300;
             }
         }
-        if (lbl_8087F430->fn_80370A78(0xCC) == 0) {
-            lbl_8087F430->fn_80370AE4(0xCC, 1);
-        }
+        SetFlagOnce_unk(0xCC);
     }
     if (m14C4 - 100U <= 14) {
         HitInfo_unk* skill = fn_80219E6C(m1584);

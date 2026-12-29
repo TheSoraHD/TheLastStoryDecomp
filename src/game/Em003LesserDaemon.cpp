@@ -36,6 +36,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
@@ -1412,9 +1413,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
         mLinks.mData[i]->m1654 = 11;
         mLinks.mData[i]->m1658 = rand() % 2 != 0 ? next : -1;
     }
-    if (lbl_8087F430->fn_80370A78(0xFA) == 0) {
-        lbl_8087F430->fn_80370AE4(0xFA, 1);
-    }
+    SetFlagOnce_unk(0xFA);
 }
 
 void Em003LesserDaemon::fn_802506AC() {
