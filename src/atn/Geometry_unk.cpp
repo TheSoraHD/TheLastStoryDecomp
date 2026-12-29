@@ -212,12 +212,6 @@ AABB_unk AABB_unk::Merge_unk(const AABB_unk& o) const {
 
 } // namespace atn
 
-// inferred: vertical cylinder (position, radius, height); names invented
-struct Cylinder_unk {
-    atn::Vector3 mPos;
-    float mRadius;
-    float mHeight;
-};
 #include "atn/Segment_unk.h"
 
 // inferred: cylinder against sphere

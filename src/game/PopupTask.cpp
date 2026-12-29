@@ -297,7 +297,6 @@ static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_
 namespace atn {
 class Font_unk;
 }
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred: text of a pane
 
 static inline float W_unk(atn::Font_unk* f, float z, const wchar_t* s) {
     return fn_8006EF48(f, z, s, 1, 1, 0.0f);

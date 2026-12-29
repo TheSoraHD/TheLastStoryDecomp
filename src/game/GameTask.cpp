@@ -305,7 +305,7 @@ inline ColorMatrixParam_unk::ColorMatrixParam_unk(int enabled)
 inline GameMessage::~GameMessage() {}
 
 // inferred: weak copy 0x8036635C, behind the constructor (also called by atn/PacketPack)
-extern "C" inline void* fn_8036635C() {
+extern "C" inline PopupTask* fn_8036635C() {
     return lbl_8087F8A8;
 }
 
@@ -407,7 +407,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (!fn_8036555C(option.mType, option.mMap, option.mSub)) {
         lbl_8087F048->fn_800F2C9C();
-        ((PopupTask*)fn_8036635C())->fn_8054A9A8();
+        fn_8036635C()->fn_8054A9A8();
     }
     lbl_8087EF8C->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(option.mType, option.mMap, option.mSub) ? 4 : 2);
     fn_800EF588(option.mType, option.mMap);
@@ -4483,7 +4483,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     GameUI::Get_unk()->GetMessageWindow_unk()->fn_803B57B0(1);
     GameUI::Get_unk()->GetTextWindow_unk()->fn_803B6C88(1);
     fn_8013A194()->fn_80371664();
-    ((PopupTask*)fn_8036635C())->fn_8054E51C();
+    fn_8036635C()->fn_8054E51C();
     fn_802F0990()->SetMotionBlur_unk(0);
     ColorMatrixParam_unk cm(*fn_802F0990()->GetColorMatrix_unk());
     cm.mMono = 0;
