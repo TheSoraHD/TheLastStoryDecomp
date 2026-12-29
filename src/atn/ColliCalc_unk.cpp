@@ -324,15 +324,15 @@ extern "C" int fn_80059BAC(ColliResult_unk* results, int max, const ColliSphereS
             }
             results += r;
         }
-        if (node->m38 != 0) {
-            int r = fn_80059BAC(results, max - n, s, node->m38, &m, &scl, mask, attr);
+        if (node->mChild != 0) {
+            int r = fn_80059BAC(results, max - n, s, node->mChild, &m, &scl, mask, attr);
             n += r;
             if (n >= max) {
                 return n;
             }
             results += r;
         }
-        node = node->m3C;
+        node = node->mNext;
     }
     return n;
 }
@@ -376,15 +376,15 @@ extern "C" int fn_8005A0D4(ColliResult_unk* results, int max, const ColliCapsule
             }
             results += r;
         }
-        if (node->m38 != 0) {
-            int r = fn_8005A0D4(results, max - n, c, node->m38, &m, &scl, mask, attr);
+        if (node->mChild != 0) {
+            int r = fn_8005A0D4(results, max - n, c, node->mChild, &m, &scl, mask, attr);
             n += r;
             if (n >= max) {
                 return n;
             }
             results += r;
         }
-        node = node->m3C;
+        node = node->mNext;
     }
     return n;
 }
@@ -428,15 +428,15 @@ extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliSweepSh
             }
             results += r;
         }
-        if (node->m38 != 0) {
-            int r = fn_8005A5FC(results, max - n, b, node->m38, &m, &scl, mask, attr);
+        if (node->mChild != 0) {
+            int r = fn_8005A5FC(results, max - n, b, node->mChild, &m, &scl, mask, attr);
             n += r;
             if (n >= max) {
                 return n;
             }
             results += r;
         }
-        node = node->m3C;
+        node = node->mNext;
     }
     return n;
 }

@@ -423,11 +423,11 @@ int ColliObject::fn_800584D8(int a, int b, int n, ColliObjNode_unk* node, int c,
             n += 3;
         }
     }
-    if (node->m3C != 0) {
-        n = fn_800584D8(a, b, n, node->m3C, c, d, e);
+    if (node->mNext != 0) {
+        n = fn_800584D8(a, b, n, node->mNext, c, d, e);
     }
-    if (node->m38 != 0) {
-        n = fn_800584D8(a, b, n, node->m38, c, d, e);
+    if (node->mChild != 0) {
+        n = fn_800584D8(a, b, n, node->mChild, c, d, e);
     }
     return n;
 }
