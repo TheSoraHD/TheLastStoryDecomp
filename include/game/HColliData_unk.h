@@ -41,10 +41,7 @@ struct ColliTreeData_unk {
     void SwapRoot_unk(ColliTreeRoot_unk* root);
     void SwapEntriesRef_unk(void* const& data, const unsigned int& count);
     void SwapEntries_unk(void* data, unsigned int n);
-    void RelocTop_unk(ColliTreeRoot_unk* root);
-    void RelocRoot_unk(ColliTreeRoot_unk* root);
     void Swap204_unk(void* data, unsigned int n);
-    void SetEntries_unk(char* p, unsigned int n);
     void Reloc_unk();
     void Reloc1_unk();
 

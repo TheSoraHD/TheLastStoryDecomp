@@ -13,31 +13,13 @@
 using Event::PathCubic_unk;
 // inferred: value of the cubic at `u` (this file evaluates it from the highest power)
 inline float EvalCubic_unk(const PathCubic_unk& c, float u) { return u * (u * (c.m3 * u + c.m2) + c.m1) + c.m0; }
-// inferred: clear of a vector of elements without destructor (as PathVec_unk::Clear_unk)
+// inferred: clear of a vector of elements without destructor
 template <class T>
 inline void ClearVec_unk(std::vector<T>& v) {
     unsigned int n = v.mSize;
     unsigned int& size = v.mSize;
     size -= n;
 }
-
-// inferred: clear() of a list, with the size read through a reference (as in gmk/CharaPathMove.cpp)
-template <class V>
-
-// inferred: std::vector layout (data, size, capacity)
-template <class T>
-struct PathVec_unk {
-    T* Data_unk() { return mData; }
-    T& operator[](int i) { return mData[i]; }
-    void Clear_unk() {
-        unsigned int n = mSize;
-        unsigned int& size = mSize;
-        size -= n;
-    }
-    T* mData;
-    unsigned int mSize;
-    unsigned int mCap;
-};
 
 #include "Event/PathSplineInl_unk.h"
 
