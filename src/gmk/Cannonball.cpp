@@ -46,11 +46,7 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
 }
 // inferred: name invented (weak copy 0x803FAEB4)
 inline int IsArenaBattle_unk() {
-    int ret = 0;
-    if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() != 0) {
-        ret = 1;
-    }
-    return ret;
+    return fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() != 0;
 }
 // inferred: character managers and lists (accessors, names keep the addresses)
 extern "C" inline PlayerManager* fn_8000D9E8() {
@@ -502,11 +498,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
 }
 
 int Cannonball::vf60() {
-    int ret = 0;
-    if (mDesc->m7C != 0 && mHolder == 0 && m9C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return mDesc->m7C != 0 && mHolder == 0 && m9C != 0;
 }
 
 void Cannonball::vf4C(CharaTask* chara) {

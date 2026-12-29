@@ -186,11 +186,7 @@ int AttractHatePoint::vf60() {
     if (lbl_8087F0A8->m194 != 0) {
         return 0;
     }
-    int ret = 0;
-    if (m54 >= 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 >= 2 && mDesc->m7C != 0;
 }
 
 void AttractHatePoint::vf70(int state) {

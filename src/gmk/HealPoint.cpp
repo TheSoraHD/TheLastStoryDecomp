@@ -150,11 +150,7 @@ int HealPoint::vf40(GimmickMsg_unk* msg) {
 }
 
 int HealPoint::vf60() {
-    int ret = 0;
-    if (m54 == 2 && !IsFlag_unk(4)) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && !IsFlag_unk(4);
 }
 
 // inferred: defined after its users so that the boost::function instances (invoker and manager)

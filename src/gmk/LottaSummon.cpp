@@ -271,11 +271,7 @@ void LottaSummon::vf6C(atn::MindowsFolder* menu) {
 }
 
 int LottaSummon::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mEnabled != 0 && mNear != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mEnabled != 0 && mNear != 0;
 }
 
 } // namespace gmk

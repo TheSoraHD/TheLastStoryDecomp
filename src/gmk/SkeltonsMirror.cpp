@@ -113,11 +113,7 @@ int SkeltonsMirror::vf40(GimmickMsg_unk* msg) {
 }
 
 int SkeltonsMirror::vf60() {
-    int ret = 0;
-    if ((unsigned int)(m54 - 2) <= 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return (unsigned int)(m54 - 2) <= 2 && mDesc->m7C != 0;
 }
 
 atn::Model* SkeltonsMirror::vf38() {

@@ -108,11 +108,7 @@ void TreasureBox::vf14() {
 }
 
 int TreasureBox::vf1C() {
-    int ret = 0;
-    if (mModel.fn_8008B140() != 0 || mColli.fn_800580BC() != 0 || mEfp.IsLoading() != 0) {
-        ret = 1;
-    }
-    return ret;
+    return mModel.fn_8008B140() != 0 || mColli.fn_800580BC() != 0 || mEfp.IsLoading() != 0;
 }
 
 void TreasureBox::vf20() {

@@ -8,6 +8,7 @@
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -169,11 +170,7 @@ int LandMine::vf44(GimmickHitMsg_unk* msg) {
 }
 
 int LandMine::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mDesc->m7C != 0;
 }
 
 atn::Vector3 LandMine::vf54() const {

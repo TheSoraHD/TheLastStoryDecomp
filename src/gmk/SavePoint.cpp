@@ -145,11 +145,7 @@ void SavePoint::vf10() {
 }
 
 int SavePoint::vf60() {
-    int ret = 0;
-    if (m54 >= 1 && mEnabled != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 >= 1 && mEnabled != 0;
 }
 
 void SavePoint::vf14() {

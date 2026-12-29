@@ -23,6 +23,7 @@
 #include "game/TargetTest_unk.h"
 #include "macros.h"
 #include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 // inferred: frame time (class unknown)
@@ -314,11 +315,7 @@ int FlamingArrow::vf40(GimmickMsg_unk* msg) {
 }
 
 int FlamingArrow::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mDesc->m7C != 0;
 }
 
 } // namespace gmk
