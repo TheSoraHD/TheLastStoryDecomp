@@ -20,7 +20,7 @@ static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3&
     return (b - a) * t + a;
 }
 
-// inferred: squared length, distance and squared distance
+// inferred: squared length
 static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
@@ -194,6 +194,13 @@ static inline void TurnMtxYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     atn::Matrix3x4 rot;
     PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
+}
+
+// inferred: clears the translation of `m` (as Matrix3x4::fn_8010F668)
+static inline void ClearTrans_unk(Mtx m) {
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
 }
 
 #endif

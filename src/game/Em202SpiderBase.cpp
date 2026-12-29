@@ -119,12 +119,12 @@ int Em202SpiderBase::vf0C() {
                 } else if (strcmp(key, "EscapeSpeed") == 0) {
                     m155C = fn_800DC288(csv.fn_8005B9CC());
                 } else if (strcmp(key, "GuardTheta") == 0) {
-                    m1534 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
-                    if ((float)__fabs(m1534 - 180.0f) < 1.1920929e-7f) {
+                    m1534 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
+                    if (atn::Abs_unk(m1534 - 180.0f) < 1.1920929e-7f) {
                         m1534 = 179.0f;
                     }
                 } else if (strcmp(key, "NeedleTheta") == 0) {
-                    m14F8 = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+                    m14F8 = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "TackleID") == 0) {
                     m1530 = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "NeedleID") == 0) {
@@ -284,7 +284,7 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->mKind != 1 && !((float)__fabs(m1534) < 1.1920929e-7f)) {
+        if (msg->mData->mKind != 1 && !(atn::Abs_unk(m1534) < 1.1920929e-7f)) {
             int guard = 0;
             float dot = FrontDot_unk(this, msg->m1C);
             if (m58C == 8) {
@@ -308,7 +308,7 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
         msg->m10 *= 0.0f;
     }
     float len = msg->m10.LengthSq_unk();
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
         msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }

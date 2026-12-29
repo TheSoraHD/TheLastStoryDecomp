@@ -4,7 +4,6 @@
 #include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesya.h"
 #include "game/Em101ElderZesya.h"
-#include "math/VecAssign_unk.h"
 #include "game/GameScene.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlDive.h"
@@ -40,7 +39,6 @@
 #define ASSERT_UNK(x) ((void)0)
 
 
-#include "math/Color4f_unk.h"
 
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),
@@ -515,9 +513,7 @@ void Em101LittleZesya::fn_8025EAE4() {
             atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
             atn::Vector3 ofs(0.0f, 0.0f, 30.0f);
             atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
-            m.m[0][3] = 0.0f;
-            m.m[1][3] = 0.0f;
-            m.m[2][3] = 0.0f;
+            ClearTrans_unk(m.m);
             PSMTXMultVec(m.m, &ofs, &ofs);
             pos += ofs;
             // codegen: first value overwritten at once, as in Em203GreaterDaemon::fn_80290AB4: the int to float slots of the
@@ -527,7 +523,7 @@ void Em101LittleZesya::fn_8025EAE4() {
             angle = 360.0f / lbl_8087F8A0->mCount * i;
             atn::Vector3 dir(6.0f, 0.0f, 3.0f);
             Mtx rz;
-            PSMTXRotRad(rz, 'z', 0.017453292f * angle);
+            PSMTXRotRad(rz, 'z', atn::DegToRad_unk(angle));
             PSMTXMultVec(rz, &dir, &dir);
             atn::Matrix3x4 r;
             SetRotZYX_unk(r, mRot);
@@ -616,11 +612,7 @@ void Em101LittleZesya::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 11U > 2) {
         if (m58C == 10) {
             msg->m10 *= 0.0f;
-            msg->m64 = 3;
-            msg->m90 = 0;
-            msg->m84 = 2;
-            msg->m88 = msg->mData->mC4;
-            msg->m68 = 0;
+            NoDamage_unk(msg, 3, 0, 2);
             return;
         }
     } else {

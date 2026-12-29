@@ -620,11 +620,11 @@ void Em203GreaterDaemonRed::vfF8() {
     m614.mCenter = mPos + m5A4;
     m614.mCenter.y += m614.mRadius;
     atn::Vector3 center;
-    atn::VecAssign_unk(center, (((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftfoot"))->GetTrans_unk() +
-                                ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightfoot"))->GetTrans_unk()) *
+    atn::VecAssign_unk(center, (GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")) +
+                                GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"))) *
                                    0.5f);
     atn::Vector3 head;
-    atn::VecAssign_unk(head, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
+    atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
     SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
@@ -888,8 +888,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
 
 // inferred: effect at a skill effect (name invented)
 static inline void HitEffect_unk(atn::EfpFile* efp, SkillEffect* skill) {
-    Color4f_unk c(1.0f, 1.0f, 1.0f, 1.0f);
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(efp, skill->m10, skill->m1C);
 }
 // inferred: skill effect `i` or null (name invented)
 static inline SkillEffect* BulletAt_unk(SkillEffectManager* manager, unsigned int i) {
@@ -1551,9 +1550,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         atn::Matrix3x4 turn = fn_800109E0(mRot);
         PSMTXMultVec(turn.m, &offset, &offset);
         atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
         float step = 360.0f / (float)lbl_8087F8A0->mCount;
@@ -1562,7 +1559,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         PSMTXRotRad(ry, 'y', 1.5707964f);
         PSMTXMultVec(ry, &dir, &dir);
         Mtx rz;
-        PSMTXRotRad(rz, 'z', 0.017453292f * (step * (float)i));
+        PSMTXRotRad(rz, 'z', atn::DegToRad_unk(step * (float)i));
         PSMTXMultVec(rz, &dir, &dir);
         atn::Matrix3x4 turn2 = fn_800109E0(mRot);
         PSMTXMultVec(turn2.m, &dir, &dir);
@@ -1580,7 +1577,7 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         param.mAccel = 0.3f;
         param.mMaxSpeed = m1674;
         param.mTime = (float)m14D4[m14C8]->m5C;
-        param.mTurn = 0.017453292f * m1678;
+        param.mTurn = atn::DegToRad_unk(m1678);
         lbl_8087F048->fn_800F8574(this, m14D4[m14C8], &pos, &dir, &param, 0x504, 0, 0.0f, 1.0f);
         i++;
     }
@@ -1630,20 +1627,20 @@ float Em203GreaterDaemonRed::Stripped2_unk() {
 
 // inferred: the four points of the claws (right shoulder, spine1, left shoulder, spine)
 void Em203GreaterDaemonRed::vfCC(atn::Vector3* out, const atn::Vector3& dir) {
-    out[0] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightshoulder"))->GetTrans_unk();
-    out[1] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine1"))->GetTrans_unk();
-    out[2] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftshoulder"))->GetTrans_unk();
-    out[3] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+    out[0] = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightshoulder"));
+    out[1] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+    out[2] = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftshoulder"));
+    out[3] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
     (void)dir;
 }
 
 atn::Vector3 Em203GreaterDaemonRed::vfD0(float angle) {
-    return ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+    return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
 }
 
 
 atn::Vector3 Em203GreaterDaemonRed::vfD8(CharaTask* target) {
-    atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
+    atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     pos.y += 10.0f;
     pos += FrontDir_unk(mRot.y) * 10.0f;
     return pos;

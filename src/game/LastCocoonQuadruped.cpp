@@ -1,4 +1,6 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/CocoonHelpers_unk.h"
+#include "math/Vec.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -43,13 +45,8 @@
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
 
-// inferred: hit capsules of the legs and the neck: two nodes and a radius (vf20; names invented)
-struct QuadCapsule_unk {
-    const char* mFrom;
-    const char* mTo;
-    float mRadius;
-};
-static const QuadCapsule_unk sQuadCapsules_unk[5] = {
+// inferred: hit capsules of the legs and the neck (vf20)
+static const CocoonCapsule_unk sQuadCapsules_unk[5] = {
     {"neck", "ef_eye", 8.0f},
     {"rightleg", "rightfoot", 8.0f},
     {"leftleg", "leftfoot", 8.0f},
@@ -379,7 +376,7 @@ void LastCocoonQuadruped::vf50() {
     Item14_unk item;
     item.m04.mRadius = 1.5f * m5B0;
     for (int i = 0; i < 3; i++) {
-        item.m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]))->GetTrans_unk();
+        item.m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]));
         m624.push_back(item);
     }
     mFlagB29 = 0;
@@ -389,7 +386,7 @@ void LastCocoonQuadruped::vf54() {
     if (m624.size() != 0) {
         for (int i = 0; i < 3; i++) {
             MtxPtr mtx = mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]);
-            m624[i].m04.mCenter = ((atn::Matrix3x4*)mtx)->GetTrans_unk();
+            m624[i].m04.mCenter = GetNodePos_unk(mtx);
             if (i == 1) {
                 m624[i].m04.mRadius = 10.0f;
             } else if (i == 2) {
@@ -411,8 +408,8 @@ void LastCocoonQuadruped::vf20() {
     SetCapsule_unk(mColli, a, b, radius);
     for (int i = 0; i < 5; i++) {
         float r = sQuadCapsules_unk[i].mRadius;
-        a = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mFrom))->GetTrans_unk();
-        b = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mTo))->GetTrans_unk();
+        a = GetNodePos_unk(mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mFrom));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mTo));
         SetCapsule_unk(mCapsules[i], a, b, r);
     }
     a = mPos;
@@ -697,46 +694,33 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
     if (strcmp(name, "neck") == 0) {
         if (m648 == 0) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             Mtx r;
             PSMTXRotRad(r, 'z', m580 - 0.7f * m584);
             PSMTXConcat(r, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (m55C != 8) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             atn::Matrix3x4 r;
             NodeRotation_unk(r, atn::Vector3(m15CC.y, 0.0f, 0.1f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "spine") == 0) {
         if (m55C != 8) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             atn::Matrix3x4 r;
             NodeRotation_unk(r, atn::Vector3(0.0f, 0.0f, 0.3f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     }
 }
 
-extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
 #include "game/AngleDeg_unk.h"
 ColliManager_unk* fn_801404F8();                     // inferred: collision world
 
@@ -844,7 +828,7 @@ void LastCocoonQuadruped::fn_804635B4() {
 
 void LastCocoonQuadruped::fn_80463610() {
     if (mMotion.mTracks[0].m00 == 0x14A) {
-        if ((float)__fabs(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
+        if (atn::Abs_unk(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
             ShakeCamera_unk(lbl_8087F430, 60, 0.3f, 0.3f);
         }
         float frame = mMotion.mTracks[0].m08;
@@ -855,7 +839,7 @@ void LastCocoonQuadruped::fn_80463610() {
         }
     } else {
         float frame = mMotion.mTracks[0].m08;
-        if ((float)__fabs(frame - 50.0f) < 1.1920929e-7f) {
+        if (atn::Abs_unk(frame - 50.0f) < 1.1920929e-7f) {
             lbl_8087F430->fn_80370AE4(0x5B, 1);
         } else if (frame >= mMotion.fn_80097D7C(0)) {
             mFlag25 = 1;
@@ -898,8 +882,8 @@ void LastCocoonQuadruped::fn_804638A4() {
             atn::Vector3 d0 = target->mPos - mPos;
             atn::Vector3 rot = d0.GetNormalize().ToRotation_unk();
             float d = WrapDeg_unk(57.295776f * (rot.y - mRot.y));
-            if ((float)__fabs(d) > atn::DegToRad_unk(2.0f)) {
-                d = d / (float)__fabs(d) * atn::DegToRad_unk(2.0f);
+            if (atn::Abs_unk(d) > atn::DegToRad_unk(2.0f)) {
+                d = d / atn::Abs_unk(d) * atn::DegToRad_unk(2.0f);
             }
             mRot.y += d;
         }
@@ -1247,7 +1231,7 @@ void LastCocoonQuadruped::fn_804666D8() {
 }
 
 void LastCocoonQuadruped::fn_80466868() {
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
         ShakeCamera_unk(lbl_8087F430, 60, 0.3f, 0.3f);
     }
     float frame = mMotion.mTracks[0].m08;

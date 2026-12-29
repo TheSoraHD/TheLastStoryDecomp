@@ -67,20 +67,9 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
 }
 #include "math/Color4f_unk.h"
 
-
-
-
-
-
-
-
-
 // inferred: names invented
 inline float MIN_unk(float a, float b) {
     return a < b ? a : b;
-}
-inline float MAX_unk(float a, float b) {
-    return a > b ? a : b;
 }
 inline void Em301LShade::SetState_unk(int state) {
     m14E8 = 0;
@@ -98,7 +87,6 @@ inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::EffectManager* mgr = lbl_8087F3C0;
     PlayEffect_unk(efp, model);
 }
-
 
 // inferred: starts the absorb effect of element `kind` (names invented)
 inline void Em301LShade::StartAbsorb_unk(int kind) {
@@ -243,7 +231,6 @@ int Em301LShade::vf0C() {
     return 0;
 }
 
-
 static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
     self->fn_80144710();
     BattleTask* mgr = lbl_8087F048;
@@ -273,7 +260,7 @@ static inline bool HasTimer_unk(const Em301LShade* e) {
 // inferred: turns `rot` towards `target` by at most `step` (name invented)
 static inline void TurnY_unk(float& rot, const float& target, float step) {
     float d = atn::WrapAngle_unk(target - rot);
-    if ((float)__fabs(d) > step) {
+    if (atn::Abs_unk(d) > step) {
         if (d < 0.0f) {
             rot -= step;
         } else {
@@ -407,13 +394,13 @@ void Em301LShade::vf10() {
     } else {
     {
         MatColor_unk c(mMotion.fn_80092954("em301_inner")->mColor);
-        c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
-        c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
+        c.r = m15E4 == 0 ? MAX(0.0f, c.r - 0.02f) : MAX(0.0f, c.r - 0.005f);
+        c.g = m15E4 == 0 ? MAX(0.0f, c.g - 0.01f) : MAX(0.0f, c.g - 0.01f);
         mMotion.fn_80092954("em301_inner")->mColor = c.ToGX();
         mMotion.fn_80092954("em301_inner")->m1C = (c * 0.5f).ToGX();
         c = MatColor_unk(mMotion.fn_80092954("em301_outer")->mColor);
-        c.r = m15E4 == 0 ? MAX_unk(0.0f, c.r - 0.02f) : MAX_unk(0.0f, c.r - 0.005f);
-        c.g = m15E4 == 0 ? MAX_unk(0.0f, c.g - 0.01f) : MAX_unk(0.0f, c.g - 0.01f);
+        c.r = m15E4 == 0 ? MAX(0.0f, c.r - 0.02f) : MAX(0.0f, c.r - 0.005f);
+        c.g = m15E4 == 0 ? MAX(0.0f, c.g - 0.01f) : MAX(0.0f, c.g - 0.01f);
         mMotion.fn_80092954("em301_outer")->mColor = c.ToGX();
         mMotion.fn_80092954("em301_outer")->m1C = (c * 0.5f).ToGX();
     }
@@ -905,8 +892,7 @@ void Em301LShade::fn_802D4378() {
         RotateVec_unk(offset, 'y', target->mRot.y);
         m153C += offset;
         fn_80232B7C(this, 10);
-        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-        lbl_8087F3C0->fn_8023A8B4(&m1554, 0, 0, m153C, lbl_807C7030, color, -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m1554, m153C, lbl_807C7030);
     }
     if (m14E8 == 65) {
         lbl_8087F048->fn_800FAB80(this, skill, m590, &m153C, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);

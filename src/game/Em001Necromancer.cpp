@@ -51,7 +51,6 @@ extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
-#include "math/Color4f_unk.h"
 // codegen: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C.
 extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
@@ -64,10 +63,6 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 
 #include "atn/NandEmpty_unk.h"
 
-// inferred: names invented
-static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
-}
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
     StopActions_unk(necro);
@@ -296,7 +291,7 @@ void Em001Necromancer::vf10() {
         case 8: {
             float frame = mMotion.mTracks[0].m08;
             m638 = m1520[m152C];
-            if ((float)__fabs(frame - 30.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 30.0f) < 1.1920929e-7f) {
                 fn_8059B66C(lbl_8087F9E8, m638, this, 0, &m1534, &mRot, boost::function<void(SkillEffect*)>(),
                             1.0f);
                 if (m152C == 1) {
@@ -492,14 +487,14 @@ inline int Em001Necromancer::NeedReinforce_unk() {
 void Em001Necromancer::fn_80246244() {
     if (m15AC != 0) {
         SetState_unk(13);
-        PlayMotion_unk(&mMotion, 0x28, 1, 0.05f);
+        StartMotion_unk(mMotion, 0x28, 1, 0, 1.0f, 0.05f);
     } else if (m1554 >= m14BC && m14B8 != 2) {
         m1554 = 0;
         m1570 = 0;
         fn_80246C30(1);
     } else if (NeedReinforce_unk()) {
         SetState_unk(9);
-        PlayMotion_unk(&mMotion, 0x6B, 0, 0.1f);
+        StartMotion_unk(mMotion, 0x6B, 0, 0);
         m1574 = 0;
     } else if (m1510 != 0) {
         if (m1530 >= 2) {
@@ -583,7 +578,7 @@ void Em001Necromancer::fn_8024675C(int index) {
     m152C = index;
     m638 = m1520[index];
     m1540 = mPos;
-    PlayMotion_unk(&mMotion, 0x66, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m152C == 2) {
@@ -602,7 +597,7 @@ void Em001Necromancer::fn_80246914(atn::Vector3 dir) {
     fn_8016E970(6);
     m560 = 0x8E;
     m1434 = 0x41;
-    PlayMotion_unk(&mMotion, 0x171, 0, 0.05f);
+    StartMotion_unk(mMotion, 0x171, 0, 0, 1.0f, 0.05f);
     atn::Vector3 n = dir;
     n.Normalize_unk();
     atn::Vector3 v = dir;
@@ -614,7 +609,7 @@ void Em001Necromancer::fn_80246914(atn::Vector3 dir) {
 
 void Em001Necromancer::fn_80246C30(int arg) {
     SetState_unk(10);
-    PlayMotion_unk(&mMotion, 0x1EA, 0, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     fn_80232B7C(this, 101);
     PlayEffect_unk(lbl_8087F3C0, &m1590, &mMotion);
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / mStatus.mParamB.m84 : 0.0f;
@@ -646,7 +641,7 @@ void Em001Necromancer::fn_80246E48() {
         return;
     }
     SetState_unk(11);
-    PlayMotion_unk(&mMotion, 0x1EA, 0, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     if (m150C == 0) {
         fn_802470CC(&m1558, &m155C, &m1568);
         for (unsigned int i = 0; i < m14E8.size(); i++) {
@@ -666,14 +661,6 @@ void Em001Necromancer::fn_80246E48() {
     mRot.y = m1568;
     fn_80232B7C(this, 101);
     PlayEffect_unk(lbl_8087F3C0, &m1590, &mMotion);
-}
-
-// inferred: std::swap of two pointers (name invented)
-template <class T>
-static inline void Swap_unk(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
 }
 
 int Em001Necromancer::fn_802470CC(int* index, atn::Vector3* pos, float* rot) {

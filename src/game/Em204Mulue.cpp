@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/MtxHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -283,14 +284,6 @@ static inline void Look_unk(Em204Mulue* self) {
     RotateVec_unk(dir, 'y', self->mRot.y);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
 }
-// codegen: scales the rotation of the catchpoint matrix (an inline: stack slots of vf10; name invented)
-static inline void Scale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    Mtx sm;
-    PSMTXScale(sm, s.x, s.y, s.z);
-    PSMTXConcat(m.m, sm, r.m);
-    m = r;
-}
 // inferred: bite of case 9 of vf10 (an inline: the original loads m590 before the battle manager; name
 // invented)
 static inline void Attack_unk(Em204Mulue* self, HitInfo_unk* info, int kind) {
@@ -482,15 +475,11 @@ void Em204Mulue::vf10() {
     if (m58C >= 11 && m58C <= 13) {
         atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("catchpoint"));
         atn::Vector3 t = m.GetTrans_unk();
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         atn::Vector3 s(1.0f / m540.x, 1.0f / m540.y, 1.0f / m540.z);
         Scale_unk(m, s);
         m1614 = m;
-        m1614.m[0][3] = t.x;
-        m1614.m[1][3] = t.y;
-        m1614.m[2][3] = t.z;
+        m1614.fn_801479E4(t);
     }
     if (m58C == 23) {
         PlayerTask* player = lbl_8087F8A0->mHead;

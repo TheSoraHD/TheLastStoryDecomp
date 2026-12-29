@@ -15,7 +15,6 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
-#include "math/Color4f_unk.h"
 
 #include "game/Color4_unk.h"
 #include <stdlib.h>
@@ -202,11 +201,7 @@ void Em201ZanGurg::vf3C(HitMsg_unk* msg, int) {
         } else {
             msg->m8C = 1;
         }
-        msg->m64 = 1;
-        msg->m90 = 1;
-        msg->m84 = 1;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 1, 1, 1);
         msg->m94 |= 0x8008;
         m6D0.PushBack_unk(CharaPair8_unk(msg->m34, msg->m38));
         return;

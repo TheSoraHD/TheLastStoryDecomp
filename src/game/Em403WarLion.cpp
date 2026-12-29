@@ -60,7 +60,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
-#include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
 ColliManager_unk* fn_801404F8();
@@ -88,7 +87,6 @@ Em403WarLion::Em403WarLion(atn::Task* parent, void* data)
 
 Em403WarLion::~Em403WarLion() {}
 
-// inferred: sets the node pose callback (game/Em401_01_WhiteLeoPard.cpp, not decompiled)
 
 int Em403WarLion::vf0C() {
     int result = 1;
@@ -676,22 +674,16 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
     if (strcmp(name, "neck") == 0) {
         if (m648 == 0) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             Mtx r;
             PSMTXRotRad(r, 'y', m580 - 0.7f * m584);
             PSMTXConcat(r, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (m55C != 8) {
             atn::Vector3 pos = mtx->GetTrans_unk();
-            mtx->m[0][3] = 0.0f;
-            mtx->m[1][3] = 0.0f;
-            mtx->m[2][3] = 0.0f;
+            ClearTrans_unk(mtx->m);
             atn::Vector3 rot(0.0f, m14B4, 0.1f * m14B4);
             atn::Matrix3x4 r;
             p = &r;
@@ -706,9 +698,7 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
                 atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
             }
             PSMTXConcat(r.m, mtx->m, mtx->m);
-            mtx->m[0][3] = pos.x;
-            mtx->m[1][3] = pos.y;
-            mtx->m[2][3] = pos.z;
+            mtx->fn_801479E4(pos);
         }
     }
 }
@@ -1315,10 +1305,6 @@ void Em403WarLion::vfEC() {
     }
 }
 
-// codegen: first player through an inline (registers of fn_80329ED8; name invented)
-static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
-    return players->mHead;
-}
 
 // inferred: looks for a player that attacks the war lion (magic, arrows or the gun) and gives the
 // place where to avoid it; counts the calls in `count` (true after 5)
@@ -1330,7 +1316,8 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     float rot = 0.0f;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (PlayerTask* c = FirstOf_unk(lbl_8087F8A0); c != 0; c = c->mNext) {
+    PlayerManager* players = lbl_8087F8A0;
+    for (PlayerTask* c = players->mHead; c != 0; c = c->mNext) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }

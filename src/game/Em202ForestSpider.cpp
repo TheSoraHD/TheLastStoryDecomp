@@ -51,26 +51,14 @@
 #include "game/WeakAccessors_unk.h"
 #include "game/SpecialEnemyBase.h"
 
-
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 // inferred: zero vector
 #include "math/Color4f_unk.h"
+#include "game/MtxHelpers_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
-                            const atn::Vector3& rot, int a5, int a6, int a7, float scale);
 // inferred: sounds of the spider (pointers kept in .sdata2)
 static const char* const sSe_unk = "SE_DG001_014";
 static const char* const sSeGroup_unk = "GROUP_DG001";
-
-// inferred: name invented
-static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
-
-// inferred: vector copy, destination first (name invented)
-static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
 static inline bool IsTargetable_unk(CharaTask* c) {
@@ -227,8 +215,8 @@ void Em202ForestSpider::vf10() {
                             b.y = 0.0f;
                             pos.y = 0.0f;
                             Segment_unk seg;
-                            Assign_unk(seg.mStart, a);
-                            Assign_unk(seg.mEnd, b);
+                            atn::VecAssign_unk(seg.mStart, a);
+                            atn::VecAssign_unk(seg.mEnd, b);
                             atn::ColliSphereShape_unk ball(pos, radius);
                             if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
@@ -373,7 +361,7 @@ void Em202ForestSpider::vf3C(HitMsg_unk* msg, int) {
         msg->m10 *= 0.0f;
     }
     float len = PSVECSquareMag(&msg->m10);
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
         msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
@@ -451,13 +439,6 @@ void Em202ForestSpider::vfF8() {
     mC58.mC4 = m14D4;
 }
 
-// codegen: target and "StopDist" read through inlines (registers of the original; names invented)
-static inline CharaTask* TargetOf_unk(const Em202ForestSpider* spider) {
-    return spider->m14D4;
-}
-static inline float StopDistOf_unk(const Em202ForestSpider* spider) {
-    return spider->m1510;
-}
 
 void Em202ForestSpider::vfFC() {
     float mag = 0.0f;
@@ -470,7 +451,8 @@ void Em202ForestSpider::vfFC() {
         if (mag > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
-        dir = TargetOf_unk(this)->mPos - mPos;
+        CharaTask* target = m14D4;
+        dir = target->mPos - mPos;
         dir.y = 0.0f;
         float dist = PSVECMag(&dir);
         dir.Normalize_unk();
@@ -479,8 +461,11 @@ void Em202ForestSpider::vfFC() {
         mRot.y = yaw;
         if (m14F8 != 0) {
             speed *= 2.5f;
-        } else if (dist < StopDistOf_unk(this)) {
-            speed = 0.0f;
+        } else {
+            float stop = m1510;
+            if (dist < stop) {
+                speed = 0.0f;
+            }
         }
         fn_801426A4(&rot, mag, m568 * speed);
     } else if (m55C == 6) {
@@ -601,7 +586,7 @@ void Em202ForestSpider::vf10C() {
 // codegen: catch block of vf110 as an inline (the original mirrors its stack slots; name invented)
 static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, int main) {
     self->fn_80278634(c, idx, main);
-    atn::Vector3 waist = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    atn::Vector3 waist = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("waist"));
     self->m1538[idx].m28.m[0][3] = waist.x;
     self->m1538[idx].m28.m[1][3] = waist.y;
     self->m1538[idx].m28.m[2][3] = waist.z;
@@ -1048,8 +1033,7 @@ void Em202ForestSpider::fn_80277BC0() {
                 played = 1;
             }
             fn_80232B7C(0, 0);
-            Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            lbl_8087F3C0->fn_8023A8B4(&m1920, 0, 0, result.m10, lbl_807C7030, color, -1, -1, 1, 1.0f);
+            PlayEffectAt_unk(&m1920, result.m10, lbl_807C7030);
         }
     }
 }
@@ -1142,8 +1126,8 @@ gs::WarpPoint* Em202ForestSpider::vf170() {
 }
 
 int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
-    atn::Vector3 from = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
-    atn::Vector3 to = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    atn::Vector3 from = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    atn::Vector3 to = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("waist"));
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, &mColli, 0) != 0) {
         return 0;
@@ -1177,8 +1161,8 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     lbl_8087F3C0->fn_80239DAC(t, 103, 0);
     t->m04 = 0;
     t->m08 = 30;
-    atn::Vector3 head = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
-    atn::Vector3 waist = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    atn::Vector3 waist = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("waist"));
     t->m88 = chara;
     t->m10 = waist - head;
     t->m10.Normalize_unk();
@@ -1255,7 +1239,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot);
 extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
 ColliManager_unk* fn_801404F8(); // inferred: collision world
-extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
 
 // codegen: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of
 // the gimmicks of type 1 it crosses and catches the character it hits; then the thread is stretched from the head

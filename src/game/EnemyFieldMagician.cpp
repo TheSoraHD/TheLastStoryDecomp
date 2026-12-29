@@ -18,10 +18,7 @@
 #include <stdlib.h>
 #include "game/CocoonHelpers_unk.h"
 #include "gmk/GimmickMath_unk.h"
-// codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
-static inline atn::EffectManager* fn_800F7FA0() {
-    return lbl_8087F3C0;
-}
+#include "game/MtxHelpers_unk.h"
 // inferred: result of a segment test (hit position at +4)
 #include "atn/ColliManager_unk.h"
 // inferred: weak getter of the collision world
@@ -40,7 +37,8 @@ inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
     pos += FrontDir_unk(mRot) * 10.0f;
     pos.y += 15.0f;
     fn_80232B7C(&m15C0[0], 0);
-    fn_800F7FA0()->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    atn::EffectManager* effects = lbl_8087F3C0;
+    effects->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
 EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, EnemyInfo_unk* info)

@@ -28,11 +28,6 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/FieldHelpers_unk.h"
-// inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
-static inline BattleTask* fn_8013A194() {
-    return lbl_8087F048;
-}
-#include "math/Color4f_unk.h"
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
@@ -189,7 +184,7 @@ void Em101LittleZesyaSecond::vf10() {
             break;
         case 7: {
             float frame = mMotion.mTracks[0].m08;
-            if ((float)__fabs(frame - 24.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 24.0f) < 1.1920929e-7f) {
                 lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x5E9), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f,
                             1.0f);
             } else if (frame >= mMotion.fn_80097D7C(0)) {
@@ -474,7 +469,8 @@ void Em101LittleZesyaSecond::fn_80261A50() {
                     param.mDelay = 3.0f;
                     param.mTarget = p;
                     param.mTurn = 1.2566371f;
-                    fn_8013A194()->fn_800F8574(this, fn_80219E6C(0x5E7), &pos, &dir, &param, 0x24, 0, 0.0f, 1.0f);
+                    BattleTask* mgr = lbl_8087F048;
+                    mgr->fn_800F8574(this, fn_80219E6C(0x5E7), &pos, &dir, &param, 0x24, 0, 0.0f, 1.0f);
                 }
             }
             m14C4 = 1;
@@ -483,7 +479,7 @@ void Em101LittleZesyaSecond::fn_80261A50() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= 100.0f) {
             m14BC = 0;
-            m590 = fn_8013A194()->fn_800F8548();
+            m590 = lbl_8087F048->fn_800F8548();
             m14C4 = 0;
             mFlag5 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 102, 1);

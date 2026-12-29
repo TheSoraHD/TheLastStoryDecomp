@@ -28,7 +28,6 @@ extern "C" double strtod(const char* str);
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
 }
-#include "math/Color4f_unk.h"
 
 #include "atn/ColorF_unk.h"
 

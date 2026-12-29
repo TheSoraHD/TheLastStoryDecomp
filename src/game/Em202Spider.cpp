@@ -136,11 +136,6 @@ inline void PlayModelEffect_unk(Em202Spider* self, int id, atn::EfpFile* efp) {
     PlayEffectB_unk(efp, &self->mMotion);
 }
 
-// inferred: melee hit of `self` with the skill (name invented)
-static inline void SkillHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
-    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
-}
-
 // inferred: back to state 0 (names invented)
 inline void Em202Spider::ResetState_unk() {
     m14D8 = 0;
@@ -384,7 +379,7 @@ void Em202Spider::vf3C(HitMsg_unk* msg, int) {
         msg->m10 *= 0.0f;
     }
     float len = msg->m10.LengthSq_unk();
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
         msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
@@ -606,8 +601,7 @@ void Em202Spider::fn_8027F69C() {
                 played = 1;
             }
             fn_80232B7C(0, 0);
-            Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            lbl_8087F3C0->fn_8023A8B4(&m1580, 0, 0, result.m10, lbl_807C7030, color, -1, -1, 1, 1.0f);
+            PlayEffectAt_unk(&m1580, result.m10, lbl_807C7030);
         }
     }
 }

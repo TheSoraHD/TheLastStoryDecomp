@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "game/FieldHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/NumberFormat_unk.h"
@@ -34,7 +35,6 @@
 #include "game/ListClear_unk.h"
 #include "game/DamageCalc_unk.h"
 
-#include "math/Color4f_unk.h"
 #include "game/KrakenHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
@@ -740,10 +740,6 @@ int Em302KrakenMp::fn_802E0890() {
     return 1;
 }
 
-// inferred: the battle manager by an accessor (name invented): it is read before the skill of the call
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
-}
 
 // inferred: state 4 (shades): marks the ground under the target at frame 15 (and fires a bullet there),
 // fires the shades at frame 65 (as Em302Kraken::fn_802DA718)

@@ -366,9 +366,7 @@ void Em101ElderZesya::vf10() {
             atn::Matrix3x4 m3;
             SetRotZYX_unk(m3, r);
             PSMTXConcat(m3.m, t.m, t.m);
-            t.m[0][3] = p.x;
-            t.m[1][3] = p.y;
-            t.m[2][3] = p.z;
+            t.fn_801479E4(p);
             c->mObjects[i][j]->SetMtx_unk(t);
             if (CanAct_unk() && c->mState == i) {
                 c->mObjects[i][j]->mFlags |= 1;
@@ -471,7 +469,7 @@ void Em101ElderZesya::vf10() {
                 m1654.y += 25.0f;
             }
             float frame = mMotion.mTracks[0].m08;
-            if ((float)__fabs(frame - 24.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 24.0f) < 1.1920929e-7f) {
                 m15F0 = 1;
                 m15EC = 0;
             } else if (frame >= mMotion.fn_80097D7C(0)) {
@@ -780,7 +778,7 @@ void Em101ElderZesya::fn_80258F1C() {
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMagicEnd(this));
         return;
     }
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 12.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 12.0f) < 1.1920929e-7f) {
         m1674 = mC58.mC4->mPos;
         atn::Vector3 from = m1674 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 to = m1674 + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -792,9 +790,9 @@ void Em101ElderZesya::fn_80258F1C() {
         fn_80232B7C(this, 1000);
         lbl_8087F3C0->fn_8023A8B4(&m1604, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
-    } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
+    } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         fn_80232B7C(this, 1000);
-        lbl_8087F3C0->fn_8023A8B4(&m1610, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m1610, m1674, mRot);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m1674, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }
@@ -857,11 +855,7 @@ void Em101ElderZesya::fn_8025941C() {
 void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
     if (m58C == 12 || m58C == 13 || m58C == 9) {
         msg->m10 *= 0.0f;
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
         return;
     }
     if (msg->m40 != 0) {

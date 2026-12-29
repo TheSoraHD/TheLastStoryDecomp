@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "game/CharaFlags_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
@@ -240,7 +241,7 @@ void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
     if (msg->mData != 0 && msg->mData->mId == 0xCB) {
         atn::Vector3 dir = msg->m10;
         dir.y = 0.0f;
-        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             dir.Normalize_unk();
             mRot = dir.ToRotation_unk();
             mRot.y += 3.1415927f;
@@ -357,18 +358,12 @@ void Em309GhoulSimple::vf100(int state) {
     }
 }
 
-// inferred: hit point ratio (name invented)
-inline float GhoulHpRatio_unk(CharaTask* c) {
-    int max = c->mStatus.mParamB.m84;
-    return max > 0 ? c->mStatus.m04 / max : 0.0f;
-}
-
 void Em309GhoulSimple::vf104() {
     m14C0++;
     if (CanAct_unk() && (m58C == 7 || m58C == 8)) {
         if (!vfF8()) {
             vf100(6);
-        } else if (m1648 != 0 && GhoulHpRatio_unk(this) <= m15B8) {
+        } else if (m1648 != 0 && HpRatio_unk(this) <= m15B8) {
             vf100(14);
         }
     }

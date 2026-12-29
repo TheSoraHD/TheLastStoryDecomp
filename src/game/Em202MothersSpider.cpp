@@ -1,4 +1,5 @@
 #include "game/Em202MothersSpider.h"
+#include "math/VecAssign_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
@@ -28,13 +29,8 @@
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
-#include "math/Color4f_unk.h"
 #include "game/SpecialEnemyBase.h"
 
-// inferred: vector copy, destination first (name invented)
-static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
 static inline bool IsTargetable_unk(CharaTask* c) {
@@ -158,8 +154,8 @@ void Em202MothersSpider::vf10() {
                             b.y = 0.0f;
                             pos.y = 0.0f;
                             Segment_unk seg;
-                            Assign_unk(seg.mStart, a);
-                            Assign_unk(seg.mEnd, b);
+                            atn::VecAssign_unk(seg.mStart, a);
+                            atn::VecAssign_unk(seg.mEnd, b);
                             atn::ColliSphereShape_unk ball(pos, radius);
                             if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;
@@ -279,9 +275,7 @@ void Em202MothersSpider::vf10() {
     off.Set_unk(0.0f, 24.0f, -2.0f);
     PSMTXMultVec(m196C.m, &off, &off);
     base += off;
-    m196C.m[0][3] = base.x;
-    m196C.m[1][3] = base.y;
-    m196C.m[2][3] = base.z;
+    m196C.fn_801479E4(base);
 }
 
 // inferred: dot of the direction to `pos` with the front of `rot` (local helper: its vectors go to the bottom of
@@ -336,7 +330,7 @@ void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
         }
     }
     float len = msg->m10.LengthSq_unk();
-    if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f) && len >= 25.0f) {
         msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
@@ -556,13 +550,6 @@ void Em202MothersSpider::vf180() {
     StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
-// codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
-static inline void ClearB9_unk(CharaTask* const& chara) {
-    chara->mFlagB9 = 0;
-}
-static inline void ClearF1C_unk(CharaTask* const& chara) {
-    chara->mF1C = 0;
-}
 void Em202MothersSpider::vf184() {
     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
     }
@@ -598,8 +585,10 @@ void Em202MothersSpider::vf184() {
             pos += fwd * 10.0f;
             if (m1908.size() != 0) {
                 for (unsigned int i = 0; i < m1908.size(); i++) {
-                    ClearB9_unk(m1908[i]);
-                    ClearF1C_unk(m1908[i]);
+                    CharaTask* const& eaten = m1908[i];
+                    eaten->mFlagB9 = 0;
+                    CharaTask* const& follower = m1908[i];
+                    follower->mF1C = 0;
                     m1908[i]->mPos = pos;
                     m1908[i]->mStatus.fn_8012F440(0x8000, 300, 0, 0, 0, 0, 1);
                     m1908[i]->fn_8016EB48(0, 0, 0);

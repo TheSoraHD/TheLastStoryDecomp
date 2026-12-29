@@ -1,6 +1,7 @@
 #ifndef GAME_ENEMYSTEPS_UNK_H
 #define GAME_ENEMYSTEPS_UNK_H
 
+#include "game/BattleTask.h"
 #include "game/CharaTask.h"
 
 // Steps that the enemies repeat (names invented).
@@ -20,6 +21,28 @@ static inline void HideTask_unk(T* const& task) {
         task->fn_800D246C(0);
         task->mFlags |= 4;
     }
+}
+
+// inferred: the hit `msg` does no damage: how it is applied (m64), the knockback flag m90 and the reaction m84
+static inline void NoDamage_unk(HitMsg_unk* msg, int apply, int knock, int reaction) {
+    msg->m64 = apply;
+    msg->m90 = knock;
+    msg->m84 = reaction;
+    msg->m88 = msg->mData->mC4;
+    msg->m68 = 0;
+}
+
+// inferred: std::swap of two pointers
+template <class T>
+static inline void Swap_unk(T& a, T& b) {
+    T t = a;
+    a = b;
+    b = t;
+}
+
+// inferred: melee hit of `self` with the skill
+static inline void SkillHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
+    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
 }
 
 #endif

@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "game/PlayEffect_unk.h"
 #include "game/Em315Coffin.h"
 #include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
@@ -30,10 +31,7 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 
 #include "game/GameConfig_unk.h"
 BattleTask* fn_8013A194();
-extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
 #include "math/Color4f_unk.h"
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
 
 // inferred: statics of the file (.sdata 0x8087DC40/0x8087DC44)
@@ -150,7 +148,7 @@ void Em315Coffin::vf10() {
     }
     if (m58C != 9) {
         mRot.x *= 0.8f;
-        if ((float)__fabs(mRot.x) < 0.03141593f) {
+        if (atn::Abs_unk(mRot.x) < 0.03141593f) {
             mRot.x = 0.0f;
         }
     }
@@ -578,7 +576,7 @@ void Em315Coffin::vf108() {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 fn_800F7FA0()->fn_8031564C(1);
                 fn_800F7FA8(fn_800F7FA0(), 0, 0);
-                fn_80276AE4(fn_800F7FA0(), &m1620, 0, &mPos, &mRot, -1, -1, 1, 3.0f);
+                fn_80276AE4(fn_800F7FA0(), &m1620, 0, mPos, mRot, -1, -1, 1, 3.0f);
                 fn_800F7FA0()->fn_8031564C(0);
                 fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.0f);
                 mFlag31 = 1;
@@ -617,23 +615,6 @@ void Em315Coffin::fn_80315654() {
     mColli.m20 = 0x80;
 }
 
-// inferred: plays `efp` on `model` with default placement (name invented)
-inline void CoffinEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    fn_800F7FA0()->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 inline void CoffinMulRot_unk(atn::Matrix3x4* m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
@@ -663,12 +644,12 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 to = mC58.mC4->mColli.mCapsule.mEnd;
     atn::Vector3 dir = to - from;
     float len = dir.Length_unk();
-    if (!((float)__fabs(len) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
         dir.Normalize_unk();
     }
     fn_80232B7C(this, 0);
-    CoffinEffect_unk(&m1564, &mMotion);
-    CoffinEffect_unk(&m157C, &mC58.mC4->mMotion);
+    PlayEffect_unk(fn_800F7FA0(), &m1564, &mMotion);
+    PlayEffect_unk(fn_800F7FA0(), &m157C, &mC58.mC4->mMotion);
     m1588 = TransMtx_unk(from);
     atn::Vector3 rot = dir.ToRotation_unk();
     CoffinMulRot_unk(&m1588, rot);

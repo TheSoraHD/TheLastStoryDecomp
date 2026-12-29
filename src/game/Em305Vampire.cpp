@@ -31,7 +31,6 @@
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" double strtod(const char* str);
 
-#include "math/Color4f_unk.h"
 
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {
@@ -404,9 +403,7 @@ void Em305Vampire::vf20() {
         atn::Vector3 to(x, y, z);
         atn::Vector3 b(0.0f, 5.0f, 0.0f);
         atn::Vector3 from(x, y, z);
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         PSMTXMultVec(m.m, &a, &a);
         PSMTXMultVec(m.m, &b, &b);
         to += a;

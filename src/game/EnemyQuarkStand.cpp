@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/PlayEffect_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -55,11 +57,11 @@
 #include "game/DaemonHelpers_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "math/VecAssign_unk.h"
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int a, int b, int c, float scale);
 #include "atn/Xsca_unk.h"
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
@@ -432,23 +434,6 @@ void EnemyQuarkStand::vf10() {
     }
 }
 
-// inferred: plays an effect on the model (as PlayEffect_unk of game/EnemyTrista.cpp)
-inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    EffectColor_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: the state 1 of the vf3C reaction (hits while rising); the hit is reduced to nothing
 void EnemyQuarkStand::vf3C(HitMsg_unk* msg, int) {
@@ -463,10 +448,6 @@ void EnemyQuarkStand::vf3C(HitMsg_unk* msg, int) {
     }
 }
 
-// inferred: plays motion `motion` from the start (name invented)
-inline void QuarkPlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4, float speed) {
-    StartMotion_unk(*model, motion, arg3, arg4, speed);
-}
 
 void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
     if (m58C == 15) {
@@ -487,7 +468,7 @@ void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
             fn_8034F384();
             fn_8016E970(3);
             m58C = 16;
-            QuarkPlayMotion_unk(&mMotion, 0x38, 0, 0, 0.25f);
+            StartMotion_unk(mMotion, 0x38, 0, 0, 0.25f);
             m14BC = 1;
             SetFlagOnce_unk(0xC9);
             lbl_8087F430->fn_80370320(0x389, 1, 0);
@@ -497,7 +478,7 @@ void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
             fn_8034F384();
             fn_8016E970(3);
             m58C = 15;
-            QuarkPlayMotion_unk(&mMotion, 0x3D, 0, 0, 1.0f);
+            StartMotion_unk(mMotion, 0x3D, 0, 0);
             ReleaseCamera_unk();
             if (m17E4 != 0) {
                 m17E4->fn_8015ECC4();
@@ -638,7 +619,7 @@ inline void EnemyQuarkStand::TurnTo_unk(float rate) {
     float diff = atn::WrapAngle_unk(y - mRot.y);
     float step = 12.0f * rate;
     float abs = diff < 0.0f ? -diff : diff;
-    step = 0.017453292f * step;
+    step = atn::DegToRad_unk(step);
     if (abs <= step) {
         mMotion.fn_80097CCC(1, 0.0f);
         mRot.y = y;
@@ -724,7 +705,7 @@ void EnemyQuarkStand::fn_80348568() {
     }
     if (walk != 0 || mMotion.mTracks[0].m00 == 20) {
         TurnTo_unk(0.1f);
-        QuarkPlayMotion_unk(&mMotion, 0x14, 1, 0, 1.0f);
+        StartMotion_unk(mMotion, 0x14, 1, 0);
         mPos += QuarkFrontOf_unk(this) * 0.3f;
     } else {
         m14C0++;
@@ -764,19 +745,9 @@ inline void QuarkRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     PSMTXConcat(m.m, SetRotZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-inline atn::Matrix3x4 QuarkScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    PSMTXScale(r.m, s.x, s.y, s.z);
-    return r;
-}
-inline atn::Matrix3x4 QuarkMtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
 
 inline void QuarkScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    m = QuarkMtxMul_unk(m, QuarkScaleMtx_unk(s));
+    m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 inline void QuarkScaleF_unk(atn::Matrix3x4& m, float s) {
     QuarkScale_unk(m, atn::Vector3(s, s, s));
@@ -794,9 +765,7 @@ void EnemyQuarkStand::fn_803489F4(const atn::Vector3& target) {
     m1660.SetIdentity();
     QuarkRotateZYX_unk(m1660, m1654.ToRotation_unk());
     QuarkScaleF_unk(m1660, scale);
-    m1660.m[0][3] = target.x;
-    m1660.m[1][3] = target.y;
-    m1660.m[2][3] = target.z;
+    m1660.fn_801479E4(target);
 }
 
 // inferred: laser attack: aims, starts the beam effect at frame 56, fires the laser bullet between frames
@@ -807,7 +776,7 @@ void EnemyQuarkStand::fn_80348FF4() {
         if (mMotion.GetMotionFrame(0) >= 56.0f) {
             fn_800F7FA0()->fn_80239DAC(this, 0x3E8, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 0x3E8);
-            fn_80276AE4(fn_800F7FA0(), &m163C, &mMotion, &lbl_807C7030, &lbl_807C7030, -1, -1, 1, 1.0f);
+            fn_80276AE4(fn_800F7FA0(), &m163C, &mMotion, lbl_807C7030, lbl_807C7030, -1, -1, 1, 1.0f);
             m14B4++;
         }
     } else if (m14B4 == 1) {
@@ -867,9 +836,9 @@ void EnemyQuarkStand::fn_803494AC() {
         mPos.y = QS_MIN_unk(90.0f, 5.0f + mPos.y);
         if (mMotion.mTracks[0].m00 == 0x141) {
             m14B4++;
-            QuarkPlayMotion_unk(&mMotion, 0x16B, 0, 0, 1.0f);
+            StartMotion_unk(mMotion, 0x16B, 0, 0);
             fn_80232B7C(this, 0x3EA);
-            QuarkPlayEffect_unk(&m16C0, &mMotion);
+            PlayEffect_unk(&m16C0, &mMotion);
             m14B8 = 0;
         }
     } else if (m14B4 == 1) {
@@ -878,7 +847,7 @@ void EnemyQuarkStand::fn_803494AC() {
             mMotion.fn_80097C08(0, 0x16D, 0.0f, 0, 0, 1, 0.1f);
             lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             fn_80232B7C(this, 0x3E9);
-            QuarkPlayEffect_unk(&m16CC, &mMotion);
+            PlayEffect_unk(&m16CC, &mMotion);
         }
         mPos.y = QS_MIN_unk(90.0f, 5.0f + mPos.y);
         if (mMotion.mTracks[0].m00 == 0x16B) {
@@ -919,23 +888,6 @@ void EnemyQuarkStand::fn_803494AC() {
     }
 }
 
-// codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
-// invented)
-static inline void QuarkAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    if (0.0f != r.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
-    }
-    if (0.0f != r.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
-    }
-    if (0.0f != r.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
-    }
-}
-static inline void QuarkRotationAxes_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    QuarkAxesYXZ_unk(m, r);
-}
 
 // inferred: state 8 (attack 6, homing, motion 0x14D): at frame 35 fires eight "HomingSkillID" bullets in a
 // fan from the "spine" node, shared between the targets
@@ -959,7 +911,7 @@ void EnemyQuarkStand::fn_80349BA0() {
                 atn::Vector3 dir(0.0f, 1.0f, 0.0f);
                 HomingParam_unk param;
                 atn::Matrix3x4 m;
-                QuarkRotationAxes_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
+                MakeRotYXZ_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
                 param.m08 = -1.0f;
@@ -1034,10 +986,6 @@ void EnemyQuarkStand::fn_8034A644() {
     }
 }
 
-// inferred: the tackle hit with the battle manager read after the other arguments (name invented)
-static inline void QuarkHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
-    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
-}
 // inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
 static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
     self->m15DC.mTarget = t;
@@ -1070,7 +1018,7 @@ void EnemyQuarkStand::fn_8034AE48() {
         float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.mTracks[0].m08 - 24.0f) / 6.0f));
         mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 30.0f) {
-            QuarkHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
+            SkillHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
             ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 1.0f);
             m15DC.mStart = mPos;
             m15DC.mTarget += QuarkFrontOf_unk(this) * 10.0f;
@@ -1090,11 +1038,6 @@ void EnemyQuarkStand::fn_8034AE48() {
             fn_8034F41C();
         }
     }
-}
-
-// inferred: copies a position (name invented)
-static inline void QuarkSetPos_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
 }
 
 // inferred: state 13 (the sword is stuck in a character, motion 0x14A from state 12): at frame 27 the
@@ -1128,7 +1071,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 m180B = 1;
             } else {
                 field->mCamera.m834 = this;
-                QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm")));
+                atn::VecAssign_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm")));
                 m180B = 1;
             }
         }
@@ -1163,7 +1106,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         fn_8034F384();
         fn_8016E970(3);
         m58C = 14;
-        QuarkPlayMotion_unk(&mMotion, 0x33, 0, 0, 1.0f);
+        StartMotion_unk(mMotion, 0x33, 0, 0);
         if (m180B != 0) {
             GameTask* f = lbl_8087F430;
             ResetCamera_unk(f);
@@ -1333,10 +1276,7 @@ void EnemyQuarkStand::fn_8034CF48() {
     }
 }
 
-// inferred: copy and sum through a reference; names invented
-static inline void QuarkCopy_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
+// inferred: sum through a reference; name invented
 static inline void QuarkSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
     dst = a + b;
 }
@@ -1348,7 +1288,7 @@ void EnemyQuarkStand::fn_8034D450() {
     for (int i = 0; i < 4; i++) {
         atn::Vector3 v(0.0f, 0.0f, QuarkRand_unk(50.0f, 50.0f));
         RotateVec_unk(v, 'y', QuarkRand_unk(-3.1415927f, 6.2831855f));
-        QuarkCopy_unk(w.m00, mPos + v);
+        atn::VecAssign_unk(w.m00, mPos + v);
         w.m0C = QuarkRandDelay_unk();
         w.m10 = 0;
         w.m11 = m1CBC++;
@@ -1454,7 +1394,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         camera.mTarget = target;
         float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
         float aspect = camera.mAspect;
-        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
+        camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * atn::DegToRad_unk(fov)) / aspect);
         camera.fn_8004B378();
         fn_8008B964()->SetCamera_unk(camera);
         if (done != 0 || FrameOf_unk(&mMotion, 0) >= EndOf_unk(curve)) {
@@ -1500,14 +1440,14 @@ void EnemyQuarkStand::fn_8034EA50() {
     if (m14B4 == 0) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            QuarkPlayMotion_unk(&mMotion, 0x3E, 1, 0, 1.0f);
+            StartMotion_unk(mMotion, 0x3E, 1, 0);
             m14B4++;
             m14B8 = 0;
             m1804 = 0;
         }
     } else if (m14B4 == 1) {
         if (m14B8 >= m17FC || m1804 > m1800) {
-            QuarkPlayMotion_unk(&mMotion, 0x3F, 0, 0, 1.0f);
+            StartMotion_unk(mMotion, 0x3F, 0, 0);
             m14B4++;
         }
     } else {
@@ -1540,7 +1480,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             m14B8 = 0;
             mMotion.mTracks[0].m0C = 0.2f;
             fn_80232B7C(this, 0x3EE);
-            QuarkPlayEffect_unk(&m1690, &mMotion);
+            PlayEffect_unk(&m1690, &mMotion);
             CharaTask* leader = QuarkLeader_unk();
             BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FAB80(leader, fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1561,12 +1501,12 @@ void EnemyQuarkStand::fn_8034ECE8() {
             m180B = 1;
         } else {
             field->mCamera.m834 = this;
-            QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
             m180B = 1;
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            QuarkPlayMotion_unk(&mMotion, 0x3B, 1, 0, 0.5f);
+            StartMotion_unk(mMotion, 0x3B, 1, 0, 0.5f);
             m14B8 = 0;
             m14B4++;
         }
@@ -1639,19 +1579,9 @@ void EnemyQuarkStand::fn_8034F41C() {
     m14C0 += 30 - rand() % 60;
     fn_8016E970(3);
     m58C = 0;
-    QuarkPlayMotion_unk(&mMotion, 2, 1, 0, 1.0f);
+    StartMotion_unk(mMotion, 2, 1, 0);
 }
 
-// inferred: plays an effect on the model at the origin (the zero vector of lbl_807C7030; name invented)
-static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
-    EffectColor_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: starts attack 5 (state 6, motion 0x147): laser from the "spine" of the target toward the
 // "head" of Quark
@@ -1660,8 +1590,8 @@ void EnemyQuarkStand::fn_8034F53C() {
     fn_8016E970(3);
     m58C = 6;
     fn_80232B7C(this, 0x3E8);
-    QuarkPlayMotion_unk(&mMotion, 0x147, 0, 0, 1.0f);
-    QuarkPlayEffectAt_unk(&m1630, &mMotion);
+    StartMotion_unk(mMotion, 0x147, 0, 0);
+    PlayEffectZeroB_unk(&m1630, &mMotion);
     atn::Vector3 spine = GetNodePos_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m1654 = spine - head;
@@ -1681,7 +1611,7 @@ void EnemyQuarkStand::fn_8034F788() {
         m17E4->fn_8015ECC4();
         m17E4 = 0;
     }
-    QuarkPlayMotion_unk(&mMotion, 0x13F, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
     atn::Vector3 pos = m160C;
     StandSetJump_unk(this, pos);
 }
@@ -1710,7 +1640,7 @@ void EnemyQuarkStand::fn_8034FB50() {
     fn_8016E970(3);
     m58C = 8;
     m590 = lbl_8087F048->fn_800F8548();
-    QuarkPlayMotion_unk(&mMotion, 0x14D, 0, 0, 0.7f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0, 0.7f);
     atn::Vector3 pos = StandFartherPlace_unk();
     StandSetJump_unk(this, pos);
 }
@@ -1723,7 +1653,7 @@ void EnemyQuarkStand::fn_80350070() {
     fn_8016E970(3);
     m58C = 9;
     m590 = lbl_8087F048->fn_800F8548();
-    QuarkPlayMotion_unk(&mMotion, 0x15C, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x15C, 0, 0);
     atn::Vector3 target = m14B0->mPos;
     StandSetJump_unk(this, target);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
@@ -1737,7 +1667,7 @@ void EnemyQuarkStand::fn_80350464() {
     fn_8016E970(3);
     m58C = 10;
     m590 = lbl_8087F048->fn_800F8548();
-    QuarkPlayMotion_unk(&mMotion, 0x156, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x156, 0, 0);
     atn::Vector3 target = m14B0->mPos;
     StandSetJump_unk(this, target);
     if (lbl_8087F498 != 0) {
@@ -1751,7 +1681,7 @@ void EnemyQuarkStand::fn_8035083C() {
     fn_8016E970(3);
     m58C = 11;
     m590 = lbl_8087F048->fn_800F8548();
-    QuarkPlayMotion_unk(&mMotion, 0x142, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
     atn::Vector3 target = m14B0->mPos;
     StandSetJump_unk(this, target);
 }
@@ -1788,7 +1718,7 @@ void EnemyQuarkStand::fn_80350BF0() {
     fn_8016E970(3);
     m58C = 12;
     m590 = lbl_8087F048->fn_800F8548();
-    QuarkPlayMotion_unk(&mMotion, 0x14A, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     mMotion.mTracks[0].m08 = 5.0f;
     m14B0 = m17E4;
     mC58.mC4 = m17E4;
@@ -1806,7 +1736,7 @@ void EnemyQuarkStand::fn_80350BF0() {
         m17F0 = m17F0 == 0;
     }
     fn_80232B7C(&m16A8, 0);
-    QuarkPlayEffect_unk(&m16A8, &mMotion);
+    PlayEffect_unk(&m16A8, &mMotion);
     lbl_8087F3C0->fn_8023A108(&m16A8, 0, 5);
 }
 
@@ -1817,7 +1747,7 @@ void EnemyQuarkStand::fn_80350F64() {
     fn_8016E970(3);
     fn_8016E970(3);
     m58C = 18;
-    QuarkPlayMotion_unk(&mMotion, 0x13F, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
     atn::Vector3 pos = StandFartherPlace_unk();
     StandSetJump_unk(this, pos);
 }
@@ -1828,7 +1758,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 19;
-    QuarkPlayMotion_unk(&mMotion, 0x143, 0, 0, 1.5f);
+    StartMotion_unk(mMotion, 0x143, 0, 0, 1.5f);
     if (m17E4 != 0) {
         m14B0 = m17E4;
     }
@@ -1842,7 +1772,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     atn::Vector3 dir = m160C - target->mPos;
     dir.y = 0.0f;
     if (dir.LengthSq_unk() < 0.0001f) {
-        QuarkSetPos_unk(dir, QuarkFrontOf_unk(m14B0));
+        atn::VecAssign_unk(dir, QuarkFrontOf_unk(m14B0));
     } else {
         dir.Normalize_unk();
     }
@@ -1852,7 +1782,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     pos.y = m160C.y;
     StandSetJump_unk(this, pos);
     fn_80232B7C(&m16B4, 0);
-    QuarkPlayEffect_unk(&m16B4, &mMotion);
+    PlayEffect_unk(&m16B4, &mMotion);
     QuarkEffectSpeed_unk(&m16B4, mMotion.mTracks[0].m0C);
 }
 
@@ -1861,7 +1791,7 @@ void EnemyQuarkStand::fn_803519C4() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 20;
-    QuarkPlayMotion_unk(&mMotion, 0x144, 0, 0, 1.0f);
+    StartMotion_unk(mMotion, 0x144, 0, 0);
     m1CB8 = 0;
     m1CBC = 0;
 }
@@ -1883,7 +1813,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
     fn_8016E970(3);
     m58C = 13;
     if (kind == 2) {
-        QuarkPlayMotion_unk(&mMotion, 0x3C, 0, 0, 1.0f);
+        StartMotion_unk(mMotion, 0x3C, 0, 0);
         m16F8 = chara->mPos - mPos;
         m16F8.y = 0.0f;
         m16F8.Normalize_unk();
@@ -1920,7 +1850,7 @@ void EnemyQuarkStand::fn_803520D8() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 16;
-    QuarkPlayMotion_unk(&mMotion, 0x38, 0, 0, 0.25f);
+    StartMotion_unk(mMotion, 0x38, 0, 0, 0.25f);
     m14BC = 1;
     SetFlagOnce_unk(0xC9);
     lbl_8087F430->fn_80370320(0x389, 1, 0);
@@ -1934,7 +1864,7 @@ void EnemyQuarkStand::fn_8035223C() {
     atn::Vector3 off(0.0f, 0.0f, m16DC);
     float rot = mRot.y;
     for (int i = 0; i < 180; i++) {
-        float step = 0.017453292f * (2.0f * (float)i);
+        float step = atn::DegToRad_unk(2.0f * (float)i);
         rot += step;
         rot = atn::WrapAngle_unk(rot);
         RotateVec_unk(off, 'y', rot);
@@ -1953,7 +1883,7 @@ void EnemyQuarkStand::fn_8035223C() {
 
 // codegen: plays motion `motion` at `speed` (out of line in vf10)
 void EnemyQuarkStand::fn_803524AC(int motion, int arg3, float speed) {
-    QuarkPlayMotion_unk(&mMotion, motion, arg3, 0, speed);
+    StartMotion_unk(mMotion, motion, arg3, 0, speed);
 }
 
 // inferred: counts down the delayed explosions: each one fires LaserExplodeSkillID at its position, every
@@ -2228,8 +2158,8 @@ void EnemyQuarkStand::vf98() {
     mMotion.fn_8009373C("op_01_hornlight_l", 0);
     lbl_8087F3C0->mSystem.mLayer = 2;
     fn_80232B7C(m121C.get(), 0);
-    QuarkPlayEffect_unk(m121C.get(), &mMotion);
-    QuarkPlayEffect_unk(&m1618, &mMotion);
+    PlayEffect_unk(m121C.get(), &mMotion);
+    PlayEffect_unk(&m1618, &mMotion);
     lbl_8087F3C0->mSystem.mLayer = 0;
     mFlag18 = 1;
 }

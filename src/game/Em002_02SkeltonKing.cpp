@@ -19,7 +19,7 @@ int Em002_02SkeltonKing::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0x50;
         MtxPtr neck = mMotion.GetNodeMtx_unk("neck");
-        atn::Vector3 center = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : lbl_807C7030;
+        atn::Vector3 center = neck != 0 ? GetNodePos_unk(neck) : lbl_807C7030;
         mHead.mSphere.mCenter = center;
         mHead.mSphere.mRadius = 5.0f;
         mHead.mFlags = (mHead.mFlags & ~1) | 2;
@@ -201,13 +201,13 @@ void Em002_02SkeltonKing::vf20() {
     m614.mCenter.y += m614.mRadius;
     MtxPtr left = mMotion.GetNodeMtx_unk("leftleg");
     MtxPtr right = mMotion.GetNodeMtx_unk("rightleg");
-    atn::VecAssign_unk(a, (((atn::Matrix3x4*)left)->GetTrans_unk() + ((atn::Matrix3x4*)right)->GetTrans_unk()) * 0.5f);
+    atn::VecAssign_unk(a, (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f);
     MtxPtr neck = mMotion.GetNodeMtx_unk("neck");
-    b = ((atn::Matrix3x4*)neck)->GetTrans_unk();
+    b = GetNodePos_unk(neck);
     b.y -= 10.0f;
     SetCapsule_unk(mColli, a, b, m614.mRadius);
     mColli.mFlags &= ~0x80000000;
-    c = neck != 0 ? ((atn::Matrix3x4*)neck)->GetTrans_unk() : b;
+    c = neck != 0 ? GetNodePos_unk(neck) : b;
     mHead.mSphere.mCenter = c;
     mHead.mSphere.mRadius = 4.8f;
 }

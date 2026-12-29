@@ -72,7 +72,6 @@ void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk&
 
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of another file)
-#include "math/Color4f_unk.h"
 // inferred: collision world (as in gmk/Cannonball.cpp; weak copy of another file)
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
@@ -1042,7 +1041,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
     } else {
         atn::VecAssign_unk(d, PosOf_unk(mC58.mC4) - mPos);
     }
-    if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f)) {
         d.Normalize_unk();
     }
     float ty = d.ToRotation_unk().y;
@@ -1063,14 +1062,14 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
     if (a < -3.1415927f) {
         a += 6.2831855f;
     }
-    if (!((float)__fabs(step) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(step) < 1.1920929e-7f)) {
         float deg = 57.295776f * a;
-        if ((float)__fabs(deg) >= step) {
+        if (atn::Abs_unk(deg) >= step) {
             int sign = 1;
             if (deg < 0.0f) {
                 sign = -1;
             }
-            float k = 0.017453292f * step;
+            float k = atn::DegToRad_unk(step);
             y = (float)sign * k + mRot.y;
         }
         mRot.y = y;
@@ -1082,7 +1081,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
             b += 6.2831855f;
         }
     }
-    return (float)__fabs(57.295776f * a) >= limit ? BIGMULUE_TURNING : BIGMULUE_TURNED;
+    return atn::Abs_unk(57.295776f * a) >= limit ? BIGMULUE_TURNING : BIGMULUE_TURNED;
 }
 
 void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) {

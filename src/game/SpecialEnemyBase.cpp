@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "game/VecHelpers_unk.h"
 #include "game/GameTask.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/Csv.h"
@@ -248,7 +249,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
     PSMTXMultVec(m.m, &front, &front);
     PSMTXRotRad(m2, 'y', rotOffset);
     PSMTXMultVec(m2, &front, &front);
-    float limit = cos(0.017453292f * angle);
+    float limit = cos(atn::DegToRad_unk(angle));
     if (lbl_8087F8A0 != 0) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = ((EnemyTask*)c)->mNext) {
             if (c->CanAct_unk() && !c->IsFlag54C_unk(0x2000) && !c->fn_8016F3D0(this, 1)) {
@@ -307,12 +308,6 @@ void SpecialEnemyBase::fn_805A4A1C(SpecialFlag_unk* flag, int value) {
     }
 }
 
-// inferred: screen position of `pos` (as in game/Em206EggMonster.cpp; name invented)
-static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
-    atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
-    return r;
-}
-
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
@@ -330,7 +325,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere;
-        atn::VecAssign_unk(sphere.mCenter, ((const atn::Matrix3x4*)aim->mNode)->GetTrans_unk() + aim->mOffset);
+        atn::VecAssign_unk(sphere.mCenter, GetNodePos_unk(aim->mNode) + aim->mOffset);
         sphere.mRadius = aim->mRadius;
         atn::Sphere target = sphere;
         float dist = Dist_unk(target.mCenter, field->mCamera.mCamera.mPos);
@@ -338,9 +333,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;
         __MtxCopy(m, field->mCamera.mCamera.mInvView.m);
-        m[0][3] = 0.0f;
-        m[1][3] = 0.0f;
-        m[2][3] = 0.0f;
+        ClearTrans_unk(m);
         PSMTXMultVec(m, &lo, &lo);
         PSMTXMultVec(m, &hi, &hi);
         atn::Vector3 a = sphere.mCenter + lo;

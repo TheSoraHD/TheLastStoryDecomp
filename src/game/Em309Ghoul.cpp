@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Helpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/NumberFormat_unk.h"
@@ -39,19 +40,14 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/HitUtil_unk.h"
 
-// codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
-// fn_80301DDC; by const float& the saved FPR of fn_80304B40 are those of the original)
-inline unsigned int GhoulToU8_unk(const float& f) {
-    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
-}
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
 #include "math/Color4f_unk.h"
 // inferred: 0xAARRGGBB value of a color (name invented)
 inline unsigned int ColorU32_unk(const Color4f_unk& c) {
-    unsigned int ur = GhoulToU8_unk(c.r);
-    unsigned int ug = GhoulToU8_unk(c.g);
-    unsigned int ub = GhoulToU8_unk(c.b);
-    unsigned int ua = GhoulToU8_unk(c.a);
+    unsigned int ur = ToU8_unk(c.r);
+    unsigned int ug = ToU8_unk(c.g);
+    unsigned int ub = ToU8_unk(c.b);
+    unsigned int ua = ToU8_unk(c.a);
     return (ua << 24) | (ur << 16) | (ug << 8) | ub;
 }
 // inferred: accessors (weak copies of other files, as in game/Em310Gargoyle.cpp and gmk/Cannonball.cpp)
@@ -1031,7 +1027,7 @@ void Em309Ghoul::vfEC() {
     camera.mTarget = target;
     float fov = curve->fn_805BF204(m1688, 0);
     float aspect = camera.mAspect;
-    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / aspect);
+    camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * atn::DegToRad_unk(fov)) / aspect);
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 roll;
     curve->fn_805BF410(m1688, &roll.x, 4, 5, 6);
@@ -1078,12 +1074,12 @@ void Em309Ghoul::fn_80301DDC() {
             atn::Vector3 a(0.0f, 0.0f, m16AC);
             MakeRotZYX_unk(&ma, mRot);
             PSMTXMultVec(ma.m, &a, &a);
-            PSMTXRotRad(ra, 'y', 0.017453292f * (-m16A4 / 2.0f));
+            PSMTXRotRad(ra, 'y', atn::DegToRad_unk(-m16A4 / 2.0f));
             PSMTXMultVec(ra, &a, &a);
             atn::Vector3 b(0.0f, 0.0f, m16AC);
             MakeRotZYX_unk(&mb, mRot);
             PSMTXMultVec(mb.m, &b, &b);
-            PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
+            PSMTXRotRad(rb, 'y', atn::DegToRad_unk(m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
             lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
@@ -1208,10 +1204,6 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
     shake->m978 = b;
 }
 
-// inferred: small helpers of fn_80302F94 (names invented)
-static inline void CopyTo_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 static inline const atn::Vector3& Goal_unk(const Em309Ghoul* self) {
     return self->m1608;
 }
@@ -1319,11 +1311,11 @@ void Em309Ghoul::fn_80302F94() {
             if (m15E4 >= 5) {
                 float dot = PSVECDotProduct(&home, &dir);
                 if (dot > 0.9659258f) {
-                    CopyTo_unk(dir, home);
+                    atn::VecAssign_unk(dir, home);
                 } else if (dot < 0.0f) {
-                    CopyTo_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
+                    atn::VecAssign_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
                 } else {
-                    CopyTo_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
+                    atn::VecAssign_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
                 }
             }
             m15CC.y = dir.ToRotation_unk().y;
@@ -1357,7 +1349,7 @@ void Em309Ghoul::fn_80302F94() {
                     a += 6.2831855f;
                 }
                 k = 0.04761905f;
-                CopyTo_unk(m15D8, (c - mPos) * k);
+                atn::VecAssign_unk(m15D8, (c - mPos) * k);
                 m15CC.y = a;
                 m15D8.y = 0.0f;
                 m14F0 = 1;

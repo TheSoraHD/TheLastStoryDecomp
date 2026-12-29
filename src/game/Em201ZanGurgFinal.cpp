@@ -43,6 +43,7 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "math/VecAssign_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
@@ -98,10 +99,6 @@ static const char* const sShieldNodes_unk[] = {"op_03_shield1", "op_03_shield2",
 static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shield_dam_b2", "op_05_shield_dam_b3",
                                                "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
-// inferred: names invented
-static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
-}
 inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
@@ -422,11 +419,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
     m1688++;
     if (m58C == 16) {
         msg->m10 *= 0.0f;
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
         return;
     }
     if (msg->m44 == 1 || msg->mData->mKind == 1) {
@@ -470,7 +463,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         }
         if (msg->mData->mId == 0xD0 && m1630 == 0) {
             SetState_unk(22, 3);
-            PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
+            StartMotion_unk(mMotion, 0x33, 0, 0);
             fn_8026D0F8(1);
             m1644 = 1;
             lbl_8087F3C0->fn_80239DAC(this, 100, 0);
@@ -482,11 +475,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         if (m58C - 17U <= 2 || m58C == 7) {
             goto hit_unk;
         }
-        msg->m64 = 1;
-        msg->m90 = 1;
-        msg->m84 = 1;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 1, 1, 1);
         msg->m94 = msg->m0C;
         fn_80232B7C(0, 0);
         PlayEffect_unk(&m1588, &mMotion);
@@ -886,7 +875,7 @@ void Em201ZanGurgFinal::fn_80267F88() {
             atn::Vector3 rot = d.ToRotation_unk();
             mRot.y = rot.y;
             SetState_unk(7, 9);
-            PlayMotion_unk(&mMotion, m484[25], 1, 0.1f);
+            StartMotion_unk(mMotion, m484[25], 1, 0);
             mFlag5 = 1;
             m164C = 300;
         }
@@ -901,7 +890,7 @@ void Em201ZanGurgFinal::fn_802682C4() {
     if (playing) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            PlayMotion_unk(&mMotion, m484[25], 1, 0.1f);
+            StartMotion_unk(mMotion, m484[25], 1, 0);
         }
     } else if (m14C0 == 0) {
         if (m55C != 6) {
@@ -1499,7 +1488,7 @@ void Em201ZanGurgFinal::fn_8026C4E8(CharaTask* attacker) {
 
 void Em201ZanGurgFinal::fn_8026C7A4() {
     SetState_unk(20, 9);
-    PlayMotion_unk(&mMotion, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 1, 1, 0);
 }
 
 // codegen: noinline: the original calls it with bl
@@ -1508,7 +1497,7 @@ __declspec(noinline) void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
     m58C = 21;
     fn_8016E970(6);
     m560 = 0x8E;
-    PlayMotion_unk(&mMotion, 0x171, 0, 0.05f);
+    StartMotion_unk(mMotion, 0x171, 0, 0, 1.0f, 0.05f);
     atn::Vector3 n = dir;
     n.Normalize_unk();
     atn::Vector3 v = dir;
@@ -1584,9 +1573,6 @@ inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
 static inline float Above_unk(const atn::Vector3& p, float h) {
     return p.y + h;
 }
-static inline void Asg_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
 // inferred: the shield leaves the hand: 0 = thrown at the target, 1 = dropped (taken by the leader when
 // it held it, mode 3)
 void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
@@ -1644,7 +1630,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         to += n * 40.0f;
         m1678 = to;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
-            Asg_unk(m1678, result.m04 - n * 5.0f);
+            atn::VecAssign_unk(m1678, result.m04 - n * 5.0f);
         }
         m1678.y = Above_unk(mPos, 11.0f);
         break;
@@ -1806,7 +1792,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     to2 += n * 20.0f;
                     m1678 = to2;
                     if (lbl_8087EE98->fn_8004ED34(&wall, &from2, &to2, 0x80000000, 0, 0)) {
-                        Asg_unk(m1678, wall.m04 - n * 5.0f);
+                        atn::VecAssign_unk(m1678, wall.m04 - n * 5.0f);
                     }
                     m1678.y = Above_unk(mPos, 11.0f);
                 } else {
@@ -1929,11 +1915,6 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
     (&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
-// codegen: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)
-static inline void CopyVec_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
-
 // inferred: warp point `point` around the target (0/4/5 behind it at 25/50/20, 1 in front, 2 the center of the
 // arena, 6 the shield) put on the ground, and the rotation facing the target
 void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
@@ -1945,7 +1926,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     if (d.Length_unk() > 0.0001f) {
         d.Normalize_unk();
     } else {
-        CopyVec_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
+        atn::VecAssign_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
     }
     switch (point) {
     case 0:
@@ -1998,7 +1979,7 @@ void Em201ZanGurgFinal::fn_8026F9BC(const char* node) {
     int id = lbl_8087F048->fn_800F8548();
     HitInfo_unk* data = fn_80219E6C(0x616);
     fn_80232B7C(this, 1000);
-    lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(&m157C, pos, mRot);
     lbl_8087F048->fn_800FAB80(this, data, id, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     fn_800C344C("SE_SP016_002", &pos, 0, -1, 1.0f);
     m14F0 = 10;

@@ -723,7 +723,7 @@ void LastCocoonEgg::fn_80456194() {
             m1974 = m14B8->mRot;
             m1974.z = 0.0f;
             m1974.x = 0.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+            PlayEffectAt_unk(&m195C, m1968, m1974);
         }
     } else if (m14C0 > 15) {
         BattleTask* mgr = lbl_8087F048;
@@ -804,7 +804,7 @@ void LastCocoonEgg::fn_804562E4() {
                 HitInfo_unk* data = fn_80219E6C(0x5AC);
                 for (int j = 0; j < data->m48; j++) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    float spread = 0.017453292f * mStatus.mParamB.m2C;
+                    float spread = atn::DegToRad_unk(mStatus.mParamB.m2C);
                     Mtx ry;
                     PSMTXRotRad(ry, 'y', spread * ((float)(rand() % 1001) / 1000.0f));
                     PSMTXMultVec(ry, &dir, &dir);
@@ -1033,7 +1033,7 @@ void LastCocoonEgg::fn_80457E98() {
             m14E8 = 0;
             m14E4 = 0;
         }
-        if ((float)__fabs(m14EC.mTracks[0].m08 - 24.0f) < 1.1920929e-7f && m1908 != 0) {
+        if (atn::Abs_unk(m14EC.mTracks[0].m08 - 24.0f) < 1.1920929e-7f && m1908 != 0) {
             float power = m2A48;
             atn::Vector3 dir;
             atn::Vector3 v(0.0f, 0.0f, 1.0f);

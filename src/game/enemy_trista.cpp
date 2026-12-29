@@ -18,7 +18,6 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 
-#include "math/Color4f_unk.h"
 #include "game/GameCameraSetMode_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -275,8 +274,6 @@ void EnemyTrista::vf10() {
     }
 }
 
-// inferred: the collision world (name invented)
-static inline ColliManager_unk* World_unk() { return lbl_8087EE98; }
 // inferred: side direction of the character (name invented)
 inline atn::Vector3 Side_unk(CharaTask* chara, atn::Vector3 front, atn::Vector3 v) {
     atn::Matrix3x4 m;

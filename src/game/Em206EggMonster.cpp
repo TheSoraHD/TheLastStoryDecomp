@@ -40,10 +40,10 @@
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
 #include "game/PlayerList_unk.h"
-// inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 
 #include "math/Color4f_unk.h"
 #include "db/CharaIdTable_unk.h"
+#include "math/TrigF_unk.h"
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -370,8 +370,6 @@ void Em206EggMonster::vf10() {
     }
 }
 
-// inferred: sine of a float angle; name invented
-inline double Sin_unk(float x) { return sin(x); }
 // inferred: pulses the colour of the body (head chant, hit or idle) and fades it with the motion
 // of the attacks (states 2 and 4)
 void Em206EggMonster::fn_802C1FEC() {
@@ -384,11 +382,11 @@ void Em206EggMonster::fn_802C1FEC() {
         larm = body;
     } else {
         if (m15F4 != 0) {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (16.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(atn::DegToRad_unk(16.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         } else {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(atn::DegToRad_unk(4.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         }
@@ -1023,14 +1021,7 @@ void Em206EggMonster::vf54() {
     }
 }
 
-
 #include "game/AimResult_unk.h"
-
-// inferred: screen position of `pos` (name invented)
-static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
-    atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
-    return r;
-}
 
 // inferred: aim of the crossbow at the egg (as SpecialEnemyBase::fn_805A4A54): marks it on the HUD and,
 // when it is hit, makes the camera look at the neck for 45 frames
@@ -1057,9 +1048,7 @@ void Em206EggMonster::fn_802C5F5C() {
             atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
             Mtx m;
             __MtxCopy(m, field->mCamera.mCamera.mInvView.m);
-            m[0][3] = 0.0f;
-            m[1][3] = 0.0f;
-            m[2][3] = 0.0f;
+            ClearTrans_unk(m);
             PSMTXMultVec(m, &lo, &lo);
             PSMTXMultVec(m, &hi, &hi);
             atn::Vector3 a = sphere.mCenter + lo;

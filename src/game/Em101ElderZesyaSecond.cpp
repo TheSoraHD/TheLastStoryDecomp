@@ -222,7 +222,7 @@ void Em101ElderZesyaSecond::vf10() {
         }
         case 9: {
             float frame = mMotion.mTracks[0].m08;
-            if ((float)__fabs(frame - 24.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(frame - 24.0f) < 1.1920929e-7f) {
                 m1554 = 1;
                 m1558 = 0;
                 PlayBarrier_unk(this);
@@ -466,7 +466,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMagicEnd(this));
         return;
     }
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 12.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 12.0f) < 1.1920929e-7f) {
         m14E4 = m14D0->mPos;
         atn::Vector3 from = m14E4 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 to = m14E4 + atn::Vector3(0.0f, -100.0f, 0.0f);
@@ -476,9 +476,9 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         }
         m14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
         fn_80232B7C(this, 1000);
-        lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m153C, m14E4, mRot);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
-    } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
+    } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         ShowCharaMessage_unk(this, 0xA3);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m14E4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
@@ -541,14 +541,6 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     } else {
         m15D4 = (m15D4 + 1) % 2;
     }
-}
-
-// inferred: std::swap of two pointers (name invented)
-template <class T>
-static inline void Swap_unk(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
 }
 
 int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {

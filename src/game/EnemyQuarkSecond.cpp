@@ -246,8 +246,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 // codegen: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
 #include "atn/EffectManager.h"
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
-                            const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"
 
 namespace atn {
@@ -594,20 +592,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
             lbl_8087F3C0->fn_80239DAC(&m1610, 0, 0);
             fn_80232B7C(0, 0);
             {
-                atn::Vector3 pos;
-                atn::Vector3 rot;
-                Color4f_unk color;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m161C, &mMotion, 0, pos, rot, color, -1, -1, 1, 4.0f);
+                PlayEffectB_unk(&m161C, &mMotion, 4.0f);
             }
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
             if (lbl_8087F498 != 0) {
@@ -831,25 +816,6 @@ inline void EnemyQuarkSecond::Fall_unk() {
     }
 }
 
-// inferred: plays `efp` on the model with the default color (inlined: its locals are laid out in
-// declaration order, as PlayEffectB_unk of game/Em301LShade.cpp); name invented
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
-}
-
 // inferred: starts a jump to `t` (inlined in the jump attacks; the target by value, the rotation with
 // ToRotationZ_unk, the direction flattened on the member); name invented
 inline void EnemyQuarkSecond::SetJump_unk(atn::Vector3 t) {
@@ -904,11 +870,6 @@ static inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, CharaTask* t) {
     QuarkTurnBy12_unk(self, t);
 }
 
-// inferred: plays an effect at the origin of the model (name invented)
-static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
 
 static inline void QuarkTurnMtx_unk(atn::Matrix3x4& self, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
@@ -928,7 +889,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
             fn_80232B7C(this, 0x3E8);
-            QuarkPlayEffect_unk(&m15BC, &mMotion);
+            PlayEffectZero_unk(&m15BC, &mMotion);
         }
     } else if (m14B4 == 1) {
         if (mMotion.mTracks[0].m08 >= 75.0f) {
@@ -1358,13 +1319,10 @@ static inline void QuarkScaleMtx_unk(atn::Matrix3x4& m, float f) {
     m = r;
 }
 
-static inline BattleTask* QuarkBattle_unk() {
-    return lbl_8087F048;
-}
 
 // inferred: shoots one of the two rain bullets (name invented)
 static inline void QuarkRainShot_unk(EnemyQuarkSecond* self, const atn::Vector3& from, const atn::Vector3& dir) {
-    BattleTask* mgr = QuarkBattle_unk();
+    BattleTask* mgr = Battle_unk();
     mgr->fn_800F8574(self, self->m14E4[rand() % 2], &from, &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
 }
 
@@ -1628,15 +1586,6 @@ inline float QuarkFinaleRate_unk(atn::Model* model) {
     return (frame - 10.0f) / (model->fn_80097D7C(0) - 15.0f);
 }
 
-// codegen: the leader of the party, a model hidden and a character put at the position of another (each one an
-// inline level of the original; names invented)
-template <class T>
-static inline void HideModel_unk(T* model) {
-    model->mFlags.mFlag = 0;
-}
-static inline void PutAt_unk(CharaTask* c, const CharaTask* at) {
-    c->mPos = at->mPos;
-}
 
 // inferred: finale (state 17): turns to the leader, then turns into the third form (motion 0x1E1): grows from the
 // centre of the arena with the camera on its spine, shakes the camera and hides
@@ -1666,12 +1615,14 @@ void EnemyQuarkSecond::fn_803412AC() {
             }
             mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.5f;
-            HideModel_unk(m6A4[0]);
+            EquipItemData* sword = m6A4[0];
+            sword->mFlags.mFlag = 0;
             mPos.x = 0.0f;
             mPos.y = 0.0f;
             mPos.z = 0.0f;
             m14B8 = 0;
-            PutAt_unk(m1758, this);
+            CharaTask* copy = m1758;
+            copy->mPos = mPos;
             m1758->mRot = mRot;
             m1758->mMotion.mTracks[0].m08 = 0.0f;
             m1758->mMotion.mTracks[0].m0C = mMotion.mTracks[0].m0C;
@@ -1730,7 +1681,7 @@ void EnemyQuarkSecond::fn_80341BEC() {
             m14B4++;
             m14BC = 1;
             fn_80232B7C(&m1610, 0);
-            PlayEffect_unk(&m1610, &mMotion, 4.0f);
+            PlayEffectB_unk(&m1610, &mMotion, 4.0f);
             fn_800C344C("SE_SP007_001", &mPos, 0, -1, 1.0f);
         }
     } else {
@@ -1752,12 +1703,6 @@ void EnemyQuarkSecond::fn_80341EE4() {
     PlayMotion_unk(2, 1, 1.0f);
 }
 
-// inferred: plays an effect on the model at the origin (as EnemyQuarkStand; name invented)
-static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    atn::EffectManager* mgr = lbl_8087F3C0;
-    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: starts attack 5 (state 6, motion 0x147): laser from the "spine" of the target toward the "head" (as
 // EnemyQuarkStand::fn_8034F53C)
@@ -1767,7 +1712,7 @@ void EnemyQuarkSecond::fn_80342004() {
     m58C = 6;
     fn_80232B7C(this, 0x3E8);
     PlayMotion_unk(0x147, 0, 2.0f);
-    QuarkPlayEffectAt_unk(&m15B0, &mMotion);
+    PlayEffectZeroB_unk(&m15B0, &mMotion);
     atn::Vector3 spine = GetNodePos_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m15D4 = spine - head;
@@ -1823,25 +1768,6 @@ void EnemyQuarkSecond::fn_80342BC8() {
     SetJump_unk(target);
 }
 
-// inferred: same as PlayEffect_unk with the locals declared pos, rot, color (as PlayEffect_unk of
-// game/Em301LShade.cpp); name invented
-inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
-}
-
 void EnemyQuarkSecond::fn_80342FB4() {
     ResetState_unk();
     fn_8016E970(3);
@@ -1850,7 +1776,7 @@ void EnemyQuarkSecond::fn_80342FB4() {
     PlayMotion_unk(0x15C, 0, 1.0f);
     m16C8 = 0;
     fn_80232B7C(this, 0x3F0);
-    PlayEffectA_unk(&m15A4, &mMotion, 1.0f);
+    PlayEffect_unk(&m15A4, &mMotion);
 }
 
 // inferred: action 2: jumps at the target with the effect "ef_bs079b.efp" (state 10)
@@ -1863,7 +1789,7 @@ void EnemyQuarkSecond::fn_8034315C() {
     atn::Vector3 target = m14B0->mPos;
     SetJump_unk(target);
     fn_80232B7C(this, 0x3F1);
-    PlayEffectA_unk(&m1698, &mMotion, 1.0f);
+    PlayEffect_unk(&m1698, &mMotion);
 }
 
 // inferred: action 3: jumps to the farther of the places 3 and 4 (state 15, as fn_80342674)

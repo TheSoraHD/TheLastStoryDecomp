@@ -577,25 +577,25 @@ void Em203GreaterDaemon::vf54() {
     if (m624.size() != 0) {
         unsigned int i = 0;
         m624[i].m04.mRadius = 25.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("tail"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail"));
         i++;
         m624[i].m04.mRadius = 12.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
         i++;
         m624[i].m04.mRadius = 8.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightmiddle1"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1"));
         i++;
         m624[i].m04.mRadius = 8.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftmiddle1"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1"));
         i++;
         m624[i].m04.mRadius = 20.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine1"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
         i++;
         m624[i].m04.mRadius = 10.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftfoot"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot"));
         i++;
         m624[i].m04.mRadius = 10.0f;
-        m624[i].m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightfoot"))->GetTrans_unk();
+        m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"));
     }
 }
 
@@ -604,7 +604,7 @@ atn::Vector3 Em203GreaterDaemon::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else {
-        result = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("tail"))->GetTrans_unk();
+        result = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail"));
     }
     return result;
 }
@@ -857,7 +857,7 @@ void Em203GreaterDaemon::fn_8028B75C(int wait) {
         return;
     }
     atn::Vector3 target = m14B0->mPos;
-    atn::Vector3 spine = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+    atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
     atn::Vector3 dir = target - spine;
     dir.y = 0.0f;
     float dist = dir.Length_unk();
@@ -956,7 +956,7 @@ void Em203GreaterDaemon::fn_8028C834() {
             wchar_t text[256];
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xBD), m60->mName);
             lbl_8087F048->fn_80109828(text);
-            atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("chin"))->GetTrans_unk();
+            atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
             atn::Vector3 dir = m14B0->mPos - pos;
             dir.GetNormalize(); // inferred: the result is not used (the original fires along dir)
             lbl_8087F048->fn_800F8574(this, m15D0, &pos, &dir, 0, 0x100, 0, 0.0f, 1.0f);
@@ -1141,8 +1141,8 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             status.SubHp_unk(damage.mDamage);
             memcpy(&current, &status, sizeof(CharaStatusBase));
             lbl_8087F048->fn_80108C10(&damage, m1630->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, m1630, 0, 0);
-            atn::Vector3 head = ((atn::Matrix3x4*)m1630->mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
-            atn::Vector3 spine = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("spine"))->GetTrans_unk();
+            atn::Vector3 head = GetNodePos_unk(m1630->mMotion.GetNodeMtx_unk("spine"));
+            atn::Vector3 spine = GetNodePos_unk(GetModel_unk()->GetNodeMtx_unk("spine"));
             atn::Vector3 dir = spine - head;
             RotateZ_unk(dir, 0.7853982f);
             HomingDefaults_unk param;
@@ -1211,7 +1211,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
         SetFlagOnce_unk(0xA0);
     }
     if (m14DC != 0 && mMotion.mTracks[0].m08 < 44.0f) {
-        atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+        atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
         lbl_8087F048->fn_800FAB80(this, m14DC, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }
@@ -1266,7 +1266,7 @@ void Em203GreaterDaemon::fn_8028E800() {
     if (m14B4 == 0) {
         GameTask* field = lbl_8087F430;
         if (mMotion.mTracks[0].m08 < 24.0f) {
-            atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+            atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
             if (m1540 == 0) {
                 field->mCamera.m834 = this;
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
@@ -1300,7 +1300,7 @@ void Em203GreaterDaemon::fn_8028E800() {
 void Em203GreaterDaemon::fn_8028EDC4() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 20.0f) {
-        atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+        atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
         if (m1540 == 0) {
             field->mCamera.m834 = this;
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
@@ -1324,7 +1324,7 @@ void Em203GreaterDaemon::fn_8028EDC4() {
 void Em203GreaterDaemon::fn_8028EF20() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 30.0f) {
-        atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+        atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
         if (m1540 == 0) {
             field->mCamera.m834 = this;
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
@@ -1573,8 +1573,7 @@ void Em203GreaterDaemon::fn_8029055C() {
     m14B4 = 0;
     PlayMotion_unk(0x13F, 0, 0, 0.8f);
     fn_80232B7C(0, 0);
-    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(&m1574, mPos, mRot);
 }
 
 // inferred: aims the breath: rotation from the head (10 units forward) to the target (m1534/m1538)
@@ -1597,12 +1596,10 @@ void Em203GreaterDaemon::fn_80290AB4() {
     int i = 0;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         HomingParam_unk param;
-        atn::Vector3 pos = ((atn::Matrix3x4*)model.GetNodeMtx_unk("spine"))->GetTrans_unk();
+        atn::Vector3 pos = GetNodePos_unk(model.GetNodeMtx_unk("spine"));
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         atn::Matrix3x4 m(model.GetNodeMtx_unk("spine"));
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
+        ClearTrans_unk(m.m);
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
         int count = lbl_8087F8A0->mCount;
@@ -1612,7 +1609,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         angle = 360.0f / count * i;
         atn::Vector3 dir(10.0f, 0.0f, 2.0f);
         Mtx rz;
-        PSMTXRotRad(rz, 'z', 0.017453292f * angle);
+        PSMTXRotRad(rz, 'z', atn::DegToRad_unk(angle));
         PSMTXMultVec(rz, &dir, &dir);
         atn::Matrix3x4 turn = fn_800109E0(mRot);
         PSMTXMultVec(turn.m, &dir, &dir);
@@ -1629,7 +1626,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
         param.mAccel = 0.3f;
         param.mMaxSpeed = m199C;
         param.mTime = (float)m14CC->m5C;
-        param.mTurn = 0.017453292f * m19A0;
+        param.mTurn = atn::DegToRad_unk(m19A0);
         lbl_8087F048->fn_800F8574(this, m14CC, &pos, &dir, &param, 0x504, 0, 0.0f, 1.0f);
         i++;
     }
@@ -1651,10 +1648,8 @@ void Em203GreaterDaemon::fn_8029101C(PlayerTask* target, float angle) {
         return;
     }
     atn::Matrix3x4 m(GetModel_unk()->GetNodeMtx_unk("chin"));
-    m.m[0][3] = 0.0f;
-    m.m[1][3] = 0.0f;
-    m.m[2][3] = 0.0f;
-    atn::Vector3 pos = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("chin"))->GetTrans_unk();
+    ClearTrans_unk(m.m);
+    atn::Vector3 pos = GetNodePos_unk(GetModel_unk()->GetNodeMtx_unk("chin"));
     atn::Vector3 dir(2.0f, 0.0f, 2.0f);
     TurnMtx_unk(dir, RotZ_unk(angle));
     TurnMtx_unk(dir, fn_800109E0(mRot));
@@ -1696,7 +1691,7 @@ int Em203GreaterDaemon::fn_802913B0() {
 
 // inferred: position above the spine (head of the hate lines)
 atn::Vector3 Em203GreaterDaemon::vf58() {
-    return ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk() + atn::Vector3(0.0f, 5.0f, 0.0f);
+    return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")) + atn::Vector3(0.0f, 5.0f, 0.0f);
 }
 
 // inferred: clears the hate lines
@@ -1864,19 +1859,19 @@ int Em203GreaterDaemon::fn_80292DB4() {
 
 // inferred: the four points of the claws (left and right shoulder, head, chin)
 void Em203GreaterDaemon::vfCC(atn::Vector3* out, const atn::Vector3& dir) {
-    out[0] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightshoulder"))->GetTrans_unk();
-    out[1] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine1"))->GetTrans_unk();
-    out[2] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftshoulder"))->GetTrans_unk();
-    out[3] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+    out[0] = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightshoulder"));
+    out[1] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+    out[2] = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftshoulder"));
+    out[3] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
     (void)dir;
 }
 
 atn::Vector3 Em203GreaterDaemon::vfD0(float angle) {
-    return ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+    return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
 }
 
 atn::Vector3 Em203GreaterDaemon::vfD8(CharaTask* target) {
-    atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
+    atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     pos.y += 5.0f;
     pos += FrontDir_unk(mRot.y) * 7.0f;
     return pos;

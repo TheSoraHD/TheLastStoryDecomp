@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "math/TrigF_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "MP/Manager2.h"
 #include "atn/RenderSetting_unk.h"
@@ -40,29 +41,15 @@
 namespace MP {
 }
 
-// inferred: damage spheres of the body (table lbl_80746964; names invented)
-struct CocoonSphereDef_unk {
-    const char* mNode;     // inferred: center (or start of the segment)
-    const char* mNode2;    // inferred: end of the segment ("" = only mNode)
-    const char* mMaterial;
-    int m0C;
-    int m10;
-    float mRadius;
-    int m18;
-};
-static const CocoonSphereDef_unk sSpheres_unk[3] = {
+// inferred: damage spheres of the body (table lbl_80746964)
+static const CocoonSphere_unk sSpheres_unk[3] = {
     {"reference", "", "", -1, -1, 17.5f, 0},
     {"head", "", "em206_body_l", 100, 200, 8.4f, 1000},
     {"spine1", "", "", -1, -1, 21.0f, 1000},
 };
 
-// inferred: collision capsules of the body (table lbl_80746A70; names invented)
-struct CocoonCapsuleDef_unk {
-    const char* mNode;  // inferred: start of the segment
-    const char* mNode2; // inferred: end of the segment
-    float mRadius;
-};
-static const CocoonCapsuleDef_unk sCapsules_unk[11] = {
+// inferred: collision capsules of the body (table lbl_80746A70)
+static const CocoonCapsule_unk sCapsules_unk[11] = {
     {"neck", "ef_eye", 5.6f},          {"spine", "neck", 14.0f},
     {"rightleg", "rightfoot", 7.0f},   {"rightupleg", "rightleg", 7.0f},
     {"leftleg", "leftfoot", 7.0f},     {"leftupleg", "leftleg", 7.0f},
@@ -417,8 +404,8 @@ void Em206CocoonMp::vf108() {}
 void Em206CocoonMp::vf50() {
     Item14_unk item;
     for (int i = 0; i < 3; i++) {
-        MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode);
-        MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode2);
+        MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mFrom);
+        MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mTo);
         if (a != 0) {
             if (b != 0) {
                 item.m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
@@ -439,8 +426,8 @@ void Em206CocoonMp::vf54() {
                 m624[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
                 m624[i].m04.mCenter.y += 0.5f * sSpheres_unk[i].mRadius;
             } else {
-                MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode);
-                MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode2);
+                MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mFrom);
+                MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mTo);
                 if (a != 0) {
                     if (b != 0) {
                         m624[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
@@ -563,8 +550,8 @@ void Em206CocoonMp::vf20() {
     mColli.m20 = mask;
     for (int i = 0; i < 11; i++) {
         float radius = sCapsules_unk[i].mRadius;
-        atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk(sCapsules_unk[i].mNode)));
-        atn::VecAssign_unk(top, GetNodePos_unk(mMotion.GetNodeMtx_unk(sCapsules_unk[i].mNode2)));
+        atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk(sCapsules_unk[i].mFrom)));
+        atn::VecAssign_unk(top, GetNodePos_unk(mMotion.GetNodeMtx_unk(sCapsules_unk[i].mTo)));
         SetCapsule_unk(m1538[i], a, top, radius);
         m1538[i].m20 = mask;
     }
@@ -757,7 +744,7 @@ void Em206CocoonMp::fn_802BDA04() {
     }
     case 6:
     case 7: {
-        float fast = MIN(1.0f, 0.5f * (float)sin(0.017453292f * (16.0f * (float)m14EC)) + 0.5f);
+        float fast = MIN(1.0f, 0.5f * (float)sin(atn::DegToRad_unk(16.0f * (float)m14EC)) + 0.5f);
         body = 0.6f * fast + 0.2f;
         arm = body;
         leg = body;
@@ -928,13 +915,6 @@ void Em206CocoonMp::fn_802BEAEC() {
     }
 }
 
-// inferred: helpers of the roll (names invented)
-static inline float Sin_unk(float a) {
-    return sin(a);
-}
-static inline float Cos_unk(float a) {
-    return cos(a);
-}
 
 // inferred: state 13 (rolls straight ahead): speeds up the roll (m570), falls with gravity, sweeps the
 // collision and hits in front; after 60 frames goes to state 14 when the target is no longer ahead (or
@@ -1219,10 +1199,6 @@ void Em206CocoonMp::vf110(SpecialState_unk* state) {
     s->m0E = m1520;
 }
 
-// inferred: battle of the game (name invented)
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
-}
 
 void Em206CocoonMp::vf114(const SpecialState_unk* state) {
     const CocoonState_unk* s = (const CocoonState_unk*)state;

@@ -32,7 +32,6 @@
 #include "game/MatColor_unk.h"
 
 
-#include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
@@ -1143,7 +1142,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
         if (m14B0 == 0) {
             break;
         }
-        atn::Vector3 hand = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("lefthand"))->GetTrans_unk();
+        atn::Vector3 hand = GetNodePos_unk(mMotion.GetNodeMtx_unk("lefthand"));
         CharaTask* target = m14B0;
         atn::Vector3 center = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
         atn::Vector3 diff = center - hand;
@@ -1251,7 +1250,7 @@ int Em003LesserDaemon::fn_8024F9B8() {
         to.y -= 20.0f;
         ColliManager_unk* colli2 = lbl_8087EE98;
         if (colli2->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
-            if ((float)__fabs(result.m04.y - mPos.y) < 5.0f) {
+            if (atn::Abs_unk(result.m04.y - mPos.y) < 5.0f) {
                 from = result.m04;
                 from.y += 0.5f + m614.mRadius;
                 atn::Vector3 move(0.0f, 0.0f, 0.0f);

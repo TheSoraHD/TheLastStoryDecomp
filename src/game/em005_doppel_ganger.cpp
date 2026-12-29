@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "math/VecAssign_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em005DoppelGanger.h"
 #include "game/GameTask.h"
@@ -57,7 +58,6 @@ inline void ClearDoppel_unk(Em005DoppelGanger* self) {
     }
 }
 
-// inferred: field events and the doppelganger helpers called by vf10 (classes unknown)
 
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
@@ -231,7 +231,7 @@ static inline void Shoot_unk(Em005DoppelGanger* self) {
         self->ResetStep_unk();
         self->m58C = 0;
         self->fn_8016E970(3);
-    } else if ((float)__fabs(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
+    } else if (atn::Abs_unk(self->mMotion.mTracks[0].m08 - 58.0f) < 1.1920929e-7f) {
         HitInfo_unk* data = fn_80219E6C(0x6D6);
         atn::Vector3 pos = self->mPos;
         CopyRobotTask* robot = self->m14FC;
@@ -773,12 +773,12 @@ void Em005DoppelGanger::fn_802531F4() {
     if (m55C == 6) {
         Move_unk();
         if (m560 == 126) {
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 43.0f) < 1.1920929e-7f) {
                 atn::EffectManager* mgr = lbl_8087F3C0;
                 PlayEffect_unk(mgr, &m14C8, &mMotion);
                 fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
             }
-            if ((float)__fabs(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
+            if (atn::Abs_unk(mMotion.mTracks[0].m08 - 55.0f) < 1.1920929e-7f) {
                 if (m152C != 0) {
                     mPos = m152C->mPos;
                 }
@@ -820,11 +820,11 @@ void Em005DoppelGanger::vfF0() {
         return;
     }
     m1434 = 30;
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 40.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 40.0f) < 1.1920929e-7f) {
         PlayEffect_unk(&m14C8, &mMotion);
         fn_800C344C("SE_EM005_010_1", &mPos, 0, -1, 1.0f);
     }
-    if ((float)__fabs(mMotion.mTracks[0].m08 - 50.0f) < 1.1920929e-7f) {
+    if (atn::Abs_unk(mMotion.mTracks[0].m08 - 50.0f) < 1.1920929e-7f) {
         m14BC = 3;
         fn_8016E4C4(IsHiddenPhase_unk());
     }
@@ -936,14 +936,7 @@ atn::Vector3 CallPoint_unk(const atn::Vector3& pos, const atn::Vector3& dir, flo
 
 namespace {
 
-// inferred: accessor of the collision manager, and position of the state (names invented)
-static inline ColliManager_unk* Colli_unk() {
-    return lbl_8087EE98;
-}
 
-static inline void SetPos_unk(PlayerState_unk& s, const atn::Vector3& p) {
-    s.m0C = p;
-}
 
 int ControlCall::vf0C() {
     int result = 0;
@@ -974,25 +967,25 @@ int ControlCall::vf0C() {
                 PlayerState_unk st(1);
                 st.m04 = rand() % 10;
                 float range = bullet->m5C * bullet->m28;
-                SetPos_unk(st, bullet->m10 + d * range * 0.7f);
+                atn::VecAssign_unk(st.m0C, bullet->m10 + d * range * 0.7f);
                 atn::Vector3 from = bullet->m10;
                 atn::Vector3 to = st.m0C;
                 from.y += 10.0f;
                 to.y += 10.0f;
                 atn::ColliResult_unk res;
-                if (Colli_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (World_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 to = st.m0C;
                 from.y += 10.0f;
                 to.y -= 10.0f;
-                if (Colli_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                if (World_unk()->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                if (Colli_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f),
+                if (World_unk()->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f),
                     e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;

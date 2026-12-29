@@ -4,6 +4,7 @@
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
 #include "db/CharaIdTable_unk.h"
+#include "math/Vec.h"
 #include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -159,7 +160,7 @@ static inline int OldCtrlMode_unk(const CharaTask* c) { return c->m564; }
 static inline int CtrlSub_unk(const CharaTask* c) { return c->m560; }
 static inline int IsCrouching_unk(const CharaTask* c) { return c->mFlag6; }
 static inline int IsGuarding_unk(const CharaTask* c) { return c->mFlag5; }
-static inline float DegToRadShown_unk(float d) { return d * 0.017453292f; }
+static inline float DegToRadShown_unk(float d) { return atn::DegToRad_unk(d); }
 
 // inferred: debug view of the AI (DebugMode): the keys of the USB keyboard pick a character of the kind m78
 // and its AI state is drawn in a panel, with its route points and its view cone; DrawHate lists its hate
@@ -983,9 +984,7 @@ int AIManager::fn_80018078(CharaTask* chara) {
                 ret = 1;
                 atn::Vector3 pos = area.mPos;
                 pos.y += area.mSize.y;
-                box.mMtx.m[0][3] = pos.x;
-                box.mMtx.m[1][3] = pos.y;
-                box.mMtx.m[2][3] = pos.z;
+                box.mMtx.fn_801479E4(pos);
                 if (fn_80051E90(&seg, &box) != 0) {
                     ret = 0;
                     break;
@@ -1174,7 +1173,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
         atn::Vector3 front;
         front = atn::Vector3(0.0f, 0.0f, 1.0f);
         PSMTXMultVec(rot, &front, &front);
-        float limit = cos(0.017453292f * (0.5f * range));
+        float limit = cos(atn::DegToRad_unk(0.5f * range));
         int sum = 0;
         for (int i = 1; i <= scene->m74; i++) {
             gs::MovePoint& p = scene->m98[i - 1];
@@ -1261,7 +1260,7 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
         atn::Vector3 front;
         front = atn::Vector3(0.0f, 0.0f, 1.0f);
         PSMTXMultVec(rot, &front, &front);
-        float limit = cos(0.017453292f * (0.5f * range));
+        float limit = cos(atn::DegToRad_unk(0.5f * range));
         int sum = 0;
         for (int i = 1; i <= scene->m74; i++) {
             gs::MovePoint& p = scene->m98[i - 1];
@@ -1347,7 +1346,7 @@ static unsigned int sHideVisited_unk[0x80];
 
 // inferred: normalizes unless the vector is (almost) zero; name invented (as in game/Em006DarkMaster.cpp)
 static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if (!((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(PSVECSquareMag(v)) < 1.1920929e-7f)) {
         PSVECNormalize(v, v);
     }
 }
@@ -1359,7 +1358,7 @@ static inline int GroupOf_unk(const CharaTask* c) {
 
 // inferred: cosine of an angle in degrees (name invented)
 static inline float CosDeg_unk(float angle) {
-    return cos(0.017453292f * angle);
+    return cos(atn::DegToRad_unk(angle));
 }
 
 // inferred: nearest hide point for `chara` in the cone `dir`/`angle` that hides it from its target (mC58.mC4;
@@ -1389,7 +1388,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
     float limit = CosDeg_unk(angle);
     atn::Vector3 away = enemy - self;
     float enemyDist = away.LengthSq_unk();
-    if (!((float)__fabs(enemyDist) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(enemyDist) < 1.1920929e-7f)) {
         away.Normalize_unk();
     }
     memset(sHideVisited_unk, 0, sizeof(sHideVisited_unk));
@@ -1401,7 +1400,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         if (chara->mFlag31 && link->mFrom + 1 == chara->mC38 && link->mTo + 1 == chara->mC3C) {
             continue;
         }
-        if ((float)__fabs(link->mMid.y - self.y) > 15.0f) {
+        if (atn::Abs_unk(link->mMid.y - self.y) > 15.0f) {
             continue;
         }
         gs::HidePoint* points[2];
