@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include "game/ListGrowAt_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -252,10 +253,7 @@ void Em101ElderZesyaSecond::vf10() {
                 if (lbl_8087F430->fn_80370A78(flag) == 0) {
                     lbl_8087F430->fn_80370AE4(flag, 1);
                 }
-                wchar_t text[256];
-                memset(text, 0, sizeof(text));
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA5), m60->mName);
-                lbl_8087F048->fn_80109828(text);
+                ShowCharaMessage_unk(this, 0xA5);
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFB8 = 0.0f;
                 m14D4 = 0;
@@ -509,10 +507,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA3), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+        ShowCharaMessage_unk(this, 0xA3);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m14E4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }

@@ -34,6 +34,7 @@
 #include <math.h>
 #include "game/DaemonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 namespace std {
 
@@ -888,10 +889,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
             ToIdle_unk();
         } else if (mMotion.mTracks[0].m08 >= 31.0f && mMotion.mTracks[0].m08 < 32.0f &&
                    m15B4 == m14F4[m14C8]) {
-            wchar_t text[256];
-            memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD5), m60->mName);
-            lbl_8087F048->fn_80109828(text);
+            ShowCharaMessage_unk(this, 0xD5);
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
             atn::Vector3 to = m14B0->mPos;
             atn::Vector3 dir = to - pos;
@@ -943,10 +941,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
             lbl_8087F3C0->fn_8023A8B4(&m15BC, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
-            wchar_t text[256];
-            memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD9), m60->mName);
-            lbl_8087F048->fn_80109828(text);
+            ShowCharaMessage_unk(this, 0xD9);
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             fn_80232B7C(this, 1002);
             PlayEffect_unk(&m15C8, &mMotion);

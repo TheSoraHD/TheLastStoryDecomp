@@ -43,6 +43,7 @@
 #include "game/TargetTest_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -88,10 +89,7 @@ inline void Em301LShade::SetState_unk(int state) {
 }
 
 inline void Em301LShade::ShowMessage_unk(int id) {
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, id);
 }
 
 // inferred: same as PlayEffect_unk with the manager read first (name invented)
@@ -1329,10 +1327,7 @@ void Em301LShade::fn_802D67F8(int index) {
         e->mRot = atn::Vector3(0.0f, place->m14, 0.0f);
         e->fn_80145334();
     }
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x127), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x127);
 }
 
 int Em301LShade::fn_802D7058() {

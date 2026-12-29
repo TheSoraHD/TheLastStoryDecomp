@@ -37,6 +37,7 @@
 #include "math/Color4f_unk.h"
 #include "game/KrakenHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -924,10 +925,7 @@ void Em302KrakenMp::fn_802E1414() {
     fn_80232B7C(this, 101);
     PlayEffect_unk(lbl_8087F3C0, &m1588, &mMotion);
     m15A0 = lbl_807C7030;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x137), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x137);
 }
 
 // inferred: starts state 10

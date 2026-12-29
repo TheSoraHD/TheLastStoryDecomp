@@ -32,6 +32,7 @@
 #include <math.h>
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
@@ -216,10 +217,7 @@ inline void Em309Ghoul::StartAttack_unk() {
     m58C = 7;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x147, 0, 0);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x143), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x143);
 }
 
 // inferred: rotation z, y, x from the angles `rot` into `*p` (as MakeRotZYX_unk of game/HitUtil_unk.h; name invented)
@@ -781,10 +779,7 @@ void Em309Ghoul::fn_80300654() {
     m58C = 1;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x156, 0, 0);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x141), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x141);
 }
 
 void Em309Ghoul::fn_8030073C() {
@@ -808,10 +803,7 @@ void Em309Ghoul::fn_803009F4() {
     m58C = 9;
     fn_8016E970(3);
     StartMotion_unk(mMotion, 0x143, 0, 0);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x145), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x145);
 }
 
 void Em309Ghoul::fn_80300AD8() {
@@ -854,10 +846,7 @@ void Em309Ghoul::fn_80300AD8() {
     mRot = m15CC;
     m15C8 = 1;
     lbl_8087F430->fn_80370AE4(0xA4, 1);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x147), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x147);
     if (mFlag22) {
         lbl_8087F430->fn_80370AE4(0xA7, 1);
     }
@@ -1088,10 +1077,7 @@ void Em309Ghoul::fn_80301DDC() {
             PlayEffect_unk(lbl_8087F3C0, &m1540, &mMotion);
             fn_80232B7C(this, 0x140);
             PlayEffect_unk(lbl_8087F3C0, &m1558, &mMotion);
-            wchar_t text[256];
-            memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x14D), m60->mName);
-            lbl_8087F048->fn_80109828(text);
+            ShowCharaMessage_unk(this, 0x14D);
         }
         if (mMotion.mTracks[0].m00 == 0x145) {
             float frame = mMotion.mTracks[0].m08;

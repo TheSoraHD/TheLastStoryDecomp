@@ -44,6 +44,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/KrakenHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 // inferred: same with the manager as a parameter (read first; fn_802DAA38)
@@ -788,10 +789,7 @@ void Em302Kraken::fn_802DAA38() {
             lbl_8087F3C0->fn_8023A680(&m1524, -1, 6, &m1554[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m1530, (atn::Model*)&m1554[i].mChara->mMotion);
         }
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12D), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+        ShowCharaMessage_unk(this, 0x12D);
     }
     if (20 < m14C4 && m14C4 <= 90) {
         float t = (m14C4 - 20) / 70.0f;
@@ -829,10 +827,7 @@ void Em302Kraken::fn_802DAA38() {
             pos += atn::Vector3(0.0f, 15.0f, 0.0f);
             mStatus.fn_8012DF7C(total, 0, 0);
             lbl_8087F048->fn_80108C10(&damage, pos, 0, this, 0, 0);
-            wchar_t text[256];
-            memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12F), m60->mName);
-            lbl_8087F048->fn_80109828(text);
+            ShowCharaMessage_unk(this, 0x12F);
         }
         Reset_unk();
     }
@@ -1055,10 +1050,7 @@ void Em302Kraken::fn_802DC014() {
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
     fn_800C344C("SE_EM302_014", &m614, 0, -1, 1.0f);
     PlayEffectAt_unk(this, 21, &m1570, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x135), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x135);
 }
 
 // inferred: starts state 11 (anger): effects, sound and the camp message
@@ -1075,10 +1067,7 @@ void Em302Kraken::fn_802DC1C0() {
     fn_80232B7C(this, 101);
     PlayEffect_unk(lbl_8087F3C0, &m15B0, &mMotion);
     m15C8 = lbl_807C7030;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x137), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x137);
 }
 
 // inferred: starts state 12 (dives): asks the pillar of the current appear point to sink
@@ -1315,10 +1304,7 @@ void Em302Kraken::fn_802DD1B4(int level) {
         e->mRot = atn::Vector3(0.0f, place->m14, 0.0f);
         e->fn_80145334();
     }
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13D), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x13D);
 }
 
 void Em302Kraken::fn_802DDA90() {
@@ -1337,10 +1323,7 @@ void Em302Kraken::fn_802DDA90() {
             foot->fn_802E3D60();
         }
     }
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13F), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x13F);
 }
 
 void Em302Kraken::fn_802DDBB0() {

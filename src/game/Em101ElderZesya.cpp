@@ -38,6 +38,7 @@
 #include <math.h>
 #include "game/TargetTest_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
@@ -680,10 +681,7 @@ void Em101ElderZesya::fn_80258574() {
         m590 = lbl_8087F048->fn_800F8548();
         m14D0 = 0;
         m1660 = 0;
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x9F), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+        ShowCharaMessage_unk(this, 0x9F);
         fn_802598DC();
         fn_8016D74C(m1510, 0, &m1694);
         ZesyaWarp_unk order;

@@ -31,6 +31,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -567,10 +568,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025F07C() {
     m58C = 8;
     m14D0 = 0;
     m14F4 = 0;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA9), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0xA9);
     atn::Vector3 dir;
     atn::Vector3 rot = (mPos - m1590).ToRotationZ_unk();
     dir.x = 0.0f;
@@ -611,10 +609,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025F45C() {
     m58C = 10;
     m14D0 = 0;
     m14F4 = 0;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xAB), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0xAB);
     Pick_unk(this);
     // inferred: the third argument is the address of the destination (CharaTask declares it int)
     fn_8016D74C(m1520, 0, &m1590);

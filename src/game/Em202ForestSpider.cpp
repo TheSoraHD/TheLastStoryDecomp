@@ -40,6 +40,7 @@
 #include "game/ListGrowSize_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -1112,10 +1113,7 @@ void Em202ForestSpider::fn_80277DC4() {
         }
     }
     if (count > 0) {
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB9), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+        ShowCharaMessage_unk(this, 0xB9);
     }
 }
 

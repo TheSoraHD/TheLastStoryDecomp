@@ -35,6 +35,7 @@
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 #include "math/Color4f_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 struct Pad_unk;
@@ -142,10 +143,7 @@ inline void Em204Mulue::StartThrust_unk() {
     }
 }
 inline void Em204Mulue::ShowMessage_unk(int id) {
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, id);
 }
 // inferred: turn toward `target` (frames and direction)
 inline void Em204Mulue::SetTurn_unk(atn::Vector3 target) {
