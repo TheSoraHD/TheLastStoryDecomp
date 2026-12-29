@@ -20,6 +20,8 @@
 #include "std/string_members.h"
 #include "std/ostream_sentry_unk.h"
 #include "atn/EfpData_unk.h"
+#include "atn/MapModelCache_unk.h"
+#include "atn/ModelInstance.h"
 #include "atn/EfpHandle_unk.h"
 
 atn::EffectManager* lbl_8087F3C0; // inferred: the instance (.sbss of this unit, 0x8087F3C0)
@@ -459,14 +461,14 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                     if (target != 0) {
                         if ((it->mFlags & 0x10000) == 0x10000) {
                             if (mode == 3) {
-                                target = (unsigned char*)it->mTarget + 0x30;
+                                target = &((ModelInstance*)it->mTarget)->mMtx;
                                 mode = 5;
                             } else if (mode == 4) {
-                                atn::Model* model = (atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10);
-                                int index = model->fn_800928B0(em->mNode, 0);
-                                void* nodes;
-                                if (index >= 0 && (nodes = *(void**)((unsigned char*)it->mTarget + 0x80)) != 0) {
-                                    target = (unsigned char*)nodes + index * 0x30;
+                                ModelBase* model = &((ModelInstance*)target)->mData->mModel;
+                                int index = model->GetModel_unk()->fn_800928B0(em->mNode, 0);
+                                Matrix3x4* nodes;
+                                if (index >= 0 && (nodes = ((ModelInstance*)it->mTarget)->m80) != 0) {
+                                    target = &nodes[index];
                                     mode = 5;
                                 } else {
                                     mode = 0;

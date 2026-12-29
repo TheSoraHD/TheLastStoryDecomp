@@ -42,7 +42,7 @@ struct EffectEntry_unk {
     bool IsMatch_unk(const void* owner, int group) const { return mOwner == owner && (mGroup == group || group == -2); }
 
     atn::EfpFile* mRes;     // 0x00
-    void* mTarget;          // 0x04: model, or node with flag 0x10000
+    void* mTarget;          // 0x04: model, or atn::ModelInstance with flag 0x10000
     const void* mOwner;    // 0x08
     int mGroup;             // 0x0C
     unsigned int mFlags;    // 0x10
