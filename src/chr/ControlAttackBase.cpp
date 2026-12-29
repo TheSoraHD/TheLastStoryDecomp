@@ -788,7 +788,7 @@ ControlGuardCounter::ControlGuardCounter(Chara_unk* chara, const atn::Vector3& d
     motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         mDir = atn::Vector3(-dir.x, -dir.y, -dir.z).GetNormalize();
     } else {
         mDir = GetFront_unk(mChara->mRot);
@@ -893,7 +893,7 @@ int ControlHitBackBullet::vf0C() {
             HomingBullet* bullet = mBullets.mData[i];
             atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
             atn::Vector3 dir = center - bullet->m08;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             mBullets.mData[i]->fn_80441E8C(&dir, mChara, target);
             BulletShot_unk shot = ShotOf_unk(mBullets.mData[i]);
             if (shot.m0C != 0) {
@@ -936,7 +936,7 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     Chara_unk* t = mTarget;
     mDir = t->mPos - self->mPos;
     mDir.y = 0.0f;
-    PSVECNormalize(&mDir, &mDir);
+    mDir.Normalize_unk();
     mTime = 0.0f;
     mStartPos = mChara->mPos;
     mStartRot = mChara->mRot;
@@ -1097,7 +1097,7 @@ int ControlAttackLastOne::vf0C() {
     atn::Vector3 dir = mDir;
     if (mTarget != 0) {
         dir = mTarget->mPos - PosOf_unk(mChara);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     mChara->vf34(dir.ToRotation_unk(), 0, speed, rate);
     Chara_unk* c = mChara;

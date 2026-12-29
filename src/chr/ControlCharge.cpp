@@ -360,7 +360,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         target += FrontDir_unk(chara->mRot) * 0.01f;
         return;
     }
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::ColliResult_unk res;
     unsigned int mask = chara->fn_80179D44() | 0x80000000;
     atn::Vector3 a(from);
@@ -375,7 +375,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             if (((GameScene*)lbl_8087F430->m10D8)->fn_803CC1A4(&res.m04, 6.0f, 0.25881904f, &dir) != 0) {
                 a = res.m04 + dir * 0.1f;
-                loop = PSVECSquareMag(&(a - b)) > 1.0f;
+                loop = (a - b).LengthSq_unk() > 1.0f;
             } else if (PSVECDotProduct(&res.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
                 a.y += 3.0f;
                 b.y += 3.0f;
@@ -383,7 +383,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
                 count++;
             } else {
                 atn::Vector3 d = res.m04 - a;
-                target = from + dir * (PSVECMag(&d) - chara->m620);
+                target = from + dir * (d.Length_unk() - chara->m620);
                 break;
             }
         }
@@ -407,7 +407,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             hit = true;
             atn::Vector3 d = res.m04 - a;
-            float len = PSVECMag(&d);
+            float len = d.Length_unk();
             if (len < best) {
                 best = len - chara->m620;
             }
@@ -464,7 +464,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     }
     atn::Vector3 flat = target - from;
     flat.y = 0.0f;
-    if (PSVECSquareMag(&flat) < 0.00001f) {
+    if (flat.LengthSq_unk() < 0.00001f) {
         target += FrontDir_unk(chara->mRot) * 0.01f;
     } else {
         if (PSVECDotProduct(&flat.GetNormalize(), &dir) < 0.0f) {
@@ -573,7 +573,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
         }
     }
     atn::Vector3 d = m08 - m14;
-    if (PSVECSquareMag(&d) > 0.00001f) {
+    if (d.LengthSq_unk() > 0.00001f) {
         mChara->mRot = atn::Vector3(0.0f, d.ToRotation_unk().y, 0.0f);
     }
     if (lbl_8087F048 != 0) {
@@ -682,7 +682,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
         }
     }
     atn::Vector3 d = m08 - m14;
-    if (PSVECSquareMag(&d) < 0.00001f) {
+    if (d.LengthSq_unk() < 0.00001f) {
         atn::VecAssign_unk(d, FrontDir_unk(mChara->mRot));
     }
     atn::Vector3 rot(0.0f, d.ToRotation_unk().y, 0.0f);
@@ -753,7 +753,7 @@ void ControlQuarkSeirenAttack::vf1C() {}
 boost::function<void()> ControlQuarkSeirenAttack::vf10() const {
     if (m28 != 0) {
         atn::Vector3 d = mChara->mPos - m08;
-        if (PSVECSquareMag(&d) < 900.0f) {
+        if (d.LengthSq_unk() < 900.0f) {
             ControlBackStep* next = new ((MemoryTag)0, "", "", 0) ControlBackStep(mChara, m14, 0);
             return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
         }

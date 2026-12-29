@@ -255,7 +255,7 @@ static inline int PrevLod_unk(const atn::ModelBase& model) {
 }
 static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 
 

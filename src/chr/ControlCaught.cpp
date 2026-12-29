@@ -58,7 +58,7 @@ int ControlCaught::vf0C() {
             mCount--;
         }
     }
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         return 1;
     }
     if (mCount <= 0 && m19) {
@@ -74,7 +74,7 @@ boost::function<void()> ControlCaught::vf10() const {
         ControlRelease* next = new ((MemoryTag)0, "", "", 0) ControlRelease(mChara, mReleaseMotion);
         return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
     }
-    if (mChara != 0 && (mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara != 0 && mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         atn::Vector3 dir(0.0f, 0.0f, -0.01f);
         Mtx mtx;

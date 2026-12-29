@@ -124,7 +124,7 @@ int ControlDropDown::vf0C() {
             mChara->m574 = v;
         }
         CharaTask* chara = mChara;
-        if (chara->mType != 2 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2) {
+        if (chara->mType != 2 && lbl_8087F430 != 0 && lbl_8087F430->IsFlag_unk(2)) {
             atn::Vector3 d = chara->mPos - mStart;
             int lost = d.y < -500.0f;
             if (IsOver_unk(lbl_8087F610, mSlowFrames)) {

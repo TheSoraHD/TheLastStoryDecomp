@@ -70,7 +70,7 @@ static const char* const sColorPanes[] = {"col0001_01", "col0003", "col0006"};
 
 // inferred: the player can take items (flag 8 of m54C clear; name invented)
 inline bool IsFree_unk(CharaTask* chara) {
-    return !((chara->m54C & 8) == 8);
+    return !(chara->IsFlag54C_unk(8));
 }
 
 // inferred: the attack can not take items (name invented)
@@ -192,12 +192,12 @@ void DropItem::vf10() {
             nearDist *= 0.5f;
             rangeDist /= 1.5f;
         }
-        float camDist = PSVECSquareMag(&(m6C - atn::RenderManager::instance_->mCamera.mPos));
+        float camDist = (m6C - atn::RenderManager::instance_->mCamera.mPos).LengthSq_unk();
         if (!IsEvent_unk() && camDist < 22500.0f) {
             atn::Vector3 pos = player->mColli.m3C;
             if (m6C.y - 15.0f < pos.y && pos.y < 15.0f + m6C.y) {
                 pos.y = m6C.y;
-                float dist = PSVECSquareMag(&(m6C - pos));
+                float dist = (m6C - pos).LengthSq_unk();
                 if (dist < nearDist * nearDist) {
                     near = 1;
                 }
@@ -245,7 +245,7 @@ void DropItem::vf10() {
                         }
                     }
                     if ((flags & 0x200000) != 0x200000 &&
-                        !((float)__fabs(PSVECSquareMag(&bullet->m20)) < 1.1920929e-7f)) {
+                        !((float)__fabs(bullet->m20.LengthSq_unk()) < 1.1920929e-7f)) {
                         DropSegment_unk seg;
                         seg.SetB_unk(bullet->m08 + bullet->m20);
                         seg.SetA_unk(bullet->m08 - bullet->m20);
@@ -421,7 +421,7 @@ static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& la
 static inline bool Prompt_unk(const ItemSlotAnime& s) { return s.mFlag26 != 0; }
 static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 void DropItem::vf14() {

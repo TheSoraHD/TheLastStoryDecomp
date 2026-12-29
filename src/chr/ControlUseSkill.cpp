@@ -48,7 +48,7 @@ int ControlUseSkill::vf0C() {
     atn::Vector3 rot;
     atn::Vector3 dir(mTarget->mPos.x - mChara->mPos.x, mTarget->mPos.y - mChara->mPos.y,
                      mTarget->mPos.z - mChara->mPos.z);
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
         rot = dir.GetNormalize().ToRotation_unk();
     } else {
         rot = mChara->mRot;
@@ -67,8 +67,8 @@ int ControlUseSkill::vf0C() {
                 atn::VecAssign_unk(pos, m->GetTrans_unk());
             }
             atn::Vector3 d = dir;
-            if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-                PSVECNormalize(&d, &d);
+            if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f)) {
+                d.Normalize_unk();
             }
             lbl_8087F048->fn_800F8574(mChara, data, &pos, &d, 0, 0, 0, 0.0f, 1.0f);
         } else if (data->mKind == 0) {

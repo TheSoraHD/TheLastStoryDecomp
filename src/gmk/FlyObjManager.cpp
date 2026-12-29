@@ -48,8 +48,8 @@ inline int FlyObjManager::FindNearest_unk(const atn::Vector3& pos) {
     int index = -1;
     for (int i = 0; i < (int)mCount; i++) {
         atn::Vector3 d = pos - mObjs.mData[(unsigned int)i].mPos;
-        if (PSVECSquareMag(&d) < best) {
-            best = PSVECSquareMag(&d);
+        if (d.LengthSq_unk() < best) {
+            best = d.LengthSq_unk();
             index = i;
         }
     }
@@ -125,7 +125,7 @@ FlyObjManager::FlyObjManager(atn::Task* parent, GimmickDesc_unk* desc)
     PSMTXMultVec(mtx, &dir, &dir);
     mVel = dir;
     mVel.y = mDesc->m48;
-    PSVECNormalize(&mVel, &mVel);
+    mVel.Normalize_unk();
     mVel *= mDesc->m44;
 }
 
@@ -223,7 +223,7 @@ int FlyObjManager::vf40(GimmickMsg_unk* msg) {
         for (unsigned int i = 0; i < mCount; i++) {
             atn::Vector3 pos(RandRange_unk(-1.0f, 1.0f), RandRange_unk(-1.0f, 1.0f),
                              RandRange_unk(-1.0f, 1.0f));
-            PSVECNormalize(&pos, &pos);
+            pos.Normalize_unk();
             pos *= RandRange_unk(0.0f, mRange);
             pos += m6C;
             mObjs.mData[i].Start_unk(pos, mVel);

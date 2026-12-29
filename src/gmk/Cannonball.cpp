@@ -484,12 +484,12 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mTarget = msg->mVec;
         atn::Vector3 d = mTarget - m6C;
         d.y = 0.0f;
-        float mag = PSVECMag(&d);
+        float mag = d.Length_unk();
         float speed = 5.0f;
         float t = mag / speed;
         float dy = m6C.y - mTarget.y;
         float vy = t * (-0.5f * (fn_800F52F8())->fn_802F0998()) - dy / t;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d.x *= speed;
         d.y = vy;
         d.z *= speed;
@@ -619,11 +619,11 @@ void Cannonball::fn_803FBC34(const atn::Vector3* pos) {
 int Cannonball::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0 && (m54 == 1 || m54 == 7 || m54 == 4)) {
         atn::Vector3 d = m6C - *pos;
-        if (PSVECSquareMag(&d) > 625.0f) {
+        if (d.LengthSq_unk() > 625.0f) {
             return 0;
         }
         atn::Vector3 n(d);
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         return !(PSVECDotProduct(&n, dir) < 0.25881904f);
     }
     return 0;

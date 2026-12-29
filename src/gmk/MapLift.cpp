@@ -108,7 +108,7 @@ int MapLift::vf0C() {
     if (lbl_8087F430 != 0) {
         group = lbl_8087F430->GetCurrentMap();
     }
-    if (fn_803EC91C() == 0 && group != 0 && (group->mFlags & 2) == 2) {
+    if (fn_803EC91C() == 0 && group != 0 && group->IsFlag_unk(2)) {
         count = 0;
         for (part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {

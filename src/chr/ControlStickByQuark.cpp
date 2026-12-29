@@ -381,7 +381,7 @@ int ControlThrust::vf0C() {
                 }
             }
         }
-        if (mOther && (mOther->mStatus.m0C & 0x20) == 0x20) {
+        if (mOther && mOther->mStatus.IsState_unk(0x20)) {
             ThrustSlow_unk(lbl_8087F430, this, m);
         }
     }
@@ -800,7 +800,7 @@ int ControlThrustForCocoon::vf0C() {
     if (Frame_unk(m) >= m->fn_80097D7C(0)) {
         return 1;
     }
-    if ((mCocoon->mStatus.m0C & 0x20) != 0x20 && m->mTracks[0].m08 >= 240.0f) {
+    if (!mCocoon->mStatus.IsState_unk(0x20) && m->mTracks[0].m08 >= 240.0f) {
         return 1;
     }
     return 0;
@@ -891,7 +891,7 @@ bool ControlStickSwordSp::fn_80196C68() const {
 
 // inferred: guards while held by the mat (the player shakes the remote to break free)
 int ControlMatHoldGuard::vf0C() {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         return 1;
     }
@@ -961,7 +961,7 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
 // inferred: turns towards the holder
 int ControlMatHoldPre::vf0C() {
     mChara->mMotion.mTracks[0].m0C = m08->mMotion.mTracks[0].m0C;
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         return 1;
     }
@@ -994,7 +994,7 @@ ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), 
 }
 
 int ControlMatHold::vf0C() {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->mF1C = 0;
         mChara->vf44();
         return 1;
@@ -1566,7 +1566,7 @@ void ControlThreadDead::vf1C() {
 
 ControlThreadRelease::ControlThreadRelease(Chara_unk* chara) : ControlBase(chara) {
     Motion_unk* m = &chara->mMotion;
-    if ((chara->mStatus.m0C & 0x20) == 0x20) {
+    if (chara->mStatus.IsState_unk(0x20)) {
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
         m->fn_80097C08(0, 0x32, 0.0f, 1, 0, 1, 0.1f);
@@ -1775,7 +1775,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     }
     atn::Vector3 dir;
     dir = mTo - mFrom;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     mDir = dir;
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;

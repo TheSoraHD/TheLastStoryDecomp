@@ -22,7 +22,7 @@ static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 // inferred: squared distance of the camera (name invented)
 static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
@@ -320,9 +320,9 @@ int LemonBucket::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag
         if (atn::Abs_unk(d.y) < 30.0f) {
             d.y = 0.0f;
         }
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
             if (len < 400.0f) {

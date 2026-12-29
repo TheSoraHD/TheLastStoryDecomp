@@ -622,7 +622,7 @@ void EventCamera_unk::fn_801151A4() {
     }
     atn::Vector3 dir = m274;
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 side;
     PSVECCrossProduct(&up, &dir, &side);
@@ -640,7 +640,7 @@ void EventCamera_unk::fn_801151A4() {
     m.m[2][3] = lbl_807C7030.z;
     atn::Vector3 v2 = m274;
     PSMTXMultVec(m.m, &v2, &v2);
-    PSVECNormalize(&v2, &v2);
+    v2.Normalize_unk();
     v2 *= 50.0f;
     v2 += m204;
     m228 = v2;
@@ -671,7 +671,7 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
         atn::Vector3 g = goal;
         atn::Vector3 d = g - cur;
         float len = PSVECMag(&d);
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d *= len * m3B0;
         mTarget = cur + d;
     } else {
@@ -749,10 +749,10 @@ void EventCamera_unk::fn_801157DC() {
             d1 = Approach_unk(d0, d1, posDiv);
             atn::Vector3 a = mPos - mTarget;
             a.y = 0.0f;
-            PSVECNormalize(&a, &a);
+            a.Normalize_unk();
             atn::Vector3 b = m204 - m228;
             b.y = 0.0f;
-            PSVECNormalize(&b, &b);
+            b.Normalize_unk();
             // inferred: atan2(z, x), as the asm loads them (f1 = z, f2 = x); the position is rebuilt with x = cos, z = sin
             float angA = AngleOf_unk(a.z, a.x);
             float angB = AngleOf_unk(b.z, b.x);
@@ -772,7 +772,7 @@ void EventCamera_unk::fn_801157DC() {
             pos = Approach_unk(mTarget + (mPos - mTarget).GetNormalize(), m228 + (m204 - m228).GetNormalize(), posDiv);
             pos = pos - target;
             pos.y = 0.0f;
-            PSVECNormalize(&pos, &pos);
+            pos.Normalize_unk();
             pos *= d1;
             pos += target;
             pos.y = y;

@@ -102,7 +102,7 @@ int ControlCdnStone::vf0C() {
     }
     if (mChara->mType != 2 || (mChara->m54C & 0x2000) != 0x2000) {
         mChara->fn_8013CB68(mChara->mRot, 0, 0.0f, 1.0f);
-        if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+        if (mChara->mStatus.IsState_unk(0x20)) {
             return 1;
         }
     }
@@ -127,7 +127,7 @@ inline ControlCdnRestoreStone::ControlCdnRestoreStone(Chara_unk* chara) : Contro
 }
 
 boost::function<void()> ControlCdnStone::vf10() const {
-    if (mChara != 0 && (mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara != 0 && mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         atn::Vector3 dir(0.0f, 0.0f, -0.01f);
         Mtx mtx;
@@ -230,10 +230,10 @@ ControlCdnBetray::ControlCdnBetray(Chara_unk* chara, int a, int b) : ControlBase
 int ControlCdnBetray::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     if (m0C != 0) {
-        if ((mChara->mStatus.m0C & 0x10000) != 0x10000) {
+        if (!mChara->mStatus.IsState_unk(0x10000)) {
             return 1;
         }
-    } else if ((mChara->mStatus.m0C & 0x100) != 0x100) {
+    } else if (!mChara->mStatus.IsState_unk(0x100)) {
         lbl_8087F048->fn_80107850(motion);
         return 1;
     }
@@ -359,7 +359,7 @@ ControlCdnPiyo::ControlCdnPiyo(Chara_unk* chara, const atn::Vector3& dir, int ti
     motion->fn_80097C08(0, flag != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     m14 = dir;
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
         m20 = (-dir).ToRotation_unk();
         m14.Normalize_unk();
     } else {
@@ -412,7 +412,7 @@ int ControlCdnPiyo::vf0C() {
     }
     case 1:
         mChara->m6B8 = atn::Vector3(0.0f, 0.0f, 0.0f);
-        if (m0C < 0.0f || (mChara->mStatus.m0C & 0x4000) != 0x4000) {
+        if (m0C < 0.0f || !mChara->mStatus.IsState_unk(0x4000)) {
             done = 1;
         }
         break;

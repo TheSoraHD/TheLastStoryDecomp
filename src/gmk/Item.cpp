@@ -128,9 +128,9 @@ int Item::vf60() {
 int Item::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0 && lbl_8087F8A0->mHead->m50 != 700023) {
         atn::Vector3 d = mDrop->m6C - *pos;
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0001f && len < 225.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             int ret = 1;
             if (!(PSVECDotProduct(dir, &d) >= 0.5f)) {
                 bool near = len < 4.0f;

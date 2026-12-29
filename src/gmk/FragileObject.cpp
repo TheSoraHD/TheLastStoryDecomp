@@ -655,7 +655,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
         for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if ((!chara->IsFlag_unk(4) || chara->m55C == 8) && mType == chara->fn_80179AB4() &&
                 mId == chara->fn_80179A34() / 10000) {
-                float dist = PSVECSquareMag(&(((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos));
+                float dist = (((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos).LengthSq_unk();
                 if (dist < best) {
                     best = dist;
                     nearest = chara;
@@ -668,7 +668,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
              chara = static_cast<EnemyTask*>(chara)->mNext) {
             if ((!chara->IsFlag_unk(4) || chara->m55C == 8) && mType == chara->fn_80179AB4() &&
                 mId == chara->fn_80179A34() / 10000) {
-                float dist = PSVECSquareMag(&(((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos));
+                float dist = (((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos).LengthSq_unk();
                 if (dist < best) {
                     best = dist;
                     nearest = chara;

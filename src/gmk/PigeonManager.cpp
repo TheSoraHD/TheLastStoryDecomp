@@ -73,7 +73,7 @@ void Pigeon_unk::fn_804048CC() {
     m42C++;
     int update = 1;
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - mPos;
-    float distSq = PSVECSquareMag(&d);
+    float distSq = d.LengthSq_unk();
     mModel.mFlags |= 0x40;
     if (distSq > lbl_8087EFA8->m20C[4] * lbl_8087EFA8->m20C[4]) {
         if (distSq > lbl_8087EFA8->m20C[3]) {
@@ -107,7 +107,7 @@ void Pigeon_unk::fn_80404E70() {
     m3E0.y = 0.017453292f * (float)(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);
-    PSVECNormalize(&m3EC, &m3EC);
+    m3EC.Normalize_unk();
     mModel.m34C = 1;
     mModel.mTracks[0].m20 = 1.0f;
     mModel.mTracks[0].m0C = 1.0f;
@@ -187,7 +187,7 @@ void Pigeon_unk::fn_804052EC() {
         atn::Vector3 n;
         n = Sub_unk(other->mPos, mPos);
         n.y = 0.0f;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m41C == 1) {
@@ -257,12 +257,12 @@ void Pigeon_unk::fn_804058A4() {
 
 void Pigeon_unk::fn_80405A14(CharaTask* player) {
     atn::Vector3 d = mPos - player->mPos;
-    float distSq = PSVECSquareMag(&d);
+    float distSq = d.LengthSq_unk();
     if (distSq < 225.0f) {
         m414 = 2.0f;
         mState = 3;
         d.y = 15.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         m3EC = d;
         m3E0.y = Atan2_unk(m3EC.x, m3EC.z);
         m418 = 300;
@@ -271,7 +271,7 @@ void Pigeon_unk::fn_80405A14(CharaTask* player) {
         m414 = 0.5f;
         mState = 2;
         d.y = 0.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         atn::Vector3 rot = d.ToRotation_unk();
         float a = atn::WrapAngle_unk(rot.y - m3E0.y);
         if ((a < 0.0f ? -a : a) > 0.08726646f) {

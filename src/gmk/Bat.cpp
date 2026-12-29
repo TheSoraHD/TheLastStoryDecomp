@@ -34,7 +34,7 @@ static inline float Rand_unk() {
 // inferred: squared distance (name invented)
 inline float DistSq_unk(const atn::Vector3& p, const atn::Vector3& q) {
     atn::Vector3 d = p - q;
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 inline void RandScale_unk(float& v) {
     v *= 0.6f + 0.8f * Rand_unk();
@@ -243,7 +243,7 @@ inline float Bat::Bezier_unk(int i) {
     return t;
 }
 inline float Bat::Move_unk(int i) {
-    PutStep_unk(mBats.mData[i], 2.5f / PSVECMag(&mBats.mData[i].mEnd));
+    PutStep_unk(mBats.mData[i], 2.5f / mBats.mData[i].mEnd.Length_unk());
     return Bezier_unk(i);
 }
 // codegen: raises the control point through a reference to the bat (registers of the original; name invented)
@@ -255,7 +255,7 @@ static inline void Next_unk(atn::SimpleArray<BatUnit_unk>& mBats, int i) {
         mBats.mData[i].mCtrl = mBats.mData[i].mEnd - mBats.mData[i].mCtrl;
         RandScale_unk(mBats.mData[i].mCtrl.x);
         RandScale_unk(mBats.mData[i].mCtrl.z);
-        PSVECNormalize(&mBats.mData[i].mCtrl, &mBats.mData[i].mCtrl);
+        mBats.mData[i].mCtrl.Normalize_unk();
         mBats.mData[i].mCtrl *= 80.0f;
         AddY_unk(mBats.mData[i], 50.0f);
         mBats.mData[i].mEnd = mBats.mData[i].mCtrl * 2.0f;
@@ -267,7 +267,7 @@ void Bat::fn_80403BFC(int i) {
         Next_unk(mBats, i);
         mBats.mData[i].mStateNo = 3;
         mBats.mData[i].mState = &Bat::fn_80404064;
-        mBats.mData[i].mStep = 2.5f / PSVECMag(&mBats.mData[i].mEnd);
+        mBats.mData[i].mStep = 2.5f / mBats.mData[i].mEnd.Length_unk();
         PlayMotion_unk(&mBats.mData[i].mModel, 1);
     }
 }
@@ -315,7 +315,7 @@ void Bat::fn_80404290(int i) {
     mBats[i].mCtrl.y += h / 2.5f + mBats[i].mHeight;
     mBats[i].mCtrl.z += 3.0f * mBats[i].mAngle;
     __Vec2Set_unk(v, SinF_unk(m78.y), CosF_unk(m78.y));
-    float len = PSVECMag(&mBats[i].mCtrl);
+    float len = mBats[i].mCtrl.Length_unk();
     mBats[i].mCtrl.x = 0.5f * mBats[i].mCtrl.x + 0.5f * (v.x * len);
     mBats[i].mCtrl.z = 0.5f * mBats[i].mCtrl.z + 0.5f * (v.y * len);
     cam = player->mPos;

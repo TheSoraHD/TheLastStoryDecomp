@@ -52,7 +52,7 @@ inline atn::Vector3 Back_unk(CharaTask* chara) {
 
 // inferred: name invented
 static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 
 namespace gmk {
@@ -158,10 +158,10 @@ void LottaSummon::vf10() {
             for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
                 if (chara->CanAct_unk()) {
                     atn::Vector3 d = chara->mPos - m6C;
-                    float len = PSVECSquareMag(&d);
+                    float len = d.LengthSq_unk();
                     if (!(len >= 256.0f)) {
                         if (!((float)__fabs(len) < 1.1920929e-7f) && len > 4.0f) {
-                            PSVECNormalize(&d, &d);
+                            d.Normalize_unk();
                         } else {
                             atn::VecAssign_unk(d, Back_unk(chara));
                         }

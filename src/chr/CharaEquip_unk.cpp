@@ -444,7 +444,7 @@ void CharaEquip_unk::fn_805659B4() {
 #define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 static inline float Mag_unk(const atn::Vector3& v) {
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: largest component (the largest scale of a matrix); name invented
@@ -461,7 +461,7 @@ inline atn::Scene* SceneOf_unk(atn::Model& model) {
 // gmk/ArenaFloor.cpp: the z column first)
 static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sz = ColLen_unk(mtx, 2);

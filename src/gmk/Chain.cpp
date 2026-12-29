@@ -155,7 +155,7 @@ void Chain::fn_8043B9E0() {
             mJoints.mData[i].m04 = SetJointMtx_unk(mJoints, i, joints[i].m1C);
             if (i < mNumJoints - 1) {
                 atn::Vector3 d = joints[i + 1].m1C.GetTrans_unk() - joints[i].m1C.GetTrans_unk();
-                mJoints.mData[i].m58 = PSVECMag(&d);
+                mJoints.mData[i].m58 = d.Length_unk();
             } else {
                 mJoints.mData[i].m58 = 0.0f;
             }
@@ -214,7 +214,7 @@ void Chain::fn_8043C508() {
     atn::VecAssign_unk(to, mtx.GetTrans_unk());
     atn::Vector3 dir;
     dir = to - from;
-    if (PSVECMag(&dir) > 0.00001f) {
+    if (dir.Length_unk() > 0.00001f) {
         float a = 1.5707964f + -Atan2_unk(dir.z, dir.x);
         atn::Matrix3x4 m;
         m.SetIdentity();
@@ -250,9 +250,9 @@ void Chain::fn_8043CA58() {
             atn::Vector3 n;
             atn::Vector3 d = b.m04 - a.m04;
             atn::VecAssign_unk(n, d);
-            float len = PSVECMag(&n);
+            float len = n.Length_unk();
             float k = 0.9f * (a.m58 * m33C - len);
-            PSVECNormalize(&n, &n);
+            n.Normalize_unk();
             n *= k;
             a.m04 -= n;
             b.m04 += n;
@@ -316,7 +316,7 @@ void Chain::fn_8043CF58() {
     for (int i = 0; i < mNumJoints - 1; i++) {
         atn::Vector3 dir;
         atn::VecAssign_unk(dir, mJoints.mData[i + 1].m04 - mJoints.mData[i].m04);
-        if (PSVECMag(&dir) > 0.00001f) {
+        if (dir.Length_unk() > 0.00001f) {
             atn::Quaternion_unk q0;
             atn::Quaternion_unk qr;
             atn::Quaternion_unk r;
@@ -329,10 +329,10 @@ void Chain::fn_8043CF58() {
             } else {
                 atn::VecAssign_unk(prev, mJoints.mData[i].m04 - mJoints.mData[i - 1].m04);
             }
-            PSVECNormalize(&prev, &prev);
-            PSVECNormalize(&cur, &cur);
+            prev.Normalize_unk();
+            cur.Normalize_unk();
             atn::VecAssign_unk(axis, Cross_unk(prev, cur));
-            PSVECNormalize(&axis, &axis);
+            axis.Normalize_unk();
             float dot = PSVECDotProduct(&prev, &cur);
             dot = dot > 1.0f ? 1.0f : (dot < -1.0f ? -1.0f : dot);
             if (dot < 1.0f) {
@@ -347,7 +347,7 @@ void Chain::fn_8043CF58() {
                 rot.m[1][3] = 0.0f;
                 rot.m[2][3] = 0.0f;
                 QuatAssign_unk(q0, QuatOf_unk(rot));
-                if (PSVECMag(&axis) > 0.0f) {
+                if (axis.Length_unk() > 0.0f) {
                     QuatAssign_unk(r, AxisQuat_unk(axis, a));
                 } else {
                     r.x = 0.0f;

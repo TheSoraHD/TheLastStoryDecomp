@@ -181,7 +181,7 @@ int ControlChaseAssist::vf0C() {
     if (!m08) {
         atn::Vector3 target = leader->mPos + Cross_unk(FrontDir_unk(leader->mRot), atn::Vector3(0.0f, 1.0f, 0.0f)) * 8.0f;
         atn::Vector3 d = target - mChara->mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         m0C++;
         Motion_unk* motion = mChara->GetModel_unk();
         if (dist <= 25.0f || m0C > 30) {
@@ -238,7 +238,7 @@ int ControlChaseFollow::vf0C() {
     off = atn::Vector3(0.0f, 0.0f, 1.0f);
     PSMTXMultVec(mtx.m, &off, &off);
     atn::Vector3 d = target - mChara->mPos;
-    float dist = PSVECSquareMag(&d);
+    float dist = d.LengthSq_unk();
     float stop = 121.0f;
     float walk = 196.0f;
     float run = 450.0f;

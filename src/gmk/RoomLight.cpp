@@ -128,7 +128,7 @@ void RoomLight::vf20() {
             float y = fn_800DC288(csv.fn_8005B9CC());
             float z = fn_800DC288(csv.fn_8005B9CC());
             atn::Vector3 dir(x, y, z);
-            if (PSVECSquareMag(&dir) > 0.0001f) {
+            if (dir.LengthSq_unk() > 0.0001f) {
                 mLight.mDir = atn::Vector3(x, y, z).GetNormalize();
             } else {
                 mLight.mDir = lbl_807C7030;

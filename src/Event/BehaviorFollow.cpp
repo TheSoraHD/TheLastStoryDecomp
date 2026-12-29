@@ -5,7 +5,7 @@
 
 // inferred: same helper as in game/CharaTask.cpp
 static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 
 namespace Event {

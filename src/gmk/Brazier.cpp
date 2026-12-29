@@ -41,7 +41,7 @@ static const char* const sSe[] = {"SE_DGCOM_004", "SE_DGCOM_005"};
 // inferred: the position is too near the character (name invented)
 inline bool IsNear_unk(const atn::Vector3& pos, const CharaTask* chara, float r) {
     atn::Vector3 d = pos - chara->mPos;
-    return PSVECSquareMag(&d) < r * r;
+    return d.LengthSq_unk() < r * r;
 }
 
 namespace gmk {
@@ -273,8 +273,8 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
     case 3:
     case 4:
         mDir = msg->mVec;
-        if (!(atn::Abs_unk(PSVECSquareMag(&mDir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&mDir, &mDir);
+        if (!(atn::Abs_unk(mDir.LengthSq_unk()) < 1.1920929e-7f)) {
+            mDir.Normalize_unk();
         } else {
             mDir.x = 0.0f;
             mDir.y = 0.0f;
@@ -333,7 +333,7 @@ int Brazier::vf44(GimmickHitMsg_unk* msg) {
     }
     atn::Vector3 dir(msg->mDir);
     dir.y = 0.0f;
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f) && m54 < 5) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f) && m54 < 5) {
         GimmickMsg_unk push(3);
         push.mVec = dir;
         vf40(&push);
@@ -397,11 +397,11 @@ int Brazier::fn_80407E8C() {
         for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if (!chara->IsFlag_unk(4)) {
                 atn::Vector3 d1 = pos - chara->mPos;
-                if (PSVECSquareMag(&d1) < r * r) {
+                if (d1.LengthSq_unk() < r * r) {
                     return 0;
                 }
                 atn::Vector3 d2 = home - chara->mPos;
-                if (PSVECSquareMag(&d2) < r * r) {
+                if (d2.LengthSq_unk() < r * r) {
                     return 0;
                 }
             }
@@ -412,11 +412,11 @@ int Brazier::fn_80407E8C() {
              chara = static_cast<EnemyTask*>(chara)->mNext) {
             if (chara->CanAct_unk()) {
                 atn::Vector3 d1 = pos - chara->mPos;
-                if (PSVECSquareMag(&d1) < r * r) {
+                if (d1.LengthSq_unk() < r * r) {
                     return 0;
                 }
                 atn::Vector3 d2 = home - chara->mPos;
-                if (PSVECSquareMag(&d2) < r * r) {
+                if (d2.LengthSq_unk() < r * r) {
                     return 0;
                 }
             }
@@ -430,11 +430,11 @@ int Brazier::fn_80407E8C() {
                 CharaTask* chara = entry->mRef.mChara;
                 if (chara != 0 && entry->mFlags.mActive) {
                     atn::Vector3 d1 = pos - chara->mPos;
-                    if (PSVECSquareMag(&d1) < r * r) {
+                    if (d1.LengthSq_unk() < r * r) {
                         return 0;
                     }
                     atn::Vector3 d2 = home - chara->mPos;
-                    if (PSVECSquareMag(&d2) < r * r) {
+                    if (d2.LengthSq_unk() < r * r) {
                         return 0;
                     }
                 }

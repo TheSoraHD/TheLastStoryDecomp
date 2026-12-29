@@ -315,8 +315,8 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
         __VecCopy(&dir.x, &res.m28.x);
     }
     dir.y = 0.0f;
-    if (PSVECSquareMag(&dir) > 0.001f) {
-        PSVECNormalize(&dir, &dir);
+    if (dir.LengthSq_unk() > 0.001f) {
+        dir.Normalize_unk();
     } else {
         atn::Vector3 back = -Front_unk(mChara->mRot);
         __VecCopy(&dir.x, &back.x);
@@ -440,7 +440,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
             m20.y = chara->mPos.y;
             m08 = to - from;
             m08.y = 0.0f;
-            PSVECNormalize(&m08, &m08);
+            m08.Normalize_unk();
             m38 = LerpJ_unk(sDownTime0, sDownTime1, MIN(1.0f, MAX(0.0f, (dist - 30.0f) / 40.0f)));
             m->mTracks[0].m0C = 15.0f / m38;
             m38 = m->fn_80097D7C(0);
@@ -461,7 +461,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
             m20.y = chara->mPos.y + 10.0f;
             m08 = to - from;
             m08.y = 0.0f;
-            PSVECNormalize(&m08, &m08);
+            m08.Normalize_unk();
             m38 = LerpJ_unk(sUpTime0, sUpTime1, MIN(1.0f, MAX(0.0f, (dist - 30.0f) / 50.0f)));
             m->mTracks[0].m0C = 15.0f / m38;
             m38 = m->fn_80097D7C(0);

@@ -190,8 +190,8 @@ void Lemon::fn_80415F6C() {
     if (fn_80416268(&res, &sphere.mCenter, &mVel, sphere.mRadius) != 0) {
         atn::Vector3 newPos = res.m10 - atn::Vector3(0.0f, mRadius, 0.0f);
         atn::Vector3 d = newPos - (m6C + mVel);
-        if (PSVECSquareMag(&d) > 0.0f) {
-            PSVECNormalize(&d, &d);
+        if (d.LengthSq_unk() > 0.0f) {
+            d.Normalize_unk();
         }
         float dot = PSVECDotProduct(&d, &mVel);
         atn::Vector3 proj = Scale_unk(d, dot);
@@ -219,7 +219,7 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     sphere.mRadius = radius;
     // codegen: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
+    if (v.LengthSq_unk() > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;
         atn::Vector3 to = v + *pos;
         if (lbl_8087EE98->fn_8004ED34(&res, pos, &to, 0xE, 0, 0) != 0) {

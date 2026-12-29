@@ -70,7 +70,7 @@ int ControlOneMotionTarget::vf0C() {
     atn::Vector3 target = ((atn::Matrix3x4*)mTarget)->GetTrans_unk();
     atn::Vector3 dir = target - pos;
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 rot = mChara->mRot;
     float turn = atn::WrapAngle_unk(dir.ToRotation_unk().y - rot.y);
     float abs = atn::Abs_unk(turn);

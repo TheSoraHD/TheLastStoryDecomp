@@ -270,8 +270,8 @@ int ControlChant::vf0C() {
                     from.y += 20.0f;
                     atn::Vector3 to(m08);
                     atn::Vector3 dir = to - from;
-                    float dist = PSVECMag(&dir);
-                    PSVECNormalize(&dir, &dir);
+                    float dist = dir.Length_unk();
+                    dir.Normalize_unk();
                     unsigned int mask = 0x80000002;
                     float radius = hit ? hit->m58 : 1.0f;
                     to -= dir * radius * 0.8f;
@@ -279,12 +279,12 @@ int ControlChant::vf0C() {
                         atn::Vector3 side = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f));
                         to = m08 - side * radius * 0.8f;
                         dir = to - from;
-                        PSVECNormalize(&dir, &dir);
+                        dir.Normalize_unk();
                         to -= dir;
                         if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
                             to = m08 + side * radius * 0.8f;
                             dir = to - from;
-                            PSVECNormalize(&dir, &dir);
+                            dir.Normalize_unk();
                             to -= dir;
                             if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, mask, 0, 0)) {
                                 ok = 0;
@@ -308,15 +308,15 @@ int ControlChant::vf0C() {
         m2C += rate * lbl_8087EFA8->m3A4;
     }
     atn::Vector3 d = m08 - mChara->mPos;
-    if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+    if (atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f) {
         CharaTask* c = mChara;
         CharaTask* target = c->mC58.mC4;
         if (target) {
             atn::VecAssign_unk(d, target->mPos - c->mPos);
         }
     }
-    if (mChara->mType != 0 && !(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-        PSVECNormalize(&d, &d);
+    if (mChara->mType != 0 && !(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-7f)) {
+        d.Normalize_unk();
         atn::Vector3 rot(mChara->mRot);
         rot.y = d.ToRotation_unk().y;
         CharaTask* c = mChara;
@@ -460,7 +460,7 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
 }
 // codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original)
 static inline bool IsTarget_unk(CharaTask* chara) {
-    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && (chara->mStatus.m0C & 0x20) != 0x20 &&
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && !chara->mStatus.IsState_unk(0x20) &&
            !chara->IsGrappled_unk();
 }
 template <class List>
@@ -508,7 +508,7 @@ int ControlMagic::vf0C() {
         atn::Vector3 p = m14->vf64(2);
         m08 = p;
         atn::Vector3 d(p.x - mChara->mPos.x, 0.0f, p.z - mChara->mPos.z);
-        if (PSVECSquareMag(&d) > 0.00001f) {
+        if (d.LengthSq_unk() > 0.00001f) {
             d.fn_80139F60();
             mChara->mRot = d;
         }
@@ -532,8 +532,8 @@ int ControlMagic::vf0C() {
         atn::Vector3 from(mChara->mPos);
         from.y += 20.0f;
         atn::Vector3 dir = m08 - from;
-        float dist = PSVECMag(&dir);
-        PSVECNormalize(&dir, &dir);
+        float dist = dir.Length_unk();
+        dir.Normalize_unk();
         int type = (signed char)hit->m02;
         if (type == 2 || type == 1 || type == 6 || type == 9) {
             switch (hit->mId) {
@@ -549,8 +549,8 @@ int ControlMagic::vf0C() {
             case 0x179D:
             case 0x179E: {
                 atn::Vector3 flat(dir.x, 0.0f, dir.z);
-                if (!(atn::Abs_unk(PSVECSquareMag(&flat)) < 1.1920929e-7f)) {
-                    PSVECNormalize(&flat, &flat);
+                if (!(atn::Abs_unk(flat.LengthSq_unk()) < 1.1920929e-7f)) {
+                    flat.Normalize_unk();
                 }
                 float yaw = atn::WrapAngle_unk(3.1415927f + flat.ToRotation_unk().y);
                 atn::Vector3 targets[4];
@@ -573,9 +573,9 @@ int ControlMagic::vf0C() {
                 }
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 d = targets[i] - from;
-                    float len = PSVECMag(&d);
+                    float len = d.Length_unk();
                     if (len > 0.0f) {
-                        PSVECNormalize(&d, &d);
+                        d.Normalize_unk();
                     }
                     int flags = 0x2002;
                     if (i < 3) {
@@ -611,7 +611,7 @@ int ControlMagic::vf0C() {
                 }
                 atn::Vector3 up = FrontDir_unk(mChara->mRot);
                 up.y += 3.0f;
-                PSVECNormalize(&up, &up);
+                up.Normalize_unk();
                 int count = hit->mId == 0x179A ? 6 : 4;
                 const char* nodes[6] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
                 for (int i = 0; i < count; i++) {
@@ -794,7 +794,7 @@ atn::Vector3 ControlMagic::vf18() const {
     atn::Vector3 from = mChara->mPos;
     from.y += 20.0f;
     atn::Vector3 dir = m08 - from;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     return dir;
 }
 

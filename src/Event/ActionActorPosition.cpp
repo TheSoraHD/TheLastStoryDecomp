@@ -902,8 +902,8 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     pos += offset;
     if (t == 1.0f) {
         atn::Vector3 dir = pos - actor->fn_80010374();
-        if (PSVECMag(&dir) > 0.0f) {
-            PSVECNormalize(&dir, &dir);
+        if (dir.Length_unk() > 0.0f) {
+            dir.Normalize_unk();
             // inferred: turn between the eyes and the front of the actor (computed and not used)
             atn::Vector3 rot = dir.ToRotation_unk();
             atn::Vector3 g = actor->fn_800112E0().ToRotation_unk();
@@ -914,10 +914,10 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     } else {
         atn::Vector3 from = actor->m100;
         atn::Vector3 d = pos - from;
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (dist > 0.0f) {
             dist *= t;
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         StoreVec_unk(pos, from + ScaledVec_unk(d, dist));
         prev = pos;
@@ -1014,7 +1014,7 @@ static inline float NodeHeight_unk(MtxPtr ref, MtxPtr node) {
 // inferred: distance between two points. Name invented.
 static inline float PointDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 // inferred: moves a point 10 units along the direction of an actor. Names invented.
@@ -1217,7 +1217,7 @@ int ActionActorHeading::vf08(Action* arg) {
             StoreVec_unk(base, NodeTrans_unk(neck));
         }
     }
-    if (PSVECSquareMag(&angles) != 0.0f) {
+    if (angles.LengthSq_unk() != 0.0f) {
         if (t == 1.0f) {
             atn::Vector3 front = actor->fn_800112E0();
             atn::Matrix3x4 m = MakeRotZYX_unk(angles);
@@ -1243,8 +1243,8 @@ int ActionActorHeading::vf08(Action* arg) {
         pos += offset;
         if (t == 1.0f) {
             atn::Vector3 dir = pos - base;
-            if (PSVECMag(&dir) > 0.0f) {
-                PSVECNormalize(&dir, &dir);
+            if (dir.Length_unk() > 0.0f) {
+                dir.Normalize_unk();
                 atn::Vector3 rot = dir.ToRotation_unk();
                 atn::Vector3 g = actor->fn_800112E0().ToRotation_unk();
                 rot -= g;
@@ -1254,10 +1254,10 @@ int ActionActorHeading::vf08(Action* arg) {
         } else {
             atn::Vector3 prev = actor->mE8;
             atn::Vector3 d = pos - prev;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (dist > 0.0f) {
                 dist *= t;
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
             }
             StoreVec_unk(pos, prev + ScaledVec_unk(d, dist));
         }
@@ -1403,10 +1403,10 @@ int ActionActorNode::vf08(Action* arg) {
             atn::Vector3 baseRot = FindKey_unk(actor->m124, node);
             atn::Vector3 dPos = pos - basePos;
             atn::Vector3 dRot = rot - baseRot;
-            float dist = PSVECMag(&dPos);
+            float dist = dPos.Length_unk();
             if (dist > 0.0f) {
                 dist *= t;
-                PSVECNormalize(&dPos, &dPos);
+                dPos.Normalize_unk();
             }
             StoreVec_unk(pos, basePos + ScaledVec_unk(dPos, dist));
             StoreVec_unk(rot, baseRot + ScaledVec_unk(dRot, t));

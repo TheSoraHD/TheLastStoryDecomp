@@ -70,7 +70,7 @@ void Banana::vf10() {
         return;
     }
     atn::Vector3 d(atn::RenderManager::instance_->mCamera.mPos.x - m6C.x, atn::RenderManager::instance_->mCamera.mPos.y - m6C.y, atn::RenderManager::instance_->mCamera.mPos.z - m6C.z);
-    if (PSVECSquareMag(&d) > 250000.0f && m54 == 2) {
+    if (d.LengthSq_unk() > 250000.0f && m54 == 2) {
         return;
     }
     switch (m54) {

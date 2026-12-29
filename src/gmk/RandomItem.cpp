@@ -76,7 +76,7 @@ static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
     return s;
 }
 inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
@@ -87,10 +87,10 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
     float radius = sphere.mRadius;
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
@@ -359,7 +359,7 @@ void RandomItem::fn_804348C4() {
             line[0] = camera.mCamera.mPos;
             line[1] = camera.mCamera.mTarget;
             line[1] -= line[0];
-            PSVECNormalize(&line[1], &line[1]);
+            line[1].Normalize_unk();
             line[1] *= 800.0f;
             line[1] += line[0];
             RandomItemSphere_unk item = SphereOf_unk(this);
@@ -405,7 +405,7 @@ void RandomItem::fn_804348C4() {
     case 3:
         if (lbl_8087F8A0 != 0 && lbl_8087F430 != 0 && Inventory::instance_ != 0 && lbl_8087F048 != 0) {
             CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
-            if (PSVECSquareMag(&(m154 - player->mPos)) < 56.25f) {
+            if ((m154 - player->mPos).LengthSq_unk() < 56.25f) {
                 m168 = 0;
                 m160++;
                 atn::Vector3 pos = m154 + atn::Vector3(0.0f, 13.0f, 0.0f);
@@ -563,10 +563,10 @@ inline int SeePoint_unk(const atn::Vector3& eye, const atn::Vector3& center, flo
     VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
@@ -598,7 +598,7 @@ int gmk::RandomItem::fn_80435908() {
     for (unsigned int i = 0; i < this->m144->mPoints.mSize; i++) {
         gs::MovePoint* point = this->m144->mPoints[i];
         atn::Vector3 d = point->mPos - player->mPos;
-        float distSq = PSVECSquareMag(&d);
+        float distSq = d.LengthSq_unk();
         float range = this->m144->m818;
         if (!((0.5f * range) * (0.5f * range) < distSq) || !(distSq < range * range)) {
             continue;

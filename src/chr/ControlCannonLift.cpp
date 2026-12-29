@@ -53,7 +53,7 @@ inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
 // inferred: distance between two points (name invented)
 inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 // inferred: vector rotated by a matrix (by value; name invented)
@@ -223,7 +223,7 @@ int ControlCannonThrow::vf0C() {
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', queen->mRot.y);
             atn::Vector3 point = queen->mPos + MultVec_unk(mtx, sQueenOffset_unk);
-            if (PSVECMag(&(point - m08)) < m14) {
+            if ((point - m08).Length_unk() < m14) {
                 GimmickMsg_unk msg;
                 msg.mType = 6;
                 msg.mVec = point;

@@ -49,7 +49,7 @@ ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const at
     m34 = dir;
     m34.y = 0.0f;
     Motion_unk* m = &mChara->mMotion;
-    if (PSVECSquareMag(&m34) < 0.00001f) {
+    if (m34.LengthSq_unk() < 0.00001f) {
         Chara_unk* c = mChara;
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx mtx;
@@ -57,7 +57,7 @@ ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const at
         PSMTXMultVec(mtx, &front, &front);
         m34 = front;
     } else {
-        PSVECNormalize(&m34, &m34);
+        m34.Normalize_unk();
     }
     m28 = pos - m34 * 5.0f;
     Chara_unk* c2 = mChara;

@@ -125,9 +125,9 @@ void Popup::vf10() {
             continue;
         }
         atn::Vector3 dir = g->m6C - chara->mPos;
-        float dist = PSVECSquareMag(&dir);
+        float dist = dir.LengthSq_unk();
         if (!(atn::Abs_unk(dist) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         float far = 0.0f;
         int slot = -1;

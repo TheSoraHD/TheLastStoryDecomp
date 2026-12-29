@@ -214,7 +214,7 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* other) {
             atn::Vector3 d = mSpot[NearSpot_unk(mSpot, npc)]->mPos - npc->mPos;
             float dist = SqLength_unk(d);
             if (dist < 22500.0f && dist > bestDist) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, FrontZ_unk());
                 Mtx m;
                 PSMTXRotRad(m, 'y', npc->mRot.y);

@@ -110,7 +110,7 @@ int ControlCliffhang::vf0C() {
                 float speed2;
                 float frame2;
                 float speed;
-                speed = m6C / PSVECMag(&(m14 - m20));
+                speed = m6C / (m14 - m20).Length_unk();
                 float length = motion->fn_80097D7C(0) - 1.0f;
                 if (length > 0.0f) {
                     float dt = lbl_8087EFA8->m3A4;
@@ -279,16 +279,16 @@ int ControlCliffhang::fn_801AB9E4(int route) {
     }
     if (m40 != 0) {
         atn::Vector3 dir = b->mPos - a->mPos;
-        if (!((float)__fabs(PSVECMag(&dir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+        if (!((float)__fabs(dir.Length_unk()) < 1.1920929e-7f)) {
+            dir.Normalize_unk();
         }
         atn::Vector3 side;
         PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &side);
-        if ((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f) {
+        if ((float)__fabs(side.LengthSq_unk()) < 1.1920929e-7f) {
             atn::VecAssign_unk(side, Cross_unk(dir, atn::Vector3(0.0f, 0.0f, -1.0f)));
         }
-        if (!((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f)) {
-            PSVECNormalize(&side, &side);
+        if (!((float)__fabs(side.LengthSq_unk()) < 1.1920929e-7f)) {
+            side.Normalize_unk();
         }
         if (lbl_8087EE98->fn_8004ECC0(0, &a->mPos, &(a->mPos + side * 5.0f), 0x80000000, 0, 0) != 0) {
             atn::VecAssign_unk(normal, side);

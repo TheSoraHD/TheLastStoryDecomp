@@ -448,8 +448,8 @@ int ActionCheck::vf08(Action* arg) {
         float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
         d1.z = 0.0f; // codegen: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
-        if (size > PSVECMag(&d2)) {
-            size = PSVECMag(&d2);
+        if (size > d2.Length_unk()) {
+            size = d2.Length_unk();
         }
         sphere.mRadius = Lerp_unk(sphere.mRadius, 50.0f * sphere.mRadius / size, 0.8f);
         lbl_8087F540->m1EA8 = 0;
@@ -460,7 +460,7 @@ int ActionCheck::vf08(Action* arg) {
         line.mStart = lbl_8087F540->GetCamera_unk()->mPos;
         line.mEnd = lbl_8087F540->GetCamera_unk()->mTarget;
         line.mEnd -= line.mStart;
-        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd.Normalize_unk();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         if (fn_80051B70(&line, &sphere) == 0 && lbl_8087F540->m2448 == 0) {

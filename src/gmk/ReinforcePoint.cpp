@@ -102,7 +102,7 @@ void ReinforcePoint::vf10() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
         return;
     }
-    if ((mChara->mStatus.m0C & 0x20) == 0x20 && mDown == 0) {
+    if (mChara->mStatus.IsState_unk(0x20) && mDown == 0) {
         mDown = 1;
         mCount++;
     }

@@ -39,7 +39,7 @@ inline void CreateCamera_unk(atn::Model* model) {
 // inferred: length of the column `i` of a matrix (as in game/CostumeEditChara.cpp)
 inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: largest scale axis of a matrix (as in game/CostumeEditChara.cpp)

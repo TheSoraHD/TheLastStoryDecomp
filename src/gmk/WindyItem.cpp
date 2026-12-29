@@ -155,7 +155,7 @@ static inline bool IsLookMode_unk(int mode) {
 // inferred: the item can be seen from `eye` (as in gmk/RandomItem.cpp; name invented)
 // codegen: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
 inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
+    return (a - b).Length_unk();
 }
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
@@ -190,10 +190,10 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
     float radius = sphere.mRadius;
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
@@ -277,7 +277,7 @@ void WindyItem::vf10() {
             line[0] = camera.mCamera.mPos;
             line[1] = camera.mCamera.mTarget;
             line[1] -= line[0];
-            PSVECNormalize(&line[1], &line[1]);
+            line[1].Normalize_unk();
             line[1] *= range;
             line[1] += line[0];
             WindySphere_unk item;
@@ -565,7 +565,7 @@ struct WindySegment_unk {
     // inferred: point of the segment nearest to `p`
     atn::Vector3 Nearest_unk(const atn::Vector3& p) const {
         atn::Vector3 ab = mB - mA;
-        float len = PSVECSquareMag(&ab);
+        float len = ab.LengthSq_unk();
         if (atn::Abs_unk(len) < 1.1920929e-7f) {
             return mA;
         }
@@ -691,10 +691,10 @@ inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, floa
     gmk::VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }

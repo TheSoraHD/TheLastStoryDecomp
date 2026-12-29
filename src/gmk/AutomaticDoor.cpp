@@ -252,7 +252,7 @@ static inline GameUI* GetUI_unk() {
 static inline void GetViewDir_unk(atn::Vector3& dir) {
     const Camera_unk& camera = atn::RenderManager::instance_->mCamera;
     dir = camera.mTarget - camera.mPos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
 }
 
 // inferred: projection of the texture with a camera placed in front of the door

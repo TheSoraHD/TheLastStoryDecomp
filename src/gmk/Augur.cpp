@@ -16,7 +16,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: names invented
 static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
 static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }

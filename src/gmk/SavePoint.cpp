@@ -38,7 +38,7 @@ inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, atn::Model* mod
 }
 // inferred: name invented
 static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
+    return v.LengthSq_unk();
 }
 
 namespace gmk {

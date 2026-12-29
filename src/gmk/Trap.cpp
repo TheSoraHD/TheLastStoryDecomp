@@ -101,7 +101,7 @@ void Trap::vf10() {
         if (lbl_8087F0A8->mInput.fn_8012476C(0x22)) {
             mCount--;
         }
-        if (mPlayer != 0 && (mPlayer->mStatus.m0C & 0x20) == 0x20) {
+        if (mPlayer != 0 && mPlayer->mStatus.IsState_unk(0x20)) {
             GimmickMsg_unk msg(5);
             vf40(&msg);
         } else if (mCount < 0) {

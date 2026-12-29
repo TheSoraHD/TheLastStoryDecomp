@@ -52,7 +52,7 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
     chara->m560 = 0x16;
     Motion_unk* model = &mChara->mMotion;
     atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     bool front = false;
     atn::Vector3 push = dir;
     push.y *= 0.3f;
@@ -77,7 +77,7 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
     if (front) {
         motion = 0x37;
     } else if (motion == -1) {
-        if (PSVECSquareMag(&dir) > 25.0f) {
+        if (dir.LengthSq_unk() > 25.0f) {
             motion = 0x36;
         } else {
             int r = rand() % 2;
@@ -86,7 +86,7 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
                 motion = 0x33;
             }
         }
-    } else if (PSVECSquareMag(&dir) > 25.0f) {
+    } else if (dir.LengthSq_unk() > 25.0f) {
         if (motion == 0x33) {
             motion = 0x36;
         } else if (motion == 0x34) {
@@ -128,7 +128,7 @@ ControlGuard::ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, i
     c->m6B8 = push;
     Motion_unk* model = &c->mMotion;
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         m08 = (-dir).GetNormalize().ToRotation_unk();
     } else {
         m08 = mChara->mRot;
@@ -157,7 +157,7 @@ ControlAvoid::ControlAvoid(Chara_unk* chara, const atn::Vector3& dir) : ControlB
     chara->m560 = 0x40;
     Motion_unk* model = &mChara->mMotion;
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         m08 = (-dir).GetNormalize().ToRotation_unk();
     } else {
         m08 = FrontDir_unk(mChara->mRot);
@@ -576,7 +576,7 @@ int ControlFallDead::vf0C() {
         to.y += mChara->m574.y;
         atn::ColliResult_unk res;
         if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
-            (mChara->m54C & 0x400) == 0x400 && res.m34 && *(unsigned int*)res.m34 == 0x1A) {
+            mChara->IsFlag54C_unk(0x400) && res.m34 && *(unsigned int*)res.m34 == 0x1A) {
             mChara->fn_8015495C(0, 1, 1, 1);
             return 1;
         }
@@ -683,7 +683,7 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
     chara->m560 = 0x8E;
     Motion_unk* model = &mChara->mMotion;
     atn::Vector3 n = *dir;
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     atn::Vector3 push = *dir;
     push.y *= 0.3f;
     CharaTask* c = mChara;

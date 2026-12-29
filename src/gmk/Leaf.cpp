@@ -251,7 +251,7 @@ void Leaf::fn_8040161C() {
         float speed = 10.0f * (mWindCur / 30.0f) * (0.8f * Rand01_unk()) + m120;
         mLeaves[i].mPos += mWindDir * speed;
         atn::Vector3 d = m6C - (m6C + mLeaves[i].mPos);
-        if (PSVECSquareMag(&d) > mFlowLength * mFlowLength) {
+        if (d.LengthSq_unk() > mFlowLength * mFlowLength) {
             float angle = 0.017453292f * (float)(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk());
             mLeaves[i].mPos.y = mSize * Rand01_unk();

@@ -100,7 +100,7 @@ void FloatingBox::vf10() {
     for (PlayerTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = chara->mNext) {
         int inside = 0;
         atn::Vector3 d = m6C - chara->mPos;
-        if (PSVECSquareMag(&d) < 1.5f * (size.z * size.z)) {
+        if (d.LengthSq_unk() < 1.5f * (size.z * size.z)) {
             CharaTask::Sphere_unk sphere = chara->fn_80176548(PosOf_unk(chara));
             sphere.mCenter.y -= 5.0f;
             if (fn_80051CD8(&sphere, &mColli.m3C) != 0) {

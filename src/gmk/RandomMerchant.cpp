@@ -408,9 +408,9 @@ int RandomMerchant::vf60() {
 int RandomMerchant::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         if (len < 324.0f) {
             return PSVECDotProduct(dir, &d) >= 0.5f;

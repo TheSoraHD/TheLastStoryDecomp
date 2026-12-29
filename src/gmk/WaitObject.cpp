@@ -136,7 +136,7 @@ void WaitObject::vf10() {
         return;
     }
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - m6C;
-    float dist = PSVECSquareMag(&d);
+    float dist = d.LengthSq_unk();
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mType == 1 &&
         dist > 360000.0f) {
         return;
@@ -337,9 +337,9 @@ int WaitAreaTest_unk<T>::InArea_unk(WaitObject* object, CharaManager<T>* manager
     for (; chara != 0; chara = chara->mNext) {
         if (chara->CanAct_unk()) {
             atn::Vector3 d = object->m6C - chara->mPos;
-            float dist = PSVECSquareMag(&d);
+            float dist = d.LengthSq_unk();
             if (dist > zero) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
             }
             if (dist < radius * radius && PSVECDotProduct(&dir, &d) >= (float)cos(angle) &&
                 (trigger->mType != 3 || chara->m570 > value)) {
@@ -510,9 +510,9 @@ int WaitObject::vf60() {
 int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         if (dist > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         for (unsigned int i = 0; i < mTriggers.mSize; i++) {
             WaitTrigger_unk& t = mTriggers.mData[i];

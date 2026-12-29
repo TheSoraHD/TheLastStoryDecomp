@@ -64,8 +64,8 @@ int ControlInteractionBase::vf0C() {
 
 void ControlInteractionBase::Setup_unk(const atn::Vector3& a, const atn::Vector3& b, float speed) {
     atn::Vector3 dir = b - a;
-    PSVECMag(&dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Length_unk();
+    dir.Normalize_unk();
     m18 = mChara->mPos;
     m0C = a;
     m30 = b;
@@ -184,8 +184,8 @@ ControlDiveIntoWater::ControlDiveIntoWater(Chara_unk* chara, const atn::Vector3&
     atn::Vector3 d = b - a;
     m24 = d;
     m24.y = 0.0f;
-    if (!((float)__fabs(PSVECSquareMag(&m24)) < 1.1920929e-7f)) {
-        PSVECNormalize(&m24, &m24);
+    if (!((float)__fabs(m24.LengthSq_unk()) < 1.1920929e-7f)) {
+        m24.Normalize_unk();
     }
     atn::Vector3 turn;
     atn::Vector3 rot = m24.ToRotation_unk();

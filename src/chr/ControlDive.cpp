@@ -115,7 +115,7 @@ int ControlSwatTurn::vf0C() {
     int ret = 0;
     atn::Vector3 d = m08 - *mChara->fn_8013C38C();
     atn::Vector3 rot = d.ToRotationZ_unk();
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     float speed = 1.0f;
     if (len > 16.0f) {
         speed *= 1.5f;
@@ -252,7 +252,7 @@ ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int 
     atn::Vector3 dir2 = m08 - m14;
     dir2 = NegDive_unk(dir2);
     dir2.y = 0.0f;
-    if (PSVECSquareMag(&dir2) > 0.00001f) {
+    if (dir2.LengthSq_unk() > 0.00001f) {
         mChara->mRot = dir2.ToRotation_unk();
     }
     if (lbl_8087F498 != 0) {
