@@ -200,7 +200,7 @@ void WindyItem::vf10() {
     mArea = 0;
     WindySphere_unk sphere;
     atn::Vector3& center = sphere.mCenter;
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player != 0) {
         center = player->m614;
         sphere.mRadius = player->m620;
@@ -232,7 +232,7 @@ void WindyItem::vf10() {
         }
     }
     UpdateSlots_unk(this);
-    player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     GameTask* field = lbl_8087F430;
     if (field != 0 && player != 0 && IsLook2_unk(field->mCamera.m7FC)) {
         float range = 600.0f;
@@ -459,7 +459,7 @@ void gmk::WindyItem::fn_804392C0() {
     if (lbl_8087F3C0 != 0) {
         WindySphere_unk sphere;
         atn::Vector3& center = sphere.mCenter;
-        CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (player != 0) {
             center = player->m614;
             sphere.mRadius = player->m620;
@@ -570,7 +570,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     slot->mState = 1;
     slot->m184 = mArea;
     slot->mPath.m58 = rand() % 5 * 30 - 75;
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     atn::Vector3 eye;
     if (player != 0) {
         eye = player->mPos;
@@ -685,7 +685,7 @@ int gmk::WindyItem::fn_8043A530() const {
     if (mActive <= 0 || mGust <= 0) {
         return 0;
     }
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+    CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     if (player == 0) {
         return 0;
     }

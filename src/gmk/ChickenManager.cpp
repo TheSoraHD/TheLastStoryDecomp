@@ -127,7 +127,7 @@ void Chicken_unk::fn_8040BE88() {
         mModel.mTracks[0].m0C = 0.6f;
         m430 = 1;
     }
-    fn_8040CD2C((CharaTask*)lbl_8087F8A0->mHead);
+    fn_8040CD2C(lbl_8087F8A0->mHead);
     if (m41C == 0) {
         m430 = 0;
         if (rand() % 2 == 0) {
@@ -187,7 +187,7 @@ void Chicken_unk::fn_8040C058() {
             mPos = m3F8;
         }
     }
-    fn_8040CD2C((CharaTask*)lbl_8087F8A0->mHead);
+    fn_8040CD2C(lbl_8087F8A0->mHead);
     if (m41C == 0) {
         m430 = 0;
         if (rand() % 2 == 0) {
@@ -247,7 +247,7 @@ void Chicken_unk::fn_8040C610() {
             mPos = m3F8;
         }
     }
-    CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* player = lbl_8087F8A0->mHead;
     fn_8040CD2C(player);
     atn::Vector3 dp = player->mPos - mPos;
     dp.y = 0.0f;
@@ -465,7 +465,7 @@ void ChickenManager::vf10() {
         }
         mState = 0;
     }
-    float dist = (((CharaTask*)lbl_8087F8A0->mHead)->mPos - mCenter).Length_unk();
+    float dist = (lbl_8087F8A0->mHead->mPos - mCenter).Length_unk();
     switch (mState) {
     case 0:
         if (dist > 300.0f) {

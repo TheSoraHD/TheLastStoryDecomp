@@ -82,7 +82,6 @@ extern "C" void fn_80218BD4() {
     lbl_8087F518->fn_8046DD20(data);
 }
 
-extern "C" PlayerParam_unk* fn_80219160(int player, int level);
 
 // inferred: skills of a chara at its level
 extern "C" PlayerParam_unk* fn_80219074(CharaTask* chara) {

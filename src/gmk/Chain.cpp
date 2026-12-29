@@ -170,13 +170,13 @@ void Chain::vf10() {
     }
     if (mTarget == 0) {
         if (mDesc->m20 == 0) {
-            mTarget = (CharaTask*)lbl_8087F8A0->mHead;
+            mTarget = lbl_8087F8A0->mHead;
         } else if (mDesc->m20 == 1) {
             mTarget = (CharaTask*)NpcManager::sInstance->Find_unk(mDesc->m24);
         } else if (mDesc->m20 == 2) {
             mTarget = (CharaTask*)EnemyManager::sInstance->Find_unk(mDesc->m24);
         } else if (mDesc->m20 == 3) {
-            mTarget = (CharaTask*)lbl_8087F8A0->Find_unk(mDesc->m24);
+            mTarget = lbl_8087F8A0->Find_unk(mDesc->m24);
         }
         if (mTarget == 0 || !mTarget->IsFlag_unk(2) || mTarget->IsFlag_unk(4)) {
             mTarget = 0;

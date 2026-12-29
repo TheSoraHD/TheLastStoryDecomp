@@ -17,9 +17,6 @@
 // end), as the Event::Behavior* ones. Class names from the RTTI; the order of the vtables is
 // Inertia, Motion, Focus, Setting, Shake, Effect, Mode.
 
-extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
-}
-
 namespace Event {
 
 // inferred: camera of the section of an action

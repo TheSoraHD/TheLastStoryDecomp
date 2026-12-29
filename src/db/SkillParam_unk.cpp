@@ -67,7 +67,6 @@ extern "C" void fn_8021996C() {
     fn_80219C30();
 }
 
-extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);
 
 // inferred: loads the texts of the skills (/boot/skill_param_text_xx.u16)
 extern "C" void fn_80219C30() {

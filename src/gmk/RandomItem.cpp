@@ -259,7 +259,7 @@ void RandomItem::fn_8043465C() {
     if (lbl_8087F8A0 == 0 || lbl_8087F8A0->mHead == 0) {
         return;
     }
-    CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* player = lbl_8087F8A0->mHead;
     if (m54 == 0) {
         return;
     }
@@ -376,7 +376,7 @@ void RandomItem::fn_804348C4() {
     }
     case 3:
         if (lbl_8087F8A0 != 0 && lbl_8087F430 != 0 && Inventory::instance_ != 0 && lbl_8087F048 != 0) {
-            CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+            CharaTask* player = lbl_8087F8A0->mHead;
             if ((m154 - player->mPos).LengthSq_unk() < 56.25f) {
                 m168 = 0;
                 m160++;
@@ -565,7 +565,7 @@ int gmk::RandomItem::fn_80435908() {
     if (id <= 0) {
         return 0;
     }
-    CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* player = lbl_8087F8A0->mHead;
     atn::FixedArray_unk<gs::MovePoint*, 0x200> points;
     for (unsigned int i = 0; i < m144->mPoints.size(); i++) {
         gs::MovePoint* point = m144->mPoints[i];

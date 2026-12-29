@@ -133,7 +133,7 @@ void Pigeon_unk::fn_804050C0() {
             break;
         }
     }
-    fn_80405A14((CharaTask*)lbl_8087F8A0->mHead);
+    fn_80405A14(lbl_8087F8A0->mHead);
     if (m418 == 0) {
         m424 = 0;
         if (rand() % 2 == 0) {
@@ -193,7 +193,7 @@ void Pigeon_unk::fn_804052EC() {
             mPos = m3F8;
         }
     }
-    fn_80405A14((CharaTask*)lbl_8087F8A0->mHead);
+    fn_80405A14(lbl_8087F8A0->mHead);
     if (m418 == 0) {
         m424 = 0;
         if (rand() % 2 == 0) {
@@ -356,7 +356,7 @@ int PigeonManager::vf0C() {
 
 // inferred: distance between the player and a position (name invented)
 static inline float PlayerDist_unk(const atn::Vector3& pos) {
-    return (((CharaTask*)lbl_8087F8A0->mHead)->mPos - pos).Length_unk();
+    return (lbl_8087F8A0->mHead->mPos - pos).Length_unk();
 }
 
 // The second loop reuses `active` as its counter: that gives the register of the original.

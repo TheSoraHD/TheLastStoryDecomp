@@ -68,7 +68,7 @@ void MeetingSpot::vf10() {
         cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (!cancel && mDesc->m2C == 1 && mState < 7) {
-        CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
+        CharaTask* player = lbl_8087F8A0->mHead;
         if (player->m55C == 6 && player->m560 == 0x3D) {
             atn::Vector3 pos = player->mPos;
             if (LengthXZSq_unk(pos - m6C) < 49.0f) {
