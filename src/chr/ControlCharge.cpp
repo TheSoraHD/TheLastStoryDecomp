@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
@@ -86,9 +87,7 @@ ControlCharge::ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target
     : ControlMoveCursor(chara), m2C(0.0f), m30(0), m34(0), m3C(c) {
     mChara->SetControlId_unk(0xD);
     Motion_unk* motion = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (lbl_8087F048 != 0 && mChara->m648 != 0) {
         lbl_8087F048->fn_80105950(mChara, &mChara->mMotion);
     }
@@ -329,11 +328,7 @@ int ControlChargeAttackBase::vf28() {
 }
 
 int ControlChargeAttackBase::vf24() {
-    int result = 0;
-    if (m28 != 0 && m20 > -6.0f) {
-        result = 1;
-    }
-    return result;
+    return m28 != 0 && m20 > -6.0f;
 }
 
 void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& from, atn::Vector3& target) {
@@ -477,9 +472,7 @@ ControlChargeAttack::ControlChargeAttack(Chara_unk* chara, const atn::Vector3& t
     }
     mChara->mPos = m14;
     motion->mTracks[0].m0C = 1.0f;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 ControlChargeAttackBase::~ControlChargeAttackBase() {}
@@ -557,9 +550,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010653C(mChara, &mChara->mMotion);
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x20);
 }
 
 // inferred: height of a parabola of top `h` at s in [-1, 1] (the height by const&: f4/f5 of the original;
@@ -672,9 +663,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
         buf[strlen(buf) - 1] = 0;
         fn_800C31F4(buf, 0, -1, 1.0f);
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x24, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x24);
 }
 
 // inferred: warps to the target point after frame 61 and attacks there
@@ -738,9 +727,7 @@ boost::function<void()> ControlQuarkSeirenAttack::vf10() const {
 ControlZanTackle::ControlZanTackle(Chara_unk* chara) : ControlBase(chara) {
     chara->m560 = 0xE;
     Motion_unk* motion = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     StartMotionB_unk(*motion, 0x14A, 0, 0);
     m0C = mChara->m56C;
     m08 = lbl_8087F048->fn_800F8548();

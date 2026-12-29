@@ -23,10 +23,10 @@
 #include "game/TargetTest_unk.h"
 #include "macros.h"
 #include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 // inferred: frame time (class unknown)
-extern "C" GameConfig_unk* fn_800F52F8();
 ColliManager_unk* fn_801404F8();
 extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
 // inferred: effect manager (class unknown)
@@ -62,8 +62,6 @@ inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
         }
     }
 }
-extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
-extern "C" GameTask* fn_80121F00();
 
 // inferred: sounds of the hit
 static const char* const sHitSounds[] = {"SE_DG013_001_1", "SE_DG013_001_2", "SE_DG013_001_3"};
@@ -314,11 +312,7 @@ int FlamingArrow::vf40(GimmickMsg_unk* msg) {
 }
 
 int FlamingArrow::vf60() {
-    int ret = 0;
-    if (m54 == 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && mDesc->m7C != 0;
 }
 
 } // namespace gmk

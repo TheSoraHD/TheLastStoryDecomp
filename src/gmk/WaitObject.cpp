@@ -22,6 +22,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "macros.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "math/Color4f_unk.h"
 #include "db/HairBackControl_unk.h"
@@ -115,9 +116,7 @@ inline void SetColliMtx_unk(boost::scoped_ptr<atn::ColliObject>& colli, const at
 
 void WaitObject::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     SetColliMtx_unk(mColli, mModel.mMtx);
     if (mColli) {
         mColli->mFlags |= 1;
@@ -155,12 +154,8 @@ void WaitObject::vf10() {
     } else {
         m78 = m808;
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     if (mColli) {
         mColli->SetMtx_unk(mModel.mMtx);
     }
@@ -561,25 +556,12 @@ int WaitObject::vf5C() const {
     return vf58() > 0.0f;
 }
 
-// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
-// group is moved to r3, as in the original); name invented
-static inline atn::MindowsFolder* MenuGroup_unk(WaitObject* self, atn::MindowsFolder* menu, char* name) {
-    if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = menu->fn_8008937C(name);
-    }
-    return 0;
-}
-
 // inferred: debug menu of the object and of the collision targets of the states
 void WaitObject::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
     atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     for (int i = 0; i < 7; i++) {

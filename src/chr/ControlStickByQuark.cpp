@@ -27,7 +27,6 @@
 #include "game/GameTask.h"
 #include "game/DamageCalc_unk.h"
 #include "game/GameConfig_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
@@ -40,6 +39,8 @@
 #include "sdk/msl.h"
 #include "chr/ControlHelpers_unk.h"
 #include "game/Bullet.h"
+#include "game/PlayEffect_unk.h"
+#include "game/BattleEfp_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -75,7 +76,6 @@ struct ThrustHint_unk : public GameUIElem1C_unk {
 
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 
 
 namespace chr {
@@ -253,9 +253,7 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     mStep = atn::Vector3(pos - mChara->mPos) * k;
     Motion_unk* mo = &mChara->mMotion;
     StartMotionB_unk(*mo, 0x20B, 0, 0);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 // inferred: motion blur, slow motion and camera while the second thrust is possible (frames 42-75); names invented
@@ -379,9 +377,7 @@ ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : 
     mChara->SetRot_unk(rot);
     Motion_unk* m = &mChara->mMotion;
     StartMotionB_unk(*m, 0x20E, 0, 0, 1.5f);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 // codegen: bullet of the thrust at the crab; through an inline the bullet manager gets r31 as in the
@@ -418,7 +414,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4D);
     if (k->m60->m24 == 0x1E) {
-        PlayEfp_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
+        PlayEffect_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
     }
     mTarget = target;
     mTarget.y = 70.0f + k->mPos.y;
@@ -431,14 +427,9 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, con
     mDir = dir;
     mDir2 = dir;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20D, 1.0f, 0, 1, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x20D, 1.0f, 0, 1);
     m->mTracks[0].m08 = 23.0f;
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x20);
 }
 
 // inferred: bullet of the thrust at the kraken from the weapon node; the rotation is the last argument
@@ -492,10 +483,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(Chara_unk* chara, Chara_u
     chara->SetControlId_unk(0x89);
     Motion_unk* m = &mChara->mMotion;
     int motion = mKind == 2 ? kThrustMotion216_unk : kThrustMotion215_unk;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, motion, 1.0f, 0, 0);
     mStart = mChara->mPos;
     mTarget = quark->mPos;
     if (mKind == 2) {
@@ -583,10 +571,7 @@ ControlThrustForGhoul::ControlThrustForGhoul(Chara_unk* chara, Chara_unk* other,
     mStart = mChara->mPos;
     mTarget = mOther->mPos;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20A, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x20A, 1.0f, 0, 0);
     atn::Vector3 dir(mTarget.x - mStart.x, 0.0f, mTarget.z - mStart.z);
     mChara->mRot = dir.ToRotationZ_unk();
     m10 = mStart;
@@ -784,20 +769,7 @@ int ControlStickSwordSp::vf0C() {
             BulletShot_unk shot = mAttack->GetShot_unk();
             atn::EfpFile* efp = fn_800EFBC4(shot.m0C->mId);
             if (efp) {
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(efp, m, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(efp, m);
             }
             mAttack->vf0C(0, 1);
             mState = 1;
@@ -884,12 +856,8 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
@@ -918,12 +886,8 @@ ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), 
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     Motion_unk* m = &mChara->mMotion;
     mChara->mF1C = mMtx;
     StartMotion_unk(*m, 0x21D, 1, 0);
@@ -1065,15 +1029,9 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
     : ControlBase(chara), mTarget(target), mFrames(frames), mCount(15), mDone(0) {
     chara->SetControlId_unk(0x71);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
+    LeaveFlag5_unk(this);
     float inv;
     float n = (float)frames;
     inv = 1.0f / n;
@@ -1097,9 +1055,7 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
         m->fn_80097C08(0, 0x220, 0.0f, 1, 0, 1, 0.1f);
         mState = 1;
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x10, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0x10);
 }
 
 // inferred: as CharaTask::fn_80139E9C, inlined (name invented)
@@ -1279,9 +1235,7 @@ ControlCaughtSkelton::ControlCaughtSkelton(Chara_unk* chara, CharaTask* holder) 
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
     StartMotion_unk(*m, 0x28, 1, 0);
     mNode = (atn::Matrix3x4*)mHolder->mMotion.GetNodeMtx_unk("rightwepoint");
@@ -1304,9 +1258,7 @@ ControlThrownSkelton::ControlThrownSkelton(Chara_unk* chara, const atn::Vector3&
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
     StartMotion_unk(*m, 2, 1, 0, 1.0f, 0.2f);
     CharaTask* c = mChara;
@@ -1380,9 +1332,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
     if (mChara->mFlag31) {
         chara->fn_801539E0();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     CharaTask* c = mChara;
     mDir = c->mPos - ((CharaTask*)other)->mPos;
     mDir.y = 0.0f;
@@ -1443,10 +1393,7 @@ ControlThreadDead::ControlThreadDead(Chara_unk* chara, int a) : ControlBase(char
     chara->SetControlId_unk(0x76);
     mChara->mColli.mFlags &= ~1;
     Motion_unk* m = &mChara->mMotion;
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x226, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x226, 1.0f, 0, 0);
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(chara, 0xA, 0x1E, 1.0f, 10.0f);
     }
@@ -1502,15 +1449,9 @@ ControlBoundShade::ControlBoundShade(Chara_unk* chara, int time, int b, int coun
     } else {
         mChara->m564 = (CharaTask::CONTROL_MODE)2;
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->IsFlag5_unk()) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
+    LeaveFlag5_unk(this);
     Motion_unk* m = &mChara->mMotion;
     StartMotionB_unk(*m, 0x84, 0, 0);
 }
@@ -1650,15 +1591,9 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     mFace = face;
     chara->SetControlId_unk(0x85);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
+    LeaveFlag5_unk(this);
     atn::Vector3 dir;
     dir = mTo - mFrom;
     dir.Normalize_unk();
@@ -1758,15 +1693,9 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(Chara_unk* chara, const atn::
     : ControlBase(chara), mPos(pos), mDir(dir) {
     chara->SetControlId_unk(0x87);
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->IsFlag5_unk() != 0) {
-        mChara->mFlag5 = 0;
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
+    LeaveFlag5_unk(this);
     mChara->mRot = mDir.ToRotation_unk();
     mChara->mPos = mPos;
     Motion_unk* m = &mChara->mMotion;
@@ -1818,10 +1747,7 @@ int ControlStickZanGurgCliff::vf0C() {
     Motion_unk* m = &mChara->mMotion;
     float frame = Frame_unk(m);
     if (atn::Abs_unk(frame - 45.0f) < 1.1920929e-7f) {
-        m->m34C = 1;
-        m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x22D, 1.0f, 0, 0, 1, 0.1f);
-        m->mTracks[0].m0C = 1.0f;
+        BlendMotionB_unk(*m, 0x22D, 1.0f, 0, 0);
         m->mTracks[0].m08 = 45.0f;
     }
     if (frame < 45.0f) {

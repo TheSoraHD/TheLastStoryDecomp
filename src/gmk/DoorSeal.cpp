@@ -4,6 +4,8 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -38,9 +40,7 @@ int DoorSeal::vf0C() {
 
 void DoorSeal::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mBefore.mMtx);
     GimmickMsg_unk msg(1);
     if (m58 == 1) {
@@ -57,15 +57,11 @@ void DoorSeal::vf10() {
         GimmickMsg_unk msg(3);
         vf40(&msg);
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mBefore.mMtx);
     switch (m54) {
     case 3: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mAfter.mTracks[0].m08;
         if (frame >= mAfter.fn_80097D7C(0)) {
             GimmickMsg_unk msg(4);
@@ -74,9 +70,7 @@ void DoorSeal::vf10() {
         break;
     }
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mAfter.mTracks[0].m08 <= 0.0f) {
             GimmickMsg_unk msg(1);
             vf40(&msg);
@@ -86,8 +80,8 @@ void DoorSeal::vf10() {
 }
 
 void DoorSeal::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -139,20 +133,7 @@ int DoorSeal::vf40(GimmickMsg_unk* msg) {
         mColli.mFlags |= 1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mBefore, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&mEfp, &mBefore);
         break;
     }
     case 2:
@@ -167,12 +148,8 @@ int DoorSeal::vf40(GimmickMsg_unk* msg) {
         mAfter.mTracks[0].m08 = mAfter.fn_80097D7C(0);
         mColli.mFlags &= ~1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        UpdateMainModel_unk(this);
+        PlaceMainModel_unk(this);
         break;
     case 5:
         mAfter.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);

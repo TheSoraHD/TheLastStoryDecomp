@@ -23,9 +23,9 @@
 #include "sdk/msl.h"
 #include <stdlib.h>
 #include "game/PlayerManager.h"
+#include "game/GimmickCommon.h"
 
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
-extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
 
 

@@ -6,6 +6,7 @@
 #include "sdk/msl.h"
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 // inferred: the ocean being shown (read by the characters)
@@ -39,9 +40,7 @@ namespace gmk {
 int Ocean::vf0C() {
     if (fn_803EC91C() == 0) {
         fn_803EDB18(&mModel);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         sInstance = this;
         return 1;
     }
@@ -49,16 +48,12 @@ int Ocean::vf0C() {
 }
 
 void Ocean::vf10() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     fn_804186D8();
 }
 
 void Ocean::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Ocean::vf1C() {
@@ -188,24 +183,11 @@ void Ocean::vf70(int state) {
     }
 }
 
-// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
-// group is moved to r3, as in the original); name invented
-static inline atn::MindowsFolder* MenuGroup_unk(Ocean* self, atn::MindowsFolder* menu, char* name) {
-    if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = menu->fn_8008937C(name);
-    }
-    return 0;
-}
-
 void Ocean::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
     atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     for (int i = 0; i < 2; i++) {

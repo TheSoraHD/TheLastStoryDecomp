@@ -8,6 +8,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "math/Color4f_unk.h"
 #include "math/SafeNormalize_unk.h"
@@ -50,9 +52,7 @@ int WaterLevel::vf0C() {
 
 void WaterLevel::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mBoxPos = m6C;
     GimmickMsg_unk msg(1);
     vf40(&msg);
@@ -62,12 +62,8 @@ void WaterLevel::vf10() {
     if (m54 == 0) {
         Start();
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     UpdateBox_unk(this);
     mColli.mFlags |= 1;
     if (mReflect != 0 && mNode != -1) {
@@ -91,8 +87,8 @@ void WaterLevel::vf10() {
 }
 
 void WaterLevel::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -164,20 +160,7 @@ int WaterLevel::vf40(GimmickMsg_unk* msg) {
     }
     if (m54 == 2) {
         StartMotion_unk(mModel, 0, 0, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&mEfp, &mModel);
     }
     return m54;
 }
@@ -190,17 +173,8 @@ void WaterLevel::vf70(int state) {
 void WaterLevel::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
 }

@@ -75,18 +75,9 @@ extern "C" inline Event::Manager* fn_8000DB1C() {
     return lbl_8087F540;
 }
 
+#include "Event/SequenceFind_unk.h"
+
 namespace Event {
-// inferred: as in Event/ActionActorPosition.cpp (inlined in Event::Actor::fn_8000E6B0 and fn_8000E7B8)
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &(*this)[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
 } // namespace Event
 
 // codegen: loaded data of the first level of the model (weak copy 0x8000DD04)

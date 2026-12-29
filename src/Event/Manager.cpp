@@ -14,6 +14,7 @@
 #include "math/Constants_unk.h"
 #include "atn/PadRef_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/SongManager.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -338,13 +339,11 @@ float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 #include "Event/ActionProcessors_unk.h"
-extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it
 Event::Manager* lbl_8087F540;
 Event::SequenceRoot* Event::SequenceRoot::sInstance;
 Event::PostSequence* Event::PostSequence::sInstance;
-extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_802A7964(float rad);
@@ -581,6 +580,8 @@ atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, float t) 
     return dir;
 }
 
+#include "Event/ActionHelpers_unk.h"
+
 namespace Event {
 
 // inferred: before fn_8047C88C: its accessors are the weak copies 0x8047C770-0x8047C88C
@@ -636,11 +637,11 @@ inline EventCameraCopy_unk::EventCameraCopy_unk() : mCamera(0), mIndex(0) {}
 
 // inferred: constructor of the event manager (0x8047CF7C)
 Manager::Manager(atn::Task* parent)
-    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f), m1A6C(0), m1A9C(0),
-      m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0), m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0),
-      m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f), m1F6C(0.0f), m1F70(0),
-      m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0), m2410(0.5f), m2414(1.0f),
-      m2418(1.0f), m2448(0) {
+    : atn::Task(parent), m70(0), mB4(1.0f), mC4(0), m1A38(0), m1A3C(0), m1A4C(1), m1A50(0x3E), m1A54(0), m1A58(8.0f),
+      m1A6C(0), m1A9C(0), m1DC0(), m1E74(0), m1E78(0), m1E88(0.0f), m1E8C(0.0f), m1E90(0), m1EA4(0), m1EA8(0),
+      m1EAC(0), m1EB0(0), m1EB4(30.0f), m1F1C(0), m1F34(0), m1F58(0), m1F5C(0), m1F60(0), m1F64(2), m1F68(0.0f),
+      m1F6C(0.0f), m1F70(0), m237C(0), m2380(0), m2384(0), m2388(1), m238C(0), m2390(0), m2400(0), m240C(0),
+      m2410(0.5f), m2414(1.0f), m2418(1.0f), m2448(0) {
     fn_8054E574();
     fn_8010D98C();
     for (int i = 0; i < 16; i++) {
@@ -1676,11 +1677,6 @@ struct ColorMatrixBlend_unk {
     float mRate;                  // 0x60
 };
 
-// inferred: a at rate t, b at 1 - t
-static inline float Mix_unk(float a, float b, float t) {
-    return a * t + b * (1.0f - t);
-}
-
 // inferred: blends the next color matrix with the target and gives it to a map area (callback)
 void fn_80482B54(MapArea* area, void* arg) {
     ColorMatrixBlend_unk* blend = (ColorMatrixBlend_unk*)arg;
@@ -2326,18 +2322,6 @@ void Manager::vf14() {
         }
     }
 }
-// inferred: as in Event/ActionActorPosition.cpp (template member defined out of the class)
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &this->mData[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
-}
-
 // inferred: plays the stream named by the entry param 1 of the sequence (multi audio action)
 void Manager::fn_80488050(Sequence* seq, Action* action) {
     if (seq == 0) {

@@ -8,8 +8,8 @@ class MindowsFolder;
 #include "atn/Model_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "game/GimmickCommon.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 namespace atn {
 struct NodeChunk;

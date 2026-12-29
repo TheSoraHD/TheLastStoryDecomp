@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include "game/CharaPos_unk.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: starts motion `id` on track 0 (name invented)
 inline void PlayDiveMotion_unk(chr::Motion_unk* m, int id, float speed) {
@@ -53,9 +54,7 @@ ControlDive::ControlDive(Chara_unk* chara, const atn::Vector3& dir) : ControlBas
     if (mChara->mType == 0 && mChara->m570 < 1.2f) {
         mChara->m570 = 1.2f;
     }
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0);
 }
 
 // inferred: kind of route point the character walks to (name invented; read through an inline)
@@ -128,9 +127,7 @@ ControlCoverSlip::ControlCoverSlip(Chara_unk* chara) : ControlBase(chara) {
         m08 = NegDive_unk(m08);
     }
     m14 = 0;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     PlayDiveMotion_unk(m, 0x61, 1.0f);
 }
 
@@ -172,9 +169,7 @@ int ControlStool::vf0C() {
 ControlSwapPos::ControlSwapPos(Chara_unk* chara, const atn::Vector3& dir) : ControlBase(chara), m08(dir), m14(0) {
     chara->m560 = 0x3F;
     PlayDiveMotion_unk(&mChara->mMotion, 0x62, 1.0f);
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xC);
 }
 
 // The position and rotation are stored through the accessors 0x8013C38C and 0x8012A1B8.
@@ -227,9 +222,7 @@ ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int 
     : ControlBase(chara), m08(dir), m20(15.0f) {
     chara->m560 = 2;
     Motion_unk* m = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     PlayDiveMotion_unk(m, 0x1EA, 0.5f);
     m14 = mChara->mPos;
     if (a != 0) {
@@ -241,9 +234,7 @@ ControlBackStep::ControlBackStep(Chara_unk* chara, const atn::Vector3& dir, int 
     if (dir2.LengthSq_unk() > 0.00001f) {
         mChara->mRot = dir2.ToRotation_unk();
     }
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xC);
 }
 
 int ControlBackStep::vf0C() {
@@ -277,9 +268,7 @@ ControlWarp::ControlWarp(Chara_unk* chara, const atn::Vector3& pos, const atn::V
     : ControlBase(chara), m08(pos), m14(rot), m20(0) {
     chara->m560 = 2;
     Motion_unk* m = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     PlayDiveMotion_unk(m, 0x1EA, 1.0f);
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_8010653C(mChara, &mChara->mMotion);

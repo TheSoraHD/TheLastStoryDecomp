@@ -20,6 +20,8 @@
 #include "Event/ActionHelpers_unk.h"
 #include "Event/PathSplineInl_unk.h"
 #include "math/RotationMtx_unk.h"
+#include "Event/SequenceFind_unk.h"
+#include "game/WeakAccessors_unk.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -41,17 +43,6 @@ inline unsigned int ActionParam_unk::GetHash_unk() const {
 
 inline DataList_unk<Actor>* EventManager_unk::GetActors_unk() {
     return &m164;
-}
-
-template <class T>
-T* DataList_unk<T>::Find_unk(int id) {
-    for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &(*this)[i];
-        if (id == p->m14) {
-            return p;
-        }
-    }
-    return 0;
 }
 
 inline bool Actor::IsState6_unk() const {
@@ -107,7 +98,6 @@ void ScaleStep_unk(atn::Vector3& v, float frames) {
 namespace Event {
 
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
-extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
 
 // inferred: the event manager by reference and its time step (the original reads the global again between the
 // step and the call of the curve). Names invented.

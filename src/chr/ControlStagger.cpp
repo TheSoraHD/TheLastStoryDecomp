@@ -6,6 +6,7 @@
 #include "atn/ColliBase.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace chr {
 
@@ -30,15 +31,9 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
     mTime = time;
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     atn::ColliResult_unk result;
     int motion = 0x11;
     int loop = 1;
@@ -146,19 +141,13 @@ static inline void Front4_unk(atn::Vector3* out, Chara_unk* c) {
 ControlSlip::ControlSlip(Chara_unk* chara, int stop) : ControlBase(chara), mStop(stop) {
     chara->m560 = 0x63;
     Motion_unk* motion = &mChara->mMotion;
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     mChara->fn_8016DA4C();
     mChara->mFlag5 = 0;
     StartMotionB_unk(*motion, 0x8E, 0, 1);
     Front4_unk(&mDir, mChara);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x11, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x11);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x12, 0x2D, 1.0f, 10.0f);
     }

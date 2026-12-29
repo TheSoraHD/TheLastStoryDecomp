@@ -30,4 +30,13 @@ static inline void BlendMotion_unk(atn::Model& model, int motion, float rate, in
     model.fn_80097C08(0, motion, rate, loop, force, 1, blend);
 }
 
+// codegen: BlendMotion_unk with the speed set after the motion
+static inline void BlendMotionB_unk(atn::Model& model, int motion, float rate, int loop, int force,
+                                     float speed = 1.0f, float blend = 0.1f) {
+    model.m34C = 1;
+    model.mTracks[0].m20 = 1.0f;
+    model.fn_80097C08(0, motion, rate, loop, force, 1, blend);
+    model.mTracks[0].m0C = speed;
+}
+
 #endif

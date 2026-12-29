@@ -10,6 +10,7 @@
 #include "gmk/WindyItem.h"
 #include "sdk/msl.h"
 #include "db/HairBackControl_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: item manager and popup text (classes unknown)
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
@@ -22,10 +23,7 @@ inline bool IsLoading_unk(atn::Model* model) {
     return model->fn_8008B140() != 0;
 }
 inline void PlayMotion_unk(atn::Model* model, int motion, float blend) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, blend, 1, 1, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*model, motion, blend, 1, 1);
 }
 
 

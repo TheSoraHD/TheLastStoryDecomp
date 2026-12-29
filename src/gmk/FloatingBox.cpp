@@ -12,6 +12,7 @@
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
 #include "atn/AABB_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 static inline float AbsF_unk(float x) {
@@ -58,9 +59,7 @@ int FloatingBox::vf0C() {
 
 void FloatingBox::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.mFlags |= 1;
     mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
     mModel.mTracks[0].m0C = 0.0f;
@@ -126,12 +125,8 @@ void FloatingBox::vf10() {
     m6C = mBasePos;
     m6C.y += mCurAmp * (float)sin(phase);
     mColli.fn_800575BC(&m6C, &m78, &size);
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     if (m878) {
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
         }
@@ -139,8 +134,8 @@ void FloatingBox::vf10() {
 }
 
 void FloatingBox::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 
@@ -198,17 +193,8 @@ void FloatingBox::vf6C(atn::MindowsFolder* menu) {
     }
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     m878 = 1.0f;

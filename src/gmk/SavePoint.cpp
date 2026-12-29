@@ -10,6 +10,8 @@
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -20,20 +22,7 @@
 inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, atn::Model* model) {
     fn_80232B7C(owner, 0);
     lbl_8087F3C0->mSystem.mLayer = 1;
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(efp, model);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 namespace gmk {
@@ -60,9 +49,7 @@ GimmickCommon* SavePoint::fn_80435DEC(atn::Task* parent, GimmickDesc_unk* desc) 
 }
 
 SavePoint::~SavePoint() {
-    if (lbl_8087F3C0 != 0) {
-        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    }
+    StopEffects_unk(this);
 }
 
 int SavePoint::vf0C() {
@@ -163,11 +150,7 @@ void SavePoint::vf10() {
 }
 
 int SavePoint::vf60() {
-    int ret = 0;
-    if (m54 >= 1 && mEnabled != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 >= 1 && mEnabled != 0;
 }
 
 void SavePoint::vf14() {
@@ -228,9 +211,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     }
     case 1: {
         if (m54 == 0) {
-            if (lbl_8087F3C0 != 0) {
-                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            }
+            StopEffects_unk(this);
         } else if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
@@ -244,9 +225,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     }
     case 2: {
         if (m54 == 0) {
-            if (lbl_8087F3C0 != 0) {
-                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            }
+            StopEffects_unk(this);
         } else if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
@@ -293,17 +272,8 @@ void SavePoint::vf4C(CharaTask* chara) {
 void SavePoint::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
 }
 
 } // namespace gmk

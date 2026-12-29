@@ -9,6 +9,7 @@
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -186,11 +187,7 @@ int AttractHatePoint::vf60() {
     if (lbl_8087F0A8->m194 != 0) {
         return 0;
     }
-    int ret = 0;
-    if (m54 >= 2 && mDesc->m7C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return m54 >= 2 && mDesc->m7C != 0;
 }
 
 void AttractHatePoint::vf70(int state) {
@@ -204,12 +201,7 @@ void AttractHatePoint::vf70(int state) {
 void AttractHatePoint::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
     group->fn_8008771C("check_radius", &mRadius, 0.0f, 1000.0f, 0.1f, 0, 0);
 }

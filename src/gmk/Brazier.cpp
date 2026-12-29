@@ -20,11 +20,12 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
 // inferred: name invented
@@ -123,9 +124,7 @@ void Brazier::vf10() {
     switch (m54) {
     case 3:
     case 4: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mSound.mPtr != 0) {
             mSound.fn_800CB6E4(&m6C);
         }
@@ -144,9 +143,7 @@ void Brazier::vf10() {
         break;
     }
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (fn_80407E8C() != 0) {
             Start();
         }
@@ -159,9 +156,7 @@ void Brazier::vf14() {
     if (mDesc != 0 && mDesc->m7C == 0) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
     if (lbl_8087F0A8->mDrawCollision != 0) {
         atn::Vector3 pos(m6C);
         pos.y += mRadius;
@@ -260,7 +255,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
     }
@@ -283,7 +278,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mColli.mFlags &= ~1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpRoll, &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpRoll, &mModel);
         mSound = fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
         break;
     case 5: {
@@ -291,7 +286,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mModelCrush.mTracks[0].m0C = 1.0f;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         mSound.fn_800CB5C8(0, 0);
         fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f);
         CharaTask* player = 0;

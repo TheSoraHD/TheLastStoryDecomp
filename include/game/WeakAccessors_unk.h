@@ -10,6 +10,9 @@ class GameTask;
 class PlayerManager;
 class PopupTask;
 class GameConfig_unk;
+namespace Event {
+class Manager;
+}
 namespace atn {
 class EffectManager;
 class EfpFile;
@@ -22,6 +25,7 @@ class RenderConfig;
 extern "C" PlayerManager* fn_8000D9E8();       // inferred: lbl_8087F8A0
 extern "C" atn::EffectManager* fn_800F7FA0();  // inferred: lbl_8087F3C0
 extern "C" GameConfig_unk* fn_800F52F8();      // inferred: lbl_8087F0A8
+extern "C" Event::Manager* fn_8000DB1C();       // inferred: lbl_8087F540
 extern "C" PopupTask* fn_8036635C();           // inferred: lbl_8087F8A8
 extern "C" GameTask* fn_80121F00();            // inferred: lbl_8087F430
 extern "C" EnemyManager* fn_801A03E0();        // inferred: enemy manager

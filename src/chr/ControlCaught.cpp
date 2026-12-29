@@ -6,6 +6,7 @@
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace chr {
 
@@ -36,9 +37,7 @@ ControlCaught::ControlCaught(Chara_unk* chara, int arg, int count, int motion, i
     if (__IsUnk_80154344(mChara)) {
         mChara->fn_80154344();
     }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;

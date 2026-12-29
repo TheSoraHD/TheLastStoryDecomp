@@ -93,9 +93,7 @@ ControlDuckUnderB::ControlDuckUnderB(Chara_unk* chara, const atn::Vector3& a, co
     fn_80050A1C(&m18, &seg, &m0C);
     m0C += m24 * -5.0f;
     mChara->fn_801446F0();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0xC);
 }
 
 ControlDuckJoist::ControlDuckJoist(Chara_unk* chara, const atn::Vector3& rot) : ControlInteractionBase(chara, 0x1A, 0x200) {
@@ -110,18 +108,14 @@ ControlConstrict::ControlConstrict(Chara_unk* chara, const atn::Vector3& a, cons
     : ControlInteractionBase(chara, 0x29, 0x4E) {
     Setup_unk(a, b, f);
     mChara->fn_801446F0();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0xC);
 }
 
 ControlBumpHead::ControlBumpHead(Chara_unk* chara, const atn::Vector3& a, const atn::Vector3& b)
     : ControlInteractionBase(chara, 0x2A, 0x4F) {
     Setup_unk(a, b, 0.52f);
     mChara->fn_801446F0();
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x11, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x11);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x12, 0x2D, 1.0f, 10.0f);
     }

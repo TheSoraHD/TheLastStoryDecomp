@@ -84,9 +84,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     : ControlBase(chara), m2C(b), m30(a), m34(c) {
     chara->m560 = 0x44;
     mChara->fn_80155DAC(0);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     Chara_unk* c2 = mChara;
     c2->mMotion.fn_80097CCC(3, 0.0f);
     c2->m12BC = -1;
@@ -307,9 +305,7 @@ ControlOttotto::ControlOttotto(Chara_unk* chara, const atn::Vector3* dir, int ti
     : ControlBase(chara), m08(*dir), m14(time) {
     chara->m560 = 0x61;
     mChara->fn_80155DAC(0);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     if (GetFlag5_unk(mChara)) {
         mChara->mFlag5 = 0;
     }
@@ -334,9 +330,7 @@ ControlOttotto::ControlOttotto(Chara_unk* chara, const atn::Vector3* dir, int ti
     Chara_unk* c2 = mChara;
     c2->m570 = 0.0f;
     mChara->m574 = atn::Vector3(0.0f, 0.0f, 0.0f);
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x13, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x13);
 }
 
 int ControlOttotto::vf0C() {
@@ -362,9 +356,7 @@ int ControlOttotto::vf0C() {
         return 1;
     }
     mChara->vf34(m08.ToRotation_unk(), 0, 0.0f, 1.0f);
-    Chara_unk* c = mChara;
-    c->m580 = 0.0f;
-    c->m584 = 0.0f;
+    StopMove_unk(this);
     return 0;
 }
 
@@ -372,9 +364,7 @@ ControlPushedAvoid::ControlPushedAvoid(Chara_unk* chara, const atn::Vector3& dir
     : ControlBase(chara), m30(0.0f), m34(other), m38(chara->m560 == 0x68) {
     chara->m560 = 0x45;
     mChara->fn_80155DAC(0);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag31_unk(this);
     Chara_unk* c = mChara;
     c->mMotion.fn_80097CCC(3, 0.0f);
     c->m12BC = -1;

@@ -13,6 +13,7 @@
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
 #include "game/CharaPos_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: linear interpolation with the product first (name invented)
 inline atn::Vector3 LerpCliff_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
@@ -25,12 +26,8 @@ ControlCliffhang::ControlCliffhang(Chara_unk* chara, int a, int flags, float f)
     : ControlBase(chara), m08(0), m0C(0), m7C(1), m80(flags), m94(0), m98(0) {
     chara->m560 = 0x3A;
     mChara->fn_8016DA4C();
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
+    LeaveFlag6_unk(this);
+    LeaveFlag31_unk(this);
     if ((m80 & 2) == 2) {
         m7C = 0;
         m98 = 1;

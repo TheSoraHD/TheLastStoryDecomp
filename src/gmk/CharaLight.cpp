@@ -10,6 +10,7 @@
 #include "game/MapManager.h"
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: the file includes boost/lambda (its placeholders are in .sbss), no lambda left in the code
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
@@ -184,15 +185,6 @@ int CharaLight::vf60() {
         ret = 1;
     }
     return ret;
-}
-
-// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
-// group is moved to r3, as in the original); name invented
-static inline atn::MindowsFolder* MenuGroup_unk(CharaLight* self, atn::MindowsFolder* menu, char* name) {
-    if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = menu->fn_8008937C(name);
-    }
-    return 0;
 }
 
 void CharaLight::vf6C(atn::MindowsFolder* menu) {

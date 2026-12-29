@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include "MP/Manager2.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 
@@ -210,16 +211,11 @@ ControlWallSlash::ControlWallSlash(Chara_unk* chara, const atn::Vector3& target,
     if (land != 0) {
         m38 = *land;
     }
-    m->m34C = 1;
-    m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16C, 1.0f, 0, 0, 1, 0.1f);
-    m->mTracks[0].m0C = 1.0f;
+    BlendMotionB_unk(*m, 0x16C, 1.0f, 0, 0);
     atn::Vector3 d(m14.x - m20.x, 0.0f, m14.z - m20.z);
     mChara->mRot = d.ToRotationZ_unk();
     m08 = m20;
-    if (lbl_8087F498 != 0 && rand() % 2 == 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
-    }
+    MaybeSpeak_unk(this, 0x20);
 }
 
 // inferred: attack and extra bullet at the landing (same code in ControlChargeAttack::vf0C)

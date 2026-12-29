@@ -10,6 +10,8 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "gmk/ItemSlotAnime.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -18,24 +20,6 @@
 
 // inferred: sound of the opening
 static const char* const sOpenSound = "SE_DGCOM_006";
-
-// inferred: plays the effect of the model (name invented)
-inline void PlayEfp_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 namespace gmk {
 
@@ -65,9 +49,7 @@ void TreasureBox::vf10() {
             msg.mType = 5;
         }
         vf40(&msg);
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
     }
     switch (m54) {
     case 1:
@@ -75,9 +57,7 @@ void TreasureBox::vf10() {
         mAnime.fn_8044F434();
         break;
     case 3: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             if (mAnime.fn_8044E610() != 0) {
@@ -96,9 +76,7 @@ void TreasureBox::vf10() {
         break;
     }
     case 5:
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         if (mModel.fn_80097D40(1) != 0) {
             float frame = mModel.mTracks[0].m08;
             if (frame >= mModel.fn_80097D7C(0)) {
@@ -111,9 +89,7 @@ void TreasureBox::vf10() {
         }
         break;
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
     if (m54 != 6) {
         mColli.mFlags |= 1;
@@ -135,11 +111,7 @@ void TreasureBox::vf14() {
 }
 
 int TreasureBox::vf1C() {
-    int ret = 0;
-    if (mModel.fn_8008B140() != 0 || mColli.fn_800580BC() != 0 || mEfp.IsLoading() != 0) {
-        ret = 1;
-    }
-    return ret;
+    return mModel.fn_8008B140() != 0 || mColli.fn_800580BC() != 0 || mEfp.IsLoading() != 0;
 }
 
 void TreasureBox::vf20() {
@@ -165,9 +137,7 @@ void TreasureBox::vf20() {
 }
 
 void TreasureBox::Start() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
     if (m54 != 6) {
         mColli.mFlags |= 1;
@@ -193,7 +163,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         lbl_8087F3C0->mSystem.mLayer = 1;
         fn_80232B7C(this, 0);
-        PlayEfp_unk(&mEfp, &mModel);
+        PlayEffect_unk(&mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         if (mModel.fn_80097D40(2) != 0) {
             mModel.fn_80097C08(0, 2, 1.0f, 1, 1, 1, 0.1f);
@@ -201,9 +171,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
             mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         }
         mModel.mTracks[0].m0C = 1.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     }
     case 3: {
@@ -251,9 +219,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         break;
     case 5:
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);

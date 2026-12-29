@@ -21,9 +21,10 @@
 #include "game/MapTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
@@ -45,11 +46,7 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
 }
 // inferred: name invented (weak copy 0x803FAEB4)
 inline int IsArenaBattle_unk() {
-    int ret = 0;
-    if (fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() != 0) {
-        ret = 1;
-    }
-    return ret;
+    return fn_800F7F90() != 0 && fn_800F7F90()->fn_804EB1AC() != 0;
 }
 // inferred: character managers and lists (accessors, names keep the addresses)
 extern "C" inline PlayerManager* fn_8000D9E8() {
@@ -372,9 +369,7 @@ void Cannonball::vf14() {
     if (fn_80121F00() != 0 && (unsigned int)(fn_80121F00()->GetState_unk() - 8) <= 3) {
         return;
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 // The .sdata2 of this file also has the 1.1920929e-7f of the weak copy of Vector3::ToRotation_unk
@@ -418,7 +413,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         if (mTimer > 0 && skip == 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
         }
         if (mId % 1000 != 1) {
             fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
@@ -504,11 +499,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
 }
 
 int Cannonball::vf60() {
-    int ret = 0;
-    if (mDesc->m7C != 0 && mHolder == 0 && m9C != 0) {
-        ret = 1;
-    }
-    return ret;
+    return mDesc->m7C != 0 && mHolder == 0 && m9C != 0;
 }
 
 void Cannonball::vf4C(CharaTask* chara) {

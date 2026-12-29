@@ -13,6 +13,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 // inferred: float variables in .sdata used only here (values 0; zero data of .sdata needs explicit_zero_data,
 // approved 2026-11-19 for the units that need it to link)
@@ -67,9 +68,7 @@ int OpenBoard::vf0C() {
 
 void OpenBoard::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     atn::Matrix3x4 m;
     PSMTXRotRad(m.m, 'y', m78.y);
     m.m[0][3] = m6C.x;
@@ -137,12 +136,8 @@ void OpenBoard::vf10() {
     Start_unk(m56C.mCur, frame);
     Update_unk();
     mModel.mTracks[0].m08 = m56C.mCur;
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     atn::Matrix3x4 m;
     PSMTXRotRad(m.m, 'y', m78.y);
     m.m[0][3] = m6C.x;
@@ -152,8 +147,8 @@ void OpenBoard::vf10() {
 }
 
 void OpenBoard::vf14() {
-    if (lbl_8087F0A8->mDrawMap != 0 && vf38() != 0) {
-        fn_803ED774(vf38());
+    if (lbl_8087F0A8->mDrawMap != 0) {
+        DrawMainModel_unk(this);
     }
 }
 

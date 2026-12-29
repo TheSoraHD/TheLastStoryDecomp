@@ -10,8 +10,8 @@
 #include "std/vector.h"
 #include "Event/PathSpline.h"
 #include "math/Constants_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 namespace gmk {
 

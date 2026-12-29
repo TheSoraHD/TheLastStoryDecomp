@@ -4,11 +4,12 @@
 #include "atn/SoundRef.h"
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "atn/EffectManager.h"
 #include "math/Color4f_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 
 namespace gmk {
@@ -55,9 +56,7 @@ void Cannon::vf10() {
     }
     switch (m54) {
     case 3: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(4);
@@ -72,9 +71,7 @@ void Cannon::vf10() {
         }
         break;
     case 5: {
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(4);
@@ -91,9 +88,7 @@ void Cannon::vf10() {
 }
 
 void Cannon::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int Cannon::vf1C() {
@@ -184,7 +179,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         }
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpShoot, &mModel);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpShoot, &mModel);
         lbl_8087F3C0->fn_8023A1F4(this, 1, &mWindDirection);
         fn_800C344C(mSeShoot.c_str(), &m6C, 0, -1, 1.0f);
         break;
@@ -192,7 +187,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
-        PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
+        PlayEffect_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         lbl_8087F3C0->mSystem.mLayer = 0;
         fn_800C344C(mSeCrush.c_str(), &m6C, 0, -1, 1.0f);
         break;
@@ -201,7 +196,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
             lbl_8087F3C0->mSystem.mLayer = 1;
             lbl_8087F3C0->fn_80239DAC(this, 1, 1);
             fn_80232B7C(this, 1);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
@@ -237,17 +232,8 @@ void Cannon::vf70(int state) {
 void Cannon::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("shootWait", &mShootWait, -1, 9999, 1, 0, 0);
     group->fn_800874C8("shootWaitRand", &mShootWaitRand, 0, 9999, 1, 0, 0);
     group->fn_80087E9C("windDirection", &mWindDirection, -9999.0f, 9999.0f, 1.0f, 0, 0);

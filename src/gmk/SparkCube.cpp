@@ -10,11 +10,12 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 #include "MP/Manager2.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "db/HairBackControl_unk.h"
 
 
@@ -69,9 +70,7 @@ int SparkCube::vf0C() {
 
 void SparkCube::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(*(atn::Matrix3x4*)GetMtx_unk(&mModel, "model01"));
     mColli.mFlags |= 1;
     GimmickMsg_unk msg(m58 + 1);
@@ -105,12 +104,8 @@ void SparkCube::vf10() {
     if (state >= 0) {
         vf70(state);
     }
-    if (vf38() != 0) {
-        fn_803ED5D0(vf38());
-    }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    PlaceMainModel_unk(this);
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(*(atn::Matrix3x4*)GetMtx_unk(&mModel, "model01"));
     if (m54 >= 3) {
         for (unsigned int i = 0; i < (unsigned int)mFades.size(); i++) {
@@ -215,7 +210,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         if (mEfp[m54].mResource != 0) {
             lbl_8087F3C0->mSystem.mLayer = 2;
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         m9C = 1;
@@ -224,7 +219,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     case 2:
         if (mEfp[m54].mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
         }
         mWait = GetWait_unk(m54);
         m9C = 1;
@@ -233,7 +228,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     case 3: {
         if (mEfp[m54].mResource != 0) {
             fn_80232B7C(0, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
         }
         atn::Model* model = vf38();
         if (model != 0 && model->fn_80097D40(1) != 0) {
@@ -262,7 +257,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     case 4: {
         if (mEfp[m54].mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp[m54], &mModel);
         }
         atn::Model* model = vf38();
         if (model != 0 && model->fn_80097D40(0) != 0) {
@@ -351,17 +346,8 @@ int SparkCube::vf5C() const {
 void SparkCube::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
 }

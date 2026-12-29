@@ -4,6 +4,7 @@
 #include <boost/bind.hpp>
 #include "game/CharaPos_unk.h"
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 float lbl_8087DA08 = -0.5f; // inferred: ground height used by ControlGmkCoffinGetUp (.sdata, global)
 extern "C" void fn_80547708(void* arg, chr::GmkTarget_unk* target);
@@ -75,9 +76,7 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(Chara_unk* chara, const atn::Vector
     mChara->mPos = pos;
     mChara->mRot = rot;
     mChara->fn_80145334();
-    if (lbl_8087F498 != 0) {
-        lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
-    }
+    Speak_unk(this, 0xE);
 }
 
 int ControlGmkCoffinGetUp::vf0C() {
@@ -97,10 +96,7 @@ int ControlGmkCoffinGetUp::vf0C() {
             mChara->mColli.mFlags |= 1;
             mChara->fn_8015495C(0, 1, 1, 1);
             Motion_unk* m = &mChara->mMotion;
-            m->m34C = 1;
-            m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 2, 1.0f, 0, 0, 1, 0.1f);
-            m->mTracks[0].m0C = 1.0f;
+            BlendMotionB_unk(*m, 2, 1.0f, 0, 0);
             atn::Vector3 ofs(-16.0f, 0.0f, -18.0f);
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', mChara->mRot.y);
@@ -158,15 +154,9 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(Chara_unk* chara, GmkTarget_unk* targ
         rot.y = dir.ToRotationZ_unk().y;
         mChara->mRot = rot;
     }
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveC48_unk(this);
+    LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0xB, 0, 0);
 }

@@ -157,13 +157,7 @@ void Chicken_unk::fn_8040C058() {
     next.z = m3EC.z * m414 + next.z;
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
-        if (m420 == 1) {
-            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
-            m3E0.y += d;
-        } else {
-            float d = atn::DegToRad_unk(rand() % 5);
-            m3E0.y += d;
-        }
+        TurnSide_unk(m3E0, m420, 5);
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     } else {
@@ -177,13 +171,7 @@ void Chicken_unk::fn_8040C058() {
         n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
-            if (m420 == 1) {
-                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
-            m3E0.y += d;
-            } else {
-                float d = atn::DegToRad_unk(rand() % 5);
-            m3E0.y += d;
-            }
+            TurnSide_unk(m3E0, m420, 5);
             mPos = m3F8;
         }
     }
@@ -217,13 +205,7 @@ void Chicken_unk::fn_8040C610() {
     next.z = m3EC.z * m414 + next.z;
     m3F8 = mPos;
     if (Dist_unk(next, mCenter) > mRadius) {
-        if (m420 == 1) {
-            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
-            m3E0.y += d;
-        } else {
-            float d = atn::DegToRad_unk(rand() % 5);
-            m3E0.y += d;
-        }
+        TurnSide_unk(m3E0, m420, 5);
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     } else {
@@ -237,13 +219,7 @@ void Chicken_unk::fn_8040C610() {
         n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
-            if (m420 == 1) {
-                float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 5));
-            m3E0.y += d;
-            } else {
-                float d = atn::DegToRad_unk(rand() % 5);
-            m3E0.y += d;
-            }
+            TurnSide_unk(m3E0, m420, 5);
             mPos = m3F8;
         }
     }
@@ -254,13 +230,7 @@ void Chicken_unk::fn_8040C610() {
     dp.Normalize_unk();
     float dot2 = m3EC.x * dp.x + m3EC.z * dp.z;
     if (dot2 > (float)cos(sAngle_unk)) {
-        if (m420 == 1) {
-            float d = atn::DegToRad_unk(-1.0f * (float)(rand() % 10));
-            m3E0.y += d;
-        } else {
-            float d = atn::DegToRad_unk(rand() % 10);
-            m3E0.y += d;
-        }
+        TurnSide_unk(m3E0, m420, 10);
         mPos = m3F8;
     }
     if (m41C == 0) {
@@ -302,13 +272,7 @@ void Chicken_unk::fn_8040CD2C(CharaTask* player) {
         }
         m414 = 1.0f;
         mState = 4;
-        if (m420 == 1) {
-            float a = atn::DegToRad_unk(-1.0f * (float)(rand() % 10));
-            m3E0.y += a;
-        } else {
-            float a = atn::DegToRad_unk(rand() % 10);
-            m3E0.y += a;
-        }
+        TurnSide_unk(m3E0, m420, 10);
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
     } else if (d.LengthSq_unk() < 225.0f && mState != 4) {

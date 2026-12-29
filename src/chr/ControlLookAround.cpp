@@ -1,6 +1,7 @@
 #include "chr/ControlLookAround.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace chr {
 
@@ -9,12 +10,8 @@ ControlLookAround::ControlLookAround(Chara_unk* chara, int time) : ControlBase(c
     Motion_unk* motion = &mChara->mMotion;
     StartMotion_unk(*motion, 0x45, 1, 0);
     motion->mTracks[0].m08 = 40.0f * ((rand() % 1001) / 1000.0f);
-    if (mChara->mFlag31) {
-        mChara->fn_801539E0();
-    }
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag31_unk(this);
+    LeaveFlag6_unk(this);
     mChara->fn_8016DA4C();
     mChara->mFlag5 = 0;
 }

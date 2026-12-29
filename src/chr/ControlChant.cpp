@@ -32,6 +32,7 @@
 #include "MP/Manager2.h"
 #include "game/StartMotion_unk.h"
 #include "db/PlayerParam_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
@@ -115,9 +116,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
     CharaTask* c = mChara;
     c->m560 = 0x1D;
     Motion_unk* model = &mChara->mMotion;
-    if (mChara->mFlag6) {
-        mChara->fn_80155DAC(0);
-    }
+    LeaveFlag6_unk(this);
     StartMotionB_unk(*model, 0x66, 1, 0);
     m3C = mChara->m638;
     if (lbl_8087F048) {

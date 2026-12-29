@@ -10,6 +10,7 @@
 #include "atn/Util_unk.h"
 #include "gmk/GimmickMath_unk.h"
 #include "game/MatColor_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 // inferred: names of the objects of each board, indexed by GimmickCommon::m4C - 1 (0x80753960)
 struct PassBoardNames_unk {
@@ -160,15 +161,11 @@ void PassBoard::vf10() {
     } else {
         mColli.mFlags &= ~1;
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
 }
 
 void PassBoard::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int PassBoard::vf1C() {

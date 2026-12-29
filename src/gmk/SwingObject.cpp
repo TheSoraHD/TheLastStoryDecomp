@@ -18,6 +18,7 @@
 #include "atn/EffectApi_unk.h"
 #include "math/Constants_unk.h"
 #include "game/ModelCallbacks_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 
@@ -367,15 +368,6 @@ void SwingObject::vf20() {
 
 void SwingObject::vf24() {
     LoadSwing_unk((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C(), mParams, mCore.mNodes, &mEfp);
-}
-
-// codegen: debug menu group of the gimmick in an inline (the pool address is then built before the
-// group is moved to r3, as in the original); name invented
-static inline atn::MindowsFolder* MenuGroup_unk(SwingObject* self, atn::MindowsFolder* menu, char* name) {
-    if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = menu->fn_8008937C(name);
-    }
-    return 0;
 }
 
 void SwingObject::vf6C(atn::MindowsFolder* menu) {

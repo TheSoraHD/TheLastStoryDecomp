@@ -22,14 +22,14 @@
 #include "game/PlayerManager.h"
 #include "db/MapIdTable_unk.h"
 #include "macros.h"
+#include "game/PlayEffect_unk.h"
 
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
-#include "gmk/GimmickEffect_unk.h"
 #include "game/MatColor_unk.h"
 #include "db/HairBackControl_unk.h"
-#include "gmk/GimmickSwitches_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 // debug menu (see gmk/Cannon.cpp)
 
@@ -81,9 +81,7 @@ int FragileObject::vf0C() {
 }
 
 inline void FragileObject::UpdateColli_unk() {
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     atn::Matrix3x4 mtx(mModelBefore.mMtx);
     mColliBefore.SetMtx_unk(mtx);
     mColliAfter.SetMtx_unk(mtx);
@@ -220,9 +218,7 @@ void FragileObject::vf10() {
                 mDrawOffWait = 150.0f;
             }
         }
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
+        PlaceMainModel_unk(this);
         UpdateFades_unk(mFades, &mModelAfter);
         UpdateSwitches_unk(mSwitches, &mModelAfter);
     } else if (m54 == 6) {
@@ -464,7 +460,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpWait.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
         }
         if (m9C == 0) {
             m9C = 1;
@@ -476,14 +472,12 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         m54 = type;
         mTarget.mHp = 0;
         mSphere.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         mModelBefore.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpBefore.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
+            PlayEffect_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
         }
         break;
     case 4:
@@ -491,14 +485,12 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         mCrushFrame = 0;
         mTarget.mHp = 0;
         mSphere.mFlags &= ~1;
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        UpdateMainModel_unk(this);
         mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 1, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfp.mResource != 0) {
             fn_80232B7C(this, 0);
-            PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
+            PlayEffect_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
         }
         break;
     case 5:
@@ -514,12 +506,8 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         }
         mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 0, 1, 0.1f);
         mModelAfter.mTracks[0].m08 = mModelAfter.fn_80097D7C(0);
-        if (vf38() != 0) {
-            fn_803ED5D0(vf38());
-        }
-        if (vf38() != 0) {
-            fn_803ED0D4(vf38(), 1);
-        }
+        PlaceMainModel_unk(this);
+        UpdateMainModel_unk(this);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     case 1000:
@@ -531,15 +519,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         mBlendBefore.mUp = 0;
         break;
     }
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 11) {
-                listener.mFunc(11, (CharaTask*)this, msg);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 11, this, msg);
     return m54;
 }
 
@@ -569,17 +549,8 @@ int FragileObject::vf44(GimmickHitMsg_unk* msg) {
 void FragileObject::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     atn::MindowsFolder* target = group->fn_8008937C("targetCollision");
     target->fn_80087E9C("offset", &mTarget.mOffset, -9999.0f, 9999.0f, 1.0f, 0, 0);
     target->fn_8008771C("size", &mTarget.mSize, 0.0f, 9999.0f, 1.0f, 0, 0);

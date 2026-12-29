@@ -10,6 +10,7 @@
 #include "atn/EffectApi_unk.h"
 #include "db/TreasureBoxTable_unk.h"
 #include "gmk/ItemSlotAnime.h"
+#include "gmk/GimmickHelpers_unk.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
 // its creator 0x804093B4
 
@@ -406,9 +407,7 @@ void DropItem::vf14() {
         mSlot.mFlag26 = 0;
         mSlot.fn_8044F96C();
     }
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
     for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFlags |= 4;
@@ -637,15 +636,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
     msg->m04 = mItem;
     msg->m08 = mCount;
     msg->mVec = m6C;
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 11) {
-                listener.mFunc(11, (CharaTask*)this, msg);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 11, this, msg);
     return m54;
 }
 

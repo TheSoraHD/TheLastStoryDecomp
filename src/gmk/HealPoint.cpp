@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
+#include "game/PlayEffect_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 
 
@@ -57,9 +59,7 @@ int HealPoint::vf0C() {
 
 void HealPoint::Start() {
     vf2C();
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
     mColli.mFlags |= 1;
     mWait = 0;
@@ -83,16 +83,12 @@ void HealPoint::vf10() {
     if (m54 == 1 && mEffect != 0) {
         StopEffect_unk();
     }
-    if (vf38() != 0) {
-        fn_803ED0D4(vf38(), 1);
-    }
+    UpdateMainModel_unk(this);
     mColli.SetMtx_unk(mModel.mMtx);
 }
 
 void HealPoint::vf14() {
-    if (vf38() != 0) {
-        fn_803ED774(vf38());
-    }
+    DrawMainModel_unk(this);
 }
 
 int HealPoint::vf1C() {
@@ -142,20 +138,7 @@ int HealPoint::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->mSystem.mLayer = 1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&mEfp, &mModel, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         if (vf60() != 0 && mEffect == 0) {
             StartEffect_unk();
@@ -167,11 +150,7 @@ int HealPoint::vf40(GimmickMsg_unk* msg) {
 }
 
 int HealPoint::vf60() {
-    int ret = 0;
-    if (m54 == 2 && !IsFlag_unk(4)) {
-        ret = 1;
-    }
-    return ret;
+    return m54 == 2 && !IsFlag_unk(4);
 }
 
 // inferred: defined after its users so that the boost::function instances (invoker and manager)
