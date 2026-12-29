@@ -28,6 +28,7 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/GameCameraSetMode_unk.h"
@@ -440,10 +441,7 @@ void EnemyQuarkFirst::vf100(int state) {
         vf44();
         fn_8016E970(2);
         // codegen: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x36, 0.0f, 0, 1, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x36, 0, 1);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EA77C(this, 2, 0, 1.0f, 10.0f);
         }

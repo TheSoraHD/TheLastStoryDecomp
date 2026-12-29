@@ -9,6 +9,7 @@
 
 #include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/StartMotion_unk.h"
 
 
 
@@ -380,10 +381,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
             m14BC.push_back(m14B8);
         }
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x2E, 0, 0);
     GimmickMsg_unk msg(2);
     m14C8->vf40(&msg);
     m14B8 = 0;

@@ -37,6 +37,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/BurstHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
@@ -101,10 +102,7 @@ static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shi
 
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
+    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
 }
 inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
@@ -1429,10 +1427,7 @@ void Em201ZanGurgFinal::fn_8026AF78() {
 // inferred: start of the attack states (8-16): state, motion and effect (names invented)
 void Em201ZanGurgFinal::fn_8026B008() {
     SetState_unk(8, 3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x156, 0, 0, 1.5f);
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m1594, &mMotion);
 }

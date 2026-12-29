@@ -36,6 +36,7 @@
 
 #include "math/Color4f_unk.h"
 #include "game/KrakenHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -461,10 +462,7 @@ void Em302KrakenMp::vf104() {
             break;
         case 9:
             if (mMotion.mTracks[0].m00 == 0x145) {
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x146, 1, 0);
             } else if (m14E8 < 20) {
                 // inferred: an unused value (the original converts m14E8 to float here and pools 15.0f
                 // between the constants of vf104 and vf50)
@@ -850,10 +848,7 @@ void Em302KrakenMp::fn_802E0EC8() {
         m1560.fn_800CB5C8(0, 0);
         lbl_8087F3C0->fn_80239DAC(this, 100, 1);
         lbl_8087F3C0->fn_80239DAC(this, 101, 1);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x14D, 0, 0);
     }
 }
 
@@ -922,10 +917,7 @@ void Em302KrakenMp::fn_802E1414() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 9;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     m1560 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(lbl_8087F3C0, &m1564, &mMotion);
@@ -971,10 +963,7 @@ void Em302KrakenMp::fn_802E177C() {
     fn_8016E970(6);
     m560 = 23;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = -0.5f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0, -0.5f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
     m1654 = (int)mMotion.fn_80097D7C(0) + 30;
     for (unsigned int i = 0; i < m1624.size(); i++) {

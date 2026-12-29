@@ -25,6 +25,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -298,10 +299,7 @@ public:
     ControlCall(CharaTask* chara) : chr::ControlBase(chara) {
         chara->m560 = 0x25;
         chr::Motion_unk* motion = &mChara->mMotion;
-        motion->m34C = 1;
-        motion->mTracks[0].m20 = 1.0f;
-        motion->fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
-        motion->mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(*motion, 0x141, 0, 0);
     }
     virtual int vf0C();
 };
@@ -502,10 +500,7 @@ void Em005DoppelGanger::vf10() {
                     ResetStep_unk();
                     m58C = 8;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 1, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1EA, 0, 1);
                     if (m14FC != 0) {
                         fn_80232B7C(0, 0);
                         PlayEffectMB_unk(lbl_8087F3C0, &m14EC, &m14FC->mMotion);
@@ -720,10 +715,7 @@ void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
         } else {
             vf44();
             m58C = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14A, 0, 0);
             fn_800EB7A0();
         }
     } else if (m14BC == 2) {
@@ -762,10 +754,7 @@ void Em005DoppelGanger::fn_80252E6C() {
                 ResetStep_unk();
                 m58C = 6;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x140, 0.0f, 0, 1, 1, 0.1f);
-                mMotion.mTracks[0].m0C = 1.3f;
+                StartMotionB_unk(mMotion, 0x140, 0, 1, 1.3f);
                 return;
             }
             float dist = 1e16f;
@@ -777,19 +766,13 @@ void Em005DoppelGanger::fn_80252E6C() {
             if (dist < 40.0f) {
                 ResetStep_unk();
                 m58C = 5;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x145, 0, 0);
                 return;
             }
             ResetStep_unk();
             m58C = 9;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x142, 0, 1);
             if (m14FC != 0) {
                 fn_80232B7C(this, 100);
                 PlayEffectB_unk(&m14E0, &m14FC->mMotion);
@@ -802,10 +785,7 @@ void Em005DoppelGanger::fn_80252E6C() {
             ResetStep_unk();
             m58C = 11;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14B, 0, 1);
             m1544 = 0;
             m1540 = m1540 < 60 ? m1540 : 60;
             if (lbl_8087F430->fn_80370A78(0xE7) == 0) {
@@ -889,10 +869,7 @@ void Em005DoppelGanger::fn_80253884() {
             ResetStep_unk();
             m58C = 6;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 0.0f, 0, 1, 1, 0.1f);
-            mMotion.mTracks[0].m0C = 1.3f;
+            StartMotionB_unk(mMotion, 0x140, 0, 1, 1.3f);
         } else if (kind - 21U <= 1) {
             m58C = 10;
         } else {

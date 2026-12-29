@@ -36,6 +36,7 @@
 #include "game/BeastHelpers_unk.h"
 #include "game/HomingBullet.h"
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -357,10 +358,7 @@ void LastCocoonQuadruped::vf40(HitMsg_unk* msg) {
     }
     if (down) {
         SetMode_unk(14);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x148, 0, 0);
         if (m1574 != 0) {
             m1574->fn_8015B238();
             m1574 = 0;
@@ -881,10 +879,7 @@ void LastCocoonQuadruped::fn_80463610() {
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14D, 0, 0);
             ShakeCamera_unk(lbl_8087F430, 180, 0.1f, 0.1f);
             fn_800C344C("SE_EM206_027", &mPos, 0, -1, 1.0f);
         }
@@ -1033,10 +1028,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
     if (frame >= mMotion.fn_80097D7C(0)) {
         if (m1574 != 0) {
             SetMode_unk(13);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x146, 1, 0);
             m15A8 = 0;
             fn_80232B7C(this, 1000);
             PlayEfpWrap_unk(&m179C, &mMotion);
@@ -1091,10 +1083,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
 void LastCocoonQuadruped::fn_80465294() {
     if (m1574 == 0 || m1574->m560 != 0x6E) {
         SetMode_unk(14);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x148, 0, 0);
         if (m1574 != 0) {
             m1574->fn_8015B238();
             m1574 = 0;
@@ -1127,10 +1116,7 @@ void LastCocoonQuadruped::fn_804655AC() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         SetMode_unk(16);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x143, 1, 0);
         if (lbl_8087F430 != 0) {
             lbl_8087F430->fn_80370AE4(0x8C, (int)m15AC);
         }
@@ -1198,10 +1184,7 @@ void LastCocoonQuadruped::fn_80465B88() {
         }
         mMotion.fn_80097CCC(3, 1.0f);
         SetMode_unk(18);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x141, 0, 0);
         JumpOff_unk(this);
         m1800 = 0;
         return;
@@ -1235,10 +1218,7 @@ void LastCocoonQuadruped::fn_80465B88() {
     } else if (m14C0 > 1200) {
         CharaTask* target = m14B8;
         SetMode_unk(17);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x144, 0, 0);
         if (lbl_8087F430 != 0) {
             lbl_8087F430->fn_80370AE4(0x8C, 0);
         }
@@ -1326,28 +1306,19 @@ void LastCocoonQuadruped::fn_80466974() {
 
 void LastCocoonQuadruped::fn_80466A04() {
     SetMode_unk(6);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     m17A8.mFlags |= 1;
     fn_800C344C("SE_EM206_001", &mPos, 0, -1, 1.0f);
 }
 
 void LastCocoonQuadruped::fn_80466AE4() {
     SetMode_unk(7);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x156, 0, 0, 2.0f);
 }
 
 void LastCocoonQuadruped::fn_80466B8C() {
     SetMode_unk(8);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
     fn_80232B7C(this, 0x65);
     PlayEfp_unk(&m1790, &mMotion);
 }
@@ -1356,28 +1327,19 @@ void LastCocoonQuadruped::fn_80466B8C() {
 // inferred: modes 10 and 11: walk along the route, facing its start
 void LastCocoonQuadruped::fn_80466CA4() {
     SetMode_unk(10);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x21, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x21, 1, 0);
     mRot = (m1504.GetPos_unk(1.0f / 45.0f) - m1504.GetPos_unk(0.0f)).ToRotationZ_unk();
 }
 
 void LastCocoonQuadruped::fn_804672CC() {
     SetMode_unk(11);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x21, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x21, 1, 0);
     mRot = (m1504.GetPos_unk(1.0f / 45.0f) - m1504.GetPos_unk(0.0f)).ToRotationZ_unk();
 }
 
 void LastCocoonQuadruped::fn_804678F4() {
     SetMode_unk(12);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     m155C = m1554->mPos;
     m1568 = m155C - mPos;
     m1568.y = 0.0f;
@@ -1387,10 +1349,7 @@ void LastCocoonQuadruped::fn_804678F4() {
 
 void LastCocoonQuadruped::fn_80467C18(CharaTask* target, atn::Vector3 pos) {
     SetMode_unk(15);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
     m15AC = target;
     m15B0 = pos;
     float rate = 0.2f;
@@ -1404,10 +1363,7 @@ void LastCocoonQuadruped::fn_80467C18(CharaTask* target, atn::Vector3 pos) {
 
 void LastCocoonQuadruped::fn_80467F50() {
     SetMode_unk(19);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
     fn_800C344C("SE_EM206_001", &mPos, 0, -1, 1.0f);
 }

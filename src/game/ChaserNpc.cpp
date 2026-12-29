@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/ChaserHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 #include "game/U16Table_unk.h"
@@ -220,10 +221,7 @@ void ChaserNpc::fn_8018161C(int state) {
         }
         break;
     case 1:
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x8B, 0.0f, 1, 0, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x8B, 1, 0);
         break;
     case 4: {
         lbl_8087F8A0->mHead->fn_8014C228();

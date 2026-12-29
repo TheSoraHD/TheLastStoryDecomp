@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -426,10 +427,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
                     fn_8016E970(6);
                     m560 = 4;
                     m590 = lbl_8087F048->fn_800F8548();
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x13F, 0.0f, 1, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x13F, 1, 0);
                     m1570 = 30;
                     m1574 = target;
                     m1560 = 0;
@@ -785,10 +783,7 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     fn_8016E970(6);
     m560 = 4;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x21, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x21, 1, 0, 2.0f);
     if (m1574 != 0) {
         atn::Vector3 d = m1574->mPos - mPos;
         m157C = d;

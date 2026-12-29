@@ -7,6 +7,7 @@
 
 #include "math/Color4f_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
@@ -35,10 +36,7 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
         fn_8016DA4C();
         m58C = 2;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 0);
         m574 = lbl_807C7030;
         m1434 = 30;
         vf9C(1);

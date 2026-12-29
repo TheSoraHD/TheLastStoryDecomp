@@ -37,6 +37,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/TargetTest_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
@@ -451,10 +452,7 @@ void Em101ElderZesya::vf10() {
                 m1660 = 0;
                 m58C = 11;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x6B, 0, 0);
                 lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             break;
@@ -637,10 +635,7 @@ inline void Em101ElderZesya::StartMagic_unk() {
     m560 = 29;
     m638 = m1518;
     m1668 = mPos;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     mFB8 = 0.0f;
 }
 
@@ -664,10 +659,7 @@ void Em101ElderZesya::fn_80258574() {
         m1660 = 0;
         m58C = 12;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1EA, 0, 0);
         fn_80232B7C(this, 101);
         PlayEffectB_unk(&m15F8, &mMotion);
         m14CC = 1;
@@ -679,10 +671,7 @@ void Em101ElderZesya::fn_80258574() {
         m1660 = 0;
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x67, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x67, 0, 0);
         m14CC = 3;
         break;
     case 2: {
@@ -872,10 +861,7 @@ void Em101ElderZesya::fn_8025941C() {
     m1660 = 0;
     m58C = 13;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     GetWarp_unk(&m1684, &m1690);
     atn::ColliResult_unk result;
     mPos = m1684;

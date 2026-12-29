@@ -19,13 +19,11 @@
 
 #include "game/Color4_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
+    StartMotion_unk(*model, motion, arg3, arg4);
 }
 
 Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)

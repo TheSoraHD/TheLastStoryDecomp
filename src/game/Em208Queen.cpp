@@ -31,6 +31,7 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 struct GameTask;
@@ -130,10 +131,7 @@ inline void Em208Queen::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em208Queen::PlayMotion_unk(int motion) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, 0, 0);
 }
 
 // inferred: identity rotated around y (name invented)
@@ -572,10 +570,7 @@ void Em208Queen::fn_802CA8C0() {
         } else {
             m14CC += 0.3f;
             SetState_unk(10);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x146, 1, 0);
         }
         return;
     }
@@ -762,10 +757,7 @@ void Em208Queen::fn_802CB74C() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14B8 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14B, 1, 0);
         }
     } else if (m14B8 == 1) {
         if (m14BC >= 180) {
@@ -897,10 +889,7 @@ void Em208Queen::fn_802CC39C() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 14;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     m14CC = 1.0f;
     if (m14D0 != 0) {
         if (m14D0->m55C == 6 && m14D0->m560 - 0x71U <= 1) {

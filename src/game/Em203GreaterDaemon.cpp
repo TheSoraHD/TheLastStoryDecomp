@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/DaemonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
@@ -315,10 +316,7 @@ inline void Em203GreaterDaemon::ResetState_unk() {
 
 // inferred: plays a motion on track 0 (name invented)
 inline void Em203GreaterDaemon::PlayMotion_unk(int motion, int loop, int arg, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, arg, speed);
 }
 
 // inferred: turns to the centre of the arena (name invented)
@@ -341,10 +339,7 @@ inline void Em203GreaterDaemon::StartFly_unk() {
     m1510 = 0.0f;
     m15D4 = 0;
     m58C = 17;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 10, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 10, 0, 0);
     fn_8016E970(6);
     m560 = 4;
     atn::Vector3& point = Nearest_unk(this);
@@ -1508,10 +1503,7 @@ void Em203GreaterDaemon::fn_8028F8E4() {
     fn_8016E970(6);
     m560 = 29;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
 }
 
 // inferred: starts state 10 (breath)
@@ -1525,10 +1517,7 @@ void Em203GreaterDaemon::fn_8028F998() {
     fn_8016E970(6);
     m560 = 29;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     m15D0 = m14D0;
     if (m15D0 != 0) {
         m638 = m15D0;

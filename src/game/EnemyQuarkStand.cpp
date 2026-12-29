@@ -47,6 +47,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/QuarkHelpers_unk.h"
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
@@ -475,10 +476,7 @@ void EnemyQuarkStand::vf3C(HitMsg_unk* msg, int) {
 
 // inferred: plays motion `motion` from the start (name invented)
 inline void QuarkPlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4, float speed) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = speed;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
+    StartMotion_unk(*model, motion, arg3, arg4, speed);
 }
 
 void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
@@ -1968,10 +1966,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         lbl_8087F3C0->fn_80239DAC(this, 0x3EE, 1);
     } else {
         atn::Model* model = &mMotion;
-        model->m34C = 1;
-        model->mTracks[0].m20 = 1.0f;
-        model->mTracks[0].m0C = 1.0f;
-        model->fn_80097C08(0, kind == 0 ? kQuarkMotion37_unk : kQuarkMotion36_unk, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(*model, kind == 0 ? kQuarkMotion37_unk : kQuarkMotion36_unk, 0, 0);
         m16F8 = chara->mPos - mPos;
         m16F8.y = 0.0f;
         m16F8.Normalize_unk();
@@ -2344,10 +2339,7 @@ void EnemyQuarkStand::fn_80354110() {
     m1809 = 1;
     fn_8016E4C4(0);
     m54C |= 0x2000;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 1, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 0.01f;
+    StartMotionB_unk(mMotion, 0x1E1, 0, 1, 0.01f);
 }
 
 atn::Vector3 EnemyQuarkStand::vfD0(float angle) {

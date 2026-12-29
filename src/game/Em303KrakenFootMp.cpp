@@ -15,6 +15,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
@@ -49,10 +50,7 @@ inline void Em303KrakenFootMp::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em303KrakenFootMp::PlayMotion_unk(int motion) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, 0, 1);
 }
 
 inline void Em303KrakenFootMp::FaceTarget_unk() {
@@ -400,10 +398,7 @@ void Em303KrakenFootMp::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 11;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x33, 0, 1);
     }
 }
 
@@ -552,10 +547,7 @@ void Em303KrakenFootMp::vfEC() {
 }
 
 void Em303KrakenFootMp::vf24() {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x14, 1, 0);
 }
 
 void Em303KrakenFootMp::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {

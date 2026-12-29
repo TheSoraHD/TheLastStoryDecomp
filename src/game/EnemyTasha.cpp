@@ -18,6 +18,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)
@@ -964,10 +965,7 @@ void EnemyTasha::vf108() {
             frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0) - 10.0f) {
                 m14BC++;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x156, 0, 0);
             } else if (m14BC == 0 && (frame = mMotion.mTracks[0].m08, frame >= 9.0f) && frame <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
@@ -976,10 +974,7 @@ void EnemyTasha::vf108() {
             frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0) - 5.0f) {
                 m14BC++;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x15A, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x15A, 0, 0);
             } else if (m14BC == 1 && mMotion.mTracks[0].m08 >= 9.0f && mMotion.mTracks[0].m08 <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
@@ -1011,10 +1006,7 @@ void EnemyTasha::vf108() {
                 if (m598 != 0) {
                     fn_805A4A1C(&m1664, 1);
                     m154C = m151C;
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x145, 0, 0);
                 }
             } else {
                 atn::Vector3 ofs(0.0f, 0.0f, 40.0f / mMotion.fn_80097D7C(0));
@@ -1040,10 +1032,7 @@ void EnemyTasha::vf108() {
     case 14:
         frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x174, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x174, 1, 0);
         }
         if (m14C0 > m1540) {
             mFlag31 = 1;

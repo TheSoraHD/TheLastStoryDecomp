@@ -21,6 +21,7 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to
@@ -298,10 +299,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 0.0f;
-        mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 2, 1, 1, 0.0f);
         fn_80232B7C(this, 200);
         atn::Vector3 pos;
         atn::Vector3 rot;
@@ -362,10 +360,7 @@ void Em202_01_BSpider::vf7C(int arg) {
     m58C = 13;
     fn_8016E970(6);
     m560 = 0x16;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
+    StartMotion_unk(mMotion, 0x1DD, 0, 0, 1.0f, 0.05f);
 }
 
 // inferred: state 10 (needle attack: charge for 60 frames, then up to 15 needles from the hips)
@@ -377,10 +372,7 @@ void Em202_01_BSpider::fn_80271104() {
             m14D0 = 1;
             PlayModelEffect_unk(this, 0, &m1518);
             m153C = fn_800C344C(sSe_unk[0], &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -392,10 +384,7 @@ void Em202_01_BSpider::fn_80271104() {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             m153C.fn_800CB5C8(0, 0);
             fn_800C344C(sSe_unk[1], &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2: {
@@ -514,10 +503,7 @@ void Em202_01_BSpider::fn_8027179C(CharaTask* target) {
     mRot.x = 0.0f;
     mRot.z = 0.0f;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
 }
 
 void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
@@ -536,10 +522,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
     mRot.x = 0.0f;
     mRot.z = 0.0f;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
 }
 
 // inferred: adds the positions of the active friends (name invented; as in game/Em202Spider.cpp)
@@ -583,10 +566,7 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
     m14C4 = 0;
     m14D0 = 0;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
 // inferred: starts state 12: runs to the farthest spot, or to the next free one after it
@@ -617,10 +597,7 @@ void Em202_01_BSpider::fn_802721A0() {
     m14C4 = 0;
     m568 = 1.0f;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14, 0, 0, 2.0f);
 }
 
 int Em202_01_BSpider::fn_8027232C(CharaTask* target, int arg) {
@@ -639,10 +616,7 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int arg) {
     m14E8 = target;
     m58C = 11;
     mMotion.fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0, 2.0f);
     return 1;
 }
 

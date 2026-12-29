@@ -35,6 +35,7 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
@@ -203,10 +204,7 @@ inline void Em003LesserDaemon::StartWarp_unk() {
     fn_8016E970(3);
     m14B8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
 }
 
 // inferred: index of the warp point farthest from this daemon (name invented)
@@ -246,10 +244,7 @@ inline void Em003LesserDaemon::StartAttack_unk() {
     fn_8016E970(3);
     m14B8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x156, 0, 0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1564, &mMotion);
     m14C4++;
@@ -260,10 +255,7 @@ inline void Em003LesserDaemon::StartLaser_unk() {
     m58C = 8;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m154C, &mMotion);
     m164C = m1624 == 0 ? 3 : 1;
@@ -921,10 +913,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         m58C = 8;
         fn_8016E970(3);
         m14B8 = 0;
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x145, 0, 0);
         fn_80232B7C(0, 0);
         PlayEffectB_unk(&m154C, &mMotion);
         m164C = m1624 == 0 ? 3 : 1;
@@ -953,10 +942,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         fn_8016E970(3);
         m14B8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x156, 0, 0);
         fn_80232B7C(0, 0);
         PlayEffectB_unk(&m1564, &mMotion);
         m14C4++;
@@ -1325,10 +1311,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     m58C = 2;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
     vf48();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -1349,10 +1332,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
     m58C = 2;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x33, 0, 0);
     vf48();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
@@ -1405,10 +1385,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     m58C = 9;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
     fn_80232B7C(&m1504, 0);
     PlayEffect_unk(lbl_8087F3C0, &m14F8, &mMotion);
     m1624 = m1628[m14C0];
@@ -1486,10 +1463,7 @@ void Em003LesserDaemon::fn_802506AC() {
     fn_8016E970(3);
     m14B8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
 }
 
 // inferred: counts the players and the enemies of the other side inside `radius` (name invented)

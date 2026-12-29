@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/DaemonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 namespace std {
 
@@ -102,10 +103,7 @@ inline void Em203GreaterDaemonRedMp::ResetState_unk() {
 
 // inferred: plays a motion on track 0
 inline void Em203GreaterDaemonRedMp::PlayMotion_unk(int motion, int loop, int arg, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, arg, speed);
 }
 
 // inferred: back to state 6 (hovering)

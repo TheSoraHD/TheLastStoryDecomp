@@ -35,6 +35,7 @@
 #include "game/PlayerList_unk.h"
 #include <math.h>
 #include "game/CocoonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -147,10 +148,7 @@ inline void LastCocoonImago::PlayMode_unk(int mode, int motion) {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = mode;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
+    StartMotion_unk(mMotion, motion, 0, 1, 1.0f, 0.025f);
 }
 // inferred: forward direction of the imago (name invented)
 inline atn::Vector3 LastCocoonImago::Front_unk() {
@@ -185,10 +183,7 @@ inline void LastCocoonImago::Roar_unk() {
     if (m14BC == 0) {
         if (mMotion.mTracks[0].m08 >= 30.0f) {
             m14BC = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.025f);
+            StartMotion_unk(mMotion, 0x145, 0, 0, 1.0f, 0.025f);
         }
     } else if (m14BC == 1) {
         float frame = mMotion.mTracks[0].m08;
@@ -420,10 +415,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 14;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x2F, 0, 0);
                 m574 = lbl_807C7030;
             } else {
                 gm.mType = 4;
@@ -471,10 +463,7 @@ inline void LastCocoonImago::Knockback_unk(atn::Vector3 dir, int mode, int motio
     m590 = lbl_8087F048->fn_800F8548();
     m58C = mode;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
+    StartMotion_unk(mMotion, motion, 0, 1, 1.0f, 0.025f);
     atn::Vector3 n = dir;
     n.Normalize_unk();
     atn::Vector3 push = dir;
@@ -718,20 +707,11 @@ void LastCocoonImago::vf24() {
         return;
     }
     if (m197C) {
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x3B, 0.0f, 1, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x3B, 1, 0, 1.0f, 0.025f);
     } else if (m14C8 != 0) {
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x14, 1, 0, 1.0f, 0.025f);
     } else {
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 2, 1, 0, 1.0f, 0.025f);
     }
 }
 
@@ -1124,10 +1104,7 @@ void LastCocoonImago::fn_8045D3A4() {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2F, 0, 0);
         m574 = lbl_807C7030;
         mMotion.fn_80097C08(0, 0x30, 0.0f, 1, 0, 1, 0.025f);
         m14BC = 2;
@@ -1256,10 +1233,7 @@ void LastCocoonImago::fn_8045E548() {
             m590 = lbl_8087F048->fn_800F8548();
             m58C = 10;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 1, 1, 0.025f);
+            StartMotion_unk(mMotion, 0x14D, 0, 1, 1.0f, 0.025f);
             m14D4 = pos;
             return;
         }
@@ -1305,10 +1279,7 @@ void LastCocoonImago::fn_8045E780() {
 __declspec(noinline) void LastCocoonImago::fn_8045EB60() {
     int fromHang = m58C == 14;
     SetMode_unk(2);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, fromHang ? 0x31 : 0x37, 0.0f, 0, 0, 1, 0.025f);
-    mMotion.mTracks[0].m0C = 0.5f;
+    StartMotionB_unk(mMotion, fromHang ? 0x31 : 0x37, 0, 0, 0.5f, 0.025f);
     if (fromHang) {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.mTracks[0].m08 = 200.0f;
@@ -1322,10 +1293,7 @@ __declspec(noinline) void LastCocoonImago::fn_8045EB60() {
 // called with bl by fn_8045DF34 (MWCC would inline it there)
 __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
     SetMode_unk(12);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x31, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x31, 0, 0);
     m574 = lbl_807C7030;
     GimmickMsg_unk msg;
     msg.mType = 5;

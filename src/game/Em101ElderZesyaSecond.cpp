@@ -32,6 +32,7 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include "game/ListGrowAt_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -228,10 +229,7 @@ void Em101ElderZesyaSecond::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 9;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x6A, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x6A, 0, 0);
                 } else {
                     m14D4 = 0;
                     m14D8 = 0;
@@ -285,10 +283,7 @@ void Em101ElderZesyaSecond::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 10;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1EA, 0, 0);
                     fn_80232B7C(this, 101);
                     PlayEffect_unk(lbl_8087F3C0, &m1530, &mMotion);
                 } else if (m14D0 != 0) {
@@ -409,10 +404,7 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
             fn_8015495C(0, 1, 1, 1);
             fn_8016DA4C();
             m58C = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x2E, 0, 0);
             fn_800EB7A0();
         } else {
             mStatus.fn_8013322C(0x20);
@@ -470,10 +462,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 8;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x6B, 0, 0);
         } else {
             m14D4 = 0;
             m14D8 = 0;
@@ -539,10 +528,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     m14E0 = kind;
     m638 = fn_80219E6C(m14FC[kind]);
     m14F0 = mPos;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m14E0 == 0) {
@@ -559,10 +545,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 11;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     fn_8025C7A8(&m1508, &m1514);
     atn::ColliResult_unk result;
     mPos = m1508;

@@ -30,6 +30,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
@@ -1004,10 +1005,7 @@ void LastCocoonEgg::fn_804576D4() {
         if (frame >= m14EC.fn_80097D7C(0)) {
             m14E8 = 0;
             m14E4 = 2;
-            m14EC.m34C = 1;
-            m14EC.mTracks[0].m20 = 1.0f;
-            m14EC.mTracks[0].m0C = 0.7f;
-            m14EC.fn_80097C08(0, 0x140, 0.0f, 1, 1, 1, 0.1f);
+            StartMotion_unk(m14EC, 0x140, 1, 1, 0.7f);
             if (m1908 != 0) {
                 m1908->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             }
@@ -1045,10 +1043,7 @@ void LastCocoonEgg::fn_80457C48() {
         if (m14E8 > 90) {
             m14E8 = 0;
             m14E4 = 3;
-            m14EC.m34C = 1;
-            m14EC.mTracks[0].m20 = 1.0f;
-            m14EC.mTracks[0].m0C = 1.0f;
-            m14EC.fn_80097C08(0, 0x141, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(m14EC, 0x141, 0, 1);
         }
     }
 }

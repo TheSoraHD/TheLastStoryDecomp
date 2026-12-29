@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/DaemonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 namespace std {
 
@@ -258,10 +259,7 @@ inline void Em203GreaterDaemonRed::ResetState_unk() {
 
 // inferred: plays a motion on track 0
 inline void Em203GreaterDaemonRed::PlayMotion_unk(int motion, int loop, int arg, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, arg, speed);
 }
 
 // inferred: back to state 0 (hovering)
@@ -603,10 +601,7 @@ void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
         fn_8016E970(6);
         m560 = 4;
         m590 = lbl_8087F048->fn_800F8548();
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 0.5f;
-        mMotion.fn_80097C08(0, 0x37, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x37, 0, 0, 0.5f);
         m1530 = atn::Vector3(0.0f, -80.0f, 0.0f);
         lbl_8087F3C0->fn_80239DAC(this, -2, 1);
     } else if (down == 0 && mStatus.fn_8029597C()) {
@@ -792,10 +787,7 @@ inline void Em203GreaterDaemonRed::StartSkill_unk(int state, float speed) {
     ResetState_unk();
     fn_8016E970(6);
     m560 = 29;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0, speed);
 }
 
 // inferred: chooses the next ground skill (wait: only after GrandAttackTime/GrandBreathTime)
@@ -1369,10 +1361,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
     float speed = 1.0f;
     if (m14B4 == 0) {
         if (m14B8 >= 55) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 0.5f;
-            mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 0, 1, 0.01f);
+            StartMotion_unk(mMotion, 0x1E1, 0, 0, 0.5f, 0.01f);
             GameTask* field = lbl_8087F430;
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
             field->mCamera.m834 = this;

@@ -42,6 +42,7 @@
 #include "game/ListGrowAt_unk.h"
 #include "game/TargetTest_unk.h"
 #include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -612,10 +613,7 @@ atn::Vector3 Em301LShade::vf64(int center) {
 // inferred: plays a motion on track 0 after stopping it (names invented)
 inline void RestartMotion_unk(Em301LShade* e, int motion) {
     ((atn::Model*)&e->mMotion)->fn_80097CCC(0, 0.0f);
-    e->mMotion.m34C = 1;
-    e->mMotion.mTracks[0].m20 = 1.0f;
-    e->mMotion.mTracks[0].m0C = 1.0f;
-    e->mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(e->mMotion, motion, 0, 0);
 }
 
 // inferred: starts state 9 (absorbs, looped motion 0x33) with its effect (names invented)
@@ -623,10 +621,7 @@ inline void StartAbsorbAttack_unk(Em301LShade* e) {
     fn_80232B7C(e, 13);
     PlayEffect_unk(&e->m1588, (atn::Model*)&e->mMotion);
     e->SetState_unk(9);
-    e->mMotion.m34C = 1;
-    e->mMotion.mTracks[0].m20 = 1.0f;
-    e->mMotion.mTracks[0].m0C = 1.0f;
-    e->mMotion.fn_80097C08(0, 0x33, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(e->mMotion, 0x33, 1, 0);
     lbl_8087F430->fn_80370AE4(0x32, 3);
 }
 
@@ -848,10 +843,7 @@ int Em301LShade::fn_802D3C74() {
                 fn_80232B7C(this, 11);
                 PlayEffectB_unk(&m1548, &mMotion);
                 SetState_unk(8);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x142, 0, 0);
                 lbl_8087F430->fn_80370AE4(0x32, 2);
                 m1538 = 1;
             }
@@ -1164,10 +1156,7 @@ void Em301LShade::fn_802D57B8() {
     m58C = 2;
     fn_8016E970(3);
     (&mMotion)->fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
     fn_80232B7C(this, 1000);
     if (m14D4 != 0) {
         PlayEffect_unk(lbl_8087F3C0, &m1614, &mMotion);

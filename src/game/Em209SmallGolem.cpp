@@ -21,6 +21,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -136,10 +137,7 @@ inline void Em209SmallGolem::SetState_unk(int state) {
 // inferred: revival (state 7): the motion 0x14D and the hit counters reset (name invented)
 inline void Em209SmallGolem::StartRevive_unk(CharaTask* by) {
     SetState_unk(7);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0);
     vf98();
     mColli.mFlags |= 1;
     vf38(1);
@@ -296,10 +294,7 @@ void Em209SmallGolem::vf10() {
                 fn_8016DA4C();
                 m58C = 2;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x2E, 0, 0);
                 m574 = lbl_807C7030;
                 m1434 = 30;
                 vf9C(1);
@@ -349,10 +344,7 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
         fn_8016DA4C();
         m58C = 2;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 0);
         m574 = lbl_807C7030;
         m1434 = 30;
         vf9C(1);
@@ -422,10 +414,7 @@ void Em209SmallGolem::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 9;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14, 1, 0);
     SetAppear_unk(pos, offset);
 }
 
@@ -505,10 +494,7 @@ void Em209SmallGolem::fn_802CF3AC() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 8;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x13F, 0, 0);
                 FaceTarget_unk();
             } else if (dist > m151C && m14C0 > m1524) {
                 fn_802CFB24();
@@ -610,10 +596,7 @@ void Em209SmallGolem::fn_802CFB24() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 6;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     atn::Vector3 d = m14B8->mPos - mPos;
     d.y = 0.0f;
     if (!d.IsZero_unk()) {

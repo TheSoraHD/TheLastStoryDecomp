@@ -41,6 +41,7 @@
 #include "game/QuarkHelpers_unk.h"
 #include <math.h>
 #include "game/BurstHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -504,10 +505,7 @@ inline void EnemyQuarkSecond::ResetState_unk() {
 // codegen: plays motion `motion` on track 0 (inlined in the state functions; out of line copy
 // fn_8034441C)
 inline void EnemyQuarkSecond::PlayMotion_unk(int motion, int loop, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 0, speed);
 }
 
 void EnemyQuarkSecond::vf3C(HitMsg_unk* msg, int) {
@@ -2106,10 +2104,7 @@ void EnemyQuarkSecond::fn_80344DF4() {
     fn_80339F34(1);
     fn_8016E4C4(0);
     m6A4[0]->mFlags.mFlag = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x16E, 0.0f, 0, 1, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 0.05f;
+    StartMotionB_unk(mMotion, 0x16E, 0, 1, 0.05f);
 }
 
 // inferred: point at `dist` from this enemy toward `target`, turned in steps of 45 degrees until the segment

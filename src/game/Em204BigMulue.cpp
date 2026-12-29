@@ -25,6 +25,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
 
 namespace std {
 
@@ -548,10 +549,7 @@ void Em204BigMulue::vf100(int state) {
         if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 1);
         break;
     }
     m14DC = 0;
@@ -1111,10 +1109,7 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
     if (atn::Abs_unk(blend) < 1.1920929e-7f) {
         blend = m1528;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, blend);
+    StartMotion_unk(mMotion, motion, loop, 0, speed, blend);
 }
 
 

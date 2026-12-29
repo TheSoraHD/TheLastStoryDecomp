@@ -21,6 +21,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
@@ -298,10 +299,7 @@ inline void Em303KrakenFoot::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em303KrakenFoot::PlayMotion_unk(int motion, int loop) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 1);
 }
 
 // inferred: releases the caught character and puts it back on the ground (name invented)
@@ -344,10 +342,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 16;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x33, 0, 1);
         if (m14D0 != 0) {
             if (m14D0->CanAct_unk()) {
                 m14D0->fn_8015AC48(-1);
@@ -552,10 +547,7 @@ void Em303KrakenFoot::fn_802E3E38(int arg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x13F, 0, 1);
         m14CC = arg;
         m14D0 = 0;
     }
@@ -869,9 +861,6 @@ void Em303KrakenFoot::vf24() {
     if (m58C == 11) {
         return;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x14, 1, 0);
 }
 

@@ -34,6 +34,7 @@
 
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
 #include "math/Color4f_unk.h"
+#include "game/StartMotion_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 struct Pad_unk;
@@ -88,10 +89,7 @@ inline void Em204Mulue::SetState_unk(int state) {
 }
 // inferred: plays a motion on track 0 (as in game/Em208Queen.cpp)
 inline void Em204Mulue::PlayMotion_unk(int motion, int loop, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 0, speed);
 }
 inline void Em204Mulue::SetPartsFlag_unk() {
     m168C.mFlags |= 1;
@@ -1336,10 +1334,7 @@ void Em204Mulue::fn_802AB97C() {
         color.a = 1.0f;
         lbl_8087F3C0->fn_8023A8B4(&m1654, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 10.0f);
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x35, 0.0f, 0, 0, 1, 0.03f);
+    StartMotion_unk(mMotion, 0x35, 0, 0, 1.0f, 0.03f);
     m14B8 = 0;
     lbl_8087F430->fn_80370AE4(0x50, 2);
     fn_80232B7C(0, 0);

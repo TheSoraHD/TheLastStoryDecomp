@@ -20,6 +20,7 @@
 
 #include "math/Color4f_unk.h"
 #include "game/GameCameraSetMode_unk.h"
+#include "game/StartMotion_unk.h"
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 static const char* const sEffect0 = "/effect/ef_sp007a.efp";
@@ -42,10 +43,7 @@ ControlShingan::ControlShingan(CharaTask* chara, int time) : chr::ControlBase(ch
     chara->m560 = 0x2E;
     atn::Model* model = &mChara->mMotion;
     mChara->fn_8015495C(0, 1, 1, 1);
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*model, 0x173, 0, 0);
     m08 = model->fn_80097D7C(0);
     mChara->fn_801446F0();
     fn_800C344C(sSounds[0], &mChara->mPos, 0, -1, 1.0f);

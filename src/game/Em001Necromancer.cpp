@@ -36,6 +36,7 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include <stdlib.h>
 #include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
@@ -69,10 +70,7 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
+    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
 }
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);

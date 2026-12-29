@@ -30,6 +30,7 @@
 #include "game/PlayerList_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -319,10 +320,7 @@ void Em101LittleZesya::fn_8025D90C() {
             m14F4 = 0;
             m58C = 14;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x13F, 0, 0);
             if (m14C0 != 0) {
                 mPos = m14C0->mPos;
             }
@@ -343,10 +341,7 @@ void Em101LittleZesya::fn_8025D90C() {
         m14F4 = 0;
         m58C = 11;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         fn_80232B7C(this, 101);
         PlayEffect_unk(&m156C, &mMotion);
         m1548 = 1;
@@ -390,10 +385,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E008() {
     m14F4 = 0;
     m58C = 11;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1C4, 1, 0);
     fn_80232B7C(this, 101);
     PlayEffectB_unk(&m156C, &mMotion);
     m1548 = 2;
@@ -441,10 +433,7 @@ void Em101LittleZesya::fn_8025E100() {
         m14F4 = 0;
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x13F, 0, 0);
         if (m14C0 != 0) {
             mPos = m14C0->mPos;
         }
@@ -455,10 +444,7 @@ void Em101LittleZesya::fn_8025E100() {
         m14F4 = 0;
         m58C = 12;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         if (m14BC != 0) {
             mPos = m14BC->mPos;
             mRot.y = m14BC->m14;
@@ -489,10 +475,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E834() {
         m14F4 = 0;
         m58C = 13;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         fn_80232B7C(this, 500);
         PlayEffectB_unk(&m1578, &mMotion);
     }

@@ -32,6 +32,7 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
@@ -446,10 +447,7 @@ void Em202Spider::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 12;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 0.0f;
-        mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 2, 1, 1, 0.0f);
         fn_80232B7C(this, 200);
         atn::Vector3 pos;
         atn::Vector3 rot;
@@ -510,10 +508,7 @@ void Em202Spider::vf7C(int arg) {
     m58C = 11;
     fn_8016E970(6);
     m560 = 0x16;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
+    StartMotion_unk(mMotion, 0x1DD, 0, 0, 1.0f, 0.05f);
 }
 
 // inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
@@ -672,10 +667,7 @@ void Em202Spider::fn_8027F8A8() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m1520 = 0;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14C, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14C, 1, 0);
         }
         return;
     }
@@ -698,10 +690,7 @@ void Em202Spider::fn_8027F8A8() {
             m1504 = place;
             fn_8017039C(place, 2);
             m151C = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 2.0f;
-            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 1, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14, 1, 1, 2.0f);
         }
         break;
     }
@@ -727,10 +716,7 @@ void Em202Spider::fn_8027FA7C() {
             m1530 = 1;
             PlayModelEffect_unk(this, 100, &m1574);
             m15A8 = fn_800C344C(sSe_unk[0], &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -742,10 +728,7 @@ void Em202Spider::fn_8027FA7C() {
             lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             m15A8.fn_800CB5C8(0, 0);
             fn_800C344C(sSe_unk[1], &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2: {
@@ -786,10 +769,7 @@ void Em202Spider::fn_8027FA7C() {
                     m1504 = 0;
                     fn_80170A20(target, 0.0f, 2);
                     m151C = 1;
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 2.0f;
-                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 1, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x14, 1, 1, 2.0f);
                 }
             } else {
                 ResetState_unk();
@@ -905,10 +885,7 @@ void Em202Spider::fn_80281054(CharaTask* target) {
     m560 = 4;
     atn::Vector3 pos(target->mPos);
     mRot = (pos - mPos).GetNormalize().ToRotation_unk();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
 }
 
 void Em202Spider::fn_80281344(CharaTask* target) {
@@ -922,10 +899,7 @@ void Em202Spider::fn_80281344(CharaTask* target) {
     m560 = 4;
     atn::Vector3 pos(target->mPos);
     mRot = (pos - mPos).GetNormalize().ToRotation_unk();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
 }
 
 void Em202Spider::fn_80281634(CharaTask* target, int next) {
@@ -937,10 +911,7 @@ void Em202Spider::fn_80281634(CharaTask* target, int next) {
     m1520 = -1;
     atn::Vector3 pos(target->mPos);
     mRot = (pos - mPos).GetNormalize().ToRotation_unk();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14B, 0, 0);
 }
 
 // inferred: adds the positions of the active friends (name invented)
@@ -983,10 +954,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
     }
     m1520 = 0;
     m1530 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
 void Em202Spider::fn_80281ED8() {
@@ -998,10 +966,7 @@ void Em202Spider::fn_80281ED8() {
         fn_8017039C(m14B8, 2);
         m1520 = 0;
         m151C = 1;
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 2.0f;
-        mMotion.fn_80097C08(0, 0x14, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x14, 0, 0, 2.0f);
     }
 }
 
@@ -1111,10 +1076,7 @@ void Em202Spider::fn_80281F88() {
     m58C = 8;
     m1520 = 0;
     m151C = 1;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14, 0, 0, 2.0f);
 }
 
 // inferred: the yaw read into a float (with the Vector3 local the 0.0f of ToRotationZ_unk takes f3)

@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/ListGrowSize_unk.h"
+#include "game/StartMotion_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -488,10 +489,7 @@ void Em202MothersSpider::vf100() {
 void Em202MothersSpider::vf14C() {
     fn_8027688C();
     m58C = 11;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x148, 0, 0);
     atn::Vector3 d = m18EC->mPos - mPos;
     d.Normalize_unk();
     mRot = d.ToRotation_unk();
@@ -565,10 +563,7 @@ void Em202MothersSpider::vf180() {
     fn_8016E970(3);
     mRot = atn::Vector3(0.0f, m1968->m14, 0.0f);
     m19A0 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
 // codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
@@ -589,10 +584,7 @@ void Em202MothersSpider::vf184() {
             fn_80232B7C(this, 100);
             PlayEffect_unk(&m19B4, &mMotion);
             m19C0 = fn_800C344C("SE_EM202_008", &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -603,10 +595,7 @@ void Em202MothersSpider::vf184() {
             m19A0 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             m19C0.fn_800CB5C8(0, 0);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2: {

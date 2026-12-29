@@ -28,6 +28,7 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
 // codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
@@ -72,10 +73,7 @@ inline void Em204MulueMp::SetState_unk(int state) {
 }
 // inferred: plays a motion on track 0 (as in game/Em204Mulue.cpp)
 inline void Em204MulueMp::PlayMotion_unk(int motion, int loop, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 0, speed);
 }
 inline void Em204MulueMp::SetPartsFlag_unk() {
     m1698.mFlags |= 1;

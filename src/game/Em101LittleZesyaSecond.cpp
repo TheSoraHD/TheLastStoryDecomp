@@ -24,6 +24,7 @@
 
 #include "game/GameCameraSetMode_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -233,10 +234,7 @@ void Em101LittleZesyaSecond::vf10() {
                     ResetAction_unk();
                     m58C = 9;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1C4, 1, 0);
                     fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
                     mPos = *(atn::Vector3*)&m14EC;
                     mRot.y = m14F8;
@@ -378,10 +376,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
         ResetAction_unk();
         m58C = 8;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         fn_80232B7C(this, 101);
         PlayEffectB_unk(&m1520, &mMotion);
         m14E8 = 0;
@@ -403,10 +398,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
                 ResetAction_unk();
                 m58C = 6;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
-                mMotion.mTracks[0].m0C = 2.0f;
+                StartMotionB_unk(mMotion, 0x13F, 0, 0, 2.0f);
                 fn_80232B7C(this, 102);
                 PlayEffectB_unk(&m152C, &mMotion);
             }
@@ -432,18 +424,12 @@ void Em101LittleZesyaSecond::fn_80261078() {
             ResetAction_unk();
             m58C = 12;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 0.6f;
-            mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x145, 0, 0, 0.6f);
         } else {
             ResetAction_unk();
             m58C = 8;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x1C4, 1, 0);
             fn_80232B7C(this, 101);
             PlayEffectB_unk(&m1520, &mMotion);
             m14E8 = 1;
@@ -584,10 +570,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     lbl_8087F3C0->fn_80239DAC(this, 102, 1);
     m58C = 2;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
 }
 
 // inferred: warp destination: behind the target at attack range (m14E8 == 1) or 60 from the warp center on

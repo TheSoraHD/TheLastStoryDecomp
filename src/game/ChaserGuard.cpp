@@ -25,6 +25,7 @@
 #include "game/VecHelpers_unk.h"
 #include <math.h>
 #include "game/ChaserHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 namespace std {
 // codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
@@ -284,10 +285,7 @@ void ChaserGuard::fn_8017E9D8() {
                 if (mMotion.mTracks[0].m00 != 0x8C) {
                     atn::Vector3 d = m1510 - mPos;
                     if (d.LengthSq_unk() <= 9.0f) {
-                        mMotion.m34C = 1;
-                        mMotion.mTracks[0].m20 = 1.0f;
-                        mMotion.fn_80097C08(0, 0x8C, 0.0f, 1, 0, 1, 0.1f);
-                        mMotion.mTracks[0].m0C = 1.5f;
+                        StartMotionB_unk(mMotion, 0x8C, 1, 0, 1.5f);
                         m580 = 0.0f;
                         m584 = 0.0f;
                         if (lbl_8087F098->fn_80183860(&mPos) != 0) {
@@ -304,10 +302,7 @@ void ChaserGuard::fn_8017E9D8() {
             } else if (mMotion.mTracks[0].m00 == 0x87) {
                 float frame = mMotion.mTracks[0].m08;
                 if (frame >= mMotion.fn_80097D7C(0)) {
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.fn_80097C08(0, 0x88, 0.0f, 1, 0, 1, 0.1f);
-                    mMotion.mTracks[0].m0C = 1.0f;
+                    StartMotionB_unk(mMotion, 0x88, 1, 0);
                 }
             }
         } else {
@@ -365,10 +360,7 @@ void ChaserGuard::fn_8017F118() {
     }
     if (mC58.m0C.m2C != 0) {
         if (mMotion.mTracks[0].m00 != 0x45) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x45, 0.0f, 1, 0, 1, 0.1f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x45, 1, 0);
         }
         SwingHead_unk(&lbl_8087F0A8->m4DC);
     } else {
@@ -439,10 +431,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
     case 3: {
         m150C = 0;
         if (lbl_8087F098->mCatcher == this) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x87, 0.0f, 0, 0, 1, 0.1f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x87, 0, 0);
             m580 = 0.0f;
             m584 = 0.0f;
             GameUI* player = lbl_8087F490;
@@ -470,10 +459,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
                         break;
                     }
                 }
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x20, 0.0f, 1, 0, 1, 0.1f);
-                mMotion.mTracks[0].m0C = 1.5f;
+                StartMotionB_unk(mMotion, 0x20, 1, 0, 1.5f);
             }
         }
         CharaTask* target = lbl_8087F098->fn_80183860(&mPos);
@@ -495,10 +481,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         if (target != 0) {
             mLook.fn_80129978(&target->mMotion, "neck", lbl_807C7030, 0.3f);
         }
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 2, 1, 0);
         m1508 = 0;
         MarkChara_unk(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
         break;
