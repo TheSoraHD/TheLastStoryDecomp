@@ -63,7 +63,7 @@ void CompositeCacheHandle_unk::Release_unk() {
     }
 }
 
-// codegen: stripped by the linker (no callers): the pool has "CompositeTexture", "BaseTextureIntensity", "" and 0.0f
+// inferred: stripped by the linker (no callers): the pool has "CompositeTexture", "BaseTextureIntensity", "" and 0.0f
 // before the 1.0f of vf14, and the original emits the weak copies of the inline helpers
 // (0x800D8808-0x800D8C14) here, so a function between Release_unk and the constructor used them (a compositor of a
 // single layer?). Name and body invented; it uses them in the order of the copies.

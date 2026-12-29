@@ -458,7 +458,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
         msg->m90 = 0;
         msg->m84 = 2;
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m8C = 1;
         return;
     }

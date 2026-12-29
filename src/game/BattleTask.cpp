@@ -87,7 +87,6 @@
 #include "db/PaletteTable_unk.h"
 #include "db/SpText_unk.h"
 #include "chr/ControlHelpers_unk.h"
-struct SpEffect_unk; // inferred: ArmsCond_unk under the name that the symbol of fn_80109864 has
 #include "db/TreasureBoxTable_unk.h"
 #include "game/BattleEfp_unk.h"
 #include "game/TownTask.h"
@@ -811,28 +810,7 @@ inline float BattleCharaTask::fn_800F7FF8() {
     return this->m5B0;
 }
 #include "atn/ColorU32_unk.h"
-#include "game/TransMtx_unk.h"
-
-#include "game/HitUtil_unk.h"
-
-// inferred: mtx = mtx * rot_z * rot_y * rot_x
-extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    MakeRotZYX_unk(p, *rot);
-    PSMTXConcat(mtx, p->m, t.m);
-    *(atn::Matrix3x4*)mtx = t;
-}
-// inferred: mtx = mtx * scale
-extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
-    atn::Vector3 v(x, y, z);
-    Mtx s;
-    PSMTXScale(s, v.x, v.y, v.z);
-    Mtx t;
-    PSMTXConcat(mtx, s, t);
-    __MtxCopy(mtx, t);
-}
+#include "game/TurnMtx_unk.h"
 extern "C" inline void fn_800F831C(atn::DrawTexVertex_unk* v, const atn::Vector3* pos, unsigned int color,
                                    const atn::Vec2_unk* uv) {
     v->mPos = *pos;
@@ -1761,11 +1739,11 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
             len = 0.001f;
         }
         scale = len;
-        marker->mMtx = fn_800F80A8(&clipped.mStart);
-        fn_800F80B8(marker->mMtx.m, &rot);
+        marker->mMtx = fn_800F80A8(clipped.mStart);
+        fn_800F80B8(marker->mMtx.m, rot);
         fn_800F8290(marker->mMtx.m, 4.0f, 4.0f, scale);
-        marker->mMtx2 = fn_800F80A8(&(to - dir * 4.0f));
-        fn_800F80B8(marker->mMtx2.m, &rot);
+        marker->mMtx2 = fn_800F80A8(to - dir * 4.0f);
+        fn_800F80B8(marker->mMtx2.m, rot);
         atn::DrawTexVertex_unk verts[7];
         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
         int count = marker->m70 < 6 ? marker->m70 : 6;
@@ -1777,7 +1755,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
             verts[i + 1].mColor = color.ToU32();
             v->mUV = fn_800F84D8(atn::Vec2_unk(1.0f, 0.0f), atn::Vec2_unk(0.0f, 0.0f), (float)i / (float)count);
         }
-        fn_800F7250()->fn_80064F00(verts, count + 1, 0xA0, 0, (int)&mLineTex, 0.0f);
+        fn_800F7250()->fn_80064F00(verts, count + 1, 0xA0, 0, &mLineTex, 0.0f);
         if (marker->m70 == 8) {
             if (info->mC4->IsPlayer()) {
                 if (info->mC4->fn_800F5300()) {
@@ -1803,15 +1781,15 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         } else {
             scale = 0.001f;
         }
-        marker->mMtx = fn_800F80A8(&clipped.mStart);
-        fn_800F80B8(marker->mMtx.m, &rot);
+        marker->mMtx = fn_800F80A8(clipped.mStart);
+        fn_800F80B8(marker->mMtx.m, rot);
         if (mHideLines != 0) {
             fn_800F8290(marker->mMtx.m, 3.0f, 3.0f, scale);
         } else {
             fn_800F8290(marker->mMtx.m, size, size, scale);
         }
-        marker->mMtx2 = fn_800F80A8(&(to - dir * 4.0f));
-        fn_800F80B8(marker->mMtx2.m, &rot);
+        marker->mMtx2 = fn_800F80A8(to - dir * 4.0f);
+        fn_800F80B8(marker->mMtx2.m, rot);
         marker->m60 = to;
         marker->m6C = last;
     }
@@ -2365,11 +2343,6 @@ inline CharaListeners_unk* fn_8014F8F4() {
     static CharaListeners_unk sListeners;
     return &sListeners;
 }
-// inferred: casts a skill (SkillEffectManager, lbl_8087F9E8; as gmk/HealPoint.cpp)
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
-
 // inferred: calls the listeners of the event `id` (as game/Bullet.cpp; name invented)
 static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, CharaTask* chara, void* arg) {
     if (listeners->mEnabled != 0) {
@@ -3188,7 +3161,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                             ItemParamEntry_unk* data = fn_80211480(got > 0 ? got : -1);
                             if (IsPositive_unk(got) && IsPositive_unk(count) && data != 0) {
                                 entry->m92E = 1;
-                                fn_80109864((SpEffect_unk*)attacker->mStatus.fn_80133EE8(0x3C), attacker);
+                                fn_80109864(attacker->mStatus.fn_80133EE8(0x3C), attacker);
                                 wchar_t text[256];
                                 fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F), attacker->GetInfo_unk()->mName, data->mName, count);
                                 if (lbl_8087F0A8->m06C > 0 && LogMessageTask::sInstance != 0) {
@@ -3257,7 +3230,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             ArmsCond_unk* entry = attacker->mStatus.mEntries.mData;
             for (; i < attacker->mStatus.mEntries.mSize; entry++, i++) {
                 if (entry->mSub == 0x13) {
-                    fn_80109864((SpEffect_unk*)entry, attacker);
+                    fn_80109864(entry, attacker);
                 }
             }
         }
@@ -6004,7 +5977,7 @@ void BattleTask::fn_80109828(const wchar_t* text) {
 
 
 // inferred: log message "<character> <effect>" (format 0x8B of the message table)
-void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
+void BattleTask::fn_80109864(const ArmsCond_unk* effect, CharaTask* chara) {
     if (!(lbl_8087F0A8->m06C > 0) || !(LogMessageTask::sInstance != 0)) {
         return;
     }
@@ -6013,7 +5986,7 @@ void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
     const wchar_t* format = lbl_8087F1E4->Get_unk(0x8B);
     wchar_t name[0x100];
     memset(name, 0, sizeof(name));
-    if (fn_8021BE98(name, (const ArmsCond_unk*)effect)) {
+    if (fn_8021BE98(name, effect)) {
         fn_800DD3FC(text, format, chara->GetInfo_unk()->mName, name);
     }
     if (text[0] != 0) {
@@ -6180,7 +6153,7 @@ inline bool IsWakeKind_unk(int kind) {
 }
 
 // codegen: current resource entry of a character, read through an inline (register order of the original)
-static inline CharaRes_unk* ResOf_unk(const CharaTask* chara) {
+static inline AiTableEntry_unk* ResOf_unk(const CharaTask* chara) {
     return chara->m64;
 }
 
@@ -6194,7 +6167,7 @@ void BattleTask::fn_80109F7C() {
     if (head == 0) {
         return;
     }
-    CharaRes_unk* res;
+    AiTableEntry_unk* res;
     for (int i = 0; i < mCharaCount; i++) {
         CharaTask* chara = mCharas[i].mChara;
         res = ResOf_unk(chara);
@@ -6741,7 +6714,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             result = 1;
         }
         if (entry->mId != 0x3C) {
-            fn_80109864((SpEffect_unk*)entry, attacker);
+            fn_80109864(entry, attacker);
         }
     }
     return result;

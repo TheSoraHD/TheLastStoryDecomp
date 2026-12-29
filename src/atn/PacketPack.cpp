@@ -1047,8 +1047,8 @@ extern "C" inline bool fn_804D64C8(const MP::Manager2* mgr) {
     }
     return on;
 }
-inline int MpCharaRef_unk::fn_804D659C() {
-    return (int)this->mChara;
+inline CharaTask* MpCharaRef_unk::fn_804D659C() {
+    return this->mChara;
 }
 extern "C" inline void fn_804D65A4(MP::D2AMpMenuResult* result, unsigned char value) {
     result->m104 = value;
@@ -2602,7 +2602,7 @@ void MP::Manager2::vf10() {
                     for (int i = 0; i < 8; i++) {
                         PPPlayer_unk* player = mgr->fn_804D5F0C(i);
                         if (player != 0 && player->mFlags.mActive == 1) {
-                            data->mIds[i] = player->mDC.fn_804D659C();
+                            data->mIds[i] = (int)player->mDC.fn_804D659C();
                         } else {
                             data->mIds[i] = 0;
                         }
@@ -4577,7 +4577,7 @@ int MP::Manager2::fn_804DE884() {
 }
 
 #include "atn/DrawHelper.h"
-// codegen: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
+// inferred: debug text in two lines, without calls (the linker removes it). The pool of the original has 16.0f and 15.0f
 // (0x80887604, 0x80887608) between the constants of fn_804DE884 and those of fn_804EAA84, which do not use them
 void PPDebugLines_unk(float x, float y, const char* first, const char* second) {
     lbl_8087EEB0->fn_800616C0(x, y, 0.0f, 16.0f, 16.0f, first, 0xFFFFFFFF, 0.0f, 1, 1, 0);
@@ -8060,7 +8060,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
         for (unsigned int i = 0; i < fn_804F1060(); i++) {
             if (data->mEntries[i].mId != 0) {
                 PPAddEntry_unk(attacker->GetStatus_unk(), data->mEntries[i]);
-                fn_8013A194()->fn_80109864((SpEffect_unk*)&data->mEntries[i], attacker);
+                fn_8013A194()->fn_80109864(&data->mEntries[i], attacker);
             }
         }
     }

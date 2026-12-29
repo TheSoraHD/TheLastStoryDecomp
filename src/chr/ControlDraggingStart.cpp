@@ -6,12 +6,12 @@
 
 namespace chr {
 
-ControlDraggingStart::ControlDraggingStart(Chara_unk* chara, int target) : ControlBase(chara) {
+ControlDraggingStart::ControlDraggingStart(Chara_unk* chara, CharaTask* target) : ControlBase(chara) {
     chara->m560 = 0x57;
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0x218, 0, 0);
     mChara->fn_801446F0();
-    mChara->mF54 = (CharaTask*)target;
+    mChara->mF54 = target;
 }
 
 int ControlDraggingStart::vf0C() {
@@ -20,12 +20,12 @@ int ControlDraggingStart::vf0C() {
     return frame >= motion->fn_80097D7C(0);
 }
 
-ControlDraggedStart::ControlDraggedStart(Chara_unk* chara, int target) : ControlBase(chara) {
+ControlDraggedStart::ControlDraggedStart(Chara_unk* chara, CharaTask* dragger) : ControlBase(chara) {
     chara->m560 = 0x58;
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0x21A, 0, 0);
     mChara->fn_801446F0();
-    mChara->mF50 = target;
+    mChara->mF50 = dragger;
 }
 
 int ControlDraggedStart::vf0C() {

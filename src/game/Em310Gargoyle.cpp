@@ -356,7 +356,7 @@ void Em310Gargoyle::vf3C(HitMsg_unk* msg, int arg) {
         if (msg->mData != 0 && (msg->mData->mId == 0x13C || msg->mData->mId == 0x232C)) {
             msg->m0C |= 0x800;
         } else {
-            msg->m68 = 0;
+            msg->mResult.mDamage = 0;
             msg->m90 = 1;
             break;
         }
@@ -387,7 +387,7 @@ void Em310Gargoyle::vf40(HitMsg_unk* msg) {
                 PlayEffect_unk(&m15D4, &mMotion);
             }
         }
-    } else if ((float)msg->m68 > 0.05f * (float)mStatus.mParamB.m84) {
+    } else if ((float)msg->mResult.mDamage > 0.05f * (float)mStatus.mParamB.m84) {
         mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
     }
 }

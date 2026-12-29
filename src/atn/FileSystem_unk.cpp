@@ -229,7 +229,7 @@ void* PfsArchive_unk::fn_8046FD2C(int index) {
     return (char*)((PfsHandle_unk*)&mData)->fn_80470564() + mEntries[index].mOffset;
 }
 
-// codegen: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
+// inferred: function without calls, dropped by the linker: the string pool of the original starts with "pfs"
 // (0x80755B88), which no function of the .dol uses (approved 2026-12-22 for the strings of dropped functions)
 bool IsPfsName_unk(const char* path) { return strstr(path, "pfs") != 0; }
 

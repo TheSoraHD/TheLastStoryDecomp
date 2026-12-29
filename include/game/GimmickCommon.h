@@ -271,7 +271,7 @@ struct GimmickMaterialFade_unk {
 struct GimmickMotionSwitch_unk {
     // inferred: weak copy 0x803F3360 (gmk::FragileObject)
     GimmickMotionSwitch_unk() : mHash(0), mFrame(-1) {}
-    // codegen: the callers pass the model too (r5), unused
+    // inferred: the callers pass the model too (r5), unused
     void fn_803EC0A4(atn::CsvTab* csv, atn::Model* model);
     void fn_803EC0F8(atn::Model* model);
 

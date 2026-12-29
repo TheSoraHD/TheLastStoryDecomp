@@ -238,7 +238,7 @@ void SongManager::fn_805A2FD4(int state) {
         GameBgm::sInstance->fn_8037D4C0(-100, 1.0f, GetFade_unk(), 0, 0);
         mBgm = GameBgm::sInstance->mPrev;
         lbl_8087EFE8->m34D0 = 1;
-        mBgm->fn_8004AFAC(sSongs[m4C].mName, (int)&mPos.mCur, 0);
+        mBgm->fn_8004AFAC(sSongs[m4C].mName, &mPos.mCur, 0);
         lbl_8087EFE8->m34D0 = 0;
         mFC = 1;
     } else if (old == 1 && m48 == 0 && mBgm != 0) {
@@ -264,7 +264,7 @@ void SongManager::fn_805A32C8(int song) {
         GameBgm::sInstance->fn_8037D4C0(m4C * -100 - 1000, 1.0f, GetFade_unk(), 1, 0);
         mBgm = GameBgm::sInstance->mPrev;
         lbl_8087EFE8->m34D0 = 1;
-        mBgm->fn_8004AFAC(sSongs[m4C].mName, (int)&mPos.mCur, pos);
+        mBgm->fn_8004AFAC(sSongs[m4C].mName, &mPos.mCur, pos);
         lbl_8087EFE8->m34D0 = 0;
         mFC = 1;
     }

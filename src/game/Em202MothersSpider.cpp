@@ -289,7 +289,7 @@ static inline float FrontDot_unk(const atn::Vector3& rot, const atn::Vector3& po
 void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->fn_8021A888() != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
         msg->mData->m74[4] > 0.0f) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
         msg->m90 = 0;
@@ -482,7 +482,7 @@ void Em202MothersSpider::vf14C() {
     CharaTask* c = m18EC;
     c->mPos = mPos + d * 45.0f;
     m18EC->mRot = d.ToRotation_unk();
-    m18EC->fn_8015C3A8((int)this);
+    m18EC->fn_8015C3A8(this);
     int id;
     if (m18EC->mType == 0) {
         id = -1;

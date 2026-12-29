@@ -919,14 +919,14 @@ void Em005DoppelGanger::fn_80253C9C() {
     }
 }
 
-// codegen: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
+// inferred: debug menu of the doppelganger, with no caller left in the game (stripped by the linker): only its
 // names stay in @stringBase0, between "rightwepoint" and the std::string messages (0x80743BF0). Name invented.
 void Em005DoppelGanger::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1550.Load("em005_DoppelGanger");
     group->fn_80087994("DebugDisp", &m1554, 0, 0);
 }
 
-// codegen: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
+// inferred: point of a call at `range`, raised; no caller left in the game (stripped by the linker). The pool of
 // the original has 0.7f and 10.0f (0x8088339C) before the 110.0f that ControlCall::vf0C loads first. Name invented.
 atn::Vector3 CallPoint_unk(const atn::Vector3& pos, const atn::Vector3& dir, float range) {
     atn::Vector3 p = pos + dir * range * 0.7f;

@@ -34,7 +34,8 @@ Desde Python: `planif.sched(lineas, mem, why, fis)`; `mem(a, b)` dice si dos acc
 - Primera prueba en una funcion atascada: pasar las instrucciones del ORIGINAL (un bloque) por la segunda pasada (`fis=True`). Si salen en el mismo orden no falta
   ninguna instruccion: lo que falla es el orden de las sentencias o el reparto. Si no salen, hay algo de mas o de menos (ejemplo: `orden_ejemplo.py`).
 - SDK con Wii/1.0 o 1.1: `CC13=1` delante de `pases.py` y el `.c` como cuarto argumento (antes, comprobar que Wii/1.3 da el mismo `.o`).
-- GC/3.0a5.2: mismo algoritmo, otras direcciones (en `docs/causas12-20261228-qEST.md`, NETAES).
+- GC/3.0a5.2: mismo algoritmo, otras direcciones: lista 0x599740, entrada 0x5995c0, fin 0x599697, reparto 0x5970e0/0x596f27, `BLOCKS` 0x7108c8, `GFUNC` 0x7109b4,
+  `OPINFO` 0x6b52ec, `CLASS` 0x726060.
 
 `orden.cpp` (`g++ -O3 -o /tmp/orden tools/decomp/mwregs/orden.cpp`): las dos pasadas mas el reparto de FPR para UN bloque sin saltos, unas miles de formas por
 segundo. Lee `$DIRG/spec.txt` (sentencias) y `$DIRG/tgt.txt` (orden y registros del original); `orden_ejemplo.py` escribe los dos para KPADMplsMath 0x8065AFB0.

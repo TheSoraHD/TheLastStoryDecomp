@@ -72,7 +72,7 @@ inline atn::Matrix3x4 GetNodeWorld_unk(NewCampPartsEntry_unk* entry, const char*
     return mtx;
 }
 
-// codegen: creator of the base parts, removed by the linker; only its "" is left at the start of the
+// inferred: creator of the base parts, removed by the linker; only its "" is left at the start of the
 // string pool (the "" of fn_8050FB38/fn_8050FC04 is a separate "\0" right after it)
 NewCampPartsBase* NewCampPartsBase::Create_unk(atn::Task* parent) {
     if (parent != 0) {

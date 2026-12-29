@@ -46,7 +46,6 @@ extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();
 extern "C" AiScriptInput_unk* fn_8001C260();  // inferred: input block of the AI scripts (AI/AI_archer_attack01.cpp)
 extern "C" AiScriptOutput_unk* fn_8001C26C(); // inferred: output block
-extern "C" void fn_8001C1C0(void* script);    // inferred: runs an AI script
 extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character of the script
 extern "C" void fn_800142CC(TeamAI_unk* team); // inferred: sets the team of the script (AI/AiUtil_unk)
 
@@ -286,7 +285,7 @@ void AIManager::vf14() {
 
     if (m50 != 0) {
         CharaC58_unk* ai;
-        CharaRes_unk* res;
+        AiTableEntry_unk* res;
         chr::CharaData_unk* data;
         atn::DrawHelper* dh = lbl_8087EEB0;
         GameScene* scene = TableOf_unk(lbl_8087F430);
@@ -349,7 +348,7 @@ void AIManager::vf14() {
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "AI", 0xD0FFFFAA, 0.0f, 1, 1, 0);
             if (res != 0) {
                 // inferred: the name of the AI script follows the id
-                sprintf(buf, "%04d_%02d (%s)\0", res->m04 / 100, res->m04 % 100, res->m08_unk);
+                sprintf(buf, "%04d_%02d (%s)\0", res->mId / 100, res->mId % 100, res->mName);
                 dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             }
             y += step;
@@ -727,7 +726,7 @@ inline CharaC58_unk* GetAi_unk(CharaTask* chara) {
 
 int AIManager::fn_80017128(CharaTask* chara) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
-    CharaRes_unk* res = chara->m64;
+    AiTableEntry_unk* res = chara->m64;
     CharaC58_unk* ai = GetAi_unk(chara);
     if (scene == 0 || res == 0) {
         return 0;
@@ -782,7 +781,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     in->m48[1] = res->m48;
     in->m48[2] = res->m3C;
     in->m48[3] = res->m40;
-    const float* f = (const float*)res->m64_unk; // inferred: m64-m84 are read as floats here
+    const float* f = res->m64;
     for (int i = 0; i < 9; i++) {
         in->m7C[i] = f[i];
     }
@@ -804,7 +803,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     }
     fn_800142C4(chara);
     fn_800142CC(ai->mD4);
-    fn_8001C1C0(&res->m08_unk);
+    fn_8001C1C0(res->mName);
     fn_800142C4(0);
     fn_800142CC(0);
     AiScriptOutput_unk* out = fn_8001C26C();
@@ -856,7 +855,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
         return 0;
     }
     GameScene* scene = TableOf_unk(lbl_8087F430);
-    CharaRes_unk* res = chara->m64;
+    AiTableEntry_unk* res = chara->m64;
     int state;
     CharaC58_unk* ai = GetAi_unk(chara);
     if (scene == 0 || res == 0) {
@@ -876,7 +875,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     in->m30[0] = res->m58;
     in->m30[1] = res->m5C;
     in->m30[2] = res->m60;
-    const float* f = (const float*)res->m64_unk; // inferred: m64-m84 are read as floats here
+    const float* f = res->m64;
     for (int i = 0; i < 9; i++) {
         in->m7C[i] = f[i];
     }
@@ -889,7 +888,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     }
     fn_800142C4(chara);
     fn_800142CC(ai->mD4);
-    fn_8001C1C0(&res->m08_unk);
+    fn_8001C1C0(res->mName);
     fn_800142C4(0);
     fn_800142CC(0);
     AiScriptOutput_unk* out = fn_8001C26C();

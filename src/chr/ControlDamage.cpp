@@ -111,7 +111,8 @@ int ControlDamage::vf0C() {
     return done;
 }
 
-ControlGuard::ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, int a) : ControlBase(chara), m14(a) {
+ControlGuard::ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, CharaTask* attacker)
+    : ControlBase(chara), mAttacker(attacker) {
     chara->m560 = 0x14;
     atn::Vector3 push = dir * f;
     push.y *= 0.0f;

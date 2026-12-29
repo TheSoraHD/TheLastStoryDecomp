@@ -691,7 +691,7 @@ atn::Vector3 Em203GreaterDaemonRed::vf64(int center) {
     return result;
 }
 
-// codegen: function removed by the linker (no reference in the DOL): its constants 4.0f and 2.0f
+// inferred: function removed by the linker (no reference in the DOL): its constants 4.0f and 2.0f
 // stay in .sdata2 between those of vf64 and fn_80296268. Name and body invented.
 float Em203GreaterDaemonRed::Stripped1_unk() {
     float a = 4.0f;
@@ -1619,7 +1619,7 @@ int Em203GreaterDaemonRed::vfE4() {
     return 0;
 }
 
-// codegen: function removed by the linker (no reference in the DOL): its constant 100.0f stays in
+// inferred: function removed by the linker (no reference in the DOL): its constant 100.0f stays in
 // .sdata2 between those of vfE4 and vfE0. Name and body invented.
 float Em203GreaterDaemonRed::Stripped2_unk() {
     return 100.0f * mMotion.mTracks[0].m08;
@@ -1646,7 +1646,7 @@ atn::Vector3 Em203GreaterDaemonRed::vfD8(CharaTask* target) {
     return pos;
 }
 
-// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool
 void Em203GreaterDaemonRedMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);

@@ -312,7 +312,7 @@ void Em305VampireMp::vf14() {
 
 void Em305VampireMp::vf3C(HitMsg_unk* msg, int) {
     if (m1524 <= 0 && msg->mData->mId != 0x134) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
         msg->m90 = 1;

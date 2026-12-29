@@ -92,7 +92,7 @@ public:
     void fn_802DD1B4(int count);
     void fn_802DDA90(); // inferred: releases the feet
     void fn_802DDBB0(); // inferred: debug menu entries
-    void fn_802DC5B4(int arg); // inferred: starts state 15
+    void fn_802DC5B4(Em303KrakenFoot* foot); // inferred: starts state 15
 
     int m14B0;                  // inferred: loading step of vf0C
     int m14B4;
@@ -138,7 +138,7 @@ public:
     atn::Vector3 m15DC;                // inferred: "explode_center"
     atn::EfpFile m15E8; // inferred: "/effect/ef_bd005.efp"
     atn::EfpFile m15F4; // inferred: "/effect/ef_bd004.efp"
-    int m1600;
+    Em303KrakenFoot* m1600; // inferred: the tentacle whose victim thrusts its weapon (fn_802DC5B4)
     int m1604;                  // inferred: "shoot_thunder"
     int m1608;                  // inferred: "thunder_skill_id"
     atn::EfpFile m160C; // inferred: "/effect/ef_bs081a.efp"

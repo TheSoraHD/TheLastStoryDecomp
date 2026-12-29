@@ -308,7 +308,7 @@ void D2A_Task::GetDrawParams_unk(unsigned int id, D2A_DrawRect* rect, D2A_DrawCo
     }
 }
 
-// codegen: removed by the linker (its format L"%f\0" is left in the wide string pool)
+// inferred: removed by the linker (its format L"%f\0" is left in the wide string pool)
 void D2A_Task::SetFloat_unk(const char* name, float value) {
     wchar_t text[0x100];
     fn_800DD3FC(text, L"%f\0", value);

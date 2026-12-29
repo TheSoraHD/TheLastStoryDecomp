@@ -15,6 +15,7 @@ Repo `TheSoraHD/TheLastStoryDecomp` (plantilla decomp-toolkit + objdiff + ninja)
 3. **`codegen` e `inferred` no son lo mismo:**
    - `// inferred: motivo`: tipo, nombre o significado deducido, sin prueba en el binario.
    - `// codegen: motivo`: algo que está solo por el compilador; di qué rastro del original lo pide (dirección, registro, pila, sitio en el pool). Si una forma normal da el mismo objeto, se cambia y el comentario sobra.
+   - **Lo que el juego calculaba y no usaba es `inferred`** solo si el comentario cita la prueba: instrucciones propias en el binario cuyo resultado nadie usa (una llamada, un store, una cuenta), o una función muerta con sus cadenas o constantes en el pool. Lo que no deja instrucciones y solo mueve un registro, un hueco de pila o el orden es `codegen`. En la duda, `codegen`.
 4. **Nombres, solo con pruebas.** Un `fn_`, `vfXX`, `mXX` o `_unk` se renombra si lo demuestra una cadena del juego, una RTTI, el RSO americano (`docs/classes.md`), una librería pública o un dato inequívoco, con la prueba en `// inferred:`. Lo deducido por lo que hace la función no basta.
 5. **Enum de `chr/control_appear`:** tiene que ser el **24281**. Lo mueve cualquier `inline` o nombre de parámetro nuevo en una cabecera que lea esa unidad. Si `main.dol` deja de salir tras tocar una cabecera, lo primero es `python3 tools/decomp/enumcount.py`; con `--ajusta` lo corrige en unos minutos.
 6. No tocar sin avisar y explicar: `splits.txt`, `symbols.txt` (salvo renombrados con pruebas), `configure.py`, `tools/project.py`, `config.yml`, flags y compiladores.
@@ -79,7 +80,7 @@ tools/decomp/precommit.sh <unidades...>            # comprobaciones antes de un 
 - `docs/formas-mwcc.md`: qué forma del fuente da qué código, por síntoma. `docs/trucos-mwcc.md` y `docs/mwcc-blockers.md`: trucos y bloqueos. Los tres, con `grep`, nunca enteros.
 - `docs/formas-aprobadas.md`: formas raras que hay, por fichero.
 - `docs/inlining.md` (presupuesto de inlining), `docs/msl_cpp.md` (`basic_string`, `vector`, `list`), `docs/fuente-enlazable.md` (qué hace que un fuente enlace), `docs/classes.md`, `docs/game_units.md`, `tools/decomp/README.md`.
-- `docs/historial.md`: lotes hechos y cómo consultar sus notas.
+- `docs/historial.md`: lotes hechos. Sus notas, y las herramientas que cerraban funciones, ya no están en el árbol: `git show 1712148e:<ruta>`.
 - **Ficheros grandes, nunca enteros:** `config/SLSP01/symbols.txt` (3 MB), `splits.txt`, `docs/classes.md`, `build/SLSP01/report.json` y los `.s` de `build/SLSP01/asm`. Filtrar también la salida de `ninja` (`| tail`).
 
 ## Antes de dar una tarea por terminada

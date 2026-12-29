@@ -108,7 +108,7 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
-// codegen: never called (the linker removes it): storage of the lists of the sequence; the messages of
+// inferred: never called (the linker removes it): storage of the lists of the sequence; the messages of
 // std::vector<T>::__allocate of the lists of data are in the .data of this file in the original (0x80794480-0x807945E9), in
 // the order of the members mB8 to m184, and no function that is left uses those of mC4 to m144. Names invented.
 namespace Event {

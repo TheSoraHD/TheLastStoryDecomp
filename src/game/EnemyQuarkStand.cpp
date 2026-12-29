@@ -66,7 +66,7 @@ extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
 // codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
-extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
+extern "C" float fn_8029F3AC(const CharaStatus* status);               // inferred: hit point ratio
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()
@@ -681,7 +681,7 @@ atn::Vector3 EnemyQuarkStand::vf64(int center) {
     return m624.mData->m04.mCenter;
 }
 
-// codegen: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
+// inferred: dead function (no caller; the linker drops it). In the original the int -> float constant (0x8074A8D8) goes in
 // .rodata before the 2 pi of fn_80348568 (0x8074A8E0), and no function left before that one converts an int; name and
 // body invented (same trace as in game/Em202_01_BSpider.cpp)
 float QuarkFrameOf_unk(int count) {

@@ -303,17 +303,17 @@ void Em209SmallGolem::vf14() {
 
 void Em209SmallGolem::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 7) {
-        msg->m68 = 0;
-        msg->m6C = 0;
-        msg->m70 = 0;
-        msg->m74 = 0;
-        msg->m78 = -1;
-        msg->mFlag31 = 0;
-        msg->mFlag30 = 0;
-        msg->mFlag29 = 0;
-        msg->mFlag28 = 0;
-        msg->m7C = -1;
-        msg->m64 = 3;
+        msg->mResult.mDamage = 0;
+        msg->mResult.m08 = 0;
+        msg->mResult.m0C = 0;
+        msg->mResult.m10 = 0;
+        msg->mResult.m14 = -1;
+        msg->mResult.mFlag31 = 0;
+        msg->mResult.mFlag30 = 0;
+        msg->mResult.mFlag29 = 0;
+        msg->mResult.mFlag28 = 0;
+        msg->mResult.m18 = -1;
+        msg->mResult.mType = 3;
         msg->m90 = 0;
         return;
     }

@@ -44,9 +44,6 @@
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
 #include "math/VecAssign_unk.h"
-// inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
-// weapon data of an item id, as in gmk/DropItem.cpp)
-extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 #include "math/Color4f_unk.h"
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
@@ -495,7 +492,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
 void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
     if (m14C0 == 1) {
         if (m1634 == 0) {
-            m1658 -= msg->m68;
+            m1658 -= msg->mResult.mDamage;
             mStatus.m04 = (float)mStatus.mParamB.m84;
             if (mStatus.fn_80139F4C() != 0) {
                 mStatus.fn_8013322C(0x20);
@@ -529,7 +526,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                     fn_8026C4E8(msg->mAttacker);
                     m1504 = 0;
                 } else {
-                    fn_8015D8C0(dir, (int)msg->mAttacker, 0.1f);
+                    fn_8015D8C0(dir, msg->mAttacker, 0.1f);
                     SetM6B8_unk(dir * 0.9f);
                     fn_802657FC(this, 0);
                     fn_8026AF24();
@@ -1766,7 +1763,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 if (r2 != 0) {
                     float scale = lbl_8087F048->fn_8010B250(Minus_unk(data->m3C, chara->mStatus.mParamB.m34), 0);
                     atn::Vector3 v = dir * scale * 4.0f;
-                    chara->fn_8015D8C0(v, (int)this, 0.1f);
+                    chara->fn_8015D8C0(v, this, 0.1f);
                     fn_800C344C("SE_BTCOM_015", &at, 0, -1, 2.0f);
                     // the shield falls next to the hit character (not fn_8026D0F8(1): it keeps its matrix and
                     // falls 20 units from the character, not 40 from the hand of the boss)

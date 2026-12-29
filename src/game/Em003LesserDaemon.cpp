@@ -586,7 +586,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                     }
                 }
                 if (((float*)&msg->mData->m74)[6] > 0.0f || pierce) {
-                    msg->m78 = 6;
+                    msg->mResult.m14 = 6;
                     damage *= 2;
                 }
             }
@@ -630,10 +630,10 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
             lbl_8087F3C0->fn_8023A680(&m1534, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 1.0f);
             fn_800C344C("SE_UI001_008", &mPos, 0, -1, 1.0f);
             msg->m10 *= 0.0f;
-            msg->m64 = 4;
+            msg->mResult.mType = 4;
             msg->m90 = 1;
             msg->m84 = 1;
-            msg->m68 = damage * 10;
+            msg->mResult.mDamage = damage * 10;
             msg->m94 |= 0x40000000;
             return;
         }
@@ -1442,7 +1442,7 @@ int Em003LesserDaemon::fn_80250884(float radius) {
     return count;
 }
 
-// codegen: debug menu of the daemon, with no caller left in the game (stripped by the linker): only its names
+// inferred: debug menu of the daemon, with no caller left in the game (stripped by the linker): only its names
 // stay in @stringBase0, between "lefthand" and the std::string messages. Body and name invented (the
 // members are guessed from the CSV keys: AngryCount m1674, WaitCount m168C, AngryWaitCount m16A4,
 // BarrierHitCount m1628, two entries per phase); it only needs to use the names in this order.

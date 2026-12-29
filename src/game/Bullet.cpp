@@ -53,7 +53,7 @@ static const char* const sSeNames_unk[] = {
     "SE_BTCOM_006", "SE_BTCOM_007", "SE_BTCOM_016", "SE_SP015_001", "SE_BTCOM_102", 0,
 };
 
-extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot); // inferred: rotates by the angles
+#include "game/TransMtx_unk.h"
 
 void Bullet::fn_8010EE78(BulletShot_unk* shot, const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* owner,
                          int count, unsigned int flags, float speed) {
@@ -190,7 +190,7 @@ void Bullet::fn_8010F4BC() {
             atn::Vector3 angle = atn::Vector3(0.0f, 0.0f, -1.0f).Transform_unk(rot).ToRotation_unk();
             m2C.SetIdentity();
             m2C.Translate_unk(trans);
-            fn_800F80B8(&m2C, &angle);
+            fn_800F80B8(m2C.m, angle);
         } else if (node != 0) {
             atn::Matrix3x4 mtx(node);
             atn::Vector3 pos = m08.Transform_unk(*(const atn::Matrix3x4*)node);
@@ -199,13 +199,13 @@ void Bullet::fn_8010F4BC() {
             atn::Vector3 angle = vel.GetNormalize().ToRotation_unk();
             m2C.SetIdentity();
             m2C.Translate_unk(pos);
-            fn_800F80B8(&m2C, &angle);
+            fn_800F80B8(m2C.m, angle);
         }
     } else {
         atn::Vector3 angle = m20.GetNormalize().ToRotation_unk();
         m2C.SetIdentity();
         m2C.Translate_unk(m08);
-        fn_800F80B8(&m2C, &angle);
+        fn_800F80B8(m2C.m, angle);
     }
 }
 
@@ -434,9 +434,6 @@ void Bullet::vf20(CharaTask* chara, const atn::Vector3* pos, atn::Vector3* dir) 
 // kind of the hit effect
 extern "C" int fn_800FDB20(BattleTask* mgr, CharaTask* attacker, CharaTask* chara, int hit, HitInfo_unk* data, int id,
                            const atn::Vector3* pos, const atn::Vector3* dir, int effect, float rate);
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
 
 // inferred: position and velocity of the bullet in the space of `node`, at most 1.5 from it (name invented)
 inline void Bullet::ToNode_unk(MtxPtr node) {

@@ -21,11 +21,11 @@ public:
 // inferred: guard against a hit (control id 0x14)
 class ControlGuard : public ControlBase {
 public:
-    ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, int a); // 0x801ACB38
+    ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, CharaTask* attacker); // 0x801ACB38
     virtual int vf0C();
 
     atn::Vector3 m08; // inferred: rotation to turn to
-    int m14;
+    CharaTask* mAttacker; // 0x14
     float m18;        // inferred: time left
 };
 

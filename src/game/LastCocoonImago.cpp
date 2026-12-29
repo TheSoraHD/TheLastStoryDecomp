@@ -423,7 +423,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
 }
 
 // inferred: hit point ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp)
-static inline float fn_8029F3AC(CharaStatus* status) {
+static inline float fn_8029F3AC(const CharaStatus* status) {
     if (status->mParamB.m84 > 0) {
         return status->m04 / status->mParamB.m84;
     }

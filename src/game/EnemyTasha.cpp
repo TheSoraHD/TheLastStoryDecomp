@@ -22,11 +22,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 #include "game/WeakAccessors_unk.h"
-
-// inferred: work area of the damage computation (as in game/EnemyTask.cpp)
-extern "C" char lbl_807C6B90[0x18];
-// inferred: damage of `hit` from `attacker` to `target` (game/DamageCalc_unk.cpp)
-extern "C" int fn_8003F538(HitInfo_unk* hit, CharaStatus* attacker, CharaStatus* target, int flags, void* work);
+#include "game/DamageCalc_unk.h"
 
 #include "math/Color4f_unk.h"
 BattleTask* fn_8013A194();
@@ -505,24 +501,6 @@ void EnemyTasha::fn_803576F8(float radius) {
     }
 }
 
-// inferred: damage result of fn_8003EA3C (as DamageResult_unk of game/Em002Skelton.cpp; 0x80357F04 is
-// its inline constructor); names invented
-struct TashaDamage_unk {
-    TashaDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
-
 // inferred: state block of SpecialEnemyBase reset by vf100 (0x80357ED8 is its inline reset); names
 // invented
 struct TashaStep_unk {
@@ -551,12 +529,6 @@ inline int TashaHitWall_unk(EnemyTasha* e) {
     ColliManager_unk* colli = lbl_8087EE98;
     return colli->fn_8004ED34(0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
 }
-
-
-// inferred: state setter (weak copy 0x802657FC of game/Em201ZanGurgFinal.cpp)
-// inferred: parameters and result of fn_8003EA3C (as in game/Em002Skelton.cpp)
-extern "C" void fn_8003EA3C(TashaDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 void EnemyTasha::vf100(int state) {
     // inferred: m14BC-m14D0 of SpecialEnemyBase reset as one block (weak copy 0x80357ED8)
@@ -607,8 +579,8 @@ void EnemyTasha::vf100(int state) {
         fn_80356FFC()->fn_8059C2A8(this, m1578[0]);
         fn_80356FFC()->fn_8059C2A8(this, m1578[1]);
         fn_80356FFC()->fn_8059C2A8(this, m1578[2]);
-        TashaDamage_unk result;
-        fn_8003EA3C(&result, m1578[m14E0], this, this, 0, lbl_807C6B90, 0, 0);
+        DamageResult_unk result;
+        fn_8003EA3C(&result, m1578[m14E0], this, this, 0, &lbl_807C6B90, 0, 0);
         if (m14E0 == 0) {
             if (fn_805A49E4(&m16A4) == 0) {
                 fn_805A4A1C(&m16A4, 1);
@@ -676,7 +648,7 @@ void EnemyTasha::vf104() {
     if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20) && (unsigned int)(m58C - 6) <= 2 &&
         m55C != 6) {
         vf100(6);
-        fn_80161880(0x141, (int)&mC58.mC4->mMotion.mMtx, 0);
+        fn_80161880(0x141, mC58.mC4->mMotion.mMtx.m, 0);
         mMotion.mTracks[0].m0C = 1.2f;
     }
     if (mC58.mC0 != 0) {
@@ -1231,7 +1203,7 @@ int EnemyTasha::vf68(CharaTask* attacker) {
     }
     if (ok) {
         HitInfo_unk* hit = fn_80219E6C(200);
-        int damage = fn_8003F538(hit, &attacker->mStatus, &mStatus, 0x80, lbl_807C6B90);
+        int damage = fn_8003F538(hit, &attacker->mStatus, &mStatus, 0x80, &lbl_807C6B90);
         if (mStatus.m04 - damage <= 0.0f) {
             return 10;
         }

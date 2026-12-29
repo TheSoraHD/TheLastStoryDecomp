@@ -41,11 +41,6 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-// inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                   const atn::Vector3* pos, const atn::Vector3* rot,
-                                   boost::function<void(SkillEffect*)> callback, float rate);
-
 // inferred: offset of the point hit by the cannon shots (same values as chr/ControlCannonLift.cpp)
 static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
 
@@ -279,7 +274,7 @@ void Em208Queen::vf14() {
 
 void Em208Queen::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m84 = 2;
         msg->m88 = -1;
         msg->m90 = 0;
@@ -299,7 +294,7 @@ void Em208Queen::vf3C(HitMsg_unk* msg, int) {
 
 void Em208Queen::vf40(HitMsg_unk* msg) {
     float limit;
-    float before = (mStatus.m04 + (float)msg->m68) / (float)mStatus.mParamB.m84;
+    float before = (mStatus.m04 + (float)msg->mResult.mDamage) / (float)mStatus.mParamB.m84;
     float now = mStatus.m04 / (float)mStatus.mParamB.m84;
     switch (m14C4) {
     case 0:
@@ -663,7 +658,7 @@ void Em208Queen::fn_802CB1CC() {
     } else if (m14BC == 5) {
         if (m14D0 != 0) {
             if (m14D0->mType != 2 && m14D0->m1208 == 0) {
-                m14D0->fn_8015BAF0((int)&m14DC, 300);
+                m14D0->fn_8015BAF0(&m14DC, 300);
                 m14CC += 0.5f;
             }
             m14CC = m14CC < 1.0f ? m14CC : 1.0f;
@@ -704,7 +699,7 @@ void Em208Queen::fn_802CB43C() {
             Mtx m;
             PSMTXRotRad(m, 'y', mRot.y);
             PSMTXMultVec(m, &dir, &dir);
-            m14D0->fn_8015BDD8((int)&m14DC, dir);
+            m14D0->fn_8015BDD8(&m14DC, dir);
             m14CC += 0.5f;
             CharaStatus* status = &m14D0->mStatus;
             int hp = (int)status->m04;

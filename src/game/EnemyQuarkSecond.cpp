@@ -275,7 +275,7 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
 }
 // codegen: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
 // a body: its constants are in the pool of that unit)
-extern "C" float fn_8029F3AC(CharaStatus* status);
+extern "C" float fn_8029F3AC(const CharaStatus* status);
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
 // codegen: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
@@ -583,9 +583,9 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
         }
         break;
     case 1:
-        mStatus.m04 += (float)msg->m68;
+        mStatus.m04 += (float)msg->mResult.mDamage;
         mStatus.fn_8013322C(0x20);
-        if ((m16C0 -= msg->m68) <= 0 || msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
+        if ((m16C0 -= msg->mResult.mDamage) <= 0 || msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
             m16C0 = 0;
             msg->m94 = (msg->m94 & ~0x100) | 2;
             m14BC = 0;

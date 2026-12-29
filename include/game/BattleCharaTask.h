@@ -20,7 +20,7 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf2C(const char* params, int arg); // inferred: calls CharaTask::vf2C
+    virtual void vf2C(const char* params, GameScene* scene); // inferred: calls CharaTask::vf2C
     virtual void vf40(HitMsg_unk* hit);
     virtual void vf44();
     virtual int vfA4(atn::Vector3* pos, atn::Vector3* rot); // inferred: point m1464 (0x800EE494)

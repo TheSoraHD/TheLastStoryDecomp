@@ -39,6 +39,7 @@
 #include "gmk/GimmickMath_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/CastSkill_unk.h"
 
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
@@ -58,12 +59,6 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: player manager accessor (weak copy 0x8000D9E8 of another file)
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-// inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
-class SkillEffectManager;
-extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
 #include "game/U16Table_unk.h"
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
@@ -444,7 +439,7 @@ void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
     int down = (mStatus.m0C >> 2) & 1;
     msg->m10 *= 0.0f;
     if (m14C8 != 0 || msg->mData == m14D8) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m4C = 0;
         return;
     }
@@ -1090,7 +1085,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
-        // codegen: not read in the original either: it has its three dead stores (0x8028D45C: 0.0f at
+        // inferred: not read in the original either: it has its three dead stores (0x8028D45C: 0.0f at
         // 0xB0, 0x8028D468: 0.0f at 0x14, 0x8028D46C: 400.0f / frames at 0x24 of the stack)
         atn::Vector3 step(0.0f, 0.0f, 400.0f / mMotion.fn_80097D7C(0));
         float turn = 0.06283186f;
@@ -1881,7 +1876,7 @@ float Em203GreaterDaemon::vfE0(const atn::Vector3& dir) {
     return 0.94247788f + mRot.y;
 }
 
-// codegen: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x807456B9)
+// inferred: dead function (the linker removed it) with the strings of the debug menu, the last ones of the pool (0x807456B9)
 void Em203GreaterDaemonMenu_unk(atn::MindowsFolder* parent, int* values) {
     atn::MindowsFolder* group = parent->fn_8008937C("em203_GreaterDaemon");
     group->fn_80087994("DebugDisp", &values[0], 0, 0);

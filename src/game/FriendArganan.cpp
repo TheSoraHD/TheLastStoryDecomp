@@ -12,5 +12,5 @@ void FriendArganan::vf3C(HitMsg_unk* msg, int) {
     msg->m10.y *= 0.0f;
     msg->m10.z *= 0.0f;
     msg->m90 = 0;
-    msg->m68 = 0;
+    msg->mResult.mDamage = 0;
 }

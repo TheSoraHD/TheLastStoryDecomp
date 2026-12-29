@@ -49,8 +49,8 @@ int ControlOneMotion::vf0C() {
     return 0;
 }
 
-ControlOneMotionTarget::ControlOneMotionTarget(Chara_unk* chara, int motion, int target, int a)
-    : ControlBase(chara), mTarget((MtxPtr)target) {
+ControlOneMotionTarget::ControlOneMotionTarget(Chara_unk* chara, int motion, MtxPtr target, int a)
+    : ControlBase(chara), mTarget(target) {
     chara->m560 = 0x27;
     Motion_unk* m = &mChara->mMotion;
     StartMotionB_unk(*m, motion, a, 0);

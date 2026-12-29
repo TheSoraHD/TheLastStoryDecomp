@@ -18,11 +18,11 @@ void GameLoadBackground::vf10() {
     }
 }
 
-void GameLoadBackground::fn_803B3530(const char* name, int arg1, int arg2, int arg3) {
+void GameLoadBackground::fn_803B3530(const char* name, void* buffer, int size, int arg3) {
     int work[2]; // inferred: output buffer, layout unknown
-    m158 = arg1;
-    m14C = arg2;
+    m158 = buffer;
+    m14C = size;
     strcpy(mName, name);
     fn_803B8200(0);
-    lbl_8087EF68->fn_800A49C4(name, (void*)arg1, arg2, arg3, work);
+    lbl_8087EF68->fn_800A49C4(name, buffer, size, arg3, work);
 }

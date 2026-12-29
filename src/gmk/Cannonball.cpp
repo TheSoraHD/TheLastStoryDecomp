@@ -80,7 +80,6 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
     return PSVECDotProduct(&a, &b);
 }
 #include "game/TransMtx_unk.h"
-extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
 #include "game/DamageCalc_unk.h"
 inline atn::Vector3 VelTo_unk(const atn::Vector3& d, float frames) {
@@ -355,8 +354,8 @@ void Cannonball::vf10() {
                 }
             }
         }
-        atn::Matrix3x4 mtx = fn_800F80A8(&m6C);
-        fn_800F80B8(mtx.m, &m78);
+        atn::Matrix3x4 mtx = fn_800F80A8(m6C);
+        fn_800F80B8(mtx.m, m78);
         fn_80316E38(&mModel, mtx.m);
     }
     mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));

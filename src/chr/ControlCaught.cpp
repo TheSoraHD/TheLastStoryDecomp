@@ -15,7 +15,7 @@ inline bool __IsUnk_80154344(Chara_unk* chara) {
     return chara->mFlag31 && chara->mC48 != 0;
 }
 
-ControlCaught::ControlCaught(Chara_unk* chara, int arg, int count, int motion, int releaseMotion)
+ControlCaught::ControlCaught(Chara_unk* chara, atn::Matrix3x4* mtx, int count, int motion, int releaseMotion)
     : ControlBase(chara), mCount(count), mMotion(motion), mReleaseMotion(releaseMotion), m18(true),
       m19(true), m1A(true) {
     if (mMotion < 0) {
@@ -43,8 +43,8 @@ ControlCaught::ControlCaught(Chara_unk* chara, int arg, int count, int motion, i
     m->mTracks[0].m20 = 1.0f;
     m->fn_80097C08(0, mMotion, 0.0f, 1, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
-    m08 = arg;
-    mChara->mF1C = (atn::Matrix3x4*)arg;
+    mMtx = mtx;
+    mChara->mF1C = mtx;
 }
 
 int ControlCaught::vf0C() {

@@ -21,14 +21,14 @@ struct AiScriptInput_unk {
     float mFollowDist;      // 0x24 (9999: none)
     CharaTask* mFollow;     // 0x28: CharaC58_unk::mCC
     int mHasGimmick;        // 0x2C
-    int m30[3];             // 0x30: CharaRes_unk::m58-m60
-    int m3C[3];             // 0x3C: CharaRes_unk::m30-m38 (times 3 in hard mode for enemies)
-    int m48[4];             // 0x48: CharaRes_unk::m44, m48, m3C, m40
+    int m30[3];             // 0x30: AiTableEntry_unk::m58-m60
+    int m3C[3];             // 0x3C: AiTableEntry_unk::m30-m38 (times 3 in hard mode for enemies)
+    int m48[4];             // 0x48: AiTableEntry_unk::m44, m48, m3C, m40
     int mLife;              // 0x58: percent of m04 over mParamB.m84
     int mMana;              // 0x5C: percent of m08 over mParamB.m88
     int m60[4];             // 0x60
     int m70[3];
-    int m7C[9];             // 0x7C: CharaRes_unk::m64-m84 (floats)
+    int m7C[9];             // 0x7C: AiTableEntry_unk::m64-m84 (floats)
     int mA0;
     // inferred: script variables, 1-based (index 0 unused); copied whole to the output by fn_8001C088 with
     // a sizeof bound (unrolled by five as in the original)
@@ -47,5 +47,6 @@ struct AiScriptOutput_unk {
     int mGlobal[25]; // 0x78: [1..16] back to AIManager::m9C
     int mWork[5];    // 0xDC: [1..4] back to CharaC58_unk::m1A0 (AI_archer_attack01 keeps a CharaTask* in mWork[1])
 };
+extern "C" void fn_8001C1C0(const char* script); // inferred: runs an AI script (AI/AI_archer_attack01.cpp)
 
 #endif

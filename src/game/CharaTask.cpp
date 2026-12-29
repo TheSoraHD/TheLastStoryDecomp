@@ -209,7 +209,6 @@ static const ModelName_unk sModelNames_unk[] = {
     {"em102_00_bs00.model", "em102_00_bs01.model"},
 };
 
-extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 extern "C" VoiceEntry_unk* fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
 
 // inferred: nonzero in town fields (name invented)
@@ -861,7 +860,7 @@ void CharaTask::fn_80138528() {
 
 // codegen: parses "path=<id>,<id>,..." entries of the parameter string (the iterator members are
 // called out of line: weak copies 0x801360C4, 0x801360D8, 0x80138A50)
-void CharaTask::vf2C(const char* params, int arg) {
+void CharaTask::vf2C(const char* params, GameScene* scene) {
     std::string str(params);
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
     Tokenizer tok(str, boost::char_separator<char>(";"));
@@ -3887,7 +3886,7 @@ void CharaTask::fn_80145334() {
     }
     m1154.fn_8007A7BC(&mMotion);
     if (__IsDragged_unk(this)) {
-        CharaTask* other = (CharaTask*)mF50; // inferred: mF50 holds the character dragging this one
+        CharaTask* other = mF50;
         mPos = other->mPos;
         mRot = other->mRot;
         atn::Vector3 offset(0.0f, 0.0f, 12.0f);
@@ -5635,7 +5634,7 @@ static inline bool HasEventManager_unk() {
 static inline bool IsEventScene_unk(GameTask* scene) {
     return scene != 0 && IsEventState_unk(scene);
 }
-// codegen: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
+// inferred: collision result that fn_8014C540 declares and never reads (name invented); the original still stores its
 // zeros (stw r0 at 1060, 1064, 1068 and 1072(r1), 0x14CC-0x14E0) and its frame is 0x50 bytes larger
 struct LocalResult_unk {
     LocalResult_unk() {}
@@ -6150,8 +6149,6 @@ void CharaTask::fn_8014EF48() {
 }
 
 struct ItemParamEntry_unk;
-// inferred: creates a part (returns 0 on failure)
-extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
 void CharaTask::fn_8014F2B4(int a, int b, int index) {
     if (lbl_8087F610 != 0) {
@@ -6593,7 +6590,7 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
     ev.m10 = v2;
     ev.m1C = arg;
     ev.mFlags = flags;
-    if (msg != 0 && msg->mFlag31) {
+    if (msg != 0 && msg->mResult.mFlag31) {
         ev.mDir = msg->m28 * 5.0f;
         ev.mFlags |= 0x10000;
     }
@@ -6680,7 +6677,7 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
                     if (msg != 0 && (msg->mData->mAC & 0x20000000) == 0x20000000) {
                         power = 0.6f;
                     }
-                    fn_8015D8C0(dir, msg != 0 ? (int)msg->mAttacker : 0, power);
+                    fn_8015D8C0(dir, msg != 0 ? msg->mAttacker : 0, power);
                 }
             }
         } else if (msg != 0 && msg->mData->m90.Check(0x20000) && mStatus.IsState_unk(0x20000)) {
@@ -6950,9 +6947,9 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         }
         if (combo) {
             vf5C(msg->mAttacker);
-            msg->m74 = mFE4;
+            msg->mResult.m10 = mFE4;
         } else {
-            msg->m74 = 0;
+            msg->mResult.m10 = 0;
         }
         if (lbl_8087F430->fn_80370174(0x548) == 1 && mType != 0 && msg->mData->mId != 0xD0) {
             flags |= 0x2008;
@@ -6960,7 +6957,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         } else if (lbl_8087F430->fn_80370174(0x28) == 0 && msg->mAttacker != 0 &&
                    ((unsigned int)msg->mAttacker->mStatus.mParamB.m9C & 4) != 4) {
             bool guard = false;
-            if ((flags & 8) == 8 && mFlag5 && !mFlag31 && !msg->mFlag31) {
+            if ((flags & 8) == 8 && mFlag5 && !mFlag31 && !msg->mResult.mFlag31) {
                 guard = true;
             }
             if (lbl_8087F610 == 0 && !mStatus.fn_801346C8(2) && !mStatus.fn_801346C8(3)) {
@@ -6976,25 +6973,25 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             }
         }
         DamageParam_unk param;
-        param.mCombo = msg->m74;
+        param.mCombo = msg->mResult.m10;
         param.mRate = msg->m5C;
         param.m08 = msg->m60;
         param.m14 = mFlag22;
-        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
-        if (msg->mFlag30) {
+        fn_8003EA3C(&msg->mResult, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
+        if (msg->mResult.mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
         }
-        if (msg->mFlag29) {
+        if (msg->mResult.mFlag29) {
             flags &= ~0x2000000;
         }
-        if (msg->mFlag28) {
+        if (msg->mResult.mFlag28) {
             flags &= ~0x8000;
         }
-        if (msg->m04 != 0 && msg->m04->mType == 2 && msg->m68 < 0) {
+        if (msg->m04 != 0 && msg->m04->mType == 2 && msg->mResult.mDamage < 0) {
             fn_80150460(msg->mAttacker, 1);
         }
-        if (msg->m64 == 1) {
+        if (msg->mResult.mType == 1) {
             fn_8015076C(msg->m34, msg->m10, msg->m1C, msg->m38, flags, msg);
         }
         msg->m88 = msg->mData->mC4;
@@ -7038,18 +7035,18 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         if (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80134134(0x43) != 0) {
             param.m10 = 100.0f / (100.0f + msg->mAttacker->mStatus.fn_80134168(0x43, -1));
         }
-        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
-        if (msg->mFlag30) {
+        fn_8003EA3C(&msg->mResult, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
+        if (msg->mResult.mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
         }
-        if (msg->mFlag29) {
+        if (msg->mResult.mFlag29) {
             flags &= ~0x2000000;
         }
-        if (msg->mFlag28) {
+        if (msg->mResult.mFlag28) {
             flags &= ~0x8000;
         }
-        if (msg->m64 == 1) {
+        if (msg->mResult.mType == 1) {
             fn_8015076C(msg->m34, msg->m10, msg->m1C, msg->m38, flags, msg);
         }
         msg->m88 = msg->mData->mC4;
@@ -7078,18 +7075,18 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         }
         DamageParam_unk param;
         param.mRate = msg->m5C;
-        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
-        if (msg->mFlag30) {
+        fn_8003EA3C(&msg->mResult, msg->mData, msg->mAttacker, msg->m04, flags, &param, 0, 0);
+        if (msg->mResult.mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
         }
-        if (msg->mFlag29) {
+        if (msg->mResult.mFlag29) {
             flags &= ~0x2000000;
         }
-        if (msg->mFlag28) {
+        if (msg->mResult.mFlag28) {
             flags &= ~0x8000;
         }
-        if (msg->m64 == 1) {
+        if (msg->mResult.mType == 1) {
             fn_8015076C(msg->m34, msg->m10, msg->m1C, msg->m38, flags, msg);
         }
         msg->m88 = -1;
@@ -7108,28 +7105,28 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             }
         }
     } else if (msg->m44 == 3) {
-        fn_8003EA3C((DamageResult_unk*)&msg->m64, msg->mData, msg->mAttacker, msg->m04, flags, &lbl_807C6B90, 0, 0);
-        if (msg->mFlag30) {
+        fn_8003EA3C(&msg->mResult, msg->mData, msg->mAttacker, msg->m04, flags, &lbl_807C6B90, 0, 0);
+        if (msg->mResult.mFlag30) {
             flags &= ~8;
             flags |= 0x200000;
         }
-        if (msg->mFlag29) {
+        if (msg->mResult.mFlag29) {
             flags &= ~0x2000000;
         }
-        if (msg->mFlag28) {
+        if (msg->mResult.mFlag28) {
             flags &= ~0x8000;
         }
         msg->m88 = -1;
         msg->m84 = 0;
         msg->m8C = msg->mAttacker != 0;
-        if (msg->m68 == 0 && msg->m6C == 0 && msg->m70 == 0 && !msg->mFlag31) {
+        if (msg->mResult.mDamage == 0 && msg->mResult.m08 == 0 && msg->mResult.m0C == 0 && !msg->mResult.mFlag31) {
             msg->m90 = 0;
         } else {
             msg->m90 = 1;
         }
     }
     msg->m94 = flags;
-    if (msg->m68 > 0) {
+    if (msg->mResult.mDamage > 0) {
         mC4C = 0;
     }
     if (mFlag28 && !CanReact_unk()) {
@@ -7634,7 +7631,7 @@ inline bool CharaTask::IsRes1_unk() {
 
 // inferred: picks the current resource
 void CharaTask::fn_80154C08() {
-    CharaRes_unk* prev = m64;
+    AiTableEntry_unk* prev = m64;
     m64 = m68[0];
     if ((mStatus.m0C & 0x800) == 0x800 && fn_8017A9A8()) {
         m64 = m68[2];
@@ -8065,8 +8062,8 @@ void CharaTask::Stripped2_unk() {
     fn_80178208(0);
 }
 
-void CharaTask::fn_801595BC(int a, int count, int motion, int releaseMotion) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCaught(this, a, count, motion, releaseMotion));
+void CharaTask::fn_801595BC(atn::Matrix3x4* mtx, int count, int motion, int releaseMotion) {
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCaught(this, mtx, count, motion, releaseMotion));
 }
 
 void CharaTask::fn_801598B4(CharaTask* a, int b, int c) {
@@ -8100,8 +8097,8 @@ void CharaTask::fn_8015AC48(int motion) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlRelease(this, motion));
 }
 
-void CharaTask::fn_8015AF40(int a) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMatHold(this, a));
+void CharaTask::fn_8015AF40(atn::Matrix3x4* mtx) {
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMatHold(this, mtx));
 }
 
 void CharaTask::fn_8015B238() {
@@ -8116,23 +8113,23 @@ void CharaTask::fn_8015B808(const atn::Vector3& dir, int a) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrown(this, dir, a));
 }
 
-void CharaTask::fn_8015BAF0(int a, int b) {
-    chr::ControlThrownAway* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAway(this, a, b);
+void CharaTask::fn_8015BAF0(atn::Matrix3x4* mtx, int frames) {
+    chr::ControlThrownAway* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAway(this, mtx, frames);
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015BDD8(int a, const atn::Vector3& dir) {
-    chr::ControlThrownAvoid* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAvoid(this, a, dir);
+void CharaTask::fn_8015BDD8(atn::Matrix3x4* mtx, const atn::Vector3& dir) {
+    chr::ControlThrownAvoid* control = new ((MemoryTag)0, "", "", 0) chr::ControlThrownAvoid(this, mtx, dir);
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015C0C0(int a, int b) {
-    chr::ControlThreadCatch* control = new ((MemoryTag)0, "", "", 0) chr::ControlThreadCatch(this, a, b);
+void CharaTask::fn_8015C0C0(CharaTask* spider, int main) {
+    chr::ControlThreadCatch* control = new ((MemoryTag)0, "", "", 0) chr::ControlThreadCatch(this, spider, main);
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015C3A8(int a) {
-    chr::ControlThreadDead* control = new ((MemoryTag)0, "", "", 0) chr::ControlThreadDead(this, a);
+void CharaTask::fn_8015C3A8(CharaTask* spider) {
+    chr::ControlThreadDead* control = new ((MemoryTag)0, "", "", 0) chr::ControlThreadDead(this, spider);
     fn_80178208(control);
 }
 
@@ -8166,11 +8163,11 @@ void CharaTask::fn_8015D5B0(const atn::Vector3& a, const atn::Vector3& b) {
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015D8C0(const atn::Vector3& dir, int a, float f) {
+void CharaTask::fn_8015D8C0(const atn::Vector3& dir, CharaTask* attacker, float f) {
     if (m50 == 0xAAE77) {
         return;
     }
-    chr::ControlGuard* control = new ((MemoryTag)0, "", "", 0) chr::ControlGuard(this, f, dir, a);
+    chr::ControlGuard* control = new ((MemoryTag)0, "", "", 0) chr::ControlGuard(this, f, dir, attacker);
     fn_80178208(control);
 }
 
@@ -8477,7 +8474,7 @@ void CharaTask::fn_80161570(int motion, int a, int b, float c, float d) {
     fn_80178208(control);
 }
 
-void CharaTask::fn_80161880(int motion, int target, int a) {
+void CharaTask::fn_80161880(int motion, MtxPtr target, int a) {
     chr::ControlOneMotionTarget* control = new ((MemoryTag)0, "", "", 0) chr::ControlOneMotionTarget(this, motion, target, a);
     fn_80178208(control);
 }
@@ -9172,12 +9169,12 @@ void CharaTask::fn_8016C1E0(CharaTask* other) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrustForCrab(this, other));
 }
 
-void CharaTask::fn_8016C4D8(int a, const atn::Vector3& v) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrustForKraken(this, a, v));
+void CharaTask::fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3& v) {
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlThrustForKraken(this, kraken, v));
 }
 
 void CharaTask::fn_8016C7D8(CharaTask* holder) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlStickByQuark(this, (int)holder));
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlStickByQuark(this, holder));
 }
 
 void CharaTask::fn_8016CAD0() {
@@ -10128,12 +10125,12 @@ void CharaTask::fn_8017518C() {
 // codegen: name invented; inlined into fn_8017547C (the extra inline level gives the ptmf
 // temporaries of the second chain the stack slots of the target)
 static void StartDragged_unk(CharaTask* chara, CharaTask* dragger) {
-    chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggedStart(chara, (int)dragger));
+    chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggedStart(chara, dragger));
 }
 
 void CharaTask::fn_8017547C(CharaTask* other) {
     if (other != 0 && (other->mStatus.m0C & 0x20) == 0x20) {
-        fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggingStart(this, (int)other));
+        fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlDraggingStart(this, other));
         StartDragged_unk(other, this);
     }
 }
@@ -11507,7 +11504,7 @@ void CharaTask::fn_8017ABD4(int arg) {
 
 int CharaTask::fn_8017AC08() {
     if (m68[1] != 0) {
-        return m68[1]->m04;
+        return m68[1]->mId;
     }
     return 0;
 }
@@ -11521,8 +11518,8 @@ void CharaTask::fn_8017AC2C() {
     lbl_8087F048->fn_80106680(this, &mMotion);
 }
 
-void CharaTask::fn_8017AC3C(int value) {
-    m13FC = (CharaTask*)value;
+void CharaTask::fn_8017AC3C(CharaTask* value) {
+    m13FC = value;
 }
 
 void CharaTask::fn_8017AC44(int clear) {

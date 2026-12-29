@@ -230,7 +230,7 @@ int Em302KrakenMp::vf0C() {
             mStatus.m18 |= 0xC21D;
             mStatus.m18 |= 0x3800000;
             for (unsigned int i = 0; i < fn_800E0AA8((const Count4_unk*)&m1624); i++) {
-                (*At_unk(&m1624, i))->fn_802E5B30((int)this);
+                (*At_unk(&m1624, i))->fn_802E5B30(this);
             }
             fn_802E1A0C();
             m14D4 = 1;
@@ -495,7 +495,7 @@ void Em302KrakenMp::vf108() {}
 
 void Em302KrakenMp::vf3C(HitMsg_unk* msg, int) {
     if (m14DC == 3) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
         msg->m90 = 0;

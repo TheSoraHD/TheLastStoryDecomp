@@ -34,7 +34,7 @@ public:
     void fn_802E3D60();
     void fn_802E3EE8(); // inferred: state 8 (catch)
     void fn_802E470C(); // inferred: state 11 // inferred: starts state 7 (called by the kraken)
-    void fn_802E3E38(int arg); // inferred: starts state 8 (m14CC)
+    void fn_802E3E38(CharaTask* target); // inferred: starts state 8 (m14CC)
     void fn_802E4D6C(); // inferred: starts the attack of state 12 (motion 0x142)
     void fn_802E500C(); // inferred: starts the attack of state 13 (motion 0x14D)
     void fn_802E52AC(); // inferred: starts the attack of state 14 (motion 0x145)
@@ -56,7 +56,7 @@ public:
     float m14C8;
     CharaTask* m14CC;                // inferred: target character
     CharaTask* m14D0;         // inferred: caught character (released by vf40/fn_802E55B0)
-    void* m14D4;              // inferred: node "catch_point"
+    atn::Matrix3x4* m14D4;    // inferred: node "catch_point"
     HitInfo_unk* m14D8;       // inferred: "SwingSkillId"
     HitInfo_unk* m14DC;       // inferred: "PoundSkillId"
     int m14E0;                // inferred: "HoldDamageInterval"
@@ -72,7 +72,7 @@ public:
 
     int fn_802E2328();            // inferred: nonzero when the leg can act
     float fn_802E2360();          // inferred: damage rate of the leg near the player
-    void fn_802E2468(int value);  // inferred: sets the kraken (m1504)
+    void fn_802E2468(Em302Kraken* kraken); // inferred: sets the kraken (m1504)
 };
 
 

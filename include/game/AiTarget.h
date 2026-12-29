@@ -19,12 +19,6 @@ namespace gs {
 struct MovePoint;
 }
 
-// inferred: object with a position at +0x10 aimed at by AiTarget type 2 (class unknown)
-struct AiTargetObj_unk {
-    char pad00[0x10];
-    atn::Vector3 m10;
-};
-
 // inferred from __vt__8AiTarget (0x80775B18) and the code of game/TargetPos_unk.cpp
 // (AIManager keeps two of them at +0x424/+0x458). Size 0x34.
 class AiTarget {
@@ -36,8 +30,8 @@ public:
     atn::Vector3 fn_8003E950() const; // inferred: aimed position (target + offset)
 
     CharaTask* m04;   // inferred: owner (fn_800185B4)
-    int m08;          // inferred: type (0 chara, 2 object, 3 fixed position, 4 none)
-    CharaTask* m0C;   // inferred: target (AiTargetObj_unk* for type 2)
+    int m08;          // inferred: type (0 chara, 2 magic circle, 3 fixed position, 4 none)
+    CharaTask* m0C;   // inferred: target (SkillEffect* for type 2)
     atn::Vector3 m10; // inferred: fixed position (type 3)
     atn::Vector3 m1C; // inferred: offset added to the target position
     HitInfo_unk* m28; // inferred: hit redirected (fn_800185B4)

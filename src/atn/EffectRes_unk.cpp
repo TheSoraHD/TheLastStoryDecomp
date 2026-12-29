@@ -291,7 +291,7 @@ void EffectParticle_unk::fn_80238560() {
     mFlags = 0;
 }
 
-// codegen: the original writes a fourth row that Matrix3x4 does not have (bug of the game: the three stores land on
+// inferred: the original writes a fourth row that Matrix3x4 does not have (bug of the game: the three stores land on
 // the next stack slots, one of them the saved r28)
 void EffectParticle_unk::fn_80238588(atn::Vector3* pos, float* alpha, EffectColor_unk* color) {
     atn::Matrix3x4 mtx;

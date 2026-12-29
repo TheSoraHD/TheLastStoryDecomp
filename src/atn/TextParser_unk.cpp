@@ -46,7 +46,7 @@ basic_ostream<C, T>& operator<<(basic_ostream<C, T>& os, const basic_string<C, T
 
 } // namespace std
 
-// codegen: XML writer that the linker removed (its strings start the pool of the unit, lbl_80735164; it uses the first copy of
+// inferred: XML writer that the linker removed (its strings start the pool of the unit, lbl_80735164; it uses the first copy of
 // the unit, setstate 0x800E0A64)
 void WriteXmlText_unk(std::basic_ostream<char>& os, const std::string& s, const char** out) {
     out[0] = "&lt;";

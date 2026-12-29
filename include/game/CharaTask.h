@@ -6,6 +6,8 @@ class MindowsFolder;
 }
 
 struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character table (CharaTask::m60)
+#include "db/AiTable_unk.h"
+#include "game/DamageResult_unk.h"
 #include "atn/Task.h"
 #include "atn/LipSync_unk.h"
 #include "atn/Array_unk.h"
@@ -28,6 +30,8 @@ struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character ta
 
 class EquipItemData;
 class GimmickCommon;
+class Em302Kraken;
+class GameScene;
 namespace atn {
 struct NodeChunk;                // inferred: name from the boost::bind type string
 struct ModelNodeCallbackContext; // inferred: name from the boost::bind type string
@@ -147,8 +151,6 @@ struct CharaListeners_unk {
 };
 CharaListeners_unk* fn_8014F8F4();
 
-// inferred: type data returned by fn_80204E04 (CharaTask::m68)
-
 // codegen: object at CharaTask+0xC58 (constructor 0x8011BD14 called out of line; class unknown)
 class GimmickCommon;
 
@@ -194,8 +196,8 @@ struct CharaC58_unk {
     float mRadius;  // 0xD60
     CharaTask* m10C; // 0xD64
     SkillEffect* m110; // 0xD68: inferred: magic circle being followed
-    int m114; // 0xD6C: inferred: copied from CharaRes_unk::m88 (fn_80154C08)
-    int m118; // 0xD70: inferred: copied from CharaRes_unk::m8C
+    int m114; // 0xD6C: inferred: copied from AiTableEntry_unk::m88 (fn_80154C08)
+    int m118; // 0xD70: inferred: copied from AiTableEntry_unk::m8C
     CharaD74_unk m11C;  // 0xD74
     float m140[24]; // inferred: values kept by the AI scripts (shown as L01-L24 by AIManager::vf14); cleared by fn_8011BE54
     unsigned char m1A0[0x10];
@@ -266,40 +268,6 @@ struct MotionCommand_unk {
     unsigned int m30;       // inferred: motion resource id of the last update
 };
 
-// inferred: pair of words copied together (lwz/lwz/stw/stw); name invented
-struct CharaResPair_unk {
-    int m00;
-    int m04;
-};
-
-// inferred: resource entry returned by fn_80204E04 (CharaTask::m68); name invented
-struct CharaRes_unk {
-    int m00;
-    int m04; // inferred: returned by fn_8017AC08
-    // inferred: the member types below follow the copy in Em315Coffin's constructor (words copied in
-    // pairs = 8-byte members, lfs/stfs = floats); names unknown
-    CharaResPair_unk m08_unk[4];
-    float m28;
-    float m2C;
-    float m30;
-    float m34; // inferred: m30-m38 picked by the kind of the part in hand (AI/AiCommon_unk fn_8001BD14)
-    float m38;
-    int m3C;
-    int m40;
-    int m44;
-    int m48;
-    float m4C;
-    float m50;
-    float m54;
-    float m58;
-    float m5C;
-    float m60;
-    CharaResPair_unk m64_unk[4];
-    int m84;
-    int m88;
-    int m8C;
-};
-
 // inferred: hit message received by CharaTask::vf3C (declared there as HitInfo_unk, which is the
 // bullet data at m08); names invented
 struct HitMsg_unk {
@@ -316,24 +284,13 @@ struct HitMsg_unk {
     int m40; // inferred: index of the sphere that was hit
     int m44;
     int m48;
-    int m4C; // inferred: cleared with m68 by Em203GreaterDaemon::vf3C
+    int m4C; // inferred: cleared with the damage by Em203GreaterDaemon::vf3C
     unsigned int m50; // inferred: flags
     int m54; // inferred: passed to fn_8015E4B0
     int m58; // inferred: passed to fn_8015E7A0
     float m5C;
     float m60;
-    int m64; // inferred: 1: the hit is applied by fn_8015076C
-    int m68;
-    int m6C;
-    int m70;
-    int m74; // inferred: combo count (CharaTask::mFE4)
-    int m78;
-    int m7C;
-    unsigned int mFlag31 : 1; // inferred: m28 is used as the knockback direction
-    unsigned int mFlag30 : 1;
-    unsigned int mFlag29 : 1;
-    unsigned int mFlag28 : 1;
-    unsigned int mFlag27_0 : 28;
+    DamageResult_unk mResult; // 0x64: inferred: filled by fn_8003EA3C (CharaTask::fn_80151448)
     int m84; // inferred: reaction (0, 1 knocked down, 2 guarded)
     int m88;
     int m8C;
@@ -416,7 +373,7 @@ public:
     virtual void vf20();
     virtual void vf24();
     virtual void vf28() {} // weak copy 0x800EF3DC
-    virtual void vf2C(const char* params, int arg); // inferred: params "path=..." (BattleCharaTask passes two arguments)
+    virtual void vf2C(const char* params, GameScene* scene); // inferred: params "path=..." (BattleCharaTask passes two arguments)
     virtual void vf30(atn::MindowsFolder* menu); // inferred: debug menu (the symbol is still named vf30__9CharaTaskFv)
     virtual void vf34(const atn::Vector3& rot, int arg, float a, float b); // inferred: turns to rot and moves
     virtual void vf38(int arg) {} // inferred: fn_801765D8 passes 0 (weak copy 0x800EF3D8)
@@ -501,22 +458,22 @@ public:
     void fn_80178208(chr::ControlBase* control); // inferred: changes the current control
     void fn_8016EB48(int a, int b, int c); // inferred: bound with three bools (0x801C7390)
     // inferred: 0x8015BAF0-0x8015E7A0 each create a control and switch to it (fn_80178208 inlined)
-    void fn_8015BAF0(int a, int b);
-    void fn_8015BDD8(int a, const atn::Vector3& dir);
-    void fn_8015C0C0(int a, int b);
-    void fn_8015C3A8(int a);
+    void fn_8015BAF0(atn::Matrix3x4* mtx, int frames);
+    void fn_8015BDD8(atn::Matrix3x4* mtx, const atn::Vector3& dir);
+    void fn_8015C0C0(CharaTask* spider, int main);
+    void fn_8015C3A8(CharaTask* spider);
     void fn_8015C6A0();
     void fn_8015C988(CharaTask* other, HitInfo_unk* hit); // inferred: HP absorbed by other
     void fn_8015CC70(const atn::Vector3& a, const atn::Vector3& b, const atn::Vector3& c);
     void fn_8015CF98(const atn::Vector3& a);
     void fn_8015D2A0(const atn::Vector3& a, const atn::Vector3& b);
     void fn_8015D5B0(const atn::Vector3& a, const atn::Vector3& b);
-    void fn_8015D8C0(const atn::Vector3& dir, int a, float f);
+    void fn_8015D8C0(const atn::Vector3& dir, CharaTask* attacker, float f);
     void fn_8015DEC0(const atn::Vector3& dir);
     void fn_8015E1B8(const atn::Vector3& dir);
     // inferred: 0x80161570-0x801647BC also create a control and switch to it
     void fn_80161570(int motion, int a, int b, float c, float d);
-    void fn_80161880(int motion, int target, int a);
+    void fn_80161880(int motion, MtxPtr target, int a);
     void fn_80161B70(int motion, const atn::Vector3& pos);
     void fn_80161E58();
     void fn_80162140(const atn::Vector3& a, const atn::Vector3& b);
@@ -609,7 +566,7 @@ public:
     bool fn_8016AFE8(const atn::Vector3& dir); // inferred: swaps places with the character ahead
     void fn_8016BEDC(CharaTask* other, atn::Vector3 v);
     void fn_8016C1E0(CharaTask* other);
-    void fn_8016C4D8(int a, const atn::Vector3& v);
+    void fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3& v);
     void fn_8016C7D8(CharaTask* holder); // inferred: stuck by the sword of `holder` (chr::ControlStickByQuark; the bind of EnemyQuarkStand::fn_8035359C names the type)
     void fn_8016CAD0();
     void fn_8016CDB8(int a, int b);
@@ -716,7 +673,7 @@ public:
     atn::Vector3 fn_801781B0();
     atn::Vector3 fn_80178018(); // inferred: returns a direction or target vector (y used as an angle)
     float fn_80178078();
-    void fn_8017AC3C(int arg);
+    void fn_8017AC3C(CharaTask* arg);
     void fn_80164DCC(int arg);
     void fn_8016E4C4(int show); // inferred: shows/hides the model, parts and equipment
     int fn_80179D44();
@@ -773,7 +730,7 @@ public:
     int fn_801479D8();
     void fn_80147A18(int value);
     int fn_80148334();
-    // codegen: updates the parts and the equipment; every caller passes a float in f1 (squared distance
+    // inferred: updates the parts and the equipment; every caller passes a float in f1 (squared distance
     // to the camera, or a constant) that this function never reads
     void fn_80148B38(float distSq);
     // inferred: entry of the array at m62C (0x14 bytes)
@@ -877,14 +834,14 @@ public:
     atn::Vector3 fn_80158E1C(); // inferred: direction given by the running control
     void fn_80158EF0(int a);
     void fn_801591E8(const atn::Vector3& dir);
-    void fn_801595BC(int a, int count, int motion, int releaseMotion);
+    void fn_801595BC(atn::Matrix3x4* mtx, int count, int motion, int releaseMotion);
     void fn_801598B4(CharaTask* catcher, int presses, int time); // inferred: caught (chr::ControlChaseCaught)
     void fn_80159BA4(CharaTask* target);                        // inferred: catches (chr::ControlChaseCatch)
     void fn_80159E9C();
     void fn_8015A184();
     void fn_8015A46C(const atn::Vector3& dir);
     void fn_8015AC48(int motion);
-    void fn_8015AF40(int a);
+    void fn_8015AF40(atn::Matrix3x4* mtx);
     void fn_8015B238();
     void fn_8015B520();
     void fn_8015B808(const atn::Vector3& dir, int a);
@@ -1089,8 +1046,8 @@ public:
     int m58;
     chr::CharaData_unk* m5C; // inferred: character data (read by CharaStatus)
     CharaIdEntry_unk* m60;      // inferred: character table entry (fn_8020924C(m50))
-    CharaRes_unk* m64; // inferred: current entry of m68 (fn_80154C08)
-    CharaRes_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
+    AiTableEntry_unk* m64; // inferred: current entry of m68 (fn_80154C08)
+    AiTableEntry_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
     struct VoiceEntry_unk* m7C; // inferred: voice entry of the voice name (fn_8021FC00)
     int mId;    // 0x80: inferred: unique id given by the character manager
     atn::LH_Binary m84;
@@ -1176,9 +1133,9 @@ public:
     CharaC58_unk mC58;
     int mF14;
     int mF18;
-    atn::Matrix3x4* mF1C;  // inferred: cleared when chr::ControlRide ends; the matrix the character follows (fn_80144710; chr::ControlCaught stores an int)
+    atn::Matrix3x4* mF1C;  // inferred: cleared when chr::ControlRide ends; the matrix the character follows (fn_80144710)
     atn::Matrix3x4 mF20;
-    int mF50; // inferred: set by chr::ControlDraggedStart
+    CharaTask* mF50; // inferred: the character dragging this one, set by chr::ControlDraggedStart
     CharaTask* mF54; // inferred: the dragged character, set by chr::ControlDraggingStart
     int mF58;
     int mF5C;

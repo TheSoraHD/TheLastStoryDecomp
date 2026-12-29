@@ -266,7 +266,7 @@ void EffectManager::fn_8023A678(unsigned int max) {
 
 } // namespace atn
 
-// codegen: stands for the debug dump of the loaded .efp files (a CSV through an ostringstream), which the linker
+// inferred: stands for the debug dump of the loaded .efp files (a CSV through an ostringstream), which the linker
 // stripped: only its strings are left at the start of the pool. Approved 2026-12-18 (decisiones-20261218)
 extern "C" const char* fn_EfpInfoList_unk() { return "EfpInfoList"; }
 
@@ -558,7 +558,7 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
 
 #include "std/num_put_float_unk.h"
 
-// codegen: dead function (the linker removed it): what is left of the debug dump of the loaded .efp files, a CSV written
+// inferred: dead function (the linker removed it): what is left of the debug dump of the loaded .efp files, a CSV written
 // through an ostream: its strings are in the pool behind "ef_mr" (0x807430CF), and the copies of the facets of
 // basic_ostream::operator<<(int) are the only trace of the output
 void fn_EfpInfoDump_unk(std::basic_ostream<char>& out, const char** text, int count, unsigned long size) {

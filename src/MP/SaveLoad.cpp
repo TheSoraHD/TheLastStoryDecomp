@@ -46,7 +46,7 @@ void SaveLoad::vf10() {
                 int size;
                 GameSaveLoadBackgroundCommon::fn_803B8454(name, &size);
                 mBuffer.Reset_unk(new ((MemoryTag)1, "", "", 0) unsigned char[(req->mSize + 31) & ~31]);
-                mLoad->fn_803B3530(name, (int)mBuffer.mData, (req->mSize + 31) & ~31, size);
+                mLoad->fn_803B3530(name, mBuffer.mData, (req->mSize + 31) & ~31, size);
                 mState = 1;
             } else if (req->mType[0] == 1) {
                 char name[0x100];

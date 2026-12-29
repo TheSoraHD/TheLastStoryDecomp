@@ -203,7 +203,7 @@ void Em401_01_WhiteLeoPard::vf3C(HitMsg_unk* msg, int) {
             msg->m10 *= 2.0f;
         } else {
             if (m58C == 7) {
-                msg->m68 = 0;
+                msg->mResult.mDamage = 0;
                 msg->m90 = 1;
                 return;
             }
@@ -798,7 +798,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
 }
 
 
-// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
+// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
 // "tale"), as Em403WarLion::fn_DebugMenu_unk. The calls and the ranges are guesses.
 void Em401_01_WhiteLeoPard::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m158C.Load("em401_01_WhiteLeoPard");

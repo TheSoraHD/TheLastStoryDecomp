@@ -826,7 +826,7 @@ void GameTask::fn_80367A40(int arg) {
             done = 1;
         }
     } else if (m550C.m34 != 0) {
-        ((GameSaveParty_unk*)m550C.m34)->fn_803BAD6C();
+        m550C.m34->fn_803BAD6C();
         if (m10D4 != 0) {
             done = 1;
         }
@@ -1497,7 +1497,7 @@ void GameTask::vf10() {
                 }
             }
             if (m550C.m30 != 0) {
-                ((GameSaveData_unk*)m550C.m30)->fn_803BE590();
+                m550C.m30->fn_803BE590();
             }
             lbl_8087F3C0->fn_8023A678(m550C.mType == 1 ? 0x80 : 0x120);
             if (fn_8036562C(m550C.mType, m550C.mId, m550C.mSub, m10D0) &&
@@ -1522,7 +1522,7 @@ void GameTask::vf10() {
                 NpcManager::sInstance->fn_80547980();
             }
             if (lbl_8087F418 != 0) {
-                lbl_8087F418->fn_8036097C(m550C.mType, m550C.mId, m550C.mSub, m550C.m14, m550C.m30);
+                lbl_8087F418->fn_8036097C(m550C.mType, m550C.mId, m550C.mSub, m550C.m14, (int)m550C.m30);
             }
             m550C.mState = 5;
             break;
@@ -1575,7 +1575,7 @@ void GameTask::vf10() {
             }
             m550C.mScene = GameScene::fn_803BEBAC(this, m550C.mType, m550C.mId, m550C.mSub);
             if (m550C.m30 != 0) {
-                m550C.mScene->m9B0 = (GameSaveData_unk*)m550C.m30;
+                m550C.mScene->m9B0 = m550C.m30;
             }
             m550C.mScene->fn_800D246C(1);
             m550C.mState = 9;
@@ -1599,7 +1599,7 @@ void GameTask::vf10() {
             NpcManager::sInstance->fn_800D246C(0);
             m10D8 = m550C.mScene;
             if (m550C.m30 != 0) {
-                ((GameSaveData_unk*)m550C.m30)->fn_803BE670();
+                m550C.m30->fn_803BE670();
             } else {
                 memset(mLocalFlags, 0, sizeof(mLocalFlags));
                 memset(&mGlobalFlags[2200], 0, 0x100 * sizeof(int));
@@ -1607,7 +1607,7 @@ void GameTask::vf10() {
             }
             fn_8036CA60(m550C.m14);
             if (m550C.m30 != 0) {
-                ((GameSaveData_unk*)m550C.m30)->fn_803BE6B8();
+                m550C.m30->fn_803BE6B8();
                 mCamera.fn_8037EF30(1, 1, -1.0f);
                 m5748 = 5;
             }
@@ -2721,7 +2721,7 @@ int GameTask::fn_8036DAF4(GameSceneRoute_unk* route, CharaTask* chara, int check
     return scene->fn_803CB044(route, chara, check, point);
 }
 
-// codegen: `dir` is passed on in r8 but not used
+// inferred: `dir` is passed on in r8 but not used
 int GameTask::fn_8036DB24(GameSceneRoute_unk* route, CharaTask* chara, int point, int exclude, const atn::Vector3* dir) {
     GameScene* scene = m10D8;
     if (scene != 0) {
@@ -3282,7 +3282,7 @@ void GameTask::fn_8036F268(int type, int id, int subId, int entry, int a, GameSa
             Inventory::instance_->mPlayers[member].mRefs.mSize = 0;
         }
     }
-    this->m550C.m30 = (int)save;
+    this->m550C.m30 = save;
     if (save != 0) {
         this->m550C.m34 = 0;
         this->m550C.mType = save->mFlags.mMap;
@@ -3290,7 +3290,7 @@ void GameTask::fn_8036F268(int type, int id, int subId, int entry, int a, GameSa
         this->m550C.mSub = save->mFlags.mArea;
         this->m550C.m14 = -1;
     } else {
-        this->m550C.m34 = (int)this->m5628;
+        this->m550C.m34 = this->m5628;
         this->m550C.mType = type;
         this->m550C.mId = id;
         this->m550C.mSub = subId;
@@ -3536,7 +3536,7 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
     *pos = lbl_807C7030;
     *rot = lbl_807C7030;
     if (this->m550C.m30 != 0) {
-        GameSaveData_unk* save = (GameSaveData_unk*)this->m550C.m30; // inferred: the leader of the save data
+        GameSaveData_unk* save = this->m550C.m30; // inferred: the leader of the save data
         *pos = save->mPlayers.mEntries[0].mPos;
         *rot = save->mPlayers.mEntries[0].mRot;
         return;
@@ -4211,7 +4211,7 @@ void GameTask::fn_80371790() {
             c->GetModel_unk()->fn_80139F24(1);
             c->GetModel_unk()->fn_8013C554(0, 1.0f);
             c->GetModel_unk()->SetMotionSpeed(0, 1.0f);
-            atn::Matrix3x4 mtx = fn_800F80A8(&pos);
+            atn::Matrix3x4 mtx = fn_800F80A8(pos);
             RotateYXZ_unk(mtx, rot);
             Scale_unk(mtx, *c->GetScale_unk());
             fn_80316E38(c->GetModel_unk(), &mtx);
@@ -4440,7 +4440,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             off.Set_unk(-10.0f - 8.0f * (float)((i - 1) >> 1), 0.0f, i > 2 ? -14.0f : -8.0f);
         }
         atn::Vector3 pos = base + off.Transform_unk(fn_800109E0(rot));
-        atn::Matrix3x4 mtx = fn_800F80A8(&pos);
+        atn::Matrix3x4 mtx = fn_800F80A8(pos);
         RotateYXZ_unk(mtx, rot);
         Scale_unk(mtx, *c->GetScale_unk());
         fn_80316E38(c->GetModel_unk(), &mtx);

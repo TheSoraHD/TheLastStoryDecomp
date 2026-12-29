@@ -2,15 +2,15 @@
 
 Búscalo con `grep` por la dirección, la clase o el síntoma; no se lee entero. **Desde el 2026-12-29 no queda ningún bloqueo abierto:** todas las funciones están al 100 %. Lo que aquí aparece como pendiente se cerró después; vale como registro de lo que se probó y de cómo decide el compilador. Las reglas ya confirmadas están en `docs/formas-mwcc.md` y `docs/inlining.md`.
 
-> Las notas de lotes que se citan aquí (`docs/<lote>.md`) se leen con `git show 1712148e:docs/<fichero>` (ver `docs/historial.md`).
+> Las notas de lotes que se citan aquí (`docs/<lote>.md`) se leen con `git show 1712148e:docs/<fichero>` (ver `docs/historial.md`). Las herramientas que se citan y ya no están en `tools/decomp/`, con `git show 1712148e:tools/decomp/<fichero>`.
 
 ## `mwcc-blockers` (2026-10-21)
 
 
-Propuesta C de `SIGUIENTE_sesion.md`: 4 agentes, uno por bloqueo, cada uno en su copia del repo y
+Lote con 4 agentes, uno por bloqueo, cada uno en su copia del repo y
 su rama `agent-N`, con tope de ~30 intentos documentados. Condicion de commit: `main.dol: OK`,
 `regress.py` lost: 0, mas funciones al 100% y ninguna funcion baja de fuzzy. Base: `main` 6ace171.
-Notas por agente: `docs/mwcc-blockers-q{1..4}.md`.
+Notas por agente: `git show 1712148e:docs/mwcc-blockers-q1.md` (y `q2` a `q4`).
 
 ## Resultado
 
@@ -448,7 +448,7 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - Store de un parametro `double` a un miembro float y uso del mismo valor como argumento float: el original no reutiliza el `frsp` (`stfs fD` directo + `frsp` aparte), nosotros si (Path SetFovy_unk, fn_801140A0). (mixto-20261116 qH2)
 - Llamadas a copias debiles fusionadas entre tipos (`empty()` 0x803D6EDC desde Event::Manager::vf10 con un `Ring_unk<QueuedSequence_unk,8>`): requiere una base comun en game/CharaStatus.h. (mixto-20261116 qH2)
 - KPAD `fn_806594D0`: el codigo sale con `w = v = m1.Z = fn_unk_identity_dir.Z;` y `w = v = m2.Z;`, pero el original consume 4 `@N` mas (0.383864f es `@2235`, nosotros `@2231`) sin el temporal en pila; falta una forma que de ambas cosas. (mixto-20261116 qP)
-- Event/ActionActorPosition fn_80557F84 (99,39 con el parche): el original recorre los huesos desde `&model->m384` (FixedArray); el miembro FixedArray en Model_unk.h baja atn/Model 9 funciones. (mixto-20261116 qR) RESUELTO: `docs/model-m384-20261217.md`.
+- Event/ActionActorPosition fn_80557F84 (99,39 con el parche): el original recorre los huesos desde `&model->m384` (FixedArray); el miembro FixedArray en Model_unk.h baja atn/Model 9 funciones. (mixto-20261116 qR) RESUELTO: `git show 1712148e:docs/model-m384-20261217.md`.
 - Orden de locales con nombre de dos `case` (OnOff vf0C): el original da mtx(0), mtx(4), rot(0), rot(4) (los dos `mtx` antes de los dos `rot`) y despues los locales de `__MakeRotation_unk`; ni bloques anidados, ni `Mtx`, ni inline (por valor o con `rot` dentro) lo reproducen. (mixto-20261116 qS)
 - Color de un unico registro sin cambio de codigo (ControlShoot cero r4/r6, ControlSlip mChara r3/r5, AutomaticDoor r5/r6, BreakArmor frsp f3/f4, LandMine FPR): las formas naturales probadas no lo mueven. (mixto-20261116 qS)
 
@@ -955,13 +955,13 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - `~Curve` (borrado recursivo de atn::Curve, Event/Manager fn_8048BD64/C884/D3A4/DE54): solo Wii/1.5 reparte el arbol como el original (64 hojas `~scoped_ptr`), pero con 1.5 la unidad pierde 17 funciones; ningun compilador disponible da ambas. **RESUELTO para Event/Manager en decisiones-20261223b (Wii/1.5 y asserts en `Ring_unk`).**
 - `MslSort_unk` con iteradores de clase (16 funciones): el original reutiliza las cargas de `first`/`last` en la seleccion; solo sale con `operator-` por valor, que rompe las copias fuera de linea (`__mi` con `RC`).
 - Busqueda inline por id de GameScene (FindPlace/FindSpot, ~8 funciones): el array leido dentro del bucle en la cabecera baja 6 al 100 %; tabla/array cruzados en InteractionSpot Start.
-- `SetCameraMode_unk` (6 copias), `NewCampParts*::vf3C`, vf24 de los cuadrupedos, `__sinit` de `ParamDef_unk`: ver docs/familias-20261204.md (sin regla).
+- `SetCameraMode_unk` (6 copias), `NewCampParts*::vf3C`, vf24 de los cuadrupedos, `__sinit` de `ParamDef_unk`: sin regla (`git show 1712148e:docs/familias-20261204.md`).
 - Cuatro barridos de compilador/opciones por unidad (Wii/1.0, 1.1, 1.5, 1.6, GC/3.0a5.2, `-inline deferred`, `-ipa function`, `-O4,s`; y 10 compiladores en las librerias pendientes): solo 1.5 en MapPartsBase y GameCamera_unk (decision pendiente).
 
 ## familias2-20261204
 
 - `Loader::Get_unk<T>` (LH_*, 9 unidades a una funcion de enlazar): con Wii/1.5 el `.o` sale identico al de 1.3 (LH_Texture); las formas de la familia 2 (operadores con locales) no cambian el fin de la lista (r7) ni `m48` (r0).
-- `GameLoadTask::Option` (GameOverTask ctor 99,59, MenuLoadTask fn_80117914 99,55): el nombre toma el registro base del pool en el original y `&arg` aqui; 12 formas del constructor y del llamador sin cambio. Ver docs/familias2-20261204.md.
+- `GameLoadTask::Option` (GameOverTask ctor 99,59, MenuLoadTask fn_80117914 99,55): el nombre toma el registro base del pool en el original y `&arg` aqui; 12 formas del constructor y del llamador sin cambio. Ver `git show 1712148e:docs/familias2-20261204.md`.
 - Orden de las instanciaciones implicitas de plantillas miembro (GameScene fn_803C606C/fn_803C6FE4): el original emite fn_803C606C (ultima llamada) antes de las tres fn_803C6FE4 (en orden inverso de llamada); aqui va despues. Instanciaciones explicitas y orden de definicion: no. Un arnes pequeno con plantillas `noinline` definidas despues del llamador no las instancia (sin conclusion).
 - Light fn_800795DC (`2.0f * mRadius`: el original carga el miembro antes que la constante y la multiplica por la izquierda), LayerOcclusionCPU fn_800B64DC/fn_800B65B4 (f0/f2 del bias), AutomaticDoor fn_803F53E0 (r5/r6 de RenderManager y del temporal), LandMine Start (f0/f3 de la constante y del radio): formas a mano y mutsweep sin cambio.
 - do_replace (Puppeteer_CharaTask, std/string_members.h): el original recalcula `j2 - j1` para el memmove del caso de crecimiento en vez de reutilizar `n2`, y guarda `new_data + pos` en un registro mas; sin probar formas (copia unica, 99,38).
@@ -1037,7 +1037,7 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - GameVoice: todas dependen del cruce r3/r4 de `StopLip_unk` (agotado en causas-20261216 y causas3 F).
 - `basic_string<T>::do_replace`: la forma que cierra la instancia `char` (C) no cierra la `wchar_t` (K1) y al reves; RESUELTO (causas4 K1): `new_sz` declarado donde se calcula, `ncap` en el bloque y `new_data + pos + n2` sin pasar por `d` cierran las dos.
 - CharaTask fn_8013CB68: `compare` de `std::string` con la copia `len = n2` hace falta en MapTask/ActionActorPosition y sobra aqui (D3).
-- El 0 copiado (`li rA, 0; mr rB, rA` en banderas anidadas) SI tiene forma: inline de dentro `int` con la expresion directa. Ver `docs/causas4-20261222-qK2.md`. (causas4-20261222 qK2)
+- El 0 copiado (`li rA, 0; mr rB, rA` en banderas anidadas) SI tiene forma: inline de dentro `int` con la expresion directa. Ver `git show 1712148e:docs/causas4-20261222-qK2.md`. (causas4-20261222 qK2)
 - (causas5-20261223) `vector<T>::__push_unk` por la clase base en `std/vector.h` para todos: 0 cierres y 4 bajadas; solo como especializacion en el `.cpp`.
 - (causas5-20261223) `basic_string(const T*)` fuera de la clase para todos: enlaza AI_archer_attack01 pero rompe `main.dol` en otras unidades.
 - (causas5-20261223) Bucle de `PPEquipSlot_unk m[32]` de PacketPack (~18 KB de funciones): ~25 formas sin exito (cola N).
@@ -1080,7 +1080,7 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - **InteractionSpot `FrontZ_unk` y la funcion muerta de Path:** probadas otras formas al integrar; ninguna natural enlaza.
 - (causas11-20261226) `std::vector::clear` con el fin antes que la cuenta (natural de Event/Sequence 0x8053E588): con el arbol entero pierde ~FileList, TextAnimation 0x800DAA3C, D2A_Message vf18 y el constructor de NewTitleTask. No repetir.
 - (causas11-20261226) DrawHelper 0x80061E2C: unas 40000 formas mas sin bajar de 11/39; falta el orden de la carga de 0.0 y de `left + cw` antes del reparto. WindyItem 0x8043A530: unas 6650 mas sin bajar de 9/11.
-- (causas11-20261226) NewCampPartsMapSelect 0x80520634: el `lis`/`addi` de la base de cadenas en un solo registro lo da el optimizador IRO solo si saca del bucle una direccion con desplazamiento; diagnostico en `docs/causas11-20261226-qC.md`.
+- (causas11-20261226) NewCampPartsMapSelect 0x80520634: el `lis`/`addi` de la base de cadenas en un solo registro lo da el optimizador IRO solo si saca del bucle una direccion con desplazamiento; diagnostico en `git show 1712148e:docs/causas11-20261226-qC.md`.
 
 ## causas12-20261228: bloqueos que ya no lo son
 

@@ -142,7 +142,7 @@ inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
 }
 
 
-// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
+// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
 // "waist"), as Em201ZanGurg::fn_DebugMenu_unk. The member is a guess.
 void Em403WarLion::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1608.Load("em403_war_lion");
@@ -319,7 +319,7 @@ void Em403WarLion::vf3C(HitMsg_unk* msg, int) {
     }
     msg->m10 *= 0.0f;
     if (m58C == 11 && ((unsigned int)msg->mData->m90.mFlags & 0x4000) == 0x4000) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m90 = 1;
         return;
     }
@@ -730,7 +730,7 @@ void Em403WarLion::vf20() {
 }
 
 #include "game/AngleDeg_unk.h"
-// codegen: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
+// inferred: stripped helper (only its constant -100 remains in .sdata2 right after 57.295776f); body and
 // name invented: what matters is the order of its literal
 extern "C" inline float WarLionStripped1_unk(float y) {
     return -100.0f * y;
@@ -1201,10 +1201,10 @@ void Em403WarLion::fn_80329744() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
         if (m1598 != 0) {
-            m1598->fn_8015AF40((int)&m159C);
+            m1598->fn_8015AF40(&m159C);
             SetState_unk(17);
             StartMotion_unk(mMotion, 0x146, 1, 0);
-            m1598->fn_8015AF40((int)&m159C);
+            m1598->fn_8015AF40(&m159C);
             m15CC = 0;
         } else {
             SetState_unk(6);

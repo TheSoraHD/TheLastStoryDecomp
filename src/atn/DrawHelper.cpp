@@ -1365,7 +1365,7 @@ static inline void DrawScale_unk(Matrix3x4& m, const Vector3& s) {
     m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector2_unk& uv0,
-                             const Vector2_unk& uv1, unsigned int color, int a, int b, int c, float z) {
+                             const Vector2_unk& uv1, unsigned int color, Texture_unk* mask, Texture_unk* tex, int c, float z) {
     int row;
     int col;
     Vector3* p;
@@ -1400,14 +1400,14 @@ void DrawHelper::fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vecto
     cmd->m0C = 0x98;
     cmd->m10 = 2;
     cmd->mCount = 4;
-    cmd->m18 = a;
-    cmd->m1C = b;
+    cmd->mMask = mask;
+    cmd->mTex = tex;
     cmd->mVertex = v;
     cmd->m20 = c;
     atn::RenderManager::instance_->AddRender(cmd, 0xD, z);
 }
 
-void DrawHelper::fn_80064F00(const DrawTexVertex_unk* src, int n, int prim, int a, int b, float z) {
+void DrawHelper::fn_80064F00(const DrawTexVertex_unk* src, int n, int prim, Texture_unk* mask, Texture_unk* tex, float z) {
     ComDrawD3TextureMask* cmd = m04.New_unk<ComDrawD3TextureMask>();
     if (cmd == 0) {
         return;
@@ -1422,8 +1422,8 @@ void DrawHelper::fn_80064F00(const DrawTexVertex_unk* src, int n, int prim, int 
     cmd->m0C = prim;
     cmd->m10 = fn_800760E8(n, prim);
     cmd->mCount = n;
-    cmd->m18 = a;
-    cmd->m1C = b;
+    cmd->mMask = mask;
+    cmd->mTex = tex;
     cmd->mVertex = v;
     cmd->m20 = 1;
     atn::RenderManager::instance_->AddRender(cmd, 0xD, z);
@@ -2130,10 +2130,10 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetTevSwapModeTable(1, 0, 0, 0, 0);
-    if (m1C == 0) {
-        m1C = (int)&lbl_8087EEB0->m10;
+    if (mTex == 0) {
+        mTex = &lbl_8087EEB0->m10;
     }
-    if (m18 != 0) {
+    if (mMask != 0) {
         GXSetNumTevStages(2);
         GXSetTevSwapMode(1, 0, 1);
         GXSetTevOrder(0, 0, 0, 4);
@@ -2148,8 +2148,8 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
         GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
         GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-        lbl_8087EEE0->fn_800763FC((GXTexObj*)m18, 0);
-        lbl_8087EEE0->fn_800763FC((GXTexObj*)m1C, 1);
+        lbl_8087EEE0->fn_800763FC(&mMask->mObj, 0);
+        lbl_8087EEE0->fn_800763FC(&mTex->mObj, 1);
     } else {
         GXSetNumTevStages(1);
         GXSetTevSwapMode(0, 0, 1);
@@ -2160,7 +2160,7 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
         GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
         GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-        lbl_8087EEE0->fn_800763FC((GXTexObj*)m1C, 0);
+        lbl_8087EEE0->fn_800763FC(&mTex->mObj, 0);
     }
     lbl_8087EEE0->fn_80074EC8(0, 0, 0, 0, 0);
     lbl_8087EEE0->fn_80076BE4(0);

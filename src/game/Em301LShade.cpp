@@ -458,7 +458,7 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
         return;
     }
     if (m14E0 != 1 || m58C == 9 || m58C == 6 || m58C == 7 || m58C == 12) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m90 = 1;
         msg->m84 = 2;
         msg->m8C = 0;
@@ -500,7 +500,7 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
         }
     }
     if (ok == 0) {
-        msg->m68 = 0;
+        msg->mResult.mDamage = 0;
         msg->m90 = 1;
         msg->m84 = 2;
         msg->m8C = 0;

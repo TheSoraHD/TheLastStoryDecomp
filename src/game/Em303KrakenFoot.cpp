@@ -83,8 +83,8 @@ float Em303KrakenFoot::fn_802E2360() {
     return result;
 }
 
-void Em303KrakenFoot::fn_802E2468(int value) {
-    m1504 = (Em302Kraken*)value;
+void Em303KrakenFoot::fn_802E2468(Em302Kraken* kraken) {
+    m1504 = kraken;
 }
 
 int Em303KrakenFoot::vf0C() {
@@ -107,7 +107,7 @@ int Em303KrakenFoot::vf0C() {
     mStatus.m18 |= 0xC21D;
     mStatus.m18 |= 0x3800000;
     fn_802E2640((const char*)m14B0.fn_80470580(), m14B0.fn_8047059C());
-    m14D4 = mMotion.GetNodeMtx_unk("catch_point");
+    m14D4 = (atn::Matrix3x4*)mMotion.GetNodeMtx_unk("catch_point");
     // inferred: the status word is read before the store to m54C (load order of the original)
     int flags = mStatus.mParamB.m9C;
     m54C |= 0x200;
@@ -489,7 +489,7 @@ void Em303KrakenFoot::fn_802E3B24() {
                 break;
             case 8:
                 if (dist < m14E4) {
-                    fn_802E3E38((int)m14CC);
+                    fn_802E3E38(m14CC);
                     m14C0 = 2;
                 }
                 break;
@@ -533,15 +533,15 @@ void Em303KrakenFoot::fn_802E3D60() {
     BlendMotion_unk(mMotion, 0x2D, 1.0f, 0, 1);
 }
 
-void Em303KrakenFoot::fn_802E3E38(int arg) {
-    if (arg != 0) {
+void Em303KrakenFoot::fn_802E3E38(CharaTask* target) {
+    if (target != 0) {
         m14B8 = 0;
         m14BC = 0;
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
         StartMotion_unk(mMotion, 0x13F, 0, 1);
-        m14CC = (CharaTask*)arg;
+        m14CC = target;
         m14D0 = 0;
     }
 }
@@ -621,7 +621,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             m14D0 = m14CC;
             if (m14D0 != 0) {
                 if (m14D4 != 0) {
-                    m14D0->fn_801595BC((int)m14D4, 30, 0x1D8, -1);
+                    m14D0->fn_801595BC(m14D4, 30, 0x1D8, -1);
                 }
                 if (lbl_8087F430 != 0 && m14D0->mType != 2) {
                     SetFlag_unk((FootFlag_unk*)&m14F0, IsPlayer_unk(m14D0) ? -1 : m14D0->m58);
@@ -686,8 +686,8 @@ void Em303KrakenFoot::fn_802E470C() {
             atn::Vector3 d = kraken->mPos - mPos;
             d.y = 0.0f;
             if (kraken->m14B8 == 1) {
-                kraken->fn_802DC5B4((int)this);
-                m14D0->fn_8016C4D8((int)m1504, atn::Vector3(mPos));
+                kraken->fn_802DC5B4(this);
+                m14D0->fn_8016C4D8(m1504, atn::Vector3(mPos));
                 SetState_unk(10);
                 PlayMotion_unk(0x14A);
                 Drop_unk();

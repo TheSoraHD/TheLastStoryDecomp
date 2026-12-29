@@ -225,7 +225,7 @@ inline void Em201ZanGurg::StartKnockback_unk(const atn::Vector3& dir) {
 }
 
 void Em201ZanGurg::vf40(HitMsg_unk* msg) {
-    if (msg->m68 != 0 && m16CC == 1) {
+    if (msg->mResult.mDamage != 0 && m16CC == 1) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }
     if (mStatus.IsState_unk(0x20)) {
@@ -402,7 +402,7 @@ void Em201ZanGurg::fn_80264C88() {
     }
 }
 
-// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // (after "rightwepoint"). The group name "em305" is the one in the pool.
 void Em201ZanGurg::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1704.Load("em305");

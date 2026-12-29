@@ -23,7 +23,6 @@
 #include "gmk/GimmickMath_unk.h"
 #include "game/WeakAccessors_unk.h"
 
-extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;

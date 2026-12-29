@@ -866,9 +866,9 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
         }
         if (msg->m44 == 0) {
             msg->mAttacker->vf7C(1);
-            msg->m64 = 4;
+            msg->mResult.mType = 4;
             msg->m90 = 0;
-            msg->m68 = 0;
+            msg->mResult.mDamage = 0;
         } else if (msg->m44 == 2) {
             if (((float*)&msg->mData->m74)[barrier->m04.mKind] > 0.5f) {
                 fn_80259AB4(index, 2);
@@ -881,7 +881,7 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
     }
     CharaTask::vf3C(msg, arg);
     m14C8 += 30;
-    m14F0 += msg->m68;
+    m14F0 += msg->mResult.mDamage;
     if ((float)m14F0 / (float)mStatus.mParamB.m84 > 0.1f) {
         m14F8 = 1;
         m14F0 = 0;
@@ -893,7 +893,7 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
             fn_80259AB4(i, 2);
         }
     }
-    if (msg->m68 > 0) {
+    if (msg->mResult.mDamage > 0) {
         lbl_8087F048->fn_80102EAC(m16A0, msg->mAttacker, 100, -1);
     }
     if (m55C == 6) {

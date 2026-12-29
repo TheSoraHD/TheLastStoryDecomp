@@ -348,7 +348,7 @@ void EnemyTrista::fn_8035C8CC() {
         if (target != 0 && target->mStatus.IsState_unk(0x20)) {
             m58C = 6;
             m14B8 = 0;
-            fn_80161880(0x142, (int)&target->mMotion.mMtx, 0);
+            fn_80161880(0x142, target->mMotion.mMtx.m, 0);
             mFlag5 = 0;
         } else if (m14BC != 0) {
             atn::Vector3 side = Side_unk(this, atn::Vector3(0.0f, 0.0f, 1.0f), atn::Vector3(0.0f, 1.0f, 0.0f));

@@ -101,7 +101,7 @@ int Em006DarkMaster::vf10C(HitMsg_unk* msg) {
     msg->m10 = lbl_807C7030;
     msg->m48 = 0;
     msg->m90 = 0;
-    msg->m68 = 0;
+    msg->mResult.mDamage = 0;
     msg->m8C = 0;
     msg->m84 = 2;
     vf40(msg);

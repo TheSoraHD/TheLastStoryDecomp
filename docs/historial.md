@@ -2,7 +2,7 @@
 
 Una fila por rama mergeada en `main`. Las columnas cambiaron con los lotes; las filas nuevas van al final.
 
-**Las notas de cada lote** (resultado por unidad, decisiones, formas probadas) son de antes de llegar al 100 %. Las que ya no estén en `docs/` se leen del último commit que las tuvo todas, `1712148e` (etiqueta `notas-lotes-20261229`):
+**Las notas de cada lote** (resultado por unidad, decisiones, formas probadas) se quitaron de `docs/` el 2026-12-29, con `wip/`, `claude/` y las herramientas de lotes de `tools/decomp/`. Se leen del último commit que las tuvo todas, `1712148e`, que está en la historia de `main`:
 
 ```bash
 git show 1712148e:docs/<fichero>                      # una nota
@@ -213,3 +213,4 @@ Lo que sigue siendo útil de ellas está en `docs/formas-mwcc.md`, `docs/trucos-
 | `causas12-20261228` (hasta 4 agentes, 12 tramos) | 2026-12-29 | **18109 / 18109** | +24 (33 KB: DrawHelper, LayerShadow x2, MapTask, LensFlare, Scene x2, Chain x2, NewCampPartsMapSelect x3, NETAES x2...); el total baja de 18114 a 18109 (relleno de cinco unidades); codigo 99,54 -> **100 %**, enlazado 97,24 -> **100 %**, datos 99,12 -> 99,9997 %, unidades 1074 -> 1092, lost 0, sin bajadas | `docs/causas12-20261228.md` |
 | `decisiones-20261229` (secuencial) | 2026-12-29 | 18109 / 18109 | decisiones de causas12 aprobadas: datos 99,9997 -> **100 %**, 1092 / 1092 unidades, `main.dol` entero desde el fuente; comentarios `NONMATCHING` fuera | `docs/decisiones-20261229.md` |
 | `calidad1-20261229` (hasta 4 agentes, 16 tramos) | 2026-12-29 | 18109 / 18109 | legibilidad, sin cambiar un byte: asertos vacios 13924 -> 4297, `extern "C"` 6975 -> 2175 lineas, simbolos con varias firmas 205 -> 68, tipos repetidos 21 -> 13, `volatile` 46 -> 19 menciones, lineas de mas de 140 caracteres 792 -> 68; comentarios `codegen` separados de `inferred`; el CI comprueba `main.dol` | `docs/formas-mwcc.md` (principio), `docs/formas-aprobadas.md` |
+| `calidad2-20261229` (secuencial) | 2026-12-29 | 18109 / 18109 | legibilidad, sin cambiar un byte: fuera 1297 ficheros de notas y 335 herramientas de lotes (`docs/` 1296 -> 24); punteros que se pasaban como `int`, con su tipo (36 simbolos de `symbols.txt` cambian de nombre, casi todos solo en el tipo del parametro); tipos unidos: `HitMsg_unk::mResult` es `DamageResult_unk`, `CharaRes_unk` era `AiTableEntry_unk`, `AiTargetObj_unk` era `SkillEffect`; simbolos con varias firmas 68 -> 61; 83 comentarios de `codegen` a `inferred` con la prueba citada (regla 3; no son formas quitadas) | `git log` de la rama |

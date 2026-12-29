@@ -143,8 +143,8 @@ static inline atn::Matrix3x4* FollowMtx_unk(CharaTask* chara) {
     return chara->mF1C;
 }
 
-ControlStickByQuark::ControlStickByQuark(Chara_unk* chara, int quark)
-    : ControlBase(chara), mQuark((EnemyQuarkStand*)quark), mDone(false), mStuck(false), mReleased(false),
+ControlStickByQuark::ControlStickByQuark(Chara_unk* chara, CharaTask* quark)
+    : ControlBase(chara), mQuark(static_cast<EnemyQuarkStand*>(quark)), mDone(false), mStuck(false), mReleased(false),
       mCount(30) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x53);
@@ -408,18 +408,17 @@ int ControlThrustForCrab::vf0C() {
     return Frame_unk(m) >= m->fn_80097D7C(0);
 }
 
-ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, const atn::Vector3 target)
+ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, Em302Kraken* kraken, const atn::Vector3 target)
     : ControlBase(chara) {
-    Em302Kraken* k = (Em302Kraken*)kraken;
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4D);
-    if (k->m60->m24 == 0x1E) {
-        PlayEffect_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
+    if (kraken->m60->m24 == 0x1E) {
+        PlayEffect_unk(lbl_8087F3C0, &kraken->m15F4, (atn::Model*)&mChara->m648->mModel);
     }
     mTarget = target;
-    mTarget.y = 70.0f + k->mPos.y;
-    mFrom = k->mPos;
-    mFrom.y = 70.0f + k->mPos.y;
+    mTarget.y = 70.0f + kraken->mPos.y;
+    mFrom = kraken->mPos;
+    mFrom.y = 70.0f + kraken->mPos.y;
     atn::Vector3 dir = target - mFrom;
     dir.y = 0.0f;
     dir.Normalize_unk();
@@ -882,7 +881,7 @@ int ControlMatHoldPre::vf0C() {
 }
 
 // inferred: held by the mat (control id 0x6E); the player shakes the remote 20 times to break free
-ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mCount(20) {
+ControlMatHold::ControlMatHold(Chara_unk* chara, atn::Matrix3x4* mtx) : ControlBase(chara), mMtx(mtx), mCount(20) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x6E);
     mChara->fn_8016DA4C();
@@ -1122,8 +1121,8 @@ atn::Vector3 ControlThrown::vf14() const {
 }
 
 // inferred: carried away on the matrix `mtx` for `frames` frames (control id 0x72)
-ControlThrownAway::ControlThrownAway(Chara_unk* chara, int mtx, int frames)
-    : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mFrames(frames) {
+ControlThrownAway::ControlThrownAway(Chara_unk* chara, atn::Matrix3x4* mtx, int frames)
+    : ControlBase(chara), mMtx(mtx), mFrames(frames) {
     chara->SetControlId_unk(0x72);
     mChara->mF1C = mMtx;
     Motion_unk* m = &mChara->mMotion;
@@ -1167,8 +1166,8 @@ atn::Vector3 ControlThrownAway::vf14() const {
 }
 
 // inferred: thrown and caught again on the matrix `mtx` (control id 0x73)
-ControlThrownAvoid::ControlThrownAvoid(Chara_unk* chara, int mtx, const atn::Vector3& dir)
-    : ControlBase(chara), mMtx((atn::Matrix3x4*)mtx), mDir(dir) {
+ControlThrownAvoid::ControlThrownAvoid(Chara_unk* chara, atn::Matrix3x4* mtx, const atn::Vector3& dir)
+    : ControlBase(chara), mMtx(mtx), mDir(dir) {
     chara->SetControlId_unk(0x73);
     mChara->mF1C = mMtx;
     if (mChara->mF1C) {
@@ -1320,8 +1319,8 @@ boost::function<void()> ControlThrownBreakSkelton::vf10() const {
 
 
 // inferred: caught by the thread of `other` (control id 0x74), pulled towards it
-ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
-    : ControlBase(chara), m08(0), mOther((CharaTask*)other), m1C(0x5A), m24(b) {
+ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, CharaTask* other, int b)
+    : ControlBase(chara), m08(0), mOther(other), m1C(0x5A), m24(b) {
     if (mChara->m58C != 2) {
         mChara->m58C = 0;
     }
@@ -1334,7 +1333,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
     }
     LeaveFlag6_unk(this);
     CharaTask* c = mChara;
-    mDir = c->mPos - ((CharaTask*)other)->mPos;
+    mDir = c->mPos - other->mPos;
     mDir.y = 0.0f;
     mDir.Normalize_unk();
     mDir *= 15.0f;
@@ -1389,7 +1388,7 @@ boost::function<void()> ControlThreadCatch::vf10() const {
 }
 
 // inferred: killed by the thread (control id 0x76); the collision is turned off until the end
-ControlThreadDead::ControlThreadDead(Chara_unk* chara, int a) : ControlBase(chara), m08(a) {
+ControlThreadDead::ControlThreadDead(Chara_unk* chara, CharaTask* spider) : ControlBase(chara), m08(spider) {
     chara->SetControlId_unk(0x76);
     mChara->mColli.mFlags &= ~1;
     Motion_unk* m = &mChara->mMotion;
@@ -1789,8 +1788,8 @@ ControlReflectLaser::~ControlReflectLaser() {
 // codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
 // inferred: mtx = mtx * rot_z * rot_y * rot_x (weak copy 0x800F80B8 of game/BattleTask.cpp)
-extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
-    ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);
+extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3& rot) {
+    ((atn::Matrix3x4*)mtx)->RotateZYX_unk(rot);
 }
 // inferred: mtx = mtx * scale (weak copy 0x800F8290 of game/BattleTask.cpp)
 extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
@@ -1903,8 +1902,8 @@ int ControlReflectLaser::vf0C() {
         ret = 1;
     }
     mLength = 0.1f + mLength < 100.0f ? 0.1f + mLength : 100.0f;
-    mMtx = fn_800F80A8(&pos);
-    fn_800F80B8(mMtx.m, &rot);
+    mMtx = fn_800F80A8(pos);
+    fn_800F80B8(mMtx.m, rot);
     fn_800F8290(mMtx.m, 1.0f, 1.0f, mLength);
     return ret;
 }

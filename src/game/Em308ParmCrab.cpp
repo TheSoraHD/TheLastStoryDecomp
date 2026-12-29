@@ -37,12 +37,6 @@
 #include "math/Color4f_unk.h"
 #include "atn/ColorF_unk.h"
 extern "C" ColorF_unk lbl_807C8398; // inferred: color of the downed enemies (bss)
-// inferred: skill effects (as in game/Em308InvertCrab.cpp)
-struct CrabSkill_unk;
-extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                      const atn::Vector3* pos, const atn::Vector3* rot,
-                                      boost::function<void(CrabSkill_unk*)> callback, float rate);
-
 // inferred: same pattern as Em308InvertCrab's constructor (data file "database/chara/special/" + db_name)
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
@@ -284,7 +278,7 @@ void Em308ParmCrab::vf10() {
             DamageResult_unk result;
             if ((unsigned char)(m1578->mKind - 4) <= 2) {
                 fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot,
-                            boost::function<void(CrabSkill_unk*)>(), 1.0f);
+                            boost::function<void(SkillEffect*)>(), 1.0f);
             } else {
                 fn_80040B40(&result, m1578, &mStatus, &mStatus, 0, &lbl_807C6B90);
             }

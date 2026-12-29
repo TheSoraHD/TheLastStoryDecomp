@@ -186,11 +186,6 @@ int BattleCharaTask::vf0C() {
 struct ColliManager_unk;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
-// inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp)
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
-
 // inferred: `!(mType != 3 && mType != 2)` keeps the two compares of the original
 // inferred: per-frame update of the player characters: runs the pending state m1470.m00 (skills, combined
 // attack, charge...) when the timer m1470.m04 ends, then the weapons, the movement and the falls of the guests
@@ -2530,8 +2525,8 @@ void BattleCharaTask::vfE8(HitMsg_unk* msg) {
         vf44();
         return;
     }
-    if (mType == 3 && msg->m68 > 0) {
-        float before = (mStatus.m04 + (float)msg->m68) / (float)mStatus.mParamB.m84;
+    if (mType == 3 && msg->mResult.mDamage > 0) {
+        float before = (mStatus.m04 + (float)msg->mResult.mDamage) / (float)mStatus.mParamB.m84;
         float after = mStatus.m04 / (float)mStatus.mParamB.m84;
         if (before > 0.3f && after < 0.3f) {
             lbl_8087F490->fn_803E2110(3, this); // 3: low hit points
@@ -2785,8 +2780,8 @@ int BattleCharaTask::fn_800EBE84() {
 }
 
 // inferred: parameters of the placement ("pick=", "magicPointId=", "movePointType="); arg is the route table
-void BattleCharaTask::vf2C(const char* params, int arg) {
-    CharaTask::vf2C(params, arg);
+void BattleCharaTask::vf2C(const char* params, GameScene* scene) {
+    CharaTask::vf2C(params, scene);
     std::string str(params);
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
     Tokenizer tok(str, boost::char_separator<char>(";"));
@@ -2805,7 +2800,7 @@ void BattleCharaTask::vf2C(const char* params, int arg) {
         } else if (strncmp(it->c_str(), "magicPointId=", 13) == 0) {
             std::string s(it->c_str());
             atn::Csv csv(s.c_str() + 13, s.size());
-            m1464 = ((GameScene*)arg)->FindPlace_unk(atoi(csv.fn_8005B9CC()));
+            m1464 = (scene)->FindPlace_unk(atoi(csv.fn_8005B9CC()));
         } else if (strncmp(it->c_str(), "movePointType=", 14) == 0) {
             std::string s(it->c_str());
             atn::Csv csv(s.c_str() + 14, s.size());

@@ -133,7 +133,7 @@ void QuadrupedTask::vf10() {
 }
 
 
-// codegen: debug menu of the enemy; removed by the linker, only its strings are left in the pool
+// inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // ("Quadruped", "DebugDisp" between "waist" and "spine"), as Em401_01_WhiteLeoPard::fn_DebugMenu_unk.
 void QuadrupedTask::fn_DebugMenu_unk() {
     atn::MindowsFolder* group = m1560.Load("Quadruped");

@@ -124,7 +124,7 @@ int LastCocoonEgg::vf0C() {
                 csv.fn_8005B9CC();
             } while (csv.fn_8005BBF8());
         }
-        m1904 = m14EC.GetNodeMtx_unk("catch_point");
+        m1904 = (atn::Matrix3x4*)m14EC.GetNodeMtx_unk("catch_point");
         mStatus.m04 = 1.0f;
         fn_80339F74(0);
         LastCocoonEggPart_unk part;
@@ -200,7 +200,7 @@ int LastCocoonEgg::vf0C() {
 
 // ---- vf10: update of the egg (over the inlining budget: the accessors are weak copies) ----
 // inferred: hit point ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp)
-extern "C" inline float fn_8029F3AC(CharaStatus* status) {
+extern "C" inline float fn_8029F3AC(const CharaStatus* status) {
     if (status->mParamB.m84 > 0) {
         return status->m04 / status->mParamB.m84;
     }
@@ -384,8 +384,8 @@ static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
 }
 // inferred: the hit is guarded (no damage, reaction 1)
 static inline void Guard_unk(HitMsg_unk* msg) {
-    msg->m68 = 0;
-    msg->m64 = 1;
+    msg->mResult.mDamage = 0;
+    msg->mResult.mType = 1;
     msg->m90 = 1;
     msg->m94 |= 8;
 }
@@ -914,7 +914,7 @@ static inline void EggCatch_unk(LastCocoonEgg* self, CharaTask* target) {
     self->m1914 = self->m1908->mPos;
     self->m1914 += dir * self->m14D0 * 2.0f;
     self->m1914.y += 30.0f;
-    self->m1908->fn_801595BC((int)self->m1904, 10, 0x1D8, -1);
+    self->m1908->fn_801595BC(self->m1904, 10, 0x1D8, -1);
 }
 
 // inferred: catches `target`: plays the motion 0x13F from the frame 21 and places the character 30 units in

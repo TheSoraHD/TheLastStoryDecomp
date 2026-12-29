@@ -345,8 +345,8 @@ void Em204MulueMp::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em204MulueMp::vf40(HitMsg_unk* msg) {
-    if (msg->m68 != 0) {
-        m14EC += msg->m68;
+    if (msg->mResult.mDamage != 0) {
+        m14EC += msg->mResult.mDamage;
         if (m14EC >= mStatus.mParamB.m84 / 2 && m14E4 == 1) {
             m14E4 = 3;
             m14E8 = 0;

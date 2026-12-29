@@ -90,7 +90,7 @@ TeamAIManager* TeamAIManager::Create_unk(atn::Task* parent) {
     return lbl_8087FA00;
 }
 
-// codegen: removed by the linker; only their literals are left in the pool, each followed by an
+// inferred: removed by the linker; only their literals are left in the pool, each followed by an
 // extra zero byte as in gmk/SwingObject.cpp (names invented)
 void TeamDefault_unk(atn::MindowsFolder* menu, int* flag) {
     menu->fn_80087994("team_default\0", flag, 0, 0);

@@ -434,7 +434,7 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
 }
 
 void Em309Ghoul::vf40(HitMsg_unk* msg) {
-    m14FC += msg->m68;
+    m14FC += msg->mResult.mDamage;
     if (m55C == 6 && m560 == 22 && (m58C == 1 || m58C == 6 || m58C == 8)) {
         m58C = 0;
         m14F0 = 0;
