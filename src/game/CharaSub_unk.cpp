@@ -30,7 +30,6 @@ bool fn_80135384(const float& a, const float& b) {
 }
 
 class GameTask;
-extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
 extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();

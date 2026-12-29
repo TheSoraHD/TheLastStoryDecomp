@@ -11,10 +11,6 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 // inferred: route tables of the current field (name invented)
 static inline GameScene* GetGameScene() {
     if (lbl_8087F430 != 0) {
@@ -96,9 +92,7 @@ int RouteWalker_unk::fn_80125474() {
 
 // inferred: route search of the AI manager (lbl_8087EE68) and route registration of the field
 class AIManager;
-extern "C" AIManager* lbl_8087EE68;
 #include "game/U16Table_unk.h"
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
 
 // inferred: position of the point `point` as the walker reaches it: the point itself, a random spot of it
@@ -655,9 +649,6 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 static inline int LineHit_unk(const atn::Vector3& from, const atn::Vector3& to) {
     return lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0);
 }
-
-// inferred: game settings (lbl_8087F0A8)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: nonzero if the goal of the route is in sight: both sides of the character (its radius
 // apart) reach the goal without hitting the field

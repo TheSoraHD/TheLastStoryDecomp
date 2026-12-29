@@ -19,7 +19,6 @@
 #include "game/GameTask.h"
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
-extern "C" GameTask* lbl_8087F430;
 
 TownTask* lbl_8087FA20;
 
@@ -94,10 +93,6 @@ int TownTask::vf0C() {
     }
     return 0;
 }
-
-extern "C" PlayerManager* lbl_8087F8A0;
-
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: helpers of vf10 (names invented)
 static inline unsigned int AtMostOne_unk(unsigned int n) {
@@ -245,7 +240,6 @@ inline TownPair_unk& TownTreeAt_unk(TownTree_unk* tree, const int& key, TownNode
     return *pair;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* s); // inferred: called without the end pointer argument
 extern "C" int sscanf(const char* s, const char* format, ...);
@@ -348,8 +342,6 @@ atn::Vector3 TownTask::fn_805B81F0(int x, int z) const {
     v.z = z * this->m134 + 0.5f * this->m134;
     return v + this->m140;
 }
-
-extern "C" float PSVECSquareMag(const atn::Vector3* v);      // inferred: squared length
 
 // inferred: tree::find of the block trees (names invented)
 inline TownNode_unk* TownTreeFind_unk(TownTree_unk* tree, int key) {
@@ -493,7 +485,6 @@ inline bool TownInside_unk(const atn::Vector3& pos, float minX, float maxX, floa
     return false;
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" void fn_800D2338(void* task); // inferred: deletes the task

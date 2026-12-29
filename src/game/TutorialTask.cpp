@@ -23,25 +23,19 @@
 #include "atn/RenderSetting_unk.h"
 #include "game/HomeButtonMenu.h"
 #include "atn/Lerp_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 #include "db/TutorialTable_unk.h"
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int a, int b, float volume); // inferred: plays a sound
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float spacing); // inferred: text width
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak copy 0x80116BAC
 inline Input_unk* GameConfig_unk::fn_80116BAC() {
     return &mInput;
@@ -50,8 +44,6 @@ inline Input_unk* GameConfig_unk::fn_80116BAC() {
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 
 // HomeButtonMenu: game/HomeButtonMenu.h
 
@@ -214,7 +206,6 @@ void TutorialTask::fn_805BA934() {
 inline void GameTask::SetFadeMode_unk(int mode) {
     m563C = mode;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessor of the field (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -255,8 +246,6 @@ inline SetConfigControl_unk* SetConfig::fn_80122280() {
 inline int SetConfig::fn_801231B8() {
     return mControl.mAttackType == 0;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 #include "game/TransMtx_unk.h"
 // inferred: a * b (weak copy 0x8008CD50 of atn/Model.cpp)
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
@@ -586,7 +575,6 @@ void TutorialTask::fn_805BBD7C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision of the map
 
 // inferred: free position of the camera around the character: the camera of the page looks from the
 // character (and from the nearest route point) in the direction of the page; when the 20 units in front hit

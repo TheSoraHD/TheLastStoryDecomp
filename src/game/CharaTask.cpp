@@ -105,25 +105,18 @@
 
 #include "game/GameConfig_unk.h"
 #include "math/VecAssign_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 
 #include "atn/Segment_unk.h"
+#include "atn/Util_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
-extern "C" GameTask* lbl_8087F430;
-
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
-
 // codegen: globals returned by accessors that are called out of line
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 // codegen: names of some status effects. The table itself is not in the DOL (unused, so the
 // compiler drops it), but its strings are the first .rodata objects of the file (0x80737390) and are
@@ -203,9 +196,6 @@ static const ModelName_unk sModelNames_unk[] = {
 };
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" int rand();
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" int fn_802092C0(char* path, const char* name);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
@@ -233,7 +223,6 @@ inline int GetModelHeap_unk(atn::Task* parent, int id) {
 }
 
 // inferred: projection of a point to the screen (as in GimmickCommon.cpp)
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: name invented
 
 // inferred: segment with a radius (name invented)
@@ -242,10 +231,6 @@ struct Capsule_unk : public Segment_unk {
     float mRadius;
 };
 
-
-extern "C" PlayerManager* lbl_8087F8A0;
-
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
@@ -258,15 +243,10 @@ static inline bool IsArenaMode_unk(int mode) {
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
 
-
-
-extern "C" const wchar_t lbl_808813D0;
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
 static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
@@ -276,7 +256,6 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     }
     return &lbl_808813D0;
 }
-extern "C" ChaseManager* lbl_8087F098;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: node position (name invented)
@@ -428,15 +407,8 @@ inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
 }
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" char* strstr(const char* s, const char* find);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_802180A8(const char* name); // inferred: motion name to id
 extern "C" int fn_8020EE8C(const char* name); // inferred: equipment slot by name
 // inferred: node callback of a model (the functor manager of the original uses the default allocator of
@@ -2099,8 +2071,6 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
 }
 
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 
 // inferred: the field forces the sweep flag 0x2000000 (names invented)
@@ -2639,7 +2609,6 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
 }
 
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* ab);
 
 // inferred: name invented
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -3552,9 +3521,6 @@ void CharaTask::fn_801446F0() {
     m580 = 0.0f;
     m584 = 0.0f;
 }
-
-// inferred: applies a camera to a model (also called by DialogHead)
-extern "C" void fn_80095F10(void* model, ModelCameraParam_unk* param);
 
 // inferred: the float is an infinity or a NaN (exponent bits all set); name invented
 inline bool __IsInfNan_unk(float f) {
@@ -5639,7 +5605,6 @@ void CharaTask::fn_8014C228() {
 }
 
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
 
@@ -6355,7 +6320,6 @@ void CharaTask::fn_8014EF48() {
 }
 
 struct ItemParamEntry_unk;
-extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
 // inferred: creates a part (returns 0 on failure)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
@@ -6563,7 +6527,6 @@ void CharaTask::fn_8014FD30() {
 }
 
 struct EquipParamEntry_unk; // db/EquipParam_unk.h
-extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 
 // inferred: deletes the object and clears the pointer (name invented)
 inline void SafeDelete_unk(chr::CharaEquip_unk*& p) {
@@ -8606,8 +8569,6 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
         fn_80178208(control);
     }
 }
-
-extern "C" int fn_80219558(int id);
 
 void CharaTask::fn_80160170(HitInfo_unk* hit, CharaTask* target) {
     if (fn_80160324()) {
@@ -11825,10 +11786,6 @@ void CharaTask::fn_8017AC44(int clear) {
         }
     }
 }
-
-// inferred: name table of the field (lbl_8087F430 + 0x54F4) (names invented)
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-
 
 // inferred: collects the resources of the character (models, parts, equipment, motion set)
 void CharaTask::fn_8017AD44(atn::SimpleVector<unsigned int>* list, void* arg) {

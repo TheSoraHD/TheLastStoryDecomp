@@ -28,6 +28,7 @@
 #include "atn/Lerp_unk.h"
 #include "std/string_members.h"
 #include "atn/RenderReset_unk.h"
+#include "atn/Util_unk.h"
 
 // inferred: by-value operators of the 2D vector of the haze, used by Lerp_unk (as the ones of Vector2_unk in math/Vec.h)
 namespace atn {
@@ -42,13 +43,8 @@ inline Vec2_unk operator*(const Vec2_unk& a, float s) {
 }
 } // namespace atn
 
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_8009FE24(); // inferred: atn/Motion_unk.cpp
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
 // inferred: debug menu callback of "Enable" (atn::MindowsFunc_unk: the map and the address of the
@@ -273,8 +269,6 @@ MapTask::~MapTask() {
     fn_8009FE24();
     m60.fn_80473F88();
 }
-// inferred: debug menu items (atn/MindowsCommon.h; the folder is the handle mC8)
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
@@ -467,7 +461,6 @@ void MapTask::vf10() {
     }
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 void MapTask::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
         mBox.fn_8006FE08(0xFF00FFFFu);
@@ -526,9 +519,6 @@ void MapTask::fn_8049ED90() {
     }
     CreateParts(csv, 0);
 }
-extern "C" float fn_800DC288(const char* text); // inferred: atof (atn/Util_unk.cpp)
-extern "C" int fn_800DC12C(const char* text);    // inferred: atoi
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task (atn::Task::DeleteTask in the RSO?)
 
 // inferred: adds a part at the end of the list

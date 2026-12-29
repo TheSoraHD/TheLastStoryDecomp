@@ -8,6 +8,8 @@
 #include "atn/Task.h"
 #include "std/locale_facet_unk.h"
 #include "game/LexicalCast_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -103,25 +105,13 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 #include "std/num_put_float_unk.h"
 #include "std/locale_late_unk.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
-extern "C" BattleTask* lbl_8087F048;
-
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" TownTask* lbl_8087FA20;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int rand();
 extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                                     // inferred: pad input
-extern "C" int fn_800A555C(void* pad, int port, int button);       // inferred: button triggered
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 // inferred: value of an argument (type 1: the flag `value` of the field, 2: fn_80370174, 3: a random
 // number in [1, value], else the value itself; 0 without a field) (name invented)
 static inline int ScriptValue_unk(int type, int value) {
@@ -351,8 +341,6 @@ extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
 #include "atn/Copy_unk.h"
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
-
 
 // inferred: plays a sound with the sound category of the event scripts (5); called from the
 // script commands
@@ -1245,7 +1233,6 @@ static inline int FlagValue_unk(int kind, int flag) {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 // inferred: flags of the word at 0x12A4 through accessors (the original keeps the word and tests the bits apart;
 // names invented)
@@ -6785,9 +6772,7 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);         // inferred: character table entry
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
-extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);   // inferred: growth table
 
 // inferred: gives the party the experience of defeating the character m08 (its level and experience; scaled
 // by the difficulty for characters that grow, and by the chapter when the field has one)
@@ -6981,7 +6966,6 @@ void GameEventScript::fn_803AB96C(int scope, unsigned int index, int old, int va
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 // inferred: nothing blocks the line from `from` to `to` (stopped `radius` before it; only farther than
 // 1.5 times the radius); used by Em206EggMonster and SpecialEnemyBase

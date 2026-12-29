@@ -8,8 +8,6 @@
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" unsigned int fn_800119B8(); // inferred: number of equipment slots

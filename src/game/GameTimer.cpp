@@ -4,7 +4,6 @@
 
 // inferred: timer display object and its setters (class unknown)
 class GameTask;
-extern "C" GameTask* lbl_8087F430;
 
 GameTimer* GameTimer::sInstance;
 

@@ -71,23 +71,17 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* lbl_8087F048; // .sbss of this unit
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 // inferred: node callback of a model (as game/CharaTask.cpp: the functor manager uses the default allocator of
 // boost::function3, std::allocator<function_base>)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -367,8 +361,6 @@ int BattleTask::vf0C() {
 // BattleMarker_unk and BattleMarkers_unk are in game/BattleTask.h (BattleTask::mMarkers)
 
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
-extern "C" int sprintf(char* s, const char* format, ...);
-
 
 // inferred: load requests of the battle effects, once (m3E394); fn_800F3170 releases them. Called by
 // GameTask.
@@ -788,7 +780,6 @@ inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
 }
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // codegen: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
@@ -951,8 +942,6 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
     return it;
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-
 // inferred: values of the panes of a d2anime layout (names invented, as game/BattleResult.cpp)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -965,7 +954,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" double sin(double x);
 extern "C" double asin(double x);
@@ -1972,7 +1960,6 @@ struct MeleeTargetLess_unk {
 
 // inferred: std::sort of the targets by reference (0x800FA4FC, 0x800FA9F4): the MSL quicksort of game/MslSort_unk.h
 // with the class iterator of std::vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
@@ -2281,9 +2268,6 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
     return count;
 }
 
-
-// inferred: damage of the bullet `data` to the sphere `index` of `chara`
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: push of the debug ring (drops the oldest record when full)
 inline void BattleShots_unk::Push_unk(const BattleShot_unk& shot) {
@@ -3918,8 +3902,6 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     return 1;
 }
 
-extern "C" GameUI* lbl_8087F490;
-
 // inferred: character of a list entry (names invented)
 struct CharaRef_unk {
     CharaRef_unk(CharaTask* chara) : mChara(chara) {}
@@ -4328,9 +4310,6 @@ void BattleTask::fn_801021B4(atn::ColliBase* obj, int a, int b) {
 }
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
 static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
@@ -5999,8 +5978,6 @@ void BattleTask::fn_80108F38(const atn::Vector3* pos, int status) {
 }
 
 #include "db/SkillGrowth_unk.h"
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 // inferred: battle log message `id` about `chara` (formats of the message table, pairs of 8 bytes); `value` is the
 // item, weapon, skill or status, `arg` a count. The level flag is set for the items, the weapons, the money and the
@@ -6279,7 +6256,6 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 // inferred: the character is in one of the busy controls (6: 4..11, 29, 30); inlined, name invented
 inline bool IsControlIn_unk(CharaTask* chara, int control, int lo, int hi) {

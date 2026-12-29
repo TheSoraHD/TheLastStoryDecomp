@@ -24,13 +24,8 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;                     // inferred: arena mode (see game/CharaTask.cpp)
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 typedef EffectColor_unk Color4f_unk;
 struct Motion_unk;
-
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: methods of SkillEffect in the auto split before this file
 // inferred: starts it
@@ -38,9 +33,7 @@ extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // in
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: effect manager of the efp files
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
-extern "C" unsigned long strlen(const char* s);
 // inferred: weapon of a character (CharaTask keeps it as chr::CharaPart_unk)
 inline Arms* GetArms_unk(chr::CharaPart_unk* part) {
     return (Arms*)part;

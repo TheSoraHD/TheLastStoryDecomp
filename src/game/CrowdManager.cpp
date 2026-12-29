@@ -13,13 +13,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_800D2338(atn::Task* task);         // inferred: deletes a task
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 
 // inferred: min/max macros (the second operand of the max is evaluated twice in the target)
 #define CROWD_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -117,7 +114,6 @@ void CrowdManager::vf10() {
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" int sprintf(char* dst, const char* format, ...);
 
 // inferred: float colour (names invented)

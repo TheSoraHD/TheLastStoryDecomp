@@ -16,19 +16,13 @@
 #include "game/GameConfig_unk.h"
 #include "atn/DebugMessages_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int rand();
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" int fn_8006AA20(const char* path);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // inferred: 3D sound
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 #include "game/VoiceEntry_unk.h"
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" Event::Manager* lbl_8087F540;
 
 // inferred: sound id of a voice name (0 without a name; name invented)
 static inline unsigned int SoundId_unk(atn::AudioDevice* device, const char* name) {

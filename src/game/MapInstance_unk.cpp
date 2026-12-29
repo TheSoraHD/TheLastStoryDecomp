@@ -2,13 +2,11 @@
 // created with new(0xC)); names invented.
 #include "game/MapInstance_unk.h"
 #include "atn/MapModelCache_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
-extern "C" unsigned int fn_800DC6B4(const char* str);    // inferred: hash of a name
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 
 static int sCount_unk;
 

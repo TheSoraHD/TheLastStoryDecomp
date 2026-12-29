@@ -4,7 +4,6 @@
 #include "game/CrossbowMenuTask.h"
 #include "game/HitInfo_unk.h"
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 #include "game/CharaTask.h"

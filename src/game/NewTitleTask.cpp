@@ -35,16 +35,11 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/DrawHelper.h"
 #include "atn/Csv.h"
-extern "C" int sprintf(char* buf, const char* format, ...);
 #include <string.h>
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad (atn/Pad_unk.cpp)
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
@@ -53,9 +48,6 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a,
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h

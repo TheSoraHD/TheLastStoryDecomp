@@ -17,24 +17,15 @@
 #include "macros.h"
 #include "chr/CharaEquip_unk.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 // Second file of CosEditProtector (game/CosEditProtector.cpp has the rest): the palette and part
 // pages of the costume menu.
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" unsigned int fn_800DC6B4(const char* s);               // inferred: string hash
-extern "C" void* lbl_8087EF70;                                     // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button);      // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button);      // inferred: button repeated
-extern "C" atn::SoundRef fn_80117228(int id);                      // inferred: plays a system sound effect
 extern "C" int fn_80117214(int index);                             // inferred: palette slot of a colour index
-extern "C" const wchar_t* fn_80116FC0(int a, int id);              // inferred: system text
-extern "C" const wchar_t lbl_808813D0;                          // inferred: empty text
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 class GameTask;
-extern "C" GameTask* lbl_8087F430; // inferred: field
-extern "C" int fn_80219558(int id); // inferred: party member of a character id
 
 // Layout of the palettes: atn::D2A_TaskInstanceBase<32, 8> (atn/D2A_TaskInstanceC.h). The
 // rectangle is passed by reference (the same local twice without a copy) and the UV by value.
@@ -90,7 +81,7 @@ inline void CosEditProtector::SetEquip_unk(int member, CharaTask* chara, int col
 }
 
 void CosEditProtector::fn_801D54C0() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         CostumeEditChara* sel = fn_801CF334();
         Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[sel->mFace];
@@ -186,7 +177,7 @@ void CosEditProtector::fn_801D54C0() {
 }
 
 void CosEditProtector::fn_801D59A8() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         fn_80117228(1);
         vf34(8);
@@ -225,7 +216,7 @@ void CosEditProtector::fn_801D5AB0() {
         MenuCommonTask::sInstance->fn_804A4294(lbl_8087F1E4->Get_unk(0x377));
         m1B94 = 0;
     } else {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             CostumeEditChara* sel = fn_801CF334();
             if ((fn_8020ED84(0, Inventory::instance_->mEquip[sel->mFace].mProtectors[0].mId))->fn_8020EF4C()) {
@@ -301,7 +292,7 @@ void CosEditProtector::fn_801D5F04() {
             fn_80117228(2);
         }
     } else {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             CostumeEditChara* sel = fn_801CF334();
             if ((fn_8020ED84(0, Inventory::instance_->mEquip[sel->mFace].mProtectors[0].mId))->fn_8020EF4C()) {
@@ -353,7 +344,7 @@ struct CharaPtr_unk {
 };
 
 void CosEditProtector::fn_801D6188() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         CosEditCell_unk* cell = GetCell_unk();
         if (cell) {
@@ -380,7 +371,7 @@ void CosEditProtector::fn_801D6188() {
 }
 
 void CosEditProtector::fn_801D6390() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         CosEditCell_unk* cell = GetCell_unk();
         if (cell) {
@@ -428,7 +419,7 @@ static inline void ToggleBits_unk(unsigned int* bits, unsigned int mask) {
 }
 
 void CosEditProtector::fn_801D6560() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         if (mPartLists[0].mSize) {
             CosEditPart_unk& part = mPartLists[0].mData[m80];
@@ -468,7 +459,7 @@ void CosEditProtector::fn_801D6560() {
 }
 
 void CosEditProtector::fn_801D6754() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int member = SelectedFace_unk(this);
         CharaTask* chara = SelectedChara_unk(this);
@@ -889,7 +880,7 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
 }
 
 void CosEditProtector::fn_801D7DE8(int* x, int* y, int cols, int rows, int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A55AC(pad, 0, 0x1A) || fn_800A55AC(pad, 0, 0)) {
         if (--*y < 0) {
             *y = rows - 1;

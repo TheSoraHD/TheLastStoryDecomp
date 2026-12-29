@@ -8,12 +8,8 @@
 #include "game/GameSceneFind_unk.h"
 
 extern "C" int rand();
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: collision world and its ray test (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: route tables of the field, null without a field (inlined everywhere; name invented)

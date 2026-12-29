@@ -20,14 +20,10 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: m50-m58 of the chase settings read as one vector (camera offset)
 inline atn::Vector3& ChaseCameraOffset_unk(GameConfig_unk* config) {
     return *(atn::Vector3*)&config->m4DC.m50;
 }
-extern "C" GameTask* lbl_8087F430;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 ChaseManager* lbl_8087F098;
 
@@ -165,7 +161,6 @@ int ChaseManager::vf0C() {
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" double sin(double x);
 
 // inferred: rotate `m` around `axis` when the angle is not zero (the constant is compared first)

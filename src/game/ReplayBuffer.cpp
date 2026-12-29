@@ -27,9 +27,6 @@
 // game/ReplayBuffer.cpp (0x8056A84C-0x80570A14): the replay of the field (records the characters and their
 // effects). Partial: only some of the functions are written.
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" BattleTask* lbl_8087F048;    // inferred: battle manager
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 

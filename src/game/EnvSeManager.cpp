@@ -12,15 +12,12 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "game/MapTask.h"
+#include "atn/Util_unk.h"
 
 // Everything below is inferred from EnvSeManager (0x8035DF48..0x80360C5C); names are invented.
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // codegen: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
 inline atn::AudioDevice* GetEngine_unk() {
@@ -43,11 +40,7 @@ extern "C" bool fn_80215084(LoadingEnvSe_unk* entry, char* buf);
 // inferred: the singleton (.sbss of this file)
 EnvSeManager* lbl_8087F418;
 
-// inferred: field and its event flags (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
-
 // inferred: game settings (fn_800F52F8 returns lbl_8087F0A8; weak copy of another file)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
@@ -55,9 +48,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 inline int IsDebugMenu_unk(GameConfig_unk* config) {
     return config->m07C;
 }
-
-// inferred: debug drawing and camera
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes)
 
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);

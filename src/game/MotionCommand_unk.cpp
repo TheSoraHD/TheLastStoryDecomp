@@ -16,16 +16,12 @@
 #include "std/string_members.h"
 #include "game/MapTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" unsigned int fn_800DC12C(const char* s); // inferred: string to flags
 extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
-extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -42,7 +38,6 @@ static inline void SetShake_unk(GameTask* task, int type, int frames, float powe
     shake.mWidth = power;
     shake.mHeight = speed;
 }
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: names of the command types and the areas (rodata tables 0x807370E8 and 0x80737118)
 static const char* const sTypeNames[8] = {"EFF_ATR", "EFF", "EFP", "EFP_LOOP", "SE_ATR", "SE", "SE_LOOP", "SHAKE"};

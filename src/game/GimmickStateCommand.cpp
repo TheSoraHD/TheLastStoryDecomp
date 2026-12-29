@@ -20,6 +20,7 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "std/vector_object_unk.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 
@@ -31,36 +32,25 @@ inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMot
 
 } // namespace std
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" int fn_802180A8(const char* name);         // inferred: motion id from its name
 extern "C" const char* fn_8021823C(int id);           // inferred: motion name from its id
-extern "C" float fn_800DC288(const char* s);          // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s);   // inferred: string hash
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point); // inferred: parses a map id
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessor (weak copy 0x80121F00 kept from another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 // inferred: bullets
 struct HitInfo_unk;
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: debug menu
 
 // inferred: iterator over a std::vector (weak copies 0x803EFDB4, 0x803F05F0-0x803F0688; name invented)

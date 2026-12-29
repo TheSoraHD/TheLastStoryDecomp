@@ -15,15 +15,10 @@
 #include "atn/RenderManager.h"
 #include "atn/D2A_Manager.h"
 #include "math/VecAssign_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                       // inferred: pad
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -402,7 +397,7 @@ void NewCampPartsBase::vf14() {
 
 void NewCampPartsBase::fn_80510D64(int wrap, int se) {
     if (m84 > 0) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int prev = m80;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             if (--m80 < 0) {
@@ -429,7 +424,7 @@ void NewCampPartsBase::fn_80510D64(int wrap, int se) {
 }
 
 void NewCampPartsBase::fn_80510E94(int wrap, int se) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = m80;
     if (fn_800A55AC(pad, 0, 0x17) != 0 || fn_800A55AC(pad, 0, 2) != 0) {
         if (--m80 < 0) {
@@ -455,7 +450,7 @@ void NewCampPartsBase::fn_80510E94(int wrap, int se) {
 }
 
 void NewCampPartsBase::fn_80510FB8(int wrap, int se) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int prev = m80;
     if (fn_800A55AC(pad, 0, 0) != 0 || fn_800A55AC(pad, 0, 0x1A) != 0) {
         if (--m80 < 0) {

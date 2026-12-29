@@ -8,8 +8,6 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 // inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
 // of the other files that include the header do not move
 template <int N>
@@ -83,7 +81,6 @@ void LogMessageTask::vf10() {
     }
 }
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" double sin(double x);
 

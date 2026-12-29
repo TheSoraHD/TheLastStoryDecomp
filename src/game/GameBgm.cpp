@@ -10,8 +10,6 @@
 #include "atn/Memory.h"
 #include "game/MapTask.h"
 
-extern "C" unsigned long strlen(const char* s);
-
 // see GameBgm::BgmArray_unk
 extern "C" void __ct__Q23atn3BgmFv();
 extern "C" void __dt__Q23atn3BgmFv();
@@ -22,8 +20,6 @@ extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, u
 extern "C" const char* fn_80207EE8(int id); // inferred: BGM name of an id
 extern "C" int fn_80207F34(int id);
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
 // inferred: sound engine (lbl_8087EE90) and sound configuration (lbl_8087EFE8)
 namespace MP {
 struct Manager2; // MP/Manager2.h

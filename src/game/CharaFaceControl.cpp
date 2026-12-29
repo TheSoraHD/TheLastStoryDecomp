@@ -9,10 +9,8 @@
 #include "std/vector.h"
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_802180A8(const char* name);       // inferred: motion id from its name
 // inferred: reads a node edit from a "NODE_EDIT" line (as in game/EquipItemData.cpp)
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);

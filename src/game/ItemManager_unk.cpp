@@ -18,16 +18,13 @@
 #include "game/InventoryExp_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameConfig_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
 extern "C" const char* fn_8020BDAC(int index); // inferred: name of an inverted palette
 
 extern "C" int fn_8021150C(int code); // inferred: index of an item code in the bag
-
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: party
 
 // inferred: the bag of items, the money and the equipment of the party
 Inventory* Inventory::instance_;
@@ -44,8 +41,6 @@ void Inventory::fn_80442F68() {
         instance_ = 0;
     }
 }
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "db/InitSetting_unk.h"
 
@@ -332,9 +327,7 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
 
 // inferred: drop tables (db, as in gmk/TreasureBox.cpp; names invented)
 #include "db/TreasureBoxTable_unk.h"
-extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
@@ -618,7 +611,6 @@ atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     return atn::Vector4_unk(x * size, y * size, (x + 1) * size, (y + 1) * size);
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
 static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
@@ -628,7 +620,6 @@ static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     }
     return &lbl_808813D0;
 }
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
 extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
@@ -657,8 +648,6 @@ extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
     }
     return 1;
 }
-
-extern "C" ChapterEntry_unk* fn_802085E0(int type, int map); // db/ChapterList_unk
 
 // inferred: `base` raised by a random fraction of itself (0-100 %); name invented
 static inline float RandScale_unk(float base) {
@@ -1097,9 +1086,7 @@ AddCandidate_unk(list, num, id, item);
     return 1;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" unsigned long strlen(const char* s);
 extern "C" int atoi(const char* s);
 extern "C" ChapterEntry_unk* fn_80208714(int index); // db/ChapterList_unk: chapter by index
 extern "C" int fn_80208740();                       // db/ChapterList_unk: number of chapters

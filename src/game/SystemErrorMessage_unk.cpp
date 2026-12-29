@@ -20,22 +20,17 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "game/HomeButtonMenu.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 // inferred: view of HomeButtonMenu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 #include "atn/WPad_unk.h"
@@ -45,15 +40,11 @@ extern "C" int DVDCheckDisk();
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
-extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
 #include "atn/VideoTHP.h"
 #include "atn/NandManager.h"
 #include "sdk/OSFont.h"
 extern "C" atn::VideoTHP* lbl_8087F010;
-extern "C" GameTask* lbl_8087F430;
-extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // GX and OS
 typedef float SysMtx[3][4];
@@ -754,7 +745,7 @@ void ErrorManager::fn_8036503C() {
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, rect.z);
     SetRate_unk(&mCursor->mData.m10, "wRate", rect.w);
     SetRate_unk(&mCursor->mData.m10, "hRate", rect.h);
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (pad == 0) {
         return;
     }

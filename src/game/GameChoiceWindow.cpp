@@ -13,13 +13,13 @@
 #include "game/GameConfig_unk.h"
 #include "atn/WordWrap_unk.h"
 #include "std/string_substr.h"
+#include "atn/Pad_unk.h"
 
 // inferred: layouts of the message windows (names invented)
 static const char* const sMessageLayout_unk = "/data/d2anime/ui_talk.d2a";
 static const char* const sTextLayout_unk = "/data/d2anime/ui_friend_mes.d2a";
 
 extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text); // game/GameMessageList: converts the tags of a text
-extern "C" GameTask* lbl_8087F430;
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 // inferred: plays a sound of the interface
@@ -39,12 +39,6 @@ static const char* const sSounds_unk[2] = {"SE_UICOM_003", "SE_UICOM_027"};
 extern "C" atn::SoundRef fn_803B4338(int index, float volume) {
     return fn_803B42E8(sSounds_unk[index], volume);
 }
-
-// inferred: sets a texture rectangle (D2A_TaskInstanceBase<32, 8>::SetValues2_unk; the rectangle is copied)
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 
 // codegen: creates the window, as fn_803B5470 and fn_803B612C for the other windows; unused, so removed
 // by the linker (not in the DOL), but its literal is the first one of @stringBase0

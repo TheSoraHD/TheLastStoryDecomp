@@ -7,8 +7,6 @@
 #include "math/Vec.h"
 #include "std/vector.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 // inferred: cubic of one segment and axis (the class of Event::PathSpline_unk: the weak vector code of the
 // spline is shared with game/Em403WarLion.cpp)
 using Event::PathCubic_unk;

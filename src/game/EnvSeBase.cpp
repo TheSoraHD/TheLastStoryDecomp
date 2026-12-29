@@ -11,19 +11,10 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
+#include "atn/Util_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes)
-
-
-extern "C" GameTask* lbl_8087F430;
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: debug drawing and camera
 

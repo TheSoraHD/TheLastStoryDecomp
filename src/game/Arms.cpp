@@ -10,27 +10,17 @@
 #include "std/string_members.h"
 #include "game/BattleTask.h"
 #include "game/ReplayBuffer.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"
 extern "C" std::string fn_8006B2D8(const std::string& path);  // inferred: name without extension
-extern "C" HitInfo_unk* fn_80219E6C(int id);                   // inferred: bullet/skill data by id
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
 
 Arms::Arms(int kind, int id, int arg0C, CharaTask* chara, int arg5)
     : m04(kind), m08(id), m0C(arg0C), mModel(0x505), m224(0), m258(0.0f, 0.0f, 0.0f), m264(1.0f, 1.0f, 1.0f),

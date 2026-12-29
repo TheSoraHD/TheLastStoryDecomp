@@ -9,14 +9,10 @@
 #include "atn/FileList.h"
 #include "atn/DrawHelper.h"
 #include "std/ios_init.h"
+#include "atn/Pad_unk.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void fn_800D2338(atn::Task* task);                // inferred: removes the task
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)
