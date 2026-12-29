@@ -10211,8 +10211,6 @@ void PPManager2_unk::fn_804FB530() {
     this->m976C = 1;
 }
 
-extern "C" int fn_800A59F0(void* pad, int port);
-extern "C" int fn_800A5AA4(void* pad, int port);
 // inferred: marks the inputs of the player (button, stick, other) once they were used
 void PPManager2_unk::fn_804FB550() {
     if (this->m99F0[0] == 0 && (fn_800A5920(GetPad_unk(), 0, 0) != 0 || fn_800A59F0(GetPad_unk(), 0) != 0)) {
