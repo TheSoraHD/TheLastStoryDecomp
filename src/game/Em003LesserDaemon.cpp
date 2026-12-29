@@ -206,16 +206,6 @@ int Em003LesserDaemon::vf0C() {
     return 0;
 }
 
-// inferred: plays an effect at a position (name invented)
-static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: starts the warp motion (name invented)
 inline void Em003LesserDaemon::StartWarp_unk() {
     m58C = 6;

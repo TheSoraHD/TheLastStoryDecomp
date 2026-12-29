@@ -32,6 +32,7 @@
 #include "math/VecAssign_unk.h"
 #include "game/PlayerManager.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/PlayerList_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
@@ -43,12 +44,6 @@ extern "C" AiScriptOutput_unk* fn_8001C26C(); // inferred: output block
 extern "C" void fn_8001C1C0(void* script);    // inferred: runs an AI script
 extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character of the script
 extern "C" void fn_800142CC(TeamAI_unk* team); // inferred: sets the team of the script (AI/AiUtil_unk)
-
-// inferred: link of the friend list (CharaTask + 0x14AC, as in game/Em301LShade.cpp)
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {

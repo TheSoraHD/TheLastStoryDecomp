@@ -18,6 +18,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/SpiderHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -36,40 +37,11 @@ extern "C" {
 SpiderBaseColor_unk lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 }
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    return fwd;
-}
-
 // inferred: moves the position by `v`; the copy of the old position is dead in the original too
 // (name invented)
 inline void MovePos_unk(CharaTask* self, const atn::Vector3& v) {
     atn::Vector3 prev = self->mPos;
     self->mPos += v;
-}
-
-// inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
-    fn_80232B7C(self, id);
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: stops the needle attack (as at the start of vf7C and fn_80287788; name invented)
@@ -80,17 +52,6 @@ inline void Em202SpiderBase::ResetAttack_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
-}
-
-// inferred: dot of the front of the character with the direction to pos (name invented)
-static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    atn::Vector3 d(pos - self->mPos);
-    return PSVECDotProduct(&d, &fwd);
 }
 
 Em202SpiderBase::Em202SpiderBase(atn::Task* parent, EnemyInfo_unk* info)
@@ -309,11 +270,6 @@ void Em202SpiderBase::vf10() {
     mColli.m3C = pos;
     mColli.m48 = top;
     mColli.m54 = m5B0;
-}
-
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
-    return (b - a) * t + a;
 }
 
 void Em202SpiderBase::vf14() {

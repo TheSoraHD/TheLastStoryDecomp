@@ -1630,19 +1630,6 @@ atn::Vector3 Em203GreaterDaemonRed::vf58() {
     return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")) + atn::Vector3(0.0f, 0.0f, 0.0f);
 }
 
-// inferred: default homing parameters (name invented)
-static inline void InitHoming_unk(HomingParam_unk& p) {
-    p.mTarget = 0;
-    p.mAccel = 0.0f;
-    p.m08 = -1.0f;
-    p.mMaxSpeed = 10.0f;
-    p.mTurn = 0.09424778f;
-    p.mTime = 300.0f;
-    p.mDelay = 5.0f;
-    p.mNode = 0;
-    p.mCount = -1;
-}
-
 // inferred: fires the homing lasers at every free party member, from the spine
 void Em203GreaterDaemonRed::fn_8029BE7C() {
     if (m14D4 == 0) {

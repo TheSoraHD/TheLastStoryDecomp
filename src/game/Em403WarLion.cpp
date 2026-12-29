@@ -31,6 +31,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
+#include "game/PlayerList_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -1418,11 +1419,6 @@ void Em403WarLion::vfEC() {
 // codegen: first player through an inline (registers of fn_80329ED8; name invented)
 static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
     return players->mHead;
-}
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-// inferred: every caller walks the player list (lbl_8087F8A0)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: looks for a player that attacks the war lion (magic, arrows or the gun) and gives the

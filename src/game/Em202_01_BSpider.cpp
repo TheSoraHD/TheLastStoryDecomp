@@ -13,6 +13,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/SpiderHelpers_unk.h"
 
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -234,11 +235,6 @@ void Em202_01_BSpider::vf10() {
     fn_80145334();
 }
 
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em202_01_BSpider::vf14() {
     SpiderBaseColor_unk target;
     if (IsDown_unk()) {
@@ -249,17 +245,6 @@ void Em202_01_BSpider::vf14() {
     mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m14F0.ToGX();
     fn_80149A30();
-}
-
-// inferred: dot of the front of the spider with the direction to pos (name invented)
-static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = self->mRot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &fwd, &fwd);
-    atn::Vector3 d(pos - self->mPos);
-    return PSVECDotProduct(&d, &fwd);
 }
 
 // inferred: the spider guards the hits from the front (from the back in the states 9 and 10)
@@ -384,25 +369,6 @@ void Em202_01_BSpider::vf7C(int arg) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
-}
-
-// inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
-    fn_80232B7C(self, id);
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: state 10 (needle attack: charge for 60 frames, then up to 15 needles from the hips)

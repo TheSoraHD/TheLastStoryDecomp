@@ -25,6 +25,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/PlayerList_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -186,12 +187,9 @@ inline void ResetState_unk(Em101LittleZesya* z) {
 
 // inferred: center of the party (as in game/Em101ElderZesya.cpp; name invented)
 // inferred: first player (name invented)
-static inline PlayerTask* Head_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline atn::Vector3 PartyCenter_unk() {
     atn::Vector3 center = lbl_807C7030;
-    for (PlayerTask* p = Head_unk(); p != 0; p = p->mNext) {
+    for (PlayerTask* p = Leader_unk(); p != 0; p = p->mNext) {
         center += p->mPos;
     }
     center *= 1.0f / (float)lbl_8087F8A0->mCount;
@@ -233,19 +231,6 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector
     }
 }
 
-
-// inferred: homing parameters with their defaults (name invented)
-static inline void InitHoming_unk(HomingParam_unk& p) {
-    p.mTarget = 0;
-    p.mAccel = 0.0f;
-    p.m08 = -1.0f;
-    p.mMaxSpeed = 10.0f;
-    p.mTurn = 0.09424778f;
-    p.mTime = 300.0f;
-    p.mDelay = 5.0f;
-    p.mNode = 0;
-    p.mCount = -1;
-}
 
 // codegen: the state functions are not inlined here in the original; with -ipa file ours were, until each
 // got empty release asserts (ASSERT_UNK) that push it over the auto-inline threshold

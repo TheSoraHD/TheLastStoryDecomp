@@ -21,6 +21,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/CrabHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -160,11 +161,6 @@ int Em308InvertCrab::vf0C() {
         return 1;
     }
     return 0;
-}
-
-// inferred: gravity per frame (as fn_802F0998 of gmk/Cannonball.cpp)
-static inline float Gravity_unk(GameConfig_unk* s) {
-    return -98.1f / (float)(s->m030 * s->m030);
 }
 
 // inferred: resets the attack sub-state (name invented)
@@ -389,15 +385,6 @@ __declspec(noinline) int Em308InvertCrab::fn_802F2C50() {
     return ret;
 }
 
-// inferred: CharaTask::IsDown_unk with the two flags tested in place (name invented)
-static inline bool IsFallen_unk(const CharaStatus& status) {
-    bool result = true;
-    if ((status.m0C & 0x80000) != 0x80000 && (status.m0C & 0x1000000) != 0x1000000) {
-        result = false;
-    }
-    return result;
-}
-
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
 void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId != 0xD1 && m58C - 14U <= 4) {
@@ -485,12 +472,6 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
             fn_802F66CC();
         }
     }
-}
-
-// inferred: vector / scalar (name invented; the inverse in a local of the inline gives the order of the original)
-static inline atn::Vector3 Div_unk(const atn::Vector3& v, float t) {
-    float s = 1.0f / t;
-    return atn::Vector3(v.x * s, v.y * s, v.z * s);
 }
 
 // inferred: start of the jump to pos + offset (name invented)
@@ -963,12 +944,6 @@ void Em308InvertCrab::vfEC() {
     }
 }
 
-// inferred: normalized direction (name invented)
-static inline atn::Vector3 CrabDir_unk(const atn::Vector3& from, const atn::Vector3& to) {
-    atn::Vector3 dir = atn::Vector3(to - from);
-    PSVECNormalize(&dir, &dir);
-    return dir;
-}
 // inferred: without the flag 2 of m157C attacks the target (fn_802F5F20), with it walks towards it (state 7,
 // motion 0x145); both turn first when needed (as Em308ParmCrab::fn_802FB6AC)
 void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
@@ -1091,12 +1066,6 @@ void Em308InvertCrab::fn_802F66CC() {
     atn::EffectManager* mgr = lbl_8087F3C0;
     mgr->fn_8023A680(&m15B8, -1, 0, 0, &pos, &player->mRot, 0, 0, -1, 1, 1.0f);
     m6B8 = lbl_807C7030;
-}
-
-// codegen: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
-// invented
-static inline float CrabLengthXZ_unk(atn::Vector3 d) {
-    return sqrt(d.x * d.x + d.z * d.z);
 }
 
 // inferred: starts the escape (state 12, motion 0x14): picks the base point m1570 farthest from the crab (the

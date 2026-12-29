@@ -36,6 +36,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/QuarkHelpers_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -715,37 +716,6 @@ inline void EnemyQuarkSecond::fn_8033A7A0() {
     }
 }
 
-// inferred: capsule of the body collision (as in game/EnemyQuarkStand.cpp; names invented)
-static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
-    atn::ColliCapsuleShape_unk cap;
-    cap.mStart = c.m3C;
-    cap.mEnd = c.m48;
-    cap.mRadius = c.m54;
-    return cap;
-}
-// inferred: front direction of the character, copying the rotation first (as in game/EnemyQuarkStand.cpp)
-static inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float rotY = c->mRot.y;
-    PSMTXRotRad(m, 'y', rotY);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-// inferred: front direction of the character (reads the rotation inside; as in game/EnemyQuarkStand.cpp)
-static inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(c->mRot.y);
-    PSMTXMultVec(m.m, &dir, &dir);
-    return dir;
-}
-static inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
-    c.m3C = cap.mStart;
-    c.m48 = cap.mEnd;
-    c.m54 = cap.mRadius;
-}
-
 // inferred: moves the collision capsule start in front of the body (same code as EnemyQuarkStand::fn_803470F0)
 void EnemyQuarkSecond::fn_8033AB88() {
     atn::ColliCapsuleShape_unk cap = QuarkGetCapsule_unk(mColli);
@@ -1206,16 +1176,6 @@ inline bool IsFrameReached_unk(atn::Model* model, float frame) {
     return r;
 }
 
-// inferred: the motion of track 0 is within `frames` of its end (as EnemyQuarkStand; name invented)
-static inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
-    float end = model->fn_80097D7C(0);
-    bool ok = false;
-    if (model->mTracks[0].m08 >= end - frames) {
-        ok = true;
-    }
-    return ok;
-}
-
 // inferred: turns toward `target` by at most 12 degrees (as EnemyQuarkStand::TurnTo_unk; name invented)
 inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, const atn::Vector3* target) {
     float rot = (*target - self->mPos).ToRotationZ_unk().y;
@@ -1227,17 +1187,6 @@ inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, const atn::Vector3* target) 
     } else {
         self->mRot.y += 0.20943952f;
     }
-}
-
-// inferred: horizontal and full distance between two points (as EnemyQuarkStand; names invented)
-static inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
-    atn::Vector3 d(to.x - from.x, to.y - from.y, to.z - from.z);
-    return sqrt(d.x * d.x + d.z * d.z);
-}
-
-// inferred: playing rate of the effects of `efp` (name invented)
-inline void QuarkEffectRate_unk(atn::EfpFile* efp, float rate) {
-    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(efp, 0, rate);
 }
 
 // inferred: jump attack (state 10): slows the motion around the landing, moves from the start of the jump to its
@@ -1259,7 +1208,7 @@ void EnemyQuarkSecond::fn_8033E058() {
     } else {
         mMotion.mTracks[0].m0C = 2.0f;
     }
-    QuarkEffectRate_unk(&m1698, mMotion.mTracks[0].m0C);
+    QuarkEffectSpeed_unk(&m1698, mMotion.mTracks[0].m0C);
     float t = MAX(0.0f, MIN(1.0f, (mMotion.mTracks[0].m08 - 58.0f) / 3.0f));
     mPos = LerpTo_unk(m1568.mStart, m1568.mTarget, t);
     float now = mMotion.mTracks[0].m08;
@@ -1324,18 +1273,6 @@ static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* ta
     }
     self->mPos += self->m1568.mDir * self->m570;
     self->mPos.y += height / self->mMotion.fn_80097D7C(0);
-}
-
-// codegen: the character can be targeted (CharaTask::CanAct_unk; as int expressions, which give the copied
-// zero of the original: li r6, 0; mr r5, r6 at 0x8033F24C; names invented)
-inline int QuarkIsOff_unk(CharaTask* c) {
-    return (c->mFlags & 4) == 4 || (c->mFlags & 1) == 1;
-}
-inline int QuarkIsGrabbed_unk(CharaTask* c) {
-    return c->m55C == 6 && c->m560 == 28;
-}
-inline int QuarkCanTarget_unk(CharaTask* c) {
-    return QuarkIsOff_unk(c) == 0 && (c->mStatus.m0C & 0x20) != 0x20 && QuarkIsGrabbed_unk(c) == 0;
 }
 
 // inferred: rotation z * y * x with the three axes in an inline of their own (as game/EnemyQuarkStand.cpp; names invented)
@@ -1781,9 +1718,6 @@ inline float QuarkFinaleRate_unk(atn::Model* model) {
 
 // codegen: the leader of the party, a model hidden and a character put at the position of another (each one an
 // inline level of the original; names invented)
-static inline PlayerTask* PartyLead_unk() {
-    return lbl_8087F8A0->mHead;
-}
 template <class T>
 static inline void HideModel_unk(T* model) {
     model->mFlags.mFlag = 0;
@@ -1798,7 +1732,7 @@ void EnemyQuarkSecond::fn_803412AC() {
     Fall_unk();
     GameTask* field = lbl_8087F430;
     if (m14B4 == 0) {
-        m14B0 = PartyLead_unk();
+        m14B0 = Leader_unk();
         float target = (m14B0->mPos - mPos).ToRotationZ_unk().y;
         float d = atn::WrapAngle_unk(target - mRot.y);
         if ((d < 0.0f ? -d : d) <= 0.20943952f) {
@@ -1830,7 +1764,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             m1758->mMotion.mTracks[0].m08 = 0.0f;
             m1758->mMotion.mTracks[0].m0C = mMotion.mTracks[0].m0C;
             BattleTask* mgr = lbl_8087F048;
-            mgr->fn_800FAB80(PartyLead_unk(), fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+            mgr->fn_800FAB80(Leader_unk(), fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
             PlayEffect_unk(&m168C, &mMotion);
             ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
@@ -1947,19 +1881,6 @@ void EnemyQuarkSecond::fn_8034228C() {
     SetJump_unk(target);
 }
 
-// inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop (as
-// FindRoutePlace3_unk of game/Em208Queen.cpp); name invented
-static inline gs::WarpPoint* QuarkFindPlace_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* places;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
 // inferred: whichever of the places 3 and 4 of the route table is farther from the leader (inlined in the three
 // jumps to the places; name invented)
 static inline atn::Vector3 FartherPlace_unk() {

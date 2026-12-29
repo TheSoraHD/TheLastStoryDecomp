@@ -29,6 +29,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/PlayerList_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -1169,8 +1170,6 @@ struct ImagoUIHint_unk : public GameUIElem1C_unk {
     }
 };
 
-// inferred: the leader (name invented)
-static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
 // inferred: mode 11: carries the gimmick m18F8 (its position follows the imago at the height m1948.y),
 // shoots the skill 0x5BD from frame 85 and then waits for the player to thrust (chr::ControlThrustForCocoon)
 void LastCocoonImago::fn_8045DF34() {

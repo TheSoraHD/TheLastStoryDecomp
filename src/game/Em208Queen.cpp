@@ -25,6 +25,7 @@
 #include "game/SkillEffectManager.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/PlayerList_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" int rand();
@@ -578,7 +579,6 @@ static inline atn::Vector3 TurnB_unk(Mtx m, const atn::Vector3& o) {
 }
 
 // inferred: the leader (name invented)
-static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
 void Em208Queen::fn_802CA8C0() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {

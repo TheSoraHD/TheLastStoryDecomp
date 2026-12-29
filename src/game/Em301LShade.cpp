@@ -34,6 +34,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
@@ -127,11 +128,6 @@ inline GXColor ToGX_unk(const ShadeColor_unk& c) {
     gx.b = (unsigned char)(255.0f * c.b);
     gx.a = (unsigned char)(255.0f * c.a);
     return gx;
-}
-
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: names invented

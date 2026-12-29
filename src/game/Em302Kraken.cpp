@@ -31,6 +31,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -68,11 +69,6 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
     memcpy(this->mData + mStart, first, bytes);
     memset(first, 0, bytes);
     this->mSize += n;
-}
-// inferred: link of the character lists (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-// inferred: every caller walks the player list (lbl_8087F8A0)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)

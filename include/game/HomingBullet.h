@@ -38,4 +38,17 @@ public:
     float mC4; // inferred: current turn angle
 };
 
+// inferred: default values of the parameters of a homing bullet (name invented)
+static inline void InitHoming_unk(HomingParam_unk& p) {
+    p.mTarget = 0;
+    p.mAccel = 0.0f;
+    p.m08 = -1.0f;
+    p.mMaxSpeed = 10.0f;
+    p.mTurn = 0.09424778f;
+    p.mTime = 300.0f;
+    p.mDelay = 5.0f;
+    p.mNode = 0;
+    p.mCount = -1;
+}
+
 #endif

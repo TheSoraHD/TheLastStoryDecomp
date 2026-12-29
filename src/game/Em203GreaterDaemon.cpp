@@ -1711,19 +1711,6 @@ void Em203GreaterDaemon::fn_80290674() {
     rot = (PosOf_unk(m14B0) - from).ToRotationZ_unk();
 }
 
-// inferred: default homing parameters, as the constructor of DaemonHoming_unk (name invented)
-static inline void InitHoming_unk(HomingParam_unk& p) {
-    p.mTarget = 0;
-    p.mAccel = 0.0f;
-    p.m08 = -1.0f;
-    p.mMaxSpeed = 10.0f;
-    p.mTurn = 0.09424778f;
-    p.mTime = 300.0f;
-    p.mDelay = 5.0f;
-    p.mNode = 0;
-    p.mCount = -1;
-}
-
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {

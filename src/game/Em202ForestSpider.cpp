@@ -31,6 +31,8 @@
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/ListClear_unk.h"
+#include "game/PlayerList_unk.h"
+#include "game/SpiderHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -38,10 +40,6 @@ extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
@@ -68,13 +66,6 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
-}
-
-// inferred: difference on the ground plane (name invented, as in game/Em202Spider.cpp)
-static inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
-    v.z = z;
-    v.x = x;
-    v.y = 0.0f;
 }
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
@@ -378,11 +369,6 @@ void Em202ForestSpider::vf10() {
     atn::Vector3 pos = mPos;
     atn::Vector3 fwd = FrontDir_unk(mRot);
     fn_805A5078(&pos, &fwd, 1000, 1.2f * m5B0, 3.1415927f);
-}
-
-// inferred: a moved towards b by the fraction t (name invented)
-static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
-    return (b - a) * t + a;
 }
 
 void Em202ForestSpider::vf14() {
