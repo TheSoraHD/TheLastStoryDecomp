@@ -11,9 +11,7 @@
 #include "sdk/mtx.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);

@@ -10,17 +10,14 @@
 #include <boost/bind.hpp>
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 
 extern "C" int rand();
-
-extern "C" GameTask* lbl_8087F430;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A55D4(void* pad, int player, int button);
 
 
 // inferred: linear interpolation with the product first (name invented)

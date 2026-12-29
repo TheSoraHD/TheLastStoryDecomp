@@ -24,6 +24,7 @@
 #include "Event/Channel.h"
 #include "Event/Action.h"
 #include "game/GameConfig_unk.h"
+#include "atn/Pad_unk.h"
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
@@ -62,9 +63,6 @@ struct DialogText_unk {
     int m40;
 };
 
-// inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
-extern "C" GameTask* lbl_8087F430;
-
 #include "atn/PostFxManager.h"
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
@@ -85,17 +83,11 @@ extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic spa
 
 // inferred: pad and font, as declared by the menus of MP/D2AMpMenu_unk.h
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
-
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 

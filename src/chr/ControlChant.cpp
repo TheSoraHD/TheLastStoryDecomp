@@ -27,7 +27,6 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -35,7 +34,6 @@ struct Manager2; // MP/Manager2.h
 extern "C" MP::Manager2* lbl_8087F610;
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: result of a damage computation (names invented, as in game/EnemyTasha.cpp)
 // inferred: options of the damage computation (names invented)
 struct MagicDamageOpt_unk {
@@ -52,14 +50,10 @@ extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTa
 extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, const atn::Vector3* pos,
                             const atn::Vector3* rot, int flags);
 #include "game/VoiceEntry_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int rand();
-extern "C" GameTask* lbl_8087F430;
 // inferred: tactics manager (TacView, as in game/CharaTask.cpp)
 // inferred: party manager (as in game/CharaTask.cpp)
-extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 
 

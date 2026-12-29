@@ -34,9 +34,7 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
 // inferred: pad input
-extern "C" void* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
+#include "atn/Pad_unk.h"
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
 extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
@@ -75,7 +73,7 @@ inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, floa
 // codegen: moves the cursor and reads the decide/cancel keys (0: none, 1: decide, 2: cancel); as a function
 // the two sound temporaries get the stack slots of the original
 inline int Decide_unk(int* cursor, int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int decide = 0;
     fn_804A436C(cursor, count, count, 1, 3);
     if (fn_800A555C(pad, 0, 4) != 0) {

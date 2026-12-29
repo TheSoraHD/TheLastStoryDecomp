@@ -2,9 +2,9 @@
 #include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 static const char sFileNameStr[] = "/boot/growth_curve.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer

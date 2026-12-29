@@ -17,7 +17,6 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuSetMessage.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/TextTable_unk.h"
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
@@ -393,7 +392,7 @@ void D2AMpMenuSetMessage::vf10() {
 }
 
 int D2AMpMenuSetMessage::fn_804C9C88(int rows, int cols) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int result = 0;
     int cursor = mE4;
     if (cols != 0) {
@@ -485,7 +484,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
 }
 
 void D2AMpMenuSetMessage::fn_804CA250() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int cursor = mE4;
     int top = mEC;
     fn_804CAD90();

@@ -5,7 +5,6 @@
 #include "atn/ColliBase.h"
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 namespace chr {

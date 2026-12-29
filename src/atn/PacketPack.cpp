@@ -679,11 +679,10 @@ extern "C" atn::Loader* lbl_8087F518;
 inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
 }
-extern "C" void* lbl_8087EF70;
-inline void* GetPad_unk() {
+#include "atn/Pad_unk.h"
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
-extern "C" int fn_800A555C(void* pad, int port, int button);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -10220,9 +10219,6 @@ void PPManager2_unk::fn_804FB530() {
     this->m976C = 1;
 }
 
-extern "C" int fn_800A5920(void* pad, int port, int all);
-extern "C" int fn_800A59F0(void* pad, int port);
-extern "C" int fn_800A5AA4(void* pad, int port);
 // inferred: marks the inputs of the player (button, stick, other) once they were used
 void PPManager2_unk::fn_804FB550() {
     if (this->m99F0[0] == 0 && (fn_800A5920(GetPad_unk(), 0, 0) != 0 || fn_800A59F0(GetPad_unk(), 0) != 0)) {

@@ -5,10 +5,7 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include "std/string.h"
-
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "atn/Util_unk.h"
 
 #include "db/TutorialTable_unk.h"
 

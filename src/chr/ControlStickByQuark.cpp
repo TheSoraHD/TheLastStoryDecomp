@@ -31,6 +31,7 @@
 #include "gmk/GimmickEffect_unk.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 
 
 
@@ -50,13 +51,8 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 }
 // inferred: the field task (lbl_8087F430); the thrust uses GameCamera::m834 (character followed),
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
-extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
 extern "C" DamageParam_unk lbl_807C6B90;
@@ -71,8 +67,6 @@ extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format,
 #pragma explicit_zero_data on
 float lbl_8087DA00 = 0.0f;
 #pragma pop
-
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button pressed
 
 // inferred: HUD hint request (as ZanUIHint_unk of game/Em201ZanGurgFinal.cpp)
 struct ThrustHint_unk : public GameUIElem1C_unk {
@@ -147,7 +141,6 @@ public:
     unsigned char m04[0x5C - 0x04];
     SwordParam_unk mParam; // 0x5C
 };
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: weak copy 0x8013C38C (address of the position), inlined here
 inline atn::Vector3* CharaTask::fn_8013C38C() {

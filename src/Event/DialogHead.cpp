@@ -17,7 +17,6 @@
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak getter of lbl_8087F0A8
 static inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;

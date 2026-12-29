@@ -3,10 +3,10 @@
 #include "MP/Manager2.h"
 #include "atn/Memory.h"
 #include "db/ItemParam_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 extern "C" bool fn_80206B9C(int id);                  // inferred: item test (db/WeaponParam_unk)
 extern "C" int fn_8020EF04(int id);                   // inferred: item test (db/EquipParam_unk)

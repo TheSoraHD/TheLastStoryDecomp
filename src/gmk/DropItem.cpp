@@ -3,6 +3,7 @@
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "macros.h"
+#include "atn/Util_unk.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
 // its creator 0x804093B4
 
@@ -23,15 +24,11 @@
 #include "game/CharaListeners_unk.h"
 
 extern "C" int rand();
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: the field task (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager (bullet pool)
 // inferred: segment and capsule of the touch test (names invented)
 struct DropSegment_unk {
     DropSegment_unk() {}
@@ -51,7 +48,6 @@ struct DropCapsule_unk {
     float mRadius;
 };
 extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* capsule);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/net/Manager.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"

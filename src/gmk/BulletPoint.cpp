@@ -14,10 +14,7 @@
 
 extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: bullet pool (class unknown)
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffFile* fn_800EFD04(int id);                   // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // inferred: gravity per frame (names invented)

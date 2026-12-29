@@ -3,11 +3,11 @@
 #include "atn/FixedArray.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: MIN/MAX macros (the clamped value is computed twice)
 #define RI_MAX(a, b) ((a) > (b) ? (a) : (b))

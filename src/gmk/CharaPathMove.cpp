@@ -4,6 +4,7 @@
 #include "atn/Memory.h"
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
+#include "atn/Util_unk.h"
 
 // codegen: the destroy loop of the strings with the size in a local, as in game/MapPartsArea (the count of ~CharaPathMove
 // opens r27, 0x8043D898, before the loop that deletes the characters takes its registers)
@@ -24,12 +25,8 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 extern "C" int rand();
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" float fn_800DC288(const char* s);  // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);    // inferred: string to int
 extern "C" void fn_8032AF90(gmk::PathData_unk* path, std::vector<atn::Vector3>* points); // inferred: builds the path
 #include "std/vector_vec3_unk.h"
-// inferred: debug drawing
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: clear of a vector of trivially destructible elements (MSL erases the range; name
 // invented)

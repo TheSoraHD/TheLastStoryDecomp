@@ -16,22 +16,17 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: collision world (lbl_8087EE98)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
-extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: name invented
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     MP::Manager2* arena = lbl_8087F610;

@@ -12,8 +12,7 @@
 #include "MP/Text.h"
 #include "MP/MpReward_unk.h"
 #include "game/GameSaveData.h"
-
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
+#include "atn/Util_unk.h"
 
 
 namespace MP {

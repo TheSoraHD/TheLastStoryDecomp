@@ -19,10 +19,6 @@
 
 #include "atn/net/Manager.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" GameTask* lbl_8087F430;
-
 #include "game/Em208Queen.h"
 
 

@@ -16,9 +16,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
-extern "C" GameTask* lbl_8087F430;
 // inferred: finds the place where `chara` stands in the route tables
 
 #include "game/GameUI.h"

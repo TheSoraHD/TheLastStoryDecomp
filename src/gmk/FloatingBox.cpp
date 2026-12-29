@@ -6,13 +6,12 @@
 #include "game/CharaTask.h"
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
+#include "atn/Util_unk.h"
 
 extern "C" double sin(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const void* box); // inferred: sphere in box
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: bounding box of the model resource; names invented. The corners are returned by value from
 // inline getters and assigned (temporary + copy, one load feeding both stores), as in gmk/OpenBoard.

@@ -31,8 +31,6 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, void* owner, int arg);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
-// inferred: sounds
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: random pitch (weak copy 0x80417E88)
 inline float atn::SoundManager::fn_80417E88() {
     return 1.0f + (mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * mRandomPitch);

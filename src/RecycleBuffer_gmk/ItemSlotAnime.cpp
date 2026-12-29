@@ -23,7 +23,6 @@
 #include "db/TreasureBoxTable_unk.h"
 
 extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
-extern "C" GameTask* lbl_8087F430; // inferred: the field task
 extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
 
 
@@ -498,8 +497,6 @@ int ItemSlotAnime::fn_8044E610() {
 
 
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
 // inferred: shows the rare item at once
 void ItemSlotAnime::fn_8044E644() {
     if (mFlag31) {
@@ -956,7 +953,6 @@ void ItemSlotAnime::fn_80450590() {
 
 } // namespace gmk
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage

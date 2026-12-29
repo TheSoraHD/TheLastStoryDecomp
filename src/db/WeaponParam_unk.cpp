@@ -9,16 +9,12 @@
 #include "std/string_members.h"
 #include <boost/tokenizer.hpp>
 #include "game/GameTask.h"
+#include "atn/Util_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to number
 
 // inferred: loads a whole file / releases it
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
-
-// inferred: field (lbl_8087F430) and its flags
-extern "C" GameTask* lbl_8087F430;
 
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};
 static const char sFileNameStr[] = "/boot/weapon_param.csv";

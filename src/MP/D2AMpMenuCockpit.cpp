@@ -51,8 +51,6 @@ inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-
 namespace MP {
 
 

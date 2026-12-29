@@ -13,10 +13,10 @@
 #include "game/EnemyTask.h"
 #include "game/PlayerTask.h"
 #include "game/MapTask.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" double sqrt(double x);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80208748(const char* name); // inferred: character type from its id string
 
@@ -24,16 +24,13 @@ extern "C" int fn_80208748(const char* name); // inferred: character type from i
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
-extern "C" GameTask* lbl_8087F430;
 // debug menu (see gmk/Cannon.cpp)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))

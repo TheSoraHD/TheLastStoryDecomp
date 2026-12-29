@@ -29,7 +29,6 @@ struct MpLobbyAids_unk {
 // inferred: sets the face (host)
 // inferred: requests the face
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" int fn_8050BA68(MpLobbyAids_unk* aids); // inferred: number of aids
 extern "C" int rand();
@@ -603,7 +602,7 @@ void D2AMpMenuLobby::vf10() {
 }
 
 int D2AMpMenuLobby::fn_804BE330(int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int decide = 0;
     if (mD88 == 7) {
         fn_804A436C(&mDB4, count, count, 1, 3);
@@ -694,7 +693,7 @@ static inline void WaitLoading_unk(MP::D2AMpMenuLobby* lobby) {
 // the parts, reads the cursor (decide: state 6, cancel: state 2), waits for the players still loading, and
 // changes the character (left/right) or the voted map (up/down)
 void D2AMpMenuLobby::fn_804BE610() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
     if (lbl_8087F610->fn_804EB1AC() == 0) {
         short time = lbl_8087F610->m508;
@@ -825,7 +824,7 @@ static inline bool StartGame_unk() {
 // inferred: update of state 6 (waiting for the other players): the host starts the game once everybody is
 // ready (or the time runs out); the guests are warned when the time runs out
 void D2AMpMenuLobby::fn_804BEDB8() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (lbl_8087F610->fn_804EB1AC() == 0) {
         fn_804C0094();
     }
@@ -1090,7 +1089,7 @@ void D2AMpMenuLobby::fn_804C0430() {
 }
 
 void D2AMpMenuLobby::fn_804C0548() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
     int face = player->mFlags.m22;
     if (mE64 == -1) {

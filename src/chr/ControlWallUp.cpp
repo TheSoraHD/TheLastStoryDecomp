@@ -15,8 +15,6 @@
 
 extern "C" int rand();
 
-extern "C" GameTask* lbl_8087F430;
-
 // inferred: arena mode object (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -24,10 +22,6 @@ struct Manager2; // MP/Manager2.h
 extern "C" MP::Manager2* lbl_8087F610;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 
 // inferred: moves a destination out of the walls (chr/ControlCharge.cpp)

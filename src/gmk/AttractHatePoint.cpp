@@ -10,13 +10,9 @@
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430;
 #include "game/GameUI.h"
 
 namespace gmk {

@@ -19,7 +19,6 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
     return 0;
 }
 }
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace gmk {
 

@@ -6,7 +6,6 @@
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 #include "atn/EffectManager.h"

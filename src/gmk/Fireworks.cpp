@@ -7,17 +7,15 @@
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 typedef atn::Camera Camera_unk;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: speed of the light size change
 static float sRate = 0.1f;

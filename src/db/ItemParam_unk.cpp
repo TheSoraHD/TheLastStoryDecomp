@@ -9,18 +9,14 @@
 #include "db/ItemParam_unk.h"
 #include "gmk/SeTable.h"
 #include "game/GameTask.h"
+#include "atn/Util_unk.h"
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" int atoi(const char* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" float fn_800DC288(const char* s);                       // inferred: string to float
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
-
-// inferred: field (lbl_8087F430) and its flags
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: text sizes of a row of the UTF-16 text file (db/SkillParam_unk.cpp)
 extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);

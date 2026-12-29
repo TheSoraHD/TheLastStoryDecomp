@@ -3,16 +3,13 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "db/MapIdTable_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s);    // inferred: string to int
-extern "C" float fn_800DC288(const char* s);  // inferred: string to float
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
-extern "C" float fn_800DC3CC(const wchar_t* s); // inferred: wide string to float
 
 // codegen: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }

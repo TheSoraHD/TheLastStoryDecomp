@@ -3,9 +3,9 @@
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "std/vector.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 #include "db/ArrowSet_unk.h"
 

@@ -15,10 +15,10 @@
 #include "MP/MpReward_unk.h"
 #include "MP/MpMessage_unk.h"
 #include "game/GameSaveData.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // ---------------------------------------------------------------------------------------------
 // inferred: rewards of the online mode ("begin" <id> ... "end" rows, "PVP"/"RAID" lists)
@@ -256,7 +256,6 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* r
 }
 
 // ---------------------------------------------------------------------------------------------
-extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 

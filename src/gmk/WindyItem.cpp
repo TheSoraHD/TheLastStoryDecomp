@@ -16,10 +16,9 @@
 #include "game/PopupTask.h"
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" GameTask* lbl_8087F430; // inferred: field task
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
@@ -30,7 +29,6 @@ extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int ind
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)
 extern const char lbl_80754230[] = "SE_UICOM_011";

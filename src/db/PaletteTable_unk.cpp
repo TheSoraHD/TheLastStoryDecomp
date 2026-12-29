@@ -2,13 +2,12 @@
 #include "atn/Font_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 #include "db/PaletteTable_unk.h"
 

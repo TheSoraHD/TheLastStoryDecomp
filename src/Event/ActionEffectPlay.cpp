@@ -1,4 +1,5 @@
 #include "std/string.h"
+#include "atn/Pad_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -63,13 +64,8 @@ typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
-
-// inferred: cloud map shadow (scale, position, rate)
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
 // contrast)
@@ -100,21 +96,12 @@ static RsVector4_unk sColorMatrices_unk[12][4] = {
      RsVector4_unk((1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, 0.0f)},
 };
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-
 extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
 extern "C" int fn_803CE160(int a, int b, int c);
 
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
-extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-
-extern "C" GameTask* lbl_8087F430;
 
 namespace Event {
 

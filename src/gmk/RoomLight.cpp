@@ -4,8 +4,8 @@
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/RenderManager.h"
+#include "atn/Util_unk.h"
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 typedef atn::Camera Camera_unk;

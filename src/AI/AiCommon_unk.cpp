@@ -23,9 +23,6 @@ extern "C" int fn_802180A8(const char* name);        // inferred: motion id from
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
 extern "C" int fn_80018C80(void* ai, CharaTask* chara, int arg4, int arg5, float range, float min, float max);
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_8003F440(CharaTask* chara, CharaStatusPair_unk* skill);
 
 // inferred: moves the characters of a list of 16 to the front (names invented)

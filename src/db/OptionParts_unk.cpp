@@ -7,11 +7,11 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/FilePath_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
-extern "C" float fn_800DC288(const char* s);        // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);          // inferred: string to number
 
 // inferred: index of an equipment letter (db/EquipParam_unk.cpp)
 extern "C" int fn_8020F064(const char* letter);
@@ -19,7 +19,6 @@ extern "C" int fn_8020F064(const char* letter);
 // inferred: helpers of the path names (directory, name without extension, joined path)
 std::string fn_8006B0C8(const std::string& path);
 extern "C" std::string fn_8006B2D8(const std::string& path);
-extern "C" std::string fn_8006AFF8(const std::string& dir, const std::string& name);
 
 // inferred: colour chosen for a "color" row (0x14 bytes)
 struct OptionColorOut_unk {

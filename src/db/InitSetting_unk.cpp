@@ -1,10 +1,10 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 #include "db/InitSetting_unk.h"
 

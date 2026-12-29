@@ -11,8 +11,6 @@ extern "C" int rand();
 
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 // inferred: `from` moved toward `to` by the fraction `t` (name invented, as in
 // chr/ControlChaseCaught.cpp)
 static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {

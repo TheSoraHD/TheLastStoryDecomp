@@ -20,16 +20,11 @@
 #include "atn/Scene.h"
 #include "atn/EfpHandle_unk.h"
 #include "sdk/mtx.h"
-
-extern "C" GameTask* lbl_8087F430; // inferred: the field
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int rand();
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);

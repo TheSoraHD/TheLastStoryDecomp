@@ -1,9 +1,9 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 #include "db/ColliAttrTable_unk.h"
 

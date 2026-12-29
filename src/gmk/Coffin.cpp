@@ -9,18 +9,14 @@
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: field counters (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: bullets
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: field counter of the character inside each coffin (by GimmickCommon::m4C)
 struct CoffinSlot_unk {

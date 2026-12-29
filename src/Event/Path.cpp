@@ -11,6 +11,7 @@
 #include "Event/StringCopy_unk.h"
 
 #include "Event/CopyRange_unk.h"
+#include "atn/Pad_unk.h"
 namespace std {
 // codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
@@ -71,12 +72,9 @@ extern "C" double sqrt(double x);
 
 // inferred: pad (lbl_8087EF70)
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" int fn_800A58D0(void* pad, int port);                     // inferred: second stick available
 
 // inferred: weak copy 0x801156BC (GetSetConfig_unk and GetCameraConfig_unk: game/CameraConfig_unk.h)
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 

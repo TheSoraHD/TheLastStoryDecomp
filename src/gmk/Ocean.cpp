@@ -2,12 +2,11 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" double sin(double x);
 extern "C" double modf(double x, double* ip);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
 // inferred: the ocean being shown (read by the characters)
 static gmk::Ocean* sInstance;

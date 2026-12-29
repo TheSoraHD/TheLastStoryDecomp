@@ -3,10 +3,9 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "db/WeaponParam_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC1DC(const wchar_t* s);                       // inferred: wide string to int
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int fn_8006BA30();                                       // inferred: language
 
 #include "db/CharaIdTable_unk.h"

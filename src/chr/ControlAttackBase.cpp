@@ -17,8 +17,6 @@ extern "C" double cos(double x);
 
 // inferred: attack table of a motion (by the path of its resource)
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-
 // inferred: multiplayer session (lbl_8087F610, see MP/CharaListeners_unk.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -29,8 +27,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: swing sounds of the attacks
 static const char* const sSwingSe[] = {

@@ -27,9 +27,7 @@ static inline void SetFixedParam_unk(GameTask* task, const CameraParam_unk& para
     camera.m518 = param.mFlag;
 }
 
-extern "C" GameTask* lbl_8087F430;
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace chr {
 

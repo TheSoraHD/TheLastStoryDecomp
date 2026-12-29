@@ -17,7 +17,6 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" int fn_806A8E70();
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
 
 // inferred: debug text drawing

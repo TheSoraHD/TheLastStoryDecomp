@@ -5,11 +5,8 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: copies a string unless it is the destination itself (name invented)
 static inline void CopyString_unk(char* dst, const char* src) {

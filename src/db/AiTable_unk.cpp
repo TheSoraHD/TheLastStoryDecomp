@@ -3,11 +3,11 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/Util_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: one row of /boot/ai_table.csv (0x90 bytes, no constructor)
 struct AiTableEntry_unk {

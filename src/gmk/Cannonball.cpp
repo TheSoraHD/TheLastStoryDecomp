@@ -23,19 +23,16 @@
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: sounds
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {
     return m54E4;
 }
-extern "C" GameTask* lbl_8087F430;
 // inferred: accessors (weak copies elsewhere; names keep the addresses)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -53,7 +50,6 @@ inline int IsArenaBattle_unk() {
     return ret;
 }
 // inferred: character managers and lists (accessors, names keep the addresses)
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -73,7 +69,6 @@ extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return static_cast<EnemyTask*>(chara)->mNext;
 }
 // inferred: the segment and radius of the capsule (m3C, m48, m54) as a capsule shape (weak copy 0x80315644)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
@@ -92,7 +87,6 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
 #include "game/TransMtx_unk.h"
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: hit request of the explosion when the bullet is of kind 3 (0x20 bytes; names invented)
 struct CannonHit_unk {
     CannonHit_unk() {

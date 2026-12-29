@@ -5,13 +5,12 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/GimmickMath_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int rand();
 extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: item manager and popup text (classes unknown)
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 

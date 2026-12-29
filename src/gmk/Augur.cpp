@@ -12,7 +12,6 @@
 extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
 
 // inferred: names invented

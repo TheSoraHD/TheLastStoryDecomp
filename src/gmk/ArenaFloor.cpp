@@ -9,8 +9,7 @@
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsModel.h"
 #include "gmk/GimmickMath_unk.h"
-
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
+#include "atn/Util_unk.h"
 
 
 

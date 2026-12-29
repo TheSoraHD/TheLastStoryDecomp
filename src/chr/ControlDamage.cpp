@@ -23,11 +23,8 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
 static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;

@@ -8,8 +8,6 @@
 
 
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 namespace chr {
 
 // inferred: inline Chara_unk helper (name invented)

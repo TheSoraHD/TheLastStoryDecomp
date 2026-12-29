@@ -6,7 +6,6 @@
 #include "MP/MpCharaRef_unk.h"
 #include "game/CharaListeners_unk.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect/bullet of `chara` along `dir` (also called by chr::ControlDamage, CharaStatus)
 
 

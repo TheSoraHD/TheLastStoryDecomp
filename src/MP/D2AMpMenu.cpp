@@ -34,7 +34,6 @@ extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 extern "C" void fn_800D2338(atn::Task* task);                 // inferred: removes the task
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int SCCheckPCMessageRestriction();
 
 namespace MP {
@@ -699,7 +698,7 @@ static inline void* Track_unk(MpD2A_unk* task, const char* name) {
 }
 
 // inferred: the pad of the menus
-static inline void* Pad_unk() {
+static inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 // inferred: input of the match selection (state 9)
@@ -736,7 +735,7 @@ void D2AMpMenu::fn_804B1528() {
     if (mE4 == 1 && mD4 == 0) {
         mE4 = 0;
     }
-    void* pad = Pad_unk();
+    Pad_unk* pad = GetPad_unk();
     do {
         fn_804A436C(&mE4, 5, 5, 1, 3);
     } while (mE4 == 1 && mD4 == 0);
@@ -849,7 +848,7 @@ inline void D2AMpMenu::RefreshRanking_unk() {
 
 // codegen: Decide_unk of MP/D2AMpMenu_unk.h with the pad read through Pad_unk (register of the pad)
 static inline int DecidePad_unk(int* cursor, int count) {
-    void* pad = Pad_unk();
+    Pad_unk* pad = GetPad_unk();
     int decide = 0;
     fn_804A436C(cursor, count, count, 1, 3);
     if (fn_800A555C(pad, 0, 4) != 0) {
@@ -866,7 +865,7 @@ static inline int DecidePad_unk(int* cursor, int count) {
 void D2AMpMenu::fn_804B1E48() {
     char name[64] = "";
     MpRect_unk rect;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     for (int i = 0; i < 10; i++) {
         sprintf(name, "ranking_list%02d", i + 1);
         rect = GetPaneRect_unk(m80, name);

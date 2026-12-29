@@ -6,17 +6,12 @@
 #include "atn/SoundRef.h"
 #include "game/CharaManager.h"
 #include "game/BattleTask.h"
-
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
+#include "atn/Util_unk.h"
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "game/PlayerTask.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: bullets
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 namespace gmk {
 

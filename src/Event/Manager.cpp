@@ -6,6 +6,7 @@
 #include "math/Vec.h"
 #include "std/vector_object_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -323,12 +324,9 @@ inline void __vec_split_unk<Event::Curve_unk>::__append_copies_unk(unsigned int 
 }
 } // namespace std
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
 float lbl_8087E08C = -0.6f;
-extern "C" GameConfig_unk* lbl_8087F0A8;     // inferred: game settings
 extern "C" atn::Vec2_unk lbl_807C7028;    // inferred: zero 2D vector
 extern "C" void fn_8054E574();               // inferred: creates the action processors (Event/ActionActorBehavior.cpp)
 extern "C" void fn_8054F380();               // inferred: deletes the action processors (Event/ActionActorBehavior.cpp)
@@ -338,8 +336,6 @@ extern "C" std::string fn_800DC980(const char* format, ...); // inferred: format
 extern "C" char* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 // inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
 // sequence roots created by it
@@ -351,13 +347,11 @@ extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action 
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" float fn_802A7964(float rad);
 extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;          // inferred: pad
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
-inline void* GetPad_unk() {
+inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 inline atn::SoundManager* GetSoundMgr_unk() {
@@ -383,7 +377,6 @@ inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, in
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {

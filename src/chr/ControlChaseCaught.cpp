@@ -13,9 +13,7 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameTask* lbl_8087F430; // inferred: field state
 extern "C" double sqrt(double x);
 
 

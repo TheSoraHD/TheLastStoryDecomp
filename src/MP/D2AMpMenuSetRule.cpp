@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/Pad_unk.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
@@ -25,7 +26,7 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
 // codegen: fn_804CE61C keeps the pad in a register numbered as an inline result
-static inline void* GetPad_unk() { return lbl_8087EF70; }
+static inline Pad_unk* GetPad_unk() { return lbl_8087EF70; }
 
 namespace MP {
 
@@ -192,7 +193,7 @@ void D2AMpMenuSetRule::vf10() {
 }
 
 int D2AMpMenuSetRule::fn_804CE2EC(int count) {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int row = m68;
     int result = 0;
     int value = m6C[m68];
@@ -235,7 +236,7 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 }
 
 void D2AMpMenuSetRule::fn_804CE61C() {
-    void* pad = GetPad_unk();
+    Pad_unk* pad = GetPad_unk();
     if (m5C == 6) {
         if (lbl_8087F610->fn_804EB1AC() == 0 ||
             fn_804D9C14_unk(lbl_8087F610) == 1) {

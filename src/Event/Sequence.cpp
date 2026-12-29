@@ -1,5 +1,6 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "Event/EventSpVector_unk.h"
+#include "atn/Util_unk.h"
 
 namespace Event {
 struct Actor;
@@ -178,20 +179,15 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 // copies dropped by the linker)
 #include "std/string_substr.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
 extern "C" int atoi(const char* s);
 
-extern "C" PlayerManager* lbl_8087F8A0;         // inferred: the party manager
 extern "C" atn::RenderConfig* lbl_8087EFA8;     // inferred: render settings
-extern "C" GameConfig_unk* lbl_8087F0A8;        // inferred: game settings
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_8006AA20(const char* path);    // inferred: the file exists
 extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
 extern "C" void fn_800C3124(const char* name);   // inferred: releases a message group
 extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task);    // inferred: deletes the task
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: layout pane by name and value by name hash (atn::D2A_Layout_unk)
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);

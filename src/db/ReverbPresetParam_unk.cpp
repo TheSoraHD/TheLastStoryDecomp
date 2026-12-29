@@ -2,9 +2,9 @@
 #include "atn/LoadManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 

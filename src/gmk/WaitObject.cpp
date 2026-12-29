@@ -15,20 +15,16 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" double cos(double x);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int rand();
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-// inferred: field (lbl_8087F430); class unknown
-extern "C" GameTask* lbl_8087F430;
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
 #define Max_unk(a, b) ((a) > (b) ? (a) : (b))
 #define Min_unk(a, b) ((a) < (b) ? (a) : (b))

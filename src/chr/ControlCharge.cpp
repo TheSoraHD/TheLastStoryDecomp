@@ -24,8 +24,8 @@
 #include "math/VecAssign_unk.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
 static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
@@ -46,18 +46,12 @@ static inline bool IsInArena_unk() {
     return IsInArena1_unk();
 }
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 #include "game/TacView.h"
-extern "C" GameTask* lbl_8087F430;
 extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int rand();
 #include "game/VoiceEntry_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 
 
 // inferred: name invented (as in game/CharaTask.cpp)

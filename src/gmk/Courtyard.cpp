@@ -2,11 +2,10 @@
 #include "gmk/Courtyard.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 namespace gmk {
 

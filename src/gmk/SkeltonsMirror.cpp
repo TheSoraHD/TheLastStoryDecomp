@@ -1,8 +1,7 @@
 #include "atn/EffectManager.h"
 #include "gmk/SkeltonsMirror.h"
 #include "atn/Memory.h"
-
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
+#include "atn/Util_unk.h"
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
