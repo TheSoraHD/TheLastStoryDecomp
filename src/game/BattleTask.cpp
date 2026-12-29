@@ -1305,10 +1305,9 @@ static inline void StopAtStart_unk(atn::D2A_Task* const& task) {
 // inferred: radians to degrees (name invented)
 static inline float ToDegrees_unk(float rad) { return rad * 57.295776f; }
 
-inline float HitArc_unk(const HitInfo_unk* data) { return data->m50; }
 // inferred: half of the chord of the arc of a shot (name invented)
 inline float HalfWidth_unk(const BattleShots_unk::iterator& shot) {
-    float half = (float)sin(0.5f * HitArc_unk(shot->mData));
+    float half = (float)sin(0.5f * shot->mData->m50);
     float radius = shot->mRadius;
     return radius * half;
 }
@@ -1603,11 +1602,11 @@ void BattleTask::vf14() {
                 atn::Vector3 v(0.0f, 0.0f, shot->mRadius);
                 RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mDir.y - 0.5f * shot->mData->m50));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
-                RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(HitArc_unk(shot->mData)));
+                RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(shot->mData->m50));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
-                if (shot->mData->m54 > 0.0f && HitArc_unk(shot->mData) > 0.0f &&
+                if (shot->mData->m54 > 0.0f && shot->mData->m50 > 0.0f &&
                     HalfWidth_unk(shot) > shot->mData->m54) {
-                    float half = (float)sin(0.5f * HitArc_unk(shot->mData));
+                    float half = (float)sin(0.5f * shot->mData->m50);
                     float sine = shot->mData->m54 / shot->mRadius;
                     float inner = shot->mData->m54 / half;
                     side = (float)asin(sine);
@@ -1622,7 +1621,7 @@ void BattleTask::vf14() {
                     fn_800F7250()->fn_80063764(a + bottom, b + bottom, 0.0f, color);
                     fn_800F7250()->fn_80063764(a + top, a + bottom, 0.0f, color);
                     fn_800F7250()->fn_80063764(b + top, b + bottom, 0.0f, color);
-                    RotateBy_unk(a, atn::Matrix3x4::fn_8013A13C(HitArc_unk(shot->mData)));
+                    RotateBy_unk(a, atn::Matrix3x4::fn_8013A13C(shot->mData->m50));
                     RotateBy_unk(b, atn::Matrix3x4::fn_8013A13C(2.0f * side));
                     fn_800F7250()->fn_80063764(a + top, b + top, 0.0f, color);
                     fn_800F7250()->fn_80063764(a + bottom, b + bottom, 0.0f, color);
@@ -5072,10 +5071,6 @@ void BattleTask::fn_80105510(int value) {
     }
 }
 
-inline BattleCharaTask* NextFriend_unk(BattleCharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext; // inferred: the friends are PlayerTask
-}
-
 // inferred: draws the target lines of the frame (option SetConfig::mBattleDrawHateLine: 1 only while the leader
 // has mFlag28, 2 always, 3 friends and enemies but not the leader) and stops the effects of the lines not drawn
 // this frame; `arg` hides the lines (mHideLines)
@@ -5099,7 +5094,7 @@ void BattleTask::fn_801055A8(int arg) {
                     fn_800F72F4(head, 0);
                 }
                 for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
-                     c = NextFriend_unk(c)) {
+                     c = static_cast<PlayerTask*>(c)->mNext) {
                     if (c->mF14 != 0 || m38A00 != 0) {
                         fn_800F72F4(c, 0);
                     }
@@ -5113,7 +5108,7 @@ void BattleTask::fn_801055A8(int arg) {
                 fn_800F72F4(head, 0);
             }
             for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
-                 c = NextFriend_unk(c)) {
+                 c = static_cast<PlayerTask*>(c)->mNext) {
                 if (c->mF14 != 0 || m38A00 != 0) {
                     fn_800F72F4(c, 0);
                 }
@@ -5123,7 +5118,7 @@ void BattleTask::fn_801055A8(int arg) {
             }
         } else if (mode == 3) {
             for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
-                 c = NextFriend_unk(c)) {
+                 c = static_cast<PlayerTask*>(c)->mNext) {
                 fn_800F72F4(c, 0);
             }
             for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {

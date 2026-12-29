@@ -1222,9 +1222,6 @@ static inline atn::AudioDevice* AudioDevice_unk() {
 static inline int PauseOf_unk(const atn::RenderConfig* c) {
     return c->m414;
 }
-static inline PlayerTask* PartyLeader_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline void StoreAnswer_unk(GameTask* t, int value) {
     t->fn_8036EE0C();
     if (t->m5754 == 1) {
@@ -1260,14 +1257,11 @@ static inline int IsDungeonExcluded_unk(const char* id) {
 }
 
 // inferred: file name of the map (accessor used by vf10 only; name invented)
-static inline const char* NameOf_unk(const MapId_unk* map) {
-    return map->mId;
-}
 static inline int IsFieldCleared_unk(GameTask* task, int type, int id, int sub) {
     int cleared = 0;
     MapId_unk* map = fn_8021771C(type, id, sub);
-    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(NameOf_unk(map))) {
-        const DungeonFlag_unk* flag = FindDungeonFlag_unk(NameOf_unk(map));
+    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(map->mId)) {
+        const DungeonFlag_unk* flag = FindDungeonFlag_unk(map->mId);
         if (flag == 0) {
             ChapterEntry_unk* chapter = fn_802085E0(2, map->mMap);
             if (chapter != 0 && chapter->mNext != 0) {
@@ -1285,7 +1279,7 @@ static inline int IsFieldClearedAndCounts_unk(GameTask* task, int type, int id, 
     if (map != 0 && map->mType == 2) {
         cleared = IsFieldCleared_unk(task, type, id, sub);
         if (cleared) {
-            cleared = !IsDungeonExcluded_unk(NameOf_unk(map));
+            cleared = !IsDungeonExcluded_unk(map->mId);
         }
     }
     return cleared;
@@ -1570,7 +1564,7 @@ void GameTask::vf10() {
                     if (lbl_8087F8A0->mHead->IsFlag_unk(2) && !lbl_8087F8A0->mHead->fn_800EBE84() &&
                         !NpcManager::sInstance->fn_80547B54()) {
                         if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
-                            PlayerTask* leader = PartyLeader_unk();
+                            PlayerTask* leader = lbl_8087F8A0->mHead;
                             if (leader != 0) {
                                 MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
                                 int level = leader->mStatus.mParamB.m78;
@@ -1679,7 +1673,7 @@ void GameTask::vf10() {
                 }
             }
             if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
-                PlayerTask* leader = PartyLeader_unk();
+                PlayerTask* leader = lbl_8087F8A0->mHead;
                 if (leader != 0) {
                     MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
                     int level = leader->mStatus.mParamB.m78;

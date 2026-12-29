@@ -45,11 +45,6 @@ static inline void ResetSaveData_unk() {
     lbl_8087F460 = new ((MemoryTag)1, "", "", 0) GameSaveData_unk;
 }
 
-// inferred: format of a slot (GameSaveSlot_unk::m04)
-static inline int SlotFormat_unk(const GameSaveSlot_unk& slot) {
-    return slot.m04;
-}
-
 // inferred: the option names the "Multiplayer" sequence
 static inline bool RangeEq_unk(const char* first, const char* last, const char* lit) {
     for (; first != last; first++, lit++) {
@@ -154,7 +149,7 @@ void GameLoadTask::vf10() {
         if (mDB0 == 0 && m48 >= 0) {
             ResetSaveData_unk();
             lbl_8087DD60 = m48;
-            lbl_8087DD64 = SlotFormat_unk(mSlots[m48]);
+            lbl_8087DD64 = mSlots[m48].m04;
             if (lbl_8087DD64 < 4) {
                 memcpy(lbl_8087F460, m1A00.mHeader + 0x38, kSaveDataSize_unk);
             } else {
@@ -172,7 +167,7 @@ void GameLoadTask::fn_803B2FBC(int slot) {
     if (slot >= 0) {
         ResetSaveData_unk();
         lbl_8087DD60 = slot;
-        lbl_8087DD64 = SlotFormat_unk(mSlots[slot]);
+        lbl_8087DD64 = mSlots[slot].m04;
         if (lbl_8087DD64 < 4) {
             memcpy(lbl_8087F460, m1A00.mHeader + 0x38, kSaveDataSize_unk);
         } else {

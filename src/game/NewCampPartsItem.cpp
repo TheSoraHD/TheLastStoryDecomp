@@ -434,13 +434,6 @@ struct NewCampBagLess_unk {
     bool operator()(const NewCampItemEntry_unk& a, const NewCampItemEntry_unk& b) const { return a.m04 < b.m04; }
 };
 typedef MslIter_unk<NewCampItemEntry_unk> NewCampItemIter_unk;
-// inferred: begin() and end() of the list as iterators
-inline NewCampItemIter_unk NewCampBegin_unk(std::vector<NewCampItemEntry_unk>& list) {
-    return NewCampItemIter_unk(list.begin());
-}
-inline NewCampItemIter_unk NewCampEnd_unk(std::vector<NewCampItemEntry_unk>& list) {
-    return NewCampItemIter_unk(list.end());
-}
 
 namespace std {
 // codegen: push_back of the items (NewCampPartsItem::fn_80517B3C, 0x80517B3C): the buffer is reserved through the
@@ -526,10 +519,10 @@ void NewCampPartsItem::fn_80517B3C() {
     }
     switch (mEC) {
     case 0:
-        MslSort_unk(NewCampBegin_unk(mList), NewCampEnd_unk(mList), NewCampCategoryLess_unk());
+        MslSort_unk(NewCampItemIter_unk(mList.begin()), NewCampItemIter_unk(mList.end()), NewCampCategoryLess_unk());
         break;
     case 1:
-        MslSort_unk(NewCampBegin_unk(mList), NewCampEnd_unk(mList), NewCampBagLess_unk());
+        MslSort_unk(NewCampItemIter_unk(mList.begin()), NewCampItemIter_unk(mList.end()), NewCampBagLess_unk());
         break;
     }
 }
