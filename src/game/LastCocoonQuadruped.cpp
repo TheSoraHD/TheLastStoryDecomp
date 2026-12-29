@@ -380,7 +380,7 @@ void LastCocoonQuadruped::vf50() {
     Item14_unk item;
     item.m04.mRadius = 1.5f * m5B0;
     for (int i = 0; i < 3; i++) {
-        item.m04.mCenter = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]))->GetTrans_unk();
+        item.m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]));
         m624.push_back(item);
     }
     mFlagB29 = 0;
@@ -390,7 +390,7 @@ void LastCocoonQuadruped::vf54() {
     if (m624.size() != 0) {
         for (int i = 0; i < 3; i++) {
             MtxPtr mtx = mMotion.GetNodeMtx_unk(sSphereNodes_unk[i]);
-            m624[i].m04.mCenter = ((atn::Matrix3x4*)mtx)->GetTrans_unk();
+            m624[i].m04.mCenter = GetNodePos_unk(mtx);
             if (i == 1) {
                 m624[i].m04.mRadius = 10.0f;
             } else if (i == 2) {
@@ -412,8 +412,8 @@ void LastCocoonQuadruped::vf20() {
     SetCapsule_unk(mColli, a, b, radius);
     for (int i = 0; i < 5; i++) {
         float r = sQuadCapsules_unk[i].mRadius;
-        a = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mFrom))->GetTrans_unk();
-        b = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mTo))->GetTrans_unk();
+        a = GetNodePos_unk(mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mFrom));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk(sQuadCapsules_unk[i].mTo));
         SetCapsule_unk(mCapsules[i], a, b, r);
     }
     a = mPos;

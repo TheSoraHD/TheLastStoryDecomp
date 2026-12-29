@@ -588,7 +588,7 @@ void Em202ForestSpider::vf10C() {
 // codegen: catch block of vf110 as an inline (the original mirrors its stack slots; name invented)
 static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, int main) {
     self->fn_80278634(c, idx, main);
-    atn::Vector3 waist = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    atn::Vector3 waist = GetNodePos_unk(c->GetModel_unk()->GetNodeMtx_unk("waist"));
     self->m1538[idx].m28.m[0][3] = waist.x;
     self->m1538[idx].m28.m[1][3] = waist.y;
     self->m1538[idx].m28.m[2][3] = waist.z;
@@ -1129,8 +1129,8 @@ gs::WarpPoint* Em202ForestSpider::vf170() {
 }
 
 int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
-    atn::Vector3 from = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
-    atn::Vector3 to = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    atn::Vector3 from = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    atn::Vector3 to = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("waist"));
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, &mColli, 0) != 0) {
         return 0;
@@ -1164,8 +1164,8 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     lbl_8087F3C0->fn_80239DAC(t, 103, 0);
     t->m04 = 0;
     t->m08 = 30;
-    atn::Vector3 head = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
-    atn::Vector3 waist = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
+    atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    atn::Vector3 waist = GetNodePos_unk(chara->GetModel_unk()->GetNodeMtx_unk("waist"));
     t->m88 = chara;
     t->m10 = waist - head;
     t->m10.Normalize_unk();

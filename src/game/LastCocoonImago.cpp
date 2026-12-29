@@ -208,8 +208,8 @@ static inline void Fall_unk(LastCocoonImago* s) {
 }
 // inferred: mode 11: bullet from the right hand to the hips of the target
 static inline void Throw_unk(LastCocoonImago* s) {
-    atn::Vector3 hand = ((atn::Matrix3x4*)s->mMotion.GetNodeMtx_unk("righthand"))->GetTrans_unk();
-    atn::Vector3 hips = ((atn::Matrix3x4*)s->m14FC->mMotion.GetNodeMtx_unk("hips"))->GetTrans_unk();
+    atn::Vector3 hand = GetNodePos_unk(s->mMotion.GetNodeMtx_unk("righthand"));
+    atn::Vector3 hips = GetNodePos_unk(s->m14FC->mMotion.GetNodeMtx_unk("hips"));
     atn::Vector3 dir;
     dir = hips - hand;
     dir.Normalize_unk();
@@ -563,10 +563,10 @@ void LastCocoonImago::vf50() {
         MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode1);
         if (a != 0) {
             if (b != 0) {
-                item.m04.mCenter = ImagoLerpV_unk(((atn::Matrix3x4*)a)->GetTrans_unk(),
-                                                  ((atn::Matrix3x4*)b)->GetTrans_unk(), 0.6f);
+                item.m04.mCenter = ImagoLerpV_unk(GetNodePos_unk(a),
+                                                  GetNodePos_unk(b), 0.6f);
             } else {
-                item.m04.mCenter = ((atn::Matrix3x4*)a)->GetTrans_unk();
+                item.m04.mCenter = GetNodePos_unk(a);
             }
             item.m04.mRadius = sImagoAttacks_unk[i].mRadius;
             m624.push_back(item);
@@ -705,15 +705,15 @@ void LastCocoonImago::vf20() {
     SetCapsule_unk(mColli, a, b, m614.mRadius);
     for (int i = 0; i < 11; i++) {
         float r = sImagoCapsules_unk[i].mRadius;
-        a = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mFrom))->GetTrans_unk();
-        b = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mTo))->GetTrans_unk();
+        a = GetNodePos_unk(mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mFrom));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk(sImagoCapsules_unk[i].mTo));
         SetCapsule_unk(mCapsules[i], a, b, r);
     }
     atn::ColliSphereShape_unk sphere;
     sphere.mCenter = m1948;
     sphere.mRadius = m1954;
     m18FC.mSphere = sphere;
-    atn::VecAssign_unk(m148C, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
+    atn::VecAssign_unk(m148C, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
     m1498 = 13.0f;
 }
 
@@ -1357,14 +1357,14 @@ int LastCocoonImago::vfE4() {
 
 // inferred: the four points of the body (right shoulder, spine, left shoulder, hips)
 void LastCocoonImago::vfCC(atn::Vector3* out, const atn::Vector3& dir) {
-    out[0] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightshoulder"))->GetTrans_unk();
-    out[1] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine1"))->GetTrans_unk();
-    out[2] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftshoulder"))->GetTrans_unk();
-    out[3] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("hips"))->GetTrans_unk();
+    out[0] = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightshoulder"));
+    out[1] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+    out[2] = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftshoulder"));
+    out[3] = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
 }
 
 atn::Vector3 LastCocoonImago::vfD8(CharaTask* target) {
-    atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
+    atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     pos.y += 10.0f;
     return pos;
 }

@@ -639,7 +639,7 @@ atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     MtxPtr m = chara->GetModel_unk()->GetNodeMtx_unk("spine1");
     atn::Vector3 pos(0.0f, 0.0f, 0.0f);
     if (m != 0) {
-        pos = ((atn::Matrix3x4*)m)->GetTrans_unk();
+        pos = GetNodePos_unk(m);
     } else {
         pos = chara->mPos;
         pos.y += 10.0f;

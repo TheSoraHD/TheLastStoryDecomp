@@ -1146,7 +1146,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
         if (m14B0 == 0) {
             break;
         }
-        atn::Vector3 hand = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("lefthand"))->GetTrans_unk();
+        atn::Vector3 hand = GetNodePos_unk(mMotion.GetNodeMtx_unk("lefthand"));
         CharaTask* target = m14B0;
         atn::Vector3 center = (target->mColli.mCapsule.mStart + target->mColli.mCapsule.mEnd) * 0.5f;
         atn::Vector3 diff = center - hand;

@@ -579,7 +579,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             fn_8016E970(3);
         } else if (mMotion.mTracks[0].m08 >= 7.0f && mMotion.mTracks[0].m08 < 8.0f) {
             atn::Model* model = &mMotion;
-            atn::Vector3 pos = ((atn::Matrix3x4*)model->GetNodeMtx_unk("hips"))->GetTrans_unk();
+            atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
             atn::Vector3 rot = (m1580->fn_80148B0C(0)->m04.mCenter - pos).ToRotationZ_unk();
             float d = rot.y - mRot.y;
             if (d >= m14F0 / 2.0f) {
@@ -967,7 +967,7 @@ void Em308InvertCrab::fn_802F66CC() {
     MtxPtr node = model->GetNodeMtx_unk("hit_top");
     atn::Vector3 pos(0.0f, 0.0f, 0.0f);
     if (node != 0) {
-        atn::VecAssign_unk(pos, ((atn::Matrix3x4*)model->GetNodeMtx_unk("hit_top"))->GetTrans_unk());
+        atn::VecAssign_unk(pos, GetNodePos_unk(model->GetNodeMtx_unk("hit_top")));
         pos.y += 6.0f;
     } else {
         pos = mPos;

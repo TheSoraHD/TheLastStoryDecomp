@@ -620,11 +620,11 @@ void Em203GreaterDaemonRed::vfF8() {
     m614.mCenter = mPos + m5A4;
     m614.mCenter.y += m614.mRadius;
     atn::Vector3 center;
-    atn::VecAssign_unk(center, (((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftfoot"))->GetTrans_unk() +
-                                ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightfoot"))->GetTrans_unk()) *
+    atn::VecAssign_unk(center, (GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")) +
+                                GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"))) *
                                    0.5f);
     atn::Vector3 head;
-    atn::VecAssign_unk(head, ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk());
+    atn::VecAssign_unk(head, GetNodePos_unk(mMotion.GetNodeMtx_unk("head")));
     SetCapsule_unk(mColli, center, head, m614.mRadius);
 }
 
@@ -1628,20 +1628,20 @@ float Em203GreaterDaemonRed::Stripped2_unk() {
 
 // inferred: the four points of the claws (right shoulder, spine1, left shoulder, spine)
 void Em203GreaterDaemonRed::vfCC(atn::Vector3* out, const atn::Vector3& dir) {
-    out[0] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("rightshoulder"))->GetTrans_unk();
-    out[1] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine1"))->GetTrans_unk();
-    out[2] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("leftshoulder"))->GetTrans_unk();
-    out[3] = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+    out[0] = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightshoulder"));
+    out[1] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+    out[2] = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftshoulder"));
+    out[3] = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
     (void)dir;
 }
 
 atn::Vector3 Em203GreaterDaemonRed::vfD0(float angle) {
-    return ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
+    return GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
 }
 
 
 atn::Vector3 Em203GreaterDaemonRed::vfD8(CharaTask* target) {
-    atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
+    atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     pos.y += 10.0f;
     pos += FrontDir_unk(mRot.y) * 10.0f;
     return pos;

@@ -606,7 +606,7 @@ void Em308ParmCrab::fn_802F97B8() {
                 atn::Matrix3x4 m;
                 SetRotZYX_unk(m, rot);
                 atn::Model* model = &mMotion;
-                atn::Vector3 pos = ((atn::Matrix3x4*)model->GetNodeMtx_unk("hips"))->GetTrans_unk();
+                atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
                 atn::Vector3 dir(0.0f, 0.0f, 3.0f);
                 PSMTXMultVec(m.m, &dir, &dir);
                 if (m14F4 != 0) {

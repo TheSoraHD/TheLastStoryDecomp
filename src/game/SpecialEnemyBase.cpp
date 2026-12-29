@@ -331,7 +331,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere;
-        atn::VecAssign_unk(sphere.mCenter, ((const atn::Matrix3x4*)aim->mNode)->GetTrans_unk() + aim->mOffset);
+        atn::VecAssign_unk(sphere.mCenter, GetNodePos_unk(aim->mNode) + aim->mOffset);
         sphere.mRadius = aim->mRadius;
         atn::Sphere target = sphere;
         float dist = Dist_unk(target.mCenter, field->mCamera.mCamera.mPos);
