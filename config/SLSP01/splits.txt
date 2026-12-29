@@ -346,6 +346,7 @@ atn/ParseTree.cpp:
 	.text       start:0x800A5B40 end:0x800A73A4
 	.rodata     start:0x80732988 end:0x80732A20
 	.data       start:0x80778AD8 end:0x80778BB8
+	.sdata      start:0x8087D820 end:0x8087D828
 	.sbss       start:0x8087EF78 end:0x8087EF88
 	.sdata2     start:0x80880CC0 end:0x80880CC8
 
