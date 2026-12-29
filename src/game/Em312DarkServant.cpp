@@ -1,4 +1,5 @@
 #include "game/Em312DarkServant.h"
+#include "game/CharaFlags_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -309,12 +310,6 @@ void Em312DarkServant::vf100(int state) {
     }
 }
 
-// inferred: hit point ratio of a character, 0 without maximum (name invented)
-inline float ServantHpRatio_unk(CharaTask* c) {
-    int max = c->mStatus.mParamB.m84;
-    return max > 0 ? c->mStatus.m04 / max : 0.0f;
-}
-
 // inferred: plays the effect m1580 at `pos` (name invented)
 inline void ServantEffect_unk(Em312DarkServant* s, const atn::Vector3& pos, float scale) {
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -358,7 +353,7 @@ void Em312DarkServant::vf104() {
         if (m55C == 2 && vfF8()) {
             if (*&m14E0 >= *&m157C) {
                 vf100(13);
-            } else if (m14D4 != 0 && ServantHpRatio_unk(m14D4) < 0.5f) {
+            } else if (m14D4 != 0 && HpRatio_unk(m14D4) < 0.5f) {
                 vf100(7);
             } else {
                 vf100(8);
@@ -402,7 +397,7 @@ void Em312DarkServant::vf104() {
             } else if (m14EC[0].m0C <= 0) {
                 vf100(9);
             }
-        } else if (m14D4 != 0 && ServantHpRatio_unk(m14D4) < 0.5f) {
+        } else if (m14D4 != 0 && HpRatio_unk(m14D4) < 0.5f) {
             atn::Vector3 d2 = m14D4->mPos - mPos;
             if (PSVECSquareMag(&d2) > m14E4 * m14E4) {
                 vf100(7);

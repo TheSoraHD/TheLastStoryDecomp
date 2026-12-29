@@ -308,12 +308,6 @@ void SpecialEnemyBase::fn_805A4A1C(SpecialFlag_unk* flag, int value) {
     }
 }
 
-// inferred: screen position of `pos` (as in game/Em206EggMonster.cpp; name invented)
-static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
-    atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
-    return r;
-}
-
 // inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
 // HUD; 1 when the camera ray hits it
 int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {

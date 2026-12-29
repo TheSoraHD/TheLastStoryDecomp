@@ -1,4 +1,5 @@
 #include "game/Em202MothersSpider.h"
+#include "math/VecAssign_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
@@ -30,10 +31,6 @@
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 #include "game/SpecialEnemyBase.h"
 
-// inferred: vector copy, destination first (name invented)
-static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
 
 // inferred: the character can be targeted (CanAct_unk with the flags reloaded; name invented)
 static inline bool IsTargetable_unk(CharaTask* c) {
@@ -157,8 +154,8 @@ void Em202MothersSpider::vf10() {
                             b.y = 0.0f;
                             pos.y = 0.0f;
                             Segment_unk seg;
-                            Assign_unk(seg.mStart, a);
-                            Assign_unk(seg.mEnd, b);
+                            atn::VecAssign_unk(seg.mStart, a);
+                            atn::VecAssign_unk(seg.mEnd, b);
                             atn::ColliSphereShape_unk ball(pos, radius);
                             if (fn_80051B70(&seg, &ball) != 0) {
                                 hit = 1;

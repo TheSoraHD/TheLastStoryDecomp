@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "game/EnemySteps_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
@@ -987,10 +988,6 @@ void EnemyQuarkStand::fn_8034A644() {
     }
 }
 
-// inferred: the tackle hit with the battle manager read after the other arguments (name invented)
-static inline void QuarkHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
-    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
-}
 // inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
 static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
     self->m15DC.mTarget = t;
@@ -1023,7 +1020,7 @@ void EnemyQuarkStand::fn_8034AE48() {
         float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.mTracks[0].m08 - 24.0f) / 6.0f));
         mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 30.0f) {
-            QuarkHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
+            SkillHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
             ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 1.0f);
             m15DC.mStart = mPos;
             m15DC.mTarget += QuarkFrontOf_unk(this) * 10.0f;

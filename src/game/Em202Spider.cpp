@@ -136,11 +136,6 @@ inline void PlayModelEffect_unk(Em202Spider* self, int id, atn::EfpFile* efp) {
     PlayEffectB_unk(efp, &self->mMotion);
 }
 
-// inferred: melee hit of `self` with the skill (name invented)
-static inline void SkillHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
-    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
-}
-
 // inferred: back to state 0 (names invented)
 inline void Em202Spider::ResetState_unk() {
     m14D8 = 0;

@@ -1024,12 +1024,6 @@ void Em206EggMonster::vf54() {
 
 #include "game/AimResult_unk.h"
 
-// inferred: screen position of `pos` (name invented)
-static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
-    atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
-    return r;
-}
-
 // inferred: aim of the crossbow at the egg (as SpecialEnemyBase::fn_805A4A54): marks it on the HUD and,
 // when it is hit, makes the camera look at the neck for 45 frames
 void Em206EggMonster::fn_802C5F5C() {

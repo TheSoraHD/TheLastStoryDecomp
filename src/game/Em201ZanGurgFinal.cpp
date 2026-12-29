@@ -99,10 +99,6 @@ static const char* const sShieldNodes_unk[] = {"op_03_shield1", "op_03_shield2",
 static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shield_dam_b2", "op_05_shield_dam_b3",
                                                "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
-// inferred: names invented
-static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
-}
 inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
@@ -467,7 +463,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         }
         if (msg->mData->mId == 0xD0 && m1630 == 0) {
             SetState_unk(22, 3);
-            PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
+            StartMotion_unk(mMotion, 0x33, 0, 0);
             fn_8026D0F8(1);
             m1644 = 1;
             lbl_8087F3C0->fn_80239DAC(this, 100, 0);
@@ -879,7 +875,7 @@ void Em201ZanGurgFinal::fn_80267F88() {
             atn::Vector3 rot = d.ToRotation_unk();
             mRot.y = rot.y;
             SetState_unk(7, 9);
-            PlayMotion_unk(&mMotion, m484[25], 1, 0.1f);
+            StartMotion_unk(mMotion, m484[25], 1, 0);
             mFlag5 = 1;
             m164C = 300;
         }
@@ -894,7 +890,7 @@ void Em201ZanGurgFinal::fn_802682C4() {
     if (playing) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            PlayMotion_unk(&mMotion, m484[25], 1, 0.1f);
+            StartMotion_unk(mMotion, m484[25], 1, 0);
         }
     } else if (m14C0 == 0) {
         if (m55C != 6) {
@@ -1492,7 +1488,7 @@ void Em201ZanGurgFinal::fn_8026C4E8(CharaTask* attacker) {
 
 void Em201ZanGurgFinal::fn_8026C7A4() {
     SetState_unk(20, 9);
-    PlayMotion_unk(&mMotion, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 1, 1, 0);
 }
 
 // codegen: noinline: the original calls it with bl
@@ -1501,7 +1497,7 @@ __declspec(noinline) void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
     m58C = 21;
     fn_8016E970(6);
     m560 = 0x8E;
-    PlayMotion_unk(&mMotion, 0x171, 0, 0.05f);
+    StartMotion_unk(mMotion, 0x171, 0, 0, 1.0f, 0.05f);
     atn::Vector3 n = dir;
     n.Normalize_unk();
     atn::Vector3 v = dir;

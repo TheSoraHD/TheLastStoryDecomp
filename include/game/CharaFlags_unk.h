@@ -21,4 +21,10 @@ static inline const atn::Vector3& PosOf_unk(const CharaTask* chara) {
     return chara->mPos;
 }
 
+// inferred: fraction of the hit points left
+static inline float HpRatio_unk(CharaTask* c) {
+    int max = c->mStatus.mParamB.m84;
+    return max > 0 ? c->mStatus.m04 / max : 0.0f;
+}
+
 #endif

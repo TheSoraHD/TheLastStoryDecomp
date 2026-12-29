@@ -543,14 +543,6 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     }
 }
 
-// inferred: std::swap of two pointers (name invented)
-template <class T>
-static inline void Swap_unk(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
-}
-
 int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {
     if (m14C0.size() == 0) {
         return 0;

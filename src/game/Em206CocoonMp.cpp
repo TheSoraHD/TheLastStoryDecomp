@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "math/TrigF_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "MP/Manager2.h"
 #include "atn/RenderSetting_unk.h"
@@ -914,13 +915,6 @@ void Em206CocoonMp::fn_802BEAEC() {
     }
 }
 
-// inferred: helpers of the roll (names invented)
-static inline float Sin_unk(float a) {
-    return sin(a);
-}
-static inline float Cos_unk(float a) {
-    return cos(a);
-}
 
 // inferred: state 13 (rolls straight ahead): speeds up the roll (m570), falls with gravity, sweeps the
 // collision and hits in front; after 60 frames goes to state 14 when the target is no longer ahead (or
