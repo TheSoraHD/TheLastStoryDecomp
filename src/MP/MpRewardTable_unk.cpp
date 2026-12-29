@@ -289,8 +289,8 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// inferred: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with one per
-// access the address is computed at every access and not shared in the loop of fn_80506D94, as in the original (add r27 at
+// inferred: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with four of
+// them the address is not shared by the whole push_back in the loop of fn_80506D94, as in the original (add r27 at
 // 0x80507064, add r28 at 0x80507080, lwzx/stwx of the size at 0x805070CC, 0x80507248 and behind). Names invented.
 enum ListOffset_unk { LIST_OFFSET_ZERO };
 static inline MpMessageCategory_unk& ListAt_unk(MpMessageTable_unk* table, ListOffset_unk offset) {
@@ -314,9 +314,6 @@ inline void ListReserve_unk(T*& data, unsigned int& size, unsigned int cur, unsi
     data = copy;
     cap = n;
 }
-
-template <class T>
-inline void ListGrow_unk(atn::SimpleVector<T>& l, unsigned int n) { ListReserve_unk(l.mData, l.mSize, l.mCapacity, l.mCapacity, n); }
 
 // inferred: reads the message table of the lobby (message_table_xx.u16: an empty first field, the
 // sound name, the category (1-21), the text, 20 list flags, a value and the speaker)
@@ -364,28 +361,24 @@ extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsi
         e.mBits.m04 = fn_800DC1DC(csv.fn_8005B9CC());
         e.m10 = fn_80209184(csv.fn_8005B9CC());
         e.m0C = fn_8021F3E8(name);
-        // inferred: table->mCategories[category].push_back(e) written out, with one offset per access (see ListAt_unk). `first`
-        // and `cur` are enum locals too: their loads come before the addresses that the rest of the function keeps (r27, r28)
+        // inferred: table->mCategories[category].push_back(e) written out (see ListOffset_unk): o1 for the tests, o2 for the
+        // capacity and the size at the end, o3 for the size copied, o4 for the data. `first` and `cur` are enum locals too:
+        // their loads come before the addresses that the rest of the function keeps (r27, r28)
         ListOffset_unk o1 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
         ListOffset_unk o2 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
         ListOffset_unk o3 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
         ListOffset_unk o4 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
-        ListOffset_unk o5 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
-        ListOffset_unk o6 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
-        ListOffset_unk o7 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
-        ListOffset_unk o8 = (ListOffset_unk)(category * sizeof(MpMessageCategory_unk));
-        ListOffset_unk first = (ListOffset_unk)(unsigned long)ListAt_unk(table, o1).mData;
-        ListOffset_unk dataPtr = (ListOffset_unk)(unsigned long)&ListAt_unk(table, o2).mData;
-        MpMessage_unk*& messages = *(MpMessage_unk**)dataPtr;
-        if (first == 0 || ListAt_unk(table, o3).mCapacity == 0) {
-            ListOffset_unk cur = (ListOffset_unk)ListAt_unk(table, o4).mCapacity;
-            ListOffset_unk capPtr = (ListOffset_unk)(unsigned long)&ListAt_unk(table, o5).mCapacity;
-            ListReserve_unk(messages, ((MpMessageCategory_unk*)((char*)table + o6))->mSize, cur, *(unsigned int*)capPtr, 8);
-        } else if (ListAt_unk(table, o3).mSize >= ListAt_unk(table, o3).mCapacity) {
-            ListGrow_unk(ListAt_unk(table, o3), ListAt_unk(table, o3).mSize * 2);
+        ListOffset_unk first = (ListOffset_unk)(unsigned long)table->mCategories[category].mData;
+        MpMessage_unk*& messages = ListAt_unk(table, o4).mData;
+        if (first == 0 || ListAt_unk(table, o1).mCapacity == 0) {
+            ListOffset_unk cur = (ListOffset_unk)ListAt_unk(table, o1).mCapacity;
+            ListReserve_unk(messages, ((MpMessageCategory_unk*)((char*)table + o3))->mSize, cur, ListAt_unk(table, o2).mCapacity, 8);
+        } else if (ListAt_unk(table, o1).mSize >= ListAt_unk(table, o1).mCapacity) {
+            ListReserve_unk(ListAt_unk(table, o1).mData, ListAt_unk(table, o1).mSize, ListAt_unk(table, o1).mCapacity, ListAt_unk(table, o1).mCapacity,
+                            ListAt_unk(table, o1).mSize * 2);
         }
-        messages[ListAt_unk(table, o7).mSize] = e;
-        ListAt_unk(table, o8).mSize++;
+        messages[ListAt_unk(table, o2).mSize] = e;
+        ListAt_unk(table, o2).mSize++;
     }
 }
 
