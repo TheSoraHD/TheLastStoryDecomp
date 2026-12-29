@@ -11060,6 +11060,7 @@ int CharaTask::fn_801784BC(SkillEffect* bullet, int flag) {
     return result;
 }
 
+// codegen: attacker of a recorded hit, and whether it had a flag, by value (registers of fn_80178668; names invented)
 static inline CharaTask* HitAttacker_unk(const CharaHit_unk* hit) {
     return hit->m10;
 }
