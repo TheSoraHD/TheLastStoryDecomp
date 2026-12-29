@@ -1276,15 +1276,10 @@ static inline bool CanStartTalk_unk(PlayerTask* chara) {
     return false;
 }
 
-// inferred: the field flag `flag` is set (0 without a field; name invented)
-static inline bool FieldFlagOn_unk(int flag) {
-    return lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(flag);
-}
-
 
 // inferred: the talk events may start (an event is running, or the field flag 2590; name invented)
 static inline bool TalkAllowed_unk(const GameEventScript* script) {
-    return script->mE0 > 0 || FieldFlagOn_unk(2590);
+    return script->mE0 > 0 || (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(2590));
 }
 
 

@@ -1304,7 +1304,6 @@ static inline void StopAtStart_unk(atn::D2A_Task* const& task) {
 static inline float ToDegrees_unk(float rad) { return rad * 57.295776f; }
 
 inline float HitArc_unk(const HitInfo_unk* data) { return data->m50; }
-inline float HitHeight_unk(const HitInfo_unk* data) { return data->m54; }
 // inferred: half of the chord of the arc of a shot (name invented)
 inline float HalfWidth_unk(const BattleShots_unk::iterator& shot) {
     float half = (float)sin(0.5f * HitArc_unk(shot->mData));
@@ -1604,7 +1603,7 @@ void BattleTask::vf14() {
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
                 RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(HitArc_unk(shot->mData)));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
-                if (HitHeight_unk(shot->mData) > 0.0f && HitArc_unk(shot->mData) > 0.0f &&
+                if (shot->mData->m54 > 0.0f && HitArc_unk(shot->mData) > 0.0f &&
                     HalfWidth_unk(shot) > shot->mData->m54) {
                     float half = (float)sin(0.5f * HitArc_unk(shot->mData));
                     float sine = shot->mData->m54 / shot->mRadius;
@@ -1967,14 +1966,9 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     unsigned int flags = chara->mFlags;
     return flags;
 }
-static inline bool IsRunning_unk(CharaTask* chara) {
-    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1;
-}
-static inline bool IsAwake_unk(CharaTask* chara) {
-    return IsRunning_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20;
-}
 static inline bool CanActF_unk(CharaTask* chara) {
-    return IsAwake_unk(chara) && !chara->IsGrappled_unk();
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && (chara->mStatus.m0C & 0x20) != 0x20 &&
+           !chara->IsGrappled_unk();
 }
 // inferred: positions of the effects of the hit (their vectors and matrices are under the named locals of the
 // function in the original); names invented
