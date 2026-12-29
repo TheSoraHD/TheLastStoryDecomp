@@ -72,7 +72,7 @@
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
 #include "db/CharaIdTable_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"

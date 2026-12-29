@@ -3,7 +3,7 @@
 #include "math/Vec.h"
 #include "atn/Util_unk.h"
 #include "atn/ParseTree.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 // Base class of the elements of a d2anime layout: animated position, color, rotation, blend and
 // shadow, registered in the layout of the owner, and the draw parameters combined with the parent.

@@ -9,7 +9,7 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "macros.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/function.hpp>
 #include "std/string_substr.h"
 #include "chr/CharaEquip_unk.h"
@@ -18,7 +18,6 @@
 #include "atn/FileList.h"
 #include <stdlib.h>
 #include "atn/StringFormat_unk.h"
-#include "sdk/cstdio_unk.h"
 #include "db/HairBackControl_unk.h"
 #include "game/CreateCamera_unk.h"
 

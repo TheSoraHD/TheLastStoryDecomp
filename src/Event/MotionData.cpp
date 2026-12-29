@@ -15,9 +15,8 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/FileList.h"
-#include "sdk/cstdio_unk.h"
+#include "sdk/msl.h"
 #include "game/CopyString_unk.h"
-#include "std/stdio_unk.h"
 
 // inferred: reads the poses of a binary file
 

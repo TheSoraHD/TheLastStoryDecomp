@@ -18,7 +18,6 @@
 #include "db/EquipParam_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
-#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"
 #include "atn/D2A_TaskApi_unk.h"

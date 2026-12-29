@@ -67,7 +67,6 @@
 #include "game/TownTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
 #include <stdlib.h>
 #include "gmk/GimmickMath_unk.h"
 

@@ -26,7 +26,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"

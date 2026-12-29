@@ -16,7 +16,7 @@
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <string.h>
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"

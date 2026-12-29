@@ -6,7 +6,7 @@
 #include "Event/ActionHelpers_unk.h"
 #include "atn/D2A_LayoutValue_unk.h"
 #include "atn/EffectApi_unk.h"
-#include "sdk/cstdio_unk.h"
+#include "sdk/msl.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -33,7 +33,6 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "atn/RenderSetting_unk.h"
 #include "atn/Bgm.h"
 #include "Event/Cut.h"
-#include "std/wchar_unk.h"
 #include <boost/bind.hpp>
 #include "game/MapManager.h"
 #include "game/EnvSeManager.h"

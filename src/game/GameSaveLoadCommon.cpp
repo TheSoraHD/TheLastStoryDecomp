@@ -3,7 +3,6 @@
 #include "atn/NandManager.h"
 #include "game/GameSaveBackground.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 // game/GameSaveLoadCommon.cpp: the slot list of the save/load menus (GameSaveLoadCommon) and the
 // file name helpers of GameSaveLoadBackgroundCommon. A file of its own: fn_803B8160 of
 // GameSaveLoadBackgroundCommon.cpp calls fn_803B83A4 out of line while the functions here inline it,

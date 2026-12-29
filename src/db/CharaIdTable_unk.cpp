@@ -6,10 +6,9 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <string.h>
 #include "db/ReverbPresetParam_unk.h"
-#include "sdk/cstdio_unk.h"
 
 extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash or id)
 

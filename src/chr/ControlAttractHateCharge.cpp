@@ -12,8 +12,7 @@
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
 #include "game/StartMotion_unk.h"
-#include "sdk/cstdio_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 
 // inferred: RGBA colour (names invented)

@@ -5,12 +5,11 @@
 #include "game/EnemyManager.h"
 #include "game/NpcManager.h"
 #include "game/ResHandle.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/function.hpp>
 #include "game/MapManager.h"
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
-#include "sdk/cstdio_unk.h"
 // inferred: the file includes boost/lambda (its placeholders are in .sbss), no lambda left in the code
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"

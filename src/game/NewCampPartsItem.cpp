@@ -22,7 +22,6 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)

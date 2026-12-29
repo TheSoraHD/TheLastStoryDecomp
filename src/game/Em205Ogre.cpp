@@ -13,7 +13,7 @@
 #include "game/GimmickManager.h"
 #include "game/GimmickCommon.h"
 #include "game/CharaStatus.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/bind.hpp>
 #include "game/MapTask.h"
 #include "game/BattleTask.h"

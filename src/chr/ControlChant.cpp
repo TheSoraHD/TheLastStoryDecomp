@@ -18,7 +18,7 @@
 #include "game/PlayerManager.h"
 #include "gmk/Lemon.h"
 #include "atn/Memory.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"
@@ -32,7 +32,6 @@
 #include "MP/Manager2.h"
 #include "game/StartMotion_unk.h"
 #include "db/PlayerParam_unk.h"
-#include "sdk/cstdio_unk.h"
 
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;

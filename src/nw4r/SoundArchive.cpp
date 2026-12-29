@@ -3,7 +3,7 @@
 // atn::AudioDevice are opened from its stream folder ("stream") instead of their own path, and
 // external files are opened with their file size.
 #include "nw4r/snd/SoundArchive.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);

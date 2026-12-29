@@ -15,7 +15,6 @@
 #include "atn/Pad_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 
 
 extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task

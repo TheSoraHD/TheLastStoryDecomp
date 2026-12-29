@@ -11,7 +11,7 @@
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
-#include "sdk/cstdio_unk.h"
+#include "sdk/msl.h"
 #include "MP/SessionRef_unk.h"
 
 namespace MP {

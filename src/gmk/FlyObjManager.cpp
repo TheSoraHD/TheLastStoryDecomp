@@ -8,7 +8,7 @@
 #include "gmk/GimmickMath_unk.h"
 #include <stdlib.h>
 #include "gmk/WindyItem.h"
-#include "sdk/cstdio_unk.h"
+#include "sdk/msl.h"
 #include "db/HairBackControl_unk.h"
 
 // inferred: item manager and popup text (classes unknown)

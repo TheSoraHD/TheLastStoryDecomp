@@ -28,7 +28,6 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "sdk/msl.h"
 #include "game/MtxHelpers_unk.h"
-#include "std/stdio_unk.h"
 
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);

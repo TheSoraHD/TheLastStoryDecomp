@@ -7,7 +7,6 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
-#include "std/stdio_unk.h"
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
 #include <boost/tokenizer.hpp>

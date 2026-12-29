@@ -14,8 +14,6 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
-#include "std/wchar_unk.h"
-#include "std/stdio_unk.h"
 #include <string.h>
 #include "atn/Se_unk.h"
 #include "game/MenuHelpers_unk.h"

@@ -14,7 +14,7 @@
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlStickByQuark.h"
-#include "std/wchar_unk.h"
+#include "sdk/msl.h"
 #include <boost/tokenizer.hpp>
 #include "std/string_members.h"
 #include "std/string.h"

@@ -21,7 +21,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/SpiderHelpers_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"

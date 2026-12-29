@@ -14,7 +14,7 @@
 #include "game/CharaTask.h"
 #include "atn/Pad_unk.h"
 #include "game/PlayerManager.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 
 // inferred: group of a point list of the scene by id (GameScene::m158/m160/m168; inlined); name invented

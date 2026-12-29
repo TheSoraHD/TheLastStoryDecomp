@@ -8,10 +8,9 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "gmk/WindyItem.h"
-#include "sdk/cstdio_unk.h"
 
 // inferred: name buffer (.bss of this unit)
 extern "C" {

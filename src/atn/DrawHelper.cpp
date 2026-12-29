@@ -13,7 +13,7 @@
 #include "atn/Memory.h"
 #include "math/Vec.h"
 #include "std/string.h"
-#include "std/wchar_unk.h"
+#include "sdk/msl.h"
 #include <boost/scoped_array.hpp>
 #include "math/VecAssign_unk.h"
 

@@ -4,12 +4,11 @@
 #include "std/vector.h"
 #include "atn/ColorF_unk.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "math/VecNegate_unk.h"
 #include "math/RotationMtx_unk.h"
 #include "game/StartMotion_unk.h"
-#include "sdk/cstdio_unk.h"
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation

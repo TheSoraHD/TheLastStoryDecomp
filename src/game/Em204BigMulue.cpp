@@ -24,7 +24,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"

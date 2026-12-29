@@ -1,3 +1,4 @@
+#include "sdk/msl.h"
 #include "game/GameConfig_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/NumberFormat_unk.h"
@@ -14,7 +15,6 @@
 #include "MP/D2AMpMenuFriend.h"
 #include "MP/SessionRef_unk.h"
 
-extern "C" void itow(int value, wchar_t* buf, int radix);
 
 namespace MP {
 

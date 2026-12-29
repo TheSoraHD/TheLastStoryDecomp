@@ -22,7 +22,6 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
-#include "std/stdio_unk.h"
 #include <string.h>
 #include <stdlib.h>
 #include "game/MenuHelpers_unk.h"

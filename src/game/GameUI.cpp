@@ -27,7 +27,6 @@
 #include "game/VecHelpers_unk.h"
 #include "db/MapLink_unk.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {

@@ -11,10 +11,9 @@
 #include "gmk/SeTable.h"
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
-#include "std/wchar_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "db/SkillParam_unk.h"
-#include "sdk/cstdio_unk.h"
 #include "macros.h"
 
 

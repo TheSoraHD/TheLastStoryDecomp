@@ -28,7 +28,6 @@
 #include "atn/Pad_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "sdk/msl.h"
-#include "std/wchar_unk.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
 // game/CosEditPalette_unk.cpp have the rest): the equipment lists of the costume menu (states 0, 2,

@@ -14,8 +14,7 @@
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 #include "std/string.h"
-#include "sdk/cstdio_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 
 namespace MP {

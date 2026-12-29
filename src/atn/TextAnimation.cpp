@@ -9,7 +9,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
-#include "std/wchar_unk.h"
+#include "sdk/msl.h"
 
 // atn::TextAnimation (RTTI name): texts that appear character by character (Event/Dialog uses the
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are

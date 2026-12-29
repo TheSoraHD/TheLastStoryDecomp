@@ -7,7 +7,7 @@
 #include "atn/Memory.h"
 #include "gmk/Lemon.h"
 #include "gmk/SwingPart_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
@@ -16,7 +16,6 @@
 #include "atn/Util_unk.h"
 #include <math.h>
 #include "atn/EffectApi_unk.h"
-#include "sdk/cstdio_unk.h"
 #include "math/Constants_unk.h"
 #include "game/ModelCallbacks_unk.h"
 

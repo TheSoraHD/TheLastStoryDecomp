@@ -17,7 +17,7 @@
 #include "atn/SoundRef.h"
 #include "game/SetConfig.h"
 #include "macros.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/bind.hpp>
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
@@ -29,7 +29,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
-#include "sdk/cstdio_unk.h"
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)

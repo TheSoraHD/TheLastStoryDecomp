@@ -6,7 +6,6 @@
 #include "atn/LH_Xsca.h"
 #include "atn/ResLoader_unk.h"
 #include "game/BattleEfp_unk.h"
-#include "std/stdio_unk.h"
 #include <string.h>
 #include "sdk/msl.h"
 

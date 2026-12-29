@@ -7,7 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "db/CharaIdTable_unk.h"
-#include "sdk/cstdio_unk.h"
+#include "sdk/msl.h"
 
 // inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 static inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }

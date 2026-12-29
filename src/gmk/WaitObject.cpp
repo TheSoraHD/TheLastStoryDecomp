@@ -16,12 +16,11 @@
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include <math.h>
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
-#include "sdk/cstdio_unk.h"
 #include "macros.h"
 
 #include "math/Color4f_unk.h"

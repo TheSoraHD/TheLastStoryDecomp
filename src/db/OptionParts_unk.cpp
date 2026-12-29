@@ -10,11 +10,10 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "db/ParseUtil_unk.h"
 #include "db/EquipParam_unk.h"
-#include "sdk/cstdio_unk.h"
 
 
 // inferred: helpers of the path names (directory, name without extension, joined path)

@@ -25,7 +25,6 @@
 #include "db/CharaParam_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 #include "game/WeakAccessors_unk.h"
 
 

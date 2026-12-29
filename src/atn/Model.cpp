@@ -19,7 +19,7 @@
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/new.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <boost/bind.hpp>
 #include "nw4r/math/triangular.h"
 #include "atn/Light_unk.h"

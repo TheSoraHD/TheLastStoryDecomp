@@ -29,7 +29,6 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/MenuCommonTask.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 
 
 // inferred: creates a d2anime task playing `path` (returns the task)

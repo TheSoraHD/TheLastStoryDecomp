@@ -11,7 +11,6 @@
 #include "db/CharaIdTable_unk.h"
 #include "game/Inventory.h"
 #include "sdk/msl.h"
-#include "std/wchar_unk.h"
 
 // inferred: parses the message CSV: a first pass counts the messages and the text length, the second
 // one fills them (the texts lose the "\r" that are not followed by a line feed)

@@ -33,7 +33,6 @@
 #include "game/MenuCommonTask.h"
 #include "game/PlayerManager.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 
 namespace atn {
 struct GraphicsDevice_unk;

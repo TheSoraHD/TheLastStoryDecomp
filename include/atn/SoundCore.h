@@ -6,7 +6,7 @@
 // atn::SoundObject (atn/SoundRef.h) and cast.
 
 #include "math/Vec.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 // Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
 // headers).

@@ -3,9 +3,8 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <string.h>
-#include "sdk/cstdio_unk.h"
 
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 

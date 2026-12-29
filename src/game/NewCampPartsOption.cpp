@@ -19,7 +19,6 @@
 #include "atn/PadRef_unk.h"
 #include "game/MenuHelpers_unk.h"
 #include "sdk/msl.h"
-#include "std/stdio_unk.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed

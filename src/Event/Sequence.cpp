@@ -2,13 +2,11 @@
 #include "Event/EventSpVector_unk.h"
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
-#include "std/wchar_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
 #include "atn/Se_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/D2A_Message.h"
-#include "sdk/cstdio_unk.h"
 
 namespace Event {
 struct Actor;

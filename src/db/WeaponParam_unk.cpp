@@ -7,12 +7,11 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 #include "std/string_members.h"
-#include "std/wchar_unk.h"
+#include "sdk/msl.h"
 #include <boost/tokenizer.hpp>
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
 #include "db/ParseUtil_unk.h"
-#include "sdk/cstdio_unk.h"
 
 
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};

@@ -7,7 +7,6 @@
 #include "game/GimmickCommon.h"
 #include "std/string.h"
 #include "std/string_members.h"
-#include "std/stdio_unk.h"
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"

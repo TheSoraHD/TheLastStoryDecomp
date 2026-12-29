@@ -11,7 +11,7 @@
 #include "sdk/gxvert.h"
 #include "atn/ColorF_unk.h"
 #include "atn/Helpers_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 
 
 // inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata

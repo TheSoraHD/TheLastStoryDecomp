@@ -21,7 +21,6 @@
 #include "atn/FilePath_unk.h"
 #include "sdk/msl.h"
 #include <stdlib.h>
-#include "std/stdio_unk.h"
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 

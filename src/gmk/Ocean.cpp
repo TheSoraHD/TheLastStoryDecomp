@@ -3,10 +3,9 @@
 #include "atn/Memory.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
-#include "sdk/cstdio_unk.h"
 
 
 // inferred: the ocean being shown (read by the characters)

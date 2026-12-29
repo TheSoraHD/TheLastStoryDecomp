@@ -22,9 +22,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
-#include "std/stdio_unk.h"
+#include "sdk/msl.h"
 #include <stdlib.h>
-#include "sdk/cstdio_unk.h"
 #include "game/CreateCamera_unk.h"
 #include "macros.h"
 
