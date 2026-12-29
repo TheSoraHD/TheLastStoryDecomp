@@ -56,8 +56,6 @@
 #include "math/Color4f_unk.h"
 #include "game/MtxHelpers_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
-                            const atn::Vector3& rot, int a5, int a6, int a7, float scale);
 // inferred: sounds of the spider (pointers kept in .sdata2)
 static const char* const sSe_unk = "SE_DG001_014";
 static const char* const sSeGroup_unk = "GROUP_DG001";
@@ -1241,7 +1239,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot);
 extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
 ColliManager_unk* fn_801404F8(); // inferred: collision world
-extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
 
 // codegen: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of
 // the gimmicks of type 1 it crosses and catches the character it hits; then the thread is stretched from the head

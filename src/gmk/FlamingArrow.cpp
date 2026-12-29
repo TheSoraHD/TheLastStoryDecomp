@@ -28,10 +28,7 @@
 // inferred: frame time (class unknown)
 extern "C" GameConfig_unk* fn_800F52F8();
 ColliManager_unk* fn_801404F8();
-extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
 // inferred: effect manager (class unknown)
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: random pitch (weak copy 0x80417E88)
 inline float atn::SoundManager::fn_80417E88() {
     return 1.0f + (mRandomPitch * Rand_unk() - 0.5f * mRandomPitch);
@@ -62,8 +59,6 @@ inline void Collect_unk(ArrowTargets_unk& list, CharaManager<T>* manager) {
         }
     }
 }
-extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
-extern "C" GameTask* fn_80121F00();
 
 // inferred: sounds of the hit
 static const char* const sHitSounds[] = {"SE_DG013_001_1", "SE_DG013_001_2", "SE_DG013_001_3"};
@@ -201,7 +196,7 @@ void FlamingArrow::vf10() {
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 1);
                 fn_8026607C(fn_800F7FA0(), &mEfpBurnout[kind], &mArrows[i].mModel, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 2);
-                fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, &pos, &rot, -1, -1, 1, 1.0f);
+                fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, pos, rot, -1, -1, 1, 1.0f);
                 atn::SoundRef sound = fn_800C344C(sHitSounds[rand() % 3], &mArrows[i].mPos, 0, -1, 1.0f);
                 if (GetSoundMgr_unk() != 0) {
                     sound.fn_800CB688(GetSoundMgr_unk()->fn_80417E88(), 0);

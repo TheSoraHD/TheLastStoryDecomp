@@ -721,7 +721,6 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
     }
 }
 
-extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
 #include "game/AngleDeg_unk.h"
 ColliManager_unk* fn_801404F8();                     // inferred: collision world
 

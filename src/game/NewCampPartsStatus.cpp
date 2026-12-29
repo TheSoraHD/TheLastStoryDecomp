@@ -40,7 +40,6 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
-extern "C" PlayerManager* fn_8000D9E8();
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)

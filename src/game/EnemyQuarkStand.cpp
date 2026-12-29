@@ -62,8 +62,6 @@
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int a, int b, int c, float scale);
 #include "atn/Xsca_unk.h"
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
@@ -778,7 +776,7 @@ void EnemyQuarkStand::fn_80348FF4() {
         if (mMotion.GetMotionFrame(0) >= 56.0f) {
             fn_800F7FA0()->fn_80239DAC(this, 0x3E8, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 0x3E8);
-            fn_80276AE4(fn_800F7FA0(), &m163C, &mMotion, &lbl_807C7030, &lbl_807C7030, -1, -1, 1, 1.0f);
+            fn_80276AE4(fn_800F7FA0(), &m163C, &mMotion, lbl_807C7030, lbl_807C7030, -1, -1, 1, 1.0f);
             m14B4++;
         }
     } else if (m14B4 == 1) {

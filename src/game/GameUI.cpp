@@ -1349,7 +1349,6 @@ inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* te
 
 // inferred: the render settings (lbl_8087EFA8): the HUD sets the damage effect (scene colour) while the player is
 // in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
-extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
 
 // codegen: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
 // 0x803D7044, 0x803D7058)
@@ -1378,16 +1377,12 @@ inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
 
 // inferred: other managers
 extern "C" Event::Manager* fn_8000DB1C();                   // inferred: returns lbl_8087F540
-extern "C" FriendManager* fn_80323C2C();                    // inferred: FriendManager::sInstance
-extern "C" int fn_80267B20(CharaTask* chara);               // inferred: returns m55C
 #include "chr/ControlWallUp.h"
 // inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
 extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
 // inferred: ends of the lerp of the aim step (fn_800F8524; .sdata of this unit, values of the original)
 extern "C" float lbl_8087DEE8 = -0.25f;
 extern "C" float lbl_8087DEEC = -1.0f;
-extern "C" float fn_802A7964(float rad);  // inferred: to degrees
-extern "C" float fn_802A7910(float deg);  // inferred: wraps an angle
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }

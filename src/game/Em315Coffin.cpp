@@ -31,10 +31,7 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 
 #include "game/GameConfig_unk.h"
 BattleTask* fn_8013A194();
-extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
 #include "math/Color4f_unk.h"
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();
 
 // inferred: statics of the file (.sdata 0x8087DC40/0x8087DC44)
@@ -579,7 +576,7 @@ void Em315Coffin::vf108() {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 fn_800F7FA0()->fn_8031564C(1);
                 fn_800F7FA8(fn_800F7FA0(), 0, 0);
-                fn_80276AE4(fn_800F7FA0(), &m1620, 0, &mPos, &mRot, -1, -1, 1, 3.0f);
+                fn_80276AE4(fn_800F7FA0(), &m1620, 0, mPos, mRot, -1, -1, 1, 3.0f);
                 fn_800F7FA0()->fn_8031564C(0);
                 fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.0f);
                 mFlag31 = 1;

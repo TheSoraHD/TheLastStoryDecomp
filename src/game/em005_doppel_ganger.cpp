@@ -58,7 +58,6 @@ inline void ClearDoppel_unk(Em005DoppelGanger* self) {
     }
 }
 
-// inferred: field events and the doppelganger helpers called by vf10 (classes unknown)
 
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)

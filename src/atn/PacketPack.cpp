@@ -698,8 +698,6 @@ static inline bool PPAddRequestM_unk(unsigned char a, int b, unsigned char c) {
 static inline MpFriendList_unk* PPFriendList_unk() {
     return &lbl_8087F628->mFriendList;
 }
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* owner, int arg);
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
 extern "C" atn::Task* fn_8036635C();
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;

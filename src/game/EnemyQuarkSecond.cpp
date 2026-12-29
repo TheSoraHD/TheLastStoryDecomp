@@ -246,8 +246,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 // codegen: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
 #include "atn/EffectManager.h"
-extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
-                            const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"
 
 namespace atn {

@@ -4154,7 +4154,6 @@ struct ScriptPlaceArgs_unk : public ScriptCmd_unk {
     int m28;
 };
 
-extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C (game/GameTask.cpp)
 gs::AttentionPoint* FindAttention_unk(GameScene* scene, int id);
 
 // codegen: turns or places the character m08/m0C (m10: 0 turns by m14, 1 turns to m14, 2 next to the

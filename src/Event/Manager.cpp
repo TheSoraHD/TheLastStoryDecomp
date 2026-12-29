@@ -347,7 +347,6 @@ Event::PostSequence* Event::PostSequence::sInstance;
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
-extern "C" float fn_802A7964(float rad);
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;

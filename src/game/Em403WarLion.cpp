@@ -87,7 +87,6 @@ Em403WarLion::Em403WarLion(atn::Task* parent, void* data)
 
 Em403WarLion::~Em403WarLion() {}
 
-// inferred: sets the node pose callback (game/Em401_01_WhiteLeoPard.cpp, not decompiled)
 
 int Em403WarLion::vf0C() {
     int result = 1;

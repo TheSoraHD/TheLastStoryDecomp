@@ -40,7 +40,6 @@
 #include "game/EnemySteps_unk.h"
 #include "game/ThreadMatrix_unk.h"
 #include "game/PlayerList_unk.h"
-// inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 
 #include "math/Color4f_unk.h"
 #include "db/CharaIdTable_unk.h"

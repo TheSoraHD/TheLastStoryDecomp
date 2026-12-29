@@ -118,8 +118,6 @@ namespace atn {
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 } // namespace atn
 #include "math/RotationMtx_unk.h"
-// inferred: radians to degrees (0x802A7964 of game/Em204Mulue.cpp; its constant is not in this file's pool)
-extern "C" float fn_802A7964(float rad);
 
 // inferred: point of a cubic spline through four points (weak copy 0x8028AC70, kept from
 // game/Em203GreaterDaemon.cpp)
@@ -133,7 +131,6 @@ extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Ve
 #include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
-extern "C" float fn_802A7910(float deg);
 // inferred: bullet manager accessor (CharaTask.cpp) and bullet launcher (as in game/Em203GreaterDaemon.cpp)
 BattleTask* fn_8013A194();
 // inferred: model matrix (weak copy 0x80266154, as in gmk/Cannonball.cpp)
