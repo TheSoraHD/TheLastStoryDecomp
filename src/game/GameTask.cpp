@@ -463,12 +463,6 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
 }
 
 
-inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
-    return &m374;
-}
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
 inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
     m240.mEnabled = enabled;
 }
@@ -4378,9 +4372,6 @@ inline void atn::EffectManager::SetPaused_unk(int paused) {
 }
 inline CharaLook_unk* CharaTask::GetLook_unk() {
     return &mLook;
-}
-inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
-    return &m324;
 }
 
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* v); // inferred: size() (weak copy shared by several vectors)

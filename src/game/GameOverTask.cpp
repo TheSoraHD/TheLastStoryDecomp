@@ -55,14 +55,6 @@ static inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 
-// inferred: as in game/GameTask.cpp
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
-inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
-    return &m374;
-}
-
 // inferred: choices of each mode (ids of the actions) and texts (message ids)
 static const int sMsgTitle[4] = {0x2762, 0x2766, 0x2765, 0x2762};
 static const int sOptTitle[2] = {1, 2};

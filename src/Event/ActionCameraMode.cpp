@@ -1,6 +1,7 @@
 #include "Event/Section.h"
 #include "Event/Cut.h"
 #include "atn/RenderManager.h"
+#include "atn/RenderReset_unk.h"
 #include "Event/Manager.h"
 #include "Event/Behavior.h"
 #include "Event/ActionProcessors_unk.h"
@@ -386,13 +387,6 @@ void ActionCameraEffect::fn_8055BB08(MapArea* area, const void* data) {
 void ActionCameraEffect::fn_8055BC5C(MapArea* area, void* arg) {
     area->mScene.mHaze = *(HazeParam_unk*)arg;
 }
-
-} // namespace Event
-// inferred: weak copy of game/GameTask.cpp (by value: the argument is a copy)
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
-namespace Event {
 
 // inferred: fog colour from a packed ARGB parameter (name invented)
 inline void SetFogColor_unk(atn::Scene* view, unsigned int c) {

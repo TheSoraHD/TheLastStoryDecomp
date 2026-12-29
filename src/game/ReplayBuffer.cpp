@@ -347,9 +347,6 @@ struct ReplayBullet_unk {
 static inline ReplayBullet_unk* GetBullet_unk(ReplayFrame_unk* frame, int i) {
     return &((ReplayBullet_unk*)frame->mBullets)[i];
 }
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
 
 // inferred: records the position and the direction of the homing bullets (name invented)
 static inline void RecordBullets_unk(ReplayFrame_unk* frame) {

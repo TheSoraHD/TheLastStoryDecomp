@@ -50,10 +50,6 @@ extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character o
 extern "C" void fn_800142CC(TeamAI_unk* team); // inferred: sets the team of the script (AI/AiUtil_unk)
 
 
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
-
 // inferred: names shown by AIManager::vf14 (file statics addressed from the start of .rodata): states of
 // CharaC58_unk::m00, modes of CharaC58_unk::mMode and kinds of character (AIManager::m78)
 // inferred: table that nothing reads now (kinds of point of a menu that was removed): its strings go before the ones of the

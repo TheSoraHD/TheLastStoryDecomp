@@ -143,13 +143,13 @@ public:
     // SetColorMatrix (RSO)
     void SetColorMatrix(const ColorMatrixParam_unk& p) { m324 = p; }
     void SetClearColor(const RsColor_unk& color) { m03C = color; } // weak copy 0x804D0304 (atn/PacketPack.cpp)
-    inline DamageEffectParam_unk* GetDamage_unk();
-    inline void SetDamage_unk(DamageEffectParam_unk p);
+    inline DamageEffectParam_unk* GetDamage_unk();         // atn/RenderReset_unk.h
+    inline void SetDamage_unk(DamageEffectParam_unk p); // atn/RenderReset_unk.h (game/GameUI.cpp calls it)
     inline void SetMotionBlur_unk(int enabled);
     inline void SetFrameSpeed_unk(float speed);
-    inline ColorMatrixParam_unk* GetColorMatrix_unk();
-    // inferred: frame speed m3A4 (defined inline by the units that read it through an accessor)
-    inline float GetFrameSpeed_unk() const;
+    ColorMatrixParam_unk* GetColorMatrix_unk() { return &m324; }
+    // inferred: frame speed
+    float GetFrameSpeed_unk() const { return m3A4; }
     // inferred: accessors of the post effect blocks, used like SetColorMatrix by ResetPostFx_unk (names invented)
     inline void SetBloom_unk(const BloomParam_unk& p); // atn/RenderReset_unk.h
     inline BloomParam_unk* GetBloom_unk(); // atn/RenderReset_unk.h

@@ -17,6 +17,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/RenderManager.h"
+#include "atn/RenderReset_unk.h"
 #include "atn/Layer3D.h"
 #include "atn/DebugMessages_unk.h"
 #include "game/MapTask.h"
@@ -161,11 +162,6 @@ namespace std {
 // functions in the pool, and not with the weak copies of the assignments behind vf0C
 template <>
 void __vec_check_room_unk(const unsigned int& need, unsigned int room);
-}
-
-// inferred: as in game/GameTask.cpp
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
 }
 
 // inferred: accessor of the render settings by reference (the original reads the global again for each effect)

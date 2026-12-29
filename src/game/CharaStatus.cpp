@@ -744,9 +744,6 @@ int CharaStatus::fn_8012E534() {
 }
 
 
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
 extern "C" atn::Task* lbl_8087F9E8;
 
 // codegen: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the

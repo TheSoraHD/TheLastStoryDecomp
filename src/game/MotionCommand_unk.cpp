@@ -25,9 +25,6 @@
 #include "math/Color4f_unk.h"
 #include "db/HairBackControl_unk.h"
 
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
 // inferred: starts a shake of the field camera (GameCamera::mShake; name invented)
 static inline void SetShake_unk(GameTask* task, int type, int frames, float power, float speed) {
     CameraShake_unk& shake = task->mCamera.mShake;

@@ -41,9 +41,6 @@
 #include "game/EnemySteps_unk.h"
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
 
 // codegen: the zero members are in the initializer list (declaration order: the stores of m16E8 by
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
