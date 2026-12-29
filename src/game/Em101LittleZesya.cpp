@@ -614,11 +614,7 @@ void Em101LittleZesya::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 11U > 2) {
         if (m58C == 10) {
             msg->m10 *= 0.0f;
-            msg->m64 = 3;
-            msg->m90 = 0;
-            msg->m84 = 2;
-            msg->m88 = msg->mData->mC4;
-            msg->m68 = 0;
+            NoDamage_unk(msg, 3, 0, 2);
             return;
         }
     } else {

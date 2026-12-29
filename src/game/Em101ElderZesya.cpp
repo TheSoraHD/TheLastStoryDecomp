@@ -855,11 +855,7 @@ void Em101ElderZesya::fn_8025941C() {
 void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
     if (m58C == 12 || m58C == 13 || m58C == 9) {
         msg->m10 *= 0.0f;
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
         return;
     }
     if (msg->m40 != 0) {

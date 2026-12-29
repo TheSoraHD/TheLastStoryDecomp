@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "game/EnemySteps_unk.h"
 #include "game/PlayerManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/Np131LivingArmor.h"
@@ -296,11 +297,7 @@ void Np131LivingArmor::fn_80546B84() {
 
 void Np131LivingArmor::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 6) {
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
     } else {
         fn_80151448(msg);
         vf40(msg);

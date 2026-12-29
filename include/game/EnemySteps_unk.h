@@ -22,4 +22,13 @@ static inline void HideTask_unk(T* const& task) {
     }
 }
 
+// inferred: the hit `msg` does no damage: how it is applied (m64), the knockback flag m90 and the reaction m84
+static inline void NoDamage_unk(HitMsg_unk* msg, int apply, int knock, int reaction) {
+    msg->m64 = apply;
+    msg->m90 = knock;
+    msg->m84 = reaction;
+    msg->m88 = msg->mData->mC4;
+    msg->m68 = 0;
+}
+
 #endif

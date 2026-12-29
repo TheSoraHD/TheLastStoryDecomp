@@ -423,11 +423,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
     m1688++;
     if (m58C == 16) {
         msg->m10 *= 0.0f;
-        msg->m64 = 3;
-        msg->m90 = 0;
-        msg->m84 = 2;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 3, 0, 2);
         return;
     }
     if (msg->m44 == 1 || msg->mData->mKind == 1) {
@@ -483,11 +479,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         if (m58C - 17U <= 2 || m58C == 7) {
             goto hit_unk;
         }
-        msg->m64 = 1;
-        msg->m90 = 1;
-        msg->m84 = 1;
-        msg->m88 = msg->mData->mC4;
-        msg->m68 = 0;
+        NoDamage_unk(msg, 1, 1, 1);
         msg->m94 = msg->m0C;
         fn_80232B7C(0, 0);
         PlayEffect_unk(&m1588, &mMotion);
