@@ -595,21 +595,7 @@ extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_un
     }
 }
 
-#include "std/SortUtil_unk.h"
-
 #include "game/MslSort_unk.h"
-// inferred: selection sort of the short ranges (MSL __selection_sort)
-template <class T, class Compare>
-static inline void SelectionSort_unk(T* first, T* last, Compare& comp) {
-    if (first != last) {
-        for (; first != last - 1; first++) {
-            T* min = MslMinElement_unk(first, last, comp);
-            if (min != first) {
-                Swap_unk(*min, *first);
-            }
-        }
-    }
-}
 
 template <class T, class Compare>
 void Median3_unk(T* a, T* b, T* c, Compare& comp);
@@ -618,7 +604,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp);
 // value) and 0x800BF558 (by reference, recursive part)
 template <class T, class Compare>
 static void Sort_unk(T* first, T* last, Compare comp) {
-    typedef typename Ref_unk<Compare>::type CompareRef;
+    typedef typename MslRef_unk<Compare>::type CompareRef;
     static int sOffset = -4; // inferred: lbl_8087D900 and lbl_8087D904 (one per instantiation)
     while (true) {
         int n = last - first;
@@ -626,7 +612,7 @@ static void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            SelectionSort_unk(first, last, comp);
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + sOffset % 5);
@@ -650,7 +636,7 @@ static void Sort_unk(T* first, T* last, Compare comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            Swap_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -661,20 +647,20 @@ static void Sort_unk(T* first, T* last, Compare comp) {
                 if (i >= j) {
                     break;
                 }
-                Swap_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
             T* back = last - 1;
-            Swap_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             if (!comp(*first, *back)) {
                 while (i != last && !comp(*first, *i)) {
                     i++;
                 }
                 if (i < back) {
-                    Swap_unk(*i, *back);
+                    MslSwap_unk(*i, *back);
                 }
             }
             j = back;
@@ -688,7 +674,7 @@ static void Sort_unk(T* first, T* last, Compare comp) {
                     if (i >= j) {
                         break;
                     }
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
@@ -712,16 +698,16 @@ static void Median3_unk(T* a, T* b, T* c, Compare& comp) {
         return;
     }
     if (!ac && !bc) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
         return;
     }
     if (comp(*b, *a)) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     }
     if (ac) {
-        Swap_unk(*b, *c);
+        MslSwap_unk(*b, *c);
     } else {
-        Swap_unk(*a, *c);
+        MslSwap_unk(*a, *c);
     }
 }
 // emitted here in the original (after fn_800BEDA8)
@@ -846,7 +832,6 @@ static inline float NearOf_unk(const atn::Camera& camera) {
 static inline float FarOf_unk(const atn::Camera& camera) {
     return camera.mFar;
 }
-
 
 void atn::RenderManager::fn_800C06B0(const atn::FogSettings* fog) {
     if (lbl_8087EFA8->m02C != 0) {

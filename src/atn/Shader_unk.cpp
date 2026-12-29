@@ -22,8 +22,6 @@ ShaderLODEntry_unk* vector<ShaderLODEntry_unk>::__insert_one_unk(ShaderLODEntry_
                                                                  const bool& flag);
 } // namespace std
 
-
-
 // inferred: std::less of the entries (the comparison is an operator< of the entry)
 struct ShaderTexLess_unk {
     bool operator()(const ShaderTexEntry_unk& a, const ShaderTexEntry_unk& b) const { return a < b; }
@@ -63,14 +61,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MslMinElement_unk(first, last, comp);
-                    if (min != first) {
-                        MslSwap_unk(*min, *first);
-                    }
-                }
-            }
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + sSortOffset % 5);

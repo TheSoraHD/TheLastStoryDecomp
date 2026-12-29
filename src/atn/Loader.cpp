@@ -429,7 +429,7 @@ struct LoadCoreLess_unk {
     bool operator()(atn::LoadCore* a, atn::LoadCore* b) const { return a->m48 < b->m48; }
 };
 
-#include "std/SortUtil_unk.h"
+#include "game/MslSort_unk.h"
 
 // inferred: median of three of the quicksort below (MSL __sort; see game/CharaTask.cpp)
 template <class T, class Compare>
@@ -440,38 +440,24 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
         return;
     }
     if (!ca && !bc) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     } else {
         if (comp(*b, *a)) {
-            Swap_unk(*a, *b);
+            MslSwap_unk(*a, *b);
         }
         if (ca) {
-            Swap_unk(*b, *c);
+            MslSwap_unk(*b, *c);
         } else {
-            Swap_unk(*a, *c);
+            MslSwap_unk(*a, *c);
         }
     }
-}
-
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* it;
-    T* result = first;
-    if (first != last) {
-        for (it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
-            }
-        }
-    }
-    return result;
 }
 
 // inferred: quicksort of the cache (MSL __sort, as MslSort_unk of game/MslSort_unk.h: the back element
 // through j = last; --j): 0x8046E55C (comparison by value) and 0x8046E890 (by reference, recursive part)
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp) {
-    typedef typename Ref_unk<Compare>::type CompareRef;
+    typedef typename MslRef_unk<Compare>::type CompareRef;
     static int sOffset = -4; // inferred: lbl_8087E050 and lbl_8087E054 (one per instantiation)
     while (true) {
         int n = last - first;
@@ -479,14 +465,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
-                    if (min != first) {
-                        Swap_unk(*min, *first);
-                    }
-                }
-            }
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + sOffset % 5);
@@ -510,7 +489,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            Swap_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -521,12 +500,12 @@ void Sort_unk(T* first, T* last, Compare comp) {
                 if (i >= j) {
                     break;
                 }
-                Swap_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
-            Swap_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             j = last;
             if (!comp(*first, *--j)) {
@@ -534,7 +513,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     i++;
                 }
                 if (i < j) {
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                 }
             }
             if (i < j) {
@@ -547,7 +526,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     if (i >= j) {
                         break;
                     }
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
@@ -585,7 +564,7 @@ void Loader::fn_8046E410() {
     while (i < last) {
         LoadCore* core = m48.mItems[i];
         if (core->mRefCount == 0) {
-            Swap_unk(*back, m48.begin()[i]);
+            MslSwap_unk(*back, m48.begin()[i]);
             delete core;
             back--;
             last--;

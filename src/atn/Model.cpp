@@ -55,7 +55,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
 
@@ -1602,12 +1601,10 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
 
 } // namespace atn
 
-
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the
 // median of two positions moved by a rotating offset and the last element); names invented
 int lbl_8087D7A8 = -4;
 
-#include "std/SortUtil_unk.h"
 #include "game/MslSort_unk.h"
 
 template <class T, class C>
@@ -1618,31 +1615,17 @@ void Median3_unk(T* a, T* b, T* c, C& comp) {
         return;
     }
     if (!ca && !bc) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
         return;
     }
     if (comp(*b, *a)) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     }
     if (ca) {
-        Swap_unk(*b, *c);
+        MslSwap_unk(*b, *c);
     } else {
-        Swap_unk(*a, *c);
+        MslSwap_unk(*a, *c);
     }
-}
-
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* it;
-    T* result = first;
-    if (first != last) {
-        for (it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
-            }
-        }
-    }
-    return result;
 }
 
 template <class T, class Compare>
@@ -1653,14 +1636,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
-                    if (min != first) {
-                        Swap_unk(*min, *first);
-                    }
-                }
-            }
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + lbl_8087D7A8 % 5);
@@ -1684,7 +1660,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            Swap_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -1695,20 +1671,20 @@ void Sort_unk(T* first, T* last, Compare comp) {
                 if (i >= j) {
                     break;
                 }
-                Swap_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
             T* back = last - 1;
-            Swap_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             if (!comp(*first, *back)) {
                 while (i != last && !comp(*first, *i)) {
                     i++;
                 }
                 if (i < back) {
-                    Swap_unk(*i, *back);
+                    MslSwap_unk(*i, *back);
                 }
             }
             j = back;
@@ -1722,7 +1698,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     if (i >= j) {
                         break;
                     }
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
@@ -1880,19 +1856,6 @@ void ModelBase::fn_8009303C() {
     }
 }
 
-// inferred: index of the joint with the given name hash (-1: none or no data)
-static inline int FindJointIndex_unk(ModelData_unk* res, unsigned int hash) {
-    if (res == 0) {
-        return -1;
-    }
-    for (int j = 0; j < res->m44; j++) {
-        if (hash == res->m48[j]->m14) {
-            return j;
-        }
-    }
-    return -1;
-}
-
 // inferred: position of the extension of a file name; name invented
 static inline unsigned long FindDot_unk(const std::string& name) {
     return name.find('.');
@@ -1910,7 +1873,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
     mainName = mainName.substr(0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
-    int root = FindJointIndex_unk(GetRes_unk(), hash);
+    int root = FindNodeRes_unk(GetRes_unk(), hash);
     for (int i = 0; i < lod->m08->m44; i++) {
         ModelJoint_unk* joint = lod->m08->m48[i];
         if (lod == main) {
