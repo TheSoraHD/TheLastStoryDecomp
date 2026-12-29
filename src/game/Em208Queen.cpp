@@ -130,11 +130,7 @@ inline void SetRotY_unk(atn::Matrix3x4* m, float rad) {
     float zero = 0.0f;
     m->m[0][1] = m->m[0][2] = m->m[0][3] = m->m[1][0] = m->m[1][2] = m->m[1][3] = m->m[2][0] = m->m[2][1] = m->m[2][3] = zero;
     m->m[0][0] = m->m[1][1] = m->m[2][2] = 1.0f;
-    Mtx t;
-    Mtx r;
-    PSMTXRotRad(r, 'y', rad);
-    PSMTXConcat(m->m, r, t);
-    __MtxCopy(m->m, t);
+    atn::Matrix3x4::RotateAxis_unk(*m, 'y', rad);
 }
 
 // inferred: name invented
