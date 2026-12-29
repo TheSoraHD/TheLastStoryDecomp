@@ -42,6 +42,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -173,14 +174,7 @@ int Em202ForestSpider::vf0C() {
                 } else if (strcmp(key, "ReinforceCenter") == 0) {
                     m14BC = fn_800DC12C(csv.fn_8005B9CC());
                 } else if (strcmp(key, "ThreadPoint") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "ReinforceChara") == 0) {
                     int id;
                     do {

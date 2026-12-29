@@ -36,6 +36,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -83,14 +84,7 @@ int Em101ElderZesyaSecond::vf0C() {
                 } else if (strcmp(key, "warp_count_dist") == 0) {
                     m14BC = fn_800DC288(csv.fn_8005B9CC());
                 } else if (strcmp(key, "warp_point") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "center_warp_point") == 0) {
                     m14CC = lbl_8087F430->m10D8->FindPlace_unk(atoi(csv.fn_8005B9CC()));
                 }

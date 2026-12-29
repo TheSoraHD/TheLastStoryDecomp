@@ -30,6 +30,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -91,14 +92,7 @@ int Em308InvertCrab::vf0C() {
                         m157C |= 8;
                     }
                 } else if (strcmp(key, "BasePoints") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m1570.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m1570);
                 } else if (strcmp(key, "NeedleChargeTime") == 0) {
                     m14E4 = atoi(csv.fn_8005B9CC());
                 } else if (strcmp(key, "AttackDist") == 0) {

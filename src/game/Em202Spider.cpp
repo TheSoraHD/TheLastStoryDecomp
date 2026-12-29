@@ -34,6 +34,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
@@ -103,23 +104,9 @@ int Em202Spider::vf0C() {
                 } else if (strcmp(key, "NeedleSkillID") == 0) {
                     m1518 = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "needle_point") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "outer_point") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14CC.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14CC);
                 }
             } while (csv.fn_8005BBF8());
         }

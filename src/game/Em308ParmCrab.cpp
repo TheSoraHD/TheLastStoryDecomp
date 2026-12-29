@@ -29,6 +29,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
@@ -101,14 +102,7 @@ int Em308ParmCrab::vf0C() {
                         mFlagB6 = 1;
                     }
                 } else if (strcmp(key, "BasePoints") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m15AC.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m15AC);
                 } else if (strcmp(key, "NeedleChargeTime") == 0) {
                     m14E8 = atoi(csv.fn_8005B9CC());
                 } else if (strcmp(key, "NeedleChargeTime2") == 0) {

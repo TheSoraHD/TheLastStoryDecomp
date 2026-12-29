@@ -23,6 +23,7 @@
 #include "game/ListClear_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -97,14 +98,7 @@ int Em305Vampire::vf0C() {
             do {
                 const char* key = csv.fn_8005B9CC();
                 if (strcmp(key, "weaken_route") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14E8.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14E8);
                 } else if (strcmp(key, "door_route") == 0) {
                     VampireDoor_unk door;
                     door.m00 = fn_800DC12C(csv.fn_8005B9CC());
