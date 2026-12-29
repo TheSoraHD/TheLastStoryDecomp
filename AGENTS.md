@@ -2,16 +2,14 @@
 
 Instrucciones para Codex y cualquier otro agente que trabaje en este repo.
 
-**Las reglas del proyecto están en `CLAUDE.md`: léelo entero antes de empezar y síguelo igual que
-si estuviera escrito aquí.** Es corto y es la única fuente de verdad (este fichero no la repite para
-que no se desincronice). Comunicación con el usuario en español.
+**Las reglas del proyecto están en `CLAUDE.md`: léelo entero antes de empezar y síguelo igual que si estuviera escrito
+aquí.** Es corto y es la única fuente de verdad (este fichero no lo repite, para que no se desincronice). Comunicación con
+el usuario en español.
 
-Lo que más se ha incumplido, por si acaso:
+Lo que más importa:
 
-- Nunca commits directos en `main`: rama propia, checklist de `CLAUDE.md`, merge después.
-- Una función solo cuenta al 100% en objdiff; subir el fuzzy no es avance.
-- El fuente tiene que poder enlazar (regla 10, `docs/fuente-enlazable.md`): orden del `.dol`
-  (`tools/decomp/ordercheck.py`), clases reales en lugar de `extern "C"` con nombres mangled o
-  vtables escritas a mano, métodos dentro de su clase y datos del propio split definidos en el
-  fuente.
-- Sin `asm` ni `#pragma` fuera de las excepciones aprobadas.
+- `ninja` tiene que dar `main.dol: OK` en cada commit. La decompilación está al 100 %: nada puede bajar.
+- El trabajo es de legibilidad: formas naturales, un tipo en una cabecera, una función con una firma, nombres solo con
+  pruebas.
+- Ninguna forma rara nueva (`asm`, `#pragma`, `goto`, `volatile`, valores que nadie lee...).
+- Nunca commits directos en `main`: rama propia, lista de comprobación de `CLAUDE.md` y merge después.
