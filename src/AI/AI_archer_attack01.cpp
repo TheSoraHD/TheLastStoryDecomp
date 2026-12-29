@@ -1047,6 +1047,15 @@ static inline bool PickTarget_unk() {
     return false;
 }
 
+// inferred: passes on the state `state` when a step returned it, -1 for any other result
+static inline int Done_unk(int result, int state) {
+    if (result == state) {
+        lbl_807C6A40.mValid = 1;
+        return state;
+    }
+    return -1;
+}
+
 // inferred: result of AI_sword_leaderguard03::fn_8003BEB0 (8 when it issued a command)
 static inline int Finish8_unk(int next) {
     if (next == 8) {
@@ -1197,24 +1206,8 @@ static inline int Shoot9_unk(int n) {
 }
 
 // inferred: uses an item when fn_8003D084 asks for it (4), waits 15 frames when it asks to (1)
-static inline int PickItem_unk() {
-    int pick = fn_8003D084(lbl_807C68C0.mTarget);
-    if (pick == 4) {
-        Command_unk(2, lbl_807C68C0.m60[1], 0, 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 4;
-    }
-    if (pick == 1) {
-        Command_unk(0, 15, 0, 0, 0);
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
-}
-
-// inferred: PickItem_unk for the target in out.mWork[1]
-static inline int PickItemFor_unk() {
-    int pick = fn_8003D084((CharaTask*)lbl_807C6A40.mWork[1]);
+static inline int PickItem_unk(CharaTask* target) {
+    int pick = fn_8003D084(target);
     if (pick == 4) {
         Command_unk(2, lbl_807C68C0.m60[1], 0, 0, 0);
         lbl_807C6A40.mValid = 1;
@@ -1917,21 +1910,13 @@ int AI::Script::AI_archer_attack01::vf20() {
                 lbl_807C6A40.mValid = 1;
                 return 9;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         if (result == 1) {
             lbl_807C6A40.mValid = 1;
             return 1;
         }
-        if (result == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(result, 9);
     }
     int result = AttackValid_unk();
     if (result == 5) {
@@ -1963,23 +1948,14 @@ int AI::Script::AI_archer_attack01::vf20() {
 
 int AI::Script::AI_archer_attack01::vf18() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int result = WaitRandom_unk();
-        if (result == 7) {
-            lbl_807C6A40.mValid = 1;
-            return 7;
-        }
-        return -1;
+        return Done_unk(WaitRandom_unk(), 7);
     }
     int result = AttackNear_unk();
     if (result == 5) {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_archer_attack01::vf24() {
@@ -1999,11 +1975,7 @@ int AI::Script::AI_archer_attack01::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
         return -1;
     }
@@ -2014,11 +1986,7 @@ int AI::Script::AI_archer_attack01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -2028,12 +1996,7 @@ int AI::Script::AI_archer_attack01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_archer_attack01::vf0C() {
@@ -2052,22 +2015,14 @@ int AI::Script::AI_archer_attack01::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 9;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         int next = fn_8003DBA4();
         if (next == 6) {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -2080,35 +2035,17 @@ int AI::Script::AI_archer_attack01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_archer_attack01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_archer_attack01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 static inline int IsBusy_unk(CharaTask* chara, int next) {
@@ -2268,17 +2205,9 @@ int AI::Script::AI_archer_guard01::vf20() {
             if (next == 6) {
                 return -1;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
-        if (result == 1) {
-            lbl_807C6A40.mValid = 1;
-            return 1;
-        }
-        return -1;
+        return Done_unk(result, 1);
     }
     int result = AttackValid_unk();
     if (result == 5) {
@@ -2310,23 +2239,14 @@ int AI::Script::AI_archer_guard01::vf20() {
 
 int AI::Script::AI_archer_guard01::vf18() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int result = WaitRandom_unk();
-        if (result == 7) {
-            lbl_807C6A40.mValid = 1;
-            return 7;
-        }
-        return -1;
+        return Done_unk(WaitRandom_unk(), 7);
     }
     int result = AttackNear_unk();
     if (result == 5) {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_archer_guard01::vf24() {
@@ -2351,11 +2271,7 @@ int AI::Script::AI_archer_guard01::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -2366,11 +2282,7 @@ int AI::Script::AI_archer_guard01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -2380,12 +2292,7 @@ int AI::Script::AI_archer_guard01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_archer_guard01::vf0C() {
@@ -2410,22 +2317,14 @@ int AI::Script::AI_archer_guard01::vf0C() {
                     lbl_807C6A40.mValid = 1;
                     return 6;
                 }
-                if (next == 4) {
-                    lbl_807C6A40.mValid = 1;
-                    return 4;
-                }
-                return -1;
+                return Done_unk(next, 4);
             }
             int next = fn_8003DBA4();
             if (next == 6) {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -2453,31 +2352,17 @@ int AI::Script::AI_archer_guard01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
 
 int AI::Script::AI_archer_guard01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_archer_guard01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 // codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
@@ -2548,12 +2433,7 @@ int AI::Script::AI_arganan01::vf0C() {
 }
 
 int AI::Script::AI_arganan01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_arganan01::vf24() {
@@ -2563,12 +2443,7 @@ int AI::Script::AI_arganan01::vf24() {
         fn_8001BADC(lbl_807C68C0.mChara, 1);
         return 6;
     }
-    int result = Stop_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(Stop_unk(), 1);
 }
 
 int AI::Script::AI_arganan01::vf2C() {
@@ -2745,12 +2620,7 @@ int AI::Script::AI_buffer_guard01::vf0C() {
 }
 
 int AI::Script::AI_buffer_guard01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_buffer_guard01::vf24() {
@@ -2769,12 +2639,7 @@ int AI::Script::AI_buffer_guard01::vf24() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = Stop_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(Stop_unk(), 1);
 }
 
 int AI::Script::AI_buffer_guard01::vf2C() {
@@ -2897,12 +2762,7 @@ int AI::Script::AI_buffer_guard02::vf0C() {
 }
 
 int AI::Script::AI_buffer_guard02::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_buffer_guard02::vf24() {
@@ -2921,12 +2781,7 @@ int AI::Script::AI_buffer_guard02::vf24() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = Stop_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(Stop_unk(), 1);
 }
 
 int AI::Script::AI_buffer_guard02::vf2C() {
@@ -3087,12 +2942,7 @@ int AI::Script::AI_buffer_pointguard01::vf1C() {
 int AI::Script::AI_buffer_pointguard01::vf40() {
     if (lbl_807C6A40.mLocal[10] > 0) {
         if (fn_8001BC80(lbl_807C68C0.mChara, 0)) {
-            int result = CheckCount_unk();
-            if (result == 1) {
-                lbl_807C6A40.mValid = 1;
-                return 1;
-            }
-            return -1;
+            return Done_unk(CheckCount_unk(), 1);
         }
         lbl_807C6A40.mLocal[10] -= 1;
         lbl_807C6A40.mValid = 1;
@@ -3102,12 +2952,7 @@ int AI::Script::AI_buffer_pointguard01::vf40() {
         }
         return -1;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_buffer_pointguard01::vf28() {
@@ -3143,11 +2988,7 @@ int AI::Script::AI_em_archer_attack02::vf20() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
         return -1;
     }
@@ -3181,23 +3022,14 @@ int AI::Script::AI_em_archer_attack02::vf20() {
 
 int AI::Script::AI_em_archer_attack02::vf18() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int result = WaitRandom_unk();
-        if (result == 7) {
-            lbl_807C6A40.mValid = 1;
-            return 7;
-        }
-        return -1;
+        return Done_unk(WaitRandom_unk(), 7);
     }
     int result = AttackNear_unk();
     if (result == 5) {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_em_archer_attack02::vf24() {
@@ -3213,17 +3045,9 @@ int AI::Script::AI_em_archer_attack02::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 9;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
-        if (result == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(result, 9);
     }
     int result = Ready_unk();
     if (result == 6) {
@@ -3232,11 +3056,7 @@ int AI::Script::AI_em_archer_attack02::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -3246,12 +3066,7 @@ int AI::Script::AI_em_archer_attack02::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_em_archer_attack02::vf0C() {
@@ -3273,22 +3088,14 @@ int AI::Script::AI_em_archer_attack02::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 9;
             }
-            if (next == 6) {
-                lbl_807C6A40.mValid = 1;
-                return 6;
-            }
-            return -1;
+            return Done_unk(next, 6);
         }
         int next = fn_8003DBA4();
         if (next == 4) {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -3305,31 +3112,17 @@ int AI::Script::AI_em_archer_attack02::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
 
 int AI::Script::AI_em_archer_attack02::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_archer_attack02::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_em_archer_attack02::vf14() {
@@ -3430,20 +3223,11 @@ int AI::Script::AI_em_monster_attack01::vf1C() {
         lbl_807C6A40.mValid = 1;
         return 6;
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_em_monster_attack01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_monster_attack01::vf20() {
@@ -3516,11 +3300,7 @@ int AI::Script::AI_em_scout::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 8;
         }
-        if (next == 1) {
-            lbl_807C6A40.mValid = 1;
-            return 1;
-        }
-        return -1;
+        return Done_unk(next, 1);
     }
     return -1;
 }
@@ -3663,11 +3443,7 @@ int AI::Script::AI_em_sword_attack01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -3694,26 +3470,13 @@ int AI::Script::AI_em_sword_attack01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_em_sword_attack01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_sword_attack01::vf20() {
@@ -3764,11 +3527,7 @@ int AI::Script::AI_em_sword_attack01::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -3792,11 +3551,7 @@ int AI::Script::AI_em_sword_attack02::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -3823,11 +3578,7 @@ int AI::Script::AI_em_sword_attack02::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     if (result == 8) {
         if (rand() % 2 == 0) {
@@ -3855,12 +3606,7 @@ int AI::Script::AI_em_sword_attack02::vf1C() {
 }
 
 int AI::Script::AI_em_sword_attack02::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_sword_attack02::vf20() {
@@ -3911,11 +3657,7 @@ int AI::Script::AI_em_sword_attack02::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -3941,11 +3683,7 @@ int AI::Script::AI_em_sword_pointguard01::vf1C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (result == 8) {
-                lbl_807C6A40.mValid = 1;
-                return 8;
-            }
-            return -1;
+            return Done_unk(result, 8);
         }
         int dist = SkillDist_unk(lbl_807C6A40.mGlobal[5], lbl_807C68C0.mChara);
         if (dist >= lbl_807C6A40.mLocal[4]) {
@@ -3981,12 +3719,7 @@ int AI::Script::AI_em_sword_pointguard01::vf28() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_sword_pointguard01::vf20() {
@@ -4114,12 +3847,7 @@ int AI::Script::AI_em_type003::vf1C() {
 }
 
 int AI::Script::AI_em_type003::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_type003::vf40() {
@@ -4201,12 +3929,7 @@ int AI::Script::AI_em_type010::vf1C() {
 }
 
 int AI::Script::AI_em_type010::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_type010::vf40() {
@@ -4312,11 +4035,7 @@ int AI::Script::AI_em_type103::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -4335,11 +4054,7 @@ int AI::Script::AI_em_type103::vf18() {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_em_type103::vf40() {
@@ -4347,12 +4062,7 @@ int AI::Script::AI_em_type103::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_em_type103::vf20() {
@@ -4395,26 +4105,13 @@ int AI::Script::AI_em_type103::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_em_type103::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_type103::vf24() {
@@ -4433,11 +4130,7 @@ int AI::Script::AI_em_type103::vf24() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -4494,11 +4187,7 @@ int AI::Script::AI_em_type104::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -4517,11 +4206,7 @@ int AI::Script::AI_em_type104::vf18() {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_em_type104::vf40() {
@@ -4529,12 +4214,7 @@ int AI::Script::AI_em_type104::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_em_type104::vf20() {
@@ -4577,26 +4257,13 @@ int AI::Script::AI_em_type104::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_em_type104::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_em_type104::vf24() {
@@ -4615,11 +4282,7 @@ int AI::Script::AI_em_type104::vf24() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -4665,21 +4328,11 @@ int AI::Script::AI_em_type105::vf20() {
         lbl_807C6A40.mValid = 1;
         return 9;
     }
-    int result = Shoot9_unk(3);
-    if (result == 9) {
-        lbl_807C6A40.mValid = 1;
-        return 9;
-    }
-    return -1;
+    return Done_unk(Shoot9_unk(3), 9);
 }
 
 int AI::Script::AI_em_type105::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_em_type105::vf24() {
@@ -4695,24 +4348,11 @@ int AI::Script::AI_em_type105::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
-        if (result == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(result, 9);
     }
-    int result = Shoot9_unk(3);
-    if (result == 9) {
-        lbl_807C6A40.mValid = 1;
-        return 9;
-    }
-    return -1;
+    return Done_unk(Shoot9_unk(3), 9);
 }
 
 int AI::Script::AI_em_type105::vf40() {
@@ -4720,12 +4360,7 @@ int AI::Script::AI_em_type105::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_em_type105::vf0C() {
@@ -4744,29 +4379,15 @@ int AI::Script::AI_em_type105::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
-        int next = Shoot9_unk(3);
-        if (next == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(Shoot9_unk(3), 9);
     }
     return -1;
 }
 
 int AI::Script::AI_em_type105::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 // codegen: never inlined into its caller (noinline as in MP/CryptMP)
@@ -4812,11 +4433,7 @@ int AI::Script::AI_em_type106::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 8;
         }
-        if (next == 1) {
-            lbl_807C6A40.mValid = 1;
-            return 1;
-        }
-        return -1;
+        return Done_unk(next, 1);
     }
     return -1;
 }
@@ -4944,7 +4561,7 @@ int AI::Script::AI_fr_archer_pick01::vf08() {
 }
 
 int AI::Script::AI_fr_archer_pick01::vf20() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -4968,17 +4585,9 @@ int AI::Script::AI_fr_archer_pick01::vf20() {
             if (next == 6) {
                 return -1;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
-        if (result == 1) {
-            lbl_807C6A40.mValid = 1;
-            return 1;
-        }
-        return -1;
+        return Done_unk(result, 1);
     }
     int result = AttackValid_unk();
     if (result == 5) {
@@ -5010,27 +4619,18 @@ int AI::Script::AI_fr_archer_pick01::vf20() {
 
 int AI::Script::AI_fr_archer_pick01::vf18() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int result = WaitRandom_unk();
-        if (result == 7) {
-            lbl_807C6A40.mValid = 1;
-            return 7;
-        }
-        return -1;
+        return Done_unk(WaitRandom_unk(), 7);
     }
     int result = AttackNear_unk();
     if (result == 5) {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_fr_archer_pick01::vf24() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -5051,11 +4651,7 @@ int AI::Script::AI_fr_archer_pick01::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -5066,11 +4662,7 @@ int AI::Script::AI_fr_archer_pick01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -5080,12 +4672,7 @@ int AI::Script::AI_fr_archer_pick01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_fr_archer_pick01::vf0C() {
@@ -5095,7 +4682,7 @@ int AI::Script::AI_fr_archer_pick01::vf0C() {
     }
     if (lbl_807C68C0.mDone != 0) {
         if (fn_8001BE00(lbl_807C68C0.mTarget)) {
-            int pick = PickItem_unk();
+            int pick = PickItem_unk(lbl_807C68C0.mTarget);
             if (pick == 1) {
                 lbl_807C6A40.mValid = 1;
                 return 1;
@@ -5110,22 +4697,14 @@ int AI::Script::AI_fr_archer_pick01::vf0C() {
                     lbl_807C6A40.mValid = 1;
                     return 6;
                 }
-                if (next == 4) {
-                    lbl_807C6A40.mValid = 1;
-                    return 4;
-                }
-                return -1;
+                return Done_unk(next, 4);
             }
             int next = fn_8003DBA4();
             if (next == 6) {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -5133,7 +4712,7 @@ int AI::Script::AI_fr_archer_pick01::vf0C() {
 }
 
 int AI::Script::AI_fr_archer_pick01::vf1C() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 4) {
         lbl_807C6A40.mValid = 1;
         return 4;
@@ -5153,31 +4732,17 @@ int AI::Script::AI_fr_archer_pick01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
 
 int AI::Script::AI_fr_archer_pick01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_fr_archer_pick01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 // codegen: never inlined into vf40, its only caller (noinline as in MP/CryptMP)
@@ -5219,7 +4784,7 @@ int AI::Script::AI_fr_buffer_pick01::vf0C() {
                 return -1;
             }
             if (fn_8001BE00(WorkChara_unk())) {
-                int pick = PickItemFor_unk();
+                int pick = PickItem_unk(WorkChara_unk());
                 if (pick == 4) {
                     lbl_807C6A40.mValid = 1;
                     return 4;
@@ -5281,12 +4846,7 @@ int AI::Script::AI_fr_buffer_pick01::vf0C() {
 }
 
 int AI::Script::AI_fr_buffer_pick01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_fr_buffer_pick01::vf24() {
@@ -5305,11 +4865,7 @@ int AI::Script::AI_fr_buffer_pick01::vf24() {
     } else {
         result = -1;
     }
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(result, 1);
 }
 
 int AI::Script::AI_fr_buffer_pick01::vf2C() {
@@ -5323,7 +4879,7 @@ int AI::Script::AI_fr_buffer_pick01::vf2C() {
 
 int AI::Script::AI_fr_buffer_pick01::vf20() {
     if (fn_8001BE00(WorkChara_unk())) {
-        int pick = PickItemFor_unk();
+        int pick = PickItem_unk(WorkChara_unk());
         if (pick == 1) {
             lbl_807C6A40.mValid = 1;
             return 1;
@@ -5406,7 +4962,7 @@ int AI::Script::AI_fr_magic_pick01::vf0C() {
     }
     if (lbl_807C68C0.mDone != 0) {
         if (fn_8001BE00(lbl_807C68C0.mTarget)) {
-            int pick = PickItem_unk();
+            int pick = PickItem_unk(lbl_807C68C0.mTarget);
             if (pick == 1) {
                 lbl_807C6A40.mValid = 1;
                 return 1;
@@ -5424,11 +4980,7 @@ int AI::Script::AI_fr_magic_pick01::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 6) {
-                lbl_807C6A40.mValid = 1;
-                return 6;
-            }
-            return -1;
+            return Done_unk(next, 6);
         }
         return -1;
     }
@@ -5436,16 +4988,11 @@ int AI::Script::AI_fr_magic_pick01::vf0C() {
 }
 
 int AI::Script::AI_fr_magic_pick01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_fr_magic_pick01::vf24() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 4) {
         lbl_807C6A40.mValid = 1;
         return 4;
@@ -5469,26 +5016,17 @@ int AI::Script::AI_fr_magic_pick01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(next, 9);
     }
     return -1;
 }
 
 int AI::Script::AI_fr_magic_pick01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_fr_magic_pick01::vf20() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 4) {
         lbl_807C6A40.mValid = 1;
         return 4;
@@ -5508,21 +5046,13 @@ int AI::Script::AI_fr_magic_pick01::vf20() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     if (result == 9) {
         lbl_807C6A40.mValid = 1;
         return 9;
     }
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(result, 1);
 }
 
 int AI::Script::AI_fr_magic_pick01::vf40() {
@@ -5555,7 +5085,7 @@ int AI::Script::AI_fr_magic_pick02::vf0C() {
     if (lbl_807C68C0.mDone != 0) {
         if (lbl_807C6A40.mLocal[1] == 0) {
             if (fn_8001BE00(lbl_807C68C0.mTarget)) {
-                int pick = PickItem_unk();
+                int pick = PickItem_unk(lbl_807C68C0.mTarget);
                 if (pick == 4) {
                     lbl_807C6A40.mValid = 1;
                     return 4;
@@ -5573,18 +5103,14 @@ int AI::Script::AI_fr_magic_pick02::vf0C() {
                     lbl_807C6A40.mValid = 1;
                     return 9;
                 }
-                if (next == 4) {
-                    lbl_807C6A40.mValid = 1;
-                    return 4;
-                }
-                return -1;
+                return Done_unk(next, 4);
             }
             return -1;
         }
         if (fn_8001BC80(lbl_807C68C0.mChara, 0)) {
             return -1;
         }
-        int pick = PickItemFor_unk();
+        int pick = PickItem_unk(WorkChara_unk());
         if (pick == 1) {
             lbl_807C6A40.mValid = 1;
             return 1;
@@ -5604,12 +5130,7 @@ int AI::Script::AI_fr_magic_pick02::vf0C() {
 
 int AI::Script::AI_fr_magic_pick02::vf2C() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int result = WaitRandom_unk();
-        if (result == 7) {
-            lbl_807C6A40.mValid = 1;
-            return 7;
-        }
-        return -1;
+        return Done_unk(WaitRandom_unk(), 7);
     }
     if (lbl_807C68C0.mDone != 0) {
         Command_unk(0, 0, 0, 0, 0);
@@ -5623,7 +5144,7 @@ int AI::Script::AI_fr_magic_pick02::vf2C() {
 
 int AI::Script::AI_fr_magic_pick02::vf20() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int pick = PickItem_unk();
+        int pick = PickItem_unk(lbl_807C68C0.mTarget);
         if (pick == 4) {
             lbl_807C6A40.mValid = 1;
             return 4;
@@ -5651,16 +5172,12 @@ int AI::Script::AI_fr_magic_pick02::vf20() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
         return -1;
     }
     if (fn_8001BE00(WorkChara_unk())) {
-        int pick = PickItemFor_unk();
+        int pick = PickItem_unk(WorkChara_unk());
         if (pick == 1) {
             lbl_807C6A40.mValid = 1;
             return 1;
@@ -5692,17 +5209,12 @@ int AI::Script::AI_fr_magic_pick02::vf20() {
 }
 
 int AI::Script::AI_fr_magic_pick02::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_fr_magic_pick02::vf24() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int pick = PickItem_unk();
+        int pick = PickItem_unk(lbl_807C68C0.mTarget);
         if (pick == 4) {
             lbl_807C6A40.mValid = 1;
             return 4;
@@ -5726,15 +5238,11 @@ int AI::Script::AI_fr_magic_pick02::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 9;
             }
-            if (next == 6) {
-                lbl_807C6A40.mValid = 1;
-                return 6;
-            }
-            return -1;
+            return Done_unk(next, 6);
         }
         return -1;
     }
-    int pick = PickItemFor_unk();
+    int pick = PickItem_unk(WorkChara_unk());
     if (pick == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -5743,12 +5251,7 @@ int AI::Script::AI_fr_magic_pick02::vf24() {
         lbl_807C6A40.mValid = 1;
         return 4;
     }
-    int result = Stop_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(Stop_unk(), 1);
 }
 
 int AI::Script::AI_fr_magic_pick02::vf40() {
@@ -5861,11 +5364,7 @@ int AI::Script::AI_fr_sword_attack01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -5877,11 +5376,7 @@ int AI::Script::AI_fr_sword_attack01::vf18() {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_fr_sword_attack01::vf1C() {
@@ -5892,26 +5387,13 @@ int AI::Script::AI_fr_sword_attack01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_fr_sword_attack01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_fr_sword_attack01::vf20() {
@@ -5964,11 +5446,7 @@ int AI::Script::AI_fr_sword_attack01::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -5986,7 +5464,7 @@ int AI::Script::AI_fr_sword_pick01::vf08() {
 int AI::Script::AI_fr_sword_pick01::vf24() {
     int result = Ready_unk();
     if (result == 6) {
-        int pick = PickItem_unk();
+        int pick = PickItem_unk(lbl_807C68C0.mTarget);
         if (pick == 4) {
             lbl_807C6A40.mValid = 1;
             return 4;
@@ -6000,11 +5478,7 @@ int AI::Script::AI_fr_sword_pick01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -6016,15 +5490,11 @@ int AI::Script::AI_fr_sword_pick01::vf18() {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_fr_sword_pick01::vf1C() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 1) {
         lbl_807C6A40.mValid = 1;
         return 1;
@@ -6040,30 +5510,17 @@ int AI::Script::AI_fr_sword_pick01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_fr_sword_pick01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_fr_sword_pick01::vf20() {
-    int pick = PickItem_unk();
+    int pick = PickItem_unk(lbl_807C68C0.mTarget);
     if (pick == 4) {
         lbl_807C6A40.mValid = 1;
         return 4;
@@ -6117,7 +5574,7 @@ int AI::Script::AI_fr_sword_pick01::vf0C() {
     if (lbl_807C68C0.mDone != 0) {
         if (fn_8001BE00(lbl_807C68C0.mTarget)) {
             if (lbl_807C68C0.mTargetDist < lbl_807C68C0.m30[2]) {
-                int pick = PickItem_unk();
+                int pick = PickItem_unk(lbl_807C68C0.mTarget);
                 if (pick == 1) {
                     lbl_807C6A40.mValid = 1;
                     return 1;
@@ -6131,11 +5588,7 @@ int AI::Script::AI_fr_sword_pick01::vf0C() {
                     lbl_807C6A40.mValid = 1;
                     return 6;
                 }
-                if (next == 4) {
-                    lbl_807C6A40.mValid = 1;
-                    return 4;
-                }
-                return -1;
+                return Done_unk(next, 4);
             }
             return -1;
         }
@@ -6170,12 +5623,7 @@ int AI::Script::AI_fr_sword_pointguard::vf1C() {
 }
 
 int AI::Script::AI_fr_sword_pointguard::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_fr_sword_pointguard::vf40() {
@@ -6225,11 +5673,7 @@ int AI::Script::AI_fr_sword_pointguard01::vf1C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (result == 8) {
-                lbl_807C6A40.mValid = 1;
-                return 8;
-            }
-            return -1;
+            return Done_unk(result, 8);
         }
         int dist = SkillDist_unk(lbl_807C6A40.mGlobal[5], lbl_807C68C0.mChara);
         if (dist >= lbl_807C6A40.mLocal[4]) {
@@ -6265,12 +5709,7 @@ int AI::Script::AI_fr_sword_pointguard01::vf28() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_fr_sword_pointguard01::vf20() {
@@ -6398,12 +5837,7 @@ int AI::Script::AI_fr_type005::vf0C() {
 
 int AI::Script::AI_fr_type005::vf28() {
     if (SkillDist_unk(lbl_807C6A40.mLocal[1], lbl_807C68C0.mChara) < lbl_807C6A40.mLocal[2]) {
-        int result = AttackRandom_unk();
-        if (result == 5) {
-            lbl_807C6A40.mValid = 1;
-            return 5;
-        }
-        return -1;
+        return Done_unk(AttackRandom_unk(), 5);
     }
     Command_unk(8, lbl_807C6A40.mLocal[1], lbl_807C6A40.mLocal[2], 0, 0);
     lbl_807C6A40.mValid = 1;
@@ -6425,12 +5859,7 @@ int AI::Script::AI_fr_type005::vf1C() {
 }
 
 int AI::Script::AI_fr_type005::vf40() {
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_fr_warppointescape::vf0C() {
@@ -6607,17 +6036,9 @@ int AI::Script::AI_jackal01::vf20() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
-        if (result == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(result, 9);
     }
     int result = AttackValid_unk();
     if (result == 5) {
@@ -6649,23 +6070,14 @@ int AI::Script::AI_jackal01::vf20() {
 
 int AI::Script::AI_jackal01::vf18() {
     if (lbl_807C6A40.mLocal[1] == 0) {
-        int result = WaitRandom_unk();
-        if (result == 7) {
-            lbl_807C6A40.mValid = 1;
-            return 7;
-        }
-        return -1;
+        return Done_unk(WaitRandom_unk(), 7);
     }
     int result = AttackNear_unk();
     if (result == 5) {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_jackal01::vf24() {
@@ -6694,11 +6106,7 @@ int AI::Script::AI_jackal01::vf24() {
                 lbl_807C6A40.mValid = 1;
                 return 9;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -6709,11 +6117,7 @@ int AI::Script::AI_jackal01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -6723,12 +6127,7 @@ int AI::Script::AI_jackal01::vf40() {
         lbl_807C6A40.mValid = 1;
         return 0;
     }
-    int result = CheckCount_unk();
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(CheckCount_unk(), 1);
 }
 
 int AI::Script::AI_jackal01::vf0C() {
@@ -6757,22 +6156,14 @@ int AI::Script::AI_jackal01::vf0C() {
                     lbl_807C6A40.mValid = 1;
                     return 9;
                 }
-                if (next == 4) {
-                    lbl_807C6A40.mValid = 1;
-                    return 4;
-                }
-                return -1;
+                return Done_unk(next, 4);
             }
             int next = fn_8003DBA4();
             if (next == 6) {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -6800,31 +6191,17 @@ int AI::Script::AI_jackal01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
 
 int AI::Script::AI_jackal01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_jackal01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_jackal01::fn_800314B0() {
@@ -6870,11 +6247,7 @@ int AI::Script::AI_magic_attack01::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -6904,17 +6277,9 @@ int AI::Script::AI_magic_attack01::vf20() {
             lbl_807C6A40.mValid = 1;
             return 9;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 9) {
-        lbl_807C6A40.mValid = 1;
-        return 9;
-    }
-    return -1;
+    return Done_unk(result, 9);
 }
 
 int AI::Script::AI_magic_attack01::vf40() {
@@ -6939,35 +6304,17 @@ int AI::Script::AI_magic_attack01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
-    if (result == 9) {
-        lbl_807C6A40.mValid = 1;
-        return 9;
-    }
-    return -1;
+    return Done_unk(result, 9);
 }
 
 int AI::Script::AI_magic_attack01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_attack01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_attack01_2::vf0C() {
@@ -6986,11 +6333,7 @@ int AI::Script::AI_magic_attack01_2::vf0C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
@@ -7021,11 +6364,7 @@ int AI::Script::AI_magic_attack01_2::vf20() {
             lbl_807C6A40.mValid = 1;
             return 9;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     if (result == 9) {
         Command_unk(7, 1, 0, 0, 0);
@@ -7058,11 +6397,7 @@ int AI::Script::AI_magic_attack01_2::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     if (result == 9) {
         Command_unk(7, 1, 0, 0, 0);
@@ -7073,21 +6408,11 @@ int AI::Script::AI_magic_attack01_2::vf24() {
 }
 
 int AI::Script::AI_magic_attack01_2::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_attack01_2::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_attack02::vf08() {
@@ -7118,11 +6443,7 @@ int AI::Script::AI_magic_attack02::vf0C() {
                         lbl_807C6A40.mValid = 1;
                         return 4;
                     }
-                    if (next == 9) {
-                        lbl_807C6A40.mValid = 1;
-                        return 9;
-                    }
-                    return -1;
+                    return Done_unk(next, 9);
                 }
                 Command_unk(7, 1, (int)lbl_807C68C0.mChara, 0, 0);
 
@@ -7138,11 +6459,7 @@ int AI::Script::AI_magic_attack02::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 9) {
-                lbl_807C6A40.mValid = 1;
-                return 9;
-            }
-            return -1;
+            return Done_unk(next, 9);
         }
         return -1;
     }
@@ -7150,12 +6467,7 @@ int AI::Script::AI_magic_attack02::vf0C() {
 }
 
 int AI::Script::AI_magic_attack02::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_attack02::vf20() {
@@ -7178,22 +6490,13 @@ int AI::Script::AI_magic_attack02::vf20() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
 
 int AI::Script::AI_magic_attack02::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_attack02::vf24() {
@@ -7215,11 +6518,7 @@ int AI::Script::AI_magic_attack02::vf24() {
                     lbl_807C6A40.mValid = 1;
                     return 6;
                 }
-                if (next == 9) {
-                    lbl_807C6A40.mValid = 1;
-                    return 9;
-                }
-                return -1;
+                return Done_unk(next, 9);
             }
             return -1;
         }
@@ -7242,11 +6541,7 @@ int AI::Script::AI_magic_attack02::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(next, 9);
     }
     return -1;
 }
@@ -7371,12 +6666,7 @@ int AI::Script::AI_magic_cure01::vf0C() {
 }
 
 int AI::Script::AI_magic_cure01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_cure01::vf24() {
@@ -7395,11 +6685,7 @@ int AI::Script::AI_magic_cure01::vf24() {
     } else {
         result = -1;
     }
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(result, 1);
 }
 
 int AI::Script::AI_magic_cure01::vf2C() {
@@ -7482,11 +6768,7 @@ int AI::Script::AI_magic_guard01::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 6) {
-                lbl_807C6A40.mValid = 1;
-                return 6;
-            }
-            return -1;
+            return Done_unk(next, 6);
         }
         return -1;
     }
@@ -7494,12 +6776,7 @@ int AI::Script::AI_magic_guard01::vf0C() {
 }
 
 int AI::Script::AI_magic_guard01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_guard01::vf24() {
@@ -7527,22 +6804,13 @@ int AI::Script::AI_magic_guard01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 9) {
-            lbl_807C6A40.mValid = 1;
-            return 9;
-        }
-        return -1;
+        return Done_unk(next, 9);
     }
     return -1;
 }
 
 int AI::Script::AI_magic_guard01::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_guard01::vf20() {
@@ -7566,21 +6834,13 @@ int AI::Script::AI_magic_guard01::vf20() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     if (result == 9) {
         lbl_807C6A40.mValid = 1;
         return 9;
     }
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(result, 1);
 }
 
 int AI::Script::AI_magic_guard01::vf40() {
@@ -7630,11 +6890,7 @@ int AI::Script::AI_magic_guard01_2::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -7642,12 +6898,7 @@ int AI::Script::AI_magic_guard01_2::vf0C() {
 }
 
 int AI::Script::AI_magic_guard01_2::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_guard01_2::vf24() {
@@ -7677,22 +6928,13 @@ int AI::Script::AI_magic_guard01_2::vf24() {
             lbl_807C6A40.mValid = 1;
             return 9;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
 
 int AI::Script::AI_magic_guard01_2::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_guard01_2::vf20() {
@@ -7722,17 +6964,9 @@ int AI::Script::AI_magic_guard01_2::vf20() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(result, 1);
 }
 
 int AI::Script::AI_magic_guard01_2::vf40() {
@@ -7784,11 +7018,7 @@ int AI::Script::AI_magic_guard02::vf0C() {
                         lbl_807C6A40.mValid = 1;
                         return 6;
                     }
-                    if (next == 4) {
-                        lbl_807C6A40.mValid = 1;
-                        return 4;
-                    }
-                    return -1;
+                    return Done_unk(next, 4);
                 }
                 Command_unk(7, 1, (int)lbl_807C68C0.mChara, 0, 0);
                 lbl_807C6A40.mValid = 1;
@@ -7812,11 +7042,7 @@ int AI::Script::AI_magic_guard02::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -7824,12 +7050,7 @@ int AI::Script::AI_magic_guard02::vf0C() {
 }
 
 int AI::Script::AI_magic_guard02::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_guard02::vf24() {
@@ -7860,11 +7081,7 @@ int AI::Script::AI_magic_guard02::vf24() {
                     lbl_807C6A40.mValid = 1;
                     return 9;
                 }
-                if (next == 6) {
-                    lbl_807C6A40.mValid = 1;
-                    return 6;
-                }
-                return -1;
+                return Done_unk(next, 6);
             }
             return -1;
         }
@@ -7896,22 +7113,13 @@ int AI::Script::AI_magic_guard02::vf24() {
             lbl_807C6A40.mValid = 1;
             return 9;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
     return -1;
 }
 
 int AI::Script::AI_magic_guard02::vf2C() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_magic_guard02::vf20() {
@@ -7939,17 +7147,9 @@ int AI::Script::AI_magic_guard02::vf20() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
-    if (result == 1) {
-        lbl_807C6A40.mValid = 1;
-        return 1;
-    }
-    return -1;
+    return Done_unk(result, 1);
 }
 
 int AI::Script::AI_magic_guard02::vf40() {
@@ -8592,11 +7792,7 @@ int AI::Script::AI_quark01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -8608,11 +7804,7 @@ int AI::Script::AI_quark01::vf18() {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_quark01::vf1C() {
@@ -8636,26 +7828,13 @@ int AI::Script::AI_quark01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_quark01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_quark01::vf20() {
@@ -8734,11 +7913,7 @@ int AI::Script::AI_quark01::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -8897,11 +8072,7 @@ int AI::Script::AI_silence_guard01::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 4;
             }
-            if (next == 5) {
-                lbl_807C6A40.mValid = 1;
-                return 5;
-            }
-            return -1;
+            return Done_unk(next, 5);
         }
         return -1;
     }
@@ -8909,12 +8080,7 @@ int AI::Script::AI_silence_guard01::vf0C() {
 }
 
 int AI::Script::AI_silence_guard01::vf18() {
-    int result = WaitRandom_unk();
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(WaitRandom_unk(), 7);
 }
 
 int AI::Script::AI_silence_guard01::vf24() {
@@ -8934,11 +8100,7 @@ int AI::Script::AI_silence_guard01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 5;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -8970,11 +8132,7 @@ int AI::Script::AI_silence_guard01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 5) {
-            lbl_807C6A40.mValid = 1;
-            return 5;
-        }
-        return -1;
+        return Done_unk(next, 5);
     }
     return -1;
 }
@@ -9009,11 +8167,7 @@ int AI::Script::AI_sword_guard01::vf24() {
             lbl_807C6A40.mValid = 1;
             return 6;
         }
-        if (next == 4) {
-            lbl_807C6A40.mValid = 1;
-            return 4;
-        }
-        return -1;
+        return Done_unk(next, 4);
     }
     return -1;
 }
@@ -9025,11 +8179,7 @@ int AI::Script::AI_sword_guard01::vf18() {
         lbl_807C6A40.mValid = 1;
         return 5;
     }
-    if (result == 7) {
-        lbl_807C6A40.mValid = 1;
-        return 7;
-    }
-    return -1;
+    return Done_unk(result, 7);
 }
 
 int AI::Script::AI_sword_guard01::vf1C() {
@@ -9050,26 +8200,13 @@ int AI::Script::AI_sword_guard01::vf1C() {
             lbl_807C6A40.mValid = 1;
             return 4;
         }
-        if (next == 6) {
-            lbl_807C6A40.mValid = 1;
-            return 6;
-        }
-        return -1;
+        return Done_unk(next, 6);
     }
-    if (result == 8) {
-        lbl_807C6A40.mValid = 1;
-        return 8;
-    }
-    return -1;
+    return Done_unk(result, 8);
 }
 
 int AI::Script::AI_sword_guard01::vf28() {
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_sword_guard01::vf20() {
@@ -9142,11 +8279,7 @@ int AI::Script::AI_sword_guard01::vf0C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (next == 4) {
-                lbl_807C6A40.mValid = 1;
-                return 4;
-            }
-            return -1;
+            return Done_unk(next, 4);
         }
         return -1;
     }
@@ -9196,11 +8329,7 @@ int AI::Script::AI_sword_leaderguard01::vf1C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (result == 8) {
-                lbl_807C6A40.mValid = 1;
-                return 8;
-            }
-            return -1;
+            return Done_unk(result, 8);
         }
         if (fn_8001BE00(WorkChara_unk())) {
             if (Distance_unk(lbl_807C68C0.mChara, WorkChara_unk()) >= lbl_807C6A40.mLocal[4] &&
@@ -9241,12 +8370,7 @@ int AI::Script::AI_sword_leaderguard01::vf28() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_sword_leaderguard01::vf20() {
@@ -9374,11 +8498,7 @@ int AI::Script::AI_sword_leaderguard02::vf1C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (result == 8) {
-                lbl_807C6A40.mValid = 1;
-                return 8;
-            }
-            return -1;
+            return Done_unk(result, 8);
         }
         if (fn_8001BE00(WorkChara_unk())) {
             if (Distance_unk(lbl_807C68C0.mChara, WorkChara_unk()) >= lbl_807C6A40.mLocal[4]) {
@@ -9418,12 +8538,7 @@ int AI::Script::AI_sword_leaderguard02::vf28() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_sword_leaderguard02::vf20() {
@@ -9601,12 +8716,7 @@ int AI::Script::AI_sword_leaderguard03::vf28() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_sword_leaderguard03::vf20() {
@@ -9758,11 +8868,7 @@ int AI::Script::AI_sword_pointguard01::vf1C() {
                 lbl_807C6A40.mValid = 1;
                 return 6;
             }
-            if (result == 8) {
-                lbl_807C6A40.mValid = 1;
-                return 8;
-            }
-            return -1;
+            return Done_unk(result, 8);
         }
         int dist = SkillDist_unk(lbl_807C6A40.mLocal[6], lbl_807C68C0.mChara);
         if (dist >= lbl_807C6A40.mLocal[4]) {
@@ -9798,12 +8904,7 @@ int AI::Script::AI_sword_pointguard01::vf28() {
         lbl_807C6A40.mValid = 1;
         return 1;
     }
-    int result = AttackRandom_unk();
-    if (result == 5) {
-        lbl_807C6A40.mValid = 1;
-        return 5;
-    }
-    return -1;
+    return Done_unk(AttackRandom_unk(), 5);
 }
 
 int AI::Script::AI_sword_pointguard01::vf20() {
