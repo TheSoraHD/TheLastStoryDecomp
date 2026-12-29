@@ -601,14 +601,6 @@ void Em315Coffin::vf108() {
 }
 
 
-// codegen: collision capsule set through an inline (with the Assign inlines above, the copies keep the
-// registers of the original)
-template <class C> static inline void CoffinSet_unk(C& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.mCapsule.mStart = a;
-    c.mCapsule.mEnd = b;
-    c.mCapsule.mRadius = r;
-}
-
 void Em315Coffin::fn_80315654() {
     m614.mRadius = m5B0;
     m614.mCenter = mPos + m5A4;
@@ -625,7 +617,7 @@ void Em315Coffin::fn_80315654() {
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &off, &off);
     head += off;
-    CoffinSet_unk(mColli, center, head, m614.mRadius);
+    SetCapsule_unk(mColli, center, head, m614.mRadius);
     mColli.m20 = 0x80;
 }
 
