@@ -884,9 +884,9 @@ static inline BulletShot_unk ShotOf_unk(const Bullet* bullet) {
     m64 = (ShotWord_unk)(int)bullet->m64;
     m68 = (ShotWord_unk)(int)bullet->m68;
     m6C = (ShotWord_unk)bullet->m6C;
-    shot.m04 = (atn::EffFile*)(int)m60;
-    shot.m08 = (atn::EfpFile*)(int)m64;
-    shot.m0C = (HitInfo_unk*)(int)m68;
+    shot.m04 = (atn::EffFile*)m60;
+    shot.m08 = (atn::EfpFile*)m64;
+    shot.m0C = (HitInfo_unk*)m68;
     shot.m10 = m6C;
     shot.m14 = bullet->m70;
     shot.m18 = bullet->m74;

@@ -488,14 +488,9 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     return flags;
 }
 // codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original)
-static inline bool IsRunning_unk(CharaTask* chara) {
-    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1;
-}
-static inline bool IsAwake_unk(CharaTask* chara) {
-    return IsRunning_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20;
-}
 static inline bool IsTarget_unk(CharaTask* chara) {
-    return IsAwake_unk(chara) && !chara->IsGrappled_unk();
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && (chara->mStatus.m0C & 0x20) != 0x20 &&
+           !chara->IsGrappled_unk();
 }
 template <class List>
 static inline unsigned int CountOf_unk(const List& list) {
