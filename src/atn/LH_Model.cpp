@@ -53,7 +53,7 @@ public:
 
 LoadModel::~LoadModel() {
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        lbl_8087EEE0->fn_80076F88(mTextures.mData[i]);
+        lbl_8087EEE0->fn_80076F88(mTextures[i]);
     }
 }
 
@@ -72,7 +72,7 @@ void LoadModel::vf0C() {
             mtx.SetIdentity();
             pose.fn_8009A584(mtx);
             for (unsigned int i = 0; i < mMatrices.mSize; i++) {
-                PSMTXInverse(mMatrices.mData[i].m, mMatrices.mData[i].m);
+                PSMTXInverse(mMatrices[i].m, mMatrices[i].m);
             }
             int count = 0;
             for (int i = 0; i < ((ModelData_unk*)m5C)->m44; i++) {
@@ -328,7 +328,7 @@ void* atn::LH_Model::fn_8047614C(int mesh) {
 
 // inferred: vertex description of mesh `mesh` (index into a table of the texture manager)
 void* atn::LH_Model::fn_80476170(int mesh) {
-    int index = ((atn::LoadModel*)this->mCore)->mTextures.mData[mesh];
+    int index = ((atn::LoadModel*)this->mCore)->mTextures[mesh];
     return lbl_8087EEE0->mVtxFormats[index].mFormat;
 }
 

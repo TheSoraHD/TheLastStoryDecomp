@@ -420,7 +420,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     }
 
     for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements.mData[(int)i];
+        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements[(int)i];
         if ((int)e->mType == 5) {
             for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
                 D2A_Common* child = d2a->fn_801EFA38(e->mChildren.mData[j]);
@@ -435,7 +435,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
         D2A_MessageData_unk* element;
         D2A_MessageData_unk*& e = element;
         for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-            e = (D2A_MessageData_unk*)d2a->mElements.mData[(int)i];
+            e = (D2A_MessageData_unk*)d2a->mElements[(int)i];
             if ((int)e->mType == 1) {
                 D2A_NameTable_unk& texts = e->mTexts.mTables[0];
                 for (int j = 0; j < texts.mCount; j++) {

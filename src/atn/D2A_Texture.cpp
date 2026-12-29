@@ -657,22 +657,22 @@ static inline void TexUpdateAnim_unk(D2A_IntAnim_unk& anim, int frame) {
 
 void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
     for (unsigned int i = 0; i < mAnims1.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims1.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mAnims1[(int)i], frame);
     }
     for (unsigned int i = 0; i < mAnims5.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims5.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mAnims5[(int)i], frame);
     }
     for (unsigned int i = 0; i < mTextureAnims.mSize; i++) {
-        TexUpdateAnim_unk(*mTextureAnims.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mTextureAnims[(int)i], frame);
     }
     for (unsigned int i = 0; i < mAnims4.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims4.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mAnims4[(int)i], frame);
     }
     for (unsigned int i = 0; i < mTexts.mSize; i++) {
-        TexUpdateAnim_unk(*mTexts.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mTexts[(int)i], frame);
     }
     for (unsigned int i = 0; i < mIntAnims.mSize; i++) {
-        TexUpdateAnim_unk(*mIntAnims.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mIntAnims[(int)i], frame);
     }
 }
 } // namespace atn

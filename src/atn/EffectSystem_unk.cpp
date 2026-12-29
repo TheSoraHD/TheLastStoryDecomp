@@ -751,7 +751,7 @@ static inline EffectFade_unk* AllocFade_unk(EffectSystemPool_unk& pool) {
     for (unsigned int i = 0; i < pool.mBlockCount; i++) {
         if (!TestWord_unk(UsedWords_unk(pool)[WordIndex_unk(i)], BlockMask_unk(i))) {
             UsedWords_unk(pool)[WordIndex_unk(i)] |= BlockMask_unk(i);
-            return &pool.mItems.mData[i * pool.mBlockSize];
+            return &pool.mItems[i * pool.mBlockSize];
         }
     }
     return 0;

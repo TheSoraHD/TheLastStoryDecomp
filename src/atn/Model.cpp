@@ -94,16 +94,16 @@ inline int RenderManager::GetPass_unk() const {
 
 MaterialSet_unk::~MaterialSet_unk() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
-        delete mMaterials.mData[i];
+        delete mMaterials[i];
     }
 }
 
 // inferred: releases the textures of every material (CharaManager::vf14 calls it on atn::Model::m104)
 void MaterialSet_unk::fn_80089AD4() {
     for (unsigned int i = 0; i < mMaterials.mSize; i++) {
-        for (int j = 0; j < mMaterials.mData[i]->m4A; j++) {
-            if (mMaterials.mData[i]->m0C[j].mTexture != 0) {
-                mMaterials.mData[i]->m0C[j].mTexture->fn_800D58A4();
+        for (int j = 0; j < mMaterials[i]->m4A; j++) {
+            if (mMaterials[i]->m0C[j].mTexture != 0) {
+                mMaterials[i]->m0C[j].mTexture->fn_800D58A4();
             }
         }
     }
@@ -122,8 +122,8 @@ static inline int IsTextureReady_unk(atn::Texture_unk* tex) {
 int MaterialSet_unk::fn_80089B5C() {
     atn::Texture_unk* tex;
     for (unsigned int i = 0; i < mMaterials.mSize; i++) {
-        for (int j = 0; j < mMaterials.mData[i]->m4A; j++) {
-            tex = mMaterials.mData[i]->m0C[j].mTexture;
+        for (int j = 0; j < mMaterials[i]->m4A; j++) {
+            tex = mMaterials[i]->m0C[j].mTexture;
             if (tex != 0) {
                 if (IsTextureReady_unk(tex)) {
                     return 1;
@@ -350,8 +350,8 @@ inline void BindTextures_unk(ModelBase* self); // defined after fn_8008B978
 inline int TexLoading_unk(ModelBase* m) {
     int loading = 0;
     for (unsigned int i = 0; i < m->m104.mMaterials.size(); i++) {
-        for (int j = 0; j < m->m104.mMaterials.mData[i]->m4A; j++) {
-            Texture_unk* tex = m->m104.mMaterials.mData[i]->m0C[j].mTexture;
+        for (int j = 0; j < m->m104.mMaterials[i]->m4A; j++) {
+            Texture_unk* tex = m->m104.mMaterials[i]->m0C[j].mTexture;
             if (tex != 0 && ((atn::Texture*)tex)->fn_800D59B8()) {
                 loading = 1;
             }
@@ -362,7 +362,7 @@ inline int TexLoading_unk(ModelBase* m) {
 // inferred: fn_80081BD0 of every material (name invented)
 inline void InitMats_unk(ModelBase* m) {
     for (unsigned int i = 0; i < m->m104.mMaterials.size(); i++) {
-        m->m104.mMaterials.mData[i]->fn_80081BD0();
+        m->m104.mMaterials[i]->fn_80081BD0();
     }
 }
 // inferred: load state machine (m20C_31_24); returns nonzero while the model is still loading
@@ -538,7 +538,7 @@ inline void BindTextures_unk(ModelBase* self) {
     std::string dir = fn_8006B0C8(std::string(self->fn_8008B130()));
     for (unsigned int i = 0; i < self->m104.mMaterials.size(); i++) {
         TexGetter_unk getter = boost::bind(&ModelBase::fn_80095B08, self, _1);
-        self->m104.mMaterials.mData[i]->fn_80080C20(dir, getter);
+        self->m104.mMaterials[i]->fn_80080C20(dir, getter);
     }
 }
 
@@ -745,7 +745,7 @@ void Model::fn_8008C850(MaterialSet_unk* list) {
     mFlags &= ~0x30;
     mFlags &= ~0x20000;
     for (unsigned int i = 0; i < list->mMaterials.mSize; i++) {
-        Material_unk* m = list->mMaterials.mData[i];
+        Material_unk* m = list->mMaterials[i];
         if (m->fn_800816A8()) {
             mFlags |= 0x10;
         } else {
@@ -1607,11 +1607,11 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
         ModelJoint_unk* joint = data->m48[i];
         if (index == -1) {
             if (reset) {
-                mMtx.mNodes.mData[joint->m18].SetIdentity();
+                mMtx.mNodes[joint->m18].SetIdentity();
             }
         } else {
             NodeOrNull_unk(s, src, index);
-            mMtx.mNodes.mData[joint->m18] = *s;
+            mMtx.mNodes[joint->m18] = *s;
         }
     }
 }
@@ -1619,7 +1619,7 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
 // inferred: index of the material with the given name hash (inline of fn_8009290C)
 inline int FindMaterialIndex_unk(Model* model, unsigned int hash) {
     for (unsigned int i = 0; i < model->m104.mMaterials.mSize; i++) {
-        if (hash == model->m104.mMaterials.mData[i]->m00) {
+        if (hash == model->m104.mMaterials[i]->m00) {
             return i;
         }
     }
@@ -1629,7 +1629,7 @@ inline int FindMaterialIndex_unk(Model* model, unsigned int hash) {
 // inferred: material by name hash (inline of fn_800929C0)
 inline Material_unk* FindMaterial_unk(Model* model, unsigned int hash) {
     for (unsigned int i = 0; i < model->m104.mMaterials.mSize; i++) {
-        Material_unk* m = model->m104.mMaterials.mData[i];
+        Material_unk* m = model->m104.mMaterials[i];
         if (hash == m->m00) {
             return m;
         }
@@ -1848,7 +1848,7 @@ int Model::fn_800928B0(unsigned int hash, int lod) {
 
 int Model::fn_8009290C(unsigned int hash) {
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        if (hash == m104.mMaterials.mData[i]->m00) {
+        if (hash == m104.mMaterials[i]->m00) {
             return i;
         }
     }
@@ -1862,7 +1862,7 @@ Material_unk* Model::fn_80092954(const char* name) {
 // inferred: material with the given name hash
 Material_unk* Model::fn_800929C0(unsigned int hash) {
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        Material_unk* m = m104.mMaterials.mData[i];
+        Material_unk* m = m104.mMaterials[i];
         if (hash == m->m00) {
             return m;
         }
@@ -1873,7 +1873,7 @@ Material_unk* Model::fn_800929C0(unsigned int hash) {
 // inferred: sets the alpha of every material
 void Model::fn_80092A00(float alpha) {
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        m104.mMaterials.mData[i]->m3C = (int)(255.0f * alpha);
+        m104.mMaterials[i]->m3C = (int)(255.0f * alpha);
     }
 }
 
@@ -2041,14 +2041,14 @@ void ModelDebugFlags_unk(DebugMessages_unk* out, unsigned int pos, unsigned int 
 void Model::fn_8009373C(const char* name, int show) {
     int i = FindNode_unk(this, fn_800DC6B4(name), 0);
     if (i >= 0) {
-        mEC.mData[i] = show != 0;
+        mEC[i] = show != 0;
     }
 }
 
 void Model::fn_800937E8(unsigned int hash, int show) {
     int i = FindNode_unk(this, hash, 0);
     if (i >= 0) {
-        mEC.mData[i] = show != 0;
+        mEC[i] = show != 0;
     }
 }
 
@@ -2073,21 +2073,21 @@ void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
 void Model::fn_80093B88(const char* name) {
     int i = FindNode_unk(this, fn_800DC6B4(name), 0);
     if (i >= 0) {
-        mEC.mData[i] = 1;
+        mEC[i] = 1;
     }
 }
 
 void Model::fn_80093C20(unsigned int hash) {
     int i = FindNode_unk(this, hash, 0);
     if (i >= 0) {
-        mEC.mData[i] = 1;
+        mEC[i] = 1;
     }
 }
 
 int Model::fn_80093C8C(const char* name) {
     int i = FindNode_unk(this, fn_800DC6B4(name), 0);
     if (i >= 0) {
-        return mEC.mData[i];
+        return mEC[i];
     }
     return 1;
 }
@@ -2095,7 +2095,7 @@ int Model::fn_80093C8C(const char* name) {
 int Model::fn_80093D28(unsigned int hash) {
     int i = FindNode_unk(this, hash, 0);
     if (i >= 0) {
-        return mEC.mData[i];
+        return mEC[i];
     }
     return 1;
 }
@@ -2103,21 +2103,21 @@ int Model::fn_80093D28(unsigned int hash) {
 void Model::fn_80093D98(const char* name, int show) {
     int i = FindMaterialIndex_unk(this, fn_800DC6B4(name));
     if (i >= 0) {
-        mF4.mData[i] = show != 0;
+        mF4[i] = show != 0;
     }
 }
 
 void Model::fn_80093E30(unsigned int hash, int show) {
     int i = FindMaterialIndex_unk(this, hash);
     if (i >= 0) {
-        mF4.mData[i] = show != 0;
+        mF4[i] = show != 0;
     }
 }
 
 int Model::fn_80093E90(unsigned int hash) {
     int i = FindMaterialIndex_unk(this, hash);
     if (i >= 0) {
-        return mF4.mData[i];
+        return mF4[i];
     }
     return 0;
 }
@@ -2125,7 +2125,7 @@ int Model::fn_80093E90(unsigned int hash) {
 void Model::fn_80093EEC(int show) {
     unsigned char on = show != 0;
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        mF4.mData[i] = on;
+        mF4[i] = on;
     }
 }
 
@@ -2151,7 +2151,7 @@ void Model::fn_80093F58(const void* p) {
     Res_unk* res = GetRes_unk();
     for (int j = 0; j < res->m44; j++) {
         if (edit->m00 == res->m48[j]->m14) {
-            mE4.mData[j] = mD8.mSize - 1;
+            mE4[j] = mD8.mSize - 1;
             return;
         }
     }
@@ -2169,7 +2169,7 @@ void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
         res = GetRes_unk();
         for (int j = 0; j < res->m44; j++) {
             if (res->m48[j]->m14 == mD8[i].m00) {
-                mE4.mData[j] = i;
+                mE4[j] = i;
                 break;
             }
         }
@@ -2204,7 +2204,7 @@ Model::NodeEdit_unk* Model::fn_800948F0(const char* name) {
 void Model::fn_80094958(const char* name, const void* a, const void* b, const void* c) {
     unsigned int hash = fn_800DC6B4(name);
     for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
-        Material_unk* m = m104.mMaterials.mData[i];
+        Material_unk* m = m104.mMaterials[i];
         if (m->m00 == hash) {
             m->mColor = ((const ColorF_unk*)a)->ToGX();
             m->m20 = ((const ColorF_unk*)b)->ToGX();
@@ -2216,7 +2216,7 @@ void Model::fn_80094958(const char* name, const void* a, const void* b, const vo
 Material_unk* Model::fn_80094B6C(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        Material_unk* m = m104.mMaterials.mData[i];
+        Material_unk* m = m104.mMaterials[i];
         if (m->m00 == hash) {
             return m;
         }
@@ -2228,7 +2228,7 @@ void Model::fn_80094BD8(int mode) {
     if (mode == 4) {
         unsigned int n = m104.mMaterials.mSize;
         for (unsigned int i = 0; i < n; i++) {
-            Material_unk* m = m104.mMaterials.mData[i];
+            Material_unk* m = m104.mMaterials[i];
             if ((int)m->m14_0 == 1) {
                 m->fn_8007FAF0(7);
                 m->m48 |= 2;
@@ -2242,7 +2242,7 @@ void Model::fn_80094BD8(int mode) {
     } else if (mode == 3) {
         unsigned int n = m104.mMaterials.mSize;
         for (unsigned int i = 0; i < n; i++) {
-            Material_unk* m = m104.mMaterials.mData[i];
+            Material_unk* m = m104.mMaterials[i];
             if ((int)m->m14_0 == 1) {
                 m->fn_8007FAF0(8);
                 m->m48 = m->m48 & 0xFFFFFFFD;
@@ -2251,7 +2251,7 @@ void Model::fn_80094BD8(int mode) {
     } else if (mode == 1) {
         unsigned int n = m104.mMaterials.mSize;
         for (unsigned int i = 0; i < n; i++) {
-            Material_unk* m = m104.mMaterials.mData[i];
+            Material_unk* m = m104.mMaterials[i];
             if ((int)m->m14_0 == 1) {
                 m->fn_8007FAF0(8);
                 m->m48 = m->m48 & 0xFFFFFFFD;
@@ -2269,7 +2269,7 @@ void Model::fn_80094BD8(int mode) {
 void Model::fn_80094D88(int arg, int flag, int a, int b, int c) {
     unsigned int n = m104.mMaterials.mSize;
     for (unsigned int i = 0; i < n; i++) {
-        Material_unk* m = m104.mMaterials.mData[i];
+        Material_unk* m = m104.mMaterials[i];
         m->fn_8007FAF0(arg);
         int mode = 3;
         if (flag != 0) {
@@ -2286,13 +2286,13 @@ void Model::fn_80094D88(int arg, int flag, int a, int b, int c) {
 void Model::fn_80094E2C(int value) {
     unsigned int n = m104.mMaterials.mSize;
     for (unsigned int i = 0; i < n; i++) {
-        m104.mMaterials.mData[i]->m34 = value;
+        m104.mMaterials[i]->m34 = value;
     }
 }
 
 void Model::fn_80094F14(float u, float v) {
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        m104.mMaterials.mData[i]->fn_80081514(u, v);
+        m104.mMaterials[i]->fn_80081514(u, v);
     }
 }
 
@@ -2357,8 +2357,8 @@ void Model::fn_800954DC(void* tex, Vector2_unk uv, float scale) {
     }
     unsigned int n = m104.mMaterials.mSize;
     for (unsigned int i = 0; i < n; i++) {
-        Material_unk* m = m104.mMaterials.mData[i];
-        int stage = m104.m28.mData[i];
+        Material_unk* m = m104.mMaterials[i];
+        int stage = m104.m28[i];
         if (stage > -1) {
             TexStage_unk* st = &m->m0C[stage];
             st->SetScaleU(scale);
@@ -2399,8 +2399,8 @@ Texture_unk* ModelBase::fn_80095B08(const std::string& name) {
 
 void ModelBase::fn_80095CD0() {
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        if (m104.mMaterials.mData[i]->m4B != 0) {
-            m104.mMaterials.mData[i]->fn_80080048(1.0f / 30.0f);
+        if (m104.mMaterials[i]->m4B != 0) {
+            m104.mMaterials[i]->fn_80080048(1.0f / 30.0f);
         }
     }
 }
@@ -2441,8 +2441,8 @@ void Model::fn_80096218(SimpleVector<unsigned int>* list, void* arg) {
     }
     list->push_back(mFC.fn_80473F34());
     for (unsigned int i = 0; i < m104.mMaterials.mSize; i++) {
-        for (int j = 0; j < m104.mMaterials.mData[i]->m4A; j++) {
-            Texture_unk* tex = m104.mMaterials.mData[i]->m0C[j].mTexture;
+        for (int j = 0; j < m104.mMaterials[i]->m4A; j++) {
+            Texture_unk* tex = m104.mMaterials[i]->m0C[j].mTexture;
             if (tex != 0) {
                 list->push_back(tex->m20.fn_80473F34());
             }
@@ -2521,9 +2521,9 @@ void Model::fn_8009757C() {
             Mtx rot;
             PSMTXRotRad(rot, 'y', 0.08726646f * ((rand() % 1001) / 1000.0f));
             PSMTXMultVec(rot, &dir, &dir);
-            m384.mData[i]->vf28(dir);
+            m384[i]->vf28(dir);
         }
-        m384.mData[i]->vf10();
+        m384[i]->vf10();
     }
     m3BC--;
 }
@@ -2540,7 +2540,7 @@ void Model::fn_80097750(atn::Vector3& dir, float a, float b, int c) {
 // inferred: motion command of every motion slot (name invented)
 inline void InitCmds_unk(Model* model) {
     for (unsigned int i = 0; i < model->m224.size(); i++) {
-        model->m354.mData[i].fn_800A0A68(model, &model->m224.mData[i].mMotion);
+        model->m354[i].fn_800A0A68(model, &model->m224[i].mMotion);
     }
 }
 // inferred: rebuilds the per-node arrays from the loaded data and the motion commands of the slots
@@ -2560,23 +2560,23 @@ void Model::vf24() {
 }
 
 void Model::fn_80097A20(unsigned int motion) {
-    LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
+    LH_Motion* slot = &m224[motion].GetMotion_unk();
     slot->fn_80473F88();
     slot->m08 = 0;
-    m354.mData[motion].fn_800A1060();
+    m354[motion].fn_800A1060();
 }
 
 void Model::fn_80097A88(int motion, const char* path) {
-    m224.mData[motion].GetMotion_unk().fn_800A03E4(path);
+    m224[motion].GetMotion_unk().fn_800A03E4(path);
 }
 
 void Model::fn_80097A9C(int motion, const LH_Motion* src) {
     if ((int)m224.mSize <= motion || motion < 0) {
         return;
     }
-    LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
+    LH_Motion* slot = &m224[motion].GetMotion_unk();
     *slot = *src;
-    m354.mData[motion].fn_800A0A68(this, src);
+    m354[motion].fn_800A0A68(this, src);
 }
 
 int Model::fn_80097B34() {
@@ -2612,8 +2612,8 @@ void Model::fn_80097C08(int track, int motion, float blend, int loop, int force,
         t.m28 = t.m08;
         t.m2C = t.m10;
         t.m00 = motion;
-        if (motion >= 0 && motion < (int)m224.mSize && m224.mData[motion].GetMotion_unk().m08 != 0) {
-            t.m04 = &m224.mData[motion].GetMotion_unk();
+        if (motion >= 0 && motion < (int)m224.mSize && m224[motion].GetMotion_unk().m08 != 0) {
+            t.m04 = &m224[motion].GetMotion_unk();
             t.m08 = 0.0f;
             t.m10 = blend;
             t.m18 = loop != 0;
@@ -2650,7 +2650,7 @@ atn::LH_Motion* Model::fn_80097D40(int motion) {
     if (motion < 0 || motion >= (int)m224.mSize) {
         return 0;
     }
-    LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
+    LH_Motion* slot = &m224[motion].GetMotion_unk();
     if (slot->m08 != 0) {
         return slot;
     }
@@ -2767,9 +2767,9 @@ int Model::fn_80097E80(int advance) {
                         continue;
                     }
                     int index = (remap != 0) ? remap[joint->m18] : joint->m18;
-                    int key = m354.mData[t->m00].mData[index];
+                    int key = m354[t->m00].mData[index];
                     if (key >= 0) {
-                        motion->fn_800A05FC(&pose[index], key, m214.mData[index].m00, t->m08);
+                        motion->fn_800A05FC(&pose[index], key, m214[index].m00, t->m08);
                     }
                 }
                 if (m3C0 >= 0) {
@@ -2785,9 +2785,9 @@ int Model::fn_80097E80(int advance) {
                     for (int j = 0; j < res->m44; j++) {
                         NodeRes_unk* joint = res->m48[j];
                         int index = (remap != 0) ? remap[joint->m18] : joint->m18;
-                        int key = m354.mData[t->m00].mData[index];
+                        int key = m354[t->m00].mData[index];
                         if (key >= 0) {
-                            motion->fn_800A05FC(&out[index], key, m214.mData[index].m00, t->m08);
+                            motion->fn_800A05FC(&out[index], key, m214[index].m00, t->m08);
                         }
                     }
                 }
@@ -2991,13 +2991,13 @@ void Model::fn_80098C90(int node, int siblings, int replace, Res_unk* res, Track
     while (node >= 0) {
         NodeRes_unk* joint = res->m48[node];
         int index = (remap != 0) ? remap[joint->m18] : joint->m18;
-        int key = m354.mData[track->m00].mData[index];
+        int key = m354[track->m00].mData[index];
         if (key >= 0) {
             if (replace) {
-                track->m04->fn_800A05FC(&m21C.mData[index], key, m214.mData[index].m00, track->m08);
+                track->m04->fn_800A05FC(&m21C[index], key, m214[index].m00, track->m08);
             } else {
-                track->m04->fn_800A05FC(&pose, key, m214.mData[index].m00, track->m08);
-                fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, track->m10);
+                track->m04->fn_800A05FC(&pose, key, m214[index].m00, track->m08);
+                fn_80098948(&m21C[index], 1, &m21C[index], &pose, track->m10);
             }
         }
         if (joint->m20 >= 0) {
@@ -3120,24 +3120,24 @@ void Model::fn_800991D0(int advance) {
                 ModelBase::NodeRes_unk* joint = res->m48[j];
                 int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                 if (full) {
-                    motion->fn_800A0548(&m21C.mData[index], joint->m14, m214.mData[index].m00, t->m08);
+                    motion->fn_800A0548(&m21C[index], joint->m14, m214[index].m00, t->m08);
                     continue;
                 }
                 pose.m00 = 0;
-                if (motion->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m08) == 0) {
+                if (motion->fn_800A0548(&pose, joint->m14, m214[index].m00, t->m08) == 0) {
                     continue;
                 }
-                out = &m21C.mData[index];
+                out = &m21C[index];
                 fn_80099010(out, joint);
                 fn_80099010(&pose, joint);
                 if (t->m24 != 0 && t->m2C > 0.0f) {
                     prev.m00 = 0;
-                    if (t->m24->fn_800A0548(&prev, joint->m14, m214.mData[index].m00, t->m28) != 0) {
+                    if (t->m24->fn_800A0548(&prev, joint->m14, m214[index].m00, t->m28) != 0) {
                         fn_80099010(&prev, joint);
-                        fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &prev, t->m2C);
+                        fn_80098948(&m21C[index], 1, &m21C[index], &prev, t->m2C);
                     }
                 }
-                fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, t->m10);
+                fn_80098948(&m21C[index], 1, &m21C[index], &pose, t->m10);
             }
             if (advance) {
                 t->m08 += t->m0C * dt;
@@ -3158,13 +3158,13 @@ void Model::fn_800991D0(int advance) {
                 ModelBase::NodeRes_unk* joint = res->m48[j];
                 int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                 pose.m00 = 0;
-                if (t->m24->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m28) == 0) {
+                if (t->m24->fn_800A0548(&pose, joint->m14, m214[index].m00, t->m28) == 0) {
                     continue;
                 }
-                out = &m21C.mData[index];
+                out = &m21C[index];
                 fn_80099010(out, joint);
                 fn_80099010(&pose, joint);
-                fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, t->m2C);
+                fn_80098948(&m21C[index], 1, &m21C[index], &pose, t->m2C);
             }
         }
         if (i == 4 && m370) {

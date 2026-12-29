@@ -60,7 +60,7 @@ void CharaLightData_unk::fn_800C18BC() {
 int CharaLightData_unk::fn_800C1990() {
     int busy = 0;
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        busy = busy || mTextures.mData[i].fn_800D59B8();
+        busy = busy || mTextures[i].fn_800D59B8();
     }
     return busy;
 }
@@ -176,7 +176,7 @@ inline Light* LightAt_unk(Scene* scene, int i) {
         return &scene->mFile.fn_80477FA4()[i];
     }
     i -= scene->mFile.fn_80477FDC();
-    return &scene->mLights.mData[i];
+    return &scene->mLights[i];
 }
 
 Light* Scene::GetLight(int i) {
@@ -192,7 +192,7 @@ Camera* Scene::fn_800C2520(int i) {
         return &mFile.fn_80477FC0()[i];
     }
     int j = i - mFile.fn_80477FF8();
-    return &mCameras.mData[j];
+    return &mCameras[j];
 }
 
 // inferred: the floor light when pos is inside its rectangle

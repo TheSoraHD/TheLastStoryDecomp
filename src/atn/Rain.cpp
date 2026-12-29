@@ -141,7 +141,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
 void Rain::fn_800B2180() {
     mDrops.Resize_unk(mCount);
     for (int i = 0; i < mCount; i++) {
-        fn_800B257C(&mDrops.mData[i], 1);
+        fn_800B257C(&mDrops[i], 1);
     }
 }
 
@@ -220,7 +220,7 @@ void Rain::fn_800B28F8(const Rain* a, const Rain* b, float t) {
 
 void Rain::fn_800B2D2C() {
     for (int i = 0; i < mCount; i++) {
-        RainDrop_unk* drop = &mDrops.mData[i];
+        RainDrop_unk* drop = &mDrops[i];
         Vector3 step = mDirection * drop->mSpeed;
         drop->mPos += step;
         float y = drop->mPos.y - drop->mFloor;

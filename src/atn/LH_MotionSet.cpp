@@ -83,7 +83,7 @@ void LoadMotionSet::vf0C() {
             } else {
                 int done = 1;
                 for (unsigned int i = 0; i < mEntries.mSize; i++) {
-                    if (mEntries.mData[i].mSlot.mMotion.fn_800A0448() != 0) {
+                    if (mEntries[i].mSlot.mMotion.fn_800A0448() != 0) {
                         done = 0;
                     }
                 }
@@ -126,8 +126,8 @@ void LoadMotionSet::fn_80476ED4() {
     } while (csv.fn_8005BBF8() != 0);
     mEntries.Resize_unk(lines.mSize, 6);
     for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        mEntries.mData[i].mId = lines.begin()[i].mId;
-        mEntries.mData[i].mSlot.mMotion.fn_800A03E4(lines.begin()[i].mPath.c_str());
+        mEntries[i].mId = lines.begin()[i].mId;
+        mEntries[i].mSlot.mMotion.fn_800A03E4(lines.begin()[i].mPath.c_str());
     }
     fn_80473130();
 }

@@ -212,12 +212,12 @@ ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDe
             bind->fn_8007C018(texture, 1);
             bind->fn_8007B100();
         }
-        static_cast<ShaderTexEntryData_unk&>(mTextures.mData[i]) = entry;
+        static_cast<ShaderTexEntryData_unk&>(mTextures[i]) = entry;
     }
     ShaderTexLess_unk comp;
     Sort_unk(mTextures.mData, mTextures.mData + mTextures.mSize, comp);
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        mOrder.mData[mTextures.mData[i].mIndex] = i;
+        mOrder[mTextures.mData[i].mIndex] = i;
     }
 }
 
@@ -290,7 +290,7 @@ void ShaderLOD_unk::fn_800C4ECC(ShaderTex_unk* shader, float distance) {
 }
 
 void ShaderLOD_unk::fn_800C4F38(Material_unk** out) const {
-    *out = fn_800C4A90(mLODs.mData[0].mShader);
+    *out = fn_800C4A90(mLODs[0].mShader);
 }
 
 void ShaderLOD_unk::fn_800C4F70(atn::MindowsFolder* parent) {
