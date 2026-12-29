@@ -1808,10 +1808,6 @@ inline void StatDiff_unk(int* diff, int* values, const CharaParam_unk& cur, cons
     }
 }
 
-// inferred: first stat of the list (the prefix of fn_80117200(0)) as a whole number; name invented
-static inline int FirstStat_unk(const CharaParam_unk& param) {
-    return (int)param.m00;
-}
 
 // inferred: shows the stats of the member with the selected equipment (values, up/down arrows and colours)
 void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime* base, NewCampPartsEntry_unk* entry) {
@@ -1823,7 +1819,8 @@ void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime
     CharaParam_unk cur = fn_80134800(status, member, 0, 0, 0, 0, 0, 0);
     int values[5];
     int diff[5];
-    values[0] = FirstStat_unk(cur);
+    int attack = (int)cur.m00;
+    values[0] = attack;
     values[1] = (int)cur.m08;
     values[4] = (int)cur.m04;
     values[3] = (int)cur.m0C;

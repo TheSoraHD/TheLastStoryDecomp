@@ -282,10 +282,6 @@ void CharaC58_unk::fn_8011CA5C(CharaTask* chara, CharaTask* target, float radius
     m0C.fn_801255C8();
 }
 
-// inferred: the type of the character is 1 or 4 (name invented)
-static inline bool IsType14_unk(CharaTask* chara) {
-    return chara->mType == 1 || chara->mType == 4;
-}
 
 // inferred: route id of the character (name invented)
 static inline int RouteId_unk(CharaTask* chara) {
@@ -297,7 +293,8 @@ void CharaC58_unk::fn_8011CAE4(CharaTask* chara, float radius) {
     GameScene* table = GetGameScene();
     if (table != 0) {
         const atn::SimpleArray<gs::NpcSetPoint>* spots = 0;
-        if (IsType14_unk(chara)) {
+        bool isType14 = chara->mType == 1 || chara->mType == 4;
+        if (isType14) {
             spots = &table->m80;
         } else if (chara->mType == 2) {
             spots = &table->m88;
@@ -350,10 +347,6 @@ void CharaC58_unk::fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int m
     mEC = 3;
 }
 
-// inferred: the character is following a route (name invented)
-static inline bool IsRouting_unk(CharaTask* chara) {
-    return chara->m140C >= 0 && chara->mFlagB14;
-}
 
 // inferred: element of an array of spots (name invented)
 static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* data, unsigned int i) {
@@ -370,7 +363,8 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
     m02 = 0;
     m04 = 0;
     m20 &= ~1;
-    if (IsRouting_unk(chara)) {
+    bool isRouting = chara->m140C >= 0 && chara->mFlagB14;
+    if (isRouting) {
         chara->fn_80171DB0();
         chara->fn_8017BC4C();
     }

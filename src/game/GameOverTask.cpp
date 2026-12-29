@@ -46,10 +46,6 @@ typedef atn::D2A_DrawRect GameOverPoint_unk;
 namespace atn {
 class EffectManager;
 }
-// inferred: weak copy 0x800F7FA0 of another file (as in game/Em203GreaterDaemon.cpp)
-static inline atn::EffectManager* fn_800F7FA0() {
-    return lbl_8087F3C0;
-}
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
 static inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
@@ -178,7 +174,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp) {
 int GameOverTask::vf0C() {
     if (fn_800D3FA4() != 0 && mEfp.IsLoading() == 0) {
         fn_80232B7C(this, 0);
-        PlayEfp_unk(fn_800F7FA0(), &mEfp);
+        PlayEfp_unk(lbl_8087F3C0, &mEfp);
         fn_804A39EC(mMenu, 1, 0, 0.0f, 1.0f);
         mCursor->fn_800D246C(0);
         mCursor->mFlags |= 4;

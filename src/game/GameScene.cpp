@@ -2220,11 +2220,6 @@ inline double MaxD_unk(float a, float b) {
     return a > b ? a : b;
 }
 
-// inferred: step of the character (CharaTask::m570) through an inline: read before the constant 4 (name
-// invented)
-static inline float StepOf_unk(const CharaTask* c) {
-    return c->m570;
-}
 // inferred: cross and dot products by reference (names invented; the vectors can be temporaries)
 static inline void CrossV_unk(const atn::Vector3& a, const atn::Vector3& b, atn::Vector3* out) {
     PSVECCrossProduct(&a, &b, out);
@@ -2246,7 +2241,8 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
     float yaw = chara->mRot.y;
     PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &fwd, &fwd);
-    float reach = 4.0f * StepOf_unk(chara);
+    float step = chara->m570;
+    float reach = 4.0f * step;
     float best = 1e16f;
     gs::HideLink_unk* found = 0;
     point -= 1;

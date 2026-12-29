@@ -674,9 +674,6 @@ static inline void SetButtonUv_unk(NewTitleTask* t) {
 }
 
 // inferred: more accessors of vf10 and the render settings of the title view; names invented
-static inline const atn::Camera& ViewCamera_unk(const NewTitleTask* task) {
-    return task->mCamera;
-}
 static inline void SetShadow_unk(atn::RenderConfig* config, const TitleView_unk& view) {
     config->m104 = view.mShadow;
 }
@@ -1338,7 +1335,8 @@ void NewTitleTask::vf10() {
         lbl_8087EFA8->m240 = blur;
     }
     mCamera.fn_8004B378();
-    atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
+    const atn::Camera& camera = mCamera;
+    atn::RenderManager::instance_->SetCamera_unk(camera);
 }
 
 // inferred: colour packed as ARGB (0..255 each)

@@ -308,7 +308,6 @@ static inline atn::Vector3 Turned_unk(const atn::Vector3& v, const atn::Matrix3x
     return w;
 }
 
-static inline const atn::Camera& ViewCamera_unk(const FinishCamera_unk* t) { return t->mCamera; }
 static inline const atn::Camera& FieldCamera_unk(const GameCamera* t) { return t->mCamera; }
 static inline float CurveEnd_unk(const XsfCurveSet_unk* c) {
     return c->mEnd;
@@ -715,7 +714,8 @@ void FinishCamera_unk::fn_803792F0() {
         m368->fn_8037F744();
         atn::RenderManager::instance_->SetCamera_unk(FieldCamera_unk(m368));
     } else {
-        atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
+        const atn::Camera& camera = mCamera;
+        atn::RenderManager::instance_->SetCamera_unk(camera);
     }
 }
 

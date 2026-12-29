@@ -1,6 +1,7 @@
 // inferred: popups of the battle HUD (combo, critical, weapon skill, headshot, steal... d2anime
 // files in .rodata). Class from RTTI "PopupTask" (vtable 0x80794A84: dtor, vf0C, vf10, vf14).
 // Names invented.
+#include "macros.h"
 #include "game/PopupTask.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
@@ -706,10 +707,6 @@ void PopupTask::vf14() {
     }
 }
 
-// inferred: std::min of two floats
-static inline float MinF_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
 
 // inferred: the anime `n` of m16E8, taken from the popups of the same source and owner (by
@@ -874,7 +871,8 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
                 for (int n = combo - 1; n > 0; n--) {
                     pitch *= 1.122462f;
                 }
-                sound.fn_800CB688(MinF_unk(pitch, 2.0f), 0);
+                float limited = MIN(pitch, 2.0f);
+                sound.fn_800CB688(limited, 0);
             }
         }
         if ((flags & 0x200) == 0x200) {
