@@ -1,4 +1,5 @@
 #include "gmk/MapLift.h"
+#include "macros.h"
 #include "atn/LH_Motion.h"
 #include "game/GameTask.h"
 #include "atn/LoadHandle.h"
@@ -38,10 +39,9 @@ static inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 }
 
 // inferred: a macro (the inner maximum is evaluated twice)
-#define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 // inferred: largest component (name invented)
 static inline float MaxAxis_unk(const atn::Vector3& v) {
-    return MAX_UNK(v.x, MAX_UNK(v.y, v.z));
+    return MAX(v.x, MAX(v.y, v.z));
 }
 // codegen: scale of one axis and of the three (two levels: order of the stack slots of the columns; names invented)
 static inline float AxisScale_unk(const atn::Matrix3x4& m, int i) {

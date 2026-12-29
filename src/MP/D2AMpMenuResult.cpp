@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "macros.h"
 #include "atn/D2A_Task.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
@@ -555,9 +556,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         if (NextExp_unk(lbl_8087F610, prev) > 0) {
             int base = lbl_8087F610->m610.fn_805075C4(prev)->mExp;
             int next = NextExp_unk(lbl_8087F610, prev);
-#define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
-#define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-            mD8[n] = MIN_UNK(MAX_UNK(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
+            mD8[n] = MIN(MAX(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
         }
         if (++n >= 3) {
             break;
