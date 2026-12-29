@@ -1983,7 +1983,7 @@ void Em201ZanGurgFinal::fn_8026F9BC(const char* node) {
     int id = lbl_8087F048->fn_800F8548();
     HitInfo_unk* data = fn_80219E6C(0x616);
     fn_80232B7C(this, 1000);
-    lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(&m157C, pos, mRot);
     lbl_8087F048->fn_800FAB80(this, data, id, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     fn_800C344C("SE_SP016_002", &pos, 0, -1, 1.0f);
     m14F0 = 10;

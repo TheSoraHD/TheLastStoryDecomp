@@ -792,7 +792,7 @@ void Em101ElderZesya::fn_80258F1C() {
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         fn_80232B7C(this, 1000);
-        lbl_8087F3C0->fn_8023A8B4(&m1610, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m1610, m1674, mRot);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m1674, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }

@@ -888,8 +888,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
 
 // inferred: effect at a skill effect (name invented)
 static inline void HitEffect_unk(atn::EfpFile* efp, SkillEffect* skill) {
-    Color4f_unk c(1.0f, 1.0f, 1.0f, 1.0f);
-    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(efp, skill->m10, skill->m1C);
 }
 // inferred: skill effect `i` or null (name invented)
 static inline SkillEffect* BulletAt_unk(SkillEffectManager* manager, unsigned int i) {

@@ -727,7 +727,7 @@ void LastCocoonEgg::fn_80456194() {
             m1974 = m14B8->mRot;
             m1974.z = 0.0f;
             m1974.x = 0.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+            PlayEffectAt_unk(&m195C, m1968, m1974);
         }
     } else if (m14C0 > 15) {
         BattleTask* mgr = lbl_8087F048;

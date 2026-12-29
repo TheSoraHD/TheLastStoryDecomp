@@ -476,7 +476,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         }
         m14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
         fn_80232B7C(this, 1000);
-        lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m153C, m14E4, mRot);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         ShowCharaMessage_unk(this, 0xA3);

@@ -594,20 +594,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
             lbl_8087F3C0->fn_80239DAC(&m1610, 0, 0);
             fn_80232B7C(0, 0);
             {
-                atn::Vector3 pos;
-                atn::Vector3 rot;
-                Color4f_unk color;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m161C, &mMotion, 0, pos, rot, color, -1, -1, 1, 4.0f);
+                PlayEffectB_unk(&m161C, &mMotion, 4.0f);
             }
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
             if (lbl_8087F498 != 0) {

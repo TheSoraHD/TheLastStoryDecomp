@@ -1573,8 +1573,7 @@ void Em203GreaterDaemon::fn_8029055C() {
     m14B4 = 0;
     PlayMotion_unk(0x13F, 0, 0, 0.8f);
     fn_80232B7C(0, 0);
-    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
+    PlayEffectAt_unk(&m1574, mPos, mRot);
 }
 
 // inferred: aims the breath: rotation from the head (10 units forward) to the target (m1534/m1538)

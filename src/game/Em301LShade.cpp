@@ -892,8 +892,7 @@ void Em301LShade::fn_802D4378() {
         RotateVec_unk(offset, 'y', target->mRot.y);
         m153C += offset;
         fn_80232B7C(this, 10);
-        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-        lbl_8087F3C0->fn_8023A8B4(&m1554, 0, 0, m153C, lbl_807C7030, color, -1, -1, 1, 1.0f);
+        PlayEffectAt_unk(&m1554, m153C, lbl_807C7030);
     }
     if (m14E8 == 65) {
         lbl_8087F048->fn_800FAB80(this, skill, m590, &m153C, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);

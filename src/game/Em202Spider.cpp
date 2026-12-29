@@ -606,8 +606,7 @@ void Em202Spider::fn_8027F69C() {
                 played = 1;
             }
             fn_80232B7C(0, 0);
-            Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            lbl_8087F3C0->fn_8023A8B4(&m1580, 0, 0, result.m10, lbl_807C7030, color, -1, -1, 1, 1.0f);
+            PlayEffectAt_unk(&m1580, result.m10, lbl_807C7030);
         }
     }
 }
