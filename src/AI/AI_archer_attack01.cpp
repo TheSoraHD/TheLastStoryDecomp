@@ -807,29 +807,13 @@ static inline int RandRange_unk(int center, int width) {
 }
 
 // inferred: issues a command to the character (fn_8001AEDC takes its four arguments by address)
-static inline void Command_unk(int mode, int a, int b, int c, int d) {
-    int a_;
-    int b_;
-    int c_;
-    int d_;
-    d_ = d;
-    c_ = c;
-    b_ = b;
-    a_ = a;
-    fn_8001AEDC(mode, &a_, &b_, &c_, &d_);
+static inline void CommandR_unk(int mode, int a, int b, int c, int d) {
+    fn_8001AEDC(mode, &a, &b, &c, &d);
 }
 
-// inferred: same command, with the argument slots laid out from the last one (em_type003 vf08)
-static inline void CommandR_unk(int mode, int a, int b, int c, int d) {
-    int d_;
-    int c_;
-    int b_;
-    int a_;
-    d_ = d;
-    c_ = c;
-    b_ = b;
-    a_ = a;
-    fn_8001AEDC(mode, &a_, &b_, &c_, &d_);
+// codegen: the same through one more inline level: the four arguments take their stack slots in the opposite order
+static inline void Command_unk(int mode, int a, int b, int c, int d) {
+    CommandR_unk(mode, a, b, c, d);
 }
 
 // inferred: 1 (and out.m00 set) while out.m10 is still 0
