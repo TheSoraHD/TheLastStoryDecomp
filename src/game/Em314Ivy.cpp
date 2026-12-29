@@ -353,8 +353,8 @@ void Em314Ivy::vf104() {
         (m137C & 0x400) == 0x400) {
         m15A8 = 1;
     }
-    if ((m1374 & 2) == 2 && (m54C & 0x2000) != 0x2000) {
-        *(volatile unsigned int*)&m54C |= 0x2000;
+    if ((m1374 & 2) == 2 && !IsFlag54C_unk(0x2000)) {
+        m54C |= 0x2000;
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {

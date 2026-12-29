@@ -296,7 +296,7 @@ void Em312DarkServant::vf100(int state) {
     case 13:
         fn_805A4F1C(0x1E1, 0, 1, 1.0f, 0.0f);
         mFlag30 = 0;
-        if (m14D8 != 0 && (*(volatile unsigned int*)&m54C & 0x2000) != 0x2000) {
+        if (m14D8 != 0 && !IsFlag54C_unk(0x2000)) {
             m14A8 &= ~0x04000000;
             m54C |= 0x2000;
         }
