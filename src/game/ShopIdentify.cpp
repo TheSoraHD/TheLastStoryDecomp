@@ -16,6 +16,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/D2A_Message.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below
@@ -29,10 +30,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" const wchar_t* fn_801170C8(int a, int id, const wchar_t* arg); // inferred: formatted message text
 
-namespace atn {
-struct D2A_TextParam_unk;
-} // namespace atn
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred
 namespace atn {
 class Font_unk;
 }

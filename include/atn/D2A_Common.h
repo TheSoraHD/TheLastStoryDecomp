@@ -118,4 +118,9 @@ public:
 
 } // namespace atn
 
+// inferred: int tables (atn/D2A_ParamTable_unk.cpp): sets the value of an existing key (`arg` is not used) and
+// gets the value at `key`, linearly interpolated
+extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
+extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
+
 #endif

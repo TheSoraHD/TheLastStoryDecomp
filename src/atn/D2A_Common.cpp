@@ -9,8 +9,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: key tables (atn/D2A_ParamTable_unk.cpp)
-extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
-extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
 // inferred: unregister the animated values from the layout (automatic names)
 // inferred: evaluates an expression of the element with `x` as argument (atn/ParseTree.cpp)
 

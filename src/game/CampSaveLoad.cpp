@@ -1,4 +1,5 @@
 #include "game/CampSaveLoad.h"
+#include "atn/D2A_Message.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/GameSaveData.h"
@@ -374,7 +375,6 @@ inline void SetLayoutValue2_unk(atn::D2A_Layout_unk* layout, const char* name, i
     layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 // inferred: text of a pane (returned by value)
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
 class Font_unk;
 }
@@ -770,7 +770,7 @@ void CampSaveLoad::fn_80119F0C() {
         if (map != 0) {
             SetLayoutText_unk(&m5C->mData.m10, "mapName", map->mName);
             m5C->SetNumber_unk("act", save->m74 / 100000, 0);
-            void* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
+            atn::D2A_TextParam_unk* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
             if (pane != 0) {
                 float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
                 SetLayoutValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);

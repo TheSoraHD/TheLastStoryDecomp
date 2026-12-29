@@ -56,7 +56,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
 
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
-extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
@@ -2818,7 +2817,7 @@ int Model::fn_80097E80(int advance) {
     fn_80098DD8(advance);
     fn_800991D0(advance);
     if (m35C) {
-        MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+        MotionBuffer* buffer = m21C.mData;
         m35C(buffer, GetRes_unk()->m44);
     }
     return 1;
@@ -3044,10 +3043,10 @@ void Model::fn_80098DD8(int advance) {
 } // namespace atn
 
 // codegen: stores a rotation in a pose (registers of fn_800991D0)
-inline void SetRot_unk(MotionPose_unk* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
+inline void SetRot_unk(atn::MotionBuffer* pose, const atn::Quaternion_unk& rot) { pose->m10 = rot; }
 
 // inferred: completes a pose with the bind pose of the joint (the parts the motion did not set)
-extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
+extern "C" void fn_80099010(atn::MotionBuffer* pose, const ModelJoint_unk* joint) {
     if ((pose->m00 & 1) != 1) {
         pose->mPos = joint->GetTrans_unk();
         pose->m00 |= 1;
@@ -3146,7 +3145,7 @@ void Model::fn_800991D0(int advance) {
             }
         }
         if (i == 4 && m370) {
-            MotionBuffer* buffer = (MotionBuffer*)m21C.mData;
+            MotionBuffer* buffer = m21C.mData;
             m370(buffer, GetRes_unk()->m44);
         }
     }

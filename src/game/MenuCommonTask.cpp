@@ -761,7 +761,6 @@ void MenuCommonTask::fn_804A55FC(const void* id, const char* name, const D2APoin
     }
 }
 
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred
 namespace atn {
 class Font_unk;
 }

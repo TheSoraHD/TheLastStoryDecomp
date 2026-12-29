@@ -422,9 +422,6 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
-extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
-extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
-                            const atn::Vector3& c, int flags);
 
 #include "game/Color4_unk.h"
 

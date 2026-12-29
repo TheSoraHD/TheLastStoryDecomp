@@ -212,7 +212,7 @@ void ModelPose_unk::fn_8009ADA4(int joint, const atn::MotionBuffer* motion, cons
         Matrix3x4 base = *parent;
         Matrix3x4 local;
         Matrix3x4 childScale;
-        const MotionPose_unk* key = (const MotionPose_unk*)motion + index;
+        const atn::MotionBuffer* key = motion + index;
         const Event::PoseKey_unk* edit = FindEdit_unk(this, index);
 
         Vector3 pos = ((key->m00 & 1) == 1) ? key->mPos : node->GetTrans_unk();

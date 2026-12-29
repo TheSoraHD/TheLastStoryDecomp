@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include "atn/Se_unk.h"
 #include "atn/Font_unk.h"
+#include "atn/D2A_Message.h"
 
 namespace Event {
 struct Actor;
@@ -187,7 +188,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: layout pane by name and value by name hash (atn::D2A_Layout_unk)
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
 class Font_unk;
 }

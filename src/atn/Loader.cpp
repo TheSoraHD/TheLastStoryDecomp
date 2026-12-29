@@ -1,6 +1,7 @@
 // atn::Loader: path resolution (language suffix, override directory, data/<kind>/ prefix from the
 // extension), creation of the loader, update of the pending loads, cache purge, loading screen and
 // the archives opened at boot. Other methods: atn/LoadManager_unk.cpp and atn/FileSystem_unk.cpp.
+#include "atn/D2A_Message.h"
 #include "atn/D2A_Task.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Data.h"
@@ -24,7 +25,6 @@ extern "C" _FILE_unk* fopen(const char* path, const char* mode);
 extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
 namespace atn {
 class Font_unk;
 }
@@ -634,7 +634,7 @@ struct LayoutRef_unk {
 };
 // inferred: places the dots after the loading message (name invented)
 static inline void SetDotPos_unk(Loader* loader) {
-    void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
+    D2A_TextParam_unk* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
         D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
         float w = fn_8006EF48(lbl_8087EEC8, pos.w, fn_800A4450(text, 0, 0).data(), 1, 4, 0.0f);

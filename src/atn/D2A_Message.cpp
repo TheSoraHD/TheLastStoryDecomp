@@ -10,8 +10,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: functions of the string tables (automatic names)
-extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t> value, int arg);
-extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 
 #include "atn/D2A_MsgPiece_unk.h"
 

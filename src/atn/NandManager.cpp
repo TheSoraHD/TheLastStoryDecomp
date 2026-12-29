@@ -68,7 +68,6 @@ class Font_unk;
 }
 
 
-extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 
 // codegen: text of a pane (weak copy; called out of line by many menus)
 extern "C" inline std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int key, int table) {
