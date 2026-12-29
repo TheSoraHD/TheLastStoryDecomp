@@ -357,22 +357,12 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     }
 }
 
-// inferred: gravity per frame (as Gravity_unk of game/Em308ParmCrab.cpp; name invented)
-inline float SpiderGravity_unk(GameConfig_unk* s) {
-    return -98.1f / (float)(s->m030 * s->m030);
-}
-
-// inferred: v / t (name invented)
-static inline atn::Vector3 Part_unk(const atn::Vector3& v, float t) {
-    float inv = 1.0f / t;
-    return v * inv;
-}
 // inferred: start of the jump towards `pos` + `offset` (name invented)
 static inline void SpiderJump_unk(Em202SpiderBase* self, const atn::Vector3& pos, const atn::Vector3& offset) {
     atn::Vector3 dest = pos + offset;
     self->m159C = (int)self->mMotion.fn_80097D7C(0);
     atn::VecAssign_unk(self->m1548, Part_unk(dest - self->mPos, (float)self->m159C));
-    self->m1548.y -= 0.5f * ((float)self->m159C * SpiderGravity_unk(lbl_8087F0A8));
+    self->m1548.y -= 0.5f * ((float)self->m159C * Gravity_unk(lbl_8087F0A8));
 }
 
 // inferred: jumps to pos + offset (state 13) in the frames of the motion 0x68
@@ -823,12 +813,6 @@ void Em202SpiderBase::fn_80287788() {
     fn_800EB7A0();
 }
 
-// inferred: runs to the farthest base point (the points behind the spider count double)
-// inferred: length in the xz plane (as CrabLengthXZ_unk of game/Em308ParmCrab.cpp; name invented)
-inline float SpiderLengthXZ_unk(atn::Vector3 d) {
-    return sqrt(d.x * d.x + d.z * d.z);
-}
-
 void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     if (fn_80287400(target, 12) != 0) {
         return;
@@ -842,7 +826,7 @@ void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     float best = 0.0f;
     int place = -1;
     for (unsigned int i = 0; i < m1570.size(); i++) {
-        float dist = SpiderLengthXZ_unk(m1570[i]->mPos - mPos);
+        float dist = LengthXZ_unk(m1570[i]->mPos - mPos);
         atn::Vector3 dir = m1570[i]->mPos - mPos;
         float diff = atn::WrapAngle_unk(dir.GetNormalize().ToRotation_unk().y - mRot.y);
         if (diff > 1.5707964f || diff < -1.5707964f) {

@@ -1584,12 +1584,6 @@ inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
     return *(atn::Matrix3x4*)((atn::Model*)&part->mModel)->mMtx.m;
 }
 
-// inferred: small helpers of fn_8026D0F8 (names invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 static inline float Above_unk(const atn::Vector3& p, float h) {
     return p.y + h;
 }

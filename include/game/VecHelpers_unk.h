@@ -178,4 +178,18 @@ static inline void RotateVec_unk(atn::Vector3& v, char axis, float angle) {
     PSMTXMultVec(m, &v, &v);
 }
 
+// inferred: cross product of two vectors
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
+
+// inferred: rotation matrix of the angles of `rot`, y, x and z
+static inline atn::Matrix3x4& MakeRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
+    rot.SetIdentity();
+    RotateAxesYXZ_unk(rot, r);
+    return rot;
+}
+
 #endif

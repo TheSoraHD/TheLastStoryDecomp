@@ -36,6 +36,7 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/ThreadMatrix_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -163,17 +164,6 @@ static inline void ScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 }
 static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     ScaleMul_unk(m, s);
-}
-// inferred: Matrix3x4::RotateZYX_unk with the three axes in an inline of their own
-static inline void RotateZYX2_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    MtxPtr dst = d.m;
-    p->SetIdentity();
-    RotateAxes_unk(*p, rot);
-    PSMTXConcat(dst, p->m, t.m);
-    d = t;
 }
 
 // inferred: first player of the list (name invented)

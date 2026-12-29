@@ -509,18 +509,6 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
     StartMotion_unk(mMotion, 0x145, 0, 0);
 }
 
-// inferred: adds the positions of the active friends (name invented; as in game/Em202Spider.cpp)
-static inline int AddFriends_unk(atn::Vector3& center) {
-    int count = 1;
-    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
-        if (!c->mStatus.IsState_unk(0x20)) {
-            count++;
-            center += c->mPos;
-        }
-    }
-    return count;
-}
-
 // inferred: starts state 10 facing the center of the party (zero vector copied with VecAssign_unk, the
 // friends counted in AddFriends_unk)
 void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {

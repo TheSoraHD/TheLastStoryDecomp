@@ -44,6 +44,7 @@
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/ThreadMatrix_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -1159,16 +1160,6 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
 
 // codegen: rotation z/y/x and scale of a matrix; every step is an inline of its own, as in game/Em206EggMonster.cpp
 // (stack order of the original; names invented)
-static inline void ThreadRotate_unk(atn::Matrix3x4& d, const atn::Vector3& rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    MtxPtr dst = d.m;
-    p->SetIdentity();
-    RotateAxes_unk(*p, rot);
-    PSMTXConcat(dst, p->m, t.m);
-    d = t;
-}
 static inline void ThreadScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     Mtx r;
     PSMTXScale(r, s.x, s.y, s.z);
@@ -1200,7 +1191,7 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     t->m10.Normalize_unk();
     t->m10 *= 60.0f;
     t->m28.SetIdentity();
-    ThreadRotate_unk(t->m28, t->m10.ToRotation_unk());
+    RotateZYX2_unk(t->m28, t->m10.ToRotation_unk());
     t->m28.fn_801479E4(head);
     atn::Vector3 d = t->m10;
     d.Normalize_unk();
@@ -1208,7 +1199,7 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     float scale = PSVECMag(&d) / 50.0f;
     t->m58.SetIdentity();
     t->m58.fn_801479E4(head);
-    ThreadRotate_unk(t->m58, r2);
+    RotateZYX2_unk(t->m58, r2);
     ThreadScaleZ_unk(t->m58, scale);
     fn_80232B7C(t, 0x65);
     lbl_8087F3C0->fn_8023A680(&t->mB0, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);

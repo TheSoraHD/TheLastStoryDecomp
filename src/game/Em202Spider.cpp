@@ -858,18 +858,6 @@ void Em202Spider::fn_80281634(CharaTask* target, int next) {
     StartMotion_unk(mMotion, 0x14B, 0, 0);
 }
 
-// inferred: adds the positions of the active friends (name invented)
-static inline int AddFriends_unk(atn::Vector3& center) {
-    int count = 1;
-    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
-        if (!c->mStatus.IsState_unk(0x20)) {
-            count++;
-            center += c->mPos;
-        }
-    }
-    return count;
-}
-
 // inferred: starts state 5 (attack): faces backwards in the phase 0, else the center of the party
 // inferred: the zero vector copied with VecAssign_unk and the friends counted in an inline (AddFriends_unk)
 void Em202Spider::fn_80281924(CharaTask* target) {

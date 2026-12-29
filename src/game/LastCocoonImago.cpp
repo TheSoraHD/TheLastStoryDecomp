@@ -1023,15 +1023,10 @@ static inline const Camera_unk& GameCam_unk(const GameTask* task) {
 }
 // codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
-static inline atn::Matrix3x4& ImagoRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    rot.SetIdentity();
-    RotateAxesYXZ_unk(rot, r);
-    return rot;
-}
 static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, ImagoRotationOf_unk(rot, r).m, t);
+    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
 
