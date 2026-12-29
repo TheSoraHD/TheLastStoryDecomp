@@ -114,8 +114,6 @@
 #include <string.h>
 #include <math.h>
 #include "atn/EffectApi_unk.h"
-// inferred: squared distance from a point to a segment; the closest point goes to `out` if given
-// (0x80050A1C)
 
 
 // codegen: globals returned by accessors that are called out of line

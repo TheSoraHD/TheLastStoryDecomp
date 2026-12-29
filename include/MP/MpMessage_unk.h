@@ -76,4 +76,7 @@ struct MpMessageTable_unk {
     wchar_t* mFC; // inferred: text buffer
 };
 
+// inferred: reads the table from its text file (MP/MpRewardTable_unk.cpp)
+extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsigned long size);
+
 #endif

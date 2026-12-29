@@ -5,31 +5,12 @@
 #include "atn/RenderManager.h"
 #include "atn/IRender.h"
 #include "atn/Layer3D.h"
+#include "atn/THPPlayer_unk.h"
 #include "atn/VideoTHP.h"
 #include "atn/GraphicsDevice.h"
 #include "sdk/os.h"
 #include "atn/FileList.h"
 
-// inferred: THP player of the SDK sample library (automatic names)
-extern "C" int fn_805B55A8(int audio);            // THPPlayerInit
-extern "C" int fn_805B5710(const char* name);     // THPPlayerOpen
-extern "C" int fn_805B68A0(void* videoInfo);      // THPPlayerGetVideoInfo
-extern "C" int fn_805B68E8(void* audioInfo);      // THPPlayerGetAudioInfo
-extern "C" unsigned int fn_805B5A4C();            // THPPlayerCalcNeedMemory
-extern "C" void fn_805B5AD4(void* buffer);        // THPPlayerSetBuffer
-extern "C" void fn_805B6018();                    // THPPlayerStop
-extern "C" void fn_805B602C();                    // THPPlayerClose
-extern "C" void fn_805B59BC();
-extern "C" void fn_805B56C0();                    // THPPlayerQuit
-extern "C" int fn_805B5E7C(int arg);              // THPPlayerPrepare
-extern "C" void fn_805B6004();                    // THPPlayerPlay
-extern "C" void fn_805B6C44(int arg);
-extern "C" unsigned int fn_805B6954();            // THPPlayerGetTotalFrame
-extern "C" void fn_805B6120(int arg);
-extern "C" float fn_805B6930();                   // THPPlayerGetFrameRate
-extern "C" int fn_805B6C0C(void* self, float volume, int time); // inferred: receives the video unchanged
-extern "C" int fn_805B6AE0(int volume, int time); // THPPlayerSetVolume
-extern "C" int fn_805B6474(void* rmode, int x, int y, int w, int h); // THPPlayerDrawCurrentFrame
 
 // inferred: debug menu (atn::Mindows_unk); fn_8008937C adds a group, fn_800897D8 removes it
 #include "atn/Mindows_unk.h"
@@ -84,14 +65,14 @@ VideoTHP::~VideoTHP() {
 void VideoTHP::vf20() {
     fn_805B55A8(1);
     fn_805B5710(mName);
-    fn_805B68A0(m20);
-    fn_805B68E8(m2C);
+    fn_805B68A0(&m20);
+    fn_805B68E8(&m2C);
     unsigned int size = fn_805B5A4C();
     m3C = atn::MemoryManager::Instance()->AllocFromMem2(size, 0x20, (MemoryTag)6, "", "", 0, 0);
     if (m3C == 0) {
         OSPanic("atn_video_thp.cpp", 0x35, "Can't allocate the memory\n");
     }
-    fn_805B5AD4(m3C);
+    fn_805B5AD4((unsigned char*)m3C);
     m08 = 2;
     lbl_8087F010 = this;
 }
@@ -152,10 +133,10 @@ void VideoTHP::vf10(RenderManager*) {
     int dw;
     int dh;
     if (m04 == 1) {
-        dw = m20[0];
-        dh = m20[1];
-        x = (int)(mPos.x - (float)(m20[0] >> 1));
-        y = (int)(mPos.y - (float)(m20[1] >> 1));
+        dw = m20.xSize;
+        dh = m20.ySize;
+        x = (int)(mPos.x - (float)(m20.xSize >> 1));
+        y = (int)(mPos.y - (float)(m20.ySize >> 1));
     } else if (m04 == 2 || m04 == 3) {
         if (rs->mWide != 0) {
             dh = h;
@@ -198,7 +179,7 @@ void VideoTHP::vf3C(float volume, int time) {
 }
 
 void VideoTHP::vf38(float volume, int time) {
-    fn_805B6C0C(this, volume, time);
+    fn_805B6C0C();
 }
 
 unsigned int VideoTHP::vf30() {

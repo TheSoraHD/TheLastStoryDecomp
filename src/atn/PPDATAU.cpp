@@ -11,7 +11,6 @@
 // codegen: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 
-extern "C" void* lbl_8087F600;
 inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
     if (lbl_8087F600 == 0) {
         lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, "", "", 0);

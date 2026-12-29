@@ -12,8 +12,6 @@
 #include <math.h>
 
 
-// inferred: texture matrix of a projection (atn/TextureDraw_unk.cpp)
-
 #include "atn/PostFxManager.h"
 #include "math/VecAssign_unk.h"
 #include "atn/RenderSystem_unk.h"

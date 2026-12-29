@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 #include "atn/IRender.h"
+#include "atn/THPPlayer_unk.h"
 
 // inferred: owning handle to a debug menu group (like game/ResHandle.h, without constructor); its members are
 // defined in atn/VideoTHP.cpp (inline bodies here would renumber the @N labels of the files that include this)
@@ -62,8 +63,8 @@ public:
 
     void SetName_unk(const char*);
 
-    unsigned int m20[3];     // THPVideoInfo
-    unsigned int m2C[4];     // THPAudioInfo
+    THPVideoInfo m20;        // 0x20
+    THPAudioInfo m2C;        // 0x2C
     void* m3C;               // inferred: THP work buffer
     char mName[0x40];        // 0x40
     unsigned int m80;        // inferred: current frame

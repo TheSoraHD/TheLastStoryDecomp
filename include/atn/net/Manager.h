@@ -448,4 +448,6 @@ extern "C" atn::net::Manager* lbl_8087F628;
 
 extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of the connected aids
 
+extern "C" int fn_804F7F18();
+
 #endif

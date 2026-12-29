@@ -7,8 +7,6 @@
 #include <stdlib.h>
 #include "atn/FileList.h"
 
-// inferred: copy of a path with the language suffix ("_xx") replaced
-
 
 // inferred: one row of /boot/voice_length_table_xx.csv (8 bytes, no constructor)
 struct VoiceLengthEntry_unk {

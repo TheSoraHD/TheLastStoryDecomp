@@ -9,7 +9,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// inferred: functions of the string tables (automatic names)
 
 #include "atn/D2A_MsgPiece_unk.h"
 
@@ -24,7 +23,6 @@ extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an ico
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
-// inferred: width of a text (atn/Font_unk.cpp: font, size, text, spacing, proportional, font index)
 
 // inferred: lines of the message being drawn (shared by all messages)
 static std::vector<std::basic_string<wchar_t> > sLines;

@@ -2,6 +2,7 @@
 // engine file is probably atn_csv.cpp, between atn_colli and atn_curve). The members are
 // instantiated here for the comma, tab and pipe readers (char and wchar_t); the game calls them
 // out of line. The pipe reader only has the two members it uses.
+#include "atn/BitWords_unk.h"
 #include "atn/Csv.h"
 
 namespace atn {
@@ -163,16 +164,9 @@ template void CsvBase<char, '|', '\r', '"'>::fn_8005BCE8(const char*);
 
 } // namespace atn
 
-// inferred: bit set of words from 0x08 (atn/PacketPack.cpp fn_804D0140 tests bit `bit` of word
-// `word`); the owner of this function is unknown, it stays in this unit (no data to place it)
-struct BitWords_unk {
-    unsigned char m00[0x08];
-    unsigned int mWords[1]; // 0x08
-};
-
 // inferred: bit set tested by atn/PacketPack.cpp (fn_804D0140). Defined here because its .sbss is between those of atn/ColliCalc_unk and
 // atn/DrawHelper, and this is the only file of that range with the class
-extern "C" void* lbl_8087EEA8 = 0;
+BitWords_unk* lbl_8087EEA8 = 0;
 
 extern "C" int fn_8005C220(const BitWords_unk* bits, int word, int bit) {
     unsigned int mask = 1 << bit;

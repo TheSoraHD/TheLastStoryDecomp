@@ -13,8 +13,6 @@
 #include "atn/TextureDraw_unk.h"
 
 
-// inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
-
 // inferred: one blur matrix: scaled by (1 + sx, 1 + sy) and rotated by `angle` around the center
 inline void SetBlurMtx_unk(float m[3][4], float sx, float sy, float angle) {
     float c = cos(angle); // inferred: before the call (order of the .sdata2 pool of the original)

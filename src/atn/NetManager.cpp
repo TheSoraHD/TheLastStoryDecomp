@@ -104,7 +104,6 @@ extern "C" int DWC_RequestSuspendMatchAsync(int open, void (*cb)(int result, int
 extern "C" int DWCi_IsMatchingSuspended();
 extern "C" void fn_806CE060(unsigned long value);
 
-// atn/DwcAllocator_unk.cpp
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;

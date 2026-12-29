@@ -8,9 +8,6 @@
 // shadow, registered in the layout of the owner, and the draw parameters combined with the parent.
 
 extern "C" int sprintf(char* s, const char* format, ...);
-// inferred: key tables (atn/D2A_ParamTable_unk.cpp)
-// inferred: unregister the animated values from the layout (automatic names)
-// inferred: evaluates an expression of the element with `x` as argument (atn/ParseTree.cpp)
 
 namespace atn {
 

@@ -800,7 +800,6 @@ EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_un
     return slot;
 }
 
-// inferred: vertex buffer and draw queue of the effects (atn/EffectDesc_unk.cpp)
 
 // inferred: rotation matrix from three angles applied in the order given (an angle of 0 is skipped;
 // the identity, the rotations and the copy are inlined in every use of fn_8022DD1C); name invented

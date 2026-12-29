@@ -679,8 +679,6 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
     return 0;
 }
 
-// inferred: the magic `data` of `chara` targets `target` (bullet manager); returns < 0 when not (as in
-// game/Em403WarLion.cpp)
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere

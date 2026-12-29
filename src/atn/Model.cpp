@@ -54,8 +54,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-// inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
-// work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"

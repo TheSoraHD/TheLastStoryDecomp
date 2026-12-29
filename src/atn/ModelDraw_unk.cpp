@@ -37,8 +37,6 @@ void GXSetArray(int attr, const void* base, unsigned char stride);
 void GXCallDisplayList(const void* list, unsigned int size);
 }
 
-// inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
-// inferred: texture matrix from scale, rotation (sin, cos) and translation
 
 static inline ShaderTex_unk* GetShader_unk(Material_unk* mat) { return mat->m08; }
 

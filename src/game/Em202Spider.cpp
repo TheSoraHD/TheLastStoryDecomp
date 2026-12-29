@@ -477,8 +477,6 @@ void Em202Spider::vf7C(int arg) {
     StartMotion_unk(mMotion, 0x1DD, 0, 0, 1.0f, 0.05f);
 }
 
-// inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
-// inferred: nonzero when the sound group is loaded (game/Se_unk.cpp declares it with an int; same C symbol)
 
 // inferred: dash attack in front; the position and the front vector come by value (names invented)
 inline void Em202Spider::Dash_unk(const atn::Vector3& rot, atn::Vector3 pos, atn::Vector3 fwd) {
