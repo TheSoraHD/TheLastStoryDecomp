@@ -312,7 +312,8 @@ struct HitMsg_unk {
     atn::Vector3 m28; // inferred: direction of the attack
     int m34; // inferred: id recorded by fn_8015076C
     int m38;
-    unsigned char m3C[0x44 - 0x3C];
+    int m3C;
+    int m40; // inferred: index of the sphere that was hit
     int m44;
     int m48;
     int m4C; // inferred: cleared with m68 by Em203GreaterDaemon::vf3C
@@ -326,7 +327,8 @@ struct HitMsg_unk {
     int m6C;
     int m70;
     int m74; // inferred: combo count (CharaTask::mFE4)
-    unsigned char m78[0x80 - 0x78];
+    int m78;
+    int m7C;
     unsigned int mFlag31 : 1; // inferred: m28 is used as the knockback direction
     unsigned int mFlag30 : 1;
     unsigned int mFlag29 : 1;

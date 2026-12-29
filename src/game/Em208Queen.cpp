@@ -290,7 +290,7 @@ void Em208Queen::vf3C(HitMsg_unk* msg, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (IsCannonShot_unk(msg) && *(int*)&msg->m3C[4] == 1 && m58C == 10) {
+    if (IsCannonShot_unk(msg) && msg->m40 == 1 && m58C == 10) {
         msg->m0C |= 0x880;
     }
     if (m58C == 14) {
@@ -319,7 +319,7 @@ void Em208Queen::vf40(HitMsg_unk* msg) {
         m14C8 = 1;
         m14C4++;
     }
-    if (IsCannonShot_unk(msg) && *(int*)&msg->m3C[4] == 1 && m58C == 10) {
+    if (IsCannonShot_unk(msg) && msg->m40 == 1 && m58C == 10) {
         fn_802CC39C();
     }
     if (mStatus.IsState_unk(0x20)) {

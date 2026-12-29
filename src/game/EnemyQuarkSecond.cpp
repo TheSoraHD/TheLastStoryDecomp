@@ -517,7 +517,7 @@ void EnemyQuarkSecond::vf3C(HitMsg_unk* msg, int) {
     }
     msg->m10 *= 0.0f;
     msg->m50 |= 0x10;
-    *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
+    msg->m40 = 0;
     switch (m14BC) {
     case 1:
         if (msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {

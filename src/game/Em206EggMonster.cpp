@@ -465,7 +465,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (msg->mData->mKind == 1 && *(int*)&msg->m3C[4] == 1 && msg->mData->mId != 0x4E88) {
+    if (msg->mData->mKind == 1 && msg->m40 == 1 && msg->mData->mId != 0x4E88) {
         fn_8017A300(m1708);
         if (lbl_8087F430->fn_80370A78(0xFC) == 0 && m15F4 == 0) {
             msg->m0C |= 0x200000;
@@ -505,11 +505,11 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
             m15C4 = 0;
         }
     }
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         msg->m0C = 0x80000000;
         msg->m94 = 0x80000000;
     }
-    int part = *(int*)&msg->m3C[4];
+    int part = msg->m40;
     msg->m1C = m624[part].m04.mCenter;
     msg->m1C += msg->m28 * m624[part].m04.mRadius;
     msg->m1C.y += m624[part].m04.mRadius;

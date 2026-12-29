@@ -864,7 +864,7 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
         msg->m68 = 0;
         return;
     }
-    if (*(int*)&msg->m3C[4] != 0) {
+    if (msg->m40 != 0) {
         int index = m1680;
         Barrier_unk* barrier = &m151C[index];
         if (barrier->m04.mState != 0) {

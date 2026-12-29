@@ -374,7 +374,7 @@ inline void Em309Ghoul::Die_unk(int motion, int flag) {
 // and start the rolling state 10 away from the attacker (bent towards the home place); other hits only do
 // damage while the ghoul is under the coffin (state 12)
 void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
-    int weak = *(int*)&msg->m3C[4]; // inferred: HitMsg_unk+0x40 (as in game/Em205Ogre.cpp)
+    int weak = msg->m40;
     if ((weak == 1 && m58C != 10) || msg->mData->mId == 0x134) {
         if (weak == 1) {
             lbl_8087F430->fn_80376254(3, 5);

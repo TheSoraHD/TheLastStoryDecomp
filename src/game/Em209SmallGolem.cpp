@@ -308,12 +308,12 @@ void Em209SmallGolem::vf3C(HitMsg_unk* msg, int) {
         msg->m6C = 0;
         msg->m70 = 0;
         msg->m74 = 0;
-        *(int*)&msg->m78[0] = -1;
+        msg->m78 = -1;
         msg->mFlag31 = 0;
         msg->mFlag30 = 0;
         msg->mFlag29 = 0;
         msg->mFlag28 = 0;
-        *(int*)&msg->m78[4] = -1;
+        msg->m7C = -1;
         msg->m64 = 3;
         msg->m90 = 0;
         return;

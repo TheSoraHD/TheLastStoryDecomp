@@ -161,7 +161,7 @@ void Em205Ogre::vf14() {
 
 int Em205Ogre::vf10C(HitMsg_unk* msg) {
     m1510 = 0;
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         msg->m0C |= 0x80;
         m1510 = 1;
     } else if (m58C == 9 && m14BC <= 1) {

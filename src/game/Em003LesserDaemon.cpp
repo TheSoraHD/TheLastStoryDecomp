@@ -590,7 +590,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                     }
                 }
                 if (((float*)&msg->mData->m74)[6] > 0.0f || pierce) {
-                    *(int*)msg->m78 = 6;
+                    msg->m78 = 6;
                     damage *= 2;
                 }
             }

@@ -188,9 +188,9 @@ void Em206CocoonMp::vf3C(HitMsg_unk* msg, int) {
     if (!down && !msg->mData->m90.Check(0x80000)) {
         msg->m0C |= 8;
     }
-    if (*(int*)&msg->m3C[4] == 1) {
+    if (msg->m40 == 1) {
         if (msg->m44 == 0) {
-            *(int*)&msg->m3C[4] = 0;
+            msg->m40 = 0;
         } else {
             msg->m0C |= 0x80000000;
             msg->m0C &= ~8;

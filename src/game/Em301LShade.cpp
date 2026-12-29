@@ -525,7 +525,7 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
     }
     // inferred: HitMsg_unk+0x40 is the index of the damage sphere hit (read with a cast, as in
     // game/Em101ElderZesya.cpp, to keep the shared header CharaTask.h unchanged)
-    int index = *(int*)&msg->m3C[4];
+    int index = msg->m40;
     atn::Vector3 saved = msg->m1C;
     msg->m1C = m624[index].m04.mCenter;
     atn::Vector3 d = msg->m28 * m624[index].m04.mRadius;
