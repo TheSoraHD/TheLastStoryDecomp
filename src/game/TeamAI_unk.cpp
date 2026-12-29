@@ -13,6 +13,8 @@
 #include "atn/DebugMessages_unk.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
+#include "game/TargetTest_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
@@ -281,11 +283,8 @@ float TeamAI_unk::fn_805AE454() {
 static inline int TeamIsDown_unk(CharaTask* chara) {
     return chara->IsFlag_unk(4) || chara->IsFlag_unk(1);
 }
-static inline int TeamIsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
 static inline int TeamCanAct_unk(CharaTask* chara) {
-    return !TeamIsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !TeamIsHeld_unk(chara);
+    return !TeamIsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
 
 // inferred: members that can still fight, in percent
@@ -338,9 +337,7 @@ int TeamAI_unk::fn_805AE7B4() {
 // inferred: direction behind a character (name invented)
 static inline atn::Vector3 Back_unk(const CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', chara->mRot.y);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 // inferred: sets the HP of the members to `ratio` percent; the ones at 0 are knocked back
@@ -560,11 +557,11 @@ void TeamAI_unk::Move_unk(int kind, const TeamPointList_unk<P>* list, unsigned i
         PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &side);
         float half = 0.5f;
         atn::VecAssign_unk(line.mStart, (target + center) * half - side);
-        atn::VecAssign_unk(line.mEnd, (target + center) * half + side);
+        line.mEnd = (target + center) * half + side;
         atn::VecAssign_unk(axis, side * 2.0f);
     } else if (mode == 4) {
         atn::VecAssign_unk(line.mStart, target);
-        atn::VecAssign_unk(line.mEnd, center);
+        line.mEnd = center;
         atn::VecAssign_unk(axis, target - center);
     }
     TeamDistMap_unk charas;

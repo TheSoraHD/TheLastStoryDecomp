@@ -34,6 +34,10 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/DaemonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 namespace std {
 
@@ -49,10 +53,6 @@ inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_u
 }
 
 } // namespace std
-
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-// codegen: empty release assert (some functions of the original are not auto-inlined)
-
 
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
@@ -72,11 +72,8 @@ struct RedBlur_unk {
     float m20;
 };
 // codegen: weak copies of other files, called out of line
-extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-// inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -101,10 +98,7 @@ inline void Em203GreaterDaemonRedMp::ResetState_unk() {
 
 // inferred: plays a motion on track 0
 inline void Em203GreaterDaemonRedMp::PlayMotion_unk(int motion, int loop, int arg, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, arg, speed);
 }
 
 // inferred: back to state 6 (hovering)
@@ -129,15 +123,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_un
     std::string dir("database/chara/special/");
     std::string name("db_em203_02_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m167C.vf0C(path.c_str());
     m1668.LoadRequest("/effect/ef_uc015.efp");
@@ -338,9 +324,7 @@ void Em203GreaterDaemonRedMp::vf10() {
     }
     if (m1650 != 0) {
         m1654--;
-        if (lbl_8087F430->fn_80370A78(100) == 0) {
-            lbl_8087F430->fn_80370AE4(100, 1);
-        }
+        SetFlagOnce_unk(100);
     }
     if (m58C == 2) {
         GameTask* field = lbl_8087F430;
@@ -356,8 +340,7 @@ void Em203GreaterDaemonRedMp::vf10() {
                 field->mCamera.mTarget.mPos = pos;
             }
         } else if (m1554 != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ReleaseCamera_unk(field);
             m1554 = 0;
         }
     }
@@ -386,8 +369,7 @@ void Em203GreaterDaemonRedMp::vf10() {
         } else {
             m1658 = 1;
             if (m1554 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m1554 = 0;
             }
         }
@@ -460,10 +442,7 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
         if (mStatus.IsState_unk(0x20)) {
             if (m1674 == 0) {
                 m1674 = 1;
-                vf48();
-                fn_80178A6C();
-                fn_8015495C(0, 1, 1, 1);
-                fn_8016DA4C();
+                StopActions_unk(this);
                 m58C = 2;
                 ResetState_unk();
                 fn_8016E970(6);
@@ -474,7 +453,7 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
         } else {
             int i = m1614;
             if (mStatus.m04 < mStatus.mParamB.m84 * m1624[i]) {
-                int last = m1624.mSize - 1;
+                int last = m1624.size() - 1;
                 m1614 = i + 1 < last ? i + 1 : last;
             }
         }
@@ -525,7 +504,7 @@ void Em203GreaterDaemonRedMp::vf50() {
 }
 
 void Em203GreaterDaemonRedMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         unsigned int i = 0;
         m624[i].m04.mRadius = 28.0f;
         m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail"));
@@ -891,9 +870,9 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14DC = 0;
         }
     } else if (m14D8 == 2) {
-        if (m16B8 * m16BC >= (int)m1600.mSize && m14DC % m16C8 == 0) {
+        if (m16B8 * m16BC >= (int)m1600.size() && m14DC % m16C8 == 0) {
             DaemonThunderMp_unk thunder;
-            if (m1600.mSize == 0) {
+            if (m1600.size() == 0) {
                 thunder.mPos = m14D4->mPos;
                 thunder.mFrame = m160C;
             } else {
@@ -1069,13 +1048,7 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
     }
 }
 
-// inferred: frame of the first motion track (name invented, as in game/Em203GreaterDaemon.cpp)
-static inline float FrameOf_unk(const atn::Model& model) {
-    return model.mTracks[0].m08;
-}
-
 // inferred: state 15 (moves from m157C to m1588 in 54 frames, then hovers); the frame test through FrameOf_unk
-// (Val_unk probe)
 void Em203GreaterDaemonRedMp::fn_802A17CC() {
     float t = mMotion.mTracks[0].m08 / 54.0f;
     mPos = LerpTo_unk(m157C, m1588, 1.0f < t ? 1.0f : t);
@@ -1140,11 +1113,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
                 m14D8 = 2;
                 mPos.y = 0.0f;
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
+                Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
                 lbl_8087F3C0->fn_8023A8B4(&m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
             } else {
                 m14D8 = 1;
@@ -1181,8 +1150,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             fn_801765D8();
             GameTask* field = lbl_8087F430;
             if (m1554 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m1554 = 0;
             }
         }
@@ -1431,15 +1399,13 @@ extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
     return enemy->mNext;
 }
 
-// inferred: whether the C25 battle-character flag is set.
-
 // inferred: random value between min and max (used by fn_802A3D80)
 extern "C" inline float fn_802A40A8(float min, float max) {
     return (max - min) * ((float)rand() / 32767.0f) + min;
 }
 
-// inferred: default homing parameters of the shots of fn_802A3D80 (as DaemonHoming_unk of
-// game/Em203GreaterDaemon.cpp)
+// inferred: default homing parameters of the shots of fn_802A3D80 (as HomingDefaults_unk of
+// game/HomingBullet.h)
 // codegen: the empty asserts only count for the inline budget of fn_802A3D80 (the original calls every
 // inline function out of line there, docs/inlining.md R3)
 extern "C" inline void fn_802A4120(HomingParam_unk* param) {
@@ -1480,7 +1446,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
                 targets.push_back(p);
             }
         }
-        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && e->fn_802A409C() != 0) {
                 targets.push_back(e);
             }
@@ -1532,8 +1498,8 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
         }
     }
     GameScene* table = TableOf_unk(lbl_8087F430);
-    int index = ((GameScene*)table)->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m156C = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m15A8[nearest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m156C = &table->m98[index];
     return 1;
 }
 
@@ -1560,8 +1526,8 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     }
     fn_802A4194(1);
     table = lbl_8087F430->m10D8;
-    int index = ((GameScene*)table)->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    m1570 = &table->m98.mData[index];
+    int index = table->fn_803C1560(&m15A8[farthest]->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    m1570 = &table->m98[index];
     if (m156C == 0 || m1570 == 0) {
         return 0;
     }
@@ -1580,10 +1546,7 @@ void Em203GreaterDaemonRedMp::vf114(const SpecialState_unk* state) {
     const RedMpState_unk* s = (const RedMpState_unk*)state;
     if (s->m00 == 2 && m1674 == 0) {
         m1674 = 1;
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         ResetState_unk();
         fn_8016E970(6);

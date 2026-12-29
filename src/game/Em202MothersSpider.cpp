@@ -16,10 +16,14 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
-#include "game/PlayerList_unk.h"
 #include "game/SpiderHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/ListGrowSize_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -50,27 +54,6 @@ Em202MothersSpider::Em202MothersSpider(atn::Task* parent, EnemyInfo_unk* info)
 }
 
 Em202MothersSpider::~Em202MothersSpider() {}
-
-// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
-// address of the element comes before the new size (0x8027A0D0)
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        begin()[size] = x;
-        this->mSize = size + 1;
-    }
-}
-// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
-// address of the element comes before the new size (0x8027A33C)
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        begin()[size] = x;
-        this->mSize = size + 1;
-    }
-}
 
 int Em202MothersSpider::vf0C() {
     int loading = 0;
@@ -121,14 +104,7 @@ int Em202MothersSpider::vf0C() {
                 } else if (strcmp(key, "SpitOutPoint") == 0) {
                     m1968 = lbl_8087F430->m10D8->FindPlace_unk(fn_800DC12C(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "ThreadPoint") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "ReinforceChara") == 0) {
                     int id;
                     do {
@@ -147,10 +123,7 @@ int Em202MothersSpider::vf0C() {
         mStatus.m18 |= 0x3800000;
         mFlagB11 = 1;
         fn_802797DC();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -509,10 +482,7 @@ void Em202MothersSpider::vf100() {
 void Em202MothersSpider::vf14C() {
     fn_8027688C();
     m58C = 11;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x148, 0, 0);
     atn::Vector3 d = m18EC->mPos - mPos;
     d.Normalize_unk();
     mRot = d.ToRotation_unk();
@@ -586,10 +556,7 @@ void Em202MothersSpider::vf180() {
     fn_8016E970(3);
     mRot = atn::Vector3(0.0f, m1968->m14, 0.0f);
     m19A0 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
 // codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
@@ -610,10 +577,7 @@ void Em202MothersSpider::vf184() {
             fn_80232B7C(this, 100);
             PlayEffect_unk(&m19B4, &mMotion);
             m19C0 = fn_800C344C("SE_EM202_008", &mPos, 0, -1, 1.0f);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x143, 1, 0);
         }
         break;
     }
@@ -624,10 +588,7 @@ void Em202MothersSpider::vf184() {
             m19A0 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             m19C0.fn_800CB5C8(0, 0);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x144, 0, 0);
         }
         break;
     case 2: {
@@ -647,9 +608,7 @@ void Em202MothersSpider::vf184() {
                     m1908[i]->fn_8016EB48(0, 0, 0);
                     m1908[i]->fn_8015E7A0(fwd * 25.0f, -1, 0);
                     if (m1908[i]->mType == 0) {
-                        if (lbl_8087F430->fn_80370A78(0xE8) == 0) {
-                            lbl_8087F430->fn_80370AE4(0xE8, 1);
-                        }
+                        SetFlagOnce_unk(0xE8);
                     } else if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
                         lbl_8087F430->fn_80370AE4(0xE9, 1);
                     }

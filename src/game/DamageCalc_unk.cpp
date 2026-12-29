@@ -427,8 +427,8 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
 
 void fn_80040434(float* elements, CharaStatus* status, unsigned int flags) {
     if (status->fn_80133EE8(0x3F)) {
-        ArmsCond_unk* entry = status->mEntries.mData;
-        for (unsigned int i = 0; i < status->mEntries.mSize; entry++, i++) {
+        ArmsCond_unk* entry = status->mEntries.begin();
+        for (unsigned int i = 0; i < status->mEntries.size(); entry++, i++) {
             if (entry->mId == 0x3F) {
                 switch (entry->mValue) {
                 case 1:

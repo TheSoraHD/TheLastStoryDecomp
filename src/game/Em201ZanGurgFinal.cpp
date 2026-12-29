@@ -36,13 +36,15 @@
 #include "db/WeaponParam_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/BurstHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 extern "C" GameTask* fn_80121F00();
 #include "math/Color4f_unk.h"
-// inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
-
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
 extern "C" inline void fn_802657FC(CharaTask* chara, int state) {
@@ -100,10 +102,7 @@ static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shi
 
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
+    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
 }
 inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
@@ -123,15 +122,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_zangurg_final.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     atn::MindowsFolder* group = m168C.Load("Em201ZanGurgFinal");
@@ -177,10 +168,7 @@ int Em201ZanGurgFinal::vf0C() {
         fn_8016E970(2);
         fn_8026580C();
         mStatus.fn_80265804(1.0f);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m165C = 10000;
         m1658 = 10000;
         if (m14C0 == 1) {
@@ -241,16 +229,16 @@ void Em201ZanGurgFinal::vf10() {
     if (m14EC > 0) {
         mStatus.m228 = 0.0f;
         if (--m14EC == 0) {
-            (fn_800F7FA0())->fn_80239DAC(&m15AC, 0, 1);
+            fn_800F7FA0()->fn_80239DAC(&m15AC, 0, 1);
             fn_800F7FA8(fn_800F7FA0(), &m15A0, 0);
-            (fn_800F7FA0())->fn_800F84D0(2);
+            fn_800F7FA0()->fn_800F84D0(2);
             fn_8026607C(fn_800F7FA0(), &m15A0, &mMotion, 1);
-            (fn_800F7FA0())->fn_800F84D0(0);
+            fn_800F7FA0()->fn_800F84D0(0);
         }
     }
     if (m14F0 > 0 && --m14F0 == 0) {
         if (m58C == 6) {
-            (fn_800F7FA0())->fn_80239DAC(this, 1000, 0);
+            fn_800F7FA0()->fn_80239DAC(this, 1000, 0);
         } else {
             m14F0 = 1;
         }
@@ -298,7 +286,7 @@ void Em201ZanGurgFinal::vf10() {
         }
     } else {
         if (m1650 == 0 && m14C0 == 1 && --m1654 < 0) {
-            (fn_800F7FA0())->fn_80239DAC(this, 200, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 200, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 200);
             fn_8026607C(fn_800F7FA0(), &m15C4, &mMotion, 1);
             m1650 = 1;
@@ -475,9 +463,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
                 atn::Vector3 rot = msg->m28.ToRotation_unk();
                 fn_80232B7C(0, 0);
                 PlayEffect_unk(&m15F4, &mMotion);
-                if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xEC, 1);
-                }
+                SetFlagOnce_unk(0xEC);
                 if (m58C - 17U > 2 && m58C != 7 && m58C != 9) {
                     msg->m10 *= 0.0f;
                 }
@@ -494,9 +480,7 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
         }
         msg->m48 = 1;
         msg->m0C |= 0x8008;
-        if (lbl_8087F430->fn_80370A78(0xEB) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEB, 1);
-        }
+        SetFlagOnce_unk(0xEB);
         if (m58C - 17U <= 2 || m58C == 7) {
             goto hit_unk;
         }
@@ -571,8 +555,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_802657FC(this, 0);
                 fn_8026AF24();
             }
-            (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
-            (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
+            fn_800F7FA0()->fn_80239DAC(this, 100, 0);
+            fn_800F7FA0()->fn_80239DAC(this, 101, 1);
         } else if (m560 == 20) {
             mRot.y = (-msg->m28).ToRotation_unk().y;
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -582,8 +566,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_8026AF24();
                 mFlag5 = 1;
                 m164C = 10;
-                (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
-                (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
+                fn_800F7FA0()->fn_80239DAC(this, 100, 0);
+                fn_800F7FA0()->fn_80239DAC(this, 101, 1);
             } else if (msg->mAttacker != 0 && ++m1504 >= 2) {
                 if (msg->m44 == 0) {
                     msg->mAttacker->vf7C(1);
@@ -633,8 +617,6 @@ extern "C" inline int fn_80267B20(CharaTask* chara) {
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
-// inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
-
 // inferred: a party member that can be targeted (names invented)
 static inline bool IsTarget_unk(CharaTask* c) {
     bool free;
@@ -665,7 +647,7 @@ void Em201ZanGurgFinal::fn_80266FC4() {
     if (m14C0 == 1) {
         mC58.mC8 = (int)mC58.mC4;
         CharaTask* leader = lbl_8087F8A0->mHead;
-        CharaTask* yurick = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(3);
+        CharaTask* yurick = lbl_8087F8A0->fn_8054A33C(3);
         if (leader->mFlag28 || (m1630 != 0 && m1660 == 3)) {
             m1454 = 0;
             m14B8 = leader;
@@ -873,7 +855,7 @@ void Em201ZanGurgFinal::vf98() {
     if (show) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        PlayEffect_unk((atn::EfpFile*)m121C.get(), &mMotion);
+        PlayEffect_unk(m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
         fn_80232B7C(&m15A0, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
@@ -978,7 +960,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
             param.mNode = fn_800DC6B4("hips");
             Shoot_unk(this, 0x617, &pos1, &m1510, &param);
             CharaTask* target = 0;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (IsTarget_unk(p) && p->m5C->m11C - 3U <= 1) {
                     target = p;
                     break;
@@ -1059,53 +1041,12 @@ void Em201ZanGurgFinal::fn_80269168() {
     }
 }
 
-inline bool IsTarget2_unk(CharaTask* c) {
-    bool free;
-    bool active;
-    bool r;
-    unsigned int flags;
-    r = false;
-    active = false;
-    free = false;
-    flags = c->mFlags;
-    if ((flags & 4) != 4 && (flags & 1) != 1) {
-        free = true;
-    }
-    if (free && !c->mStatus.IsState_unk(0x20)) {
-        active = true;
-    }
-    if (active) {
-        bool grappled = false;
-        if (c->m55C == 6 && c->m560 == 28) {
-            grappled = true;
-        }
-        if (!grappled) {
-            r = true;
-        }
-    }
-    return r;
-}
-
 // codegen: the bullets of the burst (as in game/EnemyQuarkSecond.cpp). The matrix is returned by reference and the front vector
 // and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
-static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
-    PSMTXRotRad(m.m, 'y', rad);
-    return m;
-}
-static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
-    dir = FrontDir_unk(rot);
-    PSMTXMultVec(m.m, &dir, &dir);
-}
 static inline void FireBurst_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* data, const atn::Vector3& dir,
                                  const HomingParam_unk& param) {
     atn::Vector3 pos = self->fn_801781B0();
     mgr->fn_800F8574(self, fn_80219E6C(data->m6C), &pos, &dir, &param, 0x2006, 0, 0.0f, 1.0f);
-}
-static inline unsigned int AtLeast_unk(unsigned int n, unsigned int least) {
-    if (n < least) {
-        n = least;
-    }
-    return n;
 }
 
 void Em201ZanGurgFinal::fn_802692B4() {
@@ -1118,8 +1059,8 @@ void Em201ZanGurgFinal::fn_802692B4() {
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         FixedArray_unk<CharaTask*, 32> targets;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
-            if (IsTarget2_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+            if (IsBurstTarget_unk(p) && !p->IsFlag54C_unk(0x2000) && !fn_8016F3D0(p, 1) && p->mC58.mC0 != 0) {
                 targets.PushBack_unk(p);
             }
         }
@@ -1160,7 +1101,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 24.0f) < 1.1920929e-7f) {
         m150C = 0;
         float best = 1e16f;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (IsTarget_unk(p) && !p->fn_80155D70()) {
                 atn::Vector3 d = p->mPos - mPos;
                 float dot = PSVECDotProduct(&d, &FrontDir_unk(mRot));
@@ -1302,11 +1243,7 @@ void Em201ZanGurgFinal::fn_8026A34C() {
         fn_80232B7C(&m15AC, 0);
         PlayEffect_unk(&m15AC, &mMotion);
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 60.0f) < 1.1920929e-7f) {
-        GameTask* field = lbl_8087F430;
-        field->mCamera.mShake.mFrame %= 2;
-        field->mCamera.mShake.mLength = 35;
-        field->mCamera.mShake.mWidth = 0.3f;
-        field->mCamera.mShake.mHeight = 0.3f;
+        ShakeCamera_unk(lbl_8087F430, 35, 0.3f, 0.3f);
         lbl_8087F9E8->fn_8059C32C(0);
     }
 }
@@ -1469,10 +1406,7 @@ void Em201ZanGurgFinal::fn_8026AF78() {
 // inferred: start of the attack states (8-16): state, motion and effect (names invented)
 void Em201ZanGurgFinal::fn_8026B008() {
     SetState_unk(8, 3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x156, 0, 0, 1.5f);
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m1594, &mMotion);
 }
@@ -1573,10 +1507,7 @@ void Em201ZanGurgFinal::fn_8026C7A4() {
 
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 21;
     fn_8016E970(6);
     m560 = 0x8E;
@@ -1653,12 +1584,6 @@ inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
     return *(atn::Matrix3x4*)((atn::Model*)&part->mModel)->mMtx.m;
 }
 
-// inferred: small helpers of fn_8026D0F8 (names invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 static inline float Above_unk(const atn::Vector3& p, float h) {
     return p.y + h;
 }
@@ -1736,10 +1661,6 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 // inferred: smaller of two values, as a macro (name invented)
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: small helpers of fn_8026DB8C (names invented)
-static inline float LerpF_unk(const float& a, const float& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: m = rot_y * rot_x * rot_z (shield in flight)
 static inline atn::Matrix3x4& SetRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     m.SetIdentity();
@@ -1965,16 +1886,14 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 lbl_8087F490->m764 = hint;
             }
             if ((&lbl_8087F0A8->mInput)->fn_801231D0(2)) {
-                if (lbl_8087F430->fn_80370A78(0xF1) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xF1, 1);
-                }
+                SetFlagOnce_unk(0xF1);
                 m1660 = 3;
                 PlayerTask* user = lbl_8087F8A0->mHead;
-                WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+                WeaponParamEntry_unk* data = m1624->m274;
                 (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, user->m50);
-                old = user->mParts.mData[0];
+                old = user->mParts[0];
                 fn_80044E0C(old, 1);
-                user->mParts.mData[0] = m1624;
+                user->mParts[0] = m1624;
                 user->fn_8014EF48();
                 if (user->m648 == old) {
                     user->fn_8014DEE4(0, 0, 0);
@@ -2007,11 +1926,11 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         }
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->m55C == 6 && (leader->m560 == 0x17 || leader->m560 == 0x63)) {
-            WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)m1624->m274;
+            WeaponParamEntry_unk* data = m1624->m274;
             (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
-            old = leader->mParts.mData[0];
+            old = leader->mParts[0];
             fn_80044E0C(old, 1);
-            leader->mParts.mData[0] = m1624;
+            leader->mParts[0] = m1624;
             leader->fn_8014EF48();
             if (leader->m648 == old) {
                 leader->fn_8014DEE4(0, 0, 0);
@@ -2030,7 +1949,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    ((atn::Model*)&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
+    (&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
 // codegen: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)

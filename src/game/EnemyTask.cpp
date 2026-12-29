@@ -13,7 +13,6 @@
 extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info); // inferred: multiplayer enemy
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 
 

@@ -35,6 +35,10 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
@@ -60,15 +64,7 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em003_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1588.vf0C(path.c_str());
     m14EC.LoadRequest("/effect/ef_cm007.efp");
@@ -188,10 +184,7 @@ int Em003LesserDaemon::vf0C() {
                 }
             } while (csv.fn_8005BBF8());
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -203,10 +196,7 @@ inline void Em003LesserDaemon::StartWarp_unk() {
     fn_8016E970(3);
     m14B8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
 }
 
 // inferred: index of the warp point farthest from this daemon (name invented)
@@ -229,7 +219,7 @@ inline int Em003LesserDaemon::FarthestFromSelfB_unk() {
     unsigned int i;
     float bestDist = 0.0f;
     int best = -1;
-    for (i = 0; i < mPoints.mSize; i++) {
+    for (i = 0; i < mPoints.size(); i++) {
         atn::Vector3 d = mPos - GetPoint_unk(i);
         float dist = d.LengthSq_unk();
         if (dist > bestDist) {
@@ -246,10 +236,7 @@ inline void Em003LesserDaemon::StartAttack_unk() {
     fn_8016E970(3);
     m14B8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x156, 0, 0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1564, &mMotion);
     m14C4++;
@@ -260,10 +247,7 @@ inline void Em003LesserDaemon::StartLaser_unk() {
     m58C = 8;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m154C, &mMotion);
     m164C = m1624 == 0 ? 3 : 1;
@@ -283,8 +267,8 @@ inline void Em003LesserDaemon::StartMagic_unk() {
 // inferred: warps to the point farthest from itself (as case 13 of fn_8024E1C0, name invented)
 inline void Em003LesserDaemon::WarpFar_unk() {
     int best = FarthestFromSelfB_unk();
-    if (best >= 0 && best < (int)mPoints.mSize) {
-        mWarpDest = mPoints.mData[best];
+    if (best >= 0 && best < (int)mPoints.size()) {
+        mWarpDest = mPoints[best];
         StartWarp_unk();
     }
     m14C4 = 0;
@@ -293,7 +277,7 @@ inline void Em003LesserDaemon::WarpFar_unk() {
 // codegen: the linked daemons that are not in state 2 warp too (name invented; the loop in an inline gives the
 // registers of the original)
 static inline void WarpLinks_unk(Em003LesserDaemon* self) {
-    for (unsigned int i = 0; i < self->mLinks.mSize; i++) {
+    for (unsigned int i = 0; i < self->mLinks.size(); i++) {
         if (self->mLinks.mData[i]->m58C != 2) {
             self->mLinks.mData[i]->fn_8024FE18(0);
         }
@@ -308,7 +292,7 @@ inline int Em003LesserDaemon::FarthestPoint_unk() {
     int best = 0;
     if (m14B0 != 0) {
         i = 0;
-        for (const atn::Vector3* p = mPoints.mData; i < mPoints.mSize; p++, i++) {
+        for (const atn::Vector3* p = mPoints.begin(); i < mPoints.size(); p++, i++) {
             atn::Vector3 d = *p - m14B0->mPos;
             float dist = d.Length_unk();
             if (dist > bestDist) {
@@ -444,7 +428,8 @@ void Em003LesserDaemon::vf10() {
         case 1: {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= 58.0f && frame <= 68.0f) {
-                lbl_8087F048->fn_800F8C6C(0, 0, this, m14C8, m590, atn::WrapAngle_unk(6.2831855f * ((frame - 58.0f) / 10.0f) - 0.47123894f), 30, -1);
+                lbl_8087F048->fn_800F8C6C(0, 0, this, m14C8, m590,
+                    atn::WrapAngle_unk(6.2831855f * ((frame - 58.0f) / 10.0f) - 0.47123894f), 30, -1);
             }
             float frame2 = mMotion.mTracks[0].m08;
             if (frame2 >= mMotion.fn_80097D7C(0)) {
@@ -597,8 +582,8 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
             if (msg->mData != 0) {
                 bool pierce = false;
                 if (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80133EE8(0x3F) != 0) {
-                    ArmsCond_unk* e = msg->mAttacker->mStatus.mEntries.mData;
-                    for (unsigned int i = 0; i < msg->mAttacker->mStatus.mEntries.mSize; i++, e++) {
+                    ArmsCond_unk* e = msg->mAttacker->mStatus.mEntries.begin();
+                    for (unsigned int i = 0; i < msg->mAttacker->mStatus.mEntries.size(); i++, e++) {
                         if (e->mId == 0x3F && e->mValue == 7) {
                             pierce = true;
                         }
@@ -624,7 +609,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
             if (m16D4 > 0) {
                 lbl_8087F430->fn_80370AE4(m16D4, 1);
             }
-            for (unsigned int i = 0; i < mLinks.mSize; i++) {
+            for (unsigned int i = 0; i < mLinks.size(); i++) {
                 if (mLinks.mData[i]->m58C != 2) {
                     mLinks.mData[i]->fn_8024FE18(0);
                 }
@@ -921,10 +906,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         m58C = 8;
         fn_8016E970(3);
         m14B8 = 0;
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x145, 0, 0);
         fn_80232B7C(0, 0);
         PlayEffectB_unk(&m154C, &mMotion);
         m164C = m1624 == 0 ? 3 : 1;
@@ -943,7 +925,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
     case 13: {
         int best = FarthestFromSelf_unk();
         if (best >= 0 && best < (int)mPoints.mSize) {
-            mWarpDest = mPoints.mData[best];
+            mWarpDest = mPoints[best];
             StartWarp_unk();
         }
         break;
@@ -953,10 +935,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
         fn_8016E970(3);
         m14B8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x156, 0, 0);
         fn_80232B7C(0, 0);
         PlayEffectB_unk(&m1564, &mMotion);
         m14C4++;
@@ -982,20 +961,7 @@ void Em003LesserDaemon::vfEC() {
             m1434--;
             if (m1434 == 29) {
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(&m14EC, &mMotion);
             }
         } else {
             mFlag15 = 1;
@@ -1165,9 +1131,7 @@ static inline void FireFan_unk(Em003LesserDaemon* self, const atn::Vector3& hand
     atn::Vector3 d;
     for (int i = 0; i < count; i++) {
         atn::VecAssign_unk(d, dir);
-        Mtx rm;
-        PSMTXRotRad(rm, 'y', 0.7853982f * (((float)i - 0.5f * (float)n) / (0.5f * (float)n)));
-        PSMTXMultVec(rm, &d, &d);
+        RotateVec_unk(d, 'y', 0.7853982f * (((float)i - 0.5f * (float)n) / (0.5f * (float)n)));
         lbl_8087F048->fn_800F8574(self, self->m14D4, &hand, &d, 0, 0, 0, 0.0f, 1.0f);
     }
 }
@@ -1200,7 +1164,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
         }
         float f;
         if (m1650 >= 0 && (f = mMotion.mTracks[0].m08, 5.0f <= f) && mMotion.mTracks[0].m08 <= 8.0f) {
-            atn::Vector3 pos = mPoints.mData[m1650];
+            atn::Vector3 pos = mPoints[m1650];
             mPos = pos;
         }
         mRot = rot;
@@ -1229,7 +1193,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
                     float bestDist = 0.0f;
                     int best = -1;
                     i = 0;
-                    for (const atn::Vector3* point = mPoints.mData; i < mPoints.mSize; point++, i++) {
+                    for (const atn::Vector3* point = mPoints.begin(); i < mPoints.size(); point++, i++) {
                         float dist = DistSq_unk(mPos, *point);
                         if (dist > bestDist) {
                             best = i;
@@ -1325,17 +1289,11 @@ void Em003LesserDaemon::fn_8024FCDC() {
     m58C = 2;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
+    StopActions_unk(this);
     lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     fn_800EB7A0();
-    for (unsigned int i = 0; i < mLinks.mSize; i++) {
+    for (unsigned int i = 0; i < mLinks.size(); i++) {
         if (mLinks.mData[i]->m58C != 2) {
             mLinks.mData[i]->fn_8024FE18(0);
         }
@@ -1349,14 +1307,8 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
     m58C = 2;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StartMotion_unk(mMotion, 0x33, 0, 0);
+    StopActions_unk(this);
     lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     if (arg != 0) {
         m590 = lbl_8087F048->fn_800F8548();
@@ -1365,20 +1317,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
         lbl_8087F048->fn_800FAB80(this, m14D8, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     } else {
         fn_80232B7C(0, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&m14EC, &mMotion);
     }
     m14DC = 0;
     m14E4 = 0;
@@ -1388,7 +1327,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
 inline int Em003LesserDaemon::NearestPoint_unk(const atn::Vector3& pos) {
     float bestDist = 1e16f;
     int best = -1;
-    for (unsigned int i = 0; i < mPoints.mSize; i++) {
+    for (unsigned int i = 0; i < mPoints.size(); i++) {
         atn::Vector3 d = pos - GetPoint_unk(i);
         float dist = d.LengthSq_unk();
         if (dist < bestDist) {
@@ -1405,10 +1344,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     m58C = 9;
     fn_8016E970(3);
     m14B8 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 0);
     fn_80232B7C(&m1504, 0);
     PlayEffect_unk(lbl_8087F3C0, &m14F8, &mMotion);
     m1624 = m1628[m14C0];
@@ -1448,26 +1384,24 @@ void Em003LesserDaemon::fn_8024FFE8() {
     m1610 = dests[0];
     m1654 = 11;
     m1658 = rand() % 2 != 0 ? next : -1;
-    for (unsigned int i = 0; i < mLinks.mSize; i++) {
-        mLinks.mData[i]->fn_80176ACC();
-        mLinks.mData[i]->mStatus.fn_8012D8B8();
-        mLinks.mData[i]->mStatus.m04 = mStatus.m04;
-        mLinks.mData[i]->mPos = mPos;
-        mLinks.mData[i]->mRot = mRot;
-        mLinks.mData[i]->m14C0 = m14C0;
-        mLinks.mData[i]->fn_8024FFE8();
-        mLinks.mData[i]->mWarpDest = pts[i + 1];
-        mLinks.mData[i]->m1610 = dests[i + 1];
-        mLinks.mData[i]->m1654 = 11;
-        mLinks.mData[i]->m1658 = rand() % 2 != 0 ? next : -1;
+    for (unsigned int i = 0; i < mLinks.size(); i++) {
+        mLinks[i]->fn_80176ACC();
+        mLinks[i]->mStatus.fn_8012D8B8();
+        mLinks[i]->mStatus.m04 = mStatus.m04;
+        mLinks[i]->mPos = mPos;
+        mLinks[i]->mRot = mRot;
+        mLinks[i]->m14C0 = m14C0;
+        mLinks[i]->fn_8024FFE8();
+        mLinks[i]->mWarpDest = pts[i + 1];
+        mLinks[i]->m1610 = dests[i + 1];
+        mLinks[i]->m1654 = 11;
+        mLinks[i]->m1658 = rand() % 2 != 0 ? next : -1;
     }
-    if (lbl_8087F430->fn_80370A78(0xFA) == 0) {
-        lbl_8087F430->fn_80370AE4(0xFA, 1);
-    }
+    SetFlagOnce_unk(0xFA);
 }
 
 void Em003LesserDaemon::fn_802506AC() {
-    if (mPoints.mSize == 0) {
+    if (mPoints.size() == 0) {
         m58C = 0;
         fn_8016E970(3);
         m14B8 = 0;
@@ -1481,15 +1415,12 @@ void Em003LesserDaemon::fn_802506AC() {
     m14BC = 0;
     int best = FarthestPoint_unk();
     WarpLinks_unk(this);
-    mWarpDest = mPoints.mData[best];
+    mWarpDest = mPoints[best];
     m58C = 6;
     fn_8016E970(3);
     m14B8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
 }
 
 // inferred: counts the players and the enemies of the other side inside `radius` (name invented)

@@ -19,23 +19,13 @@
 
 #include "game/Color4_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: names invented
-static inline float AngleDiffDeg_unk(float a, float b) {
-    float d = fmod(57.295776f * (a - b), 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
 static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
+    StartMotion_unk(*model, motion, arg3, arg4);
 }
 
 Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
@@ -44,15 +34,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_ch3006_02_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     mFlag22 = 1;
@@ -83,10 +65,7 @@ int Em201ZanGurg::vf0C() {
         } else {
             m16E0 = 150;
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -137,7 +116,7 @@ inline void Em201ZanGurg::SelectAttack_unk() {
 }
 
 void Em201ZanGurg::vf10() {
-    m14B8 = (CharaTask*)lbl_8087F8A0->mHead;
+    m14B8 = lbl_8087F8A0->mHead;
     mLook.fn_80129978(&m14B8->mMotion, "neck", lbl_807C7030, 0.3f);
     m14C0++;
     if (mC58.mC0 == 0 || m14B8 == 0) {
@@ -255,10 +234,7 @@ void Em201ZanGurg::vf40(HitMsg_unk* msg) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }
     if (mStatus.IsState_unk(0x20)) {
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         PlayMotion_unk(&mMotion, 0x2E, 0, 0);
         fn_800EB7A0();

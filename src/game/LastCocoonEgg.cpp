@@ -30,6 +30,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include <math.h>
+#include "game/StartMotion_unk.h"
 
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
@@ -369,11 +370,7 @@ void LastCocoonEgg::vf3C(HitMsg_unk* hit, int) {
 // inferred: plays an effect on the model with the default color and scale (name invented)
 // inferred: same with the vectors passed by the caller (names invented)
 static inline void PlayEfp2_unk(atn::EfpFile* efp, void* model, const atn::Vector3& pos, const atn::Vector3& rot) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same, other layout of the locals (names invented)
@@ -438,7 +435,7 @@ atn::Vector3 LastCocoonEgg::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }
@@ -765,9 +762,7 @@ static inline void SetNormal_unk(atn::Vector3& dst, const atn::Vector3& v) {
 }
 // inferred: turns `v` around y (name invented)
 static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
-    Mtx r;
-    PSMTXRotRad(r, 'y', rad);
-    PSMTXMultVec(r, &v, &v);
+    RotateVec_unk(v, 'y', rad);
 }
 
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
@@ -793,7 +788,7 @@ void LastCocoonEgg::fn_804562E4() {
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
             BattleTask* mgr;
-            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+            for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (EggIsTarget_unk(p)) {
                     atn::Vector3 hips = GetNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir;
@@ -1004,10 +999,7 @@ void LastCocoonEgg::fn_804576D4() {
         if (frame >= m14EC.fn_80097D7C(0)) {
             m14E8 = 0;
             m14E4 = 2;
-            m14EC.m34C = 1;
-            m14EC.mTracks[0].m20 = 1.0f;
-            m14EC.mTracks[0].m0C = 0.7f;
-            m14EC.fn_80097C08(0, 0x140, 0.0f, 1, 1, 1, 0.1f);
+            StartMotion_unk(m14EC, 0x140, 1, 1, 0.7f);
             if (m1908 != 0) {
                 m1908->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             }
@@ -1045,10 +1037,7 @@ void LastCocoonEgg::fn_80457C48() {
         if (m14E8 > 90) {
             m14E8 = 0;
             m14E4 = 3;
-            m14EC.m34C = 1;
-            m14EC.mTracks[0].m20 = 1.0f;
-            m14EC.mTracks[0].m0C = 1.0f;
-            m14EC.fn_80097C08(0, 0x141, 0.0f, 0, 1, 1, 0.1f);
+            StartMotion_unk(m14EC, 0x141, 0, 1);
         }
     }
 }

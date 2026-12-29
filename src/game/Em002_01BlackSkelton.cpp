@@ -9,6 +9,9 @@
 
 #include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 
@@ -45,8 +48,8 @@ int Em002_01BlackSkelton::vf0C() {
         m14CC = 60;
         SkeltonWord_unk flags = (SkeltonWord_unk)m14A8;
         m14A8 = flags & ~0x04000000;
-        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.mSize;
-        m14BC.mSize = m14BC.mSize - count;
+        SkeltonWord_unk count = (SkeltonWord_unk)m14BC.size();
+        m14BC.mSize = m14BC.size() - count;
         mStatus.m18 |= 0x40;
         mStatus.m18 |= 0x80;
         mStatus.m18 |= 0x100;
@@ -262,9 +265,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             if (m14C8 != 0 && mF54 != 0) {
                 m14B0 = 1;
                 atn::Vector3 pos(0.0f, 0.0f, 5.0f);
-                Mtx m;
-                PSMTXRotRad(m, 'y', m14C8->m78.y);
-                PSMTXMultVec(m, &pos, &pos);
+                RotateVec_unk(pos, 'y', m14C8->m78.y);
                 pos += m14C8->m6C;
                 fn_80170F20(&pos, 0, -1.0f * m14C8->m78.y, -1.0f);
             } else {
@@ -365,10 +366,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
     m14B4 = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 4;
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     mFC0 = 0;
     m1434 = 30;
     if (arg && lbl_8087F430 != 0 && lbl_8087F430->fn_80375184()) {
@@ -380,10 +378,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
             m14BC.push_back(m14B8);
         }
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x2E, 0, 0);
     GimmickMsg_unk msg(2);
     m14C8->vf40(&msg);
     m14B8 = 0;

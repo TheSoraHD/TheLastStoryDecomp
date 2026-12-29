@@ -14,13 +14,14 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
-#include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 
 #include "math/Color4f_unk.h"
 #include "game/GameCameraSetMode_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/VecHelpers_unk.h"
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 static const char* const sEffect0 = "/effect/ef_sp007a.efp";
@@ -43,10 +44,7 @@ ControlShingan::ControlShingan(CharaTask* chara, int time) : chr::ControlBase(ch
     chara->m560 = 0x2E;
     atn::Model* model = &mChara->mMotion;
     mChara->fn_8015495C(0, 1, 1, 1);
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(*model, 0x173, 0, 0);
     m08 = model->fn_80097D7C(0);
     mChara->fn_801446F0();
     fn_800C344C(sSounds[0], &mChara->mPos, 0, -1, 1.0f);
@@ -161,16 +159,14 @@ inline void EnemyTrista::ResetCamera_unk() {
 inline void EnemyTrista::FireEvent_unk() {
     const atn::Vector3& rot = mC58.mC4->mRot;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', rot.y);
     BattleTask* mgr = lbl_8087F048;
     atn::Vector3 pos = mC58.mC4->mPos + dir;
     mgr->fn_800FB4B0(this, m14F4, mgr->fn_800F8548(), &pos, 0, 30, -1, 1);
 }
 
 inline void EnemyTrista::StartEvent_unk() {
-    for (unsigned int i = 0; i < m1540.mSize; i++) {
+    for (unsigned int i = 0; i < m1540.size(); i++) {
         TristaEvent_unk* e = &m1540.mData[i];
         if (lbl_8087F430->fn_80370A78(e->m00) == 0) {
             lbl_8087F430->fn_80370AE4(e->m00, 1);
@@ -187,10 +183,10 @@ void EnemyTrista::vf10() {
     if (mC58.mC0 != 0) {
         m14B8++;
         if (mC58.mC4 == 0) {
-            mC58.mC4 = (CharaTask*)lbl_8087F8A0->mHead;
+            mC58.mC4 = lbl_8087F8A0->mHead;
         }
         if (m14D0 >= 0) {
-            TristaEvent_unk* e = &m1540.mData[m14D0];
+            TristaEvent_unk* e = &m1540[m14D0];
             if (lbl_8087F430->fn_80370A78(e->m00) != 1) {
                 if (lbl_8087F430->fn_80370A78(e->m04) == 0) {
                     m14D4 = m14D0;
@@ -318,9 +314,7 @@ static inline bool IsJump_unk(EnemyTrista* self) {
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 Front1_unk(CharaTask* self) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     return dir;
 }
 
@@ -577,8 +571,8 @@ int EnemyTrista::vfA8(int kind) {
 // inferred: keeps the hit points above the ratio of the next event (name invented)
 inline void EnemyTrista::ClampHp_unk() {
     int next = m14D4 + 1;
-    if (next < (int)m1540.mSize) {
-        float min = mStatus.mParamB.m84 * (m1540.mData[next].m08 - 0.01f);
+    if (next < (int)m1540.size()) {
+        float min = mStatus.mParamB.m84 * (m1540[next].m08 - 0.01f);
         if (mStatus.m04 < min) {
             mStatus.m04 = min;
         }
@@ -587,7 +581,7 @@ inline void EnemyTrista::ClampHp_unk() {
 
 // inferred: the guard breaks only with the skills of m151C
 inline bool HasHit_unk(const FixedArray_unk<HitInfo_unk*, 8>& hits, HitInfo_unk* hit) {
-    for (unsigned int i = 0; i < hits.mSize; i++) {
+    for (unsigned int i = 0; i < hits.size(); i++) {
         if (hits.mData[i] == hit) {
             return true;
         }
@@ -660,8 +654,8 @@ int EnemyTrista::fn_8035DA94() {
         return 0;
     }
     float ratio = mStatus.m04 / mStatus.mParamB.m84;
-    TristaEvent_unk* e = m1540.mData;
-    for (unsigned int i = 0; i < m1540.mSize; i++) {
+    TristaEvent_unk* e = m1540.begin();
+    for (unsigned int i = 0; i < m1540.size(); i++) {
         if (lbl_8087F430->fn_80370A78(e->m00) == 0 && ratio <= e->m08) {
             return 1;
         }

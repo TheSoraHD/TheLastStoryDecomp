@@ -13,11 +13,12 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include <stdlib.h>
+#include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
 // inferred: effect manager methods (as in game/CharaTask.cpp)
-class BattleTask;
 BattleTask* fn_8013A194();
 extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
                             int c); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
@@ -93,10 +94,7 @@ int Em312DarkServant::vf0C() {
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC218;
     mStatus.m18 |= 0x2800000;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     const char* master = strstr(m14B0->m2C, "master=");
     if (master != 0) {
         EnemyManager* mgr = EnemyManager::sInstance;
@@ -229,7 +227,7 @@ void Em312DarkServant::fn_8030E5C8() {
         m14DC = 0;
         if (m14D4 != 0) {
             FixedArray_unk<EnemyTask*, 8>& list = ServantsOf_unk((Em006DarkMaster*)m14D4);
-            for (unsigned int i = 0; i < list.mSize; i++) {
+            for (unsigned int i = 0; i < list.size(); i++) {
                 ((Em312DarkServant*)list.mData[i])->fn_8030E5C8();
             }
         }
@@ -319,11 +317,7 @@ inline float ServantHpRatio_unk(CharaTask* c) {
 
 // inferred: plays the effect m1580 at `pos` (name invented)
 inline void ServantEffect_unk(Em312DarkServant* s, const atn::Vector3& pos, float scale) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     lbl_8087F3C0->fn_8023A8B4(&s->m1580, &s->mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
@@ -362,7 +356,7 @@ void Em312DarkServant::vf104() {
     switch (m58C) {
     case 6:
         if (m55C == 2 && vfF8()) {
-            if (*(int*)&m14E0 >= *(int*)&m157C) {
+            if (*&m14E0 >= *&m157C) {
                 vf100(13);
             } else if (m14D4 != 0 && ServantHpRatio_unk(m14D4) < 0.5f) {
                 vf100(7);
@@ -373,7 +367,7 @@ void Em312DarkServant::vf104() {
         vf108();
         break;
     case 7: {
-        if (*(int*)&m14E0 >= *(int*)&m157C) {
+        if (*&m14E0 >= *&m157C) {
             vf100(13);
             break;
         }
@@ -393,7 +387,7 @@ void Em312DarkServant::vf104() {
         break;
     }
     case 8: {
-        if (*(int*)&m14E0 >= *(int*)&m157C) {
+        if (*&m14E0 >= *&m157C) {
             vf100(13);
             break;
         }
@@ -459,20 +453,7 @@ void Em312DarkServant::fn_8030F380() {
             m54C &= ~0x2000;
         }
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m1580, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&m1580, &mMotion);
         fn_800C344C("SE_DG020_008", &mPos, 0, -1, 1.0f);
     } else if (on == 0 && m14D8 != 0) {
         m14D8 = 0;
@@ -710,20 +691,7 @@ int Em312DarkServant::fn_8030FEAC(float radius) {
 
 void Em312DarkServant::fn_8030FFF0() {
     fn_80232B7C(this, 1);
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(&m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(&m158C, &mMotion);
 }
 
 void Em312DarkServant::fn_80310084() {

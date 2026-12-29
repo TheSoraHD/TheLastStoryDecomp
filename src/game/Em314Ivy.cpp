@@ -19,6 +19,8 @@
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
+#include "math/VecAssign_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: color as four floats (name invented)
@@ -38,7 +40,8 @@ Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0.0f, info->m14, 0.0f),
 
       m14E0(1e16f), m14E4(0), m14EC(0),
-      m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m1500(0.0f), m1504(0.0f), m1508(0.0f), m150C(0), m15A0(1), m15A4(0), m15A8(0), m15AC(0), m15B0(-1), m15B4(0), m15B8(0) {
+      m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m1500(0.0f), m1504(0.0f), m1508(0.0f), m150C(0), m15A0(1), m15A4(0),
+      m15A8(0), m15AC(0), m15B0(-1), m15B4(0), m15B8(0) {
     char name[0x100];
     char path[0x100];
     if (fn_805A3D68(name, info->m2C)) {
@@ -74,24 +77,21 @@ int Em314Ivy::vf0C() {
         return 0;
     }
     fn_80310C64((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     fn_80310C64((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
     vfFC();
     GameScene* scene = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
     if (scene != 0) {
         int point = scene->fn_803C1560(&mPos, 0, 0, mC58.m0C.mA0, 1, -1.0f);
         if (point > 0) {
-            GameScene* table = (GameScene*)scene; // inferred: route tables of the scene
+            GameScene* table = scene; // inferred: route tables of the scene
             int count = table->m74;
-            mPoints.push_back(&table->m98.mData[point - 1]);
+            mPoints.push_back(&table->m98[point - 1]);
             for (int i = 1; i <= count; i++) {
                 if (mPoints.size() >= 0x20) {
                     break;
                 }
-                if (i == table->mA0.mData[point - 1].fn_803CD958(i - 1)) {
+                if (i == table->mA0[point - 1].fn_803CD958(i - 1)) {
                     mPoints.push_back(&table->m98[i - 1]);
                 }
             }
@@ -110,7 +110,7 @@ int Em314Ivy::vf0C() {
                             break;
                         }
                     }
-                    if (!found && i == table->mA0.mData[from->mIndex - 1].fn_803CD958(i - 1)) {
+                    if (!found && i == table->mA0[from->mIndex - 1].fn_803CD958(i - 1)) {
                         more.push_back(p);
                     }
                 }
@@ -130,7 +130,7 @@ int Em314Ivy::vf0C() {
     mStatus.m18 |= 0x2000000;
     m14A8 &= ~0x04000000;
     vfFC();
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m1510.clear();
         PushSpheres_unk(m624, m1510);
         m624.clear();
@@ -174,7 +174,7 @@ static inline void UpdateColli_unk(Em314Ivy* p) {
     atn::Vector3 base = p->mPos;
     MtxPtr ref = p->mMotion.GetNodeMtx_unk("reference");
     if (ref != 0) {
-        __VecCopy(&base.x, &GetNodePos_unk(ref).x);
+        atn::VecAssign_unk(base, GetNodePos_unk(ref));
     }
     p->m620 = p->m5B0;
     p->m614 = base + p->m5A4;
@@ -198,15 +198,15 @@ void Em314Ivy::vf10() {
 }
 
 static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to) {
-    for (unsigned int i = 0; i < from.mSize; i++) {
-        to.push_back(from.mData[i]);
+    for (unsigned int i = 0; i < from.size(); i++) {
+        to.push_back(from[i]);
     }
 }
 
 void Em314Ivy::vf14() {
     fn_80149A30();
     if (m15B8 != 0) {
-        for (unsigned int i = 0; i < mPoints.mSize; i++) {
+        for (unsigned int i = 0; i < mPoints.size(); i++) {
             gs::MovePoint* p = mPoints.mData[i];
             lbl_8087EEB0->fn_80062C8C(16, p->mPos.x, p->mPos.y, p->mPos.z, 0.0f, p->m14, 5.0f,
                                       i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
@@ -291,10 +291,10 @@ void Em314Ivy::vf100(int state) {
         if (vfF8() == 0 && IsFlag54C_unk(0x2000)) {
             mC58.mC0 = 0;
         }
-        if (m624.mSize != 0) {
+        if (m624.size() != 0) {
             m1510.clear();
-            for (unsigned int i = 0; i < m624.mSize; i++) {
-                PushSphere_unk(m624.mData[i], m1510);
+            for (unsigned int i = 0; i < m624.size(); i++) {
+                PushSphere_unk(m624[i], m1510);
             }
             m624.clear();
         }
@@ -314,7 +314,7 @@ void Em314Ivy::vf100(int state) {
         if (n != 0 && m15A0 != 0) {
             GameScene* scene = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
             if (scene != 0) {
-                mPos = scene->fn_803C11A4(mPoints.mData[rand() % n]->mIndex);
+                mPos = scene->fn_803C11A4(mPoints[rand() % n]->mIndex);
             }
         }
         mFlag30 = 1;
@@ -371,10 +371,10 @@ void Em314Ivy::vf104() {
     case 7:
         if (mFlag31) {
             vf100(9);
-            if (m1510.mSize != 0) {
+            if (m1510.size() != 0) {
                 m624.clear();
-                for (unsigned int i = 0; i < m1510.mSize; i++) {
-                    PushSphere_unk(m1510.mData[i], m624);
+                for (unsigned int i = 0; i < m1510.size(); i++) {
+                    PushSphere_unk(m1510[i], m624);
                 }
                 m1510.clear();
             }

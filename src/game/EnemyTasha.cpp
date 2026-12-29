@@ -18,6 +18,8 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)
@@ -68,10 +70,7 @@ int EnemyTasha::vf0C() {
     mStatus.m18 |= 0x1;
     mStatus.m18 |= 0x1000000;
     fn_80355DD8((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     return 1;
 }
@@ -172,9 +171,7 @@ inline void EnemyTasha::FireEvent_unk() {
     }
     CharaTask* target = mC58.mC4;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', target->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', target->mRot.y);
     BattleTask* mgr = lbl_8087F048;
     atn::Vector3 pos = mC58.mC4->mPos + dir;
     mgr->fn_800FAB80(this, m1584, mgr->fn_800F8548(), &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -222,9 +219,9 @@ static inline void TashaUpdateEvent_unk(EnemyTasha* self) {
 }
 
 static inline void TashaStartEvent_unk(EnemyTasha* self) {
-    TashaEvent_unk* e = self->m1588.mData;
+    TashaEvent_unk* e = self->m1588.begin();
     unsigned int i = 0;
-    for (; i < self->m1588.mSize; i++) {
+    for (; i < self->m1588.size(); i++) {
         if (self->fn_805A49E4(&e->m00) == 0) {
             self->fn_805A4A1C(&e->m00, 1);
             self->m162C = i;
@@ -241,7 +238,7 @@ void EnemyTasha::vf10() {
         m54C &= ~0x2000;
     }
     if (mC58.mC0 == 0) {
-        CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
+        CharaTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (leader != 0 && leader->m55C == 5) {
             fn_805A4A1C(&m1664, 0);
             fn_805A4A1C(&m166C, 0);
@@ -282,7 +279,7 @@ void EnemyTasha::vf10() {
         mRot.y = atn::WrapAngle_unk(y);
         m1545 = 0;
     }
-    CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* leader = lbl_8087F8A0->mHead;
     mC58.mC4 = leader;
     m14EC = leader;
     if (IsHaste_unk()) {
@@ -389,8 +386,8 @@ extern "C" SkillEffectManager* fn_80356FFC() {
 // inferred: keeps the hit points above the threshold of the next event (name invented)
 inline void EnemyTasha::ClampHp_unk() {
     int next = m1630 + 1;
-    if (next < (int)m1588.mSize) {
-        float min = (float)mStatus.mParamB.m84 * (m1588.mData[next].m10 - 0.01f);
+    if (next < (int)m1588.size()) {
+        float min = (float)mStatus.mParamB.m84 * (m1588[next].m10 - 0.01f);
         if (mStatus.m04 < min) {
             mStatus.m04 = min;
         }
@@ -451,20 +448,9 @@ void EnemyTasha::vf40(HitMsg_unk* msg) {
 }
 
 void EnemyTasha::fn_80357330() {
-    CharaTask* leader = (CharaTask*)lbl_8087F8A0->mHead;
+    CharaTask* leader = lbl_8087F8A0->mHead;
     mC58.mC4 = leader;
     m14EC = leader;
-}
-
-// inferred: angle from `from` toward `to` by `t` along the shortest way (as in game/EnemyJill.cpp)
-static inline float LerpAngle_unk(float to, float from, float t) {
-    float d = to - from;
-    if (d > 3.1415927f) {
-        return t * (d - 6.2831855f) + from;
-    } else if (d < -3.1415927f) {
-        return t * (6.2831855f + d) + from;
-    }
-    return t * d + from;
 }
 
 void EnemyTasha::vfFC() {
@@ -558,10 +544,6 @@ struct TashaStep_unk {
     int m14;
 };
 
-// inferred: sets the frame of motion track `track` (weak copy of a atn::Model inline, also called by
-// game/GameTask and game/TutorialTask; defined after vf100 to keep its position)
-
-
 // inferred: nonzero when a wall stands between Tasha and the target
 inline int TashaHitWall_unk(EnemyTasha* e) {
     const atn::Vector3* to = &e->mC58.mC4->mPos;
@@ -574,7 +556,7 @@ inline int TashaHitWall_unk(EnemyTasha* e) {
 extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: parameters and result of fn_8003EA3C (as in game/Em002Skelton.cpp)
 extern "C" void fn_8003EA3C(TashaDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 void EnemyTasha::vf100(int state) {
     // inferred: m14BC-m14D0 of SpecialEnemyBase reset as one block (weak copy 0x80357ED8)
@@ -849,11 +831,7 @@ static inline void TashaSwingEffect_unk(EnemyTasha* self) {
         PSMTXMultVec(m.m, &ofs, &ofs);
         fn_80232B7C(self, 1000);
         atn::Vector3 pos = self->mPos + ofs;
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&self->m164C, 0, 0, pos, self->mRot, color, -1, -1, 1, 1.5f);
         break;
     }
@@ -975,10 +953,7 @@ void EnemyTasha::vf108() {
             frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0) - 10.0f) {
                 m14BC++;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x156, 0, 0);
             } else if (m14BC == 0 && (frame = mMotion.mTracks[0].m08, frame >= 9.0f) && frame <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
@@ -987,10 +962,7 @@ void EnemyTasha::vf108() {
             frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0) - 5.0f) {
                 m14BC++;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x15A, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x15A, 0, 0);
             } else if (m14BC == 1 && mMotion.mTracks[0].m08 >= 9.0f && mMotion.mTracks[0].m08 <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
@@ -1022,10 +994,7 @@ void EnemyTasha::vf108() {
                 if (m598 != 0) {
                     fn_805A4A1C(&m1664, 1);
                     m154C = m151C;
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x145, 0, 0);
                 }
             } else {
                 atn::Vector3 ofs(0.0f, 0.0f, 40.0f / mMotion.fn_80097D7C(0));
@@ -1051,10 +1020,7 @@ void EnemyTasha::vf108() {
     case 14:
         frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x174, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x174, 1, 0);
         }
         if (m14C0 > m1540) {
             mFlag31 = 1;
@@ -1181,7 +1147,7 @@ int EnemyTasha::fn_8035AB78() {
         return 0;
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
-    for (int i = m1588.mSize - 1; i >= 0; i--) {
+    for (int i = m1588.size() - 1; i >= 0; i--) {
         TashaEvent_unk& event = m1588[(unsigned int)i];
         if (fn_805A49E4(&event.m00) == 0 && ratio <= event.m10) {
             return 1;
@@ -1206,11 +1172,7 @@ void EnemyTasha::fn_8035ACF0(int state) {
         PSMTXMultVec(m.m, &ofs, &ofs);
         fn_80232B7C(this, 1000);
         atn::Vector3 pos = mPos + ofs;
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
         break;
     }

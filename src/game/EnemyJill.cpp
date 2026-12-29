@@ -33,7 +33,8 @@
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0),
       m14E8(0), m1570(-1), m1578(0), m157C(40), m1580(9.0f), m1584(0.3f), m1588(0.0f), m1590(0),
-      m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0), m17BC(0), m17C0(0), m17C4(1) {
+      m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0),
+      m17BC(0), m17C0(0), m17C4(1) {
     mFlag22 = 1;
     m14B0.vf0C("database/chara/special/db_enemy_jill.csv");
     atn::MindowsFolder* group = m158C.Load("EnemyJill");
@@ -168,7 +169,7 @@ void EnemyJill::fn_8032E3DC() {
 // codegen: accessors kept out of line (weak copies of other files; C names)
 // codegen: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
-    return (GameTask*)lbl_8087F430;
+    return lbl_8087F430;
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
@@ -224,7 +225,9 @@ void EnemyJill::vf10() {
                 } else {
                     mStatus.m04 = (float)mStatus.mParamB.m84 * (0.05f + e->m08);
                     if (m14E8 != 0) {
-                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(), &(const atn::Vector3&)(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(), 0, 30, -1, -1, 0.0f, 1.0f);
+                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(),
+                            &(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(),
+                            0, 30, -1, -1, 0.0f, 1.0f);
                     }
                 }
                 m1570 = -1;
@@ -380,8 +383,6 @@ int EnemyJill::fn_8032F0EC() {
     return m58C != 6;
 }
 
-// inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
-
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
         return 0;
@@ -421,9 +422,7 @@ int EnemyJill::fn_8032F314() {
     }
     for (i = 0; i < 8; i++) {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', 0.7853982f * (float)i + base);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', 0.7853982f * (float)i + base);
         if (!(PSVECDotProduct(&dir, &to) > 0.8660254f)) {
             atn::Vector3 from(mPos);
             world = lbl_8087EE98;
@@ -489,7 +488,7 @@ void EnemyJill::fn_8032F6A8() {
     }
 }
 
-// inferred: number of entries of a ring (name invented; read through an inline, found with the Val_unk probe)
+// inferred: number of entries of a ring (name invented; read through an inline)
 static inline unsigned int CountOf_unk(const JillRing_unk& ring) {
     return ring.mCount;
 }
@@ -561,7 +560,7 @@ int EnemyJill::fn_8032FBF4() {
         return 0;
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
-    for (int i = m14EC.mSize - 1; i >= 0; i--) {
+    for (int i = m14EC.size() - 1; i >= 0; i--) {
         JillEvent_unk& event = m14EC[(unsigned int)i];
         if (fn_80121F00()->fn_80370A78(event.m00) == 0 && ratio <= event.m08) {
             return 1;
@@ -572,14 +571,14 @@ int EnemyJill::fn_8032FBF4() {
 
 
 void EnemyJill::fn_8032FD30() {
-    JillEvent_unk* e = m14EC.mData;
-    for (unsigned int i = 0; i < m14EC.mSize; i++) {
+    JillEvent_unk* e = m14EC.begin();
+    for (unsigned int i = 0; i < m14EC.size(); i++) {
         if (fn_80121F00()->fn_80370A78(e->m00) == 0) {
             fn_80121F00()->fn_80370AE4(e->m00, 1);
             m1570 = i;
             m15B0.fn_800CB5C8(20, 0);
             m15B4.mCount = 0;
-            if (m1570 + 1 == m14EC.mSize) {
+            if (m1570 + 1 == m14EC.size()) {
                 m1578 = 1;
             }
             break;
@@ -650,19 +649,6 @@ void EnemyJill::fn_8032FFF8() {
         ResetState_unk();
         m58C = 6;
     }
-}
-
-// inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
-// fn_80330218; names invented)
-// inferred: angle from `from` toward `to` by `t` along the shortest way (name invented)
-static inline float LerpAngle_unk(float to, float from, float t) {
-    float d = to - from;
-    if (d > 3.1415927f) {
-        return t * (d - 6.2831855f) + from;
-    } else if (d < -3.1415927f) {
-        return t * (6.2831855f + d) + from;
-    }
-    return t * d + from;
 }
 
 inline void EnemyJill::TurnTo_unk(float t) {

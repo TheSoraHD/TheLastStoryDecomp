@@ -6,18 +6,12 @@
 #include "game/EnemyManager.h"
 #include "game/BattleTask.h"
 #include "game/AiTarget.h" // AIManager::fn_80018D5C (route search)
+#include "game/VecHelpers_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 #include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
-
-// inferred: normalizes unless the vector is (almost) zero; name invented (as in gmk/WaterLevel.cpp)
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, EnemyInfo_unk* info) : SpecialEnemyBase(parent, info), m14D4(0) {
     m54C |= 0x02000000;
@@ -45,10 +39,7 @@ int Em006DarkMaster::vf0C() {
         return 0;
     }
     fn_80254808((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     m14D8.mSize = 0;
     m14A8 &= ~0x04000000;
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
@@ -82,9 +73,9 @@ void Em006DarkMaster::fn_802549C8() {
     if (CanAct_unk()) {
         m14D4 = 0;
         if (EnemyManager::sInstance != 0) {
-            for (unsigned int i = 0; i < m14D8.mSize; i++) {
+            for (unsigned int i = 0; i < m14D8.size(); i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
-                if (e->m14D4 == this && e->CanAct_unk() && ((Em312DarkServant*)e)->fn_8030E490() == 0) {
+                if (e->m14D4 == this && e->CanAct_unk() && e->fn_8030E490() == 0) {
                     m14D4++;
                 }
             }
@@ -124,19 +115,19 @@ void Em006DarkMaster::vf40(HitMsg_unk* msg) {
     }
     if (m58C != 9 || (msg->mAttacker != 0 && fn_80219558(msg->mAttacker->m50) == 0)) {
         if (m58C == 9) {
-            for (unsigned int i = 0; i < m14D8.mSize; i++) {
+            for (unsigned int i = 0; i < m14D8.size(); i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
-                if (e->m14D4 == this && e->CanAct_unk() && ((Em312DarkServant*)e)->fn_8030E490() != 0) {
-                    ((Em312DarkServant*)e)->fn_8030E530();
+                if (e->m14D4 == this && e->CanAct_unk() && e->fn_8030E490() != 0) {
+                    e->fn_8030E530();
                 }
             }
             mStatus.fn_8012F440(4, 0, 1, 0, 0, 0, 1);
         }
         if (mStatus.IsState_unk(4)) {
-            for (unsigned int i = 0; i < m14D8.mSize; i++) {
+            for (unsigned int i = 0; i < m14D8.size(); i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
                 if (e->m14D4 == this && e->CanAct_unk()) {
-                    ((Em312DarkServant*)e)->fn_8030E4AC();
+                    e->fn_8030E4AC();
                 }
             }
         }

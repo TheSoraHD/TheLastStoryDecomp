@@ -25,6 +25,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
@@ -44,7 +45,6 @@ inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
 }
 
-struct Pad_unk;
 // inferred: tutorial message request (as DropTutorial_unk of gmk/DropItem.cpp); only set while none is shown
 // inferred: requests a tutorial message unless one is shown (name invented)
 inline void ShowTutorial_unk(int a, int b) {
@@ -136,10 +136,7 @@ int Em306GurgBeast::vf0C() {
                 m1548 = 1;
             }
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         vfFC();
     }
     return ready;
@@ -178,7 +175,7 @@ static inline void UpdateColli_unk(Em306GurgBeast* self) {
     atn::Vector3 top;
     int index = self->mMotion.GetNodeNoByName("tail", 0);
     if (index > -1) {
-        MtxPtr tail = self->mMotion.mMtx.mNodes.mData[index].m;
+        MtxPtr tail = self->mMotion.mMtx.mNodes[index].m;
         atn::VecAssign_unk(top, GetNodePos_unk(tail));
         top.y -= 1.0f;
     } else {
@@ -254,11 +251,11 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
     if (m1548 != 0) {
         if (m14E8 != 0) {
             msg->m04 = m14E8;
-            ((Rider_unk*)m14E8)->vf3C(msg, 1);
+            m14E8->vf3C(msg, 1);
             m1558--;
         } else if (m152C != 0) {
             msg->m04 = m152C;
-            ((Rider_unk*)m152C)->vf3C(msg, 1);
+            m152C->vf3C(msg, 1);
             if (m154C != 0) {
                 m1554--;
             }
@@ -696,16 +693,16 @@ void Em306GurgBeast::vf108() {
         }
         if (frame <= 57.0f) {
             float k = 2.0175438f;
-            float scale = (fn_802F0990())->fn_802F0988();
+            float scale = fn_802F0990()->fn_802F0988();
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;
-            (fn_801404F8())->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
+            fn_801404F8()->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
             mPos = result.m10;
             mPos -= m5A4;
             mPos.y -= m620;
             if ((result.m3C & 1) != 1) {
-                m14D8.y += (fn_800F52F8())->fn_802F0998();
+                m14D8.y += fn_800F52F8()->fn_802F0998();
             } else {
                 m14D8.y = 0.0f;
             }
@@ -850,9 +847,7 @@ void Em306GurgBeast::fn_802F0F60() {
         atn::Vector3 move(m574.x, 0.0f, m574.z);
         move.Normalize_unk();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y);
         float dot = PSVECDotProduct(&move, &front);
         if (dot < (float)cos(0.7853981852531433)) {
             mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);

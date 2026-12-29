@@ -24,6 +24,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -78,7 +79,7 @@ int Em309GhoulSimple::vf0C() {
             return 0;
         }
         fn_80306078((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-        if (m15B8 > 0.0f && m1574.mSize != 0) {
+        if (m15B8 > 0.0f && m1574.size() != 0) {
             m163C.LoadRequest(m15BC.mStr);
         }
         m164C++;
@@ -95,11 +96,8 @@ int Em309GhoulSimple::vf0C() {
         if (m163C.IsLoading() != 0) {
             return 0;
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
-        if (m15B8 > 0.0f && m1574.mSize != 0) {
+        HideTask_unk(m1438);
+        if (m15B8 > 0.0f && m1574.size() != 0) {
             m1648 = 1;
         }
         mStatus.m18 |= 0x1C0;
@@ -150,8 +148,8 @@ void Em309GhoulSimple::fn_80306078(const char* text, int length) {
                 m1574.PushBack_unk(GhoulPair_unk(id, 0));
             }
         } else if (strcmp(key, "SummonWarpPoint") == 0) {
-            GhoulPair_unk* p = m1574.mData;
-            for (unsigned int i = 0; i < m1574.mSize; p++, i++) {
+            GhoulPair_unk* p = m1574.begin();
+            for (unsigned int i = 0; i < m1574.size(); p++, i++) {
                 p->m04 = atoi(csv.fn_8005B9CC());
             }
         } else if (strcmp(key, "SummonNotifyFlag") == 0) {
@@ -230,14 +228,6 @@ int Em309GhoulSimple::vf10C(HitMsg_unk* msg) {
         msg->m0C |= 8;
     }
     return 1;
-}
-
-// inferred: names invented (as in game/Em205Ogre.cpp)
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
 }
 
 // inferred: hit by skill 0xCB: the ghoul turns its back to the knockback direction and plays state 12;
@@ -669,8 +659,8 @@ void Em309GhoulSimple::vf108() {
         float frame = mMotion.mTracks[0].m08;
         if (m14BC == 0) {
             if (frame >= 40.0f) {
-                for (unsigned int i = 0; i < m1574.mSize; i++) {
-                    GhoulPair_unk* pair = &m1574.mData[i];
+                for (unsigned int i = 0; i < m1574.size(); i++) {
+                    GhoulPair_unk* pair = &m1574[i];
                     EnemyTask* enemy = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->Find_unk(pair->m00) : 0;
                     GameScene* table = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
                     gs::WarpPoint* place = table != 0 ? table->FindPlace_unk(pair->m04) : 0;
@@ -722,7 +712,7 @@ void Em309GhoulSimple::vf20() {
     atn::Vector3 head;
     int spine = mMotion.GetNodeNoByName("spine1", 0);
     if (spine > -1) {
-        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes.mData[spine].m));
+        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes[spine].m));
     } else {
         head = top;
         head.y += m5B4 - 2.0f * m620;
@@ -747,22 +737,22 @@ void Em309GhoulSimple::vf50() {
 }
 
 void Em309GhoulSimple::vf54() {
-    if (m624.mSize < 2) {
+    if (m624.size() < 2) {
         return;
     }
-    m624.mData[0].m04.mRadius = mColli.m54;
-    m624.mData[0].m04.mCenter = mColli.m3C;
-    m624.mData[1].m04.mRadius = 0.5f * mColli.m54;
-    m624.mData[1].m04.mCenter = mColli.m48;
-    m624.mData[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.m54;
+    m624[0].m04.mCenter = mColli.m3C;
+    m624[1].m04.mRadius = 0.5f * mColli.m54;
+    m624[1].m04.mCenter = mColli.m48;
+    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
 }
 
 atn::Vector3 Em309GhoulSimple::vf64(int center) {
     atn::Vector3 result = mPos;
     if (center == 0) {
         result = mPos;
-    } else if (fn_805A49E4(&m1558) > 0 && m624.mSize >= 2) {
-        result = m624.mData[1].m04.mCenter;
+    } else if (fn_805A49E4(&m1558) > 0 && m624.size() >= 2) {
+        result = m624[1].m04.mCenter;
     } else {
         result = mPos;
     }
@@ -773,7 +763,7 @@ atn::Vector3 Em309GhoulSimple::vf64(int center) {
 // inferred: the head (second damage sphere) can be thrust at while the ghoul is down (m55C 2, not in state
 // 12): point 0.8 of the sphere radius in front of it
 int Em309GhoulSimple::vfB0(atn::Vector3* out) {
-    if (m55C != 2 || m58C == 12 || m624.mSize < 2) {
+    if (m55C != 2 || m58C == 12 || m624.size() < 2) {
         return 0;
     }
     float r = mColli.m54;

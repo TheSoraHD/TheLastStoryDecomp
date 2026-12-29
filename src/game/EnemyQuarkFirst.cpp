@@ -27,6 +27,9 @@
 #include "game/VecHelpers_unk.h"
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/GameCameraSetMode_unk.h"
@@ -68,10 +71,7 @@ int EnemyQuarkFirst::vf0C() {
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0x209;
     mStatus.m18 |= 0x3800000;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     mStatus.fn_80134674(2);
     mStatus.fn_80134674(3);
@@ -178,9 +178,7 @@ void EnemyQuarkFirst::vf10() {
     }
     if (m157C != 0 && m58C != 8 && m58C != 2) {
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
         m157C = 0;
     }
     fn_8014C540();
@@ -438,11 +436,7 @@ void EnemyQuarkFirst::vf100(int state) {
     case 2:
         vf44();
         fn_8016E970(2);
-        // codegen: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x36, 0.0f, 0, 1, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x36, 0, 1);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EA77C(this, 2, 0, 1.0f, 10.0f);
         }
@@ -457,9 +451,7 @@ inline int EnemyQuarkFirst::FindJumpPlace_unk() {
     ColliManager_unk* world; // inferred: read before the mask call in the original
     for (int i = 0; i < 8; i++) {
         atn::Vector3 d(0.0f, 0.0f, 12.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', 3.1415927f * (float)((i + 2) % 8) / 4.0f);
-        PSMTXMultVec(m, &d, &d);
+        RotateVec_unk(d, 'y', 3.1415927f * (float)((i + 2) % 8) / 4.0f);
         atn::VecAssign_unk(m14EC, atn::Vector3(target.x + d.x, target.y + d.y, target.z + d.z));
         atn::Vector3 from = target;
         from.y += 3.0f;
@@ -620,19 +612,6 @@ static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     pos.z = pos.y = pos.x = 0.0f;
     color.a = color.b = color.g = color.r = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-// inferred: target of the field camera (name invented)
-static inline GameCameraTarget_unk* CamTargetOf_unk(GameTask* field) {
-    GameCameraTarget_unk* target = &field->mCamera.mTarget;
-    return target;
-}
-// inferred: GameCamera::fn_8026610C with the target as a parameter (name invented)
-static inline void SetCamTarget_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float fovy, int keep) {
-    t->m01 = t->m00;
-    t->m00 = 1;
-    t->mPos = pos;
-    t->m24 = fovy;
-    t->m04 = keep != 0 ? t->m08 : 0;
 }
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8

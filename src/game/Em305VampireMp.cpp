@@ -19,16 +19,16 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/ListClear_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 #include "math/Color4f_unk.h"
-class BattleTask;
 
 #include "atn/ColorF_unk.h"
 
@@ -53,15 +53,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Va
     std::string dir("database/chara/special/");
     std::string name("db_em305_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14D4.vf0C(path.c_str());
     m1564.LoadRequest("/effect/ef_uc031.efp");
@@ -82,14 +74,7 @@ int Em305VampireMp::vf0C() {
             do {
                 const char* key = csv.fn_8005B9CC();
                 if (strcmp(key, "weaken_route") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14E8.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14E8);
                 } else if (strcmp(key, "door_route") == 0) {
                     int a = fn_800DC12C(csv.fn_8005B9CC());
                     int b = fn_800DC12C(csv.fn_8005B9CC());
@@ -142,10 +127,7 @@ int Em305VampireMp::vf0C() {
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C011;
         mStatus.m18 |= 0x3000000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m15D4 = 2.0f;
         return 1;
     }

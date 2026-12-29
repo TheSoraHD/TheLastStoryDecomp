@@ -13,7 +13,8 @@ struct WarpPoint;
 
 // inferred from __vt__17Em005DoppelGanger (0x80784210): doppelganger enemy (copies a character,
 // "SrcCopyCharaId"/"DstCopyRobotId"). Data file "database/chara/special/" + db_name (default
-// "db_em005_00_00.csv"). Only the small functions are written (game/em005_doppel_ganger.cpp, real file name from the RTTI of @unnamed@em005_doppel_ganger_cpp@::ControlCall).
+// "db_em005_00_00.csv"). The file name
+// (game/em005_doppel_ganger.cpp) is the real one, from the RTTI of @unnamed@em005_doppel_ganger_cpp@::ControlCall.
 // Names invented; the factory allocates 0x1558 bytes.
 class Em005DoppelGanger : public EnemyTask {
 public:

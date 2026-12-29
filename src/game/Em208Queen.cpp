@@ -31,19 +31,16 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
-struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)
 inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-// inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
-
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
-struct SkillEffect;
-class SkillEffectManager;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
@@ -58,17 +55,6 @@ static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E
 inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), queen->m60->mName);
     lbl_8087F048->fn_80109828(text);
-}
-// inferred: as AngleDiffDeg_unk of game/Em201ZanGurg.cpp
-static inline float AngleDiffDeg_unk(float a, float b) {
-    float d = fmod(57.295776f * (a - b), 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
 }
 
 // inferred: turns to the target on the ground plane (name invented)
@@ -119,10 +105,7 @@ int Em208Queen::vf0C() {
         group->fn_8008771C("NowHungryRate", &m14CC, 0.0f, 1.0f, 0.1f, 0, 0);
         m14C0 = 1;
         m14CC = 0.0f;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m1540->fn_800D246C(0);
         m1540->mFlags |= 4;
         m1540->mRepeat = 0;
@@ -141,10 +124,7 @@ inline void Em208Queen::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em208Queen::PlayMotion_unk(int motion) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, 0, 0);
 }
 
 // inferred: identity rotated around y (name invented)
@@ -370,10 +350,10 @@ void Em208Queen::vf50() {
 }
 
 void Em208Queen::vf54() {
-    if (m624.mSize != 0) {
-        m624.mData[0].m04.mCenter = mColli.m3C;
-        m624.mData[0].m04.mRadius = mColli.m54;
-        m624.mData[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    if (m624.size() != 0) {
+        m624[0].m04.mCenter = mColli.m3C;
+        m624[0].m04.mRadius = mColli.m54;
+        m624[1].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     }
 }
 
@@ -583,10 +563,7 @@ void Em208Queen::fn_802CA8C0() {
         } else {
             m14CC += 0.3f;
             SetState_unk(10);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x146, 1, 0);
         }
         return;
     }
@@ -600,7 +577,7 @@ void Em208Queen::fn_802CA8C0() {
         atn::Vector3 center = mPos + TurnB_unk(m.m, atn::Vector3(0.0f, 15.0f, 40.0f));
         bool held = false;
         float best = 1e16f;
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             if (p->CanAct_unk()) {
                 if (p->fn_80155D70()) {
                     held = true;
@@ -711,9 +688,7 @@ void Em208Queen::fn_802CB1CC() {
         atn::Vector3 dir(1.0f, -3.0f, 1.0f);
         dir.Normalize_unk();
         dir *= 20.0f;
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', mRot.y);
         atn::Vector3 from = mPos;
         from.y += 3.0f;
         atn::Vector3 to = m14D0->mPos;
@@ -773,10 +748,7 @@ void Em208Queen::fn_802CB74C() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14B8 = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14B, 1, 0);
         }
     } else if (m14B8 == 1) {
         if (m14BC >= 180) {
@@ -817,7 +789,7 @@ void Em208Queen::fn_802CB8A0() {
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
                 ShowMessage_unk(this, text, 0xFF);
-                for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
+                for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                     lbl_8087F048->fn_801031D0(this, p, 1);
                 }
             }
@@ -908,10 +880,7 @@ void Em208Queen::fn_802CC39C() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 14;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14A, 0, 0);
     m14CC = 1.0f;
     if (m14D0 != 0) {
         if (m14D0->m55C == 6 && m14D0->m560 - 0x71U <= 1) {
@@ -995,9 +964,7 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
                 d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 GimmickHitMsg_unk msg;
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, &front, &front);
+                RotateVec_unk(front, 'y', mRot.y);
                 front.y = 0.0f;
                 if ((float)acos(PSVECDotProduct(&d, &front)) <= 0.5f * angle) {
                     memset(&msg, 0, sizeof(msg));
@@ -1017,10 +984,10 @@ int Em208Queen::fn_802CCA0C() {
 atn::Vector3 Em208Queen::vf64(int center) {
     atn::Vector3 result = mPos;
     if (center == 0) {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
         result.y = mPos.y;
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }

@@ -32,9 +32,11 @@
 
 #include "math/Color4f_unk.h"
 #include <math.h>
+#include "game/CocoonHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)
@@ -88,15 +90,10 @@ inline void Em206CocoonMp::SetState_unk(int state) {
 }
 
 inline void Em206CocoonMp::PlayMotion_unk(int motion, int loop, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.025f);
+    StartMotion_unk(mMotion, motion, loop, 0, speed, 0.025f);
 }
 
 // inferred: death (state 2)
-// inferred: tells the battle manager about the ice hit at the body position (0x4000; name invented)
-
 inline void Em206CocoonMp::Die_unk() {
     SetState_unk(2);
     fn_8016E970(6);
@@ -215,10 +212,7 @@ void Em206CocoonMp::vf40(HitMsg_unk* msg) {
         }
     } else if (m14F0 != 0 && m58C - 13U <= 1 && ((unsigned int)msg->mData->m90.mFlags & 0x4000) == 0x4000) {
         SetState_unk(15);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x16A, 0.0f, 0, 0, 1, 0.025f);
-        mMotion.mTracks[0].m0C = 0.1f;
+        StartMotionB_unk(mMotion, 0x16A, 0, 0, 0.1f, 0.025f);
         NotifyIce_unk();
     }
 }
@@ -228,7 +222,7 @@ atn::Vector3 Em206CocoonMp::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else if (m1900 != 0) {
-        result = m624.mData[1].m04.mCenter;
+        result = m624[1].m04.mCenter;
     }
     return result;
 }
@@ -259,19 +253,13 @@ void Em206CocoonMp::vf100(int state) {
     case 7:
         SetState_unk(7);
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x33, 0, 1, 1.0f, 0.025f);
         break;
     case 8: {
         atn::Vector3 dir = d;
         SetState_unk(8);
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 1, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x156, 0, 1, 1.0f, 0.025f);
         m152C = dir;
         break;
     }
@@ -279,27 +267,18 @@ void Em206CocoonMp::vf100(int state) {
         atn::Vector3 dir = d;
         SetState_unk(9);
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 1, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x14D, 0, 1, 1.0f, 0.025f);
         m152C = dir;
         break;
     }
     case 10:
         SetState_unk(10);
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x13F, 0, 1, 1.0f, 0.025f);
         break;
     case 11:
         SetState_unk(11);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x145, 0, 0, 1.0f, 0.025f);
         break;
     case 2:
         Die_unk();
@@ -407,7 +386,7 @@ void Em206CocoonMp::vf104() {
                 }
                 slots->m128[slots->fn_80108378(p)] = 0.2f;
             }
-            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (!e->fn_8013A158()) {
                     if (e != mC58.mC4) {
                         list.push_back(e);
@@ -427,7 +406,7 @@ void Em206CocoonMp::vf104() {
         for (CharaTask* p = fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
             slots->m128[slots->fn_80108378(p)] = 1.0f;
         }
-        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = fn_801A03E0()->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (!e->fn_8013A158()) {
                 slots->m128[slots->fn_80108378(e)] = 1.0f;
             }
@@ -458,19 +437,19 @@ void Em206CocoonMp::vf50() {
 }
 
 void Em206CocoonMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                m624.mData[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
-                m624.mData[i].m04.mCenter.y += 0.5f * sSpheres_unk[i].mRadius;
+                m624[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
+                m624[i].m04.mCenter.y += 0.5f * sSpheres_unk[i].mRadius;
             } else {
                 MtxPtr a = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode);
                 MtxPtr b = mMotion.GetNodeMtx_unk(sSpheres_unk[i].mNode2);
                 if (a != 0) {
                     if (b != 0) {
-                        m624.mData[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
+                        m624[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
                     } else {
-                        m624.mData[i].m04.mCenter = GetNodePos_unk(a);
+                        m624[i].m04.mCenter = GetNodePos_unk(a);
                     }
                 }
             }
@@ -478,15 +457,6 @@ void Em206CocoonMp::vf54() {
     }
 }
 
-
-// inferred: helpers of the walk (names invented)
-static inline float FrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
-    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
-                        v.z * MIN(1.0f, 0.19999999f * dt));
-}
 
 // inferred: turns towards `target` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
@@ -651,10 +621,7 @@ inline bool IsSlowed_unk(const CharaStatus& s) {
 inline void Em206CocoonMp::StartAttack_unk(int state, int motion, atn::Vector3 dir) {
     SetState_unk(state);
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
+    StartMotion_unk(mMotion, motion, 0, 1, 1.0f, 0.025f);
     m152C = dir;
     m1528++;
 }
@@ -699,10 +666,7 @@ void Em206CocoonMp::fn_802BD480() {
             SetState_unk(12);
             m14F0 = 1;
             m14F4 = 0;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x165, 0.0f, 0, 0, 1, 0.025f);
-            mMotion.mTracks[0].m0C = -2.0f;
+            StartMotionB_unk(mMotion, 0x165, 0, 0, -2.0f, 0.025f);
             mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
             if (lbl_8087F610 != 0) {
                 lbl_8087F610->fn_804DA48C(2);
@@ -712,10 +676,7 @@ void Em206CocoonMp::fn_802BD480() {
         if (m1528 >= 5 || m14E0 > wait * 2) {
             SetState_unk(10);
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.025f);
+            StartMotion_unk(mMotion, 0x13F, 0, 1, 1.0f, 0.025f);
             m1528 = 0;
             return;
         }
@@ -724,9 +685,7 @@ void Em206CocoonMp::fn_802BD480() {
         float dist = dir.Length_unk();
         dir.Normalize_unk();
         atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &fwd, &fwd);
+        RotateVec_unk(fwd, 'y', mRot.y);
         float dot = PSVECDotProduct(&fwd, &dir);
         if (dot >= (float)cos(60.0)) {
             if (dist < 50.0f) {
@@ -813,32 +772,16 @@ void Em206CocoonMp::fn_802BDA04() {
         break;
     }
     }
-    Color4f_unk c1;
-    c1.r = body;
-    c1.g = body;
-    c1.b = body;
-    c1.a = 1.0f;
-    Color4f_unk c2;
-    c2.r = arm;
-    c2.g = arm;
-    c2.b = arm;
-    c2.a = 1.0f;
-    Color4f_unk c3;
-    c3.r = leg;
-    c3.g = leg;
-    c3.b = leg;
-    c3.a = 1.0f;
+    Color4f_unk c1(body, body, body, 1.0f);
+    Color4f_unk c2(arm, arm, arm, 1.0f);
+    Color4f_unk c3(leg, leg, leg, 1.0f);
     if (m1908 != 0) {
         m190C = MAX(m190C - 0.01f, 0.2f);
         SetColor_unk(c1, body, body * m190C, body * m190C, 1.0f);
         SetColor_unk(c2, arm, arm * m190C, arm * m190C, 1.0f);
         SetColor_unk(c3, leg, leg * m190C, leg * m190C, 1.0f);
     }
-    Color4f_unk white;
-    white.r = 1.0f;
-    white.g = 1.0f;
-    white.b = 1.0f;
-    white.a = 1.0f;
+    Color4f_unk white(1.0f, 1.0f, 1.0f, 1.0f);
     mMotion.fn_80094958("em206_body_l", &c1, &white, &white);
     mMotion.fn_80094958("em206_tail_l", &c1, &white, &white);
     mMotion.fn_80094958("em206_rarm_l", &c2, &white, &white);
@@ -911,9 +854,7 @@ void Em206CocoonMp::fn_802BE2A0() {
     if (mMotion.mTracks[0].m08 >= 28.0f && mMotion.mTracks[0].m08 <= 58.0f) {
         float k = mMotion.mTracks[0].m0C * lbl_8087EFA8->m3A4;
         atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &fwd, &fwd);
+        RotateVec_unk(fwd, 'y', mRot.y);
         float yaw = m152C.ToRotation_unk().y;
         float turn = k * (0.15f * (yaw - mRot.y));
         mRot.y = atn::WrapAngle_unk(mRot.y + turn);
@@ -956,9 +897,7 @@ void Em206CocoonMp::fn_802BE9C8() {
         fn_8016E970(3);
     }
     if (mMotion.mTracks[0].m08 >= 55.1f && m1904 == 0) {
-        if (lbl_8087F430->fn_80370A78(0x96) == 0) {
-            lbl_8087F430->fn_80370AE4(0x96, 1);
-        }
+        SetFlagOnce_unk(0x96);
         m1520 = m1520 == 0;
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, fn_80219E6C(0x57C), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -970,10 +909,7 @@ void Em206CocoonMp::fn_802BE9C8() {
 inline void Em206CocoonMp::StartRoll_unk() {
     SetState_unk(13);
     m1504 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x167, 0.0f, 1, 0, 1, 0.025f);
-    mMotion.mTracks[0].m0C = 1.8f;
+    StartMotionB_unk(mMotion, 0x167, 1, 0, 1.8f, 0.025f);
     CharaTask* t = mC58.mC4;
     m14F8 = t->mPos - mPos;
     m14F8.y = 0.0f;
@@ -1088,10 +1024,7 @@ void Em206CocoonMp::fn_802BEE44() {
         if (PSVECDotProduct(&to, &FrontDir_unk(mRot)) < 0.70710677f || m1504 > 180) {
             SetState_unk(14);
             m1504 = 0;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x166, 0.0f, 1, 0, 1, 0.025f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x166, 1, 0, 1.0f, 0.025f);
         }
     }
 }
@@ -1204,10 +1137,7 @@ void Em206CocoonMp::fn_802BF5C0() {
         if (PSVECDotProduct(&to, &FrontDir_unk(mRot)) > 0.9659258f || m1504 > 90) {
             if (m14F4 > 1200) {
                 SetState_unk(16);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
-                mMotion.mTracks[0].m0C = 1.0f;
+                StartMotionB_unk(mMotion, 0x168, 0, 0, 1.0f, 0.025f);
                 m1508 = mPos;
                 CopyTo_unk(&m1514, FindRoutePlace_unk(500)->mPos);
                 return;
@@ -1218,9 +1148,6 @@ void Em206CocoonMp::fn_802BF5C0() {
 }
 
 // inferred: scene of the game task, and copy of the position of a place (names invented)
-static inline GameScene* CocoonScene_unk() {
-    return lbl_8087F430->m10D8;
-}
 static inline void SetPlacePos_unk(atn::Vector3* const& dst, const atn::Vector3& src) {
     *dst = src;
 }
@@ -1234,12 +1161,9 @@ void Em206CocoonMp::fn_802C0058() {
         lbl_8087F048->fn_80107A68(&mMotion);
         if (m14F4 > 1200) {
             SetState_unk(16);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x168, 0, 0, 1.0f, 0.025f);
             m1508 = mPos;
-            SetPlacePos_unk(&m1514, CocoonScene_unk()->FindPlace_unk(500)->mPos);
+            SetPlacePos_unk(&m1514, Scene_unk()->FindPlace_unk(500)->mPos);
             return;
         }
         StartRoll_unk();
@@ -1268,10 +1192,7 @@ void Em206CocoonMp::fn_802C0458() {
             SetState_unk(17);
             m14F0 = 0;
             m14F4 = 0;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x165, 0.0f, 0, 0, 1, 0.025f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x165, 0, 0, 1.0f, 0.025f);
             if (lbl_8087F610 != 0) {
                 lbl_8087F610->fn_804DA48C(2);
             }

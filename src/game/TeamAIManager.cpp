@@ -17,11 +17,6 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-// inferred: debug drawing (as in game/GameSaveTask.cpp)
-// inferred: line from `from` to `to`
-struct Pad_unk;
-
-
 // inferred: group of a point list of the scene by id (GameScene::m158/m160/m168; inlined); name invented
 template <class G>
 inline G* FindGroup_unk(atn::SimpleArray<G>& groups, int id) {
@@ -109,7 +104,7 @@ void TeamAIManager::Rebuild_unk() {
     GameScene* table = lbl_8087F430->m10D8;
     mTeams.Free_unk();
     mRoot.mParent = mRoot.mChild = mRoot.mPrev = mRoot.mNext = 0;
-    int count = table->m148.mSize + table->m150.mSize;
+    int count = table->m148.mSize + table->m150.size();
     if (count != 0) {
         mTeams.Resize_unk(count, 3);
         TeamNode_unk* root = &mRoot;
@@ -126,7 +121,7 @@ void TeamAIManager::Rebuild_unk() {
             root->mChild = node;
         }
         // inferred: `count` is reused for the number of teams of m148
-        for (int i = 0; i < (count = table->m148.mSize); i++) {
+        for (int i = 0; i < (count = table->m148.size()); i++) {
             mTeams[i].fn_805AE26C(3, &table->m148[i]);
         }
         for (int i = 0; i < table->m150.mSize; i++) {
@@ -301,10 +296,10 @@ void TeamAIManager::vf14() {
     if (mDebug != 0) {
         if (fn_800A555C(lbl_8087EF70, 0, 2) != 0) {
             if (--mSelected < 0) {
-                mSelected = mTeams.mSize - 1;
+                mSelected = mTeams.size() - 1;
             }
         } else if (fn_800A555C(lbl_8087EF70, 0, 3) != 0) {
-            int n = mTeams.mSize;
+            int n = mTeams.size();
             if (++mSelected >= n) {
                 mSelected = 0;
             }

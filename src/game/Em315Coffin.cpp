@@ -17,6 +17,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
@@ -25,7 +26,6 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 
-class BattleTask;
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
@@ -98,10 +98,7 @@ int Em315Coffin::vf0C() {
     mStatus.m18 |= 0xC010;
     mStatus.m18 |= 0x2000000;
     mStatus.m18 |= 0x4;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     return 1;
 }
@@ -330,7 +327,7 @@ void Em315Coffin::vf104() {
         float r = m64->m30;
         if (dist > 2.0f * (2.0f * (r * r))) {
             vf100(7);
-        } else if (m15D8.mCount <= 0 && m125C.mSize >= 2) {
+        } else if (m15D8.mCount <= 0 && m125C.size() >= 2) {
             vf100(9);
         } else if (m15E8.mCount <= 0 && mC58.mC4->mFlag10 && mC58.mC4->mStatus.m0C == 0) {
             CharaTask* target = mC58.mC4;
@@ -341,7 +338,7 @@ void Em315Coffin::vf104() {
             mC58.mC4->fn_8016F530(this);
             vf100(10);
         } else if (m15C8.mCount <= 0) {
-            if ((mC58.mC4->m125C.mSize < 2 || mC58.mC4->mStatus.m0C != 0) && CanLinkTo_unk(this)) {
+            if ((mC58.mC4->m125C.size() < 2 || mC58.mC4->mStatus.m0C != 0) && CanLinkTo_unk(this)) {
                 mC58.mC4->fn_8016F530(this);
                 vf100(9);
             }
@@ -384,9 +381,6 @@ void Em315Coffin::vf104() {
         break;
     }
 }
-
-// inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
-// inferred: sets the owner of the next effects (weak copy; name keeps the address)
 
 void Em315Coffin::vf108() {
     float speed = 0.0f;
@@ -476,7 +470,7 @@ void Em315Coffin::vf108() {
                 from.y += 1.0f;
                 atn::Vector3 to = from;
                 to.y -= 20.0f;
-                if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
+                if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                     m15F8.y = result.m04.y;
                 }
                 if (m15F8.y - mPos.y >= 35.0f) {
@@ -487,7 +481,7 @@ void Em315Coffin::vf108() {
                 m1604 = d.ToRotation_unk();
                 m1604.x -= 1.5707964f;
                 float rate2 = GetStatus_unk()->fn_8012DB04();
-                float k = (fn_802F0990())->fn_802F0988();
+                float k = fn_802F0990()->fn_802F0988();
                 float step = k * rate2;
                 mPos.y += step;
                 mRot.y = m1604.y;
@@ -553,7 +547,7 @@ void Em315Coffin::vf108() {
                     m15E8.Reset_unk();
                     m15C8.Reset_unk();
                     fn_80315FE0();
-                    (fn_800F7FA0())->fn_80239DAC(this, 0, 1);
+                    fn_800F7FA0()->fn_80239DAC(this, 0, 1);
                 }
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFlag31 = 1;
@@ -585,10 +579,10 @@ void Em315Coffin::vf108() {
         case 2: {
             float frame = mMotion.GetMotionFrame(0);
             if (frame >= mMotion.fn_80097D7C(0)) {
-                (fn_800F7FA0())->fn_8031564C(1);
+                fn_800F7FA0()->fn_8031564C(1);
                 fn_800F7FA8(fn_800F7FA0(), 0, 0);
                 fn_80276AE4(fn_800F7FA0(), &m1620, 0, &mPos, &mRot, -1, -1, 1, 3.0f);
-                (fn_800F7FA0())->fn_8031564C(0);
+                fn_800F7FA0()->fn_8031564C(0);
                 fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.0f);
                 mFlag31 = 1;
             }
@@ -650,7 +644,7 @@ inline void CoffinEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    (fn_800F7FA0())->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    fn_800F7FA0()->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: matrix helpers of the ray (names invented)

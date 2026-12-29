@@ -35,6 +35,11 @@
 #include "game/ListClear_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include <stdlib.h>
+#include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
@@ -50,10 +55,6 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 #include "math/Color4f_unk.h"
-// inferred: camera and projection to the screen (as in game/Em208Queen.cpp)
-// inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
-
-
 // codegen: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C.
 extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
@@ -66,16 +67,9 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 
 #include "atn/NandEmpty_unk.h"
 
-// inferred: flag accessor (as in gmk/ReinforcePoint.cpp; name invented)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
-}
 // inferred: names invented
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
+    StartMotion_unk(*model, motion, loop, 0, 1.0f, speed);
 }
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -85,10 +79,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 }
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
-    necro->vf48();
-    necro->fn_80178A6C();
-    necro->fn_8015495C(0, 1, 1, 1);
-    necro->fn_8016DA4C();
+    StopActions_unk(necro);
     necro->m58C = 2;
     necro->mMotion.m34C = 1;
     necro->mMotion.mTracks[0].m20 = 1.0f;
@@ -118,15 +109,7 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em001_04_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     m1578.LoadRequest("/effect/cm002/cm002_00.efp");
@@ -468,7 +451,7 @@ void Em001Necromancer::vf40(HitMsg_unk* msg) {
         }
     } else {
         Em001Necromancer* alter;
-        for (unsigned int i = 0; i < m14E8.mSize; i++) {
+        for (unsigned int i = 0; i < m14E8.size(); i++) {
             alter = m14E8.mData[i];
             if (alter != 0 && !alter->mStatus.IsState_unk(0x20) && alter->mC58.mC0 != 0) {
                 Die_unk(alter);
@@ -648,8 +631,8 @@ void Em001Necromancer::fn_80246C30(int arg) {
     PlayEffect_unk(lbl_8087F3C0, &m1590, &mMotion);
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / mStatus.mParamB.m84 : 0.0f;
     if (rate < 0.5f) {
-        for (unsigned int i = 0; i < m14E8.mSize; i++) {
-            Em001Necromancer* alter = m14E8.mData[i];
+        for (unsigned int i = 0; i < m14E8.size(); i++) {
+            Em001Necromancer* alter = m14E8[i];
             alter->mFlag15 = 0;
             alter->fn_80176ACC();
             alter->fn_800D246C(0);
@@ -678,8 +661,8 @@ void Em001Necromancer::fn_80246E48() {
     PlayMotion_unk(&mMotion, 0x1EA, 0, 0.1f);
     if (m150C == 0) {
         fn_802470CC(&m1558, &m155C, &m1568);
-        for (unsigned int i = 0; i < m14E8.mSize; i++) {
-            Em001Necromancer* alter = m14E8.mData[i];
+        for (unsigned int i = 0; i < m14E8.size(); i++) {
+            Em001Necromancer* alter = m14E8[i];
             alter->m1558 = (alter->m1558 + 1) % m14C4.size();
             alter->m155C = m14C4[alter->m1558]->mPos;
             alter->m1568 = m14C4[alter->m1558]->m14;
@@ -746,9 +729,7 @@ void Em001Necromancer::fn_80247258() {
             atn::Vector3 rot = mRot;
             atn::Vector3 off(0.0f, 0.0f, 14.0f);
             if (down > 1) {
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y - 1.2566371f + (float)i * (2.5132742f / (float)(down - 1)));
-                PSMTXMultVec(m, &off, &off);
+                RotateVec_unk(off, 'y', mRot.y - 1.2566371f + (float)i * (2.5132742f / (float)(down - 1)));
             }
             pos += off;
             atn::Vector3 from;

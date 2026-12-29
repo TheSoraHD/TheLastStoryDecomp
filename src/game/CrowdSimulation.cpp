@@ -76,7 +76,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
             mWalkers[index].mChara = 0;
             atn::Vector3 dir(0.0f, 2.0f * ((rand() % 1001) / 1000.0f) - 1.0f, 0.0f);
             mWalkers[index].mDir = dir;
-            mWalkers[index].mPos = ((GameScene*)lbl_8087F430->m10D8)->fn_803C11A4(point);
+            mWalkers[index].mPos = lbl_8087F430->m10D8->fn_803C11A4(point);
             mWalkers[index].mNext = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }
@@ -94,25 +94,26 @@ int CrowdSimulation::vf0C() {
 void CrowdSimulation::vf10() {
     GameScene* table = lbl_8087F430->m10D8;
     if ((table->mFlags & 2) == 2) {
-        for (unsigned int i = 0; i < mWalkers.mSize; i++) {
+        for (unsigned int i = 0; i < mWalkers.size(); i++) {
             CrowdWalker_unk* walker = &mWalkers[i];
             int point = walker->mPoint;
             if (point > 0) {
                 if (walker->mChara == 0) {
                     int dest = walker->mDest;
                     if (point == dest || point <= 0 || dest <= 0) {
-                        walker->mDest = lbl_8087EE68->fn_80019254(point, &walker->mPos, mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y, 360.0f, 100.0f, 10000.0f);
+                        walker->mDest = lbl_8087EE68->fn_80019254(point, &walker->mPos,
+                            mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y, 360.0f, 100.0f, 10000.0f);
                         if (walker->mDest != 0 && walker->mPoint != walker->mDest) {
-                            walker->mNext = ((GameScene*)table)->fn_803C11A4(table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
+                            walker->mNext = table->fn_803C11A4(table->mA0[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();
                         }
                     } else {
-                        gs::MovePoint* next = &table->m98.mData[dest - 1];
+                        gs::MovePoint* next = &table->m98[dest - 1];
                         float radius = next->m14;
                         float limit = radius * next->m14;
                         if ((walker->mNext - walker->mPos).LengthSq_unk() < limit) {
-                            walker->mPoint = table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1);
-                            walker->mNext = ((GameScene*)table)->fn_803C11A4(walker->mPoint);
+                            walker->mPoint = table->mA0[walker->mPoint - 1].fn_803CD958(walker->mDest - 1);
+                            walker->mNext = table->fn_803C11A4(walker->mPoint);
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();
                         } else {
                             walker->mPos += walker->mDir * mDesc->mGroups[walker->mGroup].mSpeed;

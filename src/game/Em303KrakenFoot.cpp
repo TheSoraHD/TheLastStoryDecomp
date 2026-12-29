@@ -21,6 +21,8 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
@@ -99,10 +101,7 @@ int Em303KrakenFoot::vf0C() {
         return 0;
     }
     (m1508.Load("Em303KrakenFoot"))->fn_80087994("DebugDisp", &m150C, 0, 0);
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     mStatus.m18 |= 0x1C0;
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC21D;
@@ -298,10 +297,7 @@ inline void Em303KrakenFoot::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em303KrakenFoot::PlayMotion_unk(int motion, int loop) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 1);
 }
 
 // inferred: releases the caught character and puts it back on the ground (name invented)
@@ -344,10 +340,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 16;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x33, 0, 1);
         if (m14D0 != 0) {
             if (m14D0->CanAct_unk()) {
                 m14D0->fn_8015AC48(-1);
@@ -552,10 +545,7 @@ void Em303KrakenFoot::fn_802E3E38(int arg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x13F, 0, 1);
         m14CC = arg;
         m14D0 = 0;
     }
@@ -731,9 +721,7 @@ void Em303KrakenFoot::fn_802E470C() {
         }
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx r;
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y);
         front.y = 0.0f;
         front.Normalize_unk();
         atn::Vector3 back = MulVec_unk(d.GetNormalize(), RotYMtx_unk(r, 3.1415927f));
@@ -807,10 +795,7 @@ void Em303KrakenFoot::fn_802E55B0(int kind) {
     m14B8 = 0;
     m14BC = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(3);
     mMotion.m34C = 1;
@@ -869,9 +854,6 @@ void Em303KrakenFoot::vf24() {
     if (m58C == 11) {
         return;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x14, 1, 0);
 }
 

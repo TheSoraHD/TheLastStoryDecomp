@@ -29,9 +29,6 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
     param->m9C |= flag;
 }
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-class BattleTask;
-
 #include "math/Color4f_unk.h"
 
 
@@ -99,11 +96,11 @@ static inline void ReleasePoints_unk(LaserTrace* trace, LaserCount_unk& count) {
     LaserIt_unk const& it = t->m28.begin();
     t->m04 = 0;
     t->m34 = 0;
-    while ((count = (LaserCount_unk)t->m28.mSize, it != t->m28.mData + count)) {
+    while ((count = (LaserCount_unk)t->m28.size(), it != t->m28.mData + count)) {
         lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
         delete *it;
         CloseGap_unk(it, t->m28.end());
-        count = (LaserCount_unk)t->m28.mSize;
+        count = (LaserCount_unk)t->m28.size();
         t->m28.mSize = count - 1;
     }
     if (lbl_8087F3C0->fn_80239D58(t, 0) != 0) {
@@ -603,7 +600,7 @@ void Em316LastLaser::fn_8031D350() {
     dir = (m150C - mPos).GetNormalize();
     atn::Vector3 to = mPos + dir * 1000.0f;
     atn::ColliResult_unk result;
-    if ((fn_801404F8())->fn_8004ED34(&result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
+    if (fn_801404F8()->fn_8004ED34(&result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
         fn_8031D6DC(&m1538, result.m10, result.m28);
         mRot = (result.m10 - mPos).GetNormalize().ToRotation_unk();
     } else {
@@ -666,14 +663,14 @@ static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
 // laser turned or the segment is long enough; over the inline budget as the original
 void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal) {
     if (m04 == 0) {
-        if ((fn_800F7FA0())->fn_80239D58(this, 0) != 0) {
-            (fn_800F7FA0())->fn_80239DAC(this, 0, 0);
+        if (fn_800F7FA0()->fn_80239D58(this, 0) != 0) {
+            fn_800F7FA0()->fn_80239DAC(this, 0, 0);
         }
         return;
     }
-    if ((fn_800F7FA0())->fn_80239D58(this, 0) == 0) {
+    if (fn_800F7FA0()->fn_80239D58(this, 0) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 0);
-        (fn_800F7FA0())->fn_8023A680(m0C, -1, 6, &m10, 0, 0, 0, 0, -1, 1, 1.0f);
+        fn_800F7FA0()->fn_8023A680(m0C, -1, 6, &m10, 0, 0, 0, 0, -1, 1, 1.0f);
     }
     atn::Vector3 d = pos - m34->m30;
     float len = d.Length_unk();

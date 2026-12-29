@@ -33,6 +33,7 @@
 #include "game/BeastHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaFlags_unk.h"
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -195,9 +196,7 @@ void QuadrupedTask::fn_80566FB4() {
                 if (++mC58.m2B0 > 3) {
                     if (fn_8016F67C()) {
                         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                        Mtx m;
-                        PSMTXRotRad(m, 'y', mRot.y);
-                        PSMTXMultVec(m, &dir, &dir);
+                        RotateVec_unk(dir, 'y', mRot.y);
                         vf74(dir);
                     }
                 } else {
@@ -219,9 +218,7 @@ void QuadrupedTask::fn_80566FB4() {
                 atn::Abs_unk(prev.z) < 0.1f) {
                 if (++mC58.m2B0 > 3 && fn_8016F67C()) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', mRot.y);
-                    PSMTXMultVec(m, &dir, &dir);
+                    RotateVec_unk(dir, 'y', mRot.y);
                     vf74(dir);
                     mC58.m2B0 = 0;
                 }
@@ -274,14 +271,14 @@ int QuadrupedTask::fn_80567424(CharaTask* target) {
     if (table == 0) {
         return 0;
     }
-    CharaTask* other = (CharaTask*)ai.mC4;
+    CharaTask* other = ai.mC4;
     short mode = ai.mMode;
     if (other != 0) {
         atn::Vector3 d = target->mPos - other->mPos;
         d.Length_unk();
     }
     if (target->mC58.m00 == 0) {
-        walker.mDestPoint = ((GameScene*)table)->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
+        walker.mDestPoint = table->fn_803C1560(&target->mPos, target->fn_80179D44(), 0, 0, 1, -1.0f);
     }
     if (target->mC58.mC0 >= 1) {
         if (target->mC58.mDone_unk) {
@@ -492,9 +489,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     }
     if (m58C == 1 && mMotion.mTracks[0].m08 <= 24.0f) {
         atn::Vector3 push(0.0f, 0.0f, 0.8333333f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &push, &push);
+        RotateVec_unk(push, 'y', mRot.y);
         move += push * mStatus.fn_8012DB04();
     }
     int keepRot = 1;
@@ -677,18 +672,12 @@ void QuadrupedTask::fn_805688CC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk
     }
 }
 
-// codegen: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
-// (a bool accessor adds two cntlzw); name invented
-static inline int OnLedge_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
-
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void QuadrupedTask::vf20() {
     m620 = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
-            if (!OnLedge_unk(this)) {
+            if (!IsFlag31_unk(this)) {
                 m620 += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {
@@ -702,7 +691,7 @@ void QuadrupedTask::vf20() {
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);

@@ -5,6 +5,7 @@
 #include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/DamageCalc_unk.h"
+#include "game/EnemySteps_unk.h"
 
 Em002Skelton::Em002Skelton(atn::Task* parent, void* data) : EnemyTask(parent, data), m14B0(0), m14B4(0), m14D0(0) {
     m14B8.LoadRequest("/effect/ef_uc001.efp");
@@ -23,10 +24,7 @@ int Em002Skelton::vf0C() {
     }
     if (result) {
         m14B0 = m5C->mParam.m98;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m14A8 |= 0x01000000;
     }
     return result;

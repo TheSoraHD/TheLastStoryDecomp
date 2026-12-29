@@ -30,6 +30,11 @@
 #include "game/PlayerList_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -47,15 +52,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em101_01_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     m5C->mParam.m9C |= 0x1000;
@@ -82,10 +79,7 @@ int Em101LittleZesya::vf0C() {
         fn_8016E970(3);
         fn_8025CFF4();
         m1518 = m568;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -200,7 +194,7 @@ static inline atn::Vector3 PartyCenter_unk() {
 inline int Em101LittleZesya::Nearest_unk(const atn::Vector3& pos) {
     float dist = 1e16f;
     int best = -1;
-    for (unsigned int i = 0; i < m14C4.mSize; i++) {
+    for (unsigned int i = 0; i < m14C4.size(); i++) {
         atn::Vector3 d = pos - m14C4[i];
         float len = sqrt(d.x * d.x + d.z * d.z);
         if (dist > len) {
@@ -216,7 +210,7 @@ static inline atn::Vector3* DestOf_unk(ZesyaWarp_unk& w) { atn::Vector3* p = &w.
 // inferred: route point next to `target` (at most 40 from it, dropped to the ground) and the rotation
 // looking at the target; `p` is the address of `dest` (name invented)
 inline void Em101LittleZesya::WarpNear_unk(CharaTask* const& target, atn::Vector3& dest, atn::Vector3* p, float* rot) {
-    int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
+    int point = lbl_8087F430->m10D8->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
     dest = lbl_8087F430->m10D8->m98[point - 1].mPos;
     *rot = (target->mPos - dest).ToRotationZ_unk().y;
     atn::Vector3 e = dest - target->mPos;
@@ -319,10 +313,7 @@ void Em101LittleZesya::fn_8025D90C() {
             m14F4 = 0;
             m58C = 14;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
-            mMotion.mTracks[0].m0C = 1.0f;
+            StartMotionB_unk(mMotion, 0x13F, 0, 0);
             if (m14C0 != 0) {
                 mPos = m14C0->mPos;
             }
@@ -343,10 +334,7 @@ void Em101LittleZesya::fn_8025D90C() {
         m14F4 = 0;
         m58C = 11;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         fn_80232B7C(this, 101);
         PlayEffect_unk(&m156C, &mMotion);
         m1548 = 1;
@@ -390,10 +378,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E008() {
     m14F4 = 0;
     m58C = 11;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1C4, 1, 0);
     fn_80232B7C(this, 101);
     PlayEffectB_unk(&m156C, &mMotion);
     m1548 = 2;
@@ -419,8 +404,8 @@ void Em101LittleZesya::fn_8025E100() {
         CharaTask* target = m14B8;
         mMotion.mTracks[0].m08 = 0.0f;
         if (target != 0) {
-            int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
-            atn::VecAssign_unk(*dest, lbl_8087F430->m10D8->m98.mData[point - 1].mPos);
+            int point = lbl_8087F430->m10D8->fn_803C1560(&target->mPos, 0, 0, 0, 1, -1.0f);
+            *dest = lbl_8087F430->m10D8->m98[point - 1].mPos;
             m1558 = (target->mPos - *dest).ToRotationZ_unk().y;
             atn::Vector3 e = *dest - target->mPos;
             e.y = 0.0f;
@@ -441,10 +426,7 @@ void Em101LittleZesya::fn_8025E100() {
         m14F4 = 0;
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x13F, 0, 0);
         if (m14C0 != 0) {
             mPos = m14C0->mPos;
         }
@@ -455,10 +437,7 @@ void Em101LittleZesya::fn_8025E100() {
         m14F4 = 0;
         m58C = 12;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         if (m14BC != 0) {
             mPos = m14BC->mPos;
             mRot.y = m14BC->m14;
@@ -489,10 +468,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E834() {
         m14F4 = 0;
         m58C = 13;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         fn_80232B7C(this, 500);
         PlayEffectB_unk(&m1578, &mMotion);
     }
@@ -584,10 +560,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025F07C() {
     m58C = 8;
     m14D0 = 0;
     m14F4 = 0;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA9), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0xA9);
     atn::Vector3 dir;
     atn::Vector3 rot = (mPos - m1590).ToRotationZ_unk();
     dir.x = 0.0f;
@@ -628,10 +601,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025F45C() {
     m58C = 10;
     m14D0 = 0;
     m14F4 = 0;
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xAB), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0xAB);
     Pick_unk(this);
     // inferred: the third argument is the address of the destination (CharaTask declares it int)
     fn_8016D74C(m1520, 0, &m1590);
@@ -684,15 +654,13 @@ void Em101LittleZesya::vf40(HitMsg_unk* msg) {
     float rate = mStatus.m04 / (float)mStatus.mParamB.m84;
     if (IsHalfHp_unk(rate)) {
         if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
-            if (lbl_8087F430->fn_80370A78(0x6B) == 0) {
-                lbl_8087F430->fn_80370AE4(0x6B, 1);
-            }
+            SetFlagOnce_unk(0x6B);
         }
         if (m15BC == 0) {
             ZesyaWarp_unk warp;
             warp.m00 = 2;
             atn::Vector3* dest = DestOf_unk(warp);
-            CharaTask* elder = (CharaTask*)m1530;
+            CharaTask* elder = m1530;
             if (elder != 0) {
                 float rot;
                 WarpNear_unk(elder, warp.m08, dest, &rot);

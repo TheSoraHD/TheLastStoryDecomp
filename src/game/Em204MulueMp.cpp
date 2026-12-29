@@ -28,6 +28,9 @@
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
 // codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
@@ -72,10 +75,7 @@ inline void Em204MulueMp::SetState_unk(int state) {
 }
 // inferred: plays a motion on track 0 (as in game/Em204Mulue.cpp)
 inline void Em204MulueMp::PlayMotion_unk(int motion, int loop, float speed) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, loop, 0, speed);
 }
 inline void Em204MulueMp::SetPartsFlag_unk() {
     m1698.mFlags |= 1;
@@ -107,10 +107,7 @@ inline void Em204MulueMp::Rest_unk() {
 // inferred: death (state 17)
 inline void Em204MulueMp::Die_unk() {
     m14E0 = 0;
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 17;
     PlayMotion_unk(0x2E, 0, 1.0f);
     StopEffects_unk();
@@ -162,15 +159,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em204_02_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m166C = 0;
     m1670 = 0;
@@ -269,10 +258,7 @@ int Em204MulueMp::vf0C() {
         }
         atn::MindowsFolder* group = m1858.Load("em204");
         group->fn_80087994("DebugDisp", &m185C, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -404,9 +390,7 @@ static inline void Look_unk(Em204MulueMp* self) {
     atn::Vector3 t = self->fn_801781B0();
     atn::Vector3 pos = t;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', self->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', self->mRot.y);
     fn_805A5078(&pos, &dir, 100, 1.2f * self->m5B0, 3.1415927f);
 }
 // codegen: case 10, walks back to m15D4 firing stings (an inline: the stack slots of its locals follow the
@@ -519,22 +503,7 @@ void Em204MulueMp::vf104() {
                     lbl_8087F3C0->mSystem.m78 = 1;
                     lbl_8087F3C0->mSystem.m7C = 1;
                     fn_80232B7C(this, 0x66);
-                    {
-                        Color4f_unk color;
-                        atn::Vector3 rot;
-                        atn::Vector3 pos;
-                        rot.x = 0.0f;
-                        rot.y = 0.0f;
-                        rot.z = 0.0f;
-                        pos.x = 0.0f;
-                        pos.y = 0.0f;
-                        pos.z = 0.0f;
-                        color.r = 1.0f;
-                        color.g = 1.0f;
-                        color.b = 1.0f;
-                        color.a = 1.0f;
-                        lbl_8087F3C0->fn_8023A8B4(&m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
-                    }
+                    PlayEffect_unk(&m1530, &mMotion);
                     lbl_8087F3C0->mSystem.m78 = 0;
                     lbl_8087F3C0->mSystem.m7C = 0;
                     m151C = 0;
@@ -678,25 +647,25 @@ void Em204MulueMp::fn_802B4B08() {
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftforearm")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftmiddle1"));
         SetCapsule_unk(m1698, a, b, r);
     }
     {
         float r = 7.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightforearm")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightmiddle1"));
         SetCapsule_unk(m16F0, a, b, r);
     }
     {
         float r = 5.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftleg")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("leftfoot"));
         SetCapsule_unk(m1748, a, b, r);
     }
     {
         float r = 5.0f;
         atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightleg")));
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot")));
+        b = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightfoot"));
         SetCapsule_unk(m17A0, a, b, r);
     }
     {
@@ -706,7 +675,7 @@ void Em204MulueMp::fn_802B4B08() {
         SetCapsule_unk(m17F8, a, b, r);
     }
 }void Em204MulueMp::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
         m624[0].m04.mRadius = 1.5f * m5B0;
         m624[0].m04.mCenter = pos + m5A4;
@@ -825,12 +794,8 @@ void Em204MulueMp::fn_802B596C() {
                 lbl_8087F048->fn_800F8574(this, m1688, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             } else {
                 atn::Vector3 dir(0.0f, -1.0f, 2.0f);
-                Mtx m1;
-                PSMTXRotRad(m1, 'y', 0.62831855f * m14E0);
-                PSMTXMultVec(m1, &dir, &dir);
-                Mtx m2;
-                PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
-                PSMTXMultVec(m2, &dir, &dir);
+                RotateVec_unk(dir, 'y', 0.62831855f * m14E0);
+                RotateVec_unk(dir, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                 dir.Normalize_unk();
                 lbl_8087F048->fn_800F8574(this, m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -852,7 +817,7 @@ void Em204MulueMp::fn_802B5DA4() {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
-                int n = m154C.mSize;
+                int n = m154C.size();
                 m14E0 = 0;
                 m14DC = 1;
                 if (n >= 1) {
@@ -916,7 +881,7 @@ void Em204MulueMp::fn_802B6104() {
         int done = 0;
         if (m14DC == 0) {
             if (m14E0 > 60) {
-                int n = m154C.mSize;
+                int n = m154C.size();
                 m14E0 = 0;
                 m14DC = 1;
                 if (n >= 1) {
@@ -977,12 +942,8 @@ void Em204MulueMp::fn_802B6104() {
                     lbl_8087F048->fn_800F8574(this, m1518 == 1 ? m1690 : m1688, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
                 } else {
                     atn::Vector3 dir(0.0f, -1.0f, 2.0f);
-                    Mtx m1;
-                    PSMTXRotRad(m1, 'y', 0.62831855f * m14E0);
-                    PSMTXMultVec(m1, &dir, &dir);
-                    Mtx m2;
-                    PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
-                    PSMTXMultVec(m2, &dir, &dir);
+                    RotateVec_unk(dir, 'y', 0.62831855f * m14E0);
+                    RotateVec_unk(dir, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                     dir.Normalize_unk();
                     lbl_8087F048->fn_800F8574(this, m1518 == 1 ? m1694 : m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
                 }
@@ -1017,9 +978,7 @@ void Em204MulueMp::vfEC() {
         m1434 = 55;
         if (mMotion.mTracks[0].m00 == 46 && mMotion.mTracks[0].m08 < 70.0f) {
             atn::Vector3 v(0.0f, 0.0f, -35.0f / mMotion.fn_80097D7C(0));
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &v, &v);
+            RotateVec_unk(v, 'y', mRot.y);
             mPos += v;
         }
     }

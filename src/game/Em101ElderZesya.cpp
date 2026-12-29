@@ -36,6 +36,11 @@
 #include "game/DamageCalc_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/TargetTest_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
@@ -70,20 +75,6 @@ struct ElderTargets_unk {
     unsigned int mCount;
     PlayerTask* mData[16];
 };
-// inferred: alive, not hidden and not grappled (written out as in the original; name invented)
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-static inline int IsDown_unk(CharaTask* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-static inline bool IsTarget_unk(CharaTask* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
-}
 
 // inferred: barrier sizes (radius, height); static vector of the file built by the __sinit (0x8025A03C)
 static atn::Vector3 sChantOffset_unk(35.0f, 80.0f, 1.0f);
@@ -103,15 +94,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em101_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B4.vf0C(path.c_str());
     atn::MindowsFolder* group = m16B8.Load("Em101ElderZesya");
@@ -162,10 +145,7 @@ int Em101ElderZesya::vf0C() {
         fn_8016E970(2);
         fn_80256384();
         m14C8 = 100000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m14B0 = 1;
         }
     } else if (m14B0 == 1) {
@@ -265,11 +245,6 @@ static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vect
     t->m24 = f;
     t->m04 = keep != 0 ? t->m08 : 0;
 }
-// inferred: camera target through an accessor (name invented)
-static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
-    GameCameraTarget_unk* t = &g->mCamera.mTarget;
-    return t;
-}
 // inferred: moves the target of the camera (name invented)
 static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
     *p = pos;
@@ -277,9 +252,7 @@ static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
 // inferred: throws the player backwards (name invented)
 static inline void BlowAway_unk(CharaTask* player) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', player->mRot.y);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', player->mRot.y);
     atn::Vector3 back(-dir.x, -dir.y, -dir.z);
     player->fn_8015E7A0(back, -1, 0);
 }
@@ -326,11 +299,7 @@ void Em101ElderZesya::vf10() {
                 }
             }
             if (m15EC % 16 == 15) {
-                GameTask* field = lbl_8087F430;
-                field->mCamera.mShake.mFrame %= 2;
-                field->mCamera.mShake.mLength = 10;
-                field->mCamera.mShake.mWidth = 0.15f;
-                field->mCamera.mShake.mHeight = 0.15f;
+                ShakeCamera_unk(lbl_8087F430, 10, 0.15f, 0.15f);
                 fn_800C31F4("SE_DG036_014", 0, -1, 1.0f);
             }
             m1650 = 1;
@@ -469,10 +438,7 @@ void Em101ElderZesya::vf10() {
                 m1660 = 0;
                 m58C = 11;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x6B, 0, 0);
                 lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             break;
@@ -539,15 +505,14 @@ void Em101ElderZesya::vf10() {
     if (m1650 != 0) {
         if (m164C == 0) {
             field->mCamera.m834 = this;
-            StartLook_unk(TargetOf_unk(field), &m1654, 0.0f, 0);
+            StartLook_unk(CamTargetOf_unk(field), &m1654, 0.0f, 0);
             m164C = 1;
         } else {
             field->mCamera.m834 = this;
             SetLook_unk(&field->mCamera.mTarget.mPos, m1654);
         }
     } else if (m164C != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         m164C = 0;
         field->mCamera.m46C.mMode = 0;
     }
@@ -562,7 +527,7 @@ atn::Vector3 Em101ElderZesya::vf64(int center) {
         result.y += 0.8f * sChantOffset_unk.y;
 
     } else {
-        result = m624.mData[0].m04.mCenter;
+        result = m624[0].m04.mCenter;
     }
     return result;
 }
@@ -598,7 +563,7 @@ void Em101ElderZesya::vf50() {
 
 // inferred: damage sphere of the body; while a barrier is up a second sphere covers it
 void Em101ElderZesya::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         Barrier_unk* barrier = &m151C[m1680];
         m624[0].m04.mRadius = m5B0;
         m624[0].m04.mCenter = mPos + m5A4;
@@ -619,9 +584,7 @@ void Em101ElderZesya::vf54() {
             m624[1].m04.mCenter.y += 30.0f;
             m624[1].m04.mCenter.y += -10.0f;
             atn::Vector3 off(0.0f, 0.0f, -1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', barrier->m04.mDesc->mRotY_unk);
-            PSMTXMultVec(m, &off, &off);
+            RotateVec_unk(off, 'y', barrier->m04.mDesc->mRotY_unk);
             m624[1].m04.mCenter += off;
             m624[1].m00 = 0;
             if (barrier->m04.mState == 2) {
@@ -655,10 +618,7 @@ inline void Em101ElderZesya::StartMagic_unk() {
     m560 = 29;
     m638 = m1518;
     m1668 = mPos;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     mFB8 = 0.0f;
 }
 
@@ -682,10 +642,7 @@ void Em101ElderZesya::fn_80258574() {
         m1660 = 0;
         m58C = 12;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1EA, 0, 0);
         fn_80232B7C(this, 101);
         PlayEffectB_unk(&m15F8, &mMotion);
         m14CC = 1;
@@ -697,10 +654,7 @@ void Em101ElderZesya::fn_80258574() {
         m1660 = 0;
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x67, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x67, 0, 0);
         m14CC = 3;
         break;
     case 2: {
@@ -709,10 +663,7 @@ void Em101ElderZesya::fn_80258574() {
         m590 = lbl_8087F048->fn_800F8548();
         m14D0 = 0;
         m1660 = 0;
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x9F), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+        ShowCharaMessage_unk(this, 0x9F);
         fn_802598DC();
         fn_8016D74C(m1510, 0, &m1694);
         ZesyaWarp_unk order;
@@ -871,9 +822,7 @@ void Em101ElderZesya::fn_8025922C() {
         }
     } else {
         if (m164C != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.m46C.mMode = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ResetCamera_unk(field);
             m164C = 0;
         }
         m14F4 = 1;
@@ -890,10 +839,7 @@ void Em101ElderZesya::fn_8025941C() {
     m1660 = 0;
     m58C = 13;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     GetWarp_unk(&m1684, &m1690);
     atn::ColliResult_unk result;
     mPos = m1684;
@@ -934,9 +880,7 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
                 fn_80259AB4(index, 2);
                 m15F4 = 1;
                 m15EC = 0;
-                if (lbl_8087F430->fn_80370A78(200) == 0) {
-                    lbl_8087F430->fn_80370AE4(200, 1);
-                }
+                SetFlagOnce_unk(200);
             }
         }
         return;
@@ -992,7 +936,7 @@ void Em101ElderZesya::fn_802598DC() {
     center *= 1.0f / (float)PartyCount_unk();
     int best = -1;
     float dist = 1e16f;
-    for (unsigned int i = 0; i < m14BC.mSize; i++) {
+    for (unsigned int i = 0; i < m14BC.size(); i++) {
         atn::Vector3 d = center - m14BC[i];
         float len = sqrt(d.x * d.x + d.z * d.z);
         if (dist > len) {
@@ -1000,7 +944,7 @@ void Em101ElderZesya::fn_802598DC() {
             best = i;
         }
     }
-    atn::VecAssign_unk(m1694, m14BC.mData[best]);
+    m1694 = m14BC[best];
 }
 
 // inferred: plays a barrier effect with the color of its kind (name invented)
@@ -1032,15 +976,11 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     pos.y += -10.0f;
     atn::Vector3 rot(0.0f, c->mDesc->mRotY_unk, 0.0f);
     atn::Vector3 off(-sChantOffset_unk.x, 0.0f, -sChantOffset_unk.x);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &off, &off);
+    RotateVec_unk(off, 'y', rot.y);
     atn::Vector3 pos1 = pos + off;
     atn::Vector3 rot1(0.0f, c->mDesc->mRotY_unk - 1.5707964f, 0.0f);
     atn::Vector3 off2(sChantOffset_unk.x, 0.0f, -sChantOffset_unk.x);
-    Mtx m2;
-    PSMTXRotRad(m2, 'y', rot.y);
-    PSMTXMultVec(m2, &off2, &off2);
+    RotateVec_unk(off2, 'y', rot.y);
     atn::Vector3 pos2 = pos + off2;
     atn::Vector3 rot2(0.0f, 1.5707964f + c->mDesc->mRotY_unk, 0.0f);
     lbl_8087F3C0->fn_80239DAC(c, 0, 1);

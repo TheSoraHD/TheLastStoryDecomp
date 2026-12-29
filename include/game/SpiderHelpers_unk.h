@@ -7,6 +7,9 @@
 #include "game/PlayerTask.h"
 #include "math/Color4f_unk.h"
 #include "math/Vec.h"
+#include "game/FriendManager.h"
+#include "game/GameConfig_unk.h"
+#include <math.h>
 
 // Helpers that the spiders (Em202*) share; names invented.
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -59,6 +62,32 @@ inline void SetFlat_unk(atn::Vector3& v, float x, float z) {
     v.z = z;
     v.x = x;
     v.y = 0.0f;
+}
+
+// inferred: adds the positions of the active friends
+static inline int AddFriends_unk(atn::Vector3& center) {
+    int count = 1;
+    for (PlayerTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = c->mNext) {
+        if (!c->mStatus.IsState_unk(0x20)) {
+            count++;
+            center += c->mPos;
+        }
+    }
+    return count;
+}
+
+// inferred: gravity of one frame, and length in the xz plane
+static inline float Gravity_unk(GameConfig_unk* s) {
+    return -98.1f / (float)(s->m030 * s->m030);
+}
+static inline float LengthXZ_unk(atn::Vector3 d) {
+    return sqrt(d.x * d.x + d.z * d.z);
+}
+
+// inferred: `v` divided by `length`
+static inline atn::Vector3 Part_unk(const atn::Vector3& v, float t) {
+    float inv = 1.0f / t;
+    return v * inv;
 }
 
 #endif

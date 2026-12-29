@@ -9,9 +9,6 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 
-// inferred: bullets (as in gmk/LandMine.cpp)
-class BattleTask;
-
 // inferred: frame time (name invented)
 static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
@@ -127,9 +124,7 @@ void EnemyLizerdBlade::fn_80333C40() {
 // inferred: forward direction of a character (name invented)
 static inline atn::Vector3 GetFront_unk(CharaTask* c) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', c->mRot.y);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'y', c->mRot.y);
     return v;
 }
 

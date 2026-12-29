@@ -31,6 +31,13 @@
 
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
+#include "game/ListGrowAt_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -45,15 +52,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* i
     std::string dir("database/chara/special/");
     std::string name("db_em101_03_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     m1518.LoadRequest("cm002_00.efp");
@@ -73,19 +72,6 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* i
 
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
 
-// inferred: element of the reallocation buffer by index (name invented)
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-
-// inferred: in this copy of push_back the address of the start of the buffer is computed before the index
-// (0x8025AA9C)
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-
 int Em101ElderZesyaSecond::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m14B0.fn_80473F50() == 0 &&
         m1518.IsLoading() == 0 && m153C.IsLoading() == 0 && m155C.IsLoading() == 0 &&
@@ -99,14 +85,7 @@ int Em101ElderZesyaSecond::vf0C() {
                 } else if (strcmp(key, "warp_count_dist") == 0) {
                     m14BC = fn_800DC288(csv.fn_8005B9CC());
                 } else if (strcmp(key, "warp_point") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14C0.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14C0);
                 } else if (strcmp(key, "center_warp_point") == 0) {
                     m14CC = lbl_8087F430->m10D8->FindPlace_unk(atoi(csv.fn_8005B9CC()));
                 }
@@ -125,10 +104,7 @@ int Em101ElderZesyaSecond::vf0C() {
         m1580.mFlags |= 3;
         m1580.m0C = this;
         m1580.m20 = 0x80;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -164,9 +140,7 @@ inline atn::ColliSphere::Sphere_unk* SphereOf_unk(atn::ColliSphere* c) {
 // inferred: flag 0xEC while the magic control is casting (name invented)
 static inline void CheckMagic_unk(Em101ElderZesyaSecond* self) {
     if (self->m560 == 30 && self->mControl && (static_cast<chr::ControlMagic*>(self->mControl.get()))->m1D != 0) {
-        if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-            lbl_8087F430->fn_80370AE4(0xEC, 1);
-        }
+        SetFlagOnce_unk(0xEC);
     }
 }
 
@@ -240,10 +214,7 @@ void Em101ElderZesyaSecond::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 9;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x6A, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x6A, 0, 0);
                 } else {
                     m14D4 = 0;
                     m14D8 = 0;
@@ -263,13 +234,8 @@ void Em101ElderZesyaSecond::vf10() {
                 PlayBarrier_unk(this);
                 fn_800C344C(sSounds_unk[0], &mPos, 0, -1, 1.0f);
                 int flag = m15D4 == 0 ? 0xE9 : 0xEA;
-                if (lbl_8087F430->fn_80370A78(flag) == 0) {
-                    lbl_8087F430->fn_80370AE4(flag, 1);
-                }
-                wchar_t text[256];
-                memset(text, 0, sizeof(text));
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA5), m60->mName);
-                lbl_8087F048->fn_80109828(text);
+                SetFlagOnce_unk(flag);
+                ShowCharaMessage_unk(this, 0xA5);
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFB8 = 0.0f;
                 m14D4 = 0;
@@ -297,10 +263,7 @@ void Em101ElderZesyaSecond::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 10;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1EA, 0, 0);
                     fn_80232B7C(this, 101);
                     PlayEffect_unk(lbl_8087F3C0, &m1530, &mMotion);
                 } else if (m14D0 != 0) {
@@ -362,9 +325,7 @@ void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
             }
             if (ok != 0) {
                 if (m15D0 != 0) {
-                    if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
-                        lbl_8087F430->fn_80370AE4(0xE6, 1);
-                    }
+                    SetFlagOnce_unk(0xE6);
                     m15D0 = 0;
                 }
                 fn_8025C624();
@@ -416,15 +377,9 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
     }
     if (mStatus.IsState_unk(0x20)) {
         if (lbl_8087F430->fn_80370A78(0x26) > 0 && msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
-            vf48();
-            fn_80178A6C();
-            fn_8015495C(0, 1, 1, 1);
-            fn_8016DA4C();
+            StopActions_unk(this);
             m58C = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x2E, 0, 0);
             fn_800EB7A0();
         } else {
             mStatus.fn_8013322C(0x20);
@@ -482,10 +437,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 8;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x6B, 0, 0);
         } else {
             m14D4 = 0;
             m14D8 = 0;
@@ -532,10 +484,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
-        wchar_t text[256];
-        memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA3), m60->mName);
-        lbl_8087F048->fn_80109828(text);
+        ShowCharaMessage_unk(this, 0xA3);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m14E4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }
@@ -551,10 +500,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     m14E0 = kind;
     m638 = fn_80219E6C(m14FC[kind]);
     m14F0 = mPos;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 1, 0);
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m14E0 == 0) {
@@ -571,10 +517,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 11;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x1EA, 0, 0);
     fn_8025C7A8(&m1508, &m1514);
     atn::ColliResult_unk result;
     mPos = m1508;
@@ -594,11 +537,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1574, &mMotion);
     fn_800C344C(sSounds_unk[1], &mPos, 0, -1, 1.0f);
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame %= 2;
-    field->mCamera.mShake.mLength = 5;
-    field->mCamera.mShake.mWidth = 1.0f;
-    field->mCamera.mShake.mHeight = 2.0f;
+    ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 2.0f);
     m15DC++;
     if (m15DC < 2) {
         m15D4 = 0;

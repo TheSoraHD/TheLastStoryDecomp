@@ -37,9 +37,15 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
-#include "game/PlayerList_unk.h"
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
+#include "game/ListGrowAt_unk.h"
+#include "game/TargetTest_unk.h"
+#include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/ShowMessage_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -61,36 +67,6 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 #include "math/Color4f_unk.h"
-
-// inferred: element of the reallocation buffer by index (names invented); in fn_802D67F8 the address of the
-// start of the buffer is computed before the index (0x802D6A74), which the generic copies of std/vector.h do not
-static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-// inferred: as the generic one, with the size in bytes in a local (0x802D6AC4)
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
-    unsigned int bytes;
-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
-    mStart -= n;
-    bytes = n * sizeof(EnemyTask*);
-    memcpy(this->mData + mStart, first, bytes);
-    memset(first, 0, bytes);
-    this->mSize += n;
-}
 
 
 
@@ -115,46 +91,15 @@ inline void Em301LShade::SetState_unk(int state) {
 }
 
 inline void Em301LShade::ShowMessage_unk(int id) {
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, id);
 }
 
 // inferred: same as PlayEffect_unk with the manager read first (name invented)
 inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::EffectManager* mgr = lbl_8087F3C0;
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(efp, model);
 }
 
-
-// inferred: names invented
-// inferred: flags of a word read by reference (name invented)
-static inline bool HasBits_unk(const unsigned int& word, unsigned int bits) {
-    return (word & bits) == bits;
-}
-static inline int IsDown_unk(CharaTask* chara) {
-    return chara->IsFlag_unk(4) || HasBits_unk(chara->mFlags, 1);
-}
-static inline int IsHeld_unk(CharaTask* chara) {
-    return chara->m55C == 6 && chara->m560 == 28;
-}
-static inline bool ShadeFree_unk(CharaTask* chara) {
-    return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
-}
 
 // inferred: starts the absorb effect of element `kind` (names invented)
 inline void Em301LShade::StartAbsorb_unk(int kind) {
@@ -180,15 +125,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em301_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m1650.vf0C(path.c_str());
     m1514.LoadRequest("/effect/ef_sk006a.efp");
@@ -590,10 +527,10 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
     // game/Em101ElderZesya.cpp, to keep the shared header CharaTask.h unchanged)
     int index = *(int*)&msg->m3C[4];
     atn::Vector3 saved = msg->m1C;
-    msg->m1C = m624.mData[index].m04.mCenter;
-    atn::Vector3 d = msg->m28 * m624.mData[index].m04.mRadius;
+    msg->m1C = m624[index].m04.mCenter;
+    atn::Vector3 d = msg->m28 * m624[index].m04.mRadius;
     msg->m1C += d;
-    msg->m1C.y += m624.mData[index].m04.mRadius;
+    msg->m1C.y += m624[index].m04.mRadius;
     msg->m50 |= 0x10;
     msg->m10 *= 0.0f;
     fn_80151448(msg);
@@ -622,13 +559,13 @@ void Em301LShade::vf50() {
 }
 
 void Em301LShade::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         Item14_unk* item = m624.mData;
         item->m04.mCenter = mPos + m5A4;
-        m624.mData[0].m04.mCenter.y += 13.0f * m540.x + m624.mData[0].m04.mRadius;
+        m624[0].m04.mCenter.y += 13.0f * m540.x + m624[0].m04.mRadius;
         MtxPtr head = mMotion.GetNodeMtx_unk("head");
-        m624.mData[1].m04.mCenter = GetNodePos_unk(head) + m5A4;
-        m624.mData[1].m04.mCenter.y += 3.0f;
+        m624[1].m04.mCenter = GetNodePos_unk(head) + m5A4;
+        m624[1].m04.mCenter.y += 3.0f;
     }
 }
 
@@ -654,22 +591,16 @@ atn::Vector3 Em301LShade::vf64(int center) {
 
 // inferred: plays a motion on track 0 after stopping it (names invented)
 inline void RestartMotion_unk(Em301LShade* e, int motion) {
-    ((atn::Model*)&e->mMotion)->fn_80097CCC(0, 0.0f);
-    e->mMotion.m34C = 1;
-    e->mMotion.mTracks[0].m20 = 1.0f;
-    e->mMotion.mTracks[0].m0C = 1.0f;
-    e->mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
+    (&e->mMotion)->fn_80097CCC(0, 0.0f);
+    StartMotion_unk(e->mMotion, motion, 0, 0);
 }
 
 // inferred: starts state 9 (absorbs, looped motion 0x33) with its effect (names invented)
 inline void StartAbsorbAttack_unk(Em301LShade* e) {
     fn_80232B7C(e, 13);
-    PlayEffect_unk(&e->m1588, (atn::Model*)&e->mMotion);
+    PlayEffect_unk(&e->m1588, &e->mMotion);
     e->SetState_unk(9);
-    e->mMotion.m34C = 1;
-    e->mMotion.mTracks[0].m20 = 1.0f;
-    e->mMotion.mTracks[0].m0C = 1.0f;
-    e->mMotion.fn_80097C08(0, 0x33, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(e->mMotion, 0x33, 1, 0);
     lbl_8087F430->fn_80370AE4(0x32, 3);
 }
 
@@ -891,10 +822,7 @@ int Em301LShade::fn_802D3C74() {
                 fn_80232B7C(this, 11);
                 PlayEffectB_unk(&m1548, &mMotion);
                 SetState_unk(8);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x142, 0, 0);
                 lbl_8087F430->fn_80370AE4(0x32, 2);
                 m1538 = 1;
             }
@@ -977,16 +905,10 @@ void Em301LShade::fn_802D4378() {
         }
         CharaTask* target = m1620;
         atn::Vector3 offset(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', target->mRot.y);
-        PSMTXMultVec(m, &offset, &offset);
+        RotateVec_unk(offset, 'y', target->mRot.y);
         m153C += offset;
         fn_80232B7C(this, 10);
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m1554, 0, 0, m153C, lbl_807C7030, color, -1, -1, 1, 1.0f);
     }
     if (m14E8 == 65) {
@@ -1012,7 +934,7 @@ void Em301LShade::fn_802D4628() {
             m15AC[i].m10 = GetNodePos_unk(m15AC[i].mChara->GetModel_unk()->GetNodeMtx_unk("hips"));
             m15AC[i].m04 = m15AC[i].m10;
             lbl_8087F3C0->fn_8023A680(&m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
-            PlayEffect_unk(&m15A0, (atn::Model*)&m15AC[i].mChara->mMotion);
+            PlayEffect_unk(&m15A0, &m15AC[i].mChara->mMotion);
         }
     }
     if (m14E8 == 25) {
@@ -1041,7 +963,7 @@ void Em301LShade::fn_802D4628() {
             damage.mDamage = hp;
             chara->mStatus.fn_8012DF7C(hp, 0, 0);
             Mgr_unk()->fn_80108C10(&damage, chara->vfAC(), this, chara, 0, 0);
-            lbl_8087F048->fn_80107850((atn::Model*)&chara->mMotion);
+            lbl_8087F048->fn_80107850(&chara->mMotion);
             atn::Vector3 dir;
             atn::VecAssign_unk(dir, chara->mRot.ToRotation_unk() * -1.0f);
             dir.y = 0.0f;
@@ -1101,18 +1023,14 @@ void Em301LShade::fn_802D5020() {
     if (m14E8 == 55) {
         atn::Vector3 pos(0.0f, 13.0f * m540.x, 0.0f);
         fn_80232B7C(this, 0x65);
-        Color4f_unk color;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
+        Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
         lbl_8087F3C0->fn_8023A8B4(&m1514, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
         ShowMessage_unk(0x11D);
     }
     if (m14E8 == 80) {
         for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
             fn_80232B7C(c, 1000);
-            PlayEffect_unk(&m1520, (atn::Model*)&c->mMotion);
+            PlayEffect_unk(&m1520, &c->mMotion);
         }
     }
     if (m14E8 > 120) {
@@ -1186,11 +1104,7 @@ static inline void SetTimeScale_unk(atn::RenderConfig* settings, float scale) {
 
 // inferred: plays an effect at a position on the model with a scale (name invented)
 inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos, float scale) {
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
+    Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     atn::EffectManager* mgr = lbl_8087F3C0;
     mgr->fn_8023A8B4(efp, model, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
@@ -1200,17 +1114,11 @@ inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Ve
 void Em301LShade::fn_802D57B8() {
     m14E8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(3);
     (&mMotion)->fn_80097CCC(0, 0.0f);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
     fn_80232B7C(this, 1000);
     if (m14D4 != 0) {
         PlayEffect_unk(lbl_8087F3C0, &m1614, &mMotion);
@@ -1267,7 +1175,7 @@ void Em301LShade::fn_802D5D18(int kind) {
             if ((c->mStatus.m0C & 0x100) == 0x100 || (c->mStatus.m0C & 0x40) == 0x40) {
                 continue;
             }
-            if (ShadeFree_unk(c) && c->fn_8016E484()) {
+            if (IsTarget_unk(c) && c->fn_8016E484()) {
                 if (m14D4 == 0 || fn_80219558(c->m50) == 2 || c->mStatus.m224 > 1) {
                     list.PushBack_unk(c);
                 }
@@ -1356,12 +1264,6 @@ int Em301LShade::fn_802D6004() {
     return m15AC.size();
 }
 
-// inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared, as in
-// gmk/ReinforcePoint.cpp; name invented)
-static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
-    return chara->mFlag25;
-}
-
 // inferred: calls the reinforcements: two members of "reinforce_chara" (four the first time) appear at
 // the "reinforce_point" places (names invented)
 void Em301LShade::fn_802D67F8(int index) {
@@ -1396,10 +1298,10 @@ void Em301LShade::fn_802D67F8(int index) {
         }
         gs::WarpPoint* place = places[i];
         EnemyTask* e = enemies[i];
-        lbl_8087F048->fn_80107850((atn::Model*)&e->mMotion);
-        lbl_8087F048->fn_801077A8((atn::Model*)&e->mMotion, (atn::Model*)&e->mMotion);
+        lbl_8087F048->fn_80107850(&e->mMotion);
+        lbl_8087F048->fn_801077A8(&e->mMotion, &e->mMotion);
         fn_80232B7C(e, 1000);
-        PlayEffect_unk(&m1520, (atn::Model*)&e->mMotion);
+        PlayEffect_unk(&m1520, &e->mMotion);
         e->mFlag15 = 0;
         e->fn_80176ACC();
         e->fn_800D246C(0);
@@ -1414,10 +1316,7 @@ void Em301LShade::fn_802D67F8(int index) {
         e->mRot = atn::Vector3(0.0f, place->m14, 0.0f);
         e->fn_80145334();
     }
-    wchar_t text[256];
-    memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x127), m60->mName);
-    lbl_8087F048->fn_80109828(text);
+    ShowCharaMessage_unk(this, 0x127);
 }
 
 int Em301LShade::fn_802D7058() {

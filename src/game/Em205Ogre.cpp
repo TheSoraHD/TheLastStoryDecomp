@@ -20,21 +20,9 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-struct HomingParam_unk;
-// inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-
-
-
-// inferred: names invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
-
 // inferred: hit point rate in percent, at least 1 while alive (name invented)
 inline int Em205Ogre::HpPercent_unk() {
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;
@@ -126,10 +114,7 @@ int Em205Ogre::vf0C() {
     }
     fn_802B7AF8((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
     m149C = 2.5f * m540.y;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     mStatus.m18 |= 0x8208;
     mStatus.m18 |= 0x3800000;
@@ -553,7 +538,7 @@ void Em205Ogre::fn_802B98B0() {
     atn::Vector3 head;
     int neck = mMotion.GetNodeNoByName("neck", 0);
     if (neck > -1) {
-        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes.mData[neck].m));
+        atn::VecAssign_unk(head, GetNodePos_unk(mMotion.mMtx.mNodes[neck].m));
         head.y -= 1.0f;
     } else {
         atn::VecAssign_unk(head, top);
@@ -606,21 +591,21 @@ void Em205Ogre::vf50() {
 }
 
 void Em205Ogre::vf54() {
-    if (m624.mSize < 2) {
+    if (m624.size() < 2) {
         return;
     }
-    m624.mData[0].m04.mRadius = mColli.m54;
-    m624.mData[0].m04.mCenter = mColli.m3C;
-    m624.mData[1].m04.mRadius = 0.5f * mColli.m54;
-    m624.mData[1].m04.mCenter = mColli.m48;
-    m624.mData[1].m04.mCenter.y += 0.5f * mColli.m54;
+    m624[0].m04.mRadius = mColli.m54;
+    m624[0].m04.mCenter = mColli.m3C;
+    m624[1].m04.mRadius = 0.5f * mColli.m54;
+    m624[1].m04.mCenter = mColli.m48;
+    m624[1].m04.mCenter.y += 0.5f * mColli.m54;
 }
 
 int Em205Ogre::vfB0(atn::Vector3* out) {
     if (m58C == 2) {
         return 0;
     }
-    *out = m624.mData[1].m04.mCenter;
+    *out = m624[1].m04.mCenter;
     return 1;
 }
 

@@ -27,6 +27,9 @@
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -82,10 +85,7 @@ int Em401_01_WhiteLeoPard::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC219;
         mStatus.m18 |= 0x3800000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         // inferred: positions of the root node and the left hand, computed and not used
         int hand = mMotion.GetNodeNoByName("lefthand", 0);
         if (hand >= 0) {
@@ -425,10 +425,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
                     fn_8016E970(6);
                     m560 = 4;
                     m590 = lbl_8087F048->fn_800F8548();
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x13F, 0.0f, 1, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x13F, 1, 0);
                     m1570 = 30;
                     m1574 = target;
                     m1560 = 0;
@@ -536,9 +533,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     }
     if (m58C == 1 && mMotion.mTracks[0].m08 <= 24.0f) {
         atn::Vector3 push(0.0f, 0.0f, 0.8333333f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &push, &push);
+        RotateVec_unk(push, 'y', mRot.y);
         move += push;
     }
     int keepRot = 1;
@@ -720,18 +715,12 @@ void Em401_01_WhiteLeoPard::fn_80321900(atn::Matrix3x4* mtx, const atn::NodeChun
     }
 }
 
-// codegen: mFlag31 read through an int accessor: the original reloads the flag word 0x12A4 for it
-// (a bool accessor adds two cntlzw); name invented (as QuadrupedTask)
-static inline int OnLedge_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
-
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20; as Em403WarLion)
 void Em401_01_WhiteLeoPard::vf20() {
     m620 = m5B0;
     if (mFlag13) {
         if (m648 != 0) {
-            if (!OnLedge_unk(this)) {
+            if (!IsFlag31_unk(this)) {
                 m620 += 2.0f;
             }
         } else if (m570 > 2.0f * m500 && m508 > 2.005f * m500) {
@@ -745,7 +734,7 @@ void Em401_01_WhiteLeoPard::vf20() {
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
@@ -774,7 +763,7 @@ void Em401_01_WhiteLeoPard::vf50() {
 
 // inferred: places the two damage spheres on the body and on the "tale" node (update of m624)
 void Em401_01_WhiteLeoPard::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         m624[0].m04.mRadius = 5.0f;
         m624[0].m04.mCenter = mPos + m5A4;
         m624[0].m04.mCenter.y += m624[0].m04.mRadius;
@@ -790,18 +779,13 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     fn_8016E970(6);
     m560 = 4;
     m590 = lbl_8087F048->fn_800F8548();
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x21, 0.0f, 1, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x21, 1, 0, 2.0f);
     if (m1574 != 0) {
         atn::Vector3 d = m1574->mPos - mPos;
         m157C = d;
     } else {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        Mtx r;
-        PSMTXRotRad(r, 'y', mRot.y);
-        PSMTXMultVec(r, &dir, &dir);
+        RotateVec_unk(dir, 'y', mRot.y);
         m157C = dir;
     }
     m157C.y = 0.0f;

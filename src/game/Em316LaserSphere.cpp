@@ -33,6 +33,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/CharaFlags_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -87,7 +88,6 @@ Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em3
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-class BattleTask;
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
 // character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
@@ -118,8 +118,6 @@ inline atn::Vector3 GetTrans_unk(const Mtx m) {
 }
 
 #include "math/Color4f_unk.h"
-
-
 
 inline void Em316LaserSphere::SetState_unk(int state) {
     m14BC = 0;
@@ -166,7 +164,7 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, EnemyInfo_unk* info)
     m159C.LoadRequest("ef_sk043g_01.eff");
     m15A8.LoadRequest("ef_sk043g_02.eff");
     for (int i = 0; i < 3; i++) {
-        ((atn::Model*)&m1648[i])->fn_8008AD4C("em316_00_bs00.model", 0);
+        (&m1648[i])->fn_8008AD4C("em316_00_bs00.model", 0);
     }
     mFlag21 = 1;
 }
@@ -281,7 +279,7 @@ void Em316LaserSphere::vf10() {
             m = ((atn::Model*)&m1648[i - 1])->fn_80266154();
         }
         fn_80316E38(((atn::Model*)&m1648[i]), m);
-        ((atn::Model*)&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
+        (&m1648[i])->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
     }
     fn_80317EA0();
     m14C0++;
@@ -442,7 +440,7 @@ inline CharaTask* SharedTarget_unk(Em316LaserSphere* sphere) {
     return sphere->m14D4;
 }
 
-// inferred: the character is active, free and not grappled (as IsTarget2_unk of game/Em201ZanGurgFinal.cpp)
+// inferred: the character is active, free and not grappled (as IsBurstTarget_unk of game/BurstHelpers_unk.h)
 inline bool SphereCanAct_unk(CharaTask* c) {
     bool free;
     bool active;
@@ -560,7 +558,7 @@ void Em316LaserSphere::fn_80317EA0() {
 inline float LaserRand_unk(float lo, float hi) {
     return lo + (hi - lo) * ((float)rand() / 32767.0f);
 }
-// inferred: rotation matrix y, x, z (as ZesyaRotZYX_unk of game/Em101LittleZesya.cpp; name invented)
+// inferred: rotation matrix y, x, z (as SetRotZYX_unk of game/VecHelpers_unk.h; name invented)
 inline void LaserRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
     p->SetIdentity();
     if (0.0f != rot.y) {
@@ -686,9 +684,6 @@ extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_un
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
-static inline unsigned int IsFlag31_unk(const CharaTask* c) {
-    return c->mFlag31;
-}
 static inline unsigned int IsFlag6_unk(const CharaTask* c) {
     return c->mFlag6;
 }
@@ -891,8 +886,8 @@ void Em316LaserSphere::fn_8031958C() {
             (static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)))->fn_80319998();
             m15B4 = 0;
         }
-        (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
-        (fn_800F7FA0())->fn_80239DAC(this, 1001, 1);
+        fn_800F7FA0()->fn_80239DAC(this, 1000, 1);
+        fn_800F7FA0()->fn_80239DAC(this, 1001, 1);
         return;
     }
     atn::Vector3 target;
@@ -916,7 +911,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(mPos);
         atn::Vector3 to = from + m155C * 1000.0f;
-        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
             target = result.m04;
         } else {
             target = to;
@@ -931,9 +926,9 @@ void Em316LaserSphere::fn_8031958C() {
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     m1618 = fn_800F80A8(target);
-    if ((fn_800F7FA0())->fn_80239D58(this, 1001) == 0) {
+    if (fn_800F7FA0()->fn_80239D58(this, 1001) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 1001);
-        (fn_800F7FA0())->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
+        fn_800F7FA0()->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
     }
 }
 
@@ -1073,9 +1068,7 @@ void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     m1528 = line;
     m1538 = sAngle_unk * (float)DodgeSide_unk(this);
     dir = m1528;
-    Mtx m;
-    PSMTXRotRad(m, 'y', m1538);
-    PSMTXMultVec(m, &dir, &dir);
+    RotateVec_unk(dir, 'y', m1538);
     m1504 = mPos;
     atn::VecAssign_unk(m1510, fn_80318648(m14B8) + dir * 25.0f);
     m151C = 0.0f;

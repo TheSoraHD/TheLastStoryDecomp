@@ -19,29 +19,13 @@
 #include "game/FieldHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/ChaserHelpers_unk.h"
+#include "game/StartMotion_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 #include "game/U16Table_unk.h"
 
 #include "math/Color4f_unk.h"
-// inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)
-static inline unsigned int ToU8_unk(float f) {
-    return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
-}
-static inline unsigned int ToArgb_unk(const Color4f_unk& c) {
-    unsigned int r = ToU8_unk(c.r);
-    unsigned int g = ToU8_unk(c.g);
-    unsigned int b = ToU8_unk(c.b);
-    unsigned int a = ToU8_unk(c.a);
-    return (a << 24) | (r << 16) | (g << 8) | b;
-}
-// inferred: front direction for a rotation around y (as in CharaTask.cpp)
-static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    PSMTXRotRad(m, 'y', chara->mRot.y);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
 
 ChaserNpc* ChaserNpc::sInstance;
 
@@ -129,14 +113,17 @@ void ChaserNpc::fn_80180AE0() {
             char text[0x100];
             float y = screen.y - 12.0f;
             sprintf(text, "%s", sStateNames_unk[m14B0]);
-            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
+            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text,
+                ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
             sprintf(text, "W %d, V %f", m14C0 >= 0 ? m14B4[m14C0] : -1, m14C4 / 1.32f);
             y += 12.0f;
-            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
+            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text,
+                ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
             y += 12.0f;
             CharaTask* player = lbl_8087F8A0->mHead;
             sprintf(text, "S %d, R %d, D %f", m14C8, m14D0, (player->mPos - mPos).Length_unk());
-            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
+            lbl_8087EEB0->fn_800616C0(screen.x, y, 0.0f, 12.0f, 12.0f, text,
+                ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)), 0.0f, 1, 1, 0);
         }
     }
 }
@@ -237,10 +224,7 @@ void ChaserNpc::fn_8018161C(int state) {
         }
         break;
     case 1:
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x8B, 0.0f, 1, 0, 1, 0.1f);
-        mMotion.mTracks[0].m0C = 1.0f;
+        StartMotionB_unk(mMotion, 0x8B, 1, 0);
         break;
     case 4: {
         lbl_8087F8A0->mHead->fn_8014C228();
@@ -270,15 +254,15 @@ void ChaserNpc::fn_8018161C(int state) {
 // copied to the local (one more node before the position is read, 0x80181C38: the add goes before the mr of
 // the argument); name invented
 static inline int NextPoint_unk(const GameScene* table, int point, int dest) {
-    return table->mA0.mData[point - 1].fn_803CD958(dest - 1);
+    return table->mA0[point - 1].fn_803CD958(dest - 1);
 }
 
 void ChaserNpc::fn_80181A64() {
     GameScene* table = TableOf_unk(lbl_8087F430);
     CharaTask* player = lbl_8087F8A0->mHead;
     int found = -1;
-    int playerPoint = ((GameScene*)table)->fn_803C1560(&player->mPos, player->fn_80179D44(), 0, 0, 1, -1.0f);
-    int point = ((GameScene*)table)->fn_803C1560(&mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+    int playerPoint = table->fn_803C1560(&player->mPos, player->fn_80179D44(), 0, 0, 1, -1.0f);
+    int point = table->fn_803C1560(&mPos, fn_80179D44(), 0, 0, 1, -1.0f);
     atn::Vector3 away = (player->mPos - mPos).GetNormalize();
     int count = 0;
     int best = -1;
@@ -287,11 +271,11 @@ void ChaserNpc::fn_80181A64() {
     while (found == -1) {
         int id = m14B4[i];
         gs::WarpPoint* place = table->FindPlace_unk(id);
-        int dest = ((GameScene*)table)->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
+        int dest = table->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
         bool ok = true;
         count++;
         int next = NextPoint_unk(table, point, dest);
-        atn::Vector3 to = table->m98.mData[next - 1].mPos - mPos;
+        atn::Vector3 to = table->m98[next - 1].mPos - mPos;
         float angle = acos(PSVECDotProduct(&to.GetNormalize(), &away));
         while (next != 0 && next != dest) {
             if (next == playerPoint) {
@@ -328,9 +312,9 @@ void ChaserNpc::fn_80181D94() {
     RouteWalker_unk& route = mC58.m0C;
     if (route.fn_80125474() == 0) {
         GameScene* table = TableOf_unk(lbl_8087F430);
-        int point = ((GameScene*)table)->fn_803C1560(&mPos, 0, 0, 0, 1, -1.0f);
+        int point = table->fn_803C1560(&mPos, 0, 0, 0, 1, -1.0f);
         if (point != 0) {
-            mPos = table->m98.mData[point - 1].mPos;
+            mPos = table->m98[point - 1].mPos;
         } else {
             int idx = m14C0;
             mPos = table->FindPlace_unk(m14B4[idx])->mPos;
@@ -364,9 +348,7 @@ bool ChaserNpc::fn_80182134() {
         atn::Vector3 target = player->mPos + up;
         atn::Vector3 dir = (target - eye).GetNormalize();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', mRot.y + mLook.mRot.y);
-        PSMTXMultVec(m, &front, &front);
+        RotateVec_unk(front, 'y', mRot.y + mLook.mRot.y);
         float angle = acos(PSVECDotProduct(&front.GetNormalize(), &dir));
         if (angle < 0.5f * angleMax) {
             atn::ColliResult_unk result;

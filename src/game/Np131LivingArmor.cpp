@@ -15,13 +15,12 @@
 #include "atn/EffectApi_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/VecHelpers_unk.h"
 
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
 namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
-struct Pad_unk;
 
 // inferred: colors of the fade of the death sequence (names invented)
 static float sFadeColorFrom = 0.8f;
@@ -105,18 +104,11 @@ inline GimmickCommon* PickArmorStand_unk() {
     return result;
 }
 
-// inferred: linear interpolation (name invented)
-inline float LerpF_unk(const float& a, const float& b, float t) {
-    return (b - a) * t + a;
-}
-
 // codegen: speed of the armor when it leaves a high place, forwards; two levels of inline (stack slots of the
 // original); names invented
 static inline void SetForwardSpeed_unk(Np131LivingArmor* armor) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', armor->mRot.y);
-    PSMTXMultVec(m, &v, &v);
+    RotateVec_unk(v, 'y', armor->mRot.y);
     armor->m6B8 = v * 3.0f;
 }
 static inline void JumpOff_unk(Np131LivingArmor* armor) {
@@ -298,8 +290,8 @@ void Np131LivingArmor::fn_80546B84() {
     shape.mEnd.y += 0.1f;
     shape.mRadius = 3.0f;
     *mColli.fn_80315644() = shape;
-    m624.mData[0].m04.mCenter = mPos;
-    m624.mData[0].m04.mRadius = 3.0f;
+    m624[0].m04.mCenter = mPos;
+    m624[0].m04.mRadius = 3.0f;
 }
 
 void Np131LivingArmor::vf3C(HitMsg_unk* msg, int) {
@@ -338,9 +330,7 @@ void Np131LivingArmor::fn_80547468() {
         dir.y = 0.0f;
         if (best < 30.0f) {
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', player->mRot.y);
-            PSMTXMultVec(m, &front, &front);
+            RotateVec_unk(front, 'y', player->mRot.y);
             float dot = PSVECDotProduct(&dir, &front);
             if (dot > (float)cos(0.7853982f)) {
                 if (player->m55C == 6) {

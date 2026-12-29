@@ -10,9 +10,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-// inferred: bullets (as in gmk/LandMine.cpp)
-class BattleTask;
-
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(120), m14C0(0), m14C4(0), m14C8(2), m14CC(0), m14D0(0),
       m14D4(0), m14D8(0.0f, 0.0f, 0.0f), m14F0(0) {
@@ -196,9 +193,7 @@ void EnemySeaLizerd::fn_80354EE4() {
 inline atn::Vector3 GetFrontPos_unk(CharaTask* const& chara) {
     CharaTask* c = chara;
     atn::Vector3 offset(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', c->mRot.y);
-    PSMTXMultVec(m, &offset, &offset);
+    RotateVec_unk(offset, 'y', c->mRot.y);
     return chara->mPos + offset;
 }
 

@@ -34,6 +34,9 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
 #include <math.h>
+#include "game/CocoonHelpers_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -146,10 +149,7 @@ inline void LastCocoonImago::PlayMode_unk(int mode, int motion) {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = mode;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
+    StartMotion_unk(mMotion, motion, 0, 1, 1.0f, 0.025f);
 }
 // inferred: forward direction of the imago (name invented)
 inline atn::Vector3 LastCocoonImago::Front_unk() {
@@ -184,10 +184,7 @@ inline void LastCocoonImago::Roar_unk() {
     if (m14BC == 0) {
         if (mMotion.mTracks[0].m08 >= 30.0f) {
             m14BC = 1;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.025f);
+            StartMotion_unk(mMotion, 0x145, 0, 0, 1.0f, 0.025f);
         }
     } else if (m14BC == 1) {
         float frame = mMotion.mTracks[0].m08;
@@ -199,8 +196,6 @@ inline void LastCocoonImago::Roar_unk() {
     }
 }
 
-struct HitResult_unk;
-struct HomingParam_unk;
 
 // codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
 static inline BattleTask* Battle_unk() {
@@ -376,9 +371,7 @@ void LastCocoonImago::vf10() {
             m18EC = 1;
         }
         if (m195C > 0 && ++m195C > 150) {
-            if (lbl_8087F430->fn_80370A78(0xD1) == 0) {
-                lbl_8087F430->fn_80370AE4(0xD1, 1);
-            }
+            SetFlagOnce_unk(0xD1);
         }
     }
     if (m197C != 0 && m58C != 15) {
@@ -419,10 +412,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 14;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 0x2F, 0, 0);
                 m574 = lbl_807C7030;
             } else {
                 gm.mType = 4;
@@ -434,9 +424,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
             GimmickMsg_unk gm;
             gm.mType = m1958 % 2 == 0 ? 2 : 6;
             m18F8->vf40(&gm);
-            if (lbl_8087F430->fn_80370A78(0xD3) == 0) {
-                lbl_8087F430->fn_80370AE4(0xD3, 1);
-            }
+            SetFlagOnce_unk(0xD3);
         }
         return;
     }
@@ -470,10 +458,7 @@ inline void LastCocoonImago::Knockback_unk(atn::Vector3 dir, int mode, int motio
     m590 = lbl_8087F048->fn_800F8548();
     m58C = mode;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
+    StartMotion_unk(mMotion, motion, 0, 1, 1.0f, 0.025f);
     atn::Vector3 n = dir;
     n.Normalize_unk();
     atn::Vector3 push = dir;
@@ -501,9 +486,7 @@ void LastCocoonImago::vf40(HitMsg_unk* msg) {
     if (msg->mData->mId == 0x1791) {
         atn::Vector3 dir = msg->m28 * 0.5f;
         if (m18EC != 0) {
-            if (lbl_8087F430->fn_80370A78(0xCF) == 0) {
-                lbl_8087F430->fn_80370AE4(0xCF, 1);
-            }
+            SetFlagOnce_unk(0xCF);
             dir = m18F4->mPos - mPos;
             dir.y = 0.0f;
             dir.Normalize_unk();
@@ -526,9 +509,7 @@ void LastCocoonImago::vf40(HitMsg_unk* msg) {
         m18D4[1].mCount = 15;
     }
     if (m18EC == 0 && fn_8029F3AC(&mStatus) < 0.7f) {
-        if (lbl_8087F430->fn_80370A78(0xCE) == 0) {
-            lbl_8087F430->fn_80370AE4(0xCE, 1);
-        }
+        SetFlagOnce_unk(0xCE);
     }
 }
 
@@ -537,7 +518,7 @@ atn::Vector3 LastCocoonImago::vf64(int center) {
     if (center == 0) {
         result = mPos;
     } else if (m18D0 != 0 && m58C != 12) {
-        result = m624.mData[m18C8].m04.mCenter;
+        result = m624[m18C8].m04.mCenter;
     }
     return result;
 }
@@ -553,10 +534,7 @@ inline void LastCocoonImago::SetMode_unk(int mode) {
     m14BC = 0;
     m14C0 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = mode;
     fn_8016E970(3);
 }
@@ -610,36 +588,27 @@ void LastCocoonImago::vf50() {
 
 // inferred: front direction and node position (as Em206CocoonMp::vf54, its twin; names invented)
 void LastCocoonImago::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                m624.mData[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
-                m624.mData[i].m04.mCenter.y += 0.5f * sImagoAttacks_unk[i].mRadius;
+                m624[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
+                m624[i].m04.mCenter.y += 0.5f * sImagoAttacks_unk[i].mRadius;
             } else {
                 MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode0);
                 MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode1);
                 if (a != 0) {
                     if (b != 0) {
-                        m624.mData[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
+                        m624[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
                     } else {
-                        m624.mData[i].m04.mCenter = GetNodePos_unk(a);
+                        m624[i].m04.mCenter = GetNodePos_unk(a);
                     }
                 }
             }
         }
-        m624.mData[3].m04.mCenter = m1948;
+        m624[3].m04.mCenter = m1948;
     }
 }
 
-
-// inferred: helpers of the walk (names invented)
-static inline float FrameTime_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
-    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
-                        v.z * MIN(1.0f, 0.19999999f * dt));
-}
 
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
 // m6B8 and the collision sweep; leans with the turn (m584)
@@ -726,20 +695,11 @@ void LastCocoonImago::vf24() {
         return;
     }
     if (m197C) {
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x3B, 0.0f, 1, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x3B, 1, 0, 1.0f, 0.025f);
     } else if (m14C8 != 0) {
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 0x14, 1, 0, 1.0f, 0.025f);
     } else {
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.025f);
+        StartMotion_unk(mMotion, 2, 1, 0, 1.0f, 0.025f);
     }
 }
 
@@ -854,9 +814,7 @@ void LastCocoonImago::fn_8045BFFC() {
         } else if (m18EC != 0) {
             if (m18F0 != 0) {
                 Attack_unk(this, Front_unk(), 10, 0x14D);
-                if (lbl_8087F430->fn_80370A78(0xD2) == 0) {
-                    lbl_8087F430->fn_80370AE4(0xD2, 1);
-                }
+                SetFlagOnce_unk(0xD2);
             } else {
                 Charge_unk();
             }
@@ -1050,9 +1008,7 @@ void LastCocoonImago::vfEC() {
     }
     if (m14C0 == 120) {
         LastCocoonImago::vf38(0);
-        if (lbl_8087F430->fn_80370A78(0xCD) == 0) {
-            lbl_8087F430->fn_80370AE4(0xCD, 1);
-        }
+        SetFlagOnce_unk(0xCD);
     } else {
         mMotion.fn_80097D7C(0);
     }
@@ -1065,26 +1021,10 @@ static inline const Camera_unk& GameCam_unk(const GameTask* task) {
 }
 // codegen: rotation y * x * z with the three axes in an inline of their own (stack order of the original; names
 // invented)
-static inline void ImagoAxesOf_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    if (r.y != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
-    }
-    if (r.x != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
-    }
-    if (r.z != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
-    }
-}
-static inline atn::Matrix3x4& ImagoRotationOf_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    rot.SetIdentity();
-    ImagoAxesOf_unk(rot, r);
-    return rot;
-}
 static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, ImagoRotationOf_unk(rot, r).m, t);
+    PSMTXConcat(m.m, MakeRotYXZ_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
 
@@ -1143,10 +1083,7 @@ void LastCocoonImago::fn_8045D3A4() {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 14;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2F, 0, 0);
         m574 = lbl_807C7030;
         mMotion.fn_80097C08(0, 0x30, 0.0f, 1, 0, 1, 0.025f);
         m14BC = 2;
@@ -1209,9 +1146,7 @@ void LastCocoonImago::fn_8045DF34() {
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14BC++;
             mMotion.fn_80097C08(0, 0x30, 1.0f, 1, 0, 1, 0.1f);
-            if (lbl_8087F430->fn_80370A78(0xD0) == 0) {
-                lbl_8087F430->fn_80370AE4(0xD0, 1);
-            }
+            SetFlagOnce_unk(0xD0);
         }
     } else {
         m18F8->vf38()->mTracks[0].m08 = m18F8->vf38()->fn_80097D7C(0);
@@ -1261,10 +1196,7 @@ void LastCocoonImago::fn_8045E548() {
     } else if (m14BC == 2) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            atn::Vector3 dir;
-            dir.x = 0.0f;
-            dir.y = 0.0f;
-            dir.z = 1.0f;
+            atn::Vector3 dir(0.0f, 0.0f, 1.0f);
             atn::Matrix3x4 rot;
             rot.SetRotationY_unk(mRot.y);
             PSMTXMultVec(rot.m, &dir, &dir);
@@ -1275,10 +1207,7 @@ void LastCocoonImago::fn_8045E548() {
             m590 = lbl_8087F048->fn_800F8548();
             m58C = 10;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 1, 1, 0.025f);
+            StartMotion_unk(mMotion, 0x14D, 0, 1, 1.0f, 0.025f);
             m14D4 = pos;
             return;
         }
@@ -1286,7 +1215,6 @@ void LastCocoonImago::fn_8045E548() {
     fn_8045ABB4(m14E0, 0.0f, m568);
 }
 
-struct HitResult_unk;
 
 void LastCocoonImago::fn_8045E780() {
     mMotion.mTracks[0].m0C = mStatus.fn_8012DB04();
@@ -1301,10 +1229,7 @@ void LastCocoonImago::fn_8045E780() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= 28.0f && frame <= 58.0f) {
         float t = mMotion.mTracks[0].m0C * lbl_8087EFA8->m3A4;
-        atn::Vector3 dir;
-        dir.x = 0.0f;
-        dir.y = 0.0f;
-        dir.z = 1.0f;
+        atn::Vector3 dir(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 m;
         m.SetRotationY_unk(mRot.y);
         PSMTXMultVec(m.m, &dir, &dir);
@@ -1324,10 +1249,7 @@ void LastCocoonImago::fn_8045E780() {
 __declspec(noinline) void LastCocoonImago::fn_8045EB60() {
     int fromHang = m58C == 14;
     SetMode_unk(2);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, fromHang ? 0x31 : 0x37, 0.0f, 0, 0, 1, 0.025f);
-    mMotion.mTracks[0].m0C = 0.5f;
+    StartMotionB_unk(mMotion, fromHang ? 0x31 : 0x37, 0, 0, 0.5f, 0.025f);
     if (fromHang) {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.mTracks[0].m08 = 200.0f;
@@ -1341,10 +1263,7 @@ __declspec(noinline) void LastCocoonImago::fn_8045EB60() {
 // called with bl by fn_8045DF34 (MWCC would inline it there)
 __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
     SetMode_unk(12);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x31, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x31, 0, 0);
     m574 = lbl_807C7030;
     GimmickMsg_unk msg;
     msg.mType = 5;
@@ -1356,9 +1275,6 @@ extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
-static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
 }
@@ -1371,7 +1287,7 @@ static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphe
     float len = AimDistance_unk(line[1], line[0]);
     if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
@@ -1382,15 +1298,15 @@ static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphe
 // in front of it and visible, the UI shows the target (and the hint of the attack once); otherwise, when it is
 // near (800) and visible, the UI shows it too
 void LastCocoonImago::fn_8045EDEC(int index) {
-    GameTask* field = (GameTask*)lbl_8087F430;
-    CharaTask::Sphere_unk ball = m624.mData[index].m04;
+    GameTask* field = lbl_8087F430;
+    CharaTask::Sphere_unk ball = m624[index].m04;
     AimResult_unk result;
     if (field->mCamera.m7FC == 3 || field->mCamera.m7FC == 1 || field->mCamera.m7FC == 4) {
         atn::Vector3 line[2];
         line[0] = field->mCamera.mCamera.mPos;
         line[1] = field->mCamera.mCamera.mTarget;
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= 800.0f;
         line[1] += line[0];
         CharaTask::Sphere_unk item = ball;
@@ -1435,7 +1351,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
 
 // inferred: the sphere of a ColliSphere read as one shape (name invented)
 inline const atn::ColliSphereShape_unk& GetShape_unk(const atn::ColliSphere& c) {
-    return *(const atn::ColliSphereShape_unk*)&c.mSphere;
+    return *&c.mSphere;
 }
 // inferred: the segment and radius of a capsule (m3C-m57) read as one shape (name invented)
 inline const atn::ColliCapsuleShape_unk& GetShape_unk(const atn::ColliCapsule& c) {

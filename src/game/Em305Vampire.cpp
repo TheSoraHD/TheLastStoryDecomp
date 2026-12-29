@@ -21,21 +21,20 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "math/VecAssign_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" int atoi(const char* s);
 extern "C" double strtod(const char* str);
 
 #include "math/Color4f_unk.h"
 
-
-
-
-
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {
-struct Manager2; // MP/Manager2.h
 }
 
 Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
@@ -68,15 +67,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
     std::string dir("database/chara/special/");
     std::string name("db_em305_00_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14D4.vf0C(path.c_str());
     m1564.LoadRequest("/effect/ef_uc031.efp");
@@ -103,14 +94,7 @@ int Em305Vampire::vf0C() {
             do {
                 const char* key = csv.fn_8005B9CC();
                 if (strcmp(key, "weaken_route") == 0) {
-                    int id;
-                    do {
-                        id = fn_800DC12C(csv.fn_8005B9CC());
-                        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(id);
-                        if (place != 0) {
-                            m14E8.push_back(place);
-                        }
-                    } while (id != 0);
+                    ReadPlaces_unk(csv, m14E8);
                 } else if (strcmp(key, "door_route") == 0) {
                     VampireDoor_unk door;
                     door.m00 = fn_800DC12C(csv.fn_8005B9CC());
@@ -157,10 +141,7 @@ int Em305Vampire::vf0C() {
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C015;
         mStatus.m18 |= 0x3000000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -362,10 +343,7 @@ inline void Em305Vampire::StartWeaken_unk() {
     m14FC = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 13;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 0.2f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0, 0.2f);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     vf9C(0);
@@ -383,10 +361,7 @@ inline void Em305Vampire::StartStun_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 15;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 0.0f;
-    mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 2, 1, 1, 0.0f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(&m1594, &mMotion);
     BattleTask* mgr = lbl_8087F048;
@@ -448,10 +423,7 @@ inline void Em305Vampire::StartTackle_unk() {
     m58C = 6;
     fn_8016E970(6);
     m560 = 4;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x145, 0, 1);
 }
 
 inline void Em305Vampire::StartFlee_unk() {
@@ -462,10 +434,7 @@ inline void Em305Vampire::StartFlee_unk() {
     m152C = 0.0f;
     m1530 = 0;
     m1534 = 0;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x66, 0, 0);
     vf98();
     if (lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA48C(5);
@@ -520,10 +489,7 @@ void Em305Vampire::fn_802EA490() {
                 m58C = 8;
                 fn_8016E970(6);
                 m560 = 4;
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
+                StartMotion_unk(mMotion, 2, 1, 0);
                 SetJump_unk(this, mPos, dest);
                 m155C = door;
                 return;
@@ -621,10 +587,7 @@ void Em305Vampire::fn_802EAF68() {
     if (m14F8 == 0) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x140, 1, 0);
             m14F8 = 1;
             m14FC = 0;
             fn_80232B7C(this, 101);
@@ -641,10 +604,7 @@ void Em305Vampire::fn_802EAF68() {
             hit = 1;
         }
         if (hit) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x141, 0, 0);
             m14F8 = 2;
             m14FC = 0;
             lbl_8087F3C0->fn_80239DAC(this, 101, 1);
@@ -673,10 +633,7 @@ void Em305Vampire::fn_802EB1F4() {
                     break;
                 }
             }
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x142, 0, 0);
         } else {
             atn::Vector3 rot = d.GetNormalize().ToRotation_unk();
             mRot.y += 0.2f * (rot.y - mRot.y);
@@ -697,7 +654,7 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
     float best = 1e16f;
     for (unsigned int i = 0; i < m14E8.size(); i++) {
         atn::Vector3 d;
-        __VecCopy(&d.x, &(mPos - m14E8[i]->mPos).x);
+        atn::VecAssign_unk(d, mPos - m14E8[i]->mPos);
         if (d.LengthSq_unk() < best) {
             best = d.LengthSq_unk();
             found = i;
@@ -707,7 +664,7 @@ inline int Em305Vampire::NearestWeakenPoint_unk() {
 }
 
 // codegen: the hit points read into a local before the division (f3/f4/f5 of the rate) and the distance
-// copied with __VecCopy from the temporary in NearestWeakenPoint_unk (r28/r29 of the two vectors)
+// copied from the temporary in NearestWeakenPoint_unk (r28/r29 of the two vectors)
 // inferred: state 13 (weakened): weaken level from the hit points and nearest point of the weaken route
 void Em305Vampire::fn_802EB61C() {
     float frame = mMotion.mTracks[0].m08;
@@ -787,10 +744,7 @@ void Em305Vampire::fn_802EBBA8() {
     m58C = 7;
     fn_8016E970(6);
     m560 = 4;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
     CharaTask* target = m14F4;
     atn::Vector3 d = target->mPos - mPos;
     m1518 = d;
@@ -813,10 +767,7 @@ void Em305Vampire::fn_802EBF40() {
     m14FC = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 13;
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 0.2f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0, 0.2f);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     vf9C(0);
@@ -838,10 +789,7 @@ void Em305Vampire::fn_802EC160() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 15;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 0.0f;
-    mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 2, 1, 1, 0.0f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(&m1594, &mMotion);
     BattleTask* mgr = lbl_8087F048;

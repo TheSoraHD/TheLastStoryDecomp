@@ -3,6 +3,7 @@
 
 #include "atn/ColliBase.h"
 #include "math/Vec.h"
+#include <math.h>
 
 // Small vector and matrix steps that the units of the enemies repeat (names invented). Static, so that the units that
 // do not use one of them emit nothing.
@@ -105,6 +106,97 @@ static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;
+}
+
+// inferred: turns `m` around its axes, z, y and x, or y, x and z
+static inline void RotateAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+static inline void RotateAxesYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    if (r.y != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', r.y);
+    }
+    if (r.x != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', r.x);
+    }
+    if (r.z != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', r.z);
+    }
+}
+
+// inferred: `v` made unit unless it is almost zero
+static inline void SafeNormalize_unk(atn::Vector3* v) {
+    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
+        return;
+    }
+    PSVECNormalize(v, v);
+}
+
+// inferred: angle in degrees between -180 and 180, and the difference of two angles in radians as one
+static inline float WrapDeg_unk(float deg) {
+    float d = fmod(deg, 360.0);
+    if (d > 180.0f) {
+        d -= 360.0f;
+    }
+    if (d < -180.0f) {
+        d += 360.0f;
+    }
+    return d;
+}
+static inline float AngleDiffDeg_unk(float a, float b) {
+    float d = fmod(57.295776f * (a - b), 360.0);
+    if (d > 180.0f) {
+        d -= 360.0f;
+    }
+    if (d < -180.0f) {
+        d += 360.0f;
+    }
+    return d;
+}
+
+// inferred: from the angle `from` to `to` by `t`, along the shorter way
+static inline float LerpAngle_unk(float to, float from, float t) {
+    float d = to - from;
+    if (d > 3.1415927f) {
+        return t * (d - 6.2831855f) + from;
+    } else if (d < -3.1415927f) {
+        return t * (6.2831855f + d) + from;
+    }
+    return t * d + from;
+}
+
+// inferred: from `a` to `b` by `t`
+static inline float LerpF_unk(const float& a, const float& b, float t) {
+    return (b - a) * t + a;
+}
+
+// inferred: turns `v` around one axis
+static inline void RotateVec_unk(atn::Vector3& v, char axis, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, axis, angle);
+    PSMTXMultVec(m, &v, &v);
+}
+
+// inferred: cross product of two vectors
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
+}
+
+// inferred: rotation matrix of the angles of `rot`, y, x and z
+static inline atn::Matrix3x4& MakeRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
+    rot.SetIdentity();
+    RotateAxesYXZ_unk(rot, r);
+    return rot;
 }
 
 #endif

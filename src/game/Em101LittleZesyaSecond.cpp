@@ -24,6 +24,10 @@
 
 #include "game/GameCameraSetMode_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
+#include "game/FieldHelpers_unk.h"
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -43,15 +47,7 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk*
     std::string dir("database/chara/special/");
     std::string name("db_em101_02_00.csv");
     atn::Csv csv(info->m2C, strlen(info->m2C));
-    do {
-        const char* s = csv.fn_8005B9CC();
-        if (s == 0 || strcmp(s, "") == 0) {
-            break;
-        }
-        if (strncmp(s, "db_name=", 8) == 0) {
-            name = s + 8;
-        }
-    } while (csv.fn_8005BBF8());
+    ReadDbName_unk(csv, name);
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
     atn::MindowsFolder* group = m1550.Load("LittleZesyaSecond");
@@ -69,10 +65,7 @@ int Em101LittleZesyaSecond::vf0C() {
         m58C = 0;
         fn_8016E970(2);
         fn_80260324();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C21D;
         mStatus.m18 |= 0x3800000;
@@ -114,9 +107,7 @@ inline void Em101LittleZesyaSecond::ResetAction_unk() {
 inline void Em101LittleZesyaSecond::ReleaseCamera_unk() {
     if (m154C != 0) {
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
         m154C = 0;
     }
 }
@@ -233,10 +224,7 @@ void Em101LittleZesyaSecond::vf10() {
                     ResetAction_unk();
                     m58C = 9;
                     fn_8016E970(3);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+                    StartMotion_unk(mMotion, 0x1C4, 1, 0);
                     fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
                     mPos = *(atn::Vector3*)&m14EC;
                     mRot.y = m14F8;
@@ -250,7 +238,7 @@ void Em101LittleZesyaSecond::vf10() {
                 fn_8016E970(3);
                 m14BC = m14D4;
                 GameTask* field = lbl_8087F430;
-                ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF1) + 1);
+                field->fn_80370AE4(0xF1, field->fn_80370A78(0xF1) + 1);
             }
             break;
         case 10: {
@@ -264,7 +252,7 @@ void Em101LittleZesyaSecond::vf10() {
                     m58C = 0;
                     fn_8016E970(3);
                     GameTask* field = lbl_8087F430;
-                    ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF1) + 1);
+                    field->fn_80370AE4(0xF1, field->fn_80370A78(0xF1) + 1);
                 }
             }
             m1544 = mMotion.mTracks[0].m08;
@@ -298,9 +286,7 @@ void Em101LittleZesyaSecond::vf10() {
             int camera = m154C;
             GameTask* field = lbl_8087F430;
             if (camera != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.m46C.mMode = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ResetCamera_unk(field);
                 m154C = 0;
             }
         }
@@ -378,10 +364,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
         ResetAction_unk();
         m58C = 8;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x1C4, 1, 0);
         fn_80232B7C(this, 101);
         PlayEffectB_unk(&m1520, &mMotion);
         m14E8 = 0;
@@ -403,10 +386,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
                 ResetAction_unk();
                 m58C = 6;
                 fn_8016E970(3);
-                mMotion.m34C = 1;
-                mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
-                mMotion.mTracks[0].m0C = 2.0f;
+                StartMotionB_unk(mMotion, 0x13F, 0, 0, 2.0f);
                 fn_80232B7C(this, 102);
                 PlayEffectB_unk(&m152C, &mMotion);
             }
@@ -432,18 +412,12 @@ void Em101LittleZesyaSecond::fn_80261078() {
             ResetAction_unk();
             m58C = 12;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 0.6f;
-            mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x145, 0, 0, 0.6f);
         } else {
             ResetAction_unk();
             m58C = 8;
             fn_8016E970(3);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x1C4, 1, 0);
             fn_80232B7C(this, 101);
             PlayEffectB_unk(&m1520, &mMotion);
             m14E8 = 1;
@@ -464,7 +438,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
             static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
             m58C = 1;
             GameTask* field = lbl_8087F430;
-            ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF0) + 1);
+            field->fn_80370AE4(0xF1, field->fn_80370A78(0xF0) + 1);
         }
         break;
     case 7:
@@ -584,10 +558,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     lbl_8087F3C0->fn_80239DAC(this, 102, 1);
     m58C = 2;
     fn_8016E970(3);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x2E, 0, 0);
 }
 
 // inferred: warp destination: behind the target at attack range (m14E8 == 1) or 60 from the warp center on
@@ -613,8 +584,8 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3* pos, float* rot) {
     if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0) != 0) {
         *pos = result.m10;
     }
-    int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(pos, 0, 0, 0, 1, -1.0f);
-    *pos = lbl_8087F430->m10D8->m98.mData[point - 1].mPos;
+    int point = lbl_8087F430->m10D8->fn_803C1560(pos, 0, 0, 0, 1, -1.0f);
+    *pos = lbl_8087F430->m10D8->m98[point - 1].mPos;
     *rot = (m14B8->mPos - *pos).ToRotationZ_unk().y;
 }
 

@@ -32,9 +32,11 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BeastHelpers_unk.h"
-#include "game/PlayerList_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/StartMotion_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -117,10 +119,7 @@ int Em403WarLion::vf0C() {
     fn_8031F2A4(&mMotion, boost::bind(&Em403WarLion::fn_803256F8, this, _1, _2));
     atn::Vector3 limit(0.7853982f, 0.62831855f, 0.0f);
     mLook.mLimit = limit;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     return 1;
     }
     return 0;
@@ -377,10 +376,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
             (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80133EE8(0x18) != 0)) {
             SetState_unk(20);
             mStatus.fn_8013322C(0x4000);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 0.2f;
-            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x2E, 0, 0, 0.2f);
             m15F4 = 0;
             lbl_8087F048->fn_80107A68(&mMotion);
             lbl_8087F048->fn_801079C0(&mMotion, &mMotion);
@@ -391,15 +387,9 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
         m14C4 = 0;
         m14C8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 0);
         if (m1598 != 0) {
             m1598->fn_8016EB48(0, 0, 0);
         }
@@ -752,7 +742,7 @@ void Em403WarLion::vf20() {
     atn::Vector3 b;
     int tail = mMotion.GetNodeNoByName("tale", 0);
     if (tail > -1) {
-        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes.mData[tail].m));
+        atn::VecAssign_unk(b, GetNodePos_unk(mMotion.mMtx.mNodes[tail].m));
         b.y -= 1.0f;
     } else {
         atn::VecAssign_unk(b, a);
@@ -803,11 +793,11 @@ void Em403WarLion::vf50() {
 }
 
 void Em403WarLion::vf54() {
-    if (m624.mSize != 0) {
-        m624.mData[0].m04.mRadius = mColli.m54;
-        m624.mData[0].m04.mCenter = mColli.m3C;
-        m624.mData[1].m04.mRadius = mColli.m54;
-        m624.mData[1].m04.mCenter = mColli.m48;
+    if (m624.size() != 0) {
+        m624[0].m04.mRadius = mColli.m54;
+        m624[0].m04.mCenter = mColli.m3C;
+        m624[1].m04.mRadius = mColli.m54;
+        m624[1].m04.mCenter = mColli.m48;
     }
 }
 
@@ -841,7 +831,7 @@ void Em403WarLion::fn_803267E8() {
                     atn::Vector3 from(mPos);
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
-                    if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                         result.m04 -= d.GetNormalize() * m620;
                         if ((result.m04 - from).Length_unk() > 80.0f) {
                             m1500 = result.m04;
@@ -861,7 +851,7 @@ void Em403WarLion::fn_803267E8() {
                     atn::Vector3 from(mPos);
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
-                    if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if (fn_801404F8()->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                         result.m04 -= d.GetNormalize() * m620;
                         if ((result.m04 - from).Length_unk() > 60.0f) {
                             m1500 = result.m04;
@@ -912,7 +902,7 @@ void Em403WarLion::fn_803267E8() {
                 from.y += 10.0f;
                 atn::Vector3 to(target);
                 to.y += 10.0f;
-                if ((fn_801404F8())->fn_8004ECC0(0, &from, &to, 0x80000000, &mColli, 0) == 0) {
+                if (fn_801404F8()->fn_8004ECC0(0, &from, &to, 0x80000000, &mColli, 0) == 0) {
                     m14CC = 4;
                     fn_80327A64();
                 }
@@ -926,18 +916,12 @@ void Em403WarLion::fn_803267E8() {
 
 void Em403WarLion::fn_80326E60(int fast) {
     SetState_unk(8);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = fast ? 2.0f : 1.0f;
+    StartMotionB_unk(mMotion, 0x156, 0, 0, fast ? 2.0f : 1.0f);
 }
 
 void Em403WarLion::fn_80326F0C() {
     SetState_unk(9);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
     fn_80232B7C(this, 0x65);
     PlayEffect_unk(&m15FC, &mMotion);
     m15DC = 0;
@@ -945,28 +929,19 @@ void Em403WarLion::fn_80326F0C() {
 
 void Em403WarLion::fn_80327018() {
     SetState_unk(10);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0);
     fn_80232B7C(this, 0x65);
     PlayEffect_unk(&m15FC, &mMotion);
 }
 
 void Em403WarLion::fn_80327118() {
     SetState_unk(21);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x14D, 0, 0);
 }
 
 void Em403WarLion::fn_803271A4() {
     SetState_unk(11);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x13F, 0, 0, 1.5f);
     fn_80232B7C(this, 0x65);
     PlayEffect_unk(&m15FC, &mMotion);
 }
@@ -974,20 +949,14 @@ void Em403WarLion::fn_803271A4() {
 // inferred: starts running along the path m1524 (state 13)
 void Em403WarLion::fn_803272A8() {
     SetState_unk(13);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x142, 0, 1);
     mRot = (m1524.GetPos_unk(1.0f / 27.0f) - m1524.GetPos_unk(0.0f)).ToRotationZ_unk();
 }
 
 
 void Em403WarLion::fn_803278B4() {
     SetState_unk(14);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x143, 0.0f, 0, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, 0x143, 0, 1);
     mRot = m1518;
     atn::VecAssign_unk(m150C, m1500 - mPos);
     m150C *= 1.0f / mMotion.fn_80097D7C(0);
@@ -995,19 +964,13 @@ void Em403WarLion::fn_803278B4() {
 
 void Em403WarLion::fn_803279D4() {
     SetState_unk(15);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.5f;
+    StartMotionB_unk(mMotion, 0x145, 0, 0, 1.5f);
 }
 
 // inferred: jumps on the target and holds it (state 16)
 void Em403WarLion::fn_80327A64() {
     SetState_unk(16);
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.5f;
+    StartMotionB_unk(mMotion, 0x145, 0, 0, 1.5f);
     m1574 = mPos;
     m1580 = m14BC->mPos;
     atn::Vector3 d = m1580 - mPos;
@@ -1093,10 +1056,7 @@ void Em403WarLion::fn_80328270() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14C4 = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14A, 0, 0);
         } else if (mMotion.mTracks[0].m08 <= 10.0f) {
             fn_80144710();
             lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x673), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1136,10 +1096,7 @@ void Em403WarLion::fn_8032853C() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14C4 = 2;
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x14D, 0, 0);
         } else if (mMotion.mTracks[0].m08 <= 10.0f) {
             fn_80144710();
             lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x673), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1170,11 +1127,7 @@ void Em403WarLion::fn_803288C4() {
         if (mMotion.mTracks[0].m08 >= 40.0f) {
             m14C4 = 1;
             lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x675), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-            GameTask* field = lbl_8087F430;
-            field->mCamera.mShake.mFrame %= 2;
-            field->mCamera.mShake.mLength = 10;
-            field->mCamera.mShake.mWidth = 4.0f;
-            field->mCamera.mShake.mHeight = 10.0f;
+            ShakeCamera_unk(lbl_8087F430, 10, 4.0f, 10.0f);
         }
     } else if (m14C4 == 1) {
         float frame = mMotion.mTracks[0].m08;
@@ -1264,10 +1217,7 @@ static inline void WarLionHit_unk(int id, HitInfo_unk* info, CharaTask* chara) {
 void Em403WarLion::fn_8032943C() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 >= 20.0f) {
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 0x20, 0.0f, 1, 1, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x20, 1, 1, 1.5f);
             mRot = m1518;
             atn::VecAssign_unk(m150C, (m1500 - mPos).GetNormalize() * 100.0f);
             m150C *= 1.0f / mMotion.fn_80097D7C(0);
@@ -1302,10 +1252,7 @@ void Em403WarLion::fn_80329744() {
         if (m1598 != 0) {
             m1598->fn_8015AF40((int)&m159C);
             SetState_unk(17);
-            mMotion.m34C = 1;
-            mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
+            StartMotion_unk(mMotion, 0x146, 1, 0);
             m1598->fn_8015AF40((int)&m159C);
             m15CC = 0;
         } else {
@@ -1333,10 +1280,7 @@ void Em403WarLion::fn_80329744() {
                     }
                 } else if (m1598->m560 == 10) {
                     SetState_unk(18);
-                    mMotion.m34C = 1;
-                    mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
-                    mMotion.mTracks[0].m0C = 0.7f;
+                    StartMotionB_unk(mMotion, 0x148, 0, 0, 0.7f);
                     m1598 = 0;
                 }
             }
@@ -1352,20 +1296,14 @@ void Em403WarLion::fn_80329A20() {
             down = 1;
         }
         SetState_unk(18);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
-        mMotion.mTracks[0].m0C = down ? 0.7f : 1.0f;
+        StartMotionB_unk(mMotion, 0x148, 0, 0, down ? 0.7f : 1.0f);
         if (m1598->CanAct_unk() && !down) {
             m1598->fn_8015B238();
         }
         m1598 = 0;
     } else if (held->mMotion.mTracks[0].m00 == 0x21D && m14C8 > 90) {
         SetState_unk(19);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x147, 0, 0);
         m1598->fn_8015B520();
         m1598 = 0;
     } else if (m15E8 == 0 && m14C8 == 10) {
@@ -1585,7 +1523,6 @@ atn::Vector3 Em403WarLion::fn_8032A894(int id, int* next) {
 // inline code (C names because gmk/CharaPathMove.cpp, game/PathData_unk.cpp, Event/Manager.cpp,
 // Event/ActionActorPosition.cpp, gmk/WindyItem.cpp and game/LastCocoonQuadruped.cpp call them); defined
 // at the end of this file in the order of the DOL.
-extern "C" void fn_8032AF90(WarLionPath_unk* path, std::vector<atn::Vector3>* pts); // inferred: builds the path
 extern "C" void fn_8032B7F0(WarLionPath_unk* path, const float* y, WarLionCubic_unk* out); // inferred: solve
 extern "C" float fn_8032C1EC(WarLionPath_unk* path, int i);                 // inferred: segment length
 

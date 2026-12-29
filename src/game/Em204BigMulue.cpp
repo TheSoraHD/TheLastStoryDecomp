@@ -24,6 +24,9 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/CharaFlags_unk.h"
+#include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 namespace std {
 
@@ -73,7 +76,6 @@ BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of anot
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-struct Pad_unk;
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {
@@ -157,10 +159,7 @@ int Em204BigMulue::vf0C() {
     }
     m54C |= 0x200;
     vf50();
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     m14E4 = 100;
     CapsulesOff_unk(this);
@@ -239,9 +238,6 @@ inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCap
 static inline unsigned int IsFlag6_unk(const CharaTask* chara) {
     return chara->mFlag6;
 }
-static inline unsigned int IsFlag31_unk(const CharaTask* chara) {
-    return chara->mFlag31;
-}
 
 void Em204BigMulue::vf10() {
     if (m14E8 == 0) {
@@ -285,7 +281,7 @@ void Em204BigMulue::vf10() {
             }
             if (fn_800A555C(lbl_8087EF70, 0, 4) != 0) {
                 m14BC = 5;
-                pos = m624.mData[0].m04.mCenter;
+                pos = m624[0].m04.mCenter;
                 pos.y += 18.0f;
                 m1A48 = player->mPos;
                 PlayerState_unk state(1);
@@ -379,13 +375,13 @@ void Em204BigMulue::vf50() {
 }
 
 void Em204BigMulue::vf54() {
-    if (m624.mSize != 0) {
+    if (m624.size() != 0) {
         for (unsigned int i = 0; i < m1A34.size(); i++) {
-            m624.mData[i].m04.mRadius = m5B0 * m1A34[i].mScale;
-            m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk(m1A34[i].mNode.data()));
+            m624[i].m04.mRadius = m5B0 * m1A34[i].mScale;
+            m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk(m1A34[i].mNode.data()));
         }
         if (m58C == 11) {
-            m624.mData[1].m04.mCenter.y -= 8.0f;
+            m624[1].m04.mCenter.y -= 8.0f;
         }
     }
 }
@@ -397,8 +393,8 @@ void Em204BigMulue::vf20() {
     float radius = 0.1f * m5B0;
     atn::Vector3 a;
     atn::Vector3 b;
-    __VecCopy(&a.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")).x);
-    __VecCopy(&b.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")).x);
+    atn::VecAssign_unk(a, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
+    b = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
     b.y -= 1.0f;
     mColli.m3C = a;
     mColli.m48 = b;
@@ -422,8 +418,8 @@ void Em204BigMulue::fn_802AE954() {
                 int hit = 0;
                 for (unsigned int i = 0; i < m1A34.size(); i++) {
                     CharaTask::Sphere_unk c;
-                    c.mCenter = m624.mData[i].m04.mCenter;
-                    c.mRadius = m624.mData[i].m04.mRadius;
+                    c.mCenter = m624[i].m04.mCenter;
+                    c.mRadius = m624[i].m04.mRadius;
                     if (fn_80051A88(&s, &c.mCenter)) {
                         hit = 1;
                         break;
@@ -442,7 +438,7 @@ void Em204BigMulue::fn_802AE954() {
 atn::Vector3 Em204BigMulue::vf64(int center) {
     atn::Vector3 r(mPos);
     if (center == 0) {
-        r = m624.mData[3].m04.mCenter;
+        r = m624[3].m04.mCenter;
     } else {
         r = mPos;
     }
@@ -550,10 +546,7 @@ void Em204BigMulue::vf100(int state) {
         if (mStatus.IsState_unk(0x20) && prev != 2) {
             vf44();
         }
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x2E, 0, 1);
         break;
     }
     m14DC = 0;
@@ -875,11 +868,11 @@ void Em204BigMulue::vf108() {
         return;
     }
     fn_802B1B08(0);
-    (fn_801404F8())->fn_8004D124();
+    fn_801404F8()->fn_8004D124();
     fn_8013CB68(rot, 1, dist, m568 * speed);
     if (m1A44 != 0) {
         fn_802B1B08(1);
-        (fn_801404F8())->fn_8004D124();
+        fn_801404F8()->fn_8004D124();
     }
 }
 
@@ -917,7 +910,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     dir += mPos;
     from.y += 15.0f;
     dir.y += 15.0f;
-    if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (fn_801404F8()->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         dist = (res.m10 - mPos).LengthSq_unk();
         if (dist < (float)near) {
             result = -1;
@@ -997,9 +990,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         atn::Vector3 dir(0.0f, 0.0f, 300.0f);
         from = mPos;
         from.y += 20.0f;
-        Mtx m;
-        PSMTXRotRad(m, 'y', ang);
-        PSMTXMultVec(m, &dir, &dir);
+        RotateVec_unk(dir, 'y', ang);
         if (lbl_8087EE98->fn_8004D314(&hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
             break;
         }
@@ -1113,10 +1104,7 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
     if (atn::Abs_unk(blend) < 1.1920929e-7f) {
         blend = m1528;
     }
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, blend);
+    StartMotion_unk(mMotion, motion, loop, 0, speed, blend);
 }
 
 

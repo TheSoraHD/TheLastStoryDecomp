@@ -15,6 +15,9 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
@@ -49,10 +52,7 @@ inline void Em303KrakenFootMp::SetState_unk(int state) {
     fn_8016E970(3);
 }
 inline void Em303KrakenFootMp::PlayMotion_unk(int motion) {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.1f);
+    StartMotion_unk(mMotion, motion, 0, 1);
 }
 
 inline void Em303KrakenFootMp::FaceTarget_unk() {
@@ -91,10 +91,7 @@ int Em303KrakenFootMp::vf0C() {
         return 0;
     }
     (m151C.Load("Em303KrakenFootMp"))->fn_80087994("DebugDisp", &m1520, 0, 0);
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     mStatus.m18 |= 0x1C0;
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC21D;
@@ -344,13 +341,13 @@ void Em303KrakenFootMp::vf104() {
         default:
             if (m55C != 6) {
                 if (m55C == 7) {
-                    if (m14E4 == 1 && (CharaTask*)m14F4 != mRoute.mTarget) {
+                    if (m14E4 == 1 && m14F4 != mRoute.mTarget) {
                         fn_8016E970(3);
                     }
                 } else {
                     switch (m14E4) {
                     case 1:
-                        fn_80170A20((CharaTask*)m14F4, -1.0f, 0);
+                        fn_80170A20(m14F4, -1.0f, 0);
                         break;
                     case 3:
                         if (m1504 != 0) {
@@ -400,10 +397,7 @@ void Em303KrakenFootMp::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 11;
         fn_8016E970(3);
-        mMotion.m34C = 1;
-        mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
+        StartMotion_unk(mMotion, 0x33, 0, 1);
     }
 }
 
@@ -427,7 +421,7 @@ void Em303KrakenFootMp::fn_802E7740() {
     switch (m14E4) {
     case 0:
         if (m14E0 > 30) {
-            atn::Vector3 d = ((CharaTask*)m14F4)->mPos - mPos;
+            atn::Vector3 d = m14F4->mPos - mPos;
             d.y = 0.0f;
             if (d.Length_unk() < 30.0f) {
                 SetState_unk(8);
@@ -495,10 +489,7 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
     m14DC = 0;
     m14E0 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(6);
     m560 = 23;
@@ -509,20 +500,7 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
     case 1: {
         mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(0, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m1510, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&m1510, &mMotion);
         break;
     }
     case 2:
@@ -552,10 +530,7 @@ void Em303KrakenFootMp::vfEC() {
 }
 
 void Em303KrakenFootMp::vf24() {
-    mMotion.m34C = 1;
-    mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
-    mMotion.mTracks[0].m0C = 1.0f;
+    StartMotionB_unk(mMotion, 0x14, 1, 0);
 }
 
 void Em303KrakenFootMp::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {

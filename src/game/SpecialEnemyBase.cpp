@@ -79,7 +79,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // (fn_80370174/fn_80370320) and its camera (GameCamera::m7FC sub mode, mCamera position, target and
 // inverse view matrix)
 namespace atn {
-struct Camera;
 }
 typedef atn::Camera Camera_unk;
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
@@ -203,7 +202,7 @@ void SpecialEnemyBase::fn_805A4254() {
     float scale = 1.0f;
     atn::Vector3 rot = mRot;
     if (m55C == 2) {
-        if (m1400.mSize >= 2 && fn_8017B3C0()) {
+        if (m1400.size() >= 2 && fn_8017B3C0()) {
             fn_8017B434();
         }
     } else if (m55C == 7) {
@@ -219,7 +218,7 @@ void SpecialEnemyBase::fn_805A4254() {
         if ((mC58.m11C.m20 & 1) == 1) {
             scale *= 0.3f;
         }
-        if (m1400.mSize >= 2) {
+        if (m1400.size() >= 2) {
             bool loop = false;
             if (m140C >= 0 && mFlagB14) {
                 loop = true;
