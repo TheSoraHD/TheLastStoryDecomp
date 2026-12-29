@@ -26,6 +26,7 @@
 #include "game/BattleTask.h"
 #include "gmk/ItemSlotAnime.h"
 #include "db/MapIdTable_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "atn/Sphere.h"
 #include "gmk/ItemPickup_unk.h"
@@ -458,9 +459,7 @@ void RandomItem::fn_80435684(int state) {
     case 0:
         m11C = state;
         m168 = 0;
-        if (lbl_8087F3C0 != 0) {
-            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        }
+        StopEffects_unk(this);
         break;
     case 1:
         m11C = state;
@@ -470,15 +469,11 @@ void RandomItem::fn_80435684(int state) {
         }
         m160 = 0;
         m168 = 0;
-        if (lbl_8087F3C0 != 0) {
-            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        }
+        StopEffects_unk(this);
         break;
     case 2:
         m11C = state;
-        if (lbl_8087F3C0 != 0) {
-            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        }
+        StopEffects_unk(this);
         if (fn_80435908() != 0) {
             m168 = 1;
             m14C = m144->m824;
@@ -505,9 +500,7 @@ void RandomItem::fn_80435684(int state) {
     case 4:
         m11C = state;
         m168 = 0;
-        if (lbl_8087F3C0 != 0) {
-            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        }
+        StopEffects_unk(this);
         break;
     }
 }

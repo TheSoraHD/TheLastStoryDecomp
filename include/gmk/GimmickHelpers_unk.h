@@ -51,4 +51,11 @@ static inline void DrawMainModel_unk(T* gimmick) {
     }
 }
 
+// inferred: stops the effects of the gimmick (name invented)
+static inline void StopEffects_unk(GimmickCommon* gimmick) {
+    if (lbl_8087F3C0 != 0) {
+        lbl_8087F3C0->fn_80239DAC(gimmick, 0, 0);
+    }
+}
+
 #endif

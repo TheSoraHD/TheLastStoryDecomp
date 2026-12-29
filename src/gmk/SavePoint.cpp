@@ -49,9 +49,7 @@ GimmickCommon* SavePoint::fn_80435DEC(atn::Task* parent, GimmickDesc_unk* desc) 
 }
 
 SavePoint::~SavePoint() {
-    if (lbl_8087F3C0 != 0) {
-        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    }
+    StopEffects_unk(this);
 }
 
 int SavePoint::vf0C() {
@@ -217,9 +215,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     }
     case 1: {
         if (m54 == 0) {
-            if (lbl_8087F3C0 != 0) {
-                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            }
+            StopEffects_unk(this);
         } else if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
@@ -233,9 +229,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     }
     case 2: {
         if (m54 == 0) {
-            if (lbl_8087F3C0 != 0) {
-                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            }
+            StopEffects_unk(this);
         } else if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }

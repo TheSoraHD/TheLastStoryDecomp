@@ -70,9 +70,7 @@ GimmickCommon* LottaSummon::fn_8043A850(atn::Task* parent, GimmickDesc_unk* desc
 }
 
 LottaSummon::~LottaSummon() {
-    if (lbl_8087F3C0 != 0) {
-        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    }
+    StopEffects_unk(this);
 }
 
 int LottaSummon::vf0C() {
