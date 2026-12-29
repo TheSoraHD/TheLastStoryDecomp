@@ -234,7 +234,6 @@ void Em306GurgBeast::vf10() {
     }
 }
 
-
 void Em306GurgBeast::vf14() {
     fn_80149A30();
     if (m14E8 != 0) {
@@ -828,11 +827,6 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     }
 }
 
-// inferred: names invented
-static inline float Max_unk(float a, float b) {
-    return a > b ? a : b;
-}
-
 // inferred: walk motion of the beast: turning (0x144) when the movement is more than 45 degrees off the facing,
 // running (0x140, speed from m1560) or walking (0x142)
 void Em306GurgBeast::fn_802F0F60() {
@@ -850,7 +844,7 @@ void Em306GurgBeast::fn_802F0F60() {
         } else {
             mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C =
-                1.3f < Max_unk(0.5f, 0.5f * m1560) ? 1.3f : Max_unk(0.5f, 0.5f * m1560);
+                1.3f < MAX(0.5f, 0.5f * m1560) ? 1.3f : MAX(0.5f, 0.5f * m1560);
         }
     } else {
         mMotion.fn_80097C08(0, 0x142, 0.0f, 1, 0, 1, 0.1f);

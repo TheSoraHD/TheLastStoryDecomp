@@ -44,6 +44,7 @@
 
 #include "math/Color4f_unk.h"
 #include "db/CharaIdTable_unk.h"
+#include "math/TrigF_unk.h"
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -370,8 +371,6 @@ void Em206EggMonster::vf10() {
     }
 }
 
-// inferred: sine of a float angle; name invented
-inline double Sin_unk(float x) { return sin(x); }
 // inferred: pulses the colour of the body (head chant, hit or idle) and fades it with the motion
 // of the attacks (states 2 and 4)
 void Em206EggMonster::fn_802C1FEC() {
@@ -1022,7 +1021,6 @@ void Em206EggMonster::vf54() {
         m624[2].m04.mCenter += ofs;
     }
 }
-
 
 #include "game/AimResult_unk.h"
 

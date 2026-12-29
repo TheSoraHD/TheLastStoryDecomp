@@ -40,8 +40,6 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemySteps_unk.h"
 
-
-
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)
 struct ImagoAttack_unk {
@@ -1252,14 +1250,10 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
 
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
 #include "game/AimResult_unk.h"
-// inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
-static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
-    d = v;
-}
 // inferred: the sphere can be seen from `eye` (as CanSee_unk of gmk/WindyItem.cpp, other mask; name invented)
 static inline int ImagoCanSee_unk(const atn::Vector3& eye, const atn::Sphere& sphere) {
     Segment_unk line;
-    VecPut_unk(line.mStart, eye);
+    atn::VecAssign_unk(line.mStart, eye);
     line.mEnd = sphere.mCenter;
     float radius = sphere.mRadius;
     float len = AimDistance_unk(line.mEnd, line.mStart);

@@ -1208,10 +1208,6 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
     shake->m978 = b;
 }
 
-// inferred: small helpers of fn_80302F94 (names invented)
-static inline void CopyTo_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 static inline const atn::Vector3& Goal_unk(const Em309Ghoul* self) {
     return self->m1608;
 }
@@ -1319,11 +1315,11 @@ void Em309Ghoul::fn_80302F94() {
             if (m15E4 >= 5) {
                 float dot = PSVECDotProduct(&home, &dir);
                 if (dot > 0.9659258f) {
-                    CopyTo_unk(dir, home);
+                    atn::VecAssign_unk(dir, home);
                 } else if (dot < 0.0f) {
-                    CopyTo_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
+                    atn::VecAssign_unk(dir, LerpTo_unk(dir, Neg_unk(home), (float)(m15E4 - 5) / 5.0f));
                 } else {
-                    CopyTo_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
+                    atn::VecAssign_unk(dir, LerpTo_unk(dir, home, (float)(m15E4 - 5) / 5.0f));
                 }
             }
             m15CC.y = dir.ToRotation_unk().y;
@@ -1357,7 +1353,7 @@ void Em309Ghoul::fn_80302F94() {
                     a += 6.2831855f;
                 }
                 k = 0.04761905f;
-                CopyTo_unk(m15D8, (c - mPos) * k);
+                atn::VecAssign_unk(m15D8, (c - mPos) * k);
                 m15CC.y = a;
                 m15D8.y = 0.0f;
                 m14F0 = 1;

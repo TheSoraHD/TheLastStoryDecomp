@@ -43,6 +43,7 @@
 #include "game/CocoonHelpers_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "math/VecAssign_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
@@ -1584,9 +1585,6 @@ inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
 static inline float Above_unk(const atn::Vector3& p, float h) {
     return p.y + h;
 }
-static inline void Asg_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
-}
 // inferred: the shield leaves the hand: 0 = thrown at the target, 1 = dropped (taken by the leader when
 // it held it, mode 3)
 void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
@@ -1644,7 +1642,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         to += n * 40.0f;
         m1678 = to;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
-            Asg_unk(m1678, result.m04 - n * 5.0f);
+            atn::VecAssign_unk(m1678, result.m04 - n * 5.0f);
         }
         m1678.y = Above_unk(mPos, 11.0f);
         break;
@@ -1806,7 +1804,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     to2 += n * 20.0f;
                     m1678 = to2;
                     if (lbl_8087EE98->fn_8004ED34(&wall, &from2, &to2, 0x80000000, 0, 0)) {
-                        Asg_unk(m1678, wall.m04 - n * 5.0f);
+                        atn::VecAssign_unk(m1678, wall.m04 - n * 5.0f);
                     }
                     m1678.y = Above_unk(mPos, 11.0f);
                 } else {
@@ -1929,11 +1927,6 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
     (&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
-// codegen: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)
-static inline void CopyVec_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
-
 // inferred: warp point `point` around the target (0/4/5 behind it at 25/50/20, 1 in front, 2 the center of the
 // arena, 6 the shield) put on the ground, and the rotation facing the target
 void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
@@ -1945,7 +1938,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     if (d.Length_unk() > 0.0001f) {
         d.Normalize_unk();
     } else {
-        CopyVec_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
+        atn::VecAssign_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
     }
     switch (point) {
     case 0:

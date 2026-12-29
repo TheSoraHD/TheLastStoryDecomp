@@ -55,6 +55,8 @@
 #include "game/DaemonHelpers_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "math/VecAssign_unk.h"
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
@@ -764,19 +766,9 @@ inline void QuarkRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     PSMTXConcat(m.m, SetRotZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-inline atn::Matrix3x4 QuarkScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    PSMTXScale(r.m, s.x, s.y, s.z);
-    return r;
-}
-inline atn::Matrix3x4 QuarkMtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
-}
 
 inline void QuarkScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    m = QuarkMtxMul_unk(m, QuarkScaleMtx_unk(s));
+    m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 inline void QuarkScaleF_unk(atn::Matrix3x4& m, float s) {
     QuarkScale_unk(m, atn::Vector3(s, s, s));
@@ -1092,11 +1084,6 @@ void EnemyQuarkStand::fn_8034AE48() {
     }
 }
 
-// inferred: copies a position (name invented)
-static inline void QuarkSetPos_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
-
 // inferred: state 13 (the sword is stuck in a character, motion 0x14A from state 12): at frame 27 the
 // character is stuck (chr::ControlStickByQuark), then the camera follows the "rightarm" node and at frame 88
 // the sword fires "StickSkill"; the state ends after "AttackedMaxInStick" hits (state 14, motion 0x33)
@@ -1128,7 +1115,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 m180B = 1;
             } else {
                 field->mCamera.m834 = this;
-                QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm")));
+                atn::VecAssign_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm")));
                 m180B = 1;
             }
         }
@@ -1333,10 +1320,6 @@ void EnemyQuarkStand::fn_8034CF48() {
     }
 }
 
-// inferred: copy and sum through a reference; names invented
-static inline void QuarkCopy_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 static inline void QuarkSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
     dst = a + b;
 }
@@ -1348,7 +1331,7 @@ void EnemyQuarkStand::fn_8034D450() {
     for (int i = 0; i < 4; i++) {
         atn::Vector3 v(0.0f, 0.0f, QuarkRand_unk(50.0f, 50.0f));
         RotateVec_unk(v, 'y', QuarkRand_unk(-3.1415927f, 6.2831855f));
-        QuarkCopy_unk(w.m00, mPos + v);
+        atn::VecAssign_unk(w.m00, mPos + v);
         w.m0C = QuarkRandDelay_unk();
         w.m10 = 0;
         w.m11 = m1CBC++;
@@ -1561,7 +1544,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             m180B = 1;
         } else {
             field->mCamera.m834 = this;
-            QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
             m180B = 1;
         }
         float frame = mMotion.mTracks[0].m08;
@@ -1842,7 +1825,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     atn::Vector3 dir = m160C - target->mPos;
     dir.y = 0.0f;
     if (dir.LengthSq_unk() < 0.0001f) {
-        QuarkSetPos_unk(dir, QuarkFrontOf_unk(m14B0));
+        atn::VecAssign_unk(dir, QuarkFrontOf_unk(m14B0));
     } else {
         dir.Normalize_unk();
     }

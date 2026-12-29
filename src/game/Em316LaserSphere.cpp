@@ -35,6 +35,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/CharaFlags_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -85,7 +86,6 @@ inline Em316LaserSphere** __laser_copy_unk(Em316LaserSphere** first, Em316LaserS
 template <>
 Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em316LaserSphere* const& x, const bool&);
 } // namespace std
-
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -231,13 +231,6 @@ int Em316LaserSphere::vf0C() {
     return 0;
 }
 
-// inferred: matrix of a model (weak copy 0x80266154, first emitted by game/Em201ZanGurgFinal; as in
-// gmk/Cannonball.cpp)
-// inferred: largest of three values (as in game/Gun.cpp)
-inline float LaserMax3_unk(const atn::Vector3& v) {
-    float yz = v.y > v.z ? v.y : v.z;
-    return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
-}
 inline float LaserColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
@@ -250,7 +243,7 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
     float sy = LaserColumn_unk(*mtx, 1);
     float sx = LaserColumn_unk(*mtx, 0);
     atn::Vector3 s(sx, sy, sz);
-    model->m54 = LaserMax3_unk(s);
+    model->m54 = Max3_unk(s);
 }
 // inferred: color of a material (weak copy 0x8000DD98 in Event/Puppeteer_CharaTask)
 // inferred: color as four floats (as in game/Em315Coffin.cpp; constructor from GXColor: weak copy 0x8000DD14
@@ -677,7 +670,6 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
     return 0;
 }
 
-
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
 static inline unsigned int IsFlag6_unk(const CharaTask* c) {
@@ -752,7 +744,6 @@ void Em316LaserSphere::fn_80318F9C() {
         }
     }
 }
-
 
 void Em316LaserSphere::vfEC() {
     if (m14C0 >= 30) {
@@ -982,7 +973,6 @@ void Em316LaserSphere::fn_80319C90() {
     lbl_8087F3C0->fn_8023A680(&m159C, -1, 5, &m15B8, 0, 0, 0, 0, -1, 1, 1.0f);
     lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);
 }
-
 
 void Em316LaserSphere::fn_8031A484() {
     int zero = 0;
