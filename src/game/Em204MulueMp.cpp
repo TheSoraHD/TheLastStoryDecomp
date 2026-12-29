@@ -41,7 +41,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)

@@ -11,6 +11,7 @@
 #include "game/CharaStatus.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -28,8 +29,6 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 }
 extern "C" double cos(double x);
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);

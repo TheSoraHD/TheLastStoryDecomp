@@ -9,7 +9,6 @@
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();

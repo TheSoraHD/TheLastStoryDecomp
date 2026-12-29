@@ -98,7 +98,6 @@ int RouteWalker_unk::fn_80125474() {
 class AIManager;
 extern "C" AIManager* lbl_8087EE68;
 #include "game/U16Table_unk.h"
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
 
 // inferred: name invented

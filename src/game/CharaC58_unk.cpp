@@ -8,7 +8,6 @@
 #include "game/GameSceneFind_unk.h"
 
 extern "C" int rand();
-extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: collision world and its ray test (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;

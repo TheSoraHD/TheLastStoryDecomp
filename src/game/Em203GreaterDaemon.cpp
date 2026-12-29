@@ -22,6 +22,7 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
@@ -61,7 +62,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 extern "C" double sqrt(double x);
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
@@ -148,7 +148,6 @@ extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 struct HomingParam_unk;
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: homing parameters with their defaults (the constants are pooled before the values set by
 // the callers); name invented
 struct DaemonHoming_unk : public HomingParam_unk {
@@ -164,7 +163,6 @@ struct DaemonHoming_unk : public HomingParam_unk {
         mCount = -1;
     }
 };
-extern "C" void PSMTXIdentity(Mtx m);
 
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14E4(0),

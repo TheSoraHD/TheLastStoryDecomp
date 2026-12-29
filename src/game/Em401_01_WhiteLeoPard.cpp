@@ -20,6 +20,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -61,7 +62,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -260,7 +260,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]

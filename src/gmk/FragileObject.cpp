@@ -22,7 +22,6 @@ extern "C" double sqrt(double x);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80208748(const char* name); // inferred: character type from its id string
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "math/Color4f_unk.h"
 #include "game/CharaListeners_unk.h"

@@ -21,6 +21,7 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" double sqrt(double x);
@@ -70,8 +71,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 }
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" double fmod(double x, double y);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // codegen: loaded scene (name invented; register order of the searches of the constructor)
@@ -1385,7 +1384,6 @@ void Em309Ghoul::fn_80302B84() {
     }
 }
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: camera shake of the field (lbl_8087F430 + 0x96C, as in game/Em301LShade.cpp)
 struct GhoulShake_unk {
     int m96C;

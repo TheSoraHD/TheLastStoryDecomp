@@ -6,15 +6,13 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 // inferred: name buffer (.bss of this unit)
 extern "C" {

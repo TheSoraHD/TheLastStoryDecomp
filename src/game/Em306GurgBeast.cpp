@@ -18,6 +18,7 @@
 #include "atn/ColliBase.h"
 #include "game/GameUI.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -26,7 +27,6 @@ extern "C" int atoi(const char* s);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
@@ -57,7 +57,6 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button);           // inferred: button triggered
 extern "C" int fn_800A55D4(void* pad, int port, int button);           // inferred: button held
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg);  // inferred: stick axis
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 // inferred: name invented (as in game/CharaTask.cpp)
 inline float LengthSq_unk(const atn::Vector3& v) {

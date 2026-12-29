@@ -15,10 +15,10 @@
 #include "atn/RenderManager.h"
 #include "atn/D2A_Manager.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
 struct Pad_unk;
@@ -28,7 +28,6 @@ extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-
 
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))

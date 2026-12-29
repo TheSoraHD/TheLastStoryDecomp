@@ -12,10 +12,9 @@
 #include <boost/bind.hpp>
 #include <string.h>
 #include "macros.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

@@ -7,13 +7,11 @@
 #include "std/string_members.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" GameTask* lbl_8087F430;
 // inferred: effects (as in game/Em002Skelton.cpp)
 namespace atn {

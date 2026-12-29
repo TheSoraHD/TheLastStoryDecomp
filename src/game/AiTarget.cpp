@@ -30,6 +30,7 @@
 #include "game/TacView.h"
 #include "game/TeamAIManager.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 // inferred: route table of the game task through a getter that takes the task (as in game/Em203GreaterDaemonRed.cpp;
 // name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
@@ -1160,8 +1161,6 @@ int AIManager::fn_80018BAC(CharaTask* chara) {
 }
 
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
 #include "game/U16Table_unk.h"
 
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"
@@ -1362,7 +1361,6 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
     return result;
 }
 
-extern "C" float PSVECMag(const atn::Vector3* v);
 
 // inferred: visited hide points of fn_800197A4 (one bit per point)
 static unsigned int sHideVisited_unk[0x80];

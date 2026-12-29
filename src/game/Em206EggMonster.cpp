@@ -23,6 +23,7 @@
 #include "game/GameSceneFind_unk.h"
 
 #include "game/GameCameraSetMode_unk.h"
+#include "sdk/mtx.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -40,7 +41,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 extern "C" double acos(double x);
-extern "C" double fmod(double x, double y);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" int rand();
@@ -59,10 +59,6 @@ static inline float WrapDeg_unk(float deg) {
 }
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -241,7 +237,6 @@ static const EggWave_unk sWaves_unk[3] = {
     {102, {104, 105, 106}},
     {103, {107, 108, 109}},
 };
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of

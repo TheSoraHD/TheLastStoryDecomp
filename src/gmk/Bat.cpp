@@ -17,7 +17,6 @@ extern "C" int rand();
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;

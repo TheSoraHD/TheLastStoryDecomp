@@ -26,10 +26,6 @@ class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 
-inline void GetText_unk(std::basic_string<wchar_t>& out, const char* sjis) {
-    lbl_8087EEC8->fn_8006F548(out, sjis);
-}
-
 
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {
@@ -241,7 +237,7 @@ void D2A_Task::SetColor255_unk(const char* name, Color rgb) {
 // one-entry loops of the animated texts in D2A_Message; name invented)
 inline void GetTexts_unk(std::basic_string<wchar_t>* out, const char* sjis, int count) {
     for (int i = 0; i < count; i++) {
-        GetText_unk(out[i], sjis);
+        lbl_8087EEC8->fn_8006F548(out[i], sjis);
     }
 }
 

@@ -10,9 +10,8 @@
 #include "game/CharaManager.h"
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 
 // inferred: translation of a matrix (name invented)

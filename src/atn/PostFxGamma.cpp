@@ -10,12 +10,6 @@
 #include "atn/RenderSetting_unk.h"
 
 extern "C" double pow(double x, double y);
-extern "C" unsigned int GXGetTexObjFmt(const GXTexObj* obj);
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevIndirect(int stage, int indStage, int format, int biasSel, int matrixSel, int wrapS, int wrapT,
-                                 unsigned char addPrev, unsigned char utcLod, int alphaSel);
 
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;

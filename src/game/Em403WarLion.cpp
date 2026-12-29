@@ -27,6 +27,7 @@
 #include "math/VecAssign_unk.h"
 #include "std/vector_vec3_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -52,7 +53,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
@@ -184,7 +184,6 @@ extern "C" inline FriendManager* fn_80323C2C() {
 // codegen: atn::DegToRad_unk called out of line by vf10 (over the inline budget); the original links the
 // copy of another unit (0x801125F8), so its constant is not in this pool. Declared with its mangled name
 extern "C" float DegToRad_unk__3atnFf(float deg);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // codegen: Matrix3x4 assignment out of line (weak copy of atn/Model.cpp, 0x8008CD1C)
 extern "C" int rand();
 // inferred: translation matrix by value (name invented)
@@ -713,7 +712,6 @@ void Em403WarLion::vf24() {
     mMotion.mTracks[2].m20 = dash;
 }
 
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)

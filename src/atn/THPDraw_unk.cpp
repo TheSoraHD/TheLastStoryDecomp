@@ -5,10 +5,8 @@
 #include "atn/GXDecl.h"
 #include "atn/GraphicsDevice.h"
 #include "sdk/gxstruct.h"
+#include "sdk/mtx.h"
 
-struct GXColorS10 {
-    short r, g, b, a;
-};
 union GXWGFifo_unk {
     unsigned char u8;
     short s16;
@@ -19,44 +17,7 @@ union GXWGFifo_unk {
 #define GXWGFifo (*(volatile GXWGFifo_unk*)0xCC008000)
 
 extern "C" {
-void GXSetZMode(unsigned char compareEnable, int func, unsigned char updateEnable);
-void GXSetBlendMode(int type, int src, int dst, int op);
-void GXSetNumTexGens(unsigned char n);
-void GXSetNumChans(unsigned char n);
-void GXSetNumTevStages(unsigned char n);
-void GXSetTevOrder(int stage, int coord, int map, int color);
-void GXSetTevOp(int stage, int mode);
-void GXSetTevSwapMode(int stage, int ras, int tex);
-void GXSetTevSwapModeTable(int table, int r, int g, int b, int a);
-void GXSetPixelFmt(int pixFmt, int zFmt);
-void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
-void GXSetProjection(float m[4][4], int type);
-void GXSetViewport(float left, float top, float width, float height, float nearZ, float farZ);
-void GXSetScissor(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
-void PSMTXIdentity(float m[3][4]);
-void GXLoadPosMtxImm(float m[3][4], unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-void GXSetColorUpdate(unsigned char enable);
-void GXSetAlphaUpdate(unsigned char enable);
-void GXSetDispCopyGamma(int gamma);
-void GXSetTexCoordGen2(int dst, int func, int src, unsigned int mtx, unsigned char normalize, unsigned int postMtx);
-void GXInvalidateTexAll();
-void GXClearVtxDesc();
-void GXSetVtxDesc(int attr, int type);
-void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-void GXSetTevColorIn(int stage, int a, int b, int c, int d);
-void GXSetTevColorOp(int stage, int op, int bias, int scale, unsigned char clamp, int out);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int out);
-void GXSetTevKColorSel(int stage, int sel);
-void GXSetTevKAlphaSel(int stage, int sel);
 void GXSetTevColorS10(int id, GXColorS10 color);
-void GXSetTevKColor(int id, GXColor color);
-void GXInitTexObj(GXTexObj* obj, void* image, unsigned short width, unsigned short height, int format, int wrapS,
-                  int wrapT, unsigned char mipmap);
-void GXInitTexObjLOD(GXTexObj* obj, int minFilt, int magFilt, float minLod, float maxLod, float lodBias,
-                     unsigned char biasClamp, unsigned char doEdgeLod, int maxAniso);
-void GXBegin(int type, int fmt, unsigned short n);
 }
 
 // inferred: engine renderer (global 0x8087EEE0); fn_800763FC loads a texture object into a map

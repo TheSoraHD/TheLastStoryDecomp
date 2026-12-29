@@ -23,6 +23,7 @@
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -54,9 +55,6 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned long strlen(const char* s);

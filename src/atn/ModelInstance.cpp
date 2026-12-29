@@ -9,6 +9,7 @@
 #include "atn/AABB_unk.h"
 #include "atn/AABBTransform_unk.h"
 #include "atn/ModelInstance.h"
+#include "sdk/mtx.h"
 
 extern "C" double fabs(double x);
 
@@ -17,7 +18,6 @@ class ModelInstance;
 }
 
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: plane {normal, distance} (name invented)
 struct InstPlane_unk {
     float Distance_unk(const atn::Vector3& p) const { return mDist + PSVECDotProduct(&mNormal, &p); }
@@ -33,9 +33,6 @@ struct InstSphere2_unk {
 };
 
 // inferred: axis-aligned box (min, max)
-
-extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned int count); // PSMTXMultVecArray
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 
 // inferred: matrices saved while an instance draws the shared model

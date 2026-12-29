@@ -9,14 +9,10 @@
 #include "atn/RenderManager.h"
 
 extern "C" double pow(double x, double y);
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                           unsigned char mipmap, unsigned char maxLod);
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
 
 
 // inferred: scalar lerp (a const float& helper; with plain floats the FPRs of the fade loop differ)

@@ -20,26 +20,16 @@
 // queued in the render system (atn::RenderManager::instance_) with the current blend mode (DrawHelper::mA0).
 
 #include "atn/MemoryMode_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
 extern "C" unsigned long strlen(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" void GXLoadPosMtxImm(const Mtx m, unsigned int id);
-extern "C" void GXSetCurrentMtx(unsigned int id);
-extern "C" void GXClearVtxDesc();
-extern "C" void GXSetVtxDesc(int attr, int type);
-extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, unsigned char frac);
-extern "C" void GXSetChanAmbColor(int chan, GXColor color);
-extern "C" void GXSetChanMatColor(int chan, GXColor color);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 
@@ -67,10 +57,6 @@ static inline void GXTexCoord2f32(float s, float t) {
     GXWGFifo.f = t;
 }
 
-extern "C" void GXSetAlphaCompare(int comp0, unsigned char ref0, int op, int comp1, unsigned char ref1);
-extern "C" void GXBegin(int type, int fmt, unsigned short count);
-extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
 // inferred: advance of a character (atn/Font_unk.cpp)
 extern "C" float fn_8006F17C(atn::Font_unk* font, wchar_t c, int bold, float size, int style);

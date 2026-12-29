@@ -15,6 +15,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -40,7 +41,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" ColorF_unk lbl_807C8398; // inferred: color of the downed enemies (bss)
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" PlayerManager* lbl_8087F8A0;
 struct ColliManager_unk;

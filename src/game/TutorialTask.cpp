@@ -23,6 +23,7 @@
 #include "atn/RenderSetting_unk.h"
 #include "game/HomeButtonMenu.h"
 #include "atn/Lerp_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -255,8 +256,6 @@ inline SetConfigControl_unk* SetConfig::fn_80122280() {
 inline int SetConfig::fn_801231B8() {
     return mControl.mAttackType == 0;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 #include "game/TransMtx_unk.h"
 // inferred: a * b (weak copy 0x8008CD50 of atn/Model.cpp)
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
@@ -271,9 +270,6 @@ inline atn::Vector3* CharaTask::GetScale_unk() {
 void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s); // inferred: scales the matrix (game/GameTask.cpp)
 extern "C" void fn_80316E38(atn::Model* model, const atn::Matrix3x4* m); // inferred: sets the model matrix
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r,
-                            float t);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: quaternion of a yaw (weak copy 0x805BB50C; name invented)
 inline atn::Quaternion_unk YawQuat_unk(float yaw) {

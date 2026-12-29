@@ -12,22 +12,10 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
-
-extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
-extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
-extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
-                                int matrix);
-extern "C" unsigned int GXGetTexObjFmt(const GXTexObj* obj);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
+#include "sdk/mtx.h"
 
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
@@ -170,10 +158,6 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetTevDirect(3);
 }
 
-// inferred: a plain texture object (the sizes as int; name invented)
-static inline void InitTex_unk(GXTexObj* obj, void* image, int w, int h, int fmt) {
-    GXInitTexObj(obj, image, w, h, fmt, 0, 0, 0);
-}
 // inferred: size and format of a texture (names invented)
 static inline int TexW_unk(const Texture_unk* t) {
     return GXGetTexObjWidth(&t->mObj);
@@ -196,8 +180,7 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
     }
     data[w * h - 1] = 0xFF;
     fn_800C0D4C(tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
-    InitTex_unk(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex),
-                TexF_unk(tex));
+    GXInitTexObj(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex), TexF_unk(tex), 0, 0, 0);
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }
 

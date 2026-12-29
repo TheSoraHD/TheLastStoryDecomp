@@ -19,6 +19,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/ChaseManager.h"
+#include "sdk/mtx.h"
 
 namespace std {
 // codegen: push_back of the target ids (ChaserGuard::ChaserGuard): the steps of std/vector.h, but the first
@@ -54,8 +55,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" double acos(double x);
 extern "C" double fabs(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameUI* lbl_8087F490; // inferred: the HUD (fn_803E3BE8 shows a message)
 #include "math/Color4f_unk.h"

@@ -4,7 +4,6 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: field (lbl_8087F430, as in game/CharaTask.cpp)
 extern "C" GameTask* lbl_8087F430;

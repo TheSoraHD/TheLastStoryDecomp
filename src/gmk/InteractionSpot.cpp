@@ -8,6 +8,7 @@
 #include "atn/RenderManager.h"
 #include "game/GameSceneFind_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -48,7 +49,6 @@ inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot
     return 0;
 }
 #include "game/U16Table_unk.h"
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: link between two route points (name invented; as in gmk/MeetingSpot.cpp)
 static inline int GetLink_unk(GameScene* table, int a, int b) {

@@ -30,6 +30,7 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/Lerp_unk.h"
 #include "game/SkillEffectManager.h"
+#include "sdk/mtx.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -643,7 +644,6 @@ void GameCameraParam_unk::fn_8037F830(const GameCameraParam_unk& a, const GameCa
     m34 = v34;
 }
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis (as in Em306GurgBeast)
@@ -653,7 +653,6 @@ static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& 
     return (b - a) * t + a;
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: math helpers (weak copies; as in game/Em309Ghoul.cpp, game/BattleTask.cpp, gmk/Cannonball.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -1593,7 +1592,6 @@ struct CameraSphere_unk {
     float mRadius;
 };
 extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // codegen: the options (by reference: the original reloads the pointer for the null test); name invented
 static inline SetConfig* const& Config_unk() {
@@ -3363,7 +3361,6 @@ void GameCamera::fn_8038DF5C(const CharaTask* chara) {
         m808 = 0;
     }
 }
-
 
 
 // inferred: pulls the eye in front of the walls between the character and the eye: the hit point is pushed off the

@@ -11,6 +11,7 @@
 #include "game/NpcManager.h"
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned long strlen(const char* s);
@@ -21,11 +22,6 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;

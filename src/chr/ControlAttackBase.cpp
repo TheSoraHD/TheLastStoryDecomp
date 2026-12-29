@@ -10,13 +10,10 @@
 #include "macros.h"
 #include "game/BattleTask.h"
 #include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: attack table of a motion (by the path of its resource)
 

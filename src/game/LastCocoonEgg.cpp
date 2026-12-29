@@ -21,6 +21,7 @@
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorU32_unk.h"
+#include "sdk/mtx.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -1013,7 +1014,6 @@ void LastCocoonEgg::fn_80456F94() {
     Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // inferred: *mtx = *mtx * rot(axis, rad) when the angle is not zero (name invented)
 static inline void EggRotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     if (0.0f != rad) {

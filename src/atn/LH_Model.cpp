@@ -8,8 +8,8 @@
 #include "atn/LoaderFind_unk.h"
 #include "atn/Loader_unk.h"
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" char* strcat(char* dst, const char* src);

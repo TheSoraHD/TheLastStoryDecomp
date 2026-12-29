@@ -23,6 +23,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 // inferred: node position (as in game/Em205Ogre.cpp; name invented)
 static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -35,7 +36,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -52,7 +52,6 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
@@ -70,8 +69,6 @@ static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
 static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
-
-
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;

@@ -10,7 +10,6 @@
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
 extern "C" GameTask* lbl_8087F430;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 namespace atn {
 class EffectManager;
 }

@@ -24,8 +24,6 @@
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);

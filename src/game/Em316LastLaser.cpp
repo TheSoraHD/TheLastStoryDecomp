@@ -17,6 +17,7 @@
 #include <boost/tokenizer.hpp>
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -37,7 +38,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" int atoi(const char* s);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
@@ -629,8 +629,6 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
 #include "game/TransMtx_unk.h"

@@ -9,11 +9,9 @@
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
 #include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 extern "C" GameTask* lbl_8087F430;
 

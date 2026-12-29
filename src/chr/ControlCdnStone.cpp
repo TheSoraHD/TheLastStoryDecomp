@@ -15,7 +15,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);
 #include "atn/TextTable_unk.h"
 #include "chr/ControlMath_unk.h"

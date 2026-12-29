@@ -19,7 +19,6 @@ extern "C" void OSReturnToDataManager();          // inferred: restart to the di
 extern "C" void HBMStartBlackOut();     // inferred: HBM library (stops the HOME button menu sound)
 extern "C" void* VISetPreRetraceCallback(void* callback);
 extern "C" void* VISetPostRetraceCallback(void* callback);
-extern "C" void* GXSetBreakPtCallback(void* callback);
 extern "C" void VISetBlack(int black);
 extern "C" void VIFlush();
 extern "C" void VIWaitForRetrace();

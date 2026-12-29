@@ -16,6 +16,7 @@
 #include "game/BattleTask.h"
 #include "game/GameUI.h"
 #include "game/GameChoiceWindow.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
@@ -408,8 +409,6 @@ int EnemyJill::fn_8032F0EC() {
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
@@ -982,7 +981,6 @@ void EnemyJill::fn_80331898() {
     }
 }
 
-extern "C" double fmod(double x, double y);
 
 // inferred: starts the absorb (state 16) unless the target is already held (names invented)
 inline void EnemyJill::StartAbsorb_unk() {

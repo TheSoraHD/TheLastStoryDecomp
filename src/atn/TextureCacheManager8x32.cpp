@@ -1,6 +1,5 @@
 #include "atn/TextureCacheManager.h"
 
-extern "C" int GXGetTexObjFmt(const GXTexObj* obj);
 extern "C" unsigned char GXGetTexObjMipMap(const GXTexObj* obj);
 extern "C" unsigned int GXGetTexObjData(const GXTexObj* obj);
 

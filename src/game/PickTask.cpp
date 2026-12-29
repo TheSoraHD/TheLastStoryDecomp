@@ -10,6 +10,7 @@
 #include "game/ChaseManager.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
@@ -28,9 +29,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;     // inferred: player manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 // inferred: oriented box (half size, then the matrix)
 struct PickBox_unk {
     atn::Vector3 mSize;

@@ -61,7 +61,6 @@ static const QuadCapsule_unk sQuadCapsules_unk[5] = {
 static float sAngle_unk = atn::DegToRad_unk(50.0f);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: as in game/CharaTask.cpp (names invented)
 static inline float GetMotionLength_unk(atn::Model* model, int id) {
@@ -83,7 +82,6 @@ static inline float Clamp01_unk(float x) {
 static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
-
 
 
 struct HitResult_unk;
