@@ -15,9 +15,13 @@ def blank(t):
     return re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', lambda m: '""' if m[0][0] == '"' else re.sub(r'[^\n]', '', m[0]), t, flags=re.S)
 
 
+DEF = r'^#define (\w*ASSERT\w*)(?:\([\w, ]*\))?[ \t]+((?:[^\n]*\\\n)*[^\n]*)'
+SHARED = ''.join(open(p).read() for p in [os.path.join(ROOT, 'include/atn/ReleaseAssert_unk.h')] if os.path.exists(p))
+
+
 def empty(t):
     """empty asserts of a file once its macros are expanded"""
-    M = dict(re.findall(r'^#define (\w*ASSERT\w*)(?:\([\w, ]*\))?[ \t]+((?:[^\n]*\\\n)*[^\n]*)', t, re.M))
+    M = dict(re.findall(DEF, SHARED + t, re.M))
     size = {}
 
     def val(m):
