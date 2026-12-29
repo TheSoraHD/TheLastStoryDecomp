@@ -23,11 +23,6 @@ char lbl_807C88A0[0x40];
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
 // inferred: sphere passed to the collision test
 // inferred: segment from the base to the top of the object (unused)
 struct LemonSegment_unk {
@@ -98,7 +93,7 @@ void Lemon::vf10() {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     mInst.fn_8009EE30(mtx);
     m6C.y -= 0.5f;
     if (m54 == 2) {
@@ -151,7 +146,7 @@ void Lemon::Start() {
     atn::Matrix3x4 offset;
     __MakeRotation_unk(offset, m84);
     PSMTXConcat(offset.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, m6C.x, m6C.y, m6C.z);
+    __SetTrans3_unk(mtx, m6C.x, m6C.y, m6C.z);
     mInst.fn_8009EE30(mtx);
 }
 

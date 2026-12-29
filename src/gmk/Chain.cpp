@@ -23,9 +23,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint", "right_chainpoint",
                                "leftfoot",     "rightfoot",    "leftshoulder",    "rightshoulder"};
 
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: m = m * translation(v) (name invented)
 #include "math/VecAssign_unk.h"
@@ -46,7 +43,6 @@ static inline void RotateY_unk(atn::Matrix3x4& m, float a) {
     PSMTXConcat(m.m, r, t);
     __MtxCopy(m.m, t);
 }
-inline float Atan2_unk(float y, float x) { return atan2(y, x); }
 static inline atn::Matrix3x4 Translated_unk(const atn::Matrix3x4& m, float x, float y, float z) {
     atn::Matrix3x4 r;
     Mtx t;

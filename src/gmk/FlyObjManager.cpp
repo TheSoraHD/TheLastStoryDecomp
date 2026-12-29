@@ -24,11 +24,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float rate);
 
 
-static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
 // inferred: random value in [0, 1] and interpolation (names invented)
 static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
@@ -107,7 +102,7 @@ void FlyObj::fn_80427870() {
     atn::Matrix3x4 rot;
     __MakeRotation_unk(rot, mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);
-    __SetTrans_unk(mtx, mPos.x, mPos.y, mPos.z);
+    __SetTrans3_unk(mtx, mPos.x, mPos.y, mPos.z);
     __MtxCopy(mModel.mMtx.m, mtx.m);
     mModel.m54 = MaxScale_unk(mtx);
     mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());

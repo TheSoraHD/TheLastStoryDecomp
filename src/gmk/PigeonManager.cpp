@@ -31,27 +31,10 @@ extern "C" double cos(double x);
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
-static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
-// inferred: float wrapper of atan2 (name invented; it loads x before y)
-static inline float Atan2_unk(float y, float x) {
-    return atan2(y, x);
-}
-
 
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
 
-// inferred: exact equality of two vectors (name invented)
-inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
-}
 
-// inferred: difference and distance of two points (names invented)
-static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) { return a - b; }
-static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).Length_unk(); }
 
 namespace gmk {
 

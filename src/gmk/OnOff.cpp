@@ -33,17 +33,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 
 
-static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
-// inferred: sets the translation column (the arguments are read z first, see GimmickCommon.cpp)
-static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
-    m.m[0][3] = x;
-    m.m[1][3] = y;
-    m.m[2][3] = z;
-}
 // codegen: flag test through an accessor (the flags are loaded again before they are changed)
 inline bool IsColliOn_unk(const atn::ColliBase* colli) {
     return (colli->mFlags & 1) == 1;

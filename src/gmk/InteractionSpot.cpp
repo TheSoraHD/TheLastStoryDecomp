@@ -7,6 +7,7 @@
 #include "game/NpcTask.h"
 #include "atn/RenderManager.h"
 #include "game/GameSceneFind_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -52,10 +53,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: link between two route points (name invented; as in gmk/MeetingSpot.cpp)
 static inline int GetLink_unk(GameScene* table, int a, int b) {
     return table->mA0.mData[a - 1].fn_803CD958(b - 1);
-}
-// inferred: squared length (name invented; as in gmk/MeetingSpot.cpp)
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
 }
 
 // inferred: index of the spot nearer to `chara` (name invented)

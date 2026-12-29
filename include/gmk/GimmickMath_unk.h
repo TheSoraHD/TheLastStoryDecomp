@@ -47,4 +47,34 @@ static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) 
     }
 }
 
+// inferred: sets the translation of a matrix
+static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+    m.m[0][3] = v.x;
+    m.m[1][3] = v.y;
+    m.m[2][3] = v.z;
+}
+// codegen: from its three components by value (order of the loads in Lemon, PigeonManager, ChickenManager, FlyObjManager, OnOff)
+static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
+    m.m[0][3] = x;
+    m.m[1][3] = y;
+    m.m[2][3] = z;
+}
+// inferred: angle in single precision
+static inline float Atan2_unk(float y, float x) {
+    return atan2(y, x);
+}
+// inferred: a - b with the first operand by value
+static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) {
+    return a - b;
+}
+static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return (a - b).Length_unk();
+}
+static inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+static inline float SqLength_unk(const atn::Vector3& v) {
+    return PSVECSquareMag(&v);
+}
+
 #endif
