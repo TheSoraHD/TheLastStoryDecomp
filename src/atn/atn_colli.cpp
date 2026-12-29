@@ -514,14 +514,14 @@ int ColliTree::vf14(ColliResult_unk* results, int max, const void* box, unsigned
 void ColliTree::fn_80058EE4(ColliTreeBounds_unk* bounds) {
     if (bounds->m00 == 0) {
         bounds->m00 = this;
-        ColliTreeData_unk* tree = (ColliTreeData_unk*)mTree;
+        ColliTreeHeader_unk* tree = (ColliTreeHeader_unk*)mTree;
         bounds->mMin = __ToVec_unk(tree->mRoot->mBox[0]) + __ToVec_unk(tree->mOffset);
-        bounds->mMax = __ToVec_unk(((ColliTreeData_unk*)mTree)->mRoot->mBox[1]) +
-                       __ToVec_unk(((ColliTreeData_unk*)mTree)->mOffset);
+        bounds->mMax = __ToVec_unk(((ColliTreeHeader_unk*)mTree)->mRoot->mBox[1]) +
+                       __ToVec_unk(((ColliTreeHeader_unk*)mTree)->mOffset);
         bounds->mCellSize = 20.0f;
         bounds->mCells = (int)((bounds->mMax.x - bounds->mMin.x) / bounds->mCellSize) + 1;
     } else {
-        ColliTreeData_unk* tree = (ColliTreeData_unk*)mTree;
+        ColliTreeHeader_unk* tree = (ColliTreeHeader_unk*)mTree;
         Vector3 oldMin = bounds->mMin;
         Vector3 oldMax = bounds->mMax;
         Vector3 min = __ToVec_unk(tree->mRoot->mBox[0]) + __ToVec_unk(tree->mOffset);
@@ -534,13 +534,13 @@ void ColliTree::fn_80058EE4(ColliTreeBounds_unk* bounds) {
 }
 
 void ColliTree::vf18(int a, int b, int c, int d) {
-    if (mTree != 0 && ((ColliTreeData_unk*)mTree)->mRoot != 0) {
+    if (mTree != 0 && ((ColliTreeHeader_unk*)mTree)->mRoot != 0) {
         lbl_8087EEB0->fn_8006297C(this, a, b, c, d, 1500.0f);
     }
 }
 
 int ColliTree::fn_80059240(int a, int b, int c) {
-    return fn_80059264(0, 0x30, 0, ((ColliTreeData_unk*)mTree)->mRoot, a, b, c);
+    return fn_80059264(0, 0x30, 0, ((ColliTreeHeader_unk*)mTree)->mRoot, a, b, c);
 }
 
 int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, int colored, int e) {

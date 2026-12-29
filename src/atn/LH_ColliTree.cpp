@@ -1,15 +1,8 @@
 #include "atn/LH_ColliTree.h"
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
+#include "game/HColliData_unk.h"
 
-// inferred: object built from the loaded data (constructor 0x8043FA08, destructor 0x8043FE90)
-struct ColliTreeData_unk {
-    ColliTreeData_unk(void* data);
-    ~ColliTreeData_unk();
-    unsigned char m00[0x20];
-    void* m20; // the collision tree
-    unsigned char m24[0x40 - 0x24];
-};
 
 namespace atn {
 

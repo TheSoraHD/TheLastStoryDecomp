@@ -469,7 +469,7 @@ inline bool __SphereInRangeZ_unk(float min, float max, float r, float z) {
     return !(max < z - r);
 }
 
-extern "C" int fn_8005AAD4(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliTreeData_unk* tree,
+extern "C" int fn_8005AAD4(ColliResult_unk* results, int max, const ColliSphereShape_unk* s, ColliTreeHeader_unk* tree,
                            unsigned int mask, int attr) {
     return fn_8005AADC(results, max, s, tree->mRoot, mask, attr);
 }
@@ -556,7 +556,7 @@ inline bool __SegmentInRangeZ_unk(float min, float max, float z0, float z1) {
     return true;
 }
 
-extern "C" int fn_8005AD74(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c, ColliTreeData_unk* tree,
+extern "C" int fn_8005AD74(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c, ColliTreeHeader_unk* tree,
                            unsigned int mask, int attr) {
     return fn_8005AD7C(results, max, c, tree->mRoot, mask, attr);
 }
@@ -643,7 +643,7 @@ inline bool __SweepInRangeZ_unk(float min, float max, const ColliSweepShape_unk*
     return true;
 }
 
-extern "C" int fn_8005B05C(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliTreeData_unk* tree,
+extern "C" int fn_8005B05C(ColliResult_unk* results, int max, const ColliSweepShape_unk* b, ColliTreeHeader_unk* tree,
                            unsigned int mask, int attr) {
     return fn_8005B064(results, max, b, tree->mRoot, mask, attr);
 }

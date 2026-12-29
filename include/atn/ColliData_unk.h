@@ -83,7 +83,7 @@ struct ColliTreeNode_unk {
 };
 
 // inferred: loaded collision tree (atn::ColliTree::mTree)
-struct ColliTreeData_unk {
+struct ColliTreeHeader_unk {
     unsigned char m00[0x08];
     ColliVec_unk mOffset;     // 0x08
     ColliTreeNode_unk* mRoot; // 0x14

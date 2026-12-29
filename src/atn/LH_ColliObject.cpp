@@ -5,6 +5,7 @@
 #include "atn/LoaderFind_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
+#include "game/HColliData_unk.h"
 
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
@@ -95,15 +96,6 @@ struct ColliNode_unk {
     ColliNode_unk* mNext;    // 0x3C
 };
 
-// inferred: object built from the loaded data (constructor 0x8043F5C4, destructor 0x8043F63C).
-// At most 0x34 bytes: the original places it at sp+0x14, after the 12-byte scale vector.
-struct ColliObjectData_unk {
-    ColliObjectData_unk(void* data);
-    ~ColliObjectData_unk();
-    unsigned char m00[0x20];
-    void* m20; // the collision object
-    unsigned char m24[0x34 - 0x24];
-};
 
 // inferred: collision object of the file
 struct ColliObject_unk {
