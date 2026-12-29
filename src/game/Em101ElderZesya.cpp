@@ -759,7 +759,7 @@ void Em101ElderZesya::fn_80258A50() {
                 PSMTXRotRad(m, 'y', mRot.y);
                 PSMTXMultVec(m, &fwd, &fwd);
                 fwd.y += 1.0f;
-                PSVECNormalize(&fwd, &fwd);
+                fwd.Normalize_unk();
                 int count = 10;
                 int n = count - 1;
                 for (int i = 0; i < count; i++) {

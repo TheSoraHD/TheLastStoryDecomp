@@ -410,7 +410,7 @@ void Em202ForestSpider::vf3C(HitMsg_unk* msg, int) {
     }
     float len = PSVECSquareMag(&msg->m10);
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -509,7 +509,7 @@ void Em202ForestSpider::vfFC() {
         dir = TargetOf_unk(this)->mPos - mPos;
         dir.y = 0.0f;
         float dist = PSVECMag(&dir);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir.fn_80139F60();
         float yaw = dir.y;
         mRot.y = yaw;
@@ -656,7 +656,7 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
 void Em202ForestSpider::vf110() {
     if (m14D8 == 0) {
         atn::Vector3 d = m18E8->mPos - mPos;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         mRot = d.ToRotation_unk();
         if (m14DC > 30) {
             mMotion.fn_80097CCC(0, 0.0f);
@@ -980,7 +980,7 @@ void Em202ForestSpider::vf14C() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     mRot = d.ToRotation_unk();
     m18F0 = 0;
     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
@@ -1292,13 +1292,13 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     atn::Vector3 waist = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
     t->m88 = chara;
     t->m10 = waist - head;
-    PSVECNormalize(&t->m10, &t->m10);
+    t->m10.Normalize_unk();
     t->m10 *= 60.0f;
     t->m28.SetIdentity();
     ThreadRotate_unk(t->m28, t->m10.ToRotation_unk());
     t->m28.fn_801479E4(head);
     atn::Vector3 d = t->m10;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     atn::Vector3 r2 = d.ToRotation_unk();
     float scale = PSVECMag(&d) / 50.0f;
     t->m58.SetIdentity();

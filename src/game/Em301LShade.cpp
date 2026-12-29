@@ -490,7 +490,7 @@ void Em301LShade::vf10() {
     if (target != 0) {
         atn::Vector3 dir = target->mPos - mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3& rot = dir; // inferred: the direction becomes its rotation in place
         rot.fn_80139F60();
         TurnY_unk(mRot.y, rot.y, 0.08726647f);

@@ -974,12 +974,12 @@ void Em316LaserSphere::fn_80319C90() {
     m1568 = mPos;
     atn::Vector3 spine = fn_80318648(m14B8);
     m155C = spine - mPos;
-    PSVECNormalize(&m155C, &m155C);
+    m155C.Normalize_unk();
     m1578 = 0;
     m15B4 = m14B8;
     m155C = spine - (mPos + m155C * m5B0);
     float len = m155C.Length_unk() / 50.0f;
-    PSVECNormalize(&m155C, &m155C);
+    m155C.Normalize_unk();
     atn::Vector3 rot = m155C.ToRotation_unk();
     m15B8 = fn_800F80A8(mPos + m155C * m5B0);
     fn_800F80B8(m15B8.m, &rot);
@@ -1032,7 +1032,7 @@ static inline int DodgeSide_unk(Em316LaserSphere* self) {
     atn::Vector3 spine = self->fn_80318648(self->m14B8);
     atn::Vector3 back;
     back = self->mPos - spine;
-    PSVECNormalize(&back, &back);
+    back.Normalize_unk();
     DODGE_ASSERT_UNK;
     DODGE_ASSERT_UNK;
     DODGE_ASSERT_UNK;
@@ -1045,11 +1045,11 @@ static inline int DodgeSide_unk(Em316LaserSphere* self) {
     } else {
         atn::Vector3 d;
         d = self->fn_80318648(self->m1524) - self->mPos;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         float aim = atn::WrapAngle_unk(d.ToRotation_unk().y);
         atn::Vector3 e;
         e = spine - self->mPos;
-        PSVECNormalize(&e, &e);
+        e.Normalize_unk();
         float rot = atn::WrapAngle_unk(e.ToRotation_unk().y);
         side = atn::WrapAngle_unk(aim - rot) > 0.0f ? 1 : -1;
     }
@@ -1067,7 +1067,7 @@ void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     atn::Vector3 dir;
     atn::Vector3 line;
     line = mPos - fn_80318648(m14B8);
-    PSVECNormalize(&line, &line);
+    line.Normalize_unk();
     m1528 = line;
     m1538 = sAngle_unk * (float)DodgeSide_unk(this);
     dir = m1528;

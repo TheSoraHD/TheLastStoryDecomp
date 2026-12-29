@@ -734,7 +734,7 @@ void EnemyQuarkStand::fn_80348568() {
     float len = d.Length_unk();
     int walk = 1;
     if (len < m1CE0 && len > 0.0f) {
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         atn::Vector3 front = QuarkFrontOf_unk(this);
         if (PSVECDotProduct(&d, &front) > 0.25881904f) {
             walk = 0;
@@ -1084,7 +1084,7 @@ static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
     self->m15DC.mRot = (t - self->mPos).ToRotationZ_unk();
     self->m15DC.mDir = t - self->mPos;
     self->m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
+    self->m15DC.mDir.Normalize_unk();
     self->m15DC.mStart = self->mPos;
     self->m570 = 0.0f;
 }
@@ -1277,7 +1277,7 @@ void EnemyQuarkStand::fn_8034C060(int full) {
         atn::Vector3 d = m15DC.mTarget - mPos;
         d.y = 0.0f;
         m570 = QS_MIN_unk(speed, 0.2f * len);
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         if (PSVECDotProduct(&d, &m15DC.mDir) < 0.0f) {
             m570 = 0.0f;
         }
@@ -1337,7 +1337,7 @@ void EnemyQuarkStand::fn_8034C714() {
                     float dy = QuarkRand_unk(-20.0f, 40.0f);
                     pos += atn::Vector3(QuarkRand_unk(-20.0f, 40.0f), dy, dz);
                     atn::Vector3 dir(pos.x - at.x, pos.y - at.y, pos.z - at.z);
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                     float len = QuarkRand_unk(-10.0f, 30.0f);
                     mgr = lbl_8087F048;
                     mgr->fn_800F8574(this, m1554[rand() % 2], &(at + dir * len), &dir, 0, 0x1000000, 0, 0.0f, 1.0f);
@@ -1671,7 +1671,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             if (leader->m55C == 6 && leader->m560 == 4) {
                 can = true;
             }
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             if (PSVECDotProduct(&d, &QuarkFrontY_unk(this)) < 0.0f) {
                 can = false;
             }
@@ -1753,7 +1753,7 @@ void EnemyQuarkStand::fn_8034F53C() {
     atn::Vector3 spine = GetNodePos_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m1654 = spine - head;
-    PSVECNormalize(&m1654, &m1654);
+    m1654.Normalize_unk();
     fn_800C31F4("SE_EM211_009_1", 0, -1, 1.0f);
 }
 
@@ -1932,7 +1932,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     if (dir.LengthSq_unk() < 0.0001f) {
         QuarkSetPos_unk(dir, QuarkFrontOf_unk(m14B0));
     } else {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     // inferred: the landing point is at the height of the centre (m160C.y), not of the target
     CharaTask* chara = m14B0;
@@ -1974,7 +1974,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         QuarkPlayMotion_unk(&mMotion, 0x3C, 0, 0, 1.0f);
         m16F8 = chara->mPos - mPos;
         m16F8.y = 0.0f;
-        PSVECNormalize(&m16F8, &m16F8);
+        m16F8.Normalize_unk();
         m16F8.RotZ_unk();
         lbl_8087F3C0->fn_80239DAC(this, 0x3EE, 1);
     } else {
@@ -1985,7 +1985,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         model->fn_80097C08(0, kind == 0 ? kQuarkMotion37_unk : kQuarkMotion36_unk, 0.0f, 0, 0, 1, 0.1f);
         m16F8 = chara->mPos - mPos;
         m16F8.y = 0.0f;
-        PSVECNormalize(&m16F8, &m16F8);
+        m16F8.Normalize_unk();
         m16F8.RotZ_unk();
     }
     mPos.y = 0.0f;
@@ -2155,7 +2155,7 @@ void EnemyQuarkStand::fn_80352C3C(int kind, int hit, float range, float angle) {
                 dist -= colli->mSphere.mRadius;
             }
             if (dist <= range) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 front = QuarkFrontY_unk(this);
                 front.y = 0.0f;
                 if ((float)acos(PSVECDotProduct(&d, &front)) <= 0.5f * angle && hit != 0) {

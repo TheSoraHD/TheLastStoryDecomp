@@ -661,7 +661,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
     }
     float sq = msg->m10.LengthSq_unk();
     if (!(atn::Abs_unk(sq) < 1.1920929e-7f) && sq >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     if (m16E4 != 0) {
@@ -1039,7 +1039,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
             m14B8 = 2;
             break;
         }
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d.x *= MIN(dist, 5.0f);
         d.y *= MIN(dist, 5.0f);
         d.z *= MIN(dist, 5.0f);
@@ -1100,7 +1100,7 @@ void Em003LesserDaemon::fn_8024ED68() {
                 PSMTXRotRad(m, 'y', mRot.y);
                 PSMTXMultVec(m, &fwd, &fwd);
                 fwd.y += 1.0f;
-                PSVECNormalize(&fwd, &fwd);
+                fwd.Normalize_unk();
                 int count = 3;
                 int n = count - 1;
                 for (int i = 0; i < count; i++) {
@@ -1159,7 +1159,7 @@ void Em003LesserDaemon::fn_8024ED68() {
 // through VecAssign_unk gives the registers of the two vector addresses)
 static inline void FireFan_unk(Em003LesserDaemon* self, const atn::Vector3& hand, const atn::Vector3& center, int count) {
     atn::Vector3 dir = center - hand;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     int n = count - 1;
     atn::Vector3 d;
     for (int i = 0; i < count; i++) {
@@ -1277,7 +1277,7 @@ int Em003LesserDaemon::fn_8024F9B8() {
     if (d.Length_unk() < m166C) {
         return 0;
     }
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     atn::Vector3 pos;
     atn::Vector3 off = d * 8.0f;
     to -= off;

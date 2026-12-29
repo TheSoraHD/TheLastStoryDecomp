@@ -861,7 +861,7 @@ inline void EnemyQuarkSecond::SetJump_unk(atn::Vector3 t) {
     m1568.mRot = (t - mPos).ToRotationZ_unk();
     m1568.mDir = t - mPos;
     m1568.mDir.y = 0.0f;
-    PSVECNormalize(&m1568.mDir, &m1568.mDir);
+    m1568.mDir.Normalize_unk();
     m1568.mStart = mPos;
     m570 = 0.0f;
 }
@@ -948,7 +948,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             atn::Model* model = &m14B0->mMotion;
             atn::Vector3 to = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
             m15D4 = to - pos;
-            PSVECNormalize(&m15D4, &m15D4);
+            m15D4.Normalize_unk();
             m15E0.SetIdentity();
             QuarkTurnMtx_unk(m15E0, m15D4.ToRotation_unk());
             m15E0.fn_801479E4(pos);
@@ -1237,7 +1237,7 @@ static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* ta
         atn::Vector3 dir = self->m1568.mTarget - self->mPos;
         dir.y = 0.0f;
         self->m570 = QuarkMin_unk(step, 0.2f * dist);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         if (PSVECDotProduct(&dir, &self->m1568.mDir) < 0.0f) {
             self->m570 = 0.0f;
         }
@@ -1491,7 +1491,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
                     target += atn::Vector3(QuarkRand_unk(40.0f, -20.0f), QuarkRand_unk(40.0f, -20.0f),
                                            QuarkRand_unk(40.0f, -20.0f));
                     atn::Vector3 dir = target - pos;
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                     QuarkRainShot_unk(this, pos + dir * QuarkRand_unk(30.0f, -10.0f), dir);
                 }
             }
@@ -1558,17 +1558,17 @@ static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& t
         b->vf0C(1, 0);
         return;
     }
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     atn::Vector3 v = b->m20;
     float speed = v.Length_unk();
     if (b->m78 > 250.0f) {
-        PSVECNormalize(&v, &v);
+        v.Normalize_unk();
         atn::VecAssign_unk(v, LerpTo_unk(v, d, QuarkMin_unk(1.0f, (b->m78 - 200.0f) / 400.0f)));
     } else {
         d *= 3.0f;
         v = v + d;
     }
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     v.x *= speed > dist ? dist : speed;
     v.y *= speed > dist ? dist : speed;
     v.z *= speed > dist ? dist : speed;
@@ -1631,7 +1631,7 @@ void EnemyQuarkSecond::fn_803405C0() {
                 PlayerTask* target = party[rand() % party.size()];
                 atn::Vector3 dir = target->mPos - head;
                 dir += atn::Vector3(RandomOffset_unk(), RandomOffset_unk(), RandomOffset_unk());
-                PSVECNormalize(&dir, &dir);
+                dir.Normalize_unk();
                 lbl_8087F048->fn_800F8574(this, data, &head, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
         }
@@ -1841,7 +1841,7 @@ void EnemyQuarkSecond::fn_80342004() {
     atn::Vector3 spine = GetNodePos_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m15D4 = spine - head;
-    PSVECNormalize(&m15D4, &m15D4);
+    m15D4.Normalize_unk();
     fn_800C31F4("SE_EM211_009_1", 0, -1, 1.0f);
 }
 
@@ -2016,7 +2016,7 @@ void EnemyQuarkSecond::fn_80344454(int msg, int notify, float radius, float angl
                 dist -= size->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&dir, &dir);
+                dir.Normalize_unk();
                 front.Set_unk(0.0f, 0.0f, 1.0f);
                 PSMTXRotRad(rot, 'y', mRot.y);
                 PSMTXMultVec(rot, &front, &front);
@@ -2125,7 +2125,7 @@ int EnemyQuarkSecond::vf68(CharaTask* attacker) {
 void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
     atn::Vector3 dir(mPos.x - other->mPos.x, mPos.y, mPos.z - other->mPos.z);
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     if (kind == 9) {
         ResetState_unk();
         fn_8016E970(3);
@@ -2178,7 +2178,7 @@ atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
     atn::Vector3 from = mPos;
     atn::Vector3 dir = mPos - target->mPos;
     if (dir.LengthSq_unk() > 0.001f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     } else {
         dir.x = 0.0f;
         dir.y = 0.0f;

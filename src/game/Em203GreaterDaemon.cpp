@@ -1295,7 +1295,7 @@ void Em203GreaterDaemon::fn_8028E1A0() {
     atn::Vector3 target = m14B0->mPos;
     atn::Vector3 dir = target - mPos;
     fn_801C3910(dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     float end = mMotion.mTracks[0].m08;
     if (end >= mMotion.fn_80097D7C(0)) {
         StartTackle_unk();

@@ -344,7 +344,7 @@ void ChaserNpc::fn_80181D94() {
     float speed = m14C4;
     if (mC58.m0C.m2C == 0) {
         if (dir.LengthSq_unk() > 0.01f) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             rot = dir.ToRotation_unk();
         }
     } else {

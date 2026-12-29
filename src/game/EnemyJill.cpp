@@ -416,7 +416,7 @@ int EnemyJill::fn_8032F314() {
     if (to.LengthSq_unk() < 0.0001f) {
         to.Set_unk(0.0f, 0.0f, 1.0f);
     } else {
-        PSVECNormalize(&to, &to);
+        to.Normalize_unk();
     }
     for (i = 0; i < 8; i++) {
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -668,7 +668,7 @@ inline void EnemyJill::TurnTo_unk(float t) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
         if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = LerpAngle_unk(rot.y, mRot.y, t);

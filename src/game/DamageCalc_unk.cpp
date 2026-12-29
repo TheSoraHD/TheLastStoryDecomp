@@ -831,7 +831,7 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
     if (kind == 0 && size <= 1) {
         atn::Vector3 dir = target->mPos - chara->mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3 from = target->mPos;
         from.y += 10.0f;
         atn::Vector3 to = from + dir * (8.0f + RadiusOf_unk(target));

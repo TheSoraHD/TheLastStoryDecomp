@@ -292,7 +292,7 @@ void Em101LittleZesya::fn_8025D7B0() {
 // inferred: turns toward the target (yaw only; name invented)
 static inline void FaceTarget_unk(Em101LittleZesya* self) {
     atn::Vector3 dir = self->m14B8->mPos - self->mPos;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 rot = dir.ToRotation_unk();
     self->mRot.y = rot.y;
 }

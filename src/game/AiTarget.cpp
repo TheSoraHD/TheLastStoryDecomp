@@ -1220,7 +1220,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int ar
             atn::Vector3 d;
             atn::VecAssign_unk(d, p.mPos - origin);
             float dist = d.LengthSq_unk();
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             if (dist < min * min || max * max < dist) {
                 continue;
             }
@@ -1305,7 +1305,7 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
             atn::Vector3 d;
             atn::VecAssign_unk(d, p.mPos - origin);
             float dist = d.LengthSq_unk();
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             if (max * max < dist) {
                 continue;
             }
@@ -1396,7 +1396,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
     atn::Vector3 away = enemy - self;
     float enemyDist = away.LengthSq_unk();
     if (!((float)__fabs(enemyDist) < 1.1920929e-7f)) {
-        PSVECNormalize(&away, &away);
+        away.Normalize_unk();
     }
     memset(sHideVisited_unk, 0, sizeof(sHideVisited_unk));
     for (unsigned int i = 0; i < scene->mB4.size(); i++) {
@@ -1457,7 +1457,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
             atn::Vector3 to = p->mPos - self;
             float dist = to.LengthSq_unk();
             if (dist > 0.0f) {
-                PSVECNormalize(&to, &to);
+                to.Normalize_unk();
             }
             if ((chara->mC58.mD8 & 4) != 4 && dist < 100.0f) {
                 continue;
@@ -1468,12 +1468,12 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
             if (arg == 0) {
                 atn::Vector3 a = enemy - self;
                 if (a.LengthSq_unk() > 0.0f) {
-                    PSVECNormalize(&a, &a);
+                    a.Normalize_unk();
                 }
                 atn::Vector3 b = enemy - points[k]->mPos;
                 float e = b.LengthSq_unk();
                 if (e > 0.0f) {
-                    PSVECNormalize(&b, &b);
+                    b.Normalize_unk();
                 }
                 if (e < 900.0f && enemyDist > e) {
                     continue;
@@ -1526,7 +1526,7 @@ int AIManager::fn_80019E88(atn::Vector3* out, int* kind, int point, gs::HideLink
     atn::Vector3 dir = to.mPos - from.mPos;
     float len = dir.Length_unk();
     if (len > 0.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     gs::HidePoint& p = scene->mAC.mData[point - 1];
     if (p.m14 == 1 || p.m14 == 2) {

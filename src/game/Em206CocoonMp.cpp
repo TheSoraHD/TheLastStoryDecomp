@@ -245,7 +245,7 @@ void Em206CocoonMp::vf100(int state) {
     }
     atn::Vector3 pos = target->mPos;
     atn::Vector3 d = pos - mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     switch (m58C) {
     case 6:
         SetState_unk(6);
@@ -721,7 +721,7 @@ void Em206CocoonMp::fn_802BD480() {
         atn::Vector3 pos = target->mPos;
         atn::Vector3 dir = pos - mPos;
         float dist = dir.Length_unk();
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);

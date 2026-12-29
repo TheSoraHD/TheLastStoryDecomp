@@ -1408,7 +1408,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         } else if (frame < 15.0f) {
             atn::Vector3 d = m1638->mPos - mPos;
             d.y = 0.0f;
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             mPos -= d * 0.5f;
             mPos.y += 2.5f;
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -1437,7 +1437,7 @@ int Em203GreaterDaemonRed::vf68(CharaTask* attacker) {
 void Em203GreaterDaemonRed::vf6C(int kind, CharaTask* other) {
     atn::Vector3 d = mPos - other->mPos;
     d.y = 0.0f;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     if (kind == 9) {
         m1638 = other;
         m58C = 23;

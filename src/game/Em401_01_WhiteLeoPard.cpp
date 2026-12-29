@@ -807,7 +807,7 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     }
     m157C.y = 0.0f;
     m1578 = m157C.Length_unk();
-    PSVECNormalize(&m157C, &m157C);
+    m157C.Normalize_unk();
     m1588 = 1.5f;
     mRot.y = m157C.ToRotation_unk().y;
     m1570 = 20;

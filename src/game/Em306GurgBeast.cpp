@@ -852,7 +852,7 @@ void Em306GurgBeast::fn_802F0F60() {
     mMotion.mTracks[0].m0C = 1.0f;
     if (m1560 > 0.3f) {
         atn::Vector3 move(m574.x, 0.0f, m574.z);
-        PSVECNormalize(&move, &move);
+        move.Normalize_unk();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);

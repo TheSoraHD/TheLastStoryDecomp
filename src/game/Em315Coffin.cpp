@@ -687,7 +687,7 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 dir = to - from;
     float len = dir.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     fn_80232B7C(this, 0);
     CoffinEffect_unk(&m1564, &mMotion);

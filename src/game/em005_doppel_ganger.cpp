@@ -661,7 +661,7 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
         }
         if (m58C == 11 || m58C == 10 || m58C == 6) {
             if (msg->m10.LengthSq_unk() > 0.0001f) {
-                PSVECNormalize(&msg->m10, &msg->m10);
+                msg->m10.Normalize_unk();
             }
             msg->m10 *= 8.0f;
             if (lbl_8087F430->fn_80370A78(0xE9) == 0) {
@@ -727,7 +727,7 @@ void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
         if (kind - 20U <= 3 && ++m1520 >= m1524 && m1470.m00 != 14) {
             SetState_unk(PlayerState_unk(14));
             if (kind != 23 && m6B8.Length_unk() > 0.01f) {
-                PSVECNormalize(&m6B8, &m6B8);
+                m6B8.Normalize_unk();
                 m6B8 *= 5.0f;
                 mFlag5 = 0;
                 fn_8015E4B0(m6B8, -1);
@@ -1020,7 +1020,7 @@ int ControlCall::vf0C() {
             atn::Vector3 d = e->mPos - bullet->m10;
             d.y = 0.0f;
             if (d.Length_unk() > bullet->m5C * bullet->m28) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 PlayerState_unk st(1);
                 st.m04 = rand() % 10;
                 float range = bullet->m5C * bullet->m28;

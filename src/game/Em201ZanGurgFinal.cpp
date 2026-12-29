@@ -1536,7 +1536,7 @@ void Em201ZanGurgFinal::fn_8026C150() {
     CharaTask* t = m14B8;
     m1530 = t->mPos - mPos;
     m1540 = m1530.Length_unk();
-    PSVECNormalize(&m1530, &m1530);
+    m1530.Normalize_unk();
     m153C = 0.0f;
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m1594, &mMotion);
@@ -1582,7 +1582,7 @@ __declspec(noinline) void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
     m560 = 0x8E;
     PlayMotion_unk(&mMotion, 0x171, 0, 0.05f);
     atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     atn::Vector3 v = dir;
     v.y *= 0.3f;
     m6B8 = v;
@@ -1686,7 +1686,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         m166C = ShieldMtx_unk(m1624).GetTrans_unk();
         atn::Vector3 d = PosOf_unk(m14B8) - m166C;
         d.y = 0.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         m1678 = PosOf_unk(m14B8) + d * 3.0f;
         atn::ColliResult_unk result;
         atn::Vector3 from = m1678;
@@ -1721,7 +1721,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         atn::Vector3 dir = prev == 3 ? FrontDir_unk(leader->mRot) : FrontDir_unk(mRot);
         atn::Vector3 n;
         n = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)) - dir;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         to += n * 40.0f;
         m1678 = to;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
@@ -1874,7 +1874,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 HitInfo_unk* data = fn_80219E6C(0x61B);
                 atn::Vector3 dir = d0;
                 dir.y = 0.0f;
-                PSVECNormalize(&dir, &dir);
+                dir.Normalize_unk();
                 int r2 = chara->vf4C(this, data, (int)&at, &dir);
                 if (fn_80219558(chara->m50) == 3 && chara->CanAct_unk() && chara->mC58.mC0 != 0 && rand() % 3 == 0) {
                     r2 = 2;
@@ -1904,7 +1904,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     atn::Vector3 front = FrontDir_unk(chara->mRot);
                     atn::Vector3 n;
                     n = Cross_unk(front, atn::Vector3(0.0f, 1.0f, 0.0f)) - front;
-                    PSVECNormalize(&n, &n);
+                    n.Normalize_unk();
                     to2 += n * 20.0f;
                     m1678 = to2;
                     if (lbl_8087EE98->fn_8004ED34(&wall, &from2, &to2, 0x80000000, 0, 0)) {
@@ -2053,7 +2053,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     atn::Vector3 d = m14B8->mPos - m14F4;
     d.y = 0.0f;
     if (d.Length_unk() > 0.0001f) {
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
     } else {
         CopyVec_unk(d, atn::Vector3(0.0f, 0.0f, 1.0f));
     }

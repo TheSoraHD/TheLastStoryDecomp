@@ -1064,7 +1064,7 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
         atn::VecAssign_unk(d, MuluePosOf_unk(mC58.mC4) - mPos);
     }
     if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
     }
     float ty = d.ToRotation_unk().y;
     float ry = mRot.y;

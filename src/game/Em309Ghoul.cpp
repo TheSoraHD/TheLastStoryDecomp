@@ -416,15 +416,15 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
         if (!(m58C - 10U <= 2)) {
             atn::Vector3 dir = mPos - msg->mAttacker->mPos;
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             if (m1518 != 0) {
                 atn::Vector3 home = m1608 - m1518->mPos;
                 home.y = 0.0f;
-                PSVECNormalize(&home, &home);
+                home.Normalize_unk();
                 float dot = PSVECDotProduct(&home, &dir);
                 if ((float)__fabs(dot) < 0.70710677f) {
                     dir = dir * 1.2f + home * (dot >= 0.0f ? 1.0f : -1.0f);
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                 }
             }
             m15CC = dir.ToRotation_unk();

@@ -255,7 +255,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
                 atn::Vector3 d = c->mPos - mPos;
                 float len = d.LengthSq_unk();
                 if (len > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (!(len > radius * radius) && !(PSVECDotProduct(&front, &d) < limit)) {
                     count++;
@@ -269,7 +269,7 @@ int SpecialEnemyBase::fn_805A45F8(float radius, float angle, float rotOffset) {
                 atn::Vector3 d = c->mPos - mPos;
                 float len = d.LengthSq_unk();
                 if (len > 0.0f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                 }
                 if (!(len > radius * radius) && !(PSVECDotProduct(&front, &d) < limit)) {
                     count++;
@@ -330,7 +330,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
         line.mStart = field->mCamera.mCamera.mPos;
         line.mEnd = field->mCamera.mCamera.mTarget;
         line.mEnd -= line.mStart;
-        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd.Normalize_unk();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere;
@@ -419,7 +419,7 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
                 dist -= size->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 v;
                 v.Assign_unk(*dir);
                 v.y = 0.0f;

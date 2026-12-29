@@ -382,7 +382,7 @@ void Em316LastLaser::vf40(HitMsg_unk* hit) {
         SetState_unk(2);
         lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         atn::Vector3 d(m6B8);
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         m14F0 = d * 2.0f;
         m14F0.y *= 0.5f;
         if (m14F0.y > 0.0f) {

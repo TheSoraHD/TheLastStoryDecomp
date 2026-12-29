@@ -421,7 +421,7 @@ void Em202Spider::vf3C(HitMsg_unk* msg, int) {
     }
     float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -550,7 +550,7 @@ void Em202Spider::fn_8027EB14() {
         if (m58C == 7) {
             mRot = atn::Vector3(0.0f, 0.0f, -1.0f).ToRotationZ_unk();
         } else {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             dir.fn_80139F60();
             mRot.y = dir.y;
         }

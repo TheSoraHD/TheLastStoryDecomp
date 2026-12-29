@@ -709,7 +709,7 @@ void Em208Queen::fn_802CB1CC() {
         }
     } else if (m14BC == 26 && m14D0 != 0) {
         atn::Vector3 dir(1.0f, -3.0f, 1.0f);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir *= 20.0f;
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);
@@ -992,7 +992,7 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
                 dist -= shape->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 GimmickHitMsg_unk msg;
                 Mtx m;

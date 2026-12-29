@@ -151,7 +151,7 @@ int EnemyTask::vf68(CharaTask* attacker) {
 void EnemyTask::vf6C(int kind, CharaTask* other) {
     atn::Vector3 dir(mPos.x - other->mPos.x, mPos.y, mPos.z - other->mPos.z);
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     if (kind >= 9 && kind <= 12) {
         fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlDamageLastOne(this, &dir, kind));
     }

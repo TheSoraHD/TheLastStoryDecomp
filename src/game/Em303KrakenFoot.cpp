@@ -722,7 +722,7 @@ void Em303KrakenFoot::fn_802E470C() {
         atn::Vector3 d = kraken->mPos - mPos;
         d.y = 0.0f;
         float dist = d.Length_unk() - 70.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         if (dist > 0.0001f) {
             if (dist > 2.0f) {
                 dist = 2.0f;
@@ -735,7 +735,7 @@ void Em303KrakenFoot::fn_802E470C() {
         PSMTXRotRad(m, 'y', mRot.y);
         PSMTXMultVec(m, &front, &front);
         front.y = 0.0f;
-        PSVECNormalize(&front, &front);
+        front.Normalize_unk();
         atn::Vector3 back = MulVec_unk(d.GetNormalize(), RotYMtx_unk(r, 3.1415927f));
         float limit = cos(0.17453294f);
         if (PSVECDotProduct(&front, &back) < limit) {

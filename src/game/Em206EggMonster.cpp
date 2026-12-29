@@ -244,7 +244,7 @@ static inline void StartThrow_unk(Em206EggMonster* e) {
 static inline float TargetDist_unk(Em206EggMonster* e) {
     atn::Vector3 d;
     d = e->m1584->mPos - e->mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     return d.Length_unk();
 }
 
@@ -1056,7 +1056,7 @@ void Em206EggMonster::fn_802C4E80(int id, float radius, float angle) {
                 dist -= size->mSphere.mRadius;
             }
             if (dist <= radius) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 v = FrontDir_unk(mRot);
                 v.y = 0.0f;
                 if ((float)acos(PSVECDotProduct(&d, &v)) <= 0.5f * angle) {
@@ -1136,7 +1136,7 @@ void Em206EggMonster::fn_802C5F5C() {
             line.mStart = field->mCamera.mCamera.mPos;
             line.mEnd = field->mCamera.mCamera.mTarget;
             line.mEnd -= line.mStart;
-            PSVECNormalize(&line.mEnd, &line.mEnd);
+            line.mEnd.Normalize_unk();
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
             CharaTask::Sphere_unk aim = sphere;
@@ -1342,7 +1342,7 @@ void Em206EggMonster::fn_802C6DF4() {
             m14F4.fn_801479E4(to);
         } else if (chara != 0) {
             atn::Vector3 dir = m14DC;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             dir *= 2.0f;
             m14D4 = 1;
             m14D8 = 60;

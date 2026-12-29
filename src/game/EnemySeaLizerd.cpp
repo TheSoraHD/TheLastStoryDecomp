@@ -175,7 +175,7 @@ void EnemySeaLizerd::fn_80354EE4() {
             float time = dist / bullet->m4C;
             float vy = dir.y / time + -0.5f * time * Gravity_unk();
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             float speed = bullet->m4C;
             dir.x *= speed;
             dir.y = vy;

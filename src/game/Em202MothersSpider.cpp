@@ -367,7 +367,7 @@ void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
     }
     float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     if (m58C - 19U <= 1) {
@@ -460,7 +460,7 @@ void Em202MothersSpider::vfFC() {
         // of this function (-1.5707964 and 2.5), before those of vf170 (the only one that reads it)
         float dist = 1.0e16f;
         dist = dir.Length_unk();
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir.fn_80139F60();
         float yaw = dir.y;
         mRot.y = yaw;
@@ -514,7 +514,7 @@ void Em202MothersSpider::vf14C() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
     mRot = d.ToRotation_unk();
     m18F0 = 0;
     lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);

@@ -356,7 +356,7 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
         } else if (msg->m44 == 2) {
             atn::Vector3 dir(msg->m28);
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             if (PSVECDotProduct(&dir, &back) >= 0.0f) {
                 bool weak = m160C > 0;

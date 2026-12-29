@@ -830,7 +830,7 @@ void Em204MulueMp::fn_802B596C() {
                 Mtx m2;
                 PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                 PSMTXMultVec(m2, &dir, &dir);
-                PSVECNormalize(&dir, &dir);
+                dir.Normalize_unk();
                 lbl_8087F048->fn_800F8574(this, m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             }
         }
@@ -982,7 +982,7 @@ void Em204MulueMp::fn_802B6104() {
                     Mtx m2;
                     PSMTXRotRad(m2, 'x', 0.09424778f * (rand() / 32767.0f) + -0.04712389f);
                     PSMTXMultVec(m2, &dir, &dir);
-                    PSVECNormalize(&dir, &dir);
+                    dir.Normalize_unk();
                     lbl_8087F048->fn_800F8574(this, m1518 == 1 ? m1694 : m168C, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
                 }
             }

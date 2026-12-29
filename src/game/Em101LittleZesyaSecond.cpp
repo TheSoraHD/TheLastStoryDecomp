@@ -356,7 +356,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
 // inferred: yaw towards a point (name invented)
 inline float YawTo_unk(const atn::Vector3& from, const atn::Vector3& to) {
     atn::Vector3 dir = to - from;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     return dir.ToRotation_unk().y;
 }
 
@@ -596,14 +596,14 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3* pos, float* rot) {
         return;
     }
     atn::Vector3 dir = m14B8->mPos - m14FC;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     if (m14E8 == 1) {
         float range = m14C8->m40 + mStatus.mParamB.m28;
         *pos = m14B8->mPos + Neg_unk(dir) * range * 0.75f;
         pos->y += 100.0f;
     } else {
         dir = mPos - m14FC;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         *pos = m14FC + Neg_unk(dir) * 60.0f;
         pos->y += 100.0f;
     }

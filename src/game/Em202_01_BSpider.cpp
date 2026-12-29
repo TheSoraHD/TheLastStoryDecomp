@@ -274,7 +274,7 @@ void Em202_01_BSpider::vf3C(HitMsg_unk* msg, int) {
     }
     float len = msg->m10.LengthSq_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f) && len >= 25.0f) {
-        PSVECNormalize(&msg->m10, &msg->m10);
+        msg->m10.Normalize_unk();
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
@@ -345,7 +345,7 @@ void Em202_01_BSpider::fn_80270B8C() {
         CharaTask* t = m14B0;
         dir = t->mPos - mPos;
         dir.y = 0.0f;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         dir.fn_80139F60();
         mRot.y = dir.y;
         fn_801426A4(&rot, speed, m568 * rate);

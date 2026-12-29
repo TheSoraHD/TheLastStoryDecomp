@@ -1221,7 +1221,7 @@ void LastCocoonImago::fn_8045DF34() {
             if (player->m55C == 6 && player->m560 == 4) {
                 ok = 1;
             }
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
             if (PSVECDotProduct(&d, &(Front_unk())) < 0.0f) {
                 ok = 0;
             }

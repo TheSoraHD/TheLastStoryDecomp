@@ -251,7 +251,7 @@ void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
         atn::Vector3 dir = msg->m10;
         dir.y = 0.0f;
         if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             mRot = dir.ToRotation_unk();
             mRot.y += 3.1415927f;
         }
@@ -628,12 +628,12 @@ void Em309GhoulSimple::vf108() {
                         PSMTXRotAxisRad(m, &wall.m28, 3.1415927f);
                         PSMTXMultVec(m, &dir, &dir);
                         dir = Neg_unk(dir);
-                        PSVECNormalize(&dir, &dir);
+                        dir.Normalize_unk();
                     } else {
                         atn::Vector3 next = sphere.mCenter + m1540;
                         dir = result.m10 - next;
                         dir.y = 0.0f;
-                        PSVECNormalize(&dir, &dir);
+                        dir.Normalize_unk();
                     }
                     m1540 = dir;
                 }

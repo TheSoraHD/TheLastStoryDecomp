@@ -392,7 +392,7 @@ void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
             atn::Vector3 dir;
             atn::Vector3 d = msg->m1C - mPos;
             atn::VecAssign_unk(dir, d);
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             if (m1538 != 0) {
                 dir *= -1.0f;
             }

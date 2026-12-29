@@ -638,7 +638,7 @@ void LastCocoonEgg::fn_80455638() {
         if (seg->m00 != 0) {
             atn::Vector3 dir = seg->m20 - seg->m14;
             dir.y = 0.0f;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             atn::Vector3 d = seg->m20 - seg->m04;
             d.y = 0.0f;
             if (d.LengthSq_unk() < 2.25f) {
@@ -762,7 +762,7 @@ static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
 // inferred: `dst` = normalized `v` (name invented)
 static inline void SetNormal_unk(atn::Vector3& dst, const atn::Vector3& v) {
     dst = v;
-    PSVECNormalize(&dst, &dst);
+    dst.Normalize_unk();
 }
 // inferred: turns `v` around y (name invented)
 static inline void EggTurnY_unk(atn::Vector3& v, float rad) {

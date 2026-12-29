@@ -340,7 +340,7 @@ void ChaserGuard::fn_8017E9D8() {
             } else if (lbl_8087F098->fn_80183860(&mPos) != 0) {
                 atn::Vector3 d = mPos - lbl_8087F098->fn_80183860(&mPos)->mPos;
                 if (d.LengthSq_unk() > 0.01f) {
-                    PSVECNormalize(&d, &d);
+                    d.Normalize_unk();
                     d *= 3.0f;
                 } else {
                     d.Set_unk(0.0f, 0.0f, 1.0f);
@@ -599,7 +599,7 @@ void ChaserGuard::fn_8017FED0() {
     atn::Vector3 rot = mRot;
     if (mC58.m0C.m2C == 0) {
         if (dir.LengthSq_unk() > 0.01f) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             rot = dir.ToRotation_unk();
         }
     } else {

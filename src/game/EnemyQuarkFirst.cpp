@@ -295,7 +295,7 @@ bool QuarkTurn_unk(EnemyQuarkFirst* self, float rate, float limit) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
         if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
@@ -314,7 +314,7 @@ static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
     if (self->m14E4 != 0) {
         atn::Vector3 dir = self->m14E4->mPos - self->mPos;
         if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = QuarkLerpAngle_unk(self->mRot.y, rot.y, rate);
@@ -913,7 +913,7 @@ int EnemyQuarkFirst::fn_803383E4() {
 
     float dist = dir.Length_unk();
     if (dist > 12.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::ColliResult_unk result;
         atn::Vector3 from = mPos;
         from.y += 5.0f;

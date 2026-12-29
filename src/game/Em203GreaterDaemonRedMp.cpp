@@ -975,7 +975,7 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
     atn::Vector3 target = m14D4->mPos;
     atn::Vector3 dir = target - mPos;
     fn_801C3910(dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     float end = mMotion.mTracks[0].m08;
     if (end >= mMotion.fn_80097D7C(0)) {
         StartState13_unk();

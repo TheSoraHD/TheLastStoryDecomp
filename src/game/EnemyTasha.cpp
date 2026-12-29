@@ -476,7 +476,7 @@ int EnemyTasha::fn_8035738C(float rate, float limit) {
     if (mC58.mC4 != 0) {
         atn::Vector3 dir = mC58.mC4->mPos - mPos;
         if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         atn::Vector3 rot = dir.ToRotation_unk();
         float y = LerpAngle_unk(rot.y, mRot.y, rate);
@@ -1152,7 +1152,7 @@ int EnemyTasha::fn_8035A9F4() {
     dir.y = 0.0f;
     float dist = dir.Length_unk();
     if (dist > 12.0f) {
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::ColliResult_unk result;
         atn::Vector3 from = mPos;
         from.y += 5.0f;
@@ -1281,7 +1281,7 @@ int EnemyTasha::vf68(CharaTask* attacker) {
 void EnemyTasha::vf6C(int kind, CharaTask* other) {
     atn::Vector3 dir(mPos.x - other->mPos.x, mPos.y, mPos.z - other->mPos.z);
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     if (kind >= 9 && kind <= 12) {
         fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlDamageLastOne(this, &dir, kind));
         m58C = 6;
