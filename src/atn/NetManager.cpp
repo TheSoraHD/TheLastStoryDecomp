@@ -13,9 +13,8 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-#define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
-#define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK_UNK / 1000))
-#define OSMicrosecondsToTicks_unk(usec) (((usec) * (OS_TIMER_CLOCK_UNK / 125000)) / 8)
+#define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK / 1000))
+#define OSMicrosecondsToTicks_unk(usec) (((usec) * (OS_TIMER_CLOCK / 125000)) / 8)
 
 // SO (sockets)
 struct SOLibraryConfig_unk {

@@ -1114,7 +1114,7 @@ static inline gs::WarpPoint* FindWarpPointAt_unk(GameScene* scene, int id) {
 
 // inferred: milliseconds since the start (OSTicksToMilliseconds(OSGetTime()))
 static inline long long GetTimeMs_unk() {
-    return OSGetTime() / ((*(unsigned int*)0x800000F8 / 4) / 1000);
+    return OSTicksToMilliseconds(OSGetTime());
 }
 
 inline void CharaTask::SetPosition_unk(const atn::Vector3& pos) {

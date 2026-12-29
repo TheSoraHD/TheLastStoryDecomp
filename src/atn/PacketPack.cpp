@@ -1057,7 +1057,7 @@ inline unsigned char PPPlayer_unk::fn_804D64B4() {
 }
 inline int GetRemain_unk(const MP::Manager2* mgr) {
     if (mgr->mSet.m564 >= 0) {
-        return mgr->mSet.m564 - (int)((OSGetTime() - mgr->mStartTime) / (*(unsigned int*)0x800000F8 / 4));
+        return mgr->mSet.m564 - (int)(OSTicksToSeconds(OSGetTime() - mgr->mStartTime));
     }
     return -1;
 }
@@ -1628,11 +1628,11 @@ MP::Manager2::~Manager2() {
     // inferred: the thread pointer of the wait is reused for the stop (0x804D20B0)
     atn::net::NetThread_unk* thread;
     while ((thread = fn_804D1694()->fn_804D16E4())->fn_804D24A8() == 0) {
-        OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
+        OSSleepTicks(OSMillisecondsToTicks((long long)100));
     }
     thread->fn_8050CE9C();
     while (lbl_8087F628->mThread.fn_8050CF14() == 0) {
-        OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
+        OSSleepTicks(OSMillisecondsToTicks((long long)100));
     }
     if (lbl_8087F5A4 != 0) {
         delete lbl_8087F5A4;
@@ -1782,7 +1782,7 @@ void MP::Manager2::vf10() {
         if (fn_804D1694()->fn_804D16E4() != 0) {
             fn_804D1694()->fn_804D16E4()->fn_8050CF90();
             while ((fn_804D1694()->fn_804D16E4())->fn_804D24A8() == 0) {
-                OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
+                OSSleepTicks(OSMillisecondsToTicks((long long)100));
             }
         }
         mgr->mStateVar.fn_804D169C(-1);
@@ -2862,7 +2862,7 @@ void MP::Manager2::vf10() {
     case 35:
         if (PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050C840(3) == 1) {
             MpFriendList_unk* list = fn_804D1694()->fn_804D6024();
-            void* const& data = list->fn_804D6048();
+            void* data = list->fn_804D6048();
             PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk()->fn_8050CCD0(0, ((int*)data)[2], list->fn_804D60E4(), 0x20);
         } else {
             (PPSingleton_unk<atn::net::NetRanking_unk>::Get_unk())->fn_804D65DC(5);
@@ -3405,7 +3405,7 @@ static inline int PPRankScore_unk(const MP::Manager2* mgr, int team) {
 static inline int PPTimeLeft_unk(const MP::Manager2* mgr) {
     if (mgr->mSet.m564 >= 0) {
         long long t = OSGetTime() - mgr->mStartTime;
-        return mgr->mSet.m564 - (int)(t / (*(unsigned int*)0x800000F8 / 4));
+        return mgr->mSet.m564 - (int)OSTicksToSeconds(t);
     }
     return -1;
 }
@@ -3492,7 +3492,7 @@ void MP::Manager2::fn_804DB1C4(CharaTask* chara, int points) {
 
 // inferred: seconds since the start of the game
 int MP::Manager2::fn_804DB3B4() const {
-    return (OSGetTime() - this->mStartTime) / (*(unsigned int*)0x800000F8 / 4);
+    return OSTicksToSeconds(OSGetTime() - this->mStartTime);
 }
 
 // inferred: seconds left of the time limit (-1 without one)
@@ -5058,7 +5058,7 @@ struct PPMsgDown_unk {
 static inline const int& TimeLimit_unk(const MP::Manager2* mgr) { return mgr->mSet.m564; }
 static inline int PPRemain_unk(const MP::Manager2* mgr) {
     if (TimeLimit_unk(mgr) >= 0) {
-        return mgr->mSet.m564 - (int)((OSGetTime() - mgr->mStartTime) / (*(unsigned int*)0x800000F8 / 4));
+        return mgr->mSet.m564 - (int)(OSTicksToSeconds(OSGetTime() - mgr->mStartTime));
     }
     return -1;
 }

@@ -22,12 +22,11 @@ extern "C" unsigned long long fn_806D0030(void* friendData); // inferred: friend
 extern "C" unsigned char DWC_GetFriendStatus(void* friendData, void* status); // inferred: online state
 extern "C" int fn_806CF160(void* friendData);
 
-#define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
 
-NetStats_unk::NetStats_unk() : mPeriod(OS_TIMER_CLOCK_UNK), mLastTime(0) {}
+NetStats_unk::NetStats_unk() : mPeriod(OS_TIMER_CLOCK), mLastTime(0) {}
 
 void NetStats_unk::fn_8050E6CC(int ms) {
-    mPeriod = ms * (OS_TIMER_CLOCK_UNK / 1000);
+    mPeriod = ms * (OS_TIMER_CLOCK / 1000);
 }
 
 void NetStats_unk::fn_8050E6F4() {
@@ -52,10 +51,10 @@ float NetStats_unk::fn_8050E7DC(float value, int unit) {
         result = value / (int)mPeriod;
         break;
     case 2:
-        result = value / ((long long)(int)mPeriod / (OS_TIMER_CLOCK_UNK / 1000));
+        result = value / ((long long)(int)mPeriod / (OS_TIMER_CLOCK / 1000));
         break;
     case 3:
-        result = value / ((long long)(int)mPeriod / OS_TIMER_CLOCK_UNK);
+        result = value / ((long long)(int)mPeriod / OS_TIMER_CLOCK);
         break;
     }
     return result;
