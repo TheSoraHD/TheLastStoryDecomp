@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include "game/PlayerManager.h"
 #include "game/TargetTest_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: bullet pool (class unknown)
 extern "C" atn::EffFile* fn_800EFD04(int id);                   // inferred: effect resources of a bullet
@@ -92,9 +93,9 @@ void BulletPoint::vf10() {
         }
         target = list[rand() % list.size()]->mPos;
     }
-    atn::Vector3 offset(0.0f, 0.0f, mDesc->m40 * (rand() % 1001 / 1000.0f));
+    atn::Vector3 offset(0.0f, 0.0f, mDesc->m40 * Rand_unk());
     atn::Matrix3x4 rot;
-    rot.SetRotationY_unk(6.2831855f * (rand() % 1001 / 1000.0f));
+    rot.SetRotationY_unk(6.2831855f * Rand_unk());
     PSMTXMultVec(rot.m, &offset, &offset);
     target += offset;
     atn::Vector3 dir;

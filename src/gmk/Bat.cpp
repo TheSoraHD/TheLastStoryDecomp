@@ -159,7 +159,7 @@ void Bat::fn_80403308() {
         PlayMotion_unk(&mBats[i].mModel, 0);
         mBats.mData[i].mModel.mTracks[0].m08 = mBats[i].mModel.fn_80097D7C(0);
         // inferred: the random numbers are written here, not through Rand_unk (40.0f goes before 1000.0f in .sdata2)
-        mBats[i].mPos.Set_unk(40.0f * (rand() % 1001 / 1000.0f) - 20.0f, 0.0f,
+        mBats[i].mPos.Set_unk(40.0f * Rand_unk() - 20.0f, 0.0f,
                                     40.0f * (rand() % 1001 / 1000.0f) - 20.0f);
         mBats[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
         mBats[i].mStateNo = 1;

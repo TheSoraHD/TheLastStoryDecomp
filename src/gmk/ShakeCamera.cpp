@@ -6,6 +6,7 @@
 #include "game/GameTask.h"
 #include <stdlib.h>
 #include <math.h>
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
@@ -22,7 +23,7 @@ inline float SqrtF_unk(float x) {
 }
 // inferred: random float between min and max (name invented)
 static inline float RandRange_unk(float min, float max) {
-    return min + (max - min) * (rand() % 1001 / 1000.0f);
+    return min + (max - min) * Rand_unk();
 }
 
 namespace gmk {

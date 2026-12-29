@@ -99,7 +99,7 @@ void Chicken_unk::fn_8040BC38() {
     float r = (float)sqrt(mRadius * mRadius / 2.0f);
     mPos.x = mCenter.x + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
     mPos.y = mCenter.y;
-    mPos.z = mCenter.z + (2.0f * r * ((float)(rand() % 1001) / 1000.0f) - r);
+    mPos.z = mCenter.z + (2.0f * r * Rand_unk() - r);
     m3E0.y = atn::DegToRad_unk(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);

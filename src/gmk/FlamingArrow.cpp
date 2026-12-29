@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include "game/TargetTest_unk.h"
 #include "macros.h"
+#include "gmk/GimmickMath_unk.h"
 
 
 // inferred: frame time (class unknown)
@@ -35,7 +36,7 @@ extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* mo
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: random pitch (weak copy 0x80417E88)
 inline float atn::SoundManager::fn_80417E88() {
-    return 1.0f + (mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * mRandomPitch);
+    return 1.0f + (mRandomPitch * Rand_unk() - 0.5f * mRandomPitch);
 }
 atn::SoundManager* GetSoundMgr_unk(); // inferred: sound manager (Event/Path.cpp)
 // inferred: model matrix helpers (translation by value: game/TransMtx_unk.h, not inlined here)

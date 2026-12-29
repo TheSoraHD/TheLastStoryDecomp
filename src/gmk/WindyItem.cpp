@@ -26,6 +26,7 @@
 #include "atn/EffectApi_unk.h"
 #include "gmk/ItemSlotAnime.h"
 #include "db/MapIdTable_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 
 extern "C" {
@@ -586,7 +587,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     atn::Vector3 pts[12];
     for (int i = 0; i < n; i++) {
         pts[i] = base + mArea->mDir * (1000.0f / n) * i;
-        atn::Vector3 v(sx * (rand() % 1001 / 1000.0f) - 0.5f * sx, sy * (rand() % 1001 / 1000.0f) + 5.0f, 0.0f);
+        atn::Vector3 v(sx * Rand_unk() - 0.5f * sx, sy * Rand_unk() + 5.0f, 0.0f);
         PSMTXMultVec(rot, &v, &v);
         pts[i] += v;
     }
