@@ -1,5 +1,5 @@
 // inferred: network manager of the Wi-Fi Connection (atn::net::Manager), its worker thread and the
-// ranking client of the game (DWC_Rnk). File name inferred from the class (see docs/splits-auto-D.md).
+// ranking client of the game (DWC_Rnk). File name inferred from the class.
 #include "atn/net/Manager.h"
 #include "atn/MemoryManager.h"
 #include "atn/net/PacketPack.h"

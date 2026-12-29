@@ -1,6 +1,6 @@
 // MP::Manager2 / MP::ManagerMP (multiplayer manager) and the static helpers around them; the
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
-// string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
+// string pool and a single .sdata2 pool for the whole range.
 #include "std/vector.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before

@@ -1,6 +1,6 @@
 // inferred: second source file of what was one split with game/SpecialEnemyBase.cpp: the enemy name
 // table and the enemy factory have their own .rodata block (table strings, table, and a string pool with
-// only the "" of new at 0x807637DC), .data jump table and .sdata2 "" (I2, docs/i2-poolorder.md)
+// only the "" of new at 0x807637DC), .data jump table and .sdata2 ""
 #include "db/CharaIdTable_unk.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/ColliBase.h"

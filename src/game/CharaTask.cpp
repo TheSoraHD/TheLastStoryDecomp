@@ -7909,7 +7909,7 @@ void CharaTask::vf74(const atn::Vector3& dir) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped1_unk() {
     fn_80178208(0);
@@ -8278,7 +8278,7 @@ void CharaTask::fn_801591E8(const atn::Vector3& dir) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped2_unk() {
     fn_80178208(0);
@@ -9346,7 +9346,7 @@ bool CharaTask::fn_8016AFE8(const atn::Vector3& dir) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped3_unk() {
     fn_80178208(0);
@@ -9358,7 +9358,7 @@ void CharaTask::fn_8016B8D4(const atn::Vector3& dir, int a, int b, int c) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped4_unk() {
     fn_80178208(0);
@@ -9372,7 +9372,7 @@ void CharaTask::fn_8016BBCC(const atn::Vector3* dir, int a, int b) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped5_unk() {
     fn_80178208(0);
@@ -9383,7 +9383,7 @@ void CharaTask::fn_8016BEDC(CharaTask* other, atn::Vector3 v) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped6_unk() {
     fn_80178208(0);
@@ -10373,7 +10373,7 @@ void CharaTask::fn_8017547C(CharaTask* other) {
 }
 
 // inferred: control launcher with no caller left in the game (stripped by the linker); only the
-// three ptmf constants of its inlined fn_80178208 remain in .data (see docs/mwcc-blockers-q4.md).
+// three ptmf constants of its inlined fn_80178208 remain in .data.
 // Body and name invented; what matters is that it inlines fn_80178208 exactly once.
 void CharaTask::Stripped7_unk() {
     fn_80178208(0);

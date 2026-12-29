@@ -1,7 +1,7 @@
-// inferred file name (splits-auto-A): definitions of the event commands (effect.play, actor.motion,
+// inferred file name: definitions of the event commands (effect.play, actor.motion,
 // dialog.text...) and of their attributes; the readers look them up by command id. Only the two
 // lookups and the __sinit that hashes the names are code.
-// Generated from the DOL data by a script (see docs/batch-auto-20kb-game.md); .rodata, .data,
+// Generated from the DOL data by a script; .rodata, .data,
 // .sdata2 and their relocations are identical to the original.
 // The command table is `const` (with it the last store of the __sinit goes after the epilogue restores).
 #include "Event/Node.h"

@@ -1,7 +1,6 @@
 // inferred: file boundaries from the command name table (0x80752040, used by fn_803EF590 and the debug
-// menu 0x803F11F8) and the string pool 0x80752084 (used from 0x803EF780 to 0x803F1310); see
-// docs/splits-auto-C.md. The file holds the motion commands of the gimmicks (GimmickCommonB0_unk) and
-// GimmickStateCommand.
+// menu 0x803F11F8) and the string pool 0x80752084 (used from 0x803EF780 to 0x803F1310).
+// The file holds the motion commands of the gimmicks (GimmickCommonB0_unk) and GimmickStateCommand.
 
 #include "atn/RenderSetting_unk.h"
 #include "atn/SoundRef.h"
@@ -117,7 +116,7 @@ GimmickCommonB0_unk::~GimmickCommonB0_unk() {
 // inferred: reads the motion commands ("MOTCMD motion frame command resource x y z scale node", with
 // "IF map"/"ELSE"/"ENDIF" blocks) and loads their resources
 // The original is over the inlining budget and calls every inline function out of line (weak copies
-// 0x803EFCA8-0x803F069C follow it): the asserts of MapTask::GetMapType (game/MapTask.h) put it over (docs/auto-20261101d.md).
+// 0x803EFCA8-0x803F069C follow it): the asserts of MapTask::GetMapType (game/MapTask.h) put it over.
 void GimmickCommonB0_unk::fn_803EF780(void* data, int size) {
     atn::CsvTab csv(data, size);
     std::vector<std::string> names;

@@ -1,5 +1,5 @@
 // inferred: game over screen (choices: continue, load, title, retry...); the name is in the DOL
-// (__vt__12GameOverTask). File boundaries in docs/splits-auto-C.md (group 2).
+// (__vt__12GameOverTask).
 
 #include "atn/Camera_unk.h"
 #include "atn/D2A_Data.h"

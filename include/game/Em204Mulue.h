@@ -185,7 +185,7 @@ public:
 // radius (scaled by the collision radius m5B0); names invented
 // Empty asserts (debug build only): the constructor counts against the inline budget of
 // Em204BigMulue::fn_802AC8E8, which then calls the Csv constructor, the element constructors,
-// push_back and destructors out of line, as the original does (receta de docs/auto-20261101d.md).
+// push_back and destructors out of line, as the original does.
 #define BIGMULUE_ASSERT_UNK(x) ((void)0)
 struct BigMulueCapsule_unk {
     BigMulueCapsule_unk() {

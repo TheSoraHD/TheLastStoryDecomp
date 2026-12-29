@@ -246,7 +246,7 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
-// each step in order of appearance, so every step is an inline of its own (docs/causas4-20261222-qH.md)
+// each step in order of appearance, so every step is an inline of its own
 static inline void RotY_unk(atn::Matrix3x4& m, float rad) {
     atn::Matrix3x4::RotateAxis_unk(m, 'y', rad);
 }
