@@ -100,15 +100,19 @@ void PPDATAR::vf0C() {
     m00 = lbl_8087E468;
 }
 
-// NONMATCHING: 99.7% - only the order of the two first addi (string pool / list end). Tried the
-// end declared first or last.
+// inferred: whether an iterator is not at the end of the list, through the address of the end node in a local (names
+// invented): the address (r31) is computed in the loop and hoisted behind the one of the strings (0x8050DC78)
+static inline bool NotEnd_unk(const std::list<PPUser_unk>::iterator& it, std::list<PPUser_unk>* list) {
+    std::__list_node_base_unk* end = &list->mTail;
+    return it != std::list<PPUser_unk>::iterator(end);
+}
+
 int PacketPack::fn_8050DC58(int reliable, int id) {
     unsigned char sent[8];
     int sentCount = 0;
     int result = 0;
     int index = 0;
-    std::list<PPUser_unk>::iterator end = mUsers.end();
-    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != end; ++it, index++) {
+    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); NotEnd_unk(it, &mUsers); ++it, index++) {
         PPDATA* data = reliable == 0 ? (PPDATA*)&(*it).mU : (PPDATA*)&(*it).mR;
         if ((*it).mActive == 1 && data->m04 != 0 && (id == -1 || id == (*it).mId)) {
             if (result != 1) {

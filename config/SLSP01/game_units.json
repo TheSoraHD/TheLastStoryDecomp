@@ -2271,7 +2271,7 @@
   "classes": [
    "gmk::Ocean"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/WaitObject.cpp",
@@ -2476,7 +2476,7 @@
   "classes": [
    "gmk::WindyItem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/LottaSummon.cpp",
@@ -2970,7 +2970,7 @@
    "atn::net::PPDATAU",
    "atn::net::PPDATAR"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsBase.cpp",
