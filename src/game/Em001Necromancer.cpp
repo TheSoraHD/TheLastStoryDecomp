@@ -38,6 +38,7 @@
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" GameTask* fn_80121F00();
@@ -81,10 +82,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 }
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
-    necro->vf48();
-    necro->fn_80178A6C();
-    necro->fn_8015495C(0, 1, 1, 1);
-    necro->fn_8016DA4C();
+    StopActions_unk(necro);
     necro->m58C = 2;
     necro->mMotion.m34C = 1;
     necro->mMotion.mTracks[0].m20 = 1.0f;

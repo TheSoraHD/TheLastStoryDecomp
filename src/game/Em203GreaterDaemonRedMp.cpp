@@ -37,6 +37,7 @@
 #include "game/DaemonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 namespace std {
 
@@ -450,10 +451,7 @@ void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
         if (mStatus.IsState_unk(0x20)) {
             if (m1674 == 0) {
                 m1674 = 1;
-                vf48();
-                fn_80178A6C();
-                fn_8015495C(0, 1, 1, 1);
-                fn_8016DA4C();
+                StopActions_unk(this);
                 m58C = 2;
                 ResetState_unk();
                 fn_8016E970(6);
@@ -1561,10 +1559,7 @@ void Em203GreaterDaemonRedMp::vf114(const SpecialState_unk* state) {
     const RedMpState_unk* s = (const RedMpState_unk*)state;
     if (s->m00 == 2 && m1674 == 0) {
         m1674 = 1;
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         ResetState_unk();
         fn_8016E970(6);

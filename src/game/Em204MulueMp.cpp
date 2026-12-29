@@ -30,6 +30,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
 // codegen: helpers of game/Em204Mulue.cpp (angle wrap to [-180, 180] and radians to degrees), called
@@ -106,10 +107,7 @@ inline void Em204MulueMp::Rest_unk() {
 // inferred: death (state 17)
 inline void Em204MulueMp::Die_unk() {
     m14E0 = 0;
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 17;
     PlayMotion_unk(0x2E, 0, 1.0f);
     StopEffects_unk();
@@ -260,10 +258,7 @@ int Em204MulueMp::vf0C() {
         }
         atn::MindowsFolder* group = m1858.Load("em204");
         group->fn_80087994("DebugDisp", &m185C, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

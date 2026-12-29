@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "game/GameCameraSetMode_unk.h"
@@ -70,10 +71,7 @@ int EnemyQuarkFirst::vf0C() {
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0x209;
     mStatus.m18 |= 0x3800000;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     mStatus.fn_80134674(2);
     mStatus.fn_80134674(3);

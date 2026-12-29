@@ -46,6 +46,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 // inferred: same with the manager as a parameter (read first; fn_802DAA38)
@@ -1104,10 +1105,7 @@ void Em302Kraken::fn_802DC618() {
     m14C8 = 0;
     m14C4 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(3);
     mMotion.fn_80097CCC(0, 0.0f);

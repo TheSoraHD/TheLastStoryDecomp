@@ -19,6 +19,7 @@
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: color as four floats (name invented)
@@ -74,10 +75,7 @@ int Em314Ivy::vf0C() {
         return 0;
     }
     fn_80310C64((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     fn_80310C64((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
     vfFC();
     GameScene* scene = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;

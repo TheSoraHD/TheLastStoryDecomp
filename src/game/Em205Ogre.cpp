@@ -20,6 +20,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct HomingParam_unk;
@@ -118,10 +119,7 @@ int Em205Ogre::vf0C() {
     }
     fn_802B7AF8((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
     m149C = 2.5f * m540.y;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     mStatus.m18 |= 0x8208;
     mStatus.m18 |= 0x3800000;

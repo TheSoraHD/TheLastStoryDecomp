@@ -43,6 +43,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -191,10 +192,7 @@ int Em202ForestSpider::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC219;
         mStatus.m18 |= 0x3800000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -842,10 +840,7 @@ void Em202ForestSpider::vf138() {
 
 void Em202ForestSpider::vf164() {
     fn_8027688C();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     mMotion.fn_80097CCC(0, 0.0f);
     StartMotion_unk(mMotion, 0x2E, 0, 0);

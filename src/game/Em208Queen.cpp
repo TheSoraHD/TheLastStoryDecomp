@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 struct GameTask;
@@ -109,10 +110,7 @@ int Em208Queen::vf0C() {
         group->fn_8008771C("NowHungryRate", &m14CC, 0.0f, 1.0f, 0.1f, 0, 0);
         m14C0 = 1;
         m14CC = 0.0f;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m1540->fn_800D246C(0);
         m1540->mFlags |= 4;
         m1540->mRepeat = 0;

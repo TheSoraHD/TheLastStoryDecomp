@@ -30,6 +30,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
@@ -156,10 +157,7 @@ int Em308ParmCrab::vf0C() {
         m1258 = m15E0;
         atn::MindowsFolder* group = m1614.Load("em308_ParmCrab");
         group->fn_80087994("DebugDisp", &m1618, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

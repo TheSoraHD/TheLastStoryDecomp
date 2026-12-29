@@ -37,6 +37,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -103,10 +104,7 @@ int Em101ElderZesyaSecond::vf0C() {
         m1580.mFlags |= 3;
         m1580.m0C = this;
         m1580.m20 = 0x80;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -379,10 +377,7 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
     }
     if (mStatus.IsState_unk(0x20)) {
         if (lbl_8087F430->fn_80370A78(0x26) > 0 && msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
-            vf48();
-            fn_80178A6C();
-            fn_8015495C(0, 1, 1, 1);
-            fn_8016DA4C();
+            StopActions_unk(this);
             m58C = 2;
             StartMotion_unk(mMotion, 0x2E, 0, 0);
             fn_800EB7A0();

@@ -28,6 +28,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -121,10 +122,7 @@ int Em005DoppelGanger::vf0C() {
             } while (csv.fn_8005BBF8());
         }
         m14FC->m14B4 = m1504; // inferred: CopyRobotTask::m14B4 at its PC offset
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         switch (fn_80219558(m1504->m50)) {
         case 1:
             m5C = fn_8020A81C("ch2017_51");

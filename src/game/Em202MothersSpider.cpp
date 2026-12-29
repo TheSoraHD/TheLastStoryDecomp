@@ -23,6 +23,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -122,10 +123,7 @@ int Em202MothersSpider::vf0C() {
         mStatus.m18 |= 0x3800000;
         mFlagB11 = 1;
         fn_802797DC();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

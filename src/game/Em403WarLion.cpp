@@ -36,6 +36,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -118,10 +119,7 @@ int Em403WarLion::vf0C() {
     fn_8031F2A4(&mMotion, boost::bind(&Em403WarLion::fn_803256F8, this, _1, _2));
     atn::Vector3 limit(0.7853982f, 0.62831855f, 0.0f);
     mLook.mLimit = limit;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     return 1;
     }
     return 0;
@@ -389,10 +387,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
         m14C4 = 0;
         m14C8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         StartMotion_unk(mMotion, 0x2E, 0, 0);
         if (m1598 != 0) {

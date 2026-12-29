@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // codegen: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
@@ -100,10 +101,7 @@ int Em303KrakenFoot::vf0C() {
         return 0;
     }
     (m1508.Load("Em303KrakenFoot"))->fn_80087994("DebugDisp", &m150C, 0, 0);
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     mStatus.m18 |= 0x1C0;
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC21D;
@@ -799,10 +797,7 @@ void Em303KrakenFoot::fn_802E55B0(int kind) {
     m14B8 = 0;
     m14BC = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(3);
     mMotion.m34C = 1;

@@ -24,6 +24,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -95,10 +96,7 @@ int Em309GhoulSimple::vf0C() {
         if (m163C.IsLoading() != 0) {
             return 0;
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         if (m15B8 > 0.0f && m1574.mSize != 0) {
             m1648 = 1;
         }

@@ -40,6 +40,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: kind of each barrier (rodata table 0x80743CF0: indexes into the HitRange_unk values)
 static const int sBarrierKinds_unk[4] = {3, 0, 1, 4};
@@ -144,10 +145,7 @@ int Em101ElderZesya::vf0C() {
         fn_8016E970(2);
         fn_80256384();
         m14C8 = 100000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m14B0 = 1;
         }
     } else if (m14B0 == 1) {

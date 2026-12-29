@@ -29,6 +29,7 @@
 #include <math.h>
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -84,10 +85,7 @@ int Em401_01_WhiteLeoPard::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC219;
         mStatus.m18 |= 0x3800000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         // inferred: positions of the root node and the left hand, computed and not used
         int hand = mMotion.GetNodeNoByName("lefthand", 0);
         if (hand >= 0) {

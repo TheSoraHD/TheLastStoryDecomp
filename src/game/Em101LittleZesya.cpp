@@ -34,6 +34,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -78,10 +79,7 @@ int Em101LittleZesya::vf0C() {
         fn_8016E970(3);
         fn_8025CFF4();
         m1518 = m568;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

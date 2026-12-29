@@ -10,6 +10,7 @@
 #include "math/Color4f_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 
 
@@ -366,10 +367,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
     m14B4 = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 4;
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     mFC0 = 0;
     m1434 = 30;
     if (arg && lbl_8087F430 != 0 && lbl_8087F430->fn_80375184()) {

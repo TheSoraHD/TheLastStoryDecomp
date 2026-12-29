@@ -39,6 +39,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -946,10 +947,7 @@ void Em302KrakenMp::fn_802E177C() {
     m14EC = 0;
     m14E8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(6);
     m560 = 23;

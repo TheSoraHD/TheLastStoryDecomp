@@ -26,6 +26,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct HomingParam_unk;
@@ -142,10 +143,7 @@ int Em202SpiderBase::vf0C() {
         mStatus.m18 |= 0x3800000;
         atn::MindowsFolder* group = m15D4.Load("em308_ParmCrab");
         group->fn_80087994("DebugDisp", &m15D8, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -817,10 +815,7 @@ void Em202SpiderBase::fn_80287788() {
     m590 = lbl_8087F048->fn_800F8548();
     m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     mMotion.fn_80097CCC(0, 0.0f);
     StartMotion_unk(mMotion, 0x2E, 0, 0);

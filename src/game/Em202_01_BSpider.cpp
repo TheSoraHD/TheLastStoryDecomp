@@ -23,6 +23,7 @@
 #include <math.h>
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to
@@ -86,10 +87,7 @@ int Em202_01_BSpider::vf0C() {
         m504 *= 4.0f;
         m508 *= 4.0f;
         m14C8 = 2;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

@@ -35,6 +35,7 @@
 #include "game/CharaFlags_unk.h"
 #include "game/CocoonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -956,10 +957,7 @@ void Em206EggMonster::fn_802C4858() {
 void Em206EggMonster::fn_802C4B70() {
     m1590 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 9;
     StartMotion_unk(mMotion, 0x2E, 0, 0, 1.0f, 0.025f);
     m15B4 = 1;

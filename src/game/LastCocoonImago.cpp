@@ -36,6 +36,7 @@
 #include <math.h>
 #include "game/CocoonHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -535,10 +536,7 @@ inline void LastCocoonImago::SetMode_unk(int mode) {
     m14BC = 0;
     m14C0 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = mode;
     fn_8016E970(3);
 }

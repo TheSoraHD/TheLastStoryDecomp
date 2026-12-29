@@ -38,6 +38,7 @@
 #include "game/ShowMessage_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 struct Pad_unk;
@@ -281,10 +282,7 @@ int Em204Mulue::vf0C() {
         group->fn_80087994("DebugDisp", &m1850, 0, 0);
         group->fn_80087994("Commentary", &m1854, 0, 0);
         group->fn_800874C8("ToStaggTime", &m1858, 5, 100, 1, 0, 0);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

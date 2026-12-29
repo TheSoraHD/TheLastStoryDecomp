@@ -7,6 +7,7 @@
 #include "game/BattleTask.h"
 #include "game/AiTarget.h" // AIManager::fn_80018D5C (route search)
 #include "game/VecHelpers_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -38,10 +39,7 @@ int Em006DarkMaster::vf0C() {
         return 0;
     }
     fn_80254808((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     m14D8.mSize = 0;
     m14A8 &= ~0x04000000;
     for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {

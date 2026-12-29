@@ -1,0 +1,25 @@
+#ifndef GAME_ENEMYSTEPS_UNK_H
+#define GAME_ENEMYSTEPS_UNK_H
+
+#include "game/CharaTask.h"
+
+// Steps that the enemies repeat (names invented).
+
+// inferred: leaves what the character was doing, before a state that nothing interrupts (death, a scene)
+static inline void StopActions_unk(CharaTask* chara) {
+    chara->vf48();
+    chara->fn_80178A6C();
+    chara->fn_8015495C(0, 1, 1, 1);
+    chara->fn_8016DA4C();
+}
+
+// inferred: hides a task and leaves it stopped (codegen: by reference: the original reads the member again each time)
+template <class T>
+static inline void HideTask_unk(T* const& task) {
+    if (task != 0) {
+        task->fn_800D246C(0);
+        task->mFlags |= 4;
+    }
+}
+
+#endif

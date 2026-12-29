@@ -25,6 +25,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
@@ -136,10 +137,7 @@ int Em306GurgBeast::vf0C() {
                 m1548 = 1;
             }
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         vfFC();
     }
     return ready;

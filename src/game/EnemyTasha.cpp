@@ -19,6 +19,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)
@@ -69,10 +70,7 @@ int EnemyTasha::vf0C() {
     mStatus.m18 |= 0x1;
     mStatus.m18 |= 0x1000000;
     fn_80355DD8((const char*)m14B4.fn_80470580(), m14B4.fn_8047059C());
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     return 1;
 }

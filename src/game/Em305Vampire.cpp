@@ -24,6 +24,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -145,10 +146,7 @@ int Em305Vampire::vf0C() {
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C015;
         mStatus.m18 |= 0x3000000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;

@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -63,10 +64,7 @@ int Em101LittleZesyaSecond::vf0C() {
         m58C = 0;
         fn_8016E970(2);
         fn_80260324();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C21D;
         mStatus.m18 |= 0x3800000;

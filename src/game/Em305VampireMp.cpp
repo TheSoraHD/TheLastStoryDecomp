@@ -21,6 +21,7 @@
 #include "game/ListClear_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/ReadPlaces_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -129,10 +130,7 @@ int Em305VampireMp::vf0C() {
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x1C011;
         mStatus.m18 |= 0x3000000;
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m15D4 = 2.0f;
         return 1;
     }

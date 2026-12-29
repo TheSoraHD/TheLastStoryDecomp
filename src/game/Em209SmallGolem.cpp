@@ -22,6 +22,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -116,10 +117,7 @@ int Em209SmallGolem::vf0C() {
                 }
             } while (csv.fn_8005BBF8());
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -288,10 +286,7 @@ void Em209SmallGolem::vf10() {
                 m14BC = 0;
                 m14C0 = 0;
                 m590 = lbl_8087F048->fn_800F8548();
-                vf48();
-                fn_80178A6C();
-                fn_8015495C(0, 1, 1, 1);
-                fn_8016DA4C();
+                StopActions_unk(this);
                 m58C = 2;
                 fn_8016E970(3);
                 StartMotion_unk(mMotion, 0x2E, 0, 0);
@@ -338,10 +333,7 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
         m14BC = 0;
         m14C0 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         fn_8016E970(3);
         StartMotion_unk(mMotion, 0x2E, 0, 0);

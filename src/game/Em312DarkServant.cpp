@@ -14,6 +14,7 @@
 #include "atn/EffectApi_unk.h"
 #include <stdlib.h>
 #include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
@@ -94,10 +95,7 @@ int Em312DarkServant::vf0C() {
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC218;
     mStatus.m18 |= 0x2800000;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     const char* master = strstr(m14B0->m2C, "master=");
     if (master != 0) {
         EnemyManager* mgr = EnemyManager::sInstance;

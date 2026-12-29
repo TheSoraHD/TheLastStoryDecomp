@@ -38,6 +38,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
@@ -183,10 +184,7 @@ int Em003LesserDaemon::vf0C() {
                 }
             } while (csv.fn_8005BBF8());
         }
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         return 1;
     }
     return 0;
@@ -1293,10 +1291,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     fn_8016E970(3);
     m14B8 = 0;
     StartMotion_unk(mMotion, 0x2E, 0, 0);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     fn_800EB7A0();
     for (unsigned int i = 0; i < mLinks.mSize; i++) {
@@ -1314,10 +1309,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
     fn_8016E970(3);
     m14B8 = 0;
     StartMotion_unk(mMotion, 0x33, 0, 0);
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     if (arg != 0) {
         m590 = lbl_8087F048->fn_800F8548();

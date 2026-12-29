@@ -9,6 +9,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
@@ -31,10 +32,7 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
     }
     if (mStatus.IsState_unk(0x20)) {
         fn_802CFAE4();
-        vf48();
-        fn_80178A6C();
-        fn_8015495C(0, 1, 1, 1);
-        fn_8016DA4C();
+        StopActions_unk(this);
         m58C = 2;
         fn_8016E970(3);
         StartMotion_unk(mMotion, 0x2E, 0, 0);

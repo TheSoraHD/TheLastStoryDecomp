@@ -39,6 +39,7 @@
 #include "game/BurstHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
@@ -169,10 +170,7 @@ int Em201ZanGurgFinal::vf0C() {
         fn_8016E970(2);
         fn_8026580C();
         mStatus.fn_80265804(1.0f);
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         m165C = 10000;
         m1658 = 10000;
         if (m14C0 == 1) {
@@ -1513,10 +1511,7 @@ void Em201ZanGurgFinal::fn_8026C7A4() {
 
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) void Em201ZanGurgFinal::fn_8026C844(atn::Vector3 dir) {
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 21;
     fn_8016E970(6);
     m560 = 0x8E;

@@ -17,6 +17,7 @@
 #include "game/VecHelpers_unk.h"
 #include "game/MatColor_unk.h"
 #include <stdlib.h>
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
@@ -98,10 +99,7 @@ int Em315Coffin::vf0C() {
     mStatus.m18 |= 0xC010;
     mStatus.m18 |= 0x2000000;
     mStatus.m18 |= 0x4;
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     return 1;
 }

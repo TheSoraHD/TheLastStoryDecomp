@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include "game/CharaFlags_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/EnemySteps_unk.h"
 
 namespace std {
 
@@ -159,10 +160,7 @@ int Em204BigMulue::vf0C() {
     }
     m54C |= 0x200;
     vf50();
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     vfFC();
     m14E4 = 100;
     CapsulesOff_unk(this);

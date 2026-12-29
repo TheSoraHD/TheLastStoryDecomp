@@ -45,6 +45,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
+#include "game/EnemySteps_unk.h"
 
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
 struct ShadeCamera_unk {
@@ -1115,10 +1116,7 @@ inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Ve
 void Em301LShade::fn_802D57B8() {
     m14E8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(3);
     (&mMotion)->fn_80097CCC(0, 0.0f);

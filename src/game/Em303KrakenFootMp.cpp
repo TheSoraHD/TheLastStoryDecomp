@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/EnemySteps_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
@@ -90,10 +91,7 @@ int Em303KrakenFootMp::vf0C() {
         return 0;
     }
     (m151C.Load("Em303KrakenFootMp"))->fn_80087994("DebugDisp", &m1520, 0, 0);
-    if (m1438 != 0) {
-        m1438->fn_800D246C(0);
-        m1438->mFlags |= 4;
-    }
+    HideTask_unk(m1438);
     mStatus.m18 |= 0x1C0;
     mStatus.m18 |= 0x10000;
     mStatus.m18 |= 0xC21D;
@@ -491,10 +489,7 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
     m14DC = 0;
     m14E0 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    vf48();
-    fn_80178A6C();
-    fn_8015495C(0, 1, 1, 1);
-    fn_8016DA4C();
+    StopActions_unk(this);
     m58C = 2;
     fn_8016E970(6);
     m560 = 23;

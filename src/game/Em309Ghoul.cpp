@@ -33,6 +33,7 @@
 #include "game/FieldHelpers_unk.h"
 #include "game/StartMotion_unk.h"
 #include "game/ShowMessage_unk.h"
+#include "game/EnemySteps_unk.h"
 
 
 // codegen: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
@@ -182,10 +183,7 @@ int Em309Ghoul::vf0C() {
     }
     if (ret != 0) {
         fn_803057A8();
-        if (m1438 != 0) {
-            m1438->fn_800D246C(0);
-            m1438->mFlags |= 4;
-        }
+        HideTask_unk(m1438);
         // inferred: by the member (0x10D8 is the Wii offset)
         if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
             m1518 = m150C[0];
