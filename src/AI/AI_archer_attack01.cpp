@@ -1848,7 +1848,7 @@ extern "C" __declspec(noinline) void* fn_8001EA18(const char* name) {
 
 extern "C" int fn_8001ECD0(void* object, int type) {
     AIValue_unk* value = (AIValue_unk*)object;
-    switch ((unsigned int)type) {
+    switch (type) {
     case 0: return value->vf08();
     case 1: return value->vf0C();
     case 2: return value->vf10();
