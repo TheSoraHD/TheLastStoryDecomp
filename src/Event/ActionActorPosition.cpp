@@ -250,7 +250,7 @@ inline atn::Matrix3x4 MakeRotZYX_unk(const atn::Vector3& rot) {
 inline atn::Vector3 FindKey_unk(const atn::SimpleVector<ActorKey10_unk>& keys, int key) {
     for (unsigned int i = 0; i < keys.size(); i++) {
         if (key == keys[i].m00) {
-            return keys.mData[i].m04;
+            return keys[i].m04;
         }
     }
     return lbl_807C7030;
@@ -261,7 +261,7 @@ inline void SetKey_unk(atn::SimpleVector<ActorKey10_unk>& keys, int key, const a
     const atn::SimpleVector<ActorKey10_unk>& list = keys;
     for (unsigned int i = 0; i < list.size(); i++) {
         if (key == list[i].m00) {
-            ((ActorKey10_unk&)list.mData[i]).m04 = v;
+            ((ActorKey10_unk&)list[i]).m04 = v;
             return;
         }
     }
@@ -1148,7 +1148,7 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
             ResizeKeys_unk(keys, saved.size());
             for (unsigned int k = 0; k < keys.size(); k++) {
                 const PoseKey_unk& src = saved.mData[k];
-                keys.mData[k] = src;
+                keys[k] = src;
             }
             for (int i = 0; i < (int)pose->m1C->size(); i++) {
                 PoseKey_unk& key = (*pose->m1C)[i];
@@ -1597,7 +1597,7 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
     int onBust = 0;
     atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = BonesOf_unk(model);
     for (int i = 0; i < (int)bones.size(); i++) {
-        const char* node = bones.mData[(unsigned int)i]->vf30();
+        const char* node = bones[(unsigned int)i]->vf30();
         if (hair != 0) {
             onHair = fn_80557E00(kind, node);
         }
@@ -1611,9 +1611,9 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
             onBust = IsBustBone_unk(kind, node);
         }
         if (onHair != 0 || onEarring != 0 || onWaist != 0 || onBust != 0) {
-            bones.mData[(unsigned int)i]->vf20(1);
+            bones[(unsigned int)i]->vf20(1);
         } else {
-            bones.mData[(unsigned int)i]->vf20(0);
+            bones[(unsigned int)i]->vf20(0);
         }
     }
 }

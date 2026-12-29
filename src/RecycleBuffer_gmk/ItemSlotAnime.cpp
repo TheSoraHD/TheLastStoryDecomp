@@ -182,7 +182,7 @@ struct ItemSlotRecord_unk {
 static inline void CopyItems_unk(ItemSlotList_unk& list, const ItemSlotRecord_unk* rec) {
     list.clear();
     const ItemSlotList_unk& src = rec->mList;
-    for (unsigned int i = 0; i < src.mSize; i++) {
+    for (unsigned int i = 0; i < src.size(); i++) {
         const ItemSlotDraw_unk& draw = src.mData[i];
         if (list.size() < 384) {
             list.push_back(draw);

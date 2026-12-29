@@ -362,7 +362,7 @@ extern "C" int fn_8000DAF0(int type, int point) {
 // inferred: copies the node edits of a model to an empty list (inlined in fn_8000F1EC). Name invented.
 static inline void CopyEdits_unk(atn::SimpleVector<PoseKey_unk>& list, const atn::SimpleVector<PoseKey_unk>& edits) {
     list.Resize_unk(edits.size());
-    for (unsigned int i = 0; i < list.mSize; i++) {
+    for (unsigned int i = 0; i < list.size(); i++) {
         list.mData[i] = edits[i];
     }
 }
@@ -751,7 +751,7 @@ void Actor::fn_8000F1EC() {
         atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
         m24.m28.clear();
         for (int i = 0; i < (int)bones.size(); i++) {
-            m24.m28.push_back(bones.mData[(unsigned int)i]->vf24());
+            m24.m28.push_back(bones[(unsigned int)i]->vf24());
         }
         GetChara_unk()->fn_8016E970(8);
         GetChara_unk()->mFlags |= 4;
@@ -910,7 +910,7 @@ void Actor::fn_8000FAE8() {
             int i = 0;
             atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
             for (; i < (int)bones.size(); i++) {
-                bones.mData[(unsigned int)i]->vf20(m24.m28[i]);
+                bones[(unsigned int)i]->vf20(m24.m28[i]);
             }
             CharaTask* chara = GetChara_unk();
             CharaTask* const& mount = chara->m13FC;
@@ -1494,8 +1494,8 @@ int Actor::fn_800127CC(int id, int b) {
         return 0;
     }
     FixedArray_unk<chr::CharaPart_unk*, 8>& parts = GetChara_unk()->mParts;
-    for (int i = 0; i < (int)parts.mSize; i++) {
-        if (id == parts.mData[(unsigned int)i]->m04) {
+    for (int i = 0; i < (int)parts.size(); i++) {
+        if (id == parts[(unsigned int)i]->m04) {
             return 1;
         }
     }
@@ -1514,8 +1514,8 @@ void Actor::fn_8001282C(int id, int b) {
             CharaTask* chara = GetChara_unk();
             int i;
             FixedArray_unk<chr::CharaPart_unk*, 8>& parts = chara->mParts;
-            for (i = 0; i < (int)parts.mSize; i++) {
-                if (id == parts.mData[(unsigned int)i]->m04) {
+            for (i = 0; i < (int)parts.size(); i++) {
+                if (id == parts[(unsigned int)i]->m04) {
                     chara->fn_8014DEE4(i, 0, 0);
                     return;
                 }

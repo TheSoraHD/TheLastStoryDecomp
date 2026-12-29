@@ -24,7 +24,7 @@ static inline void __front_keys_unk(__vec_split_unk<Event::ActionKey_unk>& buf, 
     }
 }
 static inline void __swap_out_keys_unk(vector<Event::ActionKey_unk>& v, __vec_split_unk<Event::ActionKey_unk>& buf) {
-    __front_keys_unk(buf, v.mData, v.mData + v.mSize);
+    __front_keys_unk(buf, v.mData, v.mData + v.size());
     v.mSize = 0;
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
@@ -82,7 +82,7 @@ static inline void __push_front_params_unk(__vec_split_unk<Event::ActionParam_un
 }
 static inline void __swap_out_params_unk(vector<Event::ActionParam_unk>& v,
                                          __vec_split_unk<Event::ActionParam_unk>& buf) {
-    __push_front_params_unk(buf, v.mData, v.mData + v.mSize);
+    __push_front_params_unk(buf, v.mData, v.mData + v.size());
     v.mSize = 0;
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);

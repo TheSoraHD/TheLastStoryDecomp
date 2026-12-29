@@ -288,9 +288,9 @@ inline void __push_front_entries_unk(__vec_split_unk<__entry_unk>& buf, vector<_
 }
 inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     __vec_split_unk<__entry_unk> buf(__entry_alloc_unk(v));
-    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.mSize + 1 - v.mCap);
+    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.size() + 1 - v.mCap);
     __vec_event_reserve_unk<__entry_unk>::__reserve_unk(buf, 0, cap);
-    buf.mStart = v.mSize;
+    buf.mStart = v.size();
     buf.push_back(x);
     __push_front_entries_unk(buf, v);
     __vec_swap_unk(v.mCap, buf.mCap);
@@ -299,7 +299,7 @@ inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) 
 }
 inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     if (__expand_entries_unk(v, 1)) {
-        v.__alloc_unk().construct(v.mData + v.mSize, x);
+        v.__alloc_unk().construct(v.mData + v.size(), x);
         ++v.mSize;
     } else {
         __realloc_entries_unk(v, x);
@@ -696,7 +696,7 @@ void Sequence::fn_8053F1B4() {
         fn_8053E8D0();
         m194 = 10;
         if ((unsigned int)(m190 - 0x238D) <= 5) {
-            atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4.mData[0].m18);
+            atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4[0].m18);
             float width =
                 fn_8006EF48(lbl_8087EEC8, 20.0f, fn_800A4450(task->mData.m10.fn_801FEC74("mapName"), 0, 0).c_str(), 1, 1, 0.0f);
             task->mData.m10.fn_801FECE0(fn_800DC6B4("strLength"), width);
@@ -1364,7 +1364,7 @@ int Sequence::fn_80541CFC(int kind, int num) {
 // name invented
 static inline Actor* SectionActor_unk(Sequence* seq, Section* section) {
     int id = section->m10;
-    for (int i = 0; i < (int)seq->m164.mSize; i++) {
+    for (int i = 0; i < (int)seq->m164.size(); i++) {
         Actor* actor = &seq->m164.mData[(unsigned int)i];
         if (id == actor->m14) {
             return actor;
