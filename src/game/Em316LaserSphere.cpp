@@ -826,30 +826,7 @@ inline BattleTask* fn_8013A194() {
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-// inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
-// game/BattleTask.cpp; by reference here: with the pointer of game/TransMtx_unk.h the sums would be addresses of
-// temporaries, warning 10142, permuta-20261207)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos.x, pos.y, pos.z);
-    return m;
-}
-extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    MakeRotZYX_unk(p, *rot);
-    PSMTXConcat(mtx, p->m, t.m);
-    *(atn::Matrix3x4*)mtx = t;
-}
-extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
-    atn::Vector3 v(x, y, z);
-    Mtx s;
-    PSMTXScale(s, v.x, v.y, v.z);
-    Mtx t;
-    PSMTXConcat(mtx, s, t);
-    __MtxCopy(mtx, t);
-}
+#include "game/TurnMtx_unk.h"
 
 // codegen: state 9 (tackle): the laser follows the caught character (or goes straight until it hits a wall)
 // for 90 frames; over the inline budget, every inline is called out of line as in the original
@@ -874,7 +851,7 @@ void Em316LaserSphere::fn_8031958C() {
         m155C.Normalize_unk();
         atn::Vector3 rot = m155C.ToRotation_unk();
         m15B8 = fn_800F80A8(mPos + m155C * m5B0);
-        fn_800F80B8(m15B8.m, &rot);
+        fn_800F80B8(m15B8.m, rot);
         m15E8 = m15B8;
         fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     } else {
@@ -896,7 +873,7 @@ void Em316LaserSphere::fn_8031958C() {
     m155C.Normalize_unk();
     atn::Vector3 rot = m155C.ToRotation_unk();
     m15B8 = fn_800F80A8(mPos + m155C * m5B0);
-    fn_800F80B8(m15B8.m, &rot);
+    fn_800F80B8(m15B8.m, rot);
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     m1618 = fn_800F80A8(target);
@@ -953,7 +930,7 @@ void Em316LaserSphere::fn_80319C90() {
     m155C.Normalize_unk();
     atn::Vector3 rot = m155C.ToRotation_unk();
     m15B8 = fn_800F80A8(mPos + m155C * m5B0);
-    fn_800F80B8(m15B8.m, &rot);
+    fn_800F80B8(m15B8.m, rot);
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     fn_80232B7C(this, 0x3E8);

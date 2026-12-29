@@ -14,21 +14,9 @@
 #include "game/GameTask.h"
 #include <stdlib.h>
 #include "game/BattleEfp_unk.h"
+#include "game/CastSkill_unk.h"
 
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
-
-
-
-// inferred: skill effect manager (as in gmk/HealPoint.cpp)
-class SkillEffect;
-class SkillEffectManager;
-extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
-
-
-
 
 
 #include "atn/net/Manager.h"

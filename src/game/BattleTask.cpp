@@ -810,28 +810,7 @@ inline float BattleCharaTask::fn_800F7FF8() {
     return this->m5B0;
 }
 #include "atn/ColorU32_unk.h"
-#include "game/TransMtx_unk.h"
-
-#include "game/HitUtil_unk.h"
-
-// inferred: mtx = mtx * rot_z * rot_y * rot_x
-extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    MakeRotZYX_unk(p, *rot);
-    PSMTXConcat(mtx, p->m, t.m);
-    *(atn::Matrix3x4*)mtx = t;
-}
-// inferred: mtx = mtx * scale
-extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
-    atn::Vector3 v(x, y, z);
-    Mtx s;
-    PSMTXScale(s, v.x, v.y, v.z);
-    Mtx t;
-    PSMTXConcat(mtx, s, t);
-    __MtxCopy(mtx, t);
-}
+#include "game/TurnMtx_unk.h"
 extern "C" inline void fn_800F831C(atn::DrawTexVertex_unk* v, const atn::Vector3* pos, unsigned int color,
                                    const atn::Vec2_unk* uv) {
     v->mPos = *pos;
@@ -1760,11 +1739,11 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
             len = 0.001f;
         }
         scale = len;
-        marker->mMtx = fn_800F80A8(&clipped.mStart);
-        fn_800F80B8(marker->mMtx.m, &rot);
+        marker->mMtx = fn_800F80A8(clipped.mStart);
+        fn_800F80B8(marker->mMtx.m, rot);
         fn_800F8290(marker->mMtx.m, 4.0f, 4.0f, scale);
-        marker->mMtx2 = fn_800F80A8(&(to - dir * 4.0f));
-        fn_800F80B8(marker->mMtx2.m, &rot);
+        marker->mMtx2 = fn_800F80A8(to - dir * 4.0f);
+        fn_800F80B8(marker->mMtx2.m, rot);
         atn::DrawTexVertex_unk verts[7];
         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
         int count = marker->m70 < 6 ? marker->m70 : 6;
@@ -1802,15 +1781,15 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         } else {
             scale = 0.001f;
         }
-        marker->mMtx = fn_800F80A8(&clipped.mStart);
-        fn_800F80B8(marker->mMtx.m, &rot);
+        marker->mMtx = fn_800F80A8(clipped.mStart);
+        fn_800F80B8(marker->mMtx.m, rot);
         if (mHideLines != 0) {
             fn_800F8290(marker->mMtx.m, 3.0f, 3.0f, scale);
         } else {
             fn_800F8290(marker->mMtx.m, size, size, scale);
         }
-        marker->mMtx2 = fn_800F80A8(&(to - dir * 4.0f));
-        fn_800F80B8(marker->mMtx2.m, &rot);
+        marker->mMtx2 = fn_800F80A8(to - dir * 4.0f);
+        fn_800F80B8(marker->mMtx2.m, rot);
         marker->m60 = to;
         marker->m6C = last;
     }
@@ -2364,11 +2343,6 @@ inline CharaListeners_unk* fn_8014F8F4() {
     static CharaListeners_unk sListeners;
     return &sListeners;
 }
-// inferred: casts a skill (SkillEffectManager, lbl_8087F9E8; as gmk/HealPoint.cpp)
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
-
 // inferred: calls the listeners of the event `id` (as game/Bullet.cpp; name invented)
 static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, CharaTask* chara, void* arg) {
     if (listeners->mEnabled != 0) {

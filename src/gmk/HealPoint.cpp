@@ -16,12 +16,6 @@
 
 
 
-// inferred: skill effect manager (class unknown); fn_8059B66C casts a skill and returns its effect,
-// the callback is called when the effect ends; fn_805991E0 stops an effect
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
-
 #include "math/Color4f_unk.h"
 
 namespace gmk {

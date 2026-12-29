@@ -39,6 +39,7 @@
 #include "gmk/GimmickMath_unk.h"
 #include "game/CharaFlags_unk.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/CastSkill_unk.h"
 
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
@@ -58,12 +59,6 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: player manager accessor (weak copy 0x8000D9E8 of another file)
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-// inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
-class SkillEffectManager;
-extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
 #include "game/U16Table_unk.h"
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {

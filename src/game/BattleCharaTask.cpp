@@ -186,11 +186,6 @@ int BattleCharaTask::vf0C() {
 struct ColliManager_unk;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
-// inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp)
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                    const atn::Vector3* pos, const atn::Vector3* rot,
-                                    boost::function<void(SkillEffect*)> callback, float rate);
-
 // inferred: `!(mType != 3 && mType != 2)` keeps the two compares of the original
 // inferred: per-frame update of the player characters: runs the pending state m1470.m00 (skills, combined
 // attack, charge...) when the timer m1470.m04 ends, then the weapons, the movement and the falls of the guests

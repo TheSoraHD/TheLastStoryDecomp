@@ -4211,7 +4211,7 @@ void GameTask::fn_80371790() {
             c->GetModel_unk()->fn_80139F24(1);
             c->GetModel_unk()->fn_8013C554(0, 1.0f);
             c->GetModel_unk()->SetMotionSpeed(0, 1.0f);
-            atn::Matrix3x4 mtx = fn_800F80A8(&pos);
+            atn::Matrix3x4 mtx = fn_800F80A8(pos);
             RotateYXZ_unk(mtx, rot);
             Scale_unk(mtx, *c->GetScale_unk());
             fn_80316E38(c->GetModel_unk(), &mtx);
@@ -4440,7 +4440,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             off.Set_unk(-10.0f - 8.0f * (float)((i - 1) >> 1), 0.0f, i > 2 ? -14.0f : -8.0f);
         }
         atn::Vector3 pos = base + off.Transform_unk(fn_800109E0(rot));
-        atn::Matrix3x4 mtx = fn_800F80A8(&pos);
+        atn::Matrix3x4 mtx = fn_800F80A8(pos);
         RotateYXZ_unk(mtx, rot);
         Scale_unk(mtx, *c->GetScale_unk());
         fn_80316E38(c->GetModel_unk(), &mtx);

@@ -1788,8 +1788,8 @@ ControlReflectLaser::~ControlReflectLaser() {
 // codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
 // inferred: mtx = mtx * rot_z * rot_y * rot_x (weak copy 0x800F80B8 of game/BattleTask.cpp)
-extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
-    ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);
+extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3& rot) {
+    ((atn::Matrix3x4*)mtx)->RotateZYX_unk(rot);
 }
 // inferred: mtx = mtx * scale (weak copy 0x800F8290 of game/BattleTask.cpp)
 extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
@@ -1902,8 +1902,8 @@ int ControlReflectLaser::vf0C() {
         ret = 1;
     }
     mLength = 0.1f + mLength < 100.0f ? 0.1f + mLength : 100.0f;
-    mMtx = fn_800F80A8(&pos);
-    fn_800F80B8(mMtx.m, &rot);
+    mMtx = fn_800F80A8(pos);
+    fn_800F80B8(mMtx.m, rot);
     fn_800F8290(mMtx.m, 1.0f, 1.0f, mLength);
     return ret;
 }

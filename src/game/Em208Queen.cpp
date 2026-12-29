@@ -41,11 +41,6 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-// inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
-extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                   const atn::Vector3* pos, const atn::Vector3* rot,
-                                   boost::function<void(SkillEffect*)> callback, float rate);
-
 // inferred: offset of the point hit by the cannon shots (same values as chr/ControlCannonLift.cpp)
 static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
 

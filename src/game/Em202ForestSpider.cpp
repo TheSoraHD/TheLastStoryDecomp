@@ -1236,8 +1236,7 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // codegen: weak copies of other files called out of line below
-extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot);
-extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
+#include "game/TransMtx_unk.h"
 ColliManager_unk* fn_801404F8(); // inferred: collision world
 
 // codegen: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of
@@ -1328,8 +1327,8 @@ void Em202ForestSpider::fn_80279280() {
         float scale = d.Length_unk() / 50.0f;
         t->m58.SetIdentity();
         t->m58.fn_801479E4(head);
-        fn_800F80B8(&t->m58, &rot);
-        fn_800F8290(&t->m58, 1.0f, 1.0f, scale);
+        fn_800F80B8(t->m58.m, rot);
+        fn_800F8290(t->m58.m, 1.0f, 1.0f, scale);
     }
 }
 

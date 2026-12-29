@@ -291,7 +291,7 @@ void TutorialTask::vf10() {
             mCamera2.fn_8037F688(f);
             mCamera2.fn_8004B378();
             fn_8008B964()->SetCamera_unk(mCamera2);
-            atn::Matrix3x4 trans = fn_800F80A8(&base);
+            atn::Matrix3x4 trans = fn_800F80A8(base);
             trans = MulMtx_unk(rot, trans);
             Scale_unk(trans, *mChara->GetScale_unk());
             fn_80316E38(mChara->GetModel_unk(), &trans);

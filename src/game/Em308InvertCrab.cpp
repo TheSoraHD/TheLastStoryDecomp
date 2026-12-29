@@ -34,13 +34,6 @@
 #include "game/ReadPlaces_unk.h"
 #include "game/EnemySteps_unk.h"
 
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-// inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); fn_8059C6DC tests whether the
-// skill is already running for the user; the callback is empty here
-struct CrabSkill_unk;
-extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
-                                      const atn::Vector3* pos, const atn::Vector3* rot,
-                                      boost::function<void(CrabSkill_unk*)> callback, float rate);
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)
 #include "game/GameUI.h"
 
@@ -274,7 +267,7 @@ void Em308InvertCrab::vf10() {
     if ((m157C & 8) == 8 && !mStatus.IsState_unk(0x20) && fn_802F2C50() &&
         lbl_8087F9E8->fn_8059C6DC(m1550, this) == 0) {
         if ((unsigned char)(m1550->mKind - 4) <= 2) {
-            fn_8059B66C(lbl_8087F9E8, m1550, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
+            fn_8059B66C(lbl_8087F9E8, m1550, this, this, &mPos, &mRot, boost::function<void(SkillEffect*)>(),
                         1.0f);
         } else {
             DamageResult_unk result;

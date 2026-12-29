@@ -558,26 +558,7 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, a
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-// inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
-// game/BattleTask.cpp)
-#include "game/TransMtx_unk.h"
-#include "game/HitUtil_unk.h"
-extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3& rot) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    atn::Matrix3x4* p = &m;
-    MakeRotZYX_unk(p, rot);
-    PSMTXConcat(mtx, p->m, t.m);
-    *(atn::Matrix3x4*)mtx = t;
-}
-extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
-    atn::Vector3 v(x, y, z);
-    Mtx s;
-    PSMTXScale(s, v.x, v.y, v.z);
-    Mtx t;
-    PSMTXConcat(mtx, s, t);
-    __MtxCopy(mtx, t);
-}
+#include "game/TurnMtx_unk.h"
 
 static void fn_8031D6DC(LaserTrace* t, const atn::Vector3& pos, const atn::Vector3& normal);
 static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos);
@@ -646,7 +627,7 @@ static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
         p->m3C.Normalize_unk();
     }
     p->m4C = 30;
-    p->m00 = fn_800F80A8(&pos);
+    p->m00 = fn_800F80A8(pos);
     fn_800F80B8(p->m00.m, p->m3C.ToRotation_unk());
     fn_800F8290(p->m00.m, 1.0f, 1.0f, p->m48 / 10.0f);
     t->m28.push_back(p);
@@ -690,7 +671,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal
             m34->m3C = d.GetNormalize();
         }
         m34->m48 = len;
-        m34->m00 = fn_800F80A8(&m34->m30);
+        m34->m00 = fn_800F80A8(m34->m30);
         fn_800F80B8(m34->m00.m, m34->m3C.ToRotation_unk());
         fn_800F8290(m34->m00.m, 1.0f, 1.0f, m34->m48 / 10.0f);
         m34->m4C = 30;

@@ -6,6 +6,7 @@
 #include "atn/ResLoader_unk.h"
 #include "game/HitInfo_unk.h"
 #include "db/ParseUtil_unk.h"
+#include "game/CastSkill_unk.h" // lbl_8087F9E8, the singleton
 #include "atn/SoundRef.h"
 #include "math/Vec.h"
 #include <boost/function.hpp>
@@ -163,9 +164,6 @@ public:
     int m2928; // inferred: passed to every effect by vf10
     int m292C;
 };
-
-// inferred: the singleton (referenced by game/CharaTask.cpp and gmk/HealPoint.cpp)
-extern "C" SkillEffectManager* lbl_8087F9E8;
 
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int steep); // inferred: reflection test
 
