@@ -162,7 +162,7 @@ void PBoneBasic::vf10() {
     PSMTXInverse(inv.m, inv.m);
     Vector3 angles(0.0f, 0.0f, 0.0f);
     Vector3 dir(m14);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     PSMTXMultVec(inv.m, &dir, &dir);
     fn_800A73A4(&angles, &dir);
     if (angles.y < m48) {
@@ -209,15 +209,15 @@ void PBoneBasic::vf34() {
     m20 += m2C * 0.5f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));
     Vector3 v = m14 + m20;
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     Vector3 c;
     PSVECCrossProduct(&v, &Vector3(0.0f, -1.0f, 0.0f), &c);
-    if (PSVECSquareMag(&c) > 0.0001f) {
+    if (c.LengthSq_unk() > 0.0001f) {
         Vector3 t;
         PSVECCrossProduct(&c, &v, &t);
         Vector3 n;
         n = t;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = PSVECDotProduct(&Vector3(0.0f, -1.0f, 0.0f), &n);
         Vector3 force = n * (gravity * dot);
         m20 += force;
@@ -299,15 +299,15 @@ void PBoneOutForce::vf34() {
     m20 += m2C * 0.033f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));
     Vector3 v = m14 + m20;
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     Vector3 dir;
     dir = tip->GetTrans_unk() - root->GetTrans_unk();
-    PSVECNormalize(&dir, &dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
+    dir.Normalize_unk();
     Vector3 c = Cross_unk(v, dir);
     atn::VecAssign_unk(c, Cross_unk(c, v));
     if (!c.IsZero_unk()) {
-        PSVECNormalize(&c, &c);
+        c.Normalize_unk();
     }
     float dot = PSVECDotProduct(&dir, &c);
     c *= gravity * dot;

@@ -978,7 +978,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     atn::Matrix3x4 texMtx;
     atn::Matrix3x4 rot;
     fn_800D5C84(rot.m, 1.0f, 1.0f, Sin_unk(angle), Cos_unk(angle), 0.0f, 0.0f);
-    if (PSVECSquareMag(&dir) < 0.001f) {
+    if (dir.LengthSq_unk() < 0.001f) {
         atn::Matrix3x4 trans;
         trans.SetIdentity();
         trans.m[0][3] = -pos.x - offset.x;
@@ -999,7 +999,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
     } else {
         Camera_unk camera(0, 0);
         camera.mProjType = 1;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         atn::Vector3 target = atn::Vector3(pos.x, 0.0f, pos.y) + offset;
         atn::Vector3 eye = target - dir * 100.0f;
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
@@ -1722,13 +1722,13 @@ void GraphicsDevice_unk::fn_8007642C(int index, Light_unk* light) {
     if (index == 0) {
         atn::Vector3 pos(0.0f, 0.0f, 0.0f);
         atn::Vector3 half(4.0f, 4.0f, 4.0f);
-        PSVECNormalize(&half, &half);
+        half.Normalize_unk();
         atn::Vector3 dir = light->mDir;
         GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
         atn::Vector3 far = -dir * 1000000.0f;
         pos = far.Transform_unk(view);
         half = -dir;
-        PSVECNormalize(&half, &half);
+        half.Normalize_unk();
         GXLightObj diffuse;
         GXInitLightColor(&diffuse, ToGXColor_unk(light->mColor));
         GXInitLightPos(&diffuse, pos.x, pos.y, pos.z);
@@ -1743,7 +1743,7 @@ void GraphicsDevice_unk::fn_8007642C(int index, Light_unk* light) {
         PSMTXInverse(normalMtx.m, normalMtx.m);
         PSMTXTranspose(normalMtx.m, normalMtx.m);
         PSMTXMultVec(normalMtx.m, &half, &half);
-        PSVECNormalize(&half, &half);
+        half.Normalize_unk();
         GXInitLightColor(&specular, white);
         GXInitSpecularDir(&specular, -half.x, -half.y, -half.z);
         GXInitLightAttn(&specular, 0.0f, 0.0f, 1.0f, 8.0f, 0.0f, -7.0f);

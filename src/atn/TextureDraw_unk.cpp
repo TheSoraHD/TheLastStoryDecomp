@@ -166,7 +166,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         UpFor_unk(dir, up);
         atn::Vector3 right;
         right = Cross_unk(dir, up);
-        PSVECNormalize(&right, &right);
+        right.Normalize_unk();
         atn::Vector3 up2;
         CopyVec_unk(up2, Cross_unk(right, dir));
         atn::Matrix3x4 look;
@@ -197,21 +197,21 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         }
         atn::Vector3 eye;
         GetViewDir_unk(eye, atn::RenderManager::instance_->mCamera);
-        PSVECNormalize(&eye, &eye);
+        eye.Normalize_unk();
         atn::Vector3 sum = dir + eye;
         if (sum.x == 0.0f && sum.y == 0.0f && sum.z == 0.0f) {
             sum.z = -1.0f;
         }
         atn::Vector3 h = sum;
-        PSVECNormalize(&h, &h);
+        h.Normalize_unk();
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         UpFor_unk(sum, up);
         atn::Vector3 right;
         PSVECCrossProduct(&h, &up, &right);
-        PSVECNormalize(&right, &right);
+        right.Normalize_unk();
         atn::Vector3 up2;
         PSVECCrossProduct(&right, &h, &up2);
-        PSVECNormalize(&up2, &up2);
+        up2.Normalize_unk();
         atn::Matrix3x4 look;
         look.m[0][3] = look.m[1][3] = look.m[2][3] = 0.0f;
         SetRow_unk(look, 0, right);

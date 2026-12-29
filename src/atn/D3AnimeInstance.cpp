@@ -96,19 +96,19 @@ inline float GetScaleX_unk(const Matrix3x4& m) {
     float z = m.m[2][0];
     float y = m.m[1][0];
     Vector3 v(m.m[0][0], y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 inline float GetScaleY_unk(const Matrix3x4& m) {
     float z = m.m[2][1];
     float y = m.m[1][1];
     Vector3 v(m.m[0][1], y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 inline float GetScaleZ_unk(const Matrix3x4& m) {
     float z = m.m[2][2];
     float y = m.m[1][2];
     Vector3 v(m.m[0][2], y, z);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 inline Vector3 GetScale_unk(const Matrix3x4& m) { return Vector3(GetScaleX_unk(m), GetScaleY_unk(m), GetScaleZ_unk(m)); }
 inline Vector3 GetPos_unk(const Matrix3x4& m) { return Vector3(m.m[0][3], m.m[1][3], m.m[2][3]); }

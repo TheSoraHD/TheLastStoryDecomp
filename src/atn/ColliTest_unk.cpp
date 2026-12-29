@@ -33,7 +33,7 @@ extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector
     Vector3 d = *p - line->mPos;
     float t = PSVECDotProduct(&line->mDir, &d);
     d -= line->mDir * t;
-    float sq = PSVECSquareMag(&d);
+    float sq = d.LengthSq_unk();
     if (out) {
         *out = *p - d;
     }
@@ -45,7 +45,7 @@ extern "C" float fn_80050A1C(const Vector3* p, const ColliCapsuleShape_unk* seg,
     Vector3 dir = seg->mEnd - seg->mStart;
     Vector3 d = *p - seg->mStart;
     if (PSVECDotProduct(&dir, &d) < 0.0f) {
-        float sq = PSVECSquareMag(&d);
+        float sq = d.LengthSq_unk();
         if (out) {
             *out = seg->mStart;
         }
@@ -53,17 +53,17 @@ extern "C" float fn_80050A1C(const Vector3* p, const ColliCapsuleShape_unk* seg,
     }
     Vector3 back = seg->mStart - seg->mEnd;
     Vector3 e = *p - seg->mEnd;
-    PSVECNormalize(&back, &back);
+    back.Normalize_unk();
     float t = PSVECDotProduct(&back, &e);
     if (t < 0.0f) {
-        float sq = PSVECSquareMag(&e);
+        float sq = e.LengthSq_unk();
         if (out) {
             *out = seg->mEnd;
         }
         return sq;
     }
     Vector3 f = e - back * t;
-    float sq = PSVECSquareMag(&f);
+    float sq = f.LengthSq_unk();
     if (out) {
         *out = *p - f;
     }
@@ -160,22 +160,22 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
     Vector3 diff;
     if (clip == 0) {
         diff = pa - pb;
-        dist = PSVECSquareMag(&diff);
+        dist = diff.LengthSq_unk();
     } else if (clip == 1) {
         diff = pa - b->mStart;
         float u = PSVECDotProduct(&db, &diff);
         diff -= db * u;
         atn::VecAssign_unk(pb, pa - diff);
-        dist = PSVECSquareMag(&diff);
+        dist = diff.LengthSq_unk();
     } else if (clip == 2) {
         diff = pb - this->mStart;
         float u = PSVECDotProduct(&da, &diff);
         diff -= da * u;
         atn::VecAssign_unk(pa, pb - diff);
-        dist = PSVECSquareMag(&diff);
+        dist = diff.LengthSq_unk();
     } else {
         Vector3 e = pa - pb;
-        dist = PSVECSquareMag(&e);
+        dist = e.LengthSq_unk();
         Vector3 f = pa - b->mStart;
         float u = PSVECDotProduct(&db, &f);
         f -= db * u;
@@ -278,7 +278,7 @@ extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, cons
 // inferred: the two spheres touch
 extern "C" int fn_80051A88(const ColliSphereShape_unk* a, const ColliSphereShape_unk* b) {
     Vector3 d = a->mCenter - b->mCenter;
-    return PSVECSquareMag(&d) <= (a->mRadius + b->mRadius) * (a->mRadius + b->mRadius);
+    return d.LengthSq_unk() <= (a->mRadius + b->mRadius) * (a->mRadius + b->mRadius);
 }
 
 // inferred: the sphere touches the capsule
@@ -431,7 +431,7 @@ extern "C" int fn_800523A0(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         r->m00 = 0;
     }
     Vector3 d = s->mCenter - sphere->mCenter;
-    float sq = PSVECSquareMag(&d);
+    float sq = d.LengthSq_unk();
     float rs = s->mRadius;
     float rb = sphere->mRadius;
     if (sq > (rs + rb) * (rs + rb)) {
@@ -469,7 +469,7 @@ extern "C" int fn_8005256C(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         r->m00 = 1;
         Vector3 d = s->mCenter - p;
         Vector3 n;
-        if (!IsZeroF_unk(PSVECSquareMag(&d))) {
+        if (!IsZeroF_unk(d.LengthSq_unk())) {
             d.Normalize_unk();
         } else {
             d.Set_unk(0.0f, 0.0f, 1.0f);
@@ -533,7 +533,7 @@ extern "C" int fn_80052760(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         dir.Normalize_unk();
         float t = PSVECDotProduct(&dir, &w0);
         Vector3 perp = w0 - dir * t;
-        if (PSVECSquareMag(&perp) > rr) {
+        if (perp.LengthSq_unk() > rr) {
             return 0;
         }
         if (t >= 0.0f && PSVECDotProduct(&e10, &w1) >= 0.0f) {
@@ -556,7 +556,7 @@ extern "C" int fn_80052760(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         dir.Normalize_unk();
         float t = PSVECDotProduct(&dir, &w1);
         Vector3 perp = w1 - dir * t;
-        if (PSVECSquareMag(&perp) > rr) {
+        if (perp.LengthSq_unk() > rr) {
             return 0;
         }
         if (t >= 0.0f && PSVECDotProduct(&e21, &w2) >= 0.0f) {
@@ -579,7 +579,7 @@ extern "C" int fn_80052760(ColliResult_unk* r, const ColliSphereShape_unk* s, co
         dir.Normalize_unk();
         float t = PSVECDotProduct(&dir, &w2);
         Vector3 perp = w2 - dir * t;
-        if (PSVECSquareMag(&perp) > rr) {
+        if (perp.LengthSq_unk() > rr) {
             return 0;
         }
         if (t >= 0.0f && PSVECDotProduct(&e02, &w0) >= 0.0f) {
@@ -601,17 +601,17 @@ extern "C" int fn_80052760(ColliResult_unk* r, const ColliSphereShape_unk* s, co
     int corner = 0;
     Vector3 vp;
     Vector3 vd;
-    if (outside != 1 && PSVECSquareMag(&w0) <= rr) {
+    if (outside != 1 && w0.LengthSq_unk() <= rr) {
         vp = *v0;
         vd = w0;
         corner = 1;
     }
-    if (outside != 2 && PSVECSquareMag(&w1) <= rr) {
+    if (outside != 2 && w1.LengthSq_unk() <= rr) {
         vp = *v1;
         vd = w1;
         corner = 2;
     }
-    if (outside != 0 && PSVECSquareMag(&w2) <= rr) {
+    if (outside != 0 && w2.LengthSq_unk() <= rr) {
         vp = *v2;
         vd = w2;
         corner = 3;
@@ -741,14 +741,14 @@ extern "C" int fn_8005361C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
     float t = PSVECDotProduct(&nd, &w);
     Vector3 e;
     if (t < 0.0f) {
-        if (PSVECSquareMag(&w) > rad * rad) {
+        if (w.LengthSq_unk() > rad * rad) {
             return 0;
         }
         e = w - nd * t;
-        PSVECSquareMag(&e);
+        e.LengthSq_unk();
     } else {
         e = w - nd * t;
-        if (PSVECSquareMag(&e) > rad * rad) {
+        if (e.LengthSq_unk() > rad * rad) {
             return 0;
         }
     }
@@ -897,7 +897,7 @@ extern "C" int fn_80054038(ColliResult_unk* r, const ColliCapsuleShape_unk* c, C
     Vector3 w = tri->Center_unk() - c->mStart;
     float t = PSVECDotProduct(&dir, &w);
     Vector3 perp = w - dir * t;
-    if (PSVECSquareMag(&perp) > rt * rt) {
+    if (perp.LengthSq_unk() > rt * rt) {
         return 0;
     }
     if (PSVECDotProduct(&seg, n) > 0.0f) {
@@ -975,7 +975,7 @@ extern "C" int fn_8005454C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
         return 0;
     }
     Vector3 dir = seg.mEnd - seg.mStart;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     ColliLine_unk line;
     atn::VecAssign_unk(line.mPos, seg.mStart);
     atn::VecAssign_unk(line.mDir, dir);
@@ -1101,14 +1101,14 @@ extern "C" int fn_800551BC(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     float t = PSVECDotProduct(&nd, &w);
     Vector3 e;
     if (t < 0.0f) {
-        if (PSVECSquareMag(&w) > rad * rad) {
+        if (w.LengthSq_unk() > rad * rad) {
             return 0;
         }
         e = w - nd * t;
-        PSVECSquareMag(&e);
+        e.LengthSq_unk();
     } else {
         e = w - nd * t;
-        if (PSVECSquareMag(&e) > rad * rad) {
+        if (e.LengthSq_unk() > rad * rad) {
             return 0;
         }
     }
@@ -1362,7 +1362,7 @@ extern "C" int fn_8005691C(ColliResult_unk* r, const ColliCapsuleShape_unk* b, C
     Vector3 w = *c - b->mStart;
     float t = PSVECDotProduct(&dir, &w);
     Vector3 perp = w - dir * t;
-    if (PSVECSquareMag(&perp) > (rb + rt) * (rb + rt)) {
+    if (perp.LengthSq_unk() > (rb + rt) * (rb + rt)) {
         return 0;
     }
     if (fn_80055C40(r, b, end, &move, &dir, &tri->Vertex_unk(0), &tri->Vertex_unk(1), &tri->Vertex_unk(2),
@@ -1394,7 +1394,7 @@ extern "C" int fn_80056AE8(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     Vector3 w = c - b->mStart;
     float t = PSVECDotProduct(&dir, &w);
     Vector3 perp = w - dir * t;
-    if (PSVECSquareMag(&perp) > (rb + rt) * (rb + rt)) {
+    if (perp.LengthSq_unk() > (rb + rt) * (rb + rt)) {
         return 0;
     }
     Matrix3x4 rot = mtx->GetRotation_unk();

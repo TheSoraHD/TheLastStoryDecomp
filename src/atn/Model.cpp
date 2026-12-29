@@ -1258,7 +1258,7 @@ void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const 
         if (visible) {
             Sphere sphere;
             sphere.mCenter = (JointBoxMin_unk(node) + JointBoxMax_unk(node)) * 0.5f;
-            sphere.mRadius = PSVECMag(&(JointBoxMin_unk(node) - JointBoxMax_unk(node))) * 0.5f;
+            sphere.mRadius = (JointBoxMin_unk(node) - JointBoxMax_unk(node)).Length_unk() * 0.5f;
             sphere.mRadius *= this->mAC;
             PSMTXMultVec(this->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
             if (frustum->fn_8004FF58(&sphere)) {
@@ -1889,7 +1889,7 @@ void Model::fn_80092A4C() {
     Sphere_unk sphere = fn_80094F98();
     const Camera& camera = RenderManager::instance_->mCamera;
     Vector3 d = sphere.mCenter - camera.mPos;
-    float dist = PSVECMag(&d) - sphere.mRadius;
+    float dist = d.Length_unk() - sphere.mRadius;
     m20C_15_8 = mMtx.m48;
     float min = 0.0f;
     min = min > dist ? min : dist;

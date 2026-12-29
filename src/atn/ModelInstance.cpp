@@ -208,7 +208,7 @@ void ModelInstance::fn_8009EB20() {
     RenderManager* camera = atn::RenderManager::instance_;
     Vector3* eye = &camera->mCamera.mPos;
     Vector3 d(mSphere.mCenter.x - eye->x, mSphere.mCenter.y - eye->y, mSphere.mCenter.z - eye->z);
-    float dist = PSVECMag(&d) - mSphere.mRadius;
+    float dist = d.Length_unk() - mSphere.mRadius;
     float zero = (0.0f > dist) ? 0.0f : dist;
     for (mLod = mData->mModel.m20C_23_16 - 1; mLod != 0; mLod--) {
         float lod = mData->mModel.mLods[mLod].m0C;
@@ -290,7 +290,7 @@ void ModelInstance::vf10(RenderManager* view) {
 
 // inferred: length of a column of a matrix; name invented
 static inline float ColLen_unk(const Matrix3x4& m, int i) {
-    return PSVECMag(&Vector3(m.m[0][i], m.m[1][i], m.m[2][i]));
+    return Vector3(m.m[0][i], m.m[1][i], m.m[2][i]).Length_unk();
 }
 
 // inferred: larger of two lengths, compared as float (frsp of both before the fcmpo); name invented

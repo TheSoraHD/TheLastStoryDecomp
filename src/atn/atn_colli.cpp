@@ -254,10 +254,10 @@ void ColliBox::fn_80057A78(ColliTriangle_unk* tri, const Vector3* a, const Vecto
     Vector3 n;
     PSVECCrossProduct(&e1, &e2, &n);
     tri->Normal_unk() = n;
-    PSVECNormalize(&tri->Normal_unk(), &tri->Normal_unk());
+    tri->Normal_unk().Normalize_unk();
     tri->Center_unk().Set_unk(0.5f * (b->x + c->x), 0.5f * (b->y + c->y), 0.5f * (b->z + c->z));
     Vector3 d = *a - tri->Center_unk();
-    tri->mRadius = PSVECMag(&d);
+    tri->mRadius = d.Length_unk();
 }
 
 int ColliBox::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,

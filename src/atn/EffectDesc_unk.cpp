@@ -204,7 +204,7 @@ static inline GXColor Black_unk() {
 // codegen: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
 static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
     return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(), atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(), atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
@@ -689,7 +689,7 @@ void EffectSystem_unk::fn_802368B0(void* arg) {
 // slots of the original); name invented
 inline void NormalizeTo_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
 }
 
 // inferred: draws a strip; with `lit` the normals point halfway between the center and the camera.

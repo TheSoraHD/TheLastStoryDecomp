@@ -124,7 +124,7 @@ void LoadColliObject::fn_80472424(void* p, const Matrix3x4& mtx, const Vector3& 
             scl.z *= node->mScale.z;
         }
         if (sphere != 0) {
-            float k = 1.01f * (0.57735026f * PSVECMag(&scl));
+            float k = 1.01f * (0.57735026f * scl.Length_unk());
             atn::ColliSphereShape_unk bound;
             Vector3 c;
             c.x = sphere->mCenter.x;
