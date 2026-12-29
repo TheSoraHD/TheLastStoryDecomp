@@ -59,7 +59,6 @@ int NANDCreateDir(const char* path, unsigned char perm, unsigned char attr); // 
 int NANDCreate(const char* path, unsigned char perm, unsigned char attr); // inferred: NANDCreate
 }
 
-
 // inferred: file name of a path in the temporary folder, and its final path
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
@@ -157,6 +156,7 @@ NandManager::NandManager(Task* parent) : Task(parent) {
 
 } // namespace atn
 #include "atn/NandEmpty_unk.h"
+#include "game/MenuHelpers_unk.h"
 namespace atn {
 
 NandEmpty_unk::~NandEmpty_unk() {}
@@ -593,12 +593,6 @@ int NandManager::fn_800A4228(int* err) {
     return state != 0;
 }
 
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 void NandManager::fn_800A4244() {
     if (mIcon->IsFlag_unk(4)) {
         mIcon->mFrame = 0.0f;
@@ -608,11 +602,11 @@ void NandManager::fn_800A4244() {
         return;
     }
     if (lbl_8087EEE0->mWide != 0) {
-        SetPaneValue_unk(&mIcon->mData.m10, "ofsX", 0.0f);
-        SetPaneValue_unk(&mIcon->mData.m10, "ofsY", 0.0f);
+        SetPaneFloat_unk(&mIcon->mData.m10, "ofsX", 0.0f);
+        SetPaneFloat_unk(&mIcon->mData.m10, "ofsY", 0.0f);
     } else {
-        SetPaneValue_unk(&mIcon->mData.m10, "ofsX", 5.0f);
-        SetPaneValue_unk(&mIcon->mData.m10, "ofsY", -10.0f);
+        SetPaneFloat_unk(&mIcon->mData.m10, "ofsX", 5.0f);
+        SetPaneFloat_unk(&mIcon->mData.m10, "ofsY", -10.0f);
     }
     D2A_TextParam_unk* pane = mIcon->mData.m10.fn_801FEC74("string0011");
     if (pane != 0) {

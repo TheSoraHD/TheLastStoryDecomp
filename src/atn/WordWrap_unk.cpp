@@ -10,7 +10,6 @@
 #include "std/vector_wstring_push_unk.h"
 #include "atn/Font_unk.h"
 
-
 // inferred: font of the game texts and the width of one character
 namespace atn {
 }
@@ -69,11 +68,6 @@ static inline const KinsokuEntry_unk* FindKinsoku_unk(wchar_t c) {
 static inline bool IsNoStart_unk(wchar_t c) {
     const KinsokuEntry_unk* e = FindKinsoku_unk(c);
     return e != 0 ? e->mNoStart : 0;
-}
-
-static inline bool IsNoEnd_unk(wchar_t c) {
-    const KinsokuEntry_unk* e = FindKinsoku_unk(c);
-    return e != 0 ? e->mNoEnd : 0;
 }
 
 static inline bool IsSpace_unk(wchar_t c) {

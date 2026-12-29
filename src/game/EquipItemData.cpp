@@ -11,8 +11,6 @@
 #include "game/MtxHelpers_unk.h"
 
 
-extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
-
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
 EquipItemData::EquipItemData(atn::CsvTab* csv)

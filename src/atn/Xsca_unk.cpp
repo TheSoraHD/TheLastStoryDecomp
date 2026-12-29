@@ -10,12 +10,6 @@
 #include "atn/Xsca_unk.h"
 #include "atn/XsfFile_unk.h"
 
-// inferred: three floats
-struct XsfVec_unk {
-    float x, y, z;
-};
-
-
 // codegen: next chunk and first child of a chunk, as iterators by value: the copy in front of the
 // loop of fn_805BD4B8 keeps `lis r24; addi r24, r24` of `__files` in one register (as Begin_unk of
 // atn/ShaderManager_unk)

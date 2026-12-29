@@ -55,30 +55,10 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
     return r;
 }
 
-
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
-
-// inferred: members of the global struct ModelJoint_unk, outside namespace atn (standard C++)
-inline atn::Vector3 ModelJoint_unk::GetScale_unk() const {
-    return m34;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetRot_unk() const {
-    return m40;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetTrans_unk() const {
-    return m4C;
-}
-
-namespace atn {
-
-inline int RenderManager::GetPass_unk() const {
-    return m2F8;
-}
-
-} // namespace atn
+#include "atn/ColliBase.h"
+#include "math/VecOps_unk.h"
 
 MaterialSet_unk::~MaterialSet_unk() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
@@ -97,15 +77,6 @@ void MaterialSet_unk::fn_80089AD4() {
     }
 }
 
-// inferred: the texture has an image or finished loading
-static inline int IsTextureReady_unk(atn::Texture_unk* tex) {
-    int ready = 0;
-    if (tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3)) {
-        ready = 1;
-    }
-    return ready;
-}
-
 // inferred: a texture of the materials is ready
 int MaterialSet_unk::fn_80089B5C() {
     atn::Texture_unk* tex;
@@ -113,7 +84,7 @@ int MaterialSet_unk::fn_80089B5C() {
         for (int j = 0; j < mMaterials[i]->m4A; j++) {
             tex = mMaterials[i]->m0C[j].mTexture;
             if (tex != 0) {
-                if (IsTextureReady_unk(tex)) {
+                if (TexReady_unk(tex)) {
                     return 1;
                 }
             }
@@ -292,11 +263,6 @@ inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
 }
 inline int FindNodeIn_unk(const ModelBase* model, unsigned int hash, int lod) {
     return FindNodeRes_unk(model->mLods[lod].m08, hash);
-}
-// inferred: model data of a LOD (name invented)
-inline const Model::Res_unk* LodRes_unk(const ModelBase* model, int lod) {
-    const Model::Res_unk* res = LodResExpr_unk(model, lod);
-    return res;
 }
 
 // inferred: the material has a texture stage with the given id
@@ -932,18 +898,6 @@ static inline Matrix3x4 MtxScale_unk(const Matrix3x4& a, float s) {
                      a.m[1][2] * s, a.m[1][3] * s, a.m[2][0] * s, a.m[2][1] * s, a.m[2][2] * s, a.m[2][3] * s);
 }
 
-// inferred: point through a matrix, by value (name invented)
-static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r = v;
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-
-// inferred: distance between two points (name invented)
-static inline float Distance_unk(const Vector3& a, const Vector3& b) {
-    return (a - b).Length_unk();
-}
-
 // inferred: bounding sphere of the shadow model m1C4 (its box, not scaled) in world space, with the matrix of
 // fn_80094F98 (expanded by the original in vf14); name invented
 static inline Sphere ShadowSphere_unk(ModelBase* model) {
@@ -960,7 +914,7 @@ static inline Sphere ShadowSphere_unk(ModelBase* model) {
             mtx = model->mMtx.mNodes.mData[model->mB0];
         }
     }
-    sphere.mCenter = MulPoint_unk(mtx, sphere.mCenter);
+    sphere.mCenter = Transform_unk(mtx, sphere.mCenter);
     return sphere;
 }
 
@@ -1036,7 +990,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
                 scene = RenderManager::instance_->mScene;
             }
             Sphere mirrored;
-            mirrored.mCenter = MulPoint_unk(scene->mReflect, sphere.mCenter);
+            mirrored.mCenter = Transform_unk(scene->mReflect, sphere.mCenter);
             mirrored.mRadius = sphere.mRadius;
             if (view->mCamera.mFrustum.fn_8004FF58(&mirrored)) {
                 mFlag6_unk = 1;
@@ -1616,23 +1570,11 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
 
 } // namespace atn
 
-
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the
 // median of two positions moved by a rotating offset and the last element); names invented
 int lbl_8087D7A8 = -4;
 
-template <class T>
-static inline void Swap_unk(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
-}
-
-// inferred: passed as LessU_unk& (Sort_unk<unsigned int, LessU_unk&>, like LessCache_unk of game/GameTask):
-// the callers pass the address of an uninitialized local and the recursion forwards it
-struct LessU_unk {
-    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
-};
+#include "game/MslSort_unk.h"
 
 template <class T, class C>
 void Median3_unk(T* a, T* b, T* c, C& comp) {
@@ -1642,31 +1584,17 @@ void Median3_unk(T* a, T* b, T* c, C& comp) {
         return;
     }
     if (!ca && !bc) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
         return;
     }
     if (comp(*b, *a)) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     }
     if (ca) {
-        Swap_unk(*b, *c);
+        MslSwap_unk(*b, *c);
     } else {
-        Swap_unk(*a, *c);
+        MslSwap_unk(*a, *c);
     }
-}
-
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* it;
-    T* result = first;
-    if (first != last) {
-        for (it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
-            }
-        }
-    }
-    return result;
 }
 
 template <class T, class Compare>
@@ -1677,14 +1605,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
-                    if (min != first) {
-                        Swap_unk(*min, *first);
-                    }
-                }
-            }
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + lbl_8087D7A8 % 5);
@@ -1708,7 +1629,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            Swap_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -1719,20 +1640,20 @@ void Sort_unk(T* first, T* last, Compare comp) {
                 if (i >= j) {
                     break;
                 }
-                Swap_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
             T* back = last - 1;
-            Swap_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             if (!comp(*first, *back)) {
                 while (i != last && !comp(*first, *i)) {
                     i++;
                 }
                 if (i < back) {
-                    Swap_unk(*i, *back);
+                    MslSwap_unk(*i, *back);
                 }
             }
             j = back;
@@ -1746,7 +1667,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     if (i >= j) {
                         break;
                     }
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
@@ -1904,19 +1825,6 @@ void ModelBase::fn_8009303C() {
     }
 }
 
-// inferred: index of the joint with the given name hash (-1: none or no data)
-static inline int FindJointIndex_unk(ModelData_unk* res, unsigned int hash) {
-    if (res == 0) {
-        return -1;
-    }
-    for (int j = 0; j < res->m44; j++) {
-        if (hash == res->m48[j]->m14) {
-            return j;
-        }
-    }
-    return -1;
-}
-
 // inferred: position of the extension of a file name; name invented
 static inline unsigned long FindDot_unk(const std::string& name) {
     return name.find('.');
@@ -1934,7 +1842,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
     std::string mainName = fn_8006B174(std::string(main->mHandle.fn_80473F18()));
     mainName = mainName.substr(0, FindDot_unk(mainName));
     unsigned int hash = fn_800DC6B4(mainName.c_str());
-    int root = FindJointIndex_unk(GetRes_unk(), hash);
+    int root = FindNodeRes_unk(GetRes_unk(), hash);
     for (int i = 0; i < lod->m08->m44; i++) {
         ModelJoint_unk* joint = lod->m08->m48[i];
         if (lod == main) {
@@ -2003,7 +1911,7 @@ void Model::fn_8009385C(unsigned int hash, bool show, int children, int siblings
 
 void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
     while (node >= 0) {
-        ModelJoint_unk* joint = LodRes_unk(this, 0)->m48[node];
+        ModelJoint_unk* joint = LodResExpr_unk(this, 0)->m48[node];
         fn_800937E8(joint->m14, show);
         if (children && joint->m20 >= 0) {
             fn_80093A1C(joint->m20, show, 1, 1);
@@ -2254,7 +2162,7 @@ atn::Sphere Model::fn_80094F98() const {
     }
     float scale = m54 * mAC;
     atn::Sphere sphere;
-    sphere.mCenter = MulPoint_unk(mtx, mSphere.mCenter);
+    sphere.mCenter = Transform_unk(mtx, mSphere.mCenter);
     sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
 }

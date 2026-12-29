@@ -81,12 +81,6 @@ struct FontVertex_unk {
     FontUV_unk mUV;        // 0x10
 };
 
-// inferred: entry of "cp932_unicode.tbl"
-struct FontCodePair_unk {
-    unsigned short mSjis;
-    unsigned short mUnicode;
-};
-
 // inferred: font manager (0x34AA4 bytes), single instance lbl_8087EEC8 created by fn_8006C7FC.
 // The real class name is unknown.
 class Font_unk {

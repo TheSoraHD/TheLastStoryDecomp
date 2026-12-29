@@ -6,8 +6,7 @@
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
+#include "math/Constants_unk.h"
 
 // inferred: functions of the audio device (atn/AudioDevice.cpp)
 // inferred: debug menu entries
@@ -134,7 +133,6 @@ void atn::SoundRef::fn_800CB6E4(const atn::Vector3* pos) {
 int atn::SoundRef::fn_800CB6F8() {
     return this->mPtr != 0 ? this->mPtr->m98 : 0;
 }
-
 
 // inferred: operations applied to the sounds through boost::bind (their type names are in the DOL,
 // e.g. "void (*)(atn::SoundCore &, int)")
@@ -369,10 +367,6 @@ namespace atn {
 static inline unsigned int SoundId_unk(const SoundCore& sound) {
     return sound.m98;
 }
-// inferred: the debug draw helper (accessor: the original loads it before the arguments with calls)
-static inline DrawHelper* Draw_unk() {
-    return lbl_8087EEB0;
-}
 
 void SoundManager::fn_800CECF0() {
     if (lbl_8087EEB0 == 0) {
@@ -424,7 +418,7 @@ void SoundManager::fn_800CECF0() {
                         color = 0xFFFF0000;
                     }
                     lbl_8087EEB0->fn_80063D3C(sound.m08.mActor.mPosition, 2.0f, 0.0f, color);
-                    Draw_unk()->fn_800616C0(screen.x, screen.y, 0.0f, size, size, sound.fn_800CA834(), -1, 0.0f, 1, 1, 0);
+                    GetDrawHelper_unk()->fn_800616C0(screen.x, screen.y, 0.0f, size, size, sound.fn_800CA834(), -1, 0.0f, 1, 1, 0);
                 }
             }
         }

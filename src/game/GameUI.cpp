@@ -91,6 +91,7 @@ extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_807
 
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 #include "atn/TextTable_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 // inferred: item data of an id, null for 0 (name invented)
 inline ItemParamEntry_unk* GetItem_unk(int id) {
     return id > 0 ? fn_80211480(id) : 0;
@@ -1331,19 +1332,6 @@ void GameUI::fn_803D2194() {
 
 // ---- objects read by GameUI::fn_803D2A6C (views; names invented) ----
 
-// inferred: layout parameters of a d2anime task by name (declared inline in atn/D2A_Task.h)
-inline void* atn::D2A_Task::GetTrack_unk(const char* name) {
-    return mData.m10.fn_801FEB9C(name);
-}
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
-}
-inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* text) {
-    mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
-}
 
 // inferred: keys of a layout track (8-byte entries after a header word); weak copy 0x803D7270
 

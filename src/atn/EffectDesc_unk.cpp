@@ -22,6 +22,7 @@ typedef atn::GraphicsDevice_unk EffectRender_unk;
 
 // inferred: vertex of a strip (position and uv)
 #include "atn/EffectVertex_unk.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: queued strip (0x70 bytes)
 struct EffectStrip_unk {
@@ -197,10 +198,6 @@ static inline GXColor Black_unk() {
     return c;
 }
 // codegen: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
-static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return v.Length_unk();
-}
 static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
     return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
                         atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
@@ -469,16 +466,6 @@ extern "C" void fn_80234CD8() {
         }
     }
     GXSetTevSwapMode(1, 0, 0);
-}
-
-// inferred: color from four floats in [0, 1]
-inline GXColor ToGXColor_unk(const float* color) {
-    GXColor c;
-    c.r = (int)(255.0f * color[0]);
-    c.g = (int)(255.0f * color[1]);
-    c.b = (int)(255.0f * color[2]);
-    c.a = (int)(255.0f * color[3]);
-    return c;
 }
 
 // codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented

@@ -98,10 +98,6 @@ extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
     return ((PlayerTask*)chara)->mNext;
 }
-// inferred: as in game/GameTask.cpp
-inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
-    return &m324;
-}
 // The original calls every inline helper of vf0C and vf10 out of line (over the inline budget, their weak
 // copies follow each function); these empty asserts in an accessor that each of them calls carry the missing cost.
 // inferred: bloom settings of the render settings (weak copy 0x80453DB4; name of the original unknown)

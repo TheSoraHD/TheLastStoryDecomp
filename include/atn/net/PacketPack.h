@@ -133,4 +133,23 @@ extern "C" int fn_8050E618(int count);
 
 extern "C" void* lbl_8087F600; // inferred: work buffer of the packets (atn/PacketPack.cpp)
 
+// inferred: name and value of the debug key of the matchmaking (weak objects emitted first by atn/PacketPack.cpp,
+// lbl_80791B00 and lbl_8087E160)
+inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
+inline int& GetDebugMatchValue_unk() {
+    static int sValue = 1;
+    return sValue;
+}
+
+// inferred: empty object with a destructor, static local of an inline function of the messages (its guard and storage
+// are emitted by atn/PacketPack.cpp: lbl_8087F5F8/lbl_8087F5FC)
+struct NetMsgStatic_unk {
+    ~NetMsgStatic_unk(); // 0x804D8188 (atn/PacketPack.cpp)
+    int m00;
+};
+inline void __NetMsgStatic_unk() {
+    static NetMsgStatic_unk s;
+    s.m00 = 0;
+}
+
 #endif

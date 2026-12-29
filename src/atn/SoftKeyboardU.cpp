@@ -179,10 +179,6 @@ int SoftKeyboard::vf0C() {
     return 0;
 }
 
-// inferred: layout of a task (name invented)
-static inline atn::D2A_Layout_unk* TaskLayout_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
 // codegen: text kept in an object (registers of 0x80505510). Name invented.
 struct TextRef_unk {
     const wchar_t* m;
@@ -200,10 +196,10 @@ void SoftKeyboard::fn_80504C00() {
             wchar_t c[8] = {0};
             c[0] = text.m[(unsigned int)i];
             c[1] = 0;
-            SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+            SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             m25B4++;
         } else {
-            SetPaneText_unk(TaskLayout_unk(m4C), name, L"_");
+            SetPaneText_unk(LayoutOf_unk(m4C), name, L"_");
         }
     }
 }
@@ -276,31 +272,31 @@ void SoftKeyboard::vf14() {
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (m50[i])->fn_801F4728("pos0003(1)", &rect);
         const wchar_t* label = KeyLabel_unk(i);
-        SetPaneText_unk(TaskLayout_unk(m50[i]), "num", label);
+        SetPaneText_unk(LayoutOf_unk(m50[i]), "num", label);
     }
     for (int i = 0; i < 4; i++) {
         sprintf(name, "null_020%d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (mE8[i])->fn_801F4728("pos0068(1)", &rect);
         const wchar_t* text = lbl_8087F1E4->GetPair_unk(sSpecialText_unk[i]);
-        SetPaneText_unk(TaskLayout_unk(mE8[i]), "string0066(1)", text);
+        SetPaneText_unk(LayoutOf_unk(mE8[i]), "string0066(1)", text);
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B+");
-        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B-");
+        SetPaneText_unk(LayoutOf_unk(mE8[0]), "string0001(1)", L"$B+");
+        SetPaneText_unk(LayoutOf_unk(mE8[3]), "string0001(1)", L"$B-");
     } else {
-        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B-");
-        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B+");
+        SetPaneText_unk(LayoutOf_unk(mE8[0]), "string0001(1)", L"$B-");
+        SetPaneText_unk(LayoutOf_unk(mE8[3]), "string0001(1)", L"$B+");
     }
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
     (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 1000.0f);
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 1000.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0017", 0, 1000.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0007", 0, 1000.0f);
     } else {
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 475.0f);
-        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 496.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0017", 0, 475.0f);
+        SetPaneValue_unk(LayoutOf_unk(m4C), "pos0007", 0, 496.0f);
     }
 }
 
@@ -353,13 +349,13 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
                 sprintf(name, "string00%d", i + 1);
                 c[0] = random.mPtr[i];
                 c[1] = 0;
-                SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+                SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             }
             for (; i < 8; i++) {
                 sprintf(name, "string00%d", i + 1);
                 c[0] = L'_';
                 c[1] = 0;
-                SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+                SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             }
         }
         fn_80117228(1);
@@ -369,7 +365,7 @@ void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
             sprintf(name, "string00%d", m25B4 + 1);
             c[0] = key.m04;
             c[1] = 0;
-            SetPaneText_unk(TaskLayout_unk(m4C), name, c);
+            SetPaneText_unk(LayoutOf_unk(m4C), name, c);
             if (++m25B4 >= 8) {
                 mKeyboard.fn_800C7568(3, 10);
             }
@@ -432,7 +428,7 @@ void SoftKeyboard::fn_80505AB4() {
     if (m25B4 > 0) {
         fn_80117228(8);
         sprintf(name, "string00%d", m25B4);
-        SetPaneText_unk(TaskLayout_unk(m4C), name, L"_");
+        SetPaneText_unk(LayoutOf_unk(m4C), name, L"_");
         m25B4--;
     }
 }

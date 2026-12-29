@@ -51,9 +51,6 @@ extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
 #include "math/Color4f_unk.h"
 // codegen: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C.

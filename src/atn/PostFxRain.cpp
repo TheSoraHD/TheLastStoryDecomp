@@ -136,15 +136,6 @@ void PostFxRain::fn_800B0CD4() {
     GXSetBlendMode(0, 1, 0, 3);
 }
 
-static inline GXColor RainARGB_unk(unsigned int argb) {
-    GXColor c;
-    c.b = argb;
-    c.r = argb >> 16;
-    c.g = argb >> 8;
-    c.a = argb >> 24;
-    return c;
-}
-
 // inferred: size of the frame kept in one object (its members are ranked after the GXSetCopyClear constant)
 struct ScreenSize_unk {
     int w, h;
@@ -163,7 +154,7 @@ void PostFxRain::vf10(RenderManager* view) {
     GXPixModeSync();
     GXSetCopyClear(MakeGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
     atn::RenderManager::instance_->fn_800C0508(1);
-    GXSetCopyClear(RainARGB_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
+    GXSetCopyClear(ToGXColor_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
     fn_800B0CD4();
     fn_800B0A70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);

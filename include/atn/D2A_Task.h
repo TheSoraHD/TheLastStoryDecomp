@@ -48,8 +48,8 @@ public:
     float GetFrame_unk() const { return mFrame; }   // inferred: weak copy 0x803CFC64
     void SetEnd_unk() { mFrame = mData.mEndFrame; } // inferred: weak copy 0x803D213C
     void Rewind_unk() { mFrame = 0.0f; }            // inferred: weak copy 0x803D2A54
-    // inferred: layout parameters by name (weak copies 0x803D6EF0, 0x803D6EF8, 0x803D6F78, 0x803D70B4 in
-    // game/GameUI.cpp, which defines them: the helpers they call are declared differently per file)
+    // inferred: layout parameters by name (weak copies 0x803D6EF0, 0x803D6EF8, 0x803D6F78, 0x803D70B4 of
+    // game/GameUI.cpp), in atn/D2A_LayoutValue_unk.h; game/GameTask.cpp and game/MiniMapTask.cpp have other bodies
     inline void* GetTrack_unk(const char* name);
     inline void SetLayoutValue_unk(const char* name, float value);
     inline void SetLayoutValue_unk(const char* name, int index, float value);

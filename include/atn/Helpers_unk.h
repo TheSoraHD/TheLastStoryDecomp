@@ -2,6 +2,8 @@
 #define ATN_HELPERS_UNK_H
 
 #include "atn/GXDecl.h"
+#include "atn/Color.h"
+#include "math/Color4f_unk.h"
 #include "math/Vec.h"
 #include "math/VecOps_unk.h"
 #include "sdk/mtx.h"
@@ -41,13 +43,28 @@ static inline unsigned int ToU8_unk(const float& v) {
     return (v >= 1.0f) ? 255 : (v <= 0.0f) ? 0 : (unsigned int)(v * 255.0f + 0.5f);
 }
 
-// inferred: GX color of an ARGB word, and from its components
+// inferred: GX color of an ARGB word, of a color, and from its components
 static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor c;
     c.r = argb >> 16;
     c.g = argb >> 8;
     c.b = argb;
     c.a = argb >> 24;
+    return c;
+}
+static inline GXColor ToGXColor_unk(const Color4f_unk& v) {
+    GXColor c = {(unsigned char)(255.0f * v.r), (unsigned char)(255.0f * v.g), (unsigned char)(255.0f * v.b),
+                 (unsigned char)(255.0f * v.a)};
+    return c;
+}
+static inline GXColor ToGXColor_unk(const atn::Color& v) {
+    GXColor c = {(unsigned char)(255.0f * v.r), (unsigned char)(255.0f * v.g), (unsigned char)(255.0f * v.b),
+                 (unsigned char)(255.0f * v.a)};
+    return c;
+}
+static inline GXColor ToGXColor_unk(const float* v) {
+    GXColor c = {(unsigned char)(255.0f * v[0]), (unsigned char)(255.0f * v[1]), (unsigned char)(255.0f * v[2]),
+                 (unsigned char)(255.0f * v[3])};
     return c;
 }
 static inline GXColor MakeGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {

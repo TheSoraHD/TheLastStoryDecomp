@@ -2,6 +2,7 @@
 #define ATN_LOADMANAGER_H
 
 #include "atn/LoadCore.h"
+#include "atn/Util_unk.h"
 #include "atn/Memory.h"
 #include "std/list.h"
 #include "std/string.h"
@@ -11,20 +12,11 @@
 extern "C" void fn_8046D1EC(char* out, const char* path); // inferred: builds the full path
 extern "C" void fn_8006A950(char* path);                  // inferred: path normalisation
 extern "C" char* fn_8006B404(char* path);
-extern "C" unsigned int fn_800DC6B4(const char* s);       // inferred: string hash
 
 namespace atn {
 
 class FileList;
 class D2A_Task;
-
-template <class It, class Pred>
-inline It __find_if_unk(It first, It last, const Pred& pred) {
-    while (first != last && !pred(*first)) {
-        ++first;
-    }
-    return first;
-}
 
 // inferred: predicate of the lookup by path hash
 struct __HashIs_unk {

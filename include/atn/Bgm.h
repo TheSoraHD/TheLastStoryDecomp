@@ -27,4 +27,10 @@ public:
 
 } // namespace atn
 
+// inferred: calendar time (OSCalendarTime of the SDK, 0x28 bytes)
+struct SaveTime_unk {
+    int m00[10];
+};
+extern "C" void fn_8004B20C(SaveTime_unk* time); // inferred: current time
+
 #endif

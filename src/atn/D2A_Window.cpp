@@ -7,18 +7,6 @@
 
 namespace atn {
 
-// inferred: [0,1] float channel to 0..255 (name invented). Written with ifs: with this cost the
-// inline candidates of D2A_Window::vf18 go over budget and are all called, as in the original.
-inline unsigned int FloatToU8_unk(float f) {
-    if (f >= 1.0f) {
-        return 255;
-    }
-    if (f <= 0.0f) {
-        return 0;
-    }
-    return (unsigned int)(f * 255.0f + 0.5f);
-}
-
 typedef void (*D2A_DrawCallback_unk)(D2A_Window* window, D2A_DrawColor* color, Color4f_unk* outlineColor);
 
 // inferred: draw callback of the owner (D2A_Data::mA0)
@@ -26,13 +14,9 @@ inline D2A_DrawCallback_unk GetDrawCallback_unk(const D2A_Data* data) {
     return (D2A_DrawCallback_unk)data->mA0;
 }
 
-// inferred: color conversion of the draw color (same body as Color4f_unk::ToU32)
+// codegen: Color::ToU32 through one more inline level (with it vf18 stays over the inline budget)
 inline unsigned int fn_ColorToU32(const D2A_DrawColor& c) {
-    unsigned int r = (c.r >= 1.0f) ? 255 : (c.r <= 0.0f) ? 0 : (unsigned int)(c.r * 255.0f + 0.5f);
-    unsigned int g = (c.g >= 1.0f) ? 255 : (c.g <= 0.0f) ? 0 : (unsigned int)(c.g * 255.0f + 0.5f);
-    unsigned int b = (c.b >= 1.0f) ? 255 : (c.b <= 0.0f) ? 0 : (unsigned int)(c.b * 255.0f + 0.5f);
-    unsigned int a = (c.a >= 1.0f) ? 255 : (c.a <= 0.0f) ? 0 : (unsigned int)(c.a * 255.0f + 0.5f);
-    return (a << 24) | (r << 16) | (g << 8) | b;
+    return c.ToU32();
 }
 
 D2A_Window::D2A_Window(D2A_Data* owner, int id) : D2A_Common(owner, id), m130(Vector2_unk(1.0f, 1.0f)) {

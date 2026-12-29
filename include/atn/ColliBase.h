@@ -77,7 +77,7 @@ struct ColliBoxShape_unk {
     Matrix3x4 mMtx; // 0x0C
 };
 
-// inferred: transforms a point by the rotation part of a matrix (name invented)
+// inferred: point through a matrix, by value (name invented)
 inline Vector3 Transform_unk(const Matrix3x4& m, const Vector3& v) {
     Vector3 r = v;
     PSMTXMultVec(m.m, &r, &r);

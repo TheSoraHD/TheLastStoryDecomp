@@ -826,8 +826,6 @@ static inline void EffectSetPos_unk(atn::Matrix3x4& m, const Vector3& p) {
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
-static inline void EffectAssign_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) { d = s; }
-static inline void EffectAssignV_unk(Vector3& d, const Vector3& s) { d = s; }
 static inline void EffectScaleMtx2_unk(atn::Matrix3x4& mtx, const Vector3& sc) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 sm;
@@ -841,14 +839,6 @@ static inline atn::Matrix3x4 EffectRotAxis_unk(const Vector3& axis, float angle)
     return r;
 }
 static inline void EffectToRot_unk(Vector3& v) { v.fn_80139F60(); }
-static inline void EffectApplyScale_unk(atn::Matrix3x4& mtx, float s) {
-    Vector3 sc(s, s, s);
-    atn::Matrix3x4 sm;
-    PSMTXScale(sm.m, sc.x, sc.y, sc.z);
-    atn::Matrix3x4 t;
-    PSMTXConcat(mtx.m, sm.m, t.m);
-    EffectAssign_unk(mtx, t);
-}
 static inline float EffectAxLen_unk(const float& x, const float& y, float z) {
     Vector3 v(x, y, z);
     return v.Length_unk();
@@ -907,7 +897,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
     if (0.0f != param->m60) {
         Vector3 dir = invView->GetTrans_unk() - slot->m80;
         dir.Normalize_unk();
-        EffectAssignV_unk(pos, dir * param->m60);
+        VecAssign_unk(pos, dir * param->m60);
         pos += slot->m80;
     } else {
         pos = slot->m80;
@@ -956,7 +946,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             float lenY = EffectAxLen_unk(slot->mMtx.m[0][1], slot->mMtx.m[1][1], slot->mMtx.m[2][1]);
             float lenX = EffectAxLen_unk(slot->mMtx.m[0][0], slot->mMtx.m[1][0], slot->mMtx.m[2][0]);
             Vector3 len(lenX, lenY, lenZ);
-            EffectApplyScale_unk(mtx, EffectMax3_unk(len));
+            EffectScaleMtx_unk(mtx, EffectMax3_unk(len));
         }
     } else if (flags & 0x400) {
         atn::Matrix3x4 rot = EffectRotateView_unk(atn::RenderManager::instance_->mCamera.mRot.y, slot->mAC);
@@ -971,7 +961,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
             float lenY = EffectAxLen_unk(slot->mMtx.m[0][1], slot->mMtx.m[1][1], slot->mMtx.m[2][1]);
             float lenX = EffectAxLen_unk(slot->mMtx.m[0][0], slot->mMtx.m[1][0], slot->mMtx.m[2][0]);
             Vector3 len(lenX, lenY, lenZ);
-            EffectApplyScale_unk(mtx, EffectMax3_unk(len));
+            EffectScaleMtx_unk(mtx, EffectMax3_unk(len));
         }
         EffectSetPos_unk(mtx, pos);
         if (0.0f != slot->mAC) {
@@ -1061,7 +1051,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, con
                         PSMTXMultVec(EffectRotAxis_unk(axis, angle).m, &side, &side);
                     }
                 } else {
-                    EffectAssignV_unk(axis, invView->GetTrans_unk() - p);
+                    VecAssign_unk(axis, invView->GetTrans_unk() - p);
                     side = Cross_unk(axis, side);
                 }
                 if (side.LengthSq_unk() > 0.0f) {

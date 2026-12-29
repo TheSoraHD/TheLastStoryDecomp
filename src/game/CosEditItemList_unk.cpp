@@ -142,6 +142,7 @@ void CosEditProtector::fn_801D80BC() {
 }
 
 #include "atn/TextTable_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 #include "std/vector_podbuf_unk.h"
 
@@ -1802,12 +1803,6 @@ extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // infer
 // inferred: stats of a member with an equipment changed (as in game/NewCampPartsBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
-}
 // inferred: differences between the stats with the selected item and the current ones (the agility does not
 // change with the equipment)
 inline void StatDiff_unk(int* diff, int* values, const CharaParam_unk& cur, const CharaParam_unk& next) {

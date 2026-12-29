@@ -36,12 +36,6 @@ static inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
     m = m * t;
 }
 
-// codegen: DrawHelper singleton accessor (weak copy fn_800F7250 in other units; read through it the
-// pointer is reloaded in the registers of the original)
-static inline DrawHelper* GetDrawHelper_unk() {
-    return lbl_8087EEB0;
-}
-
 } // namespace atn
 
 #endif

@@ -17,13 +17,9 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-
-
 extern "C" {
-
 void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 }
-
 
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {
@@ -485,18 +481,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 // inferred: smallest element of a range (MSL min_element, as MslMinElement_unk of game/MslSort_unk.h)
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* result(first);
-    if (first != last) {
-        for (++first; first != last; ++first) {
-            if (comp(*first, *result)) {
-                result = first;
-            }
-        }
-    }
-    return result;
-}
+#include "game/MslSort_unk.h"
 
 // 0x8007F464
 template <class T, class Compare>
@@ -504,7 +489,7 @@ void SelectionSort_unk(T* first, T* last, Compare& comp) {
     if (first != last) {
         T* end(last);
         for (--end; first != end; ++first) {
-            T* min(MinElement_unk(first, last, comp));
+            T* min(MslMinElement_unk(first, last, comp));
             if (min != first) {
                 Swap_unk(*min, *first);
             }
@@ -597,8 +582,8 @@ void Sort_unk(T* first, T* last, Compare& comp) {
     }
 }
 
-// codegen: values of Lighting (m4C); an enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
-enum MaterialLight_unk { kLight0_unk = 0, kLight2_unk = 2, kLight3_unk = 3 };
+// codegen: values of Lighting (m4C): "OFF", "ON" or another text. An enum: MWCC keeps the branch of 2 : 3 (0x8007E1E4)
+enum MaterialLight_unk { kLightOff_unk = 0, kLightOther_unk = 2, kLightOn_unk = 3 };
 
 // inferred: MSL sort without comparison argument (its functor is a local of the inline, 0x8007E4DC)
 template <class T>
@@ -861,7 +846,7 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
                 case 14: {
                     p = fn_8007A994(p + n, sTokenDelims, &len);
                     std::string s(p, len);
-                    m4C = s == "OFF" ? kLight0_unk : s == "ON" ? kLight3_unk : kLight2_unk;
+                    m4C = s == "OFF" ? kLightOff_unk : s == "ON" ? kLightOn_unk : kLightOther_unk;
                     break;
                 }
                 case 20:

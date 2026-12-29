@@ -6,11 +6,7 @@
 #include "sdk/os.h"
 
 
-// inferred: OSCalendarTime (0x28 bytes)
-struct BgmCalendarTime_unk {
-    int m00[10];
-};
-extern "C" void OSTicksToCalendarTime(long long ticks, BgmCalendarTime_unk* out);
+extern "C" void OSTicksToCalendarTime(long long ticks, SaveTime_unk* out);
 
 namespace atn {
 
@@ -109,8 +105,8 @@ void Bgm::fn_8004B1EC(int fade) {
 } // namespace atn
 
 // inferred: current calendar time (used by MP::SaveLoad)
-extern "C" void fn_8004B20C(BgmCalendarTime_unk* out) {
-    BgmCalendarTime_unk time;
+extern "C" void fn_8004B20C(SaveTime_unk* out) {
+    SaveTime_unk time;
     OSTicksToCalendarTime(OSGetTime(), &time);
     *out = time;
 }

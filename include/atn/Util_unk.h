@@ -13,4 +13,6 @@ extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // CRC
 extern "C" char* fn_800DC978(char* s);
 extern "C" char* fn_800DC97C(int value, char* buf, int radix);
 
+extern "C" unsigned int fn_800DC880(const char* s, int arg = 0); // the same CRC-32 bit by bit; arg is not used
+
 #endif

@@ -352,12 +352,6 @@ extern "C" float fn_802A7964(float rad);
 inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
 }
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
-}
 // inferred: inverse of a matrix (weak copy 0x80487BD0); name invented
 inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
     atn::Matrix3x4 r(m);

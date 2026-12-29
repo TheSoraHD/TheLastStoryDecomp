@@ -4,6 +4,7 @@
 #include "atn/AABB_unk.h"
 #include "atn/Color.h"
 #include "atn/Scene.h"
+#include "atn/Sphere.h"
 #include "math/Vec.h"
 #include "std/vector.h"
 #include "std/vector_string.h"
@@ -13,12 +14,7 @@ class MapPartsRain;
 
 // inferred: record of the vector at MapArea 0x34 (0x14 bytes, read from five csv values by
 // MapPartsBase fn_80494354); name invented
-struct MapPartsAreaParam_unk {
-
-    atn::Vector3 mPos;
-    float mC;
-    float m10;
-};
+struct MapPartsAreaParam_unk : public Cylinder_unk {};
 
 // Area of a map part (0x314 bytes): its name, the boxes and records read from the csv of the
 // MapPartsArea that owns it, its scene (lights, fog...), its effect config and rain. Real names from

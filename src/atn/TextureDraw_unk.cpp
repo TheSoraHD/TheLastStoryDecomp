@@ -10,7 +10,7 @@
 #include <math.h>
 #include "atn/Helpers_unk.h"
 #include "atn/Camera_unk.h"
-
+#include "math/VecAssign_unk.h"
 
 // inferred: 2D texture matrix: scale (sx, sy), rotation by (c, s) around the center and offset (tx, ty)
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty) {
@@ -67,7 +67,6 @@ extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, f
     m[2][3] = 1.0f;
 }
 
-
 // inferred: up vector for a view along `dir` (z when dir is almost vertical)
 inline void UpFor_unk(const atn::Vector3& dir, atn::Vector3& up) {
     if (atn::Abs_unk(dir.x) < 1e-6f && atn::Abs_unk(dir.z) < 1e-6f) {
@@ -99,10 +98,6 @@ static inline void CopyMtx_unk(const Mtx src, Mtx dst) {
 // inferred: view direction of a camera (not normalized), assigned to a vector
 static inline void GetViewDir_unk(atn::Vector3& d, const Camera_unk& c) {
     d = c.mTarget - c.mPos;
-}
-// codegen: assignment of a product through an inline (0x800D6204: source in r4, destination in r3)
-static inline void CopyVec_unk(atn::Vector3& d, const atn::Vector3& s) {
-    d = s;
 }
 // inferred: the view matrices are read from the manager at each copy (0x800D609C)
 static inline void CopyTo_unk(atn::Matrix3x4& d, const atn::Matrix3x4& s) {
@@ -144,7 +139,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         right = Cross_unk(dir, up);
         right.Normalize_unk();
         atn::Vector3 up2;
-        CopyVec_unk(up2, Cross_unk(right, dir));
+        VecAssign_unk(up2, Cross_unk(right, dir));
         atn::Matrix3x4 look;
         look.m[0][3] = look.m[1][3] = look.m[2][3] = 0.0f;
         SetRow_unk(look, 0, right);

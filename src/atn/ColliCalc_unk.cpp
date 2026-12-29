@@ -8,7 +8,6 @@
 #include "sdk/mtx.h"
 #include "atn/Helpers_unk.h"
 
-
 using atn::ColliCapsuleShape_unk;
 using atn::ColliResult_unk;
 using atn::ColliSphereShape_unk;
@@ -32,11 +31,6 @@ extern "C" int fn_8005AD7C(ColliResult_unk* results, int max, const ColliCapsule
 extern "C" int fn_8005B064(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* b, ColliTreeNode_unk* node,
                            unsigned int mask, int attr);
 
-// inferred: the attribute passes the query filter (no flag of the mask, any or the same id)
-inline bool __AttrMatch_unk(const ColliAttr_unk* a, unsigned int mask, int attr) {
-    return (a->mFlags & mask) == 0 && (attr < 0 || attr == a->mId);
-}
-
 // inferred: triangle in world space (static work copy of the capsule query)
 struct ColliCalcTriangle_unk {
     Vector3 mVertex[3];
@@ -49,15 +43,6 @@ struct ColliCalcTriangle_unk {
 inline Vector3 __Transform_unk(const Matrix3x4* m, const Vector3& v) {
     Vector3 r = v;
     PSMTXMultVec(m->m, &r, &r);
-    return r;
-}
-
-// inferred: direction transformed by the rotation part of a matrix and normalized (name invented)
-inline Vector3 __TransformNormal_unk(const Matrix3x4* m, const Vector3& v) {
-    Matrix3x4 rot = m->GetRotation_unk();
-    Vector3 r = v;
-    PSMTXMultVec(rot.m, &r, &r);
-    r.Normalize_unk();
     return r;
 }
 

@@ -11,13 +11,12 @@
 #include "sdk/mtx.h"
 #include <math.h>
 
-
 #include "atn/PostFxManager.h"
 #include "math/VecAssign_unk.h"
 #include "atn/RenderSystem_unk.h"
 #include "atn/TextureDraw_unk.h"
 #include "atn/Helpers_unk.h"
-
+#include "atn/AABBTransform_unk.h"
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow
 struct ShadowObj_unk {
@@ -96,11 +95,6 @@ inline int SnapUp_unk(int x, float step) {
     return x + (r != 0 ? (int)step - x % (int)step : 0);
 }
 
-// inferred: one corner of a box (as in atn/AABBTransform_unk.h); name invented
-inline atn::Vector3 Corner_unk(const float& x, const float& y, float z) {
-    return atn::Vector3(x, y, z);
-}
-
 // inferred: box of the 8 corners of `box` transformed by `m` (as in game/MapPartsLocatorSet.cpp)
 static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
     atn::Vector3 corners[8];
@@ -129,7 +123,6 @@ static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* b
 }
 
 namespace atn {
-
 
 LayerShadow::LayerShadow() : Layer3D("Shadow") {}
 

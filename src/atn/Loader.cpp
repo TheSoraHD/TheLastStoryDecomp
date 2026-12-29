@@ -26,6 +26,7 @@ extern "C" _FILE_unk* fopen(const char* path, const char* mode);
 extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
+#include "game/MenuHelpers_unk.h"
 namespace atn {
 }
 
@@ -39,15 +40,6 @@ inline atn::Loader* ResMgr_unk() {
 namespace atn {
 
 // inferred: sets the value of the pane `name` (see game/MenuCommonTask.cpp)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-inline D2APoint_unk GetPanePos_unk(D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 
 // codegen: first functions of the file (0x8046CBB0, 0x8046CBBC); the constructor and the destructor call
 // them with bl, so they are noinline here (MWCC would inline them with -ipa file)
@@ -363,11 +355,11 @@ void Loader::vf14() {
                 m3EE0->mBlend = 0x13;
                 if (lbl_8087EEE0 != 0) {
                     if (lbl_8087EEE0->mWide != 0) {
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsX", 0.0f);
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsY", 0.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsX", 0.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsY", 0.0f);
                     } else {
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsX", 5.0f);
-                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsY", -10.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsX", 5.0f);
+                        SetPaneFloat_unk(&m3EE0->mData.m10, "ofsY", -10.0f);
                     }
                 }
             }
@@ -380,7 +372,7 @@ void Loader::vf14() {
                 m3EEC = 0;
                 m3EF0 = 0;
             }
-            SetPaneValue_unk(&m3EE0->mData.m10, "batteryMsg", 0.0f);
+            SetPaneFloat_unk(&m3EE0->mData.m10, "batteryMsg", 0.0f);
         }
     }
     while (m3EDC != 0) {
@@ -429,7 +421,7 @@ struct LoadCoreLess_unk {
     bool operator()(atn::LoadCore* a, atn::LoadCore* b) const { return a->m48 < b->m48; }
 };
 
-#include "std/SortUtil_unk.h"
+#include "game/MslSort_unk.h"
 
 // inferred: median of three of the quicksort below (MSL __sort; see game/CharaTask.cpp)
 template <class T, class Compare>
@@ -440,38 +432,24 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
         return;
     }
     if (!ca && !bc) {
-        Swap_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     } else {
         if (comp(*b, *a)) {
-            Swap_unk(*a, *b);
+            MslSwap_unk(*a, *b);
         }
         if (ca) {
-            Swap_unk(*b, *c);
+            MslSwap_unk(*b, *c);
         } else {
-            Swap_unk(*a, *c);
+            MslSwap_unk(*a, *c);
         }
     }
-}
-
-template <class T, class Compare>
-static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* it;
-    T* result = first;
-    if (first != last) {
-        for (it = first + 1; it != last; it++) {
-            if (comp(*it, *result)) {
-                result = it;
-            }
-        }
-    }
-    return result;
 }
 
 // inferred: quicksort of the cache (MSL __sort, as MslSort_unk of game/MslSort_unk.h: the back element
 // through j = last; --j): 0x8046E55C (comparison by value) and 0x8046E890 (by reference, recursive part)
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp) {
-    typedef typename Ref_unk<Compare>::type CompareRef;
+    typedef typename MslRef_unk<Compare>::type CompareRef;
     static int sOffset = -4; // inferred: lbl_8087E050 and lbl_8087E054 (one per instantiation)
     while (true) {
         int n = last - first;
@@ -479,14 +457,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
             return;
         }
         if (n <= 20) {
-            if (first != last) {
-                for (; first != last - 1; first++) {
-                    T* min = MinElement_unk(first, last, comp);
-                    if (min != first) {
-                        Swap_unk(*min, *first);
-                    }
-                }
-            }
+            MslSelectionSort_unk(first, last, comp);
             return;
         }
         T* a = first + (n / 4 + sOffset % 5);
@@ -510,7 +481,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            Swap_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -521,12 +492,12 @@ void Sort_unk(T* first, T* last, Compare comp) {
                 if (i >= j) {
                     break;
                 }
-                Swap_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
-            Swap_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             j = last;
             if (!comp(*first, *--j)) {
@@ -534,7 +505,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     i++;
                 }
                 if (i < j) {
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                 }
             }
             if (i < j) {
@@ -547,7 +518,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
                     if (i >= j) {
                         break;
                     }
-                    Swap_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
@@ -585,7 +556,7 @@ void Loader::fn_8046E410() {
     while (i < last) {
         LoadCore* core = m48.mItems[i];
         if (core->mRefCount == 0) {
-            Swap_unk(*back, m48.begin()[i]);
+            MslSwap_unk(*back, m48.begin()[i]);
             delete core;
             back--;
             last--;
@@ -621,26 +592,26 @@ struct LayoutRef_unk {
 static inline void SetDotPos_unk(Loader* loader) {
     D2A_TextParam_unk* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
-        D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
+        D2APoint_unk pos = GetPaneRect_unk(loader->m3EE0, "message_0011");
         float w = fn_8006EF48(lbl_8087EEC8, pos.w, fn_800A4450(text, 0, 0).data(), 1, 4, 0.0f);
         LayoutRef_unk(loader->m3EE0).SetValue("dotpos", 0, 35.0f + w);
     }
 }
 
 void Loader::fn_8046ECDC(int show) {
-    SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 0.0f);
+    SetPaneFloat_unk(&this->m3EE0->mData.m10, "batteryMsg", 0.0f);
     SetDotPos_unk(this);
     if (show) {
         if (this->m3EEC == 0) {
             this->m3EF0 = 0;
             if (lbl_8087EF70 != 0 && fn_800A5B38(lbl_8087EF70) <= 1) {
-                SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 1.0f);
+                SetPaneFloat_unk(&this->m3EE0->mData.m10, "batteryMsg", 1.0f);
                 this->m3EF0 = 1;
             }
             this->m3EEC = 1;
             this->m3EE8 = 60;
         } else {
-            SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
+            SetPaneFloat_unk(&this->m3EE0->mData.m10, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
         }
     }
     if (this->m3EF4 != 0) {

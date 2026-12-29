@@ -5,9 +5,7 @@
 #include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
-
-
-extern "C" atn::SoundRef fn_800C32E0(unsigned int id, int arg2, int arg3, float volume);
+#include "MP/D2AMpMenuSetMessage.h"
 
 extern "C" int fn_800C3094(const char* group) {
     // inferred: the engine returns index + 1 (0 when the group does not exist)
@@ -56,11 +54,6 @@ extern "C" int fn_800C31E4() {
 
 extern "C" void fn_800C31EC() {
     lbl_8087EE90->fn_800498D4();
-}
-
-// inferred: sound system ready
-inline bool IsReady_unk() {
-    return lbl_8087EE90->m04 != 0 && lbl_8087EFE8 != 0;
 }
 
 // inferred: non empty name

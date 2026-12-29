@@ -66,11 +66,6 @@ static inline bool InRange_unk(float v, float lo, float hi) {
     return lo <= v && v <= hi;
 }
 
-// inferred: frame speed (as the other units that read it through the accessor)
-inline float atn::RenderConfig::GetFrameSpeed_unk() const {
-    return m3A4;
-}
-
 namespace chr {
 
 inline void ControlAttackBase::LoadTable_unk() {

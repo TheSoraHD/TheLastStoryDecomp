@@ -7,15 +7,11 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
+#include "atn/Bgm.h"
 #include "atn/NandManager.h"
 // inferred: the NAND manager (lbl_8087EF68, atn/NandManager.h)
 extern "C" atn::NandManager* lbl_8087EF68;
 
-// inferred: calendar time filled by fn_8004B20C (same size as OSCalendarTime, 0x28)
-struct SaveTime_unk {
-    int m00[10];
-};
-extern "C" void fn_8004B20C(SaveTime_unk* time); // inferred: current time
 
 
 // inferred: party member shown in a save slot (character id and level); name invented

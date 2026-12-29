@@ -415,8 +415,8 @@ void MapPartsArea::fn_80494354() {
             cylinder.mPos.x = fn_800DC288(csv.fn_8005B9CC());
             cylinder.mPos.y = fn_800DC288(csv.fn_8005B9CC());
             cylinder.mPos.z = fn_800DC288(csv.fn_8005B9CC());
-            cylinder.m10 = fn_800DC288(csv.fn_8005B9CC());
-            cylinder.mC = fn_800DC288(csv.fn_8005B9CC());
+            cylinder.mHeight = fn_800DC288(csv.fn_8005B9CC());
+            cylinder.mRadius = fn_800DC288(csv.fn_8005B9CC());
             area->mParams.push_back(cylinder);
         } else if (strcmp(key, "EFF_CONFIG") == 0) {
             if (area != 0) {
@@ -557,7 +557,7 @@ void MapPartsArea::vf14() {
             }
             for (unsigned int k = 0; k < area->mParams.size(); k++) {
                 MapPartsAreaParam_unk& cyl = area->mParams[k];
-                lbl_8087EEB0->fn_80062C8C(0x10, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mC, cyl.m10,
+                lbl_8087EEB0->fn_80062C8C(0x10, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mRadius, cyl.mHeight,
                         0xFFFFFFFF);
             }
             area->mScene.fn_800C2D88();
@@ -579,7 +579,6 @@ atn::AABB_unk MapPartsArea::vf24(atn::AABBTree* tree) {
     return box;
 }
 
-extern "C" int fn_80070D04(const MapPartsAreaParam_unk* cylinder, const atn::Sphere* sphere); // inferred: cylinder hit by the sphere
 
 // inferred: iterator of a vector, a class that holds a pointer (as std::__string_iterator_unk); name invented
 struct AreaIter_unk {

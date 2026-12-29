@@ -36,6 +36,4 @@ struct ColorF_unk {
     float r, g, b, a;
 };
 
-// inferred: color of a material (weak copy 0x8000DD98)
-
 #endif

@@ -214,4 +214,10 @@ void MslSort_unk(Iter first, Iter last, Compare comp) {
     }
 }
 
+// inferred: comparison of the sorted hashes and node numbers. The sorts take it as LessU_unk& (atn/Model.cpp instantiates
+// Sort_unk<unsigned int, LessU_unk&> at 0x8009246C, used by game/GameTask.cpp too): no copy of the comparator
+struct LessU_unk {
+    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
+};
+
 #endif

@@ -8,10 +8,9 @@ class MindowsFolder;
 // Shaders of the models (src/atn/Shader_unk.cpp) and their manager (src/atn/ShaderManager_unk.cpp).
 // All names are invented.
 #include "atn/Array_unk.h"
+#include "atn/Util_unk.h"
 #include "atn/GXDecl.h"
 #include "std/vector.h"
-
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 namespace atn {
 class LH_Model;

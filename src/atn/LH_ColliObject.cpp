@@ -8,8 +8,8 @@
 #include "sdk/mtx.h"
 #include "game/HColliData_unk.h"
 #include "atn/Helpers_unk.h"
+#include "math/Constants_unk.h"
 
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
@@ -54,11 +54,6 @@ inline void __MtxScale_unk(atn::Matrix3x4& m, const float* p) {
 
 inline atn::Vector3 __Lerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (a - b) * t + b;
-}
-
-// inferred: fabs through a float function (fabs + frsp)
-inline float __Abs_unk(float x) {
-    return __fabs(x);
 }
 
 inline float __Length_unk(const atn::Vector3& v) {
@@ -125,7 +120,7 @@ void LoadColliObject::fn_80472424(void* p, const Matrix3x4& mtx, const Vector3& 
             bound.SetCenter_unk(c);
             bound.mRadius = sphere->mRadius * k;
             if (bound.mRadius > 0.0f) {
-                if (__Abs_unk(mBound.mRadius) < 1.1920929e-07f) {
+                if (Abs_unk(mBound.mRadius) < 1.1920929e-07f) {
                     mBound = bound;
                 } else {
                     float t = mBound.mRadius / (mBound.mRadius + bound.mRadius);

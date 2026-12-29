@@ -55,18 +55,6 @@ inline void NodeCallback3_unk::operator()(atn::Matrix3x4* mtx, const atn::NodeCh
 }
 } // namespace boost
 
-inline atn::Vector3 ModelJoint_unk::GetScale_unk() const {
-    return m34;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetRot_unk() const {
-    return m40;
-}
-
-inline atn::Vector3 ModelJoint_unk::GetTrans_unk() const {
-    return m4C;
-}
-
 // inferred: flag test of a node edit (name invented)
 static inline bool EditFlag_unk(const Event::PoseKey_unk* edit, unsigned int flag) {
     return (edit->m04 & flag) == flag;

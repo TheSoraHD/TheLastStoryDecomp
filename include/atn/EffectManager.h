@@ -17,7 +17,6 @@ struct Camera;
 }
 typedef atn::Camera Camera_unk;
 namespace atn {
-struct Model;
 }
 extern "C" char* strstr(const char* s, const char* sub);
 
@@ -31,10 +30,6 @@ struct EffFile; // atn/ResLoader_unk.h
 class EfpFile; // atn/EfpHandle_unk.h
 }
 extern "C" void fn_80232AC4(atn::EffFile*); // inferred: marks the resource as used
-
-
-
-struct EfpData_unk; // atn/EfpData_unk.h
 
 // inferred: one effect started by Play (0x64 bytes; names invented)
 struct EffectEntry_unk {
@@ -62,7 +57,6 @@ struct EffectEntry_unk {
 };
 
 namespace atn {
-
 
 // inferred: plays the effects (efp resources) of the game
 class EffectManager : public Task, public IRender {
@@ -94,7 +88,7 @@ public:
     void fn_8023A340(EfpFile* res);
     void fn_8023A5A8(int clear);
     void fn_8023A60C(int layer);
-    inline void SetPaused_unk(int paused); // inferred: weak copy 0x80373084 (game/GameTask.cpp); name invented
+    void SetPaused_unk(int paused) { mPaused = paused; } // inferred: weak copy 0x80373084 (game/GameTask.cpp); name invented
     void fn_8023A614(int arg);
     void fn_8023A664(void* arg);
     void fn_8023A678(unsigned int max); // inferred: the argument goes to EffectSystem_unk::fn_8022BEAC (GameTask passes 0x80 or 0x120)

@@ -16,6 +16,7 @@
 #include "sdk/msl.h"
 #include <boost/scoped_array.hpp>
 #include "math/VecAssign_unk.h"
+#include "math/Color4f_unk.h"
 
 // atn/DrawHelper: debug and 2D drawing helper (singleton lbl_8087EEB0). Every command is placed in the command buffer
 // of the helper (DrawHelper::m04), with its vertices behind it, and queued in the render system
@@ -79,13 +80,6 @@ struct DrawLuminance_unk {
 };
 static const DrawLuminance_unk sLuminance_unk = {{0.298912f, 0.586611f, 0.114478f, 0.0f}};
 
-// codegen: m * v by value (the copy of the result is kept on the stack)
-inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
-    Vector3 r = v;
-    PSMTXMultVec(m.m, &r, &r);
-    return r;
-}
-
 inline bool DrawTexValid_unk(Texture_unk* tex) {
     return tex != 0 && TexReady_unk(tex);
 }
@@ -122,10 +116,10 @@ void DrawHelper::fn_8005E000(unsigned int color, GXTexObj* tex, int mode, int ar
         return;
     }
     Vector3 p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[0].mUV = Vector2_unk(u0, v0);
@@ -169,10 +163,10 @@ void DrawHelper::fn_8005E40C(unsigned int color, void* tex, int arg, int flags, 
         return;
     }
     Vector3 p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[0].mUV = Vector2_unk(u0, v0);
@@ -219,10 +213,10 @@ void DrawHelper::fn_8005E838(unsigned int color, void* texture0, void* texture1,
         return;
     }
     Vector3 p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[0].mUV = DrawUV2_unk(u0, v0, s0, s1);
@@ -305,7 +299,7 @@ void DrawHelper::fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, 
         Vector3* p = &pos[i];
         PSMTXMultVec(rotMtx, p, p);
         pos[i] += center;
-        pos[i] = DrawTransform_unk(mA4, pos[i]);
+        pos[i] = Transform_unk(mA4, pos[i]);
         Vector2_unk uv((i == 0 || i == 3) ? u0 : u1, (i / 2) ? v0 : v1);
         SetVertex_unk(&v[i], pos[i], color, uv);
     }
@@ -388,10 +382,10 @@ void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y
         return;
     }
     Vector3 p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[0].mUV = Vector2_unk(u0, v0);
@@ -430,10 +424,10 @@ void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1,
         return;
     }
     Vector3 p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[0].mUV = DrawUV2_unk(u0, v0, s0, s1);
@@ -487,7 +481,7 @@ void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y
         Vector3* p = &pos[i];
         PSMTXMultVec(rotMtx, p, p);
         pos[i] += center;
-        pos[i] = DrawTransform_unk(mA4, pos[i]);
+        pos[i] = Transform_unk(mA4, pos[i]);
         Vector2_unk uv((i == 0 || i == 3) ? u0 : u1, (i / 2) ? v0 : v1);
         SetVertex_unk(&v[i], pos[i], color, uv);
     }
@@ -559,10 +553,10 @@ void DrawHelper::fn_80060D58(float x, float y, float z, float w, float h, unsign
         return;
     }
     Vector3 p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[1].mPos = p1;
@@ -598,11 +592,11 @@ void DrawHelper::fn_800610A4(unsigned int color, float x, float y, float z, floa
         return;
     }
     Vector3 p4, p3, p2, p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x + w, y, 0.0f));
-    p2 = DrawTransform_unk(mA4, Vector3(x + w, y + h, 0.0f));
-    p3 = DrawTransform_unk(mA4, Vector3(x, y + h, 0.0f));
-    p4 = DrawTransform_unk(mA4, Vector3(x, y, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x, y, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x + w, y, 0.0f));
+    p2 = Transform_unk(mA4, Vector3(x + w, y + h, 0.0f));
+    p3 = Transform_unk(mA4, Vector3(x, y + h, 0.0f));
+    p4 = Transform_unk(mA4, Vector3(x, y, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[1].mPos = p1;
@@ -640,8 +634,8 @@ void DrawHelper::fn_8006144C(float x0, float y0, float x1, float y1, unsigned in
         return;
     }
     Vector3 p1, p0;
-    p0 = DrawTransform_unk(mA4, Vector3(x0, y0, 0.0f));
-    p1 = DrawTransform_unk(mA4, Vector3(x1, y1, 0.0f));
+    p0 = Transform_unk(mA4, Vector3(x0, y0, 0.0f));
+    p1 = Transform_unk(mA4, Vector3(x1, y1, 0.0f));
     v[0].mPos = p0;
     v[0].mColor = color;
     v[1].mPos = p1;
@@ -777,19 +771,19 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsign
         if (v == 0) {
             return;
         }
-        p = DrawTransform_unk(mA4, Vector3(corners[i].x, corners[i].y, 0.0f));
+        p = Transform_unk(mA4, Vector3(corners[i].x, corners[i].y, 0.0f));
         v[0].mPos = p;
         v[0].mColor = color;
         v[0].mUV = DrawUV2_unk(0.0f, 0.0f, uvs[i].u0, uvs[i].v0);
-        p = DrawTransform_unk(mA4, Vector3(cw + corners[i].x, corners[i].y, 0.0f));
+        p = Transform_unk(mA4, Vector3(cw + corners[i].x, corners[i].y, 0.0f));
         v[1].mPos = p;
         v[1].mColor = color;
         v[1].mUV = DrawUV2_unk(1.0f, 0.0f, uvs[i].u1, uvs[i].v0);
-        p = DrawTransform_unk(mA4, Vector3(cw + corners[i].x, ch + corners[i].y, 0.0f));
+        p = Transform_unk(mA4, Vector3(cw + corners[i].x, ch + corners[i].y, 0.0f));
         v[2].mPos = p;
         v[2].mColor = color;
         v[2].mUV = DrawUV2_unk(1.0f, 1.0f, uvs[i].u1, uvs[i].v1);
-        p = DrawTransform_unk(mA4, Vector3(corners[i].x, ch + corners[i].y, 0.0f));
+        p = Transform_unk(mA4, Vector3(corners[i].x, ch + corners[i].y, 0.0f));
         v[3].mPos = p;
         v[3].mColor = color;
         v[3].mUV = DrawUV2_unk(0.0f, 1.0f, uvs[i].u0, uvs[i].v1);
@@ -836,7 +830,7 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, unsign
             Vector3& p2 = pts[k];
             PSMTXMultVec(rot, &p2, &p2);
             p2 += c;
-            pts[k] = DrawTransform_unk(mA4, pts[k]);
+            pts[k] = Transform_unk(mA4, pts[k]);
             v[k].Set_unk(pts[k], color, DrawUV2_unk((k == 0 || k == 3) ? 0.0f : 1.0f, (k / 2) ? 0.0f : 1.0f,
                                                 (k == 0 || k == 3) ? 0.0f : 1.0f, (k / 2) ? 0.0f : 1.0f));
         }
@@ -1681,50 +1675,39 @@ void DrawHelper::ComDrawTextureMask::vf10(RenderManager* view) {
     GXSetBlendMode(1, 4, 5, 0);
 }
 
-// inferred: float color with a plain (member-wise) copy, as in atn/PostFxColorMatrix (name invented)
-struct DrawColorF_unk {
-    DrawColorF_unk() {}
-    DrawColorF_unk(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    float x, y, z, w;
-};
-static inline GXColor DrawToGXColor_unk(const DrawColorF_unk& v) {
-    GXColor c = {(unsigned char)(255.0f * v.x), (unsigned char)(255.0f * v.y), (unsigned char)(255.0f * v.z),
-                 (unsigned char)(255.0f * v.w)};
-    return c;
-}
 
 // inferred: grey scale color matrix (luminance weights scaled by s)
-static inline void DrawMonoMatrix_unk(DrawColorF_unk* mat, float s) {
+static inline void DrawMonoMatrix_unk(Color4f_unk* mat, float s) {
     DrawLuminance_unk lum = sLuminance_unk;
-    mat[0].w = mat[1].w = mat[2].w = 0.0f;
-    mat[3].w = 1.0f;
-    mat[0].x = lum.v[0] * s;
-    mat[1].x = lum.v[1] * s;
-    mat[2].x = lum.v[2] * s;
-    mat[3].x = 0.0f;
-    mat[0].y = lum.v[0] * s;
-    mat[1].y = lum.v[1] * s;
-    mat[2].y = lum.v[2] * s;
-    mat[3].y = 0.0f;
-    mat[0].z = lum.v[0] * s;
-    mat[1].z = lum.v[1] * s;
-    mat[2].z = lum.v[2] * s;
-    mat[3].z = 0.0f;
+    mat[0].a = mat[1].a = mat[2].a = 0.0f;
+    mat[3].a = 1.0f;
+    mat[0].r = lum.v[0] * s;
+    mat[1].r = lum.v[1] * s;
+    mat[2].r = lum.v[2] * s;
+    mat[3].r = 0.0f;
+    mat[0].g = lum.v[0] * s;
+    mat[1].g = lum.v[1] * s;
+    mat[2].g = lum.v[2] * s;
+    mat[3].g = 0.0f;
+    mat[0].b = lum.v[0] * s;
+    mat[1].b = lum.v[1] * s;
+    mat[2].b = lum.v[2] * s;
+    mat[3].b = 0.0f;
 }
 
 // inferred: grey scale version of ComDrawTexture (color matrix with the luminance weights in the TEV)
 // inferred: the loop rebuilds mat[i] as a temporary (its loads go from w to x) and fills k[i] through a local
 void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
-    DrawColorF_unk mat[4];
+    Color4f_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
-    DrawColorF_unk k[4];
+    Color4f_unk k[4];
     for (int i = 0; i < 3; i++) {
-        GXColor b = DrawToGXColor_unk(DrawColorF_unk(mat[i].x, mat[i].y, mat[i].z, mat[i].w));
-        DrawColorF_unk c;
-        c.x = b.r / 255.0f;
-        c.y = b.g / 255.0f;
-        c.z = b.b / 255.0f;
-        c.w = b.a / 255.0f;
+        GXColor b = ToGXColor_unk(Color4f_unk(mat[i].r, mat[i].g, mat[i].b, mat[i].a));
+        Color4f_unk c;
+        c.r = b.r / 255.0f;
+        c.g = b.g / 255.0f;
+        c.b = b.b / 255.0f;
+        c.a = b.a / 255.0f;
         k[i] = c;
     }
     GXSetNumChans(1);
@@ -1732,9 +1715,9 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
     GXSetNumTevStages(4);
     lbl_8087EEE0->fn_800763FC(mTex, 0);
     GXSetBlendMode(1, 4, 5, 0);
-    GXSetTevKColor(0, DrawToGXColor_unk(k[0]));
-    GXSetTevKColor(1, DrawToGXColor_unk(k[1]));
-    GXSetTevKColor(2, DrawToGXColor_unk(k[2]));
+    GXSetTevKColor(0, ToGXColor_unk(k[0]));
+    GXSetTevKColor(1, ToGXColor_unk(k[1]));
+    GXSetTevKColor(2, ToGXColor_unk(k[2]));
     GXSetTevSwapModeTable(0, 0, 0, 0, 0);
     GXSetTevSwapModeTable(1, 1, 1, 1, 1);
     GXSetTevSwapModeTable(2, 2, 2, 2, 2);
@@ -1821,24 +1804,24 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
 // inferred: same loop as ComDrawTextureMono::vf10
 void DrawHelper::ComDrawTextureMaskMono::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_800761A8();
-    DrawColorF_unk mat[4];
+    Color4f_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
-    DrawColorF_unk k[4];
+    Color4f_unk k[4];
     for (int i = 0; i < 3; i++) {
-        GXColor b = DrawToGXColor_unk(DrawColorF_unk(mat[i].x, mat[i].y, mat[i].z, mat[i].w));
-        DrawColorF_unk c;
-        c.x = b.r / 255.0f;
-        c.y = b.g / 255.0f;
-        c.z = b.b / 255.0f;
-        c.w = b.a / 255.0f;
+        GXColor b = ToGXColor_unk(Color4f_unk(mat[i].r, mat[i].g, mat[i].b, mat[i].a));
+        Color4f_unk c;
+        c.r = b.r / 255.0f;
+        c.g = b.g / 255.0f;
+        c.b = b.b / 255.0f;
+        c.a = b.a / 255.0f;
         k[i] = c;
     }
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(4);
-    GXSetTevKColor(0, DrawToGXColor_unk(k[0]));
-    GXSetTevKColor(1, DrawToGXColor_unk(k[1]));
-    GXSetTevKColor(2, DrawToGXColor_unk(k[2]));
+    GXSetTevKColor(0, ToGXColor_unk(k[0]));
+    GXSetTevKColor(1, ToGXColor_unk(k[1]));
+    GXSetTevKColor(2, ToGXColor_unk(k[2]));
     GXSetTevSwapModeTable(0, 0, 0, 0, 0);
     GXSetTevSwapModeTable(1, 1, 1, 1, 1);
     GXSetTevSwapModeTable(2, 2, 2, 2, 2);

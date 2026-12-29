@@ -16,6 +16,7 @@
 #include "atn/PadRef_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/BattleEfp_unk.h"
+#include "db/ItemParam_unk.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -55,6 +56,7 @@ public:
 #include "atn/Keyboard.h"
 #include "game/CharaTask.h"
 #include "game/WeakAccessors_unk.h"
+#include "game/PopupTask.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 
@@ -69,14 +71,6 @@ struct PackedMotion_unk {
     unsigned char m07 : 7;
     signed char mSpeed;     // 0x08: speed * 12.7
 };
-
-// inferred: name and value of the debug key of the matchmaking (as atn/NetManager.cpp; its weak objects are
-// emitted here first)
-inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
-inline int& GetDebugMatchValue_unk() {
-    static int sValue = 1;
-    return sValue;
-}
 
 extern "C" int lbl_8087F604; // inferred: magic of the data of fn_804ED768 (defined at the end)
 
@@ -698,9 +692,6 @@ static inline bool PPAddRequestM_unk(unsigned char a, int b, unsigned char c) {
 static inline MpFriendList_unk* PPFriendList_unk() {
     return &lbl_8087F628->mFriendList;
 }
-extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* owner, int arg);
-extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
-extern "C" atn::Task* fn_8036635C();
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -728,15 +719,6 @@ struct PPWordBlock_unk {
 
 void fn_804D0164();
 
-// inferred: messages with a size and an id, as in atn/NetManager.cpp (NetMsgStatic_unk 0x804D8188)
-struct NetMsgStatic_unk {
-    inline ~NetMsgStatic_unk();
-    int m00;
-};
-inline void __NetMsgStatic_unk() {
-    static NetMsgStatic_unk s;
-    s.m00 = 0;
-}
 inline NetMsgStatic_unk::~NetMsgStatic_unk() {}
 // inferred: N is the size of the payload on the network (the payload structs are not padded there)
 template <class T, int N = sizeof(T)>
@@ -1156,10 +1138,7 @@ GameTask::Option lbl_807C8B10[3][10] = {
     },
 };
 
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
+#include "game/CharaListeners_unk.h"
 // inferred: the packer and its key generator are created by the ctor of MP::Manager2 (inlined there)
 inline atn::net::Crypt::Crypt() : m04(0x1000) {
     m08 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, "", "", 0);
@@ -1239,7 +1218,6 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 } // namespace net
 } // namespace atn
 
-extern "C" wchar_t* itow(int value, wchar_t* buf, int radix);
 // inferred: names shown by the network debug page fn_804F8464 (inline members: each literal is its own object
 // in .data in the original)
 struct PPDebugNames_unk {
@@ -3327,16 +3305,20 @@ void MP::Manager2::fn_804DA48C(int value) {
 }
 
 #include "game/AiTarget.h"
+// inferred: `player` is in the team of `leader`
+static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
+    if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
+        return 0;
+    }
+    return leader->mAid == (player->mAid & 0xF);
+}
+
 // codegen: `player` is in the team of the own player: inline copy of fn_804EB4AC that reads the manager through
 // its getter (the registers of the inlined search in fn_804DA4A0 and fn_804E8BF4 follow it; fn_804EB4AC itself
 // reads lbl_8087F610 directly). Name invented
 static inline int PPIsOwnTeam_unk(PPPlayer_unk* player) {
-    MP::Manager2* m = fn_800F7F90();
-    PPPlayer_unk* me = m->fn_804DD158(lbl_8087F628->GetMyAid_unk());
-    if (me == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
-        return 0;
-    }
-    return me->mAid == (player->mAid & 0xF);
+    MP::Manager2* mgr = fn_800F7F90();
+    return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
 
 // inferred: the characters of the players of the own team (but the one of fn_804DD3F0) are given back to the AI:
@@ -3706,8 +3688,6 @@ int MP::Manager2::fn_804DC374(int mode) {
     }
     return 1;
 }
-
-extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 int MP::Manager2::fn_804DC450(int status) {
@@ -4826,7 +4806,6 @@ void MP::Manager2::fn_804E448C() {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-extern "C" ItemParamEntry_unk* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 void MP::Manager2::fn_804E49A4() {
     if (this->m2B80.m6AF4 > 0 && fn_80211480(this->m2B80.m6AF4) != 0 && this->mSaveLoad->m48 != 0 &&
@@ -5033,7 +5012,6 @@ inline atn::Vector3* CharaTask::fn_804E81C4() {
 }
 
 #include "game/DamageCalc_unk.h"
-static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);
 static inline PPPlayer_unk* GetMyPlayer_unk();
 // inferred: payload of message 0x103B (the player is down or back: aid, state, hit points); names invented
 struct PPMsgDown_unk {
@@ -5052,11 +5030,6 @@ static inline int PPRemain_unk(const MP::Manager2* mgr) {
 // inferred: less than a minute left (name invented)
 static inline bool PPIsLastMinute_unk(const MP::Manager2* mgr) {
     return PPRemain_unk(mgr) >= 0 && PPRemain_unk(mgr) < 60;
-}
-// inferred: the player is of the team of the own player: the slot is computed first (0x804E4FD0-0x804E4FE4); name invented
-static inline int PPIsMySlot_unk(PPPlayer_unk* player) {
-    MP::Manager2* mgr = fn_800F7F90();
-    return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
 // inferred: sends the new time limit of the room (message 0x1002; name invented)
 static inline void PPSendLimit_unk(int limit) {
@@ -5087,7 +5060,7 @@ void MP::Manager2::fn_804E4EB0() {
             continue;
         }
         if (player != this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
-            PPIsMySlot_unk(&this->mPlayers[i]) != 1) {
+            PPIsOwnTeam_unk(&this->mPlayers[i]) != 1) {
             continue;
         }
         CharaTask* chara = player->mRef.mChara;
@@ -7109,7 +7082,6 @@ extern "C" int fn_804ED768(void* data, int init) {
     return 1;
 }
 
-
 // inferred: evaluation callback of the matchmaking (m99C0.mFuncs[2]): -1 if the session `index` lacks the debug
 // key or one of the filter keys or has another value; else the closeness of the fourth key (0x80 - distance,
 // in the upper half), 0x800000 if m25C is 1
@@ -7492,18 +7464,6 @@ void atn::net::PacketPack::fn_804EE4E8(unsigned int aid, unsigned short size) {}
 
 void atn::net::PacketPack::fn_804EE4EC(const void* data, unsigned short size) {}
 
-// inferred: calls the listeners of `id` (as in game/BattleCharaTask.cpp; name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
-
 // inferred: keeps a status entry of a message in a character status (name invented)
 static inline void PPAddEntry_unk(CharaStatus* status, const ArmsCond_unk& entry) {
     status->mEntries.TryPushBack_unk(entry);
@@ -7763,19 +7723,6 @@ extern "C" void fn_804EED7C() {
     }
 }
 
-// inferred: character named by a packed id (1 none, 2 the player of aid m01, 3 the entry m01 of the list)
-static inline CharaTask* PPCharaOfId_unk(MP::Manager2* mgr, const PPId_unk* id) {
-    switch (id->m00) {
-    case 1:
-        return 0;
-    case 2:
-        return PPCharaOfAid_unk(mgr, id->m01);
-    case 3:
-        return mgr->mCharas.size() > id->m01 ? mgr->mCharas[id->m01].mRef.mChara : 0;
-    default:
-        return 0;
-    }
-}
 // inferred: character of a packed id; the size of the list and the entry are read from the instance (0x804CFEB4); name
 // invented
 static inline CharaTask* PPTargetOfId_unk(MP::Manager2* mgr, const PPId_unk* id) {
@@ -7809,20 +7756,6 @@ static inline PPPlayer_unk* PPSlotOf_unk(CharaTask* chara) {
         }
     }
     return 0;
-}
-// inferred: index and entry of a character in the list m5F0, read as in PPSlotOf_unk (0x804CFEE4, 0x804CFF48); names
-// invented
-static inline int PPIndexOf_unk(CharaTask* chara) {
-    for (int i = 0; i < (int)lbl_8087F610->mCharas.size(); i++) {
-        if (PPManager2Ref_unk()->mCharas[i].mRef.mChara == chara) {
-            return i;
-        }
-    }
-    return -1;
-}
-static inline PPCharaEntry_unk* PPEntryOf_unk(CharaTask* chara) {
-    int index = PPIndexOf_unk(chara);
-    return index >= 0 ? &lbl_8087F610->mCharas[index] : 0;
 }
 // codegen: slot of a character, the slots read again from the instance (0x804CFDC8); name invented
 static inline PPPlayer_unk* PPSlotOfAgain_unk(MP::Manager2* mgr, CharaTask* chara) {
@@ -8467,14 +8400,6 @@ void PPPlayer_unk::fn_804F1D70() {
 
 void PPPlayer_unk::fn_804F1F24() {
     this->mFlags.m27 = 1;
-}
-
-// inferred: `player` is in the team of `leader`
-static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
-    if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
-        return 0;
-    }
-    return leader->mAid == (player->mAid & 0xF);
 }
 
 // inferred: message 0x18: marks the player and the players of its team (m26) and the team flag

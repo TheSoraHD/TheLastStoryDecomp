@@ -16,7 +16,6 @@
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
 
-
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
 inline atn::Matrix3x4* NodeMtxOf_unk(atn::Model* model, int index) {
@@ -67,15 +66,6 @@ inline void SetTrans_unk(atn::Matrix3x4* m, const atn::Vector3& v) {
     m->m[0][3] = v.x;
     m->m[1][3] = v.y;
     m->m[2][3] = v.z;
-}
-
-// inferred: *m = *m * rot_axis(rad), without the zero test of __MtxRotate (name invented)
-inline void RotateAlways_unk(atn::Matrix3x4& m, char axis, float rad) {
-    Mtx r;
-    PSMTXRotRad(r, axis, rad);
-    Mtx t;
-    PSMTXConcat(m.m, r, t);
-    __MtxCopy(m.m, t);
 }
 
 inline void RotateTR_unk(atn::Matrix3x4& m, char axis, float rad) {

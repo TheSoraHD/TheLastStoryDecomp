@@ -18,13 +18,6 @@
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;
 
-// inferred: name and value of the debug key of the matchmaking (weak objects emitted first by atn/PacketPack.cpp,
-// lbl_80791B00 and lbl_8087E160; also checked by PacketPack fn_804EDB0C)
-inline const char* GetDebugMatchKey_unk() { return "lw_debug"; }
-inline int& GetDebugMatchValue_unk() {
-    static int sValue = 1;
-    return sValue;
-}
 // inferred: adds the debug key of the matchmaking
 inline void __SetDebugKey_unk() {
     DWC_AddMatchKeyInt(0, GetDebugMatchKey_unk(), &GetDebugMatchValue_unk());
@@ -32,17 +25,6 @@ inline void __SetDebugKey_unk() {
 // inferred: filter of the debug key (literal in .data, lbl_80793108)
 inline void __SetDebugFilter_unk(char* dst) {
     strcpy(dst, "lw_debug = 1");
-}
-
-// inferred: empty object with a destructor, static local of an inline function of the messages (its
-// guard and storage are emitted by atn/PacketPack.cpp: lbl_8087F5F8/lbl_8087F5FC)
-struct NetMsgStatic_unk {
-    ~NetMsgStatic_unk(); // 0x804D8188 (atn/PacketPack.cpp)
-    int m00;
-};
-inline void __NetMsgStatic_unk() {
-    static NetMsgStatic_unk s;
-    s.m00 = 0;
 }
 
 // inferred: message with its size and id (only the payload is queued)

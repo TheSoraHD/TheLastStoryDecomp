@@ -305,7 +305,7 @@ inline ColorMatrixParam_unk::ColorMatrixParam_unk(int enabled)
 inline GameMessage::~GameMessage() {}
 
 // inferred: weak copy 0x8036635C, behind the constructor (also called by atn/PacketPack)
-extern "C" inline void* fn_8036635C() {
+extern "C" inline PopupTask* fn_8036635C() {
     return lbl_8087F8A8;
 }
 
@@ -407,7 +407,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (!fn_8036555C(option.mType, option.mMap, option.mSub)) {
         lbl_8087F048->fn_800F2C9C();
-        ((PopupTask*)fn_8036635C())->fn_8054A9A8();
+        fn_8036635C()->fn_8054A9A8();
     }
     lbl_8087EF8C->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(option.mType, option.mMap, option.mSub) ? 4 : 2);
     fn_800EF588(option.mType, option.mMap);
@@ -463,17 +463,8 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
 }
 
 
-inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
-    return &m374;
-}
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
 inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
     m240.mEnabled = enabled;
-}
-inline void atn::RenderConfig::SetFrameSpeed_unk(float speed) {
-    m3A4 = speed;
 }
 
 // inferred: the field is deleted: releases the managers and restores the render settings (the bloom is
@@ -915,11 +906,7 @@ int GameTask::fn_8036823C() {
 struct LessCache_unk {
     bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
-// inferred: comparison of the sorted resource hashes (atn/Model.cpp instantiates Sort_unk<unsigned int,
-// LessU_unk&> at 0x8009246C; passed by reference like LessCache_unk: no copy of the comparator)
-struct LessU_unk {
-    bool operator()(unsigned int a, unsigned int b) const { return a < b; }
-};
+#include "game/MslSort_unk.h"
 template <class T>
 static inline void Swap_unk(T& a, T& b) {
     T t = a;
@@ -4377,14 +4364,8 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
 
 // inferred: *this = *this * rot_y * rot_x * rot_z (weak copy; name invented)
 
-inline void atn::EffectManager::SetPaused_unk(int paused) {
-    mPaused = paused;
-}
 inline CharaLook_unk* CharaTask::GetLook_unk() {
     return &mLook;
-}
-inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
-    return &m324;
 }
 
 extern "C" unsigned int fn_800E0AA8(const std::vector<EnemyTask*>* v); // inferred: size() (weak copy shared by several vectors)
@@ -4487,7 +4468,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     GameUI::Get_unk()->GetMessageWindow_unk()->fn_803B57B0(1);
     GameUI::Get_unk()->GetTextWindow_unk()->fn_803B6C88(1);
     fn_8013A194()->fn_80371664();
-    ((PopupTask*)fn_8036635C())->fn_8054E51C();
+    fn_8036635C()->fn_8054E51C();
     fn_802F0990()->SetMotionBlur_unk(0);
     ColorMatrixParam_unk cm(*fn_802F0990()->GetColorMatrix_unk());
     cm.mMono = 0;

@@ -395,9 +395,6 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
-inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
-    m374 = p;
-}
 // inferred: weak copies of game/NewCampTask.cpp (C names: their classes are unknown)
 extern "C" inline NpcManager* fn_8052C654() {
     return NpcManager::sInstance;
@@ -405,14 +402,6 @@ extern "C" inline NpcManager* fn_8052C654() {
 // inferred: copies the base status of a character (the vtable too)
 inline void* NewCampPartsBase::fn_8052C680() {
     return this->m5C.fn_804786F8();
-}
-// inferred: point of the camera curves at `time` (channels x, y, z and the target channels)
-inline void atn::RenderManager::fn_8052C6C0() {
-    this->m554 = 1;
-}
-// inferred: second camera of the render manager (m558)
-inline void atn::RenderManager::fn_8052C6CC(const atn::Camera* camera) {
-    this->m558 = *camera;
 }
 // inferred: weak copy before fn_8052C108 (first used by vf10 in the original)
 
