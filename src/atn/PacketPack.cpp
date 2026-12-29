@@ -4534,7 +4534,7 @@ int PPManager2_unk::fn_804DE884() {
         }
         this->mOwnPlayer = player;
         player->mRef.mChara =
-            MP::Chara<EnemyTask>::Create_unk((atn::Task*)lbl_8087F610, (void*)(player->mB0 + 700000));
+            MP::Chara<EnemyTask>::Create_unk(lbl_8087F610, (void*)(player->mB0 + 700000));
         unsigned int team = player->mFlags.m22;
         if (team == 0) {
             return 0;

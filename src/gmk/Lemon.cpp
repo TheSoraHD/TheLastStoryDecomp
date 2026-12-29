@@ -32,7 +32,7 @@ struct LemonSegment_unk {
 // and the 60 instructions of the first block of Lemon::fn_80415F6C in another order
 inline atn::ColliResult_unk::ColliResult_unk(int) {
     int zero = 0;
-    m34 = (void*)zero;
+    m34 = (const ColliAttr_unk*)zero;
     m38 = (atn::ColliBase*)zero;
     m3C = zero;
     m40 = (void*)zero;
@@ -211,7 +211,7 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     int hit = 0;
     int count = 0;
     atn::ColliResult_unk* results = lbl_8087EE98->mResults;
-    void* obj = 0;
+    const ColliAttr_unk* obj = 0;
     unsigned int flags = 0;
     atn::ColliSphereShape_unk sphere;
     atn::Vector3 v = *vel;

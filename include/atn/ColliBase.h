@@ -19,6 +19,13 @@ struct ColliObjNode_unk;
 struct ColliTreeNode_unk;
 struct ColliTreeHeader_unk; // atn/ColliData_unk.h
 
+// inferred: attribute of a triangle or of a shape (id, flags tested against the query mask, debug colour)
+struct ColliAttr_unk {
+    unsigned int mId;    // 0x00: compared with the attribute id of the query (< 0: any)
+    unsigned int mFlags; // 0x04: triangles whose flags match the query mask are skipped
+    unsigned int mColor; // 0x08: debug colour (ARGB)
+};
+
 namespace atn {
 
 class ColliBase;
@@ -101,7 +108,7 @@ struct ColliResult_unk {
     Vector3 m10;        // inferred: hit position (returned by fn_8004ECC0/fn_8004D314)
     Vector3 m1C;
     Vector3 m28;        // inferred: normal of the hit (its y classifies floor/wall/ceiling)
-    void* m34;          // inferred: attribute of the hit (&ColliBase::m1C, or the mesh attribute)
+    const ColliAttr_unk* m34; // inferred: attribute of the hit (of the shape or of the triangle of the mesh)
     ColliBase* m38;     // inferred: hit object
     unsigned int m3C;   // inferred: flags of the hit, set by the queries of the collision manager
     void* m40;          // inferred: hit triangle of a mesh

@@ -138,7 +138,7 @@ void LH_MotionSet::vf0C(const char* path) {
     fn_80473F88();
     LoadMotionSet* core = lbl_8087F518->Get_unk<LoadMotionSet>(path, 1);
     mCore = core;
-    core->mCallback = (MotionSetCallback_unk)mCallback;
+    core->mCallback = mCallback;
 }
 } // namespace atn
 
@@ -146,7 +146,7 @@ void LH_MotionSet::vf0C(const char* path) {
 void atn::LH_MotionSet::fn_80477694(const char* path) {
     this->fn_80473F88();
     this->mCore = lbl_8087F518->Get_unk<atn::LoadMotionSet>(path, 0);
-    ((atn::LoadMotionSet*)this->mCore)->mCallback = (MotionSetCallback_unk)this->mCallback;
+    ((atn::LoadMotionSet*)this->mCore)->mCallback = this->mCallback;
     ((atn::LoadMotionSet*)this->mCore)->m70 = 1;
 }
 

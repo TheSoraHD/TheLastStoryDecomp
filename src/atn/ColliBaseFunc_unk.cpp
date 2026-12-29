@@ -278,7 +278,7 @@ static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
 
 // inferred: flags of the attribute of a hit
 inline unsigned int AttrFlags_unk(const ColliResult_unk* r) {
-    return ((const ColliAttr_unk*)r->m34)->mFlags;
+    return r->m34->mFlags;
 }
 
 // inferred: moving sphere query returning only the hit position
@@ -313,7 +313,7 @@ static inline unsigned int BaseFlags_unk(ColliBase* const& b) {
 
 // inferred: flags of the attribute of a hit; name invented
 static inline unsigned int HitFlags_unk(ColliResult_unk* hit, const Vector3& dir, Vector3& point, int land) {
-    ColliAttr_unk* a = (ColliAttr_unk*)hit->m34;
+    const ColliAttr_unk* a = hit->m34;
     unsigned int fl = 0;
     if (a != 0) {
         if ((a->mFlags & 0x100) == 0x100) {
@@ -376,7 +376,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
     int maxHits;
     int steps;
     int hit = 0;
-    void* hitAttr = 0;
+    const ColliAttr_unk* hitAttr = 0;
     Vector3 up(0.0f, 1.0f, 0.0f);
     unsigned int flags = 0;
     float moveSq = mv.LengthSq_unk();

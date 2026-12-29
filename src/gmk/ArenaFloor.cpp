@@ -206,7 +206,7 @@ void ArenaFloor::vf20() {
             continue;
         }
         // inferred: atn::Task::m20 is the parent (void*)
-        if (strcmp(field, "MAP") == 0 && (owner = (atn::Task*)m20) != 0) {
+        if (strcmp(field, "MAP") == 0 && (owner = m20) != 0) {
             mGroup = MapTask::SetTask(owner, csv.fn_8005B9CC());
             if (mGroup != 0) {
                 mGroup->mF4 = 1;

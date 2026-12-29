@@ -702,7 +702,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
-    m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
+    m634 = result.m34 != 0 ? result.m34->mId : -1;
     atn::Vector3 moved = vel + (pos - oldPos);
     float lean = 0.0f;
     if (moved.LengthSq_unk() > 0.001f && move > 0.001f) {

@@ -201,7 +201,7 @@ int LH_Motion::fn_800A0448() {
 
 int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* keys, float frame) {
     unsigned int hash = fn_800DC6B4(name);
-    MotionData_unk* data = (MotionData_unk*)this->m08;
+    MotionData_unk* data = this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
@@ -213,7 +213,7 @@ int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* k
 }
 
 int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* keys, float frame) {
-    MotionData_unk* data = (MotionData_unk*)this->m08;
+    MotionData_unk* data = this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
@@ -227,8 +227,8 @@ int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* 
 // codegen: noinline: the original calls it from fn_800A09D0 with bl
 __declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
     if (this->m08 != 0) {
-        for (int i = start; i < ((MotionData_unk*)this->m08)->m14; i++) {
-            MotionNode_unk* node = ((MotionData_unk*)this->m08)->m18[i];
+        for (int i = start; i < this->m08->m14; i++) {
+            MotionNode_unk* node = this->m08->m18[i];
             if (node->m14 == hash) {
                 return i;
             }
@@ -238,7 +238,7 @@ __declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int star
 }
 
 void atn::LH_Motion::fn_800A05FC(MotionPose_unk* pose, int index, short* keys, float frame) {
-    fn_800A0610(pose, ((MotionData_unk*)this->m08)->m18[index], keys, frame);
+    fn_800A0610(pose, this->m08->m18[index], keys, frame);
 }
 
 // inferred: quaternion from euler angles (inline copy of atn::Quaternion_unk::fn_801498F0)
@@ -285,7 +285,7 @@ void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, const MotionNode_unk* nod
 }
 
 float atn::LH_Motion::fn_800A08D4() {
-    return ((MotionData_unk*)this->m08)->m10;
+    return this->m08->m10;
 }
 
 MotionPose_unk::MotionPose_unk() {

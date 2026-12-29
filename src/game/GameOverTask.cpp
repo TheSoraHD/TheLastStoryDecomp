@@ -284,7 +284,7 @@ void GameOverTask::vf10() {
             }
             break;
         case 2:
-            fn_800D2338((atn::Task*)lbl_8087F430);
+            fn_800D2338(lbl_8087F430);
             sSequenceBoot_unk->SetNext_unk("Title");
             break;
         case 3:
@@ -482,7 +482,7 @@ void GameOverTask::vf10() {
         MenuCommonTask::sInstance->fn_804A5B9C((int)mMenu, name);
     }
     if (fade) {
-        mFade = atn::FadeColor::Create((atn::Task*)lbl_8087F430->m20, 30, 0, 0xFF000000);
+        mFade = atn::FadeColor::Create(lbl_8087F430->m20, 30, 0, 0xFF000000);
         mFade->mWait = 2;
         mFade->mActive = 1;
         mFade->mDeleteAtEnd = 1;

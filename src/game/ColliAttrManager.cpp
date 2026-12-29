@@ -291,7 +291,7 @@ int ColliAttrManager::fn_80184864(atn::ColliResult_unk* result, CharaTask* chara
     ColliManager_unk* colli = lbl_8087EE98;
     if (colli->fn_8004ED34(result, &from, &to, chara->fn_80179D44(), &chara->mColli, 0)) {
         if (result->m34 != 0) {
-            return *(int*)result->m34;
+            return result->m34->mId;
         }
         return -1;
     }

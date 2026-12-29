@@ -810,7 +810,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     if (hit && (result.m3C & 1) == 1) {
         vel.y = 0.0f;
     }
-    m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
+    m634 = result.m34 != 0 ? result.m34->mId : -1;
     if (m152C != 0) {
         m152C->mColli.mFlags |= 1;
     }

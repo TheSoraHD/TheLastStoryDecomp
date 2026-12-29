@@ -15,10 +15,10 @@ class LH_MotionSet : public LoadHandle {
 public:
     void fn_80477694(const char*);
     void fn_804776F4(atn::Model*);
-    LH_MotionSet() : mCallback((void*)fn_802180A8) {} // inferred: inlined in CharaTask::CharaTask
+    LH_MotionSet() : mCallback(fn_802180A8) {} // inferred: inlined in CharaTask::CharaTask
     virtual void vf0C(const char* path); // 0x80477448
 
-    void* mCallback; // 0x08: inferred: motion name to id
+    int (*mCallback)(const char* name); // 0x08: inferred: motion name to id
 };
 
 } // namespace atn
