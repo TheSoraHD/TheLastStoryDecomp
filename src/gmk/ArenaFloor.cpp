@@ -56,8 +56,7 @@ int ArenaFloor::vf0C() {
             for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                 Entry_unk* p;
                 atn::Model* model;
-                int type;
-                type = part->mType;
+                int type = part->mType;
                 switch (type) {
                 case 0:
                     p = mEntries.mData;
@@ -70,8 +69,7 @@ int ArenaFloor::vf0C() {
                 case 4: {
                     MapInstance_unk* obj;
                     Entry_unk* e;
-                    int i;
-                    for (i = 0; i < ((MapPartsLocatorSet*)part)->mInstances.mSize; i++) {
+                    for (int i = 0; i < ((MapPartsLocatorSet*)part)->mInstances.mSize; i++) {
                         obj = ((MapPartsLocatorSet*)part)->mInstances[i];
                         e = &mEntries.mData[n];
                         n++;
@@ -142,10 +140,9 @@ void ArenaFloor::vf10() {
 
 // inferred: places the entries at their position plus `t` times the offset
 void ArenaFloor::fn_8041E480(float t) {
-    Entry_unk* e;
     atn::Model* model;
     for (unsigned int i = 0; i < mEntries.size(); i++) {
-        e = &mEntries[i];
+        Entry_unk* e = &mEntries[i];
         switch (e->mType) {
         case 0: {
             model = (atn::Model*)e->mObject;

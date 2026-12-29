@@ -294,14 +294,13 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         mSound.fn_800CB5C8(0, 0);
         fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f);
-        BattleTask* mgr;
         CharaTask* player = 0;
         if (lbl_8087F8A0 != 0) {
             player = lbl_8087F8A0->mHead;
         }
         if (lbl_8087F048 != 0) {
             lbl_8087F048->m3E39C = 1;
-            mgr = lbl_8087F048;
+            BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FAB80(player, fn_80219E6C(mBulletId), mgr->fn_800F8548(), &m6C, &m78, 0, 30, -1, -1, 4.0f,
                         1.0f);
             lbl_8087F048->m3E39C = 0;

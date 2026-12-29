@@ -263,8 +263,7 @@ void AutomaticDoor::fn_803F53E0() {
         float top = right;
         atn::Vector3 dir;
         GetViewDir_unk(dir);
-        atn::Vector3 pos;
-        pos = m6C;
+        atn::Vector3 pos = m6C;
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx mtx;
         float ry = m78.y;

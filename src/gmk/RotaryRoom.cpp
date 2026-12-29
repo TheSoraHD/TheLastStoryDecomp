@@ -282,8 +282,7 @@ void RotaryRoom::fn_80424AD4() {
             MapPartsLocatorSet* set = (MapPartsLocatorSet*)part;
             MapInstance_unk* inst;
             RotaryEntry_unk* e;
-            int i;
-            for (i = 0; i < set->mInstances.mSize; i++) {
+            for (int i = 0; i < set->mInstances.mSize; i++) {
                 inst = set->mInstances[i];
                 e = &mEntries.mData[n];
                 e->mType = part->mType;

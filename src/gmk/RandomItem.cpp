@@ -135,12 +135,11 @@ void RandomItem::Start() {
     if (table == 0) {
         return;
     }
-    gs::MovePoint* point;
     int n = table->m74;
     for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk& drop = mDrops[i];
         for (int j = 1; j <= n; j++) {
-            point = &table->m98[j - 1];
+            gs::MovePoint* point = &table->m98[j - 1];
             RandomItemSphere_unk sphere;
             sphere.mCenter = point->mPos;
             sphere.mRadius = 0.5f * point->m14;

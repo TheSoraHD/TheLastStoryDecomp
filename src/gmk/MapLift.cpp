@@ -101,16 +101,14 @@ static inline void* ModelOf_unk(MapPartsBase* part) {
 }
 
 int MapLift::vf0C() {
-    int count;
-    MapPartsBase* part;
     int n;
     MapTask* group = 0;
     if (lbl_8087F430 != 0) {
         group = lbl_8087F430->GetCurrentMap();
     }
     if (fn_803EC91C() == 0 && group != 0 && group->IsFlag_unk(2)) {
-        count = 0;
-        for (part = group->mParts; part != 0; part = part->mNext) {
+        int count = 0;
+        for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {
             case 0:
                 if (HasLocator_unk(static_cast<MapPartsModel*>(part)->mModel.fn_8008B130())) {

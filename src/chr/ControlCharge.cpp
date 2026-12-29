@@ -510,7 +510,6 @@ static inline void ChargeHitFx_unk(BattleTask* fx, ControlBase* self, HitInfo_un
 // codegen: falls on the target point; returns 1 at the end of the motion. `extra` declared first: the
 // motion goes in the first round of the register allocator (as in the original)
 int ControlChargeAttack::vf0C() {
-    HitInfo_unk* extra;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
     m20 -= dt;
@@ -521,7 +520,7 @@ int ControlChargeAttack::vf0C() {
         mChara->fn_8016DA4C();
         ChargeHitFx_unk(lbl_8087F048, this, mChara->m638, mChara);
         if (mChara->mStatus.HasTimer_unk()) {
-            extra = fn_80219E6C(0x1395);
+            HitInfo_unk* extra = fn_80219E6C(0x1395);
             BattleTask* fx2 = lbl_8087F048;
             fx2->fn_800FB4B0(mChara, extra, fx2->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
             if (mChara->fn_801789D8(0x1395, 0)) {
@@ -708,7 +707,6 @@ int ControlQuarkSeirenAttack::vf0C() {
     HitInfo_unk*& hit = h;
     CharaTask* u;
     CharaTask*& user = u;
-    BattleTask* fx;
     int done = 0;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
@@ -725,7 +723,7 @@ int ControlQuarkSeirenAttack::vf0C() {
         user = mChara;
         hit = user->m638;
         atn::Vector3 at = mChara->mPos + FrontDir_unk(user->mRot) * 10.0f;
-        fx = lbl_8087F048;
+        BattleTask* fx = lbl_8087F048;
         fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &at, &user->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         if ((hit->mAC & 0x40000) == 0x40000) {
             mChara->mStatus.m228 = 0.0f;

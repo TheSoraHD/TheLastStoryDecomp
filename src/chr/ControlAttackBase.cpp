@@ -868,10 +868,9 @@ static inline BulletShot_unk ShotOf_unk(const Bullet* bullet) {
     ShotWord_unk m6C;
     ShotWord_unk m68;
     ShotWord_unk m64;
-    ShotWord_unk m60;
     BulletShot_unk shot;
     shot.m00 = bullet->m5C;
-    m60 = (ShotWord_unk)(int)bullet->m60;
+    ShotWord_unk m60 = (ShotWord_unk)(int)bullet->m60;
     m64 = (ShotWord_unk)(int)bullet->m64;
     m68 = (ShotWord_unk)(int)bullet->m68;
     m6C = (ShotWord_unk)bullet->m6C;

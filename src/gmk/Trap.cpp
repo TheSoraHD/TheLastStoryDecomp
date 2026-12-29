@@ -81,13 +81,12 @@ void Trap::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    float frame;
     switch (m54) {
     case 2:
         if (vf38() != 0) {
             fn_803ED5D0(vf38());
         }
-        frame = mModel.mTracks[0].m08;
+        float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(3);
             vf40(&msg);

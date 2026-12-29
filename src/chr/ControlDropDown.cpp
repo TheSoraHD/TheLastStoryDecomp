@@ -126,8 +126,7 @@ int ControlDropDown::vf0C() {
             }
             if (mChara->mType == 0 && !lost) {
                 atn::Vector3 top;
-                atn::Vector3 bottom;
-                bottom = top = mChara->mPos;
+                atn::Vector3 bottom = top = mChara->mPos;
                 bottom.y -= 500.0f;
                 if (Colli_unk()->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     lost = 1;

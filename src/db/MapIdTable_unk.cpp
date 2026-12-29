@@ -74,8 +74,7 @@ extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point) {
 // codegen: count declared first and assigned after the table (register order of fn_802174F4)
 static inline MapId_unk* Find_unk(const char* id) {
     unsigned int count;
-    MapId_unk* entry;
-    entry = sEntries;
+    MapId_unk* entry = sEntries;
     count = sCount;
     for (unsigned int i = 0; i < count; entry++, i++) {
         if (strcmp(entry->mId, id) == 0) {

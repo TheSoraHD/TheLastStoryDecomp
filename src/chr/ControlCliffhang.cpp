@@ -103,8 +103,7 @@ int ControlCliffhang::vf0C() {
                 float frame;
                 float speed2;
                 float frame2;
-                float speed;
-                speed = m6C / (m14 - m20).Length_unk();
+                float speed = m6C / (m14 - m20).Length_unk();
                 float length = motion->fn_80097D7C(0) - 1.0f;
                 if (length > 0.0f) {
                     float dt = lbl_8087EFA8->m3A4;

@@ -176,19 +176,17 @@ extern "C" LoadingEnvSe_unk* fn_80214F38(unsigned int se) {
 // inferred: environment sound of a map for a key (the first one if the key is not listed)
 extern "C" unsigned int fn_80214F80(int a, int b, int c, int key) {
     // codegen: locals declared at the top in the order of their registers (r8, r9, r10, r11, r12)
-    EnvSe_unk* se;
     MapEnvSe_unk* entry;
     int count;
     unsigned int size;
-    int i;
-    i = 0;
+    int i = 0;
     entry = sEntries;
     count = sCount;
     for (; i < count; entry++, i++) {
         if (entry->m00 == a && entry->m04 == b && entry->m08 == c) {
             size = entry->mList.mSize;
             for (unsigned int j = 0; j < size; j++) {
-                se = &entry->mList[j];
+                EnvSe_unk* se = &entry->mList[j];
                 if (se->mKey == key) {
                     return se->mSe;
                 }

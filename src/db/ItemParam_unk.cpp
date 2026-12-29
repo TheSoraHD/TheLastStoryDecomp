@@ -257,14 +257,12 @@ bool ItemParamEntry_unk::fn_8021175C() {
 
 // inferred: name of an upgraded item ("<name>+<level>") in the name buffer of a slot
 extern "C" const wchar_t* fn_80211770(int id, int slot) {
-    ItemParamEntry_unk* entry;
     wchar_t* name;
-    int level;
-    entry = fn_80211480(id % 1000000);
+    ItemParamEntry_unk* entry = fn_80211480(id % 1000000);
     if (entry == 0) {
         return 0;
     }
-    level = id / 1000000;
+    int level = id / 1000000;
     if (slot < 0) {
         slot = 0x100;
     }
