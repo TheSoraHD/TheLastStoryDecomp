@@ -388,52 +388,55 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
     if (special != 0 && lbl_8087F430 != 0 && lbl_8087F430->IsFlag_unk(2) && lbl_8087F430->m550C.m30 == 0) {
         atn::Vector3 v = this->m168 - atn::Vector3(104.0f, 0.0f, 235.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 900.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x713)) {
+        if (v.LengthSq_unk() < 900.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x713)) {
             TOWN_SET(list, TOWN_ID(3, 2), TOWN_ID(2, 2), TOWN_ID(4, 2), TOWN_ID(2, 3), TOWN_ID(3, 3), -1, -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(186.0f, 0.0f, -893.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 2500.0f) {
+        if (v.LengthSq_unk() < 2500.0f) {
             TOWN_SET(list, TOWN_ID(3, 0), TOWN_ID(2, 1), TOWN_ID(3, 1), TOWN_ID(4, 1), TOWN_ID(3, 2), -1, -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(-751.0f, 0.0f, -213.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 3600.0f) {
+        if (v.LengthSq_unk() < 3600.0f) {
             TOWN_SET(list, TOWN_ID(1, 2), TOWN_ID(0, 1), TOWN_ID(1, 1), TOWN_ID(0, 2), TOWN_ID(1, 2), TOWN_ID(2, 2), -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(964.0f, 0.0f, 189.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 900.0f) {
+        if (v.LengthSq_unk() < 900.0f) {
             TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1), TOWN_ID(5, 2), TOWN_ID(5, 3), -1, -1, -1);
             return list;
         }
         v = this->m168 - atn::Vector3(698.0f, 0.0f, -409.0f);
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 900.0f) {
+        if (v.LengthSq_unk() < 900.0f) {
             TOWN_SET(list, TOWN_ID(4, 1), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(4, 2), TOWN_ID(5, 1), TOWN_ID(5, 2), -1, -1, -1);
             return list;
         }
     }
     if (this->m168.y < 45.0f) {
         if (x == 4 && z == 2) {
-            TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1), TOWN_ID(5, 2), TOWN_ID(2, 2));
+            TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1),
+                TOWN_ID(5, 2), TOWN_ID(2, 2));
             return list;
         }
     } else {
         if (x == 4 && z == 2) {
             atn::Vector3 c = fn_805B81F0(x, z);
             if (this->m168.x < c.x && this->m168.z > c.z) {
-                TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(2, 3), TOWN_ID(5, 2), TOWN_ID(5, 3));
+                TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(2, 3),
+                    TOWN_ID(5, 2), TOWN_ID(5, 3));
                 return list;
             }
         }
         if (x == 2 && z == 2) {
             atn::Vector3 c = fn_805B81F0(x, z);
             if (this->m168.x > c.x && this->m168.z < c.z) {
-                TOWN_SET(list, TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(1, 1), TOWN_ID(1, 2), TOWN_ID(2, 1), TOWN_ID(2, 3), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3));
+                TOWN_SET(list, TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(1, 1), TOWN_ID(1, 2), TOWN_ID(2, 1), TOWN_ID(2, 3), TOWN_ID(3, 1),
+                    TOWN_ID(3, 2), TOWN_ID(3, 3));
                 return list;
             }
         }
@@ -443,8 +446,9 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
             d.y -= this->m168.y;
             d.z -= this->m168.z;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 22500.0f) {
-                TOWN_SET(list, TOWN_ID(3, 1), TOWN_ID(5, 2), TOWN_ID(2, 1), TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(3, 2), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(5, 1));
+            if (d.LengthSq_unk() < 22500.0f) {
+                TOWN_SET(list, TOWN_ID(3, 1), TOWN_ID(5, 2), TOWN_ID(2, 1), TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(3, 2), TOWN_ID(4, 1),
+                    TOWN_ID(4, 2), TOWN_ID(5, 1));
                 return list;
             }
         }
@@ -454,8 +458,9 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
             d.y -= this->m168.y;
             d.z -= this->m168.z;
             d.y = 0.0f;
-            if (PSVECSquareMag(&d) < 4900.0f) {
-                TOWN_SET(list, TOWN_ID(4, 3), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(2, 3), TOWN_ID(5, 2), TOWN_ID(5, 3));
+            if (d.LengthSq_unk() < 4900.0f) {
+                TOWN_SET(list, TOWN_ID(4, 3), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(2, 3),
+                    TOWN_ID(5, 2), TOWN_ID(5, 3));
                 return list;
             }
         }
@@ -615,7 +620,7 @@ void TownTask::fn_805B8DB4(int reload) {
         v.y -= m168.y;
         v.z -= m168.z;
         v.y = 0.0f;
-        if (PSVECSquareMag(&v) < 4900.0f) {
+        if (v.LengthSq_unk() < 4900.0f) {
             node = (TownNode_unk*)&m240.mRoot;
         }
     }

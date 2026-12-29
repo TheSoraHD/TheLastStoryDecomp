@@ -15,8 +15,8 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double sqrt(double x);
 
 // inferred: methods of the interpolated value (only this file uses them)
 template <class T>
@@ -175,7 +175,7 @@ void SongManager::vf10() {
         float sq = dir.x * dir.x + dir.z * dir.z;
         float dist = sqrt(sq);
         if (dist > 0.0f) {
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
         }
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Mtx m;

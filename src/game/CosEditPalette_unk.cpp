@@ -334,14 +334,13 @@ static inline int CellId_unk(const CosEditCell_unk* cell) {
     int id = cell->mId;
     return id;
 }
-// codegen: member and character in structs of one field: the original of 0x801D6188 gives them r25 and r24, behind the
-// palette (r27) and the loop (r26) and ahead of the pad (r23); with plain locals the pad takes r26. About 1000 forms tried
-struct MemberId_unk {
-    int v;
-};
-struct CharaPtr_unk {
-    CharaTask* p;
-};
+// inferred: face and character shown (names invented)
+static inline int ShownFace_unk(CosEditProtector* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+static inline CharaTask* ShownChara_unk(CosEditProtector* menu) {
+    return menu->fn_801CF334()->mChara;
+}
 
 void CosEditProtector::fn_801D6188() {
     Pad_unk* pad = lbl_8087EF70;
@@ -349,13 +348,13 @@ void CosEditProtector::fn_801D6188() {
         CosEditCell_unk* cell = GetCell_unk();
         if (cell) {
             if (cell->mEnabled) {
-                MemberId_unk member = {fn_801CF334()->mFace};
-                CharaPtr_unk chara = {fn_801CF334()->mChara};
+                int member = ShownFace_unk(this);
+                CharaTask* chara = ShownChara_unk(this);
                 int id = CellId_unk(cell);
                 int slot = fn_80117214(m1BB8);
-                int* ids = (int*)&Inventory::instance_->mEquipShown[member.v];
+                int* ids = (int*)&Inventory::instance_->mEquipShown[member];
                 if (slot < 0 || id != ids[slot]) {
-                    SetEquip_unk(member.v, chara.p, slot, id, -1, 0);
+                    SetEquip_unk(member, chara, slot, id, -1, 0);
                 }
                 fn_80117228(0xF);
             } else {
@@ -536,12 +535,8 @@ int CosEditProtector::fn_801D6A88() {
     return 0;
 }
 
-// codegen: values in structs of one field: the original of 0x801D6AB0 loads the zero of the two counts first (li r8, 0 at
-// 0x801D6AC4, stored at 0x801D6AF8) and gives r31, r30 and r29 to the slot, the list data and the level in that order; with
-// plain locals the data loses to the level and the zero takes r0. About 170 forms tried
-struct ListCount_unk {
-    unsigned int n;
-};
+// codegen: the slot and the list data in structs of one field: the original of 0x801D6AB0 gives r31, r30 and r29 to the slot,
+// the list data and the level in that order; with plain locals the data loses to the level (14 instructions)
 struct SlotIter_unk {
     int* p;
 };
@@ -549,12 +544,11 @@ struct PartData_unk {
     CosEditPart_unk* p;
 };
 void CosEditProtector::fn_801D6AB0() {
-    ListCount_unk count = {0};
+    mPartLists[0].clear();
+    mPartLists[1].clear();
     int slots[4] = {0, 2, 3, 1};
     SlotIter_unk it = {slots};
     PartData_unk data = {mPartLists[0].mData};
-    mPartLists[0].mSize = count.n;
-    mPartLists[1].mSize = count.n;
     for (int i = 0; i < 4; i++, it.p++) {
         int slot = *it.p;
         chr::CharaEquip_unk* equip = fn_801CE648(slot);
@@ -585,11 +579,7 @@ void CosEditProtector::fn_801D6AB0() {
     }
 }
 
-// inferred: accessors of fn_801D6C1C (names invented): face of the shown character, a list of parts and the levels of
-// the option parts of a piece
-static inline int ShownFace_unk(CosEditProtector* menu) {
-    return menu->fn_801CF334()->mFace;
-}
+// inferred: accessors of fn_801D6C1C (names invented): a list of parts and the levels of the option parts of a piece
 typedef atn::FixedArray_unk<CosEditPart_unk, 128> CosEditPartList_unk;
 static inline CosEditPartList_unk* PartList_unk(CosEditProtector* menu) {
     CosEditPartList_unk* list = &menu->mPartLists[0];
@@ -724,7 +714,8 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* base) {
                 cell.mIcon->GetTask()->SetValues1_unk("base_pos", pos);
                 cell.mFrame->GetTask()->SetValues1_unk("base_pos", pos);
                 if (palette) {
-                    cell.mIcon->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
+                    cell.mIcon->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r),
+                        255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
                     int item = (Inventory::instance_)->fn_80444828(cell.mId);
                     if ((Inventory::instance_)->fn_804444E8(item) > 0 || item == 0) {
                         cell.mEnabled = 1;
@@ -834,7 +825,8 @@ void CosEditProtector::fn_801D77A4(int* ids, atn::D3AnimeInstance** items, NewCa
         Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {
             mark->GetTask()->SetValue0_unk("unlock", 1.0f);
-            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
+            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g),
+                255.0f * (0.25f * palette->mColor.b));
         } else {
             mark->GetTask()->SetValue0_unk("unlock", 0.0f);
         }
@@ -871,7 +863,8 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
         Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {
             mark->GetTask()->SetValue0_unk("unlock", 1.0f);
-            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
+            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g),
+                255.0f * (0.25f * palette->mColor.b));
         } else {
             mark->GetTask()->SetValue0_unk("unlock", 0.0f);
         }

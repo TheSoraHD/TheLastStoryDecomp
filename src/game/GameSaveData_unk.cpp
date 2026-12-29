@@ -29,8 +29,8 @@
 #include "game/NpcTask.h"
 #include "game/MapPartsLocatorSet.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
 extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag

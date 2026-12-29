@@ -6,8 +6,8 @@
 #include "game/Input_unk.h"
 #include "game/TownTask.h"
 #include "db/ItemParam_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 extern "C" float fn_802179BC(int level, int step);      // inferred: price rate (percent)
 extern "C" int fn_802179B4(); // inferred: number of price levels

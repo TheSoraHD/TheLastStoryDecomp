@@ -13,11 +13,10 @@
 #include "std/string_members.h"
 #include "game/MapTask.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 // Everything below is inferred from EnvSeManager (0x8035DF48..0x80360C5C); names are invented.
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 
 // codegen: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
 inline atn::AudioDevice* GetEngine_unk() {
@@ -215,7 +214,7 @@ void EnvSeManager::fn_8035EA2C() {
             if (area->m5C != 0 && lbl_8087EFE8 != 0) {
                 atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
                 atn::Vector3 d = listener - area->mMtx.GetTrans_unk();
-                float dist = PSVECSquareMag(&d);
+                float dist = d.LengthSq_unk();
                 if (bestDist > dist) {
                     EnvSeListener_unk sphere;
                     sphere.mCenter = listener;

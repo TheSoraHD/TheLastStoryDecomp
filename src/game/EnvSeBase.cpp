@@ -14,9 +14,6 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int atoi(const char* s);
-
-
 
 // inferred: debug drawing and camera
 
@@ -120,7 +117,7 @@ void EnvSeBase::fn_8036102C(int value) {
 // inferred: squared distance of two points (name invented; its d is a local of the inline)
 static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 // inferred: the sound manager by reference: the distance reads the global again (name invented)
 static inline atn::SoundManager* const& Sm_unk() { return lbl_8087EFE8; }
@@ -233,7 +230,7 @@ static inline float Clamp01_unk(float t) {
 // inferred: nearest point of the segment pa-pb to pt (name invented)
 static inline atn::Vector3 SegNearest_unk(const atn::Vector3& pa, const atn::Vector3& pb, const atn::Vector3& pt) {
     atn::Vector3 d = pb - pa;
-    float len = PSVECSquareMag(&d);
+    float len = d.LengthSq_unk();
     if (atn::Abs_unk(len) < 1.1920929e-07f) {
         return pa;
     }
@@ -258,7 +255,7 @@ void EnvSeLine::vf10() {
             atn::Vector3 l[2] = {a->mData->mPos, b->mData->mPos};
             atn::Vector3 p = SegNearest_unk(l[0], l[1], listener);
             atn::Vector3 q = p - listener;
-            float dist = PSVECSquareMag(&q);
+            float dist = q.LengthSq_unk();
             if (best > dist) {
                 best = dist;
                 bestPos = p;
@@ -312,9 +309,9 @@ void EnvSeSphere::vf10() {
     }
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
     atn::Vector3 d = listener - mCenter;
-    if (PSVECSquareMag(&d) > mRadius * mRadius) {
-        if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-07f)) {
-            PSVECNormalize(&d, &d);
+    if (d.LengthSq_unk() > mRadius * mRadius) {
+        if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-07f)) {
+            d.Normalize_unk();
         }
         d *= mRadius;
         mData->mPos = mCenter + d;
@@ -367,7 +364,7 @@ void EnvSeBox::vf10() {
     }
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
     atn::Vector3 d = listener - mMtx.GetTrans_unk();
-    float dist = PSVECSquareMag(&d);
+    float dist = d.LengthSq_unk();
     if (dist < (mData->mDistance + mRadius) * (mData->mDistance + mRadius)) {
         EnvSeSphere_unk sphere;
         sphere.mCenter = listener;
@@ -375,8 +372,8 @@ void EnvSeBox::vf10() {
         if (fn_80051CD8(&sphere, &mSize)) {
             mData->mPos = listener;
         } else {
-            if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-07f)) {
-                PSVECNormalize(&d, &d);
+            if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-07f)) {
+                d.Normalize_unk();
             }
             d *= mRadius;
             EnvSeSegment_unk seg;

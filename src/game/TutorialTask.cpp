@@ -30,7 +30,6 @@
 #include "atn/FilePath_unk.h"
 #include "atn/Font_unk.h"
 
-extern "C" int atoi(const char* s);
 #include "db/TutorialTable_unk.h"
 namespace atn {
 class Font_unk;

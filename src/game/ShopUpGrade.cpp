@@ -78,13 +78,6 @@ struct ShopUpGradeParams_unk {
     int mWeapon[3];
     int mArmor[3];
 };
-// inferred: colours of a raised, lowered and unchanged value (as in game/CosEditItemList_unk.cpp)
-struct ShopColor_unk {
-    float r, g, b, a;
-};
-extern "C" ShopColor_unk lbl_807C7898;
-extern "C" ShopColor_unk lbl_807C78A8;
-extern "C" ShopColor_unk lbl_807C78C8;
 extern "C" const wchar_t* fn_80211770(int id, int slot); // inferred: name of an upgraded item
 extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name of a skill
 
@@ -1301,7 +1294,7 @@ static inline Inventory::Equip_unk* EquipOf_unk(int member) {
     return &Inventory::instance_->mEquip[member];
 }
 // codegen: count in a struct of one field, set before mItems is emptied: the original loads the zero of members.mSize
-// in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40). 150 natural forms tried
+// in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40)
 struct ShopUpGradeCount_unk {
     unsigned int n;
 };

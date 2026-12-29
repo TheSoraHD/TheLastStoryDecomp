@@ -27,7 +27,7 @@ void CharaManager<T>::vf10() {
         if (chara->mMotion.mFlag2_unk) {
             chara->mMotion.fn_8008B140();
         }
-        if ((chara->mFlags & 4) == 4) {
+        if (chara->IsFlag_unk(4)) {
             chara->m1418++;
         } else {
             chara->m1418 = 0;

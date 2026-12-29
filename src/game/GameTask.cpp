@@ -102,6 +102,7 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include "atn/FilePath_unk.h"
+#include <stdlib.h>
 
 extern "C" int lbl_8087F434;
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
@@ -195,7 +196,6 @@ extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the lev
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
 extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level
 extern "C" void fn_80218268(int type, int map, int sub);
-extern "C" int atoi(const char* s);
 
 // codegen: the field of the option has no party (no battle reset; also tested by the constructor)
 // codegen: noinline: the original calls it with bl
@@ -1222,9 +1222,6 @@ static inline atn::AudioDevice* AudioDevice_unk() {
 static inline int PauseOf_unk(const atn::RenderConfig* c) {
     return c->m414;
 }
-static inline PlayerTask* PartyLeader_unk() {
-    return lbl_8087F8A0->mHead;
-}
 static inline void StoreAnswer_unk(GameTask* t, int value) {
     t->fn_8036EE0C();
     if (t->m5754 == 1) {
@@ -1260,14 +1257,11 @@ static inline int IsDungeonExcluded_unk(const char* id) {
 }
 
 // inferred: file name of the map (accessor used by vf10 only; name invented)
-static inline const char* NameOf_unk(const MapId_unk* map) {
-    return map->mId;
-}
 static inline int IsFieldCleared_unk(GameTask* task, int type, int id, int sub) {
     int cleared = 0;
     MapId_unk* map = fn_8021771C(type, id, sub);
-    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(NameOf_unk(map))) {
-        const DungeonFlag_unk* flag = FindDungeonFlag_unk(NameOf_unk(map));
+    if (map != 0 && map->mType == 2 && IsDungeonListed_unk(map->mId)) {
+        const DungeonFlag_unk* flag = FindDungeonFlag_unk(map->mId);
         if (flag == 0) {
             ChapterEntry_unk* chapter = fn_802085E0(2, map->mMap);
             if (chapter != 0 && chapter->mNext != 0) {
@@ -1285,7 +1279,7 @@ static inline int IsFieldClearedAndCounts_unk(GameTask* task, int type, int id, 
     if (map != 0 && map->mType == 2) {
         cleared = IsFieldCleared_unk(task, type, id, sub);
         if (cleared) {
-            cleared = !IsDungeonExcluded_unk(NameOf_unk(map));
+            cleared = !IsDungeonExcluded_unk(map->mId);
         }
     }
     return cleared;
@@ -1361,7 +1355,8 @@ void GameTask::vf10() {
             char path[0x100];
             MapTask::GetMapNameFromId(name, m550C.mType, m550C.mId, m550C.mSub);
             sprintf(path, "flist/%s.flist", name);
-            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 && lbl_8087F0A8->mFileListCache != 0 &&
+            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 &&
+                lbl_8087F0A8->mFileListCache != 0 &&
                 fn_8006AA20(path)) {
                 m5764++;
                 m550C.mFile.vf0C(path);
@@ -1570,7 +1565,7 @@ void GameTask::vf10() {
                     if (lbl_8087F8A0->mHead->IsFlag_unk(2) && !lbl_8087F8A0->mHead->fn_800EBE84() &&
                         !NpcManager::sInstance->fn_80547B54()) {
                         if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
-                            PlayerTask* leader = PartyLeader_unk();
+                            PlayerTask* leader = lbl_8087F8A0->mHead;
                             if (leader != 0) {
                                 MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
                                 int level = leader->mStatus.mParamB.m78;
@@ -1679,7 +1674,7 @@ void GameTask::vf10() {
                 }
             }
             if (IsFieldCleared_unk(this, m550C.mType, m550C.mId, m550C.mSub)) {
-                PlayerTask* leader = PartyLeader_unk();
+                PlayerTask* leader = lbl_8087F8A0->mHead;
                 if (leader != 0) {
                     MapId_unk* map = fn_8021771C(m550C.mType, m550C.mId, m550C.mSub);
                     int level = leader->mStatus.mParamB.m78;
@@ -2108,7 +2103,7 @@ void GameTask::vf10() {
     if (lbl_8087F8A0 != 0) {
         int count = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->IsFlag_unk(4) && (p->m54C & 0x2000) != 0x2000 && p->m5C->m120[2] == 2) {
+            if (!p->IsFlag_unk(4) && !p->IsFlag54C_unk(0x2000) && p->m5C->m120[2] == 2) {
                 count++;
             }
         }
@@ -2803,8 +2798,8 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if ((unsigned int)(g->m50 - 30) <= 1 && !g->IsFlag_unk(4) && g->vf60()) {
                 atn::Vector3 d(g->m6C.x - chara->mPos.x, g->m6C.y - chara->mPos.y, g->m6C.z - chara->mPos.z);
-                float dist = PSVECSquareMag(&d);
-                PSVECNormalize(&d, &d);
+                float dist = d.LengthSq_unk();
+                d.Normalize_unk();
                 if (dist < 64.0f) {
                     GimmickMsg_unk msg;
                     msg.mType = 3;
@@ -2832,7 +2827,7 @@ EnemyTask* GameTask::fn_8036DDD4() {
         if (chara->IsFlag_unk(4) || chara->mF50 != 0 || chara->fn_80175AEC()) {
             continue;
         }
-        if ((chara->mStatus.m0C & 0x20) == 0x20 && !chara->fn_8015EB2C()) {
+        if (chara->mStatus.IsState_unk(0x20) && !chara->fn_8015EB2C()) {
             continue;
         }
         if (chara->mStatus.m0C == 0 && !(chara->mStatus.m04 / (float)chara->mStatus.mParamB.m84 < 1.0f) &&
@@ -2845,8 +2840,8 @@ EnemyTask* GameTask::fn_8036DDD4() {
             }
         }
         atn::Vector3 d(chara->mPos.x - leader->mPos.x, chara->mPos.y - leader->mPos.y, chara->mPos.z - leader->mPos.z);
-        float dist = PSVECSquareMag(&d);
-        PSVECNormalize(&d, &d);
+        float dist = d.LengthSq_unk();
+        d.Normalize_unk();
         float range = 30.0f;
         if (lbl_8087F0A8->mPlayer.mTouchHelp != 0) {
             range *= 0.667f;
@@ -3882,7 +3877,7 @@ void GameTask::fn_80370CD0() {
     }
     if (lbl_8087F498 != 0 && m5638 == 0 && lbl_8087F8A0 != 0) {
         PlayerTask* leader = lbl_8087F8A0->mHead;
-        if (leader != 0 && !fn_80219558(leader->m50) && (leader->mStatus.m0C & 0x20) == 0x20) {
+        if (leader != 0 && !fn_80219558(leader->m50) && leader->mStatus.IsState_unk(0x20)) {
             lbl_8087F498->fn_803EA77C(0, 0x26, 0, 1.0f, 10.0f);
         }
     }
@@ -4397,7 +4392,7 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
 }
 inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
@@ -5058,7 +5053,7 @@ void GameTask::fn_80374964(int kind) {
         if (lbl_8087F0A8->mBattleEndReset != 0) {
             player->fn_80164DCC(1);
         }
-        if ((player->mStatus.m0C & 0x20) == 0x20) {
+        if (player->mStatus.IsState_unk(0x20)) {
             HitInfo_unk* data = fn_80219E6C(10001);
             DamageResult_unk result;
             fn_8003EA3C(&result, data, player, player, 0, &lbl_807C6B90, 0, 0);

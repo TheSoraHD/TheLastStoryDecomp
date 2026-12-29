@@ -14,9 +14,9 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <string.h>
+#include <stdlib.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int atoi(const char* s);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 
 static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {

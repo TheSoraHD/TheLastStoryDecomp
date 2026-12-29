@@ -33,6 +33,8 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include <stdlib.h>
+#include <math.h>
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -63,7 +65,6 @@ int fn_805A6D20(const atn::Vector3& dir) {
     return sector;
 }
 
-extern "C" int rand();
 
 // inferred: sounds of the view (fn_805A70D4)
 static const char* const sSoundNames[10] = {
@@ -186,7 +187,6 @@ int TacView::vf0C() {
     return 0;
 }
 
-extern "C" double sqrt(double x);
 
 // inferred: closes the view (body of fn_805AA734, inlined by vf10; name invented)
 static inline void TacViewClose_unk(TacView* v) {
@@ -844,7 +844,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         int count = 0;
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
              e = e->mNext) {
-            if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000 && e->mC58.mC0 != 0 &&
+            if (e->CanAct_unk() && !e->IsFlag54C_unk(0x2000) && e->mC58.mC0 != 0 &&
                 static_cast<BattleCharaTask*>((CharaTask*)e)->m146C != 0x29) {
                 count++;
             }
@@ -1137,7 +1137,7 @@ void TacView::fn_805AA94C(const atn::Vector3* pos, atn::Vector3* move, int free,
                 }
             }
             for (EnemyTask* c = EnemyManager::sInstance->mHead; c != 0; c = c->mNext) {
-                if ((c->mFlags & 4) != 4 && (c->mStatus.m0C & 0x20) != 0x20 && (c->m54C & 0x2000) != 0x2000 &&
+                if (!c->IsFlag_unk(4) && !c->mStatus.IsState_unk(0x20) && !c->IsFlag54C_unk(0x2000) &&
                     static_cast<BattleCharaTask*>((CharaTask*)c)->m146C != 0x29) {
                     atn::Vector3 cpos = c->mPos;
                     float dist = (*pos - cpos).LengthSqXZ_unk();
@@ -1392,7 +1392,7 @@ static inline bool IsMpFull_unk(CharaTask* chara) {
 }
 static inline bool IsGaugeReady_unk(CharaTask* chara) {
     bool full = false;
-    if ((chara->mStatus.m0C & 4) != 4 && IsMpFull_unk(chara)) {
+    if (!chara->mStatus.IsState_unk(4) && IsMpFull_unk(chara)) {
         full = true;
     }
     return full;
@@ -1473,8 +1473,8 @@ void TacView::fn_805ABE74() {
         if (m54.m50[0]) {
             m54.m50[0] = IsGaugeFull_unk(chara);
         }
-        m54.m50[1] = (chara->mStatus.m0C & 4) != 4;
-        m54.m50[2] = (chara->mStatus.m0C & 4) != 4;
+        m54.m50[1] = !chara->mStatus.IsState_unk(4);
+        m54.m50[2] = !chara->mStatus.IsState_unk(4);
         m54.m84[0] = 5;
         m54.m84[1] = 5;
         m54.m84[2] = 4;
@@ -1555,7 +1555,7 @@ void TacView::fn_805ABE74() {
             on = true;
         }
         for (PlayerTask* p = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0; p != 0; p = p->mNext) {
-            if ((p->mFlags & 4) != 4 && (p->m54C & 0x2000) != 0x2000 && p->m5C != 0 &&
+            if (!p->IsFlag_unk(4) && !p->IsFlag54C_unk(0x2000) && p->m5C != 0 &&
                 (unsigned char)(p->m5C->m120[2] - 2) <= 1) {
                 on = true;
                 break;
@@ -1721,7 +1721,8 @@ void TacView::fn_805AC758() {
             if (skill != 0) {
                 mLayouts.mDirs[i]->MeltTask();
                 atn::D2A_DrawRect text = mLayouts.mDirs[i]->GetRect_unk("TextMain");
-                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w, (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
+                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w,
+                    (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
                 mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 if (i == (int)m54.mObj) {

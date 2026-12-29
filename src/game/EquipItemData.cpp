@@ -132,11 +132,11 @@ void EquipItemData::vf08() {
     atn::Vector3 ay;
     atn::Vector3 az;
     __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
+    float sz = az.Length_unk();
     __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
+    float sy = ay.Length_unk();
     __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
+    float sx = ax.Length_unk();
     atn::Vector3 s(sx, sy, sz);
     mModel.m54 = __MAX_unk(s.x, __MAX_unk(s.y, s.z));
     if (mFlags.mCopyMotion) {

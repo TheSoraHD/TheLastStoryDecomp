@@ -35,16 +35,12 @@ namespace atn {
 class EffectManager;
 }
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
-// inferred: weapon of a character (CharaTask keeps it as chr::CharaPart_unk)
-inline Arms* GetArms_unk(chr::CharaPart_unk* part) {
-    return (Arms*)part;
-}
 // inferred: weapons 406-412 and 883-886 (of each thousand) carry their effects higher (name invented)
 inline bool IsHighArms_unk(CharaTask* chara) {
-    if (chara->m648 == 0 || GetArms_unk(chara->m648)->m274 == 0 || GetArms_unk(chara->m648)->m274->mKind != 0) {
+    if (chara->m648 == 0 || ((Arms*)chara->m648)->m274 == 0 || ((Arms*)chara->m648)->m274->mKind != 0) {
         return false;
     }
-    int n = GetArms_unk(chara->m648)->m274->mId % 1000;
+    int n = ((Arms*)chara->m648)->m274->mId % 1000;
     if ((406 <= n && n <= 412) || (883 <= n && n <= 886)) {
         return true;
     }
@@ -96,11 +92,6 @@ inline signed char GetKind_unk(HitInfo_unk* hit) {
     return hit->m02;
 }
 
-// inferred: second bullet of a sub bullet (HitInfo_unk + 0xC8, past the known part of the struct)
-inline int GetC8_unk(HitInfo_unk* hit) {
-    return hit->mC8;
-}
-
 static const char sEfp0[] = "effect/ef_sc001a.efp";
 static const char sEfp1[] = "effect/ef_sc021a.efp";
 static const char sEfp2[] = "effect/ef_sc006a.efp";
@@ -127,7 +118,8 @@ static const char* const sEfpName9 = sEfp9;
 static const char* const sEfpName10 = sEfp10;
 static const char* const sEfpName11 = sEfp11;
 static const char* const sEfpName12 = sEfp12;
-extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
+extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
+    const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
 
 // inferred: empty
 
@@ -324,15 +316,15 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
         if (bullet != 0 && bullet->IsActive_unk() && (hit->mAC & 0x40) != 0x40) {
             atn::Vector3 d = bullet->m10 - *pos;
             float r = skill->m58 * 0.3f + bullet->m5C * bullet->m28;
-            if (PSVECSquareMag(&d) < r * r) {
+            if (d.LengthSq_unk() < r * r) {
 
                 int hitOwner = 1;
                 if (bullet->m08->fn_8016F3D0(user, 1)) {
                     hitOwner = 0;
                     HitInfo_unk* sub = hit->m70 > 0 ? fn_80219E6C(hit->m70) : 0;
                     if (sub != 0) {
-                        if ((skill->mAC & 0x20) != 0x20 && GetC8_unk(sub) > 0) {
-                            sub = fn_80219E6C(GetC8_unk(sub));
+                        if ((skill->mAC & 0x20) != 0x20 && sub->mC8 > 0) {
+                            sub = fn_80219E6C(sub->mC8);
                         }
                         if (sub->fn_8021A8D0() || sub->fn_8021A918()) {
                             heals.push_back(MakePair_unk(sub, lbl_8087F610 == 0 ? bullet->m08 : user));
@@ -405,7 +397,7 @@ void SkillEffectManager::fn_8059B8A8(const HitInfo_unk* skill, CharaTask* user, 
 }
 
 void SkillEffectManager::fn_8059C084(CharaTask* chara) {
-    if ((chara->mFlags & 4) == 4 || chara->mStatus.IsState_unk(0x20)) {
+    if (chara->IsFlag_unk(4) || chara->mStatus.IsState_unk(0x20)) {
         chara->fn_80178A6C();
         return;
     }
@@ -631,7 +623,7 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     if (chara->m648 == 0) {
         return;
     }
-    WeaponParamEntry_unk* data = GetArms_unk(chara->m648)->m274;
+    WeaponParamEntry_unk* data = ((Arms*)chara->m648)->m274;
     if (strlen(data->mModel.c_str()) == 0) {
         return;
     }
@@ -643,7 +635,7 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     fn_80232B7C(chara, id);
     Play_unk(lbl_8087F3C0, eff, chara->m648, pos, scale);
     if (chara->m64C != 0) {
-        float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
+        float scale2 = ((Arms*)chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
         VecAssign_unk(pos, *offset * scale2);
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;

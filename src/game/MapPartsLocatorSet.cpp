@@ -169,7 +169,8 @@ void MapPartsLocatorSet::vf14() {
             return;
         }
         int visible = 1;
-        if (lbl_8087FA20 != 0 && (lbl_8087FA20->mFlags & 4) != 4 && !(&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8(&mBox.mMin)) {
+        if (lbl_8087FA20 != 0 && (lbl_8087FA20->mFlags & 4) != 4 &&
+            !(&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8(&mBox.mMin)) {
             visible = 0;
         }
         if (visible && lbl_8087F0A8->mDrawMap != 0) {

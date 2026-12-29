@@ -23,6 +23,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <string.h>
+#include <stdlib.h>
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
 inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
@@ -142,7 +143,6 @@ struct ShopEntryLess_unk {
     }
 };
 } // namespace
-extern "C" int atoi(const char* s);
 namespace atn {
 class Font_unk;
 }
@@ -158,7 +158,7 @@ struct ShopNew5C_unk : public ShopEntry5C_unk {
 
 // codegen: values in a struct of one field. The original of 0x8057F280 gives r24 to the end of the first loop
 // (0x8057F2F8) and to the counters of the two layout loops (0x8057F538, 0x8057F594) after everything else
-// (strings and group in r25, offsets in r26): plain locals take r24 before them. 60 natural forms tried
+// (strings and group in r25, offsets in r26): plain locals take r24 before them
 struct ShopEnd64_unk {
     ShopEntry64_unk* p;
 };

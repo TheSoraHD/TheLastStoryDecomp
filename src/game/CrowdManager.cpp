@@ -12,9 +12,9 @@
 #include "std/vector.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
+#include <stdlib.h>
 
 
-extern "C" int rand();
 struct ColliManager_unk;
 
 // inferred: min/max macros (the second operand of the max is evaluated twice in the target)
@@ -97,7 +97,7 @@ void CrowdManager::vf10() {
         for (NpcTask* npc = NpcManager::sInstance->mHead; npc != 0; npc = npc->mNext) {
             if (mCount != 0 && !npc->mC58.mHeld_unk) {
                 atn::Vector3 d(npc->mPos.x - mCenter.x, npc->mPos.y - mCenter.y, npc->mPos.z - mCenter.z);
-                if (PSVECSquareMag(&d) > kill) {
+                if (d.LengthSq_unk() > kill) {
                     CrowdSimulation* sim = CrowdSimulation::sInstance;
                     for (int i = 0; i < sim->mWalkers.mSize; i++) {
                         if (npc == sim->mWalkers[i].mChara) {

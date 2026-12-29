@@ -259,7 +259,7 @@ void NewCampOptionItem_unk::SetDef_unk(const NewCampOptionDef_unk* def) {
 
 // codegen: the text converted through a pointer in a struct of one field, in a loop of one turn: the original takes
 // &name out of the loop of the rows (addi r25, r1, 8 at 0x80522A0C) and passes it with `mr r4, r25` (0x80522A64), behind the
-// stack addresses of the copies (r31-r27); without them it is `addi r4, r1, 8`. About 400 forms tried
+// stack addresses of the copies (r31-r27); without them it is `addi r4, r1, 8`
 struct NameRef_unk {
     std::string* p;
 };

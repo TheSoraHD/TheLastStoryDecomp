@@ -1339,7 +1339,7 @@ void NewTitleTask::vf10() {
         SetCameraTarget_unk(mCamera, tgt);
         mCamera.mFovy = fovy;
         MotionBlurParam_unk blur = lbl_8087EFA8->m240;
-        if (PSVECSquareMag(&(prev - pos)) < 0.01f && mState != 15 && mState != 25) {
+        if ((prev - pos).LengthSq_unk() < 0.01f && mState != 15 && mState != 25) {
             blur.mEnabled = 0;
         } else {
             blur.mEnabled = 1;

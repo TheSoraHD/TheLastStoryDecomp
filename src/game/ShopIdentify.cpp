@@ -568,7 +568,8 @@ void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     SetPaneText_unk(LayoutOf_unk(mResult), "after", item->mName);
     ShopUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(item));
     ((atn::D2A_Task*)mResult)->SetParam2_unk("iconUv01", uv);
-    float width = fn_8006EF48(lbl_8087EEC8, 14.0f, fn_800A4450(mResult->mData.m10.fn_801FEC74("string0012(1)(1)"), 0, 0).data(), 1, 1, 0.0f);
+    float width = fn_8006EF48(lbl_8087EEC8, 14.0f, fn_800A4450(mResult->mData.m10.fn_801FEC74("string0012(1)(1)"), 0, 0).data(), 1, 1,
+        0.0f);
     SetPaneValue_unk(LayoutOf_unk(mResult), "pos0011", 0, 155.0f - width - 16.0f);
 }
 

@@ -4,6 +4,7 @@
 #include "atn/D2A_Common.h"
 #include "atn/Task.h"
 #include "atn/SoundRef.h"
+#include "math/Color4f_unk.h"
 #include "math/Vec.h"
 #include "game/ResHandle.h"
 #include "string.h"
@@ -145,5 +146,11 @@ extern "C" void fn_804A4738(MenuD2A_unk* anime, int pos, int count, int page);
 extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page);
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
 extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page);
+
+// inferred: colours of the menu texts, 0 to 255 (game/MenuCommon_unk.cpp; names keep the address)
+extern "C" Color4f_unk lbl_807C7898;
+extern "C" Color4f_unk lbl_807C78A8;
+extern "C" Color4f_unk lbl_807C78B8;
+extern "C" Color4f_unk lbl_807C78C8;
 
 #endif

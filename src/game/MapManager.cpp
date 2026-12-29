@@ -29,7 +29,7 @@ static atn::Scene* fn_804914BC(atn::Sphere sphere, void* manager);
 // inferred: squared length of a - b (name invented)
 inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
+    return d.LengthSq_unk();
 }
 
 // inferred: removes element i of a fixed array (name invented)

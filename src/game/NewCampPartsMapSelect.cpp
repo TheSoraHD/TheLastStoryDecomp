@@ -798,7 +798,7 @@ static inline const int& OpenOf_unk(atn::Task* t) {
     return ((NewCampTask*)t)->mOpen.m04;
 }
 
-// codegen: the original looks up the route of the destination and tests it without using the result (dead call, approved 2026-12-18)
+// codegen: the original looks up the route of the destination and tests it without using the result (dead call)
 void NewCampPartsMapSelect::vf20() {
     if (m96) {
         for (int i = 0; i < m4C; i++) {
@@ -1496,7 +1496,7 @@ void NewCampPartsMapSelect::fn_805212BC() {
             if (len > 3.0f * m4818) {
                 len = 3.0f * m4818;
             }
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             dir *= len;
             if (cur == found) {
                 dir *= m4820 * m4824;
