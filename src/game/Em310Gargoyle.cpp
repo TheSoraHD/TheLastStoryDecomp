@@ -117,33 +117,7 @@ extern "C" inline atn::DrawHelper* fn_800F7250() {
 namespace atn {
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 } // namespace atn
-// inferred: rotation matrix from euler angles (weak copy 0x800109E0, as in game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 // inferred: radians to degrees (0x802A7964 of game/Em204Mulue.cpp; its constant is not in this file's pool)
 extern "C" float fn_802A7964(float rad);
 

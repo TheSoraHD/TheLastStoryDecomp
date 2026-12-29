@@ -81,36 +81,7 @@ extern "C" inline bool fn_800E0AB0(const IntVector_unk* v) {
     RELEASE_ASSERT100_UNK;
     return v->mSize == 0;
 }
-// std::vector<int>::operator[] is emitted out of line here (weak copy 0x8028B74C, also called by
-// Em203GreaterDaemonRed, EnemyQuarkSecond and GameScene)
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
