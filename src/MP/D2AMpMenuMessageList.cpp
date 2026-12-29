@@ -75,10 +75,6 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     }
 }
 
-// inferred: layout of a task
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* t) {
-    return &t->mData.m10;
-}
 // inferred: the texts of the button marks (body of fn_804C38C0, inlined in the open state)
 static inline void ShowTexts_unk(D2AMpMenuMessageList* list, int show) {
     if (SetConfig::sInstance->mControl.mInTacviewType == 0) {

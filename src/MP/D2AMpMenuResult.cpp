@@ -493,10 +493,6 @@ void D2AMpMenuResult::fn_804C7408() {
     }
 }
 
-// codegen: layout of a task through a function (register of the layout in the calls that set a text)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return &task->mData.m10;
-}
 // inferred: experience of the next level, read through the session manager (MpLevelTable_unk::GetNext_unk)
 static inline int NextExp_unk(MP::Manager2* m, int exp) {
     return m->m610.fn_80507610(exp) != 0 ? m->m610.fn_80507610(exp)->mNext : m->m610.mLevels.mData->mExp;

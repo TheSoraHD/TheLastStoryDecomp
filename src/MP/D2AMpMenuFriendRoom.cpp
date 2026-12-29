@@ -87,10 +87,6 @@ int D2AMpMenuFriendRoom::vf0C() {
     return 0;
 }
 
-// inferred: layout of a menu task (name invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return &task->mData.m10;
-}
 
 // codegen: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
 // inline gives the registers of the original; name invented

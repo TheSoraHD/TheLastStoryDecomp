@@ -182,9 +182,6 @@ int D2AMpMenu::vf0C() {
     return 0;
 }
 
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return &task->mData.m10;
-}
 // codegen: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
 // it is a common subexpression and not a parameter of the inline function
 static inline void PlayFrom_unk(MpD2A_unk* task, int repeat, float speed) {

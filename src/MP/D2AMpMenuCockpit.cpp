@@ -110,10 +110,6 @@ int D2AMpMenuCockpit::vf0C() {
     return 0;
 }
 
-// inferred: layout of a menu task (name invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return &task->mData.m10;
-}
 
 void D2AMpMenuCockpit::fn_804B50C0(int state) {
     if (m9C != state && state >= 0) {
