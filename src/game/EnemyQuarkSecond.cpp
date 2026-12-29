@@ -1385,19 +1385,16 @@ void EnemyQuarkSecond::fn_8033EF90() {
 
 namespace std {
 // inferred: number of bytes of the elements that are moved (name invented)
-struct __vec_bytes_unk {
-    unsigned int mValue;
-};
-// codegen: same as the generic one for pointers with the number of bytes in an object: registers of the size (r18) and
+static inline unsigned int __ptr_bytes_unk(unsigned int n) { return n * sizeof(PlayerTask*); }
+// codegen: same as the generic one for pointers with the number of bytes in a local: registers of the size (r18) and
 // of the old storage (r17) of the push_back of fn_803405C0 (0x80340A50-0x80340AA8)
 template <>
 inline void __vec_split_unk<PlayerTask*>::__push_front_unk(PlayerTask** first, PlayerTask** last) {
     unsigned int n = ((char*)last - (char*)first) / (int)sizeof(PlayerTask*);
     mStart -= n;
-    __vec_bytes_unk bytes;
-    bytes.mValue = n * sizeof(PlayerTask*);
-    memcpy(this->mData + mStart, first, bytes.mValue);
-    memset(first, 0, bytes.mValue);
+    unsigned int bytes = __ptr_bytes_unk(n);
+    memcpy(this->mData + mStart, first, bytes);
+    memset(first, 0, bytes);
     this->mSize += n;
 }
 } // namespace std
