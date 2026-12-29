@@ -51,7 +51,6 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 extern "C" int lbl_8087D8F8 = 0;
 #pragma pop
 extern "C" int lbl_8087D8FC = 255;
-extern "C" float lbl_8087D81C;
 // inferred: .sbss of this unit (0x8087EFB0-0x8087EFC0): the z pre-pass flag, the render manager and the
 // default scene
 unsigned char lbl_8087EFB0;
@@ -64,7 +63,6 @@ extern "C" void GXSetFog(int type, float start, float end, float nearZ, float fa
 extern "C" void GXGetViewportv(float viewport[6]);
 extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], const float projection[7],
                             const float viewport[6], float* screenX, float* screenY, float* screenZ);
-extern "C" void fn_8009DE60(void* batch, float bias);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();

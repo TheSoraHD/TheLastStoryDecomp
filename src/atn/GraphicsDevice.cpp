@@ -174,7 +174,6 @@ atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: the device (fn_80071220)
 
 extern "C" void fn_80072BDC();
 extern "C" GXTexRegion* fn_80076FD4(GXTexObj* obj, unsigned int id);
-extern "C" void fn_8009BF3C(void* mesh, void* material, void* lens, const float* color);
 
 extern "C" void fn_80072D74(unsigned long retraceCount);
 extern "C" void fn_80072E08(unsigned long retraceCount);
@@ -460,12 +459,8 @@ void GraphicsDevice_unk::fn_80071E04() {
     int y = 0;
     int x = 0;
     fn_80075F58(x, y, w, h);
-    float white[4];
-    white[0] = 1.0f;
-    white[1] = 1.0f;
-    white[2] = 1.0f;
-    white[3] = 1.0f;
-    fn_8009BF3C(0, 0, 0, white);
+    DrawColor_unk white(1.0f, 1.0f, 1.0f, 1.0f);
+    fn_8009BF3C(0, 0, 0, &white);
     this->mTexObjs[0] = 0;
     this->mTexObjs[1] = 0;
     this->mTexObjs[2] = 0;

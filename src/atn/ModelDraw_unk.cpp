@@ -78,7 +78,6 @@ inline DrawCmd_unk::DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_
     : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
       m38(m38), mFunc1(cb.mFunc1), mFunc2(cb.mFunc2), mArg1(cb.mArg1),
       mArg2(cb.mArg2) {}
-extern "C" void fn_800BC438(DrawCmd_unk* cmd); // inferred: computes the sort key
 
 template <class T, int N>
 inline void DrawQueue_unk<T, N>::push_back(const T& v) {
@@ -100,7 +99,6 @@ extern "C" {
 void fn_8009B93C(DrawEntry_unk* entry);
 void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mtx* mtx, int* cache);
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx);
-void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawColor_unk* color);
 void fn_8009C508(const Material_unk* mat);
 void fn_8009C688(const Material_unk* mat);
 void fn_8009C84C(Material_unk* mat);
@@ -108,7 +106,6 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, ShaderTex_unk* shader, i
 void fn_8009D1A4(Material_unk* mat);
 void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, int visible);
 void fn_8009DCE0(const Material_unk* mat);
-void fn_8009DE60(DrawCmd_unk* cmd, float dist);
 void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root);
 }
 

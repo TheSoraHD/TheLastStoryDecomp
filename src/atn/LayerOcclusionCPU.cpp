@@ -18,8 +18,6 @@
 #include "atn/RenderSystem_unk.h"
 
 
-// inferred: aligned array allocation (size, align, heap, name, file, line)
-extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
 
 
 // inferred: identity matrix (.bss)

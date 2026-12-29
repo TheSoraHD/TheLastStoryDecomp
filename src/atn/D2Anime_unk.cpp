@@ -12,8 +12,6 @@
 
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
-// inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)
-extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* code, std::vector<float*>* vars);
 
 namespace atn {
 

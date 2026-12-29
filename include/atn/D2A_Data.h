@@ -4,6 +4,7 @@
 #include "atn/D2A_Common.h"
 #include "atn/Memory.h"
 #include "std/string.h"
+#include "std/vector.h"
 
 namespace atn {
 
@@ -270,5 +271,8 @@ public:
 };
 
 } // namespace atn
+
+// inferred: resolves the variable references of byte code (1-based indices into vars; atn/ParseTree.cpp)
+extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* code, std::vector<float*>* vars);
 
 #endif

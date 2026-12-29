@@ -72,4 +72,11 @@ struct DrawQueue_unk : public DrawQueueBase_unk<T, N> {
     inline void push_back(const T& v);
 };
 
+extern "C" void fn_800BC438(DrawCmd_unk* cmd); // inferred: computes the sort key (atn/RenderSetting_unk.cpp)
+// inferred: functions of atn/ModelDraw_unk.cpp: sets the lights and the material of a mesh (all null: forgets the last
+// ones) and draws a command
+extern "C" void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawColor_unk* color);
+extern "C" void fn_8009DE60(DrawCmd_unk* cmd, float dist);
+extern "C" float lbl_8087D81C;
+
 #endif

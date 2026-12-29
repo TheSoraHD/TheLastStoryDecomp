@@ -461,15 +461,11 @@ void GammaParams_unk::fn_800BC328(RsCsv_unk* csv) {
 
 // inferred: draw sort key of a model (called by atn/ModelDraw_unk): 6 low bits of m04, bits 4-26
 // of the address of the material m08 and its sort mode (m08->m44) in the top 4 bits; names invented
+#include "atn/DrawCmd_unk.h"
 #include "atn/Material_unk.h"
-struct RsSortKey_unk {
-    unsigned int mKey;
-    unsigned int m04;
-    Material_unk* m08;
-};
-extern "C" void fn_800BC438(RsSortKey_unk* k) {
-    k->mKey = ((((unsigned int)k->m08 >> 4) & 0x7FFFFF) << 6) | (k->m04 & 0x3F);
+extern "C" void fn_800BC438(DrawCmd_unk* k) {
+    k->m00 = ((((unsigned int)k->m08 >> 4) & 0x7FFFFF) << 6) | (k->m04 & 0x3F);
     if (k->m08 != 0) {
-        k->mKey |= k->m08->m44 << 28;
+        k->m00 |= k->m08->m44 << 28;
     }
 }
