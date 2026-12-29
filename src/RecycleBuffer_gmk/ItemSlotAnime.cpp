@@ -913,16 +913,6 @@ extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // in
 
 namespace gmk {
 
-// inferred: writes the name of the current item to the line `line` (name invented)
-static inline void SetItemLine_unk(ItemSlotAnime* anime, int line) {
-    wchar_t text[64];
-    memset(text, 0, sizeof(text));
-    if (anime->m20 != 0) {
-        fn_80444CF8(text, anime->m20->mId, anime->m24, anime->mFlag30);
-    }
-    anime->mTexts[line] = text;
-}
-
 // inferred: updates the texts of the step: states 3-4 push a new line, state 7 replaces the first line,
 // the others the second
 void ItemSlotAnime::fn_80450590() {
@@ -946,7 +936,12 @@ void ItemSlotAnime::fn_80450590() {
                 mTexts[1] = line;
             }
         } else {
-            SetItemLine_unk(this, 0);
+            wchar_t text[64];
+            memset(text, 0, sizeof(text));
+            if (m20 != 0) {
+                fn_80444CF8(text, m20->mId, m24, mFlag30);
+            }
+            mTexts[0] = text;
         }
     }
 }

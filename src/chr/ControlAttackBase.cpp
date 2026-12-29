@@ -65,14 +65,6 @@ static inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
     return v;
 }
 
-// inferred: front direction for a rotation around y, set in place (name invented)
-static inline void SetFrontV_unk(atn::Vector3& v, const atn::Vector3& rot) {
-    v.Set_unk(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-}
-
 // inferred: range test (name invented)
 static inline bool InRange_unk(float v, float lo, float hi) {
     return lo <= v && v <= hi;
@@ -273,7 +265,10 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
         mDir = v;
     } else {
         rot = self->mRot;
-        SetFrontV_unk(front, self->mRot);
+        front.Set_unk(0.0f, 0.0f, 1.0f);
+        atn::Matrix3x4 m;
+        m.SetRotationY_unk(self->mRot.y);
+        PSMTXMultVec(m.m, &front, &front);
         float dot = PSVECDotProduct(&dir, &front);
         float front35 = cos(atn::DegToRad_unk(35.0f));
         float back70 = cos(atn::DegToRad_unk(70.0f));

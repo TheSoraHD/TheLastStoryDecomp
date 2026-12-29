@@ -48,18 +48,11 @@ static inline bool IsLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
 
-// inferred: the item can be seen from `eye` (a ray to the near side of its sphere hits nothing; name
-// invented)
 inline void PlayItem_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos) {
     mgr->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
-// codegen: helpers of fn_804348C4 (levels of inline from the stack and the registers of the original; names invented)
-static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
-    RandomItemSphere_unk s;
-    s.mCenter = self->m154;
-    s.mRadius = self->m120;
-    return s;
-}
+// inferred: the item can be seen from `eye` (a ray to the near side of its sphere hits nothing; name invented)
+// codegen: helper of fn_804348C4 (levels of inline from the stack and the registers of the original)
 inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& sphere) {
     atn::Vector3 line[2];
     VecPut_unk(line[0], eye);
@@ -340,7 +333,9 @@ void RandomItem::fn_804348C4() {
             line[1].Normalize_unk();
             line[1] *= 800.0f;
             line[1] += line[0];
-            RandomItemSphere_unk item = SphereOf_unk(this);
+            RandomItemSphere_unk item;
+            item.mCenter = m154;
+            item.mRadius = m120;
             RandomItemSphere_unk sphere = item;
             float dist = Distance_unk(sphere.mCenter, camera.mCamera.mPos);
             atn::Vector3 lo(-item.mRadius, -item.mRadius, 0.0f);

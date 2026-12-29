@@ -88,13 +88,8 @@ void LemonBucket::Start() {
     vf40(&msg);
 }
 
-// codegen: updates the material fades and the node switches of the model (names invented; the
-// inlines give the loop registers of the original)
-static inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
-    for (unsigned int i = 0; i < fades.size(); i++) {
-        fades[i].fn_803EBE74(model);
-    }
-}
+// codegen: updates the node switches of the model (name invented; the inline gives the loop registers of the
+// original)
 static inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
     for (unsigned int i = 0; i < switches.size(); i++) {
         switches[i].fn_803EC0F8(model);
@@ -126,7 +121,9 @@ void LemonBucket::vf10() {
         if (vf38() != 0) {
             fn_803ED5D0(vf38());
         }
-        UpdateFades_unk(mFades, &mModel2);
+        for (unsigned int i = 0; i < mFades.size(); i++) {
+            mFades[i].fn_803EBE74(&mModel2);
+        }
         UpdateSwitches_unk(mSwitches, &mModel2);
         if (mScattered == 0 && mModel2.mTracks[0].m08 >= mScatterFrame) {
             fn_8042FDBC();
