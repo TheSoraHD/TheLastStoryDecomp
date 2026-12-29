@@ -1,5 +1,4 @@
 #include "atn/RenderSetting_unk.h"
-#include "atn/ReleaseAssert_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -307,11 +306,10 @@ PigeonManager::PigeonManager(atn::Task* parent, GimmickDesc_unk* desc)
     mCount = mDesc->m20;
     mPigeons.Resize_unk(mCount, 0);
     m78 = atn::Vector3(0.0f, mDesc->mRotY, 0.0f);
-    mCenter = m6C = mDesc->mPos;
+    m6C = mDesc->mPos;
+    mCenter = m6C;
     mRadius = mDesc->m40;
     mLoaded = false;
-    RELEASE_ASSERT_UNK;
- // codegen: an assertion compiled out (keeps the constructor out of the factory)
 }
 
 PigeonManager::~PigeonManager() {

@@ -661,7 +661,7 @@ struct Manager2 : public atn::Task {
         RELEASE_ASSERT100_UNK;
         return &m2B80;
     }
-    // codegen: empty asserts: atn/PacketPack vf10 is over the inlining budget and calls this accessor out of line
+    // inferred: called out of line by atn/PacketPack vf10, which is over the inlining budget
     int GetM50C_unk() const {
         return m50C;
     }
