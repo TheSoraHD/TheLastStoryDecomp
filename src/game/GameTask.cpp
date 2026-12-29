@@ -96,9 +96,11 @@
 #include "game/ReplayBuffer.h"
 #include "atn/PostFxManager.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include <string.h>
+#include "atn/FilePath_unk.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" int lbl_8087F434;
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
@@ -177,15 +179,12 @@ extern "C" void fn_80450B28();         // inferred: freezes the item slot animat
 extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
 extern "C" int VISetTimeToDimming(int type);
 extern "C" int VIEnableDimming(int enable);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 #include "game/TownTask.h"
 #include "game/MiniMapTask.h"
 #include "MP/Manager2.h"
-extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" void fn_800EFA18(int type, int map);
 extern "C" atn::Task* lbl_8087F440;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
-extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
 extern "C" HeapInfo_unk* lbl_8087F534;
@@ -196,7 +195,6 @@ extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the lev
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
 extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level
 extern "C" void fn_80218268(int type, int map, int sub);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 
 // codegen: the field of the option has no party (no battle reset; also tested by the constructor)

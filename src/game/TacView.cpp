@@ -30,7 +30,9 @@
 #include "atn/TextTable_unk.h"
 #include "std/string_members.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -62,7 +64,6 @@ int fn_805A6D20(const atn::Vector3& dir) {
 }
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: sounds of the view (fn_805A70D4)
 static const char* const sSoundNames[10] = {
@@ -1615,8 +1616,6 @@ extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); //
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
 
 // inferred: name of the character in the face window (name invented)
 static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* info) {

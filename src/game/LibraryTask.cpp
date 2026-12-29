@@ -14,23 +14,16 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
+#include <string.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" char* strcat(char* dst, const char* src);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
-extern "C" void fn_804A39EC(atn::D2A_Task* anime, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A3A68(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound);
-extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 namespace atn {
 class Font_unk;
 }
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: parameters of the text (debug menu "Library"; .sdata of this unit, values of the original)
 extern "C" float lbl_8087E030 = 14.0f; // FontW

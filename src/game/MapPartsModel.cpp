@@ -8,8 +8,8 @@
 #include "atn/RenderManager.h"
 #include "atn/AABBTree.h"
 #include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
 
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 

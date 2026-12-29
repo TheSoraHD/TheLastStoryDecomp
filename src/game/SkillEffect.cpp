@@ -18,7 +18,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names th
 extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (game/BattleEfp_unk.cpp)
 extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill effect
 extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);

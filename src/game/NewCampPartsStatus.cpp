@@ -21,7 +21,6 @@
 #include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
@@ -36,9 +35,6 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int chara, int arg);
 
 // inferred: tutorial entry (fn_8021F09C)

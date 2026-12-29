@@ -42,7 +42,6 @@ typedef atn::Vector4_unk CosEditUV_unk;
 extern "C" const char* fn_8020BD78(int index); // inferred: name of a colour
 extern "C" int fn_8020BDE0(int index);         // inferred: palette id of a colour cell
 extern "C" int fn_8020BE10(int index);         // inferred: part id of a part cell
-extern "C" void fn_800D2338(atn::Task* task);  // inferred: deletes a task
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
@@ -50,10 +49,6 @@ static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FECE0(fn_800DC6B4(name), value);
 }
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* task, int a, int b, float c, float d);
 
 static const NewCampPartsFile_unk sFiles[11] = {
     {"protector_in_board12_0001", "equip_logo.d2a", 0},
@@ -519,8 +514,6 @@ void CosEditProtector::vf48() {
         SetTaskFloat_unk(mNaked, "frameOn", value);
     }
 }
-
-extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
 
 // inferred: rectangle of the pane `name` of a layout (name invented)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::Task* layout, const char* name) {

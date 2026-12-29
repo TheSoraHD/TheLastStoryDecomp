@@ -24,6 +24,7 @@
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 
 // Third file of CosEditProtector (inferred file name, game/CosEditProtector.cpp and
@@ -146,7 +147,6 @@ void CosEditProtector::fn_801D80BC() {
     }
 }
 
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 #include "atn/TextTable_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 #include "std/vector_podbuf_unk.h"

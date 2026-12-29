@@ -30,8 +30,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 class BattleTask;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {

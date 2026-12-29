@@ -132,4 +132,18 @@ public:
 
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
 
+// inferred: helpers of the menus (game/MenuCommonTask.cpp): play an anime with the menu callback, move the cursor
+// of a list, place its scroll bar
+extern "C" void fn_804A39EC(MenuD2A_unk* anime, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3A68(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3AF0(MenuD2A_unk* anime, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3B60(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
+extern "C" void fn_804A3BD4(atn::D2A_Common* element, atn::D2A_DrawColor* color, void* outlineColor);
+extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
+extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound);
+extern "C" void fn_804A4738(MenuD2A_unk* anime, int pos, int count, int page);
+extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page);
+extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
+extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page);
+
 #endif

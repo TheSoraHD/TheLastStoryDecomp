@@ -32,7 +32,6 @@ struct PickBox_unk {
     atn::Matrix3x4 mMtx;
 };
 extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const PickBox_unk* box); // inferred: sphere in box
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: sound names (separate 8-aligned objects before the table in .rodata)
 static const char sSound0[] = "SE_UI001_019";

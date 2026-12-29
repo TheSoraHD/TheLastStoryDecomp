@@ -122,5 +122,7 @@ public:
 } // namespace atn
 
 extern "C" atn::Font_unk* lbl_8087EEC8;
+// inferred: width of a text
+extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int proportional, int kind, float spacing);
 
 #endif

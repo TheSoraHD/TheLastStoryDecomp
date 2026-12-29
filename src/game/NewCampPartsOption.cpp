@@ -51,10 +51,6 @@ inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
 }
 
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
 static const NewCampPartsFile_unk sFiles[7] = {
     {"option_board01_0001", "option_logo.d2a", 0},

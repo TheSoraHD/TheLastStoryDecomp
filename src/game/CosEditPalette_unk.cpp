@@ -18,13 +18,13 @@
 #include "chr/CharaEquip_unk.h"
 #include "atn/TextTable_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 
 // Second file of CosEditProtector (game/CosEditProtector.cpp has the rest): the palette and part
 // pages of the costume menu.
 
 extern "C" int fn_80117214(int index);                             // inferred: palette slot of a colour index
-extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 class GameTask;
 
 // Layout of the palettes: atn::D2A_TaskInstanceBase<32, 8> (atn/D2A_TaskInstanceC.h). The

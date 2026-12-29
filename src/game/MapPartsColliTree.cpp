@@ -1,7 +1,6 @@
 #include "game/MapPartsColliTree.h"
 #include "atn/Memory.h"
-
-extern "C" char* strstr(const char*, const char*);
+#include <string.h>
 
 MapPartsColliTree* MapPartsColliTree::fn_80496420(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {

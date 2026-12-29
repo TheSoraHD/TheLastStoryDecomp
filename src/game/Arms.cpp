@@ -11,13 +11,13 @@
 #include "game/BattleTask.h"
 #include "game/ReplayBuffer.h"
 #include "atn/Util_unk.h"
+#include "atn/FilePath_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"
-extern "C" std::string fn_8006B2D8(const std::string& path);  // inferred: name without extension
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);

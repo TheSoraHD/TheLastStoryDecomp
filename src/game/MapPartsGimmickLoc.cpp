@@ -18,6 +18,7 @@
 #include "game/MapTask.h"
 #include "atn/Csv.h"
 #include "atn/Util_unk.h"
+#include <string.h>
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
@@ -371,7 +372,6 @@ extern "C" MapTask* fn_803830A0();                                           // 
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix
 extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);              // inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 
 // inferred: creates what the locator file places: gimmicks ("gm<type>_<id>_<index>"; in the town map 10

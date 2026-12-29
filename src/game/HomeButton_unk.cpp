@@ -7,9 +7,8 @@
 #include "atn/MemoryManager.h"
 #include "game/HBMRso.h"
 #include "atn/GraphicsDevice.h"
+#include <string.h>
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
 extern "C" unsigned char SCGetLanguage();
 extern "C" unsigned long VIGetTvFormat();
 extern "C" void GXSetColorUpdate(unsigned char enable);

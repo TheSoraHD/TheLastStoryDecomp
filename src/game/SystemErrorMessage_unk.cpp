@@ -30,7 +30,6 @@ class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: view of HomeButtonMenu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 #include "atn/WPad_unk.h"

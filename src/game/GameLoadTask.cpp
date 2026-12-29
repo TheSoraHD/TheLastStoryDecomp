@@ -13,7 +13,6 @@
 
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-extern "C" void fn_800D2338(atn::Task* task);                // inferred: removes the task
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)
 extern "C" {

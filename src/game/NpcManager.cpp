@@ -2,8 +2,6 @@
 #include "atn/Memory.h"
 #include "game/NpcTask.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-
 NpcManager* NpcManager::sInstance;
 
 NpcManager* NpcManager::fn_805477C8(atn::Task* parent) {

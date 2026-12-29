@@ -9,8 +9,7 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
-
-extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
+#include "atn/FilePath_unk.h"
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 

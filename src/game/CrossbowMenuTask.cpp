@@ -10,6 +10,7 @@
 #include "game/GameTask.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);

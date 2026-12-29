@@ -176,19 +176,19 @@ public:
     NewCampPartsEntry_unk mCursors[32];  // 0x10E0: map_board01_select_cursor_b.d2a
     atn::D3Anime* mBattle;               // 0x18E0: map_board01_select_battle.d2a
     atn::D3Anime* mGo;                   // 0x18E4: map_board01_select_go.d2a
-    atn::Task* mBattleBoard;             // 0x18E8: map_board01_battle.d2a
-    atn::Task* mLogo;                    // 0x18EC: map_logo.d2a
+    atn::D2A_Task* mBattleBoard;             // 0x18E8: map_board01_battle.d2a
+    atn::D2A_Task* mLogo;                    // 0x18EC: map_logo.d2a
     atn::Vector3 m18F0;
     float m18FC;
     float m1900;
-    atn::Task* mMapName;                 // 0x1904: map_name.d2a
+    atn::D2A_Task* mMapName;                 // 0x1904: map_name.d2a
     SelectMember* m1908;                 // inferred: member select of the route (deleted by the destructor)
     int m190C;                           // inferred: number of entries of m1910
     ArrayPtr_unk<NewCampPartsEntry_unk> m1910;
     MapSelectBack_unk m1914[6];
     NewCampPartsFile_unk* m198C;         // inferred: files of the points (m4C)
     char (*m1990)[0x20];                 // inferred: their names (two per point: model, anime)
-    atn::Task* mUiCursor;                // 0x1994: ui_cursor.d2a
+    atn::D2A_Task* mUiCursor;                // 0x1994: ui_cursor.d2a
     int m1998;
     int m199C;
     int m19A0;

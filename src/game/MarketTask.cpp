@@ -8,7 +8,6 @@
 #include "db/ItemParam_unk.h"
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 extern "C" float fn_802179BC(int level, int step);      // inferred: price rate (percent)
 extern "C" int fn_802179B4(); // inferred: number of price levels

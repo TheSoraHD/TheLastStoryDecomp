@@ -20,9 +20,9 @@
 #include "game/GameLoadTask.h"
 #include "string.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
-
-extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
+#include "atn/Font_unk.h"
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: text parameter of a d2anime message (fn_801FEC74)
@@ -33,14 +33,7 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, 
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
-
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
 extern "C" GameSaveData_unk* lbl_8087F460;
 extern "C" atn::Task* lbl_8087F8A0;
@@ -52,7 +45,6 @@ extern "C" atn::Task* lbl_8087F8A0;
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
-extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 extern "C" int lbl_8087DCCC;
 extern "C" int lbl_8087DCC8;
 extern "C" int lbl_8087F434;

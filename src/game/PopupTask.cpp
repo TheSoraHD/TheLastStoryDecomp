@@ -21,15 +21,15 @@
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
 #include "atn/TextTable_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" int rand();
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_800D2338(atn::Task* task);                                   // inferred: deletes the task
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
@@ -298,8 +298,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;                    // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b); // inferred: text of a pane
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -308,7 +306,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
-static inline float W_unk(void* f, float z, const wchar_t* s) {
+static inline float W_unk(atn::Font_unk* f, float z, const wchar_t* s) {
     return fn_8006EF48(f, z, s, 1, 1, 0.0f);
 }
 static inline atn::Vector3 TransOf_unk(MtxPtr m) {

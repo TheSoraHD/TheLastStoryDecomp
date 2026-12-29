@@ -81,7 +81,6 @@ void LogMessageTask::vf10() {
     }
 }
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" double sin(double x);
 
 inline bool HasFlag_unk(unsigned int flags, unsigned int flag) {

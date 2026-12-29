@@ -5,11 +5,10 @@
 #include "atn/WordWrap_unk.h"
 #include "macros.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned char SCGetLanguage();
-extern "C" void fn_800D2338(atn::Task* task);                              // inferred: deletes a task
-
 
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
@@ -113,8 +112,6 @@ void StrapTask::vf10() {
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: draws the strap texture (two pages alternating every 150 frames) or the message of states 3-4
 void StrapTask::vf14() {

@@ -2,7 +2,6 @@
 #include "game/PlayerTask.h"
 #include "game/EnemyTask.h"
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" int fn_80219544(int name);         // inferred: character id of a name id
 
 // inferred: list helpers of each character class (names invented)

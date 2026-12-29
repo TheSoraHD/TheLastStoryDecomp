@@ -215,4 +215,9 @@ public:
     atn::Vector3 mC8;                    // inferred: "BasePos"
 };
 
+// inferred: play an anime of the camp menus (game/NewCampPartsBase.cpp)
+extern "C" void fn_805113E8(atn::D3Anime* anime, int visible, int loop, float frame, float speed);
+extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int visible, int loop, float frame, float speed);
+extern "C" void fn_805115D0(atn::D2A_Task* task, int a, int loop, float frame, float speed);
+
 #endif

@@ -20,7 +20,6 @@ static const char* const sMessageLayout_unk = "/data/d2anime/ui_talk.d2a";
 static const char* const sTextLayout_unk = "/data/d2anime/ui_friend_mes.d2a";
 
 extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text); // game/GameMessageList: converts the tags of a text
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 // inferred: plays a sound of the interface
 extern "C" atn::SoundRef fn_803B42E8(const char* name, float volume) {

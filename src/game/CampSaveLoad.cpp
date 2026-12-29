@@ -21,7 +21,9 @@
 #include "atn/TextTable_unk.h"
 #include "std/string_substr.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 // inferred: creates a d2anime task playing `path` (returns the task)
 // inferred: creates a d2anime task (other variant of fn_801F3FF8, no extra argument)
@@ -263,8 +265,6 @@ int CampSaveLoad::vf0C() {
 inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_t* text) {
     anime->mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
@@ -376,8 +376,6 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font manager
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // text width
 
 // inferred: extra draw parameters of a pane (the color at 0x08; names invented)
 struct CampDrawWork_unk {

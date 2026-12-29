@@ -17,7 +17,9 @@
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -63,7 +65,6 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "atn/Lerp_unk.h"
 extern "C" int sprintf(char* s, const char* format, ...);
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: sounds of the HUD and their table (.rodata of this unit, as in the original)
 extern "C" {
 extern const char lbl_80750558[] = "SE_UI001_012";
@@ -81,7 +82,6 @@ extern const char lbl_80750608[] = "SE_UI001_008";
 extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_80750578, lbl_80750588, lbl_80750598, lbl_807505A8, lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
 }
 
-extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 #include "atn/TextTable_unk.h"
@@ -1410,11 +1410,9 @@ extern "C" int fn_80216908(int place);
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 inline atn::Font_unk* GetFont_unk() {
     return lbl_8087EEC8;
 }
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
 extern "C" int fn_803CE854(int frames); // inferred: minutes of a time
 extern "C" int fn_803CE8A8(int frames); // inferred: seconds of a time
 inline TacView* GetTacView_unk() { // inferred: weak copy 0x803D7184

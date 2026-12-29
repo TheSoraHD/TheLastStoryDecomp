@@ -25,8 +25,6 @@ inline atn::AudioDevice* GetEngine_unk() {
 }
 
 // inferred: sound functions
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int fn_800C3184(const char* group); // inferred: loads a sound group
 extern "C" int fn_800C31E4();                  // inferred: a sound group is loading
 extern "C" void fn_800C31EC();                 // inferred: releases the sound group
@@ -58,8 +56,6 @@ struct EnvSeListener_unk {
     float mRadius;
 };
 extern "C" int fn_80051CD8(const EnvSeListener_unk* sphere, const void* box); // inferred: sphere in box
-
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 EnvSeManager* EnvSeManager::fn_8035DF48(atn::Task* parent) {
     if (parent != 0 && lbl_8087F418 == 0) {

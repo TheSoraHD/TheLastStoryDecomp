@@ -40,7 +40,6 @@ class Loader;
 }
 extern "C" atn::SoundRef fn_80117228(int id);      // inferred: plays a system sound effect
 class BattleTask;
-extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

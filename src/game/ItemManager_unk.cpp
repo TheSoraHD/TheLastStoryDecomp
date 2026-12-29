@@ -18,7 +18,8 @@
 #include "game/InventoryExp_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameConfig_unk.h"
-#include "atn/Util_unk.h"
+#include "atn/NumberFormat_unk.h"
+#include <string.h>
 
 extern "C" const char* fn_8020BD3C(int index); // inferred: name of the group of a colour (db/PaletteTable_unk)
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
@@ -1086,7 +1087,6 @@ AddCandidate_unk(list, num, id, item);
     return 1;
 }
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" ChapterEntry_unk* fn_80208714(int index); // db/ChapterList_unk: chapter by index
 extern "C" int fn_80208740();                       // db/ChapterList_unk: number of chapters

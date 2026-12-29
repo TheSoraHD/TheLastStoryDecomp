@@ -57,7 +57,6 @@ extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
-extern "C" atn::SoundRef fn_800C344C(const char* name, const atn::Vector3& pos, int arg2, int arg3, float volume);
 extern "C" double sqrt(double x);
 extern "C" HitInfo_unk* fn_80219E6C(int id);  // inferred: skill data
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -724,7 +723,7 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
     self->m1538[idx].m04 = 1;
     self->m1538[idx].m88->fn_8015C0C0((int)self, self->m1538[idx].m0C);
     atn::Vector3 pos = self->m1538[idx].m28.GetTrans_unk();
-    fn_800C344C("SE_EM202_012", pos, 0, -1, 1.0f);
+    fn_800C344C("SE_EM202_012", &pos, 0, -1, 1.0f);
     fn_80232B7C(0, 0);
     fn_80276AE4(lbl_8087F3C0, &self->m1538[idx].mA4, 0, self->m1538[idx].m28.GetTrans_unk(), self->m1538[idx].m10.ToRotation_unk(), -1, -1, 1, 1.0f);
     fn_80232B7C(&self->m1538[idx], 0x66);
@@ -1241,7 +1240,7 @@ void Em202ForestSpider::fn_80277BC0() {
         atn::ColliResult_unk result;
         if (lbl_8087EE98->fn_8004ED34(&result, &origin, &to, 0x80000000, 0, 0) != 0) {
             if (!played && fn_800C3118(sSeGroup_unk) != 0) {
-                fn_800C344C(sSe_unk, result.m10, 0, -1, 1.0f);
+                fn_800C344C(sSe_unk, &result.m10, 0, -1, 1.0f);
                 played = 1;
             }
             fn_80232B7C(0, 0);
@@ -1567,7 +1566,7 @@ void Em202ForestSpider::fn_80279280() {
                         (fn_800F7FA0())->fn_80239DAC(t, 100, 1);
                         t->m04 = 1;
                         t->m88->fn_8015C0C0((int)this, t->m0C);
-                        fn_800C344C("SE_EM202_012", t->m28.GetTrans_unk(), 0, -1, 1.0f);
+                        fn_800C344C("SE_EM202_012", &t->m28.GetTrans_unk(), 0, -1, 1.0f);
                         fn_800F7FA8(fn_800F7FA0(), 0, 0);
                         fn_80276AE4(fn_800F7FA0(), &t->mA4, 0, t->m28.GetTrans_unk(), t->m10.ToRotation_unk(), -1, -1,
                                     1,
