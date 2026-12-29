@@ -24,6 +24,7 @@
 #include "atn/EffectSystem_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/DamageResult_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
@@ -66,11 +67,6 @@ extern "C" int fn_80219558(int id);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
 static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {

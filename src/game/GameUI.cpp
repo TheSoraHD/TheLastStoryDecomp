@@ -16,6 +16,7 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
+#include "sdk/mtx.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -2731,8 +2732,6 @@ inline const atn::Vector3& GetLineCenter_unk(CharaTask* c) {
 inline float GetLineRadius_unk(CharaTask* c) {
     return static_cast<BattleCharaTask*>(c)->mFlagC31 ? static_cast<BattleCharaTask*>(c)->m1498 : c->m5B0;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: helpers of the hate line (names invented): the scale, the rotation (RotateZYX_unk with the
 // three axes in a nested inline, so the axis matrices lie above the working matrix as in the original),
@@ -3423,7 +3422,6 @@ void GameUI::fn_803D83A8() {
     }
 }
 
-extern "C" double fmod(double x, double y);
 // inferred: wraps an angle to -pi..pi (name invented)
 inline float WrapAngleF_unk(float a) {
     a = fmod(a, 6.2831855f);

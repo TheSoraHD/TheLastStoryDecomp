@@ -4,11 +4,9 @@
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float PSVECMag(const atn::Vector3* v);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 

@@ -7,6 +7,7 @@
 #include "atn/MemoryManager.h"
 #include "game/HBMRso.h"
 #include "atn/GraphicsDevice.h"
+#include "sdk/mtx.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
@@ -14,7 +15,6 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned char SCGetLanguage();
 extern "C" unsigned long VIGetTvFormat();
 extern "C" void GXSetColorUpdate(unsigned char enable);
-extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
 
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 

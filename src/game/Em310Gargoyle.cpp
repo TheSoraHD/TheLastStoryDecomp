@@ -14,7 +14,6 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: per type data, indexed by type - 0x385
@@ -852,7 +851,6 @@ void Em310Gargoyle::vf20() {
     dir += from;
     SetCapsule_unk(mColli, from, dir, m620);
 }
-
 
 
 // inferred: one damage sphere on the collision sphere

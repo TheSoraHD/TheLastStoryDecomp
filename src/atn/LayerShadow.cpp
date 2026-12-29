@@ -8,14 +8,11 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/LayerShadow.h"
+#include "sdk/mtx.h"
 
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" double ceil(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void C_MTXLookAt(Mtx m, const atn::Vector3* eye, const atn::Vector3* up, const atn::Vector3* target);
-extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst,
-                            unsigned long n); // inferred: PSMTXMultVecArray
 extern "C" void GXSetViewport(float x, float y, float w, float h, float n, float f);
 extern "C" void GXSetColorUpdate(unsigned char enable);
 
@@ -23,7 +20,6 @@ extern "C" void GXSetColorUpdate(unsigned char enable);
 
 // render settings (atn/RenderSetting_unk.cpp)
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;

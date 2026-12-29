@@ -20,6 +20,7 @@
 #include <boost/bind.hpp>
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -35,10 +36,6 @@ static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
 extern "C" double cos(double x);
 extern "C" int rand();
 

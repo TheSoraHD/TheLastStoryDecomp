@@ -39,6 +39,7 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -47,9 +48,6 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double acos(double x);
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -60,7 +58,6 @@ class GameScene;
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)

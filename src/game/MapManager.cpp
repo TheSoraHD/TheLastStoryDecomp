@@ -8,13 +8,11 @@
 #include "atn/RenderManager.h"
 
 
-
 // inferred: the scene of an area (null-checked, 0x80491504)
 inline atn::Scene* ToScene_unk(MapArea* area) {
     return area != 0 ? &area->mScene : 0;
 }
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }

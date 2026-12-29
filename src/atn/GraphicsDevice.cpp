@@ -15,6 +15,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
+#include "sdk/mtx.h"
 
 extern "C" {
 
@@ -66,8 +67,6 @@ void GXInitLightAttn(GXLightObj* obj, float a0, float a1, float a2, float k0, fl
 void GXInitLightDistAttn(GXLightObj* obj, float refDist, float refBright, int func);
 void GXInitSpecularDir(GXLightObj* obj, float nx, float ny, float nz);
 void GXLoadLightObjImm(GXLightObj* obj, int light);
-void PSMTXInverse(const float src[3][4], float inv[3][4]);
-void PSMTXTranspose(const float src[3][4], float xpose[3][4]);
 void GXSetVtxAttrFmtv(int fmt, const GXVtxAttrFmtList* list);
 void GXSetAlphaCompare(int comp0, unsigned char ref0, int op, int comp1, unsigned char ref1);
 void GXSetZTexture(int op, int fmt, unsigned int bias);
@@ -926,8 +925,6 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 // inferred: projection parameters read through getters (the original loads the arguments right to left,
 // as in atn/TextureDraw_unk.cpp)
@@ -1249,8 +1246,6 @@ extern "C" void fn_80073A6C(TevStats_unk* stats, int flags) {
 }
 
 
-extern "C" void PSMTXInvXpose(const Mtx src, Mtx dst); // inferred: PSMTXInvXpose
-
 // inferred: 3x4 matrix cleared by its constructor
 struct ZeroMatrix3x4_unk : public atn::Matrix3x4 {
     ZeroMatrix3x4_unk() {
@@ -1424,7 +1419,6 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     }
     GXSetTevAlphaOp(stage1, 0, 0, 0, 1, 0);
 }
-
 
 
 // inferred: effect of the light map (simple with atn::RenderConfig m18C set)

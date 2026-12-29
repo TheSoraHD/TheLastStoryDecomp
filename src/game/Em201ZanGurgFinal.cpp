@@ -24,6 +24,7 @@
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -33,8 +34,6 @@ extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 #include "db/WeaponParam_unk.h"
@@ -51,7 +50,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
 extern "C" GameUI* lbl_8087F490;
 extern "C" atn::RenderConfig* lbl_8087EFA8;

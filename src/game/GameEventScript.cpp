@@ -8,6 +8,7 @@
 #include "atn/Task.h"
 #include "std/locale_facet_unk.h"
 #include "game/LexicalCast_unk.h"
+#include "sdk/mtx.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -121,7 +122,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                                     // inferred: pad input
 extern "C" int fn_800A555C(void* pad, int port, int button);       // inferred: button triggered
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 // inferred: squared length (name invented)
 static inline float SqLength_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
@@ -1308,7 +1308,6 @@ static inline bool TalkAllowed_unk(const GameEventScript* script) {
     return script->mE0 > 0 || FieldFlagOn_unk(2590);
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: the leader and its front direction (name invented)
 static inline PlayerTask* LeaderFront_unk(atn::Vector3& front) {
@@ -2000,7 +1999,6 @@ void GameEventScript::fn_8039AF50() {
 
 extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b); // inferred: the spheres touch
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" int fn_80051CD8(const atn::Sphere* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 
 // inferred: the talk markers of the event boxes near the leader (as fn_8039B7B0)

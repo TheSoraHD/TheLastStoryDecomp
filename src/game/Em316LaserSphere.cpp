@@ -25,6 +25,7 @@
 #include "atn/ColliBase.h"
 #include "macros.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -93,7 +94,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: debug menu entries (as in game/CharaTask.cpp)
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
@@ -918,8 +918,6 @@ inline BattleTask* fn_8013A194() {
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp; by reference here: with the pointer of game/TransMtx_unk.h the sums would be addresses of
 // temporaries, warning 10142, permuta-20261207)

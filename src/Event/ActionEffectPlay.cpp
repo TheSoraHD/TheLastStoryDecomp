@@ -123,8 +123,6 @@ extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); 
 extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 extern "C" GameTask* lbl_8087F430;
 

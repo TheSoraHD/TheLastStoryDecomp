@@ -12,6 +12,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
 extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
@@ -19,15 +20,9 @@ extern "C" void GXSetIndTexMtx(int id, const float offset[2][3], signed char sca
 extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
                                 int matrix);
 extern "C" unsigned int GXGetTexObjFmt(const GXTexObj* obj);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
 
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles

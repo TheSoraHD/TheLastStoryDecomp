@@ -18,7 +18,6 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" int fn_800A5870(void* pad, int port, int axis, float threshold); // inferred: remote swung
 extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
-extern "C" float PSVECMag(const atn::Vector3* v);
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" TacView* lbl_8087F9F8; // inferred: tactics view

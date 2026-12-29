@@ -41,6 +41,7 @@
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/AiTarget.h"
+#include "sdk/mtx.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -48,7 +49,6 @@ extern "C" int abs(int x);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" double sin(double x);
@@ -1997,7 +1997,6 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
 extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>* points) {
     return points->mData;
 }
-
 
 
 typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;

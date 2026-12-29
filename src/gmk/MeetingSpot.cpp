@@ -10,7 +10,6 @@
 
 extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: link between two route points (name invented)

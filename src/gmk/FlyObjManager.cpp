@@ -10,12 +10,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" int swprintf(wchar_t* buf, unsigned long size, const wchar_t* format, ...);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" GameConfig_unk* lbl_8087F0A8;

@@ -71,6 +71,7 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* lbl_8087F048; // .sbss of this unit
@@ -100,7 +101,6 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" inline void fn_800F29D0(atn::Model* model, NodeCallback_unk callback) {
     *(NodeCallback_unk*)&model->mB8 = callback;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
 // (fn_80101524 loads it before choosing the effect)
@@ -788,8 +788,6 @@ inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
 }
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // codegen: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
 extern "C" inline void* fn_800F7F90() {
@@ -1972,8 +1970,6 @@ struct MeleeTargetLess_unk {
 
 // inferred: std::sort of the targets by reference (0x800FA4FC, 0x800FA9F4): the MSL quicksort of game/MslSort_unk.h
 // with the class iterator of std::vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -2610,7 +2606,6 @@ inline bool IsSkipped_unk(const HitInfo_unk* data, const CharaTask::Item14_unk* 
 }
 
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double sqrt(double x);
 // inferred: squared distance (name invented)
 inline float SquareDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -7245,7 +7240,6 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
     }
 }
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: direction on the screen from the centre of the view to `pos` (called by game/GameUI.cpp): the
 // difference of the two directions from the camera, turned by the inverse of the yaw of the view, on the x/y plane

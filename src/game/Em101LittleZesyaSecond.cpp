@@ -14,6 +14,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -41,7 +42,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;

@@ -8,6 +8,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/GraphicsDevice.h"
+#include "sdk/mtx.h"
 
 // Sorted drawing of the effect primitives: polygon strips (items A, 0x70 bytes) and models (items B,
 // 0x5C bytes) are queued by the effect system while it updates, bucket-sorted by view depth and
@@ -27,12 +28,9 @@ void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
 void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 void GXSetTevKAlphaSel(int stage, int sel);
 void GXLoadLightObjImm(const GXLightObj* obj, int light);
-void PSMTXInverse(const float src[][4], float inv[][4]);
-void PSMTXTranspose(const float src[][4], float xpose[][4]);
 }
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
 union EffectWGPipe_unk {

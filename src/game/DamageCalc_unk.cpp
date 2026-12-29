@@ -16,7 +16,6 @@
 // Everything below is inferred from the damage computation (0x8003EA3C..0x80041A80); names invented.
 
 extern "C" int rand();
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)

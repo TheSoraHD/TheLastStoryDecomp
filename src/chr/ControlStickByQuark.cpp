@@ -28,8 +28,7 @@
 #include "game/GameTask.h"
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
-
-
+#include "sdk/mtx.h"
 
 
 // inferred: weak copy 0x80116BAC
@@ -49,7 +48,6 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
 extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
@@ -2063,8 +2061,6 @@ ControlReflectLaser::~ControlReflectLaser() {
 // codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
 extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: mtx = mtx * rot_z * rot_y * rot_x (weak copy 0x800F80B8 of game/BattleTask.cpp)
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
     ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);

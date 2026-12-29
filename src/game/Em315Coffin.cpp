@@ -10,6 +10,7 @@
 #include "atn/ColliBase.h"
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -28,7 +29,6 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "game/GameConfig_unk.h"
 extern "C" GameConfig_unk* fn_800F52F8();
 BattleTask* fn_8013A194();
@@ -39,8 +39,6 @@ extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();

@@ -9,10 +9,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: bullets (as in gmk/LandMine.cpp)

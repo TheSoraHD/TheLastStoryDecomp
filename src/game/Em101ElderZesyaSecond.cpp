@@ -31,7 +31,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int atoi(const char* s);

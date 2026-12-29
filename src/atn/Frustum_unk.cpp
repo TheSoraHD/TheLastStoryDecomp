@@ -2,10 +2,8 @@
 // spheres, boxes and segments (file name invented).
 #include "atn/Camera_unk.h"
 #include "atn/Segment_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double tan(double x);
 
 using namespace atn;

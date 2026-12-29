@@ -10,6 +10,7 @@
 // Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
 // headers).
 #include "nw4r/math/VEC3.h"
+#include "sdk/mtx.h"
 
 namespace nw4r {
 namespace math {
@@ -83,7 +84,6 @@ public:
 
 // NW4R functions without a symbol name yet
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" void C_MTXLookAt(Mtx m, const atn::Vector3* camPos, const atn::Vector3* camUp, const atn::Vector3* target);
 
 // codegen: initial values of the three SoundCore fades (.sdata: 1.0f, 0.0f, 0.0f). They are left
 // outside the split: MWCC places zero-initialised variables in .sbss, not in .sdata.

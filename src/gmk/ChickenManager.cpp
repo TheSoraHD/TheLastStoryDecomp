@@ -7,6 +7,7 @@
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -18,8 +19,6 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: sound effects (calm and scared flock)

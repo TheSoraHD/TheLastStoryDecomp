@@ -19,7 +19,6 @@ extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: debug menu entries (as in game/EnemyTrista.cpp)
 // inferred: work area of the damage computation (as in game/EnemyTask.cpp)

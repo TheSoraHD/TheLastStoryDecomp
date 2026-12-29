@@ -8,6 +8,7 @@
 #include "atn/IRender.h"
 #include "atn/Lerp_unk.h"
 #include "atn/Rain.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
 
@@ -32,8 +33,6 @@ void GXSetPointSize(unsigned char size, int texOffsets);
 void GXSetLineWidth(unsigned char width, int texOffsets);
 void GXEnableTexOffsets(int coord, unsigned char line, unsigned char point);
 void GXBegin(int type, int fmt, unsigned short count);
-void PSMTXInverse(const Mtx src, Mtx inv);
-void PSMTXTranspose(const Mtx src, Mtx xpose);
 }
 
 // inferred: write gather pipe of the GX FIFO

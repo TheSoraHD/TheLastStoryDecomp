@@ -7,12 +7,8 @@
 #include "game/NpcManager.h"
 #include "atn/RenderManager.h"
 #include "std/vector.h"
+#include "sdk/mtx.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void C_QUATMtx(atn::Quaternion_unk* q, const Mtx m);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 extern "C" double acos(double x);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

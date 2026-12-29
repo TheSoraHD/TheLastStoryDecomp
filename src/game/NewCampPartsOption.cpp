@@ -48,7 +48,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                        // inferred: font
-extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3][4]);
 
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;

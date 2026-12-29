@@ -52,6 +52,7 @@
 #include "gmk/Item.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
@@ -82,7 +83,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 // inferred: target searches of the effect manager (in front / around)
 extern "C" double cos(double x);
 extern "C" double sin(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inferred: kind of attack
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int arg);

@@ -12,8 +12,8 @@
 #include "atn/EulerToQuat_unk.h"
 #include "Event/PoseKey_unk.h"
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
-extern "C" void PSMTXScale(Mtx m, float xS, float yS, float zS);
 
 extern atn::Quaternion_unk lbl_807C7050; // inferred: identity quaternion (atn/Math_unk.cpp)
 

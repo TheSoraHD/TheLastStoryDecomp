@@ -5,12 +5,11 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "sdk/mtx.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" double sqrt(double x);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 // inferred: d2anime task functions (automatic names)
 

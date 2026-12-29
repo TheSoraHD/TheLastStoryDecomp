@@ -26,6 +26,7 @@
 #include "macros.h"
 
 #include "atn/LightSetFree_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" double cos(double x);
 extern "C" double sin(double x);
@@ -45,7 +46,6 @@ void GXCallDisplayList(const void* list, unsigned int size);
 }
 
 // inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
-extern "C" void PSMTXInvXpose(const Mtx src, Mtx dst);
 // inferred: texture matrix from scale, rotation (sin, cos) and translation
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 

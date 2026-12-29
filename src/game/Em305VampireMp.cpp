@@ -42,7 +42,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "atn/ColorF_unk.h"
 

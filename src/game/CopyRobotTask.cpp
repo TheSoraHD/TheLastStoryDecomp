@@ -9,6 +9,7 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
 
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
@@ -22,9 +23,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);

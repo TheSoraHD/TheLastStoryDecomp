@@ -39,7 +39,6 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* fn_80121F00();
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;

@@ -9,9 +9,9 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
-extern "C" void PSMTXScale(float m[3][4], float x, float y, float z);
 extern "C" void GXSetIndTexOrder(int stage, int coord, int map);
 extern "C" void GXSetIndTexCoordScale(int stage, int scaleS, int scaleT);
 extern "C" void GXSetTevIndWarp(int stage, int indStage, unsigned char signedOffset, unsigned char replaceMode,
@@ -23,11 +23,7 @@ extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
-
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
-
-
-
 
 
 namespace atn {

@@ -23,6 +23,7 @@
 #include "atn/RenderManager.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: battle manager
 extern "C" GameTask* lbl_8087F430;
@@ -824,7 +825,6 @@ void LastCocoonImago::vf20() {
 }
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: walk of the mode 7: towards the place m18F4 while the leader is the target and the place is
 // nearer (and ahead), otherwise towards the target; stops near it
 void LastCocoonImago::fn_8045B82C() {
@@ -1116,7 +1116,6 @@ void LastCocoonImago::vfEC() {
 
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 #include "atn/Xsca_unk.h"
 // inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
@@ -1232,8 +1231,6 @@ void LastCocoonImago::fn_8045D3A4() {
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameUI* lbl_8087F490;
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (m48C: input)
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: button hint of the UI with its defaults (as MulueUIHint_unk in game/Em204Mulue.cpp)
 struct ImagoUIHint_unk : public GameUIElem1C_unk {
     ImagoUIHint_unk(int a, int b) {

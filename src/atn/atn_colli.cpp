@@ -9,9 +9,9 @@
 #include "atn/RenderManager.h"
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
+#include "sdk/mtx.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void GXBegin(int type, int fmt, unsigned short n);
 
 // inferred: collision manager (atn/ColliBaseFunc_unk.cpp): lists of the shapes

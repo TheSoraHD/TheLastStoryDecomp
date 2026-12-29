@@ -83,7 +83,6 @@ extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;

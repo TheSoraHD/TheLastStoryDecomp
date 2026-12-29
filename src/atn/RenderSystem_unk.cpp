@@ -13,6 +13,7 @@
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "atn/GraphicsDevice.h"
+#include "sdk/mtx.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/Sphere.h"
@@ -123,15 +124,11 @@ extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_un
 extern "C" void GXClearVtxDesc();
 extern "C" void GXSetVtxDesc(int attr, int type);
 extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int count, int type, unsigned char frac);
-extern "C" void C_MTXOrtho(float matrix[4][4], float top, float bottom, float left, float right, float nearZ,
-                             float farZ);
 extern "C" void GXSetProjection(const float matrix[4][4], int type);
-extern "C" void PSMTXIdentity(float matrix[3][4]);
 extern "C" void GXLoadPosMtxImm(const float matrix[3][4], unsigned int id);
 extern "C" void GXSetCurrentMtx(unsigned int id);
 extern "C" void GXBegin(int type, int format, unsigned short count);
 extern "C" unsigned int __cvt_fp2unsigned(float value);
-
 
 
 struct RenderQueueEntry_unk {

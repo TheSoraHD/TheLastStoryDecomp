@@ -14,6 +14,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" char* strstr(const char* s, const char* sub);
@@ -28,10 +29,8 @@ static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double cos(double x);
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -165,7 +164,6 @@ void Em303KrakenFoot::fn_802E2640(const char* text, int length) {
         }
     } while (csv.fn_8005BBF8());
 }
-
 
 
 // inferred: capsule around the node "reference" (name invented)

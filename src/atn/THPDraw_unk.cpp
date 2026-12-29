@@ -5,6 +5,7 @@
 #include "atn/GXDecl.h"
 #include "atn/GraphicsDevice.h"
 #include "sdk/gxstruct.h"
+#include "sdk/mtx.h"
 
 struct GXColorS10 {
     short r, g, b, a;
@@ -29,11 +30,9 @@ void GXSetTevOp(int stage, int mode);
 void GXSetTevSwapMode(int stage, int ras, int tex);
 void GXSetTevSwapModeTable(int table, int r, int g, int b, int a);
 void GXSetPixelFmt(int pixFmt, int zFmt);
-void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
 void GXSetProjection(float m[4][4], int type);
 void GXSetViewport(float left, float top, float width, float height, float nearZ, float farZ);
 void GXSetScissor(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
-void PSMTXIdentity(float m[3][4]);
 void GXLoadPosMtxImm(float m[3][4], unsigned int id);
 void GXSetCurrentMtx(unsigned int id);
 void GXSetColorUpdate(unsigned char enable);

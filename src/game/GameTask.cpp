@@ -95,6 +95,7 @@
 #include "game/BattleEfp_unk.h"
 #include "game/ReplayBuffer.h"
 #include "atn/PostFxManager.h"
+#include "sdk/mtx.h"
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" GameTask* lbl_8087F430;
@@ -149,7 +150,6 @@ public:
 #include "atn/CompositeCache_unk.h"
 
 
-
 #include "game/ErrorManager.h"
 #include "game/InventoryExp_unk.h"
 #include "db/PlayerParam_unk.h"
@@ -199,8 +199,6 @@ extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::Task* lbl_8087F440;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 extern "C" double floor(double x);
-extern "C" double fmod(double x, double y);
-extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -1098,7 +1096,6 @@ void Sort_unk(T* first, T* last, Compare comp) {
 // atn/Model.cpp instantiates this one
 template <>
 void Sort_unk<unsigned int, LessU_unk&>(unsigned int* first, unsigned int* last, LessU_unk& comp);
-
 
 
 // inferred: sets the global flag 281 to the level of the dungeon of the map (from the leader)
@@ -2858,7 +2855,6 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
     return 0;
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: friend in front of the leader and close enough to talk (called by BattleCharaTask)
 // codegen: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
@@ -4168,7 +4164,6 @@ inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     PSMTXConcat(mtx.m, p->m, t.m);
     mtx = t;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: *this = *this * scale(s) (weak copy, called by game/TutorialTask; name invented)
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
@@ -4441,7 +4436,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     }
     return m;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);

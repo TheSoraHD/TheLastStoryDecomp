@@ -20,6 +20,7 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "game/HomeButtonMenu.h"
+#include "sdk/mtx.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
@@ -61,10 +62,7 @@ typedef float SysMtx44[4][4];
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
-extern "C" void C_MTXOrtho(SysMtx44 m, float t, float b, float l, float r, float n, float f);
 extern "C" void GXSetProjection(SysMtx44 m, int type);
-extern "C" void PSMTXIdentity(SysMtx m);
-extern "C" void PSMTXScale(SysMtx m, float x, float y, float z);
 extern "C" void GXLoadPosMtxImm(SysMtx m, int id);
 extern "C" void GXSetCurrentMtx(int id);
 extern "C" void GXClearVtxDesc();

@@ -24,6 +24,7 @@
 #include "macros.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
@@ -82,8 +83,6 @@ extern "C" atn::SoundRef fn_80117228(int id);                   // inferred: pla
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 // inferred: mtx = mtx * scale(s) (same helper as game/Arms.cpp; name invented)
 static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;

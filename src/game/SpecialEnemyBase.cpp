@@ -67,6 +67,7 @@
 #include "game/LastCocoonChrysalis.h"
 #include "game/Np131LivingArmor.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -75,8 +76,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
 extern "C" double cos(double x);
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)

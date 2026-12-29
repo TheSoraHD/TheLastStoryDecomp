@@ -2,15 +2,8 @@
 // moved with the pad (file name invented; probably atn_camera.cpp).
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" void C_MTXLookAt(Mtx m, const atn::Vector3* camPos, const atn::Vector3* camUp, const atn::Vector3* target);
-extern "C" void C_MTXPerspective(float m[4][4], float fovy, float aspect, float n, float f);
-extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double cos(double x);
 extern "C" double sin(double x);
 

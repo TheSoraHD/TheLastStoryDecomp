@@ -43,7 +43,6 @@ struct ShadeCamera_unk {
     float mFov;
     int mFlag;
 };
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 namespace atn {
 class EffectManager;
 }

@@ -14,7 +14,6 @@
 #include "atn/ColliBase.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" HitInfo_unk* fn_80219E6C(int id);           // inferred: bullet/skill data by id
 
 class GameTask;

@@ -156,8 +156,6 @@ int MapPartsArea::vf0C() {
 extern "C" int fn_800DC12C(const char* text); // inferred: atoi
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: assignment through an inline (name invented; the addresses of the copy are computed as in the original)
 static inline void Vec2Assign_unk(atn::Vector2_unk& dst, const atn::Vector2_unk& src) {

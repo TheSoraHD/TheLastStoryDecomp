@@ -30,7 +30,6 @@ typedef EffectColor_unk Color4f_unk;
 struct Motion_unk;
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: methods of SkillEffect in the auto split before this file
 // inferred: starts it

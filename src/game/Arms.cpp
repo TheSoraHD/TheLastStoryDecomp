@@ -10,12 +10,12 @@
 #include "std/string_members.h"
 #include "game/BattleTask.h"
 #include "game/ReplayBuffer.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060;
 

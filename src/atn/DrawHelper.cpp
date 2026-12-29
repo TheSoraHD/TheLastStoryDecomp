@@ -20,14 +20,11 @@
 // queued in the render system (atn::RenderManager::instance_) with the current blend mode (DrawHelper::mA0).
 
 #include "atn/MemoryMode_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
 extern "C" unsigned long strlen(const char* s);

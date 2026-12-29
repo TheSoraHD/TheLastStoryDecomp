@@ -9,7 +9,6 @@
 #include "game/AiTarget.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: same helper as in game/CharaTask.cpp
 static inline float LengthSq_unk(const atn::Vector3& v) {

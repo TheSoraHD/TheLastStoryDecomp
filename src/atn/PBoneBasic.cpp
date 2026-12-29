@@ -8,13 +8,11 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 extern "C" int fn_800DC12C(const char* s);           // inferred: string to int
 extern "C" float fn_800DC288(const char* s);         // inferred: string to float

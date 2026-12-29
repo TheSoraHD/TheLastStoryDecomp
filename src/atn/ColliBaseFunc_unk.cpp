@@ -10,9 +10,7 @@
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "std/new.h"
-
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+#include "sdk/mtx.h"
 
 
 using atn::ColliBase;
