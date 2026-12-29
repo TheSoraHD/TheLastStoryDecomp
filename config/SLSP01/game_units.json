@@ -719,14 +719,14 @@
   "matching": true
  },
  {
-  "name": "chr/ControlAppear.cpp",
+  "name": "chr/control_appear.cpp",
   "classes": [
    "chr::ControlAppearCoffin",
    "chr::ControlAppearSkelton",
    "chr::ControlAppearEnd",
    "chr::ControlAppear"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "chr/ControlAttackBase.cpp",

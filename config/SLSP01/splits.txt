@@ -842,7 +842,7 @@ chr/ControlBreakOpen.cpp:
 	.data       start:0x8077CC80 end:0x8077CD00
 	.sdata2     start:0x80881E50 end:0x80881E78
 
-chr/ControlAppear.cpp:
+chr/control_appear.cpp:
 	.text       start:0x801880D0 end:0x80189634
 	.rodata     start:0x80738C48 end:0x80738EF8
 	.data       start:0x8077CD00 end:0x8077CF80
