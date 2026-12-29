@@ -30,6 +30,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -118,27 +119,7 @@ inline atn::Vector3 GetTrans_unk(const Mtx m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: linear interpolation with the offset added last (atn::Lerp_unk adds `a` first); name invented
-inline atn::Vector3 LaserLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: the three components are zero (written with branches, not as a bool inline); name invented
-inline int IsZero3_unk(const atn::Vector3& v) {
-    int zero = 0;
-    if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
-        zero = 1;
-    }
-    return zero;
-}
-
 #include "math/Color4f_unk.h"
-
-inline void Em316LaserSphere::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
-    m14D8 = pos + offset;
-    m14E4 = pos + offset;
-    mPos = m14E4;
-}
 
 inline void Em316LaserSphere::SetState_unk(int state) {
     m14BC = 0;
@@ -288,13 +269,6 @@ struct ColorF_unk {
     }
     float r, g, b, a;
 };
-// inferred: sets the color of a material (weak copy 0x80316F9C)
-inline float LaserMaxF_unk(float a, float b) {
-    return a > b ? a : b;
-}
-inline float LaserMinF_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
 // codegen: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
 // fn_80316E38, fn_80316F74, fn_80316F9C, ToGX, fn_8000DD98 and the constructors of the color and of boost::function
@@ -827,13 +801,13 @@ void Em316LaserSphere::fn_803191FC() {
         }
         fn_80319C10();
     } else {
-        mPos = LaserLerp_unk(mPos, m14E4, m14F0);
+        mPos = LerpTo_unk(mPos, m14E4, m14F0);
     }
 }
 
 // inferred: position between m1504 and m1510 (name invented)
 static inline void StepTo_unk(Em316LaserSphere* self, float t) {
-    self->mPos = LaserLerp_unk(self->m1504, self->m1510, t);
+    self->mPos = LerpTo_unk(self->m1504, self->m1510, t);
 }
 
 void Em316LaserSphere::fn_80319384() {

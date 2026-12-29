@@ -24,6 +24,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // codegen: empty release assert (the original functions are not auto-inlined)
 #define ASSERT_UNK(x) ((void)0)
@@ -181,19 +182,6 @@ inline void ResetState_unk(Em101LittleZesya* z) {
     z->fn_8016E970(3);
     lbl_8087F3C0->fn_80239DAC(z, 500, 1);
     lbl_8087F3C0->fn_80239DAC(z, 102, 1);
-}
-
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: rotation matrix z, y, x (as ElderRotZYX_unk in game/Em101ElderZesya.cpp; name invented)
-inline void ZesyaRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    __MtxRotate(m.m, 'z', rot.z);
-    __MtxRotate(m.m, 'y', rot.y);
-    __MtxRotate(m.m, 'x', rot.x);
 }
 
 // inferred: center of the party (as in game/Em101ElderZesya.cpp; name invented)
@@ -538,7 +526,7 @@ __declspec(noinline) void Em101LittleZesya::fn_8025E9E4() {
     if (m14F4 == 0) {
         if (mMotion.mTracks[0].m08 > 60.0f) {
             m12CC = 1.0f;
-            atn::Vector3 pos = GetTrans_unk(mMotion.GetNodeMtx_unk("hips"));
+            atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
             fn_8025EAE4();
             m14F4 = 1;
         }
@@ -566,7 +554,7 @@ void Em101LittleZesya::fn_8025EAE4() {
         int i = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
             HomingParam_unk param;
-            atn::Vector3 pos = GetTrans_unk(model->GetNodeMtx_unk("spine"));
+            atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
             atn::Vector3 ofs(0.0f, 0.0f, 30.0f);
             atn::Matrix3x4 m(model->GetNodeMtx_unk("spine"));
             m.m[0][3] = 0.0f;
@@ -584,7 +572,7 @@ void Em101LittleZesya::fn_8025EAE4() {
             PSMTXRotRad(rz, 'z', 0.017453292f * angle);
             PSMTXMultVec(rz, &dir, &dir);
             atn::Matrix3x4 r;
-            ZesyaRotZYX_unk(r, mRot);
+            SetRotZYX_unk(r, mRot);
             PSMTXMultVec(r.m, &dir, &dir);
             InitHoming_unk(param);
             if (lbl_8087F8A0->mHead->mFlag28) {

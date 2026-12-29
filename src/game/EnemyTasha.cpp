@@ -16,6 +16,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -163,11 +164,6 @@ inline void EnemyTasha::StopEffect_unk() {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     }
-}
-
-// inferred: hit point ratio (as CharaTask::GetHpRate)
-inline float EnemyTasha::HpLimit_unk(int index) {
-    return (float)mStatus.mParamB.m84 * (m1588.mData[index].m10 - 0.01f);
 }
 
 // inferred: fires the event damage skill in front of the target (as EnemyTrista::FireEvent_unk)
@@ -472,15 +468,6 @@ static inline float LerpAngle_unk(float to, float from, float t) {
     return t * d + from;
 }
 
-// inferred: front direction for a rotation around y (name invented, as in game/EnemyTrista.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-
 void EnemyTasha::vfFC() {
     fn_8016E970(2);
     vf100(6);
@@ -582,32 +569,6 @@ inline int TashaHitWall_unk(EnemyTasha* e) {
     const atn::Vector3* to = &e->mC58.mC4->mPos;
     ColliManager_unk* colli = lbl_8087EE98;
     return colli->fn_8004ED34(0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
-}
-
-// inferred: identity rotated by z, y and x (as ChaserRotZYX_unk of game/ChaserNpc.cpp)
-inline void TashaRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
 }
 
 
@@ -886,7 +847,7 @@ static inline void TashaSwingEffect_unk(EnemyTasha* self) {
     case 11: {
         atn::Vector3 ofs(0.0f, 0.0f, 10.0f);
         atn::Matrix3x4 m;
-        TashaRotZYX_unk(m, self->mRot);
+        SetRotZYX_unk(m, self->mRot);
         PSMTXMultVec(m.m, &ofs, &ofs);
         fn_80232B7C(self, 1000);
         atn::Vector3 pos = self->mPos + ofs;
@@ -994,7 +955,7 @@ void EnemyTasha::vf108() {
         if (mMotion.mTracks[0].m08 < 30.0f) {
             atn::Vector3 ofs(zero, zero, one);
             atn::Matrix3x4 m;
-            TashaRotZYX_unk(m, mRot);
+            SetRotZYX_unk(m, mRot);
             PSMTXMultVec(m.m, &ofs, &ofs);
             mPos += ofs;
         }
@@ -1071,7 +1032,7 @@ void EnemyTasha::vf108() {
             } else {
                 atn::Vector3 ofs(0.0f, 0.0f, 40.0f / mMotion.fn_80097D7C(0));
                 atn::Matrix3x4 m;
-                TashaRotZYX_unk(m, mRot);
+                SetRotZYX_unk(m, mRot);
                 PSMTXMultVec(m.m, &ofs, &ofs);
                 mPos += ofs;
             }
@@ -1123,7 +1084,7 @@ void EnemyTasha::vf108() {
         } else if (frame = mMotion.mTracks[0].m08, frame < mMotion.fn_80097D7C(0) - 5.0f) {
             atn::Vector3 ofs(0.0f, 0.0f, -m1558 / mMotion.fn_80097D7C(0));
             atn::Matrix3x4 m;
-            TashaRotZYX_unk(m, mRot);
+            SetRotZYX_unk(m, mRot);
             PSMTXMultVec(m.m, &ofs, &ofs);
             mPos += ofs;
         }
@@ -1143,7 +1104,7 @@ void EnemyTasha::vf108() {
             } else {
                 atn::Vector3 ofs(0.0f, 0.0f, -30.0f / mMotion.fn_80097D7C(0));
                 atn::Matrix3x4 m;
-                TashaRotZYX_unk(m, mRot);
+                SetRotZYX_unk(m, mRot);
                 PSMTXMultVec(m.m, &ofs, &ofs);
                 mPos += ofs;
             }
@@ -1243,7 +1204,7 @@ void EnemyTasha::fn_8035ACF0(int state) {
     case 11: {
         atn::Vector3 ofs(0.0f, 0.0f, 10.0f);
         atn::Matrix3x4 m;
-        TashaRotZYX_unk(m, mRot);
+        SetRotZYX_unk(m, mRot);
         PSMTXMultVec(m.m, &ofs, &ofs);
         fn_80232B7C(this, 1000);
         atn::Vector3 pos = mPos + ofs;

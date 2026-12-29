@@ -27,6 +27,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -42,11 +43,6 @@ struct Gimmick_unk {
 
 inline const atn::Vector3& Em101ElderZesya::Barrier_unk::GetPos_unk() const {
     return m04.mDesc->mPos;
-}
-
-// inferred: difference on the ground plane (name invented)
-inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return atn::Vector3(a.x - b.x, 0.0f, a.z - b.z);
 }
 
 #include "game/GameCameraSetMode_unk.h"
@@ -284,20 +280,6 @@ void Em101ElderZesya::fn_80256384() {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: rotation z, y, x of a matrix (as ChaserRotZYX_unk in game/ChaserNpc.cpp)
-inline void ElderRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
-
 // inferred: starts a target of the camera (as GameCamera::fn_8026610C; name invented)
 static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vector3* const& pos, float f, int keep) {
     t->m01 = t->m00;
@@ -314,13 +296,6 @@ static inline GameCameraTarget_unk* TargetOf_unk(GameTask* g) {
 // inferred: moves the target of the camera (name invented)
 static inline void SetLook_unk(atn::Vector3* p, const atn::Vector3& pos) {
     *p = pos;
-}
-// inferred: `from` turned `rad` around y (name invented)
-static inline void TurnY_unk(atn::Vector3& v, const atn::Vector3& from, float rad) {
-    v = from;
-    Mtx m;
-    PSMTXRotRad(m, 'y', rad);
-    PSMTXMultVec(m, &v, &v);
 }
 // inferred: throws the player backwards (name invented)
 static inline void BlowAway_unk(CharaTask* player) {
@@ -443,7 +418,7 @@ void Em101ElderZesya::vf10() {
             atn::Vector3 p = pos + offs[j];
             t.SetIdentity();
             atn::Matrix3x4 m3;
-            ElderRotZYX_unk(m3, r);
+            SetRotZYX_unk(m3, r);
             PSMTXConcat(m3.m, t.m, t.m);
             t.m[0][3] = p.x;
             t.m[1][3] = p.y;
@@ -1027,14 +1002,6 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
 // inferred: names invented
 inline int PartyCount_unk() {
     return lbl_8087F8A0->mCount;
-}
-static inline atn::Vector3 PartyCenter_unk() {
-    atn::Vector3 center = lbl_807C7030;
-    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        center += p->mPos;
-    }
-    center *= 1.0f / (float)PartyCount_unk();
-    return center;
 }
 
 

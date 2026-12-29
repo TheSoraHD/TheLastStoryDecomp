@@ -24,6 +24,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 #include "math/Color4f_unk.h"
@@ -136,11 +137,6 @@ int Em101ElderZesyaSecond::vf0C() {
 // inferred: plays a colored effect on the model (name invented)
 inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const Color4f_unk& color) {
     mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // codegen: number of players within `dist` (name invented; as an inline the FPRs f28-f31 match)
@@ -334,7 +330,7 @@ void Em101ElderZesyaSecond::vf10() {
     }
     sphere.mRadius = 20.0f;
     if (m1554 != 0) {
-        atn::Vector3 c = GetTrans_unk(mMotion.GetNodeMtx_unk("spine"));
+        atn::Vector3 c = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
         atn::VecAssign_unk(sphere.mCenter, c);
     } else {
         atn::Vector3 c(0.0f, -10000.0f, 0.0f);

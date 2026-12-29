@@ -13,14 +13,12 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
 #include "math/Color4f_unk.h"
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 extern "C" int rand();
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, EnemyInfo_unk* info)

@@ -3,6 +3,7 @@
 #include "chr/ControlStickByQuark.h"
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 // codegen: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
@@ -119,15 +120,6 @@ void Em002_02SkeltonKing::fn_80249394() {
         fn_8016EB48(0, 0, 0);
         ReleaseTarget_unk(this);
     }
-}
-
-// inferred: front direction for a rotation about y (name invented)
-static inline atn::Vector3 FrontDir_unk(const float& rot) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
 }
 
 // codegen: the target is tested through a cast for CanAct_unk (the original reloads m55C there, as if mTarget

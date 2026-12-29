@@ -12,6 +12,7 @@
 #include "atn/EffectManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -398,38 +399,6 @@ void Em315Coffin::vf104() {
     }
 }
 
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: identity rotated by z, y and x (name invented, as in game/ChaserNpc.cpp)
-inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
 // inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
 
@@ -673,7 +642,7 @@ void Em315Coffin::fn_80315654() {
     atn::VecAssign_unk(head, center);
     atn::Vector3 off(0.0f, m5B4 - 2.0f * m620, 0.0f);
     atn::Matrix3x4 m;
-    CoffinRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &off, &off);
     head += off;
     CoffinSet_unk(mColli, center, head, m620);
@@ -707,7 +676,7 @@ inline atn::Matrix3x4 CoffinTrans_unk(const atn::Vector3& v) {
 inline void CoffinMulRot_unk(atn::Matrix3x4* m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
-    PSMTXConcat(m->m, CoffinRotZYX_unk(r, rot).m, t.m);
+    PSMTXConcat(m->m, SetRotZYX_unk(r, rot).m, t.m);
     *m = t;
 }
 inline void CoffinMulScale_unk(atn::Matrix3x4* m, const atn::Vector3& v) {

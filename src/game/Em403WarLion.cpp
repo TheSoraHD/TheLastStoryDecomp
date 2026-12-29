@@ -29,6 +29,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -722,33 +723,6 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
     }
 }
 
-// inferred: m = m * rotation(r) z, y, x (as in game/MapPartsModel.cpp; name invented)
-static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
 // inferred: turns the neck with the lean and the waist with m14B4 (node matrix callback)
 void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
     // codegen: matrix pointer declared up front (as QuadrupedTask::fn_805688CC; keeps the saved register)
@@ -797,11 +771,6 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
     }
 }
 
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: copies through VecAssign_unk, the radius in a local and m620 doubled in place (as QuadrupedTask)
 // inferred: places the collision capsule along the body (own version of CharaTask::vf20)
 void Em403WarLion::vf20() {
@@ -809,7 +778,7 @@ void Em403WarLion::vf20() {
     m620 *= 2.0f;
     atn::Vector3 ofs(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
-    MakeRotationZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &ofs, &ofs);
     m614 = mPos + m5A4 + ofs;
     m614.y += m620;
@@ -1101,19 +1070,6 @@ void Em403WarLion::fn_80327E78() {
     }
 }
 
-// inferred: difference of angles in degrees in [-180, 180] (as in game/Em201ZanGurg.cpp; name invented)
-static inline float AngleDiffDeg_unk(float a, float b) {
-    float d = a - b;
-    d = fmod(57.295776f * d, 360.0);
-    if (d > 180.0f) {
-        d -= 360.0f;
-    }
-    if (d < -180.0f) {
-        d += 360.0f;
-    }
-    return d;
-}
-
 // inferred: roar (state 8): turns towards the target, then attacks with bullet 0x672
 // inferred: the maximum turn is 2 degrees through DegToRad_unk (a literal goes first in the fmuls)
 void Em403WarLion::fn_80327EF0() {
@@ -1374,12 +1330,6 @@ void Em403WarLion::fn_8032943C() {
     }
 }
 
-// inferred: linear interpolation with the step first (fadds of the step and the start; atn::Lerp_unk adds
-// them the other way)
-static inline atn::Vector3 WarLionLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 void Em403WarLion::fn_80329744() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1405,7 +1355,7 @@ void Em403WarLion::fn_80329744() {
             } else {
                 t = MIN(1.0f, (mMotion.mTracks[0].m08 - 22.0f) / (end - 22.0f));
             }
-            mPos = WarLionLerp_unk(m1574, m1580, t);
+            mPos = LerpTo_unk(m1574, m1580, t);
         } else if (m14C4 == 0) {
             m14C4 = 1;
         } else {

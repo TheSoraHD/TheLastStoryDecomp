@@ -14,6 +14,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -32,19 +33,6 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 #include "math/Color4f_unk.h"
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-
-// inferred: position of a node (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
@@ -202,9 +190,9 @@ void Em202MothersSpider::vf10() {
                             float radius = 0.7f * head->m638->m58;
                             atn::Model* model = t->m88->GetModel_unk();
                             MtxPtr m = model->GetNodeMtx_unk("spine");
-                            atn::Vector3 a = NodePos_unk(m);
+                            atn::Vector3 a = GetNodePos_unk(m);
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
-                            atn::Vector3 b = NodePos_unk(hm);
+                            atn::Vector3 b = GetNodePos_unk(hm);
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
                             b.y = 0.0f;
@@ -616,10 +604,6 @@ void Em202MothersSpider::vf180() {
     mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
 }
 
-// inferred: position of a node of the model (name invented)
-static inline atn::Vector3 NodeP_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
 static inline void ClearB9_unk(CharaTask* const& chara) {
     chara->mFlagB9 = 0;
@@ -664,7 +648,7 @@ void Em202MothersSpider::vf184() {
             atn::Vector3 fwd = FrontDir_unk(mRot);
             atn::Model* model = &mMotion;
             MtxPtr m = model->GetNodeMtx_unk("hips");
-            atn::Vector3 pos = NodeP_unk(m);
+            atn::Vector3 pos = GetNodePos_unk(m);
             pos += fwd * 10.0f;
             if (m1908.size() != 0) {
                 for (unsigned int i = 0; i < m1908.size(); i++) {

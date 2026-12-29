@@ -19,6 +19,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -840,32 +841,6 @@ void EnemyJill::fn_80331094() {
     }
 }
 
-// inferred: identity rotated by z, y and x (name invented, as in game/ChaserNpc.cpp)
-inline void JillRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: fires the hit `data` (names invented)
 inline void EnemyJill::FireHit_unk(HitInfo_unk* data) {
     lbl_8087F048->fn_800F8C6C(0, 0, this, data, m590, 0.0f, 10, m594);
@@ -874,7 +849,7 @@ inline void EnemyJill::FireHit_unk(HitInfo_unk* data) {
 void EnemyJill::fn_8033135C() {
     atn::Vector3 move(0.0f, 0.0f, 5.0f / mMotion.fn_80097D7C(0));
     atn::Matrix3x4 m;
-    JillRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     mPos += move;
     if (m55C == 6) {

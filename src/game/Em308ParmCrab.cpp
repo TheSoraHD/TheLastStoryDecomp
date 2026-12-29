@@ -20,6 +20,7 @@
 #include "atn/Util_unk.h"
 #include "game/SkillEffectManager.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -369,18 +370,6 @@ inline void Em308ParmCrab::ResetAttack_unk() {
     StopAttack_unk();
 }
 
-// inferred: capsule as in Em308InvertCrab::vf20 but upwards (0.7 * radius), from 2 units below the centre
-// codegen: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
-// offset computed into a local before the copy into `off` (copied in place, r3/r4 swap)
-static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = rot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
 
 void Em308ParmCrab::vf20() {
     atn::Vector3 pos = mPos;
@@ -388,7 +377,7 @@ void Em308ParmCrab::vf20() {
     atn::Vector3 off(0.0f, 0.0f, 0.0f);
     atn::Vector3 bottom;
     if (m58C == 8) {
-        atn::Vector3 v = CrabFront_unk(mRot) * 10.0f;
+        atn::Vector3 v = FrontDir_unk(mRot) * 10.0f;
         atn::VecAssign_unk(off, v);
     }
     pos += off;
@@ -619,32 +608,6 @@ void Em308ParmCrab::fn_802F93F0() {
 }
 
 
-// inferred: rotation z, y, x of the identity (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-static inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: state 8 (needle, as Em308InvertCrab::fn_802F3BE8): charge effect and sound, wait m14E8 frames, then
 // shoots from the node "hips" towards the target between the frames 7 and 8 (repeating 12.5-13.5 while m15D8 <
 // m14EC); m1538 is set while charging
@@ -701,7 +664,7 @@ void Em308ParmCrab::fn_802F97B8() {
                     rot.y = -m14F8 / 2.0f;
                 }
                 atn::Matrix3x4 m;
-                CrabRotZYX_unk(m, rot);
+                SetRotZYX_unk(m, rot);
                 atn::Model* model = &mMotion;
                 atn::Vector3 pos = ((atn::Matrix3x4*)model->GetNodeMtx_unk("hips"))->GetTrans_unk();
                 atn::Vector3 dir(0.0f, 0.0f, 3.0f);

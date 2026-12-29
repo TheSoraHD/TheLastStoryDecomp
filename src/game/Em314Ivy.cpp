@@ -16,6 +16,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -31,11 +32,6 @@ static const char* const sSounds_unk[] = {"SE_EM314_004"};
 // inferred: plays sound `id` at `pos`
 extern "C" atn::SoundRef fn_80310314(int id, const void* pos) {
     return fn_800C344C(sSounds_unk[id], pos, 0, -1, 1.0f);
-}
-
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)

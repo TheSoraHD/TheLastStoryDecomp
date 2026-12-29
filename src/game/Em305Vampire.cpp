@@ -18,6 +18,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -320,12 +321,6 @@ void Em305Vampire::vf14() {
     fn_80149A30();
 }
 
-inline void SetSeg_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
 // inferred: reaction to the hit (0x134: silver arrow, 0x1791: stun)
 void Em305Vampire::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId == 10000) {
@@ -446,7 +441,7 @@ void Em305Vampire::vf20() {
         PSMTXMultVec(m.m, &b, &b);
         to += a;
         from += b;
-        SetSeg_unk(mColli, to, from, m5B0);
+        SetCapsule_unk(mColli, to, from, m5B0);
     }
     mColli.m20 = 0x80;
 }
@@ -481,11 +476,6 @@ inline void Em305Vampire::StartFlee_unk() {
         lbl_8087F610->fn_804DA48C(5);
         lbl_8087F610->fn_804DA4A0(1);
     }
-}
-
-// inferred: route point by 1-based index (as in game/Em310Gargoyle.cpp; name invented)
-inline gs::MovePoint* GetRoutePoint_unk(GameScene* table, int index) {
-    return &table->m98.mData[index - 1];
 }
 
 // inferred: door of "door_route" between two route points, in either direction (name invented)

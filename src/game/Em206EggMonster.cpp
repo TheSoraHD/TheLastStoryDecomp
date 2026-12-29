@@ -26,6 +26,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -52,26 +53,12 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-
 inline void Em206EggMonster::EndAction_unk() {
     m1590 = 0;
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 0;
     fn_8016E970(3);
     lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
-}
-
-// inferred: node position (as in game/Em403WarLion.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
@@ -140,11 +127,6 @@ static inline void SetSphere_unk(atn::ColliSphere& s, const atn::Vector3& center
     s.mSphere.mCenter = center;
     s.mSphere.mRadius = radius;
 }
-static inline void SetCapsule_unk(atn::ColliCapsule& s, const atn::Vector3& a, const atn::Vector3& b, float radius) {
-    s.m3C = a;
-    s.m48 = b;
-    s.m54 = radius;
-}
 // inferred: neck, tail and eye of the monster (the same block in vf0C and vf10; name invented)
 static inline void UpdateColli_unk(Em206EggMonster* e) {
     atn::Vector3 neck = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("neck"));
@@ -206,9 +188,6 @@ static inline void ScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 }
 static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     ScaleMul_unk(m, s);
-}
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
 }
 static inline void RotateAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     if (0.0f != rot.z) {

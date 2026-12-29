@@ -13,6 +13,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -154,15 +155,6 @@ inline void EnemyTrista::ResetCamera_unk() {
         field->mCamera.mTarget.m00 = 0;
         m14D8 = 0;
     }
-}
-
-// inferred: front direction for a rotation around y (name invented)
-inline atn::Vector3 FrontDir_unk(float rotY) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rotY);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
 }
 
 // inferred: fires the event damage skill in front of the target (name invented)

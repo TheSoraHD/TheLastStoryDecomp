@@ -30,6 +30,7 @@
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
 static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
@@ -77,9 +78,6 @@ static inline float Clamp01_unk(float x) {
         x = 1.0f;
     }
     return x;
-}
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
 }
 
 
@@ -439,13 +437,6 @@ atn::Vector3 LastCocoonQuadruped::vf64(int center) {
     return result;
 }
 
-// inferred: sets the segment and the radius of a capsule (name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
 // inferred: hit spheres on the head, waist and spine
 void LastCocoonQuadruped::vf50() {
     Item14_unk item;
@@ -759,51 +750,8 @@ void LastCocoonQuadruped::vf24() {
     }
 }
 
-// inferred: m = m * rotation(r) z, y, x (as in game/QuadrupedTask.cpp and game/Em403WarLion.cpp; name
-// invented)
-inline atn::Matrix3x4& QuadRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
-// codegen: m = rotation(rot) z, y, x through Matrix3x4::RotateAxis_unk (names invented; two inline levels give
-// the stack slots of the original: the angles below every saved position)
-static inline void BuildRotation_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (rot.y != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (rot.x != 0.0f) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
-
 static inline void NodeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    BuildRotation_unk(m, rot);
+    SetRotZYX_unk(m, rot);
 }
 
 // inferred: turns the neck with the lean, the waist and the spine with m15CC.y (node matrix callback)
@@ -1175,7 +1123,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         atn::ColliResult_unk result;
         atn::Vector3 move(0.0f, -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030), 1.0f);
         atn::Matrix3x4 m;
-        QuadRotationZYX_unk(m, mRot);
+        SetRotZYX_unk(m, mRot);
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk unused;
         CharaTask::Sphere_unk sphere = fn_80176548(mPos);
@@ -1308,13 +1256,6 @@ static inline void JumpOff_unk(LastCocoonQuadruped* self) {
     v.Normalize_unk();
     self->mRot = v.ToRotation_unk();
 }
-static inline atn::Vector3 FrontQ_unk(const float& angle) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(angle);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
 static inline void SetDive_unk(LastCocoonQuadruped* self, CharaTask* target) {
     self->m15C8 = target;
     self->m15BC = target->mPos - self->mPos;
@@ -1351,7 +1292,7 @@ void LastCocoonQuadruped::fn_80465B88() {
         }
         if (mMotion.mTracks[3].m08 >= 18.0f) {
             m14BC = 2;
-            atn::Vector3 pos = mPos + FrontQ_unk(mRot.y) * 20.0f;
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot.y) * 20.0f;
             atn::Vector3 to = m14B8->mPos;
             to.y += 5.0f;
             atn::Vector3 dir = to - pos;

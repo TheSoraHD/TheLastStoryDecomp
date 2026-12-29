@@ -6,11 +6,7 @@
 
 
 #include "math/Color4f_unk.h"
-
-// inferred: node position (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
+#include "game/VecHelpers_unk.h"
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
     m1510 = 0x409;

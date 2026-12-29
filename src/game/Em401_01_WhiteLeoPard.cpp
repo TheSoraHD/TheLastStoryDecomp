@@ -21,16 +21,12 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "game/PlayerManager.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
 extern "C" const int lbl_80749898[3] = {0x1F, 0x20, 0x21};
 extern "C" const int lbl_807498A4[3] = {200, 201, 202};
-
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14C0(0.0f, 0.0f, 0.0f), m155C(0), m1560(0), m1564(0), m1568(9999), m156C(0),

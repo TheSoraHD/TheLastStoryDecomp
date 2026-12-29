@@ -25,6 +25,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" double sqrt(double x);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -162,11 +163,6 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
 }
 
 Em309Ghoul::~Em309Ghoul() {}
-
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 int Em309Ghoul::vf0C() {
     int ret = 1;
@@ -1140,17 +1136,6 @@ void Em309Ghoul::vfEC() {
     fn_8008B964()->SetCamera_unk(camera);
 }
 
-// inferred: rotates `m` around `axis` when the angle is not zero (as in fn_80302B84; name invented)
-inline void GhoulRotate_unk(atn::Matrix3x4& m, char axis, float rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: update of state 6: after "ChargeTime" frames plays motion 0x147 with the effects m1540/m1558 and
 // shows message 0x14D; the shake (fn_80304FC0) starts at frame 40
 void Em309Ghoul::fn_80301DDC() {
@@ -1334,27 +1319,6 @@ inline void GhoulShake_unk_Set(int frames, float a, float b) {
 }
 
 // inferred: small helpers of fn_80302F94 (names invented)
-static inline void RotAxis2_unk(atn::Matrix3x4& m, char axis, const float& angle) {
-    if (0.0f != angle) {
-        Mtx r;
-        Mtx t;
-        PSMTXRotRad(r, axis, angle);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-static inline void SetRotZYX2_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    RotAxis2_unk(m, 'z', rot.z);
-    RotAxis2_unk(m, 'y', rot.y);
-    RotAxis2_unk(m, 'x', rot.x);
-}
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 static inline void CopyTo_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }
@@ -1389,7 +1353,7 @@ void Em309Ghoul::fn_80302F94() {
         if (frame >= mMotion.fn_80097D7C(0)) {
             mRot = m15CC;
             m15D8.Set_unk(0.0f, 0.0f, h);
-            SetRotZYX2_unk(m1, mRot);
+            SetRotZYX_unk(m1, mRot);
             PSMTXMultVec(m1.m, &m15D8, &m15D8);
             m14F0 = 0;
             mMotion.m34C = 1;
@@ -1432,7 +1396,7 @@ void Em309Ghoul::fn_80302F94() {
         }
         m15D8.Set_unk(0.0f, 0.0f, h);
         atn::Vector3 yaw(0.0f, mRot.y, 0.0f);
-        SetRotZYX2_unk(m2, yaw);
+        SetRotZYX_unk(m2, yaw);
         PSMTXMultVec(m2.m, &m15D8, &m15D8);
         int hit = 0;
         atn::ColliResult_unk res;
@@ -1479,7 +1443,7 @@ void Em309Ghoul::fn_80302F94() {
             mRot = m15CC;
             m15CC.y = mRot.y;
             atn::Vector3 yaw3(0.0f, mRot.y, 0.0f);
-            SetRotZYX2_unk(m3, yaw3);
+            SetRotZYX_unk(m3, yaw3);
             m15D8.Set_unk(0.0f, 0.0f, 25.0f + h);
             PSMTXMultVec(m3.m, &m15D8, &m15D8);
             m1618 = res.m10;

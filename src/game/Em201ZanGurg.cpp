@@ -12,6 +12,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -20,10 +21,6 @@ extern "C" int rand();
 
 #include "game/Color4_unk.h"
 
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // inferred: names invented
 static inline float AngleDiffDeg_unk(float a, float b) {
     float d = fmod(57.295776f * (a - b), 360.0);

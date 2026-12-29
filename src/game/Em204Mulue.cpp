@@ -25,6 +25,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -84,16 +85,6 @@ extern "C" inline float fn_802A7964(float rad) {
     return 57.295776f * rad;
 }
 
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: the motion of track 0 reached its end (frame read before the length; name invented)
-inline bool Em204Mulue::IsMotionEnd_unk() {
-    float frame = mMotion.mTracks[0].m08;
-    return frame >= mMotion.fn_80097D7C(0);
-}
 // inferred: starts state `state` (names invented)
 inline void Em204Mulue::SetState_unk(int state) {
     m14C0 = 0;
@@ -713,11 +704,6 @@ void Em204Mulue::fn_802A74A4() {
 
 // codegen: sets the segment and radius of a capsule (an inline: the node copies take the registers of
 // the original only through it, with VecAssign_unk; as in the patch of Em204MulueMp; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
 void Em204Mulue::fn_802A7970() {
     atn::Vector3 a;
     atn::Vector3 b;
@@ -1006,32 +992,6 @@ void Em204Mulue::fn_802A97C8() {
     }
 }
 
-// inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
-inline void MulueRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: the shadowing `dir` from `pos - hips` with y cleared, `h` copied with __VecCopy (source
 // address first) and the shot constructor storing m00 last
 void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
@@ -1039,7 +999,7 @@ void Em204Mulue::fn_802A9ADC(int aimed, int skipKind3) {
         return;
     }
     atn::Matrix3x4 m;
-    MulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     atn::Model* model = &mMotion;
     atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
     PlayerTask* player = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(1);

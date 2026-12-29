@@ -6,6 +6,7 @@
 #include "std/string_members.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
@@ -16,11 +17,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: frame time (name invented)
 static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
-}
-
-// inferred: name invented (as in CharaTask.cpp)
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
 }
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, EnemyInfo_unk* info)
@@ -218,11 +214,6 @@ void EnemyLizerdBlade::fn_803342EC() {
     }
 }
 
-// inferred: linear interpolation (name invented)
-static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 void EnemyLizerdBlade::fn_80334460() {
     if (m55C != 2) {
         m58C = 0;
@@ -259,7 +250,7 @@ void EnemyLizerdBlade::fn_80334460() {
         } else {
             float t = (mMotion.mTracks[0].m08 - 25.0f) / 25.0f;
             t = 1.0f < t ? 1.0f : t;
-            mPos = LerpBA_unk(m14DC, m14E8, t);
+            mPos = LerpTo_unk(m14DC, m14E8, t);
             if (mMotion.GetMotionFrame(0) >= 51.0f) {
                 m14B8++;
                 BattleTask* mgr = lbl_8087F048;

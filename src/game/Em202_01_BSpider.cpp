@@ -12,6 +12,7 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -383,11 +384,6 @@ void Em202_01_BSpider::vf7C(int arg) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
-}
-
-// inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)

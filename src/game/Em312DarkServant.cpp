@@ -200,11 +200,6 @@ void Em312DarkServant::vf40(HitMsg_unk* msg) {
     }
 }
 
-// inferred: name invented
-inline bool HasFlag54C_unk(CharaTask* c, unsigned int flag) {
-    return (c->m54C & flag) == flag;
-}
-
 int Em312DarkServant::fn_8030E490() {
     return IsDown_unk();
 }

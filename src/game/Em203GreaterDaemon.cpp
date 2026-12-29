@@ -27,15 +27,12 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-// inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
-    camera.mTarget.mPos = pos;
-}
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
@@ -320,20 +317,9 @@ int Em203GreaterDaemon::vf0C() {
 }
 
 
-// inferred: translation of a node matrix (as in game/Em208Queen.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: hit point ratio (name invented)
 inline float Em203GreaterDaemon::HpRate_unk() {
     return mStatus.m04 / (float)mStatus.mParamB.m84;
-}
-
-// inferred: nonzero when the motion of track 0 has reached its end minus `margin` (name invented)
-inline bool Em203GreaterDaemon::IsMotionNearEnd_unk(float margin) {
-    float frame = mMotion.mTracks[0].m08;
-    return frame >= mMotion.fn_80097D7C(0) - margin;
 }
 
 // inferred: clears the counters of the state and takes a new bullet id (name invented)
@@ -708,25 +694,6 @@ extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Ve
             Scale_unk(p2, -3.0f * t3 + 4.0f * t2 + t) + Scale_unk(p3, t3 - t2)) * 0.5f;
 }
 
-// inferred: unit vector rotated around y (name invented)
-static inline atn::Vector3 Front_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
-// inferred: same rotation built with atn::Matrix3x4 (as Front_unk of game/Em203GreaterDaemonRed.cpp; name
-// invented)
-static inline atn::Vector3 FrontM_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(angle);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
-}
-
 // inferred: moves along the spline of the four route points `points` (t: progress 0..1)
 void Em203GreaterDaemon::fn_8028AA38(const atn::Vector3* points, float t) {
     atn::Vector3 pos = fn_8028AC70(points[0], points[1], points[2], points[3], t < 1.0f ? t : 1.0f);
@@ -976,7 +943,7 @@ void Em203GreaterDaemon::fn_8028B75C(int wait) {
         dir.Normalize_unk();
     }
     float limit = -0.5f;
-    atn::Vector3 front = Front_unk(mRot.y);
+    atn::Vector3 front = FrontDir_unk(mRot.y);
     if (PSVECDotProduct(&dir, &front) > limit) {
         if (dist <= 45.0f + m14E0->m40) {
             if (wait == 0 || m14B8 > m19C4) {
@@ -1369,7 +1336,7 @@ void Em203GreaterDaemon::fn_8028E1A0() {
     if ((mMotion.mTracks[0].m08 > 36.0f && mMotion.mTracks[0].m08 < 40.0f) ||
         (mMotion.mTracks[0].m08 > 56.0f && mMotion.mTracks[0].m08 < 60.0f)) {
         atn::Vector3 spine = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
-        spine += FrontM_unk(mRot.y) * 20.0f;
+        spine += FrontDir_unk(mRot.y) * 20.0f;
         lbl_8087F048->fn_800F8C6C(0, 0, this, m14E0, m590, 0.0f, 30, -1);
     } else {
         m590 = lbl_8087F048->fn_800F8548();
@@ -1578,15 +1545,6 @@ void Em203GreaterDaemon::fn_8028F560() {
     m151C = m152C->mPos - mPos;
     mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
     m1528 = -1.5707964f;
-}
-
-// inferred: starts an action of the step skills (name invented)
-inline void Em203GreaterDaemon::StartAction_unk(int state) {
-    m58C = state;
-    ResetState_unk();
-    fn_8016E970(6);
-    m560 = 29;
-    m590 = lbl_8087F048->fn_800F8548();
 }
 
 // inferred: starts state 9 (flare)
@@ -1894,19 +1852,6 @@ void Em203GreaterDaemon::fn_802914F8() {
 }
 
 // inferred: matrices of the hate lines (names invented): *this = rot_z * rot_y * rot_x, m = m * rot, m = m * scale
-static inline atn::Matrix3x4& SetRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-    return m;
-}
 static inline void MulRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
@@ -2082,7 +2027,7 @@ atn::Vector3 Em203GreaterDaemon::vfD0(float angle) {
 atn::Vector3 Em203GreaterDaemon::vfD8(CharaTask* target) {
     atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
     pos.y += 5.0f;
-    pos += Front_unk(mRot.y) * 7.0f;
+    pos += FrontDir_unk(mRot.y) * 7.0f;
     return pos;
 }
 

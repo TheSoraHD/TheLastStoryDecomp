@@ -23,6 +23,7 @@
 #include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
 #include "game/SkillEffectManager.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" int rand();
@@ -97,9 +98,6 @@ inline void Em208Queen::FaceTarget_unk() {
     mRot = d.ToRotationZ_unk();
 }
 
-inline int HpLeft_unk(CharaStatus* status) {
-    return (int)status->m04 - 1;
-}
 inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
     return queen->m1540;
 }
@@ -108,13 +106,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 }
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-inline void SetSlashText_unk(Em208Queen* queen, const char* name, const wchar_t* text) {
-    SetPaneText_unk(&GetSlash_unk(queen)->mData.m10, name, text);
-}
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented
 inline bool IsCannonShot_unk(HitMsg_unk* msg) {
@@ -178,32 +169,6 @@ inline void Em208Queen::PlayMotion_unk(int motion) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
-}
-
-// inferred: identity rotated by z, y and x (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-inline void QueenRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
 }
 
 // inferred: identity rotated around y (name invented)
@@ -441,7 +406,7 @@ void Em208Queen::vf20() {
     m620 = m5B0;
     atn::Vector3 down(0.0f, 0.0f, -10.0f);
     atn::Matrix3x4 m;
-    QueenRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &down, &down);
     m614 = mPos + m5A4 + down;
     m614.y += m620;
@@ -625,22 +590,6 @@ void Em208Queen::fn_802CA490() {
     }
 }
 
-// inferred: names invented
-inline atn::Vector3 Em208Queen::GetFrontPoint_unk() {
-    Mtx m;
-    PSMTXRotRad(m, 'y', mRot.y);
-    atn::Vector3 front;
-    front = atn::Vector3(0.0f, 15.0f, 40.0f);
-    PSMTXMultVec(m, &front, &front);
-    return mPos + front;
-}
-inline atn::Vector3 Em208Queen::GetShotPoint_unk() {
-    Mtx m;
-    PSMTXRotRad(m, 'y', mRot.y);
-    atn::Vector3 offset = sShotOffset_unk;
-    PSMTXMultVec(m, &offset, &offset);
-    return mPos + offset;
-}
 // inferred: `o` turned by the matrix (name invented)
 static inline atn::Vector3 TurnB_unk(Mtx m, const atn::Vector3& o) {
     atn::Vector3 v;
@@ -953,9 +902,6 @@ void Em208Queen::vfEC() {
 static inline atn::Vector3 Scale_unk(const atn::Vector3& v, float t) {
     float k = t;
     return atn::Vector3(v.x * k, v.y * k, v.z * k);
-}
-static inline atn::Vector3 Step_unk(const atn::Vector3& to, const atn::Vector3& from, float t) {
-    return Scale_unk(to - from, t);
 }
 void Em208Queen::fn_802CC19C(int arg, atn::Vector3 pos) {
     SetState_unk(7);

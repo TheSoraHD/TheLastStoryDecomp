@@ -24,6 +24,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -619,10 +620,6 @@ inline bool EnemyQuarkFirst::CanHitTarget_unk(HitInfo_unk* hit) {
     return false;
 }
 
-// inferred: point between `a` and `b` (name invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: the attack of the final scene on the party leader (name invented)
 static inline void ShootEnd_unk(BattleTask* mgr, CharaTask* c, const CharaTask* s) {
     mgr->fn_800FAB80(c, fn_80219E6C(0x780), mgr->fn_800F8548(), &s->mPos, &s->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -634,7 +631,7 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
     PSMTXMultVec(m, &dir, &dir);
     return dir;
 }
-// codegen: as QuarkPlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
+// codegen: as PlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
 // vf108 over the inlining budget) (name invented)
 static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;

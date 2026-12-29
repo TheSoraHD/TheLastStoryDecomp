@@ -21,6 +21,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -240,11 +241,6 @@ static inline void SafeNormalize_unk(atn::Vector3* v) {
     PSVECNormalize(v, v);
 }
 
-// inferred: negated vector (name invented)
-inline atn::Vector3 GhoulNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: hit by skill 0xCB: the ghoul turns its back to the knockback direction and plays state 12;
 // a hit by skill 0x658 during the head attack (13) raises "HeadAttackNotifyFlag"
 void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
@@ -462,15 +458,6 @@ void Em309GhoulSimple::vf104() {
     }
 }
 
-// inferred: unit vector rotated around y (name invented, as Front_unk in game/Em203GreaterDaemon.cpp)
-inline atn::Vector3 GhoulFront_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(angle);
-    PSMTXMultVec(m.m, &front, &front);
-    return front;
-}
-
 #define GHOUL_MAX0_UNK(x) ((x) > 0.0f ? (x) : 0.0f)
 
 // inferred: the status flags that slow the ghoul down (bits 3/9 of the status, 0x800000, 0x1000000); name invented
@@ -482,11 +469,6 @@ inline bool GhoulSlowed_unk(const unsigned int& flags) {
 
 // codegen: empty release asserts (rule of the autoinline threshold, as in game/Em309Ghoul.cpp): without them
 // vf108 is over the inlining budget and every helper is called
-
-// inferred: position of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 // codegen: `v` turned by `m` into `d` (name invented; order of the stack addresses of vf108)
 static inline void Turn_unk(atn::Vector3& d, const Mtx m, const atn::Vector3& v) {
@@ -586,7 +568,7 @@ void Em309GhoulSimple::vf108() {
                 MtxPtr left = mMotion.GetNodeMtx_unk("lefthand");
                 MtxPtr right = mMotion.GetNodeMtx_unk("righthand");
                 if (left != 0 && right != 0) {
-                    atn::VecAssign_unk(pos, (NodePos_unk(left) + NodePos_unk(right)) * 0.5f);
+                    atn::VecAssign_unk(pos, (GetNodePos_unk(left) + GetNodePos_unk(right)) * 0.5f);
                 }
                 atn::Vector3 step(m14D8.x * range, m14D8.y * range, m14D8.z * range);
                 HitInfo_unk* skill = fn_80219E6C(m1508);
@@ -646,7 +628,7 @@ void Em309GhoulSimple::vf108() {
                         Mtx m;
                         PSMTXRotAxisRad(m, &wall.m28, 3.1415927f);
                         PSMTXMultVec(m, &dir, &dir);
-                        dir = GhoulNeg_unk(dir);
+                        dir = Neg_unk(dir);
                         PSVECNormalize(&dir, &dir);
                     } else {
                         atn::Vector3 next = sphere.mCenter + m1540;
@@ -659,7 +641,7 @@ void Em309GhoulSimple::vf108() {
             } else {
                 mPos = result.m10;
             }
-            float d = atn::WrapAngle_unk(GhoulNeg_unk(m1540).ToRotation_unk().y - mRot.y);
+            float d = atn::WrapAngle_unk(Neg_unk(m1540).ToRotation_unk().y - mRot.y);
             d *= 0.6f;
             mRot.y += d;
             mPos.y = mPos.y - sphere.mRadius;
@@ -732,11 +714,6 @@ void Em309GhoulSimple::vf108() {
     }
 }
 
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 
 void Em309GhoulSimple::vf20() {
     m620 = m5B0;
@@ -801,7 +778,7 @@ int Em309GhoulSimple::vfB0(atn::Vector3* out) {
         return 0;
     }
     float r = mColli.m54;
-    *out = m624[1].m04.mCenter + GhoulFront_unk(mRot.y) * r * 0.8f;
+    *out = m624[1].m04.mCenter + FrontDir_unk(mRot.y) * r * 0.8f;
     return 1;
 }
 

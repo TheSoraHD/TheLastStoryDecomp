@@ -21,6 +21,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets bits of CharaParam_unk::m9C (weak copy 0x802660FC, first emitted by game/Em201ZanGurgFinal)
@@ -179,38 +180,6 @@ int Em316LastLaser::vf0C() {
     return 0;
 }
 
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
-// inferred: m = m * rotation(r) z, y, x (as in game/Em403WarLion.cpp; name invented)
-static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
 // codegen: iterator of the trail passed to erase(): a struct of one field (the original reads mData into r4 at
 // 0x8031C48C and computes `it + 1` after the end: the copy of the iterator is not propagated); name invented
 struct LaserPos_unk {
@@ -240,11 +209,6 @@ static inline void UpdateTrace_unk(LaserTrace* t) {
             it++;
         }
     }
-}
-
-// inferred: squared length (as in game/CrowdSimulation.cpp; name invented)
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
 }
 
 // inferred: the player can be aimed at (name invented)
@@ -390,7 +354,7 @@ void Em316LastLaser::vf10() {
     if (m1538.m04 != 0) {
         atn::Vector3 dir(0.0f, 0.0f, 10000.0f);
         atn::Matrix3x4 m;
-        MakeRotationZYX_unk(m, mRot);
+        SetRotZYX_unk(m, mRot);
         PSMTXMultVec(m.m, &dir, &dir);
         atn::Vector3 to = mPos + dir;
         atn::ColliResult_unk result;
@@ -529,7 +493,7 @@ void Em316LastLaser::fn_8031CA30() {
         mRot = m1500.ToRotation_unk();
         atn::Vector3 dir(0.0f, 0.0f, 10000.0f);
         atn::Matrix3x4 m;
-        MakeRotationZYX_unk(m, mRot);
+        SetRotZYX_unk(m, mRot);
         PSMTXMultVec(m.m, &dir, &dir);
         atn::Vector3 to = mPos + dir;
         atn::ColliResult_unk result;

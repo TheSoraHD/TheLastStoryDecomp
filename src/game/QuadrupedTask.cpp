@@ -25,13 +25,9 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/PlayerManager.h"
 
-// inferred: node position (as in game/Em205Ogre.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
+#include "game/VecHelpers_unk.h"
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
@@ -47,22 +43,6 @@ extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
-// inferred: name invented (as in game/CharaTask.cpp)
-static inline float LengthXZ_unk(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
 
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, void* data)

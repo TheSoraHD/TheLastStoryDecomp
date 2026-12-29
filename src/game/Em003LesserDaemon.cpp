@@ -25,6 +25,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -359,11 +360,6 @@ static inline float WarpDist_unk(Em003LesserDaemon* self) {
     return (self->mWarpDest - self->mPos).Length_unk();
 }
 
-// inferred: point of the dash at progress t
-static inline atn::Vector3 DashLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: state 9 (dash to the warp point); the frame is read by the caller (FPR of the original)
 static inline void Case9_unk(Em003LesserDaemon* self, float frame) {
     if (frame >= self->mMotion.fn_80097D7C(0)) {
@@ -376,7 +372,7 @@ static inline void Case9_unk(Em003LesserDaemon* self, float frame) {
         fn_800C344C("SE_SP007_001", &self->mPos, 0, -1, 1.0f);
     }
     self->m160C = MIN(1.0f, MAX(0.0f, (self->mMotion.mTracks[0].m08 - 16.0f) / 12.0f));
-    self->mPos = DashLerp_unk(self->m1600, self->mWarpDest, self->m160C);
+    self->mPos = LerpTo_unk(self->m1600, self->mWarpDest, self->m160C);
 }
 
 // codegen: hits left of the barrier (name invented; the test in vf10 through this getter makes the original
@@ -1195,12 +1191,6 @@ static inline void FireFan_unk(Em003LesserDaemon* self, const atn::Vector3& hand
     }
 }
 
-// inferred: squared distance (name invented; its local goes to the bottom of the frame as in the original)
-static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
-
 // codegen: `diff` named (stack slot above rot), `frame` declared before `end` and assigned after (f29/f30), `i`
 // of the search declared first and set after `best` (registers and order of the li)
 // inferred: state 8 (aims at the target from the left hand, fires a fan of penetrating lasers and warps
@@ -1259,7 +1249,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
                     int best = -1;
                     i = 0;
                     for (const atn::Vector3* point = mPoints.mData; i < mPoints.mSize; point++, i++) {
-                        float dist = SqDist_unk(mPos, *point);
+                        float dist = DistSq_unk(mPos, *point);
                         if (dist > bestDist) {
                             best = i;
                             bestDist = dist;

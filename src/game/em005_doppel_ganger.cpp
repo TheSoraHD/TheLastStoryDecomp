@@ -19,6 +19,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
@@ -215,15 +216,6 @@ static inline const int& MaxHp_unk(const CharaStatus& s) {
     return s.mParamB.m84;
 }
 
-// inferred: front of a rotation about y (name invented)
-static inline atn::Vector3 FrontOf_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
 
 static inline void MoveW_unk(Em005DoppelGanger* self) {
     self->Move_unk();
@@ -247,11 +239,6 @@ static inline void UpdateAi_unk(Em005DoppelGanger* self) {
     }
 }
 
-// inferred: position of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // codegen: state 9, turns to the target and fires on frame 58 (name invented; as an inline the stack slots
 // of vf10 are the ones of the original)
 static inline void Shoot_unk(Em005DoppelGanger* self) {
@@ -271,10 +258,10 @@ static inline void Shoot_unk(Em005DoppelGanger* self) {
         CopyRobotTask* robot = self->m14FC;
         if (robot != 0) {
             MtxPtr m = robot->GetModel_unk()->GetNodeMtx_unk("rightwepoint");
-            pos = NodePos_unk(m);
+            pos = GetNodePos_unk(m);
             pos.z = 2.0f * sOffsetB_unk.z - pos.z;
         }
-        atn::Vector3 dir = FrontOf_unk(self->mRot.y);
+        atn::Vector3 dir = FrontDir_unk(self->mRot.y);
         lbl_8087F048->fn_800F8574(self, data, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
     }
 }
@@ -855,7 +842,7 @@ void Em005DoppelGanger::fn_802531F4() {
     if (src != 0) {
         mPos = src->mPos;
         mPos.z = 2.0f * sOffsetB_unk.z - mPos.z;
-        atn::Vector3 front = FrontOf_unk(src->mRot.y);
+        atn::Vector3 front = FrontDir_unk(src->mRot.y);
         float angle = acos(-1.0f * PSVECDotProduct(&front, &sSphereOffset_unk));
         if (front.x < 0.0f) {
             angle *= -1.0f;

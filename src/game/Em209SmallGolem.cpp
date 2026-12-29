@@ -18,6 +18,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
@@ -128,11 +129,6 @@ int Em209SmallGolem::vf0C() {
     return 0;
 }
 
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: starts state `state` (names invented)
 inline void Em209SmallGolem::SetState_unk(int state) {
     m14BC = 0;
@@ -164,12 +160,9 @@ static inline void GolemThrow_unk(Em209SmallGolem* self, const char* node) {
 }
 
 // inferred: position between a and b by the fraction t; state 9 of vf10 (names invented)
-static inline atn::Vector3 LerpPos_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void Fly_unk(Em209SmallGolem* self) {
     float t = (float)self->m14C0 / 60.0f;
-    self->mPos = LerpPos_unk(self->m14E4, self->m14F0, t);
+    self->mPos = LerpTo_unk(self->m14E4, self->m14F0, t);
 }
 void Em209SmallGolem::vf10() {
     m14B8 = mC58.mC4;

@@ -18,6 +18,7 @@
 #include "game/BattleTask.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -26,11 +27,6 @@ struct HomingParam_unk;
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 // inferred: names invented
 static inline void SafeNormalize_unk(atn::Vector3* v) {
@@ -534,14 +530,6 @@ void Em205Ogre::vf108() {
         return;
     }
     fn_8013CB68(rot, 0, speed, m568 * rate);
-}
-
-// codegen: sets the two points and the radius of the collision capsule (name invented; as an inline
-// the r3/r4 of the two copies match)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 void Em205Ogre::fn_802B98B0() {

@@ -32,6 +32,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
@@ -87,11 +88,6 @@ inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first
     this->mSize += n;
 }
 
-
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 extern "C" int rand();
 
@@ -158,11 +154,6 @@ inline void Em301LShade::ShowMessage_unk(int id) {
     lbl_8087F048->fn_80109828(text);
 }
 
-inline bool Em301LShade::IsMotionEnd_unk() {
-    float frame = mMotion.mTracks[0].m08;
-    return frame >= mMotion.fn_80097D7C(0);
-}
-
 // inferred: same as PlayEffect_unk with the manager read first (name invented)
 inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::EffectManager* mgr = lbl_8087F3C0;
@@ -179,26 +170,6 @@ inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same as PlayEffect_unk with the locals in the order color, rot, pos and the manager read last
-// (name invented)
-static inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    atn::EffectManager* mgr = lbl_8087F3C0;
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
@@ -385,9 +356,6 @@ static inline void ShadeFire_unk(Em301LShade* self, HitInfo_unk* skill) {
     atn::Vector3 pos = self->mPos;
     pos.y += 13.0f * self->m540.x;
     mgr->fn_800FAB80(self, skill, self->m590, &pos, &self->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
-}
-static inline void ShadeFire2_unk(Em301LShade* self, HitInfo_unk* skill) {
-    ShadeFire_unk(self, skill);
 }
 static inline void ShadeMove_unk(Em301LShade* self) {
     atn::Vector3 rot = self->mRot;
@@ -919,12 +887,6 @@ void Em301LShade::fn_802D3370() {
     m14E4++;
 }
 
-// inferred: party members alive and the ones inside the absorb range (38 * scale around the body)
-// inferred: squared length of a temporary vector (name invented)
-static inline float DistSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
-
 inline void CountNear_unk(Em301LShade* e, int* outNear, int* outCount) {
     atn::Vector3 center = e->mPos;
     int near = 0;
@@ -934,7 +896,7 @@ inline void CountNear_unk(Em301LShade* e, int* outNear, int* outCount) {
     for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
-            if (DistSq_unk(c->mPos - center) < radius * radius) {
+            if (LengthSq_unk(c->mPos - center) < radius * radius) {
                 near++;
             }
         }

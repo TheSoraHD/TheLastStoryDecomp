@@ -25,6 +25,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
 static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
@@ -482,13 +483,6 @@ void LastCocoonEgg::fn_80454D4C() {
 
 extern "C" double sin(double x);
 
-// inferred: offset of the shake: random in x/z, alternating sign every frame and fading with the frame
-// count (name invented)
-// inferred: -v (name invented)
-static inline atn::Vector3 EggNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     if (s.m00 >= s.mFrames) {
         return lbl_807C7030;
@@ -497,17 +491,10 @@ inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     float x = 2.0f * s.mX * ((rand() % 1001) / 1000.0f) - s.mX;
     atn::Vector3 v(x, 0.0f, z);
     if (s.m00 % 2 == 0) {
-        atn::VecAssign_unk(v, EggNeg_unk(v));
+        atn::VecAssign_unk(v, Neg_unk(v));
     }
     v *= (float)s.m00 / (float)s.mFrames;
     return v;
-}
-
-// inferred: floats over the place 601 with a sine bob, adds the shake m2548 (alternating sign every frame,
-// fading with its frame count) and eases the scale m540 towards m14D0
-// inferred: linear interpolation of two vectors (name invented, as EggLerp_unk)
-inline atn::Vector3 EggLerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
 }
 
 // inferred: route table of the game task (name invented, as in game/ChaserNpc.cpp)
@@ -536,7 +523,7 @@ void LastCocoonEgg::fn_80454F08() {
         mPos += EggShakeOffset_unk(m2548);
         if (m2A4C != 0) {
             atn::Vector3 target(m14D0, m14D0, m14D0);
-            m540 = EggLerpV_unk(m540, target, m14D4);
+            m540 = LerpTo_unk(m540, target, m14D4);
         }
     }
     fn_80144710();
@@ -624,13 +611,7 @@ inline LastCocoonEggSeg_unk* LastCocoonEgg_FreeSeg_unk(LastCocoonEgg* egg) {
     }
     return 0;
 }
-// inferred: position of a node (name invented)
-inline atn::Vector3 EggNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
-// inferred: squared length of a temporary (name invented)
-static inline float EggLenSq_unk(const atn::Vector3& d) { return PSVECSquareMag(&d); }
 // inferred: linear interpolation (name invented)
 static inline float EggMix_unk(float a, float b, float t) { return (b - a) * t + a; }
 // inferred: life drain: every 40 frames that an attacker keeps bullets on it, the egg drains 50 hit points per
@@ -661,7 +642,7 @@ void LastCocoonEgg::fn_80455638() {
                 lbl_8087F048->fn_80108C10(&damage, part.m00->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                             part.m00, 0, 0);
                 PlayEffect_unk(&m1988, &part.m00->mMotion);
-                seg->m14 = EggNodePos_unk(part.m00->mMotion.GetNodeMtx_unk("spine"));
+                seg->m14 = GetNodePos_unk(part.m00->mMotion.GetNodeMtx_unk("spine"));
                 seg->m20 = mPos;
                 seg->m20.y += 10.0f * m14D0;
                 seg->m04 = seg->m14;
@@ -693,7 +674,7 @@ void LastCocoonEgg::fn_80455638() {
             seg->m04.y = EggMix_unk(seg->m04.y, seg->m20.y, 0.2f);
             seg->m2C.SetIdentity();
             seg->m2C.fn_801479E4(seg->m04);
-            if (EggLenSq_unk(atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z)) < 1.0f) {
+            if (LengthSq_unk(atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z)) < 1.0f) {
                 lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;
@@ -814,23 +795,6 @@ static inline void EggTurnY_unk(atn::Vector3& v, float rad) {
     PSMTXRotRad(r, 'y', rad);
     PSMTXMultVec(r, &v, &v);
 }
-// inferred: rotation matrix z, y, x with the angle compared on the right (as in game/EnemyQuarkSecond.cpp)
-inline void EggRotate2_unk(Mtx m, char axis, float rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m, r, t);
-        __MtxCopy(m, t);
-    }
-}
-// inferred: rotation z, y, x of `rot` from the identity (name invented)
-static inline void EggLook_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
-    mtx.SetIdentity();
-    EggRotate2_unk(mtx.m, 'z', rot.z);
-    EggRotate2_unk(mtx.m, 'y', rot.y);
-    EggRotate2_unk(mtx.m, 'x', rot.x);
-}
 
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
 // bullet at each targetable party member ("hips") and six fans of random bullets (count of the skill 0x5AC) around
@@ -857,7 +821,7 @@ void LastCocoonEgg::fn_804562E4() {
             BattleTask* mgr;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
                 if (EggIsTarget_unk(p)) {
-                    atn::Vector3 hips = EggNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
+                    atn::Vector3 hips = GetNodePos_unk(p->GetModel_unk()->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir;
                     SetNormal_unk(dir, hips - EggStart_unk(this));
                     atn::Vector3 from = EggStart_unk(this);
@@ -881,7 +845,7 @@ void LastCocoonEgg::fn_804562E4() {
                 Mtx r2;
                 PSMTXRotRad(r2, 'y', angle);
                 PSMTXMultVec(r2, &front, &front);
-                EggLook_unk(m, front.ToRotation_unk());
+                SetRotZYX_unk(m, front.ToRotation_unk());
                 HitInfo_unk* data = fn_80219E6C(0x5AC);
                 for (int j = 0; j < data->m48; j++) {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -973,35 +937,6 @@ void LastCocoonEgg::fn_80456F94() {
 }
 
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: *mtx = *mtx * rot(axis, rad) when the angle is not zero (name invented)
-static inline void EggRotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    if (0.0f != rad) {
-        atn::Matrix3x4::RotateAxis_unk(mtx, axis, rad);
-    }
-}
-
-// inferred: rotations y, x, z of `r` applied to `rot` (name invented)
-static inline void EggRotateYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
-    EggRotate_unk(rot, 'y', r.y);
-    EggRotate_unk(rot, 'x', r.x);
-    EggRotate_unk(rot, 'z', r.z);
-}
-// inferred: *a = *a * b (name invented)
-static inline void EggMulMtx_unk(atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 t;
-    PSMTXConcat(a.m, b.m, t.m);
-    a = t;
-}
-// inferred: `out` = `trans` * rotations y, x, z of m18F8 (name invented)
-static inline void EggSetMtx_unk(LastCocoonEgg* egg, atn::Matrix3x4& out, const atn::Matrix3x4& trans) {
-    out = trans;
-    atn::Matrix3x4 r;
-    r.SetIdentity();
-    EggRotate_unk(r, 'y', egg->m18F8.y);
-    EggRotate_unk(r, 'x', egg->m18F8.x);
-    EggRotate_unk(r, 'z', egg->m18F8.z);
-    EggMulMtx_unk(out, r);
-}
 
 // inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)
 static inline atn::Matrix3x4& EggRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {
@@ -1104,7 +1039,7 @@ void LastCocoonEgg::fn_804576D4() {
                 m1908->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             }
         } else {
-            m18EC = EggLerpV_unk(m18EC, m1914, 0.15f);
+            m18EC = LerpTo_unk(m18EC, m1914, 0.15f);
             m18BC.SetIdentity();
             atn::Matrix3x4 trans;
             PSMTXTrans(trans.m, m18EC.x, m18EC.y, m18EC.z);

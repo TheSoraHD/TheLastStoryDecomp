@@ -27,6 +27,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -211,9 +212,6 @@ struct HitResult_unk;
 struct HomingParam_unk;
 
 // codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline BattleTask* Battle_unk() {
     return lbl_8087F048;
 }
@@ -619,35 +617,21 @@ void LastCocoonImago::vf50() {
     mFlagB29 = 0;
 }
 
-// inferred: a + (b - a) * t (name invented)
-inline atn::Vector3 ImagoLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: front direction and node position (as Em206CocoonMp::vf54, its twin; names invented)
-inline atn::Vector3 ImagoFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx r;
-    PSMTXRotRad(r, 'y', rot.y);
-    PSMTXMultVec(r, &v, &v);
-    return v;
-}
-inline atn::Vector3 ImagoNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 void LastCocoonImago::vf54() {
     if (m624.mSize != 0) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                m624.mData[i].m04.mCenter = mPos - ImagoFront_unk(mRot) * 3.0f;
+                m624.mData[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
                 m624.mData[i].m04.mCenter.y += 0.5f * sImagoAttacks_unk[i].mRadius;
             } else {
                 MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode0);
                 MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode1);
                 if (a != 0) {
                     if (b != 0) {
-                        m624.mData[i].m04.mCenter = ImagoLerp_unk(ImagoNodePos_unk(a), ImagoNodePos_unk(b), 0.6f);
+                        m624.mData[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
                     } else {
-                        m624.mData[i].m04.mCenter = ImagoNodePos_unk(a);
+                        m624.mData[i].m04.mCenter = GetNodePos_unk(a);
                     }
                 }
             }
@@ -766,13 +750,6 @@ void LastCocoonImago::vf24() {
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.025f);
     }
-}
-
-// inferred: sets the segment and radius of a capsule (as in Em204BigMulue; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 // inferred: m620 set first, the sphere filled through a local declared after the loop, the copies of the
@@ -1211,7 +1188,7 @@ void LastCocoonImago::fn_8045DF34() {
     if (m14BC == 0) {
         if (mMotion.mTracks[0].m08 < 60.0f) {
             atn::Vector3 pos = m18F8->m6C;
-            pos = ImagoLerp_unk(pos, mPos, 0.05f);
+            pos = LerpTo_unk(pos, mPos, 0.05f);
             pos.y = m1948.y;
             m18F8->m6C = pos;
             m1948 = pos;
@@ -1394,9 +1371,6 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
 extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk* sphere); // inferred: segment hits
                                                                                              // sphere
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
-inline bool ImagoLookMode_unk(int mode) {
-    return mode == 3 || mode == 1 || mode == 4;
-}
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {

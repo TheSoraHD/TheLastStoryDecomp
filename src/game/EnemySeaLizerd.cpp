@@ -6,6 +6,7 @@
 #include "std/string_members.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
@@ -119,11 +120,6 @@ void EnemySeaLizerd::vf10() {
         }
         break;
     }
-}
-
-// inferred: position of a model node (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 void EnemySeaLizerd::fn_80354DA4() {
@@ -241,18 +237,13 @@ void EnemySeaLizerd::fn_80355390() {
     lbl_8087F048->fn_8010A308(&from, &to, 5.0f);
 }
 
-// inferred: linear interpolation (name invented)
-static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 void EnemySeaLizerd::vf28() {
     if (m58C == 6) {
         float frame = mMotion.mTracks[0].m08;
         float t = frame / mMotion.fn_80097D7C(0);
         atn::Model::Node_unk* node = &mMotion.m21C.mData[m524];
         atn::Vector3* v = &node->mPos;
-        mPos = *v + LerpBA_unk(m14E4, m14D8, t);
+        mPos = *v + LerpTo_unk(m14E4, m14D8, t);
         v->x = 0.0f;
         v->y = 0.0f;
         v->z = 0.0f;

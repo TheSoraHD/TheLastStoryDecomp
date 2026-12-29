@@ -18,6 +18,7 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -149,15 +150,6 @@ inline void Em101LittleZesyaSecond::Cast_unk() {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m638, m590, 0.0f, 30, -1);
         }
     }
-}
-
-// inferred: front direction of a rotation (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
 }
 
 // inferred: state 12, warp slash along the front between frames 17 and 25 (name invented)
@@ -501,19 +493,15 @@ void Em101LittleZesyaSecond::fn_80261948() {
     fn_80139560();
 }
 
-static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 void Em101LittleZesyaSecond::fn_80261A50() {
     if (m14C4 == 0) {
         if (mMotion.mTracks[0].m08 > 60.0f) {
             m12CC = 1.0f;
-            atn::Vector3 hips = GetTrans_unk(mMotion.GetNodeMtx_unk("hips"));
+            atn::Vector3 hips = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
             for (PlayerTask* p = fn_8000D9E8()->mHead; p != 0; p = p->mNext) {
                 if (p->CanAct_unk()) {
                     atn::Model* model = &p->mMotion;
-                    atn::Vector3 target = GetTrans_unk(model->GetNodeMtx_unk("hips"));
+                    atn::Vector3 target = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
                     atn::Vector3 dir = (target - hips).GetNormalize();
                     atn::Vector3 pos = hips + dir * 15.0f;
                     HomingParam_unk param;
@@ -611,11 +599,6 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
-}
-
-// inferred: negated vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
 // inferred: warp destination: behind the target at attack range (m14E8 == 1) or 60 from the warp center on

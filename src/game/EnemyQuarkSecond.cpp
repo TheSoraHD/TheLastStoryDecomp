@@ -35,6 +35,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 inline MapTask* GameTask::GetCurrentMap() {
     if (m10D8 != 0) {
@@ -51,9 +52,6 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: route tables of the field, null without a field (name invented)
-static inline GameScene* GetGameScene() {
-    return fn_80121F00() != 0 ? fn_80121F00()->fn_8013C504() : 0;
-}
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: player manager accessor (weak copy 0x8000D9E8, as in game/EnemyJill.cpp)
 extern "C" inline PlayerManager* fn_8000D9E8() {
@@ -717,21 +715,6 @@ inline void EnemyQuarkSecond::fn_8033A7A0() {
     }
 }
 
-// inferred: front of the character at `dist` (inlined: its locals come first in the frame); name invented
-inline atn::Vector3 Front_unk(float rotY, float dist) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rotY);
-    PSMTXMultVec(m, &dir, &dir);
-    return atn::Vector3(dir.x * dist, dir.y * dist, dir.z * dist);
-}
-// inferred: sets the collision capsule (name invented)
-inline void SetCapsule_unk(atn::ColliCapsule* colli, const atn::ColliCapsuleShape_unk& c) {
-    colli->m54 = c.mRadius;
-    colli->m3C = c.mStart;
-    colli->m48 = c.mEnd;
-}
-
 // inferred: capsule of the body collision (as in game/EnemyQuarkStand.cpp; names invented)
 static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
     atn::ColliCapsuleShape_unk cap;
@@ -769,11 +752,6 @@ void EnemyQuarkSecond::fn_8033AB88() {
     cap.mStart = m614 + QuarkFrontY_unk(this) * 10.0f;
     cap.mStart.y -= 10.0f;
     QuarkSetCapsule_unk(mColli, cap);
-}
-
-// inferred: position of a node (as in game/Em301LShade.cpp); name invented
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: damage spheres (same code as EnemyQuarkStand::vf50)
@@ -879,16 +857,6 @@ extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 
-// inferred: the motion of track 0 has reached its end (the frame is read before the length); name
-// invented
-inline bool EnemyQuarkSecond::IsMotionEnd_unk() {
-    float frame = mMotion.mTracks[0].m08;
-    if (frame >= mMotion.fn_80097D7C(0)) {
-        return true;
-    }
-    return false;
-}
-
 // inferred: falls to the ground (inlined in the states 12 and 13); name invented
 inline void EnemyQuarkSecond::Fall_unk() {
     int fps = lbl_8087F0A8->m030;
@@ -955,14 +923,6 @@ static float sFallFrom_unk = 90.0f;
 static float sFallTo_unk = 0.0f;
 #pragma pop
 
-// inferred: rotation matrix z, y, x (as ZesyaRotZYX_unk of game/Em101LittleZesya.cpp; name invented)
-inline void QuarkRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    __MtxRotate(m.m, 'z', rot.z);
-    __MtxRotate(m.m, 'y', rot.y);
-    __MtxRotate(m.m, 'x', rot.x);
-}
-
 
 // inferred: plays an effect bound to a matrix (kind 5: `target` is a Matrix3x4; as gmk/PlayEffect.cpp, which
 // passes a model)
@@ -994,25 +954,10 @@ static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: m = rotation(rot) z, y, x, and m = m * rotation(rot) (names invented)
-static inline atn::Matrix3x4& QuarkRotation_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-    return m;
-}
-
 static inline void QuarkTurnMtx_unk(atn::Matrix3x4& self, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
-    PSMTXConcat(self.m, QuarkRotation_unk(m, rot).m, t.m);
+    PSMTXConcat(self.m, SetRotZYX_unk(m, rot).m, t.m);
     self = t;
 }
 
@@ -1022,7 +967,7 @@ void EnemyQuarkSecond::fn_8033C490() {
         CharaTask* t = m14B0;
         QuarkTurnTo_unk(this, t);
         atn::Matrix3x4 m;
-        QuarkRotation_unk(m, mRot * 0.3f);
+        SetRotZYX_unk(m, mRot * 0.3f);
         if (mMotion.mTracks[0].m08 >= 70.0f) {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
@@ -1057,33 +1002,6 @@ void EnemyQuarkSecond::fn_8033C490() {
             lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
         }
     }
-}
-
-// inferred: rotation matrix z * y * x with the angle on the left, as in game/EnemyQuarkStand.cpp (name invented)
-inline atn::Matrix3x4& QuarkRotZYX3_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
 }
 
 // inferred: rain attack (state 13): jumps to the centre of the arena, chants the sonic skill while rising, then
@@ -1129,7 +1047,7 @@ void EnemyQuarkSecond::fn_8033D040() {
             input->mShake.mHeight = 8.0f;
             atn::Vector3 ofs(0.0f, 0.0f, 65.0f);
             atn::Matrix3x4 m;
-            QuarkRotZYX3_unk(m, mRot);
+            SetRotZYX_unk(m, mRot);
             PSMTXMultVec(m.m, &ofs, &ofs);
             m1644 = 1;
             m1658 = lbl_8087F048->fn_800F8548();
@@ -1210,17 +1128,6 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
     return r;
 }
 
-// inferred: burst (state 14): a bullet and a ring of homing bullets at the party (as fn_802692B4 of
-// game/Em201ZanGurgFinal.cpp)
-// inferred: forward direction of the rotation (as FrontR_unk of game/Em201ZanGurgFinal.cpp; name invented)
-static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-
 // codegen: the bullets of the burst (as in game/Em201ZanGurgFinal.cpp). The matrix is returned by reference and the front vector
 // and the shot are inlines: that gives the addresses kept in registers by the original (names invented)
 static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
@@ -1228,7 +1135,7 @@ static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
     return m;
 }
 static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
-    dir = QFrontR_unk(rot);
+    dir = FrontDir_unk(rot);
     PSMTXMultVec(m.m, &dir, &dir);
 }
 static inline void FireBurst_unk(BattleTask* mgr, EnemyQuarkSecond* self, const atn::Vector3& dir,
@@ -1327,15 +1234,6 @@ static inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& 
     atn::Vector3 d(to.x - from.x, to.y - from.y, to.z - from.z);
     return sqrt(d.x * d.x + d.z * d.z);
 }
-static inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
-    atn::Vector3 d = to - from;
-    return PSVECMag(&d);
-}
-
-// inferred: (b - a) * t + a (as EnemyQuarkStand; name invented)
-static inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 
 // inferred: playing rate of the effects of `efp` (name invented)
 inline void QuarkEffectRate_unk(atn::EfpFile* efp, float rate) {
@@ -1363,7 +1261,7 @@ void EnemyQuarkSecond::fn_8033E058() {
     }
     QuarkEffectRate_unk(&m1698, mMotion.mTracks[0].m0C);
     float t = MAX(0.0f, MIN(1.0f, (mMotion.mTracks[0].m08 - 58.0f) / 3.0f));
-    mPos = QuarkLerp_unk(m1568.mStart, m1568.mTarget, t);
+    mPos = LerpTo_unk(m1568.mStart, m1568.mTarget, t);
     float now = mMotion.mTracks[0].m08;
     if (now <= 49.0f) {
         CharaTask* c = m14B0;
@@ -1387,7 +1285,7 @@ void EnemyQuarkSecond::fn_8033E058() {
 // `flat`: distance in the xz plane. Not a member: a function of the file with the enemy as first argument (name
 // keeps the address)
 static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* target, float height) {
-    float dist = flat != 0 ? QuarkDistXZ_unk(self->m1568.mTarget, self->mPos) : QuarkDist_unk(self->m1568.mTarget, self->mPos);
+    float dist = flat != 0 ? QuarkDistXZ_unk(self->m1568.mTarget, self->mPos) : Distance_unk(self->m1568.mTarget, self->mPos);
     float step = QuarkMin_unk(10.0f, dist);
     int motion = self->mMotion.mTracks[0].m00;
     if (motion == 0x13F) {
@@ -1601,15 +1499,6 @@ static inline float QuarkRand_unk(float range, float lo) {
     return range * ((float)rand() / 32767.0f) + lo;
 }
 
-// inferred: forward vector of a rotation (name invented)
-static inline atn::Vector3 QuarkForward_unk(const atn::Vector3& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-
 // inferred: m = m * scale(f) (name invented)
 static inline void QuarkScaleMtx_unk(atn::Matrix3x4& m, float f) {
     atn::Vector3 s(f, f, f);
@@ -1638,7 +1527,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         if (mMotion.mTracks[0].m00 == 0x141) {
             m14B4++;
             mMotion.fn_80097C08(0, 0x16B, 0.0f, 0, 0, 1, 0.1f);
-            atn::Vector3 pos = mPos + QuarkForward_unk(mRot) * 35.0f;
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 35.0f;
             pos.y += 30.0f;
             atn::Matrix3x4 t;
             PSMTXTrans(t.m, pos.x, pos.y, pos.z);
@@ -1665,7 +1554,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
             mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
-            atn::Vector3 pos = mPos + QuarkForward_unk(mRot) * 35.0f;
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 35.0f;
             pos.y += 30.0f;
             atn::Matrix3x4 t;
             PSMTXTrans(t.m, pos.x, pos.y, pos.z);
@@ -1676,7 +1565,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         }
     } else if (m14B4 == 3) {
         fn_8016E970(3);
-        atn::Vector3 pos = mPos + QuarkForward_unk(mRot) * 35.0f;
+        atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 35.0f;
         pos.y += 30.0f;
         float rate;
         float frame = mMotion.mTracks[0].m08;
@@ -1731,16 +1620,11 @@ static inline unsigned int CountOf_unk(const QuarkHits_unk& hits) {
     return hits.mCount;
 }
 
-// inferred: linear interpolation of two vectors (name invented)
-static inline atn::Vector3 QuarkLerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: pulls bullet `b` towards `target` in the stick attack; a bullet that arrives is kept (its skill,
 // at most 32) and removed. Not a member: the original is a function of the file with the enemy as first
 // argument (name keeps the address)
 // inferred: the count through CountOf_unk (Val_unk probe), the distance with Length_unk and the turn through
-// QuarkLerpV_unk copied with VecAssign_unk
+// LerpTo_unk copied with VecAssign_unk
 static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& target) {
     atn::Vector3 pos = b->m08;
     b->m04 |= 0x200000;
@@ -1767,7 +1651,7 @@ static void fn_803402C0(EnemyQuarkSecond* self, Bullet* b, const atn::Vector3& t
     float speed = PSVECMag(&v);
     if (b->m78 > 250.0f) {
         PSVECNormalize(&v, &v);
-        atn::VecAssign_unk(v, QuarkLerpV_unk(v, d, QuarkMin_unk(1.0f, (b->m78 - 200.0f) / 400.0f)));
+        atn::VecAssign_unk(v, LerpTo_unk(v, d, QuarkMin_unk(1.0f, (b->m78 - 200.0f) / 400.0f)));
     } else {
         d *= 3.0f;
         v = v + d;

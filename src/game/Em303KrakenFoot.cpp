@@ -17,6 +17,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -28,10 +29,6 @@ extern "C" double cos(double x);
 extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 #include "math/Color4f_unk.h"
-// inferred: node position (name invented, as in game/Em303KrakenFootMp.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C8(20.0f), m14CC(0), m14D0(0), m14D8(0),
@@ -63,9 +60,6 @@ int Em303KrakenFoot::fn_802E2328() {
 }
 
 // inferred: names invented
-inline bool InRange_unk(float v, float lo, float hi) {
-    return lo < v && v < hi;
-}
 inline float GetFrame_unk(Em303KrakenFoot* foot) {
     return foot->mMotion.mTracks[0].m08;
 }
@@ -604,19 +598,6 @@ inline void SetFlag_unk(FootFlag_unk* flag, int value) {
     }
 }
 
-// inferred: front direction of the foot (name invented)
-inline atn::Vector3 GetFront_unk(const float& rot) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
-// inferred: opposite vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: not const, unlike CharaTask::IsPlayer (name invented)
 inline bool IsPlayer_unk(CharaTask* c) {
     return c->mType == 0;
@@ -689,7 +670,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
                 Drop_unk();
             }
         } else {
-            m14D0->fn_8015E7A0(Neg_unk(GetFront_unk(mRot.y)), -1, 0);
+            m14D0->fn_8015E7A0(Neg_unk(FrontDir_unk(mRot.y)), -1, 0);
             SetState_unk(10);
             PlayMotion_unk(0x14A);
             Drop_unk();

@@ -20,6 +20,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 
@@ -76,47 +77,8 @@ extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
-// inferred: node position (weak copies of atn::Model::GetNodeMtx_unk and Matrix3x4::GetTrans_unk)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {
     float y = m[1][3]; float x = m[0][3]; return atn::Vector3(x, y, m[2][3]);
-}
-
-// inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
-inline void BigMulueRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
-// inferred: a speed that is (almost) zero means "use the default" (names invented)
-inline float OrDefault_unk(float v, float def) {
-    if ((float)__fabs(v) < 1.1920929e-7f) {
-        return def;
-    }
-    return v;
 }
 
 Em204BigMulue::Em204BigMulue(atn::Task* parent, EnemyInfo_unk* info)
@@ -427,14 +389,6 @@ void Em204BigMulue::vf54() {
             m624.mData[1].m04.mCenter.y -= 8.0f;
         }
     }
-}
-
-// codegen: sets the segment and radius of a capsule (as in Em204MulueMp: the copies of the loop take the
-// registers of the original only through it; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 void Em204BigMulue::vf20() {
@@ -930,12 +884,6 @@ void Em204BigMulue::vf108() {
     }
 }
 
-// inferred: squared distance helper
-static inline float BigMulueDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d = a - b;
-    return PSVECSquareMag(&d);
-}
-
 int Em204BigMulue::fn_802B0430(int state, float* over) {
     int result = 0;
     int far;
@@ -954,7 +902,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     default:
         return 0;
     }
-    float dist = BigMulueDistSq_unk(mC58.mC4->mPos, mPos);
+    float dist = DistSq_unk(mC58.mC4->mPos, mPos);
     if (dist > (float)far) {
         result = 1;
         if (over != 0) {
@@ -965,13 +913,13 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     atn::Vector3 from(mPos);
     atn::Vector3 dir(0.0f, 0.0f, 300.0f);
     atn::Matrix3x4 m;
-    BigMulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &dir, &dir);
     dir += mPos;
     from.y += 15.0f;
     dir.y += 15.0f;
     if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
-        dist = BigMulueDistSq_unk(res.m10, mPos);
+        dist = DistSq_unk(res.m10, mPos);
         if (dist < (float)near) {
             result = -1;
             if (over != 0) {
@@ -1183,7 +1131,7 @@ void Em204BigMulue::fn_802B17AC(float dist, float frames, float speed) {
     float step = speed * (dist / frames);
     atn::Vector3 v(0.0f, 0.0f, step);
     atn::Matrix3x4 m;
-    BigMulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &v, &v);
     mPos.x += v.x;
     mPos.y += v.y;
@@ -1250,7 +1198,7 @@ void Em204BigMulue::fn_802B1B50(int fire) {
         return;
     }
     atn::Matrix3x4 m;
-    BigMulueRotZYX_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     if (!fire) {
         return;
     }
