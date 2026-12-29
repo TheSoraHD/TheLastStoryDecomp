@@ -36,7 +36,7 @@ static inline float RandRange_unk(float min, float max) {
     return (max - min) * ((float)(rand() % 1001) / 1000.0f) + min;
 }
 
-inline GXColor ToGXColor_unk(const RainColor_unk& c) {
+inline GXColor ToGXColor_unk(const atn::Color& c) {
     GXColor gx;
     gx.r = (unsigned char)(255.0f * c.r);
     gx.g = (unsigned char)(255.0f * c.g);
@@ -94,7 +94,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 1, 0, 2);
     GXSetChanMatColor(4, ToGXColor_unk(this->mColor));
-    GXSetChanAmbColor(4, ToGXColor_unk(RainColor_unk(1.0f, 1.0f, 1.0f, 1.0f)));
+    GXSetChanAmbColor(4, ToGXColor_unk(atn::Color(1.0f, 1.0f, 1.0f, 1.0f)));
     GXSetCurrentMtx(0);
     Matrix3x4 view(camera->mCamera.mView);
     GXLoadPosMtxImm(view.m, 0);

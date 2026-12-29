@@ -106,6 +106,7 @@
 #include "game/GameConfig_unk.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include "atn/ColorF_unk.h"
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
@@ -11644,24 +11645,6 @@ static inline atn::Vector3 HitOcean_unk(gmk::Ocean* world, const atn::Vector3& s
     return world->fn_804188A0(&from);
 }
 
-// inferred: float color built from an ARGB word (names invented)
-struct ColorF_unk {
-    ColorF_unk() {}
-    ColorF_unk(unsigned int argb) {
-        r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(argb & 0xFF);
-        a = (1.0f / 255.0f) * (float)(argb >> 24);
-    }
-    ColorF_unk& operator=(const ColorF_unk& o) {
-        r = o.r;
-        g = o.g;
-        b = o.b;
-        a = o.a;
-        return *this;
-    }
-    float r, g, b, a;
-};
 
 // inferred: puts the stored foot heights (m13B8) on the ground below the neck node
 void CharaTask::fn_8017A504() {

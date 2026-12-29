@@ -33,6 +33,7 @@
 #include "sdk/os.h"
 #include <stdlib.h>
 #include <math.h>
+#include "atn/ColorF_unk.h"
 
 extern "C" float fn_800DC288(const char* s); // inferred: atof
 extern "C" int fn_800DC12C(const char* s);   // inferred: atoi
@@ -1665,18 +1666,6 @@ inline void EraseEdit_unk(SimpleVector<Model::NodeEdit_unk>& v, Model::NodeEdit_
     }
 }
 
-// inferred: float colour written to a material as bytes (name invented)
-struct ModelColor_unk {
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
 
 // inferred: appends a bone to the fixed array (name invented)
 inline void PushBone_unk(Model* model, PBoneInterface* bone) {
@@ -2223,9 +2212,9 @@ void Model::fn_80094958(const char* name, const void* a, const void* b, const vo
     for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
         Material_unk* m = m104.mMaterials.mData[i];
         if (m->m00 == hash) {
-            m->mColor = ((const ModelColor_unk*)a)->ToGX();
-            m->m20 = ((const ModelColor_unk*)b)->ToGX();
-            m->m1C = ((const ModelColor_unk*)c)->ToGX();
+            m->mColor = ((const ColorF_unk*)a)->ToGX();
+            m->m20 = ((const ColorF_unk*)b)->ToGX();
+            m->m1C = ((const ColorF_unk*)c)->ToGX();
         }
     }
 }

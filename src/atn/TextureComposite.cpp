@@ -7,7 +7,6 @@
 #include "atn/PostFxManager.h"
 #include "sdk/os.h"
 
-// inferred: GX/OS functions not in atn/GXDecl.h (enums as int)
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_800C0FBC(void* image, int format, int width, int height); // inferred: untiles an image

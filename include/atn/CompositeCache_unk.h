@@ -9,11 +9,6 @@
 
 namespace atn {
 
-// inferred: RGBA color
-struct CacheColor_unk {
-    float r, g, b, a;
-};
-
 // inferred: description of one layer (0x40 bytes; filled by atn::CompositeIntensityTintMulti)
 struct CompositeLayerDesc_unk {
     const char* mPath;     // 0x00
@@ -24,7 +19,7 @@ struct CompositeLayerDesc_unk {
 // inferred: the same layer with the hash of its path
 struct CompositeKeyLayer_unk {
     unsigned int mHash;       // 0x00
-    CacheColor_unk mColor[3]; // 0x04
+    Color mColor[3]; // 0x04
     int mUse[3];              // 0x34
 };
 

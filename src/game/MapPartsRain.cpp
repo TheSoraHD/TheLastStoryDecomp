@@ -36,7 +36,7 @@ MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab* csv)
         if (strcmp(field, "ON") == 0) {
             mOn = 1;
         } else if (strcmp(field, "COLOR") == 0) {
-            atn::RainColor_unk color;
+            atn::Color color;
             color.r = fn_800DC288(csv->fn_8005B9CC());
             color.g = fn_800DC288(csv->fn_8005B9CC());
             color.b = fn_800DC288(csv->fn_8005B9CC());

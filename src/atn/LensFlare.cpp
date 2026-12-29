@@ -9,6 +9,7 @@
 #include "atn/Light_unk.h"
 #include "atn/AABB_unk.h"
 #include "sdk/gxvert.h"
+#include "atn/ColorF_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -32,15 +33,9 @@ extern "C" float lbl_8087D750 = 0.0f;
 #pragma pop
 extern "C" float lbl_8087D754 = 1.0f;
 
-// inferred: RGBA color of an element
-struct LensColor_unk {
-    LensColor_unk() {}
-    LensColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 
 // inferred: sets the color of an element (its m0C-m18 fields)
-inline void LensSetColor_unk(atn::LensFlareElem* e, const LensColor_unk& c) {
+inline void LensSetColor_unk(atn::LensFlareElem* e, const ColorF_unk& c) {
     e->m0C = c.r;
     e->m10 = c.g;
     e->m14 = c.b;
@@ -61,7 +56,7 @@ inline unsigned int LensToByte_unk(const float& f) {
 }
 
 // inferred: ARGB value of a color; name invented
-inline unsigned int LensPack_unk(const LensColor_unk& color) {
+inline unsigned int LensPack_unk(const ColorF_unk& color) {
     unsigned int r = LensToByte_unk(color.r);
     unsigned int g = LensToByte_unk(color.g);
     unsigned int b = LensToByte_unk(color.b);
@@ -98,7 +93,7 @@ LensFlare::LensFlare(int arg, int count, const Vector3& pos, float size) : m04(a
         e->m08 = 0.0f;
         e->m04 = 0.0f;
         e->m00 = 0;
-        LensSetColor_unk(e, LensColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
+        LensSetColor_unk(e, ColorF_unk(1.0f, 1.0f, 1.0f, 1.0f));
         char name[0x100];
         sprintf(name, "Flare %d", i);
         atn::MindowsFolder* elemGroup = group->fn_8008937C(name);
@@ -174,7 +169,7 @@ float LensSunSize_unk() {
 
 // inferred: draws one flare element as a fan of 8 triangles around center
 extern "C" void fn_8007786C(const atn::Vector3& center, const atn::Vector3& right, const atn::Vector3& up,
-                            const LensColor_unk& color) {
+                            const ColorF_unk& color) {
     LensVertex_unk v[10] = {
         LensVertex_unk(center, LensPack_unk(color), atn::Vector2_unk(0.0f, 1.0f)),
         LensVertex_unk(center + right, LensPack_unk(color), atn::Vector2_unk(0.0f, 0.0f)),
@@ -267,7 +262,7 @@ void LensFlare::fn_80078938(float alpha) {
             right.y *= height / width;
             Vector3 up = axisX * e->m04;
             fn_8007786C(Vector3(0.5f * width, 0.5f * height, 0.0f) + toSun * e->m08, right, up,
-                        LensColor_unk(e->m0C, e->m10, e->m14, alpha));
+                        ColorF_unk(e->m0C, e->m10, e->m14, alpha));
         }
     }
 }

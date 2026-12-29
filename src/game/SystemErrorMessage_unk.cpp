@@ -57,7 +57,7 @@ extern "C" atn::VideoTHP* lbl_8087F010;
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-// GX and OS
+// OS
 extern "C" unsigned short OSGetFontEncode();
 extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
