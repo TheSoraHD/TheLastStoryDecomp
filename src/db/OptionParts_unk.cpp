@@ -10,8 +10,8 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
 
 

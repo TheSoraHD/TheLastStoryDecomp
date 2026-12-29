@@ -3,10 +3,9 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-
 
 #include "db/ColliAttrTable_unk.h"
+#include <string.h>
 
 // inferred: kind names (the index is the column of ColliAttrEntry_unk::mSe)
 static const char sSeKinds[3][0x20] = {"ATR_HUMAN_SE", "ATR_CREATURE_SE", "ATR_MACHINE_SE"};

@@ -2,6 +2,7 @@
 #include "Event/EventSpVector_unk.h"
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 namespace Event {
 struct Actor;
@@ -180,7 +181,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 // copies dropped by the linker)
 #include "std/string_substr.h"
 
-extern "C" int atoi(const char* s);
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group

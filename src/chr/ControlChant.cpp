@@ -27,6 +27,7 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
 namespace MP {
@@ -52,7 +53,6 @@ extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTa
                             const atn::Vector3* rot, int flags);
 #include "game/VoiceEntry_unk.h"
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int rand();
 // inferred: tactics manager (TacView, as in game/CharaTask.cpp)
 // inferred: party manager (as in game/CharaTask.cpp)
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);

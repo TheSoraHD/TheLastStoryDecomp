@@ -5,8 +5,8 @@
 #include "atn/Memory.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_8006BA30();                                       // inferred: language
 
 

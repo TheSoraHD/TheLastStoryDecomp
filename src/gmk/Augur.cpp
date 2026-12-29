@@ -8,8 +8,8 @@
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "game/U16Table_unk.h"

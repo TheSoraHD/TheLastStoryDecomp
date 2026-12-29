@@ -17,8 +17,8 @@
 #include "atn/ColliBase.h"
 #include "atn/Color.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 // inferred: frame time (class unknown)
 extern "C" GameConfig_unk* fn_800F52F8();

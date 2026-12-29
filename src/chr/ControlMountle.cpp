@@ -12,9 +12,9 @@
 #include <boost/bind.hpp>
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int rand();
-extern "C" double cos(double x);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
 

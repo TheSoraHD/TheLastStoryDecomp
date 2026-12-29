@@ -5,8 +5,8 @@
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 #include "game/GameTask.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"

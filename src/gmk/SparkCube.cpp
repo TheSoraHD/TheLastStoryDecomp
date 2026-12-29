@@ -7,8 +7,8 @@
 #include "game/CharaTask.h"
 #include "game/BattleTask.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
@@ -20,7 +20,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
-
 
 
 // inferred: matrix of the named node, else the model matrix (name invented)

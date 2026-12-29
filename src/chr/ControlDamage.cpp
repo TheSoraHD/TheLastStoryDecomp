@@ -23,6 +23,8 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
@@ -30,8 +32,6 @@ typedef EffectColor_unk Color4f_unk;
 static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" double cos(double x);
-extern "C" int rand();
 
 inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;

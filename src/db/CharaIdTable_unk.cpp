@@ -6,9 +6,8 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
+#include <string.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);

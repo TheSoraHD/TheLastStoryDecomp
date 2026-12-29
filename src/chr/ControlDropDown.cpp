@@ -9,8 +9,8 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h

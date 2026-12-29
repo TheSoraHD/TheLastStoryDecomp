@@ -11,14 +11,11 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
-
-extern "C" int rand();
-
+#include <stdlib.h>
 
 
 // inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
 struct Pad_unk;
-
 
 
 // inferred: linear interpolation with the product first (name invented)

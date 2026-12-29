@@ -17,9 +17,7 @@
 #include "MP/MpMessage_unk.h"
 #include "game/GameSaveData.h"
 #include "atn/Util_unk.h"
-
-extern "C" int atoi(const char* s);
-extern "C" int rand();
+#include <stdlib.h>
 
 
 // ---------------------------------------------------------------------------------------------

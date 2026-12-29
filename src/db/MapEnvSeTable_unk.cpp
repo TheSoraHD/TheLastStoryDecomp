@@ -4,11 +4,10 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 // inferred: parses a map id ("xx000_000") into its three numbers (db/MapIdTable_unk)
 extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
-
 
 
 // codegen: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted

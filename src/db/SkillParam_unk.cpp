@@ -3,9 +3,9 @@
 #include "atn/FileList.h"
 #include "atn/Memory.h"
 #include "db/ParseUtil_unk.h"
+#include <stdlib.h>
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" int atoi(const char* s);
 
 
 #include "db/SkillParam_unk.h"

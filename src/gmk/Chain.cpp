@@ -9,8 +9,8 @@
 #include "std/vector.h"
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double acos(double x);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

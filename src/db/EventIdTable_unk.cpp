@@ -4,9 +4,9 @@
 #include "atn/Memory.h"
 #include "std/string_members.h" // codegen: the pool ends with the basic_string error messages
 #include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
 
 // inferred: loads a whole file / releases it
 

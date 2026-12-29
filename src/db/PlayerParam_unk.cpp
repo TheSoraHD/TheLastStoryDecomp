@@ -4,12 +4,10 @@
 #include "atn/Csv.h"
 #include "db/PlayerParam_unk.h"
 #include "atn/Memory.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_8021AF98(int id); // inferred: skill id of a skill growth entry (db/SkillGrowth_unk)
 extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill growth entry
-
-
 
 
 // codegen: the constructor is emitted out of line (fn_80219018) for __construct_new_array

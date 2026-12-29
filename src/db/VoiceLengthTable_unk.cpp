@@ -4,8 +4,8 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 // inferred: copy of a path with the language suffix ("_xx") replaced
 extern "C" std::string fn_8006B53C(const std::string& path);
 

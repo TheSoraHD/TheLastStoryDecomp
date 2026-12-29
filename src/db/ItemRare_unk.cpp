@@ -5,10 +5,8 @@
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "db/ItemParam_unk.h"
-
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strchr(const char* s, int c);
-extern "C" int atoi(const char* s);
+#include <string.h>
+#include <stdlib.h>
 
 
 extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id

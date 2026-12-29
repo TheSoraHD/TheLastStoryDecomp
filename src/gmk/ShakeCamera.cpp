@@ -4,9 +4,9 @@
 #include "atn/SoundRef.h"
 #include "game/ResHandle.h"
 #include "game/GameTask.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int rand();
-extern "C" double sqrt(double x);
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {

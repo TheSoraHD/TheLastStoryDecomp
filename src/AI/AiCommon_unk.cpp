@@ -15,8 +15,8 @@
 #include "std/string.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)

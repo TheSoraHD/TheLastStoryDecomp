@@ -6,9 +6,8 @@
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
+#include <math.h>
 
-extern "C" double sqrt(double x);
-extern "C" double cos(double x);
 
 struct Pad_unk;
 

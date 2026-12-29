@@ -16,10 +16,9 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
 extern "C" void fn_80232B7C(const void* owner, int group);
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id

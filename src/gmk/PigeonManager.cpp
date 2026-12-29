@@ -10,21 +10,18 @@
 #include "atn/RenderManager.h"
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
 // inferred: collision world (lbl_8087EE98)
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
 
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 
 namespace gmk {

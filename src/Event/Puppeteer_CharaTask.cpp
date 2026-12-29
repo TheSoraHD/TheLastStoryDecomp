@@ -4,6 +4,7 @@
 #include "std/vector.h"
 #include "atn/ColorF_unk.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 // inferred: the material colors saved by an actor (m158 and m170 of Event::Actor). Not used by name: it completes
 // std::vector<ColorF_unk> before std::vector<int> (game/IntVector_unk.h, read by Event/Actor.h), and the "Memory allocation
@@ -44,7 +45,6 @@ void AppendName_unk(std::string& s, const char* p) {
 }
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int atoi(const char* s);
 // inferred: motion resource info (as in game/CharaTask.cpp: fn_802096A8 looks it up by the motion name)
 #include "db/CharaMotionParam_unk.h"
 

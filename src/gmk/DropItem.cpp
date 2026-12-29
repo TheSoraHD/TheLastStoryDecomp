@@ -23,8 +23,8 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/GameUI.h"
 #include "game/CharaListeners_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

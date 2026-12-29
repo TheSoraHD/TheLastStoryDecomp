@@ -10,9 +10,8 @@
 #include "game/CharaManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;

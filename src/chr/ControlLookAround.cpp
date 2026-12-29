@@ -1,6 +1,6 @@
 #include "chr/ControlLookAround.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 namespace chr {
 

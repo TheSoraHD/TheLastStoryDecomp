@@ -8,9 +8,8 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 // inferred: name buffer (.bss of this unit)

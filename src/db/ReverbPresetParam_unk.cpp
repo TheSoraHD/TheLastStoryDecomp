@@ -4,13 +4,11 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-extern "C" int atoi(const char* s);
-
-
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 
 #include "db/ReverbPreset_unk.h"
+#include <stdlib.h>
 
 // inferred: chara ids of the players (fn_80219544) and a second id list searched by fn_80219558
 // (db/PlayerParam_unk uses fn_80219558 as "player index of a chara id")

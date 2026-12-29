@@ -31,8 +31,7 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
-
-
+#include <stdlib.h>
 
 
 // inferred: weak copy 0x80116BAC
@@ -50,7 +49,6 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 }
 // inferred: the field task (lbl_8087F430); the thrust uses GameCamera::m834 (character followed),
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
-extern "C" int rand();
 struct Pad_unk;
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;

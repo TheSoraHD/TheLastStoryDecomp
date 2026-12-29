@@ -13,12 +13,9 @@
 #include "game/PlayerTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 // inferred: debug menu

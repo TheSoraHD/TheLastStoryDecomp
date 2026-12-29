@@ -6,9 +6,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
 #include "game/CharaListeners_unk.h"
-
-
-extern "C" int rand();
+#include <stdlib.h>
 
 
 namespace gmk {

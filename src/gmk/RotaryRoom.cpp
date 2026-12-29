@@ -14,9 +14,9 @@
 #include "game/MapInstance_unk.h"
 #include "game/MapPartsLocatorSet.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
 extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 
 #include "atn/AABB_unk.h"

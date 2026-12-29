@@ -25,9 +25,9 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int atoi(const char* s);
 
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {

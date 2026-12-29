@@ -25,9 +25,8 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "game/GameConfig_unk.h"
 #include "atn/net/NetRanking.h"
+#include <stdlib.h>
 
-
-extern "C" int atoi(const char* s);
 
 // inferred: setters of the session rules (the last argument: 1 = default)
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar

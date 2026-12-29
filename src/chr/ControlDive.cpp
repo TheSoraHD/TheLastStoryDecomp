@@ -8,12 +8,11 @@
 #include "game/CharaTask.h"
 #include "game/Input_unk.h"
 #include "game/BattleTask.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 // inferred: nearest route point (stored in RouteWalker_unk::mDestPoint)
 // inferred: finds the ledge of route link `link` near `chara`
-
 
 
 // inferred: moves the back step destination out of the walls (chr/ControlCharge.cpp)

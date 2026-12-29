@@ -3,9 +3,9 @@
 #include "atn/Memory.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <math.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" double sin(double x);
 extern "C" double modf(double x, double* ip);
 
 // inferred: the ocean being shown (read by the characters)

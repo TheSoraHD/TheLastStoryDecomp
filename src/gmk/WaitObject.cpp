@@ -16,12 +16,11 @@
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" double cos(double x);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
-extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);

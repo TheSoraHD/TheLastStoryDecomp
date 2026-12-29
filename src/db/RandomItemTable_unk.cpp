@@ -4,9 +4,8 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 

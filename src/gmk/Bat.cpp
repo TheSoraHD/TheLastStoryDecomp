@@ -8,12 +8,9 @@
 #include "game/GameTask.h"
 #include "math/VecAssign_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

@@ -6,10 +6,7 @@
 #include "atn/ColliBase.h"
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
-
-extern "C" int rand();
-
-
+#include <stdlib.h>
 
 
 // inferred: `from` moved toward `to` by the fraction `t` (name invented, as in

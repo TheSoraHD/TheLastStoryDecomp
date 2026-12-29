@@ -12,6 +12,8 @@
 #include "Event/StringCopy_unk.h"
 
 #include "Event/CopyRange_unk.h"
+#include <stdlib.h>
+#include <math.h>
 namespace std {
 // codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
@@ -65,8 +67,6 @@ extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (wea
 #include "atn/Xsca_unk.h"
 #include "Event/PathPointPush_unk.h"
 
-extern "C" int rand();
-extern "C" double sqrt(double x);
 
 // inferred: pad (lbl_8087EF70)
 struct Pad_unk;

@@ -4,8 +4,8 @@
 #include "game/GameVoice.h"
 #include "macros.h"
 #include "atn/ColliBase.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 namespace chr {
 

@@ -1,8 +1,7 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
-
-extern "C" int atoi(const char* s);
+#include <stdlib.h>
 
 
 // inferred: one row of /boot/level_equip_table.csv (0x24 bytes, no constructor). The ids are

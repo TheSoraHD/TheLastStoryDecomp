@@ -16,6 +16,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include <stdlib.h>
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -769,8 +770,6 @@ int ActionActorFacial::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-
-extern "C" int rand();
 
 static inline const atn::Vector3& CameraPos_unk() {
     return atn::RenderManager::instance_->mCamera.mPos;

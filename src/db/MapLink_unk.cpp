@@ -3,10 +3,9 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" char* strchr(const char* s, int c);
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 

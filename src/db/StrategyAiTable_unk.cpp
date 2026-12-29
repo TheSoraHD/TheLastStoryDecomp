@@ -3,9 +3,7 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "db/StrategyAiTable_unk.h"
-
-extern "C" int atoi(const char* s);
-
+#include <stdlib.h>
 
 
 static const char sFileNameStr[] = "/boot/strategy_ai_table.csv";

@@ -14,9 +14,9 @@
 #include "game/PlayerTask.h"
 #include "game/MapTask.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" double sqrt(double x);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80208748(const char* name); // inferred: character type from its id string
 

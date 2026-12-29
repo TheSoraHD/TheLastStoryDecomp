@@ -11,9 +11,9 @@
 #include "game/BattleTask.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int rand();
-extern "C" double cos(double x);
 
 // inferred: attack table of a motion (by the path of its resource)
 

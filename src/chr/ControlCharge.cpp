@@ -25,6 +25,8 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
@@ -48,11 +50,8 @@ static inline bool IsInArena_unk() {
 
 struct Pad_unk;
 #include "game/TacView.h"
-extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int rand();
 #include "game/VoiceEntry_unk.h"
-
 
 
 // inferred: name invented (as in game/CharaTask.cpp)

@@ -2,8 +2,7 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
-
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
+#include <string.h>
 
 
 // inferred: one priority of a player: kind 1-5 = ATK/DEF/MATK/MDEF/AGI, 6 = a number in mValue

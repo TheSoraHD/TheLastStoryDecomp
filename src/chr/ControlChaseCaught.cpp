@@ -12,10 +12,9 @@
 #include "game/GameUI.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" double sqrt(double x);
-
 
 
 // inferred: *this = *this * rot(axis, rad) (name invented, as in game/CharaTask.cpp)

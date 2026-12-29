@@ -12,8 +12,8 @@
 #include "atn/ColliBase.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"

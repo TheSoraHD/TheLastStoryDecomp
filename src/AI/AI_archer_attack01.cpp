@@ -7,6 +7,7 @@ struct ScriptTreeFind_unk {
 };
 
 #include "std/msl_size.h"
+#include <stdlib.h>
 #include "db/BulletParam_unk.h"
 #include "game/CharaTask.h"
 #include "game/CharaManager.h"
@@ -90,7 +91,6 @@ float fn_8001ADE8(int id, CharaTask* chara); // inferred: distance for skill id
 int fn_8001BCB4(CharaTask* chara, int slot); // inferred: slot holds a usable skill
 int fn_8001B4A4();
 class NpcTask* fn_8001AEBC(int id); // inferred: NPC with that id (AI/AiCommon_unk)
-int rand();
 int fn_8003DBA4();
 int fn_8003D6E8();
 void fn_8001C284();

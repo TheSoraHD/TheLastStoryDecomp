@@ -17,8 +17,8 @@
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data

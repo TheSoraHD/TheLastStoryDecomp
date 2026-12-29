@@ -3,11 +3,10 @@
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int atoi(const char* s);
-
 
 #include "db/InitSetting_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
 static const char* const sProtectorKinds[] = {"qu", "ql", "qg", "qw", "qs"};
 static const char* const sWeaponKinds[] = {"ws", "wg", "wm"};
