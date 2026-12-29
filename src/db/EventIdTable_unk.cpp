@@ -37,8 +37,7 @@ static inline int ParseMode_unk(const char* mode) {
     return strcmp(mode, "ADD") ? 0 : 2;
 }
 
-// codegen: loads /boot/event_id_table.csv
-// The unsigned index of the store and i declared after the entry give the registers of the original
+// inferred: loads /boot/event_id_table.csv
 void EventIdTable_unk::fn_8020F248() {
     unsigned long size = 0;
     void* data = fn_8006BA8C(sFileName, &size, 0);
@@ -79,7 +78,7 @@ void EventIdTable_unk::fn_8020F248() {
         entry.m58 = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.m5C = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.mFlags |= atoi(csv.fn_8005B9CC()) != 0 ? 0x10 : 0;
-        mEntries[(unsigned int)i] = entry;
+        mEntries[i] = entry;
         i++;
     }
     atn::FileFreeBuffer((char*)data, false);
