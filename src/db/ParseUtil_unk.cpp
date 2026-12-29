@@ -10,7 +10,7 @@
 extern "C" int fn_802089C4(const wchar_t** out, const wchar_t* src, wchar_t* buf, int pos);
 
 namespace atn {
-// codegen: degrees to radians (math/Vec.h has it inline; here it is called out of line and its
+// inferred: degrees to radians (math/Vec.h has it inline; here it is called out of line and its
 // constant is not in this file's .sdata2, so it is only declared)
 float DegToRad_unk(float deg);
 } // namespace atn

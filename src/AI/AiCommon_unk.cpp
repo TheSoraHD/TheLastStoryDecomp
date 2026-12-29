@@ -15,8 +15,8 @@
 #include "std/string.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
@@ -50,17 +50,16 @@ extern "C" int fn_8001A444(int index) {
     return 0;
 }
 
-// inferred: accessor of the list (it is reloaded for every element)
-static inline TeamAI_unk* GetList_unk() {
+// codegen: the team through a function: the loop reads lbl_8087EE64 again for the member (fn_8001A464)
+static inline TeamAI_unk* GetTeam_unk() {
     return lbl_8087EE64;
 }
 
-// codegen: the original reloads lbl_8087EE64 inside the copy loop; only a volatile read of the
-// pointer in the body reproduces it (the loop condition alone keeps the plain load)
+// inferred: copies the members of the team to a list of 16
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < GetList_unk()->mNumMembers && i < 16; i++) {
-        list[i] = (*(TeamAI_unk* volatile*)&lbl_8087EE64)->mMembers[i];
+    for (i = 0; i < GetTeam_unk()->GetNumMembers_unk() && i < 16; i++) {
+        list[i] = lbl_8087EE64->mMembers[i];
     }
     for (; i < 16; i++) {
         list[i] = 0;
@@ -208,7 +207,7 @@ extern "C" float fn_8001ADE8(int id, CharaTask* chara) {
     return dist;
 }
 
-// codegen: distance from the character to a point, -1.0f without one of them. Nothing calls it
+// inferred: distance from the character to a point, -1.0f without one of them. Nothing calls it
 // and the linker removes it; only its -1.0f stays in .sdata2 (the original has it after the
 // literals of fn_8001AC54 and before the 1.5f of fn_8001AEDC)
 extern "C" float AiDistToPos_unk(CharaTask* chara, const atn::Vector3* pos) {
@@ -447,7 +446,7 @@ extern "C" int fn_8001B984(CharaTask* chara) {
     return lbl_8087EE68->fn_800197A4(&out, &count, chara, &back, 0, 60.0f);
 }
 
-// codegen: the callers (AI/AI_archer_attack01) pass the chara, a route point, two ints and three floats; the
+// inferred: the callers (AI/AI_archer_attack01) pass the chara, a route point, two ints and three floats; the
 // point is not used (the original only moves r3 into r4) and the rest reach fn_80018C80 in place
 extern "C" int fn_8001BA88(CharaTask* chara, int point, int arg4, int arg5, float range, float min, float max) {
     if (range < 0.0f) {

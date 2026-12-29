@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "macros.h"
 #include "atn/D2A_Task.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/D2A_Data.h"
@@ -26,7 +27,7 @@ typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 namespace MP {
 
 
-// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
+// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuResult* D2AMpMenuResult::sInstance;
 
@@ -406,8 +407,7 @@ void D2AMpMenuResult::vf14() {
         fn_800DD3FC(text, L"%s %s\0", lbl_8087F86C->Get_unk(id), result);
         float size;
         float y;
-        float x;
-        x = 319.0f;
+        float x = 319.0f;
         y = 42.0f;
         size = 24.0f;
         float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 5, 0.0f);
@@ -502,7 +502,8 @@ void D2AMpMenuResult::fn_804C76EC() {
     PPResult_unk* result = ResultOf_unk(lbl_8087F610);
     PPRanking_unk& list = result->m08;
     for (int i = 0; i < (int)list.size(); i++) {
-        if (local->mAid != list[(unsigned int)i].mAid || local->mFlags.m22 != list[(unsigned int)i].mFlags.m22 || list[(unsigned int)i].mFlags.mActive != 1) {
+        if (local->mAid != list[(unsigned int)i].mAid || local->mFlags.m22 != list[(unsigned int)i].mFlags.m22 ||
+            list[(unsigned int)i].mFlags.mActive != 1) {
             continue;
         }
         int id1 = lbl_8087F610->fn_804DD280(1);
@@ -511,7 +512,7 @@ void D2AMpMenuResult::fn_804C76EC() {
             continue;
         }
         PPPlayer_unk* player = &list[(unsigned int)i];
-        atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[list[(unsigned int)i].mAid];
+        atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354[list[(unsigned int)i].mAid];
         CharaIdEntry_unk* chara = fn_8020924C(list[(unsigned int)i].mB0 + 700000);
         int gain = lbl_8087F610->fn_804E4D70(player);
         int exp;
@@ -554,9 +555,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         if (NextExp_unk(lbl_8087F610, prev) > 0) {
             int base = lbl_8087F610->m610.fn_805075C4(prev)->mExp;
             int next = NextExp_unk(lbl_8087F610, prev);
-#define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
-#define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-            mD8[n] = MIN_UNK(MAX_UNK(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
+            mD8[n] = MIN(MAX(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
         }
         if (++n >= 3) {
             break;
@@ -592,7 +591,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
     for (int i = 0; i < (int)list.size(); i++) {
         if (list[(unsigned int)i].mFlags.mActive == 1) {
             PPPlayer_unk* player = &list[(unsigned int)i];
-            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[player->mAid];
+            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354[player->mAid];
             int gain = lbl_8087F610->fn_804E4D70(player);
             int exp;
             if (player->mFlags.m30) {
@@ -679,7 +678,7 @@ void D2AMpMenuResult::fn_804C822C() {
     SetPaneText_unk(LayoutOf_unk(mC4), "string0013(1)", str);
     for (int i = 0; i < (int)list.size(); i++) {
         if (list[(unsigned int)i].mFlags.mActive == 1) {
-            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354.mData[list[(unsigned int)i].mAid];
+            atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m354[list[(unsigned int)i].mAid];
             PPPlayer_unk* player = &list[(unsigned int)i];
             if (player != 0) {
                 int item = result->m6B14[player->mAid];

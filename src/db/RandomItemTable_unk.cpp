@@ -4,9 +4,8 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
@@ -14,7 +13,7 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 #define RI_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define RI_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// codegen: one item of a random slot (0x18 bytes); the destructor is not inline (it is the first
+// inferred: one item of a random slot (0x18 bytes); the destructor is not inline (it is the first
 // function of the file), the constructor is emitted out of line (fn_8021D574)
 struct RandomItem_unk {
     RandomItem_unk() : mItem(0), mRate(10) {}
@@ -51,7 +50,7 @@ struct WindTable_unk {
     RandomSlot_unk mSlots[5];
 };
 
-// codegen: a "begin" block of /boot/marchant_item_table.csv (0x108 bytes, up to 16 items); the
+// inferred: a "begin" block of /boot/marchant_item_table.csv (0x108 bytes, up to 16 items); the
 // constructor is emitted out of line (fn_8021DE50)
 struct MerchantTable_unk {
     MerchantTable_unk() { memset(this, 0, sizeof(MerchantTable_unk)); }
@@ -233,20 +232,20 @@ extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int ind
     int total = 0;
     int count = table->mSlots[k].size();
     for (int i = 0; i < count; i++) {
-        total += table->mSlots[k].mData[(unsigned int)i].mRate;
+        total += table->mSlots[k][(unsigned int)i].mRate;
     }
     if (total <= 0) {
         return false;
     }
     int r = rand() % total;
     for (int i = 0; i < count; i++) {
-        if (r < table->mSlots[k].mData[(unsigned int)i].mRate) {
+        if (r < table->mSlots[k][(unsigned int)i].mRate) {
             RandomItem_unk& it = table->mSlots[k].mData[(unsigned int)i];
             *item = it.mItem;
             sprintf(name, "%s", it.mName.c_str());
             return true;
         }
-        r -= table->mSlots[k].mData[(unsigned int)i].mRate;
+        r -= table->mSlots[k][(unsigned int)i].mRate;
     }
     return false;
 }

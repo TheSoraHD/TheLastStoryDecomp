@@ -2,6 +2,8 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/SoundRef.h"
+#include "Event/ActionHelpers_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 namespace std {
 // codegen: the length through an unsigned int local: strlen of the literal in r27, behind the literal (r25)
 // (ActionSoundPlay::vf0C, 0x8055F81C-0x8055F82C)
@@ -64,7 +66,8 @@ namespace atn {
 } // namespace atn
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
+// inferred: owner of the next effects (the event manager; the group is the action)
+extern "C" void fn_80232B7C(const void* owner, int group);
 struct Pad_unk;
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
@@ -184,10 +187,6 @@ static inline int IntL_unk(const ActionParam_unk* param) {
     return value;
 }
 
-// inferred: integer value of the parameter `n` of an action. Name invented.
-static inline int ParamInt_unk(Action* arg, int n) {
-    return arg->GetParam_unk(n)->m04.i;
-}
 
 // inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
 static inline atn::EffFile* EffOf_unk(const EffectEntry_unk* entry) {
@@ -287,11 +286,6 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// inferred: sets the layout value called `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp,
-// with the layout taken first)
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
 // codegen: accessors of the parameters of an action (order of the loads and of the registers)
@@ -447,9 +441,9 @@ int ActionCheck::vf08(Action* arg) {
         d1.z = 0.0f;
         float size = d1.Length_unk();
         atn::Vector3 d2 = center - bottom;
-        d1.z = 0.0f; // codegen: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
-        if (size > PSVECMag(&d2)) {
-            size = PSVECMag(&d2);
+        d1.z = 0.0f; // inferred: slip of the original for d2.z (0x8055E92C writes 0.0f to d1.z again, nobody reads it)
+        if (size > d2.Length_unk()) {
+            size = d2.Length_unk();
         }
         sphere.mRadius = Lerp_unk(sphere.mRadius, 50.0f * sphere.mRadius / size, 0.8f);
         lbl_8087F540->m1EA8 = 0;
@@ -460,7 +454,7 @@ int ActionCheck::vf08(Action* arg) {
         line.mStart = lbl_8087F540->GetCamera_unk()->mPos;
         line.mEnd = lbl_8087F540->GetCamera_unk()->mTarget;
         line.mEnd -= line.mStart;
-        PSVECNormalize(&line.mEnd, &line.mEnd);
+        line.mEnd.Normalize_unk();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         if (fn_80051B70(&line, &sphere) == 0 && lbl_8087F540->m2448 == 0) {
@@ -708,19 +702,17 @@ int ActionMessagePrint::vf08(Action* arg) {
 int ActionMessagePrint::vf0C(Action* arg, int phase) {
     if (phase == 0 && lbl_8087F540->m238C <= 0) {
         int window;
-        int text;
         unsigned int kind;
         int style;
         int size;
-        int wait;
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         window = arg->GetParam_unk(0)->m04.i;
-        text = arg->GetParam_unk(1)->m04.i;
+        int text = arg->GetParam_unk(1)->m04.i;
         kind = arg->GetParam_unk(4)->m04.i;
         style = arg->GetParam_unk(5)->m04.i;
         size = arg->GetParam_unk(6)->m04.i;
-        wait = arg->GetParam_unk(7)->m04.i;
+        int wait = arg->GetParam_unk(7)->m04.i;
         float speed0 = 0.5f;
         float speed1 = 0.5f;
         if (kind <= 2) {
@@ -764,13 +756,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         int is3D, noKeep, loop;
-        // codegen: the null of the first GetParam_unk copies this zero (mr r4, r27)
-        struct Kept_unk {
-            Kept_unk() : p(0) {}
-            atn::SoundObject* p;
-        };
-        Kept_unk kept;
-        atn::SoundObject*& handle = kept.p;
+        // codegen: used through a reference: the null of the first GetParam_unk copies this zero (mr r4, r27)
+        atn::SoundObject* playing = 0;
+        atn::SoundObject*& handle = playing;
         if (lbl_8087F540->mC4 == 0) {
             arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();

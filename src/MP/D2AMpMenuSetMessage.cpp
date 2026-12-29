@@ -719,7 +719,8 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
         pos.y += 4.0f;
         if (text != 0) {
             float off = i == mE4 ? scroll : 0.0f;
-            lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -5.0f, 17.0f, 17.0f, text, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
+            lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -5.0f, 17.0f, 17.0f, text, -1, 1, 1, 0, 1, 0xFF000000, 0.0f,
+                                      0.0f, 0.0f, pos.x - width * scale, width, scale);
             if (i == mE4) {
                 float w = fn_8006EF48(lbl_8087EEC8, 17.0f, text, 1, 1, 0.0f);
                 if (scroll > w) {
@@ -837,7 +838,8 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
         const wchar_t* text = msg->mText.c_str();
         if (text != 0) {
             float off = i == mE4 ? scroll : 0.0f;
-            lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -10.0f, 17.0f, 17.0f, text, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - width * scale, width, scale);
+            lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -10.0f, 17.0f, 17.0f, text, -1, 1, 1, 0, 1, 0xFF000000, 0.0f,
+                                      0.0f, 0.0f, pos.x - width * scale, width, scale);
             if (i == mE4) {
                 float w = fn_8006EF48(lbl_8087EEC8, 17.0f, text, 1, 1, 0.0f);
                 if (scroll > w) {
@@ -870,7 +872,8 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
                 if (i == mE4 && scroll < w) {
                     off = scroll;
                 }
-                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -10.0f, 17.0f, 17.0f, who, -1, 1, 1, 0, 1, 0xFF000000, 0.0f, 0.0f, 0.0f, pos.x - nameWidth * scale, nameWidth, scale);
+                lbl_8087EEB0->fn_80061AE4(pos.x - off, pos.y, -10.0f, 17.0f, 17.0f, who, -1, 1, 1, 0, 1, 0xFF000000,
+                                          0.0f, 0.0f, 0.0f, pos.x - nameWidth * scale, nameWidth, scale);
             }
         }
     }

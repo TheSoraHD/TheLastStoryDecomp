@@ -28,13 +28,6 @@ static const CoffinSlot_unk sSlots[] = {
     {0, 0}, {1, 0xC8}, {2, 0xC9}, {3, 0xCA}, {4, 0xCB}, {5, 0xCC}, {6, 0xCD}, {-1, -1},
 };
 
-// inferred: copy of a position raised by dy (name invented)
-inline atn::Vector3 OffsetY_unk(const atn::Vector3& v, float dy) {
-    atn::Vector3 r(v);
-    r.y += dy;
-    return r;
-}
-
 
 // inferred: name invented
 inline int FindCounter_unk(int arg) {

@@ -6,6 +6,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
+#include <stdlib.h>
 
 // codegen: the destroy loop of the strings with the size in a local, as in game/MapPartsArea (the count of ~CharaPathMove
 // opens r27, 0x8043D898, before the loop that deletes the characters takes its registers)
@@ -24,7 +25,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 }
 } // namespace std
 
-extern "C" int rand();
 extern "C" void fn_8032AF90(gmk::PathData_unk* path, std::vector<atn::Vector3>* points); // inferred: builds the path
 #include "std/vector_vec3_unk.h"
 
@@ -258,7 +258,7 @@ int CharaPathMove::vf60() {
 
 } // namespace gmk
 
-// codegen: function without callers that the linker removes: in the original the .sdata2 of the file has the 1.0f
+// inferred: function without callers that the linker removes: in the original the .sdata2 of the file has the 1.0f
 // used by PathChara_unk::fn_8043E770 before the constants of CharaPathMove::vf6C; it recreates that order (name
 // and body invented, as LayerOcclusionPool_unk of atn/LayerOcclusionCPU.cpp)
 extern "C" float CharaPathMovePool_unk() {
@@ -293,14 +293,13 @@ void PathChara_unk::fn_8043E6B0(const char* motion, float speed, std::vector<std
     mSpeed = speed;
 }
 
-// inferred: upper bound of the wait between walks (name invented; read through an inline, found with the
-// Val_unk probe)
+// inferred: upper bound of the wait between walks (name invented)
 static inline int UpperIntervalOf_unk(const gmk::CharaPathMove* owner) {
     return owner->mUpperInterval;
 }
 
 // codegen: the owner in a local for the first point, the yaw with ToRotationZ_unk (z rounded once) and the
-// interval through UpperIntervalOf_unk (Val_unk probe)
+// interval through UpperIntervalOf_unk
 // codegen: noinline: the original calls it with bl
 __declspec(noinline) void PathChara_unk::fn_8043E770() {
     if (mOwner != 0 && mChara != 0) {

@@ -4,14 +4,13 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 // inferred: parses a map id ("xx000_000") into its three numbers (db/MapIdTable_unk)
 extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
 
 
-
-// codegen: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
+// inferred: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array
 struct EnvSe_unk {
     EnvSe_unk() : mKey(0), mSe(0) {}
@@ -36,7 +35,7 @@ inline void InitList_unk(atn::SimpleVector<EnvSe_unk>& list, unsigned int n) {
     list.mSize = 0;
 }
 
-// codegen: one row of /boot/map_envse_table.csv (0x18 bytes): a map id and its sounds; inline
+// inferred: one row of /boot/map_envse_table.csv (0x18 bytes): a map id and its sounds; inline
 // constructor and destructor emitted out of line (fn_80214BF4, fn_80214E24)
 struct MapEnvSe_unk {
     MapEnvSe_unk() : m00(-1), m04(0), m08(0) { InitList_unk(mList, 2); }
@@ -48,7 +47,7 @@ struct MapEnvSe_unk {
     atn::SimpleVector<EnvSe_unk> mList;
 };
 
-// codegen: one row of /boot/loading_envse_table.csv (0x14 bytes); inline constructor and empty
+// inferred: one row of /boot/loading_envse_table.csv (0x14 bytes); inline constructor and empty
 // destructor emitted out of line (fn_80214E14, fn_80214E94)
 struct LoadingEnvSe_unk {
     LoadingEnvSe_unk() : mSe(0) {}
@@ -176,26 +175,17 @@ extern "C" LoadingEnvSe_unk* fn_80214F38(unsigned int se) {
 
 // inferred: environment sound of a map for a key (the first one if the key is not listed)
 extern "C" unsigned int fn_80214F80(int a, int b, int c, int key) {
-    // codegen: locals declared at the top in the order of their registers (r8, r9, r10, r11, r12)
-    EnvSe_unk* se;
-    MapEnvSe_unk* entry;
-    int count;
-    unsigned int size;
-    int i;
-    i = 0;
-    entry = sEntries;
-    count = sCount;
-    for (; i < count; entry++, i++) {
+    for (int i = 0; i < sCount; i++) {
+        MapEnvSe_unk* entry = &sEntries[i];
         if (entry->m00 == a && entry->m04 == b && entry->m08 == c) {
-            size = entry->mList.mSize;
-            for (unsigned int j = 0; j < size; j++) {
-                se = &entry->mList.mData[j];
+            for (unsigned int j = 0; j < entry->mList.size(); j++) {
+                EnvSe_unk* se = &entry->mList[j];
                 if (se->mKey == key) {
                     return se->mSe;
                 }
             }
-            if (size != 0) {
-                return entry->mList.mData[0].mSe;
+            if (entry->mList.size() != 0) {
+                return entry->mList[0].mSe;
             }
         }
     }

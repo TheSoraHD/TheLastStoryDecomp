@@ -2,10 +2,9 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
-extern "C" int atoi(const char* s);
-
 
 #include "db/TreasureList_unk.h"
+#include <stdlib.h>
 
 static const char sFileNameStr[] = "/boot/treasure_list.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer

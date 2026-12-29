@@ -4,9 +4,9 @@
 #include "game/CharaTask.h"
 #include "game/BattleTask.h"
 
-extern "C" int rand();
 
 #include "atn/Segment_unk.h"
+#include <stdlib.h>
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
@@ -64,8 +64,8 @@ int ControlInteractionBase::vf0C() {
 
 void ControlInteractionBase::Setup_unk(const atn::Vector3& a, const atn::Vector3& b, float speed) {
     atn::Vector3 dir = b - a;
-    PSVECMag(&dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Length_unk();
+    dir.Normalize_unk();
     m18 = mChara->mPos;
     m0C = a;
     m30 = b;
@@ -141,7 +141,8 @@ ControlBumpHead::ControlBumpHead(Chara_unk* chara, const atn::Vector3& a, const 
     }
     if (mChara->mType == 0 && lbl_8087F430 != 0) {
         // inferred: counts the bumps (flag 0xF8, at most 999)
-        ((GameTask*)lbl_8087F430)->fn_80370320(0xF8, ((GameTask*)lbl_8087F430)->fn_80370174(0xF8) + 1 < 999 ? ((GameTask*)lbl_8087F430)->fn_80370174(0xF8) + 1 : 999, 0);
+        lbl_8087F430->fn_80370320(0xF8, lbl_8087F430->fn_80370174(0xF8) + 1 < 999
+                                               ? lbl_8087F430->fn_80370174(0xF8) + 1 : 999, 0);
     }
 }
 
@@ -184,8 +185,8 @@ ControlDiveIntoWater::ControlDiveIntoWater(Chara_unk* chara, const atn::Vector3&
     atn::Vector3 d = b - a;
     m24 = d;
     m24.y = 0.0f;
-    if (!((float)__fabs(PSVECSquareMag(&m24)) < 1.1920929e-7f)) {
-        PSVECNormalize(&m24, &m24);
+    if (!((float)__fabs(m24.LengthSq_unk()) < 1.1920929e-7f)) {
+        m24.Normalize_unk();
     }
     atn::Vector3 turn;
     atn::Vector3 rot = m24.ToRotation_unk();

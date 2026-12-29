@@ -19,9 +19,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
@@ -408,9 +407,9 @@ int RandomMerchant::vf60() {
 int RandomMerchant::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0) {
         atn::Vector3 d = m6C - *pos;
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         if (len < 324.0f) {
             return PSVECDotProduct(dir, &d) >= 0.5f;

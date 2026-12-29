@@ -182,7 +182,7 @@ struct ItemSlotRecord_unk {
 static inline void CopyItems_unk(ItemSlotList_unk& list, const ItemSlotRecord_unk* rec) {
     list.clear();
     const ItemSlotList_unk& src = rec->mList;
-    for (unsigned int i = 0; i < src.mSize; i++) {
+    for (unsigned int i = 0; i < src.size(); i++) {
         const ItemSlotDraw_unk& draw = src.mData[i];
         if (list.size() < 384) {
             list.push_back(draw);
@@ -953,15 +953,15 @@ void ItemSlotAnime::fn_80450590() {
 } // namespace gmk
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
+// inferred: computes the damage
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot);
 extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8003EA3C
 
 namespace gmk {
 
 // inferred: leader of the party and kind of an item (names invented)
 static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
-static inline int KindOf_unk(const ItemParamEntry_unk* item) { return item->mItemKind; }
 // inferred: gives the item to the party: money, a skill used on the leader, or an item of the inventory;
 // then the messages
 void ItemSlotAnime::fn_80450778() {
@@ -1042,14 +1042,18 @@ extern "C" void fn_80450B44() {
 }
 
 extern "C" int fn_80450B60(int value) {
-    unsigned int index = value - 0x2711;
-    if (index > 7) {
-        if (value != 0x271A) {
-            goto rejected;
-        }
+    switch (value) {
+    case 0x2711:
+    case 0x2712:
+    case 0x2713:
+    case 0x2714:
+    case 0x2715:
+    case 0x2716:
+    case 0x2717:
+    case 0x2718:
+    case 0x271A:
+        return 1;
     }
-    return 1;
-rejected:
     return 0;
 }
 

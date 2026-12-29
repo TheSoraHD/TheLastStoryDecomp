@@ -30,7 +30,7 @@ ControlSitting::ControlSitting(Chara_unk* chara, const atn::Vector3& start, cons
     c->m584 = 0.0f;
 }
 
-// codegen: check of the stick direction that the game never calls (the linker removes it). Its
+// inferred: check of the stick direction that the game never calls (the linker removes it). Its
 // constants are created before those of vf0C, which is the .sdata2 order of the original: pi/2, the
 // WrapAngle_unk constants and 0.4f before 0.125f (the epsilon and -pi/2 of ToRotationZ_unk are removed
 // with it). Name invented.

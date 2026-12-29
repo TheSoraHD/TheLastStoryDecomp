@@ -16,16 +16,16 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
 extern "C" void fn_80232B7C(const void* owner, int group);
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
 // inferred: sphere and oriented box of the collision tests
 #include "atn/Sphere.h"
+#include "gmk/ItemPickup_unk.h"
 typedef atn::Sphere RandomItemSphere_unk;
 struct RandomItemBox_unk {
     atn::Vector3 mSize;    // inferred: half size
@@ -44,25 +44,12 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: sounds of the item (found, taken)
 static const char* const sSounds_unk[] = {"SE_UICOM_011", "SE_UICOM_008"};
 
-// inferred: map of the items being added to the inventory (name invented)
-inline void SetSource_unk(Inventory* inv, int set, int type, int map, int point) {
-    inv->mDB14 = set;
-    inv->mDB18 = type;
-    inv->mDB1C = map;
-    inv->mDB20 = point;
-    inv->mDB24 = 0;
-    inv->mDB28 = 0;
-}
 
 // inferred: camera modes in which the player looks around (as CanLook_unk of game/GameEventScript.cpp)
 static inline bool IsLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
 
-static inline bool IsLook2_unk(int m) {
-    int mode = m;
-    return mode == 3 || mode == 1 || mode == 4;
-}
 // inferred: the item can be seen from `eye` (a ray to the near side of its sphere hits nothing; name
 // invented)
 inline void PlayItem_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos) {
@@ -75,30 +62,24 @@ static inline RandomItemSphere_unk SphereOf_unk(const gmk::RandomItem* self) {
     s.mRadius = self->m120;
     return s;
 }
-inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
-}
-static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
-    d = v;
-}
 inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& sphere) {
     atn::Vector3 line[2];
     VecPut_unk(line[0], eye);
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
     float radius = sphere.mRadius;
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
-// codegen: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; found by
-// regperm, permuta-20261207; name invented)
+// codegen: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; name
+// invented)
 inline void MtxCopy_unk(Mtx dst, const Mtx src) {
     __MtxCopy(dst, src);
 }
@@ -154,16 +135,15 @@ void RandomItem::Start() {
     if (table == 0) {
         return;
     }
-    gs::MovePoint* point;
     int n = table->m74;
-    for (unsigned int i = 0; i < mDrops.mSize; i++) {
+    for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk& drop = mDrops[i];
         for (int j = 1; j <= n; j++) {
-            point = &table->m98.mData[j - 1];
+            gs::MovePoint* point = &table->m98[j - 1];
             RandomItemSphere_unk sphere;
             sphere.mCenter = point->mPos;
             sphere.mRadius = 0.5f * point->m14;
-            for (unsigned int k = 0; k < drop.mLocs.mSize; k++) {
+            for (unsigned int k = 0; k < drop.mLocs.size(); k++) {
                 RandomItemLoc_unk& loc = drop.mLocs[k];
                 RandomItemBox_unk box;
                 MakeLocMtx_unk(box.mMtx, loc);
@@ -196,13 +176,13 @@ void RandomItem::vf14() {
     if ((unsigned int)(m11C - 2) <= 1) {
         lbl_8087EEB0->fn_80063D3C(m154, 3.0f, 0.0f, 0xFFFFFF00);
     }
-    for (unsigned int i = 0; i < mDrops.mSize; i++) {
+    for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk* drop = &mDrops[i];
         unsigned int color = 0xFFFFAA00;
         if (drop != m144) {
             color = 0x66FFAA00;
         }
-        for (unsigned int j = 0; j < drop->mLocs.mSize; j++) {
+        for (unsigned int j = 0; j < drop->mLocs.size(); j++) {
             RandomItemLoc_unk& loc = drop->mLocs[j];
             atn::Matrix3x4 mtx;
             Mtx r;
@@ -253,7 +233,7 @@ void RandomItem::vf20() {
             mDrops.push_back(drop);
         } else if (strcmp(field, "LOC") == 0) {
             int id = atoi(csv.fn_8005B9CC());
-            for (unsigned int i = 0; i < mDrops.mSize; i++) {
+            for (unsigned int i = 0; i < mDrops.size(); i++) {
                 RandomItemDrop_unk& drop = mDrops[i];
                 if (id == drop.mId) {
                     RandomItemLoc_unk loc;
@@ -301,9 +281,9 @@ void RandomItem::fn_8043465C() {
     sphere.mRadius = player->m620;
     RandomItemDrop_unk* prev = m144;
     m144 = 0;
-    for (unsigned int i = 0; i < mDrops.mSize; i++) {
+    for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk& drop = mDrops[i];
-        for (unsigned int k = 0; k < drop.mLocs.mSize; k++) {
+        for (unsigned int k = 0; k < drop.mLocs.size(); k++) {
             RandomItemLoc_unk& loc = drop.mLocs[k];
             RandomItemBox_unk box;
             MakeLocMtx_unk(box.mMtx, loc);
@@ -359,7 +339,7 @@ void RandomItem::fn_804348C4() {
             line[0] = camera.mCamera.mPos;
             line[1] = camera.mCamera.mTarget;
             line[1] -= line[0];
-            PSVECNormalize(&line[1], &line[1]);
+            line[1].Normalize_unk();
             line[1] *= 800.0f;
             line[1] += line[0];
             RandomItemSphere_unk item = SphereOf_unk(this);
@@ -405,7 +385,7 @@ void RandomItem::fn_804348C4() {
     case 3:
         if (lbl_8087F8A0 != 0 && lbl_8087F430 != 0 && Inventory::instance_ != 0 && lbl_8087F048 != 0) {
             CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
-            if (PSVECSquareMag(&(m154 - player->mPos)) < 56.25f) {
+            if ((m154 - player->mPos).LengthSq_unk() < 56.25f) {
                 m168 = 0;
                 m160++;
                 atn::Vector3 pos = m154 + atn::Vector3(0.0f, 13.0f, 0.0f);
@@ -563,10 +543,10 @@ inline int SeePoint_unk(const atn::Vector3& eye, const atn::Vector3& center, flo
     VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
@@ -595,10 +575,10 @@ int gmk::RandomItem::fn_80435908() {
     }
     CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
     atn::FixedArray_unk<gs::MovePoint*, 0x200> points;
-    for (unsigned int i = 0; i < this->m144->mPoints.mSize; i++) {
+    for (unsigned int i = 0; i < this->m144->mPoints.size(); i++) {
         gs::MovePoint* point = this->m144->mPoints[i];
         atn::Vector3 d = point->mPos - player->mPos;
-        float distSq = PSVECSquareMag(&d);
+        float distSq = d.LengthSq_unk();
         float range = this->m144->m818;
         if (!((0.5f * range) * (0.5f * range) < distSq) || !(distSq < range * range)) {
             continue;

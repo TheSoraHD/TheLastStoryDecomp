@@ -5,8 +5,8 @@
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
 #include "game/GameTask.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
@@ -176,7 +176,7 @@ void TreasureBox::Start() {
         mColli.mFlags &= ~1;
     }
     GimmickMsg_unk msg(1);
-    if (lbl_8087F430 != 0 && mData != 0 && ((GameTask*)lbl_8087F430)->fn_80370174(mData->mFlag) > 0) {
+    if (lbl_8087F430 != 0 && mData != 0 && lbl_8087F430->fn_80370174(mData->mFlag) > 0) {
         msg.mType = 4;
     }
     vf40(&msg);

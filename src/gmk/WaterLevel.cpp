@@ -11,15 +11,9 @@
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
+#include "math/SafeNormalize_unk.h"
 typedef atn::Camera Camera_unk;
 
-// inferred: normalizes unless the vector is (almost) zero; name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
 namespace gmk {
 

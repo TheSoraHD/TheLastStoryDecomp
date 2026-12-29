@@ -2,14 +2,11 @@
 #include "game/GameVoice.h"
 #include "game/CharaTask.h"
 #include <boost/bind.hpp>
+#include "game/CharaPos_unk.h"
 
 float lbl_8087DA08 = -0.5f; // inferred: ground height used by ControlGmkCoffinGetUp (.sdata, global)
 extern "C" void fn_80547708(void* arg, chr::GmkTarget_unk* target);
 
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
@@ -149,7 +146,7 @@ int ControlGmkTrapBat::vf0C() {
 }
 
 boost::function<void()> ControlGmkTrapBat::vf10() const {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         atn::Vector3 dir(0.0f, 0.0f, -0.01f);
         Mtx mtx;
         PSMTXRotRad(mtx, 'y', mChara->mRot.y);

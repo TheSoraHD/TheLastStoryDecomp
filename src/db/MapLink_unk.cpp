@@ -3,10 +3,9 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" char* strchr(const char* s, int c);
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
 
@@ -73,7 +72,7 @@ static int sNameCount;
 // named local, below the temporaries of the loop)
 template <class T>
 static inline unsigned int SizeOf_unk(const atn::SimpleVector<T>& vector) {
-    return vector.mSize;
+    return vector.size();
 }
 template <class T>
 static inline const T& At_unk(const atn::SimpleVector<T>& vector, unsigned int i) {
@@ -282,7 +281,7 @@ static inline int FindColumn_unk(int id) {
     int found = -1;
     int i = 0;
     const int* column = sColumns.mData;
-    for (; i < (int)sColumns.mSize; i++) {
+    for (; i < (int)sColumns.size(); i++) {
         if (id == *column) {
             found = i;
             break;
@@ -298,9 +297,9 @@ extern "C" MapLinkJump_unk* fn_80216544(int id, int a, int b) {
     if (column >= 0) {
         MapLinkJumpRow_unk* row = FindRow_unk(a, b, sJumpRows, sJumpRowCount);
         if (row != 0) {
-            return &sJumps.mData[row->mCells[column]];
+            return &sJumps[row->mCells[column]];
         }
-        return &sJumps.mData[sJumpRows->mCells[column]];
+        return &sJumps[sJumpRows->mCells[column]];
     }
     return 0;
 }
@@ -311,9 +310,9 @@ extern "C" MapLinkDisp_unk* fn_80216700(int id, int a, int b) {
     if (column >= 0) {
         MapLinkDispRow_unk* row = FindRow_unk(a, b, sDispRows, sDispRowCount);
         if (row != 0) {
-            return &sDisps.mData[row->mCells[column]];
+            return &sDisps[row->mCells[column]];
         }
-        return &sDisps.mData[sDispRows->mCells[column]];
+        return &sDisps[sDispRows->mCells[column]];
     }
     return 0;
 }
@@ -339,12 +338,12 @@ extern "C" int fn_80216908(int id) {
 
 // inferred: column id of an index, -1 if none
 extern "C" int fn_80216954(int index) {
-    if (0 > index || (int)sColumns.mSize <= index) {
+    if (0 > index || (int)sColumns.size() <= index) {
         return -1;
     }
-    return sColumns.mData[index];
+    return sColumns[index];
 }
 
 extern "C" int fn_80216988() {
-    return sColumns.mSize;
+    return sColumns.size();
 }

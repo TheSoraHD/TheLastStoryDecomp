@@ -58,9 +58,9 @@ int ControlRideBeast::vf0C() {
         float cur = motion->mTracks[0].m08;
         float rate = (0.0f == cur) ? 0.0f : cur / motion->fn_80097D7C(0);
         atn::Vector3 dir = mSeatPos - mStartPos;
-        float dist = PSVECMag(&dir);
+        float dist = dir.Length_unk();
         dist *= rate;
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
         CharaTask* beast = mBeast;
         beast->mPos = mStartPos + dir * dist;
         const atn::Vector3& s = mStartRot;

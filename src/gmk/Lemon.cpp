@@ -8,9 +8,8 @@
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 // inferred: name buffer (.bss of this unit)
@@ -173,7 +172,7 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
 static inline atn::Vector3 Scale_unk(const atn::Vector3& a, float s) { return a * s; }
 static inline atn::Vector3 Neg_unk(const atn::Vector3& a) { return atn::Vector3(-a.x, -a.y, -a.z); }
 
-// codegen: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
+// inferred: `seg` is never read: the original fills it (0xA8 and 0xB4 of the stack, 0x80416004-0x80416030)
 void Lemon::fn_80415F6C() {
     if (m54 != 2) {
         return;
@@ -190,8 +189,8 @@ void Lemon::fn_80415F6C() {
     if (fn_80416268(&res, &sphere.mCenter, &mVel, sphere.mRadius) != 0) {
         atn::Vector3 newPos = res.m10 - atn::Vector3(0.0f, mRadius, 0.0f);
         atn::Vector3 d = newPos - (m6C + mVel);
-        if (PSVECSquareMag(&d) > 0.0f) {
-            PSVECNormalize(&d, &d);
+        if (d.LengthSq_unk() > 0.0f) {
+            d.Normalize_unk();
         }
         float dot = PSVECDotProduct(&d, &mVel);
         atn::Vector3 proj = Scale_unk(d, dot);
@@ -217,9 +216,9 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     atn::Vector3 v = *vel;
     sphere.mCenter = *pos;
     sphere.mRadius = radius;
-    // codegen: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
+    // inferred: never read; the original keeps its three dead stores (0.0f in 0x98, 1.0f in 0x0C, 0.0f in 0x1C of the stack)
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
+    if (v.LengthSq_unk() > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;
         atn::Vector3 to = v + *pos;
         if (lbl_8087EE98->fn_8004ED34(&res, pos, &to, 0xE, 0, 0) != 0) {

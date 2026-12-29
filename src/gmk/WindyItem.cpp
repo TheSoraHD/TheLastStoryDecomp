@@ -17,8 +17,9 @@
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "gmk/ItemPickup_unk.h"
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
@@ -147,31 +148,6 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     return path.mStart;
 }
 
-// inferred: camera modes in which the player looks around (as in gmk/RandomItem.cpp)
-static inline bool IsLookMode_unk(int mode) {
-    return mode == 3 || mode == 1 || mode == 4;
-}
-
-// inferred: the item can be seen from `eye` (as in gmk/RandomItem.cpp; name invented)
-// codegen: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
-inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECMag(&(a - b));
-}
-static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
-    d = v;
-}
-inline void SetSource_unk(Inventory* inv, int set, int type, int map, int point) {
-    inv->mDB14 = set;
-    inv->mDB18 = type;
-    inv->mDB1C = map;
-    inv->mDB20 = point;
-    inv->mDB24 = 0;
-    inv->mDB28 = 0;
-}
-static inline bool IsLook2_unk(int m) {
-    int mode = m;
-    return mode == 3 || mode == 1 || mode == 4;
-}
 static inline atn::Vector3 Front_unk(const CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx rot;
@@ -190,10 +166,10 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
     line[1] = sphere.mCenter;
     atn::Vector3 d = line[1] - line[0];
     float radius = sphere.mRadius;
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }
@@ -277,7 +253,7 @@ void WindyItem::vf10() {
             line[0] = camera.mCamera.mPos;
             line[1] = camera.mCamera.mTarget;
             line[1] -= line[0];
-            PSVECNormalize(&line[1], &line[1]);
+            line[1].Normalize_unk();
             line[1] *= range;
             line[1] += line[0];
             WindySphere_unk item;
@@ -501,7 +477,10 @@ void gmk::WindyItem::fn_804392C0() {
         lbl_8087F3C0->fn_8023A8B4(&mEfp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     }
     for (int i = 1; i <= 16; i++) {
-        gmk::Leaf* g = GimmickManager::instance_ != 0 ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i)) : 0; // inferred: 11001 = leaves
+        // inferred: 11001 = leaves
+        gmk::Leaf* g = GimmickManager::instance_ != 0
+                           ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i))
+                           : 0;
         if (g != 0) {
             int len = (int)(0.8f * (float)mED8);
             g->m124 = 7.0f;
@@ -565,7 +544,7 @@ struct WindySegment_unk {
     // inferred: point of the segment nearest to `p`
     atn::Vector3 Nearest_unk(const atn::Vector3& p) const {
         atn::Vector3 ab = mB - mA;
-        float len = PSVECSquareMag(&ab);
+        float len = ab.LengthSq_unk();
         if (atn::Abs_unk(len) < 1.1920929e-7f) {
             return mA;
         }
@@ -625,7 +604,7 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     mActive++;
 }
 
-// codegen: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
+// inferred: sets the pitch of a sound, 2 at most. A normal function inlined in fn_8043A08C (the linker drops its own
 // copy): its 2.0f (0x8088694C) comes in front of the 1.122462f of the loop (0x80886950)
 void SetPitch_unk(atn::SoundRef& sound, float pitch) {
     sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
@@ -688,13 +667,13 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
 // inferred: a ray from `eye` to the near side of a sphere hits nothing (name invented)
 inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
     atn::Vector3 line[2];
-    gmk::VecPut_unk(line[0], eye);
+    VecPut_unk(line[0], eye);
     line[1] = center;
     atn::Vector3 d = line[1] - line[0];
-    float len = PSVECMag(&d);
+    float len = d.Length_unk();
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
         line[1] -= line[0];
-        PSVECNormalize(&line[1], &line[1]);
+        line[1].Normalize_unk();
         line[1] *= len - radius;
         line[1] += line[0];
     }

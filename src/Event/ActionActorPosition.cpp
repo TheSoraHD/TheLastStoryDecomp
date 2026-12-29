@@ -16,6 +16,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include <stdlib.h>
+#include "Event/ActionHelpers_unk.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -137,17 +139,11 @@ inline MtxPtr GetNodeMtxByHash_unk(atn::Model* model, unsigned int hash) {
 
 } // namespace Event
 
-
 // inferred: scales a displacement to the part covered in one step of the event (`frames` left)
-// inferred: time of a frame of the event manager (as in ActionActorBehavior)
-static inline float FrameTime_unk() {
-    return lbl_8087F540->mB4;
-}
-
 void ScaleStep_unk(atn::Vector3& v, float frames) {
     float len = PSVECMag(&v);
     if (len > 0.0f) {
-        float scale = (len / frames) * FrameTime_unk();
+        float scale = (len / frames) * Event::FrameTime_unk();
         PSVECNormalize(&v, &v);
         v.x *= scale;
         v.y *= scale;
@@ -254,7 +250,7 @@ inline atn::Matrix3x4 MakeRotZYX_unk(const atn::Vector3& rot) {
 inline atn::Vector3 FindKey_unk(const atn::SimpleVector<ActorKey10_unk>& keys, int key) {
     for (unsigned int i = 0; i < keys.size(); i++) {
         if (key == keys[i].m00) {
-            return keys.mData[i].m04;
+            return keys[i].m04;
         }
     }
     return lbl_807C7030;
@@ -265,7 +261,7 @@ inline void SetKey_unk(atn::SimpleVector<ActorKey10_unk>& keys, int key, const a
     const atn::SimpleVector<ActorKey10_unk>& list = keys;
     for (unsigned int i = 0; i < list.size(); i++) {
         if (key == list[i].m00) {
-            ((ActorKey10_unk&)list.mData[i]).m04 = v;
+            ((ActorKey10_unk&)list[i]).m04 = v;
             return;
         }
     }
@@ -563,8 +559,6 @@ inline void Actor::SetPath_unk(Path* path) {
     BuildSpline_unk(mPath, pts);
 }
 
-// inferred: integer parameter `n` of an action. Name invented.
-static inline int ParamInt_unk(Action* arg, int n) { return arg->GetParam_unk(n)->m04.i; }
 
 // inferred: frames that the action takes to reach its goal. Name invented.
 static inline int GetLength_unk(const Action* arg) { return arg->m18; }
@@ -770,8 +764,6 @@ int ActionActorFacial::vf0C(Action* arg, int phase) {
 }
 
 
-extern "C" int rand();
-
 static inline const atn::Vector3& CameraPos_unk() {
     return atn::RenderManager::instance_->mCamera.mPos;
 }
@@ -783,7 +775,7 @@ static inline float Fade_unk(float angle, float t, int fadeIn, int fadeOut, int 
     }
     return angle;
 }
-// codegen: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
+// inferred: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
 // has 0.5, 4.0, 2.0 and 3.0 in this order (0x80887E50-0x80887E5C) between the ones of ActionActorPosition::vf0C and the 32767.0 of
 // ActionActorEyes::fn_80553A74, and the functions that use 0.5, 4.0 and 3.0 come much later
 float EaseEyes_unk(float t) {
@@ -902,8 +894,8 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     pos += offset;
     if (t == 1.0f) {
         atn::Vector3 dir = pos - actor->fn_80010374();
-        if (PSVECMag(&dir) > 0.0f) {
-            PSVECNormalize(&dir, &dir);
+        if (dir.Length_unk() > 0.0f) {
+            dir.Normalize_unk();
             // inferred: turn between the eyes and the front of the actor (computed and not used)
             atn::Vector3 rot = dir.ToRotation_unk();
             atn::Vector3 g = actor->fn_800112E0().ToRotation_unk();
@@ -914,10 +906,10 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     } else {
         atn::Vector3 from = actor->m100;
         atn::Vector3 d = pos - from;
-        float dist = PSVECMag(&d);
+        float dist = d.Length_unk();
         if (dist > 0.0f) {
             dist *= t;
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         StoreVec_unk(pos, from + ScaledVec_unk(d, dist));
         prev = pos;
@@ -925,14 +917,15 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
 }
 
-// inferred: time of the manager, difference of two times and number of frames of the action (names invented)
+// inferred: time of the manager (name invented)
 static inline float TimeOf_unk(const EventManager_unk* m) {
     float t = m->m198;
     return t;
 }
-struct FrameCount_unk {
-    int n;
-};
+// inferred: number of frames between two (name invented)
+static inline int FrameCount_unk(int start, int end) {
+    return end - start;
+}
 // inferred: the eyes of an actor follow a target or wander; the else branch has its own return (two returns in the
 // original)
 int ActionActorEyes::vf08(Action* arg) {
@@ -945,11 +938,10 @@ int ActionActorEyes::vf08(Action* arg) {
     Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
     int start = arg->m10;
     Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
-    FrameCount_unk length;
-    length.n = arg->m14 - start;
+    int length = FrameCount_unk(start, arg->m14);
     // codegen: the time left starts as the whole length and the last branch computes it again: the original keeps the
     // stack slot of this conversion (every fctiwz pair after it uses the slots 8/16 swapped)
-    float left = (float)length.n;
+    float left = (float)length;
     int fadeOut = arg->m1C;
     if (fadeOut > 0 && (float)arg->m14 - TimeOf_unk(manager) < (float)fadeOut) {
         return 0;
@@ -987,7 +979,7 @@ int ActionActorEyes::vf08(Action* arg) {
         if (left < min) {
             left = 0.0f;
         }
-        fn_80554088(arg, length.n, &actor->m18C.m1C, mode, left, now);
+        fn_80554088(arg, length, &actor->m18C.m1C, mode, left, now);
         return 0;
     }
     return 0;
@@ -1014,7 +1006,7 @@ static inline float NodeHeight_unk(MtxPtr ref, MtxPtr node) {
 // inferred: distance between two points. Name invented.
 static inline float PointDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 // inferred: moves a point 10 units along the direction of an actor. Names invented.
@@ -1030,9 +1022,9 @@ int ActionActorEyes::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Actor* actor = manager->FindActor_unk(section->m10);
-        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // codegen: never read (dead test in the original)
+        float speed = arg->m18 > 0 ? 1.0f / arg->m18 : 1.0f; // inferred: never read (dead test in the original)
         int length = arg->m18;
-        // codegen: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
+        // inferred: target and node read and unused (as in fn_80553A74): the original keeps the dead test of
         // the parameter count for parameter 1
         Actor* target = FindInList_unk(manager, arg->GetParam_unk(0)->m04.i);
         int node = arg->GetParam_unk(1)->m04.i;
@@ -1129,9 +1121,6 @@ static inline PoseData* FindPose_unk(EventManager_unk* manager, int id) {
     return 0;
 }
 
-// codegen: resize of a list of node keys (one inline level above Resize_unk). Name invented.
-static inline void ResizeKeys_unk(atn::SimpleVector<PoseKey_unk>& keys, unsigned int n) { keys.Resize_unk(n); }
-
 // inferred: searches the node of `key` in the list from `p`: `found` gets its index `j`. Name invented.
 static inline void FindKey_unk(atn::SimpleVector<PoseKey_unk>& keys, PoseKey_unk* p, const PoseKey_unk& key, int& found,
                                int& j) {
@@ -1151,13 +1140,7 @@ int ActionActorPose::vf0C(Action* arg, int phase) {
         PoseData* pose = FindPose_unk(manager, arg->GetParam_unk(0)->m04.i);
         atn::Model* model = actor->fn_8001296C();
         if (model != 0) {
-            atn::SimpleVector<PoseKey_unk> keys;
-            atn::SimpleVector<PoseKey_unk>& saved = actor->m24.m00;
-            ResizeKeys_unk(keys, saved.size());
-            for (unsigned int k = 0; k < keys.size(); k++) {
-                const PoseKey_unk& src = saved.mData[k];
-                keys.mData[k] = src;
-            }
+            atn::SimpleVector<PoseKey_unk> keys(actor->m24.m00);
             for (int i = 0; i < (int)pose->m1C->size(); i++) {
                 PoseKey_unk& key = (*pose->m1C)[i];
                 int found = -1;
@@ -1217,7 +1200,7 @@ int ActionActorHeading::vf08(Action* arg) {
             StoreVec_unk(base, NodeTrans_unk(neck));
         }
     }
-    if (PSVECSquareMag(&angles) != 0.0f) {
+    if (angles.LengthSq_unk() != 0.0f) {
         if (t == 1.0f) {
             atn::Vector3 front = actor->fn_800112E0();
             atn::Matrix3x4 m = MakeRotZYX_unk(angles);
@@ -1243,8 +1226,8 @@ int ActionActorHeading::vf08(Action* arg) {
         pos += offset;
         if (t == 1.0f) {
             atn::Vector3 dir = pos - base;
-            if (PSVECMag(&dir) > 0.0f) {
-                PSVECNormalize(&dir, &dir);
+            if (dir.Length_unk() > 0.0f) {
+                dir.Normalize_unk();
                 atn::Vector3 rot = dir.ToRotation_unk();
                 atn::Vector3 g = actor->fn_800112E0().ToRotation_unk();
                 rot -= g;
@@ -1254,10 +1237,10 @@ int ActionActorHeading::vf08(Action* arg) {
         } else {
             atn::Vector3 prev = actor->mE8;
             atn::Vector3 d = pos - prev;
-            float dist = PSVECMag(&d);
+            float dist = d.Length_unk();
             if (dist > 0.0f) {
                 dist *= t;
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
             }
             StoreVec_unk(pos, prev + ScaledVec_unk(d, dist));
         }
@@ -1373,11 +1356,10 @@ int ActionActorNode::vf08(Action* arg) {
     StoreVec_unk(rot, angles);
     atn::Vector3 scale = edit != 0 ? edit->m20 : atn::Vector3(1.0f, 1.0f, 1.0f);
     int flags = edit != 0 ? edit->m04 : 0;
-    int end;
     int start;
     int fadeIn = arg->m18;
     start = arg->m10;
-    end = arg->m14;
+    int end = arg->m14;
     int fadeOut = arg->m1C;
     int length = end - start;
     float t = 1.0f;
@@ -1403,10 +1385,10 @@ int ActionActorNode::vf08(Action* arg) {
             atn::Vector3 baseRot = FindKey_unk(actor->m124, node);
             atn::Vector3 dPos = pos - basePos;
             atn::Vector3 dRot = rot - baseRot;
-            float dist = PSVECMag(&dPos);
+            float dist = dPos.Length_unk();
             if (dist > 0.0f) {
                 dist *= t;
-                PSVECNormalize(&dPos, &dPos);
+                dPos.Normalize_unk();
             }
             StoreVec_unk(pos, basePos + ScaledVec_unk(dPos, dist));
             StoreVec_unk(rot, baseRot + ScaledVec_unk(dRot, t));
@@ -1503,7 +1485,7 @@ int ActionActorSetting::fn_80557E00(int kind, const char* name) {
     return 0;
 }
 
-// codegen: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// inferred: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsEarringBone_unk(int kind, const char* node) {
     int on;
@@ -1526,7 +1508,7 @@ int IsEarringBone_unk(int kind, const char* node) {
     return on;
 }
 
-// codegen: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// inferred: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsWaistBone_unk(int kind, const char* node) {
     int on;
@@ -1550,7 +1532,7 @@ int IsWaistBone_unk(int kind, const char* node) {
     return on;
 }
 
-// codegen: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// inferred: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
 // linker drops the copy, which keeps its names before "pc101" in the pool); name invented
 int IsBustBone_unk(int kind, const char* node) {
     int on;
@@ -1605,7 +1587,7 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
     int onBust = 0;
     atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = BonesOf_unk(model);
     for (int i = 0; i < (int)bones.size(); i++) {
-        const char* node = bones.mData[(unsigned int)i]->vf30();
+        const char* node = bones[(unsigned int)i]->vf30();
         if (hair != 0) {
             onHair = fn_80557E00(kind, node);
         }
@@ -1619,9 +1601,9 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
             onBust = IsBustBone_unk(kind, node);
         }
         if (onHair != 0 || onEarring != 0 || onWaist != 0 || onBust != 0) {
-            bones.mData[(unsigned int)i]->vf20(1);
+            bones[(unsigned int)i]->vf20(1);
         } else {
-            bones.mData[(unsigned int)i]->vf20(0);
+            bones[(unsigned int)i]->vf20(0);
         }
     }
 }
@@ -1908,13 +1890,10 @@ int ActionActorMaterial::vf08(Action* arg) {
     int length;
     int fadeIn;
     int fadeOut;
-    Actor* actor;
-    atn::Model::Res_unk* res;
-    atn::Model* model;
-    actor = FindActorAt_unk(manager, section->m10);
+    Actor* actor = FindActorAt_unk(manager, section->m10);
     GetTimes_unk(arg, start, length, fadeIn, fadeOut);
-    model = actor->fn_8001296C();
-    res = model->GetRes_unk();
+    atn::Model* model = actor->fn_8001296C();
+    atn::Model::Res_unk* res = model->GetRes_unk();
     int index = model->fn_8009290C(arg->GetParam_unk(0)->m04.i);
     if (index >= 0) {
     int shown = arg->GetParam_unk(1)->m04.i;

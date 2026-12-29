@@ -7,8 +7,8 @@
 #include "game/GimmickManager.h"
 #include "game/PlayerTask.h"
 #include "atn/Util_unk.h"
+#include <math.h>
 
-extern "C" double sin(double x);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const void* box); // inferred: sphere in box
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -100,7 +100,7 @@ void FloatingBox::vf10() {
     for (PlayerTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = chara->mNext) {
         int inside = 0;
         atn::Vector3 d = m6C - chara->mPos;
-        if (PSVECSquareMag(&d) < 1.5f * (size.z * size.z)) {
+        if (d.LengthSq_unk() < 1.5f * (size.z * size.z)) {
             CharaTask::Sphere_unk sphere = chara->fn_80176548(PosOf_unk(chara));
             sphere.mCenter.y -= 5.0f;
             if (fn_80051CD8(&sphere, &mColli.m3C) != 0) {

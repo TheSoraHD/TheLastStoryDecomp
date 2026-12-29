@@ -89,7 +89,7 @@ void AttractHatePoint::vf10() {
     PlayerTask* player = lbl_8087F8A0->mHead;
     if (m54 == 2) {
         atn::Vector3 d = player->mPos - m6C;
-        if (PSVECSquareMag(&d) < mRadius * mRadius) {
+        if (d.LengthSq_unk() < mRadius * mRadius) {
             if (!player->mFlag6) {
                 if (!player->HasC48_unk() && !player->mFlag31) {
                     GameUI* battle = lbl_8087F490;

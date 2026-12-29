@@ -94,7 +94,7 @@ void LandMine::vf10() {
                     continue;
                 }
                 atn::Vector3 d(player->mPos.x - m6C.x, player->mPos.y - m6C.y, player->mPos.z - m6C.z);
-                if (PSVECSquareMag(&d) < mRadius * mRadius) {
+                if (d.LengthSq_unk() < mRadius * mRadius) {
                     GimmickHitMsg_unk msg;
                     memset(&msg, 0, sizeof(msg));
                     msg.mType = 3;

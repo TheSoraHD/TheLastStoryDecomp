@@ -27,7 +27,7 @@ void MpCharaRef_unk::fn_805011CC() {
         mChara->m58C = 0;
         mChara->fn_801446F0();
         mChara->mColli.mFlags |= 1;
-        if ((mChara->mFlags & 4) == 4) {
+        if (mChara->IsFlag_unk(4)) {
             mChara->fn_80176ACC();
             mChara->fn_800D246C(0);
             mChara->mFlag15 = 0;

@@ -47,7 +47,7 @@ int ControlDetectHateAtt::vf0C() {
     if (mChara->mC58.mC4 != 0) {
         atn::Vector3 dir = mChara->mC58.mC4->mPos - mChara->mPos;
         dir.y = 0.0f;
-        if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             dir.Normalize_unk();
         }
         if (motion->fn_80097D7C(0) > 0.0f) {

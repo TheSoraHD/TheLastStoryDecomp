@@ -1,8 +1,8 @@
 #include "atn/Csv.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 

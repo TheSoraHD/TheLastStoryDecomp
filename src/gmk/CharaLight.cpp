@@ -12,6 +12,7 @@
 #include <boost/lambda/lambda.hpp>
 #include "macros.h"
 #include "atn/RenderManager.h"
+#include <math.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -92,7 +93,6 @@ void CharaLight::Start() {
 }
 
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
-extern "C" double sin(double x);
 // inferred: float sine (as Cos_unk__Ff 0x801C1060 of chr/ControlMoveCursor.cpp; name invented)
 static inline float Sin_unk(float x) { return sin(x); }
 

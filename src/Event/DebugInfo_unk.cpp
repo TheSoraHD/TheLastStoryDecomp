@@ -377,7 +377,9 @@ inline void vector<Event::DebugInfoColumn_unk>::__push_unk(size_type, const Even
     __vec_object_unk<Event::DebugInfoColumn_unk>::__push_unk(*this, x);
 }
 
-inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) { new (p) Event::DebugInfoColumn_unk(x); }
+inline void __construct_column_unk(Event::DebugInfoColumn_unk* p, const Event::DebugInfoColumn_unk& x) {
+    new (p) Event::DebugInfoColumn_unk(x);
+}
 
 // inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed
 // into the new storage and the old ones destroyed with it, not moved as raw bytes
@@ -424,7 +426,7 @@ __declspec(noinline) void DebugInfoTable_unk::fn_80220168(const DebugInfoColumnD
     m14 = rows;
 }
 
-// codegen: a function without callers here that the linker drops (its first user of "" is unknown): it puts
+// inferred: a function without callers here that the linker drops (its first user of "" is unknown): it puts
 // the "" after "vector length error" in @stringBase0, before the strings of the pages, as in the original.
 // Name invented.
 const char* EmptyText_unk() {
@@ -493,7 +495,7 @@ void DebugInfoTable_unk::fn_802219CC(float x, float y, float h, int row) {
     }
 }
 
-// inferred: draw functions of the pages (not written yet)
+// inferred: draw functions of the pages
 void fn_80221FA4(DebugInfo_unk* info);
 void fn_80222AD0(DebugInfo_unk* info);
 void fn_8022354C(DebugInfo_unk* info);
@@ -796,10 +798,6 @@ inline Cut* GetCutAt_unk(Sequence* seq, int index) {
     return cut;
 }
 
-// inferred: length of a cut and next cut (inline getters)
-static inline int GetCutLength_unk(Cut* cut) {
-    return cut->m2C;
-}
 static inline int GetNext_unk(Cut* cut) {
     return cut->fn_8053B028();
 }
@@ -808,8 +806,7 @@ static inline int GetNext_unk(Cut* cut) {
 static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
     int id;
     int len;
-    const char* skip;
-    skip = cut->fn_8053C124(cut->mSkip);
+    const char* skip = cut->fn_8053C124(cut->mSkip);
     len = cut->m2C;
     const char* name = cut->fn_80222A24();
     id = cut->mIndex;
@@ -818,8 +815,7 @@ static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
 static inline void PrintCutWide_unk(char* buf, int i, Cut* cut, const char* mark) {
     int id;
     int len;
-    const char* skip;
-    skip = cut->fn_8053C124(cut->mSkip);
+    const char* skip = cut->fn_8053C124(cut->mSkip);
     len = cut->m2C;
     const char* name = cut->fn_80222A24();
     id = cut->mIndex;
@@ -872,6 +868,16 @@ void fn_8022354C(DebugInfo_unk* info) {
     }
 }
 
+// inferred: the action has a column in the table (name invented)
+static inline bool IsListed_unk(DebugInfoTable_unk& table, Action* other) {
+    for (int i = 0; i < (int)table.mColumns.size(); i++) {
+        if (other == (Action*)table.mColumns[i].m00) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // inferred: the action is active at the current frame and is shown on the page (mode 0: not listed
 // yet in the table of page 3; mode 1: a motion action)
 int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
@@ -889,16 +895,7 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     if (start <= frame && end >= frame) {
         switch (mode) {
         case 0: {
-            bool found;
-            for (int i = 0; i < (int)this->m14.mColumns.size(); i++) {
-                if (other == (Action*)this->m14.mColumns[i].m00) {
-                    found = true;
-                    goto done;
-                }
-            }
-            found = false;
-        done:
-            if (found) {
+            if (IsListed_unk(this->m14, other)) {
                 return 0;
             }
             return 1;

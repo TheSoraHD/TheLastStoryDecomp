@@ -292,7 +292,9 @@ public:
 
     void fn_8053E8C8(int state); // inferred: sets the state
     int GetId_unk() { return m190; }
-    SequenceState_unk GetState_unk() { return m58; } // inferred: weak copy 0x804805AC (Event/Manager.cpp) // inferred: weak copy 0x8047E5D4 (Event/Manager.cpp); name invented
+    // inferred: weak copy 0x804805AC (Event/Manager.cpp)
+    // inferred: weak copy 0x8047E5D4 (Event/Manager.cpp); name invented
+    SequenceState_unk GetState_unk() { return m58; }
     void fn_8053E8D0();
     void fn_8053ED4C();
     void fn_8053EF70();

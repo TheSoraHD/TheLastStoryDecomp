@@ -5,10 +5,8 @@
 #include "db/WeaponParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "db/ItemParam_unk.h"
-
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strchr(const char* s, int c);
-extern "C" int atoi(const char* s);
+#include <string.h>
+#include <stdlib.h>
 
 
 extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id
@@ -149,8 +147,8 @@ extern "C" RareEntry_unk* fn_80213B08(int kind, int sub, int num) {
 
 // inferred: whether a row has an item of a kind and sub kind whose number (range) contains value
 static inline int HasItem_unk(RareEntry_unk* entry, int kind, int sub, int value) {
-    for (unsigned int i = 0; i < entry->mItems.mSize; i++) {
-        RareItem_unk* item = &entry->mItems.mData[(int)i];
+    for (unsigned int i = 0; i < entry->mItems.size(); i++) {
+        RareItem_unk* item = &entry->mItems[i];
 
         if (item->mKind == kind && item->mSub == sub) {
             if (item->mNum2 > 0) {
@@ -163,8 +161,8 @@ static inline int HasItem_unk(RareEntry_unk* entry, int kind, int sub, int value
 }
 // inferred: the same with the value before the sub kind (second copy used by fn_80213E60)
 static inline int HasItem2_unk(RareEntry_unk* entry, int kind, int value, int sub) {
-    for (unsigned int i = 0; i < entry->mItems.mSize; i++) {
-        RareItem_unk* item = &entry->mItems.mData[(int)i];
+    for (unsigned int i = 0; i < entry->mItems.size(); i++) {
+        RareItem_unk* item = &entry->mItems[i];
 
         if (item->mKind == kind && item->mSub == sub) {
             if (item->mNum2 > 0) {

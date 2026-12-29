@@ -5,10 +5,9 @@
 #include "std/vector.h"
 #include "atn/Util_unk.h"
 
-extern "C" int atoi(const char* s);
-
 
 #include "db/ArrowSet_unk.h"
+#include <stdlib.h>
 
 // codegen: reallocation of vector<int> (inlined in fn_80207310): the capacity read before the growth travels in a
 // one-field struct (r22 in the original, 0x80207544, ahead of the constants of the loop: with a plain local or a
@@ -93,7 +92,7 @@ extern "C" void fn_80207310() {
             }
             entry->mValues.Resize_unk(values.size(), 1, 0);
             for (unsigned int j = 0; j < values.size(); j++) {
-                entry->mValues.mData[j] = values[j];
+                entry->mValues[j] = values[j];
             }
             i++;
         }

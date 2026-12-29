@@ -167,8 +167,7 @@ struct BalloonArgs_unk {
 // inferred: copies the default lip sync keys. Name invented.
 static inline void CopyKeys_unk(Dialog* dialog) {
     const LipSyncKey_unk* key;
-    unsigned int i;
-    for (i = 0; i < dialog->m184.mCount; i++) {
+    for (unsigned int i = 0; i < dialog->m184.mCount; i++) {
         key = &dialog->m190.mKeys[i];
         dialog->m184.mKeys[i] = *key;
     }
@@ -351,10 +350,9 @@ static inline bool IsTalking_unk(Actor* actor) {
 }
 
 void Dialog::fn_80228FD8() {
-    Actor* actor;
     Sequence* event = (Sequence*)m20;
     for (int i = 0; i < (int)event->m164.size(); i++) {
-        actor = &event->m164[i];
+        Actor* actor = &event->m164[i];
         if (IsTalking_unk(actor)) {
             if (actor->fn_800128FC()->m55C == 6) {
                 actor->fn_800128FC()->fn_8016EB48(0, 0, 0);

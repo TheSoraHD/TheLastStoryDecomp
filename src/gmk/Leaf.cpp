@@ -13,12 +13,9 @@
 #include "game/PlayerTask.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
-extern "C" double sin(double x);
-extern "C" double cos(double x);
-extern "C" double sqrt(double x);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 // inferred: debug menu
@@ -98,9 +95,9 @@ GimmickCommon* Leaf::fn_80400728(atn::Task* parent, int id, int arg) {
 }
 
 Leaf::~Leaf() {
-    for (unsigned int i = 0; i < mLeaves.mSize; i++) {
-        if (mLeaves.mData[i].mInst != 0) {
-            delete mLeaves.mData[i].mInst;
+    for (unsigned int i = 0; i < mLeaves.size(); i++) {
+        if (mLeaves[i].mInst != 0) {
+            delete mLeaves[i].mInst;
         }
     }
 }
@@ -109,7 +106,7 @@ Leaf::~Leaf() {
 int Leaf::vf0C() {
     if (fn_803EC91C() == 0) {
         for (int i = 0; i < mNumLeaf; i++) {
-            if ((mLeaves.mData[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
+            if ((mLeaves[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
                 return 0;
             }
         }
@@ -173,7 +170,7 @@ void Leaf::vf10() {
 void Leaf::vf14() {
     for (int i = 0; i < mNumLeaf; i++) {
         if (lbl_8087F0A8->mDrawMap != 0) {
-            atn::ModelInstance* inst = mLeaves.mData[(unsigned int)i].mInst;
+            atn::ModelInstance* inst = mLeaves[(unsigned int)i].mInst;
             if (m9C != 0) {
                 inst->m64 = 0;
                 inst->fn_8009E6EC(1);
@@ -251,7 +248,7 @@ void Leaf::fn_8040161C() {
         float speed = 10.0f * (mWindCur / 30.0f) * (0.8f * Rand01_unk()) + m120;
         mLeaves[i].mPos += mWindDir * speed;
         atn::Vector3 d = m6C - (m6C + mLeaves[i].mPos);
-        if (PSVECSquareMag(&d) > mFlowLength * mFlowLength) {
+        if (d.LengthSq_unk() > mFlowLength * mFlowLength) {
             float angle = 0.017453292f * (float)(rand() % 361);
             mLeaves[i].mPos.x = Cos_unk(angle) * (mSize * Rand01_unk());
             mLeaves[i].mPos.y = mSize * Rand01_unk();

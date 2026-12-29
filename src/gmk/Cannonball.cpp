@@ -25,9 +25,11 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
-extern "C" int atoi(const char* s);
 
 #include "math/Color4f_unk.h"
+#include <stdlib.h>
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {
@@ -75,9 +77,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 // inferred: gravity per frame
 inline float GameConfig_unk::fn_802F0998() const {
     return -98.1f / (float)(m030 * m030);
-}
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
 }
 // inferred: dot product
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
@@ -143,13 +142,9 @@ inline MtxPtr GetNode_unk(atn::Model* model, const char* name) {
     if (index < 0) {
         mtx = 0;
     } else {
-        mtx = model->mMtx.mNodes.mData[index].m;
+        mtx = model->mMtx.mNodes[index].m;
     }
     return mtx;
-}
-// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
 }
 // inferred: vector scaled by a factor (weak copy 0x803FAE8C, also used at 0x80551108)
 inline atn::Vector3 operator*(float f, const atn::Vector3& v) {
@@ -484,12 +479,12 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mTarget = msg->mVec;
         atn::Vector3 d = mTarget - m6C;
         d.y = 0.0f;
-        float mag = PSVECMag(&d);
+        float mag = d.Length_unk();
         float speed = 5.0f;
         float t = mag / speed;
         float dy = m6C.y - mTarget.y;
         float vy = t * (-0.5f * (fn_800F52F8())->fn_802F0998()) - dy / t;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d.x *= speed;
         d.y = vy;
         d.z *= speed;
@@ -619,11 +614,11 @@ void Cannonball::fn_803FBC34(const atn::Vector3* pos) {
 int Cannonball::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {
     if (vf60() != 0 && flag == 0 && (m54 == 1 || m54 == 7 || m54 == 4)) {
         atn::Vector3 d = m6C - *pos;
-        if (PSVECSquareMag(&d) > 625.0f) {
+        if (d.LengthSq_unk() > 625.0f) {
             return 0;
         }
         atn::Vector3 n(d);
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         return !(PSVECDotProduct(&n, dir) < 0.25881904f);
     }
     return 0;

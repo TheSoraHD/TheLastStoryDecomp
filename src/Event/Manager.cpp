@@ -219,6 +219,8 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
 #include "Event/EffectListsSet_unk.h"
+#include "Event/SequenceFind_unk.h"
+#include "atn/D2A_LayoutValue_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "Event/DebugInfoColumnInl_unk.h"
 
@@ -374,22 +376,10 @@ inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // inferred: items of the debug menu (atn/MindowsCommon.h)
 
 namespace Event {
 
-// inferred: same body as in Event/Sequence.cpp (declared inline in Event/Sequence.h)
-inline Cut* Sequence::FindCutByIndex_unk(int index) {
-    for (int i = 0; i < (int)mB8.size(); i++) {
-        if (index == mB8[i]->mIndex) {
-            return mB8[i].get();
-        }
-    }
-    return 0;
-}
 
 // inferred: target of a jump parameter (0x8000: start of the cut, otherwise a label); sets the cut
 // or the frame of the label in the cut itself (written out three times in fn_8047B768)
@@ -786,7 +776,7 @@ void Manager::fn_8047E528() {
 }
 
 
-// codegen: adds a sequence that is not there yet. Nothing calls it, so the linker drops it, but the
+// inferred: adds a sequence that is not there yet. Nothing calls it, so the linker drops it, but the
 // original has it here: its weak copy of Sequence::GetId_unk (0x8047E5D4) is emitted before
 // fn_8047E5DC and its "vector length error" is in the string pool before "event2/%s.event". Body
 // invented from those two traces.
@@ -2028,7 +2018,9 @@ void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int col
     m1F10.push_back(key);
     atn::Light light;
     unsigned int c = color;
-    light.fn_800791B4(pos, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_800791B4(pos,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)), radius);
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2045,7 +2037,9 @@ void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, floa
     m1F10.push_back(-1);
     atn::Light light;
     unsigned int c = color;
-    light.fn_80079210(pos, dir, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_80079210(pos, dir,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)), a, b);
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2056,7 +2050,9 @@ void Manager::fn_804862C4(const atn::Vector3& dir, int color) {
     m1F10.push_back(-2);
     atn::Light light;
     unsigned int c = color;
-    light.fn_800790D0(dir, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
+    light.fn_800790D0(dir,
+                      atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
+                                 (1.0f / 255.0f) * (c & 0xFF),
                                      (1.0f / 255.0f) * (c >> 24)));
     PushLight_unk(lbl_8087EEF8, light);
 }
@@ -2712,11 +2708,10 @@ void Sort_unk(T* first, T* last, Compare comp) {
             sOffset = -4;
         }
         T* i;
-        T* j;
         T* pivot = last - 1;
         Median3_unk(a, b, pivot, comp);
         i = first;
-        j = pivot;
+        T* j = pivot;
         while (comp(*i, *pivot)) {
             i++;
         }
@@ -2808,23 +2803,20 @@ static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
-    Section* section;
-    Channel* channel;
-    Action* action;
     StringData* data;
     Cut* cut = seq->FindCutByIndex_unk(seq->m94);
     int frame = 0;
     while (cut != 0) {
         for (int i = 0; i < (int)cut->mSections.size(); i++) {
-            section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
+            Section* section = cut->IsSectionIndex_unk(i) ? cut->mSections[i].get() : 0;
             if (section->m14 != 0 && section->m0C == 1) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
-                    channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
+                    Channel* channel = section->IsChannelIndex_unk(j) ? section->mChannels[j].get() : 0;
                     if (channel->m10 != 0 && channel->m0C == 5) {
                         int k = 0;
                         if ((int)channel->mActions.size() > 0)
                         for (; k < (int)channel->mActions.size(); k++) {
-                            action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
+                            Action* action = channel->IsActionIndex_unk(k) ? channel->mActions[k].get() : 0;
                             FindVoiceData_unk(data, seq->m114, action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
                                 (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {

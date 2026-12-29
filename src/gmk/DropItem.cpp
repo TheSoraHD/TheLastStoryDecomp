@@ -23,8 +23,8 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/GameUI.h"
 #include "game/CharaListeners_unk.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -70,7 +70,7 @@ static const char* const sColorPanes[] = {"col0001_01", "col0003", "col0006"};
 
 // inferred: the player can take items (flag 8 of m54C clear; name invented)
 inline bool IsFree_unk(CharaTask* chara) {
-    return !((chara->m54C & 8) == 8);
+    return !(chara->IsFlag54C_unk(8));
 }
 
 // inferred: the attack can not take items (name invented)
@@ -135,7 +135,7 @@ DropItem::DropItem(atn::Task* parent, int id, int arg)
     if (mLayouts.size() < 2) {
         mLayouts.push_back(layout);
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->fn_800D246C(1);
         }
@@ -144,12 +144,12 @@ DropItem::DropItem(atn::Task* parent, int id, int arg)
 
 int DropItem::vf0C() {
     if (fn_803EC91C() == 0 && mSlot.fn_8044E1BC() == 0 && fn_800D3FA4() != 0) {
-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+        for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
             if (*it != 0) {
                 (*it)->fn_800D246C(0);
             }
         }
-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+        for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
             if (*it != 0) {
                 (*it)->mFlags |= 4;
             }
@@ -192,12 +192,12 @@ void DropItem::vf10() {
             nearDist *= 0.5f;
             rangeDist /= 1.5f;
         }
-        float camDist = PSVECSquareMag(&(m6C - atn::RenderManager::instance_->mCamera.mPos));
+        float camDist = (m6C - atn::RenderManager::instance_->mCamera.mPos).LengthSq_unk();
         if (!IsEvent_unk() && camDist < 22500.0f) {
             atn::Vector3 pos = player->mColli.m3C;
             if (m6C.y - 15.0f < pos.y && pos.y < 15.0f + m6C.y) {
                 pos.y = m6C.y;
-                float dist = PSVECSquareMag(&(m6C - pos));
+                float dist = (m6C - pos).LengthSq_unk();
                 if (dist < nearDist * nearDist) {
                     near = 1;
                 }
@@ -245,7 +245,7 @@ void DropItem::vf10() {
                         }
                     }
                     if ((flags & 0x200000) != 0x200000 &&
-                        !((float)__fabs(PSVECSquareMag(&bullet->m20)) < 1.1920929e-7f)) {
+                        !((float)__fabs(bullet->m20.LengthSq_unk()) < 1.1920929e-7f)) {
                         DropSegment_unk seg;
                         seg.SetB_unk(bullet->m08 + bullet->m20);
                         seg.SetA_unk(bullet->m08 - bullet->m20);
@@ -393,7 +393,7 @@ void DropItem::vf10() {
 // screen.x/screen.y and the pane names in registers across the loops); names invented
 static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetValue1_unk(name, index, value);
         }
@@ -401,7 +401,7 @@ static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
 }
 static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetValue3_unk(name, value, index);
         }
@@ -409,7 +409,7 @@ static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
 }
 static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name,
                                      const wchar_t* text) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetText_unk(name, text);
         }
@@ -419,11 +419,6 @@ static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& la
 // codegen: the "take" prompt is shown (the original reads the flags again after the test); distance of two points, the
 // difference below the named vectors in the stack; names invented
 static inline bool Prompt_unk(const ItemSlotAnime& s) { return s.mFlag26 != 0; }
-static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 d(a.x - b.x, a.y - b.y, a.z - b.z);
-    return PSVECMag(&d);
-}
-
 void DropItem::vf14() {
     if (vf60() == 0 || mData == 0 || lbl_8087F430 == 0) {
         return;
@@ -435,17 +430,17 @@ void DropItem::vf14() {
     if (vf38() != 0) {
         fn_803ED774(vf38());
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFlags |= 4;
         }
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFrame = 10.0f;
         }
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mSpeed = 0.0f;
         }
@@ -463,9 +458,9 @@ void DropItem::vf14() {
         return;
     }
     const atn::Camera& cam = lbl_8087F430->mCamera.mCamera;
-    Dist_unk(m6C, cam.mPos);
+    (m6C - cam.mPos).Length_unk();
     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
-    // codegen: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
+    // inferred: rotation of the prompt towards the camera, never read: three dead stores of the original (0.0f in 0x38 and
     // 0x1C, the rotation y of the camera in 0x0C of the stack; 0x8040A570-0x8040A578)
     atn::Vector3 rot;
     float zero = 0.0f;
@@ -491,9 +486,9 @@ void DropItem::vf14() {
     if (0.0f <= screen.z && screen.z <= 1.0f) {
         if (mSlot.fn_80450A78() != 0 &&
             ((mSlot.mFlag31 && (mSlot.IsState56_unk() || mSlot.fn_8044EEC0() != 0)) || !mSlot.mFlag31)) {
-            mLayouts.mData[1]->mFlags &= ~4;
+            mLayouts[1]->mFlags &= ~4;
         } else {
-            mLayouts.mData[0]->mFlags &= ~4;
+            mLayouts[0]->mFlags &= ~4;
         }
         SetLayoutValue1_unk(mLayouts, sPosPane, 0, screen.x);
         SetLayoutValue1_unk(mLayouts, sPosPane, 1, screen.y);
@@ -600,7 +595,8 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
         }
         if (m180 != 0) {
             atn::Vector3 hit;
-            if (lbl_8087EE98->fn_8004ECC0(&hit, m6C + atn::Vector3(0.0f, 10.0f, 0.0f), m6C + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ECC0(&hit, m6C + atn::Vector3(0.0f, 10.0f, 0.0f),
+                                          m6C + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0) != 0) {
                 m6C = hit;
                 m6C.y += 0.5f;
             }

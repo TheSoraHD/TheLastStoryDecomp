@@ -15,6 +15,7 @@
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
+#include <stdlib.h>
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
@@ -25,7 +26,6 @@ static inline GameConfig_unk* fn_800F52F8() {
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
-extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
 
 // inferred: frames per second of the fade in (the only .sdata value of the file)
@@ -39,7 +39,7 @@ inline void CreateCamera_unk(atn::Model* model) {
 // inferred: length of the column `i` of a matrix (as in game/CostumeEditChara.cpp)
 inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 
 // inferred: largest scale axis of a matrix (as in game/CostumeEditChara.cpp)
@@ -53,7 +53,7 @@ inline float __MaxScaleT_unk(const atn::Matrix3x4& m) {
 
 // inferred: item `i` of a character, 0 past the end
 inline EquipItemData* GetItem_unk(CharaTask* chara, int i) {
-    return i < (int)chara->m6A4.mSize ? chara->m6A4.mData[i] : 0;
+    return i < (int)chara->m6A4.size() ? chara->m6A4[i] : 0;
 }
 
 namespace Event {
@@ -107,7 +107,7 @@ void DialogHead::fn_802254B0(float top, float bottom) {
             fn_80095F10(&equip->m024, &m1624);
         }
     }
-    for (unsigned int i = 0; i < m6A4.mSize; i++) {
+    for (unsigned int i = 0; i < m6A4.size(); i++) {
         if (m6A4.mData[i]->mFlags.mFlag) {
             fn_80095F10(&m6A4.mData[i]->mModel, &m1624);
         }
@@ -132,7 +132,7 @@ int DialogHead::vf0C() {
         mMotion.mTracks[0].m0C = lbl_8087F0A8->mDialog.mUseWaitMotion ? 1.0f : 0.0f;
         mMotion.fn_80097E80(1);
         mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
-        for (unsigned int i = 0; i < m6A4.mSize; i++) {
+        for (unsigned int i = 0; i < m6A4.size(); i++) {
             m6A4.mData[i]->mFlags.mFlag = GetItem_unk(m1428, i)->mFlags.mFlag;
         }
         mMotion.fn_80094BD8(4);
@@ -142,7 +142,7 @@ int DialogHead::vf0C() {
                 (*p)->GetModel_unk()->fn_80094BD8(4);
             }
         }
-        for (unsigned int i = 0; i < m6A4.mSize; i++) {
+        for (unsigned int i = 0; i < m6A4.size(); i++) {
             if (m6A4.mData[i]->mFlags.mFlag) {
                 m6A4.mData[i]->mModel.fn_80094BD8(4);
             }
@@ -204,7 +204,7 @@ void DialogHead::vf10() {
     mMotion.fn_80097E80(1);
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     fn_80148B38(1.0f);
-    // codegen: the original keeps the dead `lwz m524; cmpwi` of a first choice of the mode, overwritten
+    // inferred: the original keeps the dead `lwz m524; cmpwi` of a first choice of the mode, overwritten
     // below (dead stores, approved 2026-12-12)
     int mode = 4;
     if (m524 != 0) {
@@ -232,7 +232,7 @@ void DialogHead::vf10() {
             (*p)->GetModel_unk()->fn_80094BD8(mode);
         }
     }
-    for (unsigned int i = 0; i < m6A4.mSize; i++) {
+    for (unsigned int i = 0; i < m6A4.size(); i++) {
         if (m6A4.mData[i]->mFlags.mFlag) {
             m6A4.mData[i]->mModel.fn_80094BD8(mode);
         }
@@ -262,7 +262,7 @@ void DialogHead::vf18(atn::RenderManager* view) {
             equip->GetModel_unk()->vf18(view);
         }
     }
-    for (unsigned int i = 0; i < m6A4.mSize; i++) {
+    for (unsigned int i = 0; i < m6A4.size(); i++) {
         if (m6A4.mData[i]->mFlags.mFlag) {
             m6A4.mData[i]->mModel.vf18(view);
         }
@@ -290,7 +290,7 @@ void DialogHead::vf10(atn::RenderManager* view) {
             equip->GetModel_unk()->vf10(view);
         }
     }
-    for (unsigned int i = 0; i < m6A4.mSize; i++) {
+    for (unsigned int i = 0; i < m6A4.size(); i++) {
         if (m6A4.mData[i]->mFlags.mFlag) {
             m6A4.mData[i]->mModel.vf10(view);
         }

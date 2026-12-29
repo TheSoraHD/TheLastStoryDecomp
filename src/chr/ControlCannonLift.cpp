@@ -26,19 +26,8 @@
 static atn::Vector3 sQueenOffset_unk(3.882f, 98.679f, 10.846f);
 // inferred: after sQueenOffset_unk, which goes before the local static of the listeners in .bss
 #include "game/CharaListeners_unk.h"
+#include "game/CharaPos_unk.h"
 
-// inferred: names invented
-inline int GetEnabled_unk() {
-    return fn_8014F8F4()->mEnabled;
-}
-inline void SetEnabled_unk(int enabled) {
-    fn_8014F8F4()->mEnabled = enabled;
-}
-
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 // inferred: position of the point hit by the shots (name invented)
 inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
@@ -53,7 +42,7 @@ inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
 // inferred: distance between two points (name invented)
 inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
-    return PSVECMag(&d);
+    return d.Length_unk();
 }
 
 // inferred: vector rotated by a matrix (by value; name invented)
@@ -223,7 +212,7 @@ int ControlCannonThrow::vf0C() {
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', queen->mRot.y);
             atn::Vector3 point = queen->mPos + MultVec_unk(mtx, sQueenOffset_unk);
-            if (PSVECMag(&(point - m08)) < m14) {
+            if ((point - m08).Length_unk() < m14) {
                 GimmickMsg_unk msg;
                 msg.mType = 6;
                 msg.mVec = point;

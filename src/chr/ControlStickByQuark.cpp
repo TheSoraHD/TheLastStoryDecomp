@@ -31,14 +31,13 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include "game/CharaPos_unk.h"
+#include "math/RotationMtx_unk.h"
+#include "atn/ColliManagerRef_unk.h"
+#include "game/InputOf_unk.h"
 
 
-
-
-// inferred: weak copy 0x80116BAC
-inline Input_unk* GameConfig_unk::fn_80116BAC() {
-    return &mInput;
-}
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -50,7 +49,6 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 }
 // inferred: the field task (lbl_8087F430); the thrust uses GameCamera::m834 (character followed),
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
-extern "C" int rand();
 struct Pad_unk;
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
@@ -68,7 +66,7 @@ float lbl_8087DA00 = 0.0f;
 #pragma pop
 
 
-// inferred: HUD hint request (as ZanUIHint_unk of game/Em201ZanGurgFinal.cpp)
+// inferred: HUD hint request (name invented)
 struct ThrustHint_unk : public GameUIElem1C_unk {
     ThrustHint_unk(int a, int b, int c) {
         m08 = c;
@@ -109,17 +107,9 @@ public:
     SwordParam_unk mParam; // 0x5C
 };
 
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
-// inferred: a + (b - a) * t (name invented, as in chr/ControlLadder.cpp)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 
 // inferred: m = m * translation(v) (name invented, as in gmk/Chain.cpp)
 static inline void TranslateMtx_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
@@ -381,7 +371,7 @@ int ControlThrust::vf0C() {
                 }
             }
         }
-        if (mOther && (mOther->mStatus.m0C & 0x20) == 0x20) {
+        if (mOther && mOther->mStatus.IsState_unk(0x20)) {
             ThrustSlow_unk(lbl_8087F430, this, m);
         }
     }
@@ -800,7 +790,7 @@ int ControlThrustForCocoon::vf0C() {
     if (Frame_unk(m) >= m->fn_80097D7C(0)) {
         return 1;
     }
-    if ((mCocoon->mStatus.m0C & 0x20) != 0x20 && m->mTracks[0].m08 >= 240.0f) {
+    if (!mCocoon->mStatus.IsState_unk(0x20) && m->mTracks[0].m08 >= 240.0f) {
         return 1;
     }
     return 0;
@@ -891,7 +881,7 @@ bool ControlStickSwordSp::fn_80196C68() const {
 
 // inferred: guards while held by the mat (the player shakes the remote to break free)
 int ControlMatHoldGuard::vf0C() {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         return 1;
     }
@@ -961,7 +951,7 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
 // inferred: turns towards the holder
 int ControlMatHoldPre::vf0C() {
     mChara->mMotion.mTracks[0].m0C = m08->mMotion.mTracks[0].m0C;
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         return 1;
     }
@@ -994,7 +984,7 @@ ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), 
 }
 
 int ControlMatHold::vf0C() {
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->mF1C = 0;
         mChara->vf44();
         return 1;
@@ -1566,7 +1556,7 @@ void ControlThreadDead::vf1C() {
 
 ControlThreadRelease::ControlThreadRelease(Chara_unk* chara) : ControlBase(chara) {
     Motion_unk* m = &chara->mMotion;
-    if ((chara->mStatus.m0C & 0x20) == 0x20) {
+    if (chara->mStatus.IsState_unk(0x20)) {
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
         m->fn_80097C08(0, 0x32, 0.0f, 1, 0, 1, 0.1f);
@@ -1775,7 +1765,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     }
     atn::Vector3 dir;
     dir = mTo - mFrom;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     mDir = dir;
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
@@ -2025,34 +2015,6 @@ extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
     RELEASE_ASSERT10_UNK;
     return (obj->mFlags >> 1) & 1;
 }
-// inferred: the character owning the shape
-// inferred: rotation matrix from euler angles (weak copy 0x800109E0 of Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
 #include "game/TransMtx_unk.h"
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
@@ -2061,9 +2023,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 // inferred: global accessors (weak copies of other files, outside chr)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
-}
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
 }
 namespace chr {
 
@@ -2076,7 +2035,6 @@ int ControlReflectLaser::vf0C() {
     // codegen: local that nobody reads: its constant (0x8088210C) goes before those of the rest of the function
     // (4.0f, 0.02f and -0.05f, 0x80882110-0x80882118), but the code loads it after them (0x8019FFC4)
     float height = 13.0f;
-    (void)height;
     int ret = 0;
     atn::Model* model = mChara->GetModel_unk();
     float end = model->fn_80097D7C(0) - 4.0f;

@@ -13,9 +13,9 @@
 // inferred: interaction spots of the scene (GameScene::mC4) and their connections (mCC); inline members
 // of GameScene declared in game/GameScene.h (names invented)
 inline gs::InteractionPoint* GameScene::FindSpot_unk(int id) {
-    for (unsigned int i = 0; i < (unsigned int)mC4.mSize; i++) {
-        if (mC4.mData[i].mId == id) {
-            return &mC4.mData[i];
+    for (unsigned int i = 0; i < (unsigned int)mC4.size(); i++) {
+        if (mC4[i].mId == id) {
+            return &mC4[i];
         }
     }
     return 0;
@@ -29,19 +29,19 @@ inline void GameScene::FindSpots_unk(gs::InteractionPoint** spots, int id) {
     }
 }
 inline gs::InteractionPoint* GameScene::FindLinkA_unk(gs::InteractionPoint* spot) {
-    for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
+    for (unsigned int i = 0; i < (unsigned int)mCC.size(); i++) {
         const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m00) {
-            return &mC4.mData[link.m04];
+            return &mC4[link.m04];
         }
     }
     return 0;
 }
 inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot) {
-    for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
+    for (unsigned int i = 0; i < (unsigned int)mCC.size(); i++) {
         const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m04) {
-            return &mC4.mData[link.m00];
+            return &mC4[link.m00];
         }
     }
     return 0;
@@ -50,13 +50,13 @@ inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot
 
 // inferred: link between two route points (name invented; as in gmk/MeetingSpot.cpp)
 static inline int GetLink_unk(GameScene* table, int a, int b) {
-    return table->mA0.mData[a - 1].fn_803CD958(b - 1);
+    return table->mA0[a - 1].fn_803CD958(b - 1);
 }
 
 // inferred: index of the spot nearer to `chara` (name invented)
 static inline int NearSpot_unk(gs::InteractionPoint* const* spots, CharaTask* chara) {
-    float d0 = SqLength_unk(spots[0]->mPos - chara->mPos);
-    float d1 = SqLength_unk(spots[1]->mPos - chara->mPos);
+    float d0 = (spots[0]->mPos - chara->mPos).LengthSq_unk();
+    float d1 = (spots[1]->mPos - chara->mPos).LengthSq_unk();
     return !(d0 <= d1);
 }
 // inferred: one of the four character ids of the descriptor matches (0 in the first one: any); as
@@ -116,7 +116,7 @@ void InteractionSpot::Start() {
 void InteractionSpot::vf10() {
     int cancel = vf60() == 0;
     if (!cancel) {
-        cancel = SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f;
+        cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (cancel) {
         if (mState != 0) {
@@ -169,7 +169,7 @@ void InteractionSpot::vf10() {
 
 // inferred: picks the farthest free NPC (between 50 and 150 units) that can walk to the nearer spot
 // and faces it
-// codegen: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
+// inferred: length of the forward vector (z), through a normal function that fn_8042917C inlines and the linker
 // drops: its 1.0f is in .sdata2 (0x8088670C) in front of the 2500.0f that fn_8042917C uses first; name invented
 float FrontZ_unk() {
     return 1.0f;
@@ -212,9 +212,9 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* other) {
         if (npc->mC58.m0C.mDestPoint > 0 &&
             GetLink_unk(table, npc->mC58.m0C.mDestPoint, m10C) > 0) {
             atn::Vector3 d = mSpot[NearSpot_unk(mSpot, npc)]->mPos - npc->mPos;
-            float dist = SqLength_unk(d);
+            float dist = d.LengthSq_unk();
             if (dist < 22500.0f && dist > bestDist) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 atn::Vector3 front(0.0f, 0.0f, FrontZ_unk());
                 Mtx m;
                 PSMTXRotRad(m, 'y', npc->mRot.y);

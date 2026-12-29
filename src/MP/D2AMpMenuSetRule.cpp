@@ -23,7 +23,6 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 
 
 
-static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
 // codegen: fn_804CE61C keeps the pad in a register numbered as an inline result
 static inline Pad_unk* GetPad_unk() { return lbl_8087EF70; }

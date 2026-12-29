@@ -39,8 +39,6 @@ inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
 
 // inferred: names invented
 static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
-
 // inferred: direction behind a rotation around y (name invented)
 inline atn::Vector3 Back_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -48,11 +46,6 @@ inline atn::Vector3 Back_unk(CharaTask* chara) {
     PSMTXRotRad(mtx, 'y', chara->mRot.y);
     PSMTXMultVec(mtx, &dir, &dir);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
-}
-
-// inferred: name invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
 }
 
 namespace gmk {
@@ -125,7 +118,7 @@ void LottaSummon::vf10() {
                 atn::Vector3 rot;
                 if (routes != 0 && ((GameScene*)routes)->fn_803CCA84(mNpc, &pos, &rot) != 0) {
                     SetPos_unk(mNpc, pos);
-                    SetRot_unk(mNpc, rot);
+                    mNpc->mRot = rot;
                 }
                 mNpc = 0;
             }
@@ -134,7 +127,7 @@ void LottaSummon::vf10() {
             mNear = 0;
             PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
             if (player != 0) {
-                if (LenSq_unk(player->mPos - m6C) < 256.0f) {
+                if ((player->mPos - m6C).LengthSq_unk() < 256.0f) {
                     if (lbl_8087F430 != 0) {
                         lbl_8087F430->fn_803750E4(0x1BD);
                     }
@@ -158,10 +151,10 @@ void LottaSummon::vf10() {
             for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
                 if (chara->CanAct_unk()) {
                     atn::Vector3 d = chara->mPos - m6C;
-                    float len = PSVECSquareMag(&d);
+                    float len = d.LengthSq_unk();
                     if (!(len >= 256.0f)) {
                         if (!((float)__fabs(len) < 1.1920929e-7f) && len > 4.0f) {
-                            PSVECNormalize(&d, &d);
+                            d.Normalize_unk();
                         } else {
                             atn::VecAssign_unk(d, Back_unk(chara));
                         }

@@ -10,21 +10,18 @@
 #include "atn/RenderManager.h"
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
 // inferred: collision world (lbl_8087EE98)
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
 
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 
 namespace gmk {
@@ -36,7 +33,7 @@ Pigeon_unk::Pigeon_unk()
 
 Pigeon_unk::~Pigeon_unk() {}
 
-// codegen: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
+// inferred: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
 // pool before the constants of the functions below
 Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& at) {
     atn::Vector3 pos = at;
@@ -73,7 +70,7 @@ void Pigeon_unk::fn_804048CC() {
     m42C++;
     int update = 1;
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - mPos;
-    float distSq = PSVECSquareMag(&d);
+    float distSq = d.LengthSq_unk();
     mModel.mFlags |= 0x40;
     if (distSq > lbl_8087EFA8->m20C[4] * lbl_8087EFA8->m20C[4]) {
         if (distSq > lbl_8087EFA8->m20C[3]) {
@@ -107,7 +104,7 @@ void Pigeon_unk::fn_80404E70() {
     m3E0.y = 0.017453292f * (float)(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);
-    PSVECNormalize(&m3EC, &m3EC);
+    m3EC.Normalize_unk();
     mModel.m34C = 1;
     mModel.mTracks[0].m20 = 1.0f;
     mModel.mTracks[0].m0C = 1.0f;
@@ -187,7 +184,7 @@ void Pigeon_unk::fn_804052EC() {
         atn::Vector3 n;
         n = Sub_unk(other->mPos, mPos);
         n.y = 0.0f;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m41C == 1) {
@@ -257,12 +254,12 @@ void Pigeon_unk::fn_804058A4() {
 
 void Pigeon_unk::fn_80405A14(CharaTask* player) {
     atn::Vector3 d = mPos - player->mPos;
-    float distSq = PSVECSquareMag(&d);
+    float distSq = d.LengthSq_unk();
     if (distSq < 225.0f) {
         m414 = 2.0f;
         mState = 3;
         d.y = 15.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         m3EC = d;
         m3E0.y = Atan2_unk(m3EC.x, m3EC.z);
         m418 = 300;
@@ -271,7 +268,7 @@ void Pigeon_unk::fn_80405A14(CharaTask* player) {
         m414 = 0.5f;
         mState = 2;
         d.y = 0.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         atn::Vector3 rot = d.ToRotation_unk();
         float a = atn::WrapAngle_unk(rot.y - m3E0.y);
         if ((a < 0.0f ? -a : a) > 0.08726646f) {

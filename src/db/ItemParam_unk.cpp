@@ -11,9 +11,9 @@
 #include "gmk/SeTable.h"
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" int atoi(const char* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 
@@ -40,25 +40,7 @@ static ItemName_unk* sNames;
 
 extern "C" void fn_80211244();
 
-// inferred: index of a name in a table, 0 if not found
-static inline int FindName_unk(const char* name, const char* const* table, int count) {
-    for (int i = 0; i < count; i++) {
-        if (strcmp(name, table[i]) == 0) {
-            return i;
-        }
-    }
-    return 0;
-}
 
-// inferred: std::equal
-static inline bool Equal_unk(const char* first, const char* last, const char* first2) {
-    for (; first != last; ++first, ++first2) {
-        if (!(*first == *first2)) {
-            return false;
-        }
-    }
-    return true;
-}
 
 // inferred: whether a fixed string is equal to a name
 template <int N>
@@ -86,7 +68,8 @@ extern "C" void fn_80210ACC() {
         }
     }
     sCount += 0x100;
-    sEntries = (ItemParamEntry_unk*)atn::MemoryManager::Instance()->AllocFromMem2(sCount * sizeof(ItemParamEntry_unk), 0x20, (MemoryTag)1, "", "",
+    sEntries = (ItemParamEntry_unk*)atn::MemoryManager::Instance()->AllocFromMem2(sCount * sizeof(ItemParamEntry_unk),
+                                                                                  0x20, (MemoryTag)1, "", "",
                                                  0, 0);
     sBuf = new ((MemoryTag)1, "", "", 0) char[a];
     csv.SetData((const char*)data, size);
@@ -274,14 +257,12 @@ bool ItemParamEntry_unk::fn_8021175C() {
 
 // inferred: name of an upgraded item ("<name>+<level>") in the name buffer of a slot
 extern "C" const wchar_t* fn_80211770(int id, int slot) {
-    ItemParamEntry_unk* entry;
     wchar_t* name;
-    int level;
-    entry = fn_80211480(id % 1000000);
+    ItemParamEntry_unk* entry = fn_80211480(id % 1000000);
     if (entry == 0) {
         return 0;
     }
-    level = id / 1000000;
+    int level = id / 1000000;
     if (slot < 0) {
         slot = 0x100;
     }

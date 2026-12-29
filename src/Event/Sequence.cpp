@@ -2,6 +2,7 @@
 #include "Event/EventSpVector_unk.h"
 #include "atn/FileList.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
 namespace Event {
 struct Actor;
@@ -103,7 +104,7 @@ inline vector<atn::Vector3>::vector(const vector<atn::Vector3>& x) {
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
 #include "Event/Sequence.h"
-// codegen: never called (the linker removes it): storage of the lists of the sequence; the messages of
+// inferred: never called (the linker removes it): storage of the lists of the sequence; the messages of
 // std::vector<T>::__allocate of the lists of data are in the .data of this file in the original (0x80794480-0x807945E9), in
 // the order of the members mB8 to m184, and no function that is left uses those of mC4 to m144. Names invented.
 namespace Event {
@@ -180,7 +181,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 // copies dropped by the linker)
 #include "std/string_substr.h"
 
-extern "C" int atoi(const char* s);
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_800C3094(const char* name);   // inferred: loads a message group
@@ -288,9 +288,9 @@ inline void __push_front_entries_unk(__vec_split_unk<__entry_unk>& buf, vector<_
 }
 inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     __vec_split_unk<__entry_unk> buf(__entry_alloc_unk(v));
-    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.mSize + 1 - v.mCap);
+    unsigned int cap = __vec_event_grow_unk<__entry_unk>::__grow_by_unk(v, v.size() + 1 - v.mCap);
     __vec_event_reserve_unk<__entry_unk>::__reserve_unk(buf, 0, cap);
-    buf.mStart = v.mSize;
+    buf.mStart = v.size();
     buf.push_back(x);
     __push_front_entries_unk(buf, v);
     __vec_swap_unk(v.mCap, buf.mCap);
@@ -299,7 +299,7 @@ inline void __realloc_entries_unk(vector<__entry_unk>& v, const __entry_unk& x) 
 }
 inline void __push_entry_slow_unk(vector<__entry_unk>& v, const __entry_unk& x) {
     if (__expand_entries_unk(v, 1)) {
-        v.__alloc_unk().construct(v.mData + v.mSize, x);
+        v.__alloc_unk().construct(v.mData + v.size(), x);
         ++v.mSize;
     } else {
         __realloc_entries_unk(v, x);
@@ -403,7 +403,6 @@ static const ParamDef_unk sSequenceParams_unk[27] = {
     {"backup_loc", fn_800DC880("backup_loc"), 2, ParamDefault_unk(0)},
 };
 
-// codegen: the assertions put the constructor over the inlining budget, as in the original
 inline void Sequence::SetFlag3_unk(int on) {
     m98_3 = on != 0;
 }
@@ -697,7 +696,7 @@ void Sequence::fn_8053F1B4() {
         fn_8053E8D0();
         m194 = 10;
         if ((unsigned int)(m190 - 0x238D) <= 5) {
-            atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4.mData[0].m18);
+            atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4[0].m18);
             float width =
                 fn_8006EF48(lbl_8087EEC8, 20.0f, fn_800A4450(task->mData.m10.fn_801FEC74("mapName"), 0, 0).c_str(), 1, 1, 0.0f);
             task->mData.m10.fn_801FECE0(fn_800DC6B4("strLength"), width);
@@ -1365,7 +1364,7 @@ int Sequence::fn_80541CFC(int kind, int num) {
 // name invented
 static inline Actor* SectionActor_unk(Sequence* seq, Section* section) {
     int id = section->m10;
-    for (int i = 0; i < (int)seq->m164.mSize; i++) {
+    for (int i = 0; i < (int)seq->m164.size(); i++) {
         Actor* actor = &seq->m164.mData[(unsigned int)i];
         if (id == actor->m14) {
             return actor;
@@ -1457,14 +1456,12 @@ void* Sequence::fn_805430BC(unsigned int index, int key) {
 
 // TAIL: the functions below come after all the others of the file
 
-// codegen: returns 1 (li r3, 0x1)
 int StringData::vf10() const { return 1; }
 
 void StringData::vf0C() {}
 
 void StringData::vf08() {}
 
-// codegen: returns 1 (li r3, 0x1)
 int DummyData::vf10() const { return 1; }
 
 void DummyData::vf0C() {}
@@ -1477,7 +1474,7 @@ T* DataList_unk<T>::Add_unk(const char* name, int arg) {
     return &this->back();
 }
 
-// codegen: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
+// inferred: never called (the linker removes it): makes room for `n` more paths; it emits here the weak copies of the
 // reallocation of vector<Path> that the original keeps in this file (0x80544748, 0x80545290, 0x805455CC,
 // 0x80545B90) and that Event/EventParser_unk.cpp calls. It appends nothing: the copies that append (0x8057DB14,
 // 0x8057DC38, 0x8057E274) are in Event/EventParser_unk.cpp in the original
@@ -1487,7 +1484,7 @@ T* DataList_unk<T>::AddSlow_unk(const char*, int n) {
     return this->mData;
 }
 
-// codegen: never called (the linker removes it): see AllocLists_unk
+// inferred: never called (the linker removes it): see AllocLists_unk
 void GrowPaths_unk(Sequence* seq, int n) { seq->m154.AddSlow_unk("", n); }
 
 } // namespace Event

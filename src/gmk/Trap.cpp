@@ -81,13 +81,12 @@ void Trap::vf10() {
     if (vf38() != 0) {
         fn_803ED0D4(vf38(), 1);
     }
-    float frame;
     switch (m54) {
     case 2:
         if (vf38() != 0) {
             fn_803ED5D0(vf38());
         }
-        frame = mModel.mTracks[0].m08;
+        float frame = mModel.mTracks[0].m08;
         if (frame >= mModel.fn_80097D7C(0)) {
             GimmickMsg_unk msg(3);
             vf40(&msg);
@@ -101,7 +100,7 @@ void Trap::vf10() {
         if (lbl_8087F0A8->mInput.fn_8012476C(0x22)) {
             mCount--;
         }
-        if (mPlayer != 0 && (mPlayer->mStatus.m0C & 0x20) == 0x20) {
+        if (mPlayer != 0 && mPlayer->mStatus.IsState_unk(0x20)) {
             GimmickMsg_unk msg(5);
             vf40(&msg);
         } else if (mCount < 0) {

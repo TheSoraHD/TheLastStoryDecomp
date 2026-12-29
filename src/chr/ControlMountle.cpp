@@ -12,36 +12,20 @@
 #include <boost/bind.hpp>
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/CharaPos_unk.h"
+#include "math/VecNegate_unk.h"
+#include "atn/ColliManagerRef_unk.h"
 
-extern "C" int rand();
-extern "C" double cos(double x);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
 
-// inferred: gravity per frame (as in gmk/Cannonball.cpp)
-static inline float Gravity_unk(GameConfig_unk* settings) {
-    return -98.1f / (float)(settings->m030 * settings->m030);
-}
 
-// inferred: collision world (accessor 0x801404F8, as in gmk/Cannonball.cpp)
-static inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
-}
-
-
-// codegen: inline in the original (weak copies 0x8013C3B4, 0x8013C394, 0x8013C38C, 0x8013C460,
-// 0x80139F24, 0x8013C554, 0x80139F3C, defined out of line in game/CharaTask.cpp): inlined by
-// ControlWallMountle and called out of line by ControlGuardMountle (over the inline budget)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
 inline atn::Vector3 atn::Vector3::fn_8013C394(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
-}
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
 }
 inline void CharaTask::fn_8013C460(int value) {
     mFlag5 = value;
@@ -213,7 +197,7 @@ ControlGuardMountle::ControlGuardMountle(Chara_unk* chara, const atn::Vector3& d
     model->SetMotionSpeed(0, 1.0f);
 }
 
-// inferred: gravity and scale in locals and the collision through GetColli_unk (mixto-20261116 qD/qS);
+// inferred: gravity and scale in locals and the collision through GetColli_unk;
 // res.m10 copied with __VecCopy (the original computes the source address first)
 int ControlGuardMountle::vf0C() {
     Motion_unk* m = &mChara->mMotion;
@@ -315,8 +299,8 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
         __VecCopy(&dir.x, &res.m28.x);
     }
     dir.y = 0.0f;
-    if (PSVECSquareMag(&dir) > 0.001f) {
-        PSVECNormalize(&dir, &dir);
+    if (dir.LengthSq_unk() > 0.001f) {
+        dir.Normalize_unk();
     } else {
         atn::Vector3 back = -Front_unk(mChara->mRot);
         __VecCopy(&dir.x, &back.x);
@@ -440,7 +424,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
             m20.y = chara->mPos.y;
             m08 = to - from;
             m08.y = 0.0f;
-            PSVECNormalize(&m08, &m08);
+            m08.Normalize_unk();
             m38 = LerpJ_unk(sDownTime0, sDownTime1, MIN(1.0f, MAX(0.0f, (dist - 30.0f) / 40.0f)));
             m->mTracks[0].m0C = 15.0f / m38;
             m38 = m->fn_80097D7C(0);
@@ -461,7 +445,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
             m20.y = chara->mPos.y + 10.0f;
             m08 = to - from;
             m08.y = 0.0f;
-            PSVECNormalize(&m08, &m08);
+            m08.Normalize_unk();
             m38 = LerpJ_unk(sUpTime0, sUpTime1, MIN(1.0f, MAX(0.0f, (dist - 30.0f) / 50.0f)));
             m->mTracks[0].m0C = 15.0f / m38;
             m38 = m->fn_80097D7C(0);

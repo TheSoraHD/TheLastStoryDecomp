@@ -12,6 +12,9 @@
 #include "Event/StringCopy_unk.h"
 
 #include "Event/CopyRange_unk.h"
+#include <stdlib.h>
+#include <math.h>
+#include "game/InputOf_unk.h"
 namespace std {
 // codegen: copies of the vectors of Event::Path (0x80113128), with the ranges of Event/CopyRange_unk.h
 template <>
@@ -65,8 +68,6 @@ extern "C" Event::Manager* fn_8000DB1C(); // inferred: returns lbl_8087F540 (wea
 #include "atn/Xsca_unk.h"
 #include "Event/PathPointPush_unk.h"
 
-extern "C" int rand();
-extern "C" double sqrt(double x);
 
 // inferred: pad (lbl_8087EF70)
 struct Pad_unk;
@@ -76,10 +77,6 @@ inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 
-// inferred: weak copy 0x80116BAC
-inline Input_unk* GameConfig_unk::fn_80116BAC() {
-    return &mInput;
-}
 extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8 (weak copy of another file)
 
 // inferred: lerp of two floats
@@ -191,9 +188,9 @@ void EventCamera_unk::fn_80112918(int a, int b, int id) {
     m28C = lbl_8087F540->fn_8048B3B8(id);
 }
 
-// codegen: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
-// 0x80112960) come out behind fn_80112918, so a function that used them was here (ten forms without it do not
-// put them there). Name and body invented.
+// inferred: never called (the linker removes it): the weak copies of GetTarget_unk and SetTarget_unk (0x80112958,
+// 0x80112960) come out behind fn_80112918, so a function that used them was here. Name and body
+// invented.
 void fn_ResetTarget_unk(EventCamera_unk* camera) {
     const atn::Vector3* target = camera->GetTarget_unk();
     camera->SetTarget_unk(*target);
@@ -234,11 +231,6 @@ atn::Vector3 EventCamera_unk::fn_80112A00(const CameraTarget_unk& target, float 
     return base + offset;
 }
 
-// inferred: adds a point and rebuilds the curve (name invented)
-static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
-    path->mPoints.push_back(point);
-    path->fn_8054875C();
-}
 void EventCamera_unk::fn_80112B64(atn::Vector3 pos, Path path, int keep) {
     Sequence* owner = lbl_8087F540->fn_80112F54();
     if (owner == 0) {
@@ -622,7 +614,7 @@ void EventCamera_unk::fn_801151A4() {
     }
     atn::Vector3 dir = m274;
     dir.y = 0.0f;
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 side;
     PSVECCrossProduct(&up, &dir, &side);
@@ -640,7 +632,7 @@ void EventCamera_unk::fn_801151A4() {
     m.m[2][3] = lbl_807C7030.z;
     atn::Vector3 v2 = m274;
     PSMTXMultVec(m.m, &v2, &v2);
-    PSVECNormalize(&v2, &v2);
+    v2.Normalize_unk();
     v2 *= 50.0f;
     v2 += m204;
     m228 = v2;
@@ -671,7 +663,7 @@ inline void EventCamera_unk::MoveTarget_unk(const atn::Vector3& goal) {
         atn::Vector3 g = goal;
         atn::Vector3 d = g - cur;
         float len = PSVECMag(&d);
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         d *= len * m3B0;
         mTarget = cur + d;
     } else {
@@ -749,10 +741,10 @@ void EventCamera_unk::fn_801157DC() {
             d1 = Approach_unk(d0, d1, posDiv);
             atn::Vector3 a = mPos - mTarget;
             a.y = 0.0f;
-            PSVECNormalize(&a, &a);
+            a.Normalize_unk();
             atn::Vector3 b = m204 - m228;
             b.y = 0.0f;
-            PSVECNormalize(&b, &b);
+            b.Normalize_unk();
             // inferred: atan2(z, x), as the asm loads them (f1 = z, f2 = x); the position is rebuilt with x = cos, z = sin
             float angA = AngleOf_unk(a.z, a.x);
             float angB = AngleOf_unk(b.z, b.x);
@@ -772,7 +764,7 @@ void EventCamera_unk::fn_801157DC() {
             pos = Approach_unk(mTarget + (mPos - mTarget).GetNormalize(), m228 + (m204 - m228).GetNormalize(), posDiv);
             pos = pos - target;
             pos.y = 0.0f;
-            PSVECNormalize(&pos, &pos);
+            pos.Normalize_unk();
             pos *= d1;
             pos += target;
             pos.y = y;

@@ -1,4 +1,4 @@
-// codegen: the data classes of this file and Event::MovieTask (the file name comes from the
+// inferred: the data classes of this file and Event::MovieTask (the file name comes from the
 // last class; its string pool has the std::string error messages, so it includes
 // std/string_members.h like game/GimmickManager.cpp).
 #include "Event/MotionData.h"
@@ -198,7 +198,7 @@ static int MovieKind_unk(const std::string& name) {
     return kind;
 }
 
-// codegen: a real function (its literals are in the file pool before "Movie : %s"), inlined in
+// inferred: a real function (its literals are in the file pool before "Movie : %s"), inlined in
 // MovieData::vf08 and then dropped by the linker
 MovieTask::MovieTask(atn::Task* parent, const std::string& name) : atn::Task(parent), m48(2), m4C(0) {
     m50[0] = 0;

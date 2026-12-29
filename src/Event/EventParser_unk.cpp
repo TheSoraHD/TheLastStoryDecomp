@@ -552,11 +552,6 @@ static int ParsePANA_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 
-// inferred: appends a point to a path and rebuilds its curves (name invented)
-static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
-    path->mPoints.push_back(point);
-    path->fn_8054875C();
-}
 
 // inferred: adds a point to the current path
 static int ParsePOIN_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {

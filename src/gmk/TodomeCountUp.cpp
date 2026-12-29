@@ -126,7 +126,7 @@ int TodomeCountUp::vf40(GimmickMsg_unk* msg) {
             fn_800C344C(mNames[mCount].mName, &msg->m10->mPos, 0, -1, 1.0f);
             mCount++;
             if (lbl_8087F430 != 0 && m104 > 0) {
-                ((GameTask*)lbl_8087F430)->fn_80370AE4(m104, mCount);
+                lbl_8087F430->fn_80370AE4(m104, mCount);
             }
         }
         break;

@@ -18,10 +18,6 @@
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
-static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
-static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 namespace MP {
 
@@ -380,8 +376,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             room = list->fn_8050F664(0);
         }
         mB4 = 0;
-        int i;
-        for (i = 0; i < mFC.size(); i++) {
+        for (int i = 0; i < mFC.size(); i++) {
             if (lbl_8087F610->fn_804DC114(mFC[i]) >= 0) {
                 mB4++;
             }

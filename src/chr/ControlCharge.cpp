@@ -25,6 +25,8 @@
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
 // names invented)
@@ -48,11 +50,8 @@ static inline bool IsInArena_unk() {
 
 struct Pad_unk;
 #include "game/TacView.h"
-extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int rand();
 #include "game/VoiceEntry_unk.h"
-
 
 
 // inferred: name invented (as in game/CharaTask.cpp)
@@ -360,7 +359,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         target += FrontDir_unk(chara->mRot) * 0.01f;
         return;
     }
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     atn::ColliResult_unk res;
     unsigned int mask = chara->fn_80179D44() | 0x80000000;
     atn::Vector3 a(from);
@@ -375,7 +374,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             if (((GameScene*)lbl_8087F430->m10D8)->fn_803CC1A4(&res.m04, 6.0f, 0.25881904f, &dir) != 0) {
                 a = res.m04 + dir * 0.1f;
-                loop = PSVECSquareMag(&(a - b)) > 1.0f;
+                loop = (a - b).LengthSq_unk() > 1.0f;
             } else if (PSVECDotProduct(&res.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.70710677f) {
                 a.y += 3.0f;
                 b.y += 3.0f;
@@ -383,7 +382,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
                 count++;
             } else {
                 atn::Vector3 d = res.m04 - a;
-                target = from + dir * (PSVECMag(&d) - chara->m620);
+                target = from + dir * (d.Length_unk() - chara->m620);
                 break;
             }
         }
@@ -407,7 +406,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             hit = true;
             atn::Vector3 d = res.m04 - a;
-            float len = PSVECMag(&d);
+            float len = d.Length_unk();
             if (len < best) {
                 best = len - chara->m620;
             }
@@ -464,7 +463,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     }
     atn::Vector3 flat = target - from;
     flat.y = 0.0f;
-    if (PSVECSquareMag(&flat) < 0.00001f) {
+    if (flat.LengthSq_unk() < 0.00001f) {
         target += FrontDir_unk(chara->mRot) * 0.01f;
     } else {
         if (PSVECDotProduct(&flat.GetNormalize(), &dir) < 0.0f) {
@@ -511,7 +510,6 @@ static inline void ChargeHitFx_unk(BattleTask* fx, ControlBase* self, HitInfo_un
 // codegen: falls on the target point; returns 1 at the end of the motion. `extra` declared first: the
 // motion goes in the first round of the register allocator (as in the original)
 int ControlChargeAttack::vf0C() {
-    HitInfo_unk* extra;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
     m20 -= dt;
@@ -522,7 +520,7 @@ int ControlChargeAttack::vf0C() {
         mChara->fn_8016DA4C();
         ChargeHitFx_unk(lbl_8087F048, this, mChara->m638, mChara);
         if (mChara->mStatus.HasTimer_unk()) {
-            extra = fn_80219E6C(0x1395);
+            HitInfo_unk* extra = fn_80219E6C(0x1395);
             BattleTask* fx2 = lbl_8087F048;
             fx2->fn_800FB4B0(mChara, extra, fx2->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
             if (mChara->fn_801789D8(0x1395, 0)) {
@@ -573,7 +571,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
         }
     }
     atn::Vector3 d = m08 - m14;
-    if (PSVECSquareMag(&d) > 0.00001f) {
+    if (d.LengthSq_unk() > 0.00001f) {
         mChara->mRot = atn::Vector3(0.0f, d.ToRotation_unk().y, 0.0f);
     }
     if (lbl_8087F048 != 0) {
@@ -585,7 +583,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
 }
 
 // inferred: height of a parabola of top `h` at s in [-1, 1] (the height by const&: f4/f5 of the original;
-// name invented, permuta-20261207)
+// name invented)
 inline float Arc_unk(const float& h, float s) { return -h * (s * s) + h; }
 // inferred: jumps along a parabola of height m2C to the target point
 int ControlHighJumpAttack::vf0C() {
@@ -682,7 +680,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
         }
     }
     atn::Vector3 d = m08 - m14;
-    if (PSVECSquareMag(&d) < 0.00001f) {
+    if (d.LengthSq_unk() < 0.00001f) {
         atn::VecAssign_unk(d, FrontDir_unk(mChara->mRot));
     }
     atn::Vector3 rot(0.0f, d.ToRotation_unk().y, 0.0f);
@@ -709,7 +707,6 @@ int ControlQuarkSeirenAttack::vf0C() {
     HitInfo_unk*& hit = h;
     CharaTask* u;
     CharaTask*& user = u;
-    BattleTask* fx;
     int done = 0;
     Motion_unk* motion = &mChara->mMotion;
     float dt = lbl_8087EFA8->m3A4;
@@ -726,7 +723,7 @@ int ControlQuarkSeirenAttack::vf0C() {
         user = mChara;
         hit = user->m638;
         atn::Vector3 at = mChara->mPos + FrontDir_unk(user->mRot) * 10.0f;
-        fx = lbl_8087F048;
+        BattleTask* fx = lbl_8087F048;
         fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &at, &user->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         if ((hit->mAC & 0x40000) == 0x40000) {
             mChara->mStatus.m228 = 0.0f;
@@ -753,7 +750,7 @@ void ControlQuarkSeirenAttack::vf1C() {}
 boost::function<void()> ControlQuarkSeirenAttack::vf10() const {
     if (m28 != 0) {
         atn::Vector3 d = mChara->mPos - m08;
-        if (PSVECSquareMag(&d) < 900.0f) {
+        if (d.LengthSq_unk() < 900.0f) {
             ControlBackStep* next = new ((MemoryTag)0, "", "", 0) ControlBackStep(mChara, m14, 0);
             return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);
         }

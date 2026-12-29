@@ -17,8 +17,8 @@
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
@@ -37,12 +37,6 @@ inline PPPlayer_unk* GetArenaEntry_unk(int i) {
 }
 
 static const char* const sSe[] = {"SE_DGCOM_004", "SE_DGCOM_005"};
-
-// inferred: the position is too near the character (name invented)
-inline bool IsNear_unk(const atn::Vector3& pos, const CharaTask* chara, float r) {
-    atn::Vector3 d = pos - chara->mPos;
-    return PSVECSquareMag(&d) < r * r;
-}
 
 namespace gmk {
 
@@ -273,8 +267,8 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
     case 3:
     case 4:
         mDir = msg->mVec;
-        if (!(atn::Abs_unk(PSVECSquareMag(&mDir)) < 1.1920929e-7f)) {
-            PSVECNormalize(&mDir, &mDir);
+        if (!(atn::Abs_unk(mDir.LengthSq_unk()) < 1.1920929e-7f)) {
+            mDir.Normalize_unk();
         } else {
             mDir.x = 0.0f;
             mDir.y = 0.0f;
@@ -300,14 +294,13 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         mSound.fn_800CB5C8(0, 0);
         fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f);
-        BattleTask* mgr;
         CharaTask* player = 0;
         if (lbl_8087F8A0 != 0) {
             player = lbl_8087F8A0->mHead;
         }
         if (lbl_8087F048 != 0) {
             lbl_8087F048->m3E39C = 1;
-            mgr = lbl_8087F048;
+            BattleTask* mgr = lbl_8087F048;
             mgr->fn_800FAB80(player, fn_80219E6C(mBulletId), mgr->fn_800F8548(), &m6C, &m78, 0, 30, -1, -1, 4.0f,
                         1.0f);
             lbl_8087F048->m3E39C = 0;
@@ -333,7 +326,7 @@ int Brazier::vf44(GimmickHitMsg_unk* msg) {
     }
     atn::Vector3 dir(msg->mDir);
     dir.y = 0.0f;
-    if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f) && m54 < 5) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f) && m54 < 5) {
         GimmickMsg_unk push(3);
         push.mVec = dir;
         vf40(&push);
@@ -397,11 +390,11 @@ int Brazier::fn_80407E8C() {
         for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if (!chara->IsFlag_unk(4)) {
                 atn::Vector3 d1 = pos - chara->mPos;
-                if (PSVECSquareMag(&d1) < r * r) {
+                if (d1.LengthSq_unk() < r * r) {
                     return 0;
                 }
                 atn::Vector3 d2 = home - chara->mPos;
-                if (PSVECSquareMag(&d2) < r * r) {
+                if (d2.LengthSq_unk() < r * r) {
                     return 0;
                 }
             }
@@ -412,11 +405,11 @@ int Brazier::fn_80407E8C() {
              chara = static_cast<EnemyTask*>(chara)->mNext) {
             if (chara->CanAct_unk()) {
                 atn::Vector3 d1 = pos - chara->mPos;
-                if (PSVECSquareMag(&d1) < r * r) {
+                if (d1.LengthSq_unk() < r * r) {
                     return 0;
                 }
                 atn::Vector3 d2 = home - chara->mPos;
-                if (PSVECSquareMag(&d2) < r * r) {
+                if (d2.LengthSq_unk() < r * r) {
                     return 0;
                 }
             }
@@ -430,11 +423,11 @@ int Brazier::fn_80407E8C() {
                 CharaTask* chara = entry->mRef.mChara;
                 if (chara != 0 && entry->mFlags.mActive) {
                     atn::Vector3 d1 = pos - chara->mPos;
-                    if (PSVECSquareMag(&d1) < r * r) {
+                    if (d1.LengthSq_unk() < r * r) {
                         return 0;
                     }
                     atn::Vector3 d2 = home - chara->mPos;
-                    if (PSVECSquareMag(&d2) < r * r) {
+                    if (d2.LengthSq_unk() < r * r) {
                         return 0;
                     }
                 }

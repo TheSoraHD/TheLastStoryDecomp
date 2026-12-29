@@ -11,9 +11,9 @@
 #include "game/BattleTask.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int rand();
-extern "C" double cos(double x);
 
 // inferred: attack table of a motion (by the path of its resource)
 
@@ -788,7 +788,7 @@ ControlGuardCounter::ControlGuardCounter(Chara_unk* chara, const atn::Vector3& d
     motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     mChara->fn_801446F0();
-    if (PSVECSquareMag(&dir) > 0.0001f) {
+    if (dir.LengthSq_unk() > 0.0001f) {
         mDir = atn::Vector3(-dir.x, -dir.y, -dir.z).GetNormalize();
     } else {
         mDir = GetFront_unk(mChara->mRot);
@@ -868,10 +868,9 @@ static inline BulletShot_unk ShotOf_unk(const Bullet* bullet) {
     ShotWord_unk m6C;
     ShotWord_unk m68;
     ShotWord_unk m64;
-    ShotWord_unk m60;
     BulletShot_unk shot;
     shot.m00 = bullet->m5C;
-    m60 = (ShotWord_unk)(int)bullet->m60;
+    ShotWord_unk m60 = (ShotWord_unk)(int)bullet->m60;
     m64 = (ShotWord_unk)(int)bullet->m64;
     m68 = (ShotWord_unk)(int)bullet->m68;
     m6C = (ShotWord_unk)bullet->m6C;
@@ -888,12 +887,12 @@ int ControlHitBackBullet::vf0C() {
     int result = 0;
     if (vf24() != 0) {
         atn::Vector3 front = GetFront_unk(mChara->mRot);
-        for (unsigned int i = 0; i < mBullets.mSize; i++) {
+        for (unsigned int i = 0; i < mBullets.size(); i++) {
             CharaTask* target = TargetOf_unk(mBullets.mData[i]);
             HomingBullet* bullet = mBullets.mData[i];
             atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
             atn::Vector3 dir = center - bullet->m08;
-            PSVECNormalize(&dir, &dir);
+            dir.Normalize_unk();
             mBullets.mData[i]->fn_80441E8C(&dir, mChara, target);
             BulletShot_unk shot = ShotOf_unk(mBullets.mData[i]);
             if (shot.m0C != 0) {
@@ -916,7 +915,7 @@ int ControlHitBackBullet::vf0C() {
 }
 
 void ControlHitBackBullet::vf1C() {
-    for (unsigned int i = 0; i < mBullets.mSize; i++) {
+    for (unsigned int i = 0; i < mBullets.size(); i++) {
         mBullets.mData[i]->vf0C(1, 0);
     }
 }
@@ -936,7 +935,7 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     Chara_unk* t = mTarget;
     mDir = t->mPos - self->mPos;
     mDir.y = 0.0f;
-    PSVECNormalize(&mDir, &mDir);
+    mDir.Normalize_unk();
     mTime = 0.0f;
     mStartPos = mChara->mPos;
     mStartRot = mChara->mRot;
@@ -967,7 +966,7 @@ int ControlSwapAttack::vf0C() {
         atn::Vector3 pos = chara->mPos;
         atn::Vector3 crot = chara->mRot;
         atn::Vector3 vel = chara->m574;
-        atn::Vector3 rot2 = crot;  // codegen: copy that the original never reads (its stores are in the asm)
+        atn::Vector3 rot2 = crot;  // inferred: copy that the original never reads (its stores are in the asm)
         if (mTime <= 19.0f) {
             pos.y += 0.47368422f;
             vel.y = 0.0f;
@@ -1036,7 +1035,7 @@ static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderC
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 
-// inferred: the frame speed and the position of the character read through accessors (Val_unk probe)
+// inferred: the frame speed and the position of the character read through accessors
 int ControlAttackLastOne::vf0C() {
     float speed = 0.0f;
     float rate = 1.0f;
@@ -1097,7 +1096,7 @@ int ControlAttackLastOne::vf0C() {
     atn::Vector3 dir = mDir;
     if (mTarget != 0) {
         dir = mTarget->mPos - PosOf_unk(mChara);
-        PSVECNormalize(&dir, &dir);
+        dir.Normalize_unk();
     }
     mChara->vf34(dir.ToRotation_unk(), 0, speed, rate);
     Chara_unk* c = mChara;

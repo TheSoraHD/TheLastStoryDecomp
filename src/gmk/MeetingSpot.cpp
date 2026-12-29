@@ -14,14 +14,10 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: link between two route points (name invented)
 static inline int GetLink_unk(int a, int b) {
-    return lbl_8087F430->m10D8->mA0.mData[a - 1].fn_803CD958(b - 1);
+    return lbl_8087F430->m10D8->mA0[a - 1].fn_803CD958(b - 1);
 }
 
 
-// inferred: frame of motion track 0 (name invented)
-static inline float Frame_unk(atn::Model* motion) {
-    return motion->mTracks[0].m08;
-}
 // inferred: squared length on the xz plane (name invented)
 static inline float LengthXZSq_unk(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;
@@ -70,7 +66,7 @@ void MeetingSpot::Start() {
 void MeetingSpot::vf10() {
     int cancel = vf60() == 0;
     if (!cancel) {
-        cancel = SqLength_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f;
+        cancel = (atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f;
     }
     if (!cancel && mDesc->m2C == 1 && mState < 7) {
         CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
@@ -134,7 +130,7 @@ void MeetingSpot::vf10() {
         break;
     case 3: {
         atn::Model* motion = &mChara[0]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(4);
         }
@@ -189,7 +185,7 @@ void MeetingSpot::vf10() {
         break;
     case 6: {
         atn::Model* motion = &mChara[1]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(7);
         }
@@ -205,7 +201,7 @@ void MeetingSpot::vf10() {
         break;
     case 8: {
         atn::Model* motion = &mChara[1]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(9);
         }
@@ -213,7 +209,7 @@ void MeetingSpot::vf10() {
     }
     case 9: {
         atn::Model* motion = &mChara[0]->mMotion;
-        float frame = Frame_unk(motion);
+        float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
             fn_803FD328(10);
         }
@@ -286,7 +282,7 @@ CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* other) {
             continue;
         }
         if (npc->mC58.m0C.mDestPoint > 0 && GetLink_unk(npc->mC58.m0C.mDestPoint, m10C) > 0) {
-            float dist = SqLength_unk(npc->mPos - m6C);
+            float dist = (npc->mPos - m6C).LengthSq_unk();
             if (dist < maxDist && dist > bestDist) {
                 bestDist = dist;
                 best = npc;

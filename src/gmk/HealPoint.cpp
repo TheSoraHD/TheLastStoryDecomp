@@ -8,8 +8,8 @@
 #include <boost/bind.hpp>
 #include <boost/function.hpp>
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 

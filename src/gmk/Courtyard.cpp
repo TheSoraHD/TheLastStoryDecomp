@@ -3,8 +3,8 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 namespace gmk {

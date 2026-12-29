@@ -13,11 +13,10 @@
 #include <string.h>
 #include "macros.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-
 
 
 float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, global)
@@ -25,6 +24,7 @@ float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, glob
 
 #include "atn/Segment_unk.h"
 #include "chr/ControlMath_unk.h"
+#include "game/CharaPos_unk.h"
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 
@@ -34,11 +34,6 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
     return chara->mFlag5;
 }
 
-
-// inferred: squared length through PSVECSquareMag (name invented)
-inline float SqLen_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: front direction of the character (name invented)
 static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
@@ -92,9 +87,6 @@ static int CanComplain_unk(CharaTask* chara) {
     return 1;
 }
 
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
@@ -196,7 +188,7 @@ int ControlPushedDown::vf0C() {
                 mode = 0;
             }
             if (lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead != 0) {
-                if (SqLen_unk(lbl_8087F8A0->mHead->mPos - mChara->mPos) >= 10000.0f) {
+                if ((lbl_8087F8A0->mHead->mPos - mChara->mPos).LengthSq_unk() >= 10000.0f) {
                     mode = 0;
                 }
             }
@@ -234,8 +226,8 @@ int ControlPushedDown::vf0C() {
         if (player != 0) {
             Chara_unk* c = mChara;
             atn::Vector3 d = player->mPos - c->mPos;
-            if (!((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f)) {
-                PSVECNormalize(&d, &d);
+            if (!((float)__fabs(d.LengthSq_unk()) < 1.1920929e-7f)) {
+                d.Normalize_unk();
             }
             d.fn_80139F60();
             float a = atn::WrapAngle_unk(d.y - mChara->mRot.y);
@@ -282,7 +274,7 @@ int ControlPushedDown::vf0C() {
         motion->mTracks[0].m0C = 1.2f;
         atn::Vector3 pos = mChara->mPos;
         atn::Vector3 d = m14 - pos;
-        float len = PSVECMag(&d);
+        float len = d.Length_unk();
         if (len < 0.01f) {
             atn::Vector3 r = mChara->mRot;
             float a = atn::WrapAngle_unk(m20.y - r.y);
@@ -298,7 +290,7 @@ int ControlPushedDown::vf0C() {
             }
         } else {
             if (len > 0.3f) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 pos += d * 0.3f;
             } else {
                 pos = m14;
@@ -463,7 +455,7 @@ int ControlPushedAvoid::vf0C() {
     }
     case 1: {
         atn::Vector3 d = m14 - m34->mPos;
-        if (PSVECMag(&d) > 5.0f) {
+        if (d.Length_unk() > 5.0f) {
             Segment_unk seg;
             seg.mStart = mChara->mPos;
             seg.mEnd = m14;
@@ -481,13 +473,13 @@ int ControlPushedAvoid::vf0C() {
     case 2: {
         atn::Vector3 pos = mChara->mPos;
         atn::Vector3 d = m14 - pos;
-        float len = PSVECMag(&d);
+        float len = d.Length_unk();
         if (len < 0.01f) {
             ret = 1;
             mChara->mColli.mFlags |= 1;
         } else {
             if (len > 0.8f) {
-                PSVECNormalize(&d, &d);
+                d.Normalize_unk();
                 pos += d * 0.8f;
             } else {
                 pos = m14;

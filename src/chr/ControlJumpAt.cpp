@@ -6,10 +6,7 @@
 #include "atn/ColliBase.h"
 #include "game/GameUI.h"
 #include "game/GameConfig_unk.h"
-
-extern "C" int rand();
-
-
+#include <stdlib.h>
 
 
 // inferred: `from` moved toward `to` by the fraction `t` (name invented, as in
@@ -72,7 +69,7 @@ int ControlGrapple::vf0C() {
     atn::Vector3 rot = mTarget->mRot;
     rot.y += 3.1415927f;
     mChara->mRot = rot;
-    if ((mChara->mStatus.m0C & 0x20) == 0x20) {
+    if (mChara->mStatus.IsState_unk(0x20)) {
         mChara->vf44();
         atn::Vector3 back(0.0f, 0.0f, -2.0f);
         Mtx m;

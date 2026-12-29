@@ -4,9 +4,9 @@
 #include "atn/Memory.h"
 #include "std/string_members.h" // codegen: the pool ends with the basic_string error messages
 #include "atn/Util_unk.h"
+#include <string.h>
+#include <stdlib.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int atoi(const char* s);
 
 // inferred: loads a whole file / releases it
 
@@ -37,8 +37,7 @@ static inline int ParseMode_unk(const char* mode) {
     return strcmp(mode, "ADD") ? 0 : 2;
 }
 
-// codegen: loads /boot/event_id_table.csv
-// The unsigned index of the store and i declared after the entry give the registers of the original
+// inferred: loads /boot/event_id_table.csv
 void EventIdTable_unk::fn_8020F248() {
     unsigned long size = 0;
     void* data = fn_8006BA8C(sFileName, &size, 0);
@@ -79,7 +78,7 @@ void EventIdTable_unk::fn_8020F248() {
         entry.m58 = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.m5C = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.mFlags |= atoi(csv.fn_8005B9CC()) != 0 ? 0x10 : 0;
-        mEntries.mData[(unsigned int)i] = entry;
+        mEntries[i] = entry;
         i++;
     }
     atn::FileFreeBuffer((char*)data, false);
@@ -98,7 +97,7 @@ EventIdEntry_unk* EventIdTable_unk::fn_8020F71C(int id) {
 // codegen: id of the first entry whose name appears in `name`, -1 if none
 // The unsigned index makes MWCC increment i before the byte offset, as in the original
 int EventIdTable_unk::fn_8020F75C(const char* name) {
-    int count = mEntries.mSize;
+    int count = mEntries.size();
     EventIdEntry_unk* entry;
     for (int i = 0; i < count; i++) {
         entry = &mEntries.mData[(unsigned int)i];
@@ -109,7 +108,7 @@ int EventIdTable_unk::fn_8020F75C(const char* name) {
     return -1;
 }
 
-// codegen: function with no caller left in the game (stripped by the linker); only the
+// inferred: function with no caller left in the game (stripped by the linker); only the
 // basic_string error messages of its weak copies remain at the end of the pool. Body and name
 // invented.
 std::string EventIdTable_unk::Stripped_unk(int id) {

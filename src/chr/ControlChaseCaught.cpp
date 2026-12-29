@@ -12,10 +12,11 @@
 #include "game/GameUI.h"
 #include "chr/ControlMath_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
+#include "game/CharaPos_unk.h"
+#include "math/VecNegate_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" double sqrt(double x);
-
 
 
 // inferred: *this = *this * rot(axis, rad) (name invented, as in game/CharaTask.cpp)
@@ -46,15 +47,6 @@ static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vec
     return (to - from) * t + from;
 }
 
-// codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
-inline atn::Vector3 atn::Vector3::operator-() const {
-    return atn::Vector3(-x, -y, -z);
-}
-
-// inferred: weak copy 0x8013C38C (address of the position), inlined here
-inline atn::Vector3* CharaTask::fn_8013C38C() {
-    return &mPos;
-}
 
 namespace chr {
 
@@ -123,7 +115,7 @@ int ControlChaseHeld::vf0C() {
     if (--m10 <= 0) {
         return 1;
     }
-    int period = ((GameTask*)lbl_8087F430)->fn_80370174(0xD4) ? 18 : 12;
+    int period = lbl_8087F430->fn_80370174(0xD4) ? 18 : 12;
     if (m10 % period == 0 && mChara->mType != 2) {
         CharaStatus* status = &mChara->mStatus;
         status->fn_8012DF7C(status->mParamB.m84 * lbl_8087F0A8->m4DC.mCatchDamage, 0, 0);
@@ -181,7 +173,7 @@ int ControlChaseAssist::vf0C() {
     if (!m08) {
         atn::Vector3 target = leader->mPos + Cross_unk(FrontDir_unk(leader->mRot), atn::Vector3(0.0f, 1.0f, 0.0f)) * 8.0f;
         atn::Vector3 d = target - mChara->mPos;
-        float dist = PSVECSquareMag(&d);
+        float dist = d.LengthSq_unk();
         m0C++;
         Motion_unk* motion = mChara->GetModel_unk();
         if (dist <= 25.0f || m0C > 30) {
@@ -238,7 +230,7 @@ int ControlChaseFollow::vf0C() {
     off = atn::Vector3(0.0f, 0.0f, 1.0f);
     PSMTXMultVec(mtx.m, &off, &off);
     atn::Vector3 d = target - mChara->mPos;
-    float dist = PSVECSquareMag(&d);
+    float dist = d.LengthSq_unk();
     float stop = 121.0f;
     float walk = 196.0f;
     float run = 450.0f;

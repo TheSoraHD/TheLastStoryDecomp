@@ -2,9 +2,7 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "db/MemberList_unk.h"
-
-extern "C" int atoi(const char* s);
-
+#include <stdlib.h>
 
 
 static const char sFileNameStr[] = "/boot/member_list.csv";

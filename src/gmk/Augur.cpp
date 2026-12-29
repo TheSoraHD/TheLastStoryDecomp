@@ -8,18 +8,12 @@
 #include "game/NpcTask.h"
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "game/U16Table_unk.h"
 
-// inferred: names invented
-static inline float LenSq_unk(atn::Vector3 v) {
-    return PSVECSquareMag(&v);
-}
-static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
 inline void SetSpeed_unk(CharaTask* chara) {
     chara->m580 = 0.0f;
     chara->m584 = 0.0f;
@@ -137,7 +131,7 @@ void Augur::vf10() {
     if (m54 == 1) {
         return;
     }
-    if (LenSq_unk(atn::RenderManager::instance_->mCamera.mPos - m6C) > 250000.0f && mState == 2) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - m6C).LengthSq_unk() > 250000.0f && mState == 2) {
         return;
     }
     switch (mState) {
@@ -251,11 +245,11 @@ CharaTask* Augur::fn_8041F434(CharaTask* last) {
         if (point <= 0) {
             continue;
         }
-        int linked = lbl_8087F430->m10D8->mA0.mData[point - 1].fn_803CD958(mRoute - 1);
+        int linked = lbl_8087F430->m10D8->mA0[point - 1].fn_803CD958(mRoute - 1);
         if (linked <= 0) {
             continue;
         }
-        float dist = LenSq_unk(npc->mPos - m6C);
+        float dist = (npc->mPos - m6C).LengthSq_unk();
         if (dist < 6400.0f && dist > bestDist) {
             bestDist = dist;
             best = npc;

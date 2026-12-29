@@ -3,10 +3,9 @@
 #include "db/ChapterList_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include <string.h>
+#include <stdlib.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 

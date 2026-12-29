@@ -4,7 +4,7 @@
 #include "game/GameUI.h"
 #include "game/GameTask.h"
 
-// codegen: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
+// inferred: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
 // m514 fovy, m518 follow the character); built on the stack and copied into the camera
 struct CameraParam_unk {
     CameraParam_unk(float px, float py, float pz, float tx, float ty, float tz, float fov, int flag)
@@ -30,10 +30,6 @@ static inline void SetFixedParam_unk(GameTask* task, const CameraParam_unk& para
 #include "game/GameConfig_unk.h"
 
 namespace chr {
-
-// NOTE: every function matches 100%, but the unit is not linked yet: the original emits the
-// weak ControlBase::vf5C/vf4C/vf48/vf44 and the destructor in reverse vtable order
-// (0x80188060-0x80188090); our compiler emits them in vtable order.
 
 ControlBreakOpen::ControlBreakOpen(Chara_unk* chara, BreakTarget_unk* target)
     : ControlBase(chara), mState(0), mTarget(target), mWait(20) {

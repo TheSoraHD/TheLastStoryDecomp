@@ -13,10 +13,9 @@
 #include "atn/NodeChunk.h"
 #include "atn/MapModelCache_unk.h"
 #include "atn/Util_unk.h"
+#include <math.h>
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 
 // inferred: node callback of a model (as in game/CharaTask.cpp)
@@ -26,12 +25,13 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
 #include "math/Color4f_unk.h"
+#include "gmk/CameraDist_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: node chunk passed to the node callback (only the hash is read)
 
 
-// codegen: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
+// inferred: path of a gimmick file. @stringBase0 starts with this literal (followed by an extra
 // zero byte) before the literals of LoadSwing_unk, so a function placed before it used it and was
 // removed by the linker; the swinging map parts (fn_803FFD10) use the same literal. Name invented.
 void SwingPath_unk(char* buf, int id) {
@@ -100,7 +100,7 @@ static void LoadSwing_unk(const char* data, int size, gmk::SwingParam_unk* param
     }
 }
 
-// codegen: not inline: MWCC inlines it into vf0C and the linker removes its own copy; compiled here, its
+// inferred: not inline: MWCC inlines it into vf0C and the linker removes its own copy; compiled here, its
 // 0.0f and 1.0f are the first constants of the .sdata2 of the unit, as in the original (name invented)
 void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -156,7 +156,7 @@ inline void UpdateSwing_unk(gmk::SwingCore_unk* core) {
     core->mTime += param->mSpeed + (param->mWindPower + core->mWind) / (300.0f - 2.0f * param->mWindPower);
 }
 
-// codegen: update of a swing that the game never calls (the linker removes it); its constants are
+// inferred: update of a swing that the game never calls (the linker removes it); its constants are
 // created before those of the callers of UpdateSwing_unk, which is the .sdata2 order of the original.
 // Name invented.
 void SwingUpdate_unk(gmk::SwingCore_unk* core) {
@@ -252,10 +252,6 @@ static inline void SetLod_unk(atn::ModelBase& model, int lod) {
 static inline int PrevLod_unk(const atn::ModelBase& model) {
     int lod = model.m20C_23_16 - 1;
     return lod < 0 ? 0 : lod;
-}
-static inline float CameraDistSq_unk(const atn::Vector3& pos) {
-    atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-    return PSVECSquareMag(&d);
 }
 
 
@@ -423,7 +419,7 @@ void SwingObject::vf6C(atn::MindowsFolder* menu) {
 
 void SwingObject::fn_803FFC50() {
     if ((m58 & 1) == 1 && lbl_8087F430 != 0) {
-        if (((GameTask*)lbl_8087F430)->fn_80376224() == 0) {
+        if (lbl_8087F430->fn_80376224() == 0) {
             m54 = 1;
         } else {
             m54 = 2;

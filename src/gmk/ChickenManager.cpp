@@ -9,20 +9,17 @@
 #include "atn/RenderManager.h"
 #include "gmk/GimmickMath_unk.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
+#include <math.h>
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" int rand();
-extern "C" double sqrt(double x);
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};
 
 
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
-
 
 
 namespace gmk {
@@ -34,7 +31,7 @@ Chicken_unk::Chicken_unk()
 
 Chicken_unk::~Chicken_unk() {}
 
-// codegen: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
+// inferred: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
 // pool before the constants of the functions below
 Chicken_unk* ChickenManager::FindNear_unk(const atn::Vector3& at) {
     atn::Vector3 pos = at;
@@ -77,7 +74,7 @@ void Chicken_unk::fn_8040B668() {
     mModel.fn_80092A4C();
     int update = 1;
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - mPos;
-    float distSq = PSVECSquareMag(&d);
+    float distSq = d.LengthSq_unk();
     if (distSq > lbl_8087EFA8->m20C[4] * lbl_8087EFA8->m20C[4]) {
         if (distSq > lbl_8087EFA8->m20C[3] * lbl_8087EFA8->m20C[3]) {
             update = 0;
@@ -109,7 +106,7 @@ void Chicken_unk::fn_8040BC38() {
     m3E0.y = 0.017453292f * (float)(rand() % 360);
     m3EC.x = (float)sin(m3E0.y);
     m3EC.z = (float)cos(-m3E0.y);
-    PSVECNormalize(&m3EC, &m3EC);
+    m3EC.Normalize_unk();
     mModel.m34C = 1;
     mModel.mTracks[0].m20 = 1.0f;
     mModel.mTracks[0].m0C = 1.0f;
@@ -180,7 +177,7 @@ void Chicken_unk::fn_8040C058() {
         atn::Vector3 n;
         n = Sub_unk(other->mPos, mPos);
         n.y = 0.0f;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
@@ -240,7 +237,7 @@ void Chicken_unk::fn_8040C610() {
         atn::Vector3 n;
         n = Sub_unk(other->mPos, mPos);
         n.y = 0.0f;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
@@ -257,7 +254,7 @@ void Chicken_unk::fn_8040C610() {
     fn_8040CD2C(player);
     atn::Vector3 dp = player->mPos - mPos;
     dp.y = 0.0f;
-    PSVECNormalize(&dp, &dp);
+    dp.Normalize_unk();
     float dot2 = m3EC.x * dp.x + m3EC.z * dp.z;
     if (dot2 > (float)cos(sAngle_unk)) {
         if (m420 == 1) {
@@ -302,7 +299,7 @@ void Chicken_unk::fn_8040C610() {
 
 void Chicken_unk::fn_8040CD2C(CharaTask* player) {
     atn::Vector3 d = mPos - player->mPos;
-    if (m42C > 150 || PSVECSquareMag(&d) < 25.0f) {
+    if (m42C > 150 || d.LengthSq_unk() < 25.0f) {
         if (mState != 4) {
             m41C = 33;
         }
@@ -317,15 +314,15 @@ void Chicken_unk::fn_8040CD2C(CharaTask* player) {
         }
         m3EC.x = (float)sin(m3E0.y);
         m3EC.z = (float)cos(-m3E0.y);
-    } else if (PSVECSquareMag(&d) < 225.0f && mState != 4) {
+    } else if (d.LengthSq_unk() < 225.0f && mState != 4) {
         m414 = 0.5f;
         mState = 3;
         m42C++;
-    } else if (PSVECSquareMag(&d) < 400.0f && mState != 4) {
+    } else if (d.LengthSq_unk() < 400.0f && mState != 4) {
         m414 = 0.3f;
         mState = 3;
         d.y = 0.0f;
-        PSVECNormalize(&d, &d);
+        d.Normalize_unk();
         atn::Vector3 rot = d.ToRotation_unk();
         float a = atn::WrapAngle_unk(rot.y - m3E0.y);
         if (atn::Abs_unk(a) > 0.08726646f) {

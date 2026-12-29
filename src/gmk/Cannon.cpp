@@ -2,9 +2,8 @@
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" void fn_80232B7C(const void* owner, int group);
 

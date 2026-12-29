@@ -6,8 +6,8 @@
 #include "std/string_members.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include <string.h>
 
-extern "C" char* strstr(const char* s, const char* sub);
 // inferred: loads a resource synchronously (path relative to the data root)
 // fn_80473FCC is atn::LoadHandle::fn_80473FCC (atn/LoadHandle.h)
 

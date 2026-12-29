@@ -24,7 +24,7 @@ static inline void __front_keys_unk(__vec_split_unk<Event::ActionKey_unk>& buf, 
     }
 }
 static inline void __swap_out_keys_unk(vector<Event::ActionKey_unk>& v, __vec_split_unk<Event::ActionKey_unk>& buf) {
-    __front_keys_unk(buf, v.mData, v.mData + v.mSize);
+    __front_keys_unk(buf, v.mData, v.mData + v.size());
     v.mSize = 0;
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
@@ -82,7 +82,7 @@ static inline void __push_front_params_unk(__vec_split_unk<Event::ActionParam_un
 }
 static inline void __swap_out_params_unk(vector<Event::ActionParam_unk>& v,
                                          __vec_split_unk<Event::ActionParam_unk>& buf) {
-    __push_front_params_unk(buf, v.mData, v.mData + v.mSize);
+    __push_front_params_unk(buf, v.mData, v.mData + v.size());
     v.mSize = 0;
     __vec_swap_unk(v.mCap, buf.mCap);
     __vec_swap_unk(v.mData, buf.mData);
@@ -123,10 +123,9 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
 template <>
 inline void vector<Event::ActionParam_unk>::__append_unk(size_type n) {
     size_type cap;
-    size_type old; // codegen: declared after cap (r31 and r27)
     if (n > capacity() || this->mSize > capacity() - n) {
         // codegen: expand_by of MSL (its growth is dead code)
-        old = this->mCap;
+        size_type old = this->mCap;
         __check_params_unk(*this, __vec_sum_unk(this, n) - capacity(), old);
         __recommend_params_unk(*this, old, n);
     } else {
@@ -397,7 +396,7 @@ ActionParam_unk* Action::fn_80539330(unsigned int hash) {
     return 0;
 }
 
-// codegen: const (m10 is loaded before the stack frame is made)
+// inferred: const (m10 is loaded before the stack frame is made)
 float Action::fn_805393A4(int frame) const {
     return (float)(frame - m10) / (float)(m14 - m10);
 }
@@ -490,7 +489,7 @@ void Action::vf0C(int n, int value) {
 
 Action::~Action() {}
 
-// codegen: the reader of the action attributes was stripped by the linker (free function here: the class
+// inferred: the reader of the action attributes was stripped by the linker (free function here: the class
 // header is included without std::string); only its literals are left in
 // @stringBase0 ("." and the basic_string errors of the out-of-line append), as in Event/Label.cpp.
 // Reconstructed minimally so that the pool keeps its layout.

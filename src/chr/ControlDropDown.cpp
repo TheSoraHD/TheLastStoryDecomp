@@ -9,8 +9,10 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
+#include "math/SafeNormalize_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -21,20 +23,7 @@ extern "C" MP::Manager2* lbl_8087F610;
 static inline float RandTo_unk(float max) {
     return max * ((float)(rand() % 1001) / 1000.0f);
 }
-// inferred: normalizes unless the vector is (almost) zero; name invented
-static inline void SafeNormalize_unk(atn::Vector3* v) {
-    if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
-        return;
-    }
-    PSVECNormalize(v, v);
-}
 
-// inferred: vector rotated by a matrix (by value; name invented)
-static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
-    atn::Vector3 r(v);
-    PSMTXMultVec(m, &r, &r);
-    return r;
-}
 
 // inferred: the same with the vector first (the arguments are evaluated from right to left)
 static inline atn::Vector3 RotYm_unk(const atn::Vector3& v, Mtx m) {
@@ -124,7 +113,7 @@ int ControlDropDown::vf0C() {
             mChara->m574 = v;
         }
         CharaTask* chara = mChara;
-        if (chara->mType != 2 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2) {
+        if (chara->mType != 2 && lbl_8087F430 != 0 && lbl_8087F430->IsFlag_unk(2)) {
             atn::Vector3 d = chara->mPos - mStart;
             int lost = d.y < -500.0f;
             if (IsOver_unk(lbl_8087F610, mSlowFrames)) {
@@ -137,8 +126,7 @@ int ControlDropDown::vf0C() {
             }
             if (mChara->mType == 0 && !lost) {
                 atn::Vector3 top;
-                atn::Vector3 bottom;
-                bottom = top = mChara->mPos;
+                atn::Vector3 bottom = top = mChara->mPos;
                 bottom.y -= 500.0f;
                 if (Colli_unk()->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     lost = 1;
@@ -176,22 +164,26 @@ int ControlDropDown::vf0C() {
                         atn::ColliResult_unk result;
                         for (int i = 0; i < 4; i++) {
                             float t = 30.0f * (i + 1);
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t),
+                                                          &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 SetPos_unk(mChara, result.m10);
                                 break;

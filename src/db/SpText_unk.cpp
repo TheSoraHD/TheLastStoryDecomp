@@ -5,8 +5,8 @@
 #include "atn/Memory.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_8006BA30();                                       // inferred: language
 
 
@@ -132,8 +132,8 @@ extern "C" void fn_8021B060() {
         int id = fn_800DC1DC(field);                                                                              \
         const wchar_t* text = csv.fn_8005B9CC();                                                                  \
         fn_800DD3FC(sCondTexts + pos, L"%s\0", text);                                                               \
-        values.mData[i].mId = id;                                                                                 \
-        values.mData[i].mText.mPtr = sCondTexts + pos;                                                            \
+        values[i].mId = id;                                                                                 \
+        values[i].mText.mPtr = sCondTexts + pos;                                                            \
         i++;                                                                                                      \
         pos += wcslen(text) + 1;                                                                                  \
     } else {                                                                                                      \
@@ -273,7 +273,7 @@ extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
         fn_800DD3FC(buf, format, value);
         return true;
     case 63:
-        fn_800DD3FC(buf, format, sCondValues1.mData[value].mText.c_str());
+        fn_800DD3FC(buf, format, sCondValues1[value].mText.c_str());
         return true;
     default:
         fn_800DD3FC(buf, format, value);
@@ -287,8 +287,8 @@ extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
 
 // inferred: text of the value of a condition
 static inline const wchar_t* FindValue_unk(atn::SimpleArray<SpTextEntry_unk>& values, int id) {
-    for (unsigned int i = 0; i < (unsigned int)values.mSize; i++) {
-        if (id == values.mData[i].mId) {
+    for (unsigned int i = 0; i < (unsigned int)values.size(); i++) {
+        if (id == values[i].mId) {
             return values[i].mText.c_str();
         }
     }
@@ -360,8 +360,6 @@ extern "C" bool fn_8021BFA0(wchar_t* buf, int cond, int value) {
 }
 
 // inferred: loads /boot/sp_text_xx.u16 (texts of whole effects)
-// codegen: the unsigned subscript of sTexts gives the row offset; the text pointer declared first gives the
-// register numbering (declsweep, espejo-20261210)
 extern "C" void fn_8021C3F4() {
     const wchar_t* text; // codegen: declared at the top (register numbering of the original)
     atn::CsvU csv;
@@ -496,7 +494,7 @@ extern "C" int fn_8021C6A4(wchar_t* buf, SpEffect_unk* effect) {
             fn_800DD3FC(buf, text->mText);
             break;
         case 1:
-            fn_800DD3FC(buf, text->mText, sCondValues1.mData[effect->mValue].mText.c_str());
+            fn_800DD3FC(buf, text->mText, sCondValues1[effect->mValue].mText.c_str());
             break;
         case 2:
             fn_800DD3FC(buf, text->mText, sTypes[effect->mType].c_str());

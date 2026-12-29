@@ -12,12 +12,12 @@
 #include "atn/ColliBase.h"
 #include "atn/Pad_unk.h"
 #include "chr/ControlMath_unk.h"
+#include <stdlib.h>
 
 
 struct Pad_unk;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_80051A88(const atn::ColliSphereShape_unk* a, const atn::ColliSphereShape_unk* b); // inferred: spheres touch
-extern "C" int rand();
 
 namespace chr {
 
@@ -56,10 +56,6 @@ ControlLadder::ControlLadder(Chara_unk* chara, const atn::Vector3& start, const 
 }
 
 
-// inferred: (b - a) * t + a (name invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 
 
 // inferred: front of the character (z axis turned by its yaw; name invented)

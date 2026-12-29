@@ -14,42 +14,14 @@
 #include "game/MapInstance_unk.h"
 #include "game/MapPartsLocatorSet.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" int atoi(const char* s);
-extern "C" double cos(double x);
 extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 
 #include "atn/AABB_unk.h"
 #include "gmk/GimmickMath_unk.h"
-
-// inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
-// Event/Puppeteer_CharaTask.cpp; inlined here)
-static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
-    atn::Matrix3x4 m;
-    m.SetIdentity();
-    if (0.0f != rot.z) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.y) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (0.0f != rot.x) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
+#include "math/RotationMtx_unk.h"
 
 
 // inferred: far away position and the 24 orientations of the room (x, y, z rotations)
@@ -166,7 +138,7 @@ int RotaryRoom::vf0C() {
                     count++;
                     break;
                 case 4:
-                    count += ((MapPartsLocatorSet*)part)->mInstances.mSize;
+                    count += ((MapPartsLocatorSet*)part)->mInstances.size();
                     break;
                 case 5:
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
@@ -179,7 +151,7 @@ int RotaryRoom::vf0C() {
             }
             mEntries.Resize_unk(count, 0);
             fn_80424AD4();
-            for (unsigned int i = 0; i < mEntries.mSize; i++) {
+            for (unsigned int i = 0; i < mEntries.size(); i++) {
                 RotaryEntry_unk& e = mEntries[i];
                 atn::Vector3 pos = e.mMtx.GetTrans_unk();
                 __SetTrans_unk(e.mMtx, pos + m6C);
@@ -199,9 +171,9 @@ int RotaryRoom::vf0C() {
             for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                 if (part->mType == 6) {
                     MapPartsArea* areas = (MapPartsArea*)part;
-                    for (unsigned int j = 0; j < areas->mAreas.mSize; j++) {
-                        MapArea* area = areas->mAreas.mData[j];
-                        for (unsigned int k = 0; k < area->mSegments.mSize; k++) {
+                    for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                        MapArea* area = areas->mAreas[j];
+                        for (unsigned int k = 0; k < area->mSegments.size(); k++) {
                             atn::AABB_unk& seg = area->mSegments[k];
                             seg.mMin += m6C;
                             seg.mMax += m6C;
@@ -215,8 +187,8 @@ int RotaryRoom::vf0C() {
                     for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                         if (part->mType == 6) {
                             MapPartsArea* areas = (MapPartsArea*)part;
-                            for (unsigned int j = 0; j < areas->mAreas.mSize; j++) {
-                                MapArea* area = areas->mAreas.mData[j];
+                            for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                                MapArea* area = areas->mAreas[j];
                                 if (area->mHash == colli.mHash) {
                                     colli.m08 = areas;
                                     break;
@@ -299,7 +271,7 @@ void RotaryRoom::fn_80424AD4() {
         int type = part->mType;
         switch (type) {
         case 0: {
-            RotaryEntry_unk& e = mEntries.mData[n++];
+            RotaryEntry_unk& e = mEntries[n++];
             model = &((MapPartsModel*)part)->mModel;
             e.mType = type;
             e.mObject = model;
@@ -310,9 +282,8 @@ void RotaryRoom::fn_80424AD4() {
             MapPartsLocatorSet* set = (MapPartsLocatorSet*)part;
             MapInstance_unk* inst;
             RotaryEntry_unk* e;
-            int i;
-            for (i = 0; i < set->mInstances.mSize; i++) {
-                inst = set->mInstances.mData[i];
+            for (int i = 0; i < set->mInstances.mSize; i++) {
+                inst = set->mInstances[i];
                 e = &mEntries.mData[n];
                 e->mType = part->mType;
                 e->mObject = inst;
@@ -324,7 +295,7 @@ void RotaryRoom::fn_80424AD4() {
         case 5:
             for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
                 if (g->m20 == part) {
-                    RotaryEntry_unk& e = mEntries.mData[n];
+                    RotaryEntry_unk& e = mEntries[n];
                     e.mType = part->mType;
                     e.mObject = g;
                     e.m08 = g->m6C;
@@ -342,8 +313,8 @@ void RotaryRoom::fn_80424AD4() {
 
 // inferred: places every entry rotated by t (0 to 1) of the rotation offset around the room position
 void RotaryRoom::fn_80424FB4(float t) {
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        RotaryEntry_unk& e = mEntries.mData[i];
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        RotaryEntry_unk& e = mEntries[i];
         atn::Matrix3x4 m = e.mMtx;
         __SetTrans_unk(m, m.GetTrans_unk() - m6C);
         atn::Matrix3x4 rot = fn_800109E0(mRotOffset * t);
@@ -366,7 +337,8 @@ void RotaryRoom::fn_80424FB4(float t) {
     }
 }
 
-// inferred: area list whose segments are moved back (name invented)
+// codegen: area list whose segments are moved back: with a plain local the pointer takes r6, not r4 (fn_80425498).
+// Name invented.
 struct AreaRef_unk {
     MapPartsArea* mArea;
 };

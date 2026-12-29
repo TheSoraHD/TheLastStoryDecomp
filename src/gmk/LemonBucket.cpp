@@ -10,20 +10,15 @@
 #include "game/CharaManager.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
+#include "gmk/CameraDist_unk.h"
 
-extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
-// inferred: squared distance of the camera (name invented)
-static inline float CameraDistSq_unk(const atn::Vector3& pos) {
-    atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-    return PSVECSquareMag(&d);
-}
 static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
@@ -77,7 +72,7 @@ LemonBucket::LemonBucket(atn::Task* parent, GimmickDesc_unk* desc)
 int LemonBucket::vf0C() {
     if (fn_803EC91C() == 0 && fn_800D3FA4() != 0) {
         m54 = 1;
-        for (unsigned int i = 0; i < (unsigned int)mLemons.mSize; i++) {
+        for (unsigned int i = 0; i < (unsigned int)mLemons.size(); i++) {
             GimmickCommon* lemon = mLemons[i];
             lemon->mFlags |= 4;
         }
@@ -98,12 +93,12 @@ void LemonBucket::Start() {
 // codegen: updates the material fades and the node switches of the model (names invented; the
 // inlines give the loop registers of the original)
 static inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
-    for (unsigned int i = 0; i < fades.mSize; i++) {
+    for (unsigned int i = 0; i < fades.size(); i++) {
         fades[i].fn_803EBE74(model);
     }
 }
 static inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.mSize; i++) {
+    for (unsigned int i = 0; i < switches.size(); i++) {
         switches[i].fn_803EC0F8(model);
     }
 }
@@ -161,7 +156,7 @@ void LemonBucket::fn_8042FDBC() {
     }
     fn_800C31F4(sSe[1], 0, -1, 1.0f);
     GimmickMsg_unk msg(2);
-    for (unsigned int i = 0; i < mLemons.mSize; i++) {
+    for (unsigned int i = 0; i < mLemons.size(); i++) {
         float z = node[2][3];
         float y = node[1][3];
         float x = node[0][3];
@@ -234,7 +229,7 @@ void LemonBucket::vf20() {
             mScatterFrame = fn_800DC288(csv.fn_8005B9CC());
             mRange = fn_800DC288(csv.fn_8005B9CC());
             mLemons.Resize_unk(atoi(csv.fn_8005B9CC()), 0);
-            for (unsigned int i = 0; i < mLemons.mSize; i++) {
+            for (unsigned int i = 0; i < mLemons.size(); i++) {
                 mLemons[i] = Lemon::fn_8041524C(this, 30000, i);
             }
         }
@@ -320,9 +315,9 @@ int LemonBucket::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag
         if (atn::Abs_unk(d.y) < 30.0f) {
             d.y = 0.0f;
         }
-        float len = PSVECSquareMag(&d);
+        float len = d.LengthSq_unk();
         if (len > 0.0f) {
-            PSVECNormalize(&d, &d);
+            d.Normalize_unk();
         }
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
             if (len < 400.0f) {

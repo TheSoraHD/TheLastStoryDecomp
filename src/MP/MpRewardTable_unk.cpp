@@ -17,9 +17,7 @@
 #include "MP/MpMessage_unk.h"
 #include "game/GameSaveData.h"
 #include "atn/Util_unk.h"
-
-extern "C" int atoi(const char* s);
-extern "C" int rand();
+#include <stdlib.h>
 
 
 // ---------------------------------------------------------------------------------------------
@@ -105,7 +103,7 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
 
 // inferred: row of the reward table by id
 MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
-    for (unsigned int i = 0; i < this->mRows.mSize; i++) {
+    for (unsigned int i = 0; i < this->mRows.size(); i++) {
         MpRewardRow_unk* row = &this->mRows.mData[i];
         if (row->mId == id) {
             return row;
@@ -158,7 +156,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
             fn_80506C10(&out, row);
             for (unsigned int j = 0; j < out.size(); j++) {
                 if (save != 0 && CountItem_unk(save, out.mData[j], 4) <= 0) {
-                    return out.mData[j];
+                    return out[j];
                 }
             }
             if (++i >= this->mPvp[pvp].size()) {
@@ -185,7 +183,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
             fn_80506C10(&out, row);
             for (unsigned int j = 0; j < out.size(); j++) {
                 if (save != 0 && CountItem_unk(save, out.mData[j], 4) <= 0) {
-                    return out.mData[j];
+                    return out[j];
                 }
             }
             if (++i >= this->mRaid[raid].size() - 1) {
@@ -346,10 +344,11 @@ extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsi
             ListOffset_unk cur = (ListOffset_unk)ListAt_unk(table, o1).mCapacity;
             ListReserve_unk(messages, ((MpMessageCategory_unk*)((char*)table + o3))->mSize, cur, ListAt_unk(table, o2).mCapacity, 8);
         } else if (ListAt_unk(table, o1).mSize >= ListAt_unk(table, o1).mCapacity) {
-            ListReserve_unk(ListAt_unk(table, o1).mData, ListAt_unk(table, o1).mSize, ListAt_unk(table, o1).mCapacity, ListAt_unk(table, o1).mCapacity,
+            ListReserve_unk(ListAt_unk(table, o1).mData, ListAt_unk(table, o1).mSize, ListAt_unk(table, o1).mCapacity,
+                            ListAt_unk(table, o1).mCapacity,
                             ListAt_unk(table, o1).mSize * 2);
         }
-        messages[ListAt_unk(table, o2).mSize] = e;
+        messages[ListAt_unk(table, o2).size()] = e;
         ListAt_unk(table, o2).mSize++;
     }
 }
@@ -375,7 +374,6 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
         if (strcmp(name, "title") == 0) {
             int n = atoi(csv.fn_8005B9CC());
             this->mLevels.Resize_unk(n, 0);
-            int last;
             while (csv.fn_8005BBF8()) {
                 const char* f2 = csv.fn_8005B9CC();
                 if (f2[0] == ';') {
@@ -384,11 +382,11 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 if (strcmp(f2, "end") == 0) {
                     break;
                 }
-                last = atoi(csv.fn_8005B9CC()) - 1;
+                int last = atoi(csv.fn_8005B9CC()) - 1;
                 if (last >= n) {
                     break;
                 }
-                MpLevel_unk* e = &this->mLevels.mData[last];
+                MpLevel_unk* e = &this->mLevels[last];
                 e->mRank = last;
                 e->mExp = atoi(csv.fn_8005B9CC());
                 e->m0C = atoi(csv.fn_8005B9CC());
@@ -424,26 +422,22 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
 
 // inferred: level reached with `exp` (the first one above it, else the last)
 MpLevel_unk* MpLevelTable_unk::fn_805075C4(int exp) {
-    MpLevel_unk* e;
-    unsigned int n;
-    n = this->mLevels.mSize - 1;
+    unsigned int n = this->mLevels.size() - 1;
     for (unsigned int i = 0; i < n; i++) {
-        // inferred: the data pointer is reloaded every iteration (volatile read; visible where the
-        // function is inlined twice in fn_80507654)
-        e = &(*(MpLevel_unk* volatile*)&this->mLevels.mData)[i];
+        MpLevel_unk* e = &this->mLevels[i];
         if (exp < e->mExp) {
             return e;
         }
     }
-    return &this->mLevels.mData[n];
+    return &this->mLevels[n];
 }
 
 // inferred: last level whose experience is not above `exp`
 MpLevel_unk* MpLevelTable_unk::fn_80507610(int exp) {
     MpLevel_unk* found = 0;
-    unsigned int n = this->mLevels.mSize - 1;
+    unsigned int n = this->mLevels.size() - 1;
     for (unsigned int i = 0; i < n; i++) {
-        MpLevel_unk* e = &this->mLevels.mData[i];
+        MpLevel_unk* e = &this->mLevels[i];
         if (exp < e->mExp) {
             break;
         }

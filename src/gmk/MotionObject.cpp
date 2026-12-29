@@ -12,8 +12,8 @@
 #include "atn/ColliBase.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Util_unk.h"
+#include <stdlib.h>
 
-extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
@@ -225,10 +225,10 @@ void MotionObject::fn_804137F4() {
 __declspec(noinline) void MotionObject::fn_804139D8() {
     atn::Model* model = vf38();
     if (model != 0) {
-        for (unsigned int i = 0; i < mFades[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mFades[m54].size(); i++) {
             mFades[m54][i].fn_803EBE74(model);
         }
-        for (unsigned int i = 0; i < mSwitches[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mSwitches[m54].size(); i++) {
             mSwitches[m54][i].fn_803EC0F8(model);
         }
     }

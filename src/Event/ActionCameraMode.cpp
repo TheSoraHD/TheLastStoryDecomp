@@ -36,18 +36,6 @@ inline EventCamera_unk* GetCamera_unk(Section* section) {
     return &lbl_8087F540->mCameras[section->m10];
 }
 
-// inferred: lookup of a path by id (as in Event/ActionActorPosition.cpp)
-inline Path* EventManager_unk::FindPath_unk(int id) {
-    std::vector<Path>& list = m154;
-    for (int i = 0; i < (int)list.size(); i++) {
-        Path* path = &list[i];
-        if (id == path->m14) {
-            return path;
-        }
-    }
-    return 0;
-}
-
 } // namespace Event
 
 
@@ -163,7 +151,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
             int keep = ParamValue_unk(arg->GetParam_unk(10));
-            // codegen: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
+            // inferred: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
             int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             int head = arg->GetParam_unk(13)->m04.i;
@@ -364,8 +352,6 @@ int ActionCameraSetting::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     float fovy;
     float curFovy;
-    float aspect;
-    float curAspect;
     float now = manager->m198;
     float left = (float)(arg->m10 + arg->m18) - now;
     float t;
@@ -385,9 +371,9 @@ int ActionCameraSetting::vf08(Action* arg) {
         camera->m1FC = f;
         camera->mFovy = f;
     }
-    aspect = arg->GetParam_unk(2)->m04.f;
+    float aspect = arg->GetParam_unk(2)->m04.f;
     if (aspect != 0.0f) {
-        curAspect = camera->mAspect;
+        float curAspect = camera->mAspect;
         camera->mAspect = curAspect + t * (aspect - curAspect);
     }
     // inferred: two more parameters are tested but not used
@@ -402,7 +388,6 @@ int ActionCameraSetting::vf08(Action* arg) {
     return 0;
 }
 
-// (tried locals and a const accessor); the color part matches
 void ActionCameraEffect::fn_8055BB08(MapArea* area, const void* data) {
     Action* arg = (Action*)data;
     if (arg->GetParam_unk(1)->m04.i != 0) {
@@ -621,33 +606,14 @@ inline float FadeRate_unk(Action* arg, float now, int start, int end) {
     return rate;
 }
 
-// inferred: damage effect of the parameters of `arg` (zoom faded in and out)
-inline DamageEffectParam_unk GetDamage_unk(Action* arg, float now, int start, int end) {
-    DamageEffectParam_unk damage;
-    damage.mEnabled = 1;
-    unsigned int c = arg->GetParam_unk(1)->m04.i;
-    damage.mColor = RsColor_unk((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF),
-                                (1.0f / 255.0f) * (c & 0xFF), (1.0f / 255.0f) * (c >> 24));
-    damage.mAngle = arg->GetParam_unk(2)->m04.f;
-    damage.mScale = arg->GetParam_unk(3)->m04.f;
-    float rate = FadeRate_unk(arg, now, start, end);
-    float wide = arg->GetParam_unk(4)->m04.f;
-    float zoom = rate * (1.0f + wide);
-    damage.mZoom = MIN(MAX(zoom - 1.0f, -1.0f), 0.05f);
-    DamageEffectParam_unk result = damage;
-    return result;
-}
-
 // inferred: per frame: 0 motion blur, 3 waits for the fade of the event, 4 damage effect, 7 fade of the
 // screen to a color
 int ActionCameraEffect::vf08(Action* arg) {
     EventManager_unk* manager = arg->fn_805381C8();
     int start;
     int end;
-    int fadeIn;
-    float now;
-    fadeIn = arg->m18;
-    now = manager->m198;
+    int fadeIn = arg->m18;
+    float now = manager->m198;
     int fadeOut = arg->m1C;
     start = arg->m10;
     end = arg->m14;

@@ -7,6 +7,7 @@ struct ScriptTreeFind_unk {
 };
 
 #include "std/msl_size.h"
+#include <stdlib.h>
 #include "db/BulletParam_unk.h"
 #include "game/CharaTask.h"
 #include "game/CharaManager.h"
@@ -90,7 +91,6 @@ float fn_8001ADE8(int id, CharaTask* chara); // inferred: distance for skill id
 int fn_8001BCB4(CharaTask* chara, int slot); // inferred: slot holds a usable skill
 int fn_8001B4A4();
 class NpcTask* fn_8001AEBC(int id); // inferred: NPC with that id (AI/AiCommon_unk)
-int rand();
 int fn_8003DBA4();
 int fn_8003D6E8();
 void fn_8001C284();
@@ -1437,7 +1437,8 @@ struct AIStringWithAllocator_unk {
     AIString_unk mString;
     void* mAllocator;
 };
-extern "C" AIStringWithAllocator_unk* fn_8001E0B8(AIStringWithAllocator_unk* dst, const AIStringWithAllocator_unk* src, const unsigned int* allocator);
+extern "C" AIStringWithAllocator_unk* fn_8001E0B8(AIStringWithAllocator_unk* dst, const AIStringWithAllocator_unk* src,
+                                                  const unsigned int* allocator);
 
 
 // inferred: copies the script's variable blocks from the input to the output state and resets the
@@ -1655,7 +1656,8 @@ static inline void InsertValue_unk(void* result, void* tree, const AIStringWithA
     AIScriptMapNode_unk* pred;
     bool left;
     bool leftmost;
-    AIScriptMapNode_unk* parent = ScriptTreeFind_unk<AIScriptMapNode_unk, std::string>::FindInsertPos_unk(tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
+    AIScriptMapNode_unk* parent = ScriptTreeFind_unk<AIScriptMapNode_unk, std::string>::FindInsertPos_unk(
+        tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
     AIScriptInsertResult_unk r;
     AIScriptMapNode_unk* found = pred;
     if (found == 0 || StrLess_unk(found->mValue.first, v.first)) {
@@ -1846,7 +1848,7 @@ extern "C" __declspec(noinline) void* fn_8001EA18(const char* name) {
 
 extern "C" int fn_8001ECD0(void* object, int type) {
     AIValue_unk* value = (AIValue_unk*)object;
-    switch ((unsigned int)type) {
+    switch (type) {
     case 0: return value->vf08();
     case 1: return value->vf0C();
     case 2: return value->vf10();
@@ -3606,7 +3608,7 @@ int AI::Script::AI_em_scout::vf40() {
     return -1;
 }
 
-// codegen: reports that no hiding point was found (shared by the vf24 of em_scout, em_type106 and
+// inferred: reports that no hiding point was found (shared by the vf24 of em_scout, em_type106 and
 // fr_runaway). Not inline: MWCC inlines it into them and the linker removes its own copy; compiled
 // here, its message comes after the script names and before the one of em_scout::vf2C in the string
 // pool, as in the original (name invented)
@@ -4976,7 +4978,7 @@ int AI::Script::AI_em_type106::vf14() {
 int AI::Script::AI_em_type106::vf1C() {
     int d = 0;
     int c = 0;
-    int b = (*(int*)&lbl_807C68C0.mChara);
+    int b = (int)lbl_807C68C0.mChara;
     int a = 0;
     fn_8001AEDC(7, &a, &b, &c, &d);
     lbl_807C6A40.mValid = 1;
@@ -9340,7 +9342,8 @@ int AI::Script::AI_sword_leaderguard01::vf1C() {
             return -1;
         }
         if (fn_8001BE00((CharaTask*)lbl_807C6A40.mWork[1])) {
-            if (Distance_unk(lbl_807C68C0.mChara, (CharaTask*)lbl_807C6A40.mWork[1]) >= lbl_807C6A40.mLocal[4] && lbl_807C68C0.mFrame > 30) {
+            if (Distance_unk(lbl_807C68C0.mChara, (CharaTask*)lbl_807C6A40.mWork[1]) >= lbl_807C6A40.mLocal[4] &&
+                lbl_807C68C0.mFrame > 30) {
                 lbl_807C6A40.mLocal[1] = 0;
                 lbl_807C6A40.mValid = 1;
                 return 1;
@@ -9446,7 +9449,8 @@ int AI::Script::AI_sword_leaderguard01::vf0C() {
     if (state == 2) {
         if (fn_8001BE00((CharaTask*)lbl_807C6A40.mWork[1])) {
             if (fn_8001BE00(lbl_807C68C0.mTarget)) {
-                if (Distance_unk(lbl_807C68C0.mTarget, (CharaTask*)lbl_807C6A40.mWork[1]) < lbl_807C6A40.mLocal[3] && lbl_807C68C0.mFrame > 30) {
+                if (Distance_unk(lbl_807C68C0.mTarget, (CharaTask*)lbl_807C6A40.mWork[1]) < lbl_807C6A40.mLocal[3] &&
+                    lbl_807C68C0.mFrame > 30) {
                     lbl_807C6A40.mLocal[1] = 3;
                     lbl_807C6A40.mValid = 1;
                     Command_unk(4, (int)lbl_807C68C0.mTarget, 0, 0, 0);

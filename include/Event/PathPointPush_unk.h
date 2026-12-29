@@ -12,4 +12,12 @@ inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::Pat
 }
 } // namespace std
 
+namespace Event {
+// inferred: adds a point and rebuilds the curve (name invented)
+static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
+    path->mPoints.push_back(point);
+    path->fn_8054875C();
+}
+} // namespace Event
+
 #endif
