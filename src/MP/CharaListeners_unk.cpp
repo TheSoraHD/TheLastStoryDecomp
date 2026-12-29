@@ -4,18 +4,12 @@
 #include "MP/Manager2.h"
 #include "game/BattleTask.h"
 #include "MP/MpCharaRef_unk.h"
+#include "game/CharaListeners_unk.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect/bullet of `chara` along `dir` (also called by chr::ControlDamage, CharaStatus)
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-
-// inferred: listeners (see gmk/Item.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-
 
 
 void MpCharaRef_unk::fn_805010C0() {

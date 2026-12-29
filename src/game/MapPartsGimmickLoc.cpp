@@ -17,9 +17,10 @@
 #include "game/MapInstance_unk.h"
 #include "game/MapTask.h"
 #include "atn/Csv.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-
 
 
 // inferred: constructor of the names (inlined in the constructor of the records, 0x804997E4) and empty
@@ -31,7 +32,6 @@ inline atn::static_string<N, C, Tr>::static_string() {
 template <int N, class C, class Tr>
 inline atn::static_string<N, C, Tr>::~static_string() {}
 
-extern "C" int rand();
 // inferred: random number in [0, n) (0 when n is not positive)
 static inline int Random_unk(int n) {
     return n > 0 ? rand() % n : 0;
@@ -61,9 +61,6 @@ MapPartsGimmickLoc::~MapPartsGimmickLoc() {
         delete mScenes[i];
     }
 }
-
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: options of the part from the csv: POSITION x y z (a colour), HIDE_BIRDVIEW (hidden from the bird
 // view) and HIDE_BIRDVIEW_Y y (hidden below y)
@@ -158,7 +155,6 @@ int MapPartsGimmickLoc::vf0C() {
     return 0;
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 // inferred: rotations z, y, x of a matrix in place (as RotateEuler_unk of game/MapInstance_unk.cpp)
 inline void RotateEulerZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -338,7 +334,6 @@ inline void SetGimmickM58_unk(GimmickCommon* g, int v) {
 inline void SetGimmickA4_unk(GimmickCommon* g, int v) {
     g->mA4 = v;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 inline atn::Matrix3x4 ScaleMatrix_unk(const atn::Vector3& s) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, s.x, s.y, s.z);
@@ -600,9 +595,6 @@ void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
         }
     }
 }
-
-extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" unsigned int fn_800DC6B4(const char* s);             // inferred: string hash
 
 // inferred: shows or hides the part when `hash` is the hash of its file name (or of "<all>"): picks the
 // variants and wakes the gimmicks, or stops the effects and the gimmicks

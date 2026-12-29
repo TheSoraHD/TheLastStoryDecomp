@@ -14,6 +14,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
@@ -27,7 +28,6 @@ static inline GameTask* fn_80121F00() {
 }
 extern "C" double cos(double x);
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 #include "math/Color4f_unk.h"
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)

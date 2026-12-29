@@ -20,6 +20,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/ResRef_unk.h"
+#include "atn/Pad_unk.h"
 
 extern "C" void OSInit();
 extern "C" void OSReport(const char* fmt, ...);
@@ -28,7 +29,6 @@ extern "C" void DVDInit();
 extern "C" void VIInit();
 extern "C" void NWC24SuspendScheduler();
 extern "C" unsigned char SCGetLanguage();
-extern "C" unsigned long strlen(const char* s);
 
 #include "game/ResetShutdown.h"
 
@@ -42,16 +42,9 @@ extern "C" void fn_80363CE4(); // inferred: creates the ErrorManager singleton
 // inferred: HOME button menu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h
 
-// GameConfig_unk (lbl_8087F0A8): game/GameConfig_unk.h
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 #include "game/SetConfig.h"
 
-
-extern "C" Event::Manager* lbl_8087F540;
-
 #include "atn/LoadManager.h"
-extern "C" atn::Loader* lbl_8087F518;
 
 extern "C" WPad_unk* lbl_8087F018;
 
@@ -62,12 +55,8 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void fn_8006BA54(unsigned char lang);
-extern "C" void fn_80071220();
 extern "C" void fn_80089620(void* owner);
 extern "C" void fn_800B95C4();
 extern "C" void fn_800696C8();
@@ -79,7 +68,6 @@ extern "C" void fn_800463A8();
 extern "C" void fn_801F0D80(atn::Task* root);
 extern "C" void fn_800A2C48(atn::Task* root);
 extern "C" void fn_80207F80();
-extern "C" void fn_800A5554(void* pad);
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {

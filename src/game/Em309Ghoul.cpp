@@ -21,6 +21,7 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
@@ -56,12 +57,10 @@ extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
 extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
     return mgr->mHead;
 }
-extern "C" double sqrt(double x);
 // inferred: length in the xz plane (weak copy 0x801C3910)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // codegen: loaded scene (name invented; register order of the searches of the constructor)
@@ -1301,7 +1300,6 @@ void Em309Ghoul::fn_80302B84() {
     }
 }
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: camera shake of the field (lbl_8087F430 + 0x96C, as in game/Em301LShade.cpp)
 struct GhoulShake_unk {
     int m96C;

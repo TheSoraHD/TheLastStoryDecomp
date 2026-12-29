@@ -14,6 +14,8 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 namespace atn {
 // inferred: inline empty destructor (as in game/PopupTask.h): the swap temporary of fn_80522DD8 is not destroyed
@@ -33,22 +35,11 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 } // namespace atn
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;                        // inferred: font
-extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3][4]);
 
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
@@ -64,10 +55,6 @@ inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
-
-extern "C" GameTask* lbl_8087F430;
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[7] = {
     {"option_board01_0001", "option_logo.d2a", 0},
@@ -422,9 +409,6 @@ inline int GetBoard_unk(int page) {
 
 // inferred: world matrix of the "reference" node of the model of `entry` (the matrix fn_805118B4 builds);
 // vf14 computes it before placing the cursor and does not use it (name invented)
-static inline MtxPtr RefNodeMtx_unk(const char* name, atn::Model* model) {
-    return model->GetNodeMtx_unk(name);
-}
 static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     NewCampPartsModel_unk* entry = parts->m50[i].mModel;
     atn::Model* model;
@@ -433,7 +417,7 @@ static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
     } else {
         model = (atn::Model*)&entry->mData->mModel;
     }
-    atn::Matrix3x4 mtx(RefNodeMtx_unk("reference", model));
+    atn::Matrix3x4 mtx(model->GetNodeMtx_unk("reference"));
     PSMTXConcat(parts->m50[i].GetInstance_unk()->mMtx.m, mtx.m, mtx.m);
 }
 // inferred: layout of a d2anime (name invented)
@@ -965,7 +949,7 @@ void NewCampPartsOption::vf2C() {
         fn_80525A08(3, 0);
         break;
     case 7: {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int old = m170;
         m80 = old + 5;
         m84 = 11;
@@ -1139,7 +1123,7 @@ void NewCampPartsOption::fn_805256C4(int mode, int last) {
 }
 
 void NewCampPartsOption::fn_80525800() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int old = mE8;
     m80 = old;
     m84 = 6;
@@ -1201,11 +1185,11 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
     }
 }
 
-static inline void* Pad_unk() {
+static inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
-    void* pad = Pad_unk();
+    Pad_unk* pad = GetPad_unk();
     m84 = count;
     m80 = mE4 - ofs;
     fn_80510D64(1, 3);
@@ -1293,7 +1277,7 @@ void NewCampPartsOption::fn_80525F08() {
     MenuCommonTask* menu;
     int classic = fn_800A58D0(lbl_8087EF70, 0);
     int cursor = mE4;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     float step = mSwapStep[cursor];
     if (step < 0.0f) {
         m154 = 1;

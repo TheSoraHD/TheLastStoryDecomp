@@ -31,6 +31,7 @@
 #include "game/GameCameraSetMode_unk.h"
 #include "game/GameScene.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
@@ -824,7 +825,9 @@ void EnemyQuarkSecond::fn_8033C3D8() {
 }
 
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+
+
+
 
 
 // inferred: falls to the ground (inlined in the states 12 and 13); name invented
@@ -1387,8 +1390,6 @@ void EnemyQuarkSecond::fn_8033EF90() {
 }
 
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 namespace std {
 // inferred: number of bytes of the elements that are moved (name invented)

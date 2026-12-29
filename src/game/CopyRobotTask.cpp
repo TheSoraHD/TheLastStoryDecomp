@@ -9,30 +9,23 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
 
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);
 static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);
 
 // inferred: character data id used for the copy robot (name invented)
 inline void* GetCharaId_unk(const EnemyInfo_unk* info) {
-    int id = (int)info->m20;
+    int id = info->m20;
     if ((unsigned int)(id - 0x31416) <= 9) {
         id = fn_80219544(Inventory::instance_->mOrder[id % 10]);
     } else {
@@ -69,7 +62,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const EnemyInfo_unk* info)
     m54C |= 0x2000;
     m14BC.LoadRequest("/effect/ef_bu016.efp");
     m14C8.LoadRequest("/effect/ef_bu017.efp");
-    CharaIdEntry_unk* chara = fn_8020924C((int)info->m20);
+    CharaIdEntry_unk* chara = fn_8020924C(info->m20);
     std::string path("/database/chara/motion/");
     path += chara->m18;
     fn_8006AD24(path, "mchr");
@@ -88,10 +81,6 @@ int CopyRobotTask::vf0C() {
         return 1;
     }
     return 0;
-}
-
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
 }
 
 // inferred: length of a matrix column (name invented)
@@ -147,7 +136,7 @@ void CopyRobotTask::vf10() {
         memcpy(mMotion.m21C.mData, m14B4->mMotion.m21C.mData,
                mMotion.GetRes_unk()->m44 * sizeof(atn::Model::Node_unk));
         mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
-        fn_80148B38(LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos));
+        fn_80148B38((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk());
         vf20();
         mColli.mFlags &= ~1;
         vf54();

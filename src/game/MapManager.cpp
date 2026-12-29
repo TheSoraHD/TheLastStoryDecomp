@@ -8,19 +8,15 @@
 #include "atn/RenderManager.h"
 
 
-
 // inferred: the scene of an area (null-checked, 0x80491504)
 inline atn::Scene* ToScene_unk(MapArea* area) {
     return area != 0 ? &area->mScene : 0;
 }
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
-// inferred: field data (lbl_8087F430) and its current map part
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: weak copy at 0x8049103C (takes the function by value, so it is never inlined)
 inline void atn::RenderManager::SetMapHit_unk(MapHitFunc_unk func, void* arg) {

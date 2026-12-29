@@ -22,6 +22,7 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -54,7 +55,6 @@ inline const atn::Vector3& Em101ElderZesya::Barrier_unk::GetPos_unk() const {
 
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" int rand();
 // inferred: list of free players (up to 16; names invented)
 struct ElderTargets_unk {

@@ -10,8 +10,6 @@
 #include "atn/Memory.h"
 #include "std/vector.h"
 
-extern "C" double fmod(double x, double y);
-
 
 // inferred: debug menu entries (see game/GimmickCommon.cpp)
 

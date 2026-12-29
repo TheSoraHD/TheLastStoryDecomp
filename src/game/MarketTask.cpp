@@ -10,15 +10,10 @@
 extern "C" int rand();
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
-extern "C" ItemParamEntry_unk* fn_802114E0(int index);
-extern "C" ItemParamEntry_unk* fn_80211480(int id);           // inferred: item of an id
 extern "C" float fn_802179BC(int level, int step);      // inferred: price rate (percent)
-extern "C" int fn_802114D8();
 extern "C" int fn_802179B4(); // inferred: number of price levels
 
-extern "C" GameTask* lbl_8087F430;
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 MarketTask* MarketTask::sInstance;
 

@@ -4,8 +4,6 @@
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
 
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 namespace chr {
 

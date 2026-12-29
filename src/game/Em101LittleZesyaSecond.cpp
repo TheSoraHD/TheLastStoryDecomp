@@ -14,6 +14,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -32,7 +33,6 @@ static inline BattleTask* fn_8013A194() {
 static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int rand();
 
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)

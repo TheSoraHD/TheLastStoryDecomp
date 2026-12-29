@@ -17,6 +17,7 @@
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
@@ -26,7 +27,6 @@
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 
 inline GhoulStr_unk& GhoulStr_unk::operator=(const char* str) {
     if (str != mStr) {

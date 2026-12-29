@@ -11,10 +11,7 @@
 #include "atn/Light_unk.h"
 #include "atn/Scene.h"
 #include "atn/CameraVector_unk.h"
-
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-
+#include "atn/Util_unk.h"
 
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
 inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
@@ -26,11 +23,8 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
-extern "C" void PSMTX44MultVec(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst);
 
 #include "atn/RenderSetting_unk.h"
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)
 struct NewCampGmkName_unk {
@@ -184,6 +178,5 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     }
 }
-
 
 

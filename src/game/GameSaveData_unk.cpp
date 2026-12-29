@@ -30,15 +30,9 @@
 #include "game/MapPartsLocatorSet.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
-
 extern "C" int rand();
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
@@ -176,7 +170,7 @@ static inline void NextDone_unk(ScriptDoneNode_unk*& node) {
 // inferred: entry before `cmd` in the ring of orders of a team, 0 at the end (name invented)
 static inline TeamCmd_unk* PrevCmd_unk(TeamRing_unk<TeamCmd_unk, 32>& ring, TeamCmd_unk* cmd) {
     unsigned int pos = ((char*)cmd - (char*)ring.mData) / sizeof(TeamCmd_unk);
-    int i = pos > 31 ? -1 : (int)pos;
+    int i = pos > 31 ? -1 : pos;
     if (i == -1) {
         return 0;
     }
@@ -763,7 +757,6 @@ MP::SaveElemB_unk::SaveElemB_unk() : m000(-1), m004(-1), m008(-1) {
     m294 = 0;
 }
 
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // inferred: the game task (name invented)

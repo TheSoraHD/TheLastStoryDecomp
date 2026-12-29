@@ -2,6 +2,7 @@
 #define EVENT_PATHSPLINE_H
 
 #include "math/Vec.h"
+#include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "Event/PathCubic.h"
 
@@ -13,7 +14,13 @@ namespace Event {
 // level than those of the other vectors, as WarLionPathList_unk of game/Em403WarLion.h)
 struct PathLengths_unk : public std::vector<float> {
     PathLengths_unk() {}
-    ~PathLengths_unk() { ((void)0); ((void)0); ((void)0); ((void)0); ((void)0); }
+    ~PathLengths_unk() {
+ RELEASE_ASSERT_UNK;
+ RELEASE_ASSERT_UNK;
+ RELEASE_ASSERT_UNK;
+ RELEASE_ASSERT_UNK;
+ RELEASE_ASSERT_UNK;
+ }
     // inferred: the builders of the splines make their three temporary vectors with it (weak copy 0x8032B6F8,
     // first emitted by game/Em403WarLion.cpp; the destructor is the weak copy 0x8000D844)
     PathLengths_unk(unsigned int n) : std::vector<float>(n) {}

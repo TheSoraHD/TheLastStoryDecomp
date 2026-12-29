@@ -4,21 +4,15 @@
 #include "atn/Memory.h"
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
+#include "game/CharaListeners_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();
 
-// inferred: listeners (see gmk/Item.cpp; this object defines the local static, so the unit cannot
-// be linked as it is)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
 
 namespace gmk {
 

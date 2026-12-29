@@ -3,6 +3,7 @@
 // string pool and a single .sdata2 pool for the whole range.
 #include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
+#include "sdk/mtx.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -38,7 +39,6 @@ public:
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
 #include "MP/MpReward_unk.h"
-#include "atn/Task.h"
 #include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Model_unk.h"
@@ -2987,8 +2987,6 @@ void MP::Manager2::vf10() {
 }
 
 
-
-
 // inferred: this machine is the server (inline of fn_804EB1AC)
 static inline int IsServer_unk() {
     unsigned char aid = lbl_8087F628->GetMyAid_unk();
@@ -3730,7 +3728,6 @@ int PPManager2_unk::fn_804DC114(int id) {
 }
 
 
-
 // inferred: updates the room status (2 when the network is not local)
 void PPManager2_unk::fn_804DC358() {
     int mode = 2;
@@ -4292,7 +4289,6 @@ unsigned int PPManager2_unk::fn_804DD9CC(PPPlayer_unk* player, unsigned int valu
     return value;
 }
 
-extern "C" int rand();
 
 // inferred: on the server: in a random order of the hosts, the players get a team: in mode 1 the one with fewer
 // players (at random when even) unless they already have one, else team 2
@@ -4341,7 +4337,6 @@ void PPManager2_unk::fn_804DDA04() {
 }
 
 // inferred: state of the manager and the value set when a player slot is added (weak copies)
-
 
 
 // inferred: the server asks the other players for their state (message 0x1047)
@@ -5021,7 +5016,6 @@ int PPManager2_unk::fn_804E4C5C() const {
     return 3;
 }
 
-extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 
 // inferred: value of a player (m2B80.m6AFC for the players marked m30)
 int PPManager2_unk::fn_804E4D70(PPPlayer_unk* player) {
@@ -6448,8 +6442,6 @@ void PPManager2_unk::fn_804EAA68(int value) {
     net->m264 = value >= 8 ? 8 : value;
 }
 
-extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: random offset of a warp position (-2.5 to 2.5)
 static inline float RandWarpOffset_unk() {
@@ -7607,8 +7599,6 @@ static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, vo
     }
 }
 
-#include "game/BattleTask.h"
-extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/BattleCharaTask.cpp)
 
 
 // inferred: keeps a status entry of a message in a character status (name invented)
@@ -7662,7 +7652,6 @@ static inline CharaTask* GetHitChara_unk(PPManager2_unk* mgr, const PPMsgCharaRe
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet (as gmk/BulletPoint.cpp)
 
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: half float of the messages (inverse of PackHalf_unk; 0 stays 0; as FromHalf_unk of game/ReplayBuffer)
 inline float UnpackHalf_unk(short h) {
     if (h == 0) {
@@ -8134,7 +8123,6 @@ extern "C" void fn_804EF0F0(unsigned int aid) {
         return;
     }
 }
-
 
 
 // inferred: message 7: hit received by a character (only in the game, state 30); the listeners are off during the
@@ -8626,7 +8614,6 @@ void PPPlayer_unk::fn_804F1F34() {
     mgr2->m99F4[this->mAid & 0xF] = 1;
 }
 
-#include "game/SpecialEnemyBase.h"
 
 // inferred: slot of the team player of network id `aid` (none for a main player id), searched in the manager in use
 // (kept in a local, as the original); name invented

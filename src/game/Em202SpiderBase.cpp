@@ -14,6 +14,7 @@
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
@@ -28,7 +29,6 @@ struct HomingParam_unk;
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 #include "math/Color4f_unk.h"
 
 // inferred: color of the spiders when they are down; defined here (its __sinit is the .ctors entry of this

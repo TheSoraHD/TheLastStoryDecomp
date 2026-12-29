@@ -7,12 +7,9 @@
 #include "game/NpcManager.h"
 #include "atn/RenderManager.h"
 #include "std/vector.h"
+#include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void C_QUATMtx(atn::Quaternion_unk* q, const Mtx m);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 extern "C" double acos(double x);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -22,30 +19,8 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 static const char* sNodes[] = {"const_foot_l", "const_foot_r", "left_chainpoint", "right_chainpoint",
                                "leftfoot",     "rightfoot",    "leftshoulder",    "rightshoulder"};
 
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
-    return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
-}
-// inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
-    atn::Vector3 s;
-    atn::Vector3 az = GetCol_unk(mtx, 2);
-    float sz = PSVECMag(&az);
-    atn::Vector3 ay = GetCol_unk(mtx, 1);
-    float sy = PSVECMag(&ay);
-    atn::Vector3 ax = GetCol_unk(mtx, 0);
-    float sx = PSVECMag(&ax);
-    s.x = sx;
-    s.y = sy;
-    s.z = sz;
-    return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
-}
 // inferred: m = m * translation(v) (name invented)
-#include "math/VecAssign_unk.h"
 static inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     Mtx r;
     Mtx t;
@@ -63,7 +38,6 @@ static inline void RotateY_unk(atn::Matrix3x4& m, float a) {
     PSMTXConcat(m.m, r, t);
     __MtxCopy(m.m, t);
 }
-inline float Atan2_unk(float y, float x) { return atan2(y, x); }
 static inline atn::Matrix3x4 Translated_unk(const atn::Matrix3x4& m, float x, float y, float z) {
     atn::Matrix3x4 r;
     Mtx t;

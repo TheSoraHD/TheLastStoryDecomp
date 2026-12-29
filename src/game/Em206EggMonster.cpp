@@ -23,6 +23,7 @@
 #include "game/GameSceneFind_unk.h"
 
 #include "game/GameCameraSetMode_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
@@ -49,7 +50,6 @@ static inline float WrapDeg_unk(float deg) {
     }
     return d;
 }
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
@@ -173,7 +173,6 @@ static const EggWave_unk sWaves_unk[3] = {
     {102, {104, 105, 106}},
     {103, {107, 108, 109}},
 };
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // codegen: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
 // each step in order of appearance, so every step is an inline of its own

@@ -6,9 +6,8 @@
 #include "atn/ColliBase.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
 // codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
 inline atn::Vector3 atn::Vector3::operator-() const {

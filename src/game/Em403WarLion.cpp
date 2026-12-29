@@ -27,6 +27,7 @@
 #include "math/VecAssign_unk.h"
 #include "std/vector_vec3_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -140,7 +141,6 @@ extern "C" inline FriendManager* fn_80323C2C() {
 // codegen: atn::DegToRad_unk called out of line by vf10 (over the inline budget); the original links the
 // copy of another unit (0x801125F8), so its constant is not in this pool. Declared with its mangled name
 extern "C" float DegToRad_unk__3atnFf(float deg);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // codegen: Matrix3x4 assignment out of line (weak copy of atn/Model.cpp, 0x8008CD1C)
 extern "C" int rand();
 // inferred: translation matrix by value (name invented)

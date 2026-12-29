@@ -1,9 +1,7 @@
 #include "game/MapPartsRain.h"
 #include "atn/Memory.h"
+#include "atn/Util_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* str); // inferred: string to float
-extern "C" int fn_800DC12C(const char* str);    // inferred: string to int
 // codegen: minimum and maximum rain drop count (.sdata 0x8087E0D0/0x8087E0D4). The original keeps the zero in
 // .sdata, which MWCC only does with explicit_zero_data (approved exception, only around the zero definition).
 extern "C" {

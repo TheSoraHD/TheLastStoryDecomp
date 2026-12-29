@@ -10,6 +10,7 @@
 #include "atn/ColliBase.h"
 #include "atn/Lerp_unk.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -33,8 +34,6 @@ extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 #include "math/Color4f_unk.h"
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 ColliManager_unk* fn_801404F8();

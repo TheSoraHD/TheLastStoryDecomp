@@ -23,6 +23,7 @@
 #include "atn/RenderManager.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -769,7 +770,6 @@ void LastCocoonImago::vf20() {
     m1498 = 13.0f;
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: walk of the mode 7: towards the place m18F4 while the leader is the target and the place is
 // nearer (and ahead), otherwise towards the target; stops near it
 void LastCocoonImago::fn_8045B82C() {
@@ -1061,7 +1061,6 @@ void LastCocoonImago::vfEC() {
 
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 #include "atn/Xsca_unk.h"
 // inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {
@@ -1160,7 +1159,6 @@ void LastCocoonImago::fn_8045D3A4() {
     }
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: button hint of the UI with its defaults (as MulueUIHint_unk in game/Em204Mulue.cpp)
 struct ImagoUIHint_unk : public GameUIElem1C_unk {
     ImagoUIHint_unk(int a, int b) {

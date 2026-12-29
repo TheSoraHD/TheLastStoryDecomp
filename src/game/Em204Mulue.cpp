@@ -20,6 +20,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
@@ -34,8 +35,6 @@ extern "C" int rand();
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 #include "math/Color4f_unk.h"
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: pad input (lbl_8087EF70, as in game/CampSaveLoad.cpp)
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;

@@ -610,9 +610,6 @@ static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* nam
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-static inline D2A_DrawRect GetRect_unk(D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
-}
 void NandManager::fn_800A4244() {
     if (mIcon->IsFlag_unk(4)) {
         mIcon->mFrame = 0.0f;
@@ -631,7 +628,7 @@ void NandManager::fn_800A4244() {
     D2A_TextParam_unk* pane = (D2A_TextParam_unk*)mIcon->mData.m10.fn_801FEC74("string0011");
     if (pane != 0) {
         D2A_Task* icon = mIcon;
-        D2A_DrawRect rect = GetRect_unk(icon, "message_0011");
+        D2A_DrawRect rect = icon->fn_801F4E8C(fn_800DC6B4("message_0011"));
         float w = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
         SetPaneValue_unk(&mIcon->mData.m10, "dotpos", 0, 35.0f + w);
     }

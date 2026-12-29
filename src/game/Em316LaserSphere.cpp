@@ -25,6 +25,7 @@
 #include "atn/ColliBase.h"
 #include "macros.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -857,8 +858,6 @@ inline BattleTask* fn_8013A194() {
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp; by reference here: with the pointer of game/TransMtx_unk.h the sums would be addresses of
 // temporaries, warning 10142, permuta-20261207)

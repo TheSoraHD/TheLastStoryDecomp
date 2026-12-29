@@ -41,27 +41,19 @@
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/AiTarget.h"
+#include "sdk/mtx.h"
+#include "atn/Util_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 extern "C" int abs(int x);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 struct GameTask;
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: sets the extension
@@ -109,22 +101,11 @@ void __vec_object_links_unk<T>::Push(vector<T>& v, unsigned int, const T& x) {
     __vec_object_unk<T>::__push_unk(v, x);
 }
 } // namespace std
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
-
-extern "C" GameTask* lbl_8087F430;
-
 
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
-
-extern "C" EnvSeManager* lbl_8087F418;
-extern "C" TownTask* lbl_8087FA20;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" atn::SoundManager* lbl_8087EFE8;
 
 // codegen: element of a list of the scene for the functions before vf14: a member defined out of its class template and
 // not `inline` (MWCC inlines it), so that these uses of SimpleArray::operator[] do not count as the first ones: the
@@ -1997,7 +1978,6 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
 extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>* points) {
     return points->mData;
 }
-
 
 
 typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;

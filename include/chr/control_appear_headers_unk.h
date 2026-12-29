@@ -6,6 +6,8 @@
 // ("@enum$24281control_appear_cpp" at 0x80738D14): the original file read about three times as many as its code needs. Which ones
 // is not known: THIS LIST IS CHOSEN SO THAT THE NUMBER COMES OUT (approved by the user, 2026-12-29). Any new inline or parameter
 // name in one of them, or in the headers of the unit, moves it: tools/decomp/enumcount.py prints the number and fits the list.
+// The headers of its own subject are not enough: with all of chr, every enemy, the effects, the model and the map the number is
+// 13441; it takes the whole engine, the events and the multiplayer to get near.
 #include "game/NewCampTask.h"
 #include "MP/D2AMpMenuSetMessage.h"
 #include "atn/AudioDevice.h"
@@ -76,10 +78,6 @@
 #include "game/EnemyJill.h"
 #include "gmk/Leaf.h"
 #include "game/MarketTask.h"
-#include "gmk/FloatingBox.h"
-#include "gmk/Chain.h"
-#include "MP/SoftKeyboard.h"
-#include "gmk/LottaSummon.h"
-#include "game/BattleResult.h"
+#include "chr/ControlDropDown.h"
 
 #endif

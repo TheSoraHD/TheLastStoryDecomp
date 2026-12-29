@@ -21,6 +21,7 @@
 #include "game/PlayerTask.h"
 #include "game/GimmickCommon.h"
 #include "game/GameConfig_unk.h"
+#include "atn/Util_unk.h"
 
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path) {
@@ -154,9 +155,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
-extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // codegen: alpha of a material of the model (rgb kept): translucent below 0.99 (draw mode 3 and the model flag
 // 0x10), else mode 1. A normal function that vf14 inlines three times and the linker removes: its 0.99f
@@ -317,7 +316,6 @@ void MiniMapTask::vf14() {
     atn::RenderManager::instance_->AddRender(this, 16, 0.0f);
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     float v = value;
     atn::D2A_Layout_unk* layout = &mData.m10;
@@ -394,9 +392,6 @@ void MiniMapTask::fn_804A9EB4() {
     atn::RenderManager::instance_->AddRender(this, 2, 0.0f);
     atn::RenderManager::instance_->AddRender(this, 16, 0.0f);
 }
-
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
 // inferred: reads the csv of the minimap: markers ("LOCATION"), radar, point, arrow, off areas, lower layer
 void MiniMapTask::fn_804AA490() {

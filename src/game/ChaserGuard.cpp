@@ -19,6 +19,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/ChaseManager.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -51,7 +52,6 @@ inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
 
 extern "C" double acos(double x);
 extern "C" double fabs(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 #include "math/Color4f_unk.h"
 // inferred: debug drawing (lbl_8087EEB0), font (lbl_8087EEC8) and camera (atn::RenderManager::instance_)
 namespace atn {

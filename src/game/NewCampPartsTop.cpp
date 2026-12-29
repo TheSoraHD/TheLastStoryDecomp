@@ -19,12 +19,9 @@
 #include "game/GameLoadBackground.h"
 #include "game/GameLoadTask.h"
 #include "string.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
 extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
@@ -45,9 +42,6 @@ extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d)
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
-
-
-extern "C" GameTask* lbl_8087F430;
 extern "C" GameSaveData_unk* lbl_8087F460;
 extern "C" atn::Task* lbl_8087F8A0;
 #include "game/EnemyManager.h"
@@ -59,9 +53,6 @@ extern "C" atn::Task* lbl_8087F8A0;
 #include "atn/TextTable_unk.h"
 #include "game/MenuCommonTask.h"
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" void* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int lbl_8087DCCC;
 extern "C" int lbl_8087DCC8;
 extern "C" int lbl_8087F434;
@@ -414,7 +405,7 @@ void NewCampPartsTop::vf2C() {
         }
     } else if (m7C == 1) {
         fn_804A436C(&mCursor, 3, 3, 1, 3);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             switch (actions[mCursor]) {
             case 0:
@@ -468,7 +459,7 @@ void NewCampPartsTop::vf2C() {
             width = fn_8006EF48(lbl_8087EEC8, 16.0f, text.data(), 1, 1, 0.0f);
         }
         task->mData.m10.fn_801FED24(fn_800DC6B4("TimePos"), 0, 18.0f + width);
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             switch (mList[m80]->mId) {
             case 4:

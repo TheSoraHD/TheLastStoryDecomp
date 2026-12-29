@@ -7,8 +7,8 @@
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
 #include "std/string_replace_unk.h"
+#include "atn/Util_unk.h"
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_800DC1DC(const wchar_t* s);                 // inferred: wide string to int
 extern "C" unsigned int fn_80209120(const char* name);        // inferred: id of a character name
 
 // inferred: parses the message CSV: a first pass counts the messages and the text length, the second
@@ -105,8 +105,6 @@ static const GameMessageAlias_unk sAliases_unk[6] = {
     {0x3B10, 0x3B13, 0xC8}, {0x3B11, 0x3B14, 0xC9}, {0x3B12, 0x3B15, 0xCA},
     {0x3B06, 0x3B09, 0xC8}, {0x3B07, 0x3B0A, 0xC9}, {0x3B08, 0x3B0B, 0xCA},
 };
-
-extern "C" GameTask* lbl_8087F430;
 
 GameMessage* GameMessageList::fn_803B3B38(int id) const {
     if (lbl_8087F430 != 0) {

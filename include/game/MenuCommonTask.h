@@ -3,6 +3,7 @@
 
 #include "atn/D2A_Common.h"
 #include "atn/Task.h"
+#include "atn/SoundRef.h"
 #include "math/Vec.h"
 #include "game/ResHandle.h"
 #include "string.h"
@@ -128,5 +129,7 @@ public:
     atn::Vector2_unk m1F4; // inferred: "EquipFace Scl"
     float m1FC;         // inferred: "4:3 Desc Ofs"
 };
+
+extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
 
 #endif

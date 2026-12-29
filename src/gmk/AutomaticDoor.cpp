@@ -9,6 +9,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -17,10 +18,6 @@ extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
@@ -28,6 +25,7 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "atn/ModelCamera_unk.h"
+#include "gmk/GimmickEffect_unk.h"
 // inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
@@ -49,22 +47,6 @@ static inline void SafeNormalize_unk(atn::Vector3* v) {
         return;
     }
     PSVECNormalize(v, v);
-}
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 namespace gmk {

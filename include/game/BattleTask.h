@@ -540,6 +540,6 @@ public:
     unsigned char m3E3AC[0x3E3B0 - 0x3E3AC]; // inferred: size 0x3E3B0 (new of fn_800F13BC)
 };
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the instance (game/BattleTask.cpp)
+extern "C" BattleTask* lbl_8087F048; // inferred: battle manager
 
 #endif

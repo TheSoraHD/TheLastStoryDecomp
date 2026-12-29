@@ -378,12 +378,6 @@ inline Cut* CutAt_unk(Sequence* seq, int i) {
     return seq->IsCutIndex_unk(i) ? seq->mB8[i].get() : 0;
 }
 
-// codegen: empties the list, from its first node to its end node (not list::clear(), whose const_iterator
-// temporaries give the two positions of the second jump the other saved registers; name invented)
-inline void ClearList_unk(std::list<int>& list) {
-    list.erase(list.begin(), &list.mTail);
-}
-
 // inferred: leaves the current cut for m1B4 (inlined in both jumps of fn_8054FBE0)
 inline void LeaveCut_unk(Sequence* seq, int run) {
     if (run) {
@@ -391,7 +385,8 @@ inline void LeaveCut_unk(Sequence* seq, int run) {
     }
     if (CutAt_unk(seq, seq->m1A0)->mSkip != 3 || CutAt_unk(seq, seq->m1B4)->mSkip != 3) {
         Manager* mgr = lbl_8087F540;
-        ClearList_unk(mgr->mB8);
+        // codegen: the end node, not end() (nor clear()): registers of the second jump of fn_8054FBE0
+        mgr->mB8.erase(mgr->mB8.begin(), &mgr->mB8.mTail);
         lbl_8087F540->fn_8047F994(1, 1);
     }
     seq->m1A0 = seq->m1B4;

@@ -20,6 +20,7 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameScene.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
 #include "game/SkillEffectManager.h"
@@ -31,7 +32,6 @@
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" int rand();
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 struct GameTask;
 // inferred: kind and value of a damage record (inline; name invented)

@@ -11,6 +11,7 @@
 #include "game/CharaStatus.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/SpiderHelpers_unk.h"
@@ -19,7 +20,6 @@
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 extern "C" double cos(double x);
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 #include "math/Color4f_unk.h"
 struct HomingParam_unk;
 

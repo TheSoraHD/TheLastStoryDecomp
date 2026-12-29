@@ -16,6 +16,7 @@ struct MpRewardValues_unk {
 struct MpRewardRow_unk {
     MpRewardRow_unk() {}
     void Clear_unk() { memset(this, 0, sizeof(*this)); }
+    int GetId_unk(int k) const { return mIds.m[k]; }
     int mId;
     MpRewardValues_unk mIds;
     MpRewardValues_unk mWeights; // inferred: 10 when not positive

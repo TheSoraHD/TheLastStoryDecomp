@@ -22,6 +22,7 @@
 #include "game/GameConfig_unk.h"
 #include "gmk/Lemon.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
@@ -30,7 +31,6 @@
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 #include "math/Color4f_unk.h"
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" double sin(double x);
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)

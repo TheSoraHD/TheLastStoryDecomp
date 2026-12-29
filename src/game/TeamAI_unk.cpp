@@ -11,10 +11,10 @@
 #include "math/VecAssign_unk.h"
 #include "std/msl_common.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/mtx.h"
 
 
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 

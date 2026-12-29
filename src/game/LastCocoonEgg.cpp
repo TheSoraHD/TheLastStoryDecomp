@@ -21,6 +21,7 @@
 
 #include "math/Color4f_unk.h"
 #include "atn/ColorU32_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -913,7 +914,7 @@ void LastCocoonEgg::fn_80456F94() {
     ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
+
 
 // inferred: rot = rotation(r) y, x, z, and self = self * that rotation (names invented)
 static inline atn::Matrix3x4& EggRotYXZ_unk(atn::Matrix3x4& rot, const atn::Vector3& r) {

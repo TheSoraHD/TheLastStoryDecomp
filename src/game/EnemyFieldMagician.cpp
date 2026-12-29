@@ -7,13 +7,12 @@
 #include "std/string_members.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // inferred: effects (as in game/Em002Skelton.cpp)
 #include "math/Color4f_unk.h"
 // codegen: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)

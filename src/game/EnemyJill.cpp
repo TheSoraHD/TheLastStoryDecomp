@@ -16,6 +16,7 @@
 #include "game/BattleTask.h"
 #include "game/GameUI.h"
 #include "game/GameChoiceWindow.h"
+#include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
@@ -380,7 +381,6 @@ int EnemyJill::fn_8032F0EC() {
 }
 
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {

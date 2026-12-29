@@ -38,18 +38,12 @@
 #include "std/vector_assign.h"
 #include "atn/CameraVectorAssign_unk.h"
 #include "atn/Lerp_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
-extern "C" GameTask* lbl_8087F430;
 class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task
 #include "atn/Xsca_unk.h"
-
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: 0x64-byte record of camp_font_conf.csv (list lbl_807C912C, read by vf0C): colours of a font;
 // names invented
@@ -100,9 +94,9 @@ inline NewCampElem_unk* vector<NewCampElem_unk>::__allocate(size_type n) {
 static inline unsigned int NewCampGrow_unk(vector<NewCampElem_unk>& v, unsigned int cap, const unsigned int& n) {
     unsigned int grown;
     if (cap < v.max_size() / 3) {
-        grown = cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        grown = cap + __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        grown = cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        grown = cap + __vec_max_unk((cap + 1) / 2, n);
     } else {
         grown = v.max_size();
     }
@@ -387,13 +381,10 @@ void NewCampTask::vf14() {
 }
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 #include "atn/PostFxManager.h"
 
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 // codegen: global accessors (inline: weak copies of other files; they count for the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -833,9 +824,6 @@ NewCampPair_unk& NewCampTask::fn_80530384(int id) {
     return sNullPair;
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-
 // inferred: reads camp_config.csv: the damage effect of the camp starts from the one of the render settings
 // ("angle", "color" r g b a, "scale", "zoom")
 // codegen: not static and before fn_805303D0, so that the message of the vector comes first in the pool;
@@ -864,9 +852,6 @@ void NewCampTask::fn_805303D0() {
     } while (csv.fn_8005BBF8());
     m1334.fn_80473F88();
 }
-
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 
 // inferred: reads camp_font_conf.csv into sElems_unk (lines starting with ';' are comments): name, id and the
 // sixteen colour values

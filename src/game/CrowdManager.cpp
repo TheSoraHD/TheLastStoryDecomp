@@ -13,16 +13,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_800D2338(atn::Task* task);         // inferred: deletes a task
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
-extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 
 // inferred: min/max macros (the second operand of the max is evaluated twice in the target)
 #define CROWD_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -120,7 +114,6 @@ void CrowdManager::vf10() {
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" int sprintf(char* dst, const char* format, ...);
 
 // inferred: float colour (names invented)
@@ -168,7 +161,7 @@ void CrowdManager::vf14() {
             lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f,
                         CrowdRGBA_unk(CrowdColor_unk(1.0f, 0.0f, 0.0f, 1.0f)));
         }
-        if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - walker->mPos) < 1600.0f) {
+        if ((atn::RenderManager::instance_->mCamera.mPos - walker->mPos).LengthSq_unk() < 1600.0f) {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(walker->mPos);
             float y = screen.y;
             if (screen.z > 0.0f && screen.z < 1.0f) {
@@ -235,7 +228,7 @@ inline ColliManager_unk* GetWorld_unk() {
 
 // inferred: squared distance (name invented)
 static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return LengthSq_unk(a - b);
+    return (a - b).LengthSq_unk();
 }
 
 // inferred: spawns an NPC on a random free walker between mInner and mKill from the camera (anywhere inside
@@ -243,7 +236,7 @@ static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
 void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
-    for (int i = 0; i < (int)sim->mWalkers.mSize; i++) {
+    for (int i = 0; i < sim->mWalkers.mSize; i++) {
         CrowdWalker_unk* walker = &sim->mWalkers[i];
         if (walker->mChara != 0) {
             continue;
@@ -312,7 +305,7 @@ void CrowdManager::fn_801EB7C4(CrowdWalker_unk* walker) {
     walker->mDest = point;
     walker->mChara = 0;
     i = 0;
-    for (; i < (int)sim->mWalkers.mSize; i++) {
+    for (; i < sim->mWalkers.mSize; i++) {
         if (walker == &sim->mWalkers[i]) {
             break;
         }

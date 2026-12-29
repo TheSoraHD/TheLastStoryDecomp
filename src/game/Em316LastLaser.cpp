@@ -17,6 +17,7 @@
 #include <boost/tokenizer.hpp>
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -565,7 +566,6 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
 #include "game/TransMtx_unk.h"

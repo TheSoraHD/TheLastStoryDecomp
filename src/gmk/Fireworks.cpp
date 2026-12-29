@@ -40,11 +40,6 @@ static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
 
-// inferred: name invented
-inline void SetLightPos_unk(CharaLightData_unk* light, const atn::Vector2_unk& pos) {
-    light->m04 = pos;
-}
-
 namespace gmk {
 
 GimmickCommon* Fireworks::fn_8041CD54(atn::Task* parent, int id, int arg) {
@@ -135,7 +130,7 @@ void Fireworks::vf10() {
         atn::EffectManager* mgr = lbl_8087F3C0;
         mgr->fn_8023A8B4(&mEfp[index], 0, 0, pos, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
         fn_800C31F4(mSe[index].mStr, 0, -1, 1.0f);
-        SetLightPos_unk(&mLight, atn::Vector2_unk(pos.x, pos.z));
+        mLight.m04 = atn::Vector2_unk(pos.x, pos.z);
         mFlashes.PushBack_unk(mPresets[index]);
     } else {
         if (mWaitTimer > 0) {

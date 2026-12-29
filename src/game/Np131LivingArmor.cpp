@@ -9,11 +9,11 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
 #include "atn/EffectApi_unk.h"
 
 extern "C" int rand();
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
 namespace atn {
 struct Camera;

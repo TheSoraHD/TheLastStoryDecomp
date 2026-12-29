@@ -6,17 +6,12 @@
 
 namespace atn {
 
-// inferred: copy of the path only when it is not the same buffer
-inline void __CopyPath_unk(char* dst, const char* src) {
-    if (src != dst) {
-        memcpy(dst, src, strlen(src) + 1);
-    }
-}
-
 LoadCore::LoadCore(const char* path) {
     mState = 1;
     m05 = 0;
-    __CopyPath_unk(mPath, path);
+    if (path != mPath) {
+        memcpy(mPath, path, strlen(path) + 1);
+    }
     mRefCount = 1;
     m50 = 0;
     m54 = 0;

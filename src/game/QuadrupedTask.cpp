@@ -23,7 +23,9 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
+
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
 #include "atn/MotionBuffer.h"
@@ -43,6 +45,9 @@ extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
+
+
+
 
 
 QuadrupedTask::QuadrupedTask(atn::Task* parent, void* data)

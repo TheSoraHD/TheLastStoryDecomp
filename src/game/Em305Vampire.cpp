@@ -30,6 +30,8 @@ extern "C" double strtod(const char* str);
 
 
 
+
+
 // inferred: multiplayer session (lbl_8087F610), as in Em305VampireMp.cpp
 namespace MP {
 struct Manager2; // MP/Manager2.h

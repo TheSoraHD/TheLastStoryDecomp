@@ -30,6 +30,7 @@
 #include "game/TacView.h"
 #include "game/TeamAIManager.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 #include "game/PlayerManager.h"
 #include "game/FieldHelpers_unk.h"
 #include "game/PlayerList_unk.h"
@@ -1146,7 +1147,6 @@ int AIManager::fn_80018BAC(CharaTask* chara) {
 }
 
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 #include "game/U16Table_unk.h"
 
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"

@@ -4,12 +4,7 @@
 #include "atn/PostFx.h"
 #include <string.h>
 
-// inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                           unsigned char mipmap, unsigned char maxLod);
-
 // inferred: other units declare these as free functions taking the texture (Event/Dialog, game/StrapTask...)
-
 
 namespace atn {
 
