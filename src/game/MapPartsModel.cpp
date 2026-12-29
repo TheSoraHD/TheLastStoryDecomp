@@ -163,7 +163,7 @@ void MapPartsModel::vf14() {
         }
     }
     if (mCenterCamera != 0) {
-        atn::Matrix3x4 mtx(*(atn::Matrix3x4*)mModel.mMtx.m);
+        atn::Matrix3x4 mtx(mModel.mMtx);
         const atn::Vector3& p = atn::RenderManager::instance_->mCamera.mTarget;
         mtx.m[0][3] = p.x;
         mtx.m[1][3] = p.y;

@@ -5253,7 +5253,7 @@ void GameEventScript::fn_803A5CDC(ScriptResult_unk& result, const ScriptCmd_unk*
         lbl_8087F0A8->m4DC.mVisChaseDistance = value;
         break;
     case 7:
-        lbl_8087F0A8->m4DC.mVisAngle = 0.017453292f * value;
+        lbl_8087F0A8->m4DC.mVisAngle = atn::DegToRad_unk(value);
         break;
     case 8:
         if (ChaserNpc::fn_8018059C() != 0) {
@@ -5690,7 +5690,7 @@ static inline void SetTarget_unk(GameCamera* camera, const atn::Vector3& pos, fl
 
 // inferred: the same with the fovy in degrees (name invented)
 static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, int fovy, int keep) {
-    SetTarget_unk(camera, pos, 0.017453292f * (float)fovy, keep);
+    SetTarget_unk(camera, pos, atn::DegToRad_unk((float)fovy), keep);
 }
 
 // inferred: arguments of the look command (names invented)

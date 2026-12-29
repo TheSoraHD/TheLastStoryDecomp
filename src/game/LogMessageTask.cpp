@@ -54,13 +54,6 @@ int LogMessageTask::vf0C() {
     return 1;
 }
 
-// inferred: clamps (names invented)
-static inline float Max_unk(float a, float b) {
-    return a > b ? a : b;
-}
-inline float Min_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
 void LogMessageTask::vf10() {
     LogEntry_unk* entry = mEntries.begin();
@@ -74,13 +67,13 @@ void LogMessageTask::vf10() {
     }
     if (++mTimer > 300) {
         if (mAlpha > 0.0f) {
-            mAlpha = Max_unk(mAlpha - 0.1f, 0.0f);
+            mAlpha = MAX(mAlpha - 0.1f, 0.0f);
             if (mAlpha <= 0.0f) {
                 mEntries.mSize = 0;
             }
         }
     } else if (mAlpha < 1.0f) {
-        mAlpha = Min_unk(0.1f + mAlpha, 1.0f);
+        mAlpha = MIN(0.1f + mAlpha, 1.0f);
     }
 }
 

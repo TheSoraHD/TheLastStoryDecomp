@@ -194,7 +194,7 @@ atn::Vector3 Arms::fn_80044BD4() {
     if (m278 >= 0) {
         return ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk(m278))->GetTrans_unk();
     }
-    return ((atn::Matrix3x4*)GetModel_unk()->mMtx.m)->GetTrans_unk();
+    return GetModel_unk()->mMtx.GetTrans_unk();
 }
 
 HitInfo_unk* Arms::fn_80044C30(int i) {

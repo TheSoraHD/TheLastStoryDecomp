@@ -3946,7 +3946,7 @@ void CharaTask::fn_80145334() {
         moved = true;
     }
     if ((mStatus.m0C & 0x40) == 0x40 && mF94 == 0) {
-        __MoveBy_unk(*(atn::Matrix3x4*)mMotion.mMtx.m, __Offset_unk(this));
+        __MoveBy_unk(mMotion.mMtx, __Offset_unk(this));
     }
     bool reset = false;
     atn::Model::Node_unk* node = &mMotion.fn_80147A00()[m524];
@@ -4061,7 +4061,7 @@ void CharaTask::fn_80145334() {
         if (!reset && m1254 != 0) {
             if ((m1254 & 1) == 1 && (node->m00 & 1) == 1) {
                 atn::Vector3 move = node->mPos - nodePos;
-                PSMTXMultVec(((atn::Matrix3x4*)mMotion.mMtx.m)->GetRotation_unk().m, &move, &move);
+                PSMTXMultVec(mMotion.mMtx.GetRotation_unk().m, &move, &move);
                 mPos += move;
                 node->m00 &= ~1;
             }

@@ -469,7 +469,7 @@ void TutorialTask::fn_805BB654() {
             page->mTarget.x = fn_800DC288(csv.fn_8005B9CC());
             page->mTarget.y = fn_800DC288(csv.fn_8005B9CC());
             page->mTarget.z = fn_800DC288(csv.fn_8005B9CC());
-            page->mFovy = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            page->mFovy = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
             if (strcmp(csv.fn_8005B9CC(), "") != 0) {
                 std::string name(csv.GetField_unk());
                 std::string path = "movie/" + name;

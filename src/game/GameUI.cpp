@@ -3672,7 +3672,7 @@ void GameUI::fn_803DBD44() {
         atn::Vector3 screen;
         atn::Vector3 d;
         CharaTask* leader = lbl_8087F8A0->mHead;
-        atn::Vector3 lpos = ((atn::Matrix3x4*)leader->mMotion.mMtx.m)->GetTrans_unk();
+        atn::Vector3 lpos = leader->mMotion.mMtx.GetTrans_unk();
         atn::Vector3 lscreen = atn::RenderManager::instance_->GetScreenPosition(lpos);
         if (lscreen.z > 1.0f) {
             lscreen *= -1.0f;
@@ -3680,7 +3680,7 @@ void GameUI::fn_803DBD44() {
         float nearest = 1e16f;
         for (int i = 0; i < count; i++) {
             CharaTask* c = mF94[i];
-            atn::VecAssign_unk(pos, ((atn::Matrix3x4*)c->mMotion.mMtx.m)->GetTrans_unk());
+            atn::VecAssign_unk(pos, c->mMotion.mMtx.GetTrans_unk());
             screen = atn::RenderManager::instance_->GetScreenPosition(pos);
             if (screen.z > 1.0f) {
                 screen *= -1.0f;
@@ -3824,7 +3824,7 @@ static inline bool TacBusy_unk(const TacView* t) {
 // codegen: the state of the view is tested through two const inlines (busy, then idle): one load and two
 // compares, as in the original (written directly MWCC folds them; with one inline it reloads)
 void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
-    atn::Vector3 pos = ((atn::Matrix3x4*)chara->mMotion.mMtx.m)->GetTrans_unk();
+    atn::Vector3 pos = chara->mMotion.mMtx.GetTrans_unk();
     atn::Vector3 rot(-1.5707964f, 0.0f, 0.0f);
     float radius = chara->m5B0;
     float size = 3.5f * (2.0f * radius);

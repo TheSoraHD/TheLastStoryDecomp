@@ -1885,7 +1885,7 @@ int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vect
         float rate = 1.0f - owner->m12CC;
         float base = owner->mStatus.mParamB.m2C;
         base *= rate;
-        float spread = 0.017453292f * base;
+        float spread = atn::DegToRad_unk(base);
         Mtx ry;
         PSMTXRotRad(ry, 'y', spread * ((float)(rand() % 1001) / 1000.0f));
         PSMTXMultVec(ry, &v, &v);

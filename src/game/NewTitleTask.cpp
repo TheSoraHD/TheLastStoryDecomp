@@ -1499,7 +1499,7 @@ void NewTitleTask::fn_80536CA8() {
             mStart.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mStart.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "StartAng") == 0) {
-            mStart.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mStart.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "StartLerpRate") == 0) {
             mStart.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "EndPos") == 0) {
@@ -1511,7 +1511,7 @@ void NewTitleTask::fn_80536CA8() {
             mEnd.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mEnd.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "EndAng") == 0) {
-            mEnd.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mEnd.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "EndLerpRate") == 0) {
             mEnd.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "LoadPos") == 0) {
@@ -1523,7 +1523,7 @@ void NewTitleTask::fn_80536CA8() {
             mLoad.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mLoad.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "LoadAng") == 0) {
-            mLoad.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mLoad.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "OptLerpRate") == 0) {
             mLoad.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "Map") == 0) {
