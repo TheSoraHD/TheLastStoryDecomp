@@ -403,7 +403,6 @@ static const ParamDef_unk sSequenceParams_unk[27] = {
     {"backup_loc", fn_800DC880("backup_loc"), 2, ParamDefault_unk(0)},
 };
 
-// codegen: the assertions put the constructor over the inlining budget, as in the original
 inline void Sequence::SetFlag3_unk(int on) {
     m98_3 = on != 0;
 }

@@ -764,13 +764,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
         int is3D, noKeep, loop;
-        // codegen: the null of the first GetParam_unk copies this zero (mr r4, r27)
-        struct Kept_unk {
-            Kept_unk() : p(0) {}
-            atn::SoundObject* p;
-        };
-        Kept_unk kept;
-        atn::SoundObject*& handle = kept.p;
+        // codegen: used through a reference: the null of the first GetParam_unk copies this zero (mr r4, r27)
+        atn::SoundObject* playing = 0;
+        atn::SoundObject*& handle = playing;
         if (lbl_8087F540->mC4 == 0) {
             arg->fn_805381A0();
             EventManager_unk* manager = arg->fn_805381C8();
