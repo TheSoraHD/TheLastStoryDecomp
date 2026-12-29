@@ -213,7 +213,6 @@ static void fn_800D993C(Vector3* out, float t) {
 }
 
 namespace atn {
-class Font_unk;
 }
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 

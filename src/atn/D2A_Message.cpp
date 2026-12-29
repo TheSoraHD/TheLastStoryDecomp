@@ -18,7 +18,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 #include "atn/Helpers_unk.h"
 
 namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 
 // inferred: lines of the message being drawn (shared by all messages)

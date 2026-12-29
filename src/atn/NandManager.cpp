@@ -64,10 +64,7 @@ int NANDCreate(const char* path, unsigned char perm, unsigned char attr); // inf
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
 namespace atn {
-class Font_unk;
 }
-
-
 
 // codegen: text of a pane (weak copy; called out of line by many menus)
 extern "C" inline std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int key, int table) {

@@ -16,7 +16,6 @@
 // inferred: physics bones (a bone that swings between two nodes of a model, read from a CSV).
 // Member names are invented.
 
-extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
@@ -27,7 +26,7 @@ inline atn::Matrix3x4* MtxOf_unk(atn::Model* model) {
     return model->mMtx.mNodes.mData;
 }
 inline const atn::MotionBuffer* MotionOf_unk(atn::Model* model) {
-    return (const atn::MotionBuffer*)model->m21C.mData;
+    return model->m21C.mData;
 }
 
 // inferred: rotation (x, y, z) that turns the z axis to dir

@@ -13,7 +13,6 @@
 
 // inferred: font of the game texts and the width of one character
 namespace atn {
-class Font_unk;
 }
 
 // inferred: kinsoku table (sorted by character)

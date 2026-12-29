@@ -27,7 +27,6 @@ extern "C" int fclose(_FILE_unk* file);
 
 #include "atn/D2APoint_unk.h"
 namespace atn {
-class Font_unk;
 }
 
 extern "C" atn::Loader* lbl_8087F518 = 0;

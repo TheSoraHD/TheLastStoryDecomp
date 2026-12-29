@@ -703,7 +703,7 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
 extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
 extern "C" inline PlayerManager* fn_8000D9E8() {
-    return (PlayerManager*)lbl_8087F8A0;
+    return lbl_8087F8A0;
 }
 #include "db/WeaponParam_unk.h"
 #include "chr/CharaEquip_unk.h"
@@ -6965,7 +6965,7 @@ extern "C" void fn_804EB934(const int kind, CharaTask* chara, void* arg) {
         *data = -1;
         MP::Manager2* list = fn_800F7F90();
         for (int i = 0; i < list->mCharas.size(); i++) {
-            if (list->mCharas[i].mRef.mChara == (CharaTask*)arg) {
+            if (list->mCharas[i].mRef.mChara == arg) {
                 *data = i;
                 break;
             }
@@ -7941,7 +7941,7 @@ extern "C" void fn_804EF0F0(unsigned int aid) {
                     if (msg.m08 == -1) {
                         forward = 0;
                         if (lbl_8087F628->GetMyAid_unk() == lbl_8087F628->GetServerAid_unk()) {
-                            CharaTask* holder = (CharaTask*)msg.m10;
+                            CharaTask* holder = msg.m10;
                             if (holder != 0 && holder->m1208 != 0) {
                                 holder->m1208 = 0;
                             }
@@ -7955,7 +7955,7 @@ extern "C" void fn_804EF0F0(unsigned int aid) {
                             }
                         }
                     } else {
-                        CharaTask* holder = (CharaTask*)msg.m10;
+                        CharaTask* holder = msg.m10;
                         if (holder != 0) {
                             holder->m1208 = 0;
                         }
@@ -7964,7 +7964,7 @@ extern "C" void fn_804EF0F0(unsigned int aid) {
                         }
                     }
                 } else if (data->mType == 5) {
-                    CharaTask* holder = (CharaTask*)msg.m10;
+                    CharaTask* holder = msg.m10;
                     if (holder != 0) {
                         holder->m1208 = 0;
                     }
@@ -10355,9 +10355,9 @@ void Chara<T>::vf10() {
             m14B4 = 0;
         }
         this->fn_8014C540();
-        this->fn_800EE5AC((Arms*)this->m648);
+        this->fn_800EE5AC(this->m648);
         if (this->m64C != 0) {
-            this->fn_800EE5AC((Arms*)this->m64C);
+            this->fn_800EE5AC(this->m64C);
         }
         this->fn_80145334();
     } else {

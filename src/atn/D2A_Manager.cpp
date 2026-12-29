@@ -20,7 +20,6 @@
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
 
 namespace atn {
-class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 
 // inferred: definition of an icon tag ("$Bca"...): 0x34 bytes
