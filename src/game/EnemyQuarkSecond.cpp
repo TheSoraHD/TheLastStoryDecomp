@@ -1629,12 +1629,6 @@ inline float QuarkFinaleRate_unk(atn::Model* model) {
     return (frame - 10.0f) / (model->fn_80097D7C(0) - 15.0f);
 }
 
-// codegen: the leader of the party, a model hidden and a character put at the position of another (each one an
-// inline level of the original; names invented)
-template <class T>
-static inline void HideModel_unk(T* model) {
-    model->mFlags.mFlag = 0;
-}
 
 // inferred: finale (state 17): turns to the leader, then turns into the third form (motion 0x1E1): grows from the
 // centre of the arena with the camera on its spine, shakes the camera and hides
@@ -1664,7 +1658,8 @@ void EnemyQuarkSecond::fn_803412AC() {
             }
             mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.5f;
-            HideModel_unk(m6A4[0]);
+            EquipItemData* sword = m6A4[0];
+            sword->mFlags.mFlag = 0;
             mPos.x = 0.0f;
             mPos.y = 0.0f;
             mPos.z = 0.0f;

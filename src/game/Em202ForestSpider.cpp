@@ -441,9 +441,6 @@ void Em202ForestSpider::vfF8() {
     mC58.mC4 = m14D4;
 }
 
-static inline float StopDistOf_unk(const Em202ForestSpider* spider) {
-    return spider->m1510;
-}
 
 void Em202ForestSpider::vfFC() {
     float mag = 0.0f;
@@ -466,8 +463,11 @@ void Em202ForestSpider::vfFC() {
         mRot.y = yaw;
         if (m14F8 != 0) {
             speed *= 2.5f;
-        } else if (dist < StopDistOf_unk(this)) {
-            speed = 0.0f;
+        } else {
+            float stop = m1510;
+            if (dist < stop) {
+                speed = 0.0f;
+            }
         }
         fn_801426A4(&rot, mag, m568 * speed);
     } else if (m55C == 6) {

@@ -1315,10 +1315,6 @@ void Em403WarLion::vfEC() {
     }
 }
 
-// codegen: first player through an inline (registers of fn_80329ED8; name invented)
-static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
-    return players->mHead;
-}
 
 // inferred: looks for a player that attacks the war lion (magic, arrows or the gun) and gives the
 // place where to avoid it; counts the calls in `count` (true after 5)
@@ -1330,7 +1326,8 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     float rot = 0.0f;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (PlayerTask* c = FirstOf_unk(lbl_8087F8A0); c != 0; c = c->mNext) {
+    PlayerManager* players = lbl_8087F8A0;
+    for (PlayerTask* c = players->mHead; c != 0; c = c->mNext) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }

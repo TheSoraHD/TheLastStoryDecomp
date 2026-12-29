@@ -556,13 +556,6 @@ void Em202MothersSpider::vf180() {
     StartMotion_unk(mMotion, 0x142, 0, 0);
 }
 
-// codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
-static inline void ClearB9_unk(CharaTask* const& chara) {
-    chara->mFlagB9 = 0;
-}
-static inline void ClearF1C_unk(CharaTask* const& chara) {
-    chara->mF1C = 0;
-}
 void Em202MothersSpider::vf184() {
     for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
     }
@@ -598,8 +591,10 @@ void Em202MothersSpider::vf184() {
             pos += fwd * 10.0f;
             if (m1908.size() != 0) {
                 for (unsigned int i = 0; i < m1908.size(); i++) {
-                    ClearB9_unk(m1908[i]);
-                    ClearF1C_unk(m1908[i]);
+                    CharaTask* const& eaten = m1908[i];
+                    eaten->mFlagB9 = 0;
+                    CharaTask* const& follower = m1908[i];
+                    follower->mF1C = 0;
                     m1908[i]->mPos = pos;
                     m1908[i]->mStatus.fn_8012F440(0x8000, 300, 0, 0, 0, 0, 1);
                     m1908[i]->fn_8016EB48(0, 0, 0);
