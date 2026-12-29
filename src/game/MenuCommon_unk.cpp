@@ -13,11 +13,7 @@ struct MenuMsg_unk;
 #include "atn/TextTable_unk.h"
 
 
-// inferred: color with a constructor (initialized by the __sinit)
-struct MenuColor_unk {
-    MenuColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 
 // inferred: menu category (7 entries)
 struct MenuCategory_unk {
@@ -50,10 +46,10 @@ const MenuCategory_unk lbl_807369E0[] = {
     {806, 1, 6, {-1, -1, -1, -1}},
 };
 
-MenuColor_unk lbl_807C7898(20.0f, 100.0f, 200.0f, 255.0f);
-MenuColor_unk lbl_807C78A8(205.0f, 90.0f, 90.0f, 255.0f);
-MenuColor_unk lbl_807C78B8(50.0f, 50.0f, 50.0f, 255.0f);
-MenuColor_unk lbl_807C78C8(220.0f, 220.0f, 220.0f, 255.0f);
+Color4f_unk lbl_807C7898(20.0f, 100.0f, 200.0f, 255.0f);
+Color4f_unk lbl_807C78A8(205.0f, 90.0f, 90.0f, 255.0f);
+Color4f_unk lbl_807C78B8(50.0f, 50.0f, 50.0f, 255.0f);
+Color4f_unk lbl_807C78C8(220.0f, 220.0f, 220.0f, 255.0f);
 static std::basic_string<wchar_t> lbl_807C78E4(L""); // inferred: text returned by the getters
 static wchar_t lbl_807C78F0[0x100];                  // inferred: formatted text (fn_801170C8)
 

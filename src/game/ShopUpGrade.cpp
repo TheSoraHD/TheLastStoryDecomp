@@ -78,13 +78,6 @@ struct ShopUpGradeParams_unk {
     int mWeapon[3];
     int mArmor[3];
 };
-// inferred: colours of a raised, lowered and unchanged value (as in game/CosEditItemList_unk.cpp)
-struct ShopColor_unk {
-    float r, g, b, a;
-};
-extern "C" ShopColor_unk lbl_807C7898;
-extern "C" ShopColor_unk lbl_807C78A8;
-extern "C" ShopColor_unk lbl_807C78C8;
 extern "C" const wchar_t* fn_80211770(int id, int slot); // inferred: name of an upgraded item
 extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name of a skill
 

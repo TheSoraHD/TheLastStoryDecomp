@@ -1812,15 +1812,7 @@ extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // infer
 // inferred: stats of a member with an equipment changed (as in game/NewCampPartsBase.cpp)
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
-extern "C" const char* fn_80117200(int stat); // inferred: prefix of a stat name ("atk_", ...)
-// inferred: stat colours of game/MenuCommon_unk.cpp (up, down, same)
-struct CosEditListColor_unk {
-    float r, g, b, a;
-};
-extern "C" CosEditListColor_unk lbl_807C7898;
-extern "C" CosEditListColor_unk lbl_807C78A8;
-extern "C" CosEditListColor_unk lbl_807C78B8;
-// inferred: layout parameters of a d2anime task by name (as in game/GameUI.cpp)
+extern "C" const char* fn_80117200(int stat); // inferred: layout parameters of a d2anime task by name (as in game/GameUI.cpp)
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
