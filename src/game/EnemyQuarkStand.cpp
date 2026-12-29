@@ -66,7 +66,7 @@ extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
 // codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
-extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
+extern "C" float fn_8029F3AC(const CharaStatus* status);               // inferred: hit point ratio
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()

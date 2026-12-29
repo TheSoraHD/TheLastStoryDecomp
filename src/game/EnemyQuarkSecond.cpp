@@ -275,7 +275,7 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
 }
 // codegen: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
 // a body: its constants are in the pool of that unit)
-extern "C" float fn_8029F3AC(CharaStatus* status);
+extern "C" float fn_8029F3AC(const CharaStatus* status);
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
 // codegen: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
