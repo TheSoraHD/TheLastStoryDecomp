@@ -3556,7 +3556,7 @@ atn/THPPlayer_unk.cpp:
 	.text       start:0x805B55A8 end:0x805B6C5C
 	.rodata     start:0x80763DD8 end:0x80763DE8
 	.data       start:0x807977C8 end:0x807978C8
-	.bss        start:0x807C9AA0 end:0x807C9F80
+	.bss        start:0x807C9AA0 end:0x807C9F80 align:32
 	.sbss       start:0x8087FA08 end:0x8087FA20
 	.sdata2     start:0x808883D8 end:0x808883E0
 
@@ -3800,7 +3800,7 @@ smg2/src/RVL_SDK/thp/THPDec.c:
 	.data       start:0x8079BCC8 end:0x8079BD10
 	.bss        start:0x807CAE00 end:0x807CAF50
 	.sdata      start:0x8087E718 end:0x8087E720
-	.sbss       start:0x8087FA40 end:0x8087FB68
+	.sbss       start:0x8087FA40 end:0x8087FB68 align:32
 	.sdata2     start:0x808884C8 end:0x808884E8
 
 smg2/src/RVL_SDK/thp/THPAudio.c:
