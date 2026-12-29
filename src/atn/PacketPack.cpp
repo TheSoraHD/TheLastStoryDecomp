@@ -4721,19 +4721,11 @@ void MP::Manager2::fn_804DF4B8() {
 template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk); // 0x804E291C
 
 extern "C" int fn_804E4A60(MP::Manager2* mgr, PPPlayer_unk* player);
-// inferred: experience in the online play (a word of the data saved by the game); name invented
-static inline int& PPExp_unk(MpFriendList_unk* list) {
-    return list->mSave.mExp;
-}
 // inferred: payload of the message 0x1012 (aid and item won); names invented
 struct PPMsgResult_unk {
     int mAid;
     int mItem;
 };
-// inferred: copy of a network player kept by the manager; name invented
-static inline atn::net::NetPlayerInfo_unk& PPNetPlayer_unk(MP::Manager2* mgr, int i) {
-    return mgr->m354[i];
-}
 // inferred: slot of the own player; name invented
 static inline PPPlayer_unk* PPOwnPlayer_unk(MP::Manager2* mgr) {
     return mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
@@ -4775,9 +4767,9 @@ void MP::Manager2::fn_804E448C() {
     this->m2B80.m6AEC = rank;
     this->m2B80.m6AF0 = fn_804E4A60(this, own);
     this->m2B80.m6AFC = this->m610.fn_805076F8(this->mMode, this->mSet.m55C, this->m2B80.m6AF0);
-    int exp0 = PPExp_unk(list);
+    int exp0 = list->mSave.mExp;
     this->m2B80.m6B00 = exp0 + this->m2B80.m6AFC;
-    this->m2B80.m6B08 = this->m610.fn_80507654(PPExp_unk(list), this->m2B80.m6B00);
+    this->m2B80.m6B08 = this->m610.fn_80507654(list->mSave.mExp, this->m2B80.m6B00);
     if (this->m2B80.m6B08 != 0) {
         MpLevel_unk* level = this->m610.fn_805075C4(this->m2B80.m6B00);
         this->m2B80.m6B0C = level->m0C;
@@ -4790,9 +4782,9 @@ void MP::Manager2::fn_804E448C() {
         this->m2B80.m6B00 = max;
         this->m2B80.m6AFC = this->m2B80.m6AFC - over;
     }
-    int exp1 = PPExp_unk(list);
+    int exp1 = list->mSave.mExp;
     int exp = exp1 + this->m2B80.m6AFC;
-    PPExp_unk(list) = exp;
+    list->mSave.mExp = exp;
     list->mA00 = exp;
     lbl_8087F628->mFriendList.fn_8050EAE8();
     MP::SaveLoad* saveLoad = lbl_8087F610->mSaveLoad;
@@ -4826,7 +4818,7 @@ void MP::Manager2::fn_804E448C() {
     }
     this->m354.mSize = 8;
     for (unsigned int i = 0; i < this->m354.mSize; i++) {
-        PPNetPlayer_unk(this, i) = lbl_8087F628->mPlayers[i];
+        m354[i] = lbl_8087F628->mPlayers[i];
     }
     NetMsgI_unk<PPMsgResult_unk> msg(0x1012);
     PPMsgResult_unk* data = &msg.mData;
@@ -9619,15 +9611,9 @@ static inline void PPDebugText_unk(int line, const wchar_t* text, unsigned int c
 static inline void PPDebugTextA_unk(int line, const char* text, unsigned int color) {
     lbl_8087EEB0->fn_800616C0(30.0f, 15.0f * line + 60.0f, -1000.0f, 15.0f, 15.0f, text, color, 0.0f, 1, 0, 0);
 }
-// inferred: number of players of the session (m264)
-// inferred: local play instead of DWC (the original reads it through the global, not through the pointer of the
-// caller: fn_804F8464)
-static inline unsigned char PPIsLocalPlay_unk() {
-    return lbl_8087F628->mC215;
-}
 // inferred: own aid (body of atn::net::Manager::GetMyAid_unk)
 static inline unsigned char PPOwnAid_unk(atn::net::Manager* net) {
-    if (PPIsLocalPlay_unk() == 0) {
+    if (lbl_8087F628->mC215 == 0) { // inferred: not a local play
         return net->mFlags.mB12 ? 0 : DWC_GetMyAID();
     } else {
         return net->mFlags.mB12 ? 0 : fn_806A8E40();
