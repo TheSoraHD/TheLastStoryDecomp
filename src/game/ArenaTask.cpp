@@ -11,6 +11,7 @@
 #include "atn/DrawHelper.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" int rand();
 extern "C" ArenaAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
@@ -19,8 +20,6 @@ extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...)
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 ArenaTask* ArenaTask::sInstance;
 

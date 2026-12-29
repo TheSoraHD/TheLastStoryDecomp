@@ -7,13 +7,12 @@
 #include "atn/MemoryManager.h"
 #include "game/HBMRso.h"
 #include "atn/GraphicsDevice.h"
+#include <string.h>
 #include "sdk/mtx.h"
 #include "atn/GXDecl.h"
 #include "sdk/sc.h"
 #include "sdk/vi.h"
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
 
 
 // inferred: HBM library (unnamed in symbols.txt)

@@ -15,6 +15,7 @@
 #include "db/WeaponParam_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below
@@ -35,8 +36,6 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, 
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
@@ -60,8 +59,6 @@ static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* pa
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
-extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 ShopIdentify* ShopIdentify::sInstance;
 
 ShopIdentify* ShopIdentify::fn_80588684(atn::Task* parent, int a, int b) {

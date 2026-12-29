@@ -41,7 +41,6 @@
 #include "atn/Pad_unk.h"
 
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;
 }

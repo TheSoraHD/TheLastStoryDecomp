@@ -55,6 +55,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include <string.h>
 
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
 // inferred: colour as four floats (as in game/CharaTask.cpp)
@@ -86,7 +87,6 @@ extern "C" void fn_80449448(int* a, int* b, int level, int cap);
 // inferred: popup texts (lbl_8087F8A8, as in gmk/FlyObjManager.cpp)
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" int atoi(const char* s);
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" bool* fn_802185F4(); // inferred: motions in use
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {

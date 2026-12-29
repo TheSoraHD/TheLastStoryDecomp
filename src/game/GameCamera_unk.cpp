@@ -3315,7 +3315,6 @@ void GameCamera::fn_8038DDE0(const CharaTask* chara) {
 
 // inferred: blends over 30 frames from the camera saved on the first frame to the default mode
 static inline atn::Vector3 LerpPosV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) { return (b - a) * t + a; } // inferred: name invented
-static inline float LerpFovy_unk(float a, float b, float t) { return t * (b - a) + a; } // inferred: name invented
 void GameCamera::fn_8038DF5C(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;
@@ -4405,7 +4404,7 @@ void GameCamera::fn_80392FE8() {
         atn::Vector3 up = LerpV_unk(m1F4.mUp, mA20.mUp, t);
         float toFovy = mA20.mFovy;
         float fromFovy = m1F4.mFovy;
-        float fovy = LerpFovy_unk(fromFovy, toFovy, t);
+        float fovy = t * (toFovy - fromFovy) + fromFovy;
         up.Normalize_unk();
         m1F4.mPos = pos;
         m1F4.mTarget = target;

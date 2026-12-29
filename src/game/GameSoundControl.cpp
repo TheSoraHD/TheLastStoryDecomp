@@ -175,13 +175,6 @@ void GameSoundControl::vf10() {
     }
 }
 
-// codegen: state of BattleTask at 0x38CCC (only the two tested here are known; names invented). An enum: with int
-// locals the two loads change registers
-enum BattleSoundState_unk {
-    BATTLE_SOUND_START_UNK = 1,
-    BATTLE_SOUND_END_UNK = 3
-};
-
 void GameSoundControl::fn_803CDF84() {
     if (lbl_8087EE90 == 0 || !HasSoundCfg_unk()) {
         return;
@@ -190,14 +183,14 @@ void GameSoundControl::fn_803CDF84() {
         return;
     }
     if (lbl_8087F430->fn_80375184() && lbl_8087F430->fn_803761FC() && lbl_8087F048 != 0) {
-        BattleSoundState_unk cur = (BattleSoundState_unk)lbl_8087F048->m38CCC;
-        BattleSoundState_unk prev = (BattleSoundState_unk)lbl_8087F048->m38CD0;
+        BattleTask::TotalState_unk cur = lbl_8087F048->m38CCC;
+        BattleTask::TotalState_unk prev = lbl_8087F048->m38CD0;
         if (cur != prev) {
             switch (cur) {
-            case BATTLE_SOUND_START_UNK:
+            case BattleTask::TOTAL_BETTER_UNK:
                 GameBgm::sInstance->fn_8037D4C0(0x6C, 1.0f, 0, 1, 0);
                 break;
-            case BATTLE_SOUND_END_UNK:
+            case BattleTask::TOTAL_WORSE_UNK:
                 GameBgm::sInstance->fn_8037D4C0(0x6B, 1.0f, 0, 1, 0);
                 break;
             }

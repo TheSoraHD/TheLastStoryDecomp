@@ -21,6 +21,7 @@
 #include "game/CharaManager.h"
 #include "std/vector_object_unk.h"
 #include "atn/Util_unk.h"
+#include <string.h>
 
 namespace std {
 
@@ -32,7 +33,6 @@ inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMot
 
 } // namespace std
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int fn_802180A8(const char* name);         // inferred: motion id from its name
 extern "C" const char* fn_8021823C(int id);           // inferred: motion name from its id

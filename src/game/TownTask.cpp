@@ -18,6 +18,7 @@
 #include "game/MapPartsRain.h"
 #include "game/GameTask.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 

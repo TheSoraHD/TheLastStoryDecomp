@@ -9,6 +9,7 @@
 #include "atn/DrawHelper.h"
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
+#include "atn/FilePath_unk.h"
 #include "sdk/mtx.h"
 #include "atn/FileList.h"
 

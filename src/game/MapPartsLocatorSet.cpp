@@ -11,6 +11,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 std::string fn_8006B0C8(const std::string& path);            // inferred: directory of a path

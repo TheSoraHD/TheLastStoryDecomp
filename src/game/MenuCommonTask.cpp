@@ -20,8 +20,10 @@
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/D2A_Manager.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
@@ -342,9 +344,6 @@ void MenuCommonTask::vf14() {
     m1CC = 0;
 }
 
-
-extern "C" void fn_804A3BD4(atn::D2A_Common* element, atn::D2A_DrawColor* color, void* outlineColor);
-
 // inferred: plays an anime with the menu callback (weak copies of a header helper; names keep the address)
 extern "C" void fn_804A39EC(MenuD2A_unk* anime, int arg1, int repeat, float frame, float speed) {
     if (anime != 0) {
@@ -542,8 +541,6 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
     }
 }
 
-
-extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page);
 // inferred: sets the scroll bar of a d2anime list (wrapper; names keep the address)
 extern "C" void fn_804A4738(MenuD2A_unk* anime, int pos, int count, int page) {
     fn_804A473C(anime, pos, count, page);
@@ -579,7 +576,6 @@ extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page) {
     }
 }
 
-extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page);
 // inferred: sets the scroll bar of a layout list (wrapper; names keep the address)
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page) {
     fn_804A4934(layout, pos, count, page);
@@ -769,8 +765,6 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, 
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: places the next 2D cursor on the text pane `name` of a d2anime (the anime is the id of the entry)
 void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end) {

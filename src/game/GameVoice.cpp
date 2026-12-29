@@ -16,6 +16,7 @@
 #include "game/GameConfig_unk.h"
 #include "atn/DebugMessages_unk.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 
 extern "C" int rand();
 

@@ -21,7 +21,9 @@
 #include "atn/TextTable_unk.h"
 #include "std/string_substr.h"
 #include "atn/Pad_unk.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
+#include "atn/Font_unk.h"
 
 
 // inferred: creates a d2anime task playing `path` (returns the task)
@@ -375,8 +377,6 @@ extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font manager
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // text width
 
 // inferred: extra draw parameters of a pane (the color at 0x08; names invented)
 struct CampDrawWork_unk {

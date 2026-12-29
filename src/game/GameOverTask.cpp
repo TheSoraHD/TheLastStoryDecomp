@@ -22,13 +22,12 @@
 #include "atn/RenderReset_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "atn/Font_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 namespace atn {
 class Font_unk;
 }
-extern "C" atn::Font_unk* lbl_8087EEC8;                       // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: d2anime task (made by fn_801F3FF8; the view of game/MenuCommonTask.h)
 typedef MenuD2A_unk GameOverD2A_unk;
@@ -36,7 +35,6 @@ extern "C" GameOverD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int
 // inferred: 2D point of a d2anime pane (0x14 bytes)
 // inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
 typedef atn::D2A_DrawRect GameOverPoint_unk;
-extern "C" void fn_804A39EC(GameOverD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 extern "C" int lbl_8087DCCC;
 extern "C" int lbl_8087F434;

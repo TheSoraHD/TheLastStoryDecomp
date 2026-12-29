@@ -26,10 +26,6 @@ static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 }
 
 
-// inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
-extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
-extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
-
 
 // inferred: field (lbl_8087F430)
 extern "C" int fn_8021F094();                      // inferred: number of tutorials

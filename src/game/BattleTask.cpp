@@ -72,9 +72,11 @@
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
 #include "sdk/mtx.h"
+#include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
@@ -952,7 +954,6 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" double sin(double x);
 extern "C" double asin(double x);
@@ -1305,7 +1306,6 @@ static inline void StopAtStart_unk(atn::D2A_Task* const& task) {
 static inline float ToDegrees_unk(float rad) { return rad * 57.295776f; }
 
 inline float HitArc_unk(const HitInfo_unk* data) { return data->m50; }
-inline float HitHeight_unk(const HitInfo_unk* data) { return data->m54; }
 // inferred: half of the chord of the arc of a shot (name invented)
 inline float HalfWidth_unk(const BattleShots_unk::iterator& shot) {
     float half = (float)sin(0.5f * HitArc_unk(shot->mData));
@@ -1605,7 +1605,7 @@ void BattleTask::vf14() {
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
                 RotateBy_unk(v, atn::Matrix3x4::fn_8013A13C(HitArc_unk(shot->mData)));
                 fn_800F7250()->fn_80063764(top + v, bottom + v, 0.0f, color);
-                if (HitHeight_unk(shot->mData) > 0.0f && HitArc_unk(shot->mData) > 0.0f &&
+                if (shot->mData->m54 > 0.0f && HitArc_unk(shot->mData) > 0.0f &&
                     HalfWidth_unk(shot) > shot->mData->m54) {
                     float half = (float)sin(0.5f * HitArc_unk(shot->mData));
                     float sine = shot->mData->m54 / shot->mRadius;
@@ -1968,14 +1968,9 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     unsigned int flags = chara->mFlags;
     return flags;
 }
-static inline bool IsRunning_unk(CharaTask* chara) {
-    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1;
-}
-static inline bool IsAwake_unk(CharaTask* chara) {
-    return IsRunning_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20;
-}
 static inline bool CanActF_unk(CharaTask* chara) {
-    return IsAwake_unk(chara) && !chara->IsGrappled_unk();
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && (chara->mStatus.m0C & 0x20) != 0x20 &&
+           !chara->IsGrappled_unk();
 }
 // inferred: positions of the effects of the hit (their vectors and matrices are under the named locals of the
 // function in the original); names invented
@@ -6549,11 +6544,11 @@ void BattleTask::fn_8010AEF4() {
         if (m38C90.IsValid_unk() && m38CB8.IsValid_unk() && m38C90.m10 == 0) {
             if ((m38CB8.m0C >= 3 && m38CB8.m04 / 2 >= m38C90.m04) ||
                 (m38CB8.m08 >= 2 && m38CB8.m00 * 2 <= m38C90.m00)) {
-                m38CCC = 1;
+                m38CCC = TOTAL_BETTER_UNK;
                 m38CB8 = m38C90;
             } else if ((m38CB8.m08 >= 3 && m38CB8.m00 / 2 >= m38C90.m00) ||
                        (m38CB8.m0C >= 2 && m38CB8.m04 * 2 <= m38C90.m04)) {
-                m38CCC = 3;
+                m38CCC = TOTAL_WORSE_UNK;
                 m38CB8 = m38C90;
             }
             if (!m38CB8.IsValid_unk() && m38C90.IsValid_unk()) {
@@ -6561,7 +6556,7 @@ void BattleTask::fn_8010AEF4() {
             }
         }
     } else {
-        m38CCC = 2;
+        m38CCC = TOTAL_NONE_UNK;
         if (m38CB8.IsValid_unk()) {
             m38CB8.m00 = 0;
             m38CB8.m04 = 0;

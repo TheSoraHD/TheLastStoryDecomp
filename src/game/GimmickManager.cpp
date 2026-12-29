@@ -13,6 +13,7 @@
 #include "game/MapTask.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);

@@ -6,8 +6,8 @@
 #include "atn/LH_Xsca.h"
 #include "atn/ResLoader_unk.h"
 #include "game/BattleEfp_unk.h"
+#include <string.h>
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 

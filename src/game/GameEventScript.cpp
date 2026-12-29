@@ -13,6 +13,8 @@
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
+#include <string.h>
+#include "atn/FilePath_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -108,7 +110,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int rand();
@@ -1279,15 +1280,10 @@ static inline bool CanStartTalk_unk(PlayerTask* chara) {
     return false;
 }
 
-// inferred: the field flag `flag` is set (0 without a field; name invented)
-static inline bool FieldFlagOn_unk(int flag) {
-    return lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(flag);
-}
-
 
 // inferred: the talk events may start (an event is running, or the field flag 2590; name invented)
 static inline bool TalkAllowed_unk(const GameEventScript* script) {
-    return script->mE0 > 0 || FieldFlagOn_unk(2590);
+    return script->mE0 > 0 || (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(2590));
 }
 
 

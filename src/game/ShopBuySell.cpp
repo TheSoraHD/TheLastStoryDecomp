@@ -44,7 +44,6 @@ static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* pa
 }
 
 extern "C" int fn_80219544(int member); // inferred: character id
-extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 // inferred: message ids of the parameters (weapon: 0, 4, 2; armour: 1, 3, 2)
 static const int sParamMsg[5] = {0x13, 0x16, 0x15, 0x14, 0x12};
