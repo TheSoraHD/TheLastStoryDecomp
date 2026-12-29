@@ -618,8 +618,7 @@ void Em204MulueMp::fn_802B475C() {
     fn_802B6F80();
 }
 
-// codegen: sets the segment and radius of a capsule (an inline: the node copies take the registers of
-// the original only through it; name invented)
+// inferred: collision sphere and capsules of the body, the limbs and the tail
 void Em204MulueMp::fn_802B4B08() {
     atn::Vector3 a;
     atn::Vector3 b;

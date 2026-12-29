@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "game/ListClear_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/WeakAccessors_unk.h"
 #include "atn/ReleaseAssert_unk.h"
@@ -838,14 +839,6 @@ inline void Em203GreaterDaemonRedMp::StartState13_unk() {
     PlayMotion_unk(0x153, 1, 0, 1.0f);
 }
 
-// inferred: empties the list of bolts (size read by reference; name invented)
-static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunderMp_unk>& v) {
-    return v.mSize;
-}
-static inline void ClearBolts_unk(std::vector<DaemonThunderMp_unk>& v) {
-    unsigned int n = BoltCount_unk(v);
-    v.mSize = BoltCount_unk(v) - n;
-}
 
 // inferred: state 10 (thunder: m14D8 0 cast, 1 wait, 2 bolts around the target; as Red fn_8029795C)
 void Em203GreaterDaemonRedMp::fn_8029FD34() {
@@ -855,7 +848,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             m14D8 = 1;
             PlayMotion_unk(2, 1, 0, 1.5f);
             m14DC = 0;
-            ClearBolts_unk(m1600);
+            ClearList_unk(m1600);
         }
     } else if (m14D8 == 1) {
         if (m14DC >= m16C0) {
@@ -907,7 +900,7 @@ thunder.mFrame = m160C;
     int max = m16B8 * m16BC;
     if ((int)m1600.mSize >= max && m160C >= m16C4 + m1600[max - 1].mFrame + 30) {
         m14D8 = 0;
-        ClearBolts_unk(m1600);
+        ClearList_unk(m1600);
         ToIdle_unk();
         m160C = 0;
     }

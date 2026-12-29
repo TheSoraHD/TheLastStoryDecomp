@@ -1,5 +1,6 @@
 #include "atn/Mindows_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
@@ -942,15 +943,6 @@ void Em203GreaterDaemonRed::fn_80297474() {
     }
 }
 
-// inferred: empties the list of bolts (size read by reference; name invented)
-static inline const unsigned int& BoltCount_unk(const std::vector<DaemonThunder_unk>& v) {
-    return v.mSize;
-}
-static inline void ClearBolts_unk(std::vector<DaemonThunder_unk>& v) {
-    unsigned int n = BoltCount_unk(v);
-    v.mSize = BoltCount_unk(v) - n;
-}
-
 // inferred: state 10 (thunder: m14B4 0 chant, 1 cast, 2 wait, 3 bolts around the target)
 void Em203GreaterDaemonRed::fn_8029795C() {
     if (m14C4 != 6) {
@@ -980,7 +972,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 // codegen: assigned again after the clear(); the original gives the 0 r3 and the size r0 (0x80297B24) with
                 // the store of m14B8 behind the one of the size
                 m14B8 = 0;
-                ClearBolts_unk(m15D4);
+                ClearList_unk(m15D4);
                 m14B8 = 0;
             }
         } else if (m14B4 == 2) {
@@ -1056,7 +1048,7 @@ thunder.mFrame = m15E0;
             lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
             lbl_8087F3C0->fn_80239DAC(this, i + 1000, 0);
         }
-        ClearBolts_unk(m15D4);
+        ClearList_unk(m15D4);
         if (m14C4 == 6) {
             StartState12_unk();
         } else {
