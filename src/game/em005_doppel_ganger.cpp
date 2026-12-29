@@ -36,20 +36,7 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 
 // inferred: PlayEffectB_unk with the manager as a parameter (loaded before the other arguments)
 static inline void PlayEffectMB_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(lbl_8087F3C0, efp, model);
 }
 
 #include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)

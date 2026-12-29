@@ -201,20 +201,7 @@ void EnemyFieldMagician::vf10() {
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.mTracks[0].m20 = 1.0f;
                 fn_80232B7C(&m15F0, 0);
-                atn::Vector3 pos;
-                atn::Vector3 rot;
-                Color4f_unk color;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m15F0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffectB_unk(&m15F0, &mMotion);
                 m1618 = 0;
             } else {
                 m58C = 6;

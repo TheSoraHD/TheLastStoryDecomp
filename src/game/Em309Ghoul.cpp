@@ -862,20 +862,7 @@ void Em309Ghoul::fn_80300AD8() {
         lbl_8087F430->fn_80370AE4(0xA7, 1);
     }
     fn_80232B7C(this, 400);
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(&m15A0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(&m15A0, &mMotion);
 }
 
 // codegen: the rotation matrices of the three axes are function-scope locals (stack order of the original)
@@ -921,20 +908,7 @@ void Em309Ghoul::fn_80300DF4() {
     lbl_8087F430->fn_80370AE4(0xA4, 1);
     lbl_8087F430->fn_80370AE4(0xA5, 1);
     fn_80232B7C(this, 400);
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(&m15A0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(&m15A0, &mMotion);
 }
 
 void Em309Ghoul::fn_803010BC() {

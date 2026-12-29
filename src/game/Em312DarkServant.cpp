@@ -13,6 +13,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include <stdlib.h>
+#include "game/PlayEffect_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
@@ -459,20 +460,7 @@ void Em312DarkServant::fn_8030F380() {
             m54C &= ~0x2000;
         }
         fn_80232B7C(this, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m1580, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&m1580, &mMotion);
         fn_800C344C("SE_DG020_008", &mPos, 0, -1, 1.0f);
     } else if (on == 0 && m14D8 != 0) {
         m14D8 = 0;
@@ -710,20 +698,7 @@ int Em312DarkServant::fn_8030FEAC(float radius) {
 
 void Em312DarkServant::fn_8030FFF0() {
     fn_80232B7C(this, 1);
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(&m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffect_unk(&m158C, &mMotion);
 }
 
 void Em312DarkServant::fn_80310084() {

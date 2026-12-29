@@ -16,6 +16,7 @@
 #include "game/VecHelpers_unk.h"
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 #include "math/Color4f_unk.h"
@@ -504,20 +505,7 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
     case 1: {
         mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(0, 0);
-        Color4f_unk color;
-        atn::Vector3 rot;
-        atn::Vector3 pos;
-        rot.x = 0.0f;
-        rot.y = 0.0f;
-        rot.z = 0.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        color.r = 1.0f;
-        color.g = 1.0f;
-        color.b = 1.0f;
-        color.a = 1.0f;
-        lbl_8087F3C0->fn_8023A8B4(&m1510, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        PlayEffect_unk(&m1510, &mMotion);
         break;
     }
     case 2:

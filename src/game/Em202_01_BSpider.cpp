@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to
@@ -461,20 +462,7 @@ void Em202_01_BSpider::vfEC() {
             m1434--;
             if (m1434 == 29) {
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m150C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(&m150C, &mMotion);
                 vf9C(1);
             }
         } else {

@@ -155,20 +155,7 @@ inline float FlatDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
 // inferred: effect `efp` on the model (names invented)
 inline void PlayModelEffect_unk(Em202Spider* self, int id, atn::EfpFile* efp) {
     fn_80232B7C(self, id);
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    PlayEffectB_unk(efp, &self->mMotion);
 }
 
 // inferred: melee hit of `self` with the skill (name invented)
@@ -848,20 +835,7 @@ void Em202Spider::vfEC() {
             if (m1434 == 29) {
                 lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                 fn_80232B7C(0, 0);
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m1568, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(&m1568, &mMotion);
                 vf9C(1);
             }
         } else {

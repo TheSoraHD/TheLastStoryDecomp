@@ -8,6 +8,7 @@
 #include "math/Color4f_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/StartMotion_unk.h"
+#include "game/PlayEffect_unk.h"
 
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
@@ -67,20 +68,7 @@ void Em209BigGolem::vfEC() {
                 if (m1434 == 30) {
                     fn_800EB7A0();
                 } else if (m1434 == 15) {
-                    Color4f_unk color;
-                    atn::Vector3 rot;
-                    atn::Vector3 pos;
-                    rot.x = 0.0f;
-                    rot.y = 0.0f;
-                    rot.z = 0.0f;
-                    pos.x = 0.0f;
-                    pos.y = 0.0f;
-                    pos.z = 0.0f;
-                    color.r = 1.0f;
-                    color.g = 1.0f;
-                    color.b = 1.0f;
-                    color.a = 1.0f;
-                    lbl_8087F3C0->fn_8023A8B4(&m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                    PlayEffect_unk(&m1528, &mMotion);
                     vf9C(1);
                 }
                 m1434--;

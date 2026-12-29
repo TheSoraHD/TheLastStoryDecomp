@@ -18,6 +18,7 @@
 #include <math.h>
 #include "game/CharaFlags_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/PlayEffect_unk.h"
 
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
@@ -415,20 +416,7 @@ void Em310Gargoyle::vf40(HitMsg_unk* msg) {
             mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
             if (lbl_8087F430->fn_80370A78(0x66) <= 3) {
                 fn_80232B7C(this, 100);
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m15D4, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(&m15D4, &mMotion);
             }
         }
     } else if ((float)msg->m68 > 0.05f * (float)mStatus.mParamB.m84) {

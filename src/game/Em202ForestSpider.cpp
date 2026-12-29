@@ -1266,20 +1266,7 @@ void Em202ForestSpider::fn_802790A0(int index) {
             if (!t->m88->mFlagB9) {
                 fn_80232B7C(0, 0);
                 atn::Model* model = t->m88->GetModel_unk();
-                Color4f_unk color;
-                atn::Vector3 rot;
-                atn::Vector3 pos;
-                rot.x = 0.0f;
-                rot.y = 0.0f;
-                rot.z = 0.0f;
-                pos.x = 0.0f;
-                pos.y = 0.0f;
-                pos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&t->mE0, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                PlayEffect_unk(&t->mE0, model);
                 fn_80232B7C(0, 0);
                 lbl_8087F3C0->fn_8023A680(&t->mBC, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
             }

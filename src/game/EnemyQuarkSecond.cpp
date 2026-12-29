@@ -2079,22 +2079,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
         m58C = 17;
         PlayMotion_unk(0x1E2, 0, 1.0f);
         fn_80232B7C(0, 0);
-        {
-            atn::Vector3 pos;
-            atn::Vector3 rot;
-            Color4f_unk color;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = 0.0f;
-            pos.z = 0.0f;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
-        }
+        PlayEffectB_unk(&m1674, &mMotion);
         static_cast<EnemyQuarkStand*>(m1758)->fn_80354110();
     }
 }
