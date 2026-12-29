@@ -95,9 +95,9 @@ static inline void __check_params_unk(vector<Event::ActionParam_unk>& v, unsigne
 }
 static inline unsigned int __recommend_params_unk(vector<Event::ActionParam_unk>& v, unsigned int cap, unsigned int n) {
     if (cap < v.max_size() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = v.max_size();
     }
@@ -110,9 +110,9 @@ static inline void __grow_params_unk(vector<Event::ActionParam_unk>& v, unsigned
     }
     cap = v.mCap;
     if (cap < v.max_size() / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = v.max_size();
     }

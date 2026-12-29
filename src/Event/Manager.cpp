@@ -17,9 +17,9 @@ static inline void __vec_points_check_unk(unsigned int n, unsigned int room) {
 }
 static inline unsigned int __vec_points_recommend_unk(unsigned int cap, const unsigned int& n) {
     if (cap < 0x15555555u / 3) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        cap += __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < 0x15555555u / 3 * 2) {
-        cap += __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        cap += __vec_max_unk((cap + 1) / 2, n);
     } else {
         cap = 0x15555555;
     }
@@ -2544,15 +2544,11 @@ inline int FramesTo_unk(Sequence* seq, Cut* end) {
     return frames;
 }
 
-// codegen: the multi audio action of a sequence, read through an inline (name invented; gives the
-// registers of the original)
-static inline Action* MultiAudioOf_unk(Sequence* seq) { return fn_8047BFF4(seq); }
-
 // inferred: starts the music `name` (null: the one of the multi audio action of the sequence, and its
 // stream if it starts within three frames)
 void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) {
     if (name == 0) {
-        Action* action = MultiAudioOf_unk(seq);
+        Action* action = fn_8047BFF4(seq);
         if (action == 0) {
             return;
         }
