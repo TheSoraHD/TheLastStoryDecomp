@@ -30,6 +30,7 @@ struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character ta
 class EquipItemData;
 class GimmickCommon;
 class Em302Kraken;
+class GameScene;
 namespace atn {
 struct NodeChunk;                // inferred: name from the boost::bind type string
 struct ModelNodeCallbackContext; // inferred: name from the boost::bind type string
@@ -153,7 +154,6 @@ CharaListeners_unk* fn_8014F8F4();
 
 // codegen: object at CharaTask+0xC58 (constructor 0x8011BD14 called out of line; class unknown)
 class GimmickCommon;
-class Em302Kraken;
 
 struct SkillRef_unk;
 
@@ -408,7 +408,7 @@ public:
     virtual void vf20();
     virtual void vf24();
     virtual void vf28() {} // weak copy 0x800EF3DC
-    virtual void vf2C(const char* params, int arg); // inferred: params "path=..." (BattleCharaTask passes two arguments)
+    virtual void vf2C(const char* params, GameScene* scene); // inferred: params "path=..." (BattleCharaTask passes two arguments)
     virtual void vf30(atn::MindowsFolder* menu); // inferred: debug menu (the symbol is still named vf30__9CharaTaskFv)
     virtual void vf34(const atn::Vector3& rot, int arg, float a, float b); // inferred: turns to rot and moves
     virtual void vf38(int arg) {} // inferred: fn_801765D8 passes 0 (weak copy 0x800EF3D8)
@@ -508,7 +508,7 @@ public:
     void fn_8015E1B8(const atn::Vector3& dir);
     // inferred: 0x80161570-0x801647BC also create a control and switch to it
     void fn_80161570(int motion, int a, int b, float c, float d);
-    void fn_80161880(int motion, int target, int a);
+    void fn_80161880(int motion, MtxPtr target, int a);
     void fn_80161B70(int motion, const atn::Vector3& pos);
     void fn_80161E58();
     void fn_80162140(const atn::Vector3& a, const atn::Vector3& b);

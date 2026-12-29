@@ -143,8 +143,8 @@ static inline atn::Matrix3x4* FollowMtx_unk(CharaTask* chara) {
     return chara->mF1C;
 }
 
-ControlStickByQuark::ControlStickByQuark(Chara_unk* chara, int quark)
-    : ControlBase(chara), mQuark((EnemyQuarkStand*)quark), mDone(false), mStuck(false), mReleased(false),
+ControlStickByQuark::ControlStickByQuark(Chara_unk* chara, CharaTask* quark)
+    : ControlBase(chara), mQuark(static_cast<EnemyQuarkStand*>(quark)), mDone(false), mStuck(false), mReleased(false),
       mCount(30) {
     chara->m58C = 0;
     mChara->SetControlId_unk(0x53);

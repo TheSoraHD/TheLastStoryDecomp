@@ -139,7 +139,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     int size;
     GameSaveLoadBackgroundCommon::fn_803B83A4(name, &size, -1);
     if (fn_803B8AC4(name) != 0) {
-        mLoadBg->fn_803B3530(name, (int)mHeader, 0x20, size);
+        mLoadBg->fn_803B3530(name, mHeader, 0x20, size);
     }
     mKey0.mPos = atn::Vector3(0.0f, -99500.0f, 0.0f);
     mKey0.mTgt = atn::Vector3(0.0f, -99500.0f, 10.0f);

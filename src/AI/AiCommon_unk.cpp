@@ -373,7 +373,7 @@ extern "C" void fn_8001B4CC(int value) {
 extern "C" void fn_8001B508(const char* motion, CharaTask* target) {
     if (target != 0) {
         MtxPtr neck = target->GetModel_unk()->GetNodeMtx_unk("neck");
-        lbl_8087EE60->fn_80161880(fn_802180A8(motion), (int)neck, 0);
+        lbl_8087EE60->fn_80161880(fn_802180A8(motion), neck, 0);
     } else {
         lbl_8087EE60->fn_80161570(fn_802180A8(motion), 0, 0, -1.0f, -1.0f);
     }

@@ -480,9 +480,9 @@ void CharaEquip_unk::fn_80565B98() {
     }
     case 4: {
         if (m3F4 == 0) {
-            m3F4 = (int)m40C->GetModel_unk()->GetNodeMtx_unk("leftarmwepoint");
+            m3F4 = (atn::Matrix3x4*)m40C->GetModel_unk()->GetNodeMtx_unk("leftarmwepoint");
         }
-        atn::Matrix3x4 mtx = *(atn::Matrix3x4*)m3F4;
+        atn::Matrix3x4 mtx = *m3F4;
         atn::Matrix3x4 scaleMtx;
         PSMTXScale(scaleMtx.m, m400, m404, m408);
         atn::Matrix3x4 result;

@@ -861,7 +861,7 @@ void CharaTask::fn_80138528() {
 
 // codegen: parses "path=<id>,<id>,..." entries of the parameter string (the iterator members are
 // called out of line: weak copies 0x801360C4, 0x801360D8, 0x80138A50)
-void CharaTask::vf2C(const char* params, int arg) {
+void CharaTask::vf2C(const char* params, GameScene* scene) {
     std::string str(params);
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
     Tokenizer tok(str, boost::char_separator<char>(";"));
@@ -8477,7 +8477,7 @@ void CharaTask::fn_80161570(int motion, int a, int b, float c, float d) {
     fn_80178208(control);
 }
 
-void CharaTask::fn_80161880(int motion, int target, int a) {
+void CharaTask::fn_80161880(int motion, MtxPtr target, int a) {
     chr::ControlOneMotionTarget* control = new ((MemoryTag)0, "", "", 0) chr::ControlOneMotionTarget(this, motion, target, a);
     fn_80178208(control);
 }
@@ -9177,7 +9177,7 @@ void CharaTask::fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3& v) {
 }
 
 void CharaTask::fn_8016C7D8(CharaTask* holder) {
-    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlStickByQuark(this, (int)holder));
+    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlStickByQuark(this, holder));
 }
 
 void CharaTask::fn_8016CAD0() {

@@ -450,7 +450,7 @@ atn::Task* GameScene::fn_803C0634(unsigned int index) {
     if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m80[index], hidden)) &&
         IsShown_unk(m80.mData[index].m13C)) {
     NpcTask* npc = NpcTask::fn_80547C28(NpcManager::sInstance, (void*)m80[index].m20);
-    npc->vf2C(m80[index].mName, (int)this);
+    npc->vf2C(m80[index].mName, this);
     npc->fn_800D246C(1);
     npc->mPos = m80[index].mPos;
     npc->SetRot_unk(atn::Vector3(0.0f, m80[index].m14, 0.0f));
@@ -523,7 +523,7 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
     if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m88[index], hidden)) &&
         IsShown_unk(m88.mData[index].m13C)) {
     EnemyTask* enemy = EnemyTask::fn_8035B534(EnemyManager::sInstance, (EnemyInfo_unk*)&m88[index], 0);
-    enemy->vf2C(m88[index].mName, (int)this);
+    enemy->vf2C(m88[index].mName, this);
     enemy->fn_800D246C(1);
     enemy->mPos = m88[index].mPos;
     enemy->SetRot_unk(atn::Vector3(0.0f, m88[index].m14, 0.0f));

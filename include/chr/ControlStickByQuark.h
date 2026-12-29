@@ -20,7 +20,7 @@ namespace chr {
 // inferred: the character stuck on the sword of a quark (control id 0x53)
 class ControlStickByQuark : public ControlBase {
 public:
-    ControlStickByQuark(Chara_unk* chara, int quark); // 0x80192908
+    ControlStickByQuark(Chara_unk* chara, CharaTask* quark); // 0x80192908
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
     virtual void vf1C();

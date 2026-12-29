@@ -648,7 +648,7 @@ void EnemyTasha::vf104() {
     if (mC58.mC4 != 0 && mC58.mC4->mStatus.IsState_unk(0x20) && (unsigned int)(m58C - 6) <= 2 &&
         m55C != 6) {
         vf100(6);
-        fn_80161880(0x141, (int)&mC58.mC4->mMotion.mMtx, 0);
+        fn_80161880(0x141, mC58.mC4->mMotion.mMtx.m, 0);
         mMotion.mTracks[0].m0C = 1.2f;
     }
     if (mC58.mC0 != 0) {

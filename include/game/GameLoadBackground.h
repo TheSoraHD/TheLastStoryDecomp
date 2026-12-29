@@ -11,9 +11,9 @@ public:
 
     // inferred: factory
     static GameLoadBackground* fn_803B33F8(atn::Task* parent);
-    void fn_803B3530(const char* name, int arg1, int arg2, int arg3); // inferred: starts loading
+    void fn_803B3530(const char* name, void* buffer, int size, int arg3); // inferred: starts loading
 
-    int m158;
+    void* m158; // inferred: buffer that receives the file
     int m15C;
 };
 

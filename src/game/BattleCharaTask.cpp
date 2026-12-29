@@ -2785,8 +2785,8 @@ int BattleCharaTask::fn_800EBE84() {
 }
 
 // inferred: parameters of the placement ("pick=", "magicPointId=", "movePointType="); arg is the route table
-void BattleCharaTask::vf2C(const char* params, int arg) {
-    CharaTask::vf2C(params, arg);
+void BattleCharaTask::vf2C(const char* params, GameScene* scene) {
+    CharaTask::vf2C(params, scene);
     std::string str(params);
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
     Tokenizer tok(str, boost::char_separator<char>(";"));
@@ -2805,7 +2805,7 @@ void BattleCharaTask::vf2C(const char* params, int arg) {
         } else if (strncmp(it->c_str(), "magicPointId=", 13) == 0) {
             std::string s(it->c_str());
             atn::Csv csv(s.c_str() + 13, s.size());
-            m1464 = ((GameScene*)arg)->FindPlace_unk(atoi(csv.fn_8005B9CC()));
+            m1464 = (scene)->FindPlace_unk(atoi(csv.fn_8005B9CC()));
         } else if (strncmp(it->c_str(), "movePointType=", 14) == 0) {
             std::string s(it->c_str());
             atn::Csv csv(s.c_str() + 14, s.size());

@@ -205,7 +205,7 @@ void GameLoadTask::fn_803B3270(int slot) {
     int size;
     GameSaveLoadBackgroundCommon::fn_803B83A4(name, &size, slot);
     memset(&m1A00, 0, sizeof(GameSaveFile_unk));
-    m14F60->fn_803B3530(name, (int)&m1A00, sizeof(GameSaveFile_unk), size);
+    m14F60->fn_803B3530(name, &m1A00, sizeof(GameSaveFile_unk), size);
     memcpy(&lbl_807C8508, &mSlots[slot], sizeof(GameSaveSlot_unk));
     mD68 = 3;
 }

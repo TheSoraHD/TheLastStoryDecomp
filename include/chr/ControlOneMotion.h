@@ -23,7 +23,7 @@ public:
 // inferred: plays a motion turning towards a node matrix
 class ControlOneMotionTarget : public ControlBase {
 public:
-    ControlOneMotionTarget(Chara_unk* chara, int motion, int target, int a); // 0x801C3FB0
+    ControlOneMotionTarget(Chara_unk* chara, int motion, MtxPtr target, int a); // 0x801C3FB0
     virtual int vf0C();
     MtxPtr mTarget; // 0x08
 };

@@ -54,7 +54,7 @@ struct CharaEquip_unk {
     int m01C; // inferred: an effect is playing (fn_80566398)
     int m020;
     atn::Model m024; // inferred: model of the item (Event::DialogHead calls its virtuals)
-    int m3F4; // inferred: node matrix of "leftarmwepoint" (kind 4)
+    atn::Matrix3x4* m3F4; // inferred: node matrix of "leftarmwepoint" (kind 4)
     atn::SimpleArray<int> m3F8; // inferred: node of the character for each node of the item
     float m400;
     float m404;

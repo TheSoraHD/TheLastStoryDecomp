@@ -199,8 +199,8 @@ public:
         int m0C;
         int m10;
         int mCount; // 0x14
-        int m18;
-        int m1C;
+        Texture_unk* mMask; // 0x18: inferred: its alpha multiplies the texture (0: none)
+        Texture_unk* mTex;  // 0x1C: inferred: 0: the white texture
         int m20;
     };
     class ComDrawWindow : public DrawCommand {
@@ -226,7 +226,7 @@ public:
     void fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
                      float cx, float cy, float rot, float u0, float v0, float u1, float v1);
     void fn_80062F7C(unsigned int segments, unsigned int color, float x, float y, float z, float a, float radius, float b, float rot);
-    void fn_80064F00(const DrawTexVertex_unk* src, int n, int prim, int a, int b, float z);
+    void fn_80064F00(const DrawTexVertex_unk* src, int n, int prim, Texture_unk* mask, Texture_unk* tex, float z);
     void fn_8005E40C(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h,
                      float u0, float v0, float u1, float v1);
 
@@ -287,7 +287,7 @@ public:
     void fn_800641CC(const Vector3& pos, const Vector3& dir, unsigned int color, float length, float angle, float arg);
     void fn_8006471C(const Vector3& a, const Vector3& b, unsigned int color, float radius, float arg);
     void fn_80064AC4(const Vector3& pos, const Vector3& rot, const Vector3& scale, const Vector2_unk& uv0,
-                     const Vector2_unk& uv1, unsigned int color, int a, int b, int c, float z);
+                     const Vector2_unk& uv1, unsigned int color, Texture_unk* mask, Texture_unk* tex, int c, float z);
 
     DrawArray_unk<unsigned char> m04; // inferred: element type unknown
     Texture_unk m10; // inferred: white texture (atn/D2A_Texture, atn/ModelDraw_unk)

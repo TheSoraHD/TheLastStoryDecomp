@@ -50,8 +50,8 @@ struct GameTaskTable_unk {
     bool HasState_unk() const; // inferred: weak copy 0x803D7044 (game/GameUI), mState != 0
     GameScene* mScene;    // 0x28: inferred: scene of the next map
     int mState;           // 0x2C: inferred: state of the map change (GameTask::vf10)
-    int m30;              // inferred: save data to restore
-    int m34;
+    GameSaveData_unk* m30; // inferred: save data to restore
+    GameSaveParty_unk* m34; // inferred: party to restore (GameTask::m5628)
     atn::SimpleVector<unsigned int> m38; // inferred: resource hashes of the characters kept
     atn::SimpleVector<unsigned int> m44; // inferred: cache entries of the characters kept
 };

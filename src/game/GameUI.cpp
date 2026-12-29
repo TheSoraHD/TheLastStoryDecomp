@@ -3460,23 +3460,23 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                         addC = m2688;
                         const atn::Color& mul = *(const atn::Color*)&mulC;
                         const atn::Color& add = *(const atn::Color*)&addC;
-                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, add.ToU32(), 0, (int)&mE04, 0, -12.0f);
-                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, mul.ToU32(), 0, (int)&mDD4, 0, -13.0f);
+                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, add.ToU32(), 0, &mE04, 0, -12.0f);
+                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, mul.ToU32(), 0, &mDD4, 0, -13.0f);
                         lbl_8087F9F8->fn_805AE034(0);
                     } else if (colored) {
                         fn_803DEE24(best, &mulC, &addC);
                         const atn::Color& mul = *(const atn::Color*)&mulC;
                         const atn::Color& add = *(const atn::Color*)&addC;
-                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, add.ToU32(), 0, (int)&mE04, 0, -12.0f);
-                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, mul.ToU32(), 0, (int)&mDD4, 0, -13.0f);
+                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, add.ToU32(), 0, &mE04, 0, -12.0f);
+                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, mul.ToU32(), 0, &mDD4, 0, -13.0f);
                         lbl_8087F9F8->fn_805AE034(best);
                     } else {
                         mulC = m2698;
                         addC = m26A8;
                         const atn::Color& mul = *(const atn::Color*)&mulC;
                         const atn::Color& add = *(const atn::Color*)&addC;
-                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, add.ToU32(), 0, (int)&mE04, 0, -12.0f);
-                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, mul.ToU32(), 0, (int)&mDD4, 0, -13.0f);
+                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, add.ToU32(), 0, &mE04, 0, -12.0f);
+                        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, mul.ToU32(), 0, &mDD4, 0, -13.0f);
                         lbl_8087F9F8->fn_805AE034(0);
                     }
                 }
@@ -3843,8 +3843,8 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
         atn::Vector2_unk uv0(0.0f, 0.0f);
         atn::Vector2_unk uv1(1.0f, 1.0f);
         atn::Vector3 scale(size, size, size);
-        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, white, 0, (int)&mE34, 0, -11.0f);
-        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, color, 0, (int)&mE64, 0, -10.0f);
+        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, white, 0, &mE34, 0, -11.0f);
+        lbl_8087EEB0->fn_80064AC4(pos, rot, scale, uv0, uv1, color, 0, &mE64, 0, -10.0f);
     }
 }
 

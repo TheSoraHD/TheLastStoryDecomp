@@ -49,7 +49,7 @@ int Bgm::fn_8004AE84(const char* name, int start) {
     return m04 == 1;
 }
 
-int Bgm::fn_8004AFAC(const char* name, int arg, int start) {
+int Bgm::fn_8004AFAC(const char* name, const Vector3* pos, int start) {
     mSound.Reset();
     if (lbl_8087EE90->m04 == 0 || lbl_8087EFE8 == 0 || !__IsName_unk(name)) {
         return 0;
@@ -61,7 +61,7 @@ int Bgm::fn_8004AFAC(const char* name, int arg, int start) {
     sound->mA8 = lbl_8087EFE8->fn_800CFDA0(m0C);
     ((SoundCore*)sound)->fn_800CA7D4(start);
     if (lbl_8087EFE8->m3dEnabled != 0) {
-        ((SoundCore*)sound)->fn_800C97F8(name, (const Vector3*)arg);
+        ((SoundCore*)sound)->fn_800C97F8(name, pos);
     } else {
         ((SoundCore*)sound)->fn_800C93D4(name);
     }

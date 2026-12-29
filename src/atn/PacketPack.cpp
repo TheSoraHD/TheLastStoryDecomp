@@ -1047,8 +1047,8 @@ extern "C" inline bool fn_804D64C8(const MP::Manager2* mgr) {
     }
     return on;
 }
-inline int MpCharaRef_unk::fn_804D659C() {
-    return (int)this->mChara;
+inline CharaTask* MpCharaRef_unk::fn_804D659C() {
+    return this->mChara;
 }
 extern "C" inline void fn_804D65A4(MP::D2AMpMenuResult* result, unsigned char value) {
     result->m104 = value;
@@ -2602,7 +2602,7 @@ void MP::Manager2::vf10() {
                     for (int i = 0; i < 8; i++) {
                         PPPlayer_unk* player = mgr->fn_804D5F0C(i);
                         if (player != 0 && player->mFlags.mActive == 1) {
-                            data->mIds[i] = player->mDC.fn_804D659C();
+                            data->mIds[i] = (int)player->mDC.fn_804D659C();
                         } else {
                             data->mIds[i] = 0;
                         }
