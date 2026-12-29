@@ -274,7 +274,7 @@ atn::Task* fn_80365708(atn::Task* parent, const GameTask::Option& option) {
             lbl_8087F430 = new ((MemoryTag)1, "", "", 0)
                 GameTask(parent, *(const GameTask::Option*)&sGameTaskStatic_unk.m04);
         } else if (lbl_8087F460 != 0) {
-            GameSaveFlags_unk& flags = ((GameSaveData_unk*)lbl_8087F460)->mFlags;
+            GameSaveFlags_unk& flags = lbl_8087F460->mFlags;
             GameTask::Option opt(flags.mMap, flags.mPoint, flags.mArea, 0, -1, 0, 0);
             opt.m1C = (int)lbl_8087F460;
             lbl_8087F430 = new ((MemoryTag)1, "", "", 0) GameTask(parent, opt);
@@ -1682,7 +1682,7 @@ void GameTask::vf10() {
             m550C.m30 = 0;
             m550C.m14 = 0;
             m550C.m34 = 0;
-            DeleteSavedData_unk((GameSaveData_unk*)lbl_8087F460);
+            DeleteSavedData_unk(lbl_8087F460);
             m5624->mFrame = 0;
             m5624->mWait = 0;
             m5624->mDelay = 2;
@@ -2143,10 +2143,10 @@ static inline void HideReplayIcons_unk(GameUI* ui) {
     ui->mB08[4]->FreezeTask();
     ui->mB08[5]->FreezeTask();
     ui->mB20[0]->FreezeTask();
-    ((atn::D2A_Task*)ui->mB08[0])->Rewind_unk();
-    ((atn::D2A_Task*)ui->mB08[1])->Rewind_unk();
-    ((atn::D2A_Task*)ui->mB08[2])->Rewind_unk();
-    ((atn::D2A_Task*)ui->mB08[3])->Rewind_unk();
+    ui->mB08[0]->Rewind_unk();
+    ui->mB08[1]->Rewind_unk();
+    ui->mB08[2]->Rewind_unk();
+    ui->mB08[3]->Rewind_unk();
 }
 
 static inline bool IsIconHidden_unk(atn::Task* task) {
@@ -2344,7 +2344,7 @@ void GameTask::vf14() {
         }
         m5590->fn_8056F2F8(-m5598);
         if (mFinish.m394 != 0 && m5598 == 0) {
-            ((atn::D2A_Task*)ui.mB08[5])->SetLayoutValue_unk("iconOn", 0.0f);
+            ui.mB08[5]->SetLayoutValue_unk("iconOn", 0.0f);
             showIcons = 1;
         }
         break;
@@ -2360,7 +2360,7 @@ void GameTask::vf14() {
             ui->mB08[4]->FreezeTask();
         }
         if (mFinish.m394 != 0) {
-            ((atn::D2A_Task*)ui->mB08[5])->SetLayoutValue_unk("iconOn", 0.0f);
+            ui->mB08[5]->SetLayoutValue_unk("iconOn", 0.0f);
             showIcons = 1;
             if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 == 0) {
                 tacView = 1;
@@ -3565,7 +3565,7 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
         return;
     }
     if (this->m550C.mScene != 0) {
-        GameScene* table = (GameScene*)this->m550C.mScene;
+        GameScene* table = this->m550C.mScene;
         gs::WarpPoint* place = FindRoutePlace_unk(table, this->m550C.m14);
         if (place == 0) {
             int id = table->m70;
@@ -3584,7 +3584,7 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
         return;
     }
     if (this->m10D8 != 0) {
-        GameScene* table = (GameScene*)this->m10D8;
+        GameScene* table = this->m10D8;
         gs::WarpPoint* place = FindRoutePlace_unk(table, this->mOption.m10);
         if (place == 0) {
             int id = table->m70;

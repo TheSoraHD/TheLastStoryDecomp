@@ -378,7 +378,7 @@ inline float GameUIDuration_unk::fn_803CFC6C() {
 void GameUI::vf10() {
     fn_803E668C();
     if (m840 != 0 && !m840->IsFrozen_unk() && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 &&
-        lbl_8087F430->m10D8->IsFlag_unk(2) && ((GameScene*)lbl_8087F430->m10D8)->fn_803CC900() > 0) {
+        lbl_8087F430->m10D8->IsFlag_unk(2) && lbl_8087F430->m10D8->fn_803CC900() > 0) {
         if (mSeState == 0) {
             if (m840->GetFrame_unk() >= 4.0f) {
                 fn_800C31F4(lbl_80750618[4], 0, -1, 0.6f);
@@ -2058,7 +2058,7 @@ void GameUI::fn_803D2A6C() {
                         if (show) {
                             if (n == 0) {
                                 m3D8->MeltTask();
-                                m3D8->SetLayoutText_unk("boss_name", (const wchar_t*)c->GetInfo_unk()->mShortName); // inferred: wide name
+                                m3D8->SetLayoutText_unk("boss_name", c->GetInfo_unk()->mShortName); // inferred: wide name
                                 m3D8->SetLayoutValue_unk("frameOn", 1.0f);
                             }
                             if (n == 1) {
@@ -2803,8 +2803,8 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int slide) {
             } else if (from->mStatus.fn_80134270()) {
                 color = 1;
             }
-            lbl_8087F3C0->fn_8023A680(&m1554[color], -1, 5, (atn::Model*)&e->m00, 0, 0, 0, 0, -1, 1, 1.0f);
-            lbl_8087F3C0->fn_8023A680(&m1584[color], -1, 5, (atn::Model*)&e->m30, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1554[color], -1, 5, &e->m00, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1584[color], -1, 5, &e->m30, 0, 0, 0, 0, -1, 1, 1.0f);
         }
     }
 }

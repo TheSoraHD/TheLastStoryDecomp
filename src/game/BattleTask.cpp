@@ -2406,7 +2406,7 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
         lbl_8087F3C0->mSystem.m78 = 1;
         fn_80232B7C(0, 0);
         // inferred: the light of the map is passed as the color of the effect (same RGBA floats)
-        fn_800F7FA0()->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1, scale);
+        fn_800F7FA0()->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *&light, -1, -1, 1, scale);
         lbl_8087F3C0->mSystem.m78 = 0;
     }
     const char* sound = fn_800EFE3C(data->mB0);
@@ -4146,10 +4146,10 @@ void BattleTask::fn_80101CDC(BattleCalcParam_unk* param) {
             if (attacker == 0 || attacker->m648 == 0) {
                 arms = 0;
             } else {
-                arms = (Arms*)attacker->m648;
+                arms = attacker->m648;
                 if (attacker->m55C == 6 && attacker->m560 == 4 && attacker->m64C != 0 && attacker->mControl.get() != 0 &&
                     attacker->mControl->vf30() % 2 == 1) {
-                    arms = (Arms*)attacker->m64C;
+                    arms = attacker->m64C;
                 }
             }
             if (arms != 0 && arms->m274 != 0) {
@@ -4342,7 +4342,7 @@ void BattleTask::fn_801027A4(CharaTask* chara) {
 void BattleTask::fn_80102824(CharaTask* chara, PlayerTask* leader) {
     int i = FindChara_unk(chara);
     if (i >= 0) {
-        mCharas[i].mChara = (CharaTask*)leader;
+        mCharas[i].mChara = leader;
     }
 }
 
@@ -5015,9 +5015,9 @@ void BattleTask::fn_80105510(int value) {
         return;
     }
     if (m363BC == 9999) {
-        ((GameTask*)lbl_8087F430)->fn_80370320(10, 1, 0);
+        lbl_8087F430->fn_80370320(10, 1, 0);
     } else {
-        ((GameTask*)lbl_8087F430)->fn_80370320(10, 0, 0);
+        lbl_8087F430->fn_80370320(10, 0, 0);
     }
 }
 
@@ -5043,7 +5043,7 @@ void BattleTask::fn_801055A8(int arg) {
                 if (head->mStatus.IsState_unk(0x100)) {
                     fn_800F72F4(head, 0);
                 }
-                for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
+                for (BattleCharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0;
                      c = static_cast<PlayerTask*>(c)->mNext) {
                     if (c->mF14 != 0 || m38A00 != 0) {
                         fn_800F72F4(c, 0);
@@ -5057,7 +5057,7 @@ void BattleTask::fn_801055A8(int arg) {
             if (head->mStatus.IsState_unk(0x100)) {
                 fn_800F72F4(head, 0);
             }
-            for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
+            for (BattleCharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0;
                  c = static_cast<PlayerTask*>(c)->mNext) {
                 if (c->mF14 != 0 || m38A00 != 0) {
                     fn_800F72F4(c, 0);
@@ -5067,7 +5067,7 @@ void BattleTask::fn_801055A8(int arg) {
                 fn_800F72F4(c, 0);
             }
         } else if (mode == 3) {
-            for (BattleCharaTask* c = (BattleCharaTask*)FriendManager::sInstance->fn_8036554C(); c != 0;
+            for (BattleCharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0;
                  c = static_cast<PlayerTask*>(c)->mNext) {
                 fn_800F72F4(c, 0);
             }
@@ -5289,7 +5289,7 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     }
     fn_80232B7C(chara, 9);
     PlayEfp_unk(lbl_8087F3C0, &mEfp365E8[kind], model);
-    if (chara->GetPart648_unk() != 0 && HasCond_unk((Arms*)chara->m648, 2, 0x22)) {
+    if (chara->GetPart648_unk() != 0 && HasCond_unk(chara->m648, 2, 0x22)) {
         PlayHit_unk(this, 0x232C, chara, 9, model, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
         const atn::Vector3& pos = chara->mPos;
         fn_80107208(0x232C, &pos, 1.0f);
@@ -6578,10 +6578,10 @@ inline Arms* AttackArms_unk(CharaTask* chara) {
     if (chara == 0 || chara->m648 == 0) {
         arms = 0;
     } else {
-        arms = (Arms*)chara->m648;
+        arms = chara->m648;
         if (chara->m55C == 6 && chara->m560 == 4 && chara->m64C != 0 && chara->mControl.get() != 0 &&
             chara->mControl->vf30() % 2 == 1) {
-            arms = (Arms*)chara->m64C;
+            arms = chara->m64C;
         }
     }
     return arms;
@@ -6780,7 +6780,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
 
 // inferred: shield part and accessory `i` of a character (names invented)
 static inline Arms* ShieldOf_unk(const CharaTask* chara) {
-    return (Arms*)(chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
+    return (chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
 }
 static inline chr::CharaEquip_unk* EquipOf_unk(const CharaTask* chara, unsigned int i) {
     return chara->m680[i];
@@ -6801,7 +6801,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
     weapons[0] = chara->m648;
     weapons[1] = chara->m64C;
     for (unsigned int i = 0; i < 2; i++) {
-        Arms* arms = (Arms*)weapons[i];
+        Arms* arms = weapons[i];
         if (arms == 0 || arms->m274 == 0) {
             continue;
         }
@@ -6835,7 +6835,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
                 }
             }
             if (lbl_8087F610 != 0) {
-                Arms* part = (chara->m678 == 0 && chara->mParts.mSize >= 3) ? (Arms*)chara->mParts.mData[2] : 0;
+                Arms* part = (chara->m678 == 0 && chara->mParts.mSize >= 3) ? chara->mParts.mData[2] : 0;
                 if (part != 0 && part->m274 != 0 && part->m274->mKind == 0) {
                     for (int j = 0; j < 2; j++) {
                         if (part->fn_80044F54(j, chara)) {
@@ -6858,7 +6858,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
         }
         for (int j = 0; j < 2; j++) {
             // inferred: m414 is a row of equip_param.csv
-            ArmsCond_unk* cond = &((EquipParamEntry_unk*)equip->m414)->mE4[j];
+            ArmsCond_unk* cond = &equip->m414->mE4[j];
             if (Arms::fn_80045510(cond, chara)) {
                 CharaStatusRef_unk ref(cond, (unsigned int)equip->m414, chara, 1, 0);
                 if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {

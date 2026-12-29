@@ -409,7 +409,7 @@ int GameScene::vf0C() {
             }
         }
         for (unsigned int i = 0; i < mDC.size(); i++) {
-            if (((atn::Model*)mDC[i].m04)->fn_8008B140()) {
+            if (mDC[i].m04->fn_8008B140()) {
                 done = 0;
                 break;
             }

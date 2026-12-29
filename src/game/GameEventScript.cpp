@@ -635,9 +635,9 @@ inline int GameEventScript::HasEventInRange_unk(const atn::SimpleArray<int>& scr
 // inferred: picks the script of every point of the scene: characters (npcs, enemies, friends), then event
 // boxes and spheres; with `check` (towns) the points without an event in range are disabled (flag 0x10)
 void GameEventScript::fn_80395848(int check) {
-    UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, (CharaTask*)0);
-    UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, (CharaTask*)0);
-    UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, (CharaTask*)lbl_8087F8A0->mHead);
+    UpdatePoints_unk(mScene->m80, m114, m364, NpcManager::sInstance, 1, check, 0);
+    UpdatePoints_unk(mScene->m88, m11C, m36C, EnemyManager::sInstance, 2, check, 0);
+    UpdatePoints_unk(mScene->m90, m124, m374, FriendManager::sInstance, 3, check, lbl_8087F8A0->mHead);
     // codegen: the scene is read again for every list (mScene, r29 at 0x803958D8 and r27 at 0x80395CC0)
     GameScene* current;
     GameScene*& now = current;
@@ -1845,7 +1845,7 @@ void GameEventScript::fn_80399734() {
                         float dist = Dist_unk(hit.mCenter, camera.mCamera.mPos);
                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
                         atn::Vector3 hi(bounds.mRadius, bounds.mRadius, 0.0f);
-                        atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
+                        atn::Matrix3x4 rot = *&camera.mCamera.mInvView;
                         rot.m[0][3] = 0.0f;
                         rot.m[1][3] = 0.0f;
                         rot.m[2][3] = 0.0f;
@@ -2292,7 +2292,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             dist = Dist_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
-                            atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
+                            atn::Matrix3x4 rot = *&camera.mCamera.mInvView;
                             rot.m[0][3] = 0.0f;
                             rot.m[1][3] = 0.0f;
                             rot.m[2][3] = 0.0f;
@@ -5078,7 +5078,7 @@ void GameEventScript::fn_803A5650(ScriptResult_unk& result, const ScriptCmd_unk*
     CharaTask* target = GetChara_unk(args->m10, args->m14);
     if (team != 0 && target != 0) {
         for (int i = 0; i < team->mNumMembers; i++) {
-            CharaTask* member = (CharaTask*)team->mMembers[i];
+            CharaTask* member = team->mMembers[i];
             if (member->mType != 0 && member != target && (member->mFlags & 4) != 4 &&
                 !(member->mType == 2 && member->mStatus.IsState_unk(0x20))) {
                 if (args->m20 == 0) {
@@ -5860,7 +5860,7 @@ void GameEventScript::fn_803A7D94(ScriptResult_unk& result, const ScriptCmd_unk*
             lbl_8087F490->fn_803E656C();
             wait = 0;
             if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
-                ((MiniMapTask*)lbl_8087FA20->m258)->m4C = 0; // inferred: m258 is the minimap (fn_804A7EA4)
+                lbl_8087FA20->m258->m4C = 0; // inferred: m258 is the minimap (fn_804A7EA4)
             }
         }
     } else if ((flags & 4) == 4) {
@@ -5868,7 +5868,7 @@ void GameEventScript::fn_803A7D94(ScriptResult_unk& result, const ScriptCmd_unk*
             lbl_8087F490->fn_803E63D0();
             wait = 0;
             if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
-                ((MiniMapTask*)lbl_8087FA20->m258)->m4C = 1;
+                lbl_8087FA20->m258->m4C = 1;
             }
         }
     } else if (lbl_8087F430->m54E4 != 3) {
