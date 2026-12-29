@@ -3308,16 +3308,20 @@ void MP::Manager2::fn_804DA48C(int value) {
 }
 
 #include "game/AiTarget.h"
+// inferred: `player` is in the team of `leader`
+static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
+    if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
+        return 0;
+    }
+    return leader->mAid == (player->mAid & 0xF);
+}
+
 // codegen: `player` is in the team of the own player: inline copy of fn_804EB4AC that reads the manager through
 // its getter (the registers of the inlined search in fn_804DA4A0 and fn_804E8BF4 follow it; fn_804EB4AC itself
 // reads lbl_8087F610 directly). Name invented
 static inline int PPIsOwnTeam_unk(PPPlayer_unk* player) {
-    MP::Manager2* m = fn_800F7F90();
-    PPPlayer_unk* me = m->fn_804DD158(lbl_8087F628->GetMyAid_unk());
-    if (me == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
-        return 0;
-    }
-    return me->mAid == (player->mAid & 0xF);
+    MP::Manager2* mgr = fn_800F7F90();
+    return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
 
 // inferred: the characters of the players of the own team (but the one of fn_804DD3F0) are given back to the AI:
@@ -5012,7 +5016,6 @@ inline atn::Vector3* CharaTask::fn_804E81C4() {
 }
 
 #include "game/DamageCalc_unk.h"
-static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);
 static inline PPPlayer_unk* GetMyPlayer_unk();
 // inferred: payload of message 0x103B (the player is down or back: aid, state, hit points); names invented
 struct PPMsgDown_unk {
@@ -5031,11 +5034,6 @@ static inline int PPRemain_unk(const MP::Manager2* mgr) {
 // inferred: less than a minute left (name invented)
 static inline bool PPIsLastMinute_unk(const MP::Manager2* mgr) {
     return PPRemain_unk(mgr) >= 0 && PPRemain_unk(mgr) < 60;
-}
-// inferred: the player is of the team of the own player: the slot is computed first (0x804E4FD0-0x804E4FE4); name invented
-static inline int PPIsMySlot_unk(PPPlayer_unk* player) {
-    MP::Manager2* mgr = fn_800F7F90();
-    return IsSameTeam_unk(player, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()));
 }
 // inferred: sends the new time limit of the room (message 0x1002; name invented)
 static inline void PPSendLimit_unk(int limit) {
@@ -5066,7 +5064,7 @@ void MP::Manager2::fn_804E4EB0() {
             continue;
         }
         if (player != this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
-            PPIsMySlot_unk(&this->mPlayers[i]) != 1) {
+            PPIsOwnTeam_unk(&this->mPlayers[i]) != 1) {
             continue;
         }
         CharaTask* chara = player->mRef.mChara;
@@ -8446,14 +8444,6 @@ void PPPlayer_unk::fn_804F1D70() {
 
 void PPPlayer_unk::fn_804F1F24() {
     this->mFlags.m27 = 1;
-}
-
-// inferred: `player` is in the team of `leader`
-static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
-    if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
-        return 0;
-    }
-    return leader->mAid == (player->mAid & 0xF);
 }
 
 // inferred: message 0x18: marks the player and the players of its team (m26) and the team flag

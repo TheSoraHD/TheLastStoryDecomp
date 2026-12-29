@@ -80,15 +80,9 @@ static inline int IsReflected_unk(ModelBase* model, const unsigned int& flags) {
     return shadow;
 }
 
-// codegen: data of an instance (names invented; read through an inline: registers of the first shadow test; the second
-// one keeps it in a local: registers of the second shadow test)
+// codegen: data of an instance (name invented; read through an inline: registers of the shadow tests)
 static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
-}
-
-static inline MapModelCache_unk* DataPtr_unk(const ModelInstance* inst) {
-    MapModelCache_unk* data = inst->mData;
-    return data;
 }
 
 void ModelInstance::fn_8009E6EC(int arg) {
@@ -125,7 +119,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     if ((mData->mModel.mFlags & 4) == 4 && mVisible) {
         atn::RenderManager::instance_->AddRender(this, 3, mData->mModel.m98);
     }
-    MapModelCache_unk* data = DataPtr_unk(this);
+    MapModelCache_unk* data = DataOf_unk(this);
     unsigned int shadowFlags = data->mModel.mFlags;
     if (IsReflected_unk(&data->mModel, shadowFlags)) {
         if ((shadowFlags & 0x400) == 0x400) {

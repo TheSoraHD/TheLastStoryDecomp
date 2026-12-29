@@ -112,10 +112,6 @@ static inline bool equivalent(float a, float b) {
     return myabs(a - b) <= 0.0001f;
 }
 
-// inferred: absolute value without the rounding to float of fabs (name invented)
-static inline double AbsD_unk(double x) {
-    return __fabs(x);
-}
 
 // inferred: zeroin (Brent's method) on [a, b] with f(a) = fa, f(b) = fb of opposite signs
 extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, float fb, float tol) {
@@ -162,7 +158,7 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
                 }
                 s = e;
                 e = d;
-                if (2.0 * p < 3.0 * xm * q - fabs(tol1 * q) && p < AbsD_unk(0.5 * s * q)) {
+                if (2.0 * p < 3.0 * xm * q - fabs(tol1 * q) && p < dfabs_unk(0.5 * s * q)) {
                     d = p / q;
                 } else {
                     d = xm;

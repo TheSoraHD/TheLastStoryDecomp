@@ -293,11 +293,6 @@ inline int FindNodeRes_unk(const Model::Res_unk* res, unsigned int hash) {
 inline int FindNodeIn_unk(const ModelBase* model, unsigned int hash, int lod) {
     return FindNodeRes_unk(model->mLods[lod].m08, hash);
 }
-// inferred: model data of a LOD (name invented)
-inline const Model::Res_unk* LodRes_unk(const ModelBase* model, int lod) {
-    const Model::Res_unk* res = LodResExpr_unk(model, lod);
-    return res;
-}
 
 // inferred: the material has a texture stage with the given id
 inline bool HasStage_unk(Material_unk* m, int id) {
@@ -1993,7 +1988,7 @@ void Model::fn_8009385C(unsigned int hash, bool show, int children, int siblings
 
 void Model::fn_80093A1C(int node, bool show, int children, int siblings) {
     while (node >= 0) {
-        ModelJoint_unk* joint = LodRes_unk(this, 0)->m48[node];
+        ModelJoint_unk* joint = LodResExpr_unk(this, 0)->m48[node];
         fn_800937E8(joint->m14, show);
         if (children && joint->m20 >= 0) {
             fn_80093A1C(joint->m20, show, 1, 1);
