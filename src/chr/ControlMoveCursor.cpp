@@ -7,6 +7,7 @@
 #include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include <math.h>
+#include "math/TrigF_unk.h"
 
 // inferred: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
 // dot product, horizontal length, rotation setter); the original calls them out of line in
@@ -17,10 +18,6 @@ inline Pad_unk* GetPad_unk() {
 // inferred: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
-}
-// inferred: weak copy 0x801C1060 (name from symbols.txt)
-inline float Cos_unk(float x) {
-    return cos(x);
 }
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);

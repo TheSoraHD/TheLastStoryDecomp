@@ -12,6 +12,7 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
 #include "sdk/cstdio_unk.h"
+#include "MP/SessionRef_unk.h"
 
 namespace MP {
 
@@ -347,10 +348,6 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
     }
 }
 
-// inferred: friend list of the network manager
-static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
-    return &m->mFriendList;
-}
 // codegen: adds a room to the list (one more inline level: order of the two temporaries of the growth)
 static inline void PushRoom_unk(std::vector<int>& v, int room) {
     v.push_back(room);

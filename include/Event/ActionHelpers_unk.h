@@ -17,6 +17,14 @@ static inline int ParamInt_unk(Action* arg, int n) {
 static inline float FrameTime_unk() {
     return lbl_8087F540->mB4;
 }
+// inferred: a at rate t, b at 1 - t
+static inline float Mix_unk(float a, float b, float t) {
+    return a * t + b * (1.0f - t);
+}
+// inferred: declared in Event/Action.h (a new inline body there renumbers the @N labels)
+inline int ActionParam_unk::GetIndex_unk() const {
+    return m04.i;
+}
 } // namespace Event
 
 #endif

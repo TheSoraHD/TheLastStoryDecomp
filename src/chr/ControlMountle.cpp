@@ -19,6 +19,7 @@
 #include "atn/ColliManagerRef_unk.h"
 #include "game/StartMotion_unk.h"
 #include "chr/ControlHelpers_unk.h"
+#include "math/TrigF_unk.h"
 
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
@@ -53,10 +54,6 @@ inline float LerpJ_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
 
-// inferred: cosine in float (weak copy 0x801C1060); name invented
-inline float Cos_unk(float x) {
-    return cos(x);
-}
 
 // inferred: tuning of ControlJump::fn_801C2198 (jump down, jump up); names invented
 static float sDownHeight0 = 1.0f;

@@ -28,6 +28,7 @@
 #include "gmk/GimmickEffect_unk.h"
 #include "game/MatColor_unk.h"
 #include "db/HairBackControl_unk.h"
+#include "gmk/GimmickSwitches_unk.h"
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 // debug menu (see gmk/Cannon.cpp)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
@@ -120,11 +121,6 @@ inline void UpdateGlows_unk(atn::SimpleArray<FragileGlow_unk>& glows, atn::Model
 inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
     for (unsigned int i = 0; i < fades.size(); i++) {
         fades[i].fn_803EBE74(model);
-    }
-}
-inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.size(); i++) {
-        switches[i].fn_803EC0F8(model);
     }
 }
 

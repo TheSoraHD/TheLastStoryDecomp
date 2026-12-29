@@ -12,6 +12,7 @@
 #include "macros.h"
 #include "atn/SoundManager.h"
 #include <boost/bind.hpp>
+#include "Event/ActionHelpers_unk.h"
 
 // Camera actions of the events: processors with vf08 (per frame) and vf0C (phase 0: start, 3/4:
 // end), as the Event::Behavior* ones. Class names from the RTTI; the order of the vtables is
@@ -658,12 +659,6 @@ int ActionCameraEffect::vf08(Action* arg) {
         break;
     }
     return 0;
-}
-
-// inferred: declared in Event/Action.h and defined in each file that uses it (as in
-// Event/ActionActorPosition.cpp: a new inline body in a shared header renumbers the @N labels)
-inline int ActionParam_unk::GetIndex_unk() const {
-    return m04.i;
 }
 
 // inferred: speeds of the focus change selected by parameter 5 (pairs of the same value)

@@ -38,9 +38,6 @@ inline int ActionParam_unk::GetActorId_unk() const {
 inline unsigned int ActionParam_unk::GetHash_unk() const {
     return m04.i;
 }
-inline int ActionParam_unk::GetIndex_unk() const {
-    return m04.i;
-}
 
 inline DataList_unk<Actor>* EventManager_unk::GetActors_unk() {
     return &m164;

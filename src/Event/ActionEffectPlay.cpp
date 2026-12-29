@@ -57,7 +57,6 @@ inline unsigned long char_traits<char>::length(const char* s) {
 // (phase), as in Event/ActionCameraMode. Class names from the RTTI (the vtables of the last seven
 // are in the data after this file's split).
 
-
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 
@@ -90,14 +89,12 @@ static RsVector4_unk sColorMatrices_unk[12][4] = {
      RsVector4_unk((1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, 0.0f)},
 };
 
-
 extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
 
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
 extern "C" int fn_803CE160(int a, int b, int c);
 
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
-
 
 namespace Event {
 
@@ -157,7 +154,6 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 } // namespace Event
 
-
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 
@@ -168,7 +164,6 @@ static inline int IntL_unk(const ActionParam_unk* param) {
     int value = param->m04.i;
     return value;
 }
-
 
 // inferred: the file of an effect: efp (m1C 2) or model effect. Names invented.
 static inline atn::EffFile* EffOf_unk(const EffectEntry_unk* entry) {
@@ -267,7 +262,6 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
 
 // inferred: integer value of a parameter (as ActionParam_unk::GetIndex_unk of Event/ActionActorPosition.cpp); name
 // codegen: accessors of the parameters of an action (order of the loads and of the registers)
@@ -1179,7 +1173,6 @@ int ActionAmbientLight::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-
 // inferred: position of the cloud map: actor of parameter 0 (node of parameter 1) plus the offset of
 // parameters 2-4, seen from above
 atn::Vector2_unk ActionCloudMap::fn_80560FE8(Action* arg) {
@@ -1419,11 +1412,6 @@ int ActionCameraChange::vf0C(Action* arg, int phase) {
 void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
     ColorMatrixParam_unk* dst = model->mScene.mColorMatrixSet != 0 ? &model->mScene.mColorMatrix : &lbl_8087EFA8->m324;
     *dst = *(ColorMatrixParam_unk*)arg;
-}
-
-// inferred: `a` and `b` mixed by the part `t` of `a`. Name invented.
-static inline float Mix_unk(float a, float b, float t) {
-    return a * t + b * (1.0f - t);
 }
 
 // inferred: copy of a color matrix through a setter. Name invented.

@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "game/PlayerManager.h"
+#include "math/TrigF_unk.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 
@@ -25,12 +26,6 @@ static unsigned int sBlow = 1;
 
 // inferred: random value in [0, 1] and float trigonometry (names invented)
 #define Rand01_unk() ((float)(rand() % 1001) / 1000.0f)
-static inline float Sin_unk(float x) {
-    return sin(x);
-}
-static inline float Cos_unk(float x) {
-    return cos(x);
-}
 
 // inferred: rotation matrix z * y * x from euler angles (as in game/MapPartsModel.cpp; names invented)
 static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {

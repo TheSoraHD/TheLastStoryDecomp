@@ -12,6 +12,7 @@
 #include "game/Input_unk.h"
 #include "MP/SaveLoad.h"
 #include "MP/D2AMpMenuFriend.h"
+#include "MP/SessionRef_unk.h"
 
 extern "C" void itow(int value, wchar_t* buf, int radix);
 
@@ -578,11 +579,6 @@ void D2AMpMenuFriend::fn_804B8E14() {
     }
 }
 
-// inferred: friend list of the network manager, own friend key, and name of a friend or the text of an empty
-// name (names invented)
-static inline MpFriendList_unk* FriendListOf_unk(atn::net::Manager* m) {
-    return &m->mFriendList;
-}
 static inline unsigned long long FriendKeyOf_unk(const MpFriendList_unk* list) {
     return list->mFriendKey;
 }

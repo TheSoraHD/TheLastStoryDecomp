@@ -15,6 +15,7 @@
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickSwitches_unk.h"
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
@@ -86,13 +87,6 @@ void LemonBucket::Start() {
     vf40(&msg);
 }
 
-// codegen: updates the node switches of the model (name invented; the inline gives the loop registers of the
-// original)
-static inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.size(); i++) {
-        switches[i].fn_803EC0F8(model);
-    }
-}
 
 void LemonBucket::vf10() {
     if (mDesc->m7C == 0) {
