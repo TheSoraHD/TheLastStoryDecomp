@@ -1219,10 +1219,6 @@ void Em206CocoonMp::vf110(SpecialState_unk* state) {
     s->m0E = m1520;
 }
 
-// inferred: battle of the game (name invented)
-static inline BattleTask* Battle_unk() {
-    return lbl_8087F048;
-}
 
 void Em206CocoonMp::vf114(const SpecialState_unk* state) {
     const CocoonState_unk* s = (const CocoonState_unk*)state;
