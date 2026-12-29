@@ -506,14 +506,10 @@ void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
     }
 }
 
-// inferred: second draw pass of the minimap model with the minimap camera
-// codegen: camera of a render view through an accessor (scheduling of the copy; name invented)
-static inline const atn::Camera& CameraOf_unk(atn::RenderManager* view) {
-    return view->mCamera;
-}
 
 void MiniMapTask::vf18(atn::RenderManager* view) {
-    atn::Camera saved(CameraOf_unk(view));
+    const atn::Camera& camera = view->mCamera;
+    atn::Camera saved(camera);
     view->SetCamera_unk(m640);
     m208.vf18(view);
     view->SetCamera_unk(saved);

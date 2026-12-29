@@ -750,10 +750,6 @@ void NewCampView_unk::fn_8052E1A0() {
 }
 
 // inferred: sets the scene, the camera and the post effects of the view
-// codegen: setter of the color matrix (registers of the copy of the rows in fn_8052CA6C); name invented
-static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatrixParam_unk& matrix) {
-    config->m324 = matrix;
-}
 void NewCampView_unk::fn_8052FA44() {
     *atn::RenderManager::instance_->fn_800C16B4() = mScene;
     atn::RenderManager::instance_->SetCamera_unk(mCamera);
@@ -761,7 +757,7 @@ void NewCampView_unk::fn_8052FA44() {
     fn_802F0990()->mDof = mDof;
     fn_802F0990()->m054 = mBloom;
     fn_802F0990()->m104 = mShadow;
-    SetColorMatrix_unk(fn_802F0990(), mColorMatrix);
+    fn_802F0990()->SetColorMatrix(mColorMatrix);
     *(fn_802F0990())->fn_8052B7F0() = mGamma;
 }
 
