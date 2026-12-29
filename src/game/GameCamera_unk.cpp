@@ -1553,8 +1553,8 @@ struct CameraSphere_unk {
 };
 extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
 
-// codegen: the options (by reference: the original reloads the pointer for the null test); name invented
-static inline SetConfig* const& Config_unk() {
+// codegen: the options (the original reads the pointer again for the null test); name invented
+static inline SetConfig* Config_unk() {
     return SetConfig::sInstance;
 }
 
@@ -4257,8 +4257,8 @@ void GameCamera::fn_803920C8() {
 }
 
 
-// codegen: fovy of the blend target by reference (the original reloads it after the test)
-static inline const float& FovyOf_unk(const GameCameraTarget_unk& t) {
+// codegen: fovy of the blend target (the original reads it again after the test)
+static inline float FovyOf_unk(const GameCameraTarget_unk& t) {
     return t.m24;
 }
 

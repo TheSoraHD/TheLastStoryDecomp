@@ -134,7 +134,7 @@ inline unsigned int CrowdRGBA_unk(const CrowdColor_unk& c) {
 static inline int NumOf_unk(const CrowdSimulation* s) {
     return s->mWalkers.mSize;
 }
-static inline CrowdSimulation* const& Sim_unk() {
+static inline CrowdSimulation* Sim_unk() {
     return CrowdSimulation::sInstance;
 }
 

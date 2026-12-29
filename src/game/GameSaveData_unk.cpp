@@ -68,9 +68,9 @@ inline void GameSaveGimmick_unk::Set_unk(GimmickCommon* gimmick) {
     m04 = gimmick->m4C;
 }
 
-// inferred: named accessors of GimmickCommon::mId/m4C (by const reference: the original loads the saved entry first)
-static inline const int& GimmickIdOf_unk(const GimmickCommon* g) { return g->mId; }
-static inline const int& GimmickSubOf_unk(const GimmickCommon* g) { return g->m4C; }
+// inferred: named accessors of GimmickCommon::mId/m4C (the original loads the saved entry first)
+static inline int GimmickIdOf_unk(const GimmickCommon* g) { return g->mId; }
+static inline int GimmickSubOf_unk(const GimmickCommon* g) { return g->m4C; }
 inline int GameSaveGimmicks_unk::FindGimmick_unk(GimmickCommon* gimmick) {
     int i;
     for (i = 0; i < 0x200; i++) {

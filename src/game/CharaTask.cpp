@@ -3693,7 +3693,7 @@ static inline bool __HasF94_unk(const CharaTask* chara) {
 static inline bool __IsDragged_unk(const CharaTask* chara) {
     return chara->mF50 != 0;
 }
-static inline const int& __LevelOf_unk(const atn::Model& model) {
+static inline int __LevelOf_unk(const atn::Model& model) {
     return model.mMtx.m48;
 }
 static inline void __SetNodePos_unk(atn::Model::Node_unk& node, const atn::Vector3& pos) {
@@ -4057,7 +4057,7 @@ void CharaTask::fn_80145334() {
         }
     }
     if (mFlagB27 && mMotion.mTracks[0].m04 != 0) {
-        mFlagB26 = fn_802185FC(((atn::LoadHandle*)((atn::LoadHandle*)mMotion.mTracks[0].m04))->fn_80473F18()) == 0;
+        mFlagB26 = fn_802185FC(((atn::LoadHandle*)mMotion.mTracks[0].m04)->fn_80473F18()) == 0;
     }
     bool command = update;
     if (IsPartyMember_unk()) {
@@ -5409,7 +5409,7 @@ void CharaTask::vf30(atn::MindowsFolder* menu) {
 // inferred: name invented
 inline CharaMoveParam_unk* FindCharaMoveParam_unk(atn::Model& model, int motion) {
     atn::LoadHandle* handle = model.fn_80097D40(motion);
-    return handle != 0 ? fn_802096A8(((atn::LoadHandle*)(handle))->fn_80473F18()) : 0;
+    return handle != 0 ? fn_802096A8(handle->fn_80473F18()) : 0;
 }
 
 void CharaTask::fn_8014C0B4(int index, int motion) {
@@ -5664,7 +5664,7 @@ inline bool IsArenaBattle2_unk() {
 inline bool IsArena012_unk() {
     return IsArenaBattle2_unk();
 }
-inline MP::Manager2* const& Arena_unk() { return lbl_8087F610; }
+inline MP::Manager2* Arena_unk() { return lbl_8087F610; }
 inline bool IsMode1_unk(int m) { return m == 1; }
 inline bool IsMode1Of_unk(const MP::Manager2* a) {
     bool result = false;
@@ -5879,7 +5879,7 @@ void CharaTask::fn_8014C540() {
                     lbl_8087F048->fn_800FC410(this, chara, 0, data, id, 30);
                 }
             }
-            for (CharaTask* chara = (EnemyManager::sInstance != 0) ? (CharaTask*)EnemyManager::sInstance->mHead : 0; chara != 0;
+            for (CharaTask* chara = (EnemyManager::sInstance != 0) ? EnemyManager::sInstance->mHead : 0; chara != 0;
                  chara = NextChara_unk(chara)) {
                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
                     !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
@@ -6512,9 +6512,9 @@ void CharaTask::vf5C(CharaTask* other) {
     }
 }
 
-// inferred: m648 is the weapon (Arms, see game/Arms.h); name invented
+// inferred: m648 is the weapon; name invented
 inline bool HasPartParam_unk(chr::CharaPart_unk* part, int kind, int value, int kind2, int value2) {
-    return ((Arms*)part)->fn_80045694(kind, value, kind2, value2) != 0;
+    return part->fn_80045694(kind, value, kind2, value2) != 0;
 }
 
 // inferred: starts the combo window against `other` (mFE0: frames, mFDC: last opponent?)
@@ -6528,7 +6528,7 @@ void CharaTask::fn_80150460(CharaTask* other, int combo) {
         if (status->fn_80133EE8(10) != 0) {
             mFE0 += status->fn_80133F18(10, -1) * 30;
         } else if (prev != 0 && prev->m648 != 0 && HasPartParam_unk(prev->m648, 8, 0, 10, -1)) {
-            mFE0 += ((Arms*)prev->m648)->fn_80045694(8, 0, 10, -1)->mValue * 30;
+            mFE0 += prev->m648->fn_80045694(8, 0, 10, -1)->mValue * 30;
         }
         if (FlaggedHitBullet_unk(other) != 0 || (prev != 0 && FlaggedHitBullet_unk(prev) != 0)) {
             mFE0 += 150;

@@ -6227,7 +6227,7 @@ static inline CharaTask* PartyLeader_unk() {
     return players != 0 ? players->mHead : 0;
 }
 // codegen: the field, read again after its test (name invented)
-static inline GameTask* const& FieldRef_unk() { return lbl_8087F430; }
+static inline GameTask* FieldRef_unk() { return lbl_8087F430; }
 // inferred: the camera is changing its mode (the next mode is loaded first; name invented)
 static inline bool IsModeChanging_unk(int mode, int next) { return mode != next; }
 // inferred: sets or clears flag 0x10 of the leader (name invented)

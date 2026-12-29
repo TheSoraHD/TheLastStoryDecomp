@@ -4691,7 +4691,7 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // logica comparada con audit/semev.py 2026-12-23
 static inline AIManager* AiManager_unk() { return lbl_8087EE68; } // inferred: one-line accessor (name invented)
 static inline bool IsPlayable_unk(const CharaTask* c) { return c->mType != 2; }
-static inline const int& CountOf_unk(const BattleTask* t) { return t->mCharaCount; }
+static inline int CountOf_unk(const BattleTask* t) { return t->mCharaCount; }
 // inferred: hate of a character as unsigned (loaded before the other side of the comparison; name invented)
 static inline unsigned int Hate138C_unk(const CharaTask* c) {
     return c->m138C;

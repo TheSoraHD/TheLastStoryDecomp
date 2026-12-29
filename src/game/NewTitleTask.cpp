@@ -696,7 +696,7 @@ static inline void ApplyView_unk(const TitleView_unk& view) {
     SetColorMatrix_unk(lbl_8087EFA8, view);
     lbl_8087EFA8->m3DC = view.mGamma;
 }
-static inline GameSaveBanner* const& SaveBanner_unk() {
+static inline GameSaveBanner* SaveBanner_unk() {
     return GameSaveBanner::sInstance;
 }
 
