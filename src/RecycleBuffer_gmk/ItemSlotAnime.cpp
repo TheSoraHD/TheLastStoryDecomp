@@ -23,8 +23,8 @@
 #include "db/TreasureBoxTable_unk.h"
 #include "atn/SoundRef.h"
 #include "game/PlayerManager.h"
+#include "db/ItemRare_unk.h"
 
-extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
 extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
 
 

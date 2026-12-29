@@ -8,10 +8,7 @@
 #include "db/ItemParam_unk.h"
 #include <string.h>
 #include <stdlib.h>
-
-
-extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id
-
+#include "db/MapIdTable_unk.h"
 
 // inferred: one item of a rare table row: kind (1 "ws"/"wg", 2 "qu"/"ql", 0 other, 3 none), sub kind,
 // number and the number after '_' (upper bound of a range)

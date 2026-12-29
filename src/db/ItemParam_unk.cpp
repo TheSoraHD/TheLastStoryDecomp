@@ -12,15 +12,11 @@
 #include "game/GameTask.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "db/SkillParam_unk.h"
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-
-
-// inferred: text sizes of a row of the UTF-16 text file (db/SkillParam_unk.cpp)
-extern "C" void fn_80219F1C(atn::CsvU* csv, int* a, int* b);
-
 
 static const char* const sKinds[6] = {"menu", "batt", "bowg", "inst", "scri", "trap"};
 static const char* const sUsers[2] = {"all", "elza"};
@@ -39,8 +35,6 @@ static wchar_t* sTexts;
 static ItemName_unk* sNames;
 
 extern "C" void fn_80211244();
-
-
 
 // inferred: whether a fixed string is equal to a name
 template <int N>

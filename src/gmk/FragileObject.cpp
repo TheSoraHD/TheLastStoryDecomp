@@ -20,6 +20,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
+#include "db/MapIdTable_unk.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
@@ -30,7 +31,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 // debug menu (see gmk/Cannon.cpp)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))

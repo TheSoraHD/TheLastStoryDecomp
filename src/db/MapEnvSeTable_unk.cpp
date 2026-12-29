@@ -6,10 +6,7 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include <stdlib.h>
-
-// inferred: parses a map id ("xx000_000") into its three numbers (db/MapIdTable_unk)
-extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
-
+#include "db/MapIdTable_unk.h"
 
 // inferred: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array

@@ -24,9 +24,9 @@
 #include "db/ItemParam_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
+#include "gmk/ItemSlotAnime.h"
+#include "db/MapIdTable_unk.h"
 
-extern "C" int fn_80450B60(int item);
-extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)

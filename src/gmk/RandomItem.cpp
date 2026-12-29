@@ -23,6 +23,8 @@
 #include "db/TreasureBoxTable_unk.h"
 #include "db/ItemParam_unk.h"
 #include "game/BattleTask.h"
+#include "gmk/ItemSlotAnime.h"
+#include "db/MapIdTable_unk.h"
 
 // inferred: sphere and oriented box of the collision tests
 #include "atn/Sphere.h"
@@ -35,8 +37,6 @@ struct RandomItemBox_unk {
 extern "C" int fn_80051CD8(const RandomItemSphere_unk* sphere, const RandomItemBox_unk* box); // inferred: sphere in box
 // inferred: debug drawing (lbl_8087EEB0)
 extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
-extern "C" int fn_80450B60(int item);
-extern "C" bool fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 class BattleTask;
 
 // inferred: sounds of the item (found, taken)

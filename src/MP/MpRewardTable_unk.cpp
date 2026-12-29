@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include "db/WeaponParam_unk.h"
 #include "db/CharaIdTable_unk.h"
+#include "db/VoiceLengthTable_unk.h"
 
 
 // ---------------------------------------------------------------------------------------------
@@ -257,7 +258,6 @@ extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardRow_unk* r
 }
 
 // ---------------------------------------------------------------------------------------------
-extern "C" int fn_8021F3E8(const char* name);
 
 // codegen: the list of a category by its offset in bytes. An enum local is not propagated by the optimizer: with four of
 // them the address is not shared by the whole push_back in the loop of fn_80506D94, as in the original (add r27 at

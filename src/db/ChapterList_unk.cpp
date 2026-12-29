@@ -27,30 +27,27 @@
 #include "db/TreasureBoxTable_unk.h"
 #include "db/TreasureList_unk.h"
 #include "db/TutorialTable_unk.h"
+#include "db/SpText_unk.h"
+#include "db/RandomItemTable_unk.h"
+#include "db/AiTable_unk.h"
+#include "db/BgmIdTable_unk.h"
+#include "db/CharaParam_unk.h"
+#include "db/ChaseParam_unk.h"
+#include "db/ItemRare_unk.h"
+#include "db/LevelEquipTable_unk.h"
+#include "db/MapEnvSeTable_unk.h"
+#include "db/MarketPrice_unk.h"
+#include "db/HairBackControl_unk.h"
+#include "db/PlayerPriority_unk.h"
+#include "db/ReverbPresetParam_unk.h"
+#include "db/VoiceLengthTable_unk.h"
 
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)
-extern "C" void fn_80204958();
 extern "C" void fn_802078C4();
-extern "C" void fn_80207CC0();
 extern "C" void fn_80208144();
-extern "C" void fn_80209960();
-extern "C" void fn_8020A90C();
-extern "C" void fn_802130BC();
-extern "C" void fn_8021414C();
-extern "C" void fn_802144A8();
-extern "C" void fn_80217778();
-extern "C" void fn_80217E18();
-extern "C" void fn_802189EC();
-extern "C" void fn_802196D0();
-extern "C" void fn_8021B060();
-extern "C" void fn_8021B2F8();
-extern "C" void fn_8021C3F4();
-extern "C" void fn_8021CF8C();
-extern "C" void fn_8021DBEC();
-extern "C" void fn_8021F100();
 extern "C" void fn_8021F47C();
 
 #include "atn/TextTable_unk.h" // inferred: table of the game texts (atn/ptr_string_base_wchar_t_0.cpp)

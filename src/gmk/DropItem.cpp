@@ -8,6 +8,7 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "db/TreasureBoxTable_unk.h"
+#include "gmk/ItemSlotAnime.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
 // its creator 0x804093B4
 
@@ -56,8 +57,6 @@ extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* ca
 #include "db/EquipParam_unk.h"
 // inferred: items
 extern "C" int fn_80444EFC(CharaTask* chara);
-extern "C" int fn_80450B84(int table, int arg1, int arg2);
-extern "C" int fn_80450B60(int item);
 extern "C" int fn_8040B394(int item);
 
 

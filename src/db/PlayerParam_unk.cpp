@@ -7,9 +7,6 @@
 #include <stdlib.h>
 #include "db/SkillGrowth_unk.h"
 
-extern "C" HitInfo_unk* fn_8021AFF4(int id); // inferred: skill data of a skill growth entry
-
-
 // inferred: the constructor is emitted out of line (fn_80219018) for __construct_new_array
 inline PlayerParam_unk::PlayerParam_unk() : mPlayer(-1), mLevel(0) {
     memset(mSkills, 0, sizeof(mSkills));

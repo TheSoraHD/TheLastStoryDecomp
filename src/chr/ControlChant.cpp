@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include "game/StartMotion_unk.h"
 #include "MP/Manager2.h"
+#include "db/PlayerParam_unk.h"
 
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
 namespace MP {
@@ -55,8 +56,6 @@ extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTa
 #include "game/VoiceEntry_unk.h"
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 // inferred: tactics manager (TacView, as in game/CharaTask.cpp)
-// inferred: party manager (as in game/CharaTask.cpp)
-extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 
 
 // inferred: homing parameters of the magic bullets (defaults as in game/Em203GreaterDaemon.cpp)

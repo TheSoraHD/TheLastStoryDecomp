@@ -5,6 +5,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/string.h"
 #include "std/vector_object_unk.h"
+#include "db/HairBackControl_unk.h"
 
 namespace Event {
 
@@ -988,7 +989,6 @@ template <class T>
 T* FindById_unk(DataList_unk<T>* list, int id);
 
 
-extern "C" const char* fn_80218218(int motion);           // inferred: motion name
 // inferred: channel of the action (defined as extern "C" in Event/Node.cpp)
 extern "C" void* fn_805381AC(void* self);
 

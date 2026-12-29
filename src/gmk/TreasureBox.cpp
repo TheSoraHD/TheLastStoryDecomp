@@ -9,13 +9,13 @@
 #include "atn/EffectApi_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
+#include "gmk/ItemSlotAnime.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
 #include "math/Color4f_unk.h"
 // inferred: item tables (names invented)
 #include "db/TreasureBoxTable_unk.h"
-extern "C" int fn_80450B84(int table, int arg1, int arg2);
 
 // inferred: sound of the opening
 static const char* const sOpenSound = "SE_DGCOM_006";

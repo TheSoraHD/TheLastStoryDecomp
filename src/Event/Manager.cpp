@@ -9,6 +9,7 @@
 #include "atn/SoundRef.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "db/ReverbPresetParam_unk.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -1244,8 +1245,6 @@ void Manager::fn_8047FCC0() {
     }
 }
 
-// inferred: party members (ids 199900-199999: the member at that position of the order)
-extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
 // inferred: character of the event: the leader of the party (kind 0) or a new NPC of type `kind`, placed at
 // `pos` facing `yaw`, and listed in m1A70
