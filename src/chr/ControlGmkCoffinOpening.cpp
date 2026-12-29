@@ -160,9 +160,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(Chara_unk* chara, GmkTarget_unk* targ
         mChara->mRot = rot;
     }
     LeaveFlag31_unk(this);
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
+    LeaveC48_unk(this);
     LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0xB, 0, 0);

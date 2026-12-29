@@ -32,9 +32,7 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
     LeaveFlag31_unk(this);
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
+    LeaveC48_unk(this);
     LeaveFlag6_unk(this);
     atn::ColliResult_unk result;
     int motion = 0x11;

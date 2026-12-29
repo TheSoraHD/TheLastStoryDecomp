@@ -39,9 +39,7 @@ ControlCdnStone::ControlCdnStone(Chara_unk* chara, int a) : ControlBase(chara), 
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
     LeaveFlag31_unk(this);
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
+    LeaveC48_unk(this);
     LeaveFlag6_unk(this);
     mChara->fn_80164DCC(1);
     Mtx mtx;
@@ -136,9 +134,7 @@ ControlCdnParalyzed::ControlCdnParalyzed(Chara_unk* chara) : ControlBase(chara) 
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
     LeaveFlag31_unk(this);
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
+    LeaveC48_unk(this);
     LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 0x1DC, 1, 0);
@@ -257,9 +253,7 @@ ControlCdnSleep::ControlCdnSleep(Chara_unk* chara) : ControlBase(chara), m08(0),
     mChara->mFlag5 = 0;
     mChara->fn_8016DA4C();
     LeaveFlag31_unk(this);
-    if (mChara->HasC48_unk()) {
-        mChara->fn_80154344();
-    }
+    LeaveC48_unk(this);
     LeaveFlag6_unk(this);
     Motion_unk* motion = &mChara->mMotion;
     StartMotionB_unk(*motion, 7, 0, 0);

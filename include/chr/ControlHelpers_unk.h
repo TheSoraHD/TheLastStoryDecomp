@@ -53,4 +53,10 @@ static inline void MaybeSpeak_unk(chr::ControlBase* control, int kind) {
     }
 }
 
+static inline void LeaveC48_unk(chr::ControlBase* control) {
+    if (control->mChara->HasC48_unk()) {
+        control->mChara->fn_80154344();
+    }
+}
+
 #endif
