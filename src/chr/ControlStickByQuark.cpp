@@ -25,7 +25,7 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
-#include "game/DamageResult_unk.h"
+#include "game/DamageCalc_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/GimmickEffect_unk.h"
 #include "game/VecHelpers_unk.h"
@@ -50,11 +50,6 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 }
 // inferred: the field task (lbl_8087F430); the thrust uses GameCamera::m834 (character followed),
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
-// inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
-struct DamageParam_unk;
-extern "C" int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
-                           unsigned int flags, const DamageParam_unk* param, const atn::Vector3* pos,
-                           const atn::Vector3* rot);
 // codegen: start yaw of the climb (a zero float in .sdata in the original, only read here); MWCC only keeps
 // it in .sdata with explicit_zero_data (approved exception, only around the zero definition; without it the
 // variable goes to .sbss)

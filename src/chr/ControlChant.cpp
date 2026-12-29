@@ -23,7 +23,7 @@
 #include "game/BattleTask.h"
 #include "atn/EffectSystem_unk.h"
 #include "math/VecAssign_unk.h"
-#include "game/DamageResult_unk.h"
+#include "game/DamageCalc_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
@@ -39,21 +39,6 @@ struct Manager2; // MP/Manager2.h
 }
 // inferred: RGBA colour of the effects
 typedef EffectColor_unk Color4f_unk;
-// inferred: result of a damage computation (names invented, as in game/EnemyTasha.cpp)
-// inferred: options of the damage computation (names invented)
-struct MagicDamageOpt_unk {
-    int m00;
-    float m04;
-    float m08;
-    int m0C;
-    float m10;
-    int m14;
-};
-extern "C" char lbl_807C6B90[0x18]; // inferred: default options of the damage computation
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
-                            int flags, const void* options, atn::Vector3* a, atn::Vector3* b);
-extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int flags);
 #include "game/VoiceEntry_unk.h"
 // inferred: tactics manager (TacView, as in game/CharaTask.cpp)
 
@@ -647,7 +632,7 @@ int ControlMagic::vf0C() {
             } else if (hit->mId == 0x179F) {
                 CharaTask* player = lbl_8087F8A0->mHead;
                 DamageResult_unk damage;
-                fn_8003EA3C(&damage, hit, player, player, 0, lbl_807C6B90, 0, 0);
+                fn_8003EA3C(&damage, hit, player, player, 0, &lbl_807C6B90, 0, 0);
                 if (hit->mB0) {
                     lbl_8087F048->fn_80107168(hit->mB0, 0, 0, &player->mMotion, &lbl_807C7030,
                                 &lbl_807C7030, &Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), 1.0f);
@@ -657,19 +642,13 @@ int ControlMagic::vf0C() {
             } else {
                 DamageResult_unk damage;
                 if (!m1E) {
-                    MagicDamageOpt_unk opt;
-                    opt.m00 = 1;
-                    opt.m04 = 1.0f;
-                    opt.m08 = 1.0f;
-                    opt.m0C = 0;
-                    opt.m10 = 1.0f;
-                    opt.m14 = 0;
+                    DamageParam_unk opt;
                     atn::Vector3 a;
                     atn::Vector3 b;
                     if (mChara->vfA4(&a, &b)) {
                         fn_8003EA3C(&damage, hit, mChara, m14, 0, &opt, &a, &b);
                     } else {
-                        fn_8003EA3C(&damage, hit, mChara, m14, 0, lbl_807C6B90, 0, 0);
+                        fn_8003EA3C(&damage, hit, mChara, m14, 0, &lbl_807C6B90, 0, 0);
                     }
                     lbl_8087F048->fn_80108C10(&damage, m14->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), mChara, m14, 0,
                                 1);

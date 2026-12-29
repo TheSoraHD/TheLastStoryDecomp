@@ -86,30 +86,7 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
 #include "game/TransMtx_unk.h"
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
-// inferred: hit request of the explosion when the bullet is of kind 3 (0x20 bytes; names invented)
-struct CannonHit_unk {
-    CannonHit_unk() {
-        m00 = 0;
-        m04 = 0;
-        m08 = 0;
-        m0C = 0;
-        m10 = 0;
-        m14 = -1;
-        m1C_31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int m1C_31_28 : 4;
-    unsigned int m1C_27_0 : 28;
-};
-extern "C" void fn_8003F030(CannonHit_unk* hit, HitInfo_unk* bullet, CharaTask* owner, const atn::Vector3* pos,
-                            const atn::Vector3* dir, int arg);
+#include "game/DamageCalc_unk.h"
 inline atn::Vector3 VelTo_unk(const atn::Vector3& d, float frames) {
     float inv = 1.0f / frames;
     return d * inv;
@@ -566,7 +543,7 @@ void Cannonball::fn_803FB870(const atn::Vector3* pos, CharaTask* owner, int flag
         if (mCanExplode != 0) {
             if ((int)bullet->m02 == 3) {
                 if (owner != 0) {
-                    CannonHit_unk hit;
+                    DamageResult_unk hit;
                     atn::Vector3 at(*pos);
                     fn_8003F030(&hit, bullet, owner, &at, &lbl_807C7030, 0);
                 }

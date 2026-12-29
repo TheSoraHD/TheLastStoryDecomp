@@ -18,7 +18,7 @@
 #include "MP/MpSession_unk.h"
 #include <string.h>
 #include "game/BattleTask.h"
-#include "game/DamageResult_unk.h"
+#include "game/DamageCalc_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "db/TreasureBoxTable_unk.h"
 #include "atn/SoundRef.h"
@@ -948,11 +948,6 @@ void ItemSlotAnime::fn_80450590() {
 
 } // namespace gmk
 
-// inferred: computes the damage
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot);
-extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8003EA3C
-
 namespace gmk {
 
 // inferred: leader of the party and kind of an item (names invented)
@@ -974,7 +969,7 @@ void ItemSlotAnime::fn_80450778() {
         HitInfo_unk* skill = m20->mC4 > 0 ? fn_80219E6C(m20->mC4) : 0;
         if (leader != 0 && skill != 0 && (lbl_8087F610 == 0 || leader->CanAct_unk())) {
             DamageResult_unk result;
-            fn_8003EA3C(&result, skill, leader, leader, 0, lbl_807C6B90, 0, 0);
+            fn_8003EA3C(&result, skill, leader, leader, 0, &lbl_807C6B90, 0, 0);
             BattleTask* effect = lbl_8087F048;
             if (effect != 0) {
                 effect->fn_80108C10(&result, leader->vfAC(), 0, 0, 0, 1);
