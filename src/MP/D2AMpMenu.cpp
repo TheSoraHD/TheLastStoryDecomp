@@ -8,6 +8,7 @@
 #include "MP/MpLevel_unk.h"
 #include "atn/net/Manager.h"
 #include "atn/RenderSetting_unk.h"
+#include "sdk/sc.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
@@ -37,7 +38,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (
 extern "C" void fn_800D2338(atn::Task* task);                 // inferred: removes the task
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" int SCCheckPCMessageRestriction();
 
 namespace MP {
 

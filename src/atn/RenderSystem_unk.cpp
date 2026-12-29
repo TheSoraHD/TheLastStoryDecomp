@@ -14,6 +14,9 @@
 #include "atn/Array_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "sdk/vi.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/Sphere.h"
@@ -43,7 +46,6 @@ inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
 #include "atn/SceneAddLight_unk.h"
 #include "atn/PostFxManager.h"
 
-extern "C" void DCFlushRange(void* address, unsigned long size);
 // inferred: .sdata of this unit, values of the original (the zero stays in .sdata with explicit_zero_data)
 #pragma push
 #pragma explicit_zero_data on
@@ -77,8 +79,6 @@ extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
 extern "C" void fn_800B95C4();
-extern "C" int SCGetProgressiveMode();
-extern "C" unsigned int VIGetDTVStatus();
 extern "C" void* memset(void* dest, int value, unsigned long size);
 void operator delete[](void* ptr);
 #include "atn/LayerOcclusionCPU.h"

@@ -4,6 +4,8 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "std/vector.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -49,7 +51,6 @@ public:
 #include "game/GameTask.h"
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" long long OSGetTime();
 
 // inferred: packed motion state of a model slot (9 bytes, sent over the network); names invented
 struct PackedMotion_unk {
@@ -660,7 +661,6 @@ inline int atn::net::Manager::fn_804D6348() {
 #include "atn/LH_Binary.h"
 #include "atn/Color.h"
 
-extern "C" void OSSleepTicks(long long ticks);
 
 #include "game/ErrorManager.h"
 
@@ -10039,7 +10039,6 @@ extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player,
     return 1;
 }
 
-extern "C" int SCCheckPCMessageRestriction();
 
 // note: the offset of L"%s" in @wstringBase0 (pool in .sdata in the original, not complete) is not seen by objdiff
 // inferred: shows the error dialog: the message `id` of the table, or (id -1) the restriction of the parental

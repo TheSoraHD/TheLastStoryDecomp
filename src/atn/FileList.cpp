@@ -31,9 +31,6 @@ inline void vector<atn::FileList::Entry>::__push_unk(size_type, const atn::FileL
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" char* strcpy(char* dst, const char* src);
 
-extern "C" int DVDOpen(const char* path, DVDFileInfo* info); // DVDOpen
-extern "C" int DVDReadPrio(DVDFileInfo* info, void* addr, long length, long offset, long prio);
-extern "C" int DVDClose(DVDFileInfo* info);
 
 // inferred: language suffixes of the localised files, indexed by the language (0 Japanese)
 static const char* const sLangSuffix[7] = {"_jp", "_en", "_de", "_fr", "_es", "_it", "_xx"};
@@ -79,7 +76,6 @@ extern "C" void fn_8006A9A4(std::string& path) {
 }
 
 extern "C" std::string fn_8006AB54(const char* path);
-extern "C" int DVDConvertPathToEntrynum(const char* path); // inferred: DVDConvertPathToEntrynum
 // inferred: DVDDir / DVDDirEntry of the RVL SDK
 struct DVDDir_unk {
     unsigned long mEntryNum;

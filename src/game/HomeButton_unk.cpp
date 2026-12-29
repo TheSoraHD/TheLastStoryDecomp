@@ -9,12 +9,12 @@
 #include "atn/GraphicsDevice.h"
 #include "sdk/mtx.h"
 #include "atn/GXDecl.h"
+#include "sdk/sc.h"
+#include "sdk/vi.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" unsigned char SCGetLanguage();
-extern "C" unsigned long VIGetTvFormat();
 
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 

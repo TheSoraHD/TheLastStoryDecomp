@@ -15,11 +15,11 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned long strlen(const char* s);
-extern "C" void OSSleepTicks(long long ticks);
-
 
 
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
@@ -117,7 +117,6 @@ extern "C" int fn_8006AA20(const char* path);          // inferred: the file exi
 extern "C" void fn_8006AD24(std::string& path, const std::string& name); // inferred: replaces the file name
 extern "C" void AIInit(void* stack);
 extern "C" void AXInit();
-extern "C" unsigned char SCGetSoundMode();
 
 // inferred: initializes the device with the sound archive `path`
 int AudioDevice::fn_80046EE0(const char* path) {
@@ -259,9 +258,6 @@ void AudioDevice::fn_80047D20() {
 extern "C" void fn_80047DBC(long result, DVDFileInfo* fileInfo) {
     ((AudioBank_unk*)fileInfo->block.userData)->mBusy = 0;
 }
-
-extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, long length, long offset,
-                                void (*callback)(long, DVDFileInfo*), int prio);
 
 
 // inferred: updates the device and the loads of the banks

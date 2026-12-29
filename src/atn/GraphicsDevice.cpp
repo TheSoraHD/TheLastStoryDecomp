@@ -16,6 +16,9 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
+#include "sdk/vi.h"
 
 extern "C" {
 
@@ -46,8 +49,6 @@ void GXSetFogRangeAdj(unsigned char enable, unsigned short center, void* table);
 void GXSetZCompLoc(unsigned char beforeTex);
 void GXSetDither(unsigned char dither);
 void GXSetDstAlpha(unsigned char enable, unsigned char alpha);
-int OSDisableInterrupts();
-int OSRestoreInterrupts(int level);
 GXFifoObj* GXInit(void* base, unsigned int size);
 void GXAdjustForOverscan(const GXRenderModeObj* rmin, GXRenderModeObj* rmout, unsigned short hor,
                  unsigned short ver); // inferred: GXAdjustForOverscan
@@ -56,19 +57,10 @@ unsigned int GXSetDispCopyYScale(float yscale);
 void GXSetDispCopySrc(unsigned short left, unsigned short top, unsigned short width, unsigned short height);
 void GXSetDispCopyDst(unsigned short width, unsigned short height);
 void GXCopyDisp(void* dest, unsigned char clear);
-unsigned char SCGetProgressiveMode();
 unsigned char SCGetEuRgb60Mode();
 unsigned char SCGetAspectRatio();
-unsigned int VIGetTvFormat();
-unsigned int VIGetDTVStatus();
 void VIConfigure(const GXRenderModeObj* rm);
 void VISetNextFrameBuffer(void* fb);
-void VIFlush();
-void VIWaitForRetrace();
-void VISetBlack(int black);
-void* VISetPreRetraceCallback(void (*callback)(unsigned int));
-void* VISetPostRetraceCallback(void (*callback)(unsigned int));
-void OSPanic(const char* file, int line, const char* msg, ...);
 void* memset(void* dst, int value, unsigned long size);
 }
 
@@ -82,13 +74,6 @@ extern "C" GXRenderModeObj GXPal528Int;
 extern "C" GXRenderModeObj GXEurgb60Hz480Int;
 extern "C" GXRenderModeObj GXEurgb60Hz480Prog;
 
-struct OSThreadQueue {
-    void* head;
-    void* tail;
-};
-extern "C" void OSInitThreadQueue(OSThreadQueue* queue);
-extern "C" void OSSleepThread(OSThreadQueue* queue);
-extern "C" void OSWakeupThread(OSThreadQueue* queue);
 
 // inferred: frame submitted to the GPU and waiting for its copy to the XFB
 struct FrameEntry_unk {
@@ -198,8 +183,8 @@ struct ShaderDesc_unk;
 extern "C" GXTexRegion* fn_80076FD4(GXTexObj* obj, unsigned int id);
 extern "C" void fn_8009BF3C(void* mesh, void* material, void* lens, const float* color);
 
-extern "C" void fn_80072D74(unsigned int retraceCount);
-extern "C" void fn_80072E08(unsigned int retraceCount);
+extern "C" void fn_80072D74(unsigned long retraceCount);
+extern "C" void fn_80072E08(unsigned long retraceCount);
 
 void operator delete(void* ptr);
 
@@ -690,7 +675,7 @@ extern "C" void fn_80072BDC() {
 }
 
 // inferred: VI pre-retrace callback: shows the next XFB when its frame has been drawn
-extern "C" void fn_80072D74(unsigned int retraceCount) {
+extern "C" void fn_80072D74(unsigned long retraceCount) {
     GraphicsDevice_unk* device = lbl_8087EEE0;
     if (device->mCC != 0 && (retraceCount & 1)) {
         VIFlush();
@@ -707,7 +692,7 @@ extern "C" void fn_80072D74(unsigned int retraceCount) {
 }
 
 // inferred: VI post-retrace callback: releases the frame that waited for the swap
-extern "C" void fn_80072E08(unsigned int retraceCount) {
+extern "C" void fn_80072E08(unsigned long retraceCount) {
     if (lbl_8087EEE0->mCC != 0 && (retraceCount & 1)) {
         return;
     }

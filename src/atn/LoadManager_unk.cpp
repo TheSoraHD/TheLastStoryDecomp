@@ -7,16 +7,10 @@
 #include "atn/LH_Binary.h"
 #include "atn/FixedArray.h"
 #include "atn/PfsArchive_unk.h"
+#include "sdk/os.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
-extern "C" int DVDConvertPathToEntrynum(const char* path); // inferred: DVDConvertPathToEntrynum
 
-extern "C" int DVDFastOpen(int entry, DVDFileInfo* file);
-extern "C" int DVDClose(DVDFileInfo* file);
-extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, int length, int offset,
-                                void (*callback)(int, DVDFileInfo*), int prio);
-extern "C" void DCFlushRangeNoSync(void* addr, unsigned long size);
-extern "C" void DCZeroRange(void* addr, unsigned long size);
 
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 
@@ -117,7 +111,7 @@ ReadSlot_unk::ReadSlot_unk() {
     mAligned = (void*)(((unsigned int)mBuf + 0x1F) & ~0x1F);
 }
 
-extern "C" void fn_8046BBE0(int result, DVDFileInfo* file) {
+extern "C" void fn_8046BBE0(long result, DVDFileInfo* file) {
     ((ReadSlot_unk*)file->block.userData)->mState = 2;
 }
 

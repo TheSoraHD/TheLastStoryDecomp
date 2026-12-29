@@ -6,11 +6,7 @@
 #include "atn/Memory.h"
 #include "atn/DLAllocator.h"
 #include "atn/SmallAllocator.h"
-
-// inferred: OSMutex of the SDK (0x18 bytes)
-struct OSMutex_unk {
-    unsigned int m00[6];
-};
+#include "sdk/os.h"
 
 // inferred: allocator callbacks of the SDK (MEMAllocator)
 struct MEMAllocatorFunc_unk {
@@ -63,7 +59,7 @@ public:
     atn::DLAllocator mMindows;              // 0x180
     atn::DLAllocator mMatrix;               // 0x198
     int mUseMutex;                          // 0x1B0
-    OSMutex_unk mMutex;                     // 0x1B4
+    OSMutex mMutex;                     // 0x1B4
 };
 
 } // namespace atn

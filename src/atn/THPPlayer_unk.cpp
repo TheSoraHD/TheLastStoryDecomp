@@ -1,4 +1,5 @@
 #include "sdk/dvd.h"
+#include "sdk/os.h"
 // inferred: THP movie player without threads, adapted from THPSimple.c of the THP SDK sample
 // "thpsimple" (THPSimpleInit 0x805B55A8 ... THPSimpleGetVolume 0x805B6C0C, plus a stereo/mono
 // switch at 0x805B6C44). The decoding, drawing and audio mixing run from atn::VideoTHP. The public
@@ -15,23 +16,13 @@ typedef int BOOL;
 
 extern "C" {
 
-typedef void (*DVDCallback)(s32 result, DVDFileInfo* fileInfo);
 typedef void (*AIDCallback)(void);
 
 void* memset(void* dst, int c, unsigned long n);
 void* memcpy(void* dst, const void* src, unsigned long n);
 int strcmp(const char* a, const char* b);
-BOOL DVDOpen(const char* fileName, DVDFileInfo* fileInfo); // DVDOpen
-s32 DVDReadPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, s32 prio);
-BOOL DVDReadAsyncPrio(DVDFileInfo* fileInfo, void* addr, s32 length, s32 offset, DVDCallback callback,
-                      s32 prio);
-BOOL DVDClose(DVDFileInfo* fileInfo);
 BOOL DVDCancel(DVDFileInfo* block);
-BOOL OSDisableInterrupts(void);
 BOOL OSEnableInterrupts(void);
-BOOL OSRestoreInterrupts(BOOL level);
-void DCFlushRange(void* addr, u32 nBytes);
-void DCInvalidateRange(void* addr, u32 nBytes);
 AIDCallback AIRegisterDMACallback(AIDCallback callback);
 void AIInitDMA(u32 start, u32 length);
 void AIStartDMA(void);
@@ -155,7 +146,7 @@ static s32 AudioSystem;
 static s16 SoundBuffer[2][0xC0] __attribute__((aligned(32)));
 
 static void fn_805B6978(void);
-static void fn_805B5CF0(s32 result, DVDFileInfo* fileInfo);
+static void fn_805B5CF0(long result, DVDFileInfo* fileInfo);
 
 // THPSimpleInit
 BOOL fn_805B55A8(s32 audioSystem) {
@@ -377,7 +368,7 @@ static inline void ReadFrameAsync(void) {
 }
 
 // inferred: ReadFrameAsyncCallback of the SDK sample
-static void fn_805B5CF0(s32 result, DVDFileInfo* fileInfo) {
+static void fn_805B5CF0(long result, DVDFileInfo* fileInfo) {
     if (result == -1) {
         SimpleControl.readError = 1;
         return;

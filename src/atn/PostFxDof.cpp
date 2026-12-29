@@ -6,8 +6,8 @@
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
+#include "sdk/os.h"
 
-extern "C" void DCFlushRange(void* addr, unsigned int size);
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
 

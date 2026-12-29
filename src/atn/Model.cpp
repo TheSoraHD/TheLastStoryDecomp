@@ -30,6 +30,7 @@
 #include "atn/TextureCompositor_unk.h"
 #include "atn/AABBTransform_unk.h"
 #include "sdk/mtx.h"
+#include "sdk/os.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
@@ -65,7 +66,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
-extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
 extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root);
 extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n);
@@ -1688,7 +1688,6 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
 } // namespace atn
 
 // inferred: out[i] = root * b[i] * a[i]
-extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the

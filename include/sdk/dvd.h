@@ -31,4 +31,13 @@ struct DVDFileInfo {
     DVDAsyncCallback callback; // 0x38
 };
 
+extern "C" {
+long DVDConvertPathToEntrynum(const char* path);
+int DVDFastOpen(long entrynum, DVDFileInfo* info);
+int DVDOpen(const char* path, DVDFileInfo* info);
+int DVDClose(DVDFileInfo* info);
+int DVDReadAsyncPrio(DVDFileInfo* info, void* addr, long length, long offset, DVDAsyncCallback callback, long prio);
+long DVDReadPrio(DVDFileInfo* info, void* addr, long length, long offset, long prio);
+}
+
 #endif

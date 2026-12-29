@@ -15,15 +15,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-// codegen: NAND file info (0xA0 bytes reserved on the stack)
-extern "C" int NANDGetHomeDir(char* out);
-extern "C" int NANDGetStatus(const char* path, NANDStatus* stat);
-extern "C" int NANDSeek(NANDFileInfo* info, int offset, int whence);
-extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned int len);
-// inferred: NANDSafeOpen / NANDSafeClose
-extern "C" int NANDSimpleSafeOpen(const char* path, NANDFileInfo* info, unsigned char mode, void* buf, unsigned int len);
-extern "C" int NANDSimpleSafeClose(NANDFileInfo* info);
-
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
 extern "C" int lbl_8087DCCC; // inferred: the first slot is used

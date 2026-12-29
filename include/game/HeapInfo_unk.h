@@ -4,8 +4,9 @@
 // inferred: frame timing and heap statistics shown by main (debug); the object is created by the
 // start-up of game/main (new of 0x98 bytes, lbl_8087F534). Names invented.
 
+#include "sdk/os.h"
+
 typedef long long OSTime_unk;
-extern "C" OSTime_unk OSGetTime();
 
 // inferred: start/end/elapsed time of one part of the frame (main writes them with OSGetTime)
 struct FrameTimer_unk {

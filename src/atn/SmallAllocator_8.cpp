@@ -6,14 +6,12 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
+#include "sdk/os.h"
 
-extern "C" void OSLockMutex(OSMutex_unk* mutex);
-extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
 extern "C" void* OSGetMEM1ArenaHi();
 extern "C" void* OSGetMEM1ArenaLo();
 extern "C" void* OSGetMEM2ArenaHi();
 extern "C" void* OSGetMEM2ArenaLo();
-
 
 
 // inferred: locks the manager mutex while in scope
@@ -29,7 +27,7 @@ struct MemoryLock_unk {
             OSUnlockMutex(mMutex);
         }
     }
-    OSMutex_unk* mMutex;
+    OSMutex* mMutex;
 };
 
 extern "C" void* fn_80081E54(void* allocator, unsigned long size);
@@ -83,7 +81,6 @@ atn::MemoryManager::MemoryManager()
 }
 
 atn::MemoryManager::~MemoryManager() {}
-
 
 
 static MEMAllocatorFunc_unk sMem1Func = {fn_80081E54, fn_800820BC};

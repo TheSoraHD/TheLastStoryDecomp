@@ -20,14 +20,13 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/ResRef_unk.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
 
 extern "C" void OSInit();
-extern "C" void OSReport(const char* fmt, ...);
-extern "C" void OSInitMutex(void* mutex);
 extern "C" void DVDInit();
 extern "C" void VIInit();
 extern "C" void NWC24SuspendScheduler();
-extern "C" unsigned char SCGetLanguage();
 extern "C" unsigned long strlen(const char* s);
 
 #include "game/ResetShutdown.h"
@@ -167,7 +166,7 @@ int main() {
 void fn_8047A4C8() {
     OSInit();
     OSInitFastCast();
-    OSInitMutex((char*)atn::MemoryManager::Instance() + 0x1B4);
+    OSInitMutex(&atn::MemoryManager::Instance()->mMutex);
     DVDInit();
     VIInit();
     NWC24SuspendScheduler();

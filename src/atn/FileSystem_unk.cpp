@@ -9,9 +9,9 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/dvd.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int DVDConvertPathToEntrynum(const char* name);                  // inferred: opens the archive file
 extern "C" std::string fn_8006AC08(const std::string& path);     // inferred: extension of a path
 
 

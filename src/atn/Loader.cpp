@@ -12,6 +12,7 @@
 #include "atn/FileList.h"
 #include "std/string_members.h"
 #include <string.h>
+#include "sdk/dvd.h"
 
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
@@ -20,7 +21,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
-extern "C" int DVDConvertPathToEntrynum(const char* path);      // inferred: DVDConvertPathToEntrynum
 extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path

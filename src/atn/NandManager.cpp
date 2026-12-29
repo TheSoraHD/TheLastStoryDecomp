@@ -11,6 +11,7 @@
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
+#include "sdk/os.h"
 
 extern "C" {
 unsigned long strlen(const char* s);
@@ -24,10 +25,8 @@ char* strrchr(const char* s, int c); // inferred: strrchr
 void* NANDGetUserData(const NANDCommandBlock* block);
 void NANDSetUserData(NANDCommandBlock* block, void* data);
 void NANDSetAutoErrorMessaging(int on);
-int NANDGetHomeDir(char* path);
 int NANDGetLength(NANDFileInfo* info, unsigned long* length);
 int NANDOpen(const char* path, NANDFileInfo* info, unsigned char mode);
-int NANDSeek(NANDFileInfo* info, int offset, int whence);
 int NANDWrite(NANDFileInfo* info, const void* buf, unsigned long size);
 int NANDClose(NANDFileInfo* info);
 typedef void (*NandCallback_unk)(int result, NANDCommandBlock* block);
@@ -1058,9 +1057,6 @@ extern "C" int fn_800A5218(const char* path, int offset, const void* data, int s
 
 // codegen: synchronous read of a file. No caller is left in the game (stripped by the linker):
 // only its two strings remain in the pool, after the "/" of fn_800A5218. Body and name invented.
-extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
-extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned long size);
-
 int Stripped1_unk(const char* path, void* buf, int size) {
     NANDFileInfo info;
     if (NANDOpen(path, &info, 1) != 0) {

@@ -4,9 +4,9 @@
 #include "std/vector.h"
 #include "atn/WordWrap_unk.h"
 #include "macros.h"
+#include "sdk/sc.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned char SCGetLanguage();
 extern "C" void fn_800D2338(atn::Task* task);                              // inferred: deletes a task
 
 

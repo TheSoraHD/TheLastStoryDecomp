@@ -6,25 +6,14 @@
 #include "MP/CryptMP.h"
 #include "atn/FixedArray.h"
 #include "atn/net/NetRanking.h"
+#include "sdk/os.h"
+#include "sdk/sc.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// OS
-extern "C" void OSInitMutex(NetOSMutex_unk* mutex);
-extern "C" void OSLockMutex(NetOSMutex_unk* mutex);
-extern "C" void OSUnlockMutex(NetOSMutex_unk* mutex);
-extern "C" int OSIsThreadSuspended(NetOSThread_unk* thread);
-extern "C" int OSIsThreadTerminated(NetOSThread_unk* thread);
-extern "C" int OSResumeThread(NetOSThread_unk* thread);
-extern "C" void OSWakeupThread(NetOSThreadQueue_unk* queue);
-extern "C" void OSSleepThread(NetOSThreadQueue_unk* queue);
-extern "C" void OSInitThreadQueue(NetOSThreadQueue_unk* queue);
-extern "C" int OSCreateThread(NetOSThread_unk* thread, void* (*func)(void*), void* param, void* stack,
-                              unsigned long stackSize, int priority, unsigned short attr);
-extern "C" void OSSleepTicks(long long ticks);
 
 #define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
 #define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK_UNK / 1000))
@@ -118,7 +107,6 @@ extern "C" int fn_806B3C20();
 extern "C" int DWC_RequestSuspendMatchAsync(int open, void (*cb)(int result, int open, void* param), void* param);
 extern "C" int DWCi_IsMatchingSuspended();
 extern "C" void fn_806CE060(unsigned long value);
-extern "C" int SCCheckPCMessageRestriction();
 
 // atn/DwcAllocator_unk.cpp
 extern "C" void fn_8050D3E8();

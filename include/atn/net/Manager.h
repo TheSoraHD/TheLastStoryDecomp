@@ -8,6 +8,7 @@
 #include "std/string.h"
 #include "atn/MemoryManager.h"
 #include "std/new.h"
+#include "sdk/os.h"
 #include "atn/FixedArray.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -16,18 +17,6 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" unsigned char DWC_GetMyAID(); // inferred: own aid (DWC)
 extern "C" int fn_806A8E40();           // inferred: own aid (local play)
 extern "C" int fn_806B1250();           // inferred: aid of the server (DWC)
-
-// inferred: OSThread / OSMutex / OSThreadQueue of the SDK (only the sizes matter here)
-struct NetOSThread_unk {
-    unsigned char m00[0x318];
-};
-struct NetOSMutex_unk {
-    unsigned char m00[0x18];
-};
-struct NetOSThreadQueue_unk {
-    void* mHead;
-    void* mTail;
-};
 
 // inferred: one counter of NetStats_unk (atn/NetFriend_unk.cpp): current, maximum and last value per period
 struct NetCounter_unk {
@@ -279,13 +268,13 @@ public:
 
     void* mStack;                // 0x000
     int m004;
-    NetOSThread_unk mThread;     // 0x008
+    OSThread mThread;     // 0x008
     void* mArg;                  // 0x320
     int mRunning;                // 0x324: inferred: the thread is waiting for a command
     int mCmd;                    // 0x328
     int mResult;                 // 0x32C
     int m330;                    // 0x330
-    NetOSThreadQueue_unk mQueue; // 0x334
+    OSThreadQueue mQueue; // 0x334
 };
 
 // inferred: buffer of a reliable packet (0x404 bytes)
@@ -432,7 +421,7 @@ public:
     int m268;                        // 0x268
     int m26C;                        // 0x26C
     NetPlayers_unk mPlayers; // 0x270
-    NetOSMutex_unk mMutex;           // 0x414
+    OSMutex mMutex;           // 0x414
     int m42C;
     MpFriendList_unk mFriendList;    // 0x430
     int mE38;                        // 0xE38

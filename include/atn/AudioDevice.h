@@ -48,15 +48,11 @@ struct AudioFxPreset_unk {
 };
 
 
-extern "C" void OSLockMutex(OSMutex_unk* mutex);
-extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
-
-
 // inferred: nw4r::ut::AutoMutexLock
 struct AutoMutexLock_unk {
-    AutoMutexLock_unk(OSMutex_unk& mutex) : mMutex(mutex) { OSLockMutex(&mMutex); }
+    AutoMutexLock_unk(OSMutex& mutex) : mMutex(mutex) { OSLockMutex(&mMutex); }
     ~AutoMutexLock_unk() { OSUnlockMutex(&mMutex); }
-    OSMutex_unk& mMutex;
+    OSMutex& mMutex;
 };
 
 namespace nw4r {
@@ -210,7 +206,7 @@ public:
     }
     bool IsValid() { return *(void**)&mFrameHeap != 0; }
 
-    OSMutex_unk mMutex;          // 0x04
+    OSMutex mMutex;          // 0x04
     detail::FrameHeap mFrameHeap; // 0x1C
 };
 
