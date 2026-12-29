@@ -3168,8 +3168,6 @@ void Manager::fn_8048E9A4(atn::VideoTHP* movie, int frames) {
     m1F6C = 1.0f + (float)frames;
 }
 
-#define MOVIE_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
-#define MOVIE_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: the render settings (name invented)
 static inline atn::RenderConfig* RenderSettings_unk() {
@@ -3224,10 +3222,10 @@ void Manager::fn_8048E9E0() {
         case 0x58D:
         case 0x5E6:
         case 0x26AD:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 1, 11));
+            lbl_8087EFA8->m034 = MAX(RenderSettings_unk()->m034, MIN(lbl_8087EFA8->m034 + 1, 11));
             break;
         case 0x7D4:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 2, 12));
+            lbl_8087EFA8->m034 = MAX(RenderSettings_unk()->m034, MIN(lbl_8087EFA8->m034 + 2, 12));
             break;
         }
     }

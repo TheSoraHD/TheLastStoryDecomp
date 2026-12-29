@@ -22,7 +22,7 @@ inline float SqrtF_unk(float x) {
 }
 // inferred: random float between min and max (name invented)
 static inline float RandRange_unk(float min, float max) {
-    return min + (max - min) * ((float)(rand() % 1001) / 1000.0f);
+    return min + (max - min) * (rand() % 1001 / 1000.0f);
 }
 
 namespace gmk {
@@ -75,7 +75,7 @@ void ShakeCamera::vf10() {
                                    : 1.5f;
                 atn::SoundRef sound = fn_800C31F4("SE_DGCOM_008", 0, -1, volume);
                 atn::SoundManager* cfg = lbl_8087EFE8;
-                sound.fn_800CB688(1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
+                sound.fn_800CB688(1.0f + (cfg->mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
             }
         }
     }

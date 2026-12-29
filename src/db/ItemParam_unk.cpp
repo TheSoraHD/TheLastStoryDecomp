@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include "db/SkillParam_unk.h"
 #include "sdk/cstdio_unk.h"
+#include "macros.h"
 
 
 static const char* const sKinds[6] = {"menu", "batt", "bowg", "inst", "scri", "trap"};
@@ -24,7 +25,6 @@ static const char* const sTextFileName = sTextFileNameStr; // inferred: .rodata 
 typedef wchar_t ItemName_unk[0x20];
 
 #define IP_MAX(a, b) ((a) < (b) ? (b) : (a))
-#define IP_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 static ItemParamEntry_unk* sEntries;
 static int sCount;
@@ -395,8 +395,8 @@ void WeaponParamEntry_unk::fn_80212840(const WeaponParamEntry_unk* base, int lev
     level += base->mId / 1000;
     *this = *orig;
     mId = orig->mId + level * 1000;
-    int bonus = IP_MIN(level, 15) * 200 + IP_MIN(IP_MAX(level - 15, 0), 15) * 100 +
-                IP_MIN(IP_MAX(level - 30, 0), 20) * 50 + IP_MAX(level - 50, 0) * 20;
+    int bonus = MIN(level, 15) * 200 + MIN(IP_MAX(level - 15, 0), 15) * 100 +
+                MIN(IP_MAX(level - 30, 0), 20) * 50 + IP_MAX(level - 50, 0) * 20;
     float sum = orig->m00 + orig->m04;
     if (sum > 0.001f) {
         float ratio = orig->m00 / sum;

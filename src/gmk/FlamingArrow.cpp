@@ -19,6 +19,7 @@
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
 #include "game/TargetTest_unk.h"
+#include "macros.h"
 
 
 // inferred: frame time (class unknown)
@@ -69,7 +70,6 @@ extern "C" GameTask* fn_80121F00();
 // inferred: sounds of the hit
 static const char* const sHitSounds[] = {"SE_DG013_001_1", "SE_DG013_001_2", "SE_DG013_001_3"};
 
-#define __MAX_FA(a, b) ((a) > (b) ? (a) : (b))
 
 namespace gmk {
 
@@ -227,9 +227,9 @@ void FlamingArrow::vf10() {
             }
         } else if (mArrows[i].mState == 3) {
             atn::Color color(*fn_80417F14(&mArrows[i].mModel));
-            color.r = __MAX_FA(0.0f, color.r - 0.02f);
-            color.g = __MAX_FA(0.0f, color.g - 0.02f);
-            color.b = __MAX_FA(0.0f, color.b - 0.02f);
+            color.r = MAX(0.0f, color.r - 0.02f);
+            color.g = MAX(0.0f, color.g - 0.02f);
+            color.b = MAX(0.0f, color.b - 0.02f);
             fn_80417F1C(&mArrows[i].mModel, &color);
             if (color.r <= 0.001f) {
                 mArrows[i].mState = 0;

@@ -21,12 +21,11 @@
 #include "game/PlayerManager.h"
 #include "atn/EffectApi_unk.h"
 #include "sdk/cstdio_unk.h"
+#include "macros.h"
 
 #include "math/Color4f_unk.h"
 #include "db/HairBackControl_unk.h"
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
-#define Max_unk(a, b) ((a) > (b) ? (a) : (b))
-#define Min_unk(a, b) ((a) < (b) ? (a) : (b))
 // inferred: area of a trigger (WaitTrigger_unk::m08; names invented)
 struct WaitArea_unk {
     float mRadius;    // 0x08
@@ -143,10 +142,10 @@ void WaitObject::vf10() {
         return;
     }
     if ((mStates[m54].mFlags & 8) == 8) {
-        float rate = Min_unk(Max_unk((float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
+        float rate = MIN(MAX((float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
         m6C = m7FC + mStates[m54].mMove * rate;
     } else if ((mStates[m54].mFlags & 0x10) == 0x10) {
-        float rate = Min_unk(Max_unk(1.0f - (float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
+        float rate = MIN(MAX(1.0f - (float)m7F8 / mStates[m54].m24, 0.0f), 1.0f);
         m6C = m7FC + mStates[m54].mMove * rate;
     } else {
         m6C = m7FC;

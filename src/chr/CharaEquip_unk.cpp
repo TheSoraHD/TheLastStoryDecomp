@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
 #include "game/CreateCamera_unk.h"
+#include "macros.h"
 
 
 
@@ -433,11 +434,10 @@ void CharaEquip_unk::fn_805659B4() {
     }
 }
 
-#define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: largest component (the largest scale of a matrix); name invented
 inline float MaxScale_unk(const atn::Vector3& scale) {
-    return EQUIP_MAX(scale.x, EQUIP_MAX(scale.y, scale.z));
+    return MAX(scale.x, MAX(scale.y, scale.z));
 }
 
 // inferred: scene of a model (its own, else the one of the renderer); name invented

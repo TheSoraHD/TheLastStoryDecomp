@@ -3,6 +3,7 @@
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include <stdlib.h>
+#include "macros.h"
 
 // inferred: one row of /boot/level_equip_table.csv (0x24 bytes, no constructor). The ids are
 // written with a two letter prefix that is skipped.
@@ -13,8 +14,6 @@ struct LevelEquipEntry_unk {
 };
 
 // inferred: MIN/MAX macros (the clamped value is computed twice)
-#define LE_MAX(a, b) ((a) > (b) ? (a) : (b))
-#define LE_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 static const char sFileNameStr[] = "/boot/level_equip_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -77,16 +76,16 @@ extern "C" int fn_80214394(int index, int k) {
     if (0 > k || k >= 2) {
         return 0;
     }
-    return sEntries[LE_MIN(LE_MAX(index, 0), sCount - 1)].mIds[k];
+    return sEntries[MIN(MAX(index, 0), sCount - 1)].mIds[k];
 }
 
 extern "C" int fn_802143EC(int index, int k, int j) {
     if (0 > k || k >= 2) {
         return 0;
     }
-    return sEntries[LE_MIN(LE_MAX(index, 0), sCount - 1)].mValues[k][j % 3];
+    return sEntries[MIN(MAX(index, 0), sCount - 1)].mValues[k][j % 3];
 }
 
 extern "C" int fn_8021446C(int index, int) { // inferred: the second argument (magic) is not used
-    return sEntries[LE_MIN(LE_MAX(index, 0), sCount - 1)].m20;
+    return sEntries[MIN(MAX(index, 0), sCount - 1)].m20;
 }

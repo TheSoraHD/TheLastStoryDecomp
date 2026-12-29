@@ -7,12 +7,11 @@
 #include "atn/Util_unk.h"
 #include <stdlib.h>
 #include "sdk/cstdio_unk.h"
+#include "macros.h"
 
 
 
 // inferred: MIN/MAX macros (the clamped value is computed twice)
-#define RI_MAX(a, b) ((a) > (b) ? (a) : (b))
-#define RI_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 RandomItem_unk::~RandomItem_unk() {}
 
@@ -145,7 +144,7 @@ extern "C" RandomTable_unk* fn_8021D720(int level, int id) {
 
 // inferred: picks a random item of a slot of a table (its name is written with "%s")
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index) {
-    int k = RI_MIN(RI_MAX(index, 0), 5);
+    int k = MIN(MAX(index, 0), 5);
     int total = 0;
     int count = table->mSlots[k].size();
     for (int i = 0; i < count; i++) {
@@ -181,7 +180,7 @@ extern "C" WindTable_unk* fn_8021D990(int level) {
 }
 
 extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index) {
-    int k = RI_MIN(RI_MAX(index, 0), 5);
+    int k = MIN(MAX(index, 0), 5);
     int total = 0;
     int count = table->mSlots[k].size();
     for (int i = 0; i < count; i++) {

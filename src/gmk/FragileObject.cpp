@@ -21,6 +21,7 @@
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
 #include "db/MapIdTable_unk.h"
+#include "macros.h"
 
 
 #include "math/Color4f_unk.h"
@@ -31,9 +32,6 @@
 #include "gmk/GimmickSwitches_unk.h"
 // inferred: map id test of the "IF" blocks (see game/GimmickStateCommand.cpp)
 // debug menu (see gmk/Cannon.cpp)
-#define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-#define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
-
 
 namespace gmk {
 
@@ -660,7 +658,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
     if (nearest != 0) {
         float dist = GlowSqrt_unk(best) - GlowRadius_unk(nearest);
         if (mRange > 0.0f) {
-            t = __MIN_unk(__MAX_unk(1.0f - dist / mRange, 0.0f), 1.0f);
+            t = MIN(MAX(1.0f - dist / mRange, 0.0f), 1.0f);
         }
     }
     float a = mFrom + t * (mTo - mFrom);

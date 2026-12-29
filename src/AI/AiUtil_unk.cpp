@@ -2,6 +2,7 @@
 #include "game/GameConfig_unk.h"
 #include "game/CharaTask.h"
 #include "game/TeamAIManager.h"
+#include "macros.h"
 
 // inferred: current character and its link, set by game/AiTarget and read by AI/AiCommon_unk
 extern "C" {
@@ -9,8 +10,6 @@ CharaTask* lbl_8087EE60;
 TeamAI_unk* lbl_8087EE64;
 }
 
-#define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
-#define AI_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 extern "C" void fn_800142C4(CharaTask* p) {
     lbl_8087EE60 = p;
@@ -27,7 +26,7 @@ extern "C" int fn_800142D4(CharaTask* chara) {
         ret = lbl_8087F0A8->m0A4;
     }
     if (0.0f < chara->mStatus.fn_8012DB04() && chara->mStatus.fn_8012DB04() < 1.0f) {
-        ret += (int)(30.0f * AI_MIN(AI_MAX(1.0f - (0.3f + chara->mStatus.fn_8012DB04()), 0.0f), 1.0f));
+        ret += (int)(30.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.fn_8012DB04()), 0.0f), 1.0f));
     }
     return ret;
 }
@@ -39,7 +38,7 @@ extern "C" int fn_800143E8(CharaTask* chara) {
         ret = lbl_8087F0A8->m0A4;
     }
     if (0.0f < chara->mStatus.fn_8012DB04() && chara->mStatus.fn_8012DB04() < 1.0f) {
-        ret += (int)(60.0f * AI_MIN(AI_MAX(1.0f - (0.3f + chara->mStatus.fn_8012DB04()), 0.0f), 1.0f));
+        ret += (int)(60.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.fn_8012DB04()), 0.0f), 1.0f));
     }
     return ret;
 }

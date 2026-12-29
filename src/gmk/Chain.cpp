@@ -12,6 +12,7 @@
 #include <math.h>
 #include "game/PlayerManager.h"
 #include "sdk/cstdio_unk.h"
+#include "macros.h"
 
 
 // inferred: node names of the characters the chain hangs from (indexed by mDesc->m28)
@@ -251,8 +252,8 @@ void Chain::fn_8043CA58() {
             n *= k;
             a.m04 -= n;
             b.m04 += n;
-            a.m04.y = __MAX_unk(a.m04.y, mTarget->mPos.y);
-            b.m04.y = __MAX_unk(b.m04.y, mTarget->mPos.y);
+            a.m04.y = MAX(a.m04.y, mTarget->mPos.y);
+            b.m04.y = MAX(b.m04.y, mTarget->mPos.y);
         }
     }
     tmp[0].m04 = m314;

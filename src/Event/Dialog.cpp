@@ -27,6 +27,7 @@
 #include "atn/FileList.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "macros.h"
 
 // Everything below is inferred from Event::Dialog (0x802280B4..0x80229DF0); names are invented.
 
@@ -485,7 +486,6 @@ int Dialog::vf0C() {
     return 1;
 }
 
-#define DIALOG_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: a + t * (b - a) with the target by reference (name invented)
 static inline float LerpF_unk(float a, const float& b, float t) {
@@ -530,7 +530,7 @@ void Dialog::fn_802297AC() {
         lbl_8087F0A8->mInput.fn_80122330(0);
     }
     if (m150 >= 0 && ++m150 <= 30) {
-        float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
+        float t = MIN(1.0f, m150 / 30.0f);
         FadeFog_unk(mFog, t);
         ColorMatrixParam_unk bloom = Render_unk()->m324;
         bloom.mEnabled = 1;
@@ -544,7 +544,7 @@ void Dialog::vf14() {
     if (m150 >= 0) {
         float w = lbl_8087EEE0->mWidth;
         float h = lbl_8087EEE0->mHeight;
-        float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
+        float t = MIN(1.0f, m150 / 30.0f);
         atn::Color c(0.0f, 0.0f, 0.0f, 0.75f * t);
         lbl_8087EEB0->fn_8005E7F4(c.ToU32(), 0, &m120, 0.0f, h - 256.0f, 100.0f, w, 256.0f, 0.0f, 0.0f, 1.0f, 1.0f);
     }

@@ -19,6 +19,7 @@
 #include "game/DamageCalc_unk.h"
 #include "game/PlayerManager.h"
 #include "db/HairBackControl_unk.h"
+#include "macros.h"
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
@@ -224,7 +225,6 @@ extern "C" NpcTask* fn_8001AEBC(int id) {
 extern "C" int fn_800142D4(CharaTask* chara);
 extern "C" int fn_800143E8(CharaTask* chara);
 
-#define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // codegen: runs the order `order` of the AI script on the current character. The float
 // arguments are converted in locals before the call (the original reads b/a from r5/r4 there).
@@ -237,16 +237,16 @@ extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) 
         CharaStatus* status;
         int time = *a;
         if (self->mType == 3) {
-            time = AI_MAX(time + fn_800142D4(self), 0);
+            time = MAX(time + fn_800142D4(self), 0);
         } else if (self->mType == 2) {
-            time = AI_MAX(time + fn_800143E8(self), 0);
+            time = MAX(time + fn_800143E8(self), 0);
         }
         status = &self->mStatus;
         if (status->fn_80134270() || status->fn_80134290() || status->fn_801342B0()) {
             time += status->fn_80151188() ? 60 : 0;
         }
         if (status->fn_80134134(0x1A) != 0) {
-            time = AI_MAX((int)(1.5f * time), 60);
+            time = MAX((int)(1.5f * time), 60);
         }
         ai->fn_8011C2D4(self, time);
         break;
@@ -269,12 +269,12 @@ extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) 
             time = time * lbl_8087F0A8->mSurround.mBattleWaitRatio;
         }
         if (self->mType == 3) {
-            time = AI_MAX(time + fn_800142D4(self), 0);
+            time = MAX(time + fn_800142D4(self), 0);
         } else if (self->mType == 2) {
-            time = AI_MAX(time + fn_800143E8(self), 30);
+            time = MAX(time + fn_800143E8(self), 30);
         }
         if (self->mStatus.fn_80134134(0x1A) != 0) {
-            time = AI_MAX((int)(1.5f * time), 60);
+            time = MAX((int)(1.5f * time), 60);
         }
         ai->fn_8011C46C(self, time);
         break;
