@@ -3720,9 +3720,6 @@ inline float __WrapAngleF_unk(float a) {
 }
 
 // inferred: helpers of the distance check in fn_80145334 (names invented)
-inline bool __IsPartless_unk(CharaTask* chara) {
-    return chara->mType != 0 && chara->m648 == 0;
-}
 inline bool __IsEventView_unk() {
     if (lbl_8087FA20 != 0) {
         return true;
@@ -4106,7 +4103,7 @@ void CharaTask::fn_80145334() {
     }
     bool update = true;
     float distSq = (atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk();
-    bool far = !mFlagB3 && (IsPartyMember_unk() || __IsPartless_unk(this) || __IsEventView_unk());
+    bool far = !mFlagB3 && (IsPartyMember_unk() || (mType != 0 && m648 == 0) || __IsEventView_unk());
     if (lbl_8087F430 != 0 && lbl_8087F430->m56D4 == this) {
         far = false;
     }
