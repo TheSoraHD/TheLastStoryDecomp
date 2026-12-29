@@ -52,4 +52,6 @@ public:
 };
 extern "C" ErrorManager* lbl_8087F420;
 
+extern "C" void fn_80363CE4(); // inferred: creates the instance
+
 #endif

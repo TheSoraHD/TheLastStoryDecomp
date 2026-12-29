@@ -346,7 +346,6 @@ inline int IsHeld_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55D4(lbl_8087EF70, 0, button) : 0;
 }
 // inferred: text of a pane (returned by value)
-extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
 namespace atn {
 class Font_unk;
 }

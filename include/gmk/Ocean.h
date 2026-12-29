@@ -50,4 +50,6 @@ public:
 
 } // namespace gmk
 
+extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow)
+
 #endif

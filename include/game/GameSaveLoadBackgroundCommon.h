@@ -110,4 +110,8 @@ public:
     int mD64;
 };
 
+extern "C" int fn_803B8AC4(const char* path);         // inferred: the save file exists
+extern "C" void fn_803B854C(char* name, int* size);    // inferred: name and size of the save file
+extern "C" void fn_803B84DC(char* name);              // inferred: name of the save directory
+
 #endif

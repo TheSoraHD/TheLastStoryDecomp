@@ -28,6 +28,7 @@
 #include "db/HairBackControl_unk.h"
 #include "game/PlayerManager.h"
 #include "game/SongManager.h"
+#include "db/MapIdTable_unk.h"
 
 namespace std {
 
@@ -39,7 +40,6 @@ inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMot
 
 } // namespace std
 
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point); // inferred: parses a map id
 // inferred: accessor (weak copy 0x80121F00 kept from another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;

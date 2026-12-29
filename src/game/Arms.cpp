@@ -19,11 +19,11 @@
 #include "game/PlayEffect_unk.h"
 #include "sdk/msl.h"
 
-extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"
 
 #include "math/Color4f_unk.h"
+#include "math/Constants_unk.h"
 
 Arms::Arms(int kind, int id, int arg0C, CharaTask* chara, int arg5)
     : m04(kind), m08(id), m0C(arg0C), mModel(0x505), m224(0), m258(0.0f, 0.0f, 0.0f), m264(1.0f, 1.0f, 1.0f),

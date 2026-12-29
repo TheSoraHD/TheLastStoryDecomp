@@ -189,4 +189,6 @@ static inline int GetDyeCount_unk(int kind) {
     return inv->fn_804444E8(inv->fn_80444A50(kind));
 }
 
+extern "C" void fn_80449448(int* a, int* b, int level, int other);
+
 #endif

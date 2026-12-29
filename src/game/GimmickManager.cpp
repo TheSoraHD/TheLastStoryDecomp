@@ -15,8 +15,8 @@
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
 #include "sdk/msl.h"
+#include "gmk/DropItem.h"
 
-extern "C" GimmickCommon* fn_804093B4(atn::Task* parent, int id, int arg);
 
 
 typedef boost::function<void(const gmk::SeTable&)> SeTableCallback_unk;

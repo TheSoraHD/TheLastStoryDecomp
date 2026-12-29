@@ -23,6 +23,7 @@
 #include "game/GameConfig_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
+#include "math/Constants_unk.h"
 
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path) {
@@ -118,7 +119,6 @@ inline float MiniMapMaxScale_unk(const atn::Matrix3x4& mtx) {
     s.z = sz;
     return MINIMAP_MAX_UNK(s.x, MINIMAP_MAX_UNK(s.y, s.z));
 }
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: moves the markers of the marked characters to them (shown while the character can act) and updates
 // the matrices of the minimap model at the identity

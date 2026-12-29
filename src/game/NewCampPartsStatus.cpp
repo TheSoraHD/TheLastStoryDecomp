@@ -26,6 +26,7 @@
 #include "db/ReverbPresetParam_unk.h"
 #include "sdk/msl.h"
 #include "game/WeakAccessors_unk.h"
+#include "atn/ptr_string_base.h"
 
 
 // inferred: pane setters of a page task (names invented)
@@ -40,11 +41,9 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
-extern "C" PlayerManager* fn_8000D9E8();
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 struct NewCampStatusText_unk {
     const wchar_t* Get_unk() { return mText != 0 ? mText : &lbl_808813D0; }
     int m00;

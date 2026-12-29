@@ -9,6 +9,7 @@
 #include "std/string_members.h"
 #include <math.h>
 #include "game/MtxHelpers_unk.h"
+#include "atn/ptr_string_base.h"
 
 // inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
 // of the other files that include the header do not move
@@ -172,7 +173,6 @@ void LogMessageTask::vf14() {
     }
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
 extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 

@@ -11,6 +11,7 @@
 #include "game/MapTask.h"
 #include "MP/Manager2.h"
 #include "game/SongManager.h"
+#include "db/BgmIdTable_unk.h"
 
 // see GameBgm::BgmArray_unk
 extern "C" void __ct__Q23atn3BgmFv();
@@ -19,8 +20,6 @@ extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), 
                                    unsigned long n);
 extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, unsigned long n);
 
-extern "C" const char* fn_80207EE8(int id); // inferred: BGM name of an id
-extern "C" int fn_80207F34(int id);
 #include "game/GameConfig_unk.h"
 // inferred: sound engine (lbl_8087EE90) and sound configuration (lbl_8087EFE8)
 namespace MP {

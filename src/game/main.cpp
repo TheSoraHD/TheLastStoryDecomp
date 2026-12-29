@@ -43,7 +43,6 @@ extern "C" void NWC24SuspendScheduler();
 #include "game/GameConfig_unk.h"
 #include "atn/DebugMessages_unk.h"
 #include "atn/WPad_unk.h"
-extern "C" void fn_80363CE4(); // inferred: creates the ErrorManager singleton
 
 // inferred: HOME button menu (game/HomeButtonMenu.cpp), only the members used here
 // HomeButtonMenu: game/HomeButtonMenu.h

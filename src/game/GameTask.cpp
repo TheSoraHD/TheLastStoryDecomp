@@ -108,6 +108,7 @@
 #include "db/HairBackControl_unk.h"
 #include "db/LevelEquipTable_unk.h"
 #include "db/ReverbPresetParam_unk.h"
+#include "gmk/ItemSlotAnime.h"
 
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
@@ -173,8 +174,6 @@ struct Manager2; // MP/Manager2.h
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 
 #include "db/TutorialTable_unk.h"
-extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
-extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
 extern "C" int VISetTimeToDimming(int type);
 extern "C" int VIEnableDimming(int enable);
 #include "game/TownTask.h"

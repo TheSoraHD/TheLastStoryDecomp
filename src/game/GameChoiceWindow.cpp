@@ -14,6 +14,7 @@
 #include "atn/WordWrap_unk.h"
 #include "std/string_substr.h"
 #include "atn/Pad_unk.h"
+#include "db/VoiceLengthTable_unk.h"
 
 // inferred: layouts of the message windows (names invented)
 static const char* const sMessageLayout_unk = "/data/d2anime/ui_talk.d2a";
@@ -461,7 +462,6 @@ inline bool CanChoose_unk() {
 
 wchar_t lbl_8087F468[1]; // inferred: empty text of the message of the choice window
 
-extern "C" int fn_8021F3E8(const char* name); // inferred: length of the voice `name` (db/VoiceLengthTable_unk)
 
 // inferred: time of the choice window and voice of the message (inlined in fn_803B6970 and fn_803B6E04;
 // name invented)

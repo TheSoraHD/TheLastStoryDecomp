@@ -50,7 +50,6 @@ extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 
-extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 #include "game/ErrorManager.h"
 
@@ -59,8 +58,6 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 // inferred: commands of the NAND manager (atn/NandManager.cpp; lbl_8087EF68 is declared in
 // game/GameSaveLoadBackgroundCommon.h)
-extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
-extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
 
 // inferred: languages of the second menu (0x80793940)
 struct TitleLang_unk {

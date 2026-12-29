@@ -1349,7 +1349,6 @@ inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* te
 
 // inferred: the render settings (lbl_8087EFA8): the HUD sets the damage effect (scene colour) while the player is
 // in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
-extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
 
 // codegen: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
 // 0x803D7044, 0x803D7058)

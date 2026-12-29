@@ -4857,7 +4857,6 @@ void GameEventScript::fn_803A49F4(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd, wait);
 }
 
-extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id` (game/BattleTask.cpp)
 
 // inferred: the member can be hit by a script skill (name invented)
 static inline bool IsTargetable_unk(CharaTask* chara) {

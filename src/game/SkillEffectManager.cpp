@@ -31,7 +31,6 @@ struct Motion_unk;
 
 // inferred: methods of SkillEffect in the auto split before this file
 // inferred: starts it
-extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: reflection test
 namespace atn {
 class EffectManager;
 }

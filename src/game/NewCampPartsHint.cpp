@@ -21,7 +21,6 @@
 
 
 // inferred: field (lbl_8087F430)
-extern "C" int fn_8021F094();                      // inferred: number of tutorials
 #include "db/TutorialTable_unk.h"
 
 // inferred: category of the list (kind of tutorial and message id)

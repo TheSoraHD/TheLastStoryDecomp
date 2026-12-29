@@ -167,4 +167,6 @@ public:
 // inferred: the singleton (referenced by game/CharaTask.cpp and gmk/HealPoint.cpp)
 extern "C" SkillEffectManager* lbl_8087F9E8;
 
+extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int steep); // inferred: reflection test
+
 #endif

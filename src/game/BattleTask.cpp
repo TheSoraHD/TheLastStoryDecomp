@@ -85,8 +85,8 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "db/PaletteTable_unk.h"
+#include "db/SpText_unk.h"
 struct SpEffect_unk;
-extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect); // inferred: name of an entry
 #include "db/TreasureBoxTable_unk.h"
 #include "game/BattleEfp_unk.h"
 #include "game/TownTask.h"
@@ -281,7 +281,6 @@ BattleTask* BattleTask::fn_800F13BC(atn::Task* parent) {
     return lbl_8087F048;
 }
 
-extern "C" PopupTask* fn_8054A6E8(atn::Task* parent); // inferred: creates the popup task (game/PopupTask.cpp)
 
 BattleTask::BattleTask(atn::Task* parent)
     : atn::Task(parent), mBulletId(0), mCB34(0), mCharaCount(0), m363B4(0), m363B8(0), m363BC(40),

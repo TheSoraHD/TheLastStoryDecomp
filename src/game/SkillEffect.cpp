@@ -21,7 +21,6 @@
 // (0x80888178-0x808881C0) repeats 0.0f, which SkillEffectManager.cpp also uses (0x808881FC).
 
 struct ColliManager_unk;
-extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
 
 // codegen: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of
 // math/Vec.h, in three inline levels: the local matrices of the product go above the temporaries of the

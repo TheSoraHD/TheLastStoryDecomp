@@ -3630,7 +3630,6 @@ void CharaTask::fn_80144F4C(int a, void* b, float y0, float y1) {
 }
 
 // inferred: sphere cast against the collision (hit in `result`, nonzero on a hit)
-extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow) used by gmk::Ocean::fn_804188A0
 
 // codegen: WrapAngle_unk with the period as a float constant (the pool of this file holds
 // (double)6.2831855f, not 6.283185307179586); name invented
@@ -5873,7 +5872,6 @@ void CharaTask::fn_8014C540() {
     }
 }
 
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: *this = *this * trans(v) (name invented)
 static inline void MulBy_unk(atn::Matrix3x4& mtx, const atn::Matrix3x4& b) {
