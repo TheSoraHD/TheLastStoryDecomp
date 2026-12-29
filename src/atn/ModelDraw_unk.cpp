@@ -309,12 +309,6 @@ static inline void SetGQR6_unk(register unsigned int gqr) {
     }
 }
 
-// inferred: float colour (0..1) to GXColor
-static inline GXColor ToGXColor_unk(const float* c) {
-    GXColor k = {(unsigned char)(255.0f * c[0]), (unsigned char)(255.0f * c[1]), (unsigned char)(255.0f * c[2]),
-                 (unsigned char)(255.0f * c[3])};
-    return k;
-}
 
 // inferred: white of the konst colour 1 of a material: one constant when only the colours are set again (0x80880C50, read
 // at 0x8009C0F4) and another when the whole state is set (0x80880C54, 0x8009C390); names invented

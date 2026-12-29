@@ -11,6 +11,7 @@
 #include "sdk/mtx.h"
 #include <stdlib.h>
 #include "sdk/gxvert.h"
+#include "atn/Helpers_unk.h"
 
 
 // inferred: draws the drops as lines (1) or points (0)
@@ -28,14 +29,6 @@ static inline float RandRange_unk(float min, float max) {
     return (max - min) * ((float)(rand() % 1001) / 1000.0f) + min;
 }
 
-inline GXColor ToGXColor_unk(const atn::Color& c) {
-    GXColor gx;
-    gx.r = (unsigned char)(255.0f * c.r);
-    gx.g = (unsigned char)(255.0f * c.g);
-    gx.b = (unsigned char)(255.0f * c.b);
-    gx.a = (unsigned char)(255.0f * c.a);
-    return gx;
-}
 
 Rain::Rain() {
     mDrops.mCapacity = 0;

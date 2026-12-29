@@ -352,11 +352,6 @@ void atn::RenderManager::AddRender(atn::IRender* render, int pass, float order) 
     mPassCounts[pass]++;
 }
 
-// inferred: converts a color channel to a byte (inlined four times by fn_800BDBC8)
-static inline unsigned int ColorChannel_unk(float value) {
-    return value >= 1.0f ? 0xFF : (value <= 0.0f ? 0 : (unsigned int)(255.0f * value + 0.5f));
-}
-
 // inferred: graphics device (name invented)
 static inline atn::GraphicsDevice_unk* Device_unk() {
     return lbl_8087EEE0;
@@ -486,11 +481,7 @@ void atn::RenderManager::fn_800BDBC8() {
     }
 
     lbl_8087EF8C->mAlloc.mUsed = 0;
-    unsigned int red = ColorChannel_unk(lbl_8087EFA8->m03C.r);
-    unsigned int green = ColorChannel_unk(lbl_8087EFA8->m03C.g);
-    unsigned int blue = ColorChannel_unk(lbl_8087EFA8->m03C.b);
-    unsigned int alpha = ColorChannel_unk(lbl_8087EFA8->m03C.a);
-    device->mClearColor = (alpha << 24) | (red << 16) | (green << 8) | blue;
+    device->mClearColor = lbl_8087EFA8->m03C.ToU32();
     device->fn_8007192C();
 
     ResetScene_unk(this, 0);
@@ -772,15 +763,6 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
     DrawQuad_unk(this, c, width, height, a, b);
 }
 
-// inferred: color as an ARGB word (as fn_800BDBC8 builds the clear color)
-inline unsigned int ColorToARGB_unk(const atn::Color& c) {
-    unsigned int r = ColorChannel_unk(c.r);
-    unsigned int g = ColorChannel_unk(c.g);
-    unsigned int b = ColorChannel_unk(c.b);
-    unsigned int a = ColorChannel_unk(c.a);
-    return b | ((g << 8) | ((a << 24) | (r << 16)));
-}
-
 // inferred: screen quad of width x height at (x, y) with a color in each corner (top left, top right,
 // bottom left, bottom right)
 void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::Color color2,
@@ -798,10 +780,10 @@ void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(11, 1);
     GXSetVtxDesc(13, 1);
-    GXColor c0 = ToGXColor_unk(ColorToARGB_unk(color0));
-    GXColor c1 = ToGXColor_unk(ColorToARGB_unk(color1));
-    GXColor c2 = ToGXColor_unk(ColorToARGB_unk(color2));
-    GXColor c3 = ToGXColor_unk(ColorToARGB_unk(color3));
+    GXColor c0 = ToGXColor_unk(color0.ToU32());
+    GXColor c1 = ToGXColor_unk(color1.ToU32());
+    GXColor c2 = ToGXColor_unk(color2.ToU32());
+    GXColor c3 = ToGXColor_unk(color3.ToU32());
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 11, 1, 5, 0);
     GXSetVtxAttrFmt(0, 13, 1, 4, 0);
@@ -865,15 +847,6 @@ static inline float FarOf_unk(const atn::Camera& camera) {
     return camera.mFar;
 }
 
-// inferred: fog colour (m8A0-m8AC: r, g, b, a) as GXColor (name invented); the original builds it in an inline
-static inline GXColor FogColorOf_unk(const float* rgba) {
-    GXColor c;
-    c.r = (unsigned char)(255.0f * rgba[0]);
-    c.g = (unsigned char)(255.0f * rgba[1]);
-    c.b = (unsigned char)(255.0f * rgba[2]);
-    c.a = (unsigned char)(255.0f * rgba[3]);
-    return c;
-}
 
 void atn::RenderManager::fn_800C06B0(const atn::FogSettings* fog) {
     if (lbl_8087EFA8->m02C != 0) {
@@ -908,7 +881,7 @@ void atn::RenderManager::fn_800C06B0(const atn::FogSettings* fog) {
     case 4: type = 6; break;
     case 5: type = 7; break;
     }
-    GXColor arg = FogColorOf_unk(&m8A0);
+    GXColor arg = ToGXColor_unk(&m8A0);
     GXSetFog(type, m898, m89C, NearOf_unk(mCamera), FarOf_unk(mCamera), &arg);
 }
 

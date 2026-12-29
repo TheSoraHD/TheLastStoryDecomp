@@ -43,16 +43,12 @@ inline atn::MindowsFolder* LensCreateGroup_unk(ResHandle& handle, atn::MindowsFo
     return 0;
 }
 
-inline unsigned int LensToByte_unk(const float& f) {
-    return f >= 1.0f ? 0xFF : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
-}
-
 // inferred: ARGB value of a color; name invented
 inline unsigned int LensPack_unk(const ColorF_unk& color) {
-    unsigned int r = LensToByte_unk(color.r);
-    unsigned int g = LensToByte_unk(color.g);
-    unsigned int b = LensToByte_unk(color.b);
-    unsigned int a = LensToByte_unk(color.a);
+    unsigned int r = ToU8_unk(color.r);
+    unsigned int g = ToU8_unk(color.g);
+    unsigned int b = ToU8_unk(color.b);
+    unsigned int a = ToU8_unk(color.a);
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 

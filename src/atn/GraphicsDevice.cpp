@@ -338,16 +338,6 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     return 1;
 }
 
-// inferred: ARGB word to GXColor, blue first
-static inline GXColor ClearColor_unk(unsigned int argb) {
-    GXColor color;
-    color.b = argb;
-    color.r = argb >> 16;
-    color.g = argb >> 8;
-    color.a = argb >> 24;
-    return color;
-}
-
 // inferred: start of a frame: gamma, clear color, full viewport, cache invalidation
 void GraphicsDevice_unk::fn_8007192C() {
     if (lbl_8087D73C != lbl_8087EFA8->m034) {
@@ -355,7 +345,7 @@ void GraphicsDevice_unk::fn_8007192C() {
         VISetGamma(lbl_8087D73C);
     }
     GXSetDispCopyGamma(lbl_8087EFA8->m030);
-    GXSetCopyClear(ClearColor_unk(this->mClearColor), this->mClearZ);
+    GXSetCopyClear(ToGXColor_unk(this->mClearColor), this->mClearZ);
     int h = this->mHeight;
     int w = this->mWidth;
     int y = 0;
@@ -1033,14 +1023,6 @@ inline int AllocBit4_unk(int* mask) {
     return 0;
 }
 
-inline GXColor ToGXColor_unk(const RsColor_unk& c) {
-    GXColor color;
-    color.r = 255.0f * c.r;
-    color.g = 255.0f * c.g;
-    color.b = 255.0f * c.b;
-    color.a = 255.0f * c.a;
-    return color;
-}
 
 // inferred: rim light: two environment textures of the render system indexed by the normal, modulated
 // by the shadow color (a third and fourth stage blend it with the material)

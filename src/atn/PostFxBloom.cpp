@@ -105,12 +105,6 @@ PostFxBloom::PostFxBloom() {}
 
 // inferred: the brightness passes read the bloom parameters through one reference; names invented
 static inline BloomParam_unk& BloomOf_unk(RenderConfig* c) { return c->m054; }
-// inferred: 0-1 color to 0-255; name invented
-static inline GXColor BloomKColor_unk(const atn::Color& c) {
-    GXColor color = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
-                     (unsigned char)(255.0f * c.a)};
-    return color;
-}
 static inline float BlurWidth_unk(const atn::RenderConfig* r) { return r->m054.mBlurWidth; }
 static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m054.mBlurHeight; }
 
@@ -189,7 +183,7 @@ void PostFxBloom::vf10(RenderManager* view) {
         GXSetTevOrder(0, 0, 0, 0xFF);
         GXSetTevKColorSel(0, 0xC);
         GXSetTevDirect(0);
-        GXColor color = BloomKColor_unk(bloom.mColor[i]);
+        GXColor color = ToGXColor_unk(bloom.mColor[i]);
         GXSetTevKColor(0, color);
         GXSetBlendMode(1, 2, 0, 3);
         atn::RenderManager::instance_->fn_800BFB70();

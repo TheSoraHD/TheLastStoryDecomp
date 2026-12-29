@@ -2,6 +2,7 @@
 #define ATN_HELPERS_UNK_H
 
 #include "atn/GXDecl.h"
+#include "atn/Color.h"
 #include "math/Color4f_unk.h"
 #include "math/Vec.h"
 #include "math/VecOps_unk.h"
@@ -54,6 +55,16 @@ static inline GXColor ToGXColor_unk(unsigned int argb) {
 static inline GXColor ToGXColor_unk(const Color4f_unk& v) {
     GXColor c = {(unsigned char)(255.0f * v.r), (unsigned char)(255.0f * v.g), (unsigned char)(255.0f * v.b),
                  (unsigned char)(255.0f * v.a)};
+    return c;
+}
+static inline GXColor ToGXColor_unk(const atn::Color& v) {
+    GXColor c = {(unsigned char)(255.0f * v.r), (unsigned char)(255.0f * v.g), (unsigned char)(255.0f * v.b),
+                 (unsigned char)(255.0f * v.a)};
+    return c;
+}
+static inline GXColor ToGXColor_unk(const float* v) {
+    GXColor c = {(unsigned char)(255.0f * v[0]), (unsigned char)(255.0f * v[1]), (unsigned char)(255.0f * v[2]),
+                 (unsigned char)(255.0f * v[3])};
     return c;
 }
 static inline GXColor MakeGXColor_unk(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {

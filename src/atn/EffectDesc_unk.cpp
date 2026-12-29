@@ -22,6 +22,7 @@ typedef atn::GraphicsDevice_unk EffectRender_unk;
 
 // inferred: vertex of a strip (position and uv)
 #include "atn/EffectVertex_unk.h"
+#include "atn/Helpers_unk.h"
 
 // inferred: queued strip (0x70 bytes)
 struct EffectStrip_unk {
@@ -471,15 +472,6 @@ extern "C" void fn_80234CD8() {
     GXSetTevSwapMode(1, 0, 0);
 }
 
-// inferred: color from four floats in [0, 1]
-inline GXColor ToGXColor_unk(const float* color) {
-    GXColor c;
-    c.r = (int)(255.0f * color[0]);
-    c.g = (int)(255.0f * color[1]);
-    c.b = (int)(255.0f * color[2]);
-    c.a = (int)(255.0f * color[3]);
-    return c;
-}
 
 // codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {

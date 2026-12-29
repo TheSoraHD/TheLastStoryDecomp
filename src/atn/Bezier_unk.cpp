@@ -3,16 +3,6 @@
 // Evaluate, checkMonotonic, constrainInsideBounds, zeroin, polyZeroes), plus the game segment
 // built by 0x80507790 and evaluated by 0x805077F0. Names invented.
 
-// codegen: fabs of a float through the double intrinsic, in two levels like fabsf/fabs of MSL (fabs and
-// frsp in different registers in the original: polyZeroes 0x80507BBC)
-static inline double dfabs_unk(double x) {
-    return __fabs(x);
-}
-static inline float ffabs_unk(float x) {
-    return dfabs_unk(x);
-}
-#define fabs(x) ffabs_unk(x)
-
 #define kOneThird (1.0f / 3.0f)
 #define kTwoThirds (2.0f / 3.0f)
 #define kFourThirds (4.0f / 3.0f)
@@ -123,7 +113,7 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
         d = b - a;
         e = d;
         do {
-            if (fabs(fc) < fabs(fb)) {
+            if (atn::Abs_unk(fc) < atn::Abs_unk(fb)) {
                 a = b;
                 b = c;
                 c = a;
@@ -131,13 +121,13 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
                 fb = fc;
                 fc = fa;
             }
-            tol1 = 2.0f * eps * fabs(b) + 0.5f * tol;
+            tol1 = 2.0f * eps * atn::Abs_unk(b) + 0.5f * tol;
             xm = 0.5f * (c - b);
-            bool more = fabs(xm) > tol1 && !equivalent(fb, 0.0f);
+            bool more = atn::Abs_unk(xm) > tol1 && !equivalent(fb, 0.0f);
             if (!more) {
                 goto done;
             }
-            if (fabs(e) < tol1 || fabs(fa) <= fabs(fb)) {
+            if (atn::Abs_unk(e) < tol1 || atn::Abs_unk(fa) <= atn::Abs_unk(fb)) {
                 d = xm;
                 e = d;
             } else {
@@ -158,7 +148,7 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
                 }
                 s = e;
                 e = d;
-                if (2.0 * p < 3.0 * xm * q - fabs(tol1 * q) && p < dfabs_unk(0.5 * s * q)) {
+                if (2.0 * p < 3.0 * xm * q - atn::Abs_unk(tol1 * q) && p < atn::AbsD_unk(0.5 * s * q)) {
                     d = p / q;
                 } else {
                     d = xm;
@@ -167,7 +157,7 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
             }
             a = b;
             fa = fb;
-            if (fabs(d) > tol1) {
+            if (atn::Abs_unk(d) > tol1) {
                 b += d;
             } else if (xm > 0.0) {
                 b += tol1;
@@ -175,7 +165,7 @@ extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, f
                 b -= tol1;
             }
             fb = evalPoly(poly, b);
-        } while (!(fb * (fc / fabs(fc)) > 0.0));
+        } while (!(fb * (fc / atn::Abs_unk(fc)) > 0.0));
     }
 done:
     return b;
@@ -195,11 +185,11 @@ static inline float evalPolyCoeffs_unk(const float* c, int i, float x) {
 // zeroin (inlined in polyZeroes)
 static inline float findRoot_unk(Polynomial_unk* poly, float a, float b) {
     float fa = evalPoly(poly, a);
-    if (fabs(fa) < sMachineTolerance) {
+    if (atn::Abs_unk(fa) < sMachineTolerance) {
         return a;
     }
     float fb = evalPoly(poly, b);
-    if (fabs(fb) < sMachineTolerance) {
+    if (atn::Abs_unk(fb) < sMachineTolerance) {
         return b;
     }
     return fn_805078A4(poly, a, b, fa, fb, 0.0f);
@@ -216,9 +206,9 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
     e = pe = 0.0f;
     f = 0.0f;
     for (i = 0; i < deg + 1; ++i) {
-        f += fabs(Poly[i]);
+        f += atn::Abs_unk(Poly[i]);
     }
-    tol = (fabs(a) + fabs(b)) * (deg + 1) * sMachineTolerance;
+    tol = (atn::Abs_unk(a) + atn::Abs_unk(b)) * (deg + 1) * sMachineTolerance;
 
     if (f <= tol) {
         return -1;
@@ -233,7 +223,7 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
     }
 
     // find the real degree
-    while (deg > 0 && fabs(p[deg]) < tol) {
+    while (deg > 0 && atn::Abs_unk(p[deg]) < tol) {
         deg--;
     }
 
@@ -275,7 +265,7 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
         if (i == 0) {
             s = a;
             ps = evalPolyCoeffs_unk(p, deg, s);
-            if (fabs(ps) <= tol && a_closed) {
+            if (atn::Abs_unk(ps) <= tol && a_closed) {
                 roots[nr++] = a;
             }
         } else {
@@ -293,7 +283,7 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
         if (skip) {
             skip = 0;
         } else {
-            if (fabs(pe) < tol) {
+            if (atn::Abs_unk(pe) < tol) {
                 if (i != ndr || b_closed) {
                     roots[nr++] = e;
                     skip = 1;

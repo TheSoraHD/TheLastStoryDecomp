@@ -113,13 +113,6 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXInvalidateTexAll();
 }
 
-// inferred: 8-bit color of the tint
-static inline GXColor ToGX_unk(const atn::Color& c) {
-    GXColor k = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
-                 (unsigned char)(255.0f * c.a)};
-    return k;
-}
-
 // inferred: texture matrix that scales by 1 + zoom around the center of the screen
 static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
     float one = 1.0f;
@@ -231,7 +224,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     c.r *= inv;
     c.g *= inv;
     c.b *= inv;
-    GXSetTevKColor(0, ToGX_unk(c));
+    GXSetTevKColor(0, ToGXColor_unk(c));
     GXSetTevKColorSel(0, 0xC);
     GXSetTevColorIn(0, 0xF, 8, 0xE, 0xF);
     GXSetTevColorOp(0, 0, 0, shift, 1, 0);

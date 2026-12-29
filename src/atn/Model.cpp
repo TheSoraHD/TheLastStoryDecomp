@@ -97,15 +97,6 @@ void MaterialSet_unk::fn_80089AD4() {
     }
 }
 
-// inferred: the texture has an image or finished loading
-static inline int IsTextureReady_unk(atn::Texture_unk* tex) {
-    int ready = 0;
-    if (tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3)) {
-        ready = 1;
-    }
-    return ready;
-}
-
 // inferred: a texture of the materials is ready
 int MaterialSet_unk::fn_80089B5C() {
     atn::Texture_unk* tex;
@@ -113,7 +104,7 @@ int MaterialSet_unk::fn_80089B5C() {
         for (int j = 0; j < mMaterials[i]->m4A; j++) {
             tex = mMaterials[i]->m0C[j].mTexture;
             if (tex != 0) {
-                if (IsTextureReady_unk(tex)) {
+                if (TexReady_unk(tex)) {
                     return 1;
                 }
             }

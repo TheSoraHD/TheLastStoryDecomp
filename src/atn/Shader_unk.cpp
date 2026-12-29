@@ -11,6 +11,7 @@
 #include "atn/DebugMessages_unk.h"
 #include "atn/Util_unk.h"
 #include "sdk/msl.h"
+#include "game/MslSort_unk.h"
 
 inline ShaderLODEntry_unk::ShaderLODEntry_unk() {}
 
@@ -28,13 +29,6 @@ struct ShaderTexLess_unk {
     bool operator()(const ShaderTexEntry_unk& a, const ShaderTexEntry_unk& b) const { return a < b; }
 };
 
-template <class T>
-inline void SwapEntry_unk(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // inferred: median of three of the quicksort below (MSL __sort)
 template <class T, class Compare>
 void Median3_unk(T* a, T* b, T* c, Compare& comp) {
@@ -44,20 +38,19 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
         return;
     }
     if (!ca && !bc) {
-        SwapEntry_unk(*a, *b);
+        MslSwap_unk(*a, *b);
     } else {
         if (comp(*b, *a)) {
-            SwapEntry_unk(*a, *b);
+            MslSwap_unk(*a, *b);
         }
         if (ca) {
-            SwapEntry_unk(*b, *c);
+            MslSwap_unk(*b, *c);
         } else {
-            SwapEntry_unk(*a, *c);
+            MslSwap_unk(*a, *c);
         }
     }
 }
 
-#include "game/MslSort_unk.h"
 static int sSortOffset = -4; // inferred: pivot offset of the quicksort, -4 to 4
 
 // inferred: quicksort of the textures (MSL __sort, same reconstruction as game/CharaTask Sort_unk); the first
@@ -74,7 +67,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
                 for (; first != last - 1; first++) {
                     T* min = MslMinElement_unk(first, last, comp);
                     if (min != first) {
-                        SwapEntry_unk(*min, *first);
+                        MslSwap_unk(*min, *first);
                     }
                 }
             }
@@ -101,7 +94,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
-            SwapEntry_unk(*i, *j);
+            MslSwap_unk(*i, *j);
             i++;
             while (true) {
                 while (comp(*i, *pivot)) {
@@ -112,12 +105,12 @@ void Sort_unk(T* first, T* last, Compare& comp) {
                 if (i >= j) {
                     break;
                 }
-                SwapEntry_unk(*i, *j);
+                MslSwap_unk(*i, *j);
                 i++;
             }
         }
         if (i == first) {
-            SwapEntry_unk(*i, *pivot);
+            MslSwap_unk(*i, *pivot);
             i++;
             j = last;
             if (!comp(*first, *--j)) {
@@ -125,7 +118,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
                     i++;
                 }
                 if (i < j) {
-                    SwapEntry_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                 }
             }
             if (i < j) {
@@ -138,7 +131,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
                     if (i >= j) {
                         break;
                     }
-                    SwapEntry_unk(*i, *j);
+                    MslSwap_unk(*i, *j);
                     i++;
                 }
             }
