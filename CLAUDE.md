@@ -79,7 +79,7 @@ tools/decomp/precommit.sh <unidades...>            # comprobaciones antes de un 
 - `docs/formas-mwcc.md`: qué forma del fuente da qué código, por síntoma. `docs/trucos-mwcc.md` y `docs/mwcc-blockers.md`: trucos y bloqueos. Los tres, con `grep`, nunca enteros.
 - `docs/formas-aprobadas.md`: formas raras que hay, por fichero.
 - `docs/inlining.md` (presupuesto de inlining), `docs/msl_cpp.md` (`basic_string`, `vector`, `list`), `docs/fuente-enlazable.md` (qué hace que un fuente enlace), `docs/classes.md`, `docs/game_units.md`, `tools/decomp/README.md`.
-- `docs/historial.md`: lotes hechos y cómo consultar sus notas.
+- `docs/historial.md`: lotes hechos. Sus notas, y las herramientas que cerraban funciones, ya no están en el árbol: `git show 1712148e:<ruta>`.
 - **Ficheros grandes, nunca enteros:** `config/SLSP01/symbols.txt` (3 MB), `splits.txt`, `docs/classes.md`, `build/SLSP01/report.json` y los `.s` de `build/SLSP01/asm`. Filtrar también la salida de `ninja` (`| tail`).
 
 ## Antes de dar una tarea por terminada

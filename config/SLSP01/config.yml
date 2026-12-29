@@ -52,7 +52,7 @@ block_relocations:
     end: .rodata:0x80767260
 
 # (optional) Relocations that dtk does not detect: lis/addi of a vtable whose upper half goes through the stack
-# (lis r0; stw r0, N(r1); lwz r3, N(r1); addi r3, r3, lo). Approved 2026-12-23 only for these (docs/decisiones-20261223b.md)
+# (lis r0; stw r0, N(r1); lwz r3, N(r1); addi r3, r3, lo). Approved 2026-12-23 only for these (git show 1712148e:docs/decisiones-20261223b.md)
 add_relocations:
   # atn/BoneCalc_unk fn_8009A5CC
   - source: .text:0x8009A618

@@ -9,7 +9,7 @@
 
 // inferred from __vt__13Em206CocoonMp (0x80786568); the enemy factory (fn_805A5374) allocates 0x1938 bytes.
 // Multiplayer version of the egg boss (game/Em206EggMonster.cpp). Layout from the constructor (0x802BA92C);
-// the analysis of the states is in wip/enemies-third/Em206CocoonMp/cocoon_decode.txt.
+// analysis of the states: git show 1712148e:wip/enemies-third/Em206CocoonMp/cocoon_decode.txt
 class Em206CocoonMp : public SpecialEnemyBase {
 public:
     Em206CocoonMp(atn::Task* parent, EnemyInfo_unk* info); // 0x802BA92C

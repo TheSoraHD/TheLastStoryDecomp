@@ -1,4 +1,4 @@
-// inferred file name (splits-auto-C.md, group 2): window of the system error messages (disc, Wii Remote,
+// inferred: the file name. Window of the system error messages (disc, Wii Remote,
 // Nunchuk) shown over the game, with a direct GX text fallback while its layouts are not loaded.
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 

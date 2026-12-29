@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pases.py <unidad> <funcion> <dir> [fichero.cpp]: vuelca el codigo intermedio del back end de MWCC Wii/1.3 a la entrada de
 cada pase de propagacion (0x66c190 _propagateinstructions). Un fichero por pase; la primera linea es la pila: 64ac3f = copias,
-64afa6 = sumas, 66d175 = alias. La funcion va por su nombre sin argumentos (fn_8053A510). Ver docs/causas4-20261222-qB.md."""
+64afa6 = sumas, 66d175 = alias. La funcion va por su nombre sin argumentos (fn_8053A510). Notas: git show 1712148e:docs/causas4-20261222-qB.md."""
 import sys,os,shlex,subprocess,shutil
 D=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(D+'/../../..')
 if len(sys.argv)<4:sys.exit(__doc__)

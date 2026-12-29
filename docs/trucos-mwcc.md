@@ -1,6 +1,6 @@
 # Trucos de MWCC (una línea cada uno)
 
-Referencia para consultar con `grep` cuando una función se atasca; no hace falta leerla entera. Las notas de lotes que se citan (`docs/<lote>.md`) se leen con `git show 1712148e:docs/<fichero>` (ver `docs/historial.md`). Por síntoma del asm: `docs/formas-mwcc.md`. Bloqueos investigados: `docs/mwcc-blockers.md`.
+Referencia para consultar con `grep` cuando una función se atasca; no hace falta leerla entera. Las notas de lotes que se citan (`docs/<lote>.md`) se leen con `git show 1712148e:docs/<fichero>` (ver `docs/historial.md`). Las herramientas que se citan y ya no están en `tools/decomp/`, con `git show 1712148e:tools/decomp/<fichero>`. Por síntoma del asm: `docs/formas-mwcc.md`. Bloqueos investigados: `docs/mwcc-blockers.md`.
 Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre paréntesis, en la sección que toque.
 
 ## Inlining (`-ipa file`, ver `docs/inlining.md`)
@@ -193,7 +193,7 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - `"Memory allocation failure"` está deduplicada por el enlazador: no indica el fichero.
 - El corte más fiable: una constante o cadena con una copia por fichero + el pool de cadenas al final de `.rodata`. Sin pruebas, mejor una unidad grande que cortes inventados.
 - Las clases `atn::` siguen el orden alfabético de fichero.
-- Más método: `docs/splits-plan.md`.
+- Más método: `git show 1712148e:docs/splits-plan.md`.
 
 - Split de un fichero de libreria: `.text` acaba en el final de su ultima funcion (no en el siguiente limite de 16); los datos, en el final del simbolo de `symbols.txt` (incluye el relleno). Objetos sin referencias los quita el enlazador.
 - `.c` del SDK de `libs/` que no enlazan suelen fallar por: cadena de version (Aug 23 2010), fechas de `OSReport`, `#line` de asserts, `DBPrintf` que la build de 2010 no tiene, stubs vacios de la referencia.
@@ -210,8 +210,8 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - `__fabs(x)` para `fabs` en línea; `(float)` de un `u16` sale con signo: `(float)(int)x`.
 - Clamp: `template<class T> inline T __Clamp_unk(T v, const T& lo, const T& hi)` reproduce la doble lectura de los límites. `MIN`/`MAX` de `macros.h`: el orden de operandos cambia el código.
 - `std::vector` con N comprobaciones de `this` en el destructor = miembro de una clase derivada de `std::vector`.
-- `push_back` (aplicado en `std/vector.h`, residuo en bucles): ver `docs/mwcc-blockers-q1.md`.
-- `Vector3`: un solo `operator=`; el orden z-primero lo decide el scheduler; el cruce r3/r4 con origen temporal no tiene solución conocida (`docs/mwcc-blockers-q3.md`).
+- `push_back` (aplicado en `std/vector.h`, residuo en bucles): ver `git show 1712148e:docs/mwcc-blockers-q1.md`.
+- `Vector3`: un solo `operator=`; el orden z-primero lo decide el scheduler; el cruce r3/r4 con origen temporal no tiene solución conocida (`git show 1712148e:docs/mwcc-blockers-q3.md`).
 - `Vector3 v; v = a - b;` deja temporal + copia psq; `Vector3 v = a - b;` construye en sitio. Un vector que se recarga tras escribir otro miembro = operador con referencia (`m6C += mVel`).
 - `clear()` en el cuerpo del ctor deja el store del tamaño del vector al final. Ctor vacío `T() {}` inline: `new[]` sin `__construct_new_array`. `new T[n]` con argumentos por defecto emite `__defctor__T`.
 - `a = b = c = 0.0f` guarda de derecha a izquierda; en un ctor inline, la lista de inicialización da el orden de stores.
@@ -253,7 +253,7 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - Los floats de configuración de un bucle (`rate *= step` con tope) en una inline que devuelve el resultado dan los registros float del original; escritos en la función, no (`ComboRate_unk`).
 - Un `std::vector` miembro con un nivel de destructor de más: envolverlo en una clase derivada vacía (`CharaListenerList_unk`, destructor 0x8003EFB0).
 - Bucle que recoge bits (`if (bit == (bit & mask)) *out++ = bit;`): el orden de declaración `bits[32]`, `out`, `count`, `mask` decide qué registro lleva `i` y cuál `bit` (`fn_80040B44`).
-- Dentro de una inline, temporales y locales van en la pila al revés que en quien la llama (el primero, más abajo): el orden de pila delata qué cálculo estaba en una inline (`Advance_unk`, `ColliPlane_unk::Intersect_unk`, `docs/batch-auto-50kb-atn.md`).
+- Dentro de una inline, temporales y locales van en la pila al revés que en quien la llama (el primero, más abajo): el orden de pila delata qué cálculo estaba en una inline (`Advance_unk`, `ColliPlane_unk::Intersect_unk`, `git show 1712148e:docs/batch-auto-50kb-atn.md`).
 - Local llenado con copia `psq` desde un temporal = asignación tras declararlo (`Vector3 nd; nd = a - b;`) o `GetNormalize()`; llenado por dos caminos sin copia = `return` de una inline con dos salidas.
 - `stfs` temprano y `lfs` desde la pila de un campo: miembro de un local asignado antes de la copia/llamada (`local.mRadius = s->mRadius;` antes de `inv = box->mMtx;`).
 - `a || b || c` en una inline que devuelve `bool` da `cntlzw`/`srwi.` con banderas; en un `if` directo, `cmplwi`/`beq` (`IsInfNan_unk`).
@@ -2317,7 +2317,7 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - (decisiones-20261223b) Si al cambiar de compilador se pierden muchas copias debiles, mirar quien las llama: si es una sola funcion, basta con dejarla fuera del presupuesto (dos asserts en una inline que solo use ella). Event/Manager con Wii/1.5.
 - (decisiones-20261223b) Funciones hermanas «por id» y «por indice»: la primera llama a la segunda y MWCC la mete en linea (Event/Manager fn_8048BD64).
 - (decisiones-20261223b) `lfs` del mismo simbolo a los dos lados y aun asi distinto -> float a cero en `.sdata`: `explicit_zero_data`.
-- (causas6) La clase de estructura (est 41-130) cierra al ritmo de las demas: leer el asm entero con `audit/rd.py` y reescribir el trozo; despues `mwregs/solve.py` y `lv.py`. Formas: `docs/formas-causas6.md`.
+- (causas6) La clase de estructura (est 41-130) cierra al ritmo de las demas: leer el asm entero con `audit/rd.py` y reescribir el trozo; despues `mwregs/solve.py` y `lv.py`. Formas: `docs/formas-mwcc.md`.
 - (causas6) Unidad con `add_relocations` a un `@N` (atn/Model): al re-emparejar hay que cambiar a la vez el nombre en `config/SLSP01/config.yml`.
 - (causas6) Orden de enlace de una copia debil de `operator[]`: instanciacion explicita (`template T& SimpleArray<T>::operator[](unsigned int) const;`), no una especializacion ni una inline sin usar.
 - (causas7) Un parametro `const T*`/`const T&` o un metodo `const` deja a MWCC subir sus cargas por encima de stores a otros objetos y del prologo; sin `const` (o por valor) no. `tools/decomp/constadd.py` lo prueba solo.

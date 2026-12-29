@@ -52,4 +52,4 @@ Herramientas de la decompilación. Se lanzan desde la raíz del repo, con el bui
 - `maps/`: nombres para `cmp.py`.
 - `lote_mkcopy.sh`, `ninja_deps_mv.py`, `lote_nostr.py`, `conf_cloud.sh`: copias para trabajar en paralelo (`docs/entorno-nube.md`).
 
-Los barridos, repartos de colas y ayudas de los lotes que cerraron funciones ya no hacen falta. Los que no estén en la carpeta se leen en el commit `1712148e` (`git show 1712148e:tools/decomp/README.md`).
+Los barridos, repartos de colas y ayudas de los lotes que cerraron funciones se quitaron el 2026-12-29. Se leen en el commit `1712148e`: la lista, en `git show 1712148e:tools/decomp/README.md`.

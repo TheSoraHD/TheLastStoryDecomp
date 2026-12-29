@@ -2,7 +2,7 @@
 
 Una fila por rama mergeada en `main`. Las columnas cambiaron con los lotes; las filas nuevas van al final.
 
-**Las notas de cada lote** (resultado por unidad, decisiones, formas probadas) son de antes de llegar al 100 %. Las que ya no estén en `docs/` se leen del último commit que las tuvo todas, `1712148e` (etiqueta `notas-lotes-20261229`):
+**Las notas de cada lote** (resultado por unidad, decisiones, formas probadas) se quitaron de `docs/` el 2026-12-29, con `wip/`, `claude/` y las herramientas de lotes de `tools/decomp/`. Se leen del último commit que las tuvo todas, `1712148e`, que está en la historia de `main`:
 
 ```bash
 git show 1712148e:docs/<fichero>                      # una nota
