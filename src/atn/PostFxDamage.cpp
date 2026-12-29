@@ -133,19 +133,15 @@ static inline void SetZoomMtx_unk(float (*m)[4], float zoom) {
     m[1][3] = m[0][3] = -(float)(off * 0.5);
 }
 
-// codegen: scale of a TEV stage (GXTevScale of the SDK). An enum: with an int MWCC turns the last comparison into
-// mfcr/rlwinm.
-enum TevScale_unk { TEV_SCALE_1_unk, TEV_SCALE_2_unk, TEV_SCALE_4_unk };
-
 // inferred: scale of the TEV stage for a color up to 4.0
-static inline TevScale_unk ScaleOf_unk(float mx) {
+static inline GXTevScale ScaleOf_unk(float mx) {
     if (mx > 2.0f) {
-        return TEV_SCALE_4_unk;
+        return GX_CS_SCALE_4;
     }
     if (mx > 1.0f) {
-        return TEV_SCALE_2_unk;
+        return GX_CS_SCALE_2;
     }
-    return TEV_SCALE_1_unk;
+    return GX_CS_SCALE_1;
 }
 
 namespace atn {

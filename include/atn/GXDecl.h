@@ -3,6 +3,9 @@
 
 // Minimal declarations of the GX functions used by the game code (the SDK headers are not
 // on the game include path). Enums are passed as int.
+// scale of a TEV stage
+enum GXTevScale { GX_CS_SCALE_1, GX_CS_SCALE_2, GX_CS_SCALE_4, GX_CS_DIVIDE_2 };
+
 struct GXColor {
     unsigned char r, g, b, a;
 };
