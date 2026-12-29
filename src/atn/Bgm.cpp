@@ -5,8 +5,6 @@
 #include "atn/SoundManager.h"
 #include "sdk/os.h"
 
-extern "C" unsigned long strlen(const char* s);
-
 
 // inferred: OSCalendarTime (0x28 bytes)
 struct BgmCalendarTime_unk {

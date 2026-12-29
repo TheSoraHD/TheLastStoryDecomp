@@ -9,8 +9,8 @@
 #include "atn/Lerp_unk.h"
 #include "atn/Rain.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 // inferred: GX functions not in atn/GXDecl.h (enums as int)
 

@@ -8,8 +8,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
-
-extern "C" double pow(double x, double y);
+#include <math.h>
 
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;

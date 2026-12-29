@@ -9,8 +9,6 @@
 #include "atn/PfsArchive_unk.h"
 #include "sdk/os.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
-
 
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 

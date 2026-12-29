@@ -12,14 +12,10 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include "sdk/os.h"
+#include <string.h>
 
 extern "C" {
-unsigned long strlen(const char* s);
-char* strcpy(char* dst, const char* src);
-char* strcat(char* dst, const char* src);
 int sprintf(char* buf, const char* fmt, ...);
-void* memcpy(void* dst, const void* src, unsigned long n);
-void* memset(void* dst, int c, unsigned long n);
 char* strrchr(const char* s, int c); // inferred: strrchr
 
 void* NANDGetUserData(const NANDCommandBlock* block);

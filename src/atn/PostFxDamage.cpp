@@ -8,9 +8,8 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
+#include <math.h>
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 
 // codegen: local copy of the tint (the original copies the four floats through registers)
 struct DamageColor_unk {

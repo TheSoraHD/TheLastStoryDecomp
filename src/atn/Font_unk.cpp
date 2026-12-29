@@ -8,6 +8,7 @@
 // are in the string pool)
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
+#include <math.h>
 
 // inferred: font manager (file name unknown). Loads the font textures and their glyph tables
 // ("gly" files) and the SJIS/unicode conversion table, measures and draws text.
@@ -287,7 +288,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" double floor(double x);
 
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {

@@ -19,6 +19,7 @@
 #include "sdk/os.h"
 #include "sdk/sc.h"
 #include "sdk/vi.h"
+#include <math.h>
 
 extern "C" {
 
@@ -61,7 +62,6 @@ unsigned char SCGetEuRgb60Mode();
 unsigned char SCGetAspectRatio();
 void VIConfigure(const GXRenderModeObj* rm);
 void VISetNextFrameBuffer(void* fb);
-void* memset(void* dst, int value, unsigned long size);
 }
 
 
@@ -865,8 +865,6 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
 }
 
 
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 // inferred: projection parameters read through getters (the original loads the arguments right to left,
 // as in atn/TextureDraw_unk.cpp)

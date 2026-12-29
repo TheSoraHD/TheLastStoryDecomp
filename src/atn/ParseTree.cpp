@@ -3,10 +3,8 @@
 #include "atn/D2A_Data.h"
 #include "std/new.h"
 #include "std/msl_common.h"
+#include <string.h>
 
-extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 // inferred: offset of the next free node in ParseTree::m08

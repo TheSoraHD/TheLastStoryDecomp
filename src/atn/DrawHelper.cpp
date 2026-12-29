@@ -21,16 +21,13 @@
 
 #include "atn/MemoryMode_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" double sin(double x);
-extern "C" double cos(double x);
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
-extern "C" unsigned long strlen(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 
 // inferred: write gather pipe of the GX FIFO (as in atn/atn_colli.cpp)

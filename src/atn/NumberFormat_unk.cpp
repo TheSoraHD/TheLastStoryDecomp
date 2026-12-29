@@ -1,13 +1,10 @@
 #include <stdarg.h>
+#include <string.h>
+#include <wchar.h>
 
 // Wide string formatting of the game texts (a reduced swprintf: %s %c %b %o %x %d %f %%, flags '+'
 // and ' ', width/precision digits). Name of the file invented.
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" void* memmove(void* dst, const void* src, unsigned long n);
-extern "C" wchar_t* wcscat(wchar_t* dst, const wchar_t* src);  // inferred: wcscat
 extern "C" int fn_800DC1DC(const wchar_t* s);                       // inferred: wide string to int
 extern "C" int fn_8006BA30();                                       // inferred: language of the game
 extern "C" wchar_t* itow(int value, wchar_t* buf, int radix);

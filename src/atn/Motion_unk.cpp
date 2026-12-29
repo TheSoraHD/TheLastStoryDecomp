@@ -21,8 +21,6 @@
 #include "nw4r/math/triangular.h"
 
 extern "C" {
-unsigned long strlen(const char* s);
-int strcmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
 }
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -31,7 +29,6 @@ extern "C" float fn_800DC288(const char* s);         // inferred: atof
 // inferred: file name and folder of a path
 extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& path);
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
-
 
 
 #include "atn/MapModelCache_unk.h"
@@ -203,7 +200,6 @@ int LH_Motion::fn_800A0448() {
 } // namespace atn
 
 
-
 int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* keys, float frame) {
     unsigned int hash = fn_800DC6B4(name);
     MotionData_unk* data = (MotionData_unk*)this->m08;
@@ -321,7 +317,6 @@ int atn::MotionCommandData::fn_800A091C() {
     }
     return 0;
 }
-
 
 
 // inferred: index of each node of a model in a motion (-1: not animated)

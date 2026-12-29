@@ -4,9 +4,6 @@
 #include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
-extern "C" unsigned long strlen(const char* s);
-
-
 
 
 extern "C" atn::SoundRef fn_800C32E0(unsigned int id, int arg2, int arg3, float volume);

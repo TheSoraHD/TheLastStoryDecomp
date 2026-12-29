@@ -7,6 +7,7 @@
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
 
 // codegen: inline in the original (weak copy 0x8013C3B4, defined out of line in game/CharaTask.cpp)
@@ -208,7 +209,6 @@ float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3
     return dist;
 }
 
-extern "C" double sqrt(double x);
 
 // codegen: a plain function that the compiler expands in its callers and the linker drops: its constant goes in .sdata2 (0x80880950)
 // before the 1e-5f of fn_80051684, which does not load it (name invented)

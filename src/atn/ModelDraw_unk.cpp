@@ -27,9 +27,8 @@
 
 #include "atn/LightSetFree_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double cos(double x);
-extern "C" double sin(double x);
 
 extern "C" {
 void GXSetTevColor(int id, GXColor color);

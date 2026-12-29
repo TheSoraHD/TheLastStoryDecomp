@@ -10,8 +10,8 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "sdk/mtx.h"
+#include <stdlib.h>
 
-extern "C" int rand();
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 

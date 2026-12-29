@@ -8,7 +8,6 @@
 #include "std/string.h"
 #include "std/string_members.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_80239030(void* data, void* effect);       // inferred: parses the effect data
 extern "C" void fn_802396A0(void* data);                  // inferred: releases the data (atn/EffectLoader_unk.cpp)
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path

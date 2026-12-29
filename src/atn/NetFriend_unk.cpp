@@ -9,8 +9,6 @@
 #include "atn/net/Manager.h"
 #include "sdk/os.h"
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: hash
 extern "C" int DWC_CheckDirtyFlag(void* data);

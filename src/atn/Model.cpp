@@ -31,9 +31,9 @@
 #include "atn/AABBTransform_unk.h"
 #include "sdk/mtx.h"
 #include "sdk/os.h"
+#include <stdlib.h>
+#include <math.h>
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" float fn_800DC288(const char* s); // inferred: atof
 extern "C" int fn_800DC12C(const char* s);   // inferred: atoi
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
@@ -44,8 +44,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame 
 // inferred: base of the locked cache (scratch for the node matrices); name invented
 #define LOCKED_CACHE_UNK ((atn::Matrix3x4*)0xE0000000)
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int memcmp(const void* a, const void* b, unsigned long n);
-extern "C" int rand();
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
@@ -1896,7 +1894,6 @@ void Model::fn_80092A00(float alpha) {
     }
 }
 
-extern "C" double tan(double x);
 
 int LodOf_unk(Model* model); // defined before fn_80095300
 

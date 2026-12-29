@@ -9,9 +9,9 @@
 #include "std/string.h"
 #include "atn/DrawHelper.h"
 #include "std/string_substr.h"
+#include <string.h>
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strrchr(const char* s, int c);
 extern "C" std::string fn_8006B174(const std::string& path);
 extern "C" std::string fn_8006B2D8(const std::string& path);

@@ -6,6 +6,7 @@
 #include "sdk/mtx.h"
 #include "sdk/os.h"
 #include "sdk/sc.h"
+#include <stdlib.h>
 
 // inferred: reallocation of the push_back of the listeners of the characters (constructor of MP::Manager2). Declared before
 // MP/Manager2.h and defined at the end of the file: the "Memory allocation failure" literal of the listeners (0x80791748) is then
@@ -3356,7 +3357,6 @@ void PPManager2_unk::fn_804DA398() {
     }
 }
 
-extern "C" int rand();
 // inferred: sounds of the start of the count down (one of them at random)
 // inferred: voices said at random during the game (fn_804E5BC4)
 // inferred: voices said when a character is knocked down (fn_804EB934)
@@ -3822,7 +3822,6 @@ extern "C" bool fn_804DC684(PPManager2_unk* mgr) {
     return DWC_SetOwnStatusString(status) != 0;
 }
 
-extern "C" int atoi(const char* s);
 // inferred: fourth and fifth fields of a status string as numbers
 int PPManager2_unk::fn_804DC7C0(int id) {
     char* fields[6];
@@ -4291,7 +4290,6 @@ unsigned int PPManager2_unk::fn_804DD9CC(PPPlayer_unk* player, unsigned int valu
     return value;
 }
 
-extern "C" int rand();
 
 // inferred: on the server: in a random order of the hosts, the players get a team: in mode 1 the one with fewer
 // players (at random when even) unless they already have one, else team 2
@@ -6446,7 +6444,6 @@ void PPManager2_unk::fn_804EAA68(int value) {
     net->m264 = value >= 8 ? 8 : value;
 }
 
-extern "C" int rand();
 
 // inferred: random offset of a warp position (-2.5 to 2.5)
 static inline float RandWarpOffset_unk() {
@@ -7205,7 +7202,6 @@ extern "C" int fn_804ED768(void* data, int init) {
 
 extern "C" int DWC_GetMatchIntValue(int index, const char* key, int idefault);
 extern "C" const char* fn_806B3B80(int index, const char* key, const char* sdefault); // DWC_GetMatchStringValue
-extern "C" int abs(int);
 
 // inferred: evaluation callback of the matchmaking (m99C0.mFuncs[2]): -1 if the session `index` lacks the debug
 // key or one of the filter keys or has another value; else the closeness of the fourth key (0x80 - distance,

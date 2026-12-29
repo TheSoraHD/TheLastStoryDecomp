@@ -50,8 +50,6 @@ inline atn::MindowsFolder* DebugGroup_unk::Create(const char* name) {
     return 0;
 }
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // inferred: global of unknown class
 

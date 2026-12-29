@@ -14,8 +14,8 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/QuantS16_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" int memcmp(const void* a, const void* b, unsigned long n);
 
 // inferred: aligned array allocation (size, align, heap, name, file, line)
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
@@ -710,8 +710,6 @@ int lbl_8087D8C0 = 0;
 int lbl_8087D8C4 = 31;
 }
 
-extern "C" double floor(double x);
-extern "C" double ceil(double x);
 
 // inferred: clamps v to [lo, hi]
 inline float ClampF_unk(float v, const float& lo, float hi) {

@@ -1,12 +1,12 @@
 #include "atn/SwapDesc_unk.h"
 #include "atn/Memory.h"
 #include "atn/DebugMessages_unk.h"
+#include <string.h>
 
 // Loader of the effect resources (.eff files, big endian with offsets relative to the file):
 // byte swap, relocation, unit conversion and the default flags of old versions. Name of the file
 // invented (its pool has "old eff version!").
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" unsigned int fn_802386FC(struct EffectResData_unk* res, int frames); // inferred: (atn/EffectRes_unk.cpp)
 extern "C" void fn_80234A8C(int strips, int models, int buf, int verts);
 

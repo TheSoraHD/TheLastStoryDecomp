@@ -3,9 +3,8 @@
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" double cos(double x);
-extern "C" double sin(double x);
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad

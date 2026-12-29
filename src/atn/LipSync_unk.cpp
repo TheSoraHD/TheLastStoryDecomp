@@ -4,7 +4,6 @@
 #include "atn/Memory.h"
 #include "atn/Model_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 

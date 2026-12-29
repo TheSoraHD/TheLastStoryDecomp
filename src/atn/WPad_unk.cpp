@@ -4,10 +4,9 @@
 #include "atn/WPad_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
+#include <string.h>
+#include <math.h>
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" double sqrt(double x);
 extern "C" double fabs(double x);
 
 // inferred: RVL SDK (KPAD/WPAD) functions, names unknown

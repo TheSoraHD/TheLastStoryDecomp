@@ -8,10 +8,8 @@
 #include "atn/net/NetRanking.h"
 #include "sdk/os.h"
 #include "sdk/sc.h"
+#include <string.h>
 
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" char* strcat(char* dst, const char* src);
 extern "C" int sprintf(char* s, const char* format, ...);
 
 

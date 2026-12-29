@@ -9,10 +9,8 @@
 #include "atn/Scene.h"
 #include "atn/LayerShadow.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" double ceil(double x);
 
 // inferred: registers a debug toggle `name` bound to `flag` (see atn/Layer3D.h)
 

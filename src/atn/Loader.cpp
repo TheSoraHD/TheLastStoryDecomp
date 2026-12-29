@@ -14,11 +14,7 @@
 #include <string.h>
 #include "sdk/dvd.h"
 
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strrchr(const char* s, int c); // inferred: strrchr
 extern "C" void fn_8006A9A4(std::string& path);    // inferred: path normalisation

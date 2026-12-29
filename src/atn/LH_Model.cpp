@@ -10,9 +10,6 @@
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" char* strstr(const char* s, const char* sub);
-extern "C" char* strcat(char* dst, const char* src);
 #include "atn/GraphicsDevice.h"
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 

@@ -3,7 +3,6 @@
 // Evaluate, checkMonotonic, constrainInsideBounds, zeroin, polyZeroes), plus the game segment
 // built by 0x80507790 and evaluated by 0x805077F0. Names invented.
 
-extern "C" double sqrt(double x);
 // codegen: fabs of a float through the double intrinsic, in two levels like fabsf/fabs of MSL (fabs and
 // frsp in different registers in the original: polyZeroes 0x80507BBC)
 static inline double dfabs_unk(double x) {
@@ -44,6 +43,7 @@ union EngineSegment_unk {
 // inferred: segment of a game curve: control points x[4] (0x00) and y[4] (0x10), the time to
 // evaluate (0x20) and whether the tangents are weighted (Bezier) or not (Hermite)
 #include "atn/XsfCurveSet_unk.h"
+#include <math.h>
 
 static float sMachineTolerance;
 

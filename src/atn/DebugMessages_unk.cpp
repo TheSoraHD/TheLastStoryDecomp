@@ -4,8 +4,6 @@
 #include "atn/Memory.h"
 #include "std/string_substr.h"
 #include "atn/DrawHelper.h"
-extern "C" unsigned long strlen(const char* s);
-extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
 #include "atn/DebugMessages_unk.h"
 

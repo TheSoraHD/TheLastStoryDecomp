@@ -15,8 +15,6 @@
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-
 // inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
 union EffectWGPipe_unk {
     float f;

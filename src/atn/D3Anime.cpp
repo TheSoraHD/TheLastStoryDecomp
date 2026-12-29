@@ -6,10 +6,8 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "sdk/mtx.h"
+#include <math.h>
 
-extern "C" char* strcpy(char* dst, const char* src);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" double sqrt(double x);
 
 // inferred: d2anime task functions (automatic names)
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);

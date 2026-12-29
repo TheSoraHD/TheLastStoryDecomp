@@ -19,7 +19,6 @@
 #include "sdk/sc.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned long strlen(const char* s);
 
 
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name
@@ -84,7 +83,6 @@ extern "C" void fn_800463A8() {
     }
 }
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: allocation of the device buffers (aligned to 32, heap 10)
 static inline void* AudioAlloc_unk(unsigned long size) {

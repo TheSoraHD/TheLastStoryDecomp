@@ -79,7 +79,6 @@ extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
 extern "C" void fn_800B95C4();
-extern "C" void* memset(void* dest, int value, unsigned long size);
 void operator delete[](void* ptr);
 #include "atn/LayerOcclusionCPU.h"
 // inferred: draw order of the pass lists (std::sort comparator of fn_800BDBC8): higher mOrder first, then
@@ -95,7 +94,6 @@ void Sort_unk(T* first, T* last, Compare comp);
 
 void fn_800C5644();
 extern "C" void fn_8007A100();
-extern "C" void* memcpy(void* dst, const void* src, unsigned long size);
 
 namespace atn {
 
@@ -112,7 +110,6 @@ extern "C" int fn_800C0D4C(unsigned char* image, unsigned int format, unsigned i
 extern "C" int fn_800C0FBC(unsigned char* image, unsigned int format, unsigned int width, unsigned int height);
 
 
-extern "C" void* memset(void* dest, int value, unsigned long size);
 extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_unk* out, unsigned int count);
 
 extern "C" unsigned int __cvt_fp2unsigned(float value);
