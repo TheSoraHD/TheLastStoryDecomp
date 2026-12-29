@@ -487,11 +487,6 @@ void ChickenManager::PlaySe_unk(int index) {
     mSound.fn_800CB6B0(1, mSoundDist);
 }
 
-// inferred: distance between the player and a position (name invented)
-static inline float PlayerDist_unk(const atn::Vector3& pos) {
-    return (((CharaTask*)lbl_8087F8A0->mHead)->mPos - pos).Length_unk();
-}
-
 // `!(state != 3 && state != 4)`: `state == 3 || state == 4` is folded into one unsigned compare; the
 // counter of the last loop is declared at the top (register of the original); loop increment order as
 // in gmk::PigeonManager.
@@ -506,8 +501,8 @@ void ChickenManager::vf10() {
     if (mState == 0) {
         int scared = 0;
         for (int i = 0; i < mCount; i++) {
-            mChickens[(unsigned int)i].fn_8040B668();
-            if (!(mChickens[(unsigned int)i].mState != 3 && mChickens[(unsigned int)i].mState != 4)) {
+            mChickens[i].fn_8040B668();
+            if (!(mChickens[i].mState != 3 && mChickens[i].mState != 4)) {
                 scared++;
             }
         }
@@ -537,11 +532,11 @@ void ChickenManager::vf10() {
         }
     } else if (mState == 2) {
         for (j = 0; j < mCount; j++) {
-            mChickens[(unsigned int)j].fn_8040BC38();
+            mChickens[j].fn_8040BC38();
         }
         mState = 0;
     }
-    float dist = PlayerDist_unk(mCenter);
+    float dist = (((CharaTask*)lbl_8087F8A0->mHead)->mPos - mCenter).Length_unk();
     switch (mState) {
     case 0:
         if (dist > 300.0f) {
@@ -560,7 +555,7 @@ void ChickenManager::vf10() {
 void ChickenManager::vf14() {
     if (mDesc->m7C != 0 && mState == 0) {
         for (int i = 0; i < mCount; i++) {
-            Chicken_unk& c = mChickens[(unsigned int)i];
+            Chicken_unk& c = mChickens[i];
             if (lbl_8087F0A8->mDrawMap != 0) {
                 c.mModel.fn_8008CD60();
             }

@@ -54,11 +54,6 @@ static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) 
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
-static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
 // inferred: random value in [0, 1] and interpolation (names invented)
 static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
@@ -88,7 +83,9 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sy = PSVECMag(&ay);
     atn::Vector3 ax = GetCol_unk(mtx, 0);
     float sx = PSVECMag(&ax);
-    __Vec3Set_unk(s, sx, sy, sz);
+    s.x = sx;
+    s.y = sy;
+    s.z = sz;
     return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 

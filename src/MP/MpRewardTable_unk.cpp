@@ -402,9 +402,9 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 e->m0C = atoi(csv.fn_8005B9CC());
                 e->m10 = atoi(csv.fn_8005B9CC());
             }
-            for (unsigned int i = 0; i < (unsigned int)this->mLevels.mSize; i++) {
+            for (unsigned int i = 0; i < this->mLevels.mSize; i++) {
                 MpLevel_unk* e = &this->mLevels.mData[i];
-                if (i + 1 < (unsigned int)this->mLevels.mSize) {
+                if (i + 1 < this->mLevels.mSize) {
                     e->mNext = e[1].mExp - e->mExp;
                 } else {
                     e->mNext = 0;

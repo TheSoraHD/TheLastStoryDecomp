@@ -122,10 +122,6 @@ int D2AMpMenuMessageList::vf0C() {
     return 0;
 }
 
-// inferred: texts of the open state
-static inline void Open_unk(D2AMpMenuMessageList* list) {
-    ShowTexts_unk(list, 1);
-}
 void D2AMpMenuMessageList::fn_804C35F0(int state) {
     if (m94 != state && state >= 0) {
         int prev = m94;
@@ -138,7 +134,7 @@ void D2AMpMenuMessageList::fn_804C35F0(int state) {
         case 1:
             vf1C();
             Play_unk(m48, 0, 1.0f);
-            Open_unk(this);
+            ShowTexts_unk(this, 1);
             mB0 = 0.0f;
             break;
         case 3:

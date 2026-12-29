@@ -444,9 +444,9 @@ void PigeonManager::vf10() {
     int active = 0;
     if (mState == 0) {
         for (int i = 0; i < mCount; i++) {
-            if (mPigeons[(unsigned int)i].mState != 0) {
-                mPigeons[(unsigned int)i].fn_804048CC();
-                if (mPigeons[(unsigned int)i].mState != 3) {
+            if (mPigeons[i].mState != 0) {
+                mPigeons[i].fn_804048CC();
+                if (mPigeons[i].mState != 3) {
                     active++;
                 }
             }
@@ -468,7 +468,7 @@ void PigeonManager::vf10() {
         }
     } else if (mState == 2) {
         for (active = 0; active < mCount; active++) {
-            mPigeons[(unsigned int)active].fn_80404E70();
+            mPigeons[active].fn_80404E70();
         }
         mState = 0;
     }
@@ -491,8 +491,8 @@ void PigeonManager::vf10() {
 void PigeonManager::vf14() {
     if (mDesc->m7C != 0 && mState == 0) {
         for (int i = 0; i < mCount; i++) {
-            if (mPigeons[(unsigned int)i].mState != 0 && lbl_8087F0A8->mDrawMap != 0) {
-                mPigeons[(unsigned int)i].mModel.fn_8008CD60();
+            if (mPigeons[i].mState != 0 && lbl_8087F0A8->mDrawMap != 0) {
+                mPigeons[i].mModel.fn_8008CD60();
             }
         }
     }

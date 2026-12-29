@@ -45,7 +45,7 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Mana
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     MP::Manager2* arena = lbl_8087F610;
     if (i >= 0 && i < (int)arena->mPlayers.size()) {
-        return &arena->mPlayers[(unsigned int)i];
+        return &arena->mPlayers[i];
     }
     return 0;
 }

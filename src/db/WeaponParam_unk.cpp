@@ -237,7 +237,7 @@ extern "C" void fn_8020689C() {
 
 // inferred: entry of a kind and id
 extern "C" WeaponParamEntry_unk* fn_80206B14(int kind, int id) {
-    for (unsigned int i = 0; i < (unsigned int)sCount; i++) {
+    for (unsigned int i = 0; i < sCount; i++) {
         if (kind == sEntries[i].mKind && id == sEntries[i].mId) {
             return &sEntries[i];
         }
@@ -408,7 +408,7 @@ inline WeaponEffect_unk::~WeaponEffect_unk() {}
 // inferred: effect of a weapon kind and id
 extern "C" WeaponEffect_unk* fn_802072AC(int kind, int id) {
     id %= 1000;
-    for (unsigned int i = 0; i < (unsigned int)sEffectCount; i++) {
+    for (unsigned int i = 0; i < sEffectCount; i++) {
         WeaponEffect_unk* effect = &sEffects[i];
         if (effect->mKind == kind && effect->mId == id) {
             return effect;

@@ -331,7 +331,7 @@ void RotaryRoom::fn_80424AD4() {
             MapInstance_unk* inst;
             RotaryEntry_unk* e;
             int i;
-            for (i = 0; i < (int)set->mInstances.mSize; i++) {
+            for (i = 0; i < set->mInstances.mSize; i++) {
                 inst = set->mInstances.mData[i];
                 e = &mEntries.mData[n];
                 e->mType = part->mType;

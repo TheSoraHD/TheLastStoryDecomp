@@ -247,10 +247,10 @@ void MotionObject::fn_804137F4() {
 __declspec(noinline) void MotionObject::fn_804139D8() {
     atn::Model* model = vf38();
     if (model != 0) {
-        for (unsigned int i = 0; i < (unsigned int)mFades[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mFades[m54].mSize; i++) {
             mFades[m54][i].fn_803EBE74(model);
         }
-        for (unsigned int i = 0; i < (unsigned int)mSwitches[m54].mSize; i++) {
+        for (unsigned int i = 0; i < mSwitches[m54].mSize; i++) {
             mSwitches[m54][i].fn_803EC0F8(model);
         }
     }

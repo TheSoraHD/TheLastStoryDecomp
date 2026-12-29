@@ -590,12 +590,9 @@ void D2AMpMenuFriend::fn_804B8E14() {
     }
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a menu task (name invented)
 static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
+    return &task->mData.m10;
 }
 
 // inferred: friend list of the network manager, own friend key, and name of a friend or the text of an empty
