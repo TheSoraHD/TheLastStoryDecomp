@@ -29,21 +29,11 @@
 #include "atn/Pad_unk.h"
 #include <string.h>
 #include "atn/Font_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
-static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
-    return (atn::D2A_Task*)anime->GetTask();
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// codegen: accessors of the panes and the model (levels of inline from the original; names invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* t) {
-    return &t->mData.m10;
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
@@ -70,15 +60,6 @@ struct MapSelectRouteEffect_unk {
     int mMin;
     int mMax;
 };
-// inferred: changes the map
-// inferred: mtx = mtx * scale(s) (same helper as game/Arms.cpp; name invented)
-static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    PSMTXConcat(mtx.m, m.m, t.m);
-    mtx = t;
-}
 // inferred: scales the model of an entry keeping its position (name invented)
 inline void SetEntryScale_unk(NewCampPartsEntry_unk* entry, float scale) {
     if (entry != 0 && GetModel_unk(entry->mModel) != 0) {
@@ -382,9 +363,6 @@ namespace atn {
 class Font_unk;
 }
 #include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
-inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 // inferred: frame of the map: blinks the marks, raises the boards of the open points of the area under the cursor,
 // shows the name and the revisit level of the point under the cursor and places the cursor on the screen
@@ -527,8 +505,8 @@ void NewCampPartsMapSelect::vf10() {
     }
     atn::Vector3 pos = m480C + m4800;
     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-    SetPaneItem_unk(LayoutOf_unk(mUiCursor), "base_pos", 0, screen.x);
-    SetPaneItem_unk(LayoutOf_unk(mUiCursor), "base_pos", 1, screen.y);
+    SetPaneValue_unk(LayoutOf_unk(mUiCursor), "base_pos", 0, screen.x);
+    SetPaneValue_unk(LayoutOf_unk(mUiCursor), "base_pos", 1, screen.y);
 }
 
 // inferred: ranges of the background boards (m1910): area of the cursor and chapters (GameTask::m10D0) in which
@@ -565,12 +543,6 @@ inline void SetAnimeFloat_unk(atn::D3Anime* anime, const char* name, float value
 static inline void SetSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
     dst = a;
     dst += b;
-}
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-static inline atn::D2A_DrawRect PaneRect_unk(atn::D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: draw of the map: hides the marks, then either the boards of the points while the routes are being
@@ -684,12 +656,12 @@ void NewCampPartsMapSelect::vf14() {
                 }
                 if (point->m18->mAnime != 0 && point->m18->mAnime->GetTask() != 0) {
                     mBattleBoard->MeltTask();
-                    atn::D2A_DrawRect p = PaneRect_unk((atn::D2A_Task*)point->m18->mAnime->GetTask(), "new_point");
+                    atn::D2A_DrawRect p = GetPaneRect_unk((atn::D2A_Task*)point->m18->mAnime->GetTask(), "new_point");
                     atn::Vector3 pos(p.x, p.y, 0.0f);
                     PSMTXMultVec(point->m18->mAnime->mMtx.m, &pos, &pos);
                     pos = atn::RenderManager::instance_->GetScreenPosition(pos);
-                    SetPaneItem_unk(&mBattleBoard->mData.m10, "base_point", 0, pos.x);
-                    SetPaneItem_unk(&mBattleBoard->mData.m10, "base_point", 1, pos.y);
+                    SetPaneValue_unk(&mBattleBoard->mData.m10, "base_point", 0, pos.x);
+                    SetPaneValue_unk(&mBattleBoard->mData.m10, "base_point", 1, pos.y);
                 }
             }
         }
@@ -747,10 +719,10 @@ void NewCampPartsMapSelect::vf14() {
         atn::Vector3 scale(m18FC, m18FC, m18FC);
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(m18F0);
         mMapName->MeltTask();
-        SetPaneItem_unk(&mMapName->mData.m10, "basePos", 0, screen.x);
-        SetPaneItem_unk(&mMapName->mData.m10, "basePos", 1, screen.y);
-        SetPaneItem_unk(&mMapName->mData.m10, "basePos", 2, scale.x);
-        SetPaneItem_unk(&mMapName->mData.m10, "basePos", 3, scale.y);
+        SetPaneValue_unk(&mMapName->mData.m10, "basePos", 0, screen.x);
+        SetPaneValue_unk(&mMapName->mData.m10, "basePos", 1, screen.y);
+        SetPaneValue_unk(&mMapName->mData.m10, "basePos", 2, scale.x);
+        SetPaneValue_unk(&mMapName->mData.m10, "basePos", 3, scale.y);
     }
     if (fn_8050FD20()) {
         if (moving) {

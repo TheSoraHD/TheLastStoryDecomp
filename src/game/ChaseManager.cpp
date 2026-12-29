@@ -17,6 +17,8 @@
 #include "game/GameSceneFind_unk.h"
 #include "sdk/mtx.h"
 #include <math.h>
+#include "game/FieldHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
@@ -184,13 +186,6 @@ inline bool IsLedgeHold_unk(CharaTask* chara) {
     return chara->mFlag31 && chara->mC48 != 0;
 }
 
-// inferred: cross product and view direction by value; bit 6 of the flags of a character (names invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
-
 static inline bool IsFlag6_unk(CharaTask* p) { return p->mFlag6 != 0; }
 static inline atn::Vector3 ViewDir_unk(const atn::Camera& c) { return (c.mTarget - c.mPos).GetNormalize(); }
 
@@ -337,15 +332,10 @@ inline void ChaseManager::AddMarker_unk() {
     }
 }
 
-// inferred: goal table of the field (name invented)
-static inline GameScene* GoalTable_unk() {
-    return lbl_8087F430->m10D8;
-}
-
 // codegen: the goal table read through an inline (GoalTable_unk) gives the registers of the search loop
 void ChaseManager::fn_80183618(int id) {
     RemoveMarker_unk();
-    gs::WarpPoint* goal = GoalTable_unk()->FindPlace_unk(id);
+    gs::WarpPoint* goal = Scene_unk()->FindPlace_unk(id);
     if (goal != 0) {
         mGoalId = id;
         mGoal = goal->mPos;

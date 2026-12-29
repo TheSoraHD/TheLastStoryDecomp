@@ -14,6 +14,8 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/PlayEffect_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" atn::Matrix3x4 lbl_807C7060;
@@ -154,27 +156,6 @@ static inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     mtx = t;
 }
 
-// inferred: mtx = mtx * scale(s) (name invented)
-static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
-    atn::Matrix3x4 t;
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, s.x, s.y, s.z);
-    PSMTXConcat(mtx.m, m.m, t.m);
-    mtx = t;
-}
-
-// inferred: largest of three values (name invented)
-static inline float Max3_unk(const atn::Vector3& v) {
-    float yz = v.y > v.z ? v.y : v.z;
-    return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
-}
-
-// inferred: length of the column `i` of a matrix (name invented; as in game/Gun.cpp)
-static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
-    atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return v.Length_unk();
-}
-
 // inferred: sets the world matrix of a model and its largest scale axis (name invented; as in
 // game/Gun.cpp)
 static inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
@@ -236,24 +217,6 @@ int Arms::fn_80044C50(CharaTask* chara) {
         ret = 1;
     }
     return ret;
-}
-
-// inferred: plays the effect of the weapon on its model (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void Arms::fn_80044CCC() {

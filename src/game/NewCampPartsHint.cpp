@@ -305,17 +305,6 @@ void NewCampPartsHint::vf20() {
     m96 = 0;
 }
 
-// inferred: entry of a part (the index by reference; name invented)
-static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
-    return parts->m50[i];
-}
-// inferred: shows or hides the d2anime of an entry (name invented)
-static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
-    if (entry.mAnime != 0) {
-        entry.mAnime->mVisible = visible;
-    }
-}
-
 void NewCampPartsHint::vf3C(int show) {
     for (int i = 0; i < m4C; i++) {
         if (EntryOf_unk(this, i).m3C) {

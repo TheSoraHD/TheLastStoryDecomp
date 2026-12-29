@@ -44,6 +44,8 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
@@ -767,19 +769,6 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     model->m54 = scale.x > (scale.y > scale.z ? scale.y : scale.z) ? scale.x : (scale.y > scale.z ? scale.y : scale.z);
 }
 
-// inferred: m = m * rot_z * rot_y * rot_x (name invented)
-static inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    if (0.0f != rot.z) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
-    }
-    if (0.0f != rot.y) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
-    }
-    if (0.0f != rot.x) {
-        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
-    }
-}
-
 void GameScene::vf10() {
     fn_803C1CAC();
     fn_803C1E3C();
@@ -790,7 +779,7 @@ void GameScene::vf10() {
         }
         atn::Matrix3x4 m;
         m.SetIdentity();
-        RotateZYX_unk(m, c.m10);
+        RotateAxes_unk(m, c.m10);
         PSMTXConcat(c.m0C->m, m.m, m.m);
         SetModelMtx_unk(c.m04, m);
         c.m04->CalcMatrixStack(atn::ModelNodeCallback_unk());
@@ -2253,9 +2242,6 @@ static inline float StepOf_unk(const CharaTask* c) {
 static inline void CrossV_unk(const atn::Vector3& a, const atn::Vector3& b, atn::Vector3* out) {
     PSVECCrossProduct(&a, &b, out);
 }
-static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return PSVECDotProduct(&a, &b);
-}
 
 // codegen: sum through an inline with the operands as parameters (operand order and destination of the
 // fadds of the height in fn_803CB044; name invented)
@@ -2314,7 +2300,7 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
         if (dist < sphere.mRadius * sphere.mRadius && dist < best) {
             atn::Vector3 off(closest.x - chara->m614.x, 0.0f, closest.z - chara->m614.z);
             if (!(off.LengthSq_unk() < 4.0f)) {
-                if (!(DotV_unk(off.GetNormalize(), fwd) > 0.5f)) {
+                if (!(Dot_unk(off.GetNormalize(), fwd) > 0.5f)) {
                     continue;
                 }
             }
@@ -2406,12 +2392,6 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
-// inferred: a x b
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 // inferred: starts the interaction (ledge, ladder, climb...) of the connection that `chara` touches moving in
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started

@@ -802,17 +802,6 @@ void NewCampPartsOption::vf20() {
     }
 }
 
-// inferred: entry of a part (the index by reference; name invented)
-static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
-    return parts->m50[i];
-}
-// inferred: shows or hides the d2anime of an entry (name invented)
-static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
-    if (entry.mAnime != 0) {
-        entry.mAnime->mVisible = visible;
-    }
-}
-
 // inferred: shows or hides the d2anime of the items of a page
 static inline void ShowItems_unk(NewCampOptionPage_unk& page, int visible) {
     if (page.mAnime != 0) {

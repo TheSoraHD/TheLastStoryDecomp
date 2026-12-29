@@ -38,6 +38,7 @@
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include <string.h>
+#include "game/MenuHelpers_unk.h"
 
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 namespace atn {
@@ -70,11 +71,6 @@ TitleLang_unk lbl_80793940[2] = {{"Japanese", 0}, {"English", 1}};
 
 // inferred: SE of the menu (SE_UICOM_001 move? 002, 003 cursor, 018)
 static const char* const sSeNames_unk[4] = {"SE_UICOM_001", "SE_UICOM_002", "SE_UICOM_003", "SE_UICOM_018"};
-
-// inferred: sets a value of a pane of a layout (as SetPaneValue_unk of atn/Loader.cpp)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* data, const char* name, float value) {
-    data->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 // inferred: entries of the main menu (0: new game, 1: load, 2: multiplayer): all of them, without the
 // multiplayer, or only the new game when there is no save
@@ -1371,9 +1367,9 @@ inline bool IsAreaBlendDone_unk(const MapTask* map) {
 
 // inferred: panes "aspectSD" of the three logo layouts: offset of the 4:3 screen (name invented)
 static inline void SetLogoAspect_unk(NewTitleTask* t, int wide) {
-    SetPaneValue_unk(&t->mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
-    SetPaneValue_unk(&t->mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
-    SetPaneValue_unk(&t->mLogoNm->mData.m10, "aspectSD", 0.0f);
+    SetPaneFloat_unk(&t->mLogo->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
+    SetPaneFloat_unk(&t->mLogoCl->mData.m10, "aspectSD", wide != 0 ? 0.0f : t->mCam.mAspectOfs);
+    SetPaneFloat_unk(&t->mLogoNm->mData.m10, "aspectSD", 0.0f);
 }
 
 // inferred: draw: the damage effect, the area blend of the map, the panes of the layouts and the language menu
@@ -1461,10 +1457,10 @@ void NewTitleTask::vf14() {
     mCursor->SetColor_unk("col0001", PackColor_unk(color));
     for (int i = 0; i < 3; i++) {
         sprintf(name, "select%02d", i);
-        SetPaneValue_unk(&mMenu->mData.m10, name, i == select ? 1.0f : 0.0f);
+        SetPaneFloat_unk(&mMenu->mData.m10, name, i == select ? 1.0f : 0.0f);
     }
-    SetPaneValue_unk(&mMenu->mData.m10, "isNewGame", mNoSave != 0 ? 1.0f : 0.0f);
-    SetPaneValue_unk(&mMenu->mData.m10, "isMultiPlay", multi != 0 ? 1.0f : 0.0f);
+    SetPaneFloat_unk(&mMenu->mData.m10, "isNewGame", mNoSave != 0 ? 1.0f : 0.0f);
+    SetPaneFloat_unk(&mMenu->mData.m10, "isMultiPlay", multi != 0 ? 1.0f : 0.0f);
 }
 
 namespace std {

@@ -15,6 +15,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <string.h>
+#include "game/MenuHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -33,27 +34,6 @@ extern "C" int lbl_8087E03C = 19;   // LineNum
 extern "C" float lbl_8087E040 = 2.0f; // LineSpace
 
 static const char* const sSeTable[] = {"SE_EV1605_001", "SE_EV1605_003", "SE_EV1605_002"};
-
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: layout of a task (allocated after the text of the same call); name invented
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
-inline bool IsEnd_unk(atn::D2A_Task* task) {
-    float last = task->mData.mEndFrame;
-    return task->mFrame >= last;
-}
-static inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
-}
 
 LibraryTask* LibraryTask::sInstance;
 
@@ -161,18 +141,18 @@ void LibraryTask::vf10() {
 // inferred: flash of the two arrows of the book; name invented
 static inline void SetFlashes_unk(atn::D2A_Task*& left, atn::D2A_Task*& right, int l, int r) {
         if (l > 7) {
-            SetLayoutValue_unk(LayoutOf_unk(left), "flash", (10 - l) / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(left), "flash", (10 - l) / 3.0f);
         } else if (l < 3) {
-            SetLayoutValue_unk(LayoutOf_unk(left), "flash", l / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(left), "flash", l / 3.0f);
         } else {
-            SetLayoutValue_unk(LayoutOf_unk(left), "flash", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(left), "flash", 1.0f);
         }
         if (r > 7) {
-            SetLayoutValue_unk(LayoutOf_unk(right), "flash", (10 - r) / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(right), "flash", (10 - r) / 3.0f);
         } else if (r < 3) {
-            SetLayoutValue_unk(LayoutOf_unk(right), "flash", r / 3.0f);
+            SetPaneFloat_unk(LayoutOf_unk(right), "flash", r / 3.0f);
         } else {
-            SetLayoutValue_unk(LayoutOf_unk(right), "flash", 1.0f);
+            SetPaneFloat_unk(LayoutOf_unk(right), "flash", 1.0f);
         }
 }
 void LibraryTask::vf14() {
@@ -187,8 +167,8 @@ void LibraryTask::vf14() {
     if (mBook != 0) {
         SetFlashes_unk(m84, m88, mBook->mFlashL, mBook->mFlashR);
     } else {
-        SetLayoutValue_unk(LayoutOf_unk(m84), "flash", 0.0f);
-        SetLayoutValue_unk(LayoutOf_unk(m88), "flash", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m84), "flash", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m88), "flash", 0.0f);
     }
     switch (mState) {
     case 2:
@@ -232,13 +212,13 @@ void LibraryTask::fn_80469AB8() {
     fn_8046A20C();
     int cursor = mCursor;
     if (mBooks.size() != 0) {
-        if (IsEnd_unk(m50)) {
+        if (IsAnimeEnd_unk(m50)) {
             char name[0x40];
             sprintf(name, "list_cursor%d", cursor - mTop + 1);
-            atn::D2A_DrawRect rect = GetPanePos_unk(m54, name);
+            atn::D2A_DrawRect rect = GetPaneRect_unk(m54, name);
             (MenuCommonTask::sInstance)->fn_804A55FC(m58[mCursor - mTop], 0, &rect, 0);
         }
-        atn::D2A_DrawRect pos = GetPanePos_unk(m54, "sb_null");
+        atn::D2A_DrawRect pos = GetPaneRect_unk(m54, "sb_null");
         m80->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         m80->SetValue0_unk("s_hightMax", 250.0f);
         m80->mFlags &= ~4;
@@ -364,7 +344,7 @@ void LibraryTask::fn_8046A20C() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(m54, name);
+        pos = GetPaneRect_unk(m54, name);
         m58[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         int index = i + mTop;
         if (index < (int)mBooks.size()) {
@@ -412,7 +392,7 @@ int BookTask::vf0C() {
         }
         fn_8046B798(mFile.fn_80470580(), mFile.fn_8047059C());
         fn_804A39EC(m50, 1, 0, 0.0f, 1.0f);
-        SetLayoutValue_unk(&m50->mData.m10, "fade", 0.0f);
+        SetPaneFloat_unk(&m50->mData.m10, "fade", 0.0f);
         m50->mFlags |= 4;
         for (int i = 0; i < 3; i++) {
             fn_804A39EC(m54[i], 1, 0, 0.0f, 1.0f);
@@ -507,7 +487,7 @@ void BookTask::fn_8046A9D0() {
         break;
     case 3:
         m50->mSpeed = 2.0f;
-        if (IsEnd_unk(m50)) {
+        if (IsAnimeEnd_unk(m50)) {
             vf1C(1);
         }
         break;
@@ -579,21 +559,21 @@ static inline std::basic_string<wchar_t>& Line_unk(std::basic_string<wchar_t>* l
 void BookTask::fn_8046AE7C() {
     m50->mFlags &= ~4;
     float width = fn_8006EF48(lbl_8087EEC8, 20.0f, mTitle.c_str(), 1, 1, 0.0f);
-    SetLayoutValue_unk(LayoutOf_unk(m50), "strLength", width);
-    SetLayoutValue_unk(LayoutOf_unk(m50), "fade", mFade);
-    SetLayoutText_unk(LayoutOf_unk(m50), "bookName", mTitle.c_str());
+    SetPaneFloat_unk(LayoutOf_unk(m50), "strLength", width);
+    SetPaneFloat_unk(LayoutOf_unk(m50), "fade", mFade);
+    SetPaneText_unk(LayoutOf_unk(m50), "bookName", mTitle.c_str());
     m50->SetNumber_unk("page", mPage + 1, 0);
     m50->SetNumber_unk("pageSdw", mPage + 1, 0);
     m50->SetNumber_unk("pageMax", mPages.mSize, 0);
     m50->SetNumber_unk("pageMaxSdw", mPages.mSize, 0);
     atn::D2A_DrawRect left;
     atn::D2A_DrawRect right;
-    left = GetPanePos_unk(m50, "page_l");
-    right = GetPanePos_unk(m50, "page_r");
+    left = GetPaneRect_unk(m50, "page_l");
+    right = GetPaneRect_unk(m50, "page_r");
     for (int i = 0; i < 3; i++) {
-        SetLayoutValue_unk(LayoutOf_unk(m54[i]), "fade", mTextFade);
+        SetPaneFloat_unk(LayoutOf_unk(m54[i]), "fade", mTextFade);
         (m54[i])->fn_801F4728("basePos", &left);
-        SetLayoutValue_unk(LayoutOf_unk(m60[i]), "fade", mTextFade);
+        SetPaneFloat_unk(LayoutOf_unk(m60[i]), "fade", mTextFade);
         (m60[i])->fn_801F4728("basePos", &right);
     }
     LibraryPage_unk* page = &mPages[mPage];
@@ -620,24 +600,24 @@ void BookTask::fn_8046AE7C() {
         }
     }
     if (page->mLeft != 2) {
-        SetLayoutText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[0]), "text", lines[1].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[1]), "text", lines[1].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[0]), "text", lines[1].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[1]), "text", lines[1].c_str());
     } else {
-        SetLayoutText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[0]), "text", lines[0].c_str());
-        SetLayoutText_unk(LayoutOf_unk(m60[1]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[0]), "text", lines[0].c_str());
+        SetPaneText_unk(LayoutOf_unk(m60[1]), "text", lines[0].c_str());
     }
-    SetLayoutValueAt_unk(&m54[0]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m54[0]->mData.m10, "textPos", 3, lbl_8087E034);
-    SetLayoutValueAt_unk(&m54[1]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m54[1]->mData.m10, "textPos", 3, lbl_8087E034);
-    SetLayoutValueAt_unk(&m60[0]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m60[0]->mData.m10, "textPos", 3, lbl_8087E034);
-    SetLayoutValueAt_unk(&m60[1]->mData.m10, "textPos", 2, lbl_8087E030);
-    SetLayoutValueAt_unk(&m60[1]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m54[0]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m54[0]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m54[1]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m54[1]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m60[0]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m60[0]->mData.m10, "textPos", 3, lbl_8087E034);
+    SetPaneValue_unk(&m60[1]->mData.m10, "textPos", 2, lbl_8087E030);
+    SetPaneValue_unk(&m60[1]->mData.m10, "textPos", 3, lbl_8087E034);
     m54[0]->fn_801F4DDC("textObj", lbl_8087E040);
     m54[1]->fn_801F4DDC("textObj", lbl_8087E040);
     m60[0]->fn_801F4DDC("textObj", lbl_8087E040);

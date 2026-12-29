@@ -11,6 +11,7 @@
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "sdk/mtx.h"
+#include "gmk/GimmickMath_unk.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
 
@@ -83,13 +84,8 @@ inline float RadiusOf_unk(const CharaTask* c) {
 inline float DistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).LengthSq_unk();
 }
-inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    m.m[0][3] = v.x;
-    m.m[1][3] = v.y;
-    m.m[2][3] = v.z;
-}
 inline void Lift1_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
-    SetTrans_unk(m, p + atn::Vector3(0.0f, y, 0.0f));
+    __SetTrans_unk(m, p + atn::Vector3(0.0f, y, 0.0f));
 }
 inline void Lift_unk(atn::Matrix3x4& m, const atn::Vector3& p, float y) {
     Lift1_unk(m, p, y);

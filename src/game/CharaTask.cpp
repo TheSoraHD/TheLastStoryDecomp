@@ -112,6 +112,8 @@
 #include "atn/NumberFormat_unk.h"
 #include <string.h>
 #include <math.h>
+#include "atn/ColliManagerRef_unk.h"
+#include "game/PlayEffect_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
@@ -2190,10 +2192,6 @@ static inline bool IsOdd_unk(int n) { return n % 2 != 0; }
 // inferred: name invented
 inline bool CharaParam_unk::fn_801404E0(unsigned int flag) {
     return (m9C & flag) == flag;
-}
-
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
 }
 
 inline bool CharaTask::fn_80140518() {
@@ -10650,24 +10648,6 @@ void CharaTask::fn_80176ACC() {
 
 #include "math/Color4f_unk.h"
 
-// inferred: effect `efp` on the model at its origin
-static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: starts the effect m121C on the model (mFlag18 is set while it is shown)
 void CharaTask::vf98() {
     bool show = false;
@@ -10683,7 +10663,7 @@ void CharaTask::vf98() {
     if (show) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, m121C.get(), &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
         mFlag18 = 1;
     }

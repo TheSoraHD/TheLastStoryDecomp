@@ -21,6 +21,8 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: d2anime task with an end frame (GameUI 0x3EC); names invented
 struct GameUIDuration_unk : public atn::D2A_Task {
@@ -93,13 +95,6 @@ inline ItemParamEntry_unk* GetItem_unk(int id) {
 }
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 #include "MP/Manager2.h"
-// inferred: sets one component of a layout parameter by name (name invented)
-inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 // inferred: bit `i` of `mask` is set (name invented)
 inline bool __IsBit_unk(unsigned int mask, int i) {
@@ -2743,9 +2738,6 @@ static inline void LineRotAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
         atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
     }
 }
-static inline atn::Vector3 LineLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void LineSetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     PSMTXTrans(m.m, v.x, v.y, v.z);
 }
@@ -2786,7 +2778,7 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int slide) {
         }
         float width = 0.5f;
         if (e->m78 > 0.0f) {
-            atn::VecAssign_unk(p1, LineLerp_unk(p1, e->m60, e->m78));
+            atn::VecAssign_unk(p1, LerpTo_unk(p1, e->m60, e->m78));
             e->m78 = e->m78 - 0.2f;
         } else {
             e->m60 = p1;
@@ -2829,10 +2821,6 @@ void GameUI::fn_803D8344() {
     }
 }
 
-// inferred: position of a node matrix (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 #include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 #include "std/string_members.h"
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
@@ -2893,9 +2881,6 @@ static inline atn::Color MulColor_unk(const atn::Color& c, float k) {
     return atn::Color(c.r * k, c.g * k, c.b * k, c.a * k);
 }
 // inferred: small accessors and helpers of fn_803D83A8 (names invented)
-static inline atn::D2A_Layout_unk* IconLayout_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
 static inline float FrameStep_unk() {
     return lbl_8087EFA8->m3A4;
 }
@@ -3173,7 +3158,7 @@ void GameUI::fn_803D83A8() {
             } else {
                 m2564->mSpeed = 1.0f;
             }
-            SetLayoutText_unk(IconLayout_unk(m2564), "diffuseType", GetText_unk(lbl_8087F1E4, lbl_80750658[m2568.m[0].m00]));
+            SetPaneText_unk(LayoutOf_unk(m2564), "diffuseType", GetText_unk(lbl_8087F1E4, lbl_80750658[m2568.m[0].m00]));
             switch (m2568.m[0].m00) {
             case 0:
             case 1:
@@ -3283,8 +3268,8 @@ void GameUI::fn_803D83A8() {
                     pos = t->mColli.m48;
                 }
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-                SetLayoutValue_unk(&m2628->mData.m10, "basePoint", 0, screen.x);
-                SetLayoutValue_unk(&m2628->mData.m10, "basePoint", 1, screen.y);
+                SetPaneValue_unk(&m2628->mData.m10, "basePoint", 0, screen.x);
+                SetPaneValue_unk(&m2628->mData.m10, "basePoint", 1, screen.y);
             }
             if (m2620 != 0) {
                 m2628->mSpeed = 1.0f;
@@ -3349,10 +3334,10 @@ void GameUI::fn_803D83A8() {
                             fn_800C31F4("SE_UI001_017", 0, -1, 1.0f);
                         }
                         m1108->MeltTask();
-                        SetLayoutText_unk(&m1108->mData.m10, "skillName00", GetSkillName_unk(m1134[m1124]));
-                        SetLayoutText_unk(&m1108->mData.m10, "skillName01", GetSkillName_unk(m1134[m1124]));
-                        SetLayoutText_unk(&m1108->mData.m10, "skillName02", GetSkillName_unk(m1134[m1124]));
-                        SetLayoutText_unk(&m1108->mData.m10, "skillName03", GetSkillName_unk(m1134[m1124]));
+                        SetPaneText_unk(&m1108->mData.m10, "skillName00", GetSkillName_unk(m1134[m1124]));
+                        SetPaneText_unk(&m1108->mData.m10, "skillName01", GetSkillName_unk(m1134[m1124]));
+                        SetPaneText_unk(&m1108->mData.m10, "skillName02", GetSkillName_unk(m1134[m1124]));
+                        SetPaneText_unk(&m1108->mData.m10, "skillName03", GetSkillName_unk(m1134[m1124]));
                         const wchar_t* desc = m1134[m1124]->mText.c_str();
                         if (desc != 0) {
                             mD90.m00 = 1;
@@ -3479,8 +3464,8 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(center);
                 if (lbl_8087F9F8->m48.mState != 0 && lbl_8087F9F8->mAim.mMode == 0) {
                     m10F4->MeltTask();
-                    SetLayoutValue_unk(&m10F4->mData.m10, "base_pos", 0, screen.x);
-                    SetLayoutValue_unk(&m10F4->mData.m10, "base_pos", 1, screen.y);
+                    SetPaneValue_unk(&m10F4->mData.m10, "base_pos", 0, screen.x);
+                    SetPaneValue_unk(&m10F4->mData.m10, "base_pos", 1, screen.y);
                     if (m10F4->mFrame >= 5.0f) {
                         m10F4->mFrame = 5.0f;
                     }
@@ -3607,18 +3592,18 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                     wcscpy(button, L"A");
                     break;
                 }
-                SetLayoutText_unk(&m2544->mData.m10, "string0001(1)", text);
-                SetLayoutText_unk(&m2544->mData.m10, "string0002(1)", text);
-                SetLayoutText_unk(&m2548->mData.m10, "string0001(1)", text);
-                SetLayoutText_unk(&m2548->mData.m10, "string0002(1)", text);
-                SetLayoutText_unk(&m2544->mData.m10, "buttonStr(1)(1)", button);
-                SetLayoutText_unk(&m2548->mData.m10, "buttonStr(1)(1)", button);
-                SetLayoutValue_unk(&m2544->mData.m10, "pos0001(2)", 2, z);
-                SetLayoutValue_unk(&m2548->mData.m10, "pos0001(2)", 2, z);
-                SetLayoutValue_unk(&m2544->mData.m10, "pos0007(2)", 0, 385.0f);
-                SetLayoutValue_unk(&m2548->mData.m10, "pos0007(2)", 0, 385.0f);
-                SetLayoutValue_unk(&m2544->mData.m10, "pos0007(2)", 1, 260.0f);
-                SetLayoutValue_unk(&m2548->mData.m10, "pos0007(2)", 1, 260.0f);
+                SetPaneText_unk(&m2544->mData.m10, "string0001(1)", text);
+                SetPaneText_unk(&m2544->mData.m10, "string0002(1)", text);
+                SetPaneText_unk(&m2548->mData.m10, "string0001(1)", text);
+                SetPaneText_unk(&m2548->mData.m10, "string0002(1)", text);
+                SetPaneText_unk(&m2544->mData.m10, "buttonStr(1)(1)", button);
+                SetPaneText_unk(&m2548->mData.m10, "buttonStr(1)(1)", button);
+                SetPaneValue_unk(&m2544->mData.m10, "pos0001(2)", 2, z);
+                SetPaneValue_unk(&m2548->mData.m10, "pos0001(2)", 2, z);
+                SetPaneValue_unk(&m2544->mData.m10, "pos0007(2)", 0, 385.0f);
+                SetPaneValue_unk(&m2548->mData.m10, "pos0007(2)", 0, 385.0f);
+                SetPaneValue_unk(&m2544->mData.m10, "pos0007(2)", 1, 260.0f);
+                SetPaneValue_unk(&m2548->mData.m10, "pos0007(2)", 1, 260.0f);
             }
         }
         if (keep == 0) {
@@ -3656,10 +3641,6 @@ static inline CursorTarget_unk GetCursorTarget_unk() {
     CursorTarget_unk target;
     target.mColli = Battle_unk() != 0 ? (atn::ColliBase*)Battle_unk()->m3E2E8 : 0;
     return target;
-}
-// inferred: layout of a task (name invented)
-static inline atn::D2A_Layout_unk* LineLayout_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
 }
 
 // inferred: windows of the overlook view: the rings under the enemies (fn_803DCA84), the windows of the
@@ -3854,9 +3835,9 @@ void GameUI::fn_803DBD44() {
                 char name[32];
                 sprintf(name, "text%d", i);
                 if (i < lines.size()) {
-                    SetLayoutText_unk(LineLayout_unk(m1148), name, lines[i].c_str());
+                    SetPaneText_unk(LayoutOf_unk(m1148), name, lines[i].c_str());
                 } else {
-                    SetLayoutText_unk(LineLayout_unk(m1148), name, L"");
+                    SetPaneText_unk(LayoutOf_unk(m1148), name, L"");
                 }
             }
         }
@@ -5404,15 +5385,6 @@ struct GameUINamed_unk {
 
 // codegen: helpers of the button prompt (names invented): the layout of a task is read through an accessor (its
 // address is taken before the hash of the name), the text of the table is checked and read again through one
-static inline void SetPromptValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPromptText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline atn::D2A_Layout_unk* PromptLayout_unk(atn::D2A_Task* t) {
-    return &t->mData.m10;
-}
 static inline int PromptIcon_unk(GameUIElem1C_unk* button, int kind, int sub) {
     if (button->m00 == 6) {
         return sButtonHelp2_unk[sub].mIcon;
@@ -5438,14 +5410,14 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     task->MeltTask();
     int kind = button->m00;
     int sub = button->m04;
-    SetPromptValue_unk(PromptLayout_unk(task), "item", sButtonHelp_unk[kind].m00 == 1 ? 1.0f : 0.0f);
+    SetPaneFloat_unk(LayoutOf_unk(task), "item", sButtonHelp_unk[kind].m00 == 1 ? 1.0f : 0.0f);
     char num[64];
     // inferred: the original pool has one more NUL after these formats ("%d", the two d2anime paths), as if
     // they were written with a trailing \0
     sprintf(num, "%d\0", button->m08);
     task->SetText_unk("item_num", num);
     if (button->m10 != 0) {
-        SetPromptText_unk(PromptLayout_unk(task), "item_name", ((GameUINamed_unk*)button->m10)->mName);
+        SetPaneText_unk(LayoutOf_unk(task), "item_name", ((GameUINamed_unk*)button->m10)->mName);
     }
     int glyph = 0;
     int icon = PromptIcon_unk(button, kind, sub);
@@ -5616,41 +5588,41 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     }
     task->SetParam2_unk("btnUv", sButtonGlyphs_unk[glyph].mUv);
     task->SetParam2_unk("btnUvMask", sButtonGlyphs_unk[glyph].mUv);
-    SetPromptValue_unk(PromptLayout_unk(task), "crossOn", 0.0f);
+    SetPaneFloat_unk(LayoutOf_unk(task), "crossOn", 0.0f);
     if ((unsigned int)(glyph - 8) <= 3) {
-        SetPromptValue_unk(PromptLayout_unk(task), "crossOn", 1.0f);
+        SetPaneFloat_unk(LayoutOf_unk(task), "crossOn", 1.0f);
         if (arrows != 0) {
             arrows->MeltTask();
-            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowU", 0.0f);
-            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowD", 0.0f);
-            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowL", 0.0f);
-            SetPromptValue_unk(PromptLayout_unk(arrows), "arrowR", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowU", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowD", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowL", 0.0f);
+            SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowR", 0.0f);
             switch (glyph) {
             case 8:
-                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowU", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowU", 1.0f);
                 break;
             case 9:
-                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowD", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowD", 1.0f);
                 break;
             case 10:
-                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowL", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowL", 1.0f);
                 break;
             case 11:
-                SetPromptValue_unk(PromptLayout_unk(arrows), "arrowR", 1.0f);
+                SetPaneFloat_unk(LayoutOf_unk(arrows), "arrowR", 1.0f);
                 break;
             }
         }
     }
     if (button->m00 == 6) {
         int msg = sButtonHelp2_unk[sub].mMsg;
-        SetPromptText_unk(PromptLayout_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
-        SetPromptText_unk(PromptLayout_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
+        SetPaneText_unk(LayoutOf_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
+        SetPaneText_unk(LayoutOf_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
         task->SetParam2_unk("icon_uv", sButtonHelp2_unk[sub].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp2_unk[sub].mUv);
     } else {
         int msg = sButtonHelp_unk[kind].mMsg;
-        SetPromptText_unk(PromptLayout_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
-        SetPromptText_unk(PromptLayout_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
+        SetPaneText_unk(LayoutOf_unk(task), "action_name", GetText_unk(lbl_8087F1E4, msg));
+        SetPaneText_unk(LayoutOf_unk(task), "action_name_sub", GetText_unk(lbl_8087F1E4, msg));
         task->SetParam2_unk("icon_uv", sButtonHelp_unk[kind].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp_unk[kind].mUv);
     }
@@ -5753,10 +5725,10 @@ void GameUI::fn_803E41AC(CharaTask* chara) {
             atn::Vector3 pos = GetNodePos_unk(head);
             pos.y += 2.0f;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-            SetLayoutValue_unk(&m1104->mData.m10, "base_point", 0, screen.x);
-            SetLayoutValue_unk(&m1104->mData.m10, "base_point", 1, screen.y);
-            SetLayoutValue_unk(&m1108->mData.m10, "base_point", 0, screen.x);
-            SetLayoutValue_unk(&m1108->mData.m10, "base_point", 1, screen.y);
+            SetPaneValue_unk(&m1104->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&m1104->mData.m10, "base_point", 1, screen.y);
+            SetPaneValue_unk(&m1108->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&m1108->mData.m10, "base_point", 1, screen.y);
         }
     }
 }
@@ -6012,11 +5984,6 @@ void GameUI::fn_803E4E58(atn::D3AnimeInstance* icon, CharaTask* chara, atn::Vect
     pos->y += 1.5f;
 }
 
-// inferred: linear interpolation that adds the start last (name invented)
-static inline atn::Vector3 LerpB_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: extra height of the icons over a character (name invented)
 static inline float IconHeight_unk(const CharaTask* chara) {
     return static_cast<const BattleCharaTask*>(chara)->m149C;
@@ -6052,7 +6019,7 @@ void GameUI::fn_803E5200(atn::D3AnimeInstance* icon, CharaTask* chara, const atn
     atn::Vector3 small(m266C, m266C, m266C);
     float d = m2670 > (m2674 < dist ? m2674 : dist) ? m2670 : (m2674 < dist ? m2674 : dist);
     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-    scale = LerpB_unk(small, large, d / (m2674 - m2670));
+    scale = LerpTo_unk(small, large, d / (m2674 - m2670));
     icon->MeltTask();
     icon->SetPosition_unk(base + *pos);
     atn::Matrix3x4 mtx;
@@ -6138,8 +6105,8 @@ void GameUI::fn_803E598C(int index, int value, int skill) {
                 break;
             }
             if (text != 0) {
-                SetLayoutText_unk(&m2550[index]->mData.m10, "string0007", text);
-                SetLayoutText_unk(&m2550[index]->mData.m10, "string0002(1)", text);
+                SetPaneText_unk(&m2550[index]->mData.m10, "string0007", text);
+                SetPaneText_unk(&m2550[index]->mData.m10, "string0002(1)", text);
             }
         }
     }
@@ -6159,8 +6126,8 @@ void GameUI::fn_803E5C60(CharaTask* chara) {
         atn::D2A_Task* task = m254C;
         task->SetNumber_unk("string0001(1)", fn_803CE854(chara->fn_8016DAB0()), 0);
         task->SetNumber_unk("string0002(1)", fn_803CE854(chara->fn_8016DAB0()), 0);
-        SetLayoutValue_unk(&task->mData.m10, "basePoint", 0, screen.x);
-        SetLayoutValue_unk(&task->mData.m10, "basePoint", 1, screen.y);
+        SetPaneValue_unk(&task->mData.m10, "basePoint", 0, screen.x);
+        SetPaneValue_unk(&task->mData.m10, "basePoint", 1, screen.y);
         task->mFrame = 0.0f;
         fn_800C31F4(lbl_80750618[9], 0, -1, 0.5f);
     }
@@ -6236,9 +6203,9 @@ void GameUI::fn_803E5E64(int itemId, int count, int rare) {
             fn_80444CF8(text, itemId, count, rare);
         }
         mDB8->mFrame = 0.0f;
-        SetLayoutText_unk(&mDB8->mData.m10, "arrowName02", text);
-        SetLayoutText_unk(&mDB8->mData.m10, "string0006(1)", text);
-        SetLayoutText_unk(&mDB8->mData.m10, "string0003(1)", text);
+        SetPaneText_unk(&mDB8->mData.m10, "arrowName02", text);
+        SetPaneText_unk(&mDB8->mData.m10, "string0006(1)", text);
+        SetPaneText_unk(&mDB8->mData.m10, "string0003(1)", text);
         if (item->mC2 > 0 && (unsigned short)(item->mBC - 2) <= 1) {
             mDBC->mFrame = 0.0f;
         }
@@ -6482,8 +6449,8 @@ void GameUI::fn_803E6890(CharaTask* chara, HitInfo_unk* hit) {
 void GameUI::fn_803E6ADC(const atn::Vector3& a, const atn::Vector3& b) {
     if (mA84 != 0) {
         mA84->mFrame = 0.0f;
-        SetLayoutValue_unk(&mA84->mData.m10, "basePos", 0, 320.0f);
-        SetLayoutValue_unk(&mA84->mData.m10, "basePos", 1, 224.0f);
+        SetPaneValue_unk(&mA84->mData.m10, "basePos", 0, 320.0f);
+        SetPaneValue_unk(&mA84->mData.m10, "basePos", 1, 224.0f);
     }
     if (mA88 != 0) {
         mA88->mFrame = 0.0f;

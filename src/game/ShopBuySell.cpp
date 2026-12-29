@@ -19,28 +19,17 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 
 
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: sets a texture rectangle (the rectangle is passed by value)
 static inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
     anime->SetParam2_unk(name, uv);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
 extern "C" int fn_80219544(int member); // inferred: character id
@@ -443,7 +432,7 @@ void ShopBuySell::fn_8058621C() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(mA8, name);
+        pos = GetPaneRect_unk(mA8, name);
         mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         int index = i + mScroll.mTop;
         if (index < mF8) {
@@ -500,10 +489,6 @@ void ShopBuySell::fn_80586620(int id) {
     }
 }
 
-// inferred: layout of a task (name invented)
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
 void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     ShopPoint_unk pos;
     CharaIdEntry_unk* chara = fn_8020924C(fn_80219544(member));
@@ -513,7 +498,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     anime->mFlags &= ~4;
     char name[0x40];
     sprintf(name, "list_point%d", slot + 1);
-    pos = GetPanePos_unk(base, name);
+    pos = GetPaneRect_unk(base, name);
     anime->fn_801F4728("basePos", &pos);
     SetPaneText_unk(LayoutOf_unk(anime), "name", chara->mShortName);
     if (chara->mIcon > 0) {
@@ -600,7 +585,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             if (layout != 0) {
                 int value = abs(diff[i]);
                 sprintf(name, "param%02d_updw", i);
-                ShopPoint_unk point = GetPanePos_unk(anime, name);
+                ShopPoint_unk point = GetPaneRect_unk(anime, name);
                 layout->mFlags &= ~4;
                 layout->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&point);
                 layout->SetNumber_unk("paramDif", value, 0);

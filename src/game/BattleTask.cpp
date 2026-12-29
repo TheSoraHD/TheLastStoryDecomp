@@ -79,6 +79,8 @@
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/MtxHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 BattleTask* lbl_8087F048; // .sbss of this unit
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
@@ -1977,14 +1979,6 @@ static inline atn::Vector3 FrontDir_unk(const float& yaw) {
     PSMTXMultVec(m.m, &v, &v);
     return v;
 }
-static inline atn::Matrix3x4 RotationY_unk(float angle) {
-    atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', angle);
-    return m;
-}
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 static inline atn::Vector3 UnitOrUp1_unk(const atn::Vector3& d) {
     return !d.IsZero_unk() ? d.GetNormalize() : atn::Vector3(0.0f, 1.0f, 0.0f);
 }
@@ -2144,7 +2138,7 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
                 }
                 if (chara->mStatus.fn_80133EE8(7) != 0 || chara->mStatus.fn_80133EE8(8) != 0 ||
                     chara->mStatus.fn_80133EE8(9) != 0) {
-                    float dist = Distance_unk(chara->mPos, targets.begin()[i].mChara->mPos);
+                    float dist = Dist_unk(chara->mPos, targets.begin()[i].mChara->mPos);
                     PlayRowEffect_unk(0x232F, 0, chara->mPos, &chara->mRot, partPos, dist / 30.0f);
                     atn::FixedArray_unk<CharaTask*, 16> healed;
                     healed.push_back(chara);
@@ -4736,11 +4730,6 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // the hate by distance (m36C), the bonus of the ranged attackers (m48C/m5AC) and of the AI orders (m80C), the
 // chosen target (fn_8017A5D8, hate-attract level) and the smoothed visibility m248
 // logica comparada con audit/semev.py 2026-12-23
-static inline void TurnY_unk(atn::Vector3& v, float rad) {
-    Mtx m;
-    PSMTXRotRad(m, 'y', rad);
-    PSMTXMultVec(m, &v, &v);
-}
 static inline AIManager* AiManager_unk() { return lbl_8087EE68; } // inferred: one-line accessor (name invented)
 static inline bool IsPlayable_unk(const CharaTask* c) { return c->mType != 2; }
 static inline const int& CountOf_unk(const BattleTask* t) { return t->mCharaCount; }
@@ -4884,7 +4873,7 @@ void BattleTask::fn_80103FD4() {
                     atn::Vector3 pos;
                     atn::Vector3 v(0.0f, 0.0f, 25.0f);
                     pos = linked->mPos;
-                    TurnY_unk(v, linked->mRot.y);
+                    RotateY_unk(v, linked->mRot.y);
                     pos += v;
                     float s = (pos - other->mPos).Length_unk() - 50.0f;
                     if (0.0f > s) {

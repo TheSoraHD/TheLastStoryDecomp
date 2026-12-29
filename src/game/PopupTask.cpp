@@ -25,6 +25,8 @@
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
 #include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
@@ -32,9 +34,6 @@ extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 
 extern "C" PopupTask* fn_8054A6E8(atn::Task* parent) {
@@ -298,18 +297,9 @@ namespace atn {
 class Font_unk;
 }
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b); // inferred: text of a pane
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
 static inline float W_unk(atn::Font_unk* f, float z, const wchar_t* s) {
     return fn_8006EF48(f, z, s, 1, 1, 0.0f);
-}
-static inline atn::Vector3 TransOf_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 static inline void VAsg_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
@@ -337,7 +327,7 @@ void PopupTask::vf14() {
     for (PopupEntry_unk* e = mEntries.begin(); e != mEntries.end(); e++) {
         atn::Vector3 pos = e->m60;
         if (e->mB0 != 0) {
-            pos += TransOf_unk(e->mB0);
+            pos += GetNodePos_unk(e->mB0);
         }
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         screen.x += e->m6C.x;

@@ -14,16 +14,12 @@
 
 #include "db/ColliAttrTable_unk.h"
 #include <stdlib.h>
+#include "game/VecHelpers_unk.h"
 
 struct ColliManager_unk;
 
 namespace atn {
 struct Camera;
-}
-
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr mtx) {
-    return atn::Vector3(mtx[0][3], mtx[1][3], mtx[2][3]);
 }
 
 inline atn::Scene* CharaTask::GetLens_unk() {
@@ -278,7 +274,7 @@ int ColliAttrManager::fn_80184864(atn::ColliResult_unk* result, CharaTask* chara
     atn::Vector3 to;
     if (useNode) {
         atn::Model* model = &chara->mMotion;
-        atn::VecAssign_unk(from, NodePos_unk(model->GetNodeMtx_unk(model->fn_800928B0(node, 0))) + atn::Vector3(0.0f, 5.0f, 0.0f));
+        atn::VecAssign_unk(from, GetNodePos_unk(model->GetNodeMtx_unk(model->fn_800928B0(node, 0))) + atn::Vector3(0.0f, 5.0f, 0.0f));
     } else {
         atn::VecAssign_unk(from, chara->mPos + atn::Vector3(0.0f, 5.0f, 0.0f));
     }

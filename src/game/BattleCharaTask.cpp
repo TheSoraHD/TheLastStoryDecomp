@@ -56,6 +56,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include <string.h>
+#include "atn/ColliManagerRef_unk.h"
 
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
 // inferred: colour as four floats (as in game/CharaTask.cpp)
@@ -2981,11 +2982,6 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
     return IsSameGroup_unk(chara, this);
 }
 
-// inferred: collision manager (name invented)
-static inline ColliManager_unk* Colli_unk() {
-    return lbl_8087EE98;
-}
-
 // inferred: segment between two points, raised from the ground (name invented)
 static inline void SetRaised_unk(atn::Vector3& from, atn::Vector3& to, const atn::Vector3& a, const atn::Vector3& b) {
     from = a;
@@ -3093,21 +3089,21 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         atn::Vector3 to = from + atn::Vector3(0.0f, -400.0f, 0.0f);
         from.y += 10.0f;
         atn::ColliResult_unk result;
-        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         SetRaised_unk(from, to, target, state.m0C);
-        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         to = from = state.m0C;
         from.y += 10.0f;
         to.y -= 10.0f;
-        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (fn_801404F8()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         (from = state.m0C).y += 5.0f;
-        if (Colli_unk()->fn_8004D388(&result, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
+        if (fn_801404F8()->fn_8004D388(&result, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
             state.m0C = result.m10;
             state.m0C.y -= 5.0f;
         }

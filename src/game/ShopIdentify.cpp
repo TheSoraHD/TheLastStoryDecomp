@@ -16,6 +16,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 namespace std {
 // inferred: own copy of the insert of one element, see its definition below
@@ -37,26 +38,11 @@ namespace atn {
 class Font_unk;
 }
 
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: sets a texture rectangle (the rectangle is passed by value)
 static inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
     anime->SetParam2_unk(name, uv);
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
 ShopIdentify* ShopIdentify::sInstance;
@@ -180,7 +166,7 @@ void ShopIdentify::vf14() {
         }
         char name[0x40];
         sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
-        ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
+        ShopPoint_unk pos = GetPaneRect_unk(mListBase, name);
         (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 0);
         break;
     }
@@ -450,7 +436,7 @@ void ShopIdentify::fn_80589958() {
         }
         char name[0x40];
         sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
-        ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
+        ShopPoint_unk pos = GetPaneRect_unk(mListBase, name);
         (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 1);
     }
 }
@@ -462,7 +448,7 @@ void ShopIdentify::fn_80589AF4() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(mListBase, name);
+        pos = GetPaneRect_unk(mListBase, name);
         mList[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         mList[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
         int index = i + mScroll.mTop;
@@ -552,9 +538,6 @@ static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
 }
 static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
     return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : &lbl_808813D0;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
 }
 void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     mResult->mFlags &= ~4;

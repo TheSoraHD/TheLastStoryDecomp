@@ -103,6 +103,7 @@
 #include <string.h>
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
+#include "atn/ColliManagerRef_unk.h"
 
 extern "C" int lbl_8087F434;
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
@@ -4410,9 +4411,6 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
 }
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
-}
-inline ColliManager_unk* fn_801404F8() {
-    return lbl_8087EE98;
 }
 extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;

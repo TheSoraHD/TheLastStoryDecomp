@@ -6,6 +6,7 @@ class MindowsFolder;
 }
 
 #include "atn/D2A_Common.h"
+#include "atn/D3Anime.h"
 #include "atn/Task.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -219,5 +220,15 @@ public:
 extern "C" void fn_805113E8(atn::D3Anime* anime, int visible, int loop, float frame, float speed);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int visible, int loop, float frame, float speed);
 extern "C" void fn_805115D0(atn::D2A_Task* task, int a, int loop, float frame, float speed);
+
+// inferred: entry `i` of the parts, and shows or hides an entry (names invented)
+static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
+    return parts->m50[i];
+}
+static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
+    if (entry.mAnime != 0) {
+        entry.mAnime->mVisible = visible;
+    }
+}
 
 #endif

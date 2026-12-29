@@ -30,6 +30,7 @@
 #include "game/MapPartsLocatorSet.h"
 #include "game/GameSceneFind_unk.h"
 #include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
 
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
@@ -179,12 +180,6 @@ static inline TeamCmd_unk* PrevCmd_unk(TeamRing_unk<TeamCmd_unk, 32>& ring, Team
         return 0;
     }
     return &ring.mData[i];
-}
-
-// inferred: route table of the game task and its event script (names invented; read through an inline, found
-// with the Val_unk probe)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 static inline GameEventScript* ScriptOf_unk(GameScene* scene) {

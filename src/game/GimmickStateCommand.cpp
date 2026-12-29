@@ -23,6 +23,7 @@
 #include "atn/Util_unk.h"
 #include <string.h>
 #include <stdlib.h>
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 
@@ -213,11 +214,6 @@ int GimmickCommonB0_unk::fn_803F06B0() {
     return 0;
 }
 
-// codegen: position of a node matrix (name invented; read through an inline for the register order)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: starts a shake of the field camera; the frame keeps its parity (name invented)
 static inline void StartShake_unk(int frames, float width, float height) {
     CameraShake_unk& shake = lbl_8087F430->mCamera.mShake;
@@ -317,7 +313,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 PSMTXMultVec(mtx, &pos, &pos);
                 MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
                 if (node != 0) {
-                    pos += NodePos_unk(node);
+                    pos += GetNodePos_unk(node);
                 } else {
                     pos += gimmick->m6C;
                 }
@@ -340,7 +336,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 PSMTXMultVec(mtx, &pos, &pos);
                 MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
                 if (node != 0) {
-                    pos += NodePos_unk(node);
+                    pos += GetNodePos_unk(node);
                 } else {
                     pos += gimmick->m6C;
                 }
@@ -367,7 +363,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
             PSMTXMultVec(mtx, &pos, &pos);
             MtxPtr node = model->GetNodeMtx_unk(model->fn_800928B0(cmd->mNode, 0));
             if (node != 0) {
-                pos += NodePos_unk(node);
+                pos += GetNodePos_unk(node);
             } else {
                 pos += gimmick->m6C;
             }
@@ -512,7 +508,7 @@ void GimmickStateCommand::vf10() {
                             node = mGimmick->vf38()->GetNodeMtxByHash_unk(table->mHash);
                         }
                         if (node != 0) {
-                            pos += NodePos_unk(node);
+                            pos += GetNodePos_unk(node);
                         } else {
                             pos += mGimmick->m6C;
                         }

@@ -4,6 +4,7 @@
 #include "atn/MapModelCache_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
 
@@ -12,15 +13,6 @@ static int sCount_unk;
 // inferred: degrees to radians (name invented)
 inline float DegToRad_unk(float deg) {
     return 0.017453292f * deg;
-}
-
-// inferred: *this = *this * rot(axis, rad) (see game/CharaTask.cpp)
-static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
-    Mtx r;
-    Mtx t;
-    PSMTXRotRad(r, axis, rad);
-    PSMTXConcat(mtx.m, r, t);
-    __MtxCopy(mtx.m, t);
 }
 
 // inferred: *this = *this * rot_z * rot_y * rot_x (name invented)

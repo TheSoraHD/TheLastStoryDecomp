@@ -178,4 +178,12 @@ public:
     atn::Vector3 mCharaZoomOfs;   // 0xAC0
 };
 
+// inferred: face number and character selected in the menu (names invented)
+static inline int SelectedFace_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mChara;
+}
+
 #endif

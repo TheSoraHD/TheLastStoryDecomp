@@ -11,6 +11,8 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 #include "atn/FilePath_unk.h"
+#include "game/MtxHelpers_unk.h"
+#include "game/VecHelpers_unk.h"
 
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
@@ -38,58 +40,17 @@ MapPartsModel::MapPartsModel(atn::Task* parent, int type, atn::CsvTab* csv)
     vf28(csv);
 }
 
-// inferred: rotation matrix z * y * x from euler angles (name invented; the same shape as
-// __MakeRotationYXZ_unk in game/CharaTask.cpp)
-static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
-
 // inferred: m = m * rotation(r) (name invented)
 static inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, __MakeRotationZYX_unk(rot, r).m, t);
+    PSMTXConcat(m.m, SetRotZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
-}
-
-// inferred: scale matrix and matrix product by value (names invented)
-static inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
-    atn::Matrix3x4 r;
-    PSMTXScale(r.m, s.x, s.y, s.z);
-    return r;
-}
-
-static inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 r;
-    PSMTXConcat(a.m, b.m, r.m);
-    return r;
 }
 
 // inferred: m = m * scale(s) (name invented)
 inline void __MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
-    m = __MtxMulV_unk(m, __ScaleMtx_unk(s));
+    m = MulMtx_unk(m, ScaleMtx_unk(s));
 }
 
 void MapPartsModel::vf28(atn::CsvTab* csv) {

@@ -204,4 +204,9 @@ public:
 extern "C" void fn_80580D80(ShopD2A_unk* anime);
 extern "C" void fn_80580DB0(atn::Task* anime);
 
+// inferred: instance of a layout of the shop (name invented)
+static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
+    return D2A_TaskInstance32_unk::Create(parent, path);
+}
+
 #endif

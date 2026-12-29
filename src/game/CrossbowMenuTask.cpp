@@ -13,17 +13,9 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-// inferred: sets the value of the pane `name` (name invented)
-static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
-// inferred: sets the text of the pane `name` (name invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
 class GameTask;
 #include "db/ArrowSet_unk.h"
@@ -195,9 +187,9 @@ void CrossbowMenuTask::vf14() {
         fn_801E9ECC(-1, 0);
     }
     if (m160 != 0) {
-        SetPaneValue2_unk(&m48->mData.m10, "multiArrow", 0.0f);
+        SetPaneFloat_unk(&m48->mData.m10, "multiArrow", 0.0f);
     } else {
-        SetPaneValue2_unk(&m48->mData.m10, "multiArrow", 1.0f);
+        SetPaneFloat_unk(&m48->mData.m10, "multiArrow", 1.0f);
     }
     if (m4C.mData[m150] == 0x19C) {
         lbl_8087F490->m10FC = 1;
@@ -226,8 +218,8 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
         } else {
             visible = 1.0f;
         }
-        SetPaneValue2_unk(&m48->mData.m10, show, visible);
-        SetPaneValue2_unk(&m48->mData.m10, icon, (float)info.mIndex);
+        SetPaneFloat_unk(&m48->mData.m10, show, visible);
+        SetPaneFloat_unk(&m48->mData.m10, icon, (float)info.mIndex);
         ((atn::D2A_Task*)m48)->SetColor_unk(color, 255.0f * info.mColor.r, 255.0f * info.mColor.g, 255.0f * info.mColor.b);
         char text[0x20];
         sprintf(text, "%d", count);

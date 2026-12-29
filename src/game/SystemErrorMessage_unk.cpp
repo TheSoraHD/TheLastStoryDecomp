@@ -24,6 +24,7 @@
 #include "sdk/gxvert.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
 namespace atn {
@@ -255,17 +256,6 @@ static const char* const sMessages[6][31][4] = {
 
 #include "game/ErrorManager.h"
 
-// inferred: setters of the layout panes (as in atn/D2A_Task.cpp; names invented)
-static inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
-static inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
 // inferred: panes of the message lines
 static const char* sLinePanes[] = {"select00_text", "select01_text", "select02_text", "string0007(1)"};
 static const char* sChoicePanes[] = {"select00_text", "select01_text"};
@@ -372,7 +362,7 @@ void ErrorManager::fn_80363DBC() {
         mWindow->fn_800D246C(0);
         mWindow->mFlags |= 4;
         mWindow->mRepeat = 0;
-        SetParam_unk(&mWindow->mData.m10, "pos0001(1)", 4, -15000.0f);
+        SetPaneValue_unk(&mWindow->mData.m10, "pos0001(1)", 4, -15000.0f);
         mChoice->fn_800D246C(0);
         mChoice->mFlags |= 4;
         mChoice->mRepeat = 0;
@@ -460,7 +450,7 @@ void ErrorManager::fn_80363DBC() {
             for (int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
                 fn_80363C28(text, sMessages[fn_8006BA30()][mError][i], 0x100);
-                SetText_unk(&mWindow->mData.m10, sLinePanes[i], text);
+                SetPaneText_unk(&mWindow->mData.m10, sLinePanes[i], text);
             }
             mWindow->mSpeed = 1.0f;
             mWindow->mFlags &= ~4;
@@ -673,7 +663,7 @@ void ErrorManager::fn_80364E7C(int message) {
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sMessages[fn_8006BA30()][message][i], 0x100);
-            SetText_unk(&mChoice2->mData.m10, sChoicePanes[i], text);
+            SetPaneText_unk(&mChoice2->mData.m10, sChoicePanes[i], text);
         }
         mChoice2->mSpeed = 1.0f;
         mChoice2->mFrame = 0.0f;
@@ -687,7 +677,7 @@ void ErrorManager::fn_80364E7C(int message) {
         for (int i = 0; i < 4; i++) {
             wchar_t text[0x100];
             fn_80363C28(text, sMessages[fn_8006BA30()][message][i], 0x100);
-            SetText_unk(&mChoice->mData.m10, sLinePanes[i], text);
+            SetPaneText_unk(&mChoice->mData.m10, sLinePanes[i], text);
         }
         mChoice->mSpeed = 1.0f;
         mChoice->mFrame = 0.0f;
@@ -710,11 +700,11 @@ void ErrorManager::fn_8036503C() {
     } else {
         rect = choice->fn_801F4E8C(fn_800DC6B4("cursor_point1"));
     }
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, rect.x);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, rect.y);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, rect.z);
-    SetRate_unk(&mCursor->mData.m10, "wRate", rect.w);
-    SetRate_unk(&mCursor->mData.m10, "hRate", rect.h);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 0, rect.x);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 1, rect.y);
+    SetPaneValue_unk(&mCursor->mData.m10, "cursor_pos", 4, rect.z);
+    SetPaneFloat_unk(&mCursor->mData.m10, "wRate", rect.w);
+    SetPaneFloat_unk(&mCursor->mData.m10, "hRate", rect.h);
     Pad_unk* pad = lbl_8087EF70;
     if (pad == 0) {
         return;

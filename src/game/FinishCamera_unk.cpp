@@ -19,6 +19,7 @@
 #include "atn/Pad_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/VecHelpers_unk.h"
 
 // Everything below is inferred from the finishing camera (0x80378474..0x8037C71C); names are invented.
 
@@ -355,11 +356,6 @@ static inline float Min_unk(float a, float b) {
 }
 static inline const atn::Vector3* CenterPos_unk(const FinishCamera_unk* c) {
     return c->mChara != 0 ? &c->mChara->mPos : &c->mPos;
-}
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 static inline void SetHideHud_unk(GameUI* ui, int on) {

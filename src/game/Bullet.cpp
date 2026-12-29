@@ -31,6 +31,8 @@
 #include "atn/EffectManager.h"
 #include "sdk/mtx.h"
 #include <stdlib.h>
+#include "game/CharaListeners_unk.h"
+#include "game/VecHelpers_unk.h"
 
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
@@ -55,23 +57,6 @@ static const char* const sSeNames_unk[] = {
 };
 
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot); // inferred: rotates by the angles
-
-// inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
-inline CharaListeners_unk* fn_8014F8F4() {
-    static CharaListeners_unk sListeners;
-    return &sListeners;
-}
-// inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || id == listener.mId) {
-                listener.mFunc(id, (CharaTask*)chara, arg);
-            }
-        }
-    }
-}
 
 void Bullet::fn_8010EE78(BulletShot_unk* shot, const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* owner,
                          int count, unsigned int flags, float speed) {
@@ -270,11 +255,6 @@ inline void PlayHitEffect_unk(Bullet* bullet, const atn::Vector3& pos, const atn
     lbl_8087F430->fn_80373164(bullet->m88, &pos, id);
 }
 
-// inferred: opposite vector (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: update: removes the bullet when its time is over (with the hit effect of the data),
 // hits at the end of its range, moves it and tests the collision
 void Bullet::vf10() {
@@ -358,13 +338,6 @@ void Bullet::vf14(const Mtx m) {
         m20.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
     }
     fn_8010F4BC();
-}
-
-// inferred: cross product (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 out;
-    PSVECCrossProduct(&a, &b, &out);
-    return out;
 }
 
 // inferred: hit test against the characters: a bullet that reaches a shield (skill effect with the

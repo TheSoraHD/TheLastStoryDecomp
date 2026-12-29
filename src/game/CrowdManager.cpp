@@ -13,6 +13,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include <stdlib.h>
+#include "atn/ColliManagerRef_unk.h"
 
 
 struct ColliManager_unk;
@@ -221,9 +222,6 @@ inline void std::__vec_split_unk<CrowdWalker_unk*>::__append_copies_unk(unsigned
         this->mSize++;
     }
 }
-inline ColliManager_unk* GetWorld_unk() {
-    return lbl_8087EE98;
-}
 
 // inferred: squared distance (name invented)
 static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -272,11 +270,11 @@ void CrowdManager::fn_801EB188() {
         atn::Vector3 from = pos;
         from.y += 18.0f;
         atn::Vector3 hit;
-        if ((GetWorld_unk())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
             pos.y = hit.y;
         } else {
             from.y += 18.0f;
-            if ((GetWorld_unk())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 pos.y = hit.y;
             }
         }

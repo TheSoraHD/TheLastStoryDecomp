@@ -16,6 +16,8 @@
 #include <string.h>
 #include "atn/FilePath_unk.h"
 #include <stdlib.h>
+#include "game/FieldHelpers_unk.h"
+#include "gmk/GimmickMath_unk.h"
 
 namespace std {
 // inferred: the destroy loop of the strings with the size and the data in locals (same form as game/MapPartsArea.cpp;
@@ -1554,11 +1556,6 @@ void GameEventScript::fn_80399148() {
 }
 
 
-// inferred: distance of two points (name invented)
-static inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
-
 // inferred: the camera mode has not changed for 15 frames (as IsCameraStable_unk; name invented)
 static inline int IsRest_unk() {
     int a;
@@ -1844,7 +1841,7 @@ void GameEventScript::fn_80399734() {
                         line[1] *= 1200.0f;
                         line[1] += line[0];
                         atn::ColliSphereShape_unk hit = bounds;
-                        float dist = Distance_unk(hit.mCenter, camera.mCamera.mPos);
+                        float dist = Dist_unk(hit.mCenter, camera.mCamera.mPos);
                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
                         atn::Vector3 hi(bounds.mRadius, bounds.mRadius, 0.0f);
                         atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
@@ -2291,7 +2288,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                             int seen = fn_803AC3D8(chara, line, 1, 1200.0f);
                             atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
                                                                chara->mColli.m54);
-                            dist = Distance_unk(capsule.mEnd, camera.mCamera.mPos);
+                            dist = Dist_unk(capsule.mEnd, camera.mCamera.mPos);
                             atn::Vector3 lo(-capsule.mRadius, -capsule.mRadius, 0.0f);
                             atn::Vector3 hi(capsule.mRadius, capsule.mRadius, 0.0f);
                             atn::Matrix3x4 rot = *(atn::Matrix3x4*)&camera.mCamera.mInvView;
@@ -5719,11 +5716,6 @@ static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& p
     SetTarget_unk(camera, pos, 0.017453292f * (float)fovy, keep);
 }
 
-// inferred: scene of the field (name invented)
-static inline GameScene* SceneOf_unk(GameTask* field) {
-    return field->m10D8;
-}
-
 // inferred: arguments of the look command (names invented)
 struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int m08;             // inferred: id of the point or of the character
@@ -5746,7 +5738,7 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
             field->mCamera.m834 = 0;
             mE4 = 0;
         } else {
-            GameScene* scene = SceneOf_unk(field);
+            GameScene* scene = TableOf_unk(field);
             switch (args->mKind) {
             case 0: {
                 gs::AttentionPoint* point = scene != 0 ? FindAttention_unk(scene, args->m08) : 0;

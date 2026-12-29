@@ -23,6 +23,7 @@
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
 #include "atn/Font_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
@@ -59,22 +60,6 @@ static const NewCampTopInfo_unk sInfo[8] = {
 };
 static const int sActions[3] = {0, 1, 2};
 static const int sActionsB[3] = {3, 1, 2};
-
-static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-// inferred: set a text/value of the pane `name` (names invented)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: the layout taken before the hash (name invented)
-static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
 
 // inferred: starts a fade (name invented)
 inline void StartFade_unk(int wait) {
@@ -177,7 +162,7 @@ void NewCampPartsTop::vf14() {
         } else {
             sprintf(name, "ListPoint%02d", i);
         }
-        NewCampPartsPoint_unk pos = GetPanePos_unk(m50[0].mAnime->GetTask(), name);
+        NewCampPartsPoint_unk pos = GetPaneRect_unk(m50[0].mAnime->GetTask(), name);
         entry->mList->GetTask()->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
         entry->mList->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         entry->mList->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));

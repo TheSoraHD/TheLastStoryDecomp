@@ -26,6 +26,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 namespace std {
 // inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through
@@ -50,18 +51,6 @@ class Loader;
 }
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b); // inferred: sets the face of a member
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
@@ -707,13 +696,6 @@ void ShopUpGrade::fn_8058CF60() {
     }
 }
 
-// codegen: sets the text of a pane of a D2A anime (layout taken inside); the first sort name of
-// fn_8058D16C goes through it (register order of the original)
-inline void SetAnimeText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-
 void ShopUpGrade::fn_8058D16C() {
     fn_80597268(1);
     if (mCursors[mTab] < (int)mItems.size()) {
@@ -723,7 +705,7 @@ void ShopUpGrade::fn_8058D16C() {
         char name[0x40];
         int line = mCursors[mTab] - mTops[mTab];
         sprintf(name, "list_cursor%d", line + 1);
-        ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
+        ShopPoint_unk pos = GetPaneRect_unk(mListBase, name);
         (MenuCommonTask::sInstance)->fn_804A55FC(mList[line], 0, &pos, 0);
     }
     mSort->mFlags &= ~4;
@@ -734,7 +716,7 @@ void ShopUpGrade::fn_8058D16C() {
     pos.w = 1.0f;
     mSort->fn_801F4728("basePos", &pos);
     if (mTab == 1) {
-        SetAnimeText_unk(mSort, "sortMainName", fn_80116FC0(0, 0x192));
+        SetTaskText_unk(mSort, "sortMainName", fn_80116FC0(0, 0x192));
         SetPaneText_unk(&mSort->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
     } else {
         SetPaneText_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x191));
@@ -764,7 +746,7 @@ void ShopUpGrade::fn_8058D458() {
             }
             char name[0x40];
             sprintf(name, "list_cursor%d", mCursors[mTab] - mTops[mTab] + 1);
-            ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
+            ShopPoint_unk pos = GetPaneRect_unk(mListBase, name);
             mCursorAnime->mFlags &= ~4;
             SetPaneValue_unk(&mCursorAnime->mData.m10, "cursor_pos", 0, pos.x);
             SetPaneValue_unk(&mCursorAnime->mData.m10, "cursor_pos", 1, pos.y);
@@ -1505,7 +1487,7 @@ void ShopUpGrade::fn_80597268(int show) {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(mListBase, name);
+        pos = GetPaneRect_unk(mListBase, name);
         mList[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         int index = i + mScroll.mTop;
         if (index < (int)mItems.size()) {
@@ -1539,28 +1521,24 @@ void ShopUpGrade::fn_80597268(int show) {
     }
 }
 
-// inferred: layout of a task (allocated after the text of the same call); name invented
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
 void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
     Inventory* party = Inventory::instance_;
     ((atn::D2A_Task*)mContent)->SetNumber_unk("upgradeMoney", entry->mPrice, 0);
     ShopPoint_unk pos;
-    pos = GetPanePos_unk(mContent, "AfterItem");
+    pos = GetPaneRect_unk(mContent, "AfterItem");
     mColor->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
     mColor->SetValue0_unk("faceOn", 0.0f);
     mColorNoItem->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
     char name[0x40];
     for (int i = 0; i < 2; i++) {
         sprintf(name, "skill_point%d", i + 1);
-        pos = GetPanePos_unk(mContent, name);
+        pos = GetPaneRect_unk(mContent, name);
         mSkill[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         mSkillBlue[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
     }
     for (int i = 0; i < 3; i++) {
         sprintf(name, "NeedItem%d", i + 1);
-        pos = GetPanePos_unk(mContent, name);
+        pos = GetPaneRect_unk(mContent, name);
         mColors[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         mColors[i]->SetValue0_unk("faceOn", 0.0f);
     }
@@ -1756,7 +1734,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         if (arrow != 0) {
             char posName[0x40];
             sprintf(posName, "param%02d_updw_pos", i);
-            ShopPoint_unk arrowPos = GetPanePos_unk(mContent, posName);
+            ShopPoint_unk arrowPos = GetPaneRect_unk(mContent, posName);
             arrow->mFlags &= ~4;
             arrow->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&arrowPos);
         }

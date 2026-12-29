@@ -35,6 +35,7 @@
 #include "atn/Font_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/MenuHelpers_unk.h"
 TacView* lbl_8087F9F8; // .sbss of this unit: the instance
 
 // inferred: sector (0 ahead, 1-7 clockwise, 8 none) of the direction `dir` seen from above
@@ -1605,13 +1606,6 @@ static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* n
 static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: rectangle of a pane of a d2anime task (as MP code reads it)
-static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
-    return task->fn_801F4E8C(fn_800DC6B4(name));
-}
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
 extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)
 namespace atn {
@@ -1623,7 +1617,7 @@ class Font_unk;
 static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* info) {
     if (info != 0) {
         layouts.mFace->MeltTask();
-        SetLayoutText_unk(&layouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
+        SetPaneText_unk(&layouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
         fn_804A4AEC(layouts.mFace, info, 4, 2);
     }
 }

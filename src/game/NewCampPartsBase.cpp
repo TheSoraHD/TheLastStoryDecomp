@@ -18,6 +18,7 @@
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/Pad_unk.h"
+#include "game/MtxHelpers_unk.h"
 
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
@@ -55,19 +56,9 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
     return mtx;
 }
-static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXScale(m.m, v.x, v.y, v.z);
-    return m;
-}
 // inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
 inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
     return ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z));
-}
-static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
-    atn::Matrix3x4 m;
-    PSMTXConcat(a.m, b.m, m.m);
-    return m;
 }
 
 // inferred: world matrix of the node `node` of the entry model, identity without it (names invented)

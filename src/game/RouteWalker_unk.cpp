@@ -10,6 +10,7 @@
 #include "math/VecAssign_unk.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "game/VecHelpers_unk.h"
 
 // inferred: route tables of the current field (name invented)
 static inline GameScene* GetGameScene() {
@@ -636,13 +637,6 @@ void RouteWalker_unk::fn_80128C08(chr::Chara_unk* target, const atn::Vector3* de
     mTarget = target;
     mRadius = 30.0f;
     m9C = arg2;
-}
-
-// inferred: a x b (name invented)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
 }
 
 // inferred: line check against the field (name invented)

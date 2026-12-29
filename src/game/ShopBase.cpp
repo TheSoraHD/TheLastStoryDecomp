@@ -24,6 +24,7 @@
 #include "atn/Pad_unk.h"
 #include <string.h>
 #include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
 inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
@@ -35,23 +36,7 @@ inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-// codegen: as in game/ShopIdentify.cpp (the inline keeps the path in a register across the loop)
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
 struct GameTask;
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 // Only the members used here (the full class is in atn/D2A_Task.h, whose extern "C" declarations
 // clash with the local ones of this file).
 
@@ -447,7 +432,7 @@ void ShopBase::fn_80580264() {
             if (m80->IsEnd_unk()) {
                 char name[0x40];
                 sprintf(name, "cursor_point%d", m8C + 1);
-                ShopPoint_unk pos = GetPanePos_unk(m80, name);
+                ShopPoint_unk pos = GetPaneRect_unk(m80, name);
                 (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
             }
         } else {
@@ -509,7 +494,7 @@ void ShopBase::fn_80580580() {
         ShopD2A_unk* base = mA8;
         ShopLayout_unk* item = mAC[i];
         sprintf(name, "list_cursor%d", i + 1);
-        ShopPoint_unk pos = GetPanePos_unk(base, name);
+        ShopPoint_unk pos = GetPaneRect_unk(base, name);
         (MenuCommonTask::sInstance)->fn_804A55FC(item, 0, &pos, 0);
     }
 }
@@ -529,7 +514,7 @@ void ShopBase::fn_80580690() {
     ShopD2A_unk* base = mA8;
     ShopLayout_unk* item = mAC[i];
     sprintf(name, "list_cursor%d", i + 1);
-    ShopPoint_unk pos = GetPanePos_unk(base, name);
+    ShopPoint_unk pos = GetPaneRect_unk(base, name);
     (MenuCommonTask::sInstance)->fn_804A55FC(item, 0, &pos, 1);
     m25B18 = mDC - mE0;
     m25B14 = 1;
@@ -554,7 +539,7 @@ void ShopBase::fn_805807A4() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        point = GetPanePos_unk(mA8, name);
+        point = GetPaneRect_unk(mA8, name);
         mAC[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&point);
         int index = i + mScroll.mTop;
         if (index < m32FC) {
@@ -660,10 +645,6 @@ void ShopBase::fn_80580DE0() {
 static const int sParamMessages[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
 static const int sWeaponRows[3] = {0, 4, 2};
 static const int sArmorRows[3] = {1, 3, 2};
-// inferred: layout of a task (allocated after the text of the same call); name invented
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
 
 void ShopBase::fn_80581008(int id) {
     if (MarketTask::sInstance->fn_804A24C4(id)) {
@@ -707,7 +688,7 @@ void ShopBase::fn_805811DC(int id) {
     char name[0x40];
     for (int i = 0; i < 2; i++) {
         sprintf(name, "skill_point%d", i + 1);
-        pos = GetPanePos_unk(m94, name);
+        pos = GetPaneRect_unk(m94, name);
         m98[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
     }
     armor = fn_8020EFEC(id);
@@ -796,7 +777,7 @@ void ShopBase::fn_80581674() {
         m25B2C->MeltTask();
         char name[0x40];
         sprintf(name, "list_cursor%d", m25B18 + 1);
-        ShopPoint_unk pos = GetPanePos_unk(mA8, name);
+        ShopPoint_unk pos = GetPaneRect_unk(mA8, name);
         SetPaneValue_unk(&m25B2C->mData.m10, "basePos", 0, pos.x);
         SetPaneValue_unk(&m25B2C->mData.m10, "basePos", 1, pos.y);
         ((atn::D2A_Task*)m25B2C)->SetNumber_unk("num", m25B24, 0);
@@ -998,13 +979,13 @@ void ShopBase::fn_80581FD8() {
 void ShopBase::fn_805846C0(ShopD2A_unk* anime, ShopLayout_unk* layout, int cursor, int top, int arg) {
     char name[0x40];
     sprintf(name, "list_cursor%d", cursor - top + 1);
-    ShopPoint_unk pos = GetPanePos_unk(anime, name);
+    ShopPoint_unk pos = GetPaneRect_unk(anime, name);
     (MenuCommonTask::sInstance)->fn_804A55FC(layout, 0, &pos, arg);
 }
 
 void ShopBase::fn_80584750(ShopD2A_unk* anime, int top, int count, int page) {
     m6C = 1;
-    ShopPoint_unk pos = GetPanePos_unk(anime, "scroll_point");
+    ShopPoint_unk pos = GetPaneRect_unk(anime, "scroll_point");
     m68->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
     m68->SetValue0_unk("s_hightMax", 250.0f);
     fn_804A4930(m68, top, count, page);

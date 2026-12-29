@@ -15,24 +15,14 @@
 #include "atn/Pad_unk.h"
 #include <string.h>
 #include <stdlib.h>
+#include "game/MenuHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 
-static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
-    return layout->fn_801F4E8C(fn_800DC6B4(name));
-}
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
-// inferred: sets a texture rectangle (the rectangle is passed by value)
-static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
 
-
-static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
-    return D2A_TaskInstance32_unk::Create(parent, path);
-}
 
 
 ShopColor* ShopColor::sInstance;
@@ -156,7 +146,7 @@ void ShopColor::vf14() {
         if (mColors.size() != 0) {
             char name[0x40];
             sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
-            ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
+            ShopPoint_unk pos = GetPaneRect_unk(mListBase, name);
             (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 0);
         }
         break;
@@ -353,7 +343,7 @@ void ShopColor::fn_805880F0() {
     for (int i = 0; i < 10; i++) {
         char name[0x40];
         sprintf(name, "list_point%d", i + 1);
-        pos = GetPanePos_unk(mListBase, name);
+        pos = GetPaneRect_unk(mListBase, name);
         mList[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         int index = i + mScroll.mTop;
         if (index < (int)mColors.size()) {
@@ -396,7 +386,7 @@ void ShopColor::fn_805883D8(ShopColorEntry_unk* entry) {
     for (int i = 0; i < 3; i++) {
         char name[0x40];
         sprintf(name, "NeedItem%d", i + 1);
-        pos = GetPanePos_unk(mContent, name);
+        pos = GetPaneRect_unk(mContent, name);
         mNeed[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         if (entry->mMat[i] != 0) {
             mNeed[i]->mFlags &= ~4;

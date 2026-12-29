@@ -24,6 +24,7 @@
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/Font_unk.h"
+#include "game/MenuHelpers_unk.h"
 
 
 // inferred: creates a d2anime task playing `path` (returns the task)
@@ -45,12 +46,6 @@ extern "C" atn::SoundRef fn_80117228(int id);
 // inferred: creates a message window task
 
 extern "C" int sprintf(char* s, const char* format, ...);
-// inferred: 2D point of a d2anime pane (names invented)
-// inferred: position of the pane `hash` of `layout`
-// inferred: sets the value `index` of the pane `name` (name invented)
-static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 // inferred: slot chosen in the save menu (-1: none); read by 0x8039BDB4
@@ -177,15 +172,6 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
     anime->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
-// inferred: layout of a task (allocated after the text of the same call); name invented
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return &task->mData.m10;
-}
-// inferred: sets a float value of the pane `name` of a layout (name invented)
-inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
-
 // inferred: save of the slot `i`; name invented
 static inline GameSaveSlot_unk* SaveSlotOf_unk(CampSaveLoad* self, int i) {
     return (GameSaveSlot_unk*)&self->GetData_unk()->mSlots[i];
@@ -212,9 +198,9 @@ int CampSaveLoad::vf0C() {
     } else if (fn_800D3FA4() != 0 && m4B8.fn_80473F50() == 0) {
         fn_8011B8D4((const wchar_t*)m4B8.fn_80470580(), (unsigned int)m4B8.fn_8047059C() >> 1);
         fn_804A3AF0(m70, 1, 0, 0.0f, 1.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m70), "arrowR", 0.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m70), "arrowL", 0.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m70), "frameOn", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m70), "arrowR", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m70), "arrowL", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m70), "frameOn", 0.0f);
         for (int i = 0; i < 2; i++) {
             fn_804A3AF0(mArrows[i].mTask, 1, 0, 0.0f, 1.0f);
         }
@@ -223,8 +209,8 @@ int CampSaveLoad::vf0C() {
         fn_804A3AF0(m60, 1, 0, 0.0f, -2.0f);
         fn_804A3AF0(m64, 1, 0, 0.0f, -2.0f);
         fn_804A3AF0(m68, 1, 0, 0.0f, -2.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "frameOn", 0.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m68), "frameOn", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m64), "frameOn", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m68), "frameOn", 0.0f);
         fn_804A3AF0(m6C, 1, 1, 0.0f, 1.0f);
         for (int i = 0; i < 8; i++) {
             fn_804A3AF0(m94[i], 1, 0, 0.0f, 0.0f);
@@ -266,14 +252,6 @@ inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_
     anime->mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
 
-
-// inferred: sets a text or a value of the pane `name` of a layout (names invented)
-static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    layout->fn_801FED24(fn_800DC6B4(name), index, value);
-}
 
 
 // inferred: holds an arrow on its last frames while it is pressed (name invented)
@@ -508,7 +486,7 @@ inline int IsDeleteTriggered_unk() {
 
 // inferred: text of the warning of the camp info panel (name invented)
 static inline void SetWarningText_unk(CampSaveLoad* menu, const wchar_t* text) {
-    SetLayoutText_unk(LayoutOf_unk(menu->m60), "warning_msg", text);
+    SetPaneText_unk(LayoutOf_unk(menu->m60), "warning_msg", text);
 }
 
 // inferred: state 1: choice of the slot
@@ -694,9 +672,9 @@ void CampSaveLoad::fn_8011999C() {
                     fn_80119030(4, 1);
                     fn_80117228(11);
                     if (m64 != 0) {
-                        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
-                        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
-                        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11B));
+                        SetPaneFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+                        SetPaneFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
+                        SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11B));
                     }
                     if (lbl_8087F460 != 0) {
                         delete lbl_8087F460;
@@ -754,7 +732,7 @@ extern "C" int fn_8006BA30(); // inferred: language of the game
 // 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)
 template <class Layout, class Name, class Text>
 static inline void SetText_unk(const Layout& layout, const Name& name, const Text& text) {
-    SetLayoutText_unk(layout, name, text);
+    SetPaneText_unk(layout, name, text);
 }
 
 // inferred: fills the info bar (m5C) with the slot m128: map, act, level, date and play time
@@ -768,12 +746,12 @@ void CampSaveLoad::fn_80119F0C() {
         m5C->mSpeed = 2.0f;
         MapId_unk* map = fn_8021771C(save->m30, save->m32, save->m31);
         if (map != 0) {
-            SetLayoutText_unk(&m5C->mData.m10, "mapName", map->mName);
+            SetPaneText_unk(&m5C->mData.m10, "mapName", map->mName);
             m5C->SetNumber_unk("act", save->m74 / 100000, 0);
             void* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
             if (pane != 0) {
                 float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
-                SetLayoutValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);
+                SetPaneValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);
             }
         }
         int level = save->mParty.mCharas[0].mLevel;
@@ -785,9 +763,9 @@ void CampSaveLoad::fn_80119F0C() {
         }
         m5C->SetNumber_unk("level", level, 0);
         if (mMode == 1) {
-            SetLayoutText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2777));
+            SetPaneText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2777));
         } else {
-            SetLayoutText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2776));
+            SetPaneText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2776));
         }
         wchar_t text[0x100];
         wchar_t date[0x100];
@@ -803,26 +781,26 @@ void CampSaveLoad::fn_80119F0C() {
             break;
         }
         fn_800DD3FC(text, L"%s %2d:%02d", date, save->m10, save->m0C);
-        SetLayoutText_unk(&m5C->mData.m10, "day", text);
+        SetPaneText_unk(&m5C->mData.m10, "day", text);
         m5C->SetText_unk("time", "");
         float hour = save->m10; // inferred: unused (the original keeps the dead int to float conversion)
         m5C->SetText_unk("ampm", "");
         int sec = save->m70 / 30;
         int min = sec / 60;
         fn_800DD3FC(text, L"%d:%02d:%02d", min / 60, min % 60, sec % 60);
-        SetLayoutText_unk(&m5C->mData.m10, "playTime", text);
+        SetPaneText_unk(&m5C->mData.m10, "playTime", text);
     } else {
         m5C->mSpeed = 2.0f;
-        SetLayoutText_unk(&m5C->mData.m10, "mapName", L"");
+        SetPaneText_unk(&m5C->mData.m10, "mapName", L"");
         m5C->SetNumber_unk("act", 0, 0);
         m5C->SetNumber_unk("level", 0, 0);
         if (mMode == 1) {
-            SetLayoutText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2777));
+            SetPaneText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2777));
         } else {
-            SetLayoutText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2776));
+            SetPaneText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2776));
         }
-        SetLayoutText_unk(&m5C->mData.m10, "day", L"");
-        SetLayoutText_unk(&m5C->mData.m10, "time", L"0:00");
+        SetPaneText_unk(&m5C->mData.m10, "day", L"");
+        SetPaneText_unk(&m5C->mData.m10, "time", L"0:00");
         // codegen: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
         SetText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
         m5C->SetText_unk("playTime", "0:00:00");
@@ -840,31 +818,31 @@ void CampSaveLoad::fn_8011A4D0() {
     int newer = 0;
     m58->FreezeTask();
     m6C->FreezeTask();
-    SetLayoutText_unk(LayoutOf_unk(m58), "string0001(1)", L"");
-    SetLayoutText_unk(LayoutOf_unk(m58), "string0002(1)", L"");
+    SetPaneText_unk(LayoutOf_unk(m58), "string0001(1)", L"");
+    SetPaneText_unk(LayoutOf_unk(m58), "string0002(1)", L"");
     m58->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(0));
     m58->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(0));
-    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0001(2)", 2, 12.0f);
-    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0007(2)", 4, -101.0f);
-    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0007(2)", 0, 320.0f);
-    SetLayoutValue_unk(LayoutOf_unk(m58), "pos0007(2)", 1, 230.0f);
+    SetPaneValue_unk(LayoutOf_unk(m58), "pos0001(2)", 2, 12.0f);
+    SetPaneValue_unk(LayoutOf_unk(m58), "pos0007(2)", 4, -101.0f);
+    SetPaneValue_unk(LayoutOf_unk(m58), "pos0007(2)", 0, 320.0f);
+    SetPaneValue_unk(LayoutOf_unk(m58), "pos0007(2)", 1, 230.0f);
     if (m13C == 3) {
         GameSaveSlot_unk* save = (GameSaveSlot_unk*)GetSlot_unk(m128);
         if (m16C == 0) {
             if (mMode == 1) {
                 newer = fn_8011BBD0(m128);
                 if (newer == 0) {
-                    SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11D));
+                    SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11D));
                 }
             } else if (save->fn_803BEAB4() != 0) {
-                SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x114));
+                SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x114));
             } else {
-                SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x115));
+                SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x115));
             }
         } else if (m16C == 2) {
-            SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x119));
+            SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x119));
         } else {
-            SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x116));
+            SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x116));
         }
         atn::D2A_Task* window = m64;
         if (newer != 0) {
@@ -878,11 +856,11 @@ void CampSaveLoad::fn_8011A4D0() {
             char name[0x40];
             sprintf(name, "cursor_point%d", m148 + 1);
             atn::D2A_DrawRect rect = window->fn_801F4E8C(fn_800DC6B4(name));
-            SetLayoutValue_unk(LayoutOf_unk(m6C), "cursor_pos", 0, rect.x);
-            SetLayoutValue_unk(LayoutOf_unk(m6C), "cursor_pos", 1, rect.y);
-            SetLayoutValue_unk(LayoutOf_unk(m6C), "cursor_pos", 4, rect.z);
-            SetLayoutFloat_unk(LayoutOf_unk(m6C), "wRate", rect.w);
-            SetLayoutFloat_unk(LayoutOf_unk(m6C), "hRate", rect.h);
+            SetPaneValue_unk(LayoutOf_unk(m6C), "cursor_pos", 0, rect.x);
+            SetPaneValue_unk(LayoutOf_unk(m6C), "cursor_pos", 1, rect.y);
+            SetPaneValue_unk(LayoutOf_unk(m6C), "cursor_pos", 4, rect.z);
+            SetPaneFloat_unk(LayoutOf_unk(m6C), "wRate", rect.w);
+            SetPaneFloat_unk(LayoutOf_unk(m6C), "hRate", rect.h);
         }
     } else if (m13C == 4) {
         if (m170 != 2) {
@@ -903,22 +881,22 @@ void CampSaveLoad::fn_8011A4D0() {
         } else {
             msg = fn_80116FC0(0, 202);
         }
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
-        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", msg.c_str());
+        SetPaneFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
+        SetPaneText_unk(LayoutOf_unk(m64), "check_msg", msg.c_str());
     } else if (m13C == 6) {
-        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x118));
+        SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x118));
         m64->mSpeed = 2.0f;
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
         if (m64->IsEnd_unk()) {
             m58->MeltTask();
         }
     } else if (m13C == 9) {
-        SetLayoutText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11F));
+        SetPaneText_unk(LayoutOf_unk(m64), "check_msg", fn_80116FC0(1, 0x11F));
         m64->mSpeed = 2.0f;
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
-        SetLayoutFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m64), "ynOn", 0.0f);
+        SetPaneFloat_unk(LayoutOf_unk(m64), "checkSubType", 0.0f);
         if (m64->IsEnd_unk()) {
             m58->MeltTask();
         }
