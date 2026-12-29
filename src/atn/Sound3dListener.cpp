@@ -436,3 +436,9 @@ float SoundCore::fn_800CACEC() {
 }
 
 } // namespace atn
+
+// inferred: function of this file removed by the linker (nothing calls it; name invented). Trace in the original: 8 zero
+// bytes after @stringBase0 (0x8073416C, 0x14 bytes) that no unit reads: a "" at the end of the pool, aligned to 8.
+const char* fn_EmptyName_unk() {
+    return "";
+}

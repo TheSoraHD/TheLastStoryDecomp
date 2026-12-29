@@ -2,23 +2,9 @@
 #define ATN_D2A_REFERENCE_H
 
 #include "atn/D2A_Common.h"
+#include "atn/D2A_Data.h"
 
 namespace atn {
-
-// inferred: owned array {count, data}, released with delete[]
-template <typename T>
-struct D2A_Array {
-    D2A_Array() : mCount(0), mData(0) {}
-    ~D2A_Array() {
-        if (mData != 0) {
-            delete[] mData;
-        }
-        mData = 0;
-        mCount = 0;
-    }
-    int mCount;
-    T* mData;
-};
 
 class D2A_Reference : public D2A_Common {
 public:
@@ -26,7 +12,9 @@ public:
     virtual ~D2A_Reference();
     virtual void vf18();
 
-    D2A_Array<int> m12C; // inferred element type (trivially destructible)
+    void AllocChildren_unk(unsigned int count); // inferred: no address (see the .cpp)
+
+    D2A_Buffer_unk<unsigned int> m12C; // inferred: ids of the elements (same layout as D2A_GroupData_unk of the loader)
 };
 
 } // namespace atn

@@ -79,7 +79,7 @@ game/AreaEffConfig.cpp:
 game/ArenaTask.cpp:
 	.text       start:0x8004318C end:0x80043EAC
 	.rodata     start:0x80730D48 end:0x80730E28
-	.data       start:0x80777358 end:0x807773A0
+	.data       start:0x80777358 end:0x807773A8
 	.sbss       start:0x8087EE78 end:0x8087EE80
 	.sdata2     start:0x80880838 end:0x80880858
 
@@ -346,6 +346,7 @@ atn/ParseTree.cpp:
 	.text       start:0x800A5B40 end:0x800A73A4
 	.rodata     start:0x80732988 end:0x80732A20
 	.data       start:0x80778AD8 end:0x80778BB8
+	.sdata      start:0x8087D820 end:0x8087D828
 	.sbss       start:0x8087EF78 end:0x8087EF88
 	.sdata2     start:0x80880CC0 end:0x80880CC8
 
@@ -530,7 +531,7 @@ atn/SoftKeyboardBase_wchar_t_0.cpp:
 
 atn/Sound3dListener.cpp:
 	.text       start:0x800C7DC4 end:0x800CAD9C
-	.rodata     start:0x8073401C end:0x80734180
+	.rodata     start:0x8073401C end:0x80734188
 	.data       start:0x807794F8 end:0x807795C0
 	.sdata      start:0x8087D930 end:0x8087D940
 	.sdata2     start:0x80881160 end:0x80881180
@@ -1155,6 +1156,7 @@ atn/D2A_Data.cpp:
 	.text       start:0x801EEE54 end:0x801EFB4C
 	.rodata     start:0x8073CDA8 end:0x8073CDB8
 	.data       start:0x80782A80 end:0x80782AA0
+	.sdata      start:0x8087DAD0 end:0x8087DAE8
 	.sdata2     start:0x80882C00 end:0x80882C10
 
 atn/D2A_Frame.cpp:
@@ -1202,6 +1204,7 @@ atn/D2A_Reference.cpp:
 	.text       start:0x801F3EF4 end:0x801F3FF8
 	.rodata     start:0x8073E3F0 end:0x8073E404
 	.data       start:0x80782BD0 end:0x80782C08
+	.sdata      start:0x8087DAF8 end:0x8087DB00
 	.sdata2     start:0x80882C78 end:0x80882C80
 
 atn/D2A_Task.cpp:
