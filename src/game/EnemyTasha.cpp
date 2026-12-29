@@ -546,10 +546,6 @@ struct TashaStep_unk {
     int m14;
 };
 
-// inferred: sets the frame of motion track `track` (weak copy of a atn::Model inline, also called by
-// game/GameTask and game/TutorialTask; defined after vf100 to keep its position)
-
-
 // inferred: nonzero when a wall stands between Tasha and the target
 inline int TashaHitWall_unk(EnemyTasha* e) {
     const atn::Vector3* to = &e->mC58.mC4->mPos;

@@ -52,9 +52,6 @@ inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& 
 
 } // namespace std
 
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-
-
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -64,8 +61,6 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-// inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -388,8 +383,7 @@ void Em203GreaterDaemonRed::vf10() {
     if (lbl_8087F430->fn_80370A78(0xE6) == 1) {
         lbl_8087F430->fn_80370AE4(0xE6, 2);
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         mPos.z = m1558.z;
         mPos = m1558;
         m1524 = 0;
@@ -1207,8 +1201,7 @@ void Em203GreaterDaemonRed::fn_802992F8() {
                 atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
             }
         } else if (m1524 != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ReleaseCamera_unk(field);
             m1524 = 0;
         }
         float end = mMotion.mTracks[0].m08;
@@ -1240,8 +1233,7 @@ void Em203GreaterDaemonRed::fn_802995D4() {
             atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1524 != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         m1524 = 0;
     }
     float end = mMotion.mTracks[0].m08;
@@ -1264,8 +1256,7 @@ void Em203GreaterDaemonRed::fn_802997B8() {
             atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1524 != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         m1524 = 0;
     }
     float end = mMotion.mTracks[0].m08;
@@ -1355,8 +1346,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         field->mCamera.mTarget.mPos = pos;
         frame = mMotion.mTracks[0].m08;
         if (frame > 30.0f) {
-            field->mCamera.m834 = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ReleaseCamera_unk(field);
             blur = lbl_8087EFA8->m240;
             blur.mEnabled = 0;
             lbl_8087EFA8->m240 = blur;

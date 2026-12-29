@@ -54,10 +54,6 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 #include "math/Color4f_unk.h"
-// inferred: camera and projection to the screen (as in game/Em208Queen.cpp)
-// inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
-
-
 // codegen: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C.
 extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {

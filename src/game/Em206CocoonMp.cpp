@@ -95,7 +95,6 @@ inline void Em206CocoonMp::PlayMotion_unk(int motion, int loop, float speed) {
 }
 
 // inferred: death (state 2)
-// inferred: tells the battle manager about the ice hit at the body position (0x4000; name invented)
 
 inline void Em206CocoonMp::Die_unk() {
     SetState_unk(2);

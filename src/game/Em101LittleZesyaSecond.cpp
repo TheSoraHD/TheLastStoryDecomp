@@ -27,6 +27,7 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
+#include "game/FieldHelpers_unk.h"
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -106,9 +107,7 @@ inline void Em101LittleZesyaSecond::ResetAction_unk() {
 inline void Em101LittleZesyaSecond::ReleaseCamera_unk() {
     if (m154C != 0) {
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
         m154C = 0;
     }
 }
@@ -287,9 +286,7 @@ void Em101LittleZesyaSecond::vf10() {
             int camera = m154C;
             GameTask* field = lbl_8087F430;
             if (camera != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.m46C.mMode = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ResetCamera_unk(field);
                 m154C = 0;
             }
         }

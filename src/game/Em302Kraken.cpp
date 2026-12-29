@@ -35,8 +35,6 @@
 #include "game/ListClear_unk.h"
 #include <stdlib.h>
 
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 #include "math/Color4f_unk.h"
 #include "game/ListGrowAt_unk.h"
@@ -47,9 +45,6 @@
 #include "game/ShowMessage_unk.h"
 #include "game/EnemyCsv_unk.h"
 #include "game/EnemySteps_unk.h"
-
-// inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-// inferred: same with the manager as a parameter (read first; fn_802DAA38)
 
 // inferred: default command of fn_802DC8B0 (first object of .data)
 static KrakenCommand_unk sDefaultCommand_unk = {8, 0};
@@ -340,8 +335,7 @@ void Em302Kraken::vf10() {
                     field->mCamera.mTarget.mPos = pos;
                 }
             } else if (m165C != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m165C = 0;
             }
         }

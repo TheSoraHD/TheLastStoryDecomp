@@ -41,8 +41,6 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-// inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
-
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;
 class SkillEffectManager;

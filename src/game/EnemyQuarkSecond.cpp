@@ -61,9 +61,6 @@ extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-// inferred: atn::Model member of another unit (sets a value of the model, weak copy 0x80288E30 of
-// game/Em203GreaterDaemon.cpp)
-
 // inferred: flag of the collision capsule (weak copy 0x80338CDC; also called by EnemyQuarkStand)
 inline void atn::ColliBase::fn_80338CDC(int upright) {
     if (upright) {
@@ -890,9 +887,6 @@ static float sFallFrom_unk = 90.0f;
 static float sFallTo_unk = 0.0f;
 #pragma pop
 
-
-// inferred: plays an effect bound to a matrix (kind 5: `target` is a Matrix3x4; as gmk/PlayEffect.cpp, which
-// passes a model)
 
 // codegen: turns toward `t` by 12 degrees at most (names invented; the two inline levels keep the stack order)
 static inline void QuarkTurnBy12_unk(EnemyQuarkSecond* self, CharaTask* t) {
@@ -2042,9 +2036,7 @@ int EnemyQuarkSecond::vf78() {
 void EnemyQuarkSecond::fn_80344BB4() {
     GameTask* field = lbl_8087F430;
     if (field->mCamera.m834 != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
     }
 }
 

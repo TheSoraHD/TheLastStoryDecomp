@@ -95,8 +95,6 @@ int Em310Gargoyle::vf0C() {
     return 0;
 }
 
-// inferred: route point by 1-based index (first emitted here as fn_8030C190)
-
 // codegen: empty release asserts (rule of the autoinline threshold, as WARLION_ASSERT_UNK in
 // game/Em403WarLion.cpp). The original calls every inline helper of fn_8030C490 out of line, so it is over
 // the inline budget; this accessor carries the missing cost (fewer than 50 keeps everything inlined).

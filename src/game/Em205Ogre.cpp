@@ -24,10 +24,6 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct HomingParam_unk;
-// inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-
-
-
 // inferred: hit point rate in percent, at least 1 while alive (name invented)
 inline int Em205Ogre::HpPercent_unk() {
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;

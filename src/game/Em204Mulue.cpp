@@ -1178,8 +1178,7 @@ void Em204Mulue::vfEC() {
                     atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
                 }
             } else if (m15F0 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m15F0 = 0;
             }
         }

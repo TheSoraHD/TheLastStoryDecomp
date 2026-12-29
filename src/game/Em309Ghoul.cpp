@@ -1716,8 +1716,6 @@ void Em309Ghoul::fn_80304FC0() {
     m15BC++;
 }
 
-// inferred: debug menu items (atn::Mindows, see gmk/FloatingBox.cpp)
-
 // inferred: "AllDirCharaNum" is added twice in the original
 void Em309Ghoul::fn_803057A8() {
     atn::MindowsFolder* group = m168C.Load("em309_ghoul");

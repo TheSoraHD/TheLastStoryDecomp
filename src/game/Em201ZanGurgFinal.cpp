@@ -45,8 +45,6 @@
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 extern "C" GameTask* fn_80121F00();
 #include "math/Color4f_unk.h"
-// inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
-
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
 extern "C" inline void fn_802657FC(CharaTask* chara, int state) {
@@ -619,8 +617,6 @@ extern "C" inline int fn_80267B20(CharaTask* chara) {
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
-// inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
-
 // inferred: a party member that can be targeted (names invented)
 static inline bool IsTarget_unk(CharaTask* c) {
     bool free;

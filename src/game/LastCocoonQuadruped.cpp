@@ -167,8 +167,6 @@ int LastCocoonQuadruped::vf0C() {
 }
 
 extern "C" GameTask* fn_80121F00();
-// inferred: player input of the field (as in game/Em201ZanGurgFinal.cpp; weak copies with C names)
-
 // inferred: the camera of the mode is a switch (cases 6, 15-16, 17, 18 and default, in that order)
 void LastCocoonQuadruped::vf10() {
     fn_804617A4();

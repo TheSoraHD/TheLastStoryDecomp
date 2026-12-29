@@ -178,9 +178,7 @@ void EnemyQuarkFirst::vf10() {
     }
     if (m157C != 0 && m58C != 8 && m58C != 2) {
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
         m157C = 0;
     }
     fn_8014C540();

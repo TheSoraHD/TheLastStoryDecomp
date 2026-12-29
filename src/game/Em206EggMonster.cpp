@@ -920,9 +920,7 @@ void Em206EggMonster::vfEC() {
             mFlag15 = 1;
             fn_801765D8();
             lbl_8087F430->fn_80370AE4(0xF9, 1);
-            field->mCamera.m834 = 0;
-            field->mCamera.m46C.mMode = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ResetCamera_unk(field);
         }
     } else {
         atn::Vector3 p = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));

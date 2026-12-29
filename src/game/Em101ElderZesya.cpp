@@ -514,8 +514,7 @@ void Em101ElderZesya::vf10() {
             SetLook_unk(&field->mCamera.mTarget.mPos, m1654);
         }
     } else if (m164C != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         m164C = 0;
         field->mCamera.m46C.mMode = 0;
     }
@@ -827,9 +826,7 @@ void Em101ElderZesya::fn_8025922C() {
         }
     } else {
         if (m164C != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.m46C.mMode = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ResetCamera_unk(field);
             m164C = 0;
         }
         m14F4 = 1;

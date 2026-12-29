@@ -37,8 +37,6 @@
 #include "game/StartMotion_unk.h"
 #include "game/EnemyCsv_unk.h"
 
-// codegen: empty release assert (some state functions of the original are not auto-inlined)
-
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // codegen: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
@@ -1312,8 +1310,7 @@ void Em203GreaterDaemon::fn_8028E800() {
                 atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
             }
         } else if (m1540 != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ReleaseCamera_unk(field);
             m1540 = 0;
         }
         if (m14DC != 0 && mMotion.mTracks[0].m08 < 36.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 35.0f) {
@@ -1347,8 +1344,7 @@ void Em203GreaterDaemon::fn_8028EDC4() {
             atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1540 != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         m1540 = 0;
     }
     float frame = mMotion.mTracks[0].m08;
@@ -1372,8 +1368,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
             atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1540 != 0) {
-        field->mCamera.m834 = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ReleaseCamera_unk(field);
         m1540 = 0;
     }
     float frame = mMotion.mTracks[0].m08;

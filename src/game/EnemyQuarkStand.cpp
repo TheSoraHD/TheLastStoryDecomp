@@ -63,9 +63,6 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // i
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 #include "atn/Xsca_unk.h"
-// inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
-// part); name kept
-
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
 extern "C" PlayerManager* fn_8000D9E8();
@@ -1167,9 +1164,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         }
     } else {
         if (m180B != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.m46C.mMode = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ResetCamera_unk(field);
             m180B = 0;
         }
         float frame = mMotion.mTracks[0].m08;
@@ -1189,9 +1184,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         QuarkPlayMotion_unk(&mMotion, 0x33, 0, 0, 1.0f);
         if (m180B != 0) {
             GameTask* f = lbl_8087F430;
-            f->mCamera.m834 = 0;
-            f->mCamera.m46C.mMode = 0;
-            f->mCamera.mTarget.m00 = 0;
+            ResetCamera_unk(f);
             m180B = 0;
         }
         if (m17E4 != 0) {
@@ -1206,9 +1199,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
 inline void EnemyQuarkStand::ReleaseCamera_unk() {
     if (m180B != 0) {
         GameTask* field = lbl_8087F430;
-        field->mCamera.m834 = 0;
-        field->mCamera.m46C.mMode = 0;
-        field->mCamera.mTarget.m00 = 0;
+        ResetCamera_unk(field);
         m180B = 0;
     }
 }
@@ -1618,9 +1609,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
         }
     } else {
         if (m180B != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.m46C.mMode = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ResetCamera_unk(field);
             m180B = 0;
         }
         CharaTask* leader = lbl_8087F8A0->mHead;

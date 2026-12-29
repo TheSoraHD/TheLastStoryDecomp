@@ -380,8 +380,6 @@ int EnemyJill::fn_8032F0EC() {
     return m58C != 6;
 }
 
-// inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
-
 int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
         return 0;

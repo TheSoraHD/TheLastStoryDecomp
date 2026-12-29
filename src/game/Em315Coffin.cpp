@@ -383,9 +383,6 @@ void Em315Coffin::vf104() {
     }
 }
 
-// inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
-// inferred: sets the owner of the next effects (weak copy; name keeps the address)
-
 void Em315Coffin::vf108() {
     float speed = 0.0f;
     float rate = 1.0f;

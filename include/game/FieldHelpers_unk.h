@@ -78,4 +78,15 @@ static inline void SetFlagOnce_unk(int flag) {
     }
 }
 
+// inferred: the camera leaves the character that it follows; ResetCamera_unk leaves its mode too
+static inline void ReleaseCamera_unk(GameTask* field) {
+    field->mCamera.m834 = 0;
+    field->mCamera.mTarget.m00 = 0;
+}
+static inline void ResetCamera_unk(GameTask* field) {
+    field->mCamera.m834 = 0;
+    field->mCamera.m46C.mMode = 0;
+    field->mCamera.mTarget.m00 = 0;
+}
+
 #endif

@@ -54,10 +54,6 @@ inline void vector<DaemonBoltMp_unk>::__push_unk(size_type, const DaemonBoltMp_u
 
 } // namespace std
 
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-// codegen: empty release assert (some functions of the original are not auto-inlined)
-
-
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -79,8 +75,6 @@ struct RedBlur_unk {
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-// inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -347,8 +341,7 @@ void Em203GreaterDaemonRedMp::vf10() {
                 field->mCamera.mTarget.mPos = pos;
             }
         } else if (m1554 != 0) {
-            field->mCamera.m834 = 0;
-            field->mCamera.mTarget.m00 = 0;
+            ReleaseCamera_unk(field);
             m1554 = 0;
         }
     }
@@ -377,8 +370,7 @@ void Em203GreaterDaemonRedMp::vf10() {
         } else {
             m1658 = 1;
             if (m1554 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m1554 = 0;
             }
         }
@@ -1160,8 +1152,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             fn_801765D8();
             GameTask* field = lbl_8087F430;
             if (m1554 != 0) {
-                field->mCamera.m834 = 0;
-                field->mCamera.mTarget.m00 = 0;
+                ReleaseCamera_unk(field);
                 m1554 = 0;
             }
         }
@@ -1409,8 +1400,6 @@ BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
     return enemy->mNext;
 }
-
-// inferred: whether the C25 battle-character flag is set.
 
 // inferred: random value between min and max (used by fn_802A3D80)
 extern "C" inline float fn_802A40A8(float min, float max) {
