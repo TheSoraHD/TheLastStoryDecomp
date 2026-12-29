@@ -23,26 +23,18 @@ static inline float Gravity_unk() {
     return -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
 }
 // inferred: list of characters (16 entries; names invented)
-struct BulletTargets_unk : public atn::FixedArrayBase_unk {
-    BulletTargets_unk() { }
-    void push_back(CharaTask* const& c) {
-        new (&mData[mSize]) CharaTask*(c);
-        mSize++;
-    }
-    template <class T>
-    void Collect_unk(CharaManager<T>* manager) {
-        for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
-            if (IsTarget_unk(chara)) {
-                push_back(chara);
-                if (size() >= 16) {
-                    return;
-                }
+typedef atn::FixedArray_unk<CharaTask*, 16> BulletTargets_unk;
+template <class T>
+inline void Collect_unk(BulletTargets_unk& list, CharaManager<T>* manager) {
+    for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
+        if (IsTarget_unk(chara)) {
+            list.PushBack_unk(chara);
+            if (list.size() >= 16) {
+                return;
             }
         }
     }
-    CharaTask** At_unk(unsigned int i) { return &mData[i]; }
-    CharaTask* mData[16];
-};
+}
 
 // inferred: current scene (name invented)
 static inline GameScene* SceneOf_unk() {
@@ -91,14 +83,14 @@ void BulletPoint::vf10() {
     } else {
         BulletTargets_unk list;
         if (mDesc->m2C == 2) {
-            list.Collect_unk(EnemyManager::sInstance);
+            Collect_unk(list, EnemyManager::sInstance);
         } else {
-            list.Collect_unk(lbl_8087F8A0);
+            Collect_unk(list, lbl_8087F8A0);
         }
         if (list.empty()) {
             return;
         }
-        target = (*list.At_unk(rand() % list.size()))->mPos;
+        target = list[rand() % list.size()]->mPos;
     }
     atn::Vector3 offset(0.0f, 0.0f, mDesc->m40 * (rand() % 1001 / 1000.0f));
     atn::Matrix3x4 rot;

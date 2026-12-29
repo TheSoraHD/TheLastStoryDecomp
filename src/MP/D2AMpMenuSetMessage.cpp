@@ -20,6 +20,7 @@
 
 #include "atn/TextTable_unk.h"
 #include "sdk/cstdio_unk.h"
+#include "MP/MpPoint_unk.h"
 
 namespace MP {
 
@@ -726,18 +727,12 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
     }
 }
 
-// inferred: unused locals (only their partially removed initialisation is left in the original)
-struct MpMsgPoint_unk {
-    MpMsgPoint_unk() {}
-    float m00[6];
-};
-
 // inferred: shows the category list
 void D2AMpMenuSetMessage::fn_804CB74C() {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};
     MpRect_unk unused1;
-    MpMsgPoint_unk unused2[4];
+    MpPoint_unk unused2[4];
     m48->mFlags &= ~4;
     m50->mFlags &= ~4;
     for (int i = 0; i < 3; i++) {
@@ -789,7 +784,7 @@ void D2AMpMenuSetMessage::fn_804CBA1C() {
 // inferred: shows the messages of a category
 void D2AMpMenuSetMessage::fn_804CBBD8() {
     MpRect_unk unused1;
-    MpMsgPoint_unk unused2[4];
+    MpPoint_unk unused2[4];
     m48->mFlags &= ~4;
     m50->mFlags &= ~4;
     m54->mFlags &= ~4;
@@ -883,7 +878,7 @@ inline void SetTaskValue2_unk(MpD2A_unk* task, const char* name, int index, floa
 
 void D2AMpMenuSetMessage::fn_804CC618() {
     MpRect_unk unused1;
-    MpMsgPoint_unk unused2[4];
+    MpPoint_unk unused2[4];
     for (int i = 0; i < 24; i++) {
         m74[i]->SetText_unk("string0029(1)", "");
         SetTaskValue2_unk(m74[i], "col0030", 0, 255.0f);
@@ -902,7 +897,7 @@ void D2AMpMenuSetMessage::fn_804CC618() {
 // inferred: names of the categories, greyed out when no message of the current list is in them
 void D2AMpMenuSetMessage::fn_804CC7A4() {
     MpRect_unk unused1;
-    MpMsgPoint_unk unused2[4];
+    MpPoint_unk unused2[4];
     for (int i = 0; i < 24; i++) {
         m74[i]->SetText_unk("string0029(1)", "");
         if (i < 20) {

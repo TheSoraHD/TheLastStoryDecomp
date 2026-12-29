@@ -33,18 +33,6 @@
 #include "atn/TextAnimation.h"
 
 // inferred: parameters of a text (fn_800DAB68)
-struct DialogColor_unk {
-    DialogColor_unk(unsigned int color) {
-        r = (1.0f / 255.0f) * (float)((color >> 16) & 0xFF);
-        g = (1.0f / 255.0f) * (float)((color >> 8) & 0xFF);
-        b = (1.0f / 255.0f) * (float)(color & 0xFF);
-        a = (1.0f / 255.0f) * (float)(color >> 24);
-    }
-    float r, g, b, a;
-};
-struct DialogColor4_unk {
-    float r, g, b, a;
-};
 struct DialogText_unk {
     DialogText_unk() {}
     int mSlot;
@@ -54,13 +42,14 @@ struct DialogText_unk {
     int mAlign;
     int mKind;
     int m24;
-    DialogColor4_unk mColor;
+    ColorF_unk mColor;
     float mSize;
     float m3C;
     int m40;
 };
 
 #include "atn/PostFxManager.h"
+#include "atn/ColorF_unk.h"
 
 // inferred: fog and bloom targets of the dialog (.sdata of this unit, values of the original; the zero stays in
 // .sdata with explicit_zero_data)
@@ -319,11 +308,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
         break;
     }
     param.m24 = 1;
-    DialogColor_unk c(color);
-    param.mColor.r = c.r;
-    param.mColor.g = c.g;
-    param.mColor.b = c.b;
-    param.mColor.a = c.a;
+    param.mColor = ColorF_unk(color);
     param.mSize = fontSize;
     param.m3C = f2;
     param.m40 = offset;

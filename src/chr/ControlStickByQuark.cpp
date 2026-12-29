@@ -40,6 +40,7 @@
 #include "game/DamageCalc_unk.h"
 #include "sdk/cstdio_unk.h"
 #include "chr/ControlHelpers_unk.h"
+#include "game/Bullet.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int time, float a, float b) {
@@ -76,30 +77,6 @@ struct ThrustHint_unk : public GameUIElem1C_unk {
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
-
-
-// inferred: special sword attack held by chr::ControlStickSwordSp (class unknown)
-struct SwordEffect_unk {
-    unsigned char m00[0x04];
-    int mId; // 0x04: inferred: battle effect row
-};
-struct SwordParam_unk {
-    SwordParam_unk() {}
-    float m00;
-    int m04;
-    int m08;
-    SwordEffect_unk* mEffect; // 0x0C
-    int m10;
-    float m14;
-    float m18;
-};
-class SwordAttack_unk {
-public:
-    virtual ~SwordAttack_unk(); // inferred: it is a Bullet (vf0C(int, int), shot at 0x5C: game/Bullet.h)
-    virtual void vf0C(int a, int b);
-    unsigned char m04[0x5C - 0x04];
-    SwordParam_unk mParam; // 0x5C
-};
 
 
 namespace chr {
@@ -805,8 +782,8 @@ int ControlStickSwordSp::vf0C() {
         float frame = m->mTracks[0].m08;
         if (frame >= m->fn_80097D7C(0)) {
             StartMotionB_unk(*m, 0x211, 0, 0);
-            SwordParam_unk param = mAttack->mParam;
-            atn::EfpFile* efp = fn_800EFBC4(param.mEffect->mId);
+            BulletShot_unk shot = mAttack->GetShot_unk();
+            atn::EfpFile* efp = fn_800EFBC4(shot.m0C->mId);
             if (efp) {
                 Color4f_unk color;
                 atn::Vector3 rot;

@@ -6,7 +6,7 @@
 #include "atn/SoundRef.h"
 
 class EnemyQuarkStand;
-class SwordAttack_unk;
+class Bullet;
 
 namespace chr {
 
@@ -134,7 +134,7 @@ public:
     virtual int vf0C();
     bool fn_80196C68() const; // inferred: can be cancelled
     unsigned char m08[0x14 - 0x08];
-    ::SwordAttack_unk* mAttack; // 0x14
+    ::Bullet* mAttack; // 0x14: inferred: special sword attack
     int mState;                     // 0x18
 };
 
