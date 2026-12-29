@@ -237,16 +237,14 @@ int EnemyQuarkStand::vf0C() {
                 } else if (strcmp(key, "ThunderSkill") == 0) {
                     m155C = fn_80219E6C(atoi(csv.fn_8005B9CC()));
                 } else if (strcmp(key, "RainSkill") == 0) {
-                    // codegen: the original advances a copy of `this` by 4 and stores at 0x1554 (an
-                    // index or a pointer into m1554 give other registers)
-                    EnemyQuarkStand* p = this;
+                    int i = 0;
                     while (true) {
                         int id = fn_800DC12C(csv.fn_8005B9CC());
                         if (id == 0) {
                             break;
                         }
-                        p->m1554[0] = fn_80219E6C(id);
-                        p = (EnemyQuarkStand*)((char*)p + sizeof(HitInfo_unk*)); // the size of an entry of m1554
+                        m1554[i] = fn_80219E6C(id);
+                        i++;
                     }
                 }
             } while (csv.fn_8005BBF8());
@@ -1180,7 +1178,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         // inferred: as fn_8034F41C without the change of m14C0
         fn_8034F384();
         fn_8016E970(3);
-        m58C = 14; // codegen: li r3, 0xe in the original (motion 0x33 once, not the idle loop)
+        m58C = 14;
         QuarkPlayMotion_unk(&mMotion, 0x33, 0, 0, 1.0f);
         if (m180B != 0) {
             GameTask* f = lbl_8087F430;

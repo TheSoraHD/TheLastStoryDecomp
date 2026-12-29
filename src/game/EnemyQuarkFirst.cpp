@@ -436,7 +436,6 @@ void EnemyQuarkFirst::vf100(int state) {
     case 2:
         vf44();
         fn_8016E970(2);
-        // codegen: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
         StartMotionB_unk(mMotion, 0x36, 0, 1);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EA77C(this, 2, 0, 1.0f, 10.0f);
