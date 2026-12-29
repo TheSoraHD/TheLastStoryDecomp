@@ -13,8 +13,6 @@ namespace atn {
 class ModelInstance;
 }
 
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-
 namespace atn {
 
 // inferred from __vt__Q23atn13ModelInstance (0x80778958): instance of a shared model

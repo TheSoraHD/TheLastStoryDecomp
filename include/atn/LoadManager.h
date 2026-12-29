@@ -2,6 +2,7 @@
 #define ATN_LOADMANAGER_H
 
 #include "atn/LoadCore.h"
+#include "atn/Util_unk.h"
 #include "atn/Memory.h"
 #include "std/list.h"
 #include "std/string.h"
@@ -11,7 +12,6 @@
 extern "C" void fn_8046D1EC(char* out, const char* path); // inferred: builds the full path
 extern "C" void fn_8006A950(char* path);                  // inferred: path normalisation
 extern "C" char* fn_8006B404(char* path);
-extern "C" unsigned int fn_800DC6B4(const char* s);       // inferred: string hash
 
 namespace atn {
 

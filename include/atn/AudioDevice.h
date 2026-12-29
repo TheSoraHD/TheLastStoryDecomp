@@ -6,6 +6,7 @@
 // what the device uses (their real layouts are in libs/nw4r, out of the game include path).
 
 #include "std/tree.h"
+#include "atn/Util_unk.h"
 #include "sdk/dvd.h"
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
@@ -20,7 +21,6 @@
 #include "nw4r/snd/DvdSoundArchive.h"
 #include "nw4r/snd/Sound3DEngine.h"
 
-extern "C" unsigned int fn_800DC6B4(const char*); // inferred: hash of a name
 struct ReverbPreset_unk; // inferred: reverb preset of the map (src/atn/AudioDevice.cpp)
 
 #include "atn/AudioMap_unk.h"
@@ -47,7 +47,6 @@ struct AudioFxPreset_unk {
     float m24;
 };
 
-
 // inferred: nw4r::ut::AutoMutexLock
 struct AutoMutexLock_unk {
     AutoMutexLock_unk(OSMutex& mutex) : mMutex(mutex) { OSLockMutex(&mMutex); }
@@ -59,7 +58,6 @@ namespace nw4r {
 namespace snd {
 
 class SoundHandle;
-
 
 class SoundSystem {
 public:
@@ -213,8 +211,6 @@ public:
 } // namespace snd
 } // namespace nw4r
 
-
-
 namespace atn {
 
 class AudioDevice;
@@ -257,7 +253,6 @@ struct AudioPath_unk {
     int m00;
     std::string mPath;
 };
-
 
 } // namespace atn
 

@@ -35,7 +35,6 @@ void FileFreeBuffer(char* buf, bool own);
 } // namespace atn
 
 extern "C" void fn_8006A9A4(std::string& path);
-extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 extern "C" std::string fn_8006B46C(const std::string& path); // inferred: "_xx" to the file language suffix
 extern "C" std::string fn_8006B53C(const std::string& path); // inferred: the same with the text language
 extern "C" std::string fn_8006B594(const std::string& path); // inferred: without the language suffixes

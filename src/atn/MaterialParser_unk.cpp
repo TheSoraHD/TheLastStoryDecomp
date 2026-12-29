@@ -17,13 +17,9 @@
 #include "atn/Util_unk.h"
 #include "atn/FileList.h"
 
-
-
 extern "C" {
-
 void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 }
-
 
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {

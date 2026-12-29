@@ -2,6 +2,7 @@
 #define ATN_SOUNDMANAGER_H
 
 #include "atn/SoundCore.h"
+#include "std/msl_common.h"
 #include "game/ResHandle.h"
 #include "atn/FixedArray.h"
 
@@ -14,9 +15,6 @@ template <class T> class allocator;
 namespace boost {
 template <typename Signature, typename Allocator> class function;
 }
-
-extern "C" unsigned long strlen(const char* s);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long size);
 
 namespace atn {
 
