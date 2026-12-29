@@ -403,14 +403,6 @@ extern "C" inline NpcManager* fn_8052C654() {
 inline void* NewCampPartsBase::fn_8052C680() {
     return this->m5C.fn_804786F8();
 }
-// inferred: point of the camera curves at `time` (channels x, y, z and the target channels)
-inline void atn::RenderManager::fn_8052C6C0() {
-    this->m554 = 1;
-}
-// inferred: second camera of the render manager (m558)
-inline void atn::RenderManager::fn_8052C6CC(const atn::Camera* camera) {
-    this->m558 = *camera;
-}
 // inferred: weak copy before fn_8052C108 (first used by vf10 in the original)
 
 // inferred: opens the camp: lists the party members (with the status of the ones in the party), sets the

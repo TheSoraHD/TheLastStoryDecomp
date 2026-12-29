@@ -466,9 +466,6 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
 inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
     m240.mEnabled = enabled;
 }
-inline void atn::RenderConfig::SetFrameSpeed_unk(float speed) {
-    m3A4 = speed;
-}
 
 // inferred: the field is deleted: releases the managers and restores the render settings (the bloom is
 // switched on before the reset, as in the original: two stores to 0x54)
@@ -4367,9 +4364,6 @@ extern "C" inline MP::Manager2* fn_800F7F90() {
 
 // inferred: *this = *this * rot_y * rot_x * rot_z (weak copy; name invented)
 
-inline void atn::EffectManager::SetPaused_unk(int paused) {
-    mPaused = paused;
-}
 inline CharaLook_unk* CharaTask::GetLook_unk() {
     return &mLook;
 }

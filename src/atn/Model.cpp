@@ -60,14 +60,6 @@ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
 #include "atn/ColliBase.h"
 #include "math/VecOps_unk.h"
 
-namespace atn {
-
-inline int RenderManager::GetPass_unk() const {
-    return m2F8;
-}
-
-} // namespace atn
-
 MaterialSet_unk::~MaterialSet_unk() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
         delete mMaterials[i];

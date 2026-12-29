@@ -146,7 +146,7 @@ public:
     inline DamageEffectParam_unk* GetDamage_unk();         // atn/RenderReset_unk.h
     inline void SetDamage_unk(DamageEffectParam_unk p); // atn/RenderReset_unk.h (game/GameUI.cpp calls it)
     inline void SetMotionBlur_unk(int enabled);
-    inline void SetFrameSpeed_unk(float speed);
+    void SetFrameSpeed_unk(float speed) { m3A4 = speed; }
     ColorMatrixParam_unk* GetColorMatrix_unk() { return &m324; }
     // inferred: frame speed
     float GetFrameSpeed_unk() const { return m3A4; }
