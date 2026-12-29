@@ -104,7 +104,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(2), m14E0(2), m14E4(0), m14E8(0), m14EC(0), m14F0(-70.0f),
       m14F4(0), m14F8(0), m14FC(0), m1500(0x450), m151C(0), m1538(0), m153C(0), m1540(0), m1544(0), m1548(1),
       m154C(0), m1550(0), m1554(0), m1558(0), m155C(0x712), m15A0(0.0f, 0.0f, 0.0f), m15AC(0), m15B0(-1),
-      m15B4(1420.0f), m15B8(20.0f), m15BC(-1720.0f), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m1608(0),
+      m15B4(1420.0f, 20.0f, -1720.0f), m15D8(0), m15DC(0), m15E0(0), m15E4(0), m1608(0),
       m1648(0), m164C(0), m1650(0), m165C(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x210;
@@ -218,9 +218,9 @@ int Em302KrakenMp::vf0C() {
                     } else if (strcmp(key, "pos_y_offset") == 0) {
                         m14F0 = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "explode_center") == 0) {
-                        m15B4 = fn_800DC288(csv.fn_8005B9CC());
-                        m15B8 = fn_800DC288(csv.fn_8005B9CC());
-                        m15BC = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.x = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.y = fn_800DC288(csv.fn_8005B9CC());
+                        m15B4.z = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "anger_efp") == 0) {
                         m1588.LoadRequest(csv.fn_8005B9CC());
                     }
@@ -811,7 +811,7 @@ void Em302KrakenMp::fn_802E0C60() {
     }
     if (m14E8 - 100U <= 14) {
         HitInfo_unk* skill = fn_80219E6C(m155C);
-        lbl_8087F048->fn_800FAB80(this, skill, m590, (atn::Vector3*)&m15B4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        lbl_8087F048->fn_800FAB80(this, skill, m590, &m15B4, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         atn::Vector3 pos;
         pos.Set_unk(1530.0f, 20.0f, -1760.0f);
         lbl_8087F048->fn_800FAB80(this, skill, m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);

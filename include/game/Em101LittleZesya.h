@@ -82,9 +82,7 @@ public:
     float m1540;            // inferred: last frame
     unsigned char m1544[0x1548 - 0x1544];
     int m1548;
-    float m154C;
-    float m1550;
-    float m1554;
+    atn::Vector3 m154C;
     float m1558;
     float m155C;
     float m1560;

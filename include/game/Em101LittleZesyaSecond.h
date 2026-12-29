@@ -45,9 +45,7 @@ public:
     int m14D8;
     unsigned char m14DC[0x14E8 - 0x14DC];
     int m14E8;
-    float m14EC;
-    float m14F0;
-    float m14F4;
+    atn::Vector3 m14EC;
     float m14F8;
     atn::Vector3 m14FC; // inferred: "WarpCenterPoint"
     atn::Vector3 m1508;

@@ -112,7 +112,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(2), m14BC(2), m14C0(0), m14C4(0), m14C8(0),
       m14CC(-70.0f), m14D0(0), m14D4(0), m14D8(10), m14DC(-1), m14F8(0x450), m1514(0.5f), m1518(0.0f, 0.0f, 0.0f),
       m1560(0), m157C(0), m1580(0), m1584(0x712), m15C8(0.0f, 0.0f, 0.0f), m15D4(0), m15D8(-1),
-      m15DC(1420.0f), m15E0(20.0f), m15E4(-1720.0f), m1600(0), m1604(0), m1608(0x717), m1630(0), m1634(0),
+      m15DC(1420.0f, 20.0f, -1720.0f), m1600(0), m1604(0), m1608(0x717), m1630(0), m1634(0),
       m1638(0), m1654(0), m1658(0), m165C(0), m169C(0), m16A8(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x210;
@@ -250,9 +250,9 @@ int Em302Kraken::vf0C() {
                     } else if (strcmp(key, "pos_y_offset") == 0) {
                         m14CC = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "explode_center") == 0) {
-                        m15DC = fn_800DC288(csv.fn_8005B9CC());
-                        m15E0 = fn_800DC288(csv.fn_8005B9CC());
-                        m15E4 = fn_800DC288(csv.fn_8005B9CC());
+                        m15DC.x = fn_800DC288(csv.fn_8005B9CC());
+                        m15DC.y = fn_800DC288(csv.fn_8005B9CC());
+                        m15DC.z = fn_800DC288(csv.fn_8005B9CC());
                     } else if (strcmp(key, "week_param") == 0) {
                         void* data = fn_8020A81C(csv.fn_8005B9CC());
                         if (data != 0) {
@@ -891,7 +891,7 @@ void Em302Kraken::fn_802DB534() {
     }
     if (m14C4 - 100U <= 14) {
         HitInfo_unk* skill = fn_80219E6C(m1584);
-        lbl_8087F048->fn_800FAB80(this, skill, m590, (atn::Vector3*)&m15DC, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        lbl_8087F048->fn_800FAB80(this, skill, m590, &m15DC, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         BreakPillars_unk(this);
     }
 }

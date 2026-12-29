@@ -118,7 +118,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(1), m14E4(0), m14E8(0), m14EC(0),
       m14F0(10), m14F4(0), m14F8(900), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m152C(1), m1530(0x451),
       m1534(0x450), m1538(0), m1560(0), m1564(0.5f), m1568(0.1f), m156C(0.05f), m1570(0.0f, 0.0f, 0.0f),
-      m15B8(0), m15BC(2.0f), m15C0(45.0f), m15C4(33.0f), m15C8(0), m15E8(0), m15EC(0), m1620(0),
+      m15B8(0), m15BC(2.0f, 45.0f, 33.0f), m15C8(0), m15E8(0), m15EC(0), m1620(0),
       m1624(1), m1628(0), m16AC(0) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x10;
@@ -221,9 +221,9 @@ int Em301LShade::vf0C() {
             } else if (strcmp(key, "dead_type") == 0) {
                 m15B8 = fn_800DC12C(csv.fn_8005B9CC());
             } else if (strcmp(key, "dead_camera") == 0) {
-                m15BC = fn_800DC288(csv.fn_8005B9CC());
-                m15C0 = fn_800DC288(csv.fn_8005B9CC());
-                m15C4 = fn_800DC288(csv.fn_8005B9CC());
+                m15BC.x = fn_800DC288(csv.fn_8005B9CC());
+                m15BC.y = fn_800DC288(csv.fn_8005B9CC());
+                m15BC.z = fn_800DC288(csv.fn_8005B9CC());
             }
         } while (csv.fn_8005BBF8());
     }
@@ -1049,14 +1049,14 @@ void Em301LShade::fn_802D5020() {
 void Em301LShade::vfEC() {
     ShadeCamera_unk c;
     atn::Vector3 dir;
-    const atn::Vector3* cam = (const atn::Vector3*)&m15BC;
+    const atn::Vector3* cam = &m15BC;
     c.mPos = *cam;
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     c.mTarget = head;
     c.mFov = 0.7853982f;
     c.mFlag = 0;
     SetCamera_unk(lbl_8087F430, c);
-    dir.Set_unk(m15BC - mPos.x, 0.0f, m15C4 - mPos.z);
+    dir.Set_unk(m15BC.x - mPos.x, 0.0f, m15BC.z - mPos.z);
     atn::Vector3 rot = dir.ToRotationZ_unk();
     mRot.y = rot.y;
     float frame = mMotion.mTracks[0].m08;
@@ -1127,7 +1127,7 @@ void Em301LShade::fn_802D57B8() {
     m15EC = 0;
     ShadeCamera_unk c;
     atn::Vector3 dir;
-    c.mPos = *(atn::Vector3*)&m15BC;
+    c.mPos = m15BC;
     atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     c.mTarget = head;
     c.mFov = 0.9599311f;
