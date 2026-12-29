@@ -337,7 +337,8 @@ void RotaryRoom::fn_80424FB4(float t) {
     }
 }
 
-// inferred: area list whose segments are moved back (name invented)
+// codegen: area list whose segments are moved back: with a plain local the pointer takes r6, not r4 (fn_80425498).
+// Name invented.
 struct AreaRef_unk {
     MapPartsArea* mArea;
 };
