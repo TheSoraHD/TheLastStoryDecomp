@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "gmk/GimmickMath_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
@@ -109,12 +110,7 @@ int ShakeCamera::vf60() {
 void ShakeCamera::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
     group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
     group->fn_8008771C("shake_x", &mShakeX, 0.0f, 1000.0f, 0.1f, 0, 0);
     group->fn_8008771C("shake_y", &mShakeY, 0.0f, 1000.0f, 0.1f, 0, 0);

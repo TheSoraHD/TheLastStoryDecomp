@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "math/Constants_unk.h"
+#include "gmk/GimmickHelpers_unk.h"
 
 #include "atn/AABB_unk.h"
 #include "gmk/GimmickMath_unk.h"
@@ -496,17 +497,8 @@ void RotaryRoom::vf70(int state) {
 void RotaryRoom::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    atn::MindowsFolder* group;
-    if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = menu->fn_8008937C(name);
-    } else {
-        group = 0;
-    }
-    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
-    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    group->fn_80087994("isShow", &m9C, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    AddBaseMenu_unk(this, group);
     group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     group->fn_800874C8("rotOffsetFrame_", &mFrames, 0, 9999, 1, 0, 0);
     mB0.fn_803F11F8(group);
