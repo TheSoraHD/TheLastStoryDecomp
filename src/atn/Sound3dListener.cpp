@@ -154,7 +154,8 @@ void SoundCore::fn_800C8BA4(const char* label, const Vector3* pos) {
         lbl_8087EE90->fn_80049E3C(id);
         SoundStartInfo_unk info;
         SetStartOffset_unk(info, m08.mActor.mStartOffset_unk);
-        if ((m90 = m08.mActor.detail_StartSound(&mHandle, id - 1, reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
+        if ((m90 = m08.mActor.detail_StartSound(&mHandle, id - 1,
+                                                reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
             PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
         }
         StartSetup_unk(id);
@@ -201,7 +202,8 @@ void SoundCore::fn_800C97F8(const char* label, const Vector3* pos) {
         lbl_8087EE90->fn_80049E3C(id);
         SoundStartInfo_unk info;
         SetStartOffset_unk(info, m08.mActor.mStartOffset_unk);
-        if ((m90 = m08.mActor.detail_PrepareSound(&mHandle, id - 1, reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
+        if ((m90 = m08.mActor.detail_PrepareSound(&mHandle, id - 1,
+                                                  reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
             PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
         }
         StartSetup_unk(id);

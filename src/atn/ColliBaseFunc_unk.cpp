@@ -51,7 +51,8 @@ void ColliManager_unk::fn_8004CBB0(ColliBase* colli) {
 }
 
 // inferred: sphere query: hits of the enabled shapes in the cells of the sphere
-int ColliManager_unk::fn_8004CCA0(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask, const ColliBase* ignore, int attr) {
+int ColliManager_unk::fn_8004CCA0(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,
+                                  unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
     float size = this->mBounds.mCellSize;
     float inv = 1.0f / size;
@@ -63,7 +64,8 @@ int ColliManager_unk::fn_8004CCA0(ColliResult_unk* results, int max, const Colli
     return fn_8004CD5C(results, max, sphere, mask, ignore, attr, &cell);
 }
 
-int ColliManager_unk::fn_8004CD5C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask, const ColliBase* ignore, int attr, const ColliCell_unk* cell) {
+int ColliManager_unk::fn_8004CD5C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,
+                                  unsigned int mask, const ColliBase* ignore, int attr, const ColliCell_unk* cell) {
     unsigned int m = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
         attr = -1;
@@ -120,7 +122,8 @@ int ColliBase::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_un
 } // namespace atn
 
 // inferred: segment query (same filter as fn_8004CD5C)
-int ColliManager_unk::fn_8004CF3C(ColliResult_unk* results, int max, const Segment_unk* segment, unsigned int mask, const ColliBase* ignore, int attr, const ColliCell_unk* cell) {
+int ColliManager_unk::fn_8004CF3C(ColliResult_unk* results, int max, const Segment_unk* segment, unsigned int mask,
+                                  const ColliBase* ignore, int attr, const ColliCell_unk* cell) {
     unsigned int m = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
         attr = -1;
@@ -279,7 +282,8 @@ inline unsigned int AttrFlags_unk(const ColliResult_unk* r) {
 }
 
 // inferred: moving sphere query returning only the hit position
-int ColliManager_unk::fn_8004D314(Vector3* hit, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
+int ColliManager_unk::fn_8004D314(Vector3* hit, const Vector3* pos, const Vector3* move, unsigned int mask,
+                                  const ColliBase* ignore, int attr, float radius) {
     ColliResult_unk result;
     if (fn_8004D388(&result, pos, move, mask, ignore, attr, radius) != 0) {
         if (hit != 0) {
@@ -359,7 +363,8 @@ inline float DistSq_unk(const Vector3& a, const Vector3& b) {
 
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
-int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
+int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, const Vector3* move, unsigned int mask,
+                                  const ColliBase* ignore, int attr, float radius) {
     if (radius <= 0.0f) {
         return 0;
     }
@@ -517,7 +522,8 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                     bis.Normalize_unk();
                     Vector3 hdir(dir.x, 0.0f, dir.z);
                     if (corner != 0 || (hdir.LengthSq_unk() > 0.00001f &&
-                                        Dot_unk(hdir.GetNormalize(), Vector3(-bis.x, -bis.y, -bis.z)) >= half)) {                        ColliLine_unk l1;
+                                        Dot_unk(hdir.GetNormalize(), Vector3(-bis.x, -bis.y, -bis.z)) >= half)) {
+                        ColliLine_unk l1;
                         l1.mPos = results[bi].m04;
                         l1.mPos.y = 0.0f;
                         l1.mDir = Cross_unk(results[bi].m28, up);
@@ -654,7 +660,8 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
 }
 
 // inferred: segment query returning only the hit position
-int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
+int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vector3* to, unsigned int mask,
+                                  const ColliBase* ignore, int attr) {
     ColliResult_unk result;
     if (fn_8004ED34(&result, from, to, mask, ignore, attr) != 0) {
         if (hit != 0) {
@@ -666,7 +673,8 @@ int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vecto
 }
 
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
-int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
+int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask,
+                                  const ColliBase* ignore, int attr) {
     Segment_unk seg;
     seg.mStart = *from;
     seg.mEnd = *to;

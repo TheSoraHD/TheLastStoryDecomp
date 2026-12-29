@@ -1,11 +1,11 @@
 // atn/BoneCalc_unk.cpp: calculo recursivo de las matrices de los huesos de un modelo (nombre de fichero
 // inventado).
 //
-// fn_8009A584 y fn_8009A5A8 llaman a la primera funcion de cada pareja con el nodo 0. fn_8009A5CC (0x7D8, llamada por ModelPose_unk::fn_8009A584) recorre los nodos desde la pose de reposo y
-// fn_8009ADA4 (0xB94, llamada por ModelPose_unk::fn_8009A5A8 y
-// atn::PBoneBasic::vf10) recorre los nodos desde un motion. La funcion vacia del final (0x8009B938) es
-// boost::function3<...>::dummy::nonnull de ModelNodeCallback_unk, que emite el `if (callback)`; las tres
-// constantes de .data (0x80778930) son su puntero a miembro.
+// fn_8009A584 y fn_8009A5A8 llaman a la primera funcion de cada pareja con el nodo 0. fn_8009A5CC (0x7D8, llamada por
+// ModelPose_unk::fn_8009A584) recorre los nodos desde la pose de reposo y fn_8009ADA4 (0xB94, llamada por
+// ModelPose_unk::fn_8009A5A8 y atn::PBoneBasic::vf10) recorre los nodos desde un motion. La funcion vacia del final
+// (0x8009B938) es boost::function3<...>::dummy::nonnull de ModelNodeCallback_unk, que emite el `if (callback)`; las
+// tres constantes de .data (0x80778930) son su puntero a miembro.
 #include "atn/ModelPose_unk.h"
 #include "atn/NodeChunk.h"
 #include "atn/LH_Motion.h"

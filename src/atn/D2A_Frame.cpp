@@ -48,21 +48,34 @@ void D2A_Frame::vf18() {
     void* tex = &lbl_8087EEB0->m10;
     lbl_8087EEB0->fn_8005E3E4(c, tex, rect.x, rect.y, rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
     if (m0E == 1) {
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f,
+                                  0.0f, 1.0f, 1.0f, extra.m04, 1);
     } else if (m0E == 2) {
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
     } else if (m0E == 3) {
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
-        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f, 1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f, 0.0f, 1.0f,
+                                  1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f,
+                                  0.0f, 1.0f, 1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x + outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f,
+                                  0.0f, 1.0f, 1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f,
+                                  0.0f, 1.0f, 1.0f, extra.m04, 1);
+        lbl_8087EEB0->fn_8005E3E4(o, tex, rect.x - outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, 0.0f,
+                                  0.0f, 1.0f, 1.0f, extra.m04, 1);
     }
 }
 

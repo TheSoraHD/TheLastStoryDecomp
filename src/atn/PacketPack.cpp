@@ -2354,7 +2354,8 @@ void MP::Manager2::vf10() {
                             for (int j = 0; j < 5; j++) {
                                 if (player->mRef.mChara->fn_804D63D8()->m108[j] >= 0 &&
                                     player->mRef.mChara->GetProtector(j) != 0) {
-                                    (player->mRef.mChara->GetProtector(j))->fn_804D63F8(fn_8020ED84(j, player->mRef.mChara->fn_804D63D8()->m108[j]));
+                                    (player->mRef.mChara->GetProtector(j))->fn_804D63F8(fn_8020ED84(j,
+                                        player->mRef.mChara->fn_804D63D8()->m108[j]));
                                 }
                             }
                         }
@@ -2507,7 +2508,8 @@ void MP::Manager2::vf10() {
                     }
                 }
                 for (int j = 0; j < 4; j++) {
-                    (player->mRef.mChara->GetStatus_unk())->fn_803396FC(j, *(const CharaStatusPair_unk*)((char*)player->mRef.mChara->fn_804D63D8() + j * 8 + 0xE8));
+                    (player->mRef.mChara->GetStatus_unk())->fn_803396FC(j,
+                        *(const CharaStatusPair_unk*)((char*)player->mRef.mChara->fn_804D63D8() + j * 8 + 0xE8));
                 }
                 player->mRef.mChara->GetStatus_unk()->fn_8012B3E8();
                 player->mRef.mChara->GetStatus_unk()->fn_8012B988();
@@ -4779,7 +4781,7 @@ void PPManager2_unk::fn_804DF4B8() {
 // inferred: emitted here in the original, after fn_804DF4B8 (its only caller): 0x804E0694
 // (comparison by value), 0x804E09CC (by reference), the swap 0x804E0CE4, the median 0x804E2840 and the
 // selection sort 0x804E291C
-template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk); // MslSelectionSort_unk 0x804E291C: 99.92% (logica revisada 2026-12-23)
+template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk); // 0x804E291C
 
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
@@ -5227,7 +5229,7 @@ void PPManager2_unk::fn_804E4EB0() {
                     continue;
                 }
                 if (player->mRef.mChara->fn_8016F3D0(other->mRef.mChara, 1) &&
-                    ((const atn::ColliCapsuleShape_unk*)&player->mRef.mChara->mColli.m3C)->fn_80051C78((const atn::ColliCapsuleShape_unk*)&other->mRef.mChara->mColli.m3C)) {
+                    player->mRef.mChara->mColli.fn_80315644()->fn_80051C78(other->mRef.mChara->mColli.fn_80315644())) {
                     player->mD38[4] = 0;
                     near = 1;
                     break;
@@ -6780,7 +6782,8 @@ struct PPMsgGimmick_unk {
 #include "game/HitInfo_unk.h"
 static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara);
 static inline int PPTeamSizeNow_unk(PPManager2_unk* mgr, CharaTask* chara);
-// inferred: data of messages 10 and 11 (a hit of a character on another one, computed here; sent as 0x1022 and 0x1021 by fn_804EB934); names invented
+// inferred: data of messages 10 and 11 (a hit of a character on another one, computed here; sent as 0x1022 and 0x1021
+// by fn_804EB934); names invented
 struct PPMsgAttack_unk {
     int mHitId;                       // 0x00: inferred: hit data (message 10) or item code (message 11)
     unsigned int mFlags;              // 0x04
@@ -7179,8 +7182,9 @@ static inline int IsValid_unk(PPData_unk* data) {
     return 1;
 }
 
-// inferred: callback of the network thread (m99C0.mFuncs[1]); its two tables are lbl_807596F0 and lbl_80759718: with `init` resets `data` to the defaults (20 entries
-// of kind 20 and five bytes) and returns 1; else returns whether `data` has the right magic and version
+// inferred: callback of the network thread (m99C0.mFuncs[1]); its two tables are lbl_807596F0 and lbl_80759718: with
+// `init` resets `data` to the defaults (20 entries of kind 20 and five bytes) and returns 1; else returns whether
+// `data` has the right magic and version
 extern "C" int fn_804ED768(void* data, int init) {
     int valid = IsValid_unk((PPData_unk*)data);
     if (init == 0) {
@@ -9387,7 +9391,9 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
                 buf[63] = 0;
                 // inferred: the color does not fit in an int: the original keeps the two branches of the select (0x804F538C-
                 // 0x804F5398), as with a long long constant
-                LogMessageTask::sInstance->fn_8047961C(buf, (int)(player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) ? 0xAAFFFFAAll : -1), 0, 9);
+                LogMessageTask::sInstance->fn_8047961C(buf,
+                                                       (int)(player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk())
+                                                             ? 0xAAFFFFAAll : -1), 0, 9);
             }
         } else {
             int type = category - 22;
@@ -9398,7 +9404,8 @@ int PPManager2_unk::fn_804F50DC(PPPlayer_unk* player, unsigned short category, u
                 if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
                     int enemy = 0;
                     if (this->mMode != 2) {
-                        enemy = this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) != 0 && b != 0 && this->fn_804DD158(lbl_8087F628->GetMyAid_unk())->mFlags.m22 != b->mFlags.m22;
+                        enemy = this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) != 0 && b != 0 &&
+                            this->fn_804DD158(lbl_8087F628->GetMyAid_unk())->mFlags.m22 != b->mFlags.m22;
                     }
                     if (!enemy) {
                         kind = 1;

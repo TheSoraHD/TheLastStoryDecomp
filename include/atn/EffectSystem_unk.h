@@ -351,7 +351,8 @@ struct EffectSystemPool_unk {
 class EffectSystem_unk {
 public:
     EffectSystem_unk()
-        : mInstMax(0), mInstPool(0), m08(0), mInsts(0), mSlotCount(0), mSlots(0), mFreeSlots(0), m1C(0), mParticleCount(0), mParticles(0), m28(0), m48(0.0f),
+        : mInstMax(0), mInstPool(0), m08(0), mInsts(0), mSlotCount(0), mSlots(0), mFreeSlots(0), m1C(0),
+          mParticleCount(0), mParticles(0), m28(0), m48(0.0f),
           m4C(0), m50(0), m54(0), m58(0), m5C(0), m60(0), mFlags(0), m68(0), mLayer(0), m70(0), mUpdating(0),
           m78(0), m7C(0), mListener(0), mReplaying(0) {}
     void fn_8022B850(int a, int b, int c); // inferred: init

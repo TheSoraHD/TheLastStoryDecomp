@@ -100,8 +100,8 @@ static inline float Dot_unk(const Vector3& a, const Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
-// inferred: distance to a line, or a huge one when the foot of the perpendicular is outside the segment; toStart, toEnd: from the ends of the segment
-// to the foot (name invented)
+// inferred: distance to a line, or a huge one when the foot of the perpendicular is outside the segment; toStart,
+// toEnd: from the ends of the segment to the foot (name invented)
 static inline float ClipDist_unk(float dist, const Vector3& toStart, const Vector3& toEnd) {
     if (Dot_unk(toStart, toEnd) > 0.0f) {
         dist = 1e16f;

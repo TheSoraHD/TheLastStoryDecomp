@@ -101,7 +101,8 @@ static inline Plane_unk MakePlane_unk(const Vector3& n, float d) {
 // Every override of the scene is a flag + value, as the copies of the scene in game/NewCampTask.cpp show (they copy the flag and call
 // the operator= of the value)
 Scene::Scene()
-    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0), mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
+    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0),
+      mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
     m02C = Color(1.0f, 1.0f, 1.0f, 1.0f);
     mLS = Color(0.3f, 0.3f, 0.3f, 1.0f);

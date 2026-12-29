@@ -278,7 +278,8 @@ void* atn::MemoryManager::fn_800838AC(unsigned long size, MemoryTag heap, const 
 }
 
 // inferred: allocation from MEM1 (heap 9: matrix buffers), then Overflow or MEM2
-void* atn::MemoryManager::fn_800838B8(unsigned long size, unsigned long align, MemoryTag heap, const char* name, const char* file, int line) {
+void* atn::MemoryManager::fn_800838B8(unsigned long size, unsigned long align, MemoryTag heap, const char* name,
+                                      const char* file, int line) {
     MemoryLock_unk lock(this);
     void* p;
     if (heap == 9) {

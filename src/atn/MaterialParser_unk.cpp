@@ -39,7 +39,8 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 // with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
 // functions of this file give the same code with both.
 template <>
-inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(size_type pos1, size_type n1, const char* s, const size_type n2) const {
+inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(
+    size_type pos1, size_type n1, const char* s, const size_type n2) const {
     const char* p;
     size_type sz;
     if (!is_long()) {

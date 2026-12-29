@@ -207,7 +207,9 @@ static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
     return v.Length_unk();
 }
 static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
-    return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(), atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(), atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
+    return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
+                        atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
+                        atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
 }
 static inline float MaxScale_unk(const atn::Matrix3x4& m) {
     atn::Vector3 scale = ScaleOf_unk(m);

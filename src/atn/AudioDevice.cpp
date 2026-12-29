@@ -246,7 +246,8 @@ void AudioDevice::fn_80047D20() {
         mReverb.ReleaseWorkBuffer();
     }
     AudioDevice::Free_unk(m8C4);
-    nw4r::snd::detail::RemoteSpeakerManager::GetInstance().GetRemoteSpeaker(0).Shutdown(reinterpret_cast<void (*)(long, long)>(fn_80046224));
+    nw4r::snd::detail::RemoteSpeakerManager::GetInstance().GetRemoteSpeaker(0).Shutdown(
+        reinterpret_cast<void (*)(long, long)>(fn_80046224));
 }
 
 // inferred: DVD read callback of the banks

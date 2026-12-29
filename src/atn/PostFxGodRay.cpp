@@ -445,7 +445,8 @@ void PostFxGodRay::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_80075F58(0, 0, fullW, fullH);
     atn::RenderManager::instance_->fn_800BFB70();
     if (lbl_8087EFA8->m264.mDebug != 0) {
-        lbl_8087EEB0->fn_8005DF90(-1, &atn::RenderManager::instance_->m77C, 0, 16.0f, 16.0f, 0.0f, (float)fullW / 3.0f, (float)fullH / 3.0f);
+        lbl_8087EEB0->fn_8005DF90(-1, &atn::RenderManager::instance_->m77C, 0, 16.0f, 16.0f, 0.0f, (float)fullW / 3.0f,
+                                  (float)fullH / 3.0f);
         lbl_8087EEB0->fn_8005DF90(-1, &m08, 0, 16.0f, 32.0f + (float)fullH / 3.0f, 0.0f, (float)fullW / 3.0f, (float)fullH / 3.0f);
     }
 }

@@ -336,7 +336,8 @@ static inline Vector3 TextPos_unk(const Mtx m, const Vector3& v) {
 
 // codegen: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5;
 // `color` is the color of the text and `shadowColor` the one of the shadow/outline quads (flags 2, 8, 0x10)
-void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color, unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
+void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color,
+                           unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
     unsigned int len = wcslen(text);
     int count = 0;
     Texture_unk* curTex = 0;

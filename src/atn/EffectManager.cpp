@@ -274,7 +274,9 @@ extern "C" const char* fn_EfpInfoList_unk() { return "EfpInfoList"; }
 
 // the resource is read into a local before the stack arguments, as in the original
 // note: the last integer argument is not used
-void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
+void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos,
+                                 const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f,
+                                 float scale) {
     if (res->mResource == 0) {
         return 0;
     }
@@ -314,7 +316,9 @@ void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* ta
     return effect;
 }
 
-int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos, const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9, float scale) {
+int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos,
+                               const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9,
+                               float scale) {
     if (res->mResource == 0) {
         return 0;
     }
@@ -462,7 +466,8 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                                 target = (unsigned char*)it->mTarget + 0x30;
                                 mode = 5;
                             } else if (mode == 4) {
-                                int index = ((atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10))->fn_800928B0(em->mNode, 0);
+                                atn::Model* model = (atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10);
+                                int index = model->fn_800928B0(em->mNode, 0);
                                 void* nodes;
                                 if (index >= 0 && (nodes = *(void**)((unsigned char*)it->mTarget + 0x80)) != 0) {
                                     target = (unsigned char*)nodes + index * 0x30;
@@ -532,7 +537,8 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
     case 0:
         fn_80232B7C(event->mOwner, event->mGroup);
         fn_802346AC(event->m58);
-        result = (int)fn_8023A680((atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10, &event->mPos, &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
+        result = (int)fn_8023A680((atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10, &event->mPos,
+                                  &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
         fn_8023A02C(event->mOwner, event->mGroup, event->mFlags);
         break;
     case 1:

@@ -53,7 +53,8 @@ struct ColliManager_unk {
     int fn_8004CB70(atn::ColliBase*);
     void fn_8004CBB0(atn::ColliBase*);
     int fn_8004CCA0(atn::ColliResult_unk*, int, const atn::ColliSphereShape_unk*, unsigned int, const atn::ColliBase*, int);
-    int fn_8004CD5C(atn::ColliResult_unk*, int, const atn::ColliSphereShape_unk*, unsigned int, const atn::ColliBase*, int, const ColliCell_unk*);
+    int fn_8004CD5C(atn::ColliResult_unk*, int, const atn::ColliSphereShape_unk*, unsigned int, const atn::ColliBase*,
+                    int, const ColliCell_unk*);
     int fn_8004CF3C(atn::ColliResult_unk*, int, const Segment_unk*, unsigned int, const atn::ColliBase*, int, const ColliCell_unk*);
     void fn_8004D124();
     void fn_8004D258(int, int, int, int, int);

@@ -113,8 +113,9 @@ public:
 
 };
 
-// codegen: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original keeps the text in a register (r21, 0x8021F738), before its
-// length (r18), and fn_8021FC00 computes name + 2 each time (0x8021FC44, 0x8021FC78)
+// codegen: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original
+// keeps the text in a register (r21, 0x8021F738), before its length (r18), and fn_8021FC00 computes name + 2 each time
+// (0x8021FC44, 0x8021FC78)
 static int ParseRowId_unk(const char* name) {
     if (name == 0 || strlen(name) <= 2) {
         return -1;

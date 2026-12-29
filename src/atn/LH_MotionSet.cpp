@@ -24,13 +24,15 @@ typedef int (*MotionSetCallback_unk)(const char* name); // inferred: motion name
 namespace std {
 // inferred: push_back of the lines (as __vec_object_unk of std/vector_object_unk.h) with the size read once: the
 // growth uses the one of push_back (0x80477094). Names invented.
-static inline void LineAlloc_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) {
+static inline void LineAlloc_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf,
+                                 unsigned int size, unsigned int n) {
     unsigned int cap = v.__grow_cap_unk(size + n - v.mCap);
     buf.mData = __vec_alloc_sel_unk<MotionSetLine_unk>::alloc(cap);
     buf.mCap = cap;
     buf.mStart = v.size();
 }
-static inline void LineAlloc2_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf, unsigned int size, unsigned int n) { LineAlloc_unk(v, buf, size, n); }
+static inline void LineAlloc2_unk(vector<MotionSetLine_unk>& v, __vec_object_buf_unk<MotionSetLine_unk>& buf,
+                                  unsigned int size, unsigned int n) { LineAlloc_unk(v, buf, size, n); }
 template <>
 inline void vector<MotionSetLine_unk>::__push_unk(size_type n, const MotionSetLine_unk& x) {
     if (n < this->mCap) {

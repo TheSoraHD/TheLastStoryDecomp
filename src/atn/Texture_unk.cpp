@@ -74,7 +74,8 @@ int atn::Texture_unk::fn_800D5A3C() {
         }
     }
     this->m2F = 0;
-    this->mImage = atn::MemoryManager::Instance()->AllocFromMem2(GXGetTexBufferSize(width, height, 4, 0, 0), 0x20, (MemoryTag)6, "", "", 0, 0);
+    this->mImage = atn::MemoryManager::Instance()->AllocFromMem2(GXGetTexBufferSize(width, height, 4, 0, 0), 0x20,
+                                                                 (MemoryTag)6, "", "", 0, 0);
     GXInitTexObj(&this->mObj, this->mImage, width, height, 4, 0, 0, 0);
     GXInitTexObjLOD(&this->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     this->m2C = 1;

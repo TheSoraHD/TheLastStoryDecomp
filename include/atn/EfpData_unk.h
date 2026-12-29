@@ -7,7 +7,8 @@
 // inferred: effect of an effect sequence (.efp file, "Effect" block; 0x54 bytes, names invented)
 struct EfpElem_unk {
     EfpElem_unk()
-        : m00(1), mStart(0), mEnd(2000), mPos(0.0f, 0.0f, 0.0f), mRot(0.0f, 0.0f, 0.0f), mScale(1.0f), mColor1(1.0f), mColor2(1.0f), mColor3(1.0f), mColor0(1.0f), mParent(0),
+        : m00(1), mStart(0), mEnd(2000), mPos(0.0f, 0.0f, 0.0f), mRot(0.0f, 0.0f, 0.0f), mScale(1.0f), mColor1(1.0f),
+          mColor2(1.0f), mColor3(1.0f), mColor0(1.0f), mParent(0),
           mNode(0), m40(0), m44(-1) {}
     ~EfpElem_unk(); // 0x80243758
 
