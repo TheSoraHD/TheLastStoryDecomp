@@ -1275,9 +1275,36 @@ void NewCampPartsMapSelect::fn_80520634() {
     mParam.fn_80473F88();
 }
 
-// NONMATCHING: 97.85% (logica revisada 2026-12-23) - same code, other registers (the original gives r31-r25 to the variables of the route block and
-// r24-r20 to chapter, flag, i, id and this); tried other declaration orders and an inline helper
+// inferred: distance in bytes between two routes; an enum because the original keeps the subtraction in its own register
+// (r3 at 0x80520F64), which an int does not give
+enum Bytes_unk { BYTES_NONE_unk = 0 };
+// inferred: adds the i-th effect of sRouteEffects; the pointer of the new route is a variable of the caller (r7, after the
+// id in r5 and the table in r6 at 0x80520E88-0x80520F24), so the fields are written here and not by the constructor
+static inline void AddEffect_unk(NewCampPartsMapSelect* self, int i, int chapter, MapSelectRoute_unk*& route) {
+    int id = 500 + i;
+    MapSelectPoint_unk* point = self->FindPoint_unk(id);
+    if (sRouteEffects[i].mMin <= chapter && sRouteEffects[i].mMax > chapter) {
+        route = &self->mRoutes.mData[self->mRoutes.mSize];
+        if (route != 0) {
+            route->m00 = point;
+            route->mId = id;
+            route->m08 = 2;
+            route->mMapType = chapter;
+            route->mMapId = chapter;
+            route->mMapSubId = chapter;
+            route->mEntry = chapter;
+        }
+        self->mRoutes.mSize++;
+    }
+}
+
 void NewCampPartsMapSelect::fn_80520B04() {
+    int open;
+    int entry;
+    int state;
+    int mapType;
+    int mapId;
+    int mapSubId;
     mRoutes.clear();
     int chapter = 0;
     int flag = 0;
@@ -1290,8 +1317,8 @@ void NewCampPartsMapSelect::fn_80520B04() {
         MapLinkJump_unk* data = fn_80216544(id, chapter, flag);
         const char* text = fn_80216700(id, chapter, flag);
         if (id > 0 && data != 0 && text != 0) {
-            int state = *text;
-            if (state != 0 && id < 500) {
+            state = *text;
+            if (*text != 0 && id < 500) {
                 MapSelectPoint_unk* point = FindPoint_unk(id);
                 if (state == 2 && lbl_8087F430 != 0) {
                     if (lbl_8087F430->fn_80375184() != 0 || lbl_8087F430->m54E4 == 3 ||
@@ -1299,11 +1326,11 @@ void NewCampPartsMapSelect::fn_80520B04() {
                         state = 1;
                     }
                 }
-                int open = 1;
-                int mapType = data->mType;
-                int mapId = data->mMap;
-                int mapSubId = data->mPoint;
-                int entry = data->mEntry;
+                open = 1;
+                mapType = data->mType;
+                mapId = data->mMap;
+                mapSubId = data->mPoint;
+                entry = data->mEntry;
                 if (((NewCampTask*)m48)->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
                     lbl_8087F430->fn_80370174(point->m04) == 0) {
                     open = 0;
@@ -1319,14 +1346,16 @@ void NewCampPartsMapSelect::fn_80520B04() {
             }
         }
     }
+    // inferred: value nobody reads; the original keeps "open" of the loop above and the flag of the map in the same
+    // register (r31), which needs one variable live from here on (the store itself leaves no code)
+    int last[2] = {open};
     MapTask* map = lbl_8087F430->GetCurrentMap();
-    int type = map->mType;
-    int mapId = map->mId;
-    int special;
-    if (type == 2 && (mapId == 15 || mapId == 55)) {
-        special = 1;
+    mapType = map->mType;
+    mapId = map->mId;
+    if (mapType == 2 && (mapId == 15 || mapId == 55)) {
+        open = 1;
     } else {
-        special = 0;
+        open = 0;
     }
     int start = 201;
     fn_805201EC(&start);
@@ -1336,7 +1365,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
         int state = route->m08;
         MapSelectPoint_unk* point = route->m00;
         if ((state == 1 || state == 2) && lbl_8087F430 != 0) {
-            if (special) {
+            if (open) {
                 route->m08 = 1;
                 if (point == 0 || point->m0C == 2) {
                     route->m08 = 0;
@@ -1367,16 +1396,18 @@ void NewCampPartsMapSelect::fn_80520B04() {
         }
     }
     for (int i = 0; i < 5; i++) {
-        int id = 500 + i;
-        MapSelectPoint_unk* point = FindPoint_unk(id);
-        if (sRouteEffects[i].mMin <= chapter && sRouteEffects[i].mMax > chapter) {
-            new (&mRoutes.mData[mRoutes.mSize]) MapSelectRoute_unk(point, id, 2, chapter, chapter, chapter, chapter);
-            mRoutes.mSize++;
-        }
+        MapSelectRoute_unk* route;
+        AddEffect_unk(this, i, chapter, route);
     }
+    unsigned int index;
     for (MapSelectRoute_unk* it = mRoutes.begin(); it != mRoutes.end();) {
         if (it->m08 == 0) {
-            mRoutes.erase(it);
+            Bytes_unk offset = (Bytes_unk)((char*)it - (char*)mRoutes.mData);
+            index = (int)offset / 28;
+            for (; index < mRoutes.mSize - 1; index++) {
+                mRoutes.mData[index] = mRoutes.mData[index + 1];
+            }
+            mRoutes.mSize = mRoutes.mSize - 1;
         } else {
             it++;
         }
