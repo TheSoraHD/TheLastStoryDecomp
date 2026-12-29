@@ -5154,15 +5154,13 @@ void GameEventScript::fn_803A5A10(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// codegen: radians to degrees (an inline: the literal written in place gives the fmuls operands in the
-// other registers; name invented)
-static inline float RadToDeg_unk(float rad) {
-    return rad * 57.295776f;
-}
-// codegen: value of the chase or of the config `kind`; an out parameter set to 0 by the caller (the
-// original keeps it in r31) (name invented)
-static inline void ChaseValue_unk(int kind, int& value) {
-    switch (kind) {
+
+// inferred: stores a value of the chase or of the config (m08) into the field flag m10 (m0C: 1 with
+// fn_80370320, else fn_80370AE4); counterpart of the setter above
+void GameEventScript::fn_803A5A8C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
+    const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
+    int value = 0;
+    switch (args->m08) {
     case 0:
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
             value = 1;
@@ -5199,9 +5197,11 @@ static inline void ChaseValue_unk(int kind, int& value) {
     case 6:
         value = lbl_8087F0A8->m4DC.mVisChaseDistance;
         break;
-    case 7:
-        value = RadToDeg_unk(lbl_8087F0A8->m4DC.mVisAngle);
+    case 7: {
+        float angle = lbl_8087F0A8->m4DC.mVisAngle;
+        value = angle * 57.295776f;
         break;
+    }
     case 9:
         value = lbl_8087F0A8->m53C.mChPlayerHit;
         break;
@@ -5214,14 +5214,6 @@ static inline void ChaseValue_unk(int kind, int& value) {
         }
         break;
     }
-}
-
-// inferred: stores a value of the chase or of the config (m08) into the field flag m10 (m0C: 1 with
-// fn_80370320, else fn_80370AE4); counterpart of the setter above
-void GameEventScript::fn_803A5A8C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
-    const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    int value = 0;
-    ChaseValue_unk(args->m08, value);
     SetFlag_unk(args->m0C, args->m10, value);
     result.mWait = 0;
     result.mNext = NextCmd_unk(cmd);
