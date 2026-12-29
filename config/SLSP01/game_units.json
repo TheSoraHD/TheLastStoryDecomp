@@ -2795,7 +2795,7 @@
    "MpRewardTable_unk",
    "MpLevelTable_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapPartsModel.cpp",
