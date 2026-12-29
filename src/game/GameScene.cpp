@@ -66,7 +66,6 @@ Target lexical_cast(const Source&);
 template <>
 std::string lexical_cast<std::string, int>(const int&); // inferred: specialised in game/GameEventScript.cpp
 } // namespace boost
-extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
 #include "game/GameSaveData.h"
 
 #include "game/ErrorManager.h"

@@ -50,7 +50,6 @@ static inline bool IsRepeated_unk(int button) {
 
 
 // inferred: slot chosen in the save menu (-1: none); read by 0x8039BDB4
-extern "C" int lbl_8087D990;
 int lbl_8087D990 = -1;
 
 

@@ -32,7 +32,6 @@
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
 // inferred: functions on the d2anime task of a page (names unknown)
-extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names

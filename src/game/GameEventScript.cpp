@@ -346,7 +346,6 @@ extern "C" const char* const lbl_8074EF78[9] = {
 };
 // inferred: names of the kinds of event
 extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"};
-extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
 #include "atn/Copy_unk.h"

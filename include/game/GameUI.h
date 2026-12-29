@@ -572,4 +572,7 @@ public:
     GameUIColor_unk m289C;
 };
 
+extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
+extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon
+
 #endif

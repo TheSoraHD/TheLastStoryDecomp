@@ -526,4 +526,6 @@ public:
     std::vector<std::string> m384; // inferred: size 0x390 (operator new in fn_80393610)
 };
 
+extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: creates the event script
+
 #endif

@@ -64,4 +64,6 @@ public:
     WeaponEffect_unk* m2A4;
 };
 
+extern "C" Arms* fn_800457A4(int kind, int id, int arg0C, CharaTask* chara, int arg5); // inferred: creates a weapon
+
 #endif

@@ -33,8 +33,8 @@
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
 #include "db/TutorialTable_unk.h"
+#include "game/GameLoadTask.h"
 
-extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)

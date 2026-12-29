@@ -24,4 +24,6 @@ void fn_800A5B30(Pad_unk* pad, int sensitivity);
 int fn_800A5B38(Pad_unk* pad);                                        // inferred: battery level of the remote
 }
 
+extern "C" void fn_800A5508(); // inferred: creates lbl_8087EF70
+
 #endif

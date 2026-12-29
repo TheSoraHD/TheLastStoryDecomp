@@ -1596,7 +1596,6 @@ void TacView::fn_805ABE74() {
     }
 }
 
-extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)
 namespace atn {
 class Font_unk;
 }

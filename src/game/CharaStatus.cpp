@@ -3,6 +3,7 @@
 #include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
+#include "game/DamageCalc_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
@@ -53,7 +54,6 @@ inline float GetCurve_unk(db::GrowthParse& curve, float x) {
     curve.m08 = x;
     return fn_800A6BDC(curve.m04.m00);
 }
-extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
 
 
 // inferred: name invented
@@ -725,7 +725,7 @@ void CharaStatus::fn_8012E244(HitInfo_unk* hit) {
     if ((float)hit->m98[2] < 0.0f) {
         if ((mChara->m5C->mParam.m9C & 0x40000) == 0x40000) {
             mParamB.m8C -= 0.0001f;
-        } else if (fn_80040588(&hit->m74, this, 0) <= 0.0f) {
+        } else if (fn_80040588(hit->m74, this, 0) <= 0.0f) {
             mParamB.m8C += (float)hit->m98[2] / 100.0f;
         }
     } else {

@@ -58,7 +58,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 struct ColliManager_unk;
-extern "C" void fn_800A5508();
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {
@@ -75,7 +74,6 @@ inline void CreateFrameCallbacks_unk() {
     }
 }
 
-extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
 atn::Task* lbl_8087F530; // .sbss of this unit
 HeapInfo_unk* lbl_8087F534; // .sbss of this unit

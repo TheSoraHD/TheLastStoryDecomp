@@ -109,6 +109,7 @@
 #include "db/LevelEquipTable_unk.h"
 #include "db/ReverbPresetParam_unk.h"
 #include "gmk/ItemSlotAnime.h"
+#include "game/GameLoadTask.h"
 
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
@@ -171,7 +172,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 
-extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 
 #include "db/TutorialTable_unk.h"
 extern "C" int VISetTimeToDimming(int type);
@@ -182,8 +182,6 @@ extern "C" int VIEnableDimming(int enable);
 extern "C" atn::Task* lbl_8087F440;
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
-extern "C" HeapInfo_unk* lbl_8087F534;
-extern "C" int lbl_8087DD64;
 
 // codegen: the field of the option has no party (no battle reset; also tested by the constructor)
 // codegen: noinline: the original calls it with bl

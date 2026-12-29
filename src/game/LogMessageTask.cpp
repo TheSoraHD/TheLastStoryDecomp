@@ -174,7 +174,6 @@ void LogMessageTask::vf14() {
 }
 
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
 void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int level) {
     if (lbl_8087F0A8->m06C > 0 && level >= lbl_8087F0A8->mLogMessageLimitLevel && text != 0) {

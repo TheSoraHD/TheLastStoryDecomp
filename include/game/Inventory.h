@@ -190,5 +190,7 @@ static inline int GetDyeCount_unk(int kind) {
 }
 
 extern "C" void fn_80449448(int* a, int* b, int level, int other);
+extern "C" int fn_80444EFC(CharaTask* chara);
+extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float rate);
 
 #endif

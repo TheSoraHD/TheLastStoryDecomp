@@ -333,7 +333,6 @@ struct Manager2; // MP/Manager2.h
 }
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
-extern "C" int fn_80444EFC(CharaTask* chara);
 
 // inferred: leader of the party (name invented)
 static inline CharaTask* LeaderOf_unk() { return lbl_8087F8A0->mHead; }
