@@ -184,31 +184,31 @@ extern "C" inline void fn_80221CAC(atn::DrawHelper* helper, float x, float y, fl
 }
 // inferred: weak copies of the event tree (C names: their class names are unknown)
 inline int Event::Cut::fn_80221E00() {
-    return this->mIndex;
+    return mIndex;
 }
 inline int Event::Action::fn_802239F8() {
-    return this->m10;
+    return m10;
 }
 inline int Event::Action::fn_80223A00() {
-    return this->m14;
+    return m14;
 }
 inline int Event::Action::fn_80223A08() {
-    return this->m0C;
+    return m0C;
 }
 inline int Event::Sequence::fn_80223EB0() {
-    return this->m194;
+    return m194;
 }
 inline int Event::Action::fn_80223EB8() {
-    return this->m18;
+    return m18;
 }
 inline int Event::Action::fn_80223EC0() {
-    return this->m1C;
+    return m1C;
 }
 inline int Event::Section::fn_80223ED0() {
-    return this->mChannels.size();
+    return mChannels.size();
 }
 inline int Event::Cut::fn_80223ED8() {
-    return this->mSections.size();
+    return mSections.size();
 }
 
 namespace std {
@@ -237,7 +237,6 @@ inline const T& __vec_min_unk(const T& a, const T& b) {
 // codegen: construct of the allocator (one inline level for the stack slot of the string copy)
 inline void __construct_string_unk(string* p, const string& x) { new (p) string(x); }
 
-inline const string* __strings_begin_unk(const vector<string>& v) { return v.mData; }
 inline const string* __strings_end_unk(const vector<string>& v) { return v.mData + v.mSize; }
 // codegen: helpers of the assignment: the destroy loop and the append have their own inline levels (registers of
 // the weak copy 0x80220660 and of its inlined copy in 0x802214F8). Names invented.
@@ -266,18 +265,6 @@ inline void __append_strings_unk(vector<string>& v, const string* first, const s
     __append_range_unk(v, first, last);
 }
 
-// inferred: clear of the assignment, on its own: the weak copy of clear() (0x80223EE0) is behind page 3, its first user
-inline void __clear_strings_unk(vector<string>& v) {
-    string* p = v.mData + v.mSize;
-    unsigned int n = v.mSize;
-    unsigned int& size = v.mSize;
-    size -= n;
-    for (; n != 0; n--) {
-        --p;
-        p->~string();
-    }
-}
-
 // inferred: assignment (inlined in the weak copy of Event::DebugInfoColumn_unk::operator=, 0x80220660):
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
@@ -288,39 +275,39 @@ inline void __clear_strings_unk(vector<string>& v) {
 template <>
 inline vector<string>& vector<string>::operator=(const vector<string>& x) {
     if (this != &x) {
-        const string* first = __strings_begin_unk(x);
+        const string* first = x.mData;
         const string* last = __strings_end_unk(x);
         size_type n = last - first;
         size_type cap;
         if (n > this->mCap) {
-            cap = __vec_grow_assign_unk(*this, n - this->mCap);
+            cap = __vec_grow_assign_unk(*this, n - mCap);
         } else {
-            const string* mid = first + __vec_min_unk(n, this->mSize);
-            string* p = this->mData;
+            const string* mid = first + __vec_min_unk(n, mSize);
+            string* p = mData;
             for (; first < mid; ++first, ++p) {
                 *p = *first;
             }
             if (n < this->mSize) {
                 __shrink_strings_unk(*this, n);
             } else if (this->mSize < n) {
-                p = this->mData + this->mSize;
+                p = mData + mSize;
                 for (; mid != last; ++mid, ++p) {
                     __construct_string_unk(p, *mid);
-                    ++this->mSize;
+                    ++mSize;
                 }
             }
             return *this;
         }
-        __clear_strings_unk(*this);
+        __shrink_strings_unk(*this, 0);
         if (this->mData != 0) {
-            ::operator delete(this->mData);
-            this->mData = 0;
-            this->mCap = 0;
+            ::operator delete(mData);
+            mData = 0;
+            mCap = 0;
         }
         __check_length_unk(cap);
-        string*& d = this->mData;
+        string*& d = mData;
         d = __vec_alloc_sel_unk<string>::alloc(cap);
-        this->mCap = cap;
+        mCap = cap;
         __append_strings_unk(*this, first, last);
     }
     return *this;
@@ -330,18 +317,18 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
 // stored through a reference (registers of its inlined copies in 0x80220168 and 0x80220AE4)
 template <>
 inline vector<string>::vector(const vector<string>& x) {
-    const string* first = __strings_begin_unk(x);
+    const string* first = x.mData;
     const string* last = __strings_end_unk(x);
     size_type n = last - first;
     if (n != 0) {
         __check_length_unk(n);
-        string*& d = this->mData;
+        string*& d = mData;
         d = __vec_alloc_sel_unk<string>::alloc(n);
-        this->mCap = n;
-        string* p = this->mData + this->mSize;
+        mCap = n;
+        string* p = mData + mSize;
         for (; first != last; ++first, ++p) {
             __construct_string_unk(p, *first);
-            ++this->mSize;
+            ++mSize;
         }
     }
 }
@@ -365,12 +352,12 @@ inline __vec_object_buf_base_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_
 }
 template <>
 inline __vec_object_buf_unk<Event::DebugInfoColumn_unk>::~__vec_object_buf_unk() {
-    Event::DebugInfoColumn_unk* first = this->mData + mStart;
-    Event::DebugInfoColumn_unk* last = first + this->mSize;
+    Event::DebugInfoColumn_unk* first = mData + mStart;
+    Event::DebugInfoColumn_unk* last = first + mSize;
     while (last > first) {
         __destroy_column_unk(--last);
     }
-    this->mSize = 0;
+    mSize = 0;
 }
 // inferred: push_back of elements with a destructor (std/vector_object_unk.h)
 template <>
@@ -391,15 +378,15 @@ inline void vector<Event::DebugInfoColumn_unk>::reserve(size_type n) {
         __check_length_unk(n);
         buf.mData = __vec_alloc_sel_unk<Event::DebugInfoColumn_unk>::alloc(n);
         buf.mCap = n;
-        Event::DebugInfoColumn_unk* last = this->mData + this->mSize;
+        Event::DebugInfoColumn_unk* last = mData + mSize;
         Event::DebugInfoColumn_unk* dst = buf.mData + buf.mSize;
-        for (Event::DebugInfoColumn_unk* p = this->mData; p < last; ++p, ++dst) {
+        for (Event::DebugInfoColumn_unk* p = mData; p < last; ++p, ++dst) {
             __construct_column_unk(dst, *p);
             ++buf.mSize;
         }
-        __vec_swap_unk(this->mCap, buf.mCap);
-        __vec_swap_unk(this->mData, buf.mData);
-        __vec_swap_unk(this->mSize, buf.mSize);
+        __vec_swap_unk(mCap, buf.mCap);
+        __vec_swap_unk(mData, buf.mData);
+        __vec_swap_unk(mSize, buf.mSize);
     }
 }
 
@@ -577,8 +564,6 @@ void DebugInfo_unk::fn_80221F54(int page) {
     mPages[mPage](this);
 }
 
-// inferred: name of the MA of the event (weak copy 0x80222A38; C name: the method name is unknown)
-
 // inferred: delay of the MA (end - start)
 static inline float GetMADelay_unk(Manager* mgr) {
     float end;
@@ -680,10 +665,6 @@ static inline atn::Vector3 GetPos_unk(Sequence* seq) {
     return seq->mA8;
 }
 
-// inferred: cameras and frame time of the manager
-static inline int GetCurCam_unk(Manager* mgr) {
-    return mgr->m1A38;
-}
 static inline int GetPreCam_unk(Manager* mgr) {
     return mgr->m1A3C;
 }
@@ -704,11 +685,6 @@ static inline int GetWaitMode_unk(Sequence* seq) {
 // inferred: radians to degrees
 static inline float RadToDeg_unk(float rad) {
     return 57.295776f * rad;
-}
-
-// inferred: a sound plays on the channel `i` of the sequence
-static inline bool HasSound_unk(Sequence* seq, int i) {
-    return seq->m174[i].mPtr != 0;
 }
 
 // inferred: draws a row of a debug page
@@ -751,7 +727,7 @@ void fn_80222AD0(DebugInfo_unk* info) {
         sprintf(buf, " speed=%.2f, skipping=%s ", GetSpeed_unk(m), m->fn_801130F4() ? "1" : "0");
     }
     DrawRow_unk(info, row++, buf);
-    sprintf(buf, " curCamIndex=%d, preCamIndex=%d ", GetCurCam_unk(fn_8000DB1C()), GetPreCam_unk(fn_8000DB1C()));
+    sprintf(buf, " curCamIndex=%d, preCamIndex=%d ", fn_8000DB1C()->m1A38, GetPreCam_unk(fn_8000DB1C()));
     DrawRow_unk(info, row++, buf);
     sprintf(buf, " charaNum=%d ", fn_8000DB1C()->m1A70.size());
     DrawRow_unk(info, row++, buf);
@@ -779,10 +755,10 @@ void fn_80222AD0(DebugInfo_unk* info) {
     // inferred: the original takes the x position for y here (as the mark of fn_8022354C)
     fn_80221CAC(fn_800F7250(), info->m04, info->m04 + info->m0C * row++, -1000000.0f, info->m0C, info->m0C, buf,
                 0xFFFFFFFF, 1);
-    int snd0 = HasSound_unk(seq, 0);
-    int snd1 = HasSound_unk(seq, 1);
-    int snd2 = HasSound_unk(seq, 2);
-    int snd3 = HasSound_unk(seq, 3);
+    int snd0 = seq->m174[0].mPtr != 0;
+    int snd1 = seq->m174[1].mPtr != 0;
+    int snd2 = seq->m174[2].mPtr != 0;
+    int snd3 = seq->m174[3].mPtr != 0;
     sprintf(buf, " sndChannel=[%s][%s][%s][%s]", snd0 ? " " : "X", snd1 ? " " : "X", snd2 ? " " : "X",
             snd3 ? " " : "X");
     DrawRow_unk(info, row++, buf);
@@ -799,9 +775,6 @@ inline Cut* GetCutAt_unk(Sequence* seq, int index) {
     return cut;
 }
 
-static inline int GetNext_unk(Cut* cut) {
-    return cut->fn_8053B028();
-}
 // codegen: text of a row of the list (the first nine rows have one more space). Each format has its own
 // function: the values are locals of an inline (registers of name, id, len and skip in 0x8022354C)
 static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
@@ -811,7 +784,7 @@ static inline void PrintCut_unk(char* buf, int i, Cut* cut, const char* mark) {
     len = cut->m2C;
     const char* name = cut->fn_80222A24();
     id = cut->mIndex;
-    sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+    sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, cut->fn_8053B028(), len, skip, mark);
 }
 static inline void PrintCutWide_unk(char* buf, int i, Cut* cut, const char* mark) {
     int id;
@@ -820,7 +793,7 @@ static inline void PrintCutWide_unk(char* buf, int i, Cut* cut, const char* mark
     len = cut->m2C;
     const char* name = cut->fn_80222A24();
     id = cut->mIndex;
-    sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
+    sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, cut->fn_8053B028(), len, skip, mark);
 }
 
 // inferred: page 2 of the debug info: list of the cuts (ten around the current one)
@@ -831,12 +804,10 @@ void fn_8022354C(DebugInfo_unk* info) {
     }
     char buf[0x100];
     int row = 1;
-    fn_80221CAC(fn_800F7250(), info->m04, info->m08 + info->m0C * row, -1000000.0f, info->m0C, info->m0C,
-                "Cut List:", 0xFFFFFFFF, 1);
+    DrawRow_unk(info, row, "Cut List:");
     row += 2;
     sprintf(buf, "Cut: num=%d", seq->mB8.size());
-    fn_80221CAC(fn_800F7250(), info->m04, info->m08 + info->m0C * row++, -1000000.0f, info->m0C, info->m0C, buf,
-                0xFFFFFFFF, 1);
+    DrawRow_unk(info, row++, buf);
     int count = seq->mB8.size();
     int start = 0;
     for (int page = 1; page < count / 10 + 1; page++) {
@@ -857,26 +828,14 @@ void fn_8022354C(DebugInfo_unk* info) {
         }
         Cut* cut = GetCutAt_unk(seq, i);
         if (i < 9) {
-            const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
-            PrintCut_unk(buf, i, cut, mark);
+            PrintCut_unk(buf, i, cut, cut->mIndex == seq->m94 ? "StartCut" : "");
         } else {
-            const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
-            PrintCutWide_unk(buf, i, cut, mark);
+            PrintCutWide_unk(buf, i, cut, cut->mIndex == seq->m94 ? "StartCut" : "");
         }
         // inferred: the original takes the x position for y here too
         fn_80221CAC(fn_800F7250(), info->m04 + info->m0C, info->m04 + info->m0C * row++, -1000000.0f,
                     info->m0C, info->m0C, buf, 0xFFFFFFFF, 1);
     }
-}
-
-// inferred: the action has a column in the table (name invented)
-static inline bool IsListed_unk(DebugInfoTable_unk& table, Action* other) {
-    for (int i = 0; i < (int)table.mColumns.size(); i++) {
-        if (other == table.mColumns[i].m00) {
-            return true;
-        }
-    }
-    return false;
 }
 
 // inferred: the action is active at the current frame and is shown on the page (mode 0: not listed
@@ -895,12 +854,11 @@ int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     float frame = seq->m198;
     if (start <= frame && end >= frame) {
         switch (mode) {
-        case 0: {
-            if (IsListed_unk(this->m14, other)) {
+        case 0:
+            if (m14.fn_80221CBC(other)) {
                 return 0;
             }
             return 1;
-        }
         case 1: {
             int type = action->fn_80223A08();
             if (type == 0x21 || type == 0x25 || type == 0x20) {
@@ -976,13 +934,13 @@ void fn_80223A10(DebugInfo_unk* info) {
 
 // inferred: accessors of the event tree (weak copies; C names: their class names are unknown)
 inline int Section::fn_802249E4() {
-    return this->m0C;
+    return m0C;
 }
 inline int Section::fn_80224618() {
-    return this->m10;
+    return m10;
 }
 inline DataList_unk<Actor>* Sequence::fn_80224620() {
-    return &this->m164;
+    return &m164;
 }
 // inferred: element of the given id (0x802249EC: a template, its copy is at the end of the file)
 template <class T>
@@ -1016,9 +974,9 @@ void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop,
     column.m00 = key;
     column.m10 = color;
     if (this->m2C.fn_80221CBC(key)) {
-        this->m2C.fn_802214F8(column);
+        m2C.fn_802214F8(column);
     } else {
-        this->m2C.fn_8022051C(column);
+        m2C.fn_8022051C(column);
     }
 }
 
@@ -1029,21 +987,21 @@ inline ActionParam_unk* Action::fn_802245C0(const char* name) {
     RELEASE_ASSERT10_UNK;
     RELEASE_ASSERT10_UNK;
     RELEASE_ASSERT10_UNK;
-    return this->fn_805392BC(fn_800DC880(name));
+    return fn_805392BC(fn_800DC880(name));
 }
 // inferred: value of an attribute read as int, float, motion and flag (four weak copies with the
 // same code; names unknown)
 inline int ActionParam_unk::fn_802245B8() {
-    return this->m04.i;
+    return m04.i;
 }
 inline float ActionParam_unk::fn_80224600() {
-    return this->m04.f;
+    return m04.f;
 }
 inline int ActionParam_unk::fn_80224608() {
-    return this->m04.i;
+    return m04.i;
 }
 inline int ActionParam_unk::fn_80224610() {
-    return this->m04.i;
+    return m04.i;
 }
 
 // inferred: page 4 of the debug info: motion actions of the current cut
@@ -1081,15 +1039,15 @@ void fn_80224184(DebugInfo_unk* info) {
                 }
                 switch (action->fn_80223A08()) {
                 case 0x21: {
-                    int motion = (action->fn_802245C0("motion"))->fn_802245B8();
-                    float speed = (action->fn_802245C0("speed"))->fn_80224600();
-                    int start = (action->fn_802245C0("start"))->fn_80224608();
-                    info->fn_80223F50(action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
-                    if ((action->fn_802245C0("part_mot"))->fn_80224610() != 0) {
-                        int upMotion = (action->fn_802245C0("up_mot"))->fn_802245B8();
-                        float upSpeed = (action->fn_802245C0("up_speed"))->fn_80224600();
-                        int upStart = (action->fn_802245C0("up_start"))->fn_80224608();
-                        info->fn_80223F50(action, upMotion, upStart, (action->fn_802245C0("up_loop"))->fn_80224610(), upSpeed, 1);
+                    int motion = action->fn_802245C0("motion")->fn_802245B8();
+                    float speed = action->fn_802245C0("speed")->fn_80224600();
+                    int start = action->fn_802245C0("start")->fn_80224608();
+                    info->fn_80223F50(action, motion, start, action->fn_802245C0("loop")->fn_80224610(), speed, 0);
+                    if (action->fn_802245C0("part_mot")->fn_80224610() != 0) {
+                        int upMotion = action->fn_802245C0("up_mot")->fn_802245B8();
+                        float upSpeed = action->fn_802245C0("up_speed")->fn_80224600();
+                        int upStart = action->fn_802245C0("up_start")->fn_80224608();
+                        info->fn_80223F50(action, upMotion, upStart, action->fn_802245C0("up_loop")->fn_80224610(), upSpeed, 1);
                     }
                     break;
                 }
@@ -1101,15 +1059,15 @@ void fn_80224184(DebugInfo_unk* info) {
                     int id = section->fn_80224618();
                     Actor* actor = FindById_unk(seq->fn_80224620(), id);
                     atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
-                    int motion = (action->fn_802245C0("sync_mot"))->fn_802245B8();
+                    int motion = action->fn_802245C0("sync_mot")->fn_802245B8();
                     info->fn_80223F50(action, motion, 0, 1, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0);
                     break;
                 }
                 case 0x20: {
-                    int motion = (action->fn_802245C0("motion"))->fn_802245B8();
-                    float speed = (action->fn_802245C0("speed"))->fn_80224600();
-                    int start = (action->fn_802245C0("start"))->fn_80224608();
-                    info->fn_80223F50(action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
+                    int motion = action->fn_802245C0("motion")->fn_802245B8();
+                    float speed = action->fn_802245C0("speed")->fn_80224600();
+                    int start = action->fn_802245C0("start")->fn_80224608();
+                    info->fn_80223F50(action, motion, start, action->fn_802245C0("loop")->fn_80224610(), speed, 0);
                     break;
                 }
                 }
