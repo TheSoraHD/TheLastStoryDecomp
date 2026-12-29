@@ -156,7 +156,7 @@ void Popup::vf10() {
         if (p->mTarget == 0 || p->mTarget->vf60() == 0) {
             continue;
         }
-        atn::D2A_Task* task = m48.mData[(unsigned int)i];
+        atn::D2A_Task* task = m48[(unsigned int)i];
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(static_cast<gmk::DropItem*>(p->mTarget)->mSlot.mPos);
         if (0.0f <= screen.z && screen.z <= 1.0f && p->mDist < 3600.0f && p->mDot >= 0.5f) {
         float add, b, gr, r;
@@ -166,7 +166,7 @@ void Popup::vf10() {
         b = 200.0f;
         SetPaneValue_unk(&task->mData.m10, "pos0001(1)", 0, screen.x);
         SetPaneValue_unk(&task->mData.m10, "pos0001(1)", 1, screen.y);
-        WeaponParamEntry_unk* own = chara->mParts.mSize != 0 ? chara->mParts[0]->m274 : 0;
+        WeaponParamEntry_unk* own = chara->mParts.size() != 0 ? chara->mParts[0]->m274 : 0;
         if (chara->m678 != 0) {
             own = chara->m678->m274;
         }

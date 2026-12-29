@@ -169,7 +169,7 @@ void WaitObject::vf10() {
     m7F8++;
     int trigger = fn_8041AAC0();
     if (trigger >= 0) {
-        GimmickMsg_unk msg(mTriggers.mData[trigger].mNext);
+        GimmickMsg_unk msg(mTriggers[trigger].mNext);
         vf40(&msg);
     }
 }
@@ -382,7 +382,7 @@ int WaitObject::vf40(GimmickMsg_unk* msg) {
         if (vf5C() != 0 && state->mColli != 0) {
             state->mColli->mFlags |= 1;
         }
-        for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+        for (unsigned int i = 0; i < mTriggers.size(); i++) {
             WaitTrigger_unk* t = &mTriggers.mData[i];
             if (t->mState == m54 && t->mType == 1) {
                 WaitArea_unk* area = (WaitArea_unk*)t->m08;
@@ -420,7 +420,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
     if (vf5C() == 0) {
         return 0;
     }
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk* t = &mTriggers.mData[i];
         if (t->mState != m54 || t->mType != 5 || !IsSet_unk(mStates[m54].mColli)) {
             continue;
@@ -447,7 +447,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
 // character in the area, 6 no character in the area
 int WaitObject::fn_8041AAC0() {
     int found = -1;
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk* t = &mTriggers.mData[i];
         if (t->mState != m54) {
             continue;
@@ -491,7 +491,7 @@ void WaitObject::vf70(int state) {
 
 // inferred: a trigger of the state waits for type 4 (the state is read through a reference)
 inline int HasTrigger4_unk(WaitObject* obj, const int& state) {
-    for (unsigned int i = 0; i < obj->mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < obj->mTriggers.size(); i++) {
         WaitTrigger_unk& t = obj->mTriggers.mData[i];
         if (t.mState == state && t.mType == 4) {
             return 1;
@@ -513,7 +513,7 @@ int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag)
         if (dist > 0.0f) {
             d.Normalize_unk();
         }
-        for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+        for (unsigned int i = 0; i < mTriggers.size(); i++) {
             WaitTrigger_unk& t = mTriggers.mData[i];
             if (t.mState == m54 && t.mType == 4) {
                 float radius = *(float*)t.m08;
@@ -527,7 +527,7 @@ int WaitObject::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag)
 }
 
 void WaitObject::vf4C(CharaTask* chara) {
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         WaitTrigger_unk& t = mTriggers.mData[i];
         if (t.mState == m54 && t.mType == 4) {
             GimmickMsg_unk msg(t.mNext);
@@ -537,7 +537,7 @@ void WaitObject::vf4C(CharaTask* chara) {
 }
 
 const atn::ColliBase* WaitObject::vf50() const {
-    for (unsigned int i = 0; i < mTriggers.mSize; i++) {
+    for (unsigned int i = 0; i < mTriggers.size(); i++) {
         const WaitTrigger_unk& t = mTriggers.mData[i];
         if (t.mState == m54 && t.mType == 5 && IsSet_unk(mStates[m54].mColli)) {
             return ColliOf_unk(mStates[m54]);

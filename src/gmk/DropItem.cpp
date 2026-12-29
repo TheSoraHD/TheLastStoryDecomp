@@ -135,7 +135,7 @@ DropItem::DropItem(atn::Task* parent, int id, int arg)
     if (mLayouts.size() < 2) {
         mLayouts.push_back(layout);
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->fn_800D246C(1);
         }
@@ -144,12 +144,12 @@ DropItem::DropItem(atn::Task* parent, int id, int arg)
 
 int DropItem::vf0C() {
     if (fn_803EC91C() == 0 && mSlot.fn_8044E1BC() == 0 && fn_800D3FA4() != 0) {
-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+        for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
             if (*it != 0) {
                 (*it)->fn_800D246C(0);
             }
         }
-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+        for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
             if (*it != 0) {
                 (*it)->mFlags |= 4;
             }
@@ -393,7 +393,7 @@ void DropItem::vf10() {
 // screen.x/screen.y and the pane names in registers across the loops); names invented
 static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetValue1_unk(name, index, value);
         }
@@ -401,7 +401,7 @@ static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
 }
 static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
                                        float value) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetValue3_unk(name, value, index);
         }
@@ -409,7 +409,7 @@ static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
 }
 static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name,
                                      const wchar_t* text) {
-    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
+    for (DropLayout_unk** it = &layouts[0]; it != &layouts[layouts.size()]; it++) {
         if (*it != 0) {
             (*it)->SetText_unk(name, text);
         }
@@ -430,17 +430,17 @@ void DropItem::vf14() {
     if (vf38() != 0) {
         fn_803ED774(vf38());
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFlags |= 4;
         }
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mFrame = 10.0f;
         }
     }
-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+    for (DropLayout_unk** it = &mLayouts[0]; it != &mLayouts[mLayouts.size()]; it++) {
         if (*it != 0) {
             (*it)->mSpeed = 0.0f;
         }
@@ -486,9 +486,9 @@ void DropItem::vf14() {
     if (0.0f <= screen.z && screen.z <= 1.0f) {
         if (mSlot.fn_80450A78() != 0 &&
             ((mSlot.mFlag31 && (mSlot.IsState56_unk() || mSlot.fn_8044EEC0() != 0)) || !mSlot.mFlag31)) {
-            mLayouts.mData[1]->mFlags &= ~4;
+            mLayouts[1]->mFlags &= ~4;
         } else {
-            mLayouts.mData[0]->mFlags &= ~4;
+            mLayouts[0]->mFlags &= ~4;
         }
         SetLayoutValue1_unk(mLayouts, sPosPane, 0, screen.x);
         SetLayoutValue1_unk(mLayouts, sPosPane, 1, screen.y);

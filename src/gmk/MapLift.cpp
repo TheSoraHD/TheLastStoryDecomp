@@ -119,7 +119,7 @@ int MapLift::vf0C() {
                 break;
             case 4:
                 if (HasLocator_unk(static_cast<MapPartsLocatorSet*>(part)->mName.c_str())) {
-                    count += static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize;
+                    count += static_cast<MapPartsLocatorSet*>(part)->mInstances.size();
                 }
                 break;
             case 5:
@@ -140,7 +140,7 @@ int MapLift::vf0C() {
             switch (part->mType) {
             case 0:
                 if (HasLocator_unk(ModelRR_unk(part).fn_8008B130())) {
-                    Entry_unk& e = mEntries.mData[n++];
+                    Entry_unk& e = mEntries[n++];
                     e.mType = 0;
                     e.mObject = ModelOf_unk(part);
                     e.mPos = ((atn::Matrix3x4*)static_cast<MapPartsModel*>(part)->mModel.mMtx.m)->GetTrans_unk();
@@ -151,7 +151,7 @@ int MapLift::vf0C() {
                     atn::ModelInstance* obj;
                     Entry_unk* e;
                     for (int i = 0; i < static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize; i++) {
-                        obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances.mData[i]->mInst;
+                        obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances[i]->mInst;
                         e = &mEntries.mData[n];
                         e->mType = 1;
                         e->mObject = obj;
@@ -162,7 +162,7 @@ int MapLift::vf0C() {
                 break;
             case 5:
                 if (HasLocator_unk(static_cast<MapPartsGimmickLoc*>(part)->mFile.fn_80473F18())) {
-                    Entry_unk& e = mEntries.mData[n++];
+                    Entry_unk& e = mEntries[n++];
                     e.mType = 3;
                     e.mObject = part;
                     e.mPos = lbl_807C7030;
@@ -328,8 +328,8 @@ void MapLift::vf70(int state) {
 
 // inferred: the pointers are not const (the original loads the vectors after the stores)
 void MapLift::fn_8042AB58(atn::Vector3* pos, atn::Vector3* prev) {
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        Entry_unk& e = mEntries.mData[i];
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        Entry_unk& e = mEntries[i];
         if (e.mType == 0) {
             atn::Model* const& model = (atn::Model*)e.mObject;
             atn::Matrix3x4& mtx = *(atn::Matrix3x4*)model->mMtx.m;

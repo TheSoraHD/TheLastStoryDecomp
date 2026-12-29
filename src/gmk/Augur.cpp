@@ -245,7 +245,7 @@ CharaTask* Augur::fn_8041F434(CharaTask* last) {
         if (point <= 0) {
             continue;
         }
-        int linked = lbl_8087F430->m10D8->mA0.mData[point - 1].fn_803CD958(mRoute - 1);
+        int linked = lbl_8087F430->m10D8->mA0[point - 1].fn_803CD958(mRoute - 1);
         if (linked <= 0) {
             continue;
         }

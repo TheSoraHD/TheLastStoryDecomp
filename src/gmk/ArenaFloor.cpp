@@ -40,7 +40,7 @@ int ArenaFloor::vf0C() {
                     count++;
                     break;
                 case 4:
-                    count += ((MapPartsLocatorSet*)part)->mInstances.mSize;
+                    count += ((MapPartsLocatorSet*)part)->mInstances.size();
                     break;
                 case 5:
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
@@ -85,7 +85,7 @@ int ArenaFloor::vf0C() {
                     ((MapPartsGimmickLoc*)part)->fn_8049994C(m6C, m78);
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
                         if (g->m20 == part) {
-                            Entry_unk& e = mEntries.mData[n++];
+                            Entry_unk& e = mEntries[n++];
                             e.mType = part->mType;
                             e.mObject = g;
                             e.mPos = g->m6C + m6C;
@@ -144,8 +144,8 @@ void ArenaFloor::vf10() {
 void ArenaFloor::fn_8041E480(float t) {
     Entry_unk* e;
     atn::Model* model;
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        e = &mEntries.mData[i];
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        e = &mEntries[i];
         switch (e->mType) {
         case 0: {
             model = (atn::Model*)e->mObject;

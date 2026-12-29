@@ -13,9 +13,9 @@
 // inferred: interaction spots of the scene (GameScene::mC4) and their connections (mCC); inline members
 // of GameScene declared in game/GameScene.h (names invented)
 inline gs::InteractionPoint* GameScene::FindSpot_unk(int id) {
-    for (unsigned int i = 0; i < (unsigned int)mC4.mSize; i++) {
-        if (mC4.mData[i].mId == id) {
-            return &mC4.mData[i];
+    for (unsigned int i = 0; i < (unsigned int)mC4.size(); i++) {
+        if (mC4[i].mId == id) {
+            return &mC4[i];
         }
     }
     return 0;
@@ -29,19 +29,19 @@ inline void GameScene::FindSpots_unk(gs::InteractionPoint** spots, int id) {
     }
 }
 inline gs::InteractionPoint* GameScene::FindLinkA_unk(gs::InteractionPoint* spot) {
-    for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
+    for (unsigned int i = 0; i < (unsigned int)mCC.size(); i++) {
         const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m00) {
-            return &mC4.mData[link.m04];
+            return &mC4[link.m04];
         }
     }
     return 0;
 }
 inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot) {
-    for (unsigned int i = 0; i < (unsigned int)mCC.mSize; i++) {
+    for (unsigned int i = 0; i < (unsigned int)mCC.size(); i++) {
         const gs::InteractionConnection& link = mCC[i];
         if (spot->mIndex - 1 == link.m04) {
-            return &mC4.mData[link.m00];
+            return &mC4[link.m00];
         }
     }
     return 0;
@@ -50,7 +50,7 @@ inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot
 
 // inferred: link between two route points (name invented; as in gmk/MeetingSpot.cpp)
 static inline int GetLink_unk(GameScene* table, int a, int b) {
-    return table->mA0.mData[a - 1].fn_803CD958(b - 1);
+    return table->mA0[a - 1].fn_803CD958(b - 1);
 }
 
 // inferred: index of the spot nearer to `chara` (name invented)

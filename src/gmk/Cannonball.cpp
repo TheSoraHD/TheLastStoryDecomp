@@ -142,7 +142,7 @@ inline MtxPtr GetNode_unk(atn::Model* model, const char* name) {
     if (index < 0) {
         mtx = 0;
     } else {
-        mtx = model->mMtx.mNodes.mData[index].m;
+        mtx = model->mMtx.mNodes[index].m;
     }
     return mtx;
 }

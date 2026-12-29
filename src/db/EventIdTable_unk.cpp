@@ -79,7 +79,7 @@ void EventIdTable_unk::fn_8020F248() {
         entry.m58 = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.m5C = strcmp(csv.fn_8005B9CC(), "") == 0 ? 1.0f : fn_800DC288(csv.mField);
         entry.mFlags |= atoi(csv.fn_8005B9CC()) != 0 ? 0x10 : 0;
-        mEntries.mData[(unsigned int)i] = entry;
+        mEntries[(unsigned int)i] = entry;
         i++;
     }
     atn::FileFreeBuffer((char*)data, false);
@@ -98,7 +98,7 @@ EventIdEntry_unk* EventIdTable_unk::fn_8020F71C(int id) {
 // codegen: id of the first entry whose name appears in `name`, -1 if none
 // The unsigned index makes MWCC increment i before the byte offset, as in the original
 int EventIdTable_unk::fn_8020F75C(const char* name) {
-    int count = mEntries.mSize;
+    int count = mEntries.size();
     EventIdEntry_unk* entry;
     for (int i = 0; i < count; i++) {
         entry = &mEntries.mData[(unsigned int)i];

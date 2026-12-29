@@ -137,14 +137,14 @@ void RandomItem::Start() {
     }
     gs::MovePoint* point;
     int n = table->m74;
-    for (unsigned int i = 0; i < mDrops.mSize; i++) {
+    for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk& drop = mDrops[i];
         for (int j = 1; j <= n; j++) {
-            point = &table->m98.mData[j - 1];
+            point = &table->m98[j - 1];
             RandomItemSphere_unk sphere;
             sphere.mCenter = point->mPos;
             sphere.mRadius = 0.5f * point->m14;
-            for (unsigned int k = 0; k < drop.mLocs.mSize; k++) {
+            for (unsigned int k = 0; k < drop.mLocs.size(); k++) {
                 RandomItemLoc_unk& loc = drop.mLocs[k];
                 RandomItemBox_unk box;
                 MakeLocMtx_unk(box.mMtx, loc);
@@ -177,13 +177,13 @@ void RandomItem::vf14() {
     if ((unsigned int)(m11C - 2) <= 1) {
         lbl_8087EEB0->fn_80063D3C(m154, 3.0f, 0.0f, 0xFFFFFF00);
     }
-    for (unsigned int i = 0; i < mDrops.mSize; i++) {
+    for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk* drop = &mDrops[i];
         unsigned int color = 0xFFFFAA00;
         if (drop != m144) {
             color = 0x66FFAA00;
         }
-        for (unsigned int j = 0; j < drop->mLocs.mSize; j++) {
+        for (unsigned int j = 0; j < drop->mLocs.size(); j++) {
             RandomItemLoc_unk& loc = drop->mLocs[j];
             atn::Matrix3x4 mtx;
             Mtx r;
@@ -234,7 +234,7 @@ void RandomItem::vf20() {
             mDrops.push_back(drop);
         } else if (strcmp(field, "LOC") == 0) {
             int id = atoi(csv.fn_8005B9CC());
-            for (unsigned int i = 0; i < mDrops.mSize; i++) {
+            for (unsigned int i = 0; i < mDrops.size(); i++) {
                 RandomItemDrop_unk& drop = mDrops[i];
                 if (id == drop.mId) {
                     RandomItemLoc_unk loc;
@@ -282,9 +282,9 @@ void RandomItem::fn_8043465C() {
     sphere.mRadius = player->m620;
     RandomItemDrop_unk* prev = m144;
     m144 = 0;
-    for (unsigned int i = 0; i < mDrops.mSize; i++) {
+    for (unsigned int i = 0; i < mDrops.size(); i++) {
         RandomItemDrop_unk& drop = mDrops[i];
-        for (unsigned int k = 0; k < drop.mLocs.mSize; k++) {
+        for (unsigned int k = 0; k < drop.mLocs.size(); k++) {
             RandomItemLoc_unk& loc = drop.mLocs[k];
             RandomItemBox_unk box;
             MakeLocMtx_unk(box.mMtx, loc);
@@ -576,7 +576,7 @@ int gmk::RandomItem::fn_80435908() {
     }
     CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
     atn::FixedArray_unk<gs::MovePoint*, 0x200> points;
-    for (unsigned int i = 0; i < this->m144->mPoints.mSize; i++) {
+    for (unsigned int i = 0; i < this->m144->mPoints.size(); i++) {
         gs::MovePoint* point = this->m144->mPoints[i];
         atn::Vector3 d = point->mPos - player->mPos;
         float distSq = d.LengthSq_unk();

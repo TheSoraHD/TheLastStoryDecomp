@@ -188,13 +188,13 @@ extern "C" unsigned int fn_80214F80(int a, int b, int c, int key) {
         if (entry->m00 == a && entry->m04 == b && entry->m08 == c) {
             size = entry->mList.mSize;
             for (unsigned int j = 0; j < size; j++) {
-                se = &entry->mList.mData[j];
+                se = &entry->mList[j];
                 if (se->mKey == key) {
                     return se->mSe;
                 }
             }
             if (size != 0) {
-                return entry->mList.mData[0].mSe;
+                return entry->mList[0].mSe;
             }
         }
     }

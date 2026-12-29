@@ -111,7 +111,7 @@ void Ocean::fn_804186D8() {
     }
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            MtxPtr mtx = mModel.mMtx.mNodes.mData[nodes[i]].m;
+            MtxPtr mtx = mModel.mMtx.mNodes[nodes[i]].m;
             *(atn::Matrix3x4*)mtx = TransMtx_unk(atn::Vector3(0.0f, heights[i], 0.0f));
             PSMTXConcat(mModel.mMtx.m, mtx, mtx);
         }
@@ -163,7 +163,7 @@ atn::Vector3 gmk::Ocean::fn_804188A0(atn::Vector3* pos) {
     nodes[1] = this->mModel.GetNodeNoByName("joint2", 0);
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            y[i] = ((atn::Matrix3x4*)this->mModel.mMtx.mNodes.mData[nodes[i]].m)->GetTrans_unk().y;
+            y[i] = ((atn::Matrix3x4*)this->mModel.mMtx.mNodes[nodes[i]].m)->GetTrans_unk().y;
         }
     }
     float h = y[0] * t + y[1] * (1.0f - t);

@@ -138,7 +138,7 @@ int RotaryRoom::vf0C() {
                     count++;
                     break;
                 case 4:
-                    count += ((MapPartsLocatorSet*)part)->mInstances.mSize;
+                    count += ((MapPartsLocatorSet*)part)->mInstances.size();
                     break;
                 case 5:
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
@@ -151,7 +151,7 @@ int RotaryRoom::vf0C() {
             }
             mEntries.Resize_unk(count, 0);
             fn_80424AD4();
-            for (unsigned int i = 0; i < mEntries.mSize; i++) {
+            for (unsigned int i = 0; i < mEntries.size(); i++) {
                 RotaryEntry_unk& e = mEntries[i];
                 atn::Vector3 pos = e.mMtx.GetTrans_unk();
                 __SetTrans_unk(e.mMtx, pos + m6C);
@@ -171,9 +171,9 @@ int RotaryRoom::vf0C() {
             for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                 if (part->mType == 6) {
                     MapPartsArea* areas = (MapPartsArea*)part;
-                    for (unsigned int j = 0; j < areas->mAreas.mSize; j++) {
-                        MapArea* area = areas->mAreas.mData[j];
-                        for (unsigned int k = 0; k < area->mSegments.mSize; k++) {
+                    for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                        MapArea* area = areas->mAreas[j];
+                        for (unsigned int k = 0; k < area->mSegments.size(); k++) {
                             atn::AABB_unk& seg = area->mSegments[k];
                             seg.mMin += m6C;
                             seg.mMax += m6C;
@@ -187,8 +187,8 @@ int RotaryRoom::vf0C() {
                     for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                         if (part->mType == 6) {
                             MapPartsArea* areas = (MapPartsArea*)part;
-                            for (unsigned int j = 0; j < areas->mAreas.mSize; j++) {
-                                MapArea* area = areas->mAreas.mData[j];
+                            for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
+                                MapArea* area = areas->mAreas[j];
                                 if (area->mHash == colli.mHash) {
                                     colli.m08 = areas;
                                     break;
@@ -271,7 +271,7 @@ void RotaryRoom::fn_80424AD4() {
         int type = part->mType;
         switch (type) {
         case 0: {
-            RotaryEntry_unk& e = mEntries.mData[n++];
+            RotaryEntry_unk& e = mEntries[n++];
             model = &((MapPartsModel*)part)->mModel;
             e.mType = type;
             e.mObject = model;
@@ -284,7 +284,7 @@ void RotaryRoom::fn_80424AD4() {
             RotaryEntry_unk* e;
             int i;
             for (i = 0; i < set->mInstances.mSize; i++) {
-                inst = set->mInstances.mData[i];
+                inst = set->mInstances[i];
                 e = &mEntries.mData[n];
                 e->mType = part->mType;
                 e->mObject = inst;
@@ -296,7 +296,7 @@ void RotaryRoom::fn_80424AD4() {
         case 5:
             for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
                 if (g->m20 == part) {
-                    RotaryEntry_unk& e = mEntries.mData[n];
+                    RotaryEntry_unk& e = mEntries[n];
                     e.mType = part->mType;
                     e.mObject = g;
                     e.m08 = g->m6C;
@@ -314,8 +314,8 @@ void RotaryRoom::fn_80424AD4() {
 
 // inferred: places every entry rotated by t (0 to 1) of the rotation offset around the room position
 void RotaryRoom::fn_80424FB4(float t) {
-    for (unsigned int i = 0; i < mEntries.mSize; i++) {
-        RotaryEntry_unk& e = mEntries.mData[i];
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        RotaryEntry_unk& e = mEntries[i];
         atn::Matrix3x4 m = e.mMtx;
         __SetTrans_unk(m, m.GetTrans_unk() - m6C);
         atn::Matrix3x4 rot = fn_800109E0(mRotOffset * t);

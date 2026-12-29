@@ -90,14 +90,14 @@ static inline atn::Matrix3x4* NodeMtx_unk(atn::Model* model, int node) {
 
 // inferred: sets the matrix of a joint and returns its position (name invented)
 static inline atn::Vector3 SetJointMtx_unk(ChainJointArray_unk& joints, int i, const atn::Matrix3x4& m) {
-    joints.mData[i].m1C = m;
-    return atn::Vector3(joints.mData[i].m1C.m[0][3], joints.mData[i].m1C.m[1][3], joints.mData[i].m1C.m[2][3]);
+    joints[i].m1C = m;
+    return atn::Vector3(joints[i].m1C.m[0][3], joints[i].m1C.m[1][3], joints[i].m1C.m[2][3]);
 }
 
 // inferred: updates the matrix of a joint from its node and returns its position (name invented)
 static inline atn::Vector3 UpdateJoint_unk(ChainJointArray_unk& joints, atn::Model* model, int i) {
-    joints.mData[i].m1C = *NodeMtx_unk(model, joints.mData[i].mNode);
-    return atn::Vector3(joints.mData[i].m1C.m[0][3], joints.mData[i].m1C.m[1][3], joints.mData[i].m1C.m[2][3]);
+    joints[i].m1C = *NodeMtx_unk(model, joints[i].mNode);
+    return atn::Vector3(joints[i].m1C.m[0][3], joints[i].m1C.m[1][3], joints[i].m1C.m[2][3]);
 }
 
 GimmickCommon* Chain::fn_8043B778(atn::Task* parent, GimmickDesc_unk* desc) {
@@ -152,15 +152,15 @@ void Chain::fn_8043B9E0() {
         mJoints.reset(new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints]);
         for (int i = 0; i < mNumJoints; i++) {
             mJoints[i].mNode = joints[i].mNode;
-            mJoints.mData[i].m04 = SetJointMtx_unk(mJoints, i, joints[i].m1C);
+            mJoints[i].m04 = SetJointMtx_unk(mJoints, i, joints[i].m1C);
             if (i < mNumJoints - 1) {
                 atn::Vector3 d = joints[i + 1].m1C.GetTrans_unk() - joints[i].m1C.GetTrans_unk();
-                mJoints.mData[i].m58 = d.Length_unk();
+                mJoints[i].m58 = d.Length_unk();
             } else {
-                mJoints.mData[i].m58 = 0.0f;
+                mJoints[i].m58 = 0.0f;
             }
-            mJoints.mData[i].m10 = mJoints.mData[i].m04;
-            mLength += mJoints.mData[i].m58;
+            mJoints[i].m10 = mJoints[i].m04;
+            mLength += mJoints[i].m58;
         }
         mJoints2.reset(new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints]);
         for (int i = 0; i < mNumJoints; i++) {
@@ -224,7 +224,7 @@ void Chain::fn_8043C508() {
         mModel.GetModel_unk()->m54 = MaxScale_unk(m);
         mModel.GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
         for (int i = 0; i < mNumJoints; i++) {
-            mJoints2.mData[i].m04 = UpdateJoint_unk(mJoints2, mModel.GetModel_unk(), i);
+            mJoints2[i].m04 = UpdateJoint_unk(mJoints2, mModel.GetModel_unk(), i);
         }
     }
     fn_8043CA58();
@@ -237,8 +237,8 @@ void Chain::fn_8043CA58() {
         tmp[i] = mJoints.mData[i];
     }
     for (int i = 0; i < mNumJoints; i++) {
-        mJoints.mData[i].m4C.y -= m340 * m33C;
-        tmp[i].m04 += mJoints.mData[i].m4C;
+        mJoints[i].m4C.y -= m340 * m33C;
+        tmp[i].m04 += mJoints[i].m4C;
     }
     int passes = 20;
     for (int it = 0; it < passes; it++) {
@@ -263,16 +263,16 @@ void Chain::fn_8043CA58() {
     tmp[0].m04 = m314;
     tmp[mNumJoints - 1].m04 = m320;
     for (int i = 0; i < mNumJoints; i++) {
-        atn::Vector3 d = tmp[i].m04 - mJoints.mData[i].m04;
+        atn::Vector3 d = tmp[i].m04 - mJoints[i].m04;
         tmp[i].m4C = d;
-        mJoints.mData[i].m4C = tmp[i].m4C;
-        mJoints.mData[i].m04 += tmp[i].m4C;
+        mJoints[i].m4C = tmp[i].m4C;
+        mJoints[i].m04 += tmp[i].m4C;
     }
     fn_8043CF58();
     for (int i = 0; i < mNumJoints; i++) {
-        mJoints.mData[i].m4C = mJoints.mData[i].m04 - mJoints.mData[i].m10;
-        mJoints.mData[i].m4C *= 0.9f;
-        mJoints.mData[i].m10 = mJoints.mData[i].m04;
+        mJoints[i].m4C = mJoints[i].m04 - mJoints[i].m10;
+        mJoints[i].m4C *= 0.9f;
+        mJoints[i].m10 = mJoints[i].m04;
     }
     delete[] tmp;
 }
@@ -315,7 +315,7 @@ void Chain::fn_8043CF58() {
     atn::Matrix3x4 rot;
     for (int i = 0; i < mNumJoints - 1; i++) {
         atn::Vector3 dir;
-        atn::VecAssign_unk(dir, mJoints.mData[i + 1].m04 - mJoints.mData[i].m04);
+        atn::VecAssign_unk(dir, mJoints[i + 1].m04 - mJoints[i].m04);
         if (dir.Length_unk() > 0.00001f) {
             atn::Quaternion_unk q0;
             atn::Quaternion_unk qr;
@@ -325,9 +325,9 @@ void Chain::fn_8043CF58() {
             atn::Vector3 axis;
             atn::VecAssign_unk(cur, dir);
             if (i == 0) {
-                atn::VecAssign_unk(prev, mJoints2.mData[i + 1].m04 - mJoints2.mData[i].m04);
+                atn::VecAssign_unk(prev, mJoints2[i + 1].m04 - mJoints2[i].m04);
             } else {
-                atn::VecAssign_unk(prev, mJoints.mData[i].m04 - mJoints.mData[i - 1].m04);
+                atn::VecAssign_unk(prev, mJoints[i].m04 - mJoints[i - 1].m04);
             }
             prev.Normalize_unk();
             cur.Normalize_unk();
@@ -339,9 +339,9 @@ void Chain::fn_8043CF58() {
                 float a = AcosOf_unk(dot);
                 rot.SetIdentity();
                 if (i == 0) {
-                    rot = mJoints2.mData[i].m1C;
+                    rot = mJoints2[i].m1C;
                 } else {
-                    rot = mJoints.mData[i - 1].m1C;
+                    rot = mJoints[i - 1].m1C;
                 }
                 rot.m[0][3] = 0.0f;
                 rot.m[1][3] = 0.0f;
@@ -359,28 +359,28 @@ void Chain::fn_8043CF58() {
                 Mtx m;
                 PSMTXQuat(m, &qr);
                 __MtxCopy(rot.m, m);
-                rot.m[0][3] = mJoints.mData[i].m04.x;
-                rot.m[1][3] = mJoints.mData[i].m04.y;
-                rot.m[2][3] = mJoints.mData[i].m04.z;
-                mJoints.mData[i].m1C = rot;
+                rot.m[0][3] = mJoints[i].m04.x;
+                rot.m[1][3] = mJoints[i].m04.y;
+                rot.m[2][3] = mJoints[i].m04.z;
+                mJoints[i].m1C = rot;
             } else {
                 if (i != 0) {
-                    __MtxCopy(mJoints.mData[i].m1C.m, mJoints.mData[i - 1].m1C.m);
+                    __MtxCopy(mJoints[i].m1C.m, mJoints[i - 1].m1C.m);
                 }
-                PlaceJoint_unk(mJoints.mData[i].m1C, mJoints.mData[i].m04);
+                PlaceJoint_unk(mJoints[i].m1C, mJoints[i].m04);
             }
         } else {
             if (i != 0) {
-                __MtxCopy(mJoints.mData[i].m1C.m, mJoints.mData[i - 1].m1C.m);
+                __MtxCopy(mJoints[i].m1C.m, mJoints[i - 1].m1C.m);
             }
-            PlaceJoint_unk(mJoints.mData[i].m1C, mJoints.mData[i].m04);
+            PlaceJoint_unk(mJoints[i].m1C, mJoints[i].m04);
         }
     }
-    mJoints.mData[mNumJoints - 1].m1C = rot;
-    PlaceJoint_unk(mJoints.mData[mNumJoints - 1].m1C, mJoints.mData[mNumJoints - 1].m04);
+    mJoints[mNumJoints - 1].m1C = rot;
+    PlaceJoint_unk(mJoints[mNumJoints - 1].m1C, mJoints[mNumJoints - 1].m04);
     for (int i = 0; i < mNumJoints; i++) {
-        MtxPtr node = mModel.GetModel_unk()->GetNodeMtx_unk(mJoints.mData[i].mNode);
-        *(atn::Matrix3x4*)node = mJoints.mData[i].m1C;
+        MtxPtr node = mModel.GetModel_unk()->GetNodeMtx_unk(mJoints[i].mNode);
+        *(atn::Matrix3x4*)node = mJoints[i].m1C;
     }
 }
 

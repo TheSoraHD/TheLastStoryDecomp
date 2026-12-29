@@ -103,7 +103,7 @@ void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
 
 // inferred: row of the reward table by id
 MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
-    for (unsigned int i = 0; i < this->mRows.mSize; i++) {
+    for (unsigned int i = 0; i < this->mRows.size(); i++) {
         MpRewardRow_unk* row = &this->mRows.mData[i];
         if (row->mId == id) {
             return row;
@@ -156,7 +156,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
             fn_80506C10(&out, row);
             for (unsigned int j = 0; j < out.size(); j++) {
                 if (save != 0 && CountItem_unk(save, out.mData[j], 4) <= 0) {
-                    return out.mData[j];
+                    return out[j];
                 }
             }
             if (++i >= this->mPvp[pvp].size()) {
@@ -183,7 +183,7 @@ int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
             fn_80506C10(&out, row);
             for (unsigned int j = 0; j < out.size(); j++) {
                 if (save != 0 && CountItem_unk(save, out.mData[j], 4) <= 0) {
-                    return out.mData[j];
+                    return out[j];
                 }
             }
             if (++i >= this->mRaid[raid].size() - 1) {
@@ -348,7 +348,7 @@ extern "C" void fn_80506D94(MpMessageTable_unk* table, const wchar_t* data, unsi
                             ListAt_unk(table, o1).mCapacity,
                             ListAt_unk(table, o1).mSize * 2);
         }
-        messages[ListAt_unk(table, o2).mSize] = e;
+        messages[ListAt_unk(table, o2).size()] = e;
         ListAt_unk(table, o2).mSize++;
     }
 }
@@ -387,7 +387,7 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 if (last >= n) {
                     break;
                 }
-                MpLevel_unk* e = &this->mLevels.mData[last];
+                MpLevel_unk* e = &this->mLevels[last];
                 e->mRank = last;
                 e->mExp = atoi(csv.fn_8005B9CC());
                 e->m0C = atoi(csv.fn_8005B9CC());
@@ -436,9 +436,9 @@ MpLevel_unk* MpLevelTable_unk::fn_805075C4(int exp) {
 // inferred: last level whose experience is not above `exp`
 MpLevel_unk* MpLevelTable_unk::fn_80507610(int exp) {
     MpLevel_unk* found = 0;
-    unsigned int n = this->mLevels.mSize - 1;
+    unsigned int n = this->mLevels.size() - 1;
     for (unsigned int i = 0; i < n; i++) {
-        MpLevel_unk* e = &this->mLevels.mData[i];
+        MpLevel_unk* e = &this->mLevels[i];
         if (exp < e->mExp) {
             break;
         }

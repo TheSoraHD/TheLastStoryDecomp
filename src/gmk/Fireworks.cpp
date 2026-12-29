@@ -85,7 +85,7 @@ void Fireworks::vf10() {
     for (int i = mFlashes.mCount - 1; i >= 0; i--) {
         if (mFlashes.mData[(unsigned int)i].mDelay > 0) {
             FwDec_unk(mFlashes.mData[(unsigned int)i].mDelay);
-        } else if (--mFlashes.mData[(unsigned int)i].mFrames > 0) {
+        } else if (--mFlashes[(unsigned int)i].mFrames > 0) {
             size += mFlashes.mData[(unsigned int)i].mSize;
         } else {
             mFlashes.Erase_unk(&mFlashes.mData[(unsigned int)i]);

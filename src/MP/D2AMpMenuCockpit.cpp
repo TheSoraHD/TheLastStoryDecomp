@@ -45,7 +45,7 @@ struct MpChara_unk {
 
 // inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
 inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
-    return &mgr->mPlayers.mData[i];
+    return &mgr->mPlayers[i];
 }
 
 

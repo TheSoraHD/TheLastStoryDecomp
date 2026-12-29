@@ -185,7 +185,7 @@ void FallingTower::fn_8041044C() {
     }
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            MtxPtr mtx = mModel.mMtx.mNodes.mData[nodes[i]].m;
+            MtxPtr mtx = mModel.mMtx.mNodes[nodes[i]].m;
             *(atn::Matrix3x4*)mtx = TransMtx_unk(atn::Vector3(0.0f, heights[i], 0.0f));
             PSMTXConcat(mModel.mMtx.m, mtx, mtx);
         }

@@ -65,7 +65,7 @@ inline bool Bat::IsLoading_unk() {
         return true;
     }
     for (int i = 0; i < mNum; i++) {
-        if (mBats.mData[(unsigned int)i].mModel.fn_8008B140() != 0) {
+        if (mBats[(unsigned int)i].mModel.fn_8008B140() != 0) {
             return true;
         }
     }
@@ -84,20 +84,20 @@ inline void Bat::UpdateModel_unk(int i) {
     atn::Matrix3x4 mtx;
     mtx = lbl_807C7060;
     atn::Matrix3x4 rot;
-    __MakeRotation_unk(rot, m78 + mBats.mData[i].mRot);
+    __MakeRotation_unk(rot, m78 + mBats[i].mRot);
     PSMTXConcat(rot.m, mtx.m, mtx.m);
-    BatUnit_unk& b = mBats.mData[i];
+    BatUnit_unk& b = mBats[i];
     __SetTransV_unk(mtx, m6C + b.mPos);
     __MtxCopy(b.mModel.mMtx.m, mtx.m);
     b.mModel.m54 = MaxScale_unk(mtx);
-    mBats.mData[i].mModel.fn_80097E80(1);
-    mBats.mData[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());
+    mBats[i].mModel.fn_80097E80(1);
+    mBats[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());
 }
 
 // inferred: per frame update of the model of a bat (name invented)
 inline void Bat::Update_unk(int i) {
-    mBats.mData[i].mModel.fn_80092A4C();
-    if (mBats.mData[i].mStateNo != 1) {
+    mBats[i].mModel.fn_80092A4C();
+    if (mBats[i].mStateNo != 1) {
         UpdateModel_unk(i);
     }
 }
@@ -105,7 +105,7 @@ inline void Bat::Update_unk(int i) {
 // The unsigned subscripts of the loops over mBats give the index/offset order
 void Bat::vf10() {
     for (int i = 0; i < mNum; i++) {
-        (this->*mBats.mData[(unsigned int)i].mState)(i);
+        (this->*mBats[(unsigned int)i].mState)(i);
     }
     if (mStarted == 1) {
         if (mTimer > 0 && --mTimer > 0) {
@@ -115,14 +115,14 @@ void Bat::vf10() {
         int i;
         int best = -1;
         for (i = 0; i < mNum; i++) {
-            if (mBats.mData[i].mStateNo == 1) {
+            if (mBats[i].mStateNo == 1) {
                 if (best == -1) {
                     best = i;
                 } else {
                     atn::Vector3 a;
                     atn::Vector3 b;
-                    atn::VecAssign_unk(a, m6C + mBats.mData[best].mPos);
-                    atn::VecAssign_unk(b, m6C + mBats.mData[i].mPos);
+                    atn::VecAssign_unk(a, m6C + mBats[best].mPos);
+                    atn::VecAssign_unk(b, m6C + mBats[i].mPos);
                     if (DistSq_unk(cam, a) > DistSq_unk(cam, b)) {
                         best = i;
                     }
@@ -130,10 +130,10 @@ void Bat::vf10() {
             }
         }
         if (best != -1) {
-            mBats.mData[best].mStart = mBats.mData[best].mPos;
+            mBats[best].mStart = mBats[best].mPos;
             mBats[best].mT = 0.0f;
             mBats[best].mStateNo = 2;
-            mBats[best].mState = &Bat::fn_80403BFC;            PlayMotion_unk(&mBats.mData[best].mModel, 1);
+            mBats[best].mState = &Bat::fn_80403BFC;            PlayMotion_unk(&mBats[best].mModel, 1);
         }
     }
     if (lbl_8087F430->fn_80370A78(0) == 1 && mStarted == 0) {
@@ -146,7 +146,7 @@ void Bat::vf10() {
 
 void Bat::vf14() {
     for (int i = 0; i < mNum; i++) {
-        BatUnit_unk* bat = &mBats.mData[(unsigned int)i];
+        BatUnit_unk* bat = &mBats[(unsigned int)i];
         if (bat->mStateNo != 4 && lbl_8087F0A8->mDrawMap != 0) {
 
             fn_803ED774(&bat->mModel);
@@ -158,18 +158,18 @@ void Bat::fn_80403308() {
     mStarted = 0;
     mTimer = mDelay;
     for (int i = 0; i < mNum; i++) {
-        mBats.mData[i].mState = &Bat::fn_80403BF8;
-        mBats.mData[i].mModel.m34C = 1;
-        mBats.mData[i].mModel.mTracks[0].m20 = 1.0f;
-        mBats.mData[i].mModel.mTracks[0].m0C = 1.2f;
-        PlayMotion_unk(&mBats.mData[i].mModel, 0);
-        mBats.mData[i].mModel.mTracks[0].m08 = mBats.mData[i].mModel.fn_80097D7C(0);
+        mBats[i].mState = &Bat::fn_80403BF8;
+        mBats[i].mModel.m34C = 1;
+        mBats[i].mModel.mTracks[0].m20 = 1.0f;
+        mBats[i].mModel.mTracks[0].m0C = 1.2f;
+        PlayMotion_unk(&mBats[i].mModel, 0);
+        mBats.mData[i].mModel.mTracks[0].m08 = mBats[i].mModel.fn_80097D7C(0);
         // inferred: the random numbers are written here, not through Rand_unk (40.0f goes before 1000.0f in .sdata2)
-        mBats.mData[i].mPos.Set_unk(40.0f * (rand() % 1001 / 1000.0f) - 20.0f, 0.0f,
+        mBats[i].mPos.Set_unk(40.0f * (rand() % 1001 / 1000.0f) - 20.0f, 0.0f,
                                     40.0f * (rand() % 1001 / 1000.0f) - 20.0f);
-        mBats.mData[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
-        mBats.mData[i].mStateNo = 1;
-        mBats.mData[i].mModel.fn_80092A4C();
+        mBats[i].mRot.Set_unk(0.0f, 0.0f, 0.0f);
+        mBats[i].mStateNo = 1;
+        mBats[i].mModel.fn_80092A4C();
         UpdateModel_unk(i);
     }
 }
@@ -199,9 +199,9 @@ void Bat::vf20() {
     } while (csv.fn_8005BBF8() != 0);
     mBats.Resize_unk(mNum, 0);
     for (i = 0; i < mNum; i++) {
-        (&mBats.mData[(unsigned int)i].mModel)->fn_8008AD4C(model, 0);
-        (&mBats.mData[(unsigned int)i].mModel)->fn_80097A88(0, path);
-        (&mBats.mData[(unsigned int)i].mModel)->fn_80097A88(1, name);
+        (&mBats[(unsigned int)i].mModel)->fn_8008AD4C(model, 0);
+        (&mBats[(unsigned int)i].mModel)->fn_80097A88(0, path);
+        (&mBats[(unsigned int)i].mModel)->fn_80097A88(1, name);
     }
 }
 
@@ -256,17 +256,17 @@ static inline void Next_unk(atn::SimpleArray<BatUnit_unk>& mBats, int i) {
 void Bat::fn_80403BFC(int i) {
     if (Move_unk(i) >= 1.0f) {
         Next_unk(mBats, i);
-        mBats.mData[i].mStateNo = 3;
-        mBats.mData[i].mState = &Bat::fn_80404064;
-        mBats.mData[i].mStep = 2.5f / mBats.mData[i].mEnd.Length_unk();
-        PlayMotion_unk(&mBats.mData[i].mModel, 1);
+        mBats[i].mStateNo = 3;
+        mBats[i].mState = &Bat::fn_80404064;
+        mBats[i].mStep = 2.5f / mBats[i].mEnd.Length_unk();
+        PlayMotion_unk(&mBats[i].mModel, 1);
     }
 }
 
 void Bat::fn_80404064(int i) {
     if (Move_unk(i) >= 1.0f) {
-        mBats.mData[i].mStateNo = 4;
-        mBats.mData[i].mState = &Bat::fn_80403BF4;
+        mBats[i].mStateNo = 4;
+        mBats[i].mState = &Bat::fn_80403BF4;
     }
 }
 

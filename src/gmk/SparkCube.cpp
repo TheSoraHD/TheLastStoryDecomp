@@ -63,7 +63,7 @@ int SparkCube::vf0C() {
         } else {
             mFades.Resize_unk(mSpark.GetRes_unk()->m30, 0);
             for (int i = 0; i < mSpark.GetRes_unk()->m30; i++) {
-                mFades.mData[(unsigned int)i].fn_803EBD6C(&mSpark, mSpark.GetRes_unk()->m50[i], 30, 30, 0.0f);
+                mFades[(unsigned int)i].fn_803EBD6C(&mSpark, mSpark.GetRes_unk()->m50[i], 30, 30, 0.0f);
             }
         }
         return 1;
@@ -117,7 +117,7 @@ void SparkCube::vf10() {
     }
     mColli.SetMtx_unk(*(atn::Matrix3x4*)GetMtx_unk(&mModel, "model01"));
     if (m54 >= 3) {
-        for (unsigned int i = 0; i < (unsigned int)mFades.mSize; i++) {
+        for (unsigned int i = 0; i < (unsigned int)mFades.size(); i++) {
             mFades[i].fn_803EBE74(&mSpark);
         }
         if (m54 == 3) {
@@ -243,7 +243,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         if (model != 0 && model->fn_80097D40(1) != 0) {
             model->fn_80097C08(0, 1, 1.0f, 0, 1, 1, 0.1f);
             m9C = 1;
-            for (unsigned int i = 0; i < (unsigned int)mFades.mSize; i++) {
+            for (unsigned int i = 0; i < (unsigned int)mFades.size(); i++) {
                 mFades[i].mReverse = 0;
             }
         }
@@ -275,7 +275,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         if (model != 0 && model->fn_80097D40(0) != 0) {
             model->fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
             model->mTracks[0].m08 = 1.0f;
-            for (unsigned int i = 0; i < (unsigned int)mFades.mSize; i++) {
+            for (unsigned int i = 0; i < (unsigned int)mFades.size(); i++) {
                 mFades[i].mReverse = 1;
             }
         }

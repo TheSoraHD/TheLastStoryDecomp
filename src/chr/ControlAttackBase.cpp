@@ -888,7 +888,7 @@ int ControlHitBackBullet::vf0C() {
     int result = 0;
     if (vf24() != 0) {
         atn::Vector3 front = GetFront_unk(mChara->mRot);
-        for (unsigned int i = 0; i < mBullets.mSize; i++) {
+        for (unsigned int i = 0; i < mBullets.size(); i++) {
             CharaTask* target = TargetOf_unk(mBullets.mData[i]);
             HomingBullet* bullet = mBullets.mData[i];
             atn::Vector3 center = (target->mColli.m3C + target->mColli.m48) * 0.5f;
@@ -916,7 +916,7 @@ int ControlHitBackBullet::vf0C() {
 }
 
 void ControlHitBackBullet::vf1C() {
-    for (unsigned int i = 0; i < mBullets.mSize; i++) {
+    for (unsigned int i = 0; i < mBullets.size(); i++) {
         mBullets.mData[i]->vf0C(1, 0);
     }
 }

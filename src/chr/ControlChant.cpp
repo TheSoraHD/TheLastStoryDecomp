@@ -465,7 +465,7 @@ static inline bool IsTarget_unk(CharaTask* chara) {
 }
 template <class List>
 static inline unsigned int CountOf_unk(const List& list) {
-    return list.mSize;
+    return list.size();
 }
 static inline atn::Matrix3x4 RotationY_unk(float angle) {
     atn::Matrix3x4 m;

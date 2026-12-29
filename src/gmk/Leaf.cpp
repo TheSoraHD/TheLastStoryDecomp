@@ -95,9 +95,9 @@ GimmickCommon* Leaf::fn_80400728(atn::Task* parent, int id, int arg) {
 }
 
 Leaf::~Leaf() {
-    for (unsigned int i = 0; i < mLeaves.mSize; i++) {
-        if (mLeaves.mData[i].mInst != 0) {
-            delete mLeaves.mData[i].mInst;
+    for (unsigned int i = 0; i < mLeaves.size(); i++) {
+        if (mLeaves[i].mInst != 0) {
+            delete mLeaves[i].mInst;
         }
     }
 }
@@ -106,7 +106,7 @@ Leaf::~Leaf() {
 int Leaf::vf0C() {
     if (fn_803EC91C() == 0) {
         for (int i = 0; i < mNumLeaf; i++) {
-            if ((mLeaves.mData[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
+            if ((mLeaves[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
                 return 0;
             }
         }
@@ -170,7 +170,7 @@ void Leaf::vf10() {
 void Leaf::vf14() {
     for (int i = 0; i < mNumLeaf; i++) {
         if (lbl_8087F0A8->mDrawMap != 0) {
-            atn::ModelInstance* inst = mLeaves.mData[(unsigned int)i].mInst;
+            atn::ModelInstance* inst = mLeaves[(unsigned int)i].mInst;
             if (m9C != 0) {
                 inst->m64 = 0;
                 inst->fn_8009E6EC(1);

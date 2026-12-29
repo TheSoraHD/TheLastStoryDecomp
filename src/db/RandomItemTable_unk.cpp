@@ -232,20 +232,20 @@ extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int ind
     int total = 0;
     int count = table->mSlots[k].size();
     for (int i = 0; i < count; i++) {
-        total += table->mSlots[k].mData[(unsigned int)i].mRate;
+        total += table->mSlots[k][(unsigned int)i].mRate;
     }
     if (total <= 0) {
         return false;
     }
     int r = rand() % total;
     for (int i = 0; i < count; i++) {
-        if (r < table->mSlots[k].mData[(unsigned int)i].mRate) {
+        if (r < table->mSlots[k][(unsigned int)i].mRate) {
             RandomItem_unk& it = table->mSlots[k].mData[(unsigned int)i];
             *item = it.mItem;
             sprintf(name, "%s", it.mName.c_str());
             return true;
         }
-        r -= table->mSlots[k].mData[(unsigned int)i].mRate;
+        r -= table->mSlots[k][(unsigned int)i].mRate;
     }
     return false;
 }

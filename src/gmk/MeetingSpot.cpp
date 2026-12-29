@@ -14,7 +14,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: link between two route points (name invented)
 static inline int GetLink_unk(int a, int b) {
-    return lbl_8087F430->m10D8->mA0.mData[a - 1].fn_803CD958(b - 1);
+    return lbl_8087F430->m10D8->mA0[a - 1].fn_803CD958(b - 1);
 }
 
 

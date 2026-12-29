@@ -92,7 +92,7 @@ extern "C" void fn_80207310() {
             }
             entry->mValues.Resize_unk(values.size(), 1, 0);
             for (unsigned int j = 0; j < values.size(); j++) {
-                entry->mValues.mData[j] = values[j];
+                entry->mValues[j] = values[j];
             }
             i++;
         }

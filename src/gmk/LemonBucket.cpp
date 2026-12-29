@@ -72,7 +72,7 @@ LemonBucket::LemonBucket(atn::Task* parent, GimmickDesc_unk* desc)
 int LemonBucket::vf0C() {
     if (fn_803EC91C() == 0 && fn_800D3FA4() != 0) {
         m54 = 1;
-        for (unsigned int i = 0; i < (unsigned int)mLemons.mSize; i++) {
+        for (unsigned int i = 0; i < (unsigned int)mLemons.size(); i++) {
             GimmickCommon* lemon = mLemons[i];
             lemon->mFlags |= 4;
         }
@@ -93,12 +93,12 @@ void LemonBucket::Start() {
 // codegen: updates the material fades and the node switches of the model (names invented; the
 // inlines give the loop registers of the original)
 static inline void UpdateFades_unk(atn::SimpleArray<GimmickMaterialFade_unk>& fades, atn::Model* model) {
-    for (unsigned int i = 0; i < fades.mSize; i++) {
+    for (unsigned int i = 0; i < fades.size(); i++) {
         fades[i].fn_803EBE74(model);
     }
 }
 static inline void UpdateSwitches_unk(atn::SimpleArray<GimmickMotionSwitch_unk>& switches, atn::Model* model) {
-    for (unsigned int i = 0; i < switches.mSize; i++) {
+    for (unsigned int i = 0; i < switches.size(); i++) {
         switches[i].fn_803EC0F8(model);
     }
 }
@@ -156,7 +156,7 @@ void LemonBucket::fn_8042FDBC() {
     }
     fn_800C31F4(sSe[1], 0, -1, 1.0f);
     GimmickMsg_unk msg(2);
-    for (unsigned int i = 0; i < mLemons.mSize; i++) {
+    for (unsigned int i = 0; i < mLemons.size(); i++) {
         float z = node[2][3];
         float y = node[1][3];
         float x = node[0][3];
@@ -229,7 +229,7 @@ void LemonBucket::vf20() {
             mScatterFrame = fn_800DC288(csv.fn_8005B9CC());
             mRange = fn_800DC288(csv.fn_8005B9CC());
             mLemons.Resize_unk(atoi(csv.fn_8005B9CC()), 0);
-            for (unsigned int i = 0; i < mLemons.mSize; i++) {
+            for (unsigned int i = 0; i < mLemons.size(); i++) {
                 mLemons[i] = Lemon::fn_8041524C(this, 30000, i);
             }
         }

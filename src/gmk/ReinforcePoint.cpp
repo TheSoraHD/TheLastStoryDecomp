@@ -85,7 +85,7 @@ void ReinforcePoint::Start() {
 // inferred: accessor of the game task and search of a place by its id (names invented)
 static inline GameTask* Game_unk() { return lbl_8087F430; }
 static inline gs::WarpPoint* Find_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
         if (id == table->m78[i].mId) {
             return &table->m78[i];
         }
