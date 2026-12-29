@@ -1456,14 +1456,12 @@ void* Sequence::fn_805430BC(unsigned int index, int key) {
 
 // TAIL: the functions below come after all the others of the file
 
-// codegen: returns 1 (li r3, 0x1)
 int StringData::vf10() const { return 1; }
 
 void StringData::vf0C() {}
 
 void StringData::vf08() {}
 
-// codegen: returns 1 (li r3, 0x1)
 int DummyData::vf10() const { return 1; }
 
 void DummyData::vf0C() {}

@@ -41,7 +41,7 @@ static inline int IsTriggered_unk(int button) {
 namespace MP {
 
 
-// codegen: const (the store of the __sinit is scheduled after the reload of the return address)
+// inferred: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuMessageList* D2AMpMenuMessageList::sInstance;
 int D2AMpMenuMessageList::sPage;

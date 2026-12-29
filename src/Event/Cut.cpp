@@ -87,7 +87,7 @@ const char* Cut::fn_8053C124(int skip) {
     }
 }
 
-// codegen: the reader of the cut attributes was stripped by the linker; only the basic_string
+// inferred: the reader of the cut attributes was stripped by the linker; only the basic_string
 // errors of its string copy are left in @stringBase0. Reconstructed minimally so that the pool
 // keeps its layout.
 void Cut::fn_Stripped_unk(std::string& path) {

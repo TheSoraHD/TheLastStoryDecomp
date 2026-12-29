@@ -50,12 +50,16 @@ extern "C" int fn_8001A444(int index) {
     return 0;
 }
 
-// codegen: the original reloads lbl_8087EE64 inside the copy loop; only a volatile read of the
-// pointer in the body reproduces it (the loop condition alone keeps the plain load)
+// codegen: the team through a function: the loop reads lbl_8087EE64 again for the member (fn_8001A464)
+static inline TeamAI_unk* GetTeam_unk() {
+    return lbl_8087EE64;
+}
+
+// inferred: copies the members of the team to a list of 16
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < lbl_8087EE64->mNumMembers && i < 16; i++) {
-        list[i] = (*(TeamAI_unk* volatile*)&lbl_8087EE64)->mMembers[i];
+    for (i = 0; i < GetTeam_unk()->GetNumMembers_unk() && i < 16; i++) {
+        list[i] = lbl_8087EE64->mMembers[i];
     }
     for (; i < 16; i++) {
         list[i] = 0;
@@ -442,7 +446,7 @@ extern "C" int fn_8001B984(CharaTask* chara) {
     return lbl_8087EE68->fn_800197A4(&out, &count, chara, &back, 0, 60.0f);
 }
 
-// codegen: the callers (AI/AI_archer_attack01) pass the chara, a route point, two ints and three floats; the
+// inferred: the callers (AI/AI_archer_attack01) pass the chara, a route point, two ints and three floats; the
 // point is not used (the original only moves r3 into r4) and the rest reach fn_80018C80 in place
 extern "C" int fn_8001BA88(CharaTask* chara, int point, int arg4, int arg5, float range, float min, float max) {
     if (range < 0.0f) {

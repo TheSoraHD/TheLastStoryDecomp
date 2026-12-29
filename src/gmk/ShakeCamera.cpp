@@ -39,7 +39,7 @@ GimmickCommon* ShakeCamera::fn_80421454(atn::Task* parent, GimmickDesc_unk* desc
     return 0;
 }
 
-// codegen: defined here (the original emits it right after the factory)
+// inferred: defined here (the original emits it right after the factory)
 ShakeCamera::~ShakeCamera() {}
 
 int ShakeCamera::vf0C() {

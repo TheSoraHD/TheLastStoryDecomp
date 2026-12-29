@@ -4,7 +4,7 @@
 #include "game/GameUI.h"
 #include "game/GameTask.h"
 
-// codegen: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
+// inferred: settings of the fixed mode of the field camera (GameCamera::m4FC position, m508 target,
 // m514 fovy, m518 follow the character); built on the stack and copied into the camera
 struct CameraParam_unk {
     CameraParam_unk(float px, float py, float pz, float tx, float ty, float tz, float fov, int flag)

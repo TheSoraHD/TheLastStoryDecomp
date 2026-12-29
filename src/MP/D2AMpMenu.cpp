@@ -128,7 +128,7 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     m299C.Clear();
 }
 
-// codegen: auto-inlined in the constructor of the menu (the out-of-line copy is dead-stripped)
+// inferred: auto-inlined in the constructor of the menu (the out-of-line copy is dead-stripped)
 D2AMpMenuRankMark::D2AMpMenuRankMark(atn::Task* parent) : atn::Task(parent) {
     for (int i = 0; i < 3; i++) {
         mMarks[i] = fn_801F3FF8(this, "/data/d2anime/online_rank_mark.d2a", 0);

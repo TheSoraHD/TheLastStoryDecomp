@@ -11,13 +11,13 @@
 
 struct Pad_unk;
 
-// codegen: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
+// inferred: weak copies of small inlines (getters of the pad, the camera and its rotation, cosine,
 // dot product, horizontal length, rotation setter); the original calls them out of line in
 // fn_801C346C (inline budget exceeded)
 inline Pad_unk* GetPad_unk() {
     return lbl_8087EF70;
 }
-// codegen: weak copies of another file (the original calls them out of line)
+// inferred: weak copies of another file (the original calls them out of line)
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
 }

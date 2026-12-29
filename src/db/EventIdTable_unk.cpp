@@ -109,7 +109,7 @@ int EventIdTable_unk::fn_8020F75C(const char* name) {
     return -1;
 }
 
-// codegen: function with no caller left in the game (stripped by the linker); only the
+// inferred: function with no caller left in the game (stripped by the linker); only the
 // basic_string error messages of its weak copies remain at the end of the pool. Body and name
 // invented.
 std::string EventIdTable_unk::Stripped_unk(int id) {

@@ -397,7 +397,7 @@ ActionParam_unk* Action::fn_80539330(unsigned int hash) {
     return 0;
 }
 
-// codegen: const (m10 is loaded before the stack frame is made)
+// inferred: const (m10 is loaded before the stack frame is made)
 float Action::fn_805393A4(int frame) const {
     return (float)(frame - m10) / (float)(m14 - m10);
 }
@@ -490,7 +490,7 @@ void Action::vf0C(int n, int value) {
 
 Action::~Action() {}
 
-// codegen: the reader of the action attributes was stripped by the linker (free function here: the class
+// inferred: the reader of the action attributes was stripped by the linker (free function here: the class
 // header is included without std::string); only its literals are left in
 // @stringBase0 ("." and the basic_string errors of the out-of-line append), as in Event/Label.cpp.
 // Reconstructed minimally so that the pool keeps its layout.

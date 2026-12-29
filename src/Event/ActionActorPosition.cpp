@@ -775,7 +775,7 @@ static inline float Fade_unk(float angle, float t, int fadeIn, int fadeOut, int 
     }
     return angle;
 }
-// codegen: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
+// inferred: function without calls, dropped by the linker (name and contents invented; what is known is its constants): the pool
 // has 0.5, 4.0, 2.0 and 3.0 in this order (0x80887E50-0x80887E5C) between the ones of ActionActorPosition::vf0C and the 32767.0 of
 // ActionActorEyes::fn_80553A74, and the functions that use 0.5, 4.0 and 3.0 come much later
 float EaseEyes_unk(float t) {

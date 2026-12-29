@@ -151,7 +151,7 @@ int ActionCameraMode::vf0C(Action* arg, int phase) {
             float yaw = atn::DegToRad_unk(arg->GetParam_unk(8)->m04.f);
             float pitch = atn::DegToRad_unk(arg->GetParam_unk(9)->m04.f);
             int keep = ParamValue_unk(arg->GetParam_unk(10));
-            // codegen: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
+            // inferred: read and never used (0x8055AA08: cmpwi r0,11 without a branch, between the reads of 10 and 12)
             int fade = arg->GetParam_unk(11)->m04.i;
             int reset = arg->GetParam_unk(12)->m04.i;
             int head = arg->GetParam_unk(13)->m04.i;

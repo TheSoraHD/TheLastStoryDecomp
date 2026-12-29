@@ -189,6 +189,7 @@ struct TeamAI_unk : public TeamNode_unk {
     int GetId_unk() const { return m218 != 0 ? m218->mId : 0; }
     CharaTask* GetLeader_unk() const { return m218 != 0 ? m218->mLeader : 0; }
     int GetAIType_unk() const { return m218 != 0 ? m218->mAIType : 0; } // inferred: name invented
+    int GetNumMembers_unk() const { return mNumMembers; }               // inferred: name invented
 
     // game/TeamAI_unk.cpp (names invented)
     void fn_805AE26C(int type, gs::SceneGroup_unk* data); // inferred: setup

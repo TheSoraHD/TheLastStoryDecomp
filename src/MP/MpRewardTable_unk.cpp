@@ -423,18 +423,14 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
 
 // inferred: level reached with `exp` (the first one above it, else the last)
 MpLevel_unk* MpLevelTable_unk::fn_805075C4(int exp) {
-    MpLevel_unk* e;
-    unsigned int n;
-    n = this->mLevels.mSize - 1;
+    unsigned int n = this->mLevels.size() - 1;
     for (unsigned int i = 0; i < n; i++) {
-        // inferred: the data pointer is reloaded every iteration (volatile read; visible where the
-        // function is inlined twice in fn_80507654)
-        e = &(*(MpLevel_unk* volatile*)&this->mLevels.mData)[i];
+        MpLevel_unk* e = &this->mLevels[i];
         if (exp < e->mExp) {
             return e;
         }
     }
-    return &this->mLevels.mData[n];
+    return &this->mLevels[n];
 }
 
 // inferred: last level whose experience is not above `exp`

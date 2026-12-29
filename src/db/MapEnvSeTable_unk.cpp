@@ -10,7 +10,7 @@
 extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
 
 
-// codegen: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
+// inferred: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array
 struct EnvSe_unk {
     EnvSe_unk() : mKey(0), mSe(0) {}
@@ -35,7 +35,7 @@ inline void InitList_unk(atn::SimpleVector<EnvSe_unk>& list, unsigned int n) {
     list.mSize = 0;
 }
 
-// codegen: one row of /boot/map_envse_table.csv (0x18 bytes): a map id and its sounds; inline
+// inferred: one row of /boot/map_envse_table.csv (0x18 bytes): a map id and its sounds; inline
 // constructor and destructor emitted out of line (fn_80214BF4, fn_80214E24)
 struct MapEnvSe_unk {
     MapEnvSe_unk() : m00(-1), m04(0), m08(0) { InitList_unk(mList, 2); }
@@ -47,7 +47,7 @@ struct MapEnvSe_unk {
     atn::SimpleVector<EnvSe_unk> mList;
 };
 
-// codegen: one row of /boot/loading_envse_table.csv (0x14 bytes); inline constructor and empty
+// inferred: one row of /boot/loading_envse_table.csv (0x14 bytes); inline constructor and empty
 // destructor emitted out of line (fn_80214E14, fn_80214E94)
 struct LoadingEnvSe_unk {
     LoadingEnvSe_unk() : mSe(0) {}

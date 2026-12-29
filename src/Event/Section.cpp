@@ -30,7 +30,7 @@ Channel* Section::fn_8053C788() {
     return mChannels.back().get();
 }
 
-// codegen: the reader of the section attributes was stripped by the linker; only its literals are
+// inferred: the reader of the section attributes was stripped by the linker; only its literals are
 // left in @stringBase0 ("." and the basic_string errors of the out-of-line replace). Reconstructed
 // minimally so that the pool keeps its layout.
 void Section::fn_Stripped_unk(std::string& path) {

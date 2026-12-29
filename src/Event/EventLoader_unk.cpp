@@ -80,7 +80,7 @@ void Sequence::fn_80576030(const char* path, void* arg) {
     m2A0 = (fn_8006B2D8(fn_8006B174(std::string(path))) + ".pk").c_str();
 }
 
-// codegen: a reader of ".xml" event files was stripped by the linker; only its literal is left in
+// inferred: a reader of ".xml" event files was stripped by the linker; only its literal is left in
 // @stringBase0 (before the basic_string messages of the instantiated members). Reconstructed
 // minimally so that the pool keeps its layout (not static: an unused static function is dropped by
 // the compiler together with its literal).

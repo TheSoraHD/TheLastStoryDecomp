@@ -5,7 +5,7 @@
 
 
 
-// codegen: one column of /boot/market_price.csv (58 prices, 0xE8 bytes); the inline constructor
+// inferred: one column of /boot/market_price.csv (58 prices, 0xE8 bytes); the inline constructor
 // is emitted out of line (fn_802178C4) for __construct_new_array
 struct MarketPrice_unk {
     MarketPrice_unk() {
