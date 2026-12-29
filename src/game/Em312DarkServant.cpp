@@ -193,10 +193,8 @@ void Em312DarkServant::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x4000) == 0x4000) {
         m14E0 = m157C;
     }
-    // codegen: the original reloads both counters here (volatile reads)
-    if (*(int*)&m14E0 >= *(volatile int*)&m157C) {
+    if (IsDown_unk()) {
         KnockDown_unk();
-
     } else if (m58C == 12 && m14C0 < 25) {
         vf100(6);
     }
@@ -216,17 +214,14 @@ void Em312DarkServant::fn_8030E4AC() {
 }
 
 void Em312DarkServant::fn_8030E530() {
-    Em312DarkServant* s = this;
-    s->m14E0 = 0;
-    if ((s->mStatus.m0C & 0x4000) == 0x4000) {
-        s->mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
+    m14E0 = 0;
+    if ((mStatus.m0C & 0x4000) == 0x4000) {
+        mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
     }
-    // codegen: the original reloads m54C after the test (volatile read through a cast)
-    if (s->m14D8 != 0 && (*(volatile unsigned int*)&s->m54C & 0x2000) == 0x2000) {
-        s->m14A8 |= 0x04000000;
-        s->m54C &= ~0x2000;
+    if (m14D8 != 0 && IsFlag54C_unk(0x2000)) {
+        m14A8 |= 0x04000000;
+        m54C &= ~0x2000;
     }
-
 }
 
 // inferred: list of servants of the master (name invented)
