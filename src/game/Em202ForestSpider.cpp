@@ -38,6 +38,7 @@
 #include "game/SpiderHelpers_unk.h"
 #include <stdlib.h>
 #include <math.h>
+#include "game/ListGrowSize_unk.h"
 
 
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
@@ -136,27 +137,6 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
 }
 
 Em202ForestSpider::~Em202ForestSpider() {}
-
-// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
-// address of the element comes before the new size (as in game/Em202MothersSpider.cpp)
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        begin()[size] = x;
-        this->mSize = size + 1;
-    }
-}
-// inferred: in this copy of push_back the number of elements of the buffer is read once into a local: the
-// address of the element comes before the new size (as in game/Em202MothersSpider.cpp)
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        unsigned int size = this->mSize;
-        begin()[size] = x;
-        this->mSize = size + 1;
-    }
-}
 
 int Em202ForestSpider::vf0C() {
     int loading = 0;

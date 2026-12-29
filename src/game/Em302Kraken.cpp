@@ -40,36 +40,7 @@
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 #include "math/Color4f_unk.h"
-
-// inferred: element of the reallocation buffer by index (names invented); in fn_802DD1B4 the address of the
-// start of the buffer is computed before the index (0x802DD4B0), which the generic copies of std/vector.h do not
-static inline EnemyTask*& BufAt_unk(std::__vec_split_unk<EnemyTask*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__append_copies_unk(unsigned int n, EnemyTask* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
-// inferred: as the generic one, with the size in bytes in a local
-template <>
-inline void std::__vec_split_unk<EnemyTask*>::__push_front_unk(EnemyTask** first, EnemyTask** last) {
-    unsigned int bytes;
-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(EnemyTask*);
-    mStart -= n;
-    bytes = n * sizeof(EnemyTask*);
-    memcpy(this->mData + mStart, first, bytes);
-    memset(first, 0, bytes);
-    this->mSize += n;
-}
+#include "game/ListGrowAt_unk.h"
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 // inferred: same with the manager as a parameter (read first; fn_802DAA38)
@@ -1294,17 +1265,6 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
 // inferred: local list of party members (derived from std::vector like the other lists; name invented)
 typedef std::vector<CharaTask*> KrakenCharaList_unk;
 
-// inferred: as the generic one of std/vector.h, with the size in bytes in a local (0x802DCC9C)
-template <>
-inline void std::__vec_split_unk<CharaTask*>::__push_front_unk(CharaTask** first, CharaTask** last) {
-    unsigned int bytes;
-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(CharaTask*);
-    mStart -= n;
-    bytes = n * sizeof(CharaTask*);
-    memcpy(this->mData + mStart, first, bytes);
-    memset(first, 0, bytes);
-    this->mSize += n;
-}
 // inferred: reinforcements of the party: up to `count` members (alive, not held, not hidden) are taken
 // in a fixed order starting at a random slot; state 2 stops them, state 0 stuns them for 900 frames,
 // state 3 binds them (names invented)

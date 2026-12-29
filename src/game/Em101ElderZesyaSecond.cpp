@@ -31,6 +31,7 @@
 
 #include "math/Color4f_unk.h"
 #include <stdlib.h>
+#include "game/ListGrowAt_unk.h"
 
 // inferred: sound effects of the barrier
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
@@ -72,19 +73,6 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* i
 }
 
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
-
-// inferred: element of the reallocation buffer by index (name invented)
-static inline gs::WarpPoint*& BufAt_unk(std::__vec_split_unk<gs::WarpPoint*>* b, unsigned int i) { return b->begin()[i]; }
-
-// inferred: in this copy of push_back the address of the start of the buffer is computed before the index
-// (0x8025AA9C)
-template <>
-inline void std::__vec_split_unk<gs::WarpPoint*>::__append_copies_unk(unsigned int n, gs::WarpPoint* const& x) {
-    for (; n != 0; n--) {
-        BufAt_unk(this, this->mSize) = x;
-        this->mSize++;
-    }
-}
 
 int Em101ElderZesyaSecond::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m14B0.fn_80473F50() == 0 &&
