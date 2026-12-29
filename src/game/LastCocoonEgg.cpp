@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/LastCocoonEgg.h"
@@ -744,13 +745,6 @@ void LastCocoonEgg::fn_80456194() {
     }
 }
 
-extern "C" int fn_80053BD0(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* c,
-                           const atn::ColliCapsuleShape_unk* capsule); // inferred: segment against capsule
-// inferred: segment of a shot (a capsule shape without radius; as Segment_unk of chr/ControlPushedDown.cpp)
-struct EggSegment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
 // inferred: start of the shots, 10 above the egg (name invented)
 static inline atn::Vector3 EggStart_unk(const LastCocoonEgg* egg) {
     return atn::Vector3(egg->mPos.x, 10.0f + egg->mPos.y, egg->mPos.z);
@@ -794,12 +788,11 @@ void LastCocoonEgg::fn_804562E4() {
                     atn::Vector3 dir;
                     SetNormal_unk(dir, hips - EggStart_unk(this));
                     atn::Vector3 from = EggStart_unk(this);
-                    EggSegment_unk seg;
+                    Segment_unk seg;
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 30.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
-                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                    if (fn_80053BD0(&result, &seg, mColli.fn_80315644()) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;
@@ -827,12 +820,11 @@ void LastCocoonEgg::fn_804562E4() {
                     PSMTXMultVec(rz, &dir, &dir);
                     PSMTXMultVec(m.m, &dir, &dir);
                     atn::Vector3 from = EggStart_unk(this);
-                    EggSegment_unk seg;
+                    Segment_unk seg;
                     atn::ColliResult_unk result;
                     atn::VecAssign_unk(seg.mStart, from + atn::Vector3(dir) * 50.0f);
                     atn::VecAssign_unk(seg.mEnd, from);
-                    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
-                                    (const atn::ColliCapsuleShape_unk*)&mColli.m3C) != 0) {
+                    if (fn_80053BD0(&result, &seg, mColli.fn_80315644()) != 0) {
                         from = result.m04;
                     }
                     mgr = lbl_8087F048;

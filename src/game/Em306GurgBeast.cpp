@@ -799,7 +799,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     }
     atn::Vector3 start(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44(), &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;

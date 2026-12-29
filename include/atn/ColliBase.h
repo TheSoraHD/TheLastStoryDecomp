@@ -3,6 +3,8 @@
 
 #include "atn/LH_ColliTree.h"
 #include "atn/LH_ColliObject.h"
+#include "atn/Segment_unk.h"
+#include "atn/Sphere.h"
 #include "math/Vec.h"
 
 // Collision shapes of the engine. The constructors/destructors, the overrides and the vtables are
@@ -31,25 +33,26 @@ namespace atn {
 class ColliBase;
 
 // inferred: sphere (center, radius) used as the query of the sphere tests (vf0C)
-struct ColliSphereShape_unk {
+struct ColliSphereShape_unk : Sphere {
     ColliSphereShape_unk() {}
-    ColliSphereShape_unk(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}
+    ColliSphereShape_unk(const Vector3& center, float radius) : Sphere(center, radius) {}
     // inferred: the bounding sphere of atn/LH_ColliObject.cpp starts as (f, f, f), f
-    explicit ColliSphereShape_unk(float f) : mCenter(f, f, f), mRadius(f) {}
+    explicit ColliSphereShape_unk(float f) {
+        mCenter.Set_unk(f, f, f);
+        mRadius = f;
+    }
     void SetCenter_unk(const Vector3& c) { mCenter = c; }
-    Vector3 mCenter;
-    float mRadius;
 };
 
 // inferred: capsule (segment + radius) used as the query of the capsule tests (vf10) and by
-// atn::ColliCapsule
-struct ColliCapsuleShape_unk {
+// atn::ColliCapsule; the tests that only read the segment take a Segment_unk
+struct ColliCapsuleShape_unk : Segment_unk {
     float fn_80050E18(const ColliCapsuleShape_unk*, Vector3*, Vector3*) const;
     int fn_80051C78(const ColliCapsuleShape_unk*) const;
 
     ColliCapsuleShape_unk() {}
     ColliCapsuleShape_unk(const Vector3& start, const Vector3& end, float radius)
-        : mStart(start), mEnd(end), mRadius(radius) {}
+        : Segment_unk(start, end), mRadius(radius) {}
     // inferred: makes the segment vertical, keeping its length (ColliBase::mFlags 0x80000000;
     // name invented)
     void SetUpright_unk() {
@@ -61,8 +64,6 @@ struct ColliCapsuleShape_unk {
         }
         mEnd.y += len;
     }
-    Vector3 mStart;
-    Vector3 mEnd;
     float mRadius;
 };
 
@@ -154,7 +155,7 @@ public:
     int fn_80056EB0(const int* cell) const; // inferred: the shape is in the cell range (x, z, size)
     // inferred: cell of a bounding sphere (inlined by the vf1C of the sphere, box and object; name
     // invented)
-    void SetCell_unk(const ColliSphereShape_unk& s, const ColliTreeBounds_unk* grid) {
+    void SetCell_unk(const Sphere& s, const ColliTreeBounds_unk* grid) {
         float inv;
         float size = grid->mCellSize;
         inv = 1.0f / size;
@@ -181,8 +182,6 @@ public:
 // gmk::LandMine.
 class ColliSphere : public ColliBase {
 public:
-    // inferred: center and radius, assigned as one value
-    typedef ColliSphereShape_unk Sphere_unk;
     ColliSphere() : ColliBase(0) {}
     virtual int vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,
                      int arg);
@@ -192,7 +191,7 @@ public:
     virtual void vf18(int a, int b, int c, int d);
     virtual void vf1C(const ColliTreeBounds_unk* grid);
 
-    Sphere_unk mSphere; // 0x3C
+    atn::Sphere mSphere; // 0x3C
 };
 
 // The name is in the DOL (__vt__Q23atn12ColliCapsule, 0x80777630); layout from CharaTask (+0x5B8).

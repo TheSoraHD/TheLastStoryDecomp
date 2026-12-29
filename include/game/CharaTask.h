@@ -694,14 +694,8 @@ public:
     void fn_80149A30(); // inferred: debug display and visibility update
     int fn_8014FB60();
 
-    // inferred: bounding sphere returned by value
-    struct Sphere_unk {
-        atn::Vector3 mCenter;
-        float mRadius;
-    };
-
     void fn_801539E0();
-    Sphere_unk fn_80176548(const atn::Vector3& pos); // inferred
+    atn::Sphere fn_80176548(const atn::Vector3& pos); // inferred: bounding sphere
     void fn_801765D8(); // inferred: disables the character (mFlags 4)
     void fn_80155DAC(int arg);
     void fn_8016DA4C();
@@ -786,7 +780,7 @@ public:
             m04.mRadius = 5.0f;
         }
         int m00;
-        Sphere_unk m04; // inferred: drawn as a debug sphere (0x80149A30)
+        atn::Sphere m04; // inferred: drawn as a debug sphere (0x80149A30)
     };
     atn::SimpleVector<Item14_unk>* GetSpheres_unk() { return &m624; } // inferred: weak copy 0x803D6EB8
     Item14_unk* fn_80148B0C(int index);

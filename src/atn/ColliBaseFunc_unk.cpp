@@ -4,6 +4,7 @@
 // of 0x100 results used by its queries: sphere (fn_8004CCA0), segment (fn_8004ED34) and moving
 // sphere (fn_8004D388).
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Memory.h"
 #include "atn/ColliData_unk.h"
 #include "atn/ColliManager_unk.h"
@@ -295,7 +296,6 @@ struct ColliLinePoints_unk {
     Vector3 mA;
     Vector3 mB;
 };
-extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out); // inferred
 extern "C" void fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, ColliLinePoints_unk* out); // inferred
 
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))

@@ -516,7 +516,7 @@ void Em208Queen::fn_802CA490() {
             int fps = lbl_8087F0A8->m030;
             move.y += -98.1f / (float)(fps * fps);
             atn::ColliResult_unk result;
-            CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+            atn::Sphere sphere = fn_80176548(mPos);
             lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x20000000, &mColli, 0, sphere.mRadius);
             mPos = result.m10;
             mPos -= m5A4;

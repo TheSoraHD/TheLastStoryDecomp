@@ -1,6 +1,7 @@
 #include "game/Em204Mulue.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -76,7 +77,6 @@ BattleTask* fn_8013A194(); // inferred: effect/bullet manager (weak copy of anot
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 
 static inline atn::Vector3 GetNodePos2_unk(MtxPtr m) {
     float y = m[1][3]; float x = m[0][3]; return atn::Vector3(x, y, m[2][3]);
@@ -412,15 +412,15 @@ void Em204BigMulue::fn_802AE954() {
         if (g->m50 == 1 && g->vf5C() != 0) {
             atn::ColliSphere* colli = (atn::ColliSphere*)g->vf50();
             if (colli != 0) {
-                CharaTask::Sphere_unk s;
+                atn::Sphere s;
                 s.mCenter = colli->mSphere.mCenter;
                 s.mRadius = colli->mSphere.mRadius;
                 int hit = 0;
                 for (unsigned int i = 0; i < m1A34.size(); i++) {
-                    CharaTask::Sphere_unk c;
+                    atn::Sphere c;
                     c.mCenter = m624[i].m04.mCenter;
                     c.mRadius = m624[i].m04.mRadius;
-                    if (fn_80051A88(&s, &c.mCenter)) {
+                    if (fn_80051A88(&s, &c)) {
                         hit = 1;
                         break;
                     }
@@ -973,7 +973,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
     atn::Vector3 c;
     atn::Vector3 p;
     for (i = 0; i < 4; i++) {
-        CharaTask::Sphere_unk s = fn_80176548(mPos);
+        atn::Sphere s = fn_80176548(mPos);
         s.mCenter += mRot * s.mRadius;
         s.mRadius *= 0.5f;
         float yaw = mRot.y;

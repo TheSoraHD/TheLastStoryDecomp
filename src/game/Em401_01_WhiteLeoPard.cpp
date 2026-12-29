@@ -539,7 +539,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     int keepRot = 1;
     atn::Vector3 oldPos(pos);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = arg != 0 ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -810,7 +810,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
     m1588 = m1588 > 6.0f ? m1588 : 6.0f;
     atn::Vector3 move(m157C * (float)m1588);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
     mPos = result.m10;
     mPos -= m5A4;

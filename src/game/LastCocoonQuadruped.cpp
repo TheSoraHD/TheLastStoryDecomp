@@ -581,7 +581,7 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
     int keepRot = 1;
     atn::Vector3 oldPos(pos);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = arg != 0 ? 0x80000000 : 0;
     if (mType == 0) {
         mask |= 0x20;
@@ -1031,7 +1031,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         atn::ColliResult_unk unused;
         atn::Vector3 move = m1568;
         move.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
-        CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
@@ -1053,7 +1053,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         SetRotZYX_unk(m, mRot);
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk unused;
-        CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);

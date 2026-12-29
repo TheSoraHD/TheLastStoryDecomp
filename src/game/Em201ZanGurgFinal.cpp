@@ -979,7 +979,7 @@ void Em201ZanGurgFinal::fn_8026860C() {
 
 
 // inferred: puts the character on the result of the sweep test (name invented)
-inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const CharaTask::Sphere_unk& sphere) {
+inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const atn::Sphere& sphere) {
     atn::Vector3 pos = result.m10;
     pos -= c->m5A4;
     pos.y -= sphere.mRadius;
@@ -1022,7 +1022,7 @@ void Em201ZanGurgFinal::fn_80268CB4() {
     SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
@@ -1228,7 +1228,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
     int fps = lbl_8087F0A8->m030;
     move.y += -98.1f / (float)(fps * fps);
     atn::ColliResult_unk result;
-    CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }

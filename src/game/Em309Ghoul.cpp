@@ -1308,7 +1308,7 @@ void Em309Ghoul::fn_80302F94() {
         PSMTXMultVec(m2.m, &m15D8, &m15D8);
         int hit = 0;
         atn::ColliResult_unk res;
-        CharaTask::Sphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mCenter = mPos;
         sphere.mCenter.y += 16.0f * (1.0f - scale);
         sphere.mRadius = m16E0;

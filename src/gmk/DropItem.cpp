@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
@@ -30,25 +31,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: the field task (lbl_8087F430)
 extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: segment and capsule of the touch test (names invented)
-struct DropSegment_unk {
-    DropSegment_unk() {}
-    void SetA_unk(const atn::Vector3& v) { mA = v; }
-    void SetB_unk(const atn::Vector3& v) { mB = v; }
-    DropSegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
-    atn::Vector3 mA;
-    atn::Vector3 mB;
-};
-struct DropCapsule_unk {
-    DropCapsule_unk() {}
-    void SetA_unk(const atn::Vector3& v) { mA = v; }
-    void SetB_unk(const atn::Vector3& v) { mB = v; }
-    DropCapsule_unk(const atn::Vector3& a, const atn::Vector3& b, float r) : mA(a), mB(b), mRadius(r) {}
-    atn::Vector3 mA;
-    atn::Vector3 mB;
-    float mRadius;
-};
-extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* capsule);
 #include "atn/net/Manager.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
@@ -246,13 +228,13 @@ void DropItem::vf10() {
                     }
                     if ((flags & 0x200000) != 0x200000 &&
                         !((float)__fabs(bullet->m20.LengthSq_unk()) < 1.1920929e-7f)) {
-                        DropSegment_unk seg;
-                        seg.SetB_unk(bullet->m08 + bullet->m20);
-                        seg.SetA_unk(bullet->m08 - bullet->m20);
-                        DropCapsule_unk capsule;
+                        Segment_unk seg;
+                        seg.SetEnd_unk(bullet->m08 + bullet->m20);
+                        seg.SetStart_unk(bullet->m08 - bullet->m20);
+                        atn::ColliCapsuleShape_unk capsule;
                         capsule.mRadius = 3.5f;
-                        capsule.SetA_unk(m6C + atn::Vector3(0.0f, 3.5f, 0.0f));
-                        capsule.SetB_unk(m6C + atn::Vector3(0.0f, 11.0f, 0.0f));
+                        capsule.SetStart_unk(m6C + atn::Vector3(0.0f, 3.5f, 0.0f));
+                        capsule.SetEnd_unk(m6C + atn::Vector3(0.0f, 11.0f, 0.0f));
                         if (fn_80051BC4(&seg, &capsule) != 0) {
                             touch = 1;
                         }

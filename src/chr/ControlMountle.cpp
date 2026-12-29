@@ -233,7 +233,7 @@ int ControlGuardMountle::vf0C() {
         m24 += g * scale;
         move.y = m24 - 1.0f;
         atn::Vector3 old = mChara->mPos;
-        CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         unsigned int mask = mChara->fn_80179D44();
         int hit = lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &move, mask, mChara->GetColli_unk(), 0, sphere.mRadius);
         Chara_unk* c = mChara;

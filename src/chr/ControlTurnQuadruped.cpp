@@ -80,7 +80,7 @@ int ControlTurnQuadruped::vf0C() {
     move.y += -98.1f / (float)(fps * fps);
     move *= scale;
     atn::ColliResult_unk result;
-    Chara_unk::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+    atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, mChara->GetColli_unk(), 0, sphere.mRadius);
     Chara_unk* chara = mChara;
     result.m10 -= chara->m5A4;

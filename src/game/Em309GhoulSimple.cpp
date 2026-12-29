@@ -600,7 +600,7 @@ void Em309GhoulSimple::vf108() {
         } else if (m14C0 > 300) {
             mFlag31 = 1;
         } else {
-            Sphere_unk sphere = fn_80176548(mPos);
+            atn::Sphere sphere = fn_80176548(mPos);
             atn::ColliResult_unk result;
             float rate = 10.0f;
             atn::Vector3 move(m1540.x * rate, -5.0f, m1540.z * rate);

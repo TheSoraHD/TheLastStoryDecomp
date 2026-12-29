@@ -37,6 +37,7 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
@@ -1627,7 +1628,6 @@ static inline int IsCameraStable_unk(int mode, int next, int wait) {
 }
 
 static inline bool CanLook_unk();
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 // codegen: the events of the event spheres (as fn_80399148 for the boxes, with the kinds of the
@@ -1762,15 +1762,15 @@ void GameEventScript::fn_80399734() {
                     bounds.mCenter = sphere.mPos;
                     bounds.mRadius = sphere.m14;
                     if (CanLook_unk()) {
-                        atn::Vector3 line[2];
-                        line[0] = field->mCamera.mCamera.mPos;
-                        line[1] = field->mCamera.mCamera.mTarget;
-                        line[1] -= line[0];
-                        PSVECNormalize(&line[1], &line[1]);
-                        line[1] *= 1200.0f;
-                        line[1] += line[0];
+                        Segment_unk line;
+                        line.mStart = field->mCamera.mCamera.mPos;
+                        line.mEnd = field->mCamera.mCamera.mTarget;
+                        line.mEnd -= line.mStart;
+                        PSVECNormalize(&line.mEnd, &line.mEnd);
+                        line.mEnd *= 1200.0f;
+                        line.mEnd += line.mStart;
                         atn::ColliSphereShape_unk hit = bounds;
-                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70(&line, &hit) && fn_803ABE54(&line.mStart, &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
@@ -1791,15 +1791,15 @@ void GameEventScript::fn_80399734() {
                     bounds.mCenter = sphere.mPos;
                     bounds.mRadius = sphere.m14;
                     if (CanLook_unk()) {
-                        atn::Vector3 line[2];
-                        line[0] = field->mCamera.mCamera.mPos;
-                        line[1] = field->mCamera.mCamera.mTarget;
-                        line[1] -= line[0];
-                        PSVECNormalize(&line[1], &line[1]);
-                        line[1] *= 80.0f;
-                        line[1] += line[0];
+                        Segment_unk line;
+                        line.mStart = field->mCamera.mCamera.mPos;
+                        line.mEnd = field->mCamera.mCamera.mTarget;
+                        line.mEnd -= line.mStart;
+                        PSVECNormalize(&line.mEnd, &line.mEnd);
+                        line.mEnd *= 80.0f;
+                        line.mEnd += line.mStart;
                         atn::ColliSphereShape_unk hit = bounds;
-                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70(&line, &hit) && fn_803ABE54(&line.mStart, &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
@@ -1836,13 +1836,13 @@ void GameEventScript::fn_80399734() {
                     bounds.mRadius = sphere.m14;
                     GameCamera& camera = lbl_8087F430->mCamera;
                     if (CanLook_unk()) {
-                        atn::Vector3 line[2];
-                        line[0] = camera.mCamera.mPos;
-                        line[1] = camera.mCamera.mTarget;
-                        line[1] -= line[0];
-                        PSVECNormalize(&line[1], &line[1]);
-                        line[1] *= 1200.0f;
-                        line[1] += line[0];
+                        Segment_unk line;
+                        line.mStart = camera.mCamera.mPos;
+                        line.mEnd = camera.mCamera.mTarget;
+                        line.mEnd -= line.mStart;
+                        PSVECNormalize(&line.mEnd, &line.mEnd);
+                        line.mEnd *= 1200.0f;
+                        line.mEnd += line.mStart;
                         atn::ColliSphereShape_unk hit = bounds;
                         float dist = Distance_unk(hit.mCenter, camera.mCamera.mPos);
                         atn::Vector3 lo(-bounds.mRadius, -bounds.mRadius, 0.0f);
@@ -1862,7 +1862,7 @@ void GameEventScript::fn_80399734() {
                         size.x += 12.0f;
                         size.y += 12.0f;
                         bool seen = false;
-                        if (fn_80051B70((atn::ColliCapsuleShape_unk*)line, &hit) && fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius)) {
+                        if (fn_80051B70(&line, &hit) && fn_803ABE54(&line.mStart, &hit.mCenter, hit.mRadius)) {
                             int ok;
                             if (lbl_8087F0A8->m0B0 != 0) {
                                 ok = lbl_8087F0A8->mInput.fn_801240B4(36);
@@ -1878,7 +1878,7 @@ void GameEventScript::fn_80399734() {
                             }
                         }
                         if (!seen && dist < 1200.0f) {
-                            if (fn_803ABE54(&line[0], &hit.mCenter, hit.mRadius) ||
+                            if (fn_803ABE54(&line.mStart, &hit.mCenter, hit.mRadius) ||
                                 (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
                                 atn::Vector3 at(center.x, center.y, p1.z);
                                 lbl_8087F490->fn_803E3050(bounds.mCenter, at, size, dist);
@@ -1975,11 +1975,6 @@ void GameEventScript::fn_8039AF50() {
         }
     }
 }
-
-
-extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b); // inferred: the spheres touch
-
-extern "C" int fn_80051CD8(const atn::Sphere* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 
 // inferred: the talk markers of the event boxes near the leader (as fn_8039B7B0)
 void GameEventScript::fn_8039B2BC() {
@@ -2113,8 +2108,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
             if (e == 0 || e->m0C != 7 || !CanLook_unk()) {
                 continue;
             }
-            atn::Vector3 line[2];
-            if (fn_803AC3D8(chara, line, 1, 80.0f)) {
+            Segment_unk line;
+            if (fn_803AC3D8(chara, &line.mStart, 1, 80.0f)) {
                 int own = e->m00;
                 const int& id = own;
                 list.push_back(ApproachEntry_unk(id, chara));
@@ -2263,8 +2258,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                         break;
                     case 3:
                         if (CanLook_unk()) {
-                            atn::Vector3 line[2];
-                            if (fn_803AC3D8(chara, line, 1, 80.0f)) {
+                            Segment_unk line;
+                            if (fn_803AC3D8(chara, &line.mStart, 1, 80.0f)) {
                                 start = true;
                             }
                         }
@@ -2287,8 +2282,8 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                     case 4: {
                         GameCamera& camera = lbl_8087F430->mCamera;
                         if (CanLook_unk()) {
-                            atn::Vector3 line[2];
-                            int seen = fn_803AC3D8(chara, line, 1, 1200.0f);
+                            Segment_unk line;
+                            int seen = fn_803AC3D8(chara, &line.mStart, 1, 1200.0f);
                             atn::ColliCapsuleShape_unk capsule(chara->mColli.m3C, chara->mColli.m48,
                                                                chara->mColli.m54);
                             dist = Distance_unk(capsule.mEnd, camera.mCamera.mPos);
@@ -2315,7 +2310,7 @@ void GameEventScript::ApproachCharas_unk(Manager* manager, atn::SimpleArray<gs::
                                 fn_803935FC(5, 1.0f);
                             }
                             if (!seen && dist < 1200.0f) {
-                                if (fn_803ABE54(&line[0], &capsule.mEnd, capsule.mRadius) ||
+                                if (fn_803ABE54(&line.mStart, &capsule.mEnd, capsule.mRadius) ||
                                     (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xCE))) {
                                     atn::Vector3 at(center.x, center.y, p1.z);
                                     lbl_8087F490->fn_803E3050((capsule.mStart + capsule.mEnd) * 0.5f, at, size, dist);
@@ -6969,17 +6964,17 @@ struct ColliManager_unk;
 // inferred: nothing blocks the line from `from` to `to` (stopped `radius` before it; only farther than
 // 1.5 times the radius); used by Em206EggMonster and SpecialEnemyBase
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius) {
-    atn::Vector3 line[2];
-    line[0] = *from;
-    line[1] = *to;
-    float dist = (line[1] - line[0]).Length_unk();
+    Segment_unk line;
+    line.mStart = *from;
+    line.mEnd = *to;
+    float dist = (line.mEnd - line.mStart).Length_unk();
     if (!((float)__fabs(dist) < 1.1920929e-7f)) {
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= dist - radius;
-        line[1] += line[0];
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= dist - radius;
+        line.mEnd += line.mStart;
     }
-    if (dist > 1.5f * radius && lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0) {
+    if (dist > 1.5f * radius && lbl_8087EE98->fn_8004ECC0(0, &line.mStart, &line.mEnd, 0x80000010, 0, 0) == 0) {
         return 1;
     }
     return 0;
@@ -7122,8 +7117,6 @@ int GameEventScript::CountSpheres_unk(atn::SimpleArray<Sphere>& spheres,
     return count;
 }
 
-extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
-
 // the line is written even when nothing is hit (as the original)
 // inferred: the camera segment (`range` long) touches the capsule of `chara`, nothing blocks the view and
 // the action 36 is held (debug input) or the camera mode is stable (with `wait`, for 15 frames)
@@ -7187,8 +7180,7 @@ int GameEventScript::fn_803AC708(CharaTask* chara) {
                 atn::ColliSphereShape_unk bounds;
                 bounds.mCenter = sphere.mPos;
                 bounds.mRadius = sphere.m14;
-                // the collision helper only reads the two ends of the line
-                if (fn_80051B70((const atn::ColliCapsuleShape_unk*)&line, &bounds)) {
+                if (fn_80051B70(&line, &bounds)) {
                     return 1;
                 }
             }

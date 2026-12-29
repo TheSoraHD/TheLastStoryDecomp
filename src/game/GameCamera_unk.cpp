@@ -2,6 +2,7 @@
 // so the unit is not linked.
 #include "game/GameCamera.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "game/TownTask.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameScene.h"
@@ -1565,14 +1566,6 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
 
 // inferred: closest point of the line (point, direction) to `p`
 #include "atn/ColliLine_unk.h"
-// inferred: squared distance to a line (atn/ColliTest_unk)
-extern "C" float fn_80050900(const atn::Vector3* p, const ColliLine_unk* line, atn::Vector3* out);
-// inferred: sphere (center, radius) against a segment (as in gmk/WindyItem.cpp)
-struct CameraSphere_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051B70(const atn::Vector3* line, const CameraSphere_unk* sphere);
 
 // codegen: the options (by reference: the original reloads the pointer for the null test); name invented
 static inline SetConfig* const& Config_unk() {
@@ -1778,14 +1771,14 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     if (chara->m520 >= 0) {
         atn::Vector3 eye;
         atn::VecAssign_unk(eye, pos);
-        atn::Vector3 line[2];
-        atn::VecAssign_unk(line[0], pos);
-        atn::VecAssign_unk(line[1], target);
+        Segment_unk line;
+        atn::VecAssign_unk(line.mStart, pos);
+        atn::VecAssign_unk(line.mEnd, target);
         MtxPtr node = chara->mMotion.GetNodeMtx_unk(chara->m520);
-        CameraSphere_unk head;
+        atn::Sphere head;
         head.mCenter = ((const atn::Matrix3x4*)node)->GetTrans_unk();
         head.mRadius = 2.1f;
-        if (fn_80051B70(line, &head)) {
+        if (fn_80051B70(&line, &head)) {
             atn::Vector3 p = head.mCenter + FrontY_unk(chara->mRot.y) * head.mRadius;
             atn::Vector3 d = p - pos;
             float len = d.Length_unk();
@@ -2027,14 +2020,14 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         atn::VecAssign_unk(target, dir * m60C.m00 + pos);
     }
     if (chara->m520 >= 0) {
-        atn::Vector3 line[2];
-        atn::VecAssign_unk(line[0], pos);
-        atn::VecAssign_unk(line[1], target);
+        Segment_unk line;
+        atn::VecAssign_unk(line.mStart, pos);
+        atn::VecAssign_unk(line.mEnd, target);
         MtxPtr node = chara->mMotion.GetNodeMtx_unk(chara->m520);
-        CameraSphere_unk head;
+        atn::Sphere head;
         head.mCenter = ((const atn::Matrix3x4*)node)->GetTrans_unk();
         head.mRadius = 2.1f;
-        if (fn_80051B70(line, &head)) {
+        if (fn_80051B70(&line, &head)) {
             atn::Vector3 p = head.mCenter + FrontY_unk(chara->mRot.y) * head.mRadius;
             atn::Vector3 d = p - pos;
             float len = d.Length_unk();

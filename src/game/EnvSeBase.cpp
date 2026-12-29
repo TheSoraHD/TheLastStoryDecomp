@@ -11,6 +11,7 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
@@ -20,17 +21,6 @@
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape tests of the collision library
-struct EnvSeSphere_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeSphere_unk* sphere, const void* box); // inferred: sphere in box
-struct EnvSeSegment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
-extern "C" int fn_8005454C(atn::ColliResult_unk* hit, const EnvSeSegment_unk* seg, const void* box); // inferred: segment / box
 
 // inferred: creates the debug menu group `name` under `root` once (names invented)
 inline atn::MindowsFolder* LoadMenu_unk(ResHandle& handle, atn::MindowsFolder* root, const char* name) {
@@ -366,21 +356,21 @@ void EnvSeBox::vf10() {
     atn::Vector3 d = listener - mMtx.GetTrans_unk();
     float dist = d.LengthSq_unk();
     if (dist < (mData->mDistance + mRadius) * (mData->mDistance + mRadius)) {
-        EnvSeSphere_unk sphere;
+        atn::Sphere sphere;
         sphere.mCenter = listener;
         sphere.mRadius = 0.0f;
-        if (fn_80051CD8(&sphere, &mSize)) {
+        if (fn_80051CD8(&sphere, (const atn::ColliBoxShape_unk*)&mSize)) {
             mData->mPos = listener;
         } else {
             if (!(atn::Abs_unk(d.LengthSq_unk()) < 1.1920929e-07f)) {
                 d.Normalize_unk();
             }
             d *= mRadius;
-            EnvSeSegment_unk seg;
+            Segment_unk seg;
             seg.mStart = mMtx.GetTrans_unk() + d;
             seg.mEnd = mMtx.GetTrans_unk();
             atn::ColliResult_unk hit;
-            if (fn_8005454C(&hit, &seg, &mSize)) {
+            if (fn_8005454C(&hit, &seg, (const atn::ColliBoxShape_unk*)&mSize)) {
                 mData->mPos = hit.m10;
             } else {
                 mData->mPos = mMtx.GetTrans_unk();

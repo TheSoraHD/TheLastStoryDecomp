@@ -1011,7 +1011,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         d.y *= MIN(dist, 5.0f);
         d.z *= MIN(dist, 5.0f);
         atn::ColliResult_unk result;
-        Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &d, 0x80000000, &mColli, 0, sphere.mRadius);
         atn::Vector3 pos;
         __VecCopy(&pos.x, &result.m10.x);

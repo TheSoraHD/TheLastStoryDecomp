@@ -2,6 +2,7 @@
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LaserSphere.h"
 #include "atn/Csv.h"
@@ -680,7 +681,6 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
 
 // inferred: the magic `data` of `chara` targets `target` (bullet manager); returns < 0 when not (as in
 // game/Em403WarLion.cpp)
-extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
@@ -710,7 +710,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
                 line.mStart = chara->mPos;
                 line.mStart.y += 20.0f;
                 atn::VecAssign_unk(line.mEnd, line.mStart + magic->vf18() * 200.0f);
-                if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
+                if (fn_80051BC4(&line, mColli.fn_80315644())) {
                     return 1;
                 }
             }
@@ -736,7 +736,7 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
             Segment_unk line;
             line.mStart = from;
             atn::VecAssign_unk(line.mEnd, from + dir * 200.0f);
-            if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
+            if (fn_80051BC4(&line, mColli.fn_80315644())) {
                 return 1;
             }
         }
@@ -767,7 +767,7 @@ void Em316LaserSphere::vfEC() {
         fn_801765D8();
     } else {
         atn::ColliResult_unk result;
-        Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
         int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &m1540, mask, &mColli, 0, sphere.mRadius);

@@ -1,6 +1,7 @@
 #include "game/GameConfig_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Color4f_unk.h"
 #include "game/GameCamera.h"
 #include "atn/RenderManager.h"
@@ -868,7 +869,7 @@ void Em206EggMonster::fn_802C4480() {
         m.SetRotationY_unk(mRot.y);
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk result;
-        CharaTask::Sphere_unk sphere = fn_80176548(mPos);
+        atn::Sphere sphere = fn_80176548(mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
         const atn::Vector3& hit = result.m10;
         atn::Vector3 pos = hit;
@@ -1028,7 +1029,6 @@ void Em206EggMonster::vf54() {
 }
 
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
 
 #include "game/AimResult_unk.h"
@@ -1045,7 +1045,7 @@ void Em206EggMonster::fn_802C5F5C() {
     GameCamera* cam;
     if (lbl_8087F430->fn_80370A78(0xFF) == 0 && m15B0 == 0) {
         GameTask* field = lbl_8087F430;
-        CharaTask::Sphere_unk sphere = m624[1].m04;
+        atn::Sphere sphere = m624[1].m04;
         AimResult_unk result;
         int prev = field->mCamera.m800;
         int mode = field->mCamera.m7FC;
@@ -1057,7 +1057,7 @@ void Em206EggMonster::fn_802C5F5C() {
             line.mEnd.Normalize_unk();
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
-            CharaTask::Sphere_unk aim = sphere;
+            atn::Sphere aim = sphere;
             aim.mRadius *= 1.4f;
             float dist = AimDistance_unk(aim.mCenter, field->mCamera.mCamera.mPos);
             atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
@@ -1076,7 +1076,7 @@ void Em206EggMonster::fn_802C5F5C() {
             int hit = 0;
             atn::Vector2_unk center(0.5f * (a.x + b.x), 0.5f * (a.y + b.y));
             atn::Vector2_unk size(0.5f * atn::Abs_unk(a.x - b.x), 0.5f * atn::Abs_unk(a.y - b.y));
-            if (fn_80051B70(&line, &aim.mCenter) != 0 && fn_803ABE54(&line.mStart, &aim.mCenter, aim.mRadius) != 0) {
+            if (fn_80051B70(&line, &aim) != 0 && fn_803ABE54(&line.mStart, &aim.mCenter, aim.mRadius) != 0) {
                 hit = 1;
                 lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
                 lbl_8087F430->fn_80370AE4(0xFF, 1);

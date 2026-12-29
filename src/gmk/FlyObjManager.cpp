@@ -98,7 +98,7 @@ void FlyObj::fn_80427870() {
     mModel.m54 = MaxScale_unk(mtx);
     mModel.CalcMatrixStack(atn::ModelNodeCallback_unk());
     mModel.fn_80097E80(1);
-    atn::ColliSphere::Sphere_unk s;
+    atn::Sphere s;
     atn::Vector3 pos(mPos);
     s.mCenter = pos;
     s.mRadius = mRadius;

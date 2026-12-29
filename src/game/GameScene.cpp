@@ -2,6 +2,7 @@
 #include "gmk/WindyItem.h"
 #include "gmk/RandomItem.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
@@ -49,7 +50,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 struct ColliManager_unk;
 struct GameTask;
-extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
 
@@ -2237,7 +2237,6 @@ void GameScene::fn_803CAED0(GameSceneRoute_unk* out, const gs::HideLink_unk* lin
 }
 
 // inferred: squared distance from a point to a segment; the closest point goes to `out`
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 // inferred: larger of two values, as a double (the original rounds the result with frsp; name invented)
 inline double MaxD_unk(float a, float b) {
@@ -2403,8 +2402,6 @@ int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
     return 0;
 }
 
-extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
-                           const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
 
 // inferred: a x b
 static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -2416,7 +2413,7 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 // `move`: the connection must be enabled, near, faced in its direction and touched by the capsule of the
 // character; returns 1 when one was started
 int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
-    CharaTask::Sphere_unk body = chara->fn_80176548(*pos);
+    atn::Sphere body = chara->fn_80176548(*pos);
     atn::ColliResult_unk result;
     atn::Vector3 dir = *move;
     dir.Normalize_unk();
@@ -2507,7 +2504,7 @@ int GameScene::fn_803CB820(const atn::Vector3* pos, const atn::Vector3* move, Ch
         if (a.m14 == 10) {
             sphere.mRadius += 2.0f;
         }
-        if (fn_8005361C(&result, (const atn::ColliCapsuleShape_unk*)&seg, &sphere) == 0) {
+        if (fn_8005361C(&result, &seg, &sphere) == 0) {
             continue;
         }
         atn::Vector3 rot = normal.ToRotation_unk();

@@ -247,7 +247,7 @@ void WaitObject::vf20() {
                     PSMTXRotRad(rot.m, 'y', m78.y);
                     PSMTXMultVec(rot.m, &pos, &pos);
                     pos += m6C;
-                    atn::ColliSphere::Sphere_unk sphere;
+                    atn::Sphere sphere;
                     __VecCopy(&sphere.mCenter.x, &pos.x);
                     sphere.mRadius = fn_800DC288(csv.fn_8005B9CC());
                     if (sphere.mRadius > 0.0f) {

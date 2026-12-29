@@ -3,6 +3,7 @@
 // (fn_80059BAC and its copies) and test the triangles of each node (fn_80059660...); the queries
 // of atn::ColliTree walk its octree (fn_8005AADC...). Each query has its own copy of the code.
 #include "atn/ColliBase.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/ColliData_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
@@ -20,12 +21,6 @@ using atn::Vector3;
 typedef ColliCapsuleShape_unk ColliSweepShape_unk;
 
 // inferred: shape tests (atn/ColliTest_unk.cpp)
-extern "C" int fn_800523A0(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliSphereShape_unk* sphere);
-extern "C" int fn_8005361C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliSphereShape_unk* sphere);
-extern "C" int fn_800551BC(ColliResult_unk* r, const ColliSweepShape_unk* b, const ColliSphereShape_unk* sphere);
-extern "C" int fn_80051A88(const ColliSphereShape_unk* s, const ColliSphereShape_unk* bound);
-extern "C" int fn_80051B70(const ColliCapsuleShape_unk* c, const ColliSphereShape_unk* bound);
-extern "C" int fn_80051C10(const ColliSweepShape_unk* b, const ColliSphereShape_unk* bound);
 extern "C" int fn_80053254(ColliResult_unk* r, const ColliSphereShape_unk* s, const ColliTriangle_unk* tri);
 extern "C" int fn_80054038(ColliResult_unk* r, const ColliCapsuleShape_unk* c, const ColliTriangle_unk* tri);
 extern "C" int fn_8005691C(ColliResult_unk* r, const ColliSweepShape_unk* b, const ColliTriangle_unk* tri);

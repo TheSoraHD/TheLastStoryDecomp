@@ -4,6 +4,7 @@
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include <boost/function.hpp>
@@ -966,11 +967,6 @@ int AIManager::fn_80017F18(CharaTask* chara, atn::Vector3* pos) {
 }
 
 #include "atn/Segment_unk.h"
-struct ColliBox_unk {
-    atn::Vector3 mSize; // inferred: half size
-    atn::Matrix3x4 mMtx;
-};
-extern "C" int fn_80051E90(const Segment_unk* seg, const ColliBox_unk* box); // inferred: segment hits box
 
 // inferred: zero when a vertical segment through `chara` crosses an AI area of its group
 int AIManager::fn_80018078(CharaTask* chara) {
@@ -983,7 +979,7 @@ int AIManager::fn_80018078(CharaTask* chara) {
         for (unsigned int i = 0; i < scene->mF4.size(); i++) {
             gs::AiArea& area = scene->mF4[i];
             if (area.m2C != 0 && area.m24 == chara->mC58.mB8) {
-                ColliBox_unk box;
+                atn::ColliBoxShape_unk box;
                 box.mSize = area.mSize;
                 Mtx r;
                 PSMTXRotRad(r, 'y', area.m14);

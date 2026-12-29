@@ -1,5 +1,6 @@
 #include "atn/RenderSetting_unk.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/EffectManager.h"
 #include "game/LastCocoonImago.h"
@@ -39,7 +40,6 @@
 #include "game/EnemySteps_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
 
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
@@ -662,7 +662,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     }
     atn::ColliResult_unk result;
     atn::Vector3 oldPos = pos;
-    Sphere_unk sphere;
+    atn::Sphere sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
     unsigned int mask = 0x80000000;
@@ -1270,8 +1270,6 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
     m18F8->vf40(&msg);
 }
 
-extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk* sphere); // inferred: segment hits
-                                                                                             // sphere
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
@@ -1279,19 +1277,19 @@ static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
 }
 // inferred: the sphere can be seen from `eye` (as CanSee_unk of gmk/WindyItem.cpp, other mask; name invented)
-static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk& sphere) {
-    atn::Vector3 line[2];
-    VecPut_unk(line[0], eye);
-    line[1] = sphere.mCenter;
+static inline int ImagoCanSee_unk(const atn::Vector3& eye, const atn::Sphere& sphere) {
+    Segment_unk line;
+    VecPut_unk(line.mStart, eye);
+    line.mEnd = sphere.mCenter;
     float radius = sphere.mRadius;
-    float len = AimDistance_unk(line[1], line[0]);
+    float len = AimDistance_unk(line.mEnd, line.mStart);
     if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= len - radius;
-        line[1] += line[0];
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= len - radius;
+        line.mEnd += line.mStart;
     }
-    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000000, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line.mStart, &line.mEnd, 0x80000000, 0, 0) == 0;
 }
 
 // inferred: arrow of the weak point `index` (sphere of m624): when the field camera looks around and the sphere is
@@ -1299,17 +1297,17 @@ static inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphe
 // near (800) and visible, the UI shows it too
 void LastCocoonImago::fn_8045EDEC(int index) {
     GameTask* field = lbl_8087F430;
-    CharaTask::Sphere_unk ball = m624[index].m04;
+    atn::Sphere ball = m624[index].m04;
     AimResult_unk result;
     if (field->mCamera.m7FC == 3 || field->mCamera.m7FC == 1 || field->mCamera.m7FC == 4) {
-        atn::Vector3 line[2];
-        line[0] = field->mCamera.mCamera.mPos;
-        line[1] = field->mCamera.mCamera.mTarget;
-        line[1] -= line[0];
-        line[1].Normalize_unk();
-        line[1] *= 800.0f;
-        line[1] += line[0];
-        CharaTask::Sphere_unk item = ball;
+        Segment_unk line;
+        line.mStart = field->mCamera.mCamera.mPos;
+        line.mEnd = field->mCamera.mCamera.mTarget;
+        line.mEnd -= line.mStart;
+        line.mEnd.Normalize_unk();
+        line.mEnd *= 800.0f;
+        line.mEnd += line.mStart;
+        atn::Sphere item = ball;
         item.mRadius *= 1.4f;
         float dist = AimDistance_unk(item.mCenter, field->mCamera.mCamera.mPos);
         atn::Vector3 lo(-ball.mRadius, -ball.mRadius, 0.0f);
@@ -1327,7 +1325,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
         atn::Vector2_unk size(0.5f * atn::Abs_unk(p1.x - p2.x), 0.5f * atn::Abs_unk(p1.y - p2.y));
         int shown = 0;
-        if (fn_80051B70(line, &item) != 0 && ImagoCanSee_unk(line[0], item)) {
+        if (fn_80051B70(&line, &item) != 0 && ImagoCanSee_unk(line.mStart, item)) {
             shown = 1;
             atn::Vector3 at(center.x, center.y, p1.z);
             lbl_8087F490->fn_803E3050(ball.mCenter, at, size, dist);
@@ -1342,20 +1340,11 @@ void LastCocoonImago::fn_8045EDEC(int index) {
                 m18D0 = 1;
             }
         }
-        if (shown == 0 && dist < 800.0f && ImagoCanSee_unk(line[0], item)) {
+        if (shown == 0 && dist < 800.0f && ImagoCanSee_unk(line.mStart, item)) {
             atn::Vector3 at(center.x, center.y, p1.z);
             lbl_8087F490->fn_803E3050(ball.mCenter, at, size, dist);
         }
     }
-}
-
-// inferred: the sphere of a ColliSphere read as one shape (name invented)
-inline const atn::ColliSphereShape_unk& GetShape_unk(const atn::ColliSphere& c) {
-    return *&c.mSphere;
-}
-// inferred: the segment and radius of a capsule (m3C-m57) read as one shape (name invented)
-inline const atn::ColliCapsuleShape_unk& GetShape_unk(const atn::ColliCapsule& c) {
-    return *(const atn::ColliCapsuleShape_unk*)&c.m3C;
 }
 
 void LastCocoonImago::fn_8045F4CC() {
@@ -1363,17 +1352,17 @@ void LastCocoonImago::fn_8045F4CC() {
         if (g->m50 == 1 && g->vf5C() != 0) {
             atn::ColliSphere* colli = (atn::ColliSphere*)g->vf50();
             if (colli != 0) {
-                atn::ColliSphereShape_unk s = GetShape_unk(*colli);
+                atn::Sphere s = colli->mSphere;
                 int hit = 0;
-                atn::ColliCapsuleShape_unk c = GetShape_unk(mColli);
+                atn::ColliCapsuleShape_unk c = *mColli.fn_80315644();
                 if (fn_80051B14(&s, &c)) {
                     hit = 1;
                 }
-                c = GetShape_unk(mCapsules[6]);
+                c = *mCapsules[6].fn_80315644();
                 if (fn_80051B14(&s, &c)) {
                     hit = 1;
                 }
-                c = GetShape_unk(mCapsules[8]);
+                c = *mCapsules[8].fn_80315644();
                 if (fn_80051B14(&s, &c)) {
                     hit = 1;
                 }

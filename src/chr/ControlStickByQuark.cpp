@@ -1103,7 +1103,7 @@ int ControlMatHoldDamage::vf0C() {
         RotateAxes_unk(rot, c->mRot);
         PSMTXMultVec(rot.m, &move, &move);
         atn::ColliResult_unk result;
-        CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
+        atn::Sphere sphere = mChara->fn_80176548(mChara->mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = HitPos_unk(result);
         pos -= ColliOffset_unk(mChara);

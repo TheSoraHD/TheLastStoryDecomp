@@ -9,6 +9,7 @@
 #include "db/ItemParam_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/Font_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
@@ -114,7 +115,6 @@
 #include <math.h>
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
-extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 
 // codegen: globals returned by accessors that are called out of line
@@ -226,11 +226,6 @@ inline int GetModelHeap_unk(atn::Task* parent, int id) {
 // inferred: projection of a point to the screen (as in GimmickCommon.cpp)
 // inferred: name invented
 
-// inferred: segment with a radius (name invented)
-// inferred: segment with a radius
-struct Capsule_unk : public Segment_unk {
-    float mRadius;
-};
 
 static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
@@ -2348,7 +2343,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         atn::ColliResult_unk result;
         atn::Vector3 oldPos;
         atn::VecAssign_unk(oldPos, pos);
-        Sphere_unk sphere = fn_80176548(pos);
+        atn::Sphere sphere = fn_80176548(pos);
         if (mFlagB0) {
             arg = 1;
         }
@@ -2704,7 +2699,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
         atn::ColliResult_unk result;
         atn::Vector3 start;
         atn::VecAssign_unk(start, pos);
-        Sphere_unk sphere = fn_80176548(pos);
+        atn::Sphere sphere = fn_80176548(pos);
         unsigned int mask = fn_80179D44();
         bool town;
         if (mType == 0) {
@@ -2966,7 +2961,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     atn::ColliResult_unk result;
     atn::Vector3 start(pos);
     atn::Vector3 fwd = fn_8014052C();
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     sphere.mCenter -= fwd * 2.5f;
     sphere.mRadius = 3.0f;
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
@@ -3104,7 +3099,7 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
         atn::ColliResult_unk result;
         atn::Vector3 start;
         atn::VecAssign_unk(start, pos);
-        Sphere_unk sphere = fn_80176548(pos);
+        atn::Sphere sphere = fn_80176548(pos);
         unsigned int mask = fn_80179D44();
         bool town;
         if (mType == 0) {
@@ -3913,7 +3908,7 @@ void CharaTask::fn_80145334() {
             if (PSVECDotProduct(&dir.GetNormalize(), &fn_8014052C()) > 0.5f) {
                 atn::ColliResult_unk result;
                 unsigned int mask = fn_80179D44() | 0x80000000;
-                Sphere_unk sphere;
+                atn::Sphere sphere;
                 sphere.mCenter = m614;
                 sphere.mRadius = m620;
                 __SetSum_unk(sphere.mCenter, mPos, m5A4);
@@ -4875,7 +4870,7 @@ inline const wchar_t* SelectText_unk(int kind, const wchar_t* normal, const wcha
 }
 
 // inferred: names invented
-inline void DrawSphere_unk(const CharaTask::Sphere_unk sphere) {
+inline void DrawSphere_unk(const atn::Sphere sphere) {
     lbl_8087EEB0->fn_80063D3C(sphere.mCenter, sphere.mRadius, 0.0f, -1);
 }
 
@@ -5019,14 +5014,14 @@ void CharaTask::fn_80149A30() {
                         MtxPtr lupleg = mMotion.GetNodeMtx_unk("leftupleg");
                         if (head != 0 && neck != 0 && hips != 0 && rshoulder != 0 && rupleg != 0 &&
                             lshoulder != 0 && lupleg != 0) {
-                            Sphere_unk sphere;
+                            atn::Sphere sphere;
                             atn::VecAssign_unk(sphere.mCenter, GetNodePos_unk(head));
                             sphere.mCenter.y += 0.7f;
                             sphere.mRadius = 2.3f;
                             if ((cam - sphere.mCenter).LengthSq_unk() < sphere.mRadius * sphere.mRadius) {
                                 return;
                             }
-                            Capsule_unk capsule;
+                            atn::ColliCapsuleShape_unk capsule;
                             capsule.mStart = GetNodePos_unk(neck);
                             capsule.mStart.y -= 0.2f;
                             capsule.mEnd = GetNodePos_unk(hips);
@@ -5597,7 +5592,6 @@ void CharaTask::fn_8014C228() {
     fn_8014FD30();
 }
 
-extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
 
 
@@ -5977,7 +5971,7 @@ void CharaTask::fn_8014C540() {
     if (mType == 0 && FindHitBullet_unk() != 0) {
         HitInfo_unk* bullet = FindHitBullet_unk();
         if (bullet != 0 && lbl_8087F048 != 0) {
-            atn::Model::Sphere_unk sphere;
+            atn::Sphere sphere;
             sphere.mCenter = mPos;
             sphere.mRadius = bullet->m58;
             int id = bullet->m70 + 100000;
@@ -5985,14 +5979,14 @@ void CharaTask::fn_8014C540() {
             HitInfo_unk* data = fn_80219E6C(bullet->m70);
             for (CharaTask* chara = (lbl_8087F8A0 != 0) ? lbl_8087F8A0->mHead : 0; chara != 0; chara = NextChara_unk(chara)) {
                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
-                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
+                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, (const atn::Sphere*)&chara->m614)) {
                     lbl_8087F048->fn_800FC410(this, chara, 0, data, id, 30);
                 }
             }
             for (CharaTask* chara = (EnemyManager::sInstance != 0) ? (CharaTask*)EnemyManager::sInstance->mHead : 0; chara != 0;
                  chara = NextChara_unk(chara)) {
                 if (chara->CanAct_unk() && chara->fn_8015EB2C() && !chara->IsGrappled_unk() && chara->mFlag22 != 1 &&
-                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, &chara->m614)) {
+                    !IsSameSide_unk(chara) && !chara->fn_801533C8(id, data) && fn_80051A88(&sphere, (const atn::Sphere*)&chara->m614)) {
                     lbl_8087F048->fn_800FC410(this, chara, 0, data, id, 30);
                 }
             }
@@ -10591,8 +10585,8 @@ int CharaTask::fn_80176428(int index) {
 }
 
 // inferred: collision sphere of the character at `pos` (inlined in fn_8013CB68)
-CharaTask::Sphere_unk CharaTask::fn_80176548(const atn::Vector3& pos) {
-    Sphere_unk sphere;
+atn::Sphere CharaTask::fn_80176548(const atn::Vector3& pos) {
+    atn::Sphere sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
     sphere.mCenter = pos + m5A4;

@@ -795,7 +795,7 @@ void Em308InvertCrab::fn_802F566C() {
     atn::Vector3 vel = m574;
     vel.y += Gravity_unk(lbl_8087F0A8);
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(mPos);
+    atn::Sphere sphere = fn_80176548(mPos);
     atn::Vector3 next = mPos + vel;
     if (next.y <= sphere.mRadius) {
         landed = 1;

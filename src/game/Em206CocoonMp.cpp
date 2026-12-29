@@ -508,7 +508,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     }
     atn::ColliResult_unk result;
     atn::Vector3 oldPos = pos;
-    Sphere_unk sphere;
+    atn::Sphere sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
     unsigned int mask = 0x80000000;
@@ -994,7 +994,7 @@ void Em206CocoonMp::fn_802BEE44() {
         vel.y = -6.0f;
     }
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);
@@ -1122,7 +1122,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     // stack before fn_80176548 (0x802BFB3C, 0x802BFB44, 0x802BFB50)
     atn::Vector3 oldPos = pos;
     atn::ColliResult_unk result;
-    Sphere_unk sphere = fn_80176548(pos);
+    atn::Sphere sphere = fn_80176548(pos);
     unsigned int mask = 0x80000000;
     mask |= fn_80179D44();
     lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, mask, &mColli, 0, sphere.mRadius);

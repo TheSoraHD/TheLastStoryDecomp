@@ -17,6 +17,7 @@ inline unsigned long char_traits<char>::length(const char* s) {
 #include "atn/EffectManager.h"
 #include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "Event/Section.h"
@@ -108,7 +109,6 @@ extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred:
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
 extern "C" int fn_803CE160(int a, int b, int c);
 
-extern "C" int fn_80051B70(const Segment_unk* line, const atn::Sphere* sphere); // inferred: segment hits sphere
 
 
 namespace Event {

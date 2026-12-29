@@ -1,4 +1,5 @@
 #include "game/EnvSeManager.h"
+#include "atn/ColliTest_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "game/GameTask.h"
@@ -49,12 +50,6 @@ inline int IsDebugMenu_unk(GameConfig_unk* config) {
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
 
-// inferred: shape test of the collision library (as in game/EnvSeBase.cpp)
-struct EnvSeListener_unk {
-    atn::Vector3 mCenter;
-    float mRadius;
-};
-extern "C" int fn_80051CD8(const EnvSeListener_unk* sphere, const void* box); // inferred: sphere in box
 
 
 EnvSeManager* EnvSeManager::fn_8035DF48(atn::Task* parent) {
@@ -216,10 +211,10 @@ void EnvSeManager::fn_8035EA2C() {
                 atn::Vector3 d = listener - area->mMtx.GetTrans_unk();
                 float dist = d.LengthSq_unk();
                 if (bestDist > dist) {
-                    EnvSeListener_unk sphere;
+                    atn::Sphere sphere;
                     sphere.mCenter = listener;
                     sphere.mRadius = 2.5f;
-                    if (fn_80051CD8(&sphere, &area->mSize) != 0) {
+                    if (fn_80051CD8(&sphere, (const atn::ColliBoxShape_unk*)&area->mSize) != 0) {
                         bestDist = dist;
                         best = area;
                     }
