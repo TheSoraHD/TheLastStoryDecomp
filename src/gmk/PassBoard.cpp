@@ -55,42 +55,29 @@ GimmickCommon* PassBoard::fn_8042D628(atn::Task* parent, int id, int arg) {
 
 PassBoard::~PassBoard() {}
 
-// codegen: the cursor of the pairs is a named variable of the original: `mr r25, r31` (a copy of `this`), then
-// `addi r25, r25, 8` per name and the stores at 0x868/0x864 of it, in a register between those of `name` and
-// `names`. No subscript of mPairs gives that register.
-// mColli.m0C is set even without a map (the original jumps there from both null checks).
+// inferred: keeps the instance of the board if its name is `name` (the loops of vf0C call it; name invented)
+inline void PassBoard::Pair_unk::Check_unk(MapInstance_unk* object, const char* name) {
+    unsigned int hash = object->mHash;
+    if (hash == fn_800DC6B4(name)) {
+        mB = object;
+        mA = object;
+    }
+}
+
+// inferred: mColli.m0C is set even without a map (the original jumps there from both null checks)
 int PassBoard::vf0C() {
-    int count;
-    MapInstance_unk* object;
-    unsigned int hash;
-    const char* name;
-    PassBoard* at; // inferred: `this` moved forward by the pairs already filled
-    const PassBoardNames_unk* names;
-    MapTask* group;
-    MapPartsBase* part;
-    int i;
-    int j;
     if (fn_803EC91C() == 0) {
         if (lbl_8087F430 != 0) {
-            names = &lbl_80753960[m4C - 1];
-            group = lbl_8087F430->GetCurrentMap();
+            const PassBoardNames_unk* names = &lbl_80753960[m4C - 1];
+            MapTask* group = lbl_8087F430->GetCurrentMap();
             if (group != 0) {
-                for (part = group->mParts; part != 0; part = part->mNext) {
+                for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
                     if (part->mType == 4) {
-                        count = names->mCount;
-                        name = names->mNames[0];
-                        at = this;
-                        for (i = 0; i < count; i++) {
-                            for (j = 0; j < ((MapPartsLocatorSet*)part)->mInstances.mSize; j++) {
-                                object = ((MapPartsLocatorSet*)part)->mInstances[j];
-                                hash = object->mHash;
-                                if (hash == fn_800DC6B4(name)) {
-                                    at->mPairs[0].mB = object;
-                                    at->mPairs[0].mA = object;
-                                }
+                        MapPartsLocatorSet* set = (MapPartsLocatorSet*)part;
+                        for (int i = 0; i < names->mCount; i++) {
+                            for (int j = 0; j < set->mInstances.mSize; j++) {
+                                mPairs[i].Check_unk(set->mInstances[j], names->mNames[i]);
                             }
-                            name += 0x40;
-                            at = (PassBoard*)((char*)at + sizeof(Pair_unk));
                         }
                     }
                 }
@@ -134,8 +121,8 @@ void PassBoard::vf10() {
     float dist = 1.0e16f;
     for (int i = 0; i < 5; i++) {
         if (mPairs[i].mB != 0 && mPairs[i].mA != 0) {
-            atn::Vector3 pos = ((MapInstance_unk*)mPairs[i].mA)->mInst.mMtx.GetTrans_unk();
-            PSMTXMultVec(((MapInstance_unk*)mPairs[i].mB)->mInst.mMtx.m, &pos, &pos);
+            atn::Vector3 pos = mPairs[i].mA->mInst.mMtx.GetTrans_unk();
+            PSMTXMultVec(mPairs[i].mB->mInst.mMtx.m, &pos, &pos);
             float d = (float)__fabs(dist);
             float y = (float)__fabs(pos.y);
             if (y < d) {

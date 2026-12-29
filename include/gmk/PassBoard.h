@@ -9,6 +9,8 @@ class MindowsFolder;
 #include "atn/Model_unk.h"
 #include "game/GimmickCommon.h"
 
+class MapInstance_unk;
+
 namespace gmk {
 
 // inferred: board with a collision box ("COLLI_BOX") whose materials ("MATERIAL_NAME") fade with
@@ -18,8 +20,9 @@ public:
     // inferred: pair of map objects found by name in vf0C
     struct Pair_unk {
         Pair_unk() : mA(0), mB(0) {}
-        void* mA;
-        void* mB;
+        inline void Check_unk(MapInstance_unk* object, const char* name); // inferred: defined in gmk/PassBoard.cpp
+        MapInstance_unk* mA;
+        MapInstance_unk* mB;
     };
 
     PassBoard(atn::Task* parent, int id, int arg)
