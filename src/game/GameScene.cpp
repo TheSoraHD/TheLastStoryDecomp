@@ -276,7 +276,7 @@ GameScene::GameScene(atn::Task* parent, int area, int map, int sub)
         ArenaTask::fn_8004318C(this);
     }
     if (lbl_8087F430 != 0 && SongManager::fn_805A2404(area, map, sub)) {
-        SongManager::fn_805A2240((atn::Task*)lbl_8087F430);
+        SongManager::fn_805A2240(lbl_8087F430);
     }
     m190.clear();
 }

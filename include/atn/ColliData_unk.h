@@ -22,13 +22,6 @@ inline atn::Vector3 __ToVec_unk(const ColliVec_unk& v) {
     return r;
 }
 
-// inferred: attribute of a triangle (id, flags tested against the query mask, debug colour)
-struct ColliAttr_unk {
-    unsigned int mId;    // 0x00: compared with the attribute id of the query (< 0: any)
-    unsigned int mFlags; // 0x04: triangles whose flags match the query mask are skipped
-    unsigned int mColor; // 0x08: debug colour (ARGB)
-};
-
 // --- collision object (LH_ColliObject): tree of nodes with transforms and triangle lists ---
 
 // inferred: triangle of a collision object (0x44 bytes): the triangle and its attribute

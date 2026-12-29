@@ -46,7 +46,8 @@ void LayerReflect::vf20() {
     if (lbl_8087EFA8->m308 != 0) {
         atn::GraphicsDevice_unk* m = lbl_8087EEE0;
         int height = m->mHeight;
-        lbl_8087EEB0->fn_8005DFC8(-1, &mTexture, 0, 32.0f, (float)(height - height / 4) - 16.0f, 0.0f, (float)m->mWidth / 4.0f, (float)height / 4.0f);
+        lbl_8087EEB0->fn_8005DFC8(-1, &mTexture, 0, 32.0f, (float)(height - height / 4) - 16.0f, 0.0f,
+                                  (float)m->mWidth / 4.0f, (float)height / 4.0f);
     }
 }
 

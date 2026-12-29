@@ -3,6 +3,8 @@
 
 #include "atn/LoadHandle.h"
 
+struct ModelData_unk; // atn/ModelPose_unk.h
+
 namespace atn {
 
 class Matrix3x4;
@@ -22,7 +24,7 @@ public:
                                          // ".model"/".shader" extension
     virtual ~LH_Model(); // inferred: weak copy 0x80089C8C, defined in atn/Model.cpp after its first user
 
-    void* fn_80475DF8(); // inferred: returns the loaded model data (LoadModel::m5C)
+    ModelData_unk* fn_80475DF8(); // inferred: returns the loaded model data (LoadModel::m5C)
 };
 
 } // namespace atn

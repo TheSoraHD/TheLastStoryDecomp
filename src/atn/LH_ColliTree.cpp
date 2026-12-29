@@ -13,7 +13,7 @@ public:
     virtual ~LoadColliTree();
     virtual void vf0C();
 
-    void* m5C;
+    ColliTreeHeader_unk* m5C;
 };
 
 LoadColliTree::~LoadColliTree() {}
@@ -21,12 +21,12 @@ LoadColliTree::~LoadColliTree() {}
 void LoadColliTree::vf0C() {
     if (mState == 2) {
         ColliTreeData_unk data(m54);
-        m5C = data.m20;
+        m5C = (ColliTreeHeader_unk*)data.m20;
         fn_80473104(3);
     }
 }
 
-void* LH_ColliTree::fn_80472D64() {
+ColliTreeHeader_unk* LH_ColliTree::fn_80472D64() {
     if (mCore != 0) {
         return ((LoadColliTree*)mCore)->m5C;
     }

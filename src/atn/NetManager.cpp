@@ -12,7 +12,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-
 #define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
 #define OSMillisecondsToTicks_unk(msec) ((msec) * (OS_TIMER_CLOCK_UNK / 1000))
 #define OSMicrosecondsToTicks_unk(usec) (((usec) * (OS_TIMER_CLOCK_UNK / 125000)) / 8)
@@ -61,11 +60,9 @@ extern "C" int DWC_CheckProfanityAsync(const wchar_t** words, int num, const cha
                                        void* result, int* badwordsNum);
 extern "C" int DWC_CheckProfanityProcess();
 extern "C" int DWC_RnkInitialize(const char* secretKey, void* userData);
-extern "C" int DWC_RnkShutdown();
 extern "C" int DWC_RnkPutScoreAsync(unsigned long category, int region, long score, void* data,
                                     unsigned long size);
 extern "C" int DWC_RnkGetScoreAsync(int mode, unsigned long category, int region, void* param);
-extern "C" int DWC_RnkCancelProcess();
 extern "C" int DWC_RnkProcess();
 extern "C" int DWC_RnkGetState();
 extern "C" int DWC_RnkResGetRow(void* out, unsigned long index);
@@ -113,8 +110,6 @@ extern "C" void* fn_8050D500(int name, unsigned long size, int align);
 extern "C" void fn_8050D5B8(int name, void* p, unsigned long size);
 extern "C" void* fn_8050D67C(int name, long size);
 extern "C" void fn_8050D728(int name, void* p, long size);
-
-// atn/NetFriend_unk.cpp
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;
@@ -228,7 +223,7 @@ int Manager::fn_80508D9C(NetCallbacks_unk* callbacks) {
     }
     mState = 1;
     OSInitMutex(&mMutex);
-    DWC_Init(1, "laststorywii", 0x534C5350, (void*)fn_8050D500, (void*)fn_8050D5B8);
+    DWC_Init(1, "laststorywii", 0x534C5350, fn_8050D500, fn_8050D5B8);
     if (mC215 == 1 && mC218 != 1) {
         fn_806A8200(0);
     }
@@ -539,7 +534,6 @@ void Manager::fn_80509F08() {
     mBECC = 0;
 }
 
-
 // 0x80509F48
 int Manager::fn_80509F48() {
     if (fn_80508FAC() == 0) {
@@ -691,7 +685,7 @@ int Manager::fn_8050A634(int open) {
 // 0x8050A72C: inferred: message handler (player information)
 void fn_8050A72C(unsigned int aid, const NetPlayerInfo_unk* info) {
     Manager* mgr = lbl_8087F628;
-    if (aid >= mgr->mPlayers.mSize) {
+    if (aid >= mgr->mPlayers.size()) {
         return;
     }
     if (info->mAid != aid) {
@@ -736,7 +730,7 @@ void fn_8050A980(unsigned int aid, const void* data) {
 // 0x8050A990
 void fn_8050A990(unsigned int aid, const unsigned char* data) {
     unsigned char value = *data;
-    if (aid >= lbl_8087F628->mPlayers.mSize) {
+    if (aid >= lbl_8087F628->mPlayers.size()) {
         return;
     }
     if (lbl_8087F628->GetMyAid_unk() == lbl_8087F628->GetServerAid_unk()) {
@@ -912,12 +906,12 @@ static void fn_8050B224(int error, int cancel, int self, int isServer, int index
     if (error == 0) {
         if (cancel == 0) {
             lbl_8087F628->mPlayers.mSize = lbl_8087F628->m264;
-            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.mSize; i++) {
+            for (unsigned int i = 0; i < lbl_8087F628->mPlayers.size(); i++) {
                 NetPlayerInfo_unk* info = &lbl_8087F628->mPlayers.mData[i];
                 memset(info->mName, 0, sizeof(info->mName));
                 info->m30 = 0;
             }
-            if (lbl_8087F628->GetMyAid_unk() > lbl_8087F628->mPlayers.mSize) {
+            if (lbl_8087F628->GetMyAid_unk() > lbl_8087F628->mPlayers.size()) {
                 lbl_8087F628->PushError_unk(13, 0);
                 lbl_8087F628->mState = 3;
                 return;
@@ -1086,7 +1080,7 @@ extern "C" int fn_8050BA68(unsigned char** aids) {
 // 0x8050BAC4
 int Manager::fn_8050BAC4() {
     int unchanged = 1;
-    for (int i = 0; i < (int)mPlayers.mSize; i++) {
+    for (int i = 0; i < (int)mPlayers.size(); i++) {
         NetPlayerInfo_unk* info = &mPlayers.mData[(unsigned int)i];
         if (info->mAid != i) {
             info->mAid = i;
@@ -1116,7 +1110,7 @@ int Manager::fn_8050BAC4() {
         }
     }
     if (mFrame % m258 == 0) {
-        for (int i = 0; i < (int)mPlayers.mSize; i++) {
+        for (int i = 0; i < (int)mPlayers.size(); i++) {
             if (mPlayers.mData[(unsigned int)i].mFlags.mConnected) {
                 if ((unsigned char)i != GetMyAid_unk() && mC215 == 0) {
                     DWC_Ping(i);
@@ -1202,7 +1196,6 @@ struct NetRankParam_unk {
     unsigned long mSince;
     unsigned long mFriends[64];
 };
-
 
 // inferred: the DWC_Rnk call succeeded
 static inline bool __RnkOk_unk(int error) {
@@ -1513,8 +1506,8 @@ static inline const int& PidOf_unk(const Manager* m) {
     return m->m260;
 }
 inline int Manager::Match_unk() {
-    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B75C,
-                       0, (void*)fn_8050B77C, 0, 0);
+    return fn_806B0260(PidOf_unk(NetRef_unk()), 6, m10, fn_8050B224, 0, fn_8050B670, 0, fn_8050B75C,
+                       0, fn_8050B77C, 0, 0);
 }
 
 inline int Manager::IsJoined_unk() {
@@ -1570,10 +1563,10 @@ void* fn_8050CFC8(void* arg) {
         case 6: {
             int result;
             if (mgr->m90 == 1) {
-                result = fn_806B0410(mgr->m260, 6, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, (void*)fn_8050B77C, 0,
+                result = fn_806B0410(mgr->m260, 6, fn_8050B224, 0, fn_8050B670, 0, fn_8050B77C, 0,
                                      0);
             } else {
-                result = fn_806B05B0(mgr->m260, mgr->mC214, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, 0,
+                result = fn_806B05B0(mgr->m260, mgr->mC214, fn_8050B224, 0, fn_8050B670, 0, 0,
                                      &mgr->mC1, 0);
             }
             done = 1;

@@ -16,8 +16,9 @@
 #include <boost/scoped_array.hpp>
 #include "math/VecAssign_unk.h"
 
-// atn/DrawHelper: debug and 2D drawing helper (singleton lbl_8087EEB0). Every command is placed in the command buffer of the helper (DrawHelper::m04), with its vertices behind it, and
-// queued in the render system (atn::RenderManager::instance_) with the current blend mode (DrawHelper::mA0).
+// atn/DrawHelper: debug and 2D drawing helper (singleton lbl_8087EEB0). Every command is placed in the command buffer
+// of the helper (DrawHelper::m04), with its vertices behind it, and queued in the render system
+// (atn::RenderManager::instance_) with the current blend mode (DrawHelper::mA0).
 
 #include "atn/MemoryMode_unk.h"
 #include "sdk/mtx.h"
@@ -26,7 +27,6 @@
 
 extern "C" void fn_8006C7FC();
 extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
 
@@ -92,7 +92,7 @@ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
 // inferred: texture ready to be used (same test as gmk/AutomaticDoor and game/GimmickCommon)
 inline int DrawTexReady_unk(Texture_unk* tex) {
     return tex->mImage != 0 ||
-           (((atn::Texture*)tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex->m20)->fn_80473EFC() == 3);
+           (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 inline bool DrawTexValid_unk(Texture_unk* tex) {
@@ -289,7 +289,8 @@ static inline void SetVertex_unk(DrawTexVertex_unk* d, const Vector3& p, unsigne
     d->mColor = color;
     d->mUV = uv;
 }
-void DrawHelper::fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1) {
+void DrawHelper::fn_8005EEE0(unsigned int color, void* tex, int arg, int flags, float x, float y, float z, float w,
+                             float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1) {
     ComDrawTextureAdd* cmd = m04.New_unk<ComDrawTextureAdd>();
     if (cmd == 0) {
         return;
@@ -341,8 +342,9 @@ static inline void DrawTurn_unk(const Mtx rot, const Matrix3x4& view, const Vect
     PSMTXMultVec(view.m, p, p);
 }
 
-void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
-                             float s2, float s3, int mode) {
+void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w,
+                             float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0,
+                             float s1, float s2, float s3, int mode) {
     ComDrawTextureMask* cmd = m04.New_unk<ComDrawTextureMask>();
     if (cmd == 0) {
         return;
@@ -384,7 +386,8 @@ void DrawHelper::fn_8005F36C(unsigned int color, void* texture0, void* texture1,
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1) {
+void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y, float z, float w, float h, float u0,
+                             float v0, float u1, float v1) {
     ComDrawTextureMono* cmd = m04.New_unk<ComDrawTextureMono>();
     if (cmd == 0) {
         return;
@@ -425,8 +428,8 @@ void DrawHelper::fn_8005F90C(unsigned int color, void* texture, float x, float y
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float u0, float v0,
-                             float u1, float v1, float s0, float s1, float s2, float s3) {
+void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w,
+                             float h, float u0, float v0, float u1, float v1, float s0, float s1, float s2, float s3) {
     ComDrawTextureMaskMono* cmd = m04.New_unk<ComDrawTextureMaskMono>();
     if (cmd == 0) {
         return;
@@ -468,7 +471,8 @@ void DrawHelper::fn_8005FD80(unsigned int color, void* texture0, void* texture1,
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1) {
+void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y, float z, float w, float h, float cx,
+                             float cy, float rot, float u0, float v0, float u1, float v1) {
     ComDrawTextureMono* cmd = m04.New_unk<ComDrawTextureMono>();
     if (cmd == 0) {
         return;
@@ -511,8 +515,9 @@ void DrawHelper::fn_800602E8(unsigned int color, void* texture, float x, float y
     atn::RenderManager::instance_->AddRender(cmd, mA0, z);
 }
 
-void DrawHelper::fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w, float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0, float s1,
-                             float s2, float s3) {
+void DrawHelper::fn_800607C0(unsigned int color, void* texture0, void* texture1, float x, float y, float z, float w,
+                             float h, float cx, float cy, float rot, float u0, float v0, float u1, float v1, float s0,
+                             float s1, float s2, float s3) {
     ComDrawTextureMaskMono* cmd = m04.New_unk<ComDrawTextureMaskMono>();
     if (cmd == 0) {
         return;
@@ -1038,7 +1043,8 @@ void DrawHelper::fn_80063200(unsigned int segments, unsigned int color, float x,
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-void DrawHelper::fn_80063484(unsigned int segments, float x, float y, float z, float rot, float a, float radius, float angle, unsigned int color) {
+void DrawHelper::fn_80063484(unsigned int segments, float x, float y, float z, float rot, float a, float radius,
+                             float angle, unsigned int color) {
     ComDrawLine* cmd = m04.New_unk<ComDrawLine>();
     if (cmd == 0) {
         return;
@@ -1583,7 +1589,7 @@ void DrawHelper::ComDrawTextureAdd::vf10(RenderManager* view) {
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
-    lbl_8087EEE0->fn_800763FC((GXTexObj*)mTex, 0);
+    lbl_8087EEE0->fn_800763FC(mTex, 0);
     switch (m14) {
     case 0:
         GXSetBlendMode(m10 != 0, 4, 5, 0);

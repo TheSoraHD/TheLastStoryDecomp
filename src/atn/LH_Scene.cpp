@@ -125,7 +125,7 @@ Camera_unk* atn::LH_Scene::fn_80477FC0() {
 // inferred: number of lights
 int atn::LH_Scene::fn_80477FDC() {
     if (mCore != 0) {
-        return ((atn::LoadScene*)mCore)->mLights.mSize;
+        return ((atn::LoadScene*)mCore)->mLights.size();
     }
     return 0;
 }
@@ -133,7 +133,7 @@ int atn::LH_Scene::fn_80477FDC() {
 // inferred: number of cameras
 int atn::LH_Scene::fn_80477FF8() {
     if (mCore != 0) {
-        return ((atn::LoadScene*)mCore)->mCameras.mSize;
+        return ((atn::LoadScene*)mCore)->mCameras.size();
     }
     return 0;
 }

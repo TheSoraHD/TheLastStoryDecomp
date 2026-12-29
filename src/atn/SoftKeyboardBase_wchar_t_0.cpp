@@ -6,14 +6,10 @@
 #include "atn/Keyboard.h"
 #include "atn/Pad_unk.h"
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-
-
 typedef atn::Vector2_unk Pos2_unk;
 
 extern "C" WPad_unk* lbl_8087F018;
 
-struct Pad_unk;
 
 // inferred: true if the key `key` of the hardware keyboard is pressed
 int fn_800C6128(wchar_t key) {

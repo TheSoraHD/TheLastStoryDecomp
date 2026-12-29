@@ -422,7 +422,7 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: material of the polygon hit (atn::ColliResult_unk::m34); 0x14 is water (name invented)
 inline bool IsWater_unk(const atn::ColliResult_unk& res) {
-    return res.m34 != 0 && *(unsigned int*)res.m34 == 0x14;
+    return res.m34 != 0 && res.m34->mId == 0x14;
 }
 
 // inferred: rotation matrix from euler angles, z then y then x (body of the weak copy 0x800109E0 of

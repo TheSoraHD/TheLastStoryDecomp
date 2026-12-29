@@ -6,14 +6,14 @@ namespace atn {
 
 void* LH_Binary::fn_80470580() {
     if (mCore != 0) {
-        return ((LoadCore*)mCore)->m54;
+        return mCore->m54;
     }
     return 0;
 }
 
 int LH_Binary::fn_8047059C() {
     if (mCore != 0) {
-        return (int)((LoadCore*)mCore)->m50;
+        return (int)(mCore)->m50;
     }
     return 0;
 }

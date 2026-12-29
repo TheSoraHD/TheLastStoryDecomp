@@ -601,7 +601,7 @@ void TownTask::fn_805B8DB4(int reload) {
                     }
                     if (lbl_8087F430 != 0) {
                         block->m10 =
-                            TownTpcLoader::fn_805B9B08(this, bx, bz, reload != 0 ? 0 : (atn::Task*)block->mParts);
+                            TownTpcLoader::fn_805B9B08(this, bx, bz, reload != 0 ? 0 : block->mParts);
                     }
                 }
                 break;

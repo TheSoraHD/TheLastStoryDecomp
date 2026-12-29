@@ -2234,13 +2234,13 @@ static inline int FloorId_unk(const atn::Vector3& pos) {
     atn::ColliResult_unk floor;
     if (lbl_8087EE98->fn_8004ED34(&floor, &from, &to, 0x08000000, 0, 0)) {
         if (floor.m34 != 0) {
-            floorId = *(int*)floor.m34;
+            floorId = floor.m34->mId;
         }
     } else {
         atn::Vector3 zero(0.0f, 0.0f, 0.0f);
         if (lbl_8087EE98->fn_8004D388(&floor, const_cast<atn::Vector3*>(&pos), &zero, 0x08000000, 0, 0, 20.0f)) {
             if (floor.m34 != 0) {
-                floorId = *(int*)floor.m34;
+                floorId = floor.m34->mId;
             }
         }
     }

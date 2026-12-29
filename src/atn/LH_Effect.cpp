@@ -117,9 +117,9 @@ void LoadEffect::vf0C() {
             atn::ModelBase* model = new ((MemoryTag)7, "", "", 0) atn::ModelBase(0x2000001);
             if (strcmp(entry->mTexture, "") != 0) {
                 std::string texture = dir + "/" + entry->mTexture;
-                ((atn::Model*)model)->fn_8008AD4C(name.c_str(), texture.c_str());
+                model->fn_8008AD4C(name.c_str(), texture.c_str());
             } else {
-                ((atn::Model*)model)->fn_8008AD4C(name.c_str(), 0);
+                model->fn_8008AD4C(name.c_str(), 0);
             }
             mData.mObjects[i] = model;
         } else if (entry->mType == 2) {

@@ -9,9 +9,6 @@
 #include "atn/PfsArchive_unk.h"
 #include "sdk/os.h"
 
-
-// inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
-
 // codegen: decompression (whole buffer, and by parts with the CXUncompContextLZ of the SDK); the length is
 // slot->mLength, left in r5 by the comparison before the call
 #include "sdk/cx.h"
@@ -328,7 +325,8 @@ void Loader::fn_8046C2D4(PfsArchive_unk* archive, LoadCore* core, const char* pa
 inline void FindMounted_unk(Loader* mgr, const char* path, ReadRequest_unk* req, int& index,
                             unsigned int& offset, unsigned int& size, unsigned int& packed,
                             unsigned long long& pos) {
-    for (std::list<PfsArchive_unk*>::iterator it(mgr->mMounted.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mgr->mMounted).end()); ++it) {
+    for (std::list<PfsArchive_unk*>::iterator it(mgr->mMounted.begin());
+         IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mgr->mMounted).end()); ++it) {
         index = (*it)->fn_8046FBB0(path);
         if (index != -1) {
             req->mEntry = (*it)->mEntry;
@@ -378,7 +376,8 @@ int Loader::fn_8046C3FC(LoadCore* core) {
         search = 0;
     }
     if (search) {
-        for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
+        for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin());
+             IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
             int i = (*it)->fn_8046FBB0(path);
             if (i != -1) {
                 if (!IsLoaded_unk(*it)) {

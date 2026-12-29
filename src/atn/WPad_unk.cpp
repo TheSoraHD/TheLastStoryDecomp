@@ -7,8 +7,6 @@
 #include <string.h>
 #include <math.h>
 
-extern "C" double fabs(double x);
-
 // inferred: RVL SDK (KPAD/WPAD) functions, names unknown
 extern "C" void WPADRegisterAllocator(void* (*alloc)(unsigned int), int (*free)(void*));
 extern "C" void KPADInit();                                                 // inferred: KPADInit
@@ -22,9 +20,6 @@ extern "C" void WPADResetAutoSleepTimeCount(int chan);
 extern "C" void WPADDisconnect(int chan);
 extern "C" int WPADGetInfo(int chan, void* info);
 extern "C" void WPADControlMotor(int chan, unsigned int command);
-
-// inferred: engine heap
-
 
 extern "C" {
 
@@ -105,7 +100,6 @@ WPad_unk::WPad_unk() {
         KPADRead(i, p, 16);
     }
 }
-
 
 #define WPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define WPAD_MAX(a, b) ((a) > (b) ? (a) : (b))

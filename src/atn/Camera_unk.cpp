@@ -6,15 +6,8 @@
 #include <math.h>
 #include "atn/Pad_unk.h"
 
-
-struct Pad_unk;
-
 using namespace atn;
 
-// inferred: same helper as in game/CharaTask.cpp
-static inline float LengthSq_unk(const Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: view matrix (names invented)
 inline Matrix3x4 LookAt_unk(const Vector3& pos, const Vector3& up, const Vector3& target) {
@@ -154,7 +147,7 @@ atn::Camera::~Camera() {}
 void Camera_unk::fn_8004B378() {
     switch (mType) {
     case 0: {
-        if (Abs_unk(LengthSq_unk(mPos - mTarget)) < 1.1920929e-7f) {
+        if (Abs_unk((mPos - mTarget).LengthSq_unk()) < 1.1920929e-7f) {
             mTarget.z += 0.1f;
         }
         mView = LookAt_unk(mPos, mUp, mTarget);
@@ -181,8 +174,8 @@ void Camera_unk::fn_8004B378() {
             SetView_unk(mView, x, z, d, t.x, t.y, t.z);
         } else {
             Vector3 side(d.z, 0.0f, -d.x);
-            PSVECNormalize(&d, &d);
-            PSVECNormalize(&side, &side);
+            d.Normalize_unk();
+            side.Normalize_unk();
             Vector3 u;
             atn::VecAssign_unk(u, Cross_unk(d, side));
             float cs = CosF_unk(mRoll);
@@ -257,7 +250,7 @@ bool Camera_unk::fn_8004BF64(float speed, float rotSpeed) {
     Vector3 fwd = Direction_unk(mPos, mTarget);
     Vector3 side;
     PSVECCrossProduct(&fwd, up, &side);
-    if (PSVECSquareMag(&side) < 0.01f) {
+    if (side.LengthSq_unk() < 0.01f) {
         side.Set_unk(0.0f, 0.0f, 1.0f);
     }
 
@@ -320,7 +313,7 @@ bool Camera_unk::fn_8004BF64(float speed, float rotSpeed) {
     flat.z = target.z - pos.z;
     flat.x = target.x - pos.x;
     flat.y = 0.0f;
-    if (PSVECSquareMag(&flat) < 0.01f) {
+    if (flat.LengthSq_unk() < 0.01f) {
         flat.Set_unk(0.0f, 0.0f, 1.0f);
     } else {
         flat.Normalize_unk();

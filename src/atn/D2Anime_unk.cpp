@@ -10,7 +10,6 @@
 // tracks and the elements (textures, messages, frames, lines, references and windows). Names
 // invented (file between D2A_Window and D3Anime; called by D2A_Task::vf0C).
 
-struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
 // inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)
@@ -175,12 +174,9 @@ static inline void ReadTexture_unk(D2A_Reader_unk* reader, const char* name, D2A
 // passed by value to the checks and the buffer allocated by an inline level of its own (it stays in memory).
 // Kept here so that std/vector.h does not change for the other units.
 typedef unsigned long Size_unk;
-static inline void LengthError_unk() {
-    __msl_error("vector length error");
-}
 static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
     if (n > 0x3FFFFFFFUL - cap) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     if (cap < 0x3FFFFFFFUL / 3) {
         cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
@@ -190,7 +186,7 @@ static inline unsigned long GrowCap_unk(unsigned long cap, unsigned long n) {
         cap = 0x3FFFFFFFUL;
     }
     if (cap > 0x3FFFFFFFUL) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     return cap;
 }
@@ -203,7 +199,7 @@ static inline void AllocSplit_unk(std::vector<float*>* v, std::__vec_split_unk<f
 }
 static inline void GrowCheck_unk(unsigned long cap, unsigned long need, unsigned long n) {
     if (need > 0x3FFFFFFFUL - cap) {
-        LengthError_unk();
+        __msl_error("vector length error");
     }
     if (cap < 0x3FFFFFFFUL / 3) {
         cap += std::__vec_max_unk(Size_unk((cap + 1) * 3 / 5), n);
@@ -223,7 +219,7 @@ inline void std::vector<float*>::__append_unk(size_type n) {
     }
     __vec_split_unk<float*> buf(&this->mCap);
     AllocSplit_unk(this, buf, n);
-    buf.__append_n_unk(n, (float*)0);
+    buf.__append_n_unk(n, 0);
     __swap_out_resize_unk(buf);
 }
 
@@ -423,12 +419,12 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     }
 
     for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements.mData[(int)i];
+        D2A_GroupData_unk* e = (D2A_GroupData_unk*)d2a->mElements[(int)i];
         if ((int)e->mType == 5) {
             for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
                 D2A_Common* child = d2a->fn_801EFA38(e->mChildren.mData[j]);
                 e->mChildren.mData[j] = (unsigned int)child;
-                child->fn_801ED910((D2A_Common*)e);
+                child->fn_801ED910(e);
             }
         }
     }
@@ -438,7 +434,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
         D2A_MessageData_unk* element;
         D2A_MessageData_unk*& e = element;
         for (unsigned int i = 0; i < d2a->mElements.mSize; i++) {
-            e = (D2A_MessageData_unk*)d2a->mElements.mData[(int)i];
+            e = (D2A_MessageData_unk*)d2a->mElements[(int)i];
             if ((int)e->mType == 1) {
                 D2A_NameTable_unk& texts = e->mTexts.mTables[0];
                 for (int j = 0; j < texts.mCount; j++) {

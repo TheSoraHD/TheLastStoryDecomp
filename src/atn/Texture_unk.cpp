@@ -4,8 +4,6 @@
 #include "atn/PostFx.h"
 #include <string.h>
 
-// inferred: other units declare these as free functions taking the texture (Event/Dialog, game/StrapTask...)
-
 namespace atn {
 
 Texture::Texture() : mImage(0), m2C(0), m2D(0), m2E(0), m2F(0) {
@@ -47,7 +45,7 @@ void atn::Texture_unk::fn_800D594C(const char* path) {
 
 // inferred: nonzero while loading; initialises the GX texture once loaded
 int atn::Texture::fn_800D59B8() {
-    atn::Texture_unk* tex = (atn::Texture_unk*)this;
+    atn::Texture_unk* tex = this;
     if (tex->m20.fn_80473F50() != 0) {
         return 1;
     }
@@ -74,7 +72,8 @@ int atn::Texture_unk::fn_800D5A3C() {
         }
     }
     this->m2F = 0;
-    this->mImage = atn::MemoryManager::Instance()->AllocFromMem2(GXGetTexBufferSize(width, height, 4, 0, 0), 0x20, (MemoryTag)6, "", "", 0, 0);
+    this->mImage = atn::MemoryManager::Instance()->AllocFromMem2(GXGetTexBufferSize(width, height, 4, 0, 0), 0x20,
+                                                                 (MemoryTag)6, "", "", 0, 0);
     GXInitTexObj(&this->mObj, this->mImage, width, height, 4, 0, 0, 0);
     GXInitTexObjLOD(&this->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     this->m2C = 1;

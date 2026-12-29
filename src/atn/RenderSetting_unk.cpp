@@ -8,10 +8,7 @@
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-// inferred: debug menu (class unknown): groups, toggles and sliders
-
 #include "atn/Mindows_unk.h" // inferred: the debug menu (lbl_8087EF10; its root at 0x10)
-
 
 atn::RenderConfig* lbl_8087EFA8; // inferred: the instance (.sbss of this unit, 0x8087EFA8)
 

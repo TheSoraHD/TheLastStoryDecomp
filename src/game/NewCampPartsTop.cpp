@@ -78,7 +78,7 @@ static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* nam
 
 // inferred: starts a fade (name invented)
 inline void StartFade_unk(int wait) {
-    atn::FadeColor* fade = atn::FadeColor::Create((atn::Task*)lbl_8087F430->m20, 0, 0, 0);
+    atn::FadeColor* fade = atn::FadeColor::Create(lbl_8087F430->m20, 0, 0, 0);
     fade->mDeleteAtEnd = 1;
     fade->mFrame = 0;
     fade->mDelay = 0;
@@ -292,7 +292,7 @@ void NewCampPartsTop::vf2C() {
                 }
                 break;
             case 2:
-                fn_800D2338((atn::Task*)lbl_8087F430);
+                fn_800D2338(lbl_8087F430);
                 sSequenceBoot_unk->SetNext_unk("Title");
                 break;
             case 3:

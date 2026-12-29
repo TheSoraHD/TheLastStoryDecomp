@@ -25,7 +25,7 @@ namespace std {
 // function (r24, behind the count and the new storage: 0x800DB72C) and the new storage is written through a
 // reference (r26, in front of the constants: 0x800DBA38). Names invented.
 template <class T>
-const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.size(); }
 template <>
 inline vector<float>::vector(const vector<float>& x) {
     const float* first = x.mData;
@@ -356,8 +356,8 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 break;
             }
             float pitch = 0.0f; // inferred: spacing between characters (always 0)
-            // codegen: never read: the int to float slot of the next conversion is sp+0x288, not sp+0x280
-            // (0x800D9D9C), so there is one more conversion before it
+            // inferred: computed and not used by the original: its int to float slot is left (the next conversion uses
+            // sp+0x288, not sp+0x280, 0x800D9D9C)
             float total = pitch * count;
             float spacing = pitch * (count - 1);
             std::basic_string<wchar_t> done(L"");

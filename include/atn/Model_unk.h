@@ -77,7 +77,7 @@ struct ModelLod_unk {
     ~ModelLod_unk();
 
     LH_Model mHandle; // 0x00
-    void* m08;        // inferred: loaded data (atn::ModelBase::Res_unk)
+    ModelData_unk* m08; // inferred: loaded data
     float m0C;        // inferred: distance of the level
     SimpleArray<int> m10; // inferred: element type (same constructor copy as MaterialSet_unk::m08)
 };

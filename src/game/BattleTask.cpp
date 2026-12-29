@@ -6349,7 +6349,7 @@ enum SplashKind_unk {
 void BattleTask::fn_8010A308(const atn::Vector3* from, const atn::Vector3* to, float size) {
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, from, to, 0x80000000, 0, 0) != 0 && result.m34 != 0 &&
-        *(unsigned int*)result.m34 == 0x1B) {
+        result.m34->mId == 0x1B) {
         SplashKind_unk kind;
         if (size < 6.0f) {
             kind = SPLASH_SMALL_unk;

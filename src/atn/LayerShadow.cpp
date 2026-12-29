@@ -12,16 +12,7 @@
 #include <math.h>
 
 
-// inferred: registers a debug toggle `name` bound to `flag` (see atn/Layer3D.h)
-
-// render settings (atn/RenderSetting_unk.cpp)
-
-
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
-
-// inferred: debug drawing
-
-// inferred: box helpers of atn/Geometry_unk.cpp
 
 // inferred: texture matrix of a projection (atn/TextureDraw_unk.cpp)
 extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
@@ -90,7 +81,7 @@ inline void DepthMtx_unk(atn::Matrix3x4* m, float n, float range, float scale) {
 inline void PlanesDepthMtx_unk(atn::Matrix3x4* m, const float& n, float f, float scale) {
     DepthMtx_unk(m, n, f - n, scale);
 }
-inline void LightDepthMtx_unk(atn::Matrix3x4* m, const float& n, float f, const float& scale) {
+inline void LightDepthMtx_unk(atn::Matrix3x4* m, float n, float f, const float& scale) {
     PlanesDepthMtx_unk(m, n, f, scale);
 }
 
@@ -350,7 +341,8 @@ void LayerShadow::vf10(void* arg) {
         mBox.fn_8006FE08(yellow);
         unsigned int red = 0xFFFF0000;
         lbl_8087EEB0->fn_80063764(CamPos_unk(mLightCamera), CamTarget_unk(mLightCamera), 0.0f, red);
-        lbl_8087EEB0->fn_800638B0(0.0f, 2.0f, CamPos_unk(mLightCamera), CamPos_unk(mLightCamera) + (CamTarget_unk(mLightCamera) - CamPos_unk(mLightCamera)) * 0.25f, red);
+        lbl_8087EEB0->fn_800638B0(0.0f, 2.0f, CamPos_unk(mLightCamera),
+                                  CamPos_unk(mLightCamera) + (CamTarget_unk(mLightCamera) - CamPos_unk(mLightCamera)) * 0.25f, red);
         float top = CamTop_unk(mLightCamera);
         float bottom = CamBottom_unk(mLightCamera);
         float left = CamLeft_unk(mLightCamera);
@@ -473,13 +465,14 @@ void LayerShadow::vf20() {
         height = rs->mHeight;
         width = rs->mWidth;
         y = height - height / 4;
-        lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)y - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
+        lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)y - 32.0f, 0.0f,
+                                  (float)width / 4.0f, (float)height / 4.0f);
         lbl_8087EEB0->fn_8005DF90(-1, &mTex, 0, 16.0f, (float)y - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
     }
     Matrix3x4 tex;
     tex.SetIdentity();
-    fn_800D5E18(tex.m, GetTop_unk(&mLightCamera), GetBottom_unk(&mLightCamera), GetLeft_unk(&mLightCamera), GetRight_unk(&mLightCamera), 0.5f,
-                -0.5f, 0.5f, 0.5f);
+    fn_800D5E18(tex.m, GetTop_unk(&mLightCamera), GetBottom_unk(&mLightCamera), GetLeft_unk(&mLightCamera),
+                GetRight_unk(&mLightCamera), 0.5f, -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth;
     LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, kDepthScale_unk);
     mDepthMtx = MtxMul_unk(depth, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));

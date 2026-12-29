@@ -106,7 +106,7 @@ void SelectMember::vf10() {
         break;
     case 5:
         if (MenuSaveTask::sInstance != 0 && MenuSaveTask::sInstance->m13C == 7) {
-            fn_800D2338((atn::Task*)MenuSaveTask::sInstance);
+            fn_800D2338(MenuSaveTask::sInstance);
             fn_80571C64(1);
         }
         break;

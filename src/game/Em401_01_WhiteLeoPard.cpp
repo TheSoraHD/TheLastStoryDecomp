@@ -451,7 +451,7 @@ void Em401_01_WhiteLeoPard::vf34(const atn::Vector3& rot, int arg, float a, floa
 // inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
 inline bool WLPIsLanded_unk(const atn::ColliResult_unk& result) {
     bool landed = false;
-    if (result.m34 != 0 && *(unsigned int*)result.m34 == 0x1A) {
+    if (result.m34 != 0 && result.m34->mId == 0x1A) {
         landed = true;
     }
     return landed;

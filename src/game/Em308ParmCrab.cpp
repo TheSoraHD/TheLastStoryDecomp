@@ -291,7 +291,7 @@ void Em308ParmCrab::vf10() {
         ray.to.y -= 5.0f;
         atn::ColliResult_unk ground;
         if (lbl_8087EE98->fn_8004ED34(&ground, &ray.from, &ray.to, 0x80000000, 0, 0) != 0 && ground.m34 != 0) {
-            unsigned int attr = *(int*)ground.m34;
+            unsigned int attr = ground.m34->mId;
             if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
                 onWater = 1;
             }

@@ -30,7 +30,6 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 
-
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
 #include "std/vector_object_cap_unk.h"
@@ -51,19 +50,12 @@ extern "C" int lbl_8087D8F8 = 0;
 #pragma pop
 extern "C" int lbl_8087D8FC = 255;
 extern "C" float lbl_8087D81C;
-extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
-extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active (set by LayerShadow/Layer3D)
 // inferred: .sbss of this unit (0x8087EFB0-0x8087EFC0): the z pre-pass flag, the render manager and the
 // default scene
 unsigned char lbl_8087EFB0;
 atn::RenderManager* atn::RenderManager::instance_;
 atn::Scene* lbl_8087EFB8;
 #include "atn/RenderSetting_unk.h"
-
-namespace atn {
-class PostFxManager;
-}
-extern "C" atn::PostFxManager* lbl_8087EF8C;
 
 // codegen: the SDK takes the color by value; by value the store of the color is scheduled after the loads (0x800C08B0)
 extern "C" void GXSetFog(int type, float start, float end, float nearZ, float farZ, void* color);
@@ -88,14 +80,8 @@ struct RenderEntryLess_unk {
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp);
 
-
 void fn_800C5644();
 extern "C" void fn_8007A100();
-
-namespace atn {
-
-class Scene;
-} // namespace atn
 
 extern "C" void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned int height, unsigned int xShift,
                             unsigned int yShift, unsigned int elementSize, unsigned int rowStride,
@@ -103,14 +89,10 @@ extern "C" void fn_800C0AA4(unsigned char* data, unsigned int width, unsigned in
 extern "C" void fn_800C0BF8(unsigned char* data, unsigned int width, unsigned int height, unsigned int xShift,
                             unsigned int yShift, unsigned int elementSize, unsigned int rowStride,
                             unsigned char* scratch);
-extern "C" int fn_800C0D4C(unsigned char* image, unsigned int format, unsigned int width, unsigned int height);
-extern "C" int fn_800C0FBC(unsigned char* image, unsigned int format, unsigned int width, unsigned int height);
-
 
 extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_unk* out, unsigned int count);
 
 extern "C" unsigned int __cvt_fp2unsigned(float value);
-
 
 struct RenderQueueEntry_unk {
     void* render;
@@ -123,10 +105,6 @@ struct RenderSystemPassTables_unk {
     RenderQueueEntry_unk* heads[20];
     unsigned int counts[20];
 };
-extern "C" void fn_800BC798();
-
-namespace atn {
-}
 
 // codegen: clamp with the bounds passed by reference (each bound is read twice; name invented)
 static inline int ClampRef_unk(int value, const int& lo, const int& hi) {
@@ -353,7 +331,6 @@ void atn::RenderManager::fn_800BDB40(atn::Scene* scene) {
     }
     mScene = lbl_8087EFB8;
 }
-
 
 // inferred: bump allocation from the queue buffer (null when full); name invented
 inline void* atn::RenderManager::AllocQueue_unk(int size) {
@@ -610,7 +587,6 @@ void DrawSortKey_unk::fn_800BECF0(unsigned int count) {
     fn_800BEDA8(24, tmp, this, count);
 }
 
-
 // inferred: one pass of the radix sort of the draw keys (stable counting sort on the byte at `shift`)
 extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_unk* out, unsigned int count) {
     unsigned int histogram[256];
@@ -754,7 +730,6 @@ static void Sort_unk(T* first, T* last, Compare comp) {
         }
     }
 }
-
 
 // inferred: MSL __sort3 (median of three of std::sort)
 template <class T, class Compare>
@@ -928,7 +903,6 @@ static inline GXColor FogColorOf_unk(const float* rgba) {
     c.a = (unsigned char)(255.0f * rgba[3]);
     return c;
 }
-
 
 void atn::RenderManager::fn_800C06B0(const atn::FogSettings* fog) {
     if (lbl_8087EFA8->m02C != 0) {

@@ -11,13 +11,6 @@
 #include "atn/ModelInstance.h"
 #include "sdk/mtx.h"
 
-extern "C" double fabs(double x);
-
-namespace atn {
-class ModelInstance;
-}
-
-
 // inferred: plane {normal, distance} (name invented)
 struct InstPlane_unk {
     float Distance_unk(const atn::Vector3& p) const { return mDist + PSVECDotProduct(&mNormal, &p); }
@@ -25,15 +18,11 @@ struct InstPlane_unk {
     float mDist;
 };
 
-
 // inferred: sphere without the copy constructor of atn::Sphere
 struct InstSphere2_unk {
     atn::Vector3 mCenter;
     float mRadius;
 };
-
-// inferred: axis-aligned box (min, max)
-
 
 // inferred: matrices saved while an instance draws the shared model
 static atn::Matrix3x4* lbl_8087EF40;
@@ -118,7 +107,7 @@ static inline int HasShadow_unk(ModelBase* model, const unsigned int& flags) {
     return shadow;
 }
 
-// codegen: data of an instance (names invented; read through an inline, found with the Val_unk probe; the second
+// codegen: data of an instance (names invented; read through an inline: registers of the first shadow test; the second
 // one keeps it in a local: registers of the second shadow test)
 static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
@@ -208,7 +197,7 @@ void ModelInstance::fn_8009EB20() {
     RenderManager* camera = atn::RenderManager::instance_;
     Vector3* eye = &camera->mCamera.mPos;
     Vector3 d(mSphere.mCenter.x - eye->x, mSphere.mCenter.y - eye->y, mSphere.mCenter.z - eye->z);
-    float dist = PSVECMag(&d) - mSphere.mRadius;
+    float dist = d.Length_unk() - mSphere.mRadius;
     float zero = (0.0f > dist) ? 0.0f : dist;
     for (mLod = mData->mModel.m20C_23_16 - 1; mLod != 0; mLod--) {
         float lod = mData->mModel.mLods[mLod].m0C;
@@ -290,7 +279,7 @@ void ModelInstance::vf10(RenderManager* view) {
 
 // inferred: length of a column of a matrix; name invented
 static inline float ColLen_unk(const Matrix3x4& m, int i) {
-    return PSVECMag(&Vector3(m.m[0][i], m.m[1][i], m.m[2][i]));
+    return Vector3(m.m[0][i], m.m[1][i], m.m[2][i]).Length_unk();
 }
 
 // inferred: larger of two lengths, compared as float (frsp of both before the fcmpo); name invented
@@ -334,7 +323,7 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
     mBox = mBox.fn_80070B60(mData->mModel.mAC);
 }
 
-// inferred: node matrices of the model (read through an inline, Val_unk probe; name invented)
+// inferred: node matrices of the model (name invented)
 static inline Matrix3x4* NodesOf_unk(const ModelBase* model) {
     return model->mMtx.mNodes.mData;
 }
@@ -351,8 +340,7 @@ void ModelInstance::fn_8009F448(ModelInstance* instance, ModelBase* model) {
     }
 }
 
-// inferred: the nodes read through GetNodes_unk (Val_unk probe) and the skinning built by the ModelBase method
-// (ModelBase is a view of the model)
+// inferred: skinning of the shared model with the matrix of the instance
 void ModelInstance::fn_8009F4AC(ModelBase* model) {
     Matrix3x4 base(mMtx);
     if ((mFlags & 0x400) == 0x400 && atn::RenderManager::instance_->m2F8 == 4) {
@@ -373,7 +361,7 @@ void ModelInstance::fn_8009F4AC(ModelBase* model) {
         }
         nodes[i] = *src;
     }
-    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->mMtx.m48].m10.mData);
+    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, model->mLods[model->mMtx.m48].m10.mData);
     if (model == &mData->mModel && m7C != 0) {
         model->GetModel_unk()->fn_800954DC(m7C, m74, m70);
     }

@@ -161,7 +161,7 @@ public:
     int mCompressor;                       // 0x34BC: Compressor
     int mDupLimitFrame;                    // 0x34C0: DupLimitFrame
     float mMinimumVolume;                  // 0x34C4: MinimumVolume
-    int m34C8;                             // 0x34C8: duplicate check enabled (game/AttractHatePoint)
+    int m34C8;                             // 0x34C8: duplicate check enabled (gmk/AttractHatePoint)
     float mRandomPitch;                    // 0x34CC: RandomPitch
     int m34D0;                             // 0x34D0: category of the next sound
     int m34D4;                             // 0x34D4: scope of the next sound

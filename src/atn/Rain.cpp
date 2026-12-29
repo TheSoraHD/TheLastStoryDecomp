@@ -12,12 +12,6 @@
 #include <stdlib.h>
 #include "sdk/gxvert.h"
 
-// inferred: render state and debug menu functions (automatic names)
-namespace atn {
-struct GraphicsDevice_unk;
-}
-// inferred: ray test against the map (start, end, hit), returns nonzero on hit
-struct ColliManager_unk;
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;
@@ -67,7 +61,6 @@ Rain::~Rain() {}
 void Rain::fn_800B1C1C() {
     atn::RenderManager::instance_->AddRender(this, 8, -1.0f);
 }
-
 
 void Rain::vf10(RenderManager* camera) {
     if (camera->m2F8 == 8) {
@@ -141,7 +134,7 @@ void Rain::fn_800B1C44(RenderManager* camera) {
 void Rain::fn_800B2180() {
     mDrops.Resize_unk(mCount);
     for (int i = 0; i < mCount; i++) {
-        fn_800B257C(&mDrops.mData[i], 1);
+        fn_800B257C(&mDrops[i], 1);
     }
 }
 
@@ -193,7 +186,7 @@ template <class T>
 static inline T LerpRef_unk(const T& a, const T& b, float t) {
     return (b - a) * t + a;
 }
-// codegen: interpolated count. `down` is never read: the original compares the two counts (`cmpw r0, r7` at 0x800B2998)
+// inferred: interpolated count. `down` is not used by the original either: it compares the two counts (`cmpw r0, r7` at 0x800B2998)
 // and has no branch after it
 static inline int LerpCount_unk(int a, int b, float t) {
     int down = 0;
@@ -220,7 +213,7 @@ void Rain::fn_800B28F8(const Rain* a, const Rain* b, float t) {
 
 void Rain::fn_800B2D2C() {
     for (int i = 0; i < mCount; i++) {
-        RainDrop_unk* drop = &mDrops.mData[i];
+        RainDrop_unk* drop = &mDrops[i];
         Vector3 step = mDirection * drop->mSpeed;
         drop->mPos += step;
         float y = drop->mPos.y - drop->mFloor;

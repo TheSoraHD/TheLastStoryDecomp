@@ -393,7 +393,7 @@ int ControlKnockdown::vf0C() {
             }
             atn::ColliResult_unk res;
             if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
-                int attr = *(int*)res.m34;
+                int attr = res.m34->mId;
                 if ((attr >= 0x14 && attr <= 0x15) || (attr >= 0x1C && attr <= 0x1D)) {
                     atn::Vector3 pos = HitPos_unk(res);
                     if (mChara->GetLens_unk()) {
@@ -576,7 +576,7 @@ int ControlFallDead::vf0C() {
         to.y += mChara->m574.y;
         atn::ColliResult_unk res;
         if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
-            (mChara->m54C & 0x400) == 0x400 && res.m34 && *(unsigned int*)res.m34 == 0x1A) {
+            (mChara->m54C & 0x400) == 0x400 && res.m34 && res.m34->mId == 0x1A) {
             mChara->fn_8015495C(0, 1, 1, 1);
             return 1;
         }

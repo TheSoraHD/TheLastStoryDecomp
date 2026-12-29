@@ -52,7 +52,8 @@ PfsArchive_unk* Loader::fn_8046F460(const char* path) {
         path++;
     }
     unsigned int hash = fn_800DC6B4(path);
-    for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin()); IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
+    for (std::list<PfsArchive_unk*>::iterator it(mArchives.begin());
+         IterNe_unk(it, ((const std::list<PfsArchive_unk*>&)mArchives).end()); ++it) {
         if (hash == (*it)->mHash) {
             return *it;
         }

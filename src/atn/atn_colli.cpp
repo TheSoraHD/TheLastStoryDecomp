@@ -12,13 +12,6 @@
 #include "sdk/mtx.h"
 #include "sdk/gxvert.h"
 
-
-// inferred: collision manager (atn/ColliBaseFunc_unk.cpp): lists of the shapes
-struct ColliManager_unk;
-
-// inferred: debug drawing (atn::DrawHelper, lbl_8087EEB0)
-// inferred: queue the drawing of a collision object/tree (DrawHelper::ComDrawColliObject/Tree)
-
 // inferred: shape tests (atn/ColliTest_unk.cpp); nonzero on a hit, filling the result
 extern "C" int fn_800523A0(atn::ColliResult_unk* r, const atn::ColliSphereShape_unk* s,
                            const atn::ColliSphereShape_unk* sphere);
@@ -57,8 +50,6 @@ extern "C" int fn_8005AD74(atn::ColliResult_unk* r, int max, const atn::ColliCap
                            unsigned int mask, int arg);
 extern "C" int fn_8005B05C(atn::ColliResult_unk* r, int max, const void* b, void* tree, unsigned int mask, int arg);
 
-// inferred: bounding sphere of a loaded collision object (LH_ColliObject)
-
 namespace atn {
 
 ColliBase::ColliBase(int type)
@@ -89,7 +80,7 @@ int ColliBase::fn_80056EB0(const int* cell) const {
 int ColliSphere::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,
                       int arg) {
     if (max > 0 && fn_800523A0(results, sphere, &mSphere) != 0) {
-        results->m34 = &m1C;
+        results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
     }
@@ -99,7 +90,7 @@ int ColliSphere::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_
 int ColliSphere::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* capsule, unsigned int mask,
                       int arg) {
     if (max > 0 && fn_8005361C(results, capsule, &mSphere) != 0) {
-        results->m34 = &m1C;
+        results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
     }
@@ -108,7 +99,7 @@ int ColliSphere::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape
 
 int ColliSphere::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
     if (max > 0 && fn_800551BC(results, box, &mSphere) != 0) {
-        results->m34 = &m1C;
+        results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
     }
@@ -134,7 +125,7 @@ int ColliCapsule::vf0C(ColliResult_unk* results, int max, const ColliSphereShape
             capsule.SetUpright_unk();
         }
         if (fn_8005256C(results, sphere, &capsule) != 0) {
-            results->m34 = &m1C;
+            results->m34 = (const ColliAttr_unk*)&m1C;
             results->m38 = this;
             return 1;
         }
@@ -149,12 +140,12 @@ int ColliCapsule::vf10(ColliResult_unk* results, int max, const ColliCapsuleShap
             ColliCapsuleShape_unk upright(*(const ColliCapsuleShape_unk*)&m3C);
             upright.SetUpright_unk();
             if (fn_80053BD0(results, capsule, &upright) != 0) {
-                results->m34 = &m1C;
+                results->m34 = (const ColliAttr_unk*)&m1C;
                 results->m38 = this;
                 return 1;
             }
         } else if (fn_80053BD0(results, capsule, (const ColliCapsuleShape_unk*)&m3C) != 0) {
-            results->m34 = &m1C;
+            results->m34 = (const ColliAttr_unk*)&m1C;
             results->m38 = this;
             return 1;
         }
@@ -164,7 +155,7 @@ int ColliCapsule::vf10(ColliResult_unk* results, int max, const ColliCapsuleShap
 
 int ColliCapsule::vf14(ColliResult_unk* results, int max, const void* box, unsigned int mask, int arg) {
     if (max > 0 && fn_80055810(results, box, (const ColliCapsuleShape_unk*)&m3C) != 0) {
-        results->m34 = &m1C;
+        results->m34 = (const ColliAttr_unk*)&m1C;
         results->m38 = this;
         return 1;
     }
@@ -254,10 +245,10 @@ void ColliBox::fn_80057A78(ColliTriangle_unk* tri, const Vector3* a, const Vecto
     Vector3 n;
     PSVECCrossProduct(&e1, &e2, &n);
     tri->Normal_unk() = n;
-    PSVECNormalize(&tri->Normal_unk(), &tri->Normal_unk());
+    tri->Normal_unk().Normalize_unk();
     tri->Center_unk().Set_unk(0.5f * (b->x + c->x), 0.5f * (b->y + c->y), 0.5f * (b->z + c->z));
     Vector3 d = *a - tri->Center_unk();
-    tri->mRadius = PSVECMag(&d);
+    tri->mRadius = d.Length_unk();
 }
 
 int ColliBox::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,
@@ -266,7 +257,7 @@ int ColliBox::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk
         int n = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_80053254(results, sphere, &mTriangles[i]) != 0) {
-                results->m34 = &m1C;
+                results->m34 = (const ColliAttr_unk*)&m1C;
                 n++;
                 results->m38 = this;
                 results++;
@@ -286,7 +277,7 @@ int ColliBox::vf10(ColliResult_unk* results, int max, const ColliCapsuleShape_un
         int n = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_80054038(results, capsule, &mTriangles[i]) != 0) {
-                results->m34 = &m1C;
+                results->m34 = (const ColliAttr_unk*)&m1C;
                 n++;
                 results->m38 = this;
                 results++;
@@ -305,7 +296,7 @@ int ColliBox::vf14(ColliResult_unk* results, int max, const void* box, unsigned 
         int n = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_8005691C(results, box, &mTriangles[i]) != 0) {
-                results->m34 = &m1C;
+                results->m34 = (const ColliAttr_unk*)&m1C;
                 n++;
                 results->m38 = this;
                 results++;
@@ -513,14 +504,14 @@ int ColliTree::vf14(ColliResult_unk* results, int max, const void* box, unsigned
 void ColliTree::fn_80058EE4(ColliTreeBounds_unk* bounds) {
     if (bounds->m00 == 0) {
         bounds->m00 = this;
-        ColliTreeHeader_unk* tree = (ColliTreeHeader_unk*)mTree;
+        ColliTreeHeader_unk* tree = mTree;
         bounds->mMin = __ToVec_unk(tree->mRoot->mBox[0]) + __ToVec_unk(tree->mOffset);
-        bounds->mMax = __ToVec_unk(((ColliTreeHeader_unk*)mTree)->mRoot->mBox[1]) +
-                       __ToVec_unk(((ColliTreeHeader_unk*)mTree)->mOffset);
+        bounds->mMax = __ToVec_unk(mTree->mRoot->mBox[1]) +
+                       __ToVec_unk(mTree->mOffset);
         bounds->mCellSize = 20.0f;
         bounds->mCells = (int)((bounds->mMax.x - bounds->mMin.x) / bounds->mCellSize) + 1;
     } else {
-        ColliTreeHeader_unk* tree = (ColliTreeHeader_unk*)mTree;
+        ColliTreeHeader_unk* tree = mTree;
         Vector3 oldMin = bounds->mMin;
         Vector3 oldMax = bounds->mMax;
         Vector3 min = __ToVec_unk(tree->mRoot->mBox[0]) + __ToVec_unk(tree->mOffset);
@@ -533,13 +524,13 @@ void ColliTree::fn_80058EE4(ColliTreeBounds_unk* bounds) {
 }
 
 void ColliTree::vf18(int a, int b, int c, int d) {
-    if (mTree != 0 && ((ColliTreeHeader_unk*)mTree)->mRoot != 0) {
+    if (mTree != 0 && mTree->mRoot != 0) {
         lbl_8087EEB0->fn_8006297C(this, a, b, c, d, 1500.0f);
     }
 }
 
 int ColliTree::fn_80059240(int a, int b, int c) {
-    return fn_80059264(0, 0x30, 0, ((ColliTreeHeader_unk*)mTree)->mRoot, a, b, c);
+    return fn_80059264(0, 0x30, 0, mTree->mRoot, a, b, c);
 }
 
 int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, int colored, int e) {

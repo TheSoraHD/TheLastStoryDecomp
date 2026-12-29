@@ -20,10 +20,6 @@ extern "C" float fn_801F14FC(const wchar_t* text, float size, int arg1, int font
 extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
 
 #include "atn/D2A_IconRect_unk.h"
-namespace atn {
-class D2A_Manager;
-}
-extern "C" atn::D2A_Manager* lbl_8087F138;
 extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
 
 namespace atn {
@@ -74,7 +70,7 @@ void D2A_TextParam_unk::fn_801F25E0(int key, std::basic_string<wchar_t> value, i
 
 D2A_Message::~D2A_Message() {
     if (mFC != 0) {
-        (&((D2A_Data*)mFC)->m10)->fn_801FEA9C(&mText);
+        mFC->m10.fn_801FEA9C(&mText);
     }
 }
 
@@ -86,7 +82,7 @@ inline void AddMessage_unk(D2A_Layout_unk* layout, D2A_Message* message) {
 
 void D2A_Message::vf0C() {
     fn_801EC784();
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner != 0) {
         AddMessage_unk(&owner->m10, this);
     }
@@ -131,8 +127,8 @@ static inline void ReserveLines_unk(std::vector<MsgLine_unk>& lines, unsigned in
         std::__vec_storage_unk<MsgLine_unk> buf;
         buf.mData = std::__vec_alloc_sel_unk<MsgLine_unk>::alloc(n);
         buf.mCap = n;
-        LineCount_unk size = (LineCount_unk)lines.mSize;
-        MsgLine_unk* first = lines.mData;
+        LineCount_unk size = (LineCount_unk)lines.size();
+        MsgLine_unk* first = lines.begin();
         MsgLine_unk* last = first + size;
         AppendLines_unk(buf, first, last);
         std::__vec_swap_unk(lines.mCap, buf.mCap);
@@ -158,7 +154,7 @@ void D2A_Message::vf18() {
     outlineColor.g = outline.g;
     outlineColor.b = outline.b;
     outlineColor.a = outline.a;
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner->m9C != 0) {
         if (m0E == 0) {
             owner->m9C(this, &color, 0);

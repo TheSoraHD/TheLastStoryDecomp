@@ -404,7 +404,8 @@ static inline float FacingDot_unk(const atn::Vector3& v0, const atn::Vector3& v1
 // clipped by the six planes of the frustum (clip != 0) or go through a cache of 16 projected vertices,
 // are projected to the screen and drawn by fn_800B5528. The polygons are built in the locked cache
 // (0xE0000000 and 0xE00000C0), the spans of the rows at 0xE0000180.
-void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int frac, const void* vertices, int clip, const Mtx* mtx) {
+void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int frac,
+                                         const void* vertices, int clip, const Mtx* mtx) {
     atn::Vector3* polys[2];
     polys[0] = (atn::Vector3*)0xE0000000;
     polys[1] = (atn::Vector3*)0xE00000C0;

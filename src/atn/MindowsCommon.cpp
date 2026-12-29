@@ -92,7 +92,7 @@ namespace atn {
         if (ctx->mTop <= *line) {                                                                             \
             float y = 16.0f * (float)(*line - ctx->mTop) + ctx->mY;                                           \
             if (ctx->mCursor == *line) {                                                                      \
-                lbl_8087EEB0->fn_80060D58(ctx->mX, y, -1000000.0f, ctx->mW, 16.0f, color);                                                                                                                                            \
+                lbl_8087EEB0->fn_80060D58(ctx->mX, y, -1000000.0f, ctx->mW, 16.0f, color); \
             }                                                                                                 \
             lbl_8087EEB0->fn_800616C0(16.0f * (float)depth + ctx->mX, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0.0f, 0, 0, 0);
 
@@ -339,7 +339,8 @@ void MindowsFolder::fn_800874C8(const char* name, int* value, int min, int max, 
     }
 }
 
-void MindowsFolder::fn_800875F8(const char* name, unsigned int* value, unsigned int min, unsigned int max, unsigned int step, MindowsFunc_unk func, void* arg) {
+void MindowsFolder::fn_800875F8(const char* name, unsigned int* value, unsigned int min, unsigned int max,
+                                unsigned int step, MindowsFunc_unk func, void* arg) {
     MindowsUInt* item = new ((MemoryTag)0xE, "", "", 0) MindowsUInt(this, name, value, min, max, step);
     if (item != 0) {
         item->vf2C(func, arg);

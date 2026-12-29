@@ -18,41 +18,41 @@ LoadHandle::LoadHandle() : mCore(0) {}
 
 LoadHandle::~LoadHandle() {
     if (mCore != 0) {
-        ((LoadCore*)mCore)->fn_804730E4();
+        mCore->fn_804730E4();
     }
 }
 
 int LoadHandle::fn_80473EFC() {
     if (mCore != 0) {
-        return ((LoadCore*)mCore)->mState;
+        return mCore->mState;
     }
     return 0;
 }
 
 const char* LoadHandle::fn_80473F18() {
     if (mCore != 0) {
-        return ((LoadCore*)mCore)->mPath;
+        return mCore->mPath;
     }
     return 0;
 }
 
 unsigned int LoadHandle::fn_80473F34() {
     if (mCore != 0) {
-        return ((LoadCore*)mCore)->m48;
+        return mCore->m48;
     }
     return 0;
 }
 
 int LoadHandle::fn_80473F50() {
     if (mCore != 0) {
-        return ((LoadCore*)mCore)->GetState_unk() == 1 || ((LoadCore*)mCore)->GetState_unk() == 2;
+        return mCore->GetState_unk() == 1 || mCore->GetState_unk() == 2;
     }
     return 0;
 }
 
 void LoadHandle::fn_80473F88() {
     if (mCore != 0) {
-        ((LoadCore*)mCore)->fn_804730E4();
+        mCore->fn_804730E4();
         mCore = 0;
     }
 }
@@ -66,7 +66,7 @@ void LoadHandle::fn_80473FCC(const char* path) {
             if (callbacks != 0) {
                 CallAll_unk(callbacks);
             }
-            ((LoadCore*)mCore)->vf0C();
+            mCore->vf0C();
             if (fn_80473F50() == 0) {
                 break;
             }
@@ -79,7 +79,7 @@ void LoadHandle::operator=(const LoadHandle& o) {
     fn_80473F88();
     mCore = o.mCore;
     if (mCore != 0) {
-        ((LoadCore*)mCore)->fn_804730D4();
+        mCore->fn_804730D4();
     }
 }
 

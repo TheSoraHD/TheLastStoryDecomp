@@ -10,9 +10,6 @@
 #include "atn/Memory.h"
 #include "std/vector.h"
 
-
-// inferred: debug menu entries (see game/GimmickCommon.cpp)
-
 using namespace atn;
 
 CharaLightData_unk::CharaLightData_unk()
@@ -59,8 +56,8 @@ void CharaLightData_unk::fn_800C18BC() {
 
 int CharaLightData_unk::fn_800C1990() {
     int busy = 0;
-    for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        busy = busy || mTextures.mData[i].fn_800D59B8();
+    for (unsigned int i = 0; i < mTextures.size(); i++) {
+        busy = busy || mTextures[i].fn_800D59B8();
     }
     return busy;
 }
@@ -70,7 +67,6 @@ struct SceneLightData_unk {
     unsigned char m00[0x18];
     SceneTrack_unk mColor[4]; // 0x18
 };
-
 
 // inferred: value of a track at frame 0 (as in atn/LH_Scene.cpp)
 static inline float __EvalTrack_unk(SceneTrack_unk& track) {
@@ -101,7 +97,8 @@ static inline Plane_unk MakePlane_unk(const Vector3& n, float d) {
 // Every override of the scene is a flag + value, as the copies of the scene in game/NewCampTask.cpp show (they copy the flag and call
 // the operator= of the value)
 Scene::Scene()
-    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0), mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
+    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0),
+      mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
     m02C = Color(1.0f, 1.0f, 1.0f, 1.0f);
     mLS = Color(0.3f, 0.3f, 0.3f, 1.0f);
@@ -120,7 +117,7 @@ int Scene::fn_800C2108() {
         fn_800C2274();
     }
     bool loaded = mWhite.mImage != 0 || (mWhite.fn_800D59B8() == 0 &&
-                                         ((LoadHandle*)&mWhite.m20)->fn_80473EFC() == 3);
+                                         mWhite.m20.fn_80473EFC() == 3);
     if (!loaded) {
         mWhite.fn_800D5908("common/sys_white.texture");
     }
@@ -155,7 +152,7 @@ void Scene::fn_800C2274() {
 
 // inferred: number of lights (name invented)
 inline int NumLights_unk(Scene* scene) {
-    int n = scene->mLights.mSize;
+    int n = scene->mLights.size();
     int m = scene->mFile.fn_80477FDC();
     return m + n;
 }
@@ -165,7 +162,7 @@ int Scene::fn_800C23E8() {
 }
 
 int Scene::fn_800C2418() {
-    int n = mCameras.mSize;
+    int n = mCameras.size();
     int m = mFile.fn_80477FF8();
     return m + n;
 }
@@ -176,7 +173,7 @@ inline Light* LightAt_unk(Scene* scene, int i) {
         return &scene->mFile.fn_80477FA4()[i];
     }
     i -= scene->mFile.fn_80477FDC();
-    return &scene->mLights.mData[i];
+    return &scene->mLights[i];
 }
 
 Light* Scene::GetLight(int i) {
@@ -192,7 +189,7 @@ Camera* Scene::fn_800C2520(int i) {
         return &mFile.fn_80477FC0()[i];
     }
     int j = i - mFile.fn_80477FF8();
-    return &mCameras.mData[j];
+    return &mCameras[j];
 }
 
 // inferred: the floor light when pos is inside its rectangle

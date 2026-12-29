@@ -45,7 +45,8 @@ extern "C" int fn_802371BC(unsigned char* data, const SwapDesc_unk* desc) {
                 while (count-- > 0) {
                     unsigned long long v = *(unsigned long long*)data;
                     double r;
-                    *(unsigned long long*)&r = (v >> 56) | (v << 56) | ((v >> 8) & 0x00000000FF000000ULL) | ((v << 8) & 0x000000FF00000000ULL) |
+                    *(unsigned long long*)&r = (v >> 56) | (v << 56) |
+                        ((v >> 8) & 0x00000000FF000000ULL) | ((v << 8) & 0x000000FF00000000ULL) |
                         ((v >> 24) & 0x0000000000FF0000ULL) | ((v << 24) & 0x0000FF0000000000ULL) |
                         ((v >> 40) & 0x000000000000FF00ULL) | ((v << 40) & 0x00FF000000000000ULL);
                     *(unsigned long long*)data = *(unsigned long long*)&r;

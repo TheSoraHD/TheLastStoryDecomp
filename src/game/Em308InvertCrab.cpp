@@ -368,7 +368,7 @@ __declspec(noinline) int Em308InvertCrab::fn_802F2C50() {
     to.y -= 100.0f;
     atn::ColliResult_unk result;
     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0 && result.m34 != 0) {
-        unsigned int attr = *(int*)result.m34;
+        unsigned int attr = result.m34->mId;
         if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
             ret = 1;
         }

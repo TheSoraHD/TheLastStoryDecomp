@@ -16,7 +16,6 @@ struct ShaderFile_unk {
     atn::ShaderDesc_unk** m34;
 };
 
-struct Material_unk;
 Material_unk* fn_800C4A90(ShaderTex_unk* shader);
 
 static const char* sShaderFiles[] = {
@@ -191,8 +190,8 @@ ShaderLOD_unk* ShaderManager_unk::fn_800C5F5C(const char* name) {
 }
 
 ShaderLOD_unk* ShaderManager_unk::fn_800C5FF0(unsigned int hash) const {
-    for (ShaderLOD_unk* const* it = mLODs.mData; it != mLODs.mData + mLODs.mSize; it++) {
-        if (hash == fn_800DC6B4((*it)->mLODs.mData[0].mShader->mDesc->m010)) {
+    for (ShaderLOD_unk* const* it = mLODs.mData; it != mLODs.mData + mLODs.size(); it++) {
+        if (hash == fn_800DC6B4((*it)->mLODs[0].mShader->mDesc->m010)) {
             return *it;
         }
     }

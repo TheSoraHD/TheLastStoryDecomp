@@ -154,7 +154,7 @@ Task::~Task() {
         fn_800D3B74(child);
     }
     if (m20 != 0) {
-        UnlinkChild_unk((Task*)m20, this);
+        UnlinkChild_unk(m20, this);
     }
     lbl_807C75D8.mCount--;
     m24->m3C--;

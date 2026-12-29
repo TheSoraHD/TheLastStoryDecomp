@@ -14,7 +14,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // The callback and its argument are pointers passed as integers: long gives the same code as int
 // and holds a pointer in a 64-bit build (PC port).
 // inferred: debug drawing (atn::DrawHelper)
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 namespace atn {
 
@@ -174,8 +173,6 @@ extern "C" void fn_800CB7F8(atn::SoundCore& sound, int frames) {
 extern "C" void fn_800CB7FC(atn::SoundCore& sound) {
     sound.fn_800CA3D4();
 }
-
-
 
 using atn::SoundCategory_unk;
 using atn::SoundManager;
@@ -466,9 +463,9 @@ void SoundManager::fn_800CECF0() {
         y = 20.0f;
         char line[0x100];
         unsigned int i = 0;
-        if (engine->mBanks.mSize != 0) {
+        if (engine->mBanks.size() != 0) {
             color = -1;
-            for (; i < engine->mBanks.mSize; i++) {
+            for (; i < engine->mBanks.size(); i++) {
                 sprintf(line, "%02d: %s\0", i, engine->mBanks[i].mName);
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, line, -1, 0.0f, 1, 1, 0);
                 y += h;
@@ -626,8 +623,6 @@ inline void SoundManager::SetPlayerParam_unk(const SoundCategory_unk& param) {
         fn_800D0240(param.m00, param.mVolume, 0);
     }
 }
-
-
 
 void SoundManager::fn_800D0240(int player, float volume, int frames) {
     SoundCategory_unk* p = GetPlayer_unk(player);
@@ -829,33 +824,33 @@ void SoundManager::fn_800D1430() {
         char name[0x20];
         sprintf(name, "Player %d\0", i);
         atn::MindowsFolder* group = players->fn_8008937C(name);
-        group->fn_80087994("Mute", &mPlayers[i].mMute, (atn::MindowsFunc_unk)fn_800CB800, (void*)&mPlayers[i]);
-        group->fn_8008771C("Volume", &mPlayers[i].mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, (void*)&mPlayers[i]);
-        group->fn_8008771C("Pitch", &mPlayers[i].mPitch, 0.1f, 10.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, (void*)&mPlayers[i]);
-        group->fn_8008771C("LPF", &mPlayers[i].mPan, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, (void*)&mPlayers[i]);
-        group->fn_8008771C("FxSendA", &mPlayers[i].mFxSend, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, (void*)&mPlayers[i]);
+        group->fn_80087994("Mute", &mPlayers[i].mMute, (atn::MindowsFunc_unk)fn_800CB800, &mPlayers[i]);
+        group->fn_8008771C("Volume", &mPlayers[i].mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, &mPlayers[i]);
+        group->fn_8008771C("Pitch", &mPlayers[i].mPitch, 0.1f, 10.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, &mPlayers[i]);
+        group->fn_8008771C("LPF", &mPlayers[i].mPan, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, &mPlayers[i]);
+        group->fn_8008771C("FxSendA", &mPlayers[i].mFxSend, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CB800, &mPlayers[i]);
     }
     atn::MindowsFolder* categories = menu->fn_8008937C("CategoryParam");
     for (int i = 0; i < 32; i++) {
         char name[0x20];
         sprintf(name, "Category %d\0", i);
         atn::MindowsFolder* group = categories->fn_8008937C(name);
-        group->fn_80087994("Mute", &mCategories[i].mMute, (atn::MindowsFunc_unk)fn_800CBE8C, (void*)&mCategories[i]);
-        group->fn_8008771C("Volume", &mCategories[i].mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, (void*)&mCategories[i]);
-        group->fn_8008771C("Pitch", &mCategories[i].mPitch, 0.1f, 10.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, (void*)&mCategories[i]);
-        group->fn_8008771C("LPF", &mCategories[i].mPan, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, (void*)&mCategories[i]);
-        group->fn_8008771C("FxSendA", &mCategories[i].mFxSend, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, (void*)&mCategories[i]);
+        group->fn_80087994("Mute", &mCategories[i].mMute, (atn::MindowsFunc_unk)fn_800CBE8C, &mCategories[i]);
+        group->fn_8008771C("Volume", &mCategories[i].mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, &mCategories[i]);
+        group->fn_8008771C("Pitch", &mCategories[i].mPitch, 0.1f, 10.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, &mCategories[i]);
+        group->fn_8008771C("LPF", &mCategories[i].mPan, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, &mCategories[i]);
+        group->fn_8008771C("FxSendA", &mCategories[i].mFxSend, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CBE8C, &mCategories[i]);
     }
     atn::MindowsFolder* scopes = menu->fn_8008937C("ScopeParam");
     for (int i = 0; i < 16; i++) {
         char name[0x20];
         sprintf(name, "Scope %d\0", i);
         atn::MindowsFolder* group = scopes->fn_8008937C(name);
-        group->fn_80087994("Mute", &mScopes[i].mMute, (atn::MindowsFunc_unk)fn_800CC518, (void*)&mScopes[i]);
-        group->fn_8008771C("Volume", &mScopes[i].mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, (void*)&mScopes[i]);
-        group->fn_8008771C("Pitch", &mScopes[i].mPitch, 0.1f, 10.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, (void*)&mScopes[i]);
-        group->fn_8008771C("LPF", &mScopes[i].mPan, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, (void*)&mScopes[i]);
-        group->fn_8008771C("FxSendA", &mScopes[i].mFxSend, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, (void*)&mScopes[i]);
+        group->fn_80087994("Mute", &mScopes[i].mMute, (atn::MindowsFunc_unk)fn_800CC518, &mScopes[i]);
+        group->fn_8008771C("Volume", &mScopes[i].mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, &mScopes[i]);
+        group->fn_8008771C("Pitch", &mScopes[i].mPitch, 0.1f, 10.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, &mScopes[i]);
+        group->fn_8008771C("LPF", &mScopes[i].mPan, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, &mScopes[i]);
+        group->fn_8008771C("FxSendA", &mScopes[i].mFxSend, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800CC518, &mScopes[i]);
     }
     atn::MindowsFolder* sound3d = menu->fn_8008937C("3DSound");
     sound3d->fn_80087994("Enabled", &m3dEnabled, 0, 0);

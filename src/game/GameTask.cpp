@@ -453,7 +453,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     if (mOption.mCallback != 0) {
         mOption.mCallback(this);
     }
-    ((atn::Task*)lbl_8087F8A0)->fn_800D246C(1);
+    lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
     NpcManager::sInstance->fn_800D246C(1);
     FriendManager::sInstance->fn_800D246C(1);
@@ -1441,7 +1441,7 @@ void GameTask::vf10() {
                 mCamera.m8E4 = 0;
                 mCamera.fn_80389838(0);
             }
-            ((atn::Task*)lbl_8087F048)->fn_800D246C(1);
+            lbl_8087F048->fn_800D246C(1);
             lbl_8087EE68->FreezeTask();
             lbl_8087EE68->fn_80017060();
             MapManager::instance_->FreezeTask();
@@ -1626,7 +1626,7 @@ void GameTask::vf10() {
             if (lbl_8087F8A0->mHead->fn_800EBE84()) {
                 break;
             }
-            ((atn::Task*)lbl_8087F048)->fn_800D246C(0);
+            lbl_8087F048->fn_800D246C(0);
             lbl_8087EE68->MeltTask();
             MapManager::instance_->MeltTask();
             lbl_8087F9E8->MeltTask();
@@ -3093,7 +3093,7 @@ void GameTask::fn_8036E92C(int arg) {
 void GameTask::fn_8036E964() {
     fn_8036EE0C();
     if (MenuSaveTask::sInstance != 0) {
-        fn_800D2338((atn::Task*)MenuSaveTask::sInstance);
+        fn_800D2338(MenuSaveTask::sInstance);
     }
 }
 
@@ -3124,7 +3124,7 @@ void GameTask::fn_8036EA6C(int state) {
     case 1:
         m10D8->FreezeTask();
         GetCurrentMap()->FreezeTask();
-        ((atn::Task*)lbl_8087F048)->FreezeTask();
+        lbl_8087F048->FreezeTask();
         lbl_8087F8A0->FreezeTask();
         EnemyManager::sInstance->FreezeTask();
         NpcManager::sInstance->FreezeTask();
@@ -3162,7 +3162,7 @@ void GameTask::fn_8036EA6C(int state) {
     case 4:
     case 5:
         MapManager::instance_->fn_800D246C(1);
-        ((atn::Task*)lbl_8087F048)->fn_800D246C(1);
+        lbl_8087F048->fn_800D246C(1);
         lbl_8087F8A0->fn_800D246C(1);
         EnemyManager::sInstance->fn_800D246C(1);
         NpcManager::sInstance->fn_800D246C(1);
@@ -3204,7 +3204,7 @@ void GameTask::fn_8036EE0C() {
     case 1:
         m10D8->MeltTask();
         GetCurrentMap()->MeltTask();
-        ((atn::Task*)lbl_8087F048)->MeltTask();
+        lbl_8087F048->MeltTask();
         lbl_8087F8A0->MeltTask();
         EnemyManager::sInstance->MeltTask();
         NpcManager::sInstance->MeltTask();
@@ -3242,7 +3242,7 @@ void GameTask::fn_8036EE0C() {
     case 4:
     case 5:
         MapManager::instance_->fn_800D246C(0);
-        ((atn::Task*)lbl_8087F048)->fn_800D246C(0);
+        lbl_8087F048->fn_800D246C(0);
         lbl_8087F8A0->fn_800D246C(0);
         EnemyManager::sInstance->fn_800D246C(0);
         NpcManager::sInstance->fn_800D246C(0);
@@ -3901,7 +3901,7 @@ void GameTask::fn_80370CD0() {
     lbl_8087F490->m263C->fn_803B57B0(1);
     lbl_8087F490->m263C->fn_803B57EC();
     lbl_8087F490->m2640->fn_803B6C88(1);
-    ((atn::Task*)lbl_8087F048)->FreezeTask();
+    lbl_8087F048->FreezeTask();
     lbl_8087EE68->FreezeTask();
     lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
@@ -3936,7 +3936,7 @@ void GameTask::fn_80370F8C(int count, void* save, int stay) {
         lbl_8087FA20->m258->MeltTask();
     }
     lbl_8087F490->MeltTask();
-    ((atn::Task*)lbl_8087F048)->MeltTask();
+    lbl_8087F048->MeltTask();
     lbl_8087EE68->MeltTask();
     lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
@@ -3990,7 +3990,7 @@ void GameTask::fn_80371164() {
 }
 
 void GameTask::fn_803712BC() {
-    atn::FadeColor* fade = atn::FadeColor::Create((atn::Task*)m20, 5, 0xFF000000, 0xFF000000);
+    atn::FadeColor* fade = atn::FadeColor::Create(m20, 5, 0xFF000000, 0xFF000000);
     fade->mActive = 1;
     fade->mDeleteAtEnd = 1;
     sSequenceBoot_unk->SetNext_unk("Title");
@@ -4593,7 +4593,7 @@ void GameTask::fn_803731E8() {
     mFinish.m394 = 1;
     CharaTask* chara = mFinish.mChara;
     mFinish.fn_803786FC(lbl_8087F8A0->mHead == chara ? 0 : 30);
-    ((atn::Task*)lbl_8087F048)->FreezeTask();
+    lbl_8087F048->FreezeTask();
     lbl_8087F8A0->FreezeTask();
     EnemyManager::sInstance->FreezeTask();
     NpcManager::sInstance->FreezeTask();
@@ -4671,7 +4671,7 @@ void GameTask::fn_803737C0() {
     m55B0 = 0;
     m55B4 = 0;
     mFinish.fn_80378CCC();
-    ((atn::Task*)lbl_8087F048)->MeltTask();
+    lbl_8087F048->MeltTask();
     lbl_8087F8A0->MeltTask();
     EnemyManager::sInstance->MeltTask();
     NpcManager::sInstance->MeltTask();
@@ -4836,7 +4836,7 @@ void GameTask::fn_80373FC4() {
     m55B8 = 2;
     mFinish.m394 = 1;
     mFinish.fn_80378CAC();
-    ((atn::Task*)lbl_8087F048)->fn_800D246C(1);
+    lbl_8087F048->fn_800D246C(1);
     lbl_8087F8A8->FreezeTask();
     lbl_8087F8A0->fn_800D246C(1);
     EnemyManager::sInstance->fn_800D246C(1);
@@ -4902,7 +4902,7 @@ void GameTask::fn_803743AC() {
     mFinish.fn_80378CCC();
     m55B8 = 0;
     m55BC = 0;
-    ((atn::Task*)lbl_8087F048)->fn_800D246C(0);
+    lbl_8087F048->fn_800D246C(0);
     lbl_8087F8A8->MeltTask();
     lbl_8087F8A0->fn_800D246C(0);
     EnemyManager::sInstance->fn_800D246C(0);

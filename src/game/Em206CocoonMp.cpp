@@ -547,7 +547,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
-    m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
+    m634 = result.m34 != 0 ? result.m34->mId : -1;
     atn::Vector3 moved = vel + (pos - oldPos);
     float lean = 0.0f;
     if (moved.LengthSq_unk() > 0.001f && move > 0.001f) {
@@ -1066,7 +1066,7 @@ void Em206CocoonMp::fn_802BEE44() {
     pos = at;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
-    m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
+    m634 = result.m34 != 0 ? result.m34->mId : -1;
     mPos = pos;
     mRot = rot;
     m574 = vel;
@@ -1196,7 +1196,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
-    m634 = result.m34 != 0 ? *(int*)result.m34 : -1;
+    m634 = result.m34 != 0 ? result.m34->mId : -1;
     mPos = pos;
     mRot = rot;
     m574 = vel;

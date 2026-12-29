@@ -73,7 +73,7 @@ inline Vector3 __TransformNormal_unk(const Matrix3x4* m, const Vector3& v) {
     Matrix3x4 rot = m->GetRotation_unk();
     Vector3 r = v;
     PSMTXMultVec(rot.m, &r, &r);
-    PSVECNormalize(&r, &r);
+    r.Normalize_unk();
     return r;
 }
 
@@ -103,7 +103,7 @@ inline ColliCalcTriangle_unk* TransformTriangle_unk(ColliCalcTriangle_unk* tri, 
     Matrix3x4 rot = mtx->GetRotation_unk();
     n = ((ColliTriangle_unk&)src).Normal_unk();
     PSMTXMultVec(rot.m, &n, &n);
-    PSVECNormalize(&n, &n);
+    n.Normalize_unk();
     dst->mNormal = n;
     dst->mRadius = src.mRadius * scale;
     return dst;
@@ -316,7 +316,7 @@ extern "C" int fn_80059BAC(ColliResult_unk* results, int max, const ColliSphereS
             scl.z *= node->mScale.z;
         }
         if (node->mList != 0) {
-            float k = 1.01f * (0.57735026f * PSVECMag(&scl));
+            float k = 1.01f * (0.57735026f * scl.Length_unk());
             int r = __TestSphereList_unk(results, max - n, s, node->mList, m, k, mask, attr);
             n += r;
             if (n >= max) {
@@ -368,7 +368,7 @@ extern "C" int fn_8005A0D4(ColliResult_unk* results, int max, const ColliCapsule
             scl.z *= node->mScale.z;
         }
         if (node->mList != 0) {
-            float k = 1.01f * (0.57735026f * PSVECMag(&scl));
+            float k = 1.01f * (0.57735026f * scl.Length_unk());
             int r = __TestCapsuleList_unk(results, max - n, c, node->mList, m, k, mask, attr);
             n += r;
             if (n >= max) {
@@ -420,7 +420,7 @@ extern "C" int fn_8005A5FC(ColliResult_unk* results, int max, const ColliSweepSh
             scl.z *= node->mScale.z;
         }
         if (node->mList != 0) {
-            float k = 1.01f * (0.57735026f * PSVECMag(&scl));
+            float k = 1.01f * (0.57735026f * scl.Length_unk());
             int r = __TestSweepList_unk(results, max - n, b, node->mList, m, k, mask, attr);
             n += r;
             if (n >= max) {

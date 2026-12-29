@@ -64,7 +64,7 @@ namespace atn {
 
 void* PfsHandle_unk::fn_80470564() {
     if (mCore != 0) {
-        return ((LoadCore*)mCore)->m54;
+        return mCore->m54;
     }
     return 0;
 }

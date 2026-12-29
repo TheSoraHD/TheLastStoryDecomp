@@ -63,7 +63,8 @@ public:
     class SequenceUnitParam1 : public SequenceUnitBase {
     public:
         template <class F>
-        SequenceUnitParam1(const char* name, F f, typename SequenceParam_unk<P>::type param) : SequenceUnitBase(name), mFunc(f), mParam(param) {}
+        SequenceUnitParam1(const char* name, F f, typename SequenceParam_unk<P>::type param)
+            : SequenceUnitBase(name), mFunc(f), mParam(param) {}
         virtual ~SequenceUnitParam1() {}
         virtual Task* vf0C(Task* parent) { return mFunc(parent, mParam); }
 

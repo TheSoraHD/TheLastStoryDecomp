@@ -15,9 +15,6 @@
 // 0x5C bytes) are queued by the effect system while it updates, bucket-sorted by view depth and
 // drawn afterwards, with a near fade ("Effect" debug menu: FadeNear, FadeNearWidth). Names invented.
 
-// inferred: debug menu entries (see atn/LensFlare.cpp)
-
-
 // inferred: renderer (automatic names)
 // inferred: the graphics device (atn/GraphicsDevice.h)
 typedef atn::GraphicsDevice_unk EffectRender_unk;
@@ -158,8 +155,6 @@ void SortByDepth_unk(T** buckets, T* items, unsigned int count, int bucketCount,
 extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* color, const atn::Vector3* center,
                             int lit);
 
-// inferred: functions of the renderer and the camera (automatic names)
-
 // inferred: blend state of the renderer (bit fields set by fn_80234CD8, names invented)
 struct EffectBlend_unk {
     unsigned int m0 : 1;
@@ -192,11 +187,6 @@ inline bool IsFar_unk(atn::RenderManager* camera) {
 
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// inferred: length of an axis of a matrix
-static inline float Mag_unk(const atn::Vector3& v) {
-    return PSVECMag(&v);
-}
-
 static inline GXColor Black_unk() {
     GXColor c;
     c.r = 0;
@@ -208,10 +198,12 @@ static inline GXColor Black_unk() {
 // codegen: helpers of fn_80234CD8 (levels of inline from the stack and the registers of the original; names invented)
 static inline float Axis_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
-    return PSVECMag(&v);
+    return v.Length_unk();
 }
 static inline atn::Vector3 ScaleOf_unk(const atn::Matrix3x4& m) {
-    return atn::Vector3(Mag_unk(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0])), Mag_unk(atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1])), Mag_unk(atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2])));
+    return atn::Vector3(atn::Vector3(m.m[0][0], m.m[1][0], m.m[2][0]).Length_unk(),
+                        atn::Vector3(m.m[0][1], m.m[1][1], m.m[2][1]).Length_unk(),
+                        atn::Vector3(m.m[0][2], m.m[1][2], m.m[2][2]).Length_unk());
 }
 static inline float MaxScale_unk(const atn::Matrix3x4& m) {
     atn::Vector3 scale = ScaleOf_unk(m);
@@ -271,7 +263,6 @@ static inline void DrawLit1_unk(const EffectStrip_unk* item) {
 static inline void DrawLit_unk(const EffectStrip_unk* item) {
     DrawLit1_unk(item);
 }
-
 
 // inferred: draws the queued models, then the queued strips (deferred ones go to sBuf)
 extern "C" void fn_80234CD8() {
@@ -340,8 +331,8 @@ extern "C" void fn_80234CD8() {
                     model->mFlags &= ~0x1000;
                 }
                 *(int*)&model->m1DC = item->m58;
-                ((EffectModelVt_unk*)model)->vf18(atn::RenderManager::instance_);
-                ((EffectModelVt_unk*)model)->vf10(atn::RenderManager::instance_);
+                model->vf18(atn::RenderManager::instance_);
+                model->vf10(atn::RenderManager::instance_);
             }
         }
         atn::RenderManager::instance_->m954 = restore;
@@ -489,13 +480,10 @@ inline GXColor ToGXColor_unk(const float* color) {
     return c;
 }
 
-
 // codegen: the flags of a queued strip by an accessor (its register follows the device in the original); name invented
 static inline unsigned int FlagsOf_unk(const EffectStrip_unk* item) {
     return item->mFlags;
 }
-
-// codegen: transparent black by value (its stack slot is the one of a temporary); name invented
 
 // codegen: four weights as a temporary (stack slot below the screen positions); name invented
 struct Weight4_unk {
@@ -565,7 +553,7 @@ extern "C" void fn_80235BF8() {
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
-    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(&atn::RenderManager::instance_->m74C));
+    lbl_8087EEE0->fn_800763C0(0, (&atn::RenderManager::instance_->m74C));
     float width = (float)lbl_8087EEE0->mWidth;
     float height = (float)lbl_8087EEE0->mHeight;
     // inferred: indirect matrix of the heat haze (scaled by the first colour component)
@@ -688,12 +676,11 @@ void EffectSystem_unk::fn_802368B0(void* arg) {
     lbl_8087EEE0->fn_80072914(0);
 }
 
-
 // codegen: copies `v` into `d` and normalizes it (the temporary of `v` stays in the caller: stack
 // slots of the original); name invented
 inline void NormalizeTo_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
-    PSVECNormalize(&d, &d);
+    d.Normalize_unk();
 }
 
 // inferred: draws a strip; with `lit` the normals point halfway between the center and the camera.

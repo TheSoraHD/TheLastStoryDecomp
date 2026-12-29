@@ -53,7 +53,7 @@ static inline void GrowModels_unk(std::vector<MapModelCache_unk*>& list, MapMode
     std::__vec_split_unk<MapModelCache_unk*> buf(&list.mCap);
     std::__vec_grow_sel_unk<MapModelCache_unk*>::__alloc_split_unk(list, buf, 1);
     AppendModel_unk(buf, model, index);
-    buf.__push_front_unk(list.mData, list.mData + list.mSize);
+    buf.__push_front_unk(list.mData, list.end());
     list.mSize = 0;
     std::__vec_swap_unk(list.mCap, buf.mCap);
     std::__vec_swap_unk(list.mData, buf.mData);
@@ -100,8 +100,7 @@ extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     return model;
 }
 
-// codegen: the model through a const& alias of the slot (the original reloads it after the delete test;
-// regperm, mixto4-20261213)
+// codegen: the model through a const& alias of the slot (the original reloads it after the delete test)
 extern "C" void fn_8009FE24() {
     for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
         MapModelCache_unk* const& m = *it;
@@ -136,7 +135,7 @@ int MapModelCache_unk::fn_8009FFCC() {
 
 // inferred: the csv field is read into a local before each sprintf (the original reads it before c_str())
 void MapModelCache_unk::fn_800A005C() {
-    atn::CsvTab csv((const char*)this->mFile.fn_80470580(), this->mFile.fn_8047059C());
+    atn::CsvTab csv(this->mFile.fn_80470580(), this->mFile.fn_8047059C());
     std::basic_string<char> folder = fn_8006B0C8(std::basic_string<char>(this->mFile.fn_80473F18()));
     float scale = 0.6f;
     do {
@@ -201,7 +200,7 @@ int LH_Motion::fn_800A0448() {
 
 int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* keys, float frame) {
     unsigned int hash = fn_800DC6B4(name);
-    MotionData_unk* data = (MotionData_unk*)this->m08;
+    MotionData_unk* data = this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
@@ -213,7 +212,7 @@ int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* k
 }
 
 int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* keys, float frame) {
-    MotionData_unk* data = (MotionData_unk*)this->m08;
+    MotionData_unk* data = this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
@@ -227,8 +226,8 @@ int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* 
 // codegen: noinline: the original calls it from fn_800A09D0 with bl
 __declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
     if (this->m08 != 0) {
-        for (int i = start; i < ((MotionData_unk*)this->m08)->m14; i++) {
-            MotionNode_unk* node = ((MotionData_unk*)this->m08)->m18[i];
+        for (int i = start; i < this->m08->m14; i++) {
+            MotionNode_unk* node = this->m08->m18[i];
             if (node->m14 == hash) {
                 return i;
             }
@@ -238,7 +237,7 @@ __declspec(noinline) int atn::LH_Motion::fn_800A05AC(unsigned int hash, int star
 }
 
 void atn::LH_Motion::fn_800A05FC(MotionPose_unk* pose, int index, short* keys, float frame) {
-    fn_800A0610(pose, ((MotionData_unk*)this->m08)->m18[index], keys, frame);
+    fn_800A0610(pose, this->m08->m18[index], keys, frame);
 }
 
 // inferred: quaternion from euler angles (inline copy of atn::Quaternion_unk::fn_801498F0)
@@ -285,7 +284,7 @@ void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, const MotionNode_unk* nod
 }
 
 float atn::LH_Motion::fn_800A08D4() {
-    return ((MotionData_unk*)this->m08)->m10;
+    return this->m08->m10;
 }
 
 MotionPose_unk::MotionPose_unk() {
@@ -304,12 +303,12 @@ MotionPose_unk::MotionPose_unk() {
 
 // inferred: nonzero while one of the effects or efp files is loading
 int atn::MotionCommandData::fn_800A091C() {
-    for (unsigned int i = 0; i < mEffects.mSize; i++) {
+    for (unsigned int i = 0; i < mEffects.size(); i++) {
         if (mEffects[i].IsLoading()) {
             return 1;
         }
     }
-    for (unsigned int i = 0; i < mEfps.mSize; i++) {
+    for (unsigned int i = 0; i < mEfps.size(); i++) {
         if (mEfps[i].IsLoading()) {
             return 1;
         }

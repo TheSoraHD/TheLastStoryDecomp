@@ -41,10 +41,6 @@ inline int fn_800D8870(atn::Texture_unk* tex) {
 
 namespace atn {
 
-// atn::Color4f_unk is atn::Color (atn/Color.h)
-
-
-
 // Reference to a cache entry and compositor interface: atn/TextureCompositor_unk.h. The handle's
 // constructor, AddRef_unk and Release_unk are plain functions of this file (Model.cpp calls them out of
 // line); the texture accessor is inline (weak copy 0x800D8808).

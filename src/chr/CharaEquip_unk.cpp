@@ -57,7 +57,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
         name = sBaseModels[m000];
         m424 = 0;
     }
-    if (((EquipParamEntry_unk*)m414)->fn_8020EF4C()) {
+    if (m414->fn_8020EF4C()) {
         if (slot != 0) {
             m010 = 1;
         } else {
@@ -396,11 +396,11 @@ void CharaEquip_unk::fn_80565568() {
             model->fn_80093D98(name.c_str(), show);
         }
         if (fn_80219558(m40C->m50) == 0) {
-            model->fn_8009373C("op_hane", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+            model->fn_8009373C("op_hane", !m414->fn_8020EF4C());
         }
         if (fn_80219558(m40C->m50) == 1) {
-            model->fn_8009373C("op_necklace01", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
-            model->fn_8009373C("op_necklace02", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+            model->fn_8009373C("op_necklace01", !m414->fn_8020EF4C());
+            model->fn_8009373C("op_necklace02", !m414->fn_8020EF4C());
         }
     }
 }
@@ -528,11 +528,11 @@ void CharaEquip_unk::fn_80565F34() {
 // gives other registers).
 void CharaEquip_unk::fn_80566010() {
     if (m024.mLods[0].m08 != 0) {
-        int count = ((ModelData_unk*)m024.mLods[0].m08)->m44;
+        int count = m024.mLods[0].m08->m44;
         m3F8.Resize_unk(count, 6, "CharaEquip");
         atn::Model* model = &m40C->mMotion;
         for (int i = 0; i < count; i++) {
-            m3F8.mData[(unsigned int)i] = model->fn_800928B0(((ModelData_unk*)m024.mLods[0].m08)->m48[i]->m14, 0);
+            m3F8.mData[(unsigned int)i] = model->fn_800928B0(m024.mLods[0].m08->m48[i]->m14, 0);
         }
     }
 }

@@ -9,14 +9,9 @@
 #include "atn/RenderManager.h"
 #include <math.h>
 
-
-// inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-
-
 // inferred: scalar lerp (a const float& helper; with plain floats the FPRs of the fade loop differ)
 static inline float Lerp1_unk(const float& a, const float& b, float t) { return t * (b - a) + a; }
 namespace atn {
-
 
 PostFxMotionBlur::PostFxMotionBlur()
     : mIndex(-1), mCount(0), m9C(0.0f), mA0(1.0f), mA4(0), mA8(0.0f), mDiv(0) {

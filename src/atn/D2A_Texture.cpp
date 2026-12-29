@@ -77,42 +77,79 @@ static inline unsigned int fn_ToU8(const float& f) {
 
 #define D2A_DRAW_DUAL(FN, COLOR, TEX0, TEX1) \
     if (m0E == 1) { \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3]); \
     } else if (m0E == 2) { \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
     } else if (m0E == 3) { \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y - outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y - outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3]); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y + outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3]); \
     }
 #define D2A_DRAW_DUAL_MODE(FN, COLOR, TEX0, TEX1) \
     if (m0E == 1) { \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3], extra.m04); \
     } else if (m0E == 2) { \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
     } else if (m0E == 3) { \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
-        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, \
+                         rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y + outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x + outline.x, rect.y - outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y - outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3], extra.m04); \
+        lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, rect.x - outline.x, rect.y + outline.y, \
+                         0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], \
+                         scale[3], extra.m04); \
     }
 #define D2A_XFORM_SINGLE_AT(FN, X, Y) \
-    lbl_8087EEB0->FN(outlineColor, white.mTexture, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3]);
+    lbl_8087EEB0->FN(outlineColor, white.mTexture, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, \
+                     D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3]);
 #define D2A_XFORM_SINGLE_OUTLINES(FN) \
     if (m0E == 1) { D2A_XFORM_SINGLE_AT(FN, rect.x + outline.x, rect.y + outline.y); } \
     else if (m0E == 2) { \
@@ -125,7 +162,8 @@ static inline unsigned int fn_ToU8(const float& f) {
         D2A_XFORM_SINGLE_AT(FN, rect.x - outline.x, rect.y - outline.y); D2A_XFORM_SINGLE_AT(FN, rect.x - outline.x, rect.y + outline.y); \
     }
 #define D2A_XFORM_SINGLE_MODE_AT(FN, X, Y) \
-    lbl_8087EEB0->FN(outlineColor, white.mTexture, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+    lbl_8087EEB0->FN(outlineColor, white.mTexture, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, \
+                     D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
 #define D2A_XFORM_SINGLE_MODE_OUTLINES(FN) \
     if (m0E == 1) { D2A_XFORM_SINGLE_MODE_AT(FN, rect.x + outline.x, rect.y + outline.y); } \
     else if (m0E == 2) { \
@@ -134,11 +172,14 @@ static inline unsigned int fn_ToU8(const float& f) {
     } else if (m0E == 3) { \
         D2A_XFORM_SINGLE_MODE_AT(FN, rect.x + outline.x, rect.y); D2A_XFORM_SINGLE_MODE_AT(FN, rect.x, rect.y + outline.y); \
         D2A_XFORM_SINGLE_MODE_AT(FN, rect.x - outline.x, rect.y); D2A_XFORM_SINGLE_MODE_AT(FN, rect.x, rect.y - outline.y); \
-        D2A_XFORM_SINGLE_MODE_AT(FN, rect.x + outline.x, rect.y + outline.y); D2A_XFORM_SINGLE_MODE_AT(FN, rect.x + outline.x, rect.y - outline.y); \
-        D2A_XFORM_SINGLE_MODE_AT(FN, rect.x - outline.x, rect.y - outline.y); D2A_XFORM_SINGLE_MODE_AT(FN, rect.x - outline.x, rect.y + outline.y); \
+        D2A_XFORM_SINGLE_MODE_AT(FN, rect.x + outline.x, rect.y + outline.y); D2A_XFORM_SINGLE_MODE_AT(FN, \
+            rect.x + outline.x, rect.y - outline.y); \
+        D2A_XFORM_SINGLE_MODE_AT(FN, rect.x - outline.x, rect.y - outline.y); D2A_XFORM_SINGLE_MODE_AT(FN, \
+            rect.x - outline.x, rect.y + outline.y); \
     }
 #define D2A_XFORM_DUAL_AT(FN, X, Y) \
-    lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]);
+    lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, \
+                     D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]);
 #define D2A_XFORM_DUAL_OUTLINES(FN) \
     if (m0E == 1) { D2A_XFORM_DUAL_AT(FN, rect.x + outline.x, rect.y + outline.y); } \
     else if (m0E == 2) { \
@@ -151,7 +192,9 @@ static inline unsigned int fn_ToU8(const float& f) {
         D2A_XFORM_DUAL_AT(FN, rect.x - outline.x, rect.y - outline.y); D2A_XFORM_DUAL_AT(FN, rect.x - outline.x, rect.y + outline.y); \
     }
 #define D2A_XFORM_DUAL_MODE_AT(FN, X, Y) \
-    lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04);
+    lbl_8087EEB0->FN(outlineColor, white.mTexture, &mTexture1, (X), (Y), 0.001f + rect.z, rect.w, rect.h, mB0, mB4, \
+                     D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], \
+                     extra.m04);
 #define D2A_XFORM_DUAL_MODE_OUTLINES(FN) \
     if (m0E == 1) { D2A_XFORM_DUAL_MODE_AT(FN, rect.x + outline.x, rect.y + outline.y); } \
     else if (m0E == 2) { \
@@ -160,8 +203,10 @@ static inline unsigned int fn_ToU8(const float& f) {
     } else if (m0E == 3) { \
         D2A_XFORM_DUAL_MODE_AT(FN, rect.x + outline.x, rect.y); D2A_XFORM_DUAL_MODE_AT(FN, rect.x, rect.y + outline.y); \
         D2A_XFORM_DUAL_MODE_AT(FN, rect.x - outline.x, rect.y); D2A_XFORM_DUAL_MODE_AT(FN, rect.x, rect.y - outline.y); \
-        D2A_XFORM_DUAL_MODE_AT(FN, rect.x + outline.x, rect.y + outline.y); D2A_XFORM_DUAL_MODE_AT(FN, rect.x + outline.x, rect.y - outline.y); \
-        D2A_XFORM_DUAL_MODE_AT(FN, rect.x - outline.x, rect.y - outline.y); D2A_XFORM_DUAL_MODE_AT(FN, rect.x - outline.x, rect.y + outline.y); \
+        D2A_XFORM_DUAL_MODE_AT(FN, rect.x + outline.x, rect.y + outline.y); D2A_XFORM_DUAL_MODE_AT(FN, \
+            rect.x + outline.x, rect.y - outline.y); \
+        D2A_XFORM_DUAL_MODE_AT(FN, rect.x - outline.x, rect.y - outline.y); D2A_XFORM_DUAL_MODE_AT(FN, \
+            rect.x - outline.x, rect.y + outline.y); \
     }
 
 namespace atn {
@@ -201,8 +246,8 @@ D2A_Texture::~D2A_Texture() {
     mTexture0.fn_800D58A4();
     mTexture1.fn_800D58A4();
     if (mFC != 0) {
-        (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexRect);
-        (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexScale);
+        mFC->m10.fn_801FE99C(&mTexRect);
+        mFC->m10.fn_801FE99C(&mTexScale);
     }
 }
 
@@ -214,8 +259,8 @@ inline void AddTextureAnim_unk(D2A_Layout_unk* layout, D2A_TexAnim_unk& anim) {
 void D2A_Texture::vf0C() {
     fn_801EC784();
     if (mFC != 0) {
-        AddTextureAnim_unk(&((D2A_Data*)mFC)->m10, mTexRect);
-        AddTextureAnim_unk(&((D2A_Data*)mFC)->m10, mTexScale);
+        AddTextureAnim_unk(&mFC->m10, mTexRect);
+        AddTextureAnim_unk(&mFC->m10, mTexScale);
     }
 }
 
@@ -276,7 +321,7 @@ void D2A_Texture::vf18() {
     float scale[4];
     fn_801F9E70(uv, scale);
     Color4f_unk callbackColor(outline.mColor);
-    D2A_Data* owner = (D2A_Data*)mFC;
+    D2A_Data* owner = mFC;
     if (owner->mA4 != 0) {
         typedef void (*DrawCallback_unk)(D2A_Texture*, D2A_DrawColor*, Color4f_unk*);
         if (m0E == 0) {
@@ -305,48 +350,75 @@ void D2A_Texture::vf18() {
     if ((m10 & 1) != 1) {
         if ((m10 & 8) != 8) {
             if (extra.m04 >= 0) {
-                lbl_8087EEB0->fn_8005E3E4(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                lbl_8087EEB0->fn_8005E3E4(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, uv[0], uv[1],
+                                          uv[2], uv[3], extra.m04, 1);
                 if (m0E == 1) {
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y + outline.y,
+                                              0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04,
+                                              1);
                 } else if (m0E == 2) {
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y + outline.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y - outline.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
                 } else if (m0E == 3) {
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y - outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
-                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y + outline.y, 0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y + outline.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x, rect.y - outline.y, 0.001f + rect.z,
+                                              rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y + outline.y,
+                                              0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04,
+                                              1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x + outline.x, rect.y - outline.y,
+                                              0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04,
+                                              1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y - outline.y,
+                                              0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04,
+                                              1);
+                    lbl_8087EEB0->fn_8005E3E4(outlineColor, white.mTexture, rect.x - outline.x, rect.y + outline.y,
+                                              0.001f + rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], extra.m04,
+                                              1);
                 }
             } else {
                 lbl_8087EEB0->fn_8005F90C(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3]);
                 D2A_OUTLINE_SINGLE(fn_8005F90C);
             }
         } else if (extra.m04 >= 0) {
-            lbl_8087EEB0->fn_8005E838(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04);
+            lbl_8087EEB0->fn_8005E838(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h,
+                                      uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04);
             D2A_DRAW_DUAL_MODE(fn_8005E838, packedColor, &mTexture0, &mTexture1);
         } else {
-            lbl_8087EEB0->fn_8005FD80(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h, uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]);
+            lbl_8087EEB0->fn_8005FD80(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h,
+                                      uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]);
             D2A_DRAW_DUAL(fn_8005FD80, packedColor, &mTexture0, &mTexture1);
         }
     } else if ((m10 & 8) != 8) {
         if (extra.m04 >= 0) {
-            lbl_8087EEB0->fn_8005EEA0(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
+            lbl_8087EEB0->fn_8005EEA0(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4,
+                                      D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], extra.m04, 1);
             D2A_XFORM_SINGLE_MODE_OUTLINES(fn_8005EEA0);
         } else {
-            lbl_8087EEB0->fn_800602E8(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3]);
+            lbl_8087EEB0->fn_800602E8(packedColor, &mTexture0, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4,
+                                      D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3]);
             D2A_XFORM_SINGLE_OUTLINES(fn_800602E8);
         }
     } else if (extra.m04 >= 0) {
-        lbl_8087EEB0->fn_8005F36C(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3], extra.m04);
+        lbl_8087EEB0->fn_8005F36C(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4,
+                                  D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2],
+                                  scale[3], extra.m04);
             D2A_XFORM_DUAL_MODE_OUTLINES(fn_8005F36C);
     } else {
-        lbl_8087EEB0->fn_800607C0(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4, D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2], scale[3]);
+        lbl_8087EEB0->fn_800607C0(packedColor, &mTexture0, &mTexture1, rect.x, rect.y, rect.z, rect.w, rect.h, mB0, mB4,
+                                  D2A_DegToRad_unk(extra.m00), uv[0], uv[1], uv[2], uv[3], scale[0], scale[1], scale[2],
+                                  scale[3]);
             D2A_XFORM_DUAL_OUTLINES(fn_800607C0);
     }
 }
@@ -657,22 +729,22 @@ static inline void TexUpdateAnim_unk(D2A_IntAnim_unk& anim, int frame) {
 
 void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
     for (unsigned int i = 0; i < mAnims1.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims1.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mAnims1[(int)i], frame);
     }
     for (unsigned int i = 0; i < mAnims5.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims5.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mAnims5[(int)i], frame);
     }
     for (unsigned int i = 0; i < mTextureAnims.mSize; i++) {
-        TexUpdateAnim_unk(*mTextureAnims.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mTextureAnims[(int)i], frame);
     }
     for (unsigned int i = 0; i < mAnims4.mSize; i++) {
-        TexUpdateAnim_unk(*mAnims4.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mAnims4[(int)i], frame);
     }
     for (unsigned int i = 0; i < mTexts.mSize; i++) {
-        TexUpdateAnim_unk(*mTexts.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mTexts[(int)i], frame);
     }
     for (unsigned int i = 0; i < mIntAnims.mSize; i++) {
-        TexUpdateAnim_unk(*mIntAnims.mData[(int)i], frame);
+        TexUpdateAnim_unk(*mIntAnims[(int)i], frame);
     }
 }
 } // namespace atn

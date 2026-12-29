@@ -23,7 +23,6 @@ using namespace atn;
 atn::Font_unk* lbl_8087EEC8;
 const char* lbl_8087D730 = "cp932_unicode.tbl";
 
-
 // inferred: texture name of a font
 extern "C" void fn_8006C6A0(char* buf, int font, int style, int size, int town) {
     if (font == 1) {
@@ -257,12 +256,6 @@ static inline float Kerning_unk() {
     return k;
 }
 
-// inferred: text drawing with GX (0x1798 bytes)
-
-namespace atn {
-struct GraphicsDevice_unk;
-}
-
 // inferred: writes a vertex to the FIFO (names invented)
 static inline void SendVertex3_unk(const FontVertex_unk& v) {
     GXPosition3f32(v.mPos.x, v.mPos.y, v.mPos.z);
@@ -336,7 +329,8 @@ static inline Vector3 TextPos_unk(const Mtx m, const Vector3& v) {
 
 // codegen: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5;
 // `color` is the color of the text and `shadowColor` the one of the shadow/outline quads (flags 2, 8, 0x10)
-void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color, unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
+void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int color,
+                           unsigned int flags, int font, float spacing, unsigned int shadowColor, float ox, float oy) {
     unsigned int len = wcslen(text);
     int count = 0;
     Texture_unk* curTex = 0;
@@ -366,8 +360,8 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 float a = GlyphFrac_unk(g.m08);
                 float gw = GlyphFrac_unk(g.m0A);
                 float b = GlyphFrac_unk(g.m0C);
-                // codegen: never read; the int to float slots alternate (r1+0x2E8, r1+0x2F0) and two conversions in a row use r1+0x2E8
-                // (0x8006DC48, 0x8006DC70): there was one more between them
+                // inferred: computed and not used by the original: its int to float slot is left (they alternate between r1+0x2E8
+                // and r1+0x2F0, and 0x8006DC48 and 0x8006DC70 both use r1+0x2E8); which field it reads is not known
                 float unused = GlyphFrac_unk(g.m0A);
                 float u0 = GlyphFrac_unk(g.m02);
                 float v0 = GlyphFrac_unk(g.m04);
@@ -519,7 +513,6 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
     }
     return w;
 }
-
 
 // inferred: SJIS to wide string; returns the number of characters written with the terminator
 int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {

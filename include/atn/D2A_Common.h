@@ -43,7 +43,7 @@ struct D2A_IntParamTable {
 };
 
 // inferred: animated values of an element: name hash, N key tables and their current values
-// (names invented; the loader reads them as D2A_TrackGroup_unk)
+// (names invented)
 template <int N>
 struct D2A_Anim_unk {
     D2A_Anim_unk() : mName(0) {}

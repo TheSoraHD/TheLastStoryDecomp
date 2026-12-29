@@ -67,7 +67,7 @@ struct Chara1154_unk {
     float m10;            // inferred: key offset
     float m14[6];         // inferred: weight per vowel
     float m2C;            // inferred: largest change of the weight per frame
-    void* m30;            // inferred: int (*)(int vowel) -> motion (CharaTask sets fn_80218260)
+    int (*m30)(int vowel); // inferred: motion of a vowel (CharaTask sets fn_80218260)
 };
 
 #endif

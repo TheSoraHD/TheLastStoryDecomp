@@ -15,20 +15,14 @@
 #include <stdlib.h>
 #include "atn/Pad_unk.h"
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int fn_8006BA30(); // inferred: language
 extern "C" int fn_804F7F18();
-
 
 #include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 
 #include "atn/TextTable_unk.h"
 
-// inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
-
 #include "atn/ptr_string_base.h"
-
 
 // codegen: characters of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ); 0x2190
 // deletes, 0x2193 confirms, '+' picks a random name, 0 is no key (rows 2 and 3, column 9). Three arrays, not one [3][4][11]: fn_805028D8

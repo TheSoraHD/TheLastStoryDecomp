@@ -48,7 +48,6 @@ union EngineSegment_unk {
 static float sMachineTolerance;
 
 // inferred: polyZeroes (real roots of a polynomial in [a, b]); defined after zeroin
-extern "C" int fn_80507BBC(float* poly, int deg, float a, int aClosed, float b, int bClosed, float* roots);
 extern "C" int fn_80508458(EngineBezier_unk* bezier, float* x, float* y);
 extern "C" float fn_80508818(EngineBezier_unk* bezier, float time);
 extern "C" void fn_80508908(EngineHermite_unk* hermite, float* x, float* y);

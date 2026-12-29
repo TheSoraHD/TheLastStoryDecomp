@@ -15,15 +15,11 @@
 #include <math.h>
 #include "atn/Util_unk.h"
 
-
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode (atn/Shader_unk.cpp)
 extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
 extern "C" ShaderManager_unk* lbl_8087EFE0;
-
-// inferred: debug parameter menu (as in atn/Shader_unk.cpp)
-
 
 extern "C" {
 
@@ -32,14 +28,13 @@ void GXInitTexObjWrapMode(GXTexObj* obj, int wrapS, int wrapT);
 
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
 
-// inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
-
-// codegen: compare of std/string.h with the length of memcmp kept in a struct of one field. The original passes the
+// codegen: compare of std/string.h with the length of memcmp in a local. The original passes the
 // arguments of memcmp from registers of their own in fn_8007C46C (0x8007E0B8 and 0x8007E1A8: lwz r5; mr r3,r6; mr r4,r18,
 // with the result of strlen still in r3); the plain expression is evaluated in place (cmplw r17; no mr). The other
 // functions of this file give the same code with both.
 template <>
-inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(size_type pos1, size_type n1, const char* s, const size_type n2) const {
+inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::__compare_unk(
+    size_type pos1, size_type n1, const char* s, const size_type n2) const {
     const char* p;
     size_type sz;
     if (!is_long()) {
@@ -53,8 +48,8 @@ inline int std::basic_string<char, std::char_traits<char>, std::allocator<char> 
         pos1 = sz;
     }
     size_type rlen = __min(sz - pos1, n1);
-    struct { size_type n; } len = {__min(rlen, n2)};
-    int r = memcmp(p + pos1, s, len.n);
+    size_type len = __min(rlen, n2);
+    int r = memcmp(p + pos1, s, len);
     if (r == 0) {
         if (rlen < n2) {
             return -1;
@@ -189,7 +184,7 @@ TexStage_unk& TexStage_unk::operator=(const TexStage_unk& o) {
 extern "C" int fn_8007B078(const char* name);
 
 void TexStage_unk::fn_8007AB38(const atn::ShaderDesc_unk* desc, int index) {
-    mId = fn_8007B078(desc->mA4C[index]);
+    mId = fn_8007B078(desc->mTexNames[index]);
     SetScaleU(desc->mTexMtxs[index]->mScaleU);
     SetScaleV(desc->mTexMtxs[index]->mScaleV);
     SetRot(desc->mTexMtxs[index]->mRot);
@@ -217,7 +212,7 @@ extern "C" int fn_8007B078(const char* name) {
 
 // inferred: the texture is usable (as in atn/ModelDraw_unk.cpp)
 static inline bool TexReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
+    return tex->mImage != 0 || (tex->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 void TexStage_unk::fn_8007B100() {
@@ -927,13 +922,13 @@ const char* Material_unk::fn_8007C46C(const char* path, const char* data, int si
         }
         p = fn_8007A994(p + len, sTokenDelims, &len);
     }
-    SortStages_unk(stages.mData, stages.mData + stages.mSize);
-    m4A = stages.mSize;
+    SortStages_unk(stages.mData, stages.mData + stages.size());
+    m4A = stages.size();
     m0C = m4A == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
     for (int i = 0; i < m4A; i++) {
         m0C[i] = stages[i];
     }
-    m4B = anims.mSize;
+    m4B = anims.size();
     m10 = m4B == 0 ? 0 : new ((MemoryTag)6, "", "", 0) TexAnim_unk[m4B];
     TexAnim_unk* a;
     for (int i = 0; i < m4B; i++) {
@@ -1312,7 +1307,7 @@ void Material_unk::fn_80080584(const Material_unk& o) {
 // inferred: names of the stages from a shader description
 void Material_unk::fn_80080B34(atn::ShaderDesc_unk* desc) {
     for (int i = 0; i < m4A; i++) {
-        m0C[i].mName = desc->mA4C[i];
+        m0C[i].mName = desc->mTexNames[i];
     }
 }
 
@@ -1409,7 +1404,7 @@ void Material_unk::fn_800816B4(atn::MindowsFolder* parent, const char* name) {
     if (name != 0) {
         sprintf(title, "%s", name);
     } else {
-        sprintf(title, "%s:%08x", (const char*)m08->mDesc->m010, m00);
+        sprintf(title, "%s:%08x", m08->mDesc->m010, m00);
     }
     title[0x1F] = 0;
     atn::MindowsFolder* group = parent->fn_8008937C(title);

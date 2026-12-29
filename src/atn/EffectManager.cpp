@@ -7,8 +7,7 @@
 #include "std/vector.h"
 #include "atn/EffectSystem_unk.h"
 
-// The real file (0x80239798-0x8024373C, fused with the former std/char_traits_char_8023C080 and
-// atn/EffectManager_cont units) goes on after 0x8023B9D0 with the std:: template code it instantiates
+// The real file (0x80239798-0x8024373C) goes on after 0x8023B9D0 with the std:: template code it instantiates
 // (iostream facets, up to 0x802411B8) and the EfpInfoList loader, and ends with the this-adjusting
 // thunks of EffectManager for its IRender base (0x8024372C/0x80243734, emitted by MWCC at the end).
 
@@ -85,7 +84,7 @@ void EffectManager::vf10(RenderManager* view) {
 using atn::EffectManager;
 
 int EffectManager::fn_80239D58(const void* owner, int group) {
-    for (EffectEntry_unk* it = this->mEntries.mData; it != this->mEntries.mData + this->mEntries.mSize; it++) {
+    for (EffectEntry_unk* it = this->mEntries.mData; it != this->mEntries.mData + this->mEntries.size(); it++) {
         if (it->mOwner == owner && (it->mGroup == group || group == -2)) {
             return 1;
         }
@@ -98,14 +97,14 @@ int EffectManager::fn_80239D58(const void* owner, int group) {
 static inline EffectEntry_unk* DataOf_unk(EffectEntry_unk* const& data) {
     return data;
 }
-static inline unsigned int SizeOf_unk(const unsigned int& size) {
+static inline unsigned int SizeOf_unk(unsigned int size) {
     return size;
 }
 
 void EffectManager::fn_80239DAC(const void* owner, int group, int flag) {
     int found = 0;
     EffectEntry_unk* it = this->mEntries.mData;
-    while (it != DataOf_unk(this->mEntries.mData) + SizeOf_unk(this->mEntries.mSize)) {
+    while (it != DataOf_unk(this->mEntries.mData) + SizeOf_unk(this->mEntries.size())) {
         if (it->mOwner == owner && (it->mGroup == group || group == -2)) {
             if (flag == 0) {
                 it = this->Erase_unk(it);
@@ -141,7 +140,7 @@ void EffectManager::fn_80239DAC(const void* owner, int group, int flag) {
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
 void EffectManager::fn_8023A02C(const void* owner, int group, unsigned int flags) {
     EffectEntry_unk* e;
-    for (int i = 0; i < this->mEntries.mSize; i++) {
+    for (int i = 0; i < this->mEntries.size(); i++) {
         e = &this->mEntries[(unsigned int)i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->mFlags |= flags;
@@ -156,7 +155,7 @@ void EffectManager::fn_8023A02C(const void* owner, int group, unsigned int flags
 void EffectManager::fn_8023A098(const void* owner, int group, unsigned int flags) {
     EffectEntry_unk* e;
     unsigned int mask = ~flags;
-    for (int i = 0; i < this->mEntries.mSize; i++) {
+    for (int i = 0; i < this->mEntries.size(); i++) {
         e = &this->mEntries[(unsigned int)i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->mFlags &= mask;
@@ -181,7 +180,7 @@ namespace atn {
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
 void EffectManager::fn_8023A184(const void* owner, int group, const EffectColor_unk* color) {
     EffectEntry_unk* e;
-    for (int i = 0; i < mEntries.mSize; i++) {
+    for (int i = 0; i < mEntries.size(); i++) {
         e = &mEntries[(unsigned int)i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->mColor.r = color->r;
@@ -195,7 +194,7 @@ void EffectManager::fn_8023A184(const void* owner, int group, const EffectColor_
 
 void EffectManager::fn_8023A1F4(const void* owner, int group, const atn::Vector3* vec) {
     EffectEntry_unk* e;
-    for (int i = 0; i < mEntries.mSize; i++) {
+    for (int i = 0; i < mEntries.size(); i++) {
         e = &mEntries[i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->m34 = *vec;
@@ -207,7 +206,7 @@ void EffectManager::fn_8023A1F4(const void* owner, int group, const atn::Vector3
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
 void EffectManager::fn_8023A254(const void* owner, int group, float rate) {
     EffectEntry_unk* e;
-    for (int i = 0; i < mEntries.mSize; i++) {
+    for (int i = 0; i < mEntries.size(); i++) {
         e = &mEntries[(unsigned int)i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->mRate = rate;
@@ -223,7 +222,7 @@ void EffectManager::fn_8023A2A8(void* owner) {
 
 void EffectManager::fn_8023A340(EfpFile* res) {
     EffectEntry_unk* it = mEntries.mData;
-    while (it != mEntries.mData + mEntries.mSize) {
+    while (it != mEntries.mData + mEntries.size()) {
         if (it->mRes == res) {
             EfpData_unk* emitters = res->mResource;
             for (unsigned int i = 0; i < emitters->mCount; i++) {
@@ -274,7 +273,9 @@ extern "C" const char* fn_EfpInfoList_unk() { return "EfpInfoList"; }
 
 // the resource is read into a local before the stack arguments, as in the original
 // note: the last integer argument is not used
-void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
+void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos,
+                                 const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f,
+                                 float scale) {
     if (res->mResource == 0) {
         return 0;
     }
@@ -314,11 +315,13 @@ void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* ta
     return effect;
 }
 
-int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos, const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9, float scale) {
+int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos,
+                               const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9,
+                               float scale) {
     if (res->mResource == 0) {
         return 0;
     }
-    if (this->mEntries.mSize >= this->mMax) {
+    if (this->mEntries.size() >= this->mMax) {
         return 0;
     }
     this->mSerial++;
@@ -387,20 +390,20 @@ static inline EffectColor_unk MulColor_unk(const EfpElem_unk* e, const EffectCol
 // data is read through a cast in the comparison: the original does not join it with the read of the index in the
 // optimizer (mData in r0 and mSize in r3: 0x8023AEE4 lwz r3, 0xD8; 0x8023AEE8 lwz r0, 0xE0; in Erase_unk, crossed)
 static inline EffectEntry_unk* EraseStopped_unk(SimpleVector<EffectEntry_unk>& v, EffectEntry_unk* it) {
-    if (it == *(EffectEntry_unk**)&v.mData + v.mSize) {
-        return v.mData + v.mSize;
+    if (it == *(EffectEntry_unk**)&v.mData + v.size()) {
+        return v.mData + v.size();
     }
     int index = it - v.mData;
-    for (unsigned int i = index; i < v.mSize - 1; i++) {
+    for (unsigned int i = index; i < v.size() - 1; i++) {
         v.mData[i] = v.mData[i + 1];
     }
-    v.mSize = v.mSize - 1;
+    v.mSize = v.size() - 1;
     return v.mData + index;
 }
 // inferred: the data are read before the size is written (0x8023B6BC)
 static inline EffectEntry_unk* EraseEnded_unk(SimpleVector<EffectEntry_unk>& v, EffectEntry_unk* it) {
-    if (it == v.mData + v.mSize) {
-        return v.mData + v.mSize;
+    if (it == v.mData + v.size()) {
+        return v.mData + v.size();
     }
     int index = it - v.mData;
     for (unsigned int i = index; i < v.mSize - 1; i++) {
@@ -420,7 +423,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
     EfpData_unk* emitters;
     EffectEntry_unk* it;
     it = mEntries.mData;
-    while (it != mEntries.mData + mEntries.mSize) {
+    while (it != mEntries.mData + mEntries.size()) {
         if ((it->mFlags & 2) == 2) {
             it++;
             continue;
@@ -462,7 +465,8 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                                 target = (unsigned char*)it->mTarget + 0x30;
                                 mode = 5;
                             } else if (mode == 4) {
-                                int index = ((atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10))->fn_800928B0(em->mNode, 0);
+                                atn::Model* model = (atn::Model*)(*(unsigned char**)((unsigned char*)target + 4) + 0x10);
+                                int index = model->fn_800928B0(em->mNode, 0);
                                 void* nodes;
                                 if (index >= 0 && (nodes = *(void**)((unsigned char*)it->mTarget + 0x80)) != 0) {
                                     target = (unsigned char*)nodes + index * 0x30;
@@ -532,7 +536,8 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
     case 0:
         fn_80232B7C(event->mOwner, event->mGroup);
         fn_802346AC(event->m58);
-        result = (int)fn_8023A680((atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10, &event->mPos, &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
+        result = (int)fn_8023A680((atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10, &event->mPos,
+                                  &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
         fn_8023A02C(event->mOwner, event->mGroup, event->mFlags);
         break;
     case 1:

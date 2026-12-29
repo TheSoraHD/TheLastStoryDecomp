@@ -288,7 +288,7 @@ extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model*
     MotionUseNode_unk* use = cache->mUses.Find_unk(useKey).mNode;
     if (use == cache->mUses.End_unk()) {
         short keys[0x100];
-        int count = ((MotionModelRes_unk*)model->GetRes_unk())->m44;
+        int count = (model->GetRes_unk())->m44;
         fn_800A09D0(keys, model, motion);
         int size = count * 2;
         unsigned int sum = fn_800DC500(keys, size);

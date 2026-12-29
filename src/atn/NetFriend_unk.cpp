@@ -81,9 +81,6 @@ extern "C" void DWC_CreateUserData(void* userData);
 extern "C" void DWC_ReportUserData(void* userData);
 extern "C" void DWC_ReportFriendData(void* userData, void* friendData);
 extern "C" wchar_t* wcsncpy(wchar_t* dst, const wchar_t* src, unsigned long n);
-namespace atn {
-class Font_unk;
-}
 // inferred: wide to multibyte text with the font
 
 // codegen: debug report of every friend (two inline levels: they give the registers of the original loop)
@@ -263,7 +260,6 @@ int MpFriendList_unk::fn_8050EF14(int id, int save) {
 }
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void fn_806AC0A0(const char* keyValues, int arg); // inferred: DWC buddy status data
 
 // codegen: calls fn_8050F198, defined below and inlined by -ipa file (stack slots and registers)
@@ -332,7 +328,6 @@ int MpFriendList_unk::fn_8050F404() {
     }
     return -1;
 }
-
 
 // inferred: friend key of the list as text
 std::basic_string<wchar_t> MpFriendList_unk::fn_8050F464() {

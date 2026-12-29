@@ -39,8 +39,6 @@ inline void vector<D2A_TextLine_unk>::__push_unk(size_type, const D2A_TextLine_u
 }
 } // namespace std
 
-// inferred: names invented
-
 D2A_MessageTable_unk::D2A_MessageTable_unk() : mState(0), mText(0) {}
 
 D2A_MessageTable_unk::~D2A_MessageTable_unk() {
@@ -50,7 +48,6 @@ D2A_MessageTable_unk::~D2A_MessageTable_unk() {
         mText = 0;
     }
 }
-
 
 // inferred: loads the table; `wait` loads synchronously (the text is then not read here)
 void D2A_MessageTable_unk::fn_801F35B4(const char* path, int wait) {

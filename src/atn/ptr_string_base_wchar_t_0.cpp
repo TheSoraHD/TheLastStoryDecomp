@@ -5,7 +5,6 @@
 #include "atn/TextTable_unk.h"
 #include "atn/Util_unk.h"
 
-extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: defined here (just before this unit in the .sbss of the .dol)
 extern "C" {

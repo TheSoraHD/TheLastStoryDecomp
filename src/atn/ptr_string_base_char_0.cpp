@@ -13,10 +13,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 
-// inferred: resource manager (lbl_8087F518): loads a whole file / releases it
-namespace atn {
-class Loader;
-}
 #include "atn/LoadManager.h"
 
 static const char sFileNameStr[] = "/boot/voice_table.csv";
@@ -57,7 +53,6 @@ VoiceEntry_unk* lbl_8087F350; // inferred: entries
 int lbl_8087F354;             // inferred: number of entries
 char* lbl_8087F358;           // inferred: buffer with all the names
 }
-
 
 // codegen: the name map of the voice table: the std::map<unsigned int, const char*> of
 // atn/AudioMap_unk.h with the insert of MSL (only this file inserts in a map of this type; the
@@ -113,8 +108,9 @@ public:
 
 };
 
-// codegen: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original keeps the text in a register (r21, 0x8021F738), before its
-// length (r18), and fn_8021FC00 computes name + 2 each time (0x8021FC44, 0x8021FC78)
+// codegen: id of a row of the table: "xx1_2_3" gives 123 (the first two characters are a prefix). Here the original
+// keeps the text in a register (r21, 0x8021F738), before its length (r18), and fn_8021FC00 computes name + 2 each time
+// (0x8021FC44, 0x8021FC78)
 static int ParseRowId_unk(const char* name) {
     if (name == 0 || strlen(name) <= 2) {
         return -1;
@@ -166,7 +162,7 @@ extern "C" void fn_8021F47C() {
             for (i1 = 0; i1 < 0x2B; i1++) {
                 name1 = csv.fn_8005B9CC();
                 bool found = false;
-                for (unsigned int j = 0; j < seen.mSize; j++) {
+                for (unsigned int j = 0; j < seen.size(); j++) {
                     if (seen[j] == fn_800DC6B4(name1)) {
                         found = true;
                         break;

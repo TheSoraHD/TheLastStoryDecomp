@@ -16,8 +16,6 @@
 
 extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
-// inferred: debug menu entries and debug drawing
-
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
 inline atn::Matrix3x4* NodeMtxOf_unk(atn::Model* model, int index) {
@@ -32,7 +30,6 @@ inline const atn::MotionBuffer* MotionOf_unk(atn::Model* model) {
 
 // inferred: rotation (x, y, z) that turns the z axis to dir
 void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir);
-
 
 // inferred: atan2 on floats (name invented)
 static inline float Atan2_unk(float y, float x) {
@@ -128,7 +125,6 @@ PBoneBasic::PBoneBasic()
 
 PBoneBasic::~PBoneBasic() {}
 
-
 void PBoneBasic::vf0C() {
     Vector3 root;
     atn::VecAssign_unk(root, NodeMtxOf_unk(m64, m38)->GetTrans_unk());
@@ -162,7 +158,7 @@ void PBoneBasic::vf10() {
     PSMTXInverse(inv.m, inv.m);
     Vector3 angles(0.0f, 0.0f, 0.0f);
     Vector3 dir(m14);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
     PSMTXMultVec(inv.m, &dir, &dir);
     fn_800A73A4(&angles, &dir);
     if (angles.y < m48) {
@@ -177,7 +173,7 @@ void PBoneBasic::vf10() {
     if (angles.z > m58) {
         angles.z = m58;
     }
-    // codegen: never read; the original keeps its three dead stores (local approved 2026-11-20)
+    // inferred: not used by the original either: it keeps the three dead stores
     Vector3 axis(1.0f, 0.0f, 0.0f);
     m14 = Vector3(1.0f, 0.0f, 0.0f);
     Matrix3x4 local;
@@ -194,8 +190,8 @@ void PBoneBasic::vf10() {
     *root = world;
     SetTrans_unk(root, rootPos);
     SetTrans_unk(NodeMtxOf_unk(m64, m3C), rootPos + m14);
-    ModelJoint_unk* joint = ((ModelData_unk*)m64->mLods[0].m08)->m48[m3C];
-    ModelPose_unk pose((ModelData_unk*)m64->mLods[0].m08, MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
+    ModelJoint_unk* joint = m64->mLods[0].m08->m48[m3C];
+    ModelPose_unk pose(m64->mLods[0].m08, MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
     pose.fn_8009ADA4(m3C, MotionOf_unk(m64), NodeMtxOf_unk(m64, joint->m1C), 0);
     m08 = rootPos;
     m2C = lbl_807C7030;
@@ -209,15 +205,15 @@ void PBoneBasic::vf34() {
     m20 += m2C * 0.5f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));
     Vector3 v = m14 + m20;
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     Vector3 c;
     PSVECCrossProduct(&v, &Vector3(0.0f, -1.0f, 0.0f), &c);
-    if (PSVECSquareMag(&c) > 0.0001f) {
+    if (c.LengthSq_unk() > 0.0001f) {
         Vector3 t;
         PSVECCrossProduct(&c, &v, &t);
         Vector3 n;
         n = t;
-        PSVECNormalize(&n, &n);
+        n.Normalize_unk();
         float dot = PSVECDotProduct(&Vector3(0.0f, -1.0f, 0.0f), &n);
         Vector3 force = n * (gravity * dot);
         m20 += force;
@@ -299,15 +295,15 @@ void PBoneOutForce::vf34() {
     m20 += m2C * 0.033f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));
     Vector3 v = m14 + m20;
-    PSVECNormalize(&v, &v);
+    v.Normalize_unk();
     Vector3 dir;
     dir = tip->GetTrans_unk() - root->GetTrans_unk();
-    PSVECNormalize(&dir, &dir);
-    PSVECNormalize(&dir, &dir);
+    dir.Normalize_unk();
+    dir.Normalize_unk();
     Vector3 c = Cross_unk(v, dir);
     atn::VecAssign_unk(c, Cross_unk(c, v));
     if (!c.IsZero_unk()) {
-        PSVECNormalize(&c, &c);
+        c.Normalize_unk();
     }
     float dot = PSVECDotProduct(&dir, &c);
     c *= gravity * dot;

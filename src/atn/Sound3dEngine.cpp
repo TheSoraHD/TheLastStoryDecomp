@@ -74,7 +74,7 @@ void Sound3dEngine::fn_800CB09C(const SoundShape_unk* shape, const Vector3& pos,
 
 void Sound3dEngine::fn_800CB0A0(const SoundShape_unk* shape, const Vector3& pos, float* volume) {
     Vector3 d = pos - shape->mCenter;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (shape->mRadius > 0.0f) {
         float t = dist / shape->mRadius;
         t = t < 1.0f ? t : 1.0f;
@@ -86,7 +86,7 @@ void Sound3dEngine::fn_800CB0A0(const SoundShape_unk* shape, const Vector3& pos,
 
 void Sound3dEngine::fn_800CB14C(const SoundShape_unk* shape, const Vector3& pos, float* volume) {
     Vector3 d = pos - shape->mCenter;
-    float dist = PSVECMag(&d);
+    float dist = d.Length_unk();
     if (shape->mRadius > 0.0f) {
         float t = dist / shape->mRadius;
         t = t < 1.0f ? t : 1.0f;

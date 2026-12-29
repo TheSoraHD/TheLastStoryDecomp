@@ -476,7 +476,7 @@ void Em403WarLion::fn_803241E8() {
 // inferred: the ground test of the move (attribute 0x1A of the polygon hit); name invented
 inline bool WarLionIsLanded_unk(const atn::ColliResult_unk& result) {
     bool landed = false;
-    if (result.m34 != 0 && *(unsigned int*)result.m34 == 0x1A) {
+    if (result.m34 != 0 && result.m34->mId == 0x1A) {
         landed = true;
     }
     return landed;

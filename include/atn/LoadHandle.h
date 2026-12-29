@@ -3,6 +3,8 @@
 
 namespace atn {
 
+class LoadCore;
+
 // inferred from __vt__Q23atn10LoadHandle: base of the atn::LH_* resource loaders.
 class LoadHandle {
 public:
@@ -20,7 +22,7 @@ public:
     unsigned int fn_80473F34(); // inferred: path hash of the resource
     void fn_80473FCC(const char* path); // inferred: loads `path` and waits for it
 
-    void* mCore; // 0x04: inferred: atn::LoadCore* of the pending/loaded resource
+    LoadCore* mCore; // 0x04: inferred: the pending/loaded resource
 };
 
 } // namespace atn

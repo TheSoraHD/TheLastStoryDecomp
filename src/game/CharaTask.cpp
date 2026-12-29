@@ -344,7 +344,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, void* data)
     memset(mFE8, 0, sizeof(mFE8));
     memset(m120C, 0, sizeof(m120C));
     memset(m68, 0, sizeof(m68));
-    m1154.m30 = (void*)fn_80218260;
+    m1154.m30 = (int (*)(int))fn_80218260;
     mFlag26 = 1;
     mStatus.mChara = this;
     mStatus.fn_8013459C();
@@ -1974,7 +1974,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
 // inferred: true when the attribute of the hit has id 0x1A (name invented)
 inline bool IsKind1A_unk(const atn::ColliResult_unk& result) {
     bool kind = false;
-    if (result.m34 != 0 && *(unsigned int*)result.m34 == 0x1A) {
+    if (result.m34 != 0 && result.m34->mId == 0x1A) {
         kind = true;
     }
     return kind;
@@ -2400,7 +2400,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         if ((m54C & 0x200000) == 0x200000) {
             mFlag3 = 1;
         }
-        m634 = result.m34 != 0 ? *(unsigned int*)result.m34 : -1;
+        m634 = result.m34 != 0 ? result.m34->mId : -1;
         if (hitResult != 0 && (result.m3C & 2) == 2 && m55C == 7) {
             m141C = MIN(1.0f + m141C, 90.0f);
             if (!mFlagB0 && m141C > 45.0f) {
@@ -2753,7 +2753,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
         if ((m54C & 0x200000) == 0x200000) {
             mFlag3 = 1;
         }
-        m634 = result.m34 != 0 ? *(unsigned int*)result.m34 : -1;
+        m634 = result.m34 != 0 ? result.m34->mId : -1;
         bool fall = false;
         if ((!hit || (result.m3C & 1) != 1) && !mStatus.mParamB.fn_801404E0(0x20) && !fn_8013C404(0x200000) &&
             !IsPartyMember_unk() && m55C != 6) {
@@ -3160,7 +3160,7 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
         if ((m54C & 0x200000) == 0x200000) {
             mFlag3 = 1;
         }
-        m634 = result.m34 != 0 ? *(unsigned int*)result.m34 : -1;
+        m634 = result.m34 != 0 ? result.m34->mId : -1;
         bool fall = false;
         if ((!hit || (result.m3C & 1) != 1) && !mStatus.mParamB.fn_801404E0(0x20) && !fn_8013C404(0x200000) &&
             !IsPartyMember_unk() && m55C != 6) {

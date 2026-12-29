@@ -8,16 +8,11 @@
 #include "atn/RenderManager.h"
 #include "sdk/os.h"
 
-
-// inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
-
-
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
 extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
                             int forward, float dx, float dy);
 
 namespace atn {
-
 
 PostFxDof::PostFxDof() : m6C(-1), m70(-1), m74(-1), m78(-1) {
     unsigned int size = GXGetTexBufferSize(0x100, 0x100, 1, 0, 0);
