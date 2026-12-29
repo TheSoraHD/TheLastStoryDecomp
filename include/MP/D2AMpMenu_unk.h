@@ -42,6 +42,11 @@ extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int soun
 extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
 #include "atn/Font_unk.h"
 
+// inferred: layout of a menu task (name invented)
+inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
+
 namespace MP {
 
 inline MpRect_unk GetPaneRect_unk(MpD2A_unk* task, const char* name) {

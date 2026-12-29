@@ -30,16 +30,15 @@
 #include "game/TacView.h"
 #include "game/TeamAIManager.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
+#include "game/PlayerManager.h"
 // inferred: route table of the game task through a getter that takes the task (as in game/Em203GreaterDaemonRed.cpp;
 // name invented)
 static inline GameScene* TableOf_unk(GameTask* task) {
     return task->m10D8;
 }
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();
@@ -60,9 +59,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" BattleTask* lbl_8087F048;
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: names shown by AIManager::vf14 (file statics addressed from the start of .rodata): states of
 // CharaC58_unk::m00, modes of CharaC58_unk::mMode and kinds of character (AIManager::m78)
@@ -1160,8 +1156,6 @@ int AIManager::fn_80018BAC(CharaTask* chara) {
 }
 
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
 #include "game/U16Table_unk.h"
 
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"
@@ -1362,7 +1356,6 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
     return result;
 }
 
-extern "C" float PSVECMag(const atn::Vector3* v);
 
 // inferred: visited hide points of fn_800197A4 (one bit per point)
 static unsigned int sHideVisited_unk[0x80];

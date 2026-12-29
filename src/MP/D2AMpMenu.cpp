@@ -182,12 +182,6 @@ int D2AMpMenu::vf0C() {
     return 0;
 }
 
-static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
-    return LayoutOfData_unk(&task->mData);
-}
 // codegen: Play_unk and FitCursor_unk of the panes of the state change: `task` is read twice (test and call), so that
 // it is a common subexpression and not a parameter of the inline function
 static inline void PlayFrom_unk(MpD2A_unk* task, int repeat, float speed) {
@@ -1331,7 +1325,7 @@ void D2AMpMenu::fn_804B3C78(int before, int after, int back) {
     }
 }
 
-// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
+// inferred: layout of a menu task (name invented)
 
 // inferred: fills the rows of the ranking with `count` entries of the list `list` from `first`
 void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {

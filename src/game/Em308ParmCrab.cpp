@@ -15,40 +15,26 @@
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/SkillEffectManager.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" GameTask* lbl_8087F430;
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "atn/ColorF_unk.h"
 extern "C" ColorF_unk lbl_807C8398; // inferred: color of the downed enemies (bss)
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
-extern "C" PlayerManager* lbl_8087F8A0;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: skill effects (as in game/Em308InvertCrab.cpp)
 struct CrabSkill_unk;
 class SkillEffectManager;
-extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                       const atn::Vector3* pos, const atn::Vector3* rot,
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);
@@ -58,7 +44,6 @@ extern "C" HitParam_unk lbl_807C6B90;
 extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
                             unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 extern "C" double sqrt(double x);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: same pattern as Em308InvertCrab's constructor (data file "database/chara/special/" + db_name)
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, EnemyInfo_unk* info)
@@ -385,18 +370,6 @@ inline void Em308ParmCrab::ResetAttack_unk() {
     StopAttack_unk();
 }
 
-// inferred: capsule as in Em308InvertCrab::vf20 but upwards (0.7 * radius), from 2 units below the centre
-// codegen: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
-// offset computed into a local before the copy into `off` (copied in place, r3/r4 swap)
-static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    float ry = rot.y;
-    PSMTXRotRad(m, 'y', ry);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
 
 void Em308ParmCrab::vf20() {
     atn::Vector3 pos = mPos;
@@ -404,7 +377,7 @@ void Em308ParmCrab::vf20() {
     atn::Vector3 off(0.0f, 0.0f, 0.0f);
     atn::Vector3 bottom;
     if (m58C == 8) {
-        atn::Vector3 v = CrabFront_unk(mRot) * 10.0f;
+        atn::Vector3 v = FrontDir_unk(mRot) * 10.0f;
         atn::VecAssign_unk(off, v);
     }
     pos += off;
@@ -635,50 +608,6 @@ void Em308ParmCrab::fn_802F93F0() {
 }
 
 
-// inferred: plays an effect on the model (as in game/Em308InvertCrab.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: rotation z, y, x of the identity (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-static inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    if (rot.z != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'z', rot.z);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.y != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'y', rot.y);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-    if (rot.x != 0.0f) {
-        Mtx t;
-        Mtx r;
-        PSMTXRotRad(r, 'x', rot.x);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
-    }
-}
-
 // inferred: state 8 (needle, as Em308InvertCrab::fn_802F3BE8): charge effect and sound, wait m14E8 frames, then
 // shoots from the node "hips" towards the target between the frames 7 and 8 (repeating 12.5-13.5 while m15D8 <
 // m14EC); m1538 is set while charging
@@ -735,7 +664,7 @@ void Em308ParmCrab::fn_802F97B8() {
                     rot.y = -m14F8 / 2.0f;
                 }
                 atn::Matrix3x4 m;
-                CrabRotZYX_unk(m, rot);
+                SetRotZYX_unk(m, rot);
                 atn::Model* model = &mMotion;
                 atn::Vector3 pos = ((atn::Matrix3x4*)model->GetNodeMtx_unk("hips"))->GetTrans_unk();
                 atn::Vector3 dir(0.0f, 0.0f, 3.0f);

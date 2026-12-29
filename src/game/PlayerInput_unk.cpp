@@ -10,6 +10,7 @@
 #include "game/TacView.h"
 #include "atn/Pad_unk.h"
 
+
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: weak copies of another file (the original calls them out of line)

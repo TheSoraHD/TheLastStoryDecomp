@@ -164,12 +164,8 @@ static inline bool IsGil_unk(int id) {
     return false;
 }
 
-static inline ItemParamEntry_unk* GetItemData_unk(int id) {
-    return id > 0 ? fn_80211480(id) : 0;
-}
-
 static inline bool IsKind_unk(int id, int kind) {
-    ItemParamEntry_unk* data = GetItemData_unk(id);
+    ItemParamEntry_unk* data = id > 0 ? fn_80211480(id) : 0;
     if (data != 0 && data->mBC == kind) {
         return true;
     }

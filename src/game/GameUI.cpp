@@ -16,6 +16,7 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/D2A_TaskInstance.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
@@ -2711,8 +2712,6 @@ inline const atn::Vector3& GetLineCenter_unk(CharaTask* c) {
 inline float GetLineRadius_unk(CharaTask* c) {
     return static_cast<BattleCharaTask*>(c)->mFlagC31 ? static_cast<BattleCharaTask*>(c)->m1498 : c->m5B0;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: helpers of the hate line (names invented): the scale, the rotation (RotateZYX_unk with the
 // three axes in a nested inline, so the axis matrices lie above the working matrix as in the original),

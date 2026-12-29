@@ -12,7 +12,6 @@
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;

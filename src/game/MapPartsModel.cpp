@@ -7,11 +7,10 @@
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
 #include "atn/AABBTree.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 

@@ -17,11 +17,11 @@
 #include "game/MapInstance_unk.h"
 #include "game/MapTask.h"
 #include "atn/Csv.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include <string.h>
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-
 
 
 // inferred: constructor of the names (inlined in the constructor of the records, 0x804997E4) and empty
@@ -156,7 +156,6 @@ int MapPartsGimmickLoc::vf0C() {
     return 0;
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 // inferred: rotations z, y, x of a matrix in place (as RotateEuler_unk of game/MapInstance_unk.cpp)
 inline void RotateEulerZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -336,7 +335,6 @@ inline void SetGimmickM58_unk(GimmickCommon* g, int v) {
 inline void SetGimmickA4_unk(GimmickCommon* g, int v) {
     g->mA4 = v;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 inline atn::Matrix3x4 ScaleMatrix_unk(const atn::Vector3& s) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, s.x, s.y, s.z);

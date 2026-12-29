@@ -10,6 +10,7 @@
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
 #include "atn/FilePath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
@@ -17,7 +18,6 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);
 static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);

@@ -8,11 +8,11 @@
 #include "game/HBMRso.h"
 #include "atn/GraphicsDevice.h"
 #include <string.h>
+#include "sdk/mtx.h"
+#include "atn/GXDecl.h"
 
 extern "C" unsigned char SCGetLanguage();
 extern "C" unsigned long VIGetTvFormat();
-extern "C" void GXSetColorUpdate(unsigned char enable);
-extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
 
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 

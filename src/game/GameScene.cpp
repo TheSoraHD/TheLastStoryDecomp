@@ -41,13 +41,13 @@
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/AiTarget.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
 extern "C" int abs(int x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 struct ColliManager_unk;
 struct GameTask;
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
@@ -1975,7 +1975,6 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
 extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>* points) {
     return points->mData;
 }
-
 
 
 typedef gs::CharaGroup<gs::NpcSetPoint> NpcGroup_unk;

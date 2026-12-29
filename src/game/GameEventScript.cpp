@@ -8,6 +8,7 @@
 #include "atn/Task.h"
 #include "std/locale_facet_unk.h"
 #include "game/LexicalCast_unk.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include <string.h>
@@ -100,7 +101,6 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 #include <exception>
 #include <typeinfo>
-#include "std/string.h"
 #include "std/string_members.h"
 #include "std/istream.h"
 #include "std/locale_facet_dtor_unk.h"
@@ -1287,7 +1287,6 @@ static inline bool TalkAllowed_unk(const GameEventScript* script) {
     return script->mE0 > 0 || FieldFlagOn_unk(2590);
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: the leader and its front direction (name invented)
 static inline PlayerTask* LeaderFront_unk(atn::Vector3& front) {
@@ -1979,7 +1978,6 @@ void GameEventScript::fn_8039AF50() {
 
 extern "C" int fn_80051A88(const atn::Sphere* a, const atn::Sphere* b); // inferred: the spheres touch
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" int fn_80051CD8(const atn::Sphere* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 
 // inferred: the talk markers of the event boxes near the leader (as fn_8039B7B0)
@@ -7155,7 +7153,6 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
     return result;
 }
 
-extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 
 // inferred: direction the camera looks in (name invented)
 static inline atn::Vector3 ViewDir_unk(const atn::Camera& camera) {

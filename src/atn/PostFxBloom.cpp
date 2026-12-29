@@ -6,10 +6,10 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 

@@ -344,6 +344,7 @@ atn::Vector3 TownTask::fn_805B81F0(int x, int z) const {
     return v + this->m140;
 }
 
+
 // inferred: tree::find of the block trees (names invented)
 inline TownNode_unk* TownTreeFind_unk(TownTree_unk* tree, int key) {
     TownNode_unk* result = (TownNode_unk*)&tree->mRoot;

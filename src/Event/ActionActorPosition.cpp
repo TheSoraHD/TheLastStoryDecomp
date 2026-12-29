@@ -13,6 +13,7 @@
 #include "game/CharaTask.h"
 #include "atn/Color.h"
 #include "std/string_substr.h"
+#include "sdk/mtx.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -156,7 +157,6 @@ namespace Event {
 
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
 extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
@@ -191,8 +191,8 @@ static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst 
 // inferred: same search as Sequence::FindActor_unk, indexing the list each time. Name invented.
 static inline Actor* FindActorAt_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m164.size(); i++) {
-        if (id == manager->m164[(unsigned int)i].m14) {
-            return &manager->m164[(unsigned int)i];
+        if (id == manager->m164[i].m14) {
+            return &manager->m164[i];
         }
     }
     return 0;
@@ -516,8 +516,8 @@ static inline int PathId_unk(const Path& path) {
 }
 inline Path* EventManager_unk::FindPath_unk(int id) {
     for (int i = 0; i < (int)m154.size(); i++) {
-        if (id == PathId_unk(m154[(unsigned int)i])) {
-            return &m154[(unsigned int)i];
+        if (id == PathId_unk(m154[i])) {
+            return &m154[i];
         }
     }
     return 0;
@@ -931,9 +931,6 @@ static inline float TimeOf_unk(const EventManager_unk* m) {
     float t = m->m198;
     return t;
 }
-static inline float TimeDiff_unk(float a, float b) {
-    return a - b;
-}
 struct FrameCount_unk {
     int n;
 };
@@ -986,7 +983,7 @@ int ActionActorEyes::vf08(Action* arg) {
             actor->m18C.m00--;
         }
     } else {
-        left = TimeDiff_unk((float)end, arg->fn_805381C8()->m198);
+        left = (float)end - arg->fn_805381C8()->m198;
         float min = lbl_8087F540->mB4;
         if (left < min) {
             left = 0.0f;
@@ -1126,8 +1123,8 @@ static inline int PoseId_unk(const PoseData& pose) {
 // inferred: pose `id` of the list of the event manager. Name invented.
 static inline PoseData* FindPose_unk(EventManager_unk* manager, int id) {
     for (int i = 0; i < (int)manager->m134.size(); i++) {
-        if (id == PoseId_unk(manager->m134[(unsigned int)i])) {
-            return &manager->m134[(unsigned int)i];
+        if (id == PoseId_unk(manager->m134[i])) {
+            return &manager->m134[i];
         }
     }
     return 0;
@@ -2105,7 +2102,6 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
     }
     return 0;
 }
-
 
 
 int ActionActorWind::vf08(Action* arg) {

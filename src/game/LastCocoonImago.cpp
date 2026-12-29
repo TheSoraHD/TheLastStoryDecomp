@@ -23,15 +23,17 @@
 #include "atn/RenderManager.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" BattleTask* lbl_8087F048; // inferred: battle manager
-extern "C" GameTask* lbl_8087F430;
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" atn::Vector3 lbl_807C7030;        // inferred: zero vector
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
 // inferred: the three attacks of the imago: nodes, two values, a radius and the wait before the first one
 // (names invented)
@@ -144,22 +146,7 @@ int LastCocoonImago::vf0C() {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" double sqrt(double x);
-// inferred: plays an effect on the model with the default color and scale (as in game/LastCocoonEgg.cpp)
-static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 extern "C" double cos(double x);
 // inferred: starts the mode `mode` with the motion `motion` (names invented)
@@ -186,7 +173,7 @@ inline atn::Vector3 LastCocoonImago::Front_unk() {
 inline void LastCocoonImago::Charge_unk() {
     PlayMode_unk(11, 0x13F);
     fn_80232B7C(this, 1000);
-    PlayEfp_unk(&m14F0, &mMotion);
+    PlayEffect_unk(&m14F0, &mMotion);
     for (int i = 0; i < 11; i++) {
         mCapsules[i].m20 = 4;
     }
@@ -222,16 +209,10 @@ inline void LastCocoonImago::Roar_unk() {
     }
 }
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 struct HitResult_unk;
 struct HomingParam_unk;
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: pieces of vf10 (stack order and saved registers of the original; names invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline BattleTask* Battle_unk() {
     return lbl_8087F048;
 }
@@ -479,7 +460,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
         msg->m0C |= 0x80000000;
         msg->m0C &= ~8;
         fn_80232B7C(0, 0);
-        PlayEfp_unk(&m196C, &mMotion);
+        PlayEffect_unk(&m196C, &mMotion);
     }
     fn_80151448(msg);
     vf40(msg);
@@ -637,35 +618,21 @@ void LastCocoonImago::vf50() {
     mFlagB29 = 0;
 }
 
-// inferred: a + (b - a) * t (name invented)
-inline atn::Vector3 ImagoLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: front direction and node position (as Em206CocoonMp::vf54, its twin; names invented)
-inline atn::Vector3 ImagoFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx r;
-    PSMTXRotRad(r, 'y', rot.y);
-    PSMTXMultVec(r, &v, &v);
-    return v;
-}
-inline atn::Vector3 ImagoNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 void LastCocoonImago::vf54() {
     if (m624.mSize != 0) {
         for (int i = 0; i < 3; i++) {
             if (i == 0) {
-                m624.mData[i].m04.mCenter = mPos - ImagoFront_unk(mRot) * 3.0f;
+                m624.mData[i].m04.mCenter = mPos - FrontDir_unk(mRot) * 3.0f;
                 m624.mData[i].m04.mCenter.y += 0.5f * sImagoAttacks_unk[i].mRadius;
             } else {
                 MtxPtr a = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode0);
                 MtxPtr b = mMotion.GetNodeMtx_unk(sImagoAttacks_unk[i].mNode1);
                 if (a != 0) {
                     if (b != 0) {
-                        m624.mData[i].m04.mCenter = ImagoLerp_unk(ImagoNodePos_unk(a), ImagoNodePos_unk(b), 0.6f);
+                        m624.mData[i].m04.mCenter = LerpTo_unk(GetNodePos_unk(a), GetNodePos_unk(b), 0.6f);
                     } else {
-                        m624.mData[i].m04.mCenter = ImagoNodePos_unk(a);
+                        m624.mData[i].m04.mCenter = GetNodePos_unk(a);
                     }
                 }
             }
@@ -674,9 +641,6 @@ void LastCocoonImago::vf54() {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: helpers of the walk (names invented)
 static inline float FrameTime_unk() {
@@ -789,13 +753,6 @@ void LastCocoonImago::vf24() {
     }
 }
 
-// inferred: sets the segment and radius of a capsule (as in Em204BigMulue; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
 // inferred: m620 set first, the sphere filled through a local declared after the loop, the copies of the
 // capsules through SetCapsule_unk and the head through VecAssign_unk
 // inferred: places the collision capsule, the hit capsules of the body and the sphere
@@ -823,8 +780,6 @@ void LastCocoonImago::vf20() {
     m1498 = 13.0f;
 }
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: walk of the mode 7: towards the place m18F4 while the leader is the target and the place is
 // nearer (and ahead), otherwise towards the target; stops near it
 void LastCocoonImago::fn_8045B82C() {
@@ -1116,8 +1071,6 @@ void LastCocoonImago::vfEC() {
 
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 #include "atn/Xsca_unk.h"
 // inferred: camera of the game task (as GameCam_unk of game/Em309Ghoul.cpp; name invented)
 static inline const Camera_unk& GameCam_unk(const GameTask* task) {
@@ -1146,19 +1099,6 @@ static inline void ImagoTurn_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     atn::Matrix3x4 rot;
     PSMTXConcat(m.m, ImagoRotationOf_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
-}
-// inferred: PlayEfp_unk with the manager as a parameter (0x8045DCF8 loads it before the constants; name invented)
-static inline void PlayEfpM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    rot.Set_unk(0.0f, 0.0f, 0.0f);
-    pos.Set_unk(0.0f, 0.0f, 0.0f);
-    Color4f_unk color;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
@@ -1198,7 +1138,7 @@ void LastCocoonImago::fn_8045D3A4() {
         (m14BC == 6 && mMotion.mTracks[0].m08 > 220.0f)) {
         m14BC++;
         fn_80232B7C(0, 0);
-        PlayEfpM_unk(lbl_8087F3C0, &m196C, &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, &m196C, &mMotion);
         if (m14BC % 2 == 0) {
             fn_800C344C("SE_EM206_011", &mPos, 0, -1, 1.0f);
         }
@@ -1229,11 +1169,6 @@ void LastCocoonImago::fn_8045D3A4() {
     }
 }
 
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" GameUI* lbl_8087F490;
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (m48C: input)
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: button hint of the UI with its defaults (as MulueUIHint_unk in game/Em204Mulue.cpp)
 struct ImagoUIHint_unk : public GameUIElem1C_unk {
     ImagoUIHint_unk(int a, int b) {
@@ -1251,7 +1186,7 @@ void LastCocoonImago::fn_8045DF34() {
     if (m14BC == 0) {
         if (mMotion.mTracks[0].m08 < 60.0f) {
             atn::Vector3 pos = m18F8->m6C;
-            pos = ImagoLerp_unk(pos, mPos, 0.05f);
+            pos = LerpTo_unk(pos, mPos, 0.05f);
             pos.y = m1948.y;
             m18F8->m6C = pos;
             m1948 = pos;
@@ -1366,7 +1301,6 @@ void LastCocoonImago::fn_8045E548() {
     fn_8045ABB4(m14E0, 0.0f, m568);
 }
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 struct HitResult_unk;
 
 void LastCocoonImago::fn_8045E780() {
@@ -1435,9 +1369,6 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
 extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk* sphere); // inferred: segment hits
                                                                                              // sphere
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
-inline bool ImagoLookMode_unk(int mode) {
-    return mode == 3 || mode == 1 || mode == 4;
-}
 #include "game/AimResult_unk.h"
 // inferred: helpers of the arrow (as in gmk/WindyItem.cpp; names invented)
 static inline float AimDistance_unk(const atn::Vector3& a, const atn::Vector3& b) {

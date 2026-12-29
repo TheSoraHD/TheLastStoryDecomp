@@ -23,29 +23,21 @@
 #include "game/GameSceneFind_unk.h"
 
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" GameConfig_unk* lbl_8087F0A8;
+#include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 #include "math/Color4f_unk.h"
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 extern "C" double acos(double x);
-extern "C" double fmod(double x, double y);
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" int rand();
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: angle wrap to [-180, 180] (name invented)
 static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
@@ -57,60 +49,9 @@ static inline float WrapDeg_unk(float deg) {
     }
     return d;
 }
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: scale of the effects of the egg (initialized by the __sinit at 0x802C7BC8)
 static atn::Vector3 sEffectScale_unk(1.2f, 1.2f, 1.2f);
-
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em202ForestSpider.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: same with the manager passed in (name invented)
-static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
 
 inline void Em206EggMonster::EndAction_unk() {
     m1590 = 0;
@@ -118,11 +59,6 @@ inline void Em206EggMonster::EndAction_unk() {
     m58C = 0;
     fn_8016E970(3);
     lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
-}
-
-// inferred: node position (as in game/Em403WarLion.cpp; name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
@@ -191,11 +127,6 @@ static inline void SetSphere_unk(atn::ColliSphere& s, const atn::Vector3& center
     s.mSphere.mCenter = center;
     s.mSphere.mRadius = radius;
 }
-static inline void SetCapsule_unk(atn::ColliCapsule& s, const atn::Vector3& a, const atn::Vector3& b, float radius) {
-    s.m3C = a;
-    s.m48 = b;
-    s.m54 = radius;
-}
 // inferred: neck, tail and eye of the monster (the same block in vf0C and vf10; name invented)
 static inline void UpdateColli_unk(Em206EggMonster* e) {
     atn::Vector3 neck = GetNodePos_unk(e->mMotion.GetNodeMtx_unk("neck"));
@@ -241,8 +172,6 @@ static const EggWave_unk sWaves_unk[3] = {
     {102, {104, 105, 106}},
     {103, {107, 108, 109}},
 };
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // codegen: helpers of the flight matrix of the egg (names invented). The stack of the original keeps the matrices of
 // each step in order of appearance, so every step is an inline of its own
@@ -258,9 +187,6 @@ static inline void ScaleMul_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
 }
 static inline void ScaleBy_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     ScaleMul_unk(m, s);
-}
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
 }
 static inline void RotateAxes_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
@@ -1079,7 +1005,7 @@ void Em206EggMonster::fn_802C4858() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.025f);
     fn_80232B7C(this, 1000);
-    PlayEffectM_unk(lbl_8087F3C0, &m1578, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m1578, &mMotion);
     m1528 = m1584;
     atn::Vector3 d = m1528->mPos - mPos;
     atn::Vector3 r = d.ToRotationZ_unk();
@@ -1104,7 +1030,7 @@ void Em206EggMonster::fn_802C4B70() {
     m16BC = 0;
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     fn_80232B7C(0, 0);
-    PlayEffectM_unk(lbl_8087F3C0, &m16A4, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m16A4, &mMotion);
     GameTask* field = lbl_8087F430;
     atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
     GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
@@ -1182,7 +1108,6 @@ void Em206EggMonster::vf54() {
 // inferred: segment against sphere test; the segment is the camera eye and its point at 800 (contiguous in the original)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::Vector3* sphere);
 extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 #include "game/AimResult_unk.h"
 
@@ -1360,7 +1285,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     return 0;
 }
 
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: flight of the thrown egg (m14F4): it explodes after m14D8 frames, sticks to the character it
 // hits or stays where it falls on the ground

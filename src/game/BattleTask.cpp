@@ -71,6 +71,7 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/Lerp_unk.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
@@ -95,7 +96,6 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" inline void fn_800F29D0(atn::Model* model, NodeCallback_unk callback) {
     *(NodeCallback_unk*)&model->mB8 = callback;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
 // (fn_80101524 loads it before choosing the effect)
@@ -780,7 +780,6 @@ extern "C" PlayerManager* fn_8000D9E8(); // inferred: player manager (weak copy 
 inline PlayerTask* PlayerManager::GetHead_unk() {
     return mHead;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // codegen: weak copies of game/BattleTask.cpp (C names, called out of line by other files too)
 extern "C" inline void* fn_800F7F90() {
@@ -1959,7 +1958,6 @@ struct MeleeTargetLess_unk {
 
 // inferred: std::sort of the targets by reference (0x800FA4FC, 0x800FA9F4): the MSL quicksort of game/MslSort_unk.h
 // with the class iterator of std::vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 
@@ -2408,7 +2406,6 @@ inline CharaListeners_unk* fn_8014F8F4() {
     static CharaListeners_unk sListeners;
     return &sListeners;
 }
-extern "C" atn::EfpFile* fn_800EFDA0(int id);
 // inferred: casts a skill (SkillEffectManager, lbl_8087F9E8; as gmk/HealPoint.cpp)
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
@@ -2592,8 +2589,6 @@ inline bool IsSkipped_unk(const HitInfo_unk* data, const CharaTask::Item14_unk* 
 }
 
 extern "C" double acos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" double sqrt(double x);
 // inferred: squared distance (name invented)
 inline float SquareDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
@@ -3102,9 +3097,7 @@ void BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* chara, const atn::V
 }
 
 
-extern "C" double cos(double x);
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
-extern "C" int rand();
 
 #include "atn/TextTable_unk.h"
 
@@ -5826,7 +5819,6 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
 inline bool IsPopupKind_unk(int kind) {
@@ -7132,7 +7124,6 @@ int BattleTask::fn_8010CD3C(int kind, CharaTask* chara, CharaTask* other) {
     return 0;
 }
 
-extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 
 // inferred: the three steps of the knock back (kind 5) of fn_8010CF28: the push away from the front of the
 // character, the effect 0x2331 on its model and the position of its sound (names invented)
@@ -7217,7 +7208,6 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
     }
 }
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: direction on the screen from the centre of the view to `pos` (called by game/GameUI.cpp): the
 // difference of the two directions from the camera, turned by the inverse of the yaw of the view, on the x/y plane

@@ -10,11 +10,11 @@
 #include "std/string_members.h"
 #include "game/BattleTask.h"
 #include "game/ReplayBuffer.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
 #include "db/WeaponEffect_unk.h"

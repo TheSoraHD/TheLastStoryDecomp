@@ -13,10 +13,10 @@
 #include "game/GameTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: per type data, indexed by type - 0x385
 // inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
 extern "C" {
@@ -26,18 +26,7 @@ Em310Gargoyle::Data_unk lbl_80787F68[3] = {
     {0x387, 0xCB, 0xCE, 0xC9, 0xD3, 0x4B1, 0x4B2, 0x4B3, 0x4B4, 0x4B5, {{0x4BB, 0x4BC}, {0x4C5, 0x4C6}, {0x4CF, 0x4D0}, {0x4D9, 0x4DA}}},
 };
 }
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 
 // codegen: route table of the game task (getter; one more inline level for the registers of the ctor)
 static inline GameScene* GargoyleTable_unk() {
@@ -109,29 +98,6 @@ int Em310Gargoyle::vf0C() {
 
 // inferred: route point by 1-based index (first emitted here as fn_8030C190)
 
-// inferred: unit vector rotated around y (name invented, as Front_unk in game/Em203GreaterDaemon.cpp)
-inline atn::Vector3 GargoyleFront_unk(const float& angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-inline atn::Vector3 GargoyleFront2_unk(float angle) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', angle);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-inline atn::Vector3 GargoyleFront3_unk(const atn::Vector3& rot) {
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rot.y);
-    PSMTXMultVec(m, &front, &front);
-    return front;
-}
-
 // codegen: empty release asserts (rule of the autoinline threshold, as WARLION_ASSERT_UNK in
 // game/Em403WarLion.cpp). The original calls every inline helper of fn_8030C490 out of line, so it is over
 // the inline budget; this accessor carries the missing cost (fewer than 50 keeps everything inlined).
@@ -150,16 +116,6 @@ extern "C" inline atn::DrawHelper* fn_800F7250() {
 }
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 namespace atn {
-// inferred: [0,1] float channel to 0..255 (as in atn/D2A_Window.cpp; name invented)
-inline unsigned int GargoyleToU8_unk(float f) {
-    if (f >= 1.0f) {
-        return 255;
-    }
-    if (f <= 0.0f) {
-        return 0;
-    }
-    return (unsigned int)(f * 255.0f + 0.5f);
-}
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 } // namespace atn
 // inferred: rotation matrix from euler angles (weak copy 0x800109E0, as in game/Em203GreaterDaemon.cpp)
@@ -205,11 +161,8 @@ extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferr
 #include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
 extern "C" float fn_802A7910(float deg);
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 // inferred: bullet manager accessor (CharaTask.cpp) and bullet launcher (as in game/Em203GreaterDaemon.cpp)
 BattleTask* fn_8013A194();
 struct HomingParam_unk;
@@ -801,7 +754,7 @@ void Em310Gargoyle::fn_8030D0D8() {
     GameScene* table = lbl_8087F430->m10D8;
     m1594 = table->fn_8030C190(m158C)->mPos;
     m15A0 = mPos;
-    m15AC = mPos + GargoyleFront_unk(mRot.y) * 150.0f;
+    m15AC = mPos + FrontDir_unk(mRot.y) * 150.0f;
     m15AC.y += 20.0f;
     m15B8 = FindSeat_unk(table, mData.mSeats[m14E8].m00)->mPos;
     m15C4 = FindSeat_unk(table, mData.mSeats[m14E8].m04)->mPos;
@@ -809,13 +762,6 @@ void Em310Gargoyle::fn_8030D0D8() {
     m14B0 = 0;
     __VecCopy(&m15E4.x, &GetNodePos_unk(mMotion.GetNodeMtx_unk("neck")).x);
     fn_800EB7A0();
-}
-
-// codegen: sets the collision capsule (as SetCapsule_unk of Em205Ogre; as an inline the r3/r4 of the copies match)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
 }
 
 // inferred: the capsule goes from the "hips" node one unit along the facing direction
@@ -852,7 +798,6 @@ void Em310Gargoyle::vf20() {
     dir += from;
     SetCapsule_unk(mColli, from, dir, m620);
 }
-
 
 
 // inferred: one damage sphere on the collision sphere

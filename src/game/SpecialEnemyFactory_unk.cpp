@@ -74,8 +74,6 @@
 #include "game/LastCocoonQuadruped.h"
 #include "game/QuadrupedTask.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 
 static const char* const sEnemyNames[] = {
     "",

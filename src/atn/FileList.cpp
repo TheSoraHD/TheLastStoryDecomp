@@ -1,5 +1,6 @@
 #include "sdk/dvd.h"
 #include "atn/FileList.h"
+#include "atn/FilePath_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -133,8 +134,6 @@ extern "C" std::string fn_8006AC08(const std::string& path) {
 // codegen: instantiated here too (its weak copy is the one of atn/FileUtil_unk.cpp, 0x80069BF4): its
 // "basic_string: out_of_range" follows the strings of fn_8006AC08 in the pool
 template std::string std::string::substr(std::string::size_type pos, std::string::size_type n) const;
-
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 
 // inferred: sets the extension of `path` to `ext` (replaces the current one or adds ".ext")
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext) {
@@ -358,7 +357,6 @@ void atn::FileFreeBuffer(char* data, bool own) {
     }
 }
 
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* fn_800DC978(char* s); // inferred: to lower case (atn/Util_unk)
 
 namespace atn {

@@ -5,9 +5,8 @@
 #include "atn/ColliBase.h"
 #include "atn/ColliData_unk.h"
 #include "math/Vec.h"
+#include "sdk/mtx.h"
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 using atn::ColliCapsuleShape_unk;
 using atn::ColliResult_unk;

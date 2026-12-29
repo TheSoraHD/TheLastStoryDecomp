@@ -12,10 +12,9 @@
 #include <boost/bind.hpp>
 #include <string.h>
 #include "macros.h"
+#include "sdk/mtx.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -28,6 +27,7 @@ float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, gl
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)
 
 #include "atn/Segment_unk.h"
+#include "chr/ControlMath_unk.h"
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 
@@ -37,10 +37,6 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
     return chara->mFlag5;
 }
 
-// inferred: negated vector (inline form of atn::Vector3::operator-); name invented
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
 // inferred: squared length through PSVECSquareMag (name invented)
 inline float SqLen_unk(const atn::Vector3& v) {

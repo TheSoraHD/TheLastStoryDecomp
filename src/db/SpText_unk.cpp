@@ -416,7 +416,7 @@ extern "C" void fn_8021C3F4() {
 
 // inferred: whole text of a type and condition (0 if none)
 static inline SpText_unk* FindText_unk(int type, int cond, int condValue) {
-    for (unsigned int i = 0; i < (unsigned int)sTextCount; i++) {
+    for (unsigned int i = 0; i < sTextCount; i++) {
         if (type == sTexts[i].mType && cond == sTexts[i].mCond &&
             (condValue == 0 || condValue == sTexts[i].mCondValue)) {
             return &sTexts[i];

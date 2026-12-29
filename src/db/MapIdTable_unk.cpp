@@ -248,7 +248,7 @@ extern "C" void fn_802174F4() {
         entry->mMembers = &sMembers[pos];
         int n = 0;
         for (const char* field = csv.fn_8005B9CC(); strlen(field) != 0; field = csv.fn_8005B9CC()) {
-            entry->mMembers[(unsigned int)n++] = atoi(field);
+            entry->mMembers[n++] = atoi(field);
         }
         entry->mMembers[n++] = -1;
         pos += n;

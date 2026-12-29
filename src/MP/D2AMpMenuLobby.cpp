@@ -53,10 +53,6 @@ static inline void SetPaneValue2Int_unk(atn::D2A_Layout_unk* layout, const char*
     layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
-// inferred: layout of a task
-static inline atn::D2A_Layout_unk* LayoutOf_unk(MP::MpD2A_unk* t) {
-    return &t->mData.m10;
-}
 // codegen: slot of a connected player; with the list in a reference the registers match (vf10), the search of
 // MP::Manager2::FindMember_unk swaps the manager and the slot
 static inline PPPlayer_unk* FindSlot_unk(MP::Manager2* mgr, unsigned int aid) {

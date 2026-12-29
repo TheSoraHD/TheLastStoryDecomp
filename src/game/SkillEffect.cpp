@@ -9,6 +9,7 @@
 #include "gmk/Lemon.h"
 #include "atn/EffectManager.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
 // Methods of SkillEffect (class name from the RTTI of the boost::bind in gmk::HealPoint and TacView;
 // file name inferred). A file of its own: its float pool
@@ -20,7 +21,6 @@ extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill 
 extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
 struct ColliManager_unk;
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 
 // codegen: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of

@@ -5,6 +5,7 @@
 #include "game/GimmickCommon.h"
 #include "game/GimmickManager.h"
 #include "chr/ControlDamage.h"
+#include "MP/Manager2.h"
 
 extern "C" int rand();
 
@@ -13,11 +14,8 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); /
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" char lbl_807C6B90[0x18];          // inferred: work area of the damage computation
 // inferred: damage of `hit` from `attacker` to `target` (game/DamageCalc_unk.cpp)
 extern "C" int fn_8003F538(HitInfo_unk* hit, CharaStatus* attacker, CharaStatus* target, int flags, void* work);

@@ -3,8 +3,8 @@
 #include "atn/Memory.h"
 #include "game/CrossbowMenuTask.h"
 #include "game/HitInfo_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 #include "game/CharaTask.h"
 

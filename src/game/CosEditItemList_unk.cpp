@@ -1313,8 +1313,6 @@ void CosEditProtector::fn_801DD26C(int member) {
     }
 }
 
-extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 // inferred: order of the equipment list (std::sort predicate): items worn first (by member), then
 // by name without the "+n" suffix, the shorter name first; names invented

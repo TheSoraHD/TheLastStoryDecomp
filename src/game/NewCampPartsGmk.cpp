@@ -180,4 +180,3 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
 }
 
 
-

@@ -10,7 +10,6 @@
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 #include "math/Color4f_unk.h"
@@ -74,14 +73,9 @@ int LandMine::vf0C() {
     return 0;
 }
 
-// inferred: rotation of the placement (name invented; read through an inline, found with the Val_unk probe)
-static inline float RotYOf_unk(const GimmickDesc_unk* desc) {
-    return desc->mRotY;
-}
-
 void LandMine::Start() {
     m6C = mDesc->mPos;
-    m78.y = RotYOf_unk(mDesc);
+    m78.y = mDesc->mRotY;
     m78.x = 0.0f;
     m78.z = 0.0f;
     mRadius = mDesc->m40;

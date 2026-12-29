@@ -8,11 +8,6 @@
 #include "game/AiTarget.h" // AIManager::fn_80018D5C (route search)
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" GameTask* lbl_8087F430;
 
 #include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
 

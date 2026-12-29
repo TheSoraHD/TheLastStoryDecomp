@@ -65,12 +65,11 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 #include "game/TownTask.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 #include "game/GameConfig_unk.h"
 

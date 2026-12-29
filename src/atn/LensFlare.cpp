@@ -12,14 +12,6 @@
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: GX functions not in atn/GXDecl.h (enums as int)
-extern "C" {
-void GXBegin(int type, int fmt, unsigned short count);
-void GXClearVtxDesc();
-void GXSetVtxDesc(int attr, int type);
-void GXSetVtxAttrFmt(int fmt, int attr, int count, int type, unsigned char frac);
-void GXLoadPosMtxImm(const Mtx m, unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-}
 
 // inferred: write gather pipe of the GX FIFO
 union LensWGPipe_unk {
@@ -32,8 +24,6 @@ union LensWGPipe_unk {
 // inferred: debug menu entries
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-
 
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;

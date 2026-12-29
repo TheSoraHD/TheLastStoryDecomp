@@ -1,6 +1,6 @@
 # Trucos de MWCC (una línea cada uno)
 
-Referencia para consultar con `grep` cuando una función se atasca; no hace falta leerla entera. Ejemplos completos y contexto por lote: `docs/<lote>.md` y `docs/archivo/CLAUDE_completo_2026-10-22.md` (sección "Trucos y hallazgos conocidos"). Bloqueos ya investigados (no repetir): `docs/mwcc-blockers.md`.
+Referencia para consultar con `grep` cuando una función se atasca; no hace falta leerla entera. Las notas de lotes que se citan (`docs/<lote>.md`) se leen con `git show 1712148e:docs/<fichero>` (ver `docs/historial.md`). Por síntoma del asm: `docs/formas-mwcc.md`. Bloqueos investigados: `docs/mwcc-blockers.md`.
 Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre paréntesis, en la sección que toque.
 
 ## Inlining (`-ipa file`, ver `docs/inlining.md`)

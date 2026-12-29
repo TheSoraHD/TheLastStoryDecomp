@@ -3,11 +3,11 @@
 #include "std/string.h"
 #include "std/string_members.h"
 #include <boost/function.hpp>
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 

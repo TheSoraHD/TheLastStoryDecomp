@@ -95,6 +95,7 @@
 #include "game/BattleEfp_unk.h"
 #include "game/ReplayBuffer.h"
 #include "atn/PostFxManager.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/NumberFormat_unk.h"
 #include "atn/Util_unk.h"
@@ -149,7 +150,6 @@ public:
 
 
 #include "atn/CompositeCache_unk.h"
-
 
 
 #include "game/ErrorManager.h"
@@ -1073,7 +1073,6 @@ void Sort_unk(T* first, T* last, Compare comp) {
 // atn/Model.cpp instantiates this one
 template <>
 void Sort_unk<unsigned int, LessU_unk&>(unsigned int* first, unsigned int* last, LessU_unk& comp);
-
 
 
 // inferred: sets the global flag 281 to the level of the dungeon of the map (from the leader)
@@ -2820,7 +2819,6 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
     return 0;
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: friend in front of the leader and close enough to talk (called by BattleCharaTask)
 // codegen: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
@@ -4126,7 +4124,6 @@ inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     PSMTXConcat(mtx.m, p->m, t.m);
     mtx = t;
 }
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: *this = *this * scale(s) (weak copy, called by game/TutorialTask; name invented)
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;

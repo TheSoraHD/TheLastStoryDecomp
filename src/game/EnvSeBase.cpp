@@ -11,10 +11,12 @@
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
 #include "atn/ColliBase.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
 extern "C" int atoi(const char* s);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
+
+
 
 // inferred: debug drawing and camera
 

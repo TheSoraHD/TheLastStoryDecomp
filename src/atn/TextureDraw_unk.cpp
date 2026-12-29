@@ -126,7 +126,6 @@ static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
 static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
 static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
 static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
-inline float GetAspect_unk(const Camera_unk* c) { return c->mAspect; }
 // inferred: row i of a matrix
 inline void SetRow_unk(atn::Matrix3x4& m, int i, const atn::Vector3& v) {
     m.m[i][0] = v.x;
@@ -255,7 +254,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
         if (c->mProjType == 1) {
             fn_800D5E18(proj.m, GetTop_unk(c), GetBottom_unk(c), GetLeft_unk(c), GetRight_unk(c), 0.5f, -0.5f, 0.5f, 0.5f);
         } else {
-            fn_800D5D00(proj.m, 180.0f * c->GetFovy_unk() / 3.1415927f, GetAspect_unk(c), 0.5f, -0.5f, 0.5f, 0.5f);
+            fn_800D5D00(proj.m, 180.0f * c->GetFovy_unk() / 3.1415927f, c->mAspect, 0.5f, -0.5f, 0.5f, 0.5f);
         }
         m = MtxMul_unk(proj, MtxMul_unk(camView, camInv));
         break;

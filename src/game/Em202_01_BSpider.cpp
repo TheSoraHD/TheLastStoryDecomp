@@ -11,28 +11,15 @@
 #include "game/CharaStatus.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/EffectApi_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" GameTask* lbl_8087F430;
 
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 extern "C" double cos(double x);
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct HomingParam_unk;
 
 // inferred: route points the spider escapes to
@@ -399,11 +386,6 @@ void Em202_01_BSpider::vf7C(int arg) {
     mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
 }
 
-// inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
 static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
     fn_80232B7C(self, id);
@@ -600,7 +582,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
 // inferred: adds the positions of the active friends (name invented; as in game/Em202Spider.cpp)
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
             center += c->mPos;

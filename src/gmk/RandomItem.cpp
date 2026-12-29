@@ -19,8 +19,6 @@
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -30,7 +28,6 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: sphere and oriented box of the collision tests
@@ -42,8 +39,6 @@ struct RandomItemBox_unk {
 };
 extern "C" int fn_80051CD8(const RandomItemSphere_unk* sphere, const RandomItemBox_unk* box); // inferred: sphere in box
 // inferred: debug drawing (lbl_8087EEB0)
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);

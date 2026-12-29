@@ -28,6 +28,9 @@
 #include "game/GameTask.h"
 #include "game/DamageResult_unk.h"
 #include "game/GameConfig_unk.h"
+#include "gmk/GimmickEffect_unk.h"
+#include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 
 
@@ -49,7 +52,6 @@ static inline void Shake_unk(GameTask* task, int time, float a, float b) {
 // m958 (zoom), m95C and m960 (eye offset kept during the thrust)
 extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
@@ -130,23 +132,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 
-// inferred: plays an effect on a model (name invented)
-static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 
 // inferred: special sword attack held by chr::ControlStickSwordSp (class unknown)
 struct SwordEffect_unk {
@@ -240,17 +225,6 @@ static inline atn::Vector3 Front_unk(CharaTask* chara) {
     return v;
 }
 
-// inferred: -v by value (name invented)
-static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
-// inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: matrix the character follows (CharaTask::mF1C holds its address; name invented)
 static inline atn::Matrix3x4* FollowMtx_unk(CharaTask* chara) {
@@ -2063,8 +2037,6 @@ ControlReflectLaser::~ControlReflectLaser() {
 // codegen: helpers called by ControlReflectLaser::vf0C (over the inlining budget, so all of them are
 // weak copies; the ones first emitted here are at 0x801A03E0-0x801A0408). Names invented.
 extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: mtx = mtx * rot_z * rot_y * rot_x (weak copy 0x800F80B8 of game/BattleTask.cpp)
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
     ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);

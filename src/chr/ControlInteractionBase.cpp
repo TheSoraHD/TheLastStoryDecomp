@@ -5,7 +5,6 @@
 #include "game/BattleTask.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "atn/Segment_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given

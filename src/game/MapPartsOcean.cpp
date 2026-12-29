@@ -1,10 +1,10 @@
 #include "game/MapPartsOcean.h"
 #include "atn/Memory.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double sin(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 MapPartsOcean* MapPartsOcean::fn_8049C8DC(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {

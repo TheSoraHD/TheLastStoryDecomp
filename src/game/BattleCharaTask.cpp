@@ -52,6 +52,7 @@
 #include "gmk/Item.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include <string.h>
@@ -78,7 +79,6 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 // inferred: target in front of the character within radius/theta
 // inferred: target searches of the effect manager (in front / around)
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int arg);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: experience of a kill (as in gmk/FlyObjManager.cpp)

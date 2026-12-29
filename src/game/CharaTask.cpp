@@ -78,8 +78,6 @@
 #include "game/ColliAttrManager.h"
 #include "game/CharaStatus.h"
 #include "game/MapManager.h"
-#include "game/GimmickCommon.h"
-#include "game/HitInfo_unk.h"
 #include <boost/scoped_ptr.hpp>
 #include "std/string.h"
 #include "std/string_members.h"
@@ -88,7 +86,6 @@
 #include "game/EnemyManager.h"
 #include "game/GimmickManager.h"
 #include <boost/bind.hpp>
-#include <boost/function.hpp>
 #include <boost/tokenizer.hpp>
 #include "macros.h"
 #include "game/Input_unk.h"
@@ -105,6 +102,8 @@
 
 #include "game/GameConfig_unk.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
+
 
 #include "atn/Segment_unk.h"
 #include "atn/NumberFormat_unk.h"
@@ -115,8 +114,7 @@
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
+
 
 // codegen: globals returned by accessors that are called out of line
 struct ColliManager_unk;
@@ -247,6 +245,7 @@ class Font_unk;
 }
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
+
 
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
@@ -2607,7 +2606,6 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
     m574 = move;
 }
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: name invented
 static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -3703,7 +3701,6 @@ void CharaTask::fn_80144F4C(int a, void* b, float y0, float y1) {
     }
 }
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 // inferred: sphere cast against the collision (hit in `result`, nonzero on a hit)
 extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow) used by gmk::Ocean::fn_804188A0
 extern "C" int fn_802185FC(const char* name);
@@ -10024,7 +10021,6 @@ inline bool IsSameTypes_unk(int a, int b) {
     }
     return result;
 }
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: nonzero if a wall can be climbed from `pos` along `dir` (route table query)
 
 // inferred: same tests as CharaTask::IsActive_unk, IsFree_unk, IsGrappled_unk, CanAct_unk and

@@ -223,9 +223,9 @@ unsigned int __vec_grow_assign_unk(vector<T>& v, const unsigned int& n) {
         __msl_error("vector length error");
     }
     if (cap < v.max_size() / 3) {
-        return cap + __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
+        return cap + __vec_max_unk((cap + 1) * 3 / 5, n);
     } else if (cap < v.max_size() / 3 * 2) {
-        return cap + __vec_max_unk((unsigned int)((cap + 1) / 2), n);
+        return cap + __vec_max_unk((cap + 1) / 2, n);
     }
     return v.max_size();
 }
@@ -1173,7 +1173,7 @@ void fn_80224638(DebugInfo_unk* info) {
 template <class T>
 T* FindById_unk(DataList_unk<T>* list, int id) {
     for (int i = 0; i < (int)list->mSize; i++) {
-        T* item = &list->mData[(unsigned int)i];
+        T* item = &list->mData[i];
         if (id == item->m14) {
             return item;
         }

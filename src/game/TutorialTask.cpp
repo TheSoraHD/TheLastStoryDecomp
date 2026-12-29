@@ -23,6 +23,7 @@
 #include "atn/RenderSetting_unk.h"
 #include "game/HomeButtonMenu.h"
 #include "atn/Lerp_unk.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include "atn/FilePath_unk.h"
@@ -259,9 +260,6 @@ inline atn::Vector3* CharaTask::GetScale_unk() {
 void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s); // inferred: scales the matrix (game/GameTask.cpp)
 extern "C" void fn_80316E38(atn::Model* model, const atn::Matrix3x4* m); // inferred: sets the model matrix
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r,
-                            float t);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: quaternion of a yaw (weak copy 0x805BB50C; name invented)
 inline atn::Quaternion_unk YawQuat_unk(float yaw) {

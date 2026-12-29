@@ -24,6 +24,8 @@
 #include "atn/EffectSystem_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/DamageResult_unk.h"
+#include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
@@ -66,20 +68,7 @@ extern "C" int fn_80219558(int id);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
 
-// inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx mtx;
-    PSMTXRotRad(mtx, 'y', rot.y);
-    PSMTXMultVec(mtx, &v, &v);
-    return v;
-}
 
 // inferred: homing parameters of the magic bullets (defaults as in game/Em203GreaterDaemon.cpp)
 struct MagicHoming_unk : public HomingParam_unk {
@@ -147,12 +136,6 @@ inline float CastFrame_unk(int motion) {
     return 0.0f;
 }
 
-// inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 r;
-    PSVECCrossProduct(&a, &b, &r);
-    return r;
-}
 
 // inferred: chant sound
 static const char* const sChantSe = "SE_BTCOM_031";
@@ -488,14 +471,9 @@ static inline unsigned int FlagsOf_unk(const CharaTask* chara) {
     return flags;
 }
 // codegen: CharaTask::CanAct_unk with the second flag read by value (register order of the original)
-static inline bool IsRunning_unk(CharaTask* chara) {
-    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1;
-}
-static inline bool IsAwake_unk(CharaTask* chara) {
-    return IsRunning_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20;
-}
 static inline bool IsTarget_unk(CharaTask* chara) {
-    return IsAwake_unk(chara) && !chara->IsGrappled_unk();
+    return !chara->IsFlag_unk(4) && (FlagsOf_unk(chara) & 1) != 1 && (chara->mStatus.m0C & 0x20) != 0x20 &&
+           !chara->IsGrappled_unk();
 }
 template <class List>
 static inline unsigned int CountOf_unk(const List& list) {

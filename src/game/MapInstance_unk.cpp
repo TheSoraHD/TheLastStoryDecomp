@@ -2,11 +2,10 @@
 // created with new(0xC)); names invented.
 #include "game/MapInstance_unk.h"
 #include "atn/MapModelCache_unk.h"
+#include "sdk/mtx.h"
 #include "atn/Util_unk.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 static int sCount_unk;
 

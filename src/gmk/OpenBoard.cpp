@@ -8,6 +8,7 @@
 #include "game/CharaTask.h"
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -23,7 +24,6 @@ float lbl_8087DFBC = 0.0f;
 }
 #pragma pop
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {

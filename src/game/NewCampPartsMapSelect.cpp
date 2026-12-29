@@ -24,6 +24,7 @@
 #include "macros.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 #include "atn/Pad_unk.h"
 #include "atn/Util_unk.h"
 #include <string.h>
@@ -69,7 +70,6 @@ struct MapSelectRouteEffect_unk {
     int mMax;
 };
 // inferred: changes the map
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: mtx = mtx * scale(s) (same helper as game/Arms.cpp; name invented)
 static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;

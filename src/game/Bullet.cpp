@@ -30,6 +30,7 @@
 #include "game/GameVoice.h"
 #include "atn/FixedArray.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 
 Bullet::Bullet()
     : m04(0), m08(0.0f, 0.0f, 0.0f), m14(0.0f, 0.0f, 0.0f), m20(0.0f, 0.0f, 0.0f), m5C(0.1f), m60(0), m64(0),
@@ -45,7 +46,6 @@ struct ColliManager_unk;
 
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int rand();
 
 // inferred: sound effects of the bullets
@@ -54,7 +54,6 @@ static const char* const sSeNames_unk[] = {
 };
 
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot); // inferred: rotates by the angles
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 // inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {
@@ -467,7 +466,6 @@ extern "C" int fn_800FDB20(BattleTask* mgr, CharaTask* attacker, CharaTask* char
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: position and velocity of the bullet in the space of `node`, at most 1.5 from it (name invented)
 inline void Bullet::ToNode_unk(MtxPtr node) {

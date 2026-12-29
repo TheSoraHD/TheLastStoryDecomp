@@ -8,20 +8,6 @@
 
 // inferred: GX/OS functions not in atn/GXDecl.h (enums as int)
 extern "C" {
-int GXGetTexObjFmt(const GXTexObj* obj);
-unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format, unsigned char mipmap,
-                                unsigned char maxLod);
-void GXInvalidateTexAll();
-void GXFlush();
-void GXSetTevKColor(int id, GXColor color);
-void GXSetTevKColorSel(int stage, int sel);
-void GXSetTevKAlphaSel(int stage, int sel);
-void GXSetTevSwapModeTable(int table, int red, int green, int blue, int alpha);
-void GXSetTevSwapMode(int stage, int rasSel, int texSel);
-void GXSetTevColorIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevColorOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 void DCInvalidateRange(void* addr, unsigned int size);
 void DCFlushRange(void* addr, unsigned int size);
 }
@@ -30,7 +16,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_800C0FBC(void* image, int format, int width, int height); // inferred: untiles an image
 extern "C" void fn_8006945C(const unsigned char* src, int width, int height, unsigned char* dst); // inferred: DXT1
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void GXDrawDone();
 
 
 // inferred: reverses the four 2-bit indices of a byte (name invented)

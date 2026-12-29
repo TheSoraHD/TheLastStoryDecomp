@@ -25,6 +25,13 @@
 #include "atn/ColliBase.h"
 #include "macros.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
+#include "game/PlayerManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 namespace std {
 // codegen: insertion of one pointer (weak copy 0x8031ACC0): the steps of vector<T>::__insert_one_unk of std/vector.h. The
@@ -77,32 +84,18 @@ Em316LaserSphere** LaserVector_unk::__insert_one_unk(Em316LaserSphere** pos, Em3
 } // namespace std
 
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-// inferred: debug menu entries (as in game/CharaTask.cpp)
-extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
 // character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the sphere (laser, laser end, ?, death); name invented
 static const char* const sSounds_unk[] = {"SE_EM601_006", "SE_EM601_002", "SE_EM601_006", "SE_EM601_004"};
@@ -127,46 +120,7 @@ inline atn::Vector3 GetTrans_unk(const Mtx m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// inferred: linear interpolation with the offset added last (atn::Lerp_unk adds `a` first); name invented
-inline atn::Vector3 LaserLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
-// inferred: the three components are zero (written with branches, not as a bool inline); name invented
-inline int IsZero3_unk(const atn::Vector3& v) {
-    int zero = 0;
-    if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
-        zero = 1;
-    }
-    return zero;
-}
-
 #include "math/Color4f_unk.h"
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-
-// inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
-inline void LaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-inline void Em316LaserSphere::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
-    m14D8 = pos + offset;
-    m14E4 = pos + offset;
-    mPos = m14E4;
-}
 
 inline void Em316LaserSphere::SetState_unk(int state) {
     m14BC = 0;
@@ -316,13 +270,6 @@ struct ColorF_unk {
     }
     float r, g, b, a;
 };
-// inferred: sets the color of a material (weak copy 0x80316F9C)
-inline float LaserMaxF_unk(float a, float b) {
-    return a > b ? a : b;
-}
-inline float LaserMinF_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
 // codegen: over the inlining budget as the original (the empty asserts of fn_80316F74): it calls fn_80266154,
 // fn_80316E38, fn_80316F74, fn_80316F9C, ToGX, fn_8000DD98 and the constructors of the color and of boost::function
@@ -662,7 +609,7 @@ static inline void StartMove_unk(Em316LaserSphere* self) {
 static inline void Fire_unk(Em316LaserSphere* self) {
     self->SetState_unk(8);
     fn_80232B7C(self, 0x3E8);
-    LaserEffect_unk(&self->m1590, &self->mMotion);
+    PlayEffect_unk(&self->m1590, &self->mMotion);
 }
 void Em316LaserSphere::fn_80317EF8() {
     CharaTask* target = m14B8;
@@ -685,14 +632,7 @@ void Em316LaserSphere::fn_80317EF8() {
     }
 }
 
-// inferred: sets the segment and radius of a capsule (as in Em204BigMulue; name invented)
-static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
-    c.m3C = a;
-    c.m48 = b;
-    c.m54 = r;
-}
-
-// inferred: bottom declared first and copied from top; the capsule set through SetCapsule_unk
+// inferred: bottom declared first and copied from top
 void Em316LaserSphere::fn_80318594() {
     m620 = m5B0;
     m614 = mPos + m5A4;
@@ -701,7 +641,9 @@ void Em316LaserSphere::fn_80318594() {
     atn::Vector3 top(mPos);
     bottom = top;
     top.y += 0.1f;
-    SetCapsule_unk(mColli, bottom, top, m620);
+    mColli.m3C = bottom;
+    mColli.m48 = top;
+    mColli.m54 = m620;
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
@@ -821,8 +763,6 @@ void Em316LaserSphere::fn_80318F9C() {
     }
 }
 
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 void Em316LaserSphere::vfEC() {
     if (m14C0 >= 30) {
@@ -862,13 +802,13 @@ void Em316LaserSphere::fn_803191FC() {
         }
         fn_80319C10();
     } else {
-        mPos = LaserLerp_unk(mPos, m14E4, m14F0);
+        mPos = LerpTo_unk(mPos, m14E4, m14F0);
     }
 }
 
 // inferred: position between m1504 and m1510 (name invented)
 static inline void StepTo_unk(Em316LaserSphere* self, float t) {
-    self->mPos = LaserLerp_unk(self->m1504, self->m1510, t);
+    self->mPos = LerpTo_unk(self->m1504, self->m1510, t);
 }
 
 void Em316LaserSphere::fn_80319384() {
@@ -918,8 +858,6 @@ inline BattleTask* fn_8013A194() {
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp; by reference here: with the pointer of game/TransMtx_unk.h the sums would be addresses of
 // temporaries, warning 10142, permuta-20261207)
@@ -1055,7 +993,6 @@ void Em316LaserSphere::fn_80319C90() {
     lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 void Em316LaserSphere::fn_8031A484() {
     int zero = 0;

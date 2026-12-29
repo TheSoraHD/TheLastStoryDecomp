@@ -7,9 +7,8 @@
 #include "chr/CharaEquip_unk.h"
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "sdk/mtx.h"
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" unsigned int fn_800119B8(); // inferred: number of equipment slots
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b);
 

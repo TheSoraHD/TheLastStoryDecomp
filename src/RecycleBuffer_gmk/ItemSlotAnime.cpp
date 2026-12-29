@@ -513,7 +513,7 @@ void ItemSlotAnime::fn_8044E644() {
         m00->m00->mFrame = 0.0f;
         m00->m00->mSpeed = 1.0f;
         for (int i = 0; i < 3; i++) {
-            D2A_TaskInstance32_unk* t = m00->m04[(unsigned int)i];
+            D2A_TaskInstance32_unk* t = m00->m04[i];
             t->mFrame = i * 3.0f + 2.0f;
             t->mSpeed = 1.0f;
         }

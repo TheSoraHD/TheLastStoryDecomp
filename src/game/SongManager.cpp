@@ -14,9 +14,9 @@
 #include "game/SongManager.h"
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
+#include "sdk/mtx.h"
 
 extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: methods of the interpolated value (only this file uses them)
 template <class T>
@@ -80,7 +80,6 @@ inline void SongInterp_unk<T>::Update_unk() {
 }
 
 // inferred: atn::SoundRef helpers (names keep the address, as in game/GameBgm.cpp)
-
 
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;

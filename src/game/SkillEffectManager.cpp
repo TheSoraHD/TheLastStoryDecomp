@@ -27,6 +27,7 @@ extern "C" MP::Manager2* lbl_8087F610;                     // inferred: arena mo
 typedef EffectColor_unk Color4f_unk;
 struct Motion_unk;
 
+
 // inferred: methods of SkillEffect in the auto split before this file
 // inferred: starts it
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: reflection test

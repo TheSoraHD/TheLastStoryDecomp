@@ -8,7 +8,6 @@
 #include "atn/RenderManager.h"
 
 
-
 // inferred: the scene of an area (null-checked, 0x80491504)
 inline atn::Scene* ToScene_unk(MapArea* area) {
     return area != 0 ? &area->mScene : 0;
