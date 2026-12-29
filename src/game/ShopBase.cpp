@@ -208,10 +208,10 @@ inline ShopEntries5C_unk::ShopEntries5C_unk() {
 }
 
 // codegen: the size through a reference and in a local (register order of 0x8057F280)
-static inline const unsigned int& SizeOf_unk(const std::vector<ShopBought_unk>& v) { return v.mSize; }
 static inline void ClearBought_unk(std::vector<ShopBought_unk>& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
+    const unsigned int& size = v.mSize;
+    unsigned int n = size;
+    v.mSize = size - n;
 }
 
 ShopBase::ShopBase(atn::Task* parent, int kind, int a, int b)

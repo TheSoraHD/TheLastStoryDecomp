@@ -235,9 +235,6 @@ inline int GetModelHeap_unk(atn::Task* parent, int id) {
 // inferred: projection of a point to the screen (as in GimmickCommon.cpp)
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: name invented
-inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: segment with a radius (name invented)
 // inferred: segment with a radius
@@ -2345,7 +2342,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         if (mFlag12) {
             check = 0;
         }
-        float dist = LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
+        float dist = (atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk();
         if (dist > 202500.0f) {
             check = 0;
         } else if (dist > 40000.0f && IsOdd_unk(m1390 + mId)) {
@@ -2415,7 +2412,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             if ((result.m3C & 4) == 4) {
                 move.y = MAX(move.y, -3.0f);
                 m54C |= 0x80;
-                if ((result.m3C & 8) == 8 && (result.m3C & 1) == 1 && LengthSq_unk(move) > 0.1f &&
+                if ((result.m3C & 8) == 8 && (result.m3C & 1) == 1 && move.LengthSq_unk() > 0.1f &&
                     !mStatus.mParamB.fn_801404E0(8)) {
                     m54C |= 0x100;
                 }
@@ -2582,7 +2579,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
         }
         float lean = 0.0f;
         atn::Vector3 vel(move + (pos - oldPos));
-        if (LengthSq_unk(vel) > 0.001f && speed > 0.001f) {
+        if (vel.LengthSq_unk() > 0.001f && speed > 0.001f) {
             lean = atn::WrapAngle_unk(vel.GetNormalize().ToRotation_unk().y - mRot.y);
         }
         lean *= 2.0f;
@@ -2595,7 +2592,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
                     keepRot = 0;
                 } else if (mStatus.IsState_unk(0x2000000) && m55C >= 1 && m55C <= 2 &&
                            (m54C & 0x1000000) != 0x1000000 && !mFlag3 &&
-                           (LengthSq_unk(m574) > 1.0f || m570 > 0.5f)) {
+                           (m574.LengthSq_unk() > 1.0f || m570 > 0.5f)) {
                     fn_8016D0A0(0);
                     return;
                 }
@@ -2736,7 +2733,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
         vel.y = -6.0f;
     }
     bool updateRot = true;
-    if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) < 202500.0f) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() < 202500.0f) {
         atn::ColliResult_unk result;
         atn::Vector3 start;
         atn::VecAssign_unk(start, pos);
@@ -2939,7 +2936,7 @@ void CharaTask::fn_80141674(const atn::Vector3* target, float a, float b) {
     }
     if (end != 0) {
         atn::Vector3 d(pos - *end);
-        if (LengthSq_unk(d) < LengthSq_unk(d + move)) {
+        if (d.LengthSq_unk() < (d + move).LengthSq_unk()) {
             GameSceneRoute_unk ledge;
             move = *end - pos;
             if (lbl_8087F430->fn_8036DB24(&ledge, this, links[0], links[1], &move)) {
@@ -3121,7 +3118,7 @@ void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
     if (vel.y < -6.0f) {
         vel.y = -6.0f;
     }
-    if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) < 202500.0f) {
+    if (PSVECSquareMag(&(atn::RenderManager::instance_->mCamera.mPos - mPos)) < 202500.0f) {
         if (m610 > 4) {
             atn::Vector3 to;
             atn::VecAssign_unk(to, pos);
@@ -3477,7 +3474,7 @@ void CharaTask::vf24() {
     if (IsPartyMember_unk() || lbl_8087FA20 != 0) {
         dist = lbl_8087EFA8->m20C[4];
     }
-    if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) > dist * dist) {
+    if ((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk() > dist * dist) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
@@ -3775,9 +3772,6 @@ inline bool __IsEventView_unk() {
 }
 
 // inferred: squared length of a vector (name invented)
-inline float __LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: member-wise float copy (name invented)
 inline void __SetFloat4_unk(atn::Model::Float4_unk& d, const atn::Model::Float4_unk& v) {
@@ -4119,7 +4113,7 @@ void CharaTask::fn_80145334() {
         mMotion.fn_80092A4C();
     }
     bool moved = oldNode != mMotion.mMtx.m48;
-    if (!moved && __LengthSq_unk(prev.GetTrans_unk() - mPos) > 400.0f) {
+    if (!moved && (prev.GetTrans_unk() - mPos).LengthSq_unk() > 400.0f) {
         moved = true;
     }
     if ((mStatus.m0C & 0x40) == 0x40 && mF94 == 0) {
@@ -4149,7 +4143,7 @@ void CharaTask::fn_80145334() {
         nodeRot.fn_80139F60();
     }
     bool update = true;
-    float distSq = __LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
+    float distSq = (atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk();
     bool far = !mFlagB3 && (IsPartyMember_unk() || __IsPartless_unk(this) || __IsEventView_unk());
     if (lbl_8087F430 != 0 && lbl_8087F430->m56D4 == this) {
         far = false;
@@ -5021,7 +5015,7 @@ static inline int IsWeaponShown_unk(CharaTask* chara) {
 
 void CharaTask::fn_80149A30() {
     if (DrawCharaOf_unk(Config_unk()) && NotFlag8_unk(m54C) && !mFlagB9) {
-        float dist = LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos);
+        float dist = (atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk();
         if (m55C != 8) {
             mMotion.mAC = 1.0f;
             if ((IsPartyMember_unk() || lbl_8087FA20 != 0) && dist > 360000.0f) {
@@ -5070,7 +5064,7 @@ void CharaTask::fn_80149A30() {
                             atn::VecAssign_unk(sphere.mCenter, GetNodePos_unk(head));
                             sphere.mCenter.y += 0.7f;
                             sphere.mRadius = 2.3f;
-                            if (LengthSq_unk(cam - sphere.mCenter) < sphere.mRadius * sphere.mRadius) {
+                            if ((cam - sphere.mCenter).LengthSq_unk() < sphere.mRadius * sphere.mRadius) {
                                 return;
                             }
                             Capsule_unk capsule;
@@ -10926,7 +10920,7 @@ void CharaTask::fn_80176E30() {
                 facing = true;
             } else {
                 atn::Vector3 dir = mPos - chara->mPos;
-                if (!(atn::Abs_unk(LengthSq_unk(dir)) < 1.1920929e-7f)) {
+                if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
                     dir.Normalize_unk();
                 }
                 if (Dot_unk(dir, chara->fn_8014052C()) < -0.5f) {
@@ -10945,7 +10939,7 @@ void CharaTask::fn_80176E30() {
             continue;
         }
         atn::Vector3 dir = chara->mPos - mPos;
-        if (!(atn::Abs_unk(LengthSq_unk(dir)) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
             dir.Normalize_unk();
         }
         m125C.PushBack_unk(CharaPair_unk(atn::WrapAngle_unk(dir.ToRotation_unk().y - mRot.y), chara));
@@ -10982,8 +10976,8 @@ void CharaTask::fn_80176E30() {
         CharaTask* b = it->m04;
         atn::Vector3 da = a->mPos - mPos;
         atn::Vector3 db = b->mPos - mPos;
-        float distA = LengthSq_unk(da);
-        float distB = LengthSq_unk(db);
+        float distA = da.LengthSq_unk();
+        float distB = db.LengthSq_unk();
         float radiusA = scaleA * (1.2f * a->m64->m30);
         float sizeA = scaleB * a->vfA0();
         if (a->mType != 2) {
@@ -11912,7 +11906,7 @@ void CharaTask::fn_8017B434() {
     for (unsigned int i = 0; i < m1400.size(); i++) {
         gs::WarpPoint* place = table->FindPlace_unk(m1400[i]);
         if (place != 0) {
-            float dist = LengthSq_unk(place->mPos - mPos);
+            float dist = (place->mPos - mPos).LengthSq_unk();
             if (dist < best) {
                 best = dist;
                 m140C = i;
@@ -11923,7 +11917,7 @@ void CharaTask::fn_8017B434() {
     if (m140C < 0) {
         return;
     }
-    float dist = LengthSq_unk(nearest->mPos - mPos);
+    float dist = (nearest->mPos - mPos).LengthSq_unk();
     float range = 1.2f * fn_8013C42C();
     if (dist < range * range) {
         m140C = (m140C + 1) % m1400.mSize;
@@ -11991,7 +11985,7 @@ void CharaTask::vfCC(atn::Vector3* out, const atn::Vector3& vec) {
     Mtx m1;
     Mtx m2;
     atn::Vector3 dir(vec.x, 0.0f, vec.z);
-    if (!(atn::Abs_unk(LengthSq_unk(dir)) < 1.1920929e-7f)) {
+    if (!(atn::Abs_unk(dir.LengthSq_unk()) < 1.1920929e-7f)) {
         dir.Normalize_unk();
     }
     float angle = atn::WrapAngle_unk(3.1415927f + dir.ToRotation_unk().y);

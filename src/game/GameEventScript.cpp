@@ -122,10 +122,6 @@ extern "C" Pad_unk* lbl_8087EF70;                                     // inferre
 extern "C" int fn_800A555C(void* pad, int port, int button);       // inferred: button triggered
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
-// inferred: squared length (name invented)
-static inline float SqLength_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 // inferred: value of an argument (type 1: the flag `value` of the field, 2: fn_80370174, 3: a random
 // number in [1, value], else the value itself; 0 without a field) (name invented)
 static inline int ScriptValue_unk(int type, int value) {
@@ -3542,7 +3538,7 @@ void GameEventScript::fn_803A0040(ScriptResult_unk& result, const ScriptCmd_unk*
         range = range * range;
         for (EnemyTask* chara = EnemyManager::sInstance->mHead; chara != 0; chara = chara->mNext) {
             atn::Vector3 d = chara->mPos - leader->mPos;
-            if (SqLength_unk(d) < range) {
+            if (PSVECSquareMag(&d) < range) {
                 StopAction_unk(chara, keep);
             }
         }
@@ -3554,7 +3550,7 @@ void GameEventScript::fn_803A0040(ScriptResult_unk& result, const ScriptCmd_unk*
         range = range * range;
         for (; chara != 0; chara = ((EnemyTask*)chara)->mNext) {
             atn::Vector3 d = chara->mPos - leader->mPos;
-            if (SqLength_unk(d) < range) {
+            if (PSVECSquareMag(&d) < range) {
                 StopAction_unk(chara, keep);
             }
         }
@@ -4373,7 +4369,7 @@ void GameEventScript::fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk*
     if (chara != 0) {
         wait = 1;
         if ((unsigned int)args->m10 <= 7) {
-            if (chara->m570 > 0.1f && SqLength_unk(chara->m13B8[1] - chara->m13B8[0]) < 1.0f) {
+            if (chara->m570 > 0.1f && (chara->m13B8[1] - chara->m13B8[0]).LengthSq_unk() < 1.0f) {
                 if (++mBC > 45 && (chara->m54C & 0x200) != 0x200) {
                     mB8 = (chara->m54C & 0x200) == 0x200;
                     chara->m54C |= 0x200;
@@ -4389,7 +4385,7 @@ void GameEventScript::fn_803A2E20(ScriptResult_unk& result, const ScriptCmd_unk*
                         float min = 5.0f + (c + r);
                         float dist = args->m20 > min ? args->m20 : min;
                         atn::Vector3 dir = chara->mPos - target->mPos;
-                        if (!((float)__fabs(SqLength_unk(dir)) < 1.1920929e-07f)) {
+                        if (!((float)__fabs(dir.LengthSq_unk()) < 1.1920929e-07f)) {
                             PSVECNormalize(&dir, &dir);
                         }
                         dir *= dist;
@@ -4860,7 +4856,7 @@ void GameEventScript::fn_803A48A8(ScriptResult_unk& result, const ScriptCmd_unk*
             for (int i = 0; i < team->mNumMembers; members++, i++) {
                 CharaTask* member = *members;
                 if (member->mC58.mC0 > 0) {
-                    float dist = SqLength_unk(leader->mPos - member->mPos);
+                    float dist = (leader->mPos - member->mPos).LengthSq_unk();
                     if (dist > best) {
                         best = dist;
                         far = member;
