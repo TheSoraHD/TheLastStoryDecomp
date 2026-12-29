@@ -1721,7 +1721,8 @@ void TacView::fn_805AC758() {
             if (skill != 0) {
                 mLayouts.mDirs[i]->MeltTask();
                 atn::D2A_DrawRect text = mLayouts.mDirs[i]->GetRect_unk("TextMain");
-                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w, (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
+                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w,
+                    (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
                 mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 if (i == (int)m54.mObj) {

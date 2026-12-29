@@ -40,8 +40,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct ColliManager_unk;
 
-// .sdata of this unit (values of the original; the zeros need explicit_zero_data, approved 2026-11-19 for
-// any unit, so that they stay in .sdata and not in .sbss)
+// .sdata of this unit (values of the original; the zeros need explicit_zero_data, so that they stay in .sdata and not in .sbss)
 #pragma push
 #pragma explicit_zero_data on
 extern "C" {
@@ -1566,7 +1565,8 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
 
 // inferred: closest point of the line (point, direction) to `p`
 #include "atn/ColliLine_unk.h"
-extern "C" float fn_80050900(const atn::Vector3* p, const ColliLine_unk* line, atn::Vector3* out); // inferred: squared distance to a line (atn/ColliTest_unk)
+// inferred: squared distance to a line (atn/ColliTest_unk)
+extern "C" float fn_80050900(const atn::Vector3* p, const ColliLine_unk* line, atn::Vector3* out);
 // inferred: sphere (center, radius) against a segment (as in gmk/WindyItem.cpp)
 struct CameraSphere_unk {
     atn::Vector3 mCenter;
@@ -3309,7 +3309,8 @@ void GameCamera::fn_8038DDE0(const CharaTask* chara) {
 }
 
 // inferred: blends over 30 frames from the camera saved on the first frame to the default mode
-static inline atn::Vector3 LerpPosV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) { return (b - a) * t + a; } // inferred: name invented
+// inferred: name invented
+static inline atn::Vector3 LerpPosV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) { return (b - a) * t + a; }
 void GameCamera::fn_8038DF5C(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;

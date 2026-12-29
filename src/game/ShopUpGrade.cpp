@@ -1294,7 +1294,7 @@ static inline Inventory::Equip_unk* EquipOf_unk(int member) {
     return &Inventory::instance_->mEquip[member];
 }
 // codegen: count in a struct of one field, set before mItems is emptied: the original loads the zero of members.mSize
-// in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40). 150 natural forms tried
+// in r4 at the start (0x8058DB1C) and stores it after the size of mItems (0x8058DB3C, 0x8058DB40)
 struct ShopUpGradeCount_unk {
     unsigned int n;
 };

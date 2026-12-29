@@ -279,9 +279,13 @@ CharaTask::CharaTask(atn::Task* parent, int type, void* data)
       mFDC(0), mFE0(0), mFE4(0), m1028(1), m102C(0), m1208(0), m121C(0), m1254(0), m1258(1.0f),
       m12A0(0), mFlag31(0), mFlag30(0), mFlag29(1), mFlag28(0), mFlag27(0), mFlag25(0), mFlag24(1),
       mFlag23(0), mFlag22(0), mFlag21(0), mFlag20(0), mFlag19(0), mFlag18(0), mFlag17(1), mFlag16(1),
-      mFlag15(0), mFlag14(1), mFlag13(1), mFlag12(0), mFlag11(0), mFlag10(0), mFlag9(0), mFlag8(0), mFlag7(0), mFlag6(0), mFlag5(0), mFlag4(0), mFlag3(0),
-      mFlag2(0), mFlag1(0), mFlag0(0), mFlagB31(0), mFlagB30(0), mFlagB29(0), mFlagB28(0), mFlagB27(0), mFlagB26(0), mFlagB25(0), mFlagB24(0), mFlagB23(0), mFlagB22(0), mFlagB21(0), mFlagB20(1), mFlagB18(0), mFlagB17(0), mFlagB16(0), mFlagB15(0), mFlagB14(1), mFlagB13(0), mFlagB12(0), mFlagB11(0),
-      mFlagB10(1), mFlagB9(0), mFlagB8(0), mFlagB7(1), mFlagB6(0), mFlagB5(0), mFlagB4(0), mFlagB3(0), mFlagB2(0), mFlagB1(0), mFlagB0(0), m12AC(2), m12B0(0), m12B4(100), m12B8(100),
+      mFlag15(0), mFlag14(1), mFlag13(1), mFlag12(0), mFlag11(0), mFlag10(0), mFlag9(0), mFlag8(0), mFlag7(0), mFlag6(0), mFlag5(0),
+          mFlag4(0), mFlag3(0),
+      mFlag2(0), mFlag1(0), mFlag0(0), mFlagB31(0), mFlagB30(0), mFlagB29(0), mFlagB28(0), mFlagB27(0), mFlagB26(0), mFlagB25(0),
+          mFlagB24(0), mFlagB23(0), mFlagB22(0), mFlagB21(0), mFlagB20(1), mFlagB18(0), mFlagB17(0), mFlagB16(0), mFlagB15(0),
+          mFlagB14(1), mFlagB13(0), mFlagB12(0), mFlagB11(0),
+      mFlagB10(1), mFlagB9(0), mFlagB8(0), mFlagB7(1), mFlagB6(0), mFlagB5(0), mFlagB4(0), mFlagB3(0), mFlagB2(0), mFlagB1(0), mFlagB0(0),
+          m12AC(2), m12B0(0), m12B4(100), m12B8(100),
       m12BC(-1), m12C0(0), m12C4(0), m12C8(0), m12CC(0.0f), m1374(0), m137C(0), m1380(0), m1384(0),
       m1388(0), m138A(0), m138C(0), m1390(rand() % 4), m1398(0), m139C(0), m13AC(0), m13B0(0),
       m13B4(1.0f), m13D8(0.0f, 0.0f, 0.0f), m13E4(0.0f), m13E8(0.0f, 0.0f, 0.0f),
@@ -11457,7 +11461,8 @@ int CharaTask::fn_80179D44() {
     } else if (mType == 3) {
         mask |= 0x40;
     } else if (mType == 2) {
-        if (!(lbl_8087F430 != 0 && lbl_8087F430->mOption.mType == 2 && lbl_8087F430->mOption.mMap == 25 && lbl_8087F430->mOption.mSub == 2)) {
+        if (!(lbl_8087F430 != 0 && lbl_8087F430->mOption.mType == 2 && lbl_8087F430->mOption.mMap == 25 &&
+            lbl_8087F430->mOption.mSub == 2)) {
             mask |= 0x80;
         }
     } else if (IsPartyMember_unk()) {

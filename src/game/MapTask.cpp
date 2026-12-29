@@ -272,7 +272,7 @@ MapTask::~MapTask() {
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
-// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data)
 #pragma push
 #pragma explicit_zero_data on
 int lbl_8087E0D8 = 0;

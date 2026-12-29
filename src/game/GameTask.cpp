@@ -1355,7 +1355,8 @@ void GameTask::vf10() {
             char path[0x100];
             MapTask::GetMapNameFromId(name, m550C.mType, m550C.mId, m550C.mSub);
             sprintf(path, "flist/%s.flist", name);
-            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 && lbl_8087F0A8->mFileListCache != 0 &&
+            if (SameField_unk(m550C.mPrevType, m550C.mType, m550C.mSub, m550C.mId) && m550C.m30 == 0 && m5764 < 20 &&
+                lbl_8087F0A8->mFileListCache != 0 &&
                 fn_8006AA20(path)) {
                 m5764++;
                 m550C.mFile.vf0C(path);

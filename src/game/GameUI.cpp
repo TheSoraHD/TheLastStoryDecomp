@@ -80,7 +80,8 @@ extern const char lbl_807505D8[] = "SE_UI001_023";
 extern const char lbl_807505E8[] = "SE_UI001_018";
 extern const char lbl_807505F8[] = "SE_UI001_110";
 extern const char lbl_80750608[] = "SE_UI001_008";
-extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_80750578, lbl_80750588, lbl_80750598, lbl_807505A8, lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
+extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_80750578, lbl_80750588, lbl_80750598, lbl_807505A8,
+    lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
 }
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
@@ -209,9 +210,14 @@ inline void GameUI::fn_803CF74C() {
 
 GameUI::GameUI(atn::Task* parent)
     : atn::Task(parent), m48(0.0f), m4C(-1.0f), m834(0), mD84(0), mD88(0),
-      mD8C(0), mDA4(0), mDA8(0), mDAC(0), mDB0(0), mDC8(0), m1118(0), m1130(0), m1140(0), m1144(0), m1148(0), m114C(0), m1150(0), m1154(0), m1170(0), m15B4(0), m15B8(0),
-      m253C(0), m2540(0), m254C(0), m255C(-1), m2560(0.0f), m2658(0), mSeState(0), mSeMask(0), m2668(1.0f), m266C(0.07f), m2670(5.0f), m2674(3000.0f),
-      m2678(128, 128, 128, 255), m2688(10, 10, 128, 255), m2698(128, 128, 128, 255), m26A8(10, 10, 255, 255), m26B8(0, 0, 0, 255), m26C8(19, 59, 23, 255), m26D8(220, 220, 200, 255), m26E8(250, 150, 90, 255), m26F8(140, 170, 220, 255), m2708(60, 100, 70, 255), m2718(250, 240, 130, 255), m2728(255, 180, 0, 0), m2738(0, 180, 80, 0), m2748(255, 100, 100, 0), m2758(90, 90, 90, 0), m2768(50, 20, 90, 0), m2778(150, 100, 200, 0), m288C(255, 255, 255, 0), m289C(85, 112, 206, 255) {
+      mD8C(0), mDA4(0), mDA8(0), mDAC(0), mDB0(0), mDC8(0), m1118(0), m1130(0), m1140(0), m1144(0), m1148(0), m114C(0), m1150(0),
+          m1154(0), m1170(0), m15B4(0), m15B8(0),
+      m253C(0), m2540(0), m254C(0), m255C(-1), m2560(0.0f), m2658(0), mSeState(0), mSeMask(0), m2668(1.0f), m266C(0.07f), m2670(5.0f),
+          m2674(3000.0f),
+      m2678(128, 128, 128, 255), m2688(10, 10, 128, 255), m2698(128, 128, 128, 255), m26A8(10, 10, 255, 255), m26B8(0, 0, 0, 255),
+          m26C8(19, 59, 23, 255), m26D8(220, 220, 200, 255), m26E8(250, 150, 90, 255), m26F8(140, 170, 220, 255), m2708(60, 100, 70, 255),
+          m2718(250, 240, 130, 255), m2728(255, 180, 0, 0), m2738(0, 180, 80, 0), m2748(255, 100, 100, 0), m2758(90, 90, 90, 0), m2768(50,
+          20, 90, 0), m2778(150, 100, 200, 0), m288C(255, 255, 255, 0), m289C(85, 112, 206, 255) {
     m2788.mCount = 0;
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < 5; j++) {
@@ -2510,7 +2516,8 @@ void GameUI::fn_803D2A6C() {
                             m574[i]->SetValue1_unk("base_point", 0, screen.x);
                             m574[i]->SetValue1_unk("base_point", 1, screen.y);
                             m574[i]->SetValue0_unk("leaderOn", 0.0f);
-                            m574[i]->SetValue0_unk("hpRate", nearChara[i]->GetStatus_unk()->m244 / (float)nearChara[i]->GetStatus_unk()->mParamB.m84);
+                            m574[i]->SetValue0_unk("hpRate",
+                                nearChara[i]->GetStatus_unk()->m244 / (float)nearChara[i]->GetStatus_unk()->mParamB.m84);
                             if (nearChara[i]->IsPlayer() || nearChara[i]->fn_80140518()) {
                                 m574[i]->SetValue0_unk("hpColR", 130.0f);
                                 m574[i]->SetValue0_unk("hpColG", 208.0f);

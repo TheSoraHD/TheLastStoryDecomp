@@ -485,7 +485,8 @@ void ReplayBuffer::fn_8056D06C() {
         ReplayEffectEntry_unk* e = *it;
         switch (e->mEvent.mType) {
         case 0:
-            if ((static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() != 0 && e->mFrame + (static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() < m00004 - 90) {
+            if ((static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() != 0 &&
+                e->mFrame + (static_cast<atn::EffFile*>(e->mEvent.mRes))->fn_8023779C() < m00004 - 90) {
                 e->mFrame = -1;
                 mEffects.erase(it);
                 continue;
@@ -866,7 +867,8 @@ static inline HomingBullet* HomingOf_unk(int i) {
 
 // inferred: halves of the twelve sums (the original evaluates them from the last one: twelve arguments; name
 // invented)
-static inline void SetHalf_unk(Mtx d, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23) {
+static inline void SetHalf_unk(Mtx d, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20,
+    float m21, float m22, float m23) {
     d[0][0] = m00 / 2.0f;
     d[0][1] = m01 / 2.0f;
     d[0][2] = m02 / 2.0f;
@@ -882,7 +884,8 @@ static inline void SetHalf_unk(Mtx d, float m00, float m01, float m02, float m03
 }
 // inferred: average of two matrices (name invented)
 static inline void AvgMtx_unk(const Mtx a, const Mtx b, Mtx d) {
-    SetHalf_unk(d, a[0][0] + b[0][0], a[0][1] + b[0][1], a[0][2] + b[0][2], a[0][3] + b[0][3], a[1][0] + b[1][0], a[1][1] + b[1][1], a[1][2] + b[1][2], a[1][3] + b[1][3], a[2][0] + b[2][0], a[2][1] + b[2][1], a[2][2] + b[2][2], a[2][3] + b[2][3]);
+    SetHalf_unk(d, a[0][0] + b[0][0], a[0][1] + b[0][1], a[0][2] + b[0][2], a[0][3] + b[0][3], a[1][0] + b[1][0], a[1][1] + b[1][1],
+        a[1][2] + b[1][2], a[1][3] + b[1][3], a[2][0] + b[2][0], a[2][1] + b[2][1], a[2][2] + b[2][2], a[2][3] + b[2][3]);
 }
 // inferred: puts the homing bullets of the frame `frame` / 2 frames back; an even frame is halfway to the next one
 // (the matrices are averaged)

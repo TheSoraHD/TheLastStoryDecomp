@@ -336,7 +336,8 @@ extern "C" const char* const lbl_8074EF78[9] = {
     "SE_UICOM_001", "SE_UICOM_004", "SE_UICOM_005", "SE_UICOM_006", "SE_UICOM_008",
     "SE_UICOM_011", "SE_UI001_019", "SE_UI001_020", "SE_UICOM_045",
 };
-extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"}; // inferred: names of the kinds of event
+// inferred: names of the kinds of event
+extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"};
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
@@ -962,7 +963,8 @@ void GameEventScript::UpdatePoints_unk(atn::SimpleArray<gs::NpcSetPoint>& points
     }
 }
 
-template void GameEventScript::UpdatePoints_unk<FriendManager>(atn::SimpleArray<gs::NpcSetPoint>&, atn::SimpleArray<ScriptNpcFlag_unk>&, atn::SimpleArray<ScriptLog_unk>&, FriendManager*, int, int, CharaTask*);
+template void GameEventScript::UpdatePoints_unk<FriendManager>(atn::SimpleArray<gs::NpcSetPoint>&, atn::SimpleArray<ScriptNpcFlag_unk>&,
+    atn::SimpleArray<ScriptLog_unk>&, FriendManager*, int, int, CharaTask*);
 
 int GameEventScript::fn_80396F44(const gs::NpcSetPoint* point) {
     if (point->m13C != 0 && lbl_8087F430 != 0) {
@@ -996,8 +998,10 @@ int GameEventScript::fn_80396F44(const gs::NpcSetPoint* point) {
     return index;
 }
 
-template void GameEventScript::UpdatePoints_unk<EnemyManager>(atn::SimpleArray<gs::NpcSetPoint>&, atn::SimpleArray<ScriptNpcFlag_unk>&, atn::SimpleArray<ScriptLog_unk>&, EnemyManager*, int, int, CharaTask*);
-template void GameEventScript::UpdatePoints_unk<NpcManager>(atn::SimpleArray<gs::NpcSetPoint>&, atn::SimpleArray<ScriptNpcFlag_unk>&, atn::SimpleArray<ScriptLog_unk>&, NpcManager*, int, int, CharaTask*);
+template void GameEventScript::UpdatePoints_unk<EnemyManager>(atn::SimpleArray<gs::NpcSetPoint>&, atn::SimpleArray<ScriptNpcFlag_unk>&,
+    atn::SimpleArray<ScriptLog_unk>&, EnemyManager*, int, int, CharaTask*);
+template void GameEventScript::UpdatePoints_unk<NpcManager>(atn::SimpleArray<gs::NpcSetPoint>&, atn::SimpleArray<ScriptNpcFlag_unk>&,
+    atn::SimpleArray<ScriptLog_unk>&, NpcManager*, int, int, CharaTask*);
 
 
 // inferred: the field value is in the range of the event (name invented)
@@ -2597,8 +2601,12 @@ ScriptCmd_unk* GameEventScript::NextCmd_unk(ScriptCmd_unk* cmd) {
 }
 
 // inferred: sounds of fn_803A914C and fn_803A956C by m08 and m0C (before the table of commands in .rodata)
-extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}}; // inferred: sounds of the start of the swing
-extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}}; // inferred: sounds of the end of the shake
+// inferred: sounds of the start of the swing
+extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"},
+    {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}};
+// inferred: sounds of the end of the shake
+extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"},
+    {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}};
 
 // inferred: handlers of the commands, by index
 static const ScriptCmdFn_unk sCmdFn_unk[] = {

@@ -1286,7 +1286,8 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                     } else if (lbl_8087F0A8->mInput.fn_801231D0(0x1E)) {
                         if (mFC4 != 0) {
                             BattleTask* mgr = lbl_8087F048;
-                            fn_8016DC14(mgr->fn_800FFE68(this, &fn_80178018(), 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta), 0);
+                            fn_8016DC14(mgr->fn_800FFE68(this, &fn_80178018(), 0, 1, config->mPlayer.mLockOnLen,
+                                config->mPlayer.mLockOnTheta), 0);
                             mFC0 = mFC4;
                         } else {
                             fn_8016DC14(mFC0, 0);

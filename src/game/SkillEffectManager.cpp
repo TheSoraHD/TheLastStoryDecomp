@@ -118,7 +118,8 @@ static const char* const sEfpName9 = sEfp9;
 static const char* const sEfpName10 = sEfp10;
 static const char* const sEfpName11 = sEfp11;
 static const char* const sEfpName12 = sEfp12;
-extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
+extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
+    const atn::Vector3* pos, const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate);
 
 // inferred: empty
 

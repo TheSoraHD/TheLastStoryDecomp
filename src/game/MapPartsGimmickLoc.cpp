@@ -234,7 +234,8 @@ void MapPartsGimmickLoc::vf10() {
             float min;
             float max = rec->m94;
             min = -max;
-            effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1, mRecords[i].m44 + RandRange_unk(min, max));
+            effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1,
+                mRecords[i].m44 + RandRange_unk(min, max));
             if ((mRecords[i].m9C & 1) == 1) {
                 effects->fn_8023A02C(&mRecords[i], 0, 8);
             }
@@ -263,7 +264,8 @@ void MapPartsGimmickLoc::vf10() {
                     float min;
                     float max = rec->m94;
                     min = -max;
-                    effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1, mRecords[i].m44 + RandRange_unk(min, max));
+                    effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1,
+                        1, mRecords[i].m44 + RandRange_unk(min, max));
                     effects->mSystem.mLayer = 0;
                     if ((mRecords[i].m9C & 1) == 1) {
                         effects->fn_8023A02C(&mRecords[i], 0, 8);
@@ -372,7 +374,8 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // 
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix
-extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);              // inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
+// inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
+extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);
 
 // inferred: creates what the locator file places: gimmicks ("gm<type>_<id>_<index>"; in the town map 10
 // some of them are swinging parts), swinging parts and effects ("be")

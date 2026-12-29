@@ -133,7 +133,8 @@ static inline void ResetMotions_unk(ArrayPtr_unk<T>& motions, T* data) {
 }
 
 CosEditProtector::CosEditProtector(atn::Task* parent)
-    : CosEditBase(parent), mB7C(0), mB80(0), mB88(0), m1B84(0.0f, 0.0f, 0.0f), m1B90(0), m1B94(0), m1B98(0), m1B9C(0), m1BA0(0), m1BA4(0), m1BA8(0), m1BAC(0), m1BB0(0),
+    : CosEditBase(parent), mB7C(0), mB80(0), mB88(0), m1B84(0.0f, 0.0f, 0.0f), m1B90(0), m1B94(0), m1B98(0), m1B9C(0), m1BA0(0), m1BA4(0),
+      m1BA8(0), m1BAC(0), m1BB0(0),
       m1BB4(0), m1BB8(0), m1BBC(0), m1BC0(0), m1BC8(-1), m1BCC(0), mSetCount(0) {
     m64 = atn::Vector3(-10.0f, 0.0f, 20.0f);
     m98 = "equip_board";

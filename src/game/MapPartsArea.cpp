@@ -544,8 +544,7 @@ void MapPartsArea::vf10() {
 
 
 // inferred: draws the boxes and cylinders of the areas and the lights of their scenes (debug)
-// codegen: the area declared before the loop and the index as int give the registers of the original (found by
-// regperm, permuta-20261207)
+// codegen: the area declared before the loop and the index as int give the registers of the original
 void MapPartsArea::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
         MapArea* area;

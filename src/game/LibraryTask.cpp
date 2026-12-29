@@ -649,8 +649,8 @@ void BookTask::fn_8046AE7C() {
 template std::basic_string<wchar_t> std::basic_string<wchar_t>::substr(std::basic_string<wchar_t>::size_type pos,
     std::basic_string<wchar_t>::size_type n) const;
 
-// inferred: the text of a font field converted to a path; the arguments are evaluated from the last (inline with
-// the font at the end, as the callrev form of cierres-20261201b; regperm, mixto4-20261213)
+// inferred: the text of a font field converted to a path; the arguments are evaluated from the last; inline with
+// the font at the end
 static inline int FontText_unk(int size, const wchar_t* text, char* out, atn::Font_unk* font) {
     return font->fn_8006F420(out, text, size);
 }

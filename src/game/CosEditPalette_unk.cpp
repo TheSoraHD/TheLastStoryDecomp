@@ -714,7 +714,8 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* base) {
                 cell.mIcon->GetTask()->SetValues1_unk("base_pos", pos);
                 cell.mFrame->GetTask()->SetValues1_unk("base_pos", pos);
                 if (palette) {
-                    cell.mIcon->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
+                    cell.mIcon->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r),
+                        255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
                     int item = (Inventory::instance_)->fn_80444828(cell.mId);
                     if ((Inventory::instance_)->fn_804444E8(item) > 0 || item == 0) {
                         cell.mEnabled = 1;
@@ -824,7 +825,8 @@ void CosEditProtector::fn_801D77A4(int* ids, atn::D3AnimeInstance** items, NewCa
         Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {
             mark->GetTask()->SetValue0_unk("unlock", 1.0f);
-            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
+            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g),
+                255.0f * (0.25f * palette->mColor.b));
         } else {
             mark->GetTask()->SetValue0_unk("unlock", 0.0f);
         }
@@ -861,7 +863,8 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
         Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {
             mark->GetTask()->SetValue0_unk("unlock", 1.0f);
-            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
+            mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g),
+                255.0f * (0.25f * palette->mColor.b));
         } else {
             mark->GetTask()->SetValue0_unk("unlock", 0.0f);
         }
