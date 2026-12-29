@@ -28,13 +28,10 @@ static inline int& __split_at_unk(__vec_split_unk<int>& buf) {
     int* first = buf.mData + buf.mStart;
     return first[buf.mSize];
 }
-static inline void __split_push_unk(__vec_split_unk<int>& buf, int x) {
-    __split_at_unk(buf) = x;
-    buf.mSize++;
-}
 static inline void __split_append_unk(__vec_split_unk<int>& buf, unsigned int n, int x) {
     for (; n != 0; n--) {
-        __split_push_unk(buf, x);
+        __split_at_unk(buf) = x;
+        buf.mSize++;
     }
 }
 template <>

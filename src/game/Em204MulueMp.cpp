@@ -855,7 +855,7 @@ void Em204MulueMp::fn_802B55B0(int aimed, int arg) {
     atn::Vector3 hips = GetNodePos_unk(GetModel_unk()->GetNodeMtx_unk("hips"));
     if (aimed && lbl_8087F610 != 0) {
         fn_800C344C("SE_EM204_014", &mPos, 0, -1, 1.0f);
-        int n = (int)lbl_8087F610->mPlayers.size();
+        int n = lbl_8087F610->mPlayers.size();
         for (int i = 0; i < n; i++) {
             MP::Manager2* manager = lbl_8087F610;
             PPPlayer_unk* player = manager->GetPlayer_unk(i);

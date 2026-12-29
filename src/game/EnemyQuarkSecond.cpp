@@ -655,7 +655,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
         }                                                                                                      \
         index = i;                                                                                             \
         action = m14EC[m1558][range][i];                                                                       \
-        index = (unsigned int)(index + 1) % fn_800E0AA8(&m14EC[m1558][range]);                                 \
+        index = (index + 1) % fn_800E0AA8(&m14EC[m1558][range]);                                               \
     }
 
 // codegen: over the inline budget as the original (fn_8000D9E8, the Vector3 copy and operator-, fn_801C3910,

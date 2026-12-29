@@ -298,14 +298,9 @@ void QuadrupedTask::fn_80566FB4() {
 }
 
 
-// inferred: route table of the game task (name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
-
 // inferred: chooses the move of the AI state (mC58) from the distance to its target
 int QuadrupedTask::fn_80567424(CharaTask* target) {
-    GameScene* table = TableOf_unk(lbl_8087F430);
+    GameScene* table = lbl_8087F430->m10D8;
     CharaC58_unk& ai = target->mC58;
     RouteWalker_unk& walker = ai.m0C;
     if (table == 0) {

@@ -344,8 +344,7 @@ void Em208Queen::vf10() {
 }
 
 // inferred: layout of a task, through its data (names invented)
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) { return &data->m10; }
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return LayoutOf1_unk(&task->mData); }
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return &task->mData.m10; }
 void Em208Queen::vf14() {
     fn_80149A30();
     if (mC58.mC0 != 0) {

@@ -839,11 +839,6 @@ void Em401_01_WhiteLeoPard::vf54() {
     }
 }
 
-inline float LeoMax_unk(float a, float b) {
-    return a > b ? a : b;
-}
-
-// (scheduling window) and the offsets of .sdata2; ~11 variants
 // inferred: starts the jump towards m1574 (or straight ahead), 20 frames
 void Em401_01_WhiteLeoPard::fn_803227A0() {
     m58C = 7;
@@ -883,7 +878,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
         return;
     }
     m1588 += 0.3f;
-    m1588 = LeoMax_unk(m1588, 6.0f);
+    m1588 = m1588 > 6.0f ? m1588 : 6.0f;
     atn::Vector3 move(m157C * (float)m1588);
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(mPos);

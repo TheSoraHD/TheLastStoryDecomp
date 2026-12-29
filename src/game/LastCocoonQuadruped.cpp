@@ -1562,14 +1562,6 @@ void LastCocoonQuadruped::fn_80467F50() {
 }
 
 
-// inferred: first player and next character of the player list (as in game/Em403WarLion.cpp; names invented)
-static inline PlayerTask* QuadFirstOf_unk(CharaManager<PlayerTask>* players) {
-    return players->mHead;
-}
-inline CharaTask* QuadNextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
-
 // inferred: same code as Em403WarLion::fn_80329ED8 (the state test written negated keeps the two compares of
 // the original instead of the range test); looks for a player attacking it; returns the place to move to (fn_80468534) and its angle
 int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle) {
@@ -1580,7 +1572,7 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
     float yaw = 0.0f;
     atn::Vector3 at(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (CharaTask* c = QuadFirstOf_unk(lbl_8087F8A0); c != 0; c = QuadNextChara_unk(c)) {
+    for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }

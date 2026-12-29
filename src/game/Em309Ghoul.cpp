@@ -107,7 +107,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
     m15A0.LoadRequest("ef_bs068.efp");
     m1674[0].vf0C("camera/battle/cm000_em309_00.xsca");
     m1674[1].vf0C("camera/battle/cm000_em309_01.xsca");
-    if ((int)info->m20 == 0x497C9) {
+    if (info->m20 == 0x497C9) {
         mFlag22 = 1;
         mStatus.mParamB.m9C |= 0x10;
     }
@@ -1762,7 +1762,7 @@ void Em309Ghoul::fn_803041C8() {
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em202_01_BSpider.cpp)
 static inline gs::WarpPoint* GhoulFindPlace_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.mSize; i++) {
         gs::WarpPoint* data = table->m78.mData;
         if (data[i].mId == id) {
             return &data[i];

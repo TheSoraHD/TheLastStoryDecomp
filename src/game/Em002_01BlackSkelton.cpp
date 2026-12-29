@@ -35,11 +35,6 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
-
 // inferred: event flags set for each character carried to a mirror ({flag, character id}, one table
 // per value of the flag 206)
 static const int sCharaFlags[3][6][2] = {
@@ -248,7 +243,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         return;
     }
     CharaTask* target = 0;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
         int carried = 0;
         for (unsigned int i = 0; i < m14BC.size(); i++) {
             if (m14BC[i] == c) {

@@ -22,10 +22,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: next character of the player lists (PlayerTask::mNext)
-static inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return static_cast<PlayerTask*>(chara)->mNext;
-}
 extern "C" double cos(double x);
 extern "C" int rand();
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -600,7 +596,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
 // inferred: adds the positions of the active friends (name invented; as in game/Em202Spider.cpp)
 static inline int AddFriends_unk(atn::Vector3& center) {
     int count = 1;
-    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+    for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = static_cast<PlayerTask*>(c)->mNext) {
         if ((c->mStatus.m0C & 0x20) != 0x20) {
             count++;
             center += c->mPos;

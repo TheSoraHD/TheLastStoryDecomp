@@ -745,7 +745,7 @@ void Em001Necromancer::fn_80246E48() {
         fn_802470CC(&m1558, &m155C, &m1568);
         for (unsigned int i = 0; i < m14E8.mSize; i++) {
             Em001Necromancer* alter = m14E8.mData[i];
-            alter->m1558 = (unsigned int)(alter->m1558 + 1) % m14C4.size();
+            alter->m1558 = (alter->m1558 + 1) % m14C4.size();
             alter->m155C = m14C4[alter->m1558]->mPos;
             alter->m1568 = m14C4[alter->m1558]->m14;
         }

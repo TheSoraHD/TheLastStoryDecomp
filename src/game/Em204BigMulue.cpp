@@ -1271,10 +1271,10 @@ static inline void BigMulueFire_unk(Em204BigMulue* self, const atn::Vector3& to)
         BigMulueShot_unk shot;
         BigMulueWord_unk effect = (BigMulueWord_unk)(int)&self->m1A6C;
         shot.m00 = 2.0f;
-        shot.m04 = (atn::EffFile*)(int)effect;
+        shot.m04 = (atn::EffFile*)effect;
         shot.m08 = 0;
         BigMulueWord_unk skill = (BigMulueWord_unk)(int)self->m1540;
-        shot.m0C = (HitInfo_unk*)(int)skill;
+        shot.m0C = (HitInfo_unk*)skill;
         bullet->fn_8010EE78(&shot, &hips, &dir, self, -1, 0, -1.0f);
     }
 }

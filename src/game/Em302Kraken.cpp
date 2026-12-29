@@ -123,10 +123,6 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-// inferred: the shake of the field camera (an inline accessor; name invented)
-inline CameraShake_unk* Shake_unk() {
-    return &((GameTask*)lbl_8087F430)->mCamera.mShake;
-}
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the rain at 0x2AC)
 
 // inferred: default command of fn_802DC8B0 (first object of .data)
@@ -1079,7 +1075,7 @@ void Em302Kraken::fn_802DB534() {
         lbl_8087F430->fn_80370AE4(0xC9, 1);
     }
     if (m14C4 == 20) {
-        CameraShake_unk* shake = Shake_unk();
+        CameraShake_unk* shake = &((GameTask*)lbl_8087F430)->mCamera.mShake;
         shake->mFrame = shake->mFrame % 2;
         shake->mLength = 120;
         shake->mWidth = 1.0f;

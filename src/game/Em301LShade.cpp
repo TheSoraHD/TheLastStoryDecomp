@@ -307,10 +307,6 @@ static inline int IsHeld_unk(CharaTask* chara) {
 static inline bool ShadeFree_unk(CharaTask* chara) {
     return !IsDown_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20 && !IsHeld_unk(chara);
 }
-// inferred: random index below `n` (the count is read before rand)
-inline unsigned int ShadeRand_unk(unsigned int n) {
-    return rand() % n;
-}
 
 // inferred: starts the absorb effect of element `kind` (names invented)
 inline void Em301LShade::StartAbsorb_unk(int kind) {
@@ -1456,7 +1452,7 @@ void Em301LShade::fn_802D5D18(int kind) {
         }
         for (int i = 0; i < count; i++) {
             if (!list.empty()) {
-                unsigned int index = ShadeRand_unk(list.size());
+                unsigned int index = rand() % list.size();
                 list.mData[index]->mStatus.fn_8013310C(0x100, 0);
                 list.mData[index]->fn_80166D3C(1);
                 list.erase(&list[index]);

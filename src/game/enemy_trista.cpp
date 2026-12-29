@@ -34,12 +34,6 @@ static const char* const sEffect1 = "/effect/ef_sp007d.efp";
 static const char* const sEffect2 = "/effect/ef_sp007e.efp";
 
 // inferred: names invented
-static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
-}
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
@@ -73,7 +67,10 @@ ControlShingan::ControlShingan(CharaTask* chara, int time) : chr::ControlBase(ch
     chara->m560 = 0x2E;
     atn::Model* model = &mChara->mMotion;
     mChara->fn_8015495C(0, 1, 1, 1);
-    PlayMotion_unk(model, 0x173, 0, 0);
+    model->m34C = 1;
+    model->mTracks[0].m20 = 1.0f;
+    model->mTracks[0].m0C = 1.0f;
+    model->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
     m08 = model->fn_80097D7C(0);
     mChara->fn_801446F0();
     fn_800C344C(sSounds[0], &mChara->mPos, 0, -1, 1.0f);

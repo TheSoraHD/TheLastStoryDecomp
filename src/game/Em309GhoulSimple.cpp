@@ -488,14 +488,9 @@ inline atn::Vector3 GhoulFront_unk(const float& angle) {
 #define GHOUL_MAX0_UNK(x) ((x) > 0.0f ? (x) : 0.0f)
 
 // inferred: the status flags that slow the ghoul down (bits 3/9 of the status, 0x800000, 0x1000000); name invented
-inline bool GhoulSlow1_unk(const unsigned int& flags) {
-    return (flags & 8) == 8 || (flags & 0x200) == 0x200;
-}
-inline bool GhoulSlow2_unk(const unsigned int& flags) {
-    return GhoulSlow1_unk(flags) || (flags & 0x800000) == 0x800000;
-}
 inline bool GhoulSlowed_unk(const unsigned int& flags) {
-    return GhoulSlow2_unk(flags) || (flags & 0x1000000) == 0x1000000;
+    return (flags & 8) == 8 || (flags & 0x200) == 0x200 || (flags & 0x800000) == 0x800000 ||
+           (flags & 0x1000000) == 0x1000000;
 }
 
 

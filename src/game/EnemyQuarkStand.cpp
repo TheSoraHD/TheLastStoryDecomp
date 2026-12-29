@@ -572,7 +572,7 @@ inline int EnemyQuarkStand::NextShort_unk() {
     }
     m15D0 = i;
     int attack = Table_unk(0)[i];
-    m15D0 = (unsigned int)(i + 1) % Table_unk(0).size();
+    m15D0 = (i + 1) % Table_unk(0).size();
     return attack;
 }
 inline int EnemyQuarkStand::NextMiddle_unk() {
@@ -582,7 +582,7 @@ inline int EnemyQuarkStand::NextMiddle_unk() {
     }
     m15D4 = i;
     int attack = Table_unk(1)[i];
-    m15D4 = (unsigned int)(i + 1) % Table_unk(1).size();
+    m15D4 = (i + 1) % Table_unk(1).size();
     return attack;
 }
 inline int EnemyQuarkStand::NextLong_unk() {
@@ -592,7 +592,7 @@ inline int EnemyQuarkStand::NextLong_unk() {
     }
     m15D8 = i;
     int attack = Table_unk(2)[i];
-    m15D8 = (unsigned int)(i + 1) % Table_unk(2).size();
+    m15D8 = (i + 1) % Table_unk(2).size();
     return attack;
 }
 

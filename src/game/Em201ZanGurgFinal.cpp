@@ -1351,15 +1351,6 @@ void Em201ZanGurgFinal::fn_802696F8() {
     }
 }
 
-// inferred: plays `motion` from frame `frame` (name invented)
-inline void PlayMotionAt_unk(atn::Model* model, int motion, float frame) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
-    model->mTracks[0].m08 = frame;
-}
-
 // inferred: holds the leader at `pos` facing `dir` (name invented; copies of the vectors)
 inline void GrabLeader_unk(CharaTask* chara, atn::Vector3 pos, atn::Vector3 dir) {
     chara->fn_8015D5B0(pos, dir);
@@ -1373,7 +1364,11 @@ inline void Release_unk(CharaTask* chara, atn::Vector3 pos) {
 // inferred: grab of the leader (state 14)
 void Em201ZanGurgFinal::fn_80269CBC() {
     if (atn::Abs_unk(mMotion.mTracks[0].m08 - 70.0f) < 1.1920929e-7f) {
-        PlayMotionAt_unk(&mMotion, 0x145, 70.0f);
+        mMotion.m34C = 1;
+        mMotion.mTracks[0].m20 = 1.0f;
+        mMotion.fn_80097C08(0, 0x145, 1.0f, 0, 0, 1, 0.1f);
+        mMotion.mTracks[0].m0C = 1.0f;
+        mMotion.mTracks[0].m08 = 70.0f;
     }
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {

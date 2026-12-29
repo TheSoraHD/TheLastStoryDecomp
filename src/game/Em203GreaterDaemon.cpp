@@ -1183,16 +1183,6 @@ void Em203GreaterDaemon::fn_8028CB38() {
     }
 }
 
-// inferred: end of state 11: goes back to state 6 (name invented)
-static inline void EndAbsorb_unk(Em203GreaterDaemon* self) {
-    lbl_8087F3C0->fn_80239DAC(self, 0, 1);
-    self->ResetState_unk();
-    self->m58C = 6;
-    self->fn_8016E970(3);
-    self->PlayMotion_unk(2, 1, 0, 1.0f);
-    lbl_8087F3C0->fn_80239DAC(self, -2, 1);
-}
-
 // inferred: white colour and effect of the absorption (names invented)
 static inline Color4f_unk White_unk() {
     Color4f_unk color;
@@ -1214,7 +1204,12 @@ void Em203GreaterDaemon::fn_8028CFE0() {
     float frame = mMotion.mTracks[0].m08;
     if (frame > mMotion.fn_80097D7C(0) - 1.0f) {
         mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
-        EndAbsorb_unk(this);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
+        ResetState_unk();
+        m58C = 6;
+        fn_8016E970(3);
+        PlayMotion_unk(2, 1, 0, 1.0f);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
         return;
     }
     if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
