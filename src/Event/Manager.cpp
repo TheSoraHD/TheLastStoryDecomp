@@ -2342,7 +2342,7 @@ void Manager::vf14() {
 template <class T>
 T* DataList_unk<T>::Find_unk(int id) {
     for (int i = 0; i < (int)this->size(); i++) {
-        T* p = &mData[i];
+        T* p = &this->mData[i];
         if (id == p->m14) {
             return p;
         }
