@@ -22,6 +22,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/CrabHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -37,13 +38,6 @@ struct CrabSkill_unk;
 extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                       const atn::Vector3* pos, const atn::Vector3* rot,
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);
-// inferred: parameters of fn_8003EA3C (defined in CharaTask.cpp); result as DamageResult_unk of
-// game/Em002Skelton.cpp
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90;
-#include "game/CrabDamage_unk.h"
-extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
-                            unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)
 #include "game/GameUI.h"
 struct Pad_unk;
@@ -308,7 +302,7 @@ void Em308InvertCrab::vf10() {
             fn_8059B66C(lbl_8087F9E8, m1550, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
                         1.0f);
         } else {
-            CrabDamage_unk result;
+            DamageResult_unk result;
             fn_80040B40(&result, m1550, &mStatus, &mStatus, 0, &lbl_807C6B90);
         }
     }

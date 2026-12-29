@@ -6,6 +6,7 @@
 #include "game/GimmickManager.h"
 #include "chr/ControlDamage.h"
 #include "MP/Manager2.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int rand();
 
@@ -15,10 +16,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 
-
-extern "C" char lbl_807C6B90[0x18];          // inferred: work area of the damage computation
-// inferred: damage of `hit` from `attacker` to `target` (game/DamageCalc_unk.cpp)
-extern "C" int fn_8003F538(HitInfo_unk* hit, CharaStatus* attacker, CharaStatus* target, int flags, void* work);
 
 
 EnemyTask* EnemyTask::fn_8035B534(atn::Task* parent, EnemyInfo_unk* info, int noCheck) {
@@ -142,7 +139,7 @@ int EnemyTask::vf68(CharaTask* attacker) {
             }
             if (ok) {
                 HitInfo_unk* hit = fn_80219E6C(200);
-                int damage = fn_8003F538(hit, &attacker->mStatus, &mStatus, 0x80, lbl_807C6B90);
+                int damage = fn_8003F538(hit, &attacker->mStatus, &mStatus, 0x80, &lbl_807C6B90);
                 if (mStatus.m04 - damage <= 0.0f || lbl_8087F0A8->mPlayer.m330 != 0) {
                     return rand() % 3 + 9;
                 }

@@ -26,6 +26,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 #include "math/Color4f_unk.h"
@@ -78,35 +79,6 @@ struct CocoonState_unk {
     signed char m0D;  // inferred: m1908
     short m0E;        // inferred: m1520
 };
-
-// inferred: damage record (as KrakenDamage_unk of game/Em302Kraken.cpp, starting at 0; names invented)
-struct CocoonDamage_unk {
-    CocoonDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        m1C = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int m1C : 4;
-    unsigned int m1C_rest : 28;
-};
-// inferred: default hit parameters (HitParam_unk of game/CharaTask.cpp)
-struct CocoonHitParam_unk {
-    int m00;
-    float m04;
-    float m08;
-    int m0C;
-    float m10;
-    int m14;
-};
-extern "C" CocoonHitParam_unk lbl_807C6B90;
-extern "C" void fn_8003EA3C(CocoonDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 
 // inferred: starts state `state` (names invented)
 inline void Em206CocoonMp::SetState_unk(int state) {
@@ -713,7 +685,7 @@ void Em206CocoonMp::fn_802BD480() {
                 SetState_unk(18);
                 m1908 = 1;
                 PlayMotion_unk(0x142, 0, 2.0f);
-                CocoonDamage_unk result;
+                DamageResult_unk result;
                 fn_8003EA3C(&result, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
                 if (lbl_8087F610 != 0) {
                     lbl_8087F610->fn_804DA48C(5);
@@ -1354,7 +1326,7 @@ void Em206CocoonMp::vf114(const SpecialState_unk* state) {
         }
         if (s->m0D != 0 && m1908 == 0) {
             lbl_8087F610->fn_804DA48C(5);
-            CocoonDamage_unk damage;
+            DamageResult_unk damage;
             fn_8003EA3C(&damage, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
             if (GameBgm::sInstance != 0) {
                 GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);

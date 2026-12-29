@@ -31,6 +31,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/ListClear_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -59,26 +60,6 @@ inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
 inline GimmickCommon* FirstGimmick_unk() {
     return GimmickManager::instance_->mHead;
 }
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-// inferred: damage result of fn_8003EA3C (0x20 bytes); names invented
-struct KrakenMpDamage_unk {
-    KrakenMpDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags : 4;
-    unsigned int m1C_0 : 28;
-};
-extern "C" void fn_8003EA3C(KrakenMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 // inferred: commands of "act_command" ({name, id}, terminated by a negative id; names invented)
 struct KrakenMpCommandName_unk {
@@ -367,7 +348,7 @@ void Em302KrakenMp::vf10() {
         }
         if (m164C == 0 && m1648 > 3) {
             m164C = 1;
-            KrakenMpDamage_unk result;
+            DamageResult_unk result;
             fn_8003EA3C(&result, fn_80219E6C(0x271), this, this, 0, &lbl_807C6B90, 0, 0);
         }
         vf104();

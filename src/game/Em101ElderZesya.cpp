@@ -29,6 +29,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -47,26 +48,6 @@ inline const atn::Vector3& Em101ElderZesya::Barrier_unk::GetPos_unk() const {
 }
 
 #include "game/GameCameraSetMode_unk.h"
-// inferred: result of fn_8003EA3C (as DamageResult_unk in game/Em002Skelton.cpp); names invented
-struct ElderDamage_unk {
-    ElderDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
-struct HitParam_unk;
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-extern "C" void fn_8003EA3C(ElderDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: damage
 
 #include "math/Color4f_unk.h"
 
@@ -446,7 +427,7 @@ void Em101ElderZesya::vf10() {
             m16A0->fn_8025D704();
             PlayerTask* player = lbl_8087F8A0->mHead;
             player->fn_80166A54();
-            ElderDamage_unk result;
+            DamageResult_unk result;
             fn_8003EA3C(&result, fn_80219E6C(0xFAA), this, player, 0, &lbl_807C6B90, 0, 0);
             if (!player->mStatus.IsState_unk(0x20)) {
                 player->fn_8015ECC4();

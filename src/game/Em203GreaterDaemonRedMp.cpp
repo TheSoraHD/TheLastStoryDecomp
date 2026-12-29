@@ -30,6 +30,7 @@
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 namespace std {
 
@@ -780,26 +781,6 @@ void Em203GreaterDaemonRedMp::fn_8029F3FC() {
     }
 }
 
-// inferred: result of fn_8003EA3C (as TashaDamage_unk of game/EnemyTasha.cpp); names invented
-struct RedMpDamage_unk {
-    RedMpDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
-extern "C" void fn_8003EA3C(RedMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
-extern "C" char lbl_807C6B90[0x18]; // inferred: work area of the damage computation
-
 // inferred: the normalized direction is dropped, as in the original
 // inferred: state 9 (flare or damage circle: m14D8 0 chant, 1 casts)
 void Em203GreaterDaemonRedMp::fn_8029F738() {
@@ -830,8 +811,8 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 m12CC = 0.0f;
                 lbl_8087F048->fn_800F8574(this, m15F8, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             } else if (skill == m14FC) {
-                RedMpDamage_unk result;
-                fn_8003EA3C(&result, m14FC, this, this, 0, lbl_807C6B90, 0, 0);
+                DamageResult_unk result;
+                fn_8003EA3C(&result, m14FC, this, this, 0, &lbl_807C6B90, 0, 0);
             }
         }
     }

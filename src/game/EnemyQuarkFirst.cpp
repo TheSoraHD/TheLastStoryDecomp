@@ -25,6 +25,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int atoi(const char* s);
@@ -263,26 +264,6 @@ void EnemyQuarkFirst::vfFC() {
 extern "C" int rand();
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-// inferred: damage result of fn_8003EA3C (0x20 bytes, as in game/Em302KrakenMp.cpp); names invented
-struct QuarkDamage_unk {
-    QuarkDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags : 4;
-    unsigned int m1C_0 : 28;
-};
-extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 #include "math/Color4f_unk.h"
 
 // inferred: plays motion `motion` on track 0 (inlined in the states); name invented
@@ -413,7 +394,7 @@ void EnemyQuarkFirst::vf100(int state) {
         }
         lbl_8087F9E8->fn_8059C2A8(this, m1520);
         lbl_8087F9E8->fn_8059C2A8(this, m1524);
-        QuarkDamage_unk result;
+        DamageResult_unk result;
         fn_8003EA3C(&result, (&m1520)[m14D8], this, this, 0, &lbl_807C6B90, 0, 0);
         if (m14D8 == 0) {
             if (fn_805A49E4(&m155C) == 0) {

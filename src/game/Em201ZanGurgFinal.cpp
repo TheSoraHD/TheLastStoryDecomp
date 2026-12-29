@@ -22,7 +22,6 @@
 #include "game/Input_unk.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
-#include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
@@ -30,6 +29,7 @@
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/FieldHelpers_unk.h"
+#include "game/DamageCalc_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -46,10 +46,6 @@ extern "C" GameTask* fn_80121F00();
 #include "math/Color4f_unk.h"
 // inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-#include "game/HitParam_unk.h"
-extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
-extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
