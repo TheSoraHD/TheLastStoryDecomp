@@ -22,12 +22,10 @@
 #include "math/VecAssign_unk.h"
 #include "game/CharaListeners_unk.h"
 #include "gmk/GimmickEffect_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
@@ -91,7 +89,6 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
     return PSVECDotProduct(&a, &b);
 }
 // inferred: model matrix helpers
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 #include "game/TransMtx_unk.h"
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);

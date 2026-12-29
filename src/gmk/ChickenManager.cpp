@@ -8,6 +8,7 @@
 #include "game/CharaTask.h"
 #include "atn/RenderManager.h"
 #include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -17,8 +18,6 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: sound effects (calm and scared flock)

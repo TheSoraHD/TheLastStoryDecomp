@@ -11,14 +11,11 @@
 #include "math/VecAssign_unk.h"
 #include "atn/ColliBase.h"
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
 
 #include "db/ColliAttrTable_unk.h"
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 
 namespace atn {
 struct Camera;
@@ -46,7 +43,6 @@ struct ColorF_unk : public Color4f_unk {
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 

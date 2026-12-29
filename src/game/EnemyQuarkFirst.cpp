@@ -20,23 +20,15 @@
 #include "atn/SoundRef.h"
 #include "atn/ColliBase.h"
 #include "game/BattleTask.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: skill effect manager (lbl_8087F9E8); fn_8059C2A8 shows the skill of a character
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: collision world and its ray test (see game/ChaserNpc.cpp)
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: debug menu entries (as in game/Em315Coffin.cpp)
 
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(2), m14DC(1), m14E0(300.0f), m14E8(60.0f), m1504(40),
@@ -268,14 +260,8 @@ void EnemyQuarkFirst::vfFC() {
 }
 
 
-
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
 
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
@@ -298,7 +284,6 @@ struct QuarkDamage_unk {
 extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 #include "math/Color4f_unk.h"
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays motion `motion` on track 0 (inlined in the states); name invented
 inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
@@ -357,24 +342,6 @@ static inline void QuarkTurnOnly_unk(EnemyQuarkFirst* self, float rate) {
         self->mRot.y = y;
         atn::WrapAngle_unk(self->mRot.y);
     }
-}
-
-// inferred: plays `efp` on `model` at the origin (name invented)
-static inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
-    atn::Vector3 rot;
-    atn::Vector3 pos;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void EnemyQuarkFirst::vf100(int state) {
@@ -471,7 +438,7 @@ void EnemyQuarkFirst::vf100(int state) {
         mFlag30 = 1;
         if (m58C == 10) {
             fn_80232B7C(this, 0);
-            QuarkPlayEffect_unk(&m1528, &mMotion);
+            PlayEffectB_unk(&m1528, &mMotion);
         }
         break;
     case 11:
@@ -644,7 +611,6 @@ void EnemyQuarkFirst::vf104() {
     }
 }
 
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 // inferred: the counter attack reaches m14E4 (name invented)
 inline bool EnemyQuarkFirst::CanHitTarget_unk(HitInfo_unk* hit) {
@@ -654,10 +620,6 @@ inline bool EnemyQuarkFirst::CanHitTarget_unk(HitInfo_unk* hit) {
     return false;
 }
 
-// inferred: point between `a` and `b` (name invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 // inferred: the attack of the final scene on the party leader (name invented)
 static inline void ShootEnd_unk(BattleTask* mgr, CharaTask* c, const CharaTask* s) {
     mgr->fn_800FAB80(c, fn_80219E6C(0x780), mgr->fn_800F8548(), &s->mPos, &s->mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -669,7 +631,7 @@ static inline atn::Vector3 FrontOf_unk(const CharaTask* c) {
     PSMTXMultVec(m, &dir, &dir);
     return dir;
 }
-// codegen: as QuarkPlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
+// codegen: as PlayEffect_unk, with the vectors below the color on the stack; chained assignments (separate ones put
 // vf108 over the inlining budget) (name invented)
 static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;

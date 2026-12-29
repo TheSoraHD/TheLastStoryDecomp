@@ -9,15 +9,12 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
 
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);

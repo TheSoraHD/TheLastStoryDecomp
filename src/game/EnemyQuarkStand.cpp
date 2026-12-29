@@ -39,30 +39,20 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double acos(double x);
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
 #include "game/GameCameraSetMode_unk.h"
-extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
@@ -71,32 +61,22 @@ extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" GameUI* lbl_8087F490; // inferred: game UI
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
-// inferred: item manager (Inventory::instance_, as in gmk/RandomMerchant.cpp) and the equipment slots of a player
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // codegen: weak copies of small inline helpers of other files, called out of line because vf0C is over
 // the inline budget (names kept)
 extern "C" PlayerManager* fn_8000D9E8();
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
 // codegen: more weak copies of small inline helpers called out of line by vf10 (names kept)
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
 extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
 class EnemyQuarkStand;
-// inferred: stores a pair in CharaStatus::m2CC (weak copy in game/EnemyQuarkSecond.cpp)
-extern "C" HitInfo_unk* fn_80219E6C(int id);
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
 inline QuarkStandState_unk::QuarkStandState_unk()
@@ -466,11 +446,6 @@ void EnemyQuarkStand::vf10() {
     }
 }
 
-// inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetTransOf_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: plays an effect on the model (as PlayEffect_unk of game/EnemyTrista.cpp)
 inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -572,7 +547,7 @@ inline int EnemyQuarkStand::NextShort_unk() {
     }
     m15D0 = i;
     int attack = Table_unk(0)[i];
-    m15D0 = (unsigned int)(i + 1) % Table_unk(0).size();
+    m15D0 = (i + 1) % Table_unk(0).size();
     return attack;
 }
 inline int EnemyQuarkStand::NextMiddle_unk() {
@@ -582,7 +557,7 @@ inline int EnemyQuarkStand::NextMiddle_unk() {
     }
     m15D4 = i;
     int attack = Table_unk(1)[i];
-    m15D4 = (unsigned int)(i + 1) % Table_unk(1).size();
+    m15D4 = (i + 1) % Table_unk(1).size();
     return attack;
 }
 inline int EnemyQuarkStand::NextLong_unk() {
@@ -592,7 +567,7 @@ inline int EnemyQuarkStand::NextLong_unk() {
     }
     m15D8 = i;
     int attack = Table_unk(2)[i];
-    m15D8 = (unsigned int)(i + 1) % Table_unk(2).size();
+    m15D8 = (i + 1) % Table_unk(2).size();
     return attack;
 }
 
@@ -668,7 +643,7 @@ void EnemyQuarkStand::fn_8034701C(int kind) {
 }
 
 // inferred: front direction for a rotation around y (name invented)
-inline atn::Vector3 QuarkFront_unk(float rotY) {
+inline atn::Vector3 FrontDir_unk(float rotY) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', rotY);
@@ -743,13 +718,13 @@ void EnemyQuarkStand::vf50() {
     item.m04.mCenter.y -= 10.0f;
     m624.push_back(item);
     item.m04.mRadius = 10.0f;
-    item.m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("head"));
+    item.m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m624.push_back(item);
     item.m04.mRadius = 18.0f;
-    item.m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+    item.m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
     m624.push_back(item);
     item.m04.mRadius = 18.0f;
-    item.m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
+    item.m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
     m624.push_back(item);
     mFlagB29 = 1;
 }
@@ -765,13 +740,13 @@ void EnemyQuarkStand::vf54() {
     m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
     m624[i++].m04.mCenter.y -= 10.0f;
     m624[i].m04.mRadius = 10.0f;
-    m624[i].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("head"));
+    m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     i++;
     m624[i].m04.mRadius = 18.0f;
-    m624[i].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+    m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
     i++;
     m624[i].m04.mRadius = 18.0f;
-    m624[i].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
+    m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
 }
 
 atn::Vector3 EnemyQuarkStand::vf64(int center) {
@@ -836,63 +811,11 @@ static float sRainEndTo_unk = 0.01f;
 #define QS_MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define QS_MIN_unk(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: rotation matrix z * y * x from euler angles (as __MakeRotationZYX_unk of
-// game/MapPartsModel.cpp; name invented)
-inline atn::Matrix3x4& QuarkRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.z != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.y != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
 // inferred: rotation matrix y * x * z of a vector (names invented)
-inline atn::Matrix3x4& QuarkRotationYXZv_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
-    m.SetIdentity();
-    if (r.y != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'y', r.y);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.x != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'x', r.x);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    if (r.z != 0.0f) {
-        Mtx a;
-        Mtx t;
-        PSMTXRotRad(a, 'z', r.z);
-        PSMTXConcat(m.m, a, t);
-        __MtxCopy(m.m, t);
-    }
-    return m;
-}
 inline void QuarkRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
-    PSMTXConcat(m.m, QuarkRotationZYX_unk(rot, r).m, t);
+    PSMTXConcat(m.m, SetRotZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
 inline atn::Matrix3x4 QuarkScaleMtx_unk(const atn::Vector3& s) {
@@ -1037,7 +960,7 @@ void EnemyQuarkStand::fn_803494AC() {
             field->mCamera.mShake.mHeight = 8.0f;
             atn::Vector3 off(0.0f, 0.0f, 65.0f);
             atn::Matrix3x4 m;
-            QuarkRotationZYX_unk(m, mRot);
+            SetRotZYX_unk(m, mRot);
             PSMTXMultVec(m.m, &off, &off);
             m16D8 = 1;
             m16EC = lbl_8087F048->fn_800F8548();
@@ -1111,7 +1034,7 @@ void EnemyQuarkStand::fn_80349BA0() {
                 atn::Matrix3x4 m;
                 QuarkRotationAxes_unk(m, atn::Vector3(0.0f, mRot.y, 3.1415927f * (((float)i + 0.5f) / 8.0f) - 1.5707964f));
                 PSMTXMultVec(m.m, &dir, &dir);
-                atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+                atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
                 param.m08 = -1.0f;
                 param.mNode = 0;
                 param.mCount = -1;
@@ -1196,12 +1119,6 @@ void EnemyQuarkStand::fn_8034A644() {
     }
 }
 
-// inferred: linear interpolation with the difference first (atn::Lerp_unk adds the start first; name
-// invented)
-static inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
-
 // inferred: current frame of the first motion track (name invented)
 static inline float FrameOf_unk(const atn::Model& model) {
     return model.mTracks[0].m08;
@@ -1241,7 +1158,7 @@ void EnemyQuarkStand::fn_8034AE48() {
         }
     } else if (m14B4 == 1) {
         float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.mTracks[0].m08 - 24.0f) / 6.0f));
-        mPos = QuarkLerp_unk(m15DC.mStart, m15DC.mTarget, t);
+        mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 30.0f) {
             QuarkHit_unk(this, m1534, lbl_8087F048->fn_800F8548());
             GameTask* field = lbl_8087F430;
@@ -1255,7 +1172,7 @@ void EnemyQuarkStand::fn_8034AE48() {
         }
     } else if (m14B4 == 2) {
         float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.mTracks[0].m08 - 30.0f) / 9.0f));
-        mPos = QuarkLerp_unk(m15DC.mStart, m15DC.mTarget, t);
+        mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
         if (FrameOf_unk(mMotion) >= 39.0f) {
             lbl_8087F048->fn_800F8C6C(0, 0, this, m1538, lbl_8087F048->fn_800F8548(), 0.0f, 30, -1);
             GameTask* field = lbl_8087F430;
@@ -1304,12 +1221,12 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 param.m00 = 25.0f;
                 param.m10 = 10.0f;
                 cam->SetMode_unk(4, param);
-                atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
+                atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm"));
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m180B = 1;
             } else {
                 field->mCamera.m834 = (CharaTask*)this;
-                QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm")));
+                QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("rightarm")));
                 m180B = 1;
             }
         }
@@ -1400,16 +1317,12 @@ static inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& 
     atn::Vector3 d(to.x - from.x, to.y - from.y, to.z - from.z);
     return sqrt(d.x * d.x + d.z * d.z);
 }
-static inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
-    atn::Vector3 d = to - from;
-    return PSVECMag(&d);
-}
 
 // inferred: flight toward the aim m15DC (motions 0x13F take off, 0x140 flight, 0x141 landing): the speed
 // m570 grows by 0.5 per frame up to the distance (3D when `full`), then follows the aim and turns toward the
 // target; the action ends when the landing motion ends
 void EnemyQuarkStand::fn_8034C060(int full) {
-    float len = full != 0 ? QuarkDistXZ_unk(m15DC.mTarget, mPos) : QuarkDist_unk(m15DC.mTarget, mPos);
+    float len = full != 0 ? QuarkDistXZ_unk(m15DC.mTarget, mPos) : Distance_unk(m15DC.mTarget, mPos);
     float speed = QS_MIN_unk(10.0f, len);
     int motion = mMotion.mTracks[0].m00;
     if (motion == 0x13F) {
@@ -1531,7 +1444,7 @@ void EnemyQuarkStand::fn_8034C714() {
 void EnemyQuarkStand::fn_8034CF48() {
     TurnTo_unk(1.0f);
     float t = QS_MAX_unk(0.0f, QS_MIN_unk(1.0f, (mMotion.mTracks[0].m08 - 15.0f) / 25.0f));
-    mPos = QuarkLerp_unk(m15DC.mStart, m15DC.mTarget, t);
+    mPos = LerpTo_unk(m15DC.mStart, m15DC.mTarget, t);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0) - 10.0f) {
         if (m17E4 != 0) {
@@ -1543,14 +1456,7 @@ void EnemyQuarkStand::fn_8034CF48() {
     }
 }
 
-// inferred: as QuarkFront_unk, with the angle by reference (0x8034D6C8 reads it after the vector); names invented
-static inline atn::Vector3 QuarkFrontA_unk(const float& rotY) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', rotY);
-    PSMTXMultVec(m, &dir, &dir);
-    return dir;
-}
+// inferred: copy and sum through a reference; names invented
 static inline void QuarkCopy_unk(atn::Vector3& dst, const atn::Vector3& src) {
     dst = src;
 }
@@ -1576,9 +1482,9 @@ void EnemyQuarkStand::fn_8034D450() {
         }
     }
     for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
-        atn::Vector3 base = p->mPos + QuarkFrontA_unk(p->mRot.y) * 0.1f;
+        atn::Vector3 base = p->mPos + FrontDirM_unk(p->mRot.y) * 0.1f;
         if (p->mType == 0 || p == m14B0) {
-            w.m00 = base + QuarkFrontA_unk(p->mRot.y) * 0.1f;
+            w.m00 = base + FrontDirM_unk(p->mRot.y) * 0.1f;
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
@@ -1803,12 +1709,12 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.m00 = 15.0f;
             param.m10 = 8.0f;
             cam->SetMode_unk(4, param);
-            atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
+            atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m180B = 1;
         } else {
             field->mCamera.m834 = (CharaTask*)this;
-            QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1")));
+            QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")));
             m180B = 1;
         }
         float frame = mMotion.mTracks[0].m08;
@@ -1911,20 +1817,11 @@ void EnemyQuarkStand::fn_8034F53C() {
     fn_80232B7C(this, 0x3E8);
     QuarkPlayMotion_unk(&mMotion, 0x147, 0, 0, 1.0f);
     QuarkPlayEffectAt_unk(&m1630, &mMotion);
-    atn::Vector3 spine = GetTransOf_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
-    atn::Vector3 head = GetTransOf_unk(mMotion.GetNodeMtx_unk("head"));
+    atn::Vector3 spine = GetNodePos_unk(m14B0->mMotion.GetNodeMtx_unk("spine"));
+    atn::Vector3 head = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
     m1654 = spine - head;
     PSVECNormalize(&m1654, &m1654);
     fn_800C31F4("SE_EM211_009_1", 0, -1, 1.0f);
-}
-
-// inferred: aims a dash from `from` toward `pos` (name invented)
-static inline void AimDir_unk(EnemyQuarkStand* self, const atn::Vector3& pos) {
-    self->m15DC.mRot = (pos - self->mPos).ToRotationZ_unk();
-    self->m15DC.mDir = pos - self->mPos;
-    self->m15DC.mDir.y = 0.0f;
-    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
-    self->m15DC.mStart = self->mPos;
 }
 
 // inferred: starts attack 10 (state 7, motion 0x13F): flies to the centre of the arena; frees the character
@@ -2335,7 +2232,7 @@ void EnemyQuarkStand::fn_80352C3C(int kind, int hit, float range, float angle) {
         int id = g->mId;
         if (id == 48004 || id == 48001) {
             atn::Vector3 pos = g->vf54();
-            atn::Vector3 d = pos - GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+            atn::Vector3 d = pos - GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
             d.y = 0.0f;
             float dist = sqrt(d.x * d.x + d.z * d.z);
             atn::ColliSphere* colli = (atn::ColliSphere*)g->vf50();
@@ -2371,7 +2268,7 @@ void EnemyQuarkStand::fn_80352EA4() {
 // inferred: position of the "spine" node while Quark is down (state 16, step 1, after two frames)
 int EnemyQuarkStand::vfB0(atn::Vector3* out) {
     if (m14BC == 1 && m58C == 16 && m14B4 >= 2) {
-        *out = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+        *out = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
         return 1;
     }
     return 0;
@@ -2562,20 +2459,11 @@ atn::Vector3 EnemyQuarkStand::vfD0(float angle) {
 }
 
 
-// inferred: front direction of a rotation (inline)
-inline atn::Vector3 QuarkFront_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx r;
-    PSMTXRotRad(r, 'y', rot.y);
-    PSMTXMultVec(r, &v, &v);
-    return v;
-}
-
 atn::Vector3 EnemyQuarkStand::vfD8(CharaTask* target) {
     MtxPtr m = mMotion.GetNodeMtx_unk("head");
-    atn::Vector3 pos = GetTransOf_unk(m);
+    atn::Vector3 pos = GetNodePos_unk(m);
     pos.y += 5.0f;
-    pos += QuarkFront_unk(mRot) * 5.0f;
+    pos += FrontDir_unk(mRot) * 5.0f;
     return pos;
 }
 

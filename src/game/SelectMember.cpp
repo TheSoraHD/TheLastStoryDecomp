@@ -11,29 +11,22 @@
 #include "game/GameTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 // inferred: plays a system sound effect
-extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: pad input (lbl_8087EF70)
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 // inferred: 2D point of a d2anime pane (0x14 bytes here); names invented
 // inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
 typedef atn::D2A_DrawRect SelectMemberPoint_unk;
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-extern "C" GameTask* lbl_8087F430;
 extern "C" unsigned char* fn_80216544(int type, int progress, int value);
 #include "game/PlayerManager.h"
 #include "game/PlayerTask.h"
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_80219544(int name); // inferred: character id of a name id
 #include "db/CharaIdTable_unk.h"
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -189,7 +182,7 @@ void SelectMember::fn_80571C64(int state) {
 }
 
 void SelectMember::fn_80571DB8() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     fn_804A436C(&mCursor, mMembers.mSize + 1, mMembers.mSize + 1, 1, 3);
     if (fn_800A555C(pad, 0, 5) != 0) {
         fn_80571C64(1);
@@ -231,7 +224,7 @@ void SelectMember::fn_80571DB8() {
 }
 
 void SelectMember::fn_80571FD8() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     fn_804A436C(&mCursor2, 2, 2, 1, 3);
     if (fn_800A555C(pad, 0, 5) != 0) {
         fn_80571C64(2);
@@ -276,7 +269,7 @@ void SelectMember::fn_80571FD8() {
 }
 
 void SelectMember::fn_80572194() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     fn_804A436C(&mCursor2, 2, 2, 1, 3);
     if (fn_800A555C(pad, 0, 5) != 0) {
         fn_80571C64(1);

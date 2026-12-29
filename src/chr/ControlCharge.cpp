@@ -23,6 +23,7 @@
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the session is in mode 0 or 1, and there is a session in one of them (as in game/CharaStatus.cpp;
@@ -51,9 +52,6 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 #include "game/TacView.h"
 extern "C" GameTask* lbl_8087F430;
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int rand();

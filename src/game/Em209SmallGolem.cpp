@@ -14,29 +14,18 @@
 #include "atn/Lerp_unk.h"
 #include "game/GameTask.h"
 #include "atn/EffectManager.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-// inferred: debug menu entries (as in game/Em101LittleZesya.cpp and game/NewCampPartsHint.cpp)
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
-// inferred: field (lbl_8087F430) and its event counters (as in gmk/Coffin.cpp)
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" GameUI* lbl_8087F490;
-extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 #include "game/GameConfig_unk.h"
-extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: settings (pad at 0x48C)
 struct HomingParam_unk;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (name invented)
 struct GolemUIHint_unk : public GameUIElem1C_unk {
@@ -140,11 +129,6 @@ int Em209SmallGolem::vf0C() {
     return 0;
 }
 
-// inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: starts state `state` (names invented)
 inline void Em209SmallGolem::SetState_unk(int state) {
     m14BC = 0;
@@ -176,12 +160,9 @@ static inline void GolemThrow_unk(Em209SmallGolem* self, const char* node) {
 }
 
 // inferred: position between a and b by the fraction t; state 9 of vf10 (names invented)
-static inline atn::Vector3 LerpPos_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline void Fly_unk(Em209SmallGolem* self) {
     float t = (float)self->m14C0 / 60.0f;
-    self->mPos = LerpPos_unk(self->m14E4, self->m14F0, t);
+    self->mPos = LerpTo_unk(self->m14E4, self->m14F0, t);
 }
 void Em209SmallGolem::vf10() {
     m14B8 = mC58.mC4;
@@ -383,24 +364,6 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     }
 }
 
-// inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 // inferred: starts the effect m121C on the model and m1534 on the part in hand (CharaTask::vf98 starts only
 // the first one)
 void Em209SmallGolem::vf98() {
@@ -410,13 +373,13 @@ void Em209SmallGolem::vf98() {
     if (m121C) {
         fn_80232B7C(m121C.get(), 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, m121C.get(), &mMotion);
+        PlayEffect_unk(lbl_8087F3C0, m121C.get(), &mMotion);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     if (m648 != 0) {
         fn_80232B7C(&m1534, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
+        PlayEffect_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     mFlag18 = 1;
@@ -529,7 +492,6 @@ inline void Em209SmallGolem::FaceTarget_unk() {
     }
     mRot = d.ToRotation_unk();
 }
-
 
 
 // inferred: chooses the next attack (state 8 close to the target, else the needles)

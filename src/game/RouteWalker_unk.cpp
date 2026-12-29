@@ -11,10 +11,6 @@
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" Event::Manager* lbl_8087F540;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 // inferred: route tables of the current field (name invented)
 static inline GameScene* GetGameScene() {
     if (lbl_8087F430 != 0) {
@@ -96,15 +92,8 @@ int RouteWalker_unk::fn_80125474() {
 
 // inferred: route search of the AI manager (lbl_8087EE68) and route registration of the field
 class AIManager;
-extern "C" AIManager* lbl_8087EE68;
 #include "game/U16Table_unk.h"
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
-
-// inferred: name invented
-static inline float LengthSq_unk(const atn::Vector3& v) {
-    return PSVECSquareMag(&v);
-}
 
 // inferred: position of the point `point` as the walker reaches it: the point itself, a random spot of it
 // ahead of the walk direction or a random spot (name invented; inlined in fn_801255C8 and fn_801279E8)
@@ -129,7 +118,7 @@ static inline atn::Vector3 GetPointPosAt_unk(RouteWalker_unk* walker, int point)
 
 // inferred: test of the flags m48 (name invented)
 inline bool IsFlag48_unk(const RouteWalker_unk* w, unsigned int f) {
-    return ((unsigned int)w->m48 & f) == f;
+    return (w->m48 & f) == f;
 }
 
 // codegen: flag test through IsFlag48_unk, rot2 declared before rot and mChara read into a local for the
@@ -248,7 +237,7 @@ static inline void SetFlag29_unk(chr::Chara_unk* chara, int on) { chara->mFlag29
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]
 static inline gs::WarpPoint* FindPlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+    for (unsigned int i = 0; i < table->m78.mSize; i++) {
         if (id == table->m78[i].mId) {
             return &table->m78[i];
         }
@@ -542,7 +531,7 @@ void RouteWalker_unk::fn_80128508(int start, const atn::Vector3* dest, int arg) 
             mPointA = table->mA0.mData[end - 1].fn_803CD958(start - 1);
             gs::MovePoint* point = &table->m98.mData[mDestPoint - 1];
             if (mPointA > 0) {
-                if (LengthSq_unk(point->mPos - *dest) >= point->m14 * point->m14) {
+                if ((point->mPos - *dest).LengthSq_unk() >= point->m14 * point->m14) {
                     gs::MovePoint* next = &table->m98.mData[mPointA - 1];
                     atn::Vector3 up(0.0f, 10.0f, 0.0f);
                     atn::Vector3 from = *dest + up;
@@ -660,9 +649,6 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 static inline int LineHit_unk(const atn::Vector3& from, const atn::Vector3& to) {
     return lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0);
 }
-
-// inferred: game settings (lbl_8087F0A8)
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: nonzero if the goal of the route is in sight: both sides of the character (its radius
 // apart) reach the goal without hitting the field

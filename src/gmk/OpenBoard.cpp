@@ -8,6 +8,7 @@
 #include "game/CharaTask.h"
 #include "game/PlayerTask.h"
 #include "atn/RenderManager.h"
+#include "sdk/mtx.h"
 
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
@@ -21,7 +22,6 @@ float lbl_8087DFBC = 0.0f;
 }
 #pragma pop
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);

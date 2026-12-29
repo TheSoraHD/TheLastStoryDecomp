@@ -184,10 +184,10 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
         return c;
     }
 
-    int putOffset = (int)(this->mPptr - this->mPbase);
-    int getOffset = (int)(this->mGptr - this->mEback);
+    int putOffset = this->mPptr - this->mPbase;
+    int getOffset = this->mGptr - this->mEback;
     int newPutOffset = putOffset + 1;
-    int highOffset = (int)(mHigh - this->mPbase);
+    int highOffset = mHigh - this->mPbase;
     if (highOffset < newPutOffset) {
         highOffset = newPutOffset;
     }
@@ -238,16 +238,16 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
         __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
     off_type base;
-    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type extent = output ? mHigh - this->mPbase : mHigh - this->mEback;
     switch (way) {
     case ios_base::beg:
         base = 0;
         break;
     case ios_base::cur:
-        base = output ? (off_type)(int)(this->mPptr - this->mPbase) : (off_type)(int)(this->mGptr - this->mEback);
+        base = output ? (off_type)(this->mPptr - this->mPbase) : (off_type)(this->mGptr - this->mEback);
         break;
     case ios_base::end:
-        base = output ? extent : (off_type)(int)(this->mEgptr - this->mEback);
+        base = output ? extent : (off_type)(this->mEgptr - this->mEback);
         break;
     default:
         return pos_type(-1);
@@ -260,11 +260,11 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
         return pos_type(-1);
     }
     if (input) {
-        __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
+        __setg_unk<C, T>(this, this->mEback, this->mEback + position, this->mEgptr);
     }
     if (output) {
         __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
-        this->mPptr += (int)position;
+        this->mPptr += position;
     }
     return pos_type(position);
 }
@@ -288,7 +288,7 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(po
         __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
     off_type position = sp.mOff;
-    off_type extent = which ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type extent = which ? mHigh - this->mPbase : mHigh - this->mEback;
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
@@ -296,11 +296,11 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(po
         return pos_type(-1);
     }
     if (input) {
-        __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
+        __setg_unk<C, T>(this, this->mEback, this->mEback + position, this->mEgptr);
     }
     if (which) {
         __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
-        this->mPptr += (int)position;
+        this->mPptr += position;
     }
     return sp;
 }

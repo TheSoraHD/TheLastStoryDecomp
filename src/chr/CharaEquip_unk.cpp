@@ -19,12 +19,12 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/EfpHandle_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int rand();
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 

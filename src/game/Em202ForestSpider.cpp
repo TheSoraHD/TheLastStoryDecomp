@@ -24,26 +24,17 @@
 #include "atn/ColliBase.h"
 #include "game/GameSceneFind_unk.h"
 #include "atn/TextTable_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
-extern "C" GameTask* lbl_8087F430;
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-// inferred: player manager (lbl_8087F8A0)
-extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
 static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
@@ -53,44 +44,13 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
 // inferred: zero vector
-extern "C" atn::Vector3 lbl_807C7030;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
-extern "C" atn::SoundRef fn_800C344C(const char* name, const atn::Vector3& pos, int arg2, int arg3, float volume);
 extern "C" double sqrt(double x);
-extern "C" HitInfo_unk* fn_80219E6C(int id);  // inferred: skill data
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
-// inferred: effect `efp` on a model with no offset (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 // inferred: sounds of the spider (pointers kept in .sdata2)
 static const char* const sSe_unk = "SE_DG001_014";
 static const char* const sSeGroup_unk = "GROUP_DG001";
@@ -102,19 +62,6 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-
-// inferred: position of a node (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
@@ -328,9 +275,9 @@ void Em202ForestSpider::vf10() {
                             float radius = 0.7f * head->m638->m58;
                             atn::Model* model = t->m88->GetModel_unk();
                             MtxPtr m = model->GetNodeMtx_unk("spine");
-                            atn::Vector3 a = NodePos_unk(m);
+                            atn::Vector3 a = GetNodePos_unk(m);
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
-                            atn::Vector3 b = NodePos_unk(hm);
+                            atn::Vector3 b = GetNodePos_unk(hm);
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
                             b.y = 0.0f;
@@ -724,7 +671,7 @@ static inline void CatchOne_unk(Em202ForestSpider* self, CharaTask* c, int idx, 
     self->m1538[idx].m04 = 1;
     self->m1538[idx].m88->fn_8015C0C0((int)self, self->m1538[idx].m0C);
     atn::Vector3 pos = self->m1538[idx].m28.GetTrans_unk();
-    fn_800C344C("SE_EM202_012", pos, 0, -1, 1.0f);
+    fn_800C344C("SE_EM202_012", &pos, 0, -1, 1.0f);
     fn_80232B7C(0, 0);
     fn_80276AE4(lbl_8087F3C0, &self->m1538[idx].mA4, 0, self->m1538[idx].m28.GetTrans_unk(), self->m1538[idx].m10.ToRotation_unk(), -1, -1, 1, 1.0f);
     fn_80232B7C(&self->m1538[idx], 0x66);
@@ -794,11 +741,6 @@ void Em202ForestSpider::vf110() {
     }
 }
 
-// inferred: -v component by component (name invented)
-inline atn::Vector3 SpiderNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // (state 10, pulls the caught character; flow, calls and constants checked against the original)
 void Em202ForestSpider::vf114() {
     int ok = 0;
@@ -821,7 +763,7 @@ void Em202ForestSpider::vf114() {
                 atn::Vector3 pos = m18EC->mPos;
                 step = MIN(step, 1.5f);
                 step = MAX(step, -1.5f);
-                atn::Vector3 move = SpiderNeg_unk(d).GetNormalize() * step;
+                atn::Vector3 move = Neg_unk(d).GetNormalize() * step;
                 CharaTask* chara = m18EC;
                 chara->mPos = move + pos;
                 atn::Vector3 rot = m18EC->mRot;
@@ -835,7 +777,7 @@ void Em202ForestSpider::vf114() {
                 float step = dist - 40.0f;
                 atn::Vector3 pos = m18EC->mPos;
                 step = MIN(step, m18FC);
-                atn::Vector3 move = SpiderNeg_unk(d).GetNormalize() * step;
+                atn::Vector3 move = Neg_unk(d).GetNormalize() * step;
                 m18EC->mPos = move + pos;
             }
             ok = 1;
@@ -1154,24 +1096,6 @@ void Em202ForestSpider::vf160() {
     }
 }
 
-// inferred: effect `efp` on the model at its origin (as PlayEffectM_unk of game/em005_doppel_ganger.cpp)
-inline void PlayEffectOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
 void Em202ForestSpider::vf16C() {
     fn_8027688C();
     m58C = 18;
@@ -1181,7 +1105,7 @@ void Em202ForestSpider::vf16C() {
     mMotion.mTracks[0].m0C = 0.0f;
     mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
     fn_80232B7C(this, 200);
-    PlayEffectOrigin_unk(lbl_8087F3C0, &m192C, &mMotion);
+    PlayEffect_unk(lbl_8087F3C0, &m192C, &mMotion);
     BattleTask* mgr = lbl_8087F048;
     atn::Vector3 p = fn_801781B0();
     mgr->fn_80108F38(&p, 0x80);
@@ -1218,11 +1142,6 @@ int Em202ForestSpider::fn_80277B84(CharaTask* chara) {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// inferred: translation of a node matrix (name invented)
-static inline atn::Vector3 NodePos2_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 void Em202ForestSpider::fn_80277BC0() {
@@ -1230,7 +1149,7 @@ void Em202ForestSpider::fn_80277BC0() {
     for (int i = 0; i < 6; i++) {
         MtxPtr m = mMotion.GetNodeMtx_unk(sArmNodes_unk[i]);
         atn::Vector3 to;
-        atn::Vector3 pos = NodePos2_unk(m);
+        atn::Vector3 pos = GetNodePos_unk(m);
         atn::VecAssign_unk(to, pos);
         const atn::Vector3& origin = PosOf_unk(this);
         to -= origin;
@@ -1241,7 +1160,7 @@ void Em202ForestSpider::fn_80277BC0() {
         atn::ColliResult_unk result;
         if (lbl_8087EE98->fn_8004ED34(&result, &origin, &to, 0x80000000, 0, 0) != 0) {
             if (!played && fn_800C3118(sSeGroup_unk) != 0) {
-                fn_800C344C(sSe_unk, result.m10, 0, -1, 1.0f);
+                fn_800C344C(sSe_unk, &result.m10, 0, -1, 1.0f);
                 played = 1;
             }
             fn_80232B7C(0, 0);
@@ -1567,7 +1486,7 @@ void Em202ForestSpider::fn_80279280() {
                         (fn_800F7FA0())->fn_80239DAC(t, 100, 1);
                         t->m04 = 1;
                         t->m88->fn_8015C0C0((int)this, t->m0C);
-                        fn_800C344C("SE_EM202_012", t->m28.GetTrans_unk(), 0, -1, 1.0f);
+                        fn_800C344C("SE_EM202_012", &t->m28.GetTrans_unk(), 0, -1, 1.0f);
                         fn_800F7FA8(fn_800F7FA0(), 0, 0);
                         fn_80276AE4(fn_800F7FA0(), &t->mA4, 0, t->m28.GetTrans_unk(), t->m10.ToRotation_unk(), -1, -1,
                                     1,

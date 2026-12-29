@@ -312,7 +312,7 @@ static inline bool IterNe_unk(A a, B b) {
 enum PathHash_unk { kPathHashNone_unk = 0, kPathHashMax_unk = 0x7fffffff };
 static inline bool IsHash_unk(std::list<LoadCore*>::const_iterator it, unsigned int hash) {
     PathHash_unk other = (PathHash_unk)(*it)->m48;
-    return hash == (unsigned int)other;
+    return hash == other;
 }
 // inferred: search of a path hash (0x8046DF90)
 static inline std::list<LoadCore*>::const_iterator FindHash_unk(const std::list<LoadCore*>& list, unsigned int hash) {

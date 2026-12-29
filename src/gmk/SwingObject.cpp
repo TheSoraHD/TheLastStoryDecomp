@@ -18,7 +18,6 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: node callback of a model (as in game/CharaTask.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),

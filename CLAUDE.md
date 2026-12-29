@@ -51,6 +51,7 @@ Repo `TheSoraHD/TheLastStoryDecomp` (plantilla decomp-toolkit + objdiff + ninja)
 ```bash
 ninja                                              # todo + SHA-1: tiene que dar main.dol: OK
 ninja build/SLSP01/src/<unidad>.o                  # una unidad
+python3 tools/decomp/igual.py <unidad>             # el objeto, igual que el de una copia de referencia (TODO=1: todos)
 python3 tools/decomp/cmp.py <unidad> [filtro]      # OK/DIFF por función
 python3 tools/decomp/odiff2.py <unidad> <símbolo>  # instrucciones distintas
 python3 tools/decomp/fasm.py <unidad> <dirección>  # asm del original, compacto
@@ -61,7 +62,7 @@ python3 tools/decomp/calidad.py [--tipos] [--firmas]   # medidas de legibilidad
 tools/decomp/precommit.sh <unidades...>            # comprobaciones antes de un commit
 ```
 
-- Un cambio en una cabecera se comprueba con el árbol entero. Las etiquetas `@N` que se renumeran no cambian el `.dol`; un `.o` idéntico no hace falta mirarlo más.
+- Un cambio en una cabecera se comprueba con el árbol entero. Las etiquetas `@N` que se renumeran no cambian el `.dol`, pero `report.json` empareja por nombre: `etiquetas.py` y otro build antes de cerrar.
 - `sobra.py` compila cada candidato y compara el objeto: es lo primero que hay que pasar a una unidad. No toca cabeceras.
 - Si la forma natural cambia el objeto: primero el diagnóstico (`tools/decomp/mwregs/`: `mwx.py`, reparto de registros; `planif.py`, planificador; `presupuesto.py`, inlining), después la forma. 30 minutos por función como mucho.
 - Tras `configure.py`, `git diff config/`: puede añadir `data:string_table` a un símbolo de `symbols.txt` (0x8075765C) que no se sube.

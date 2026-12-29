@@ -5,6 +5,7 @@
 #include "std/string_members.h"
 #include "math/Vec.h"
 #include "std/vector_object_unk.h"
+#include "sdk/mtx.h"
 
 namespace std {
 // codegen: resize of the points of a curve (weak copy 0x8048A584, called by EffectLists_unk::Set_unk): the pieces of
@@ -215,7 +216,6 @@ inline void __vec_storage_unk<Event::PathCubic_unk>::__shrink_unk(unsigned int n
 #include "atn/SceneColorMatrix_unk.h"
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
-#include "std/string_members.h"
 #include "Event/EffectListsSet_unk.h"
 #include "std/vector_object_cap_unk.h"
 #include "Event/DebugInfoColumnInl_unk.h"
@@ -369,7 +369,6 @@ inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
     mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
 }
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 // inferred: inverse of a matrix (weak copy 0x80487BD0); name invented
 inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
     atn::Matrix3x4 r(m);
@@ -571,7 +570,6 @@ Action* fn_8047BFF4(Sequence* seq) {
 
 } // namespace Event
 
-extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r, float t);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 
 // inferred: euler angles to a quaternion (inlined here; same code as
@@ -3174,28 +3172,6 @@ void Manager::fn_8048DE54(int index) {
         m2394[index].m0C = 0;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // inferred: releases every curve and empties both lists

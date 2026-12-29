@@ -26,26 +26,18 @@
 #include "macros.h"
 
 #include "atn/LightSetFree_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" double cos(double x);
 extern "C" double sin(double x);
 
 extern "C" {
-void GXLoadPosMtxImm(const float mtx[][4], unsigned int id);
-void GXLoadNrmMtxImm(const float mtx[][4], unsigned int id);
-void GXSetCurrentMtx(unsigned int id);
-void GXSetChanMatColor(int chan, GXColor color);
-void GXSetChanAmbColor(int chan, GXColor color);
 void GXSetTevColor(int id, GXColor color);
-void GXSetIndTexMtx(int id, const float offset[2][3], signed char scaleExp);
-void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
-void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
 void GXSetArray(int attr, const void* base, unsigned char stride);
 void GXCallDisplayList(const void* list, unsigned int size);
 }
 
 // inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
-extern "C" void PSMTXInvXpose(const Mtx src, Mtx dst);
 // inferred: texture matrix from scale, rotation (sin, cos) and translation
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
@@ -933,7 +925,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
             flags &= ~4;
         }
     }
-    flags &= (unsigned int)pass->m10;
+    flags &= pass->m10;
     if (entry->m58 != 0) {
         flags |= 0x40;
     }

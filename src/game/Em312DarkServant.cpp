@@ -8,29 +8,19 @@
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
 #include "game/BattleTask.h"
+#include "game/PlayerManager.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int atoi(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int rand();
 // inferred: effect manager methods (as in game/CharaTask.cpp)
 class BattleTask;
 BattleTask* fn_8013A194();
 extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
                             int c); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 Em312DarkServant::Em312DarkServant(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(1), m14DC(0), m14E0(0), m14E4(50.0f), m14E8(40.0f), m1570(900),
@@ -203,18 +193,11 @@ void Em312DarkServant::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x4000) == 0x4000) {
         m14E0 = m157C;
     }
-    // codegen: the original reloads both counters here (volatile reads)
-    if (*(int*)&m14E0 >= *(volatile int*)&m157C) {
+    if (IsDown_unk()) {
         KnockDown_unk();
-
     } else if (m58C == 12 && m14C0 < 25) {
         vf100(6);
     }
-}
-
-// inferred: name invented
-inline bool HasFlag54C_unk(CharaTask* c, unsigned int flag) {
-    return (c->m54C & flag) == flag;
 }
 
 int Em312DarkServant::fn_8030E490() {
@@ -226,17 +209,14 @@ void Em312DarkServant::fn_8030E4AC() {
 }
 
 void Em312DarkServant::fn_8030E530() {
-    Em312DarkServant* s = this;
-    s->m14E0 = 0;
-    if ((s->mStatus.m0C & 0x4000) == 0x4000) {
-        s->mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
+    m14E0 = 0;
+    if ((mStatus.m0C & 0x4000) == 0x4000) {
+        mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
     }
-    // codegen: the original reloads m54C after the test (volatile read through a cast)
-    if (s->m14D8 != 0 && (*(volatile unsigned int*)&s->m54C & 0x2000) == 0x2000) {
-        s->m14A8 |= 0x04000000;
-        s->m54C &= ~0x2000;
+    if (m14D8 != 0 && IsFlag54C_unk(0x2000)) {
+        m14A8 |= 0x04000000;
+        m54C &= ~0x2000;
     }
-
 }
 
 // inferred: list of servants of the master (name invented)
@@ -311,7 +291,7 @@ void Em312DarkServant::vf100(int state) {
     case 13:
         fn_805A4F1C(0x1E1, 0, 1, 1.0f, 0.0f);
         mFlag30 = 0;
-        if (m14D8 != 0 && (*(volatile unsigned int*)&m54C & 0x2000) != 0x2000) {
+        if (m14D8 != 0 && !IsFlag54C_unk(0x2000)) {
             m14A8 &= ~0x04000000;
             m54C |= 0x2000;
         }

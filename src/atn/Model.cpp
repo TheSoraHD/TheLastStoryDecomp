@@ -29,6 +29,7 @@
 #include "math/VecAssign_unk.h"
 #include "atn/TextureCompositor_unk.h"
 #include "atn/AABBTransform_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
@@ -44,9 +45,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int memcmp(const void* a, const void* b, unsigned long n);
 extern "C" int rand();
-extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* srcBase, atn::Vector3* dstBase, unsigned int count);
-extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXConcatArray(const Mtx a, const Mtx* srcBase, Mtx* dstBase, unsigned int count);
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
@@ -66,7 +64,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: skin matrices of the weighted vertex blocks (the paired-single versions 0x8009A0F8/0x8009A2C0
 // work on the locked cache; 0x80090C58/0x800910D4 on main memory and advance the output pointer)
-extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r, float t);
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
 extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
@@ -1691,7 +1688,6 @@ inline void PushBone_unk(Model* model, PBoneInterface* bone) {
 } // namespace atn
 
 // inferred: out[i] = root * b[i] * a[i]
-extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 
 // inferred: quicksort of the engine for the node lists (selection sort up to 20 elements, pivot from the

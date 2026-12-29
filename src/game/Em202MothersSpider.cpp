@@ -11,23 +11,17 @@
 #include "atn/Segment_unk.h"
 #include "game/GameTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 
-extern "C" GameTask* lbl_8087F430;
-extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/Em202Spider.cpp)
 // inferred: every caller walks the player list (lbl_8087F8A0)
 static inline CharaTask* NextChara_unk(CharaTask* chara) {
@@ -37,48 +31,8 @@ static inline CharaTask* NextChara_unk(CharaTask* chara) {
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 // inferred: segment against sphere test (fn_80050A1C <= radius^2; radius at 0xC, 0x80051B98)
 extern "C" int fn_80051B70(const Segment_unk* line, const atn::ColliSphereShape_unk* sphere);
-// inferred: zero vector
-extern "C" atn::Vector3 lbl_807C7030;
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
-namespace atn {
-class EffectManager;
-}
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 
-// inferred: effect `efp` on a model with no offset (name invented, as in game/Em202ForestSpider.cpp)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
-
-// inferred: front direction of the character (name invented)
-static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
-
-// inferred: position of a node (name invented)
-static inline atn::Vector3 NodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // inferred: vector copy, destination first (name invented)
 static inline void Assign_unk(atn::Vector3& d, const atn::Vector3& s) {
     d = s;
@@ -236,9 +190,9 @@ void Em202MothersSpider::vf10() {
                             float radius = 0.7f * head->m638->m58;
                             atn::Model* model = t->m88->GetModel_unk();
                             MtxPtr m = model->GetNodeMtx_unk("spine");
-                            atn::Vector3 a = NodePos_unk(m);
+                            atn::Vector3 a = GetNodePos_unk(m);
                             MtxPtr hm = mMotion.GetNodeMtx_unk("head");
-                            atn::Vector3 b = NodePos_unk(hm);
+                            atn::Vector3 b = GetNodePos_unk(hm);
                             atn::Vector3 pos = head->mPos;
                             a.y = 0.0f;
                             b.y = 0.0f;
@@ -650,10 +604,6 @@ void Em202MothersSpider::vf180() {
     mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
 }
 
-// inferred: position of a node of the model (name invented)
-static inline atn::Vector3 NodeP_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
 // codegen: a swallowed character is free again (names invented; by reference, the original reloads the pointer)
 static inline void ClearB9_unk(CharaTask* const& chara) {
     chara->mFlagB9 = 0;
@@ -698,7 +648,7 @@ void Em202MothersSpider::vf184() {
             atn::Vector3 fwd = FrontDir_unk(mRot);
             atn::Model* model = &mMotion;
             MtxPtr m = model->GetNodeMtx_unk("hips");
-            atn::Vector3 pos = NodeP_unk(m);
+            atn::Vector3 pos = GetNodePos_unk(m);
             pos += fwd * 10.0f;
             if (m1908.size() != 0) {
                 for (unsigned int i = 0; i < m1908.size(); i++) {

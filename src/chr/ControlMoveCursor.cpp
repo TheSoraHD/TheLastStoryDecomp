@@ -4,10 +4,10 @@
 #include "atn/Camera_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GameTask.h"
+#include "sdk/mtx.h"
 
 extern "C" double sqrt(double x);
 extern "C" double cos(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad

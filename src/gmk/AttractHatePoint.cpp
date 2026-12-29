@@ -11,7 +11,6 @@
 #include "game/PlayerTask.h"
 
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);

@@ -14,9 +14,8 @@
 #include "atn/RenderManager.h"
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
+#include "sdk/mtx.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" double cos(double x);

@@ -5,7 +5,6 @@
 #include "game/FriendArganan.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" CharaIdEntry_unk* fn_8020924C(int id);     // inferred: character table entry
 
 PlayerTask* PlayerTask::fn_8054A3DC(atn::Task* parent, int type, void* data) {
     if (parent != 0) {

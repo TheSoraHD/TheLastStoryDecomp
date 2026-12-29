@@ -133,7 +133,7 @@ static inline void ReserveLines_unk(std::vector<MsgLine_unk>& lines, unsigned in
         buf.mCap = n;
         LineCount_unk size = (LineCount_unk)lines.mSize;
         MsgLine_unk* first = lines.mData;
-        MsgLine_unk* last = first + (unsigned int)size;
+        MsgLine_unk* last = first + size;
         AppendLines_unk(buf, first, last);
         std::__vec_swap_unk(lines.mCap, buf.mCap);
         std::__vec_swap_unk(lines.mData, buf.mData);

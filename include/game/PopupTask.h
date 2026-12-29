@@ -90,7 +90,7 @@ struct PopupEntry_unk {
     float m08;
     int m0C;
     int m10;
-    int m14;
+    unsigned int m14;
     int m18;
     int m1C;
     atn::static_string<32, wchar_t, std::char_traits<wchar_t> > m20; // inferred: text

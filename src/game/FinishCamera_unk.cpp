@@ -16,15 +16,11 @@
 #include "game/HitInfo_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "macros.h"
+#include "atn/Pad_unk.h"
 
 // Everything below is inferred from the finishing camera (0x80378474..0x8037C71C); names are invented.
 
 extern "C" int rand();
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: graphics device (lbl_8087EEE0)
 namespace atn {
@@ -37,9 +33,6 @@ typedef void (*FinishMenuCallback_unk)(void* arg);
 
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #include "atn/Xsca_unk.h"
 
@@ -50,23 +43,13 @@ float lbl_8087DCE8 = 1.0f;
 float lbl_8087DCEC = 0.3f;
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameUI* lbl_8087F490;
-extern "C" GameVoice* lbl_8087F498;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* r);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" double sin(double x);
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-extern "C" double atan2(double y, double x);
 
 // inferred: rotation matrix z, then y, then x (weak copy; as in game/GameCamera_unk.cpp)
 static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {

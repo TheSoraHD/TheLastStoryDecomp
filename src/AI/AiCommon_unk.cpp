@@ -17,7 +17,6 @@
 #include "game/GameSceneFind_unk.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" int fn_802180A8(const char* name);        // inferred: motion id from its name
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)

@@ -123,8 +123,6 @@ static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
 }
 
 
-
-
 template <>
 int Puppeteer<CharaTask>::vf0C() {
     return 1;
@@ -1006,7 +1004,6 @@ inline atn::Vector3 atn::Vector3::operator-() const {
 namespace Event {
 
 } // namespace Event
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;

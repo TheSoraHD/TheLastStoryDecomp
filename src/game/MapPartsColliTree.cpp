@@ -2,7 +2,6 @@
 #include "atn/Memory.h"
 
 extern "C" char* strstr(const char*, const char*);
-extern "C" int strcmp(const char*, const char*);
 
 MapPartsColliTree* MapPartsColliTree::fn_80496420(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {

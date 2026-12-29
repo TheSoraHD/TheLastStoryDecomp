@@ -14,22 +14,17 @@
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "game/GameSceneFind_unk.h"
+#include "game/PlayerManager.h"
+#include "atn/Util_unk.h"
+#include "game/VecHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: color as four floats (name invented)
 typedef EffectColor_unk IvyColor_unk;
-extern "C" GameTask* lbl_8087F430;
 // inferred: path of a route point (8 bytes; as in gmk/MeetingSpot.cpp)
 #include "game/U16Table_unk.h"
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the ivy
 static const char* const sSounds_unk[] = {"SE_EM314_004"};
@@ -37,11 +32,6 @@ static const char* const sSounds_unk[] = {"SE_EM314_004"};
 // inferred: plays sound `id` at `pos`
 extern "C" atn::SoundRef fn_80310314(int id, const void* pos) {
     return fn_800C344C(sSounds_unk[id], pos, 0, -1, 1.0f);
-}
-
-// inferred: node position (name invented, as in game/Em205Ogre.cpp)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
@@ -359,8 +349,8 @@ void Em314Ivy::vf104() {
         (m137C & 0x400) == 0x400) {
         m15A8 = 1;
     }
-    if ((m1374 & 2) == 2 && (m54C & 0x2000) != 0x2000) {
-        *(volatile unsigned int*)&m54C |= 0x2000;
+    if ((m1374 & 2) == 2 && !IsFlag54C_unk(0x2000)) {
+        m54C |= 0x2000;
         if (m58C == 11 || m58C == 13) {
             m15A4 = 1;
         } else {

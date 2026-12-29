@@ -15,19 +15,16 @@
 #include "game/TownTask.h"
 #include "game/MiniMapTask.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace atn {
 class EffectManager;
 }
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: m50-m58 of the chase settings read as one vector (camera offset)
 inline atn::Vector3& ChaseCameraOffset_unk(GameConfig_unk* config) {
     return *(atn::Vector3*)&config->m4DC.m50;
 }
-extern "C" GameTask* lbl_8087F430;
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 ChaseManager* lbl_8087F098;
 
@@ -163,9 +160,6 @@ int ChaseManager::vf0C() {
 }
 
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" double sin(double x);
 
 // inferred: rotate `m` around `axis` when the angle is not zero (the constant is compared first)
@@ -415,19 +409,15 @@ enum ChaseState_unk {
     CHASE_ON_UNK
 };
 
-// codegen: body of fn_80182874 with the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other
-// way round in fn_80182874 and fn_801826E0: 0x80183970); name invented
-static inline void Release_unk(ChaseManager* self) {
-    self->mCatcher = 0;
-    self->mCaught = 0;
-    ChaseState_unk state = CHASE_ON_UNK;
-    self->mState = state;
-    self->mGuards.mSize = 0;
-}
-
 void ChaseManager::fn_80183948() {
     if (GetState_unk() != 0) {
-        Release_unk(this);
+        mCatcher = 0;
+        mCaught = 0;
+        // codegen: the state in a local of the enum (0 goes to r0 and 1 to r4 here, the other way round in fn_80182874
+        // and fn_801826E0: 0x80183970)
+        ChaseState_unk state = CHASE_ON_UNK;
+        mState = state;
+        mGuards.mSize = 0;
         StopCharas_unk(this);
     }
 }

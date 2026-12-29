@@ -14,10 +14,10 @@
 #include "game/MapPartsLocatorSet.h"
 #include "game/MapPartsModel.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #include "math/Color4f_unk.h"

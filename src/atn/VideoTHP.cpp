@@ -30,7 +30,6 @@ extern "C" float fn_805B6930();                   // THPPlayerGetFrameRate
 extern "C" int fn_805B6C0C(void* self, float volume, int time); // inferred: receives the video unchanged
 extern "C" int fn_805B6AE0(int volume, int time); // THPPlayerSetVolume
 extern "C" int fn_805B6474(void* rmode, int x, int y, int w, int h); // THPPlayerDrawCurrentFrame
-extern "C" void GXDrawDone();
 
 extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path

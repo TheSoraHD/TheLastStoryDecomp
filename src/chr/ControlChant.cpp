@@ -25,6 +25,7 @@
 #include "math/VecAssign_unk.h"
 #include "game/DamageResult_unk.h"
 #include "chr/ControlMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
@@ -60,11 +61,6 @@ extern "C" GameTask* lbl_8087F430;
 // inferred: party manager (as in game/CharaTask.cpp)
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
 
 
 // inferred: homing parameters of the magic bullets (defaults as in game/Em203GreaterDaemon.cpp)

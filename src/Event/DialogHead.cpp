@@ -13,6 +13,7 @@
 #include "std/string_substr.h"
 #include "chr/CharaEquip_unk.h"
 #include "math/VecAssign_unk.h"
+#include "sdk/mtx.h"
 
 // Everything below is inferred from Event::DialogHead (0x802251F8..0x802280B4); names are invented.
 
@@ -29,8 +30,6 @@ extern "C" int fn_802180A8(const char* name);                // inferred: motion
 extern "C" int fn_8006AA20(const char* path);                // inferred: nonzero if the file exists
 extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" float PSVECMag(const atn::Vector3* v);
 
 // inferred: frames per second of the fade in (the only .sdata value of the file)
 float lbl_8087DBB0 = 30.0f;

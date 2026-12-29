@@ -17,18 +17,11 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_Task.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
-extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
 extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70;
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" int fn_800A58D0(void* pad, int port);
 
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
@@ -50,9 +43,6 @@ extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int
 
 // inferred: tutorial entry (fn_8021F09C)
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
-
-// inferred: field (lbl_8087F430)
-extern "C" GameTask* lbl_8087F430;
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
 extern "C" void* fn_8000D9E8();
@@ -76,8 +66,6 @@ struct NewCampStatusSkillInfo_unk {
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
-
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[8] = {
     {"option_board01_0001", "status_logo.d2a", 0},
@@ -360,7 +348,7 @@ void NewCampPartsStatus::vf2C() {
     case 0:
         fn_805289A8();
         if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
-            (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
+            mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
         break;
@@ -599,7 +587,7 @@ void NewCampPartsStatus::fn_80528574(atn::D2A_Task* base, int* count, NewCampSta
 }
 
 void NewCampPartsStatus::fn_80528694() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     int page = mPage;
     m80 = page;
     m84 = mSets.mSize;
@@ -671,7 +659,7 @@ void NewCampPartsStatus::fn_805288BC(int state) {
 
 void NewCampPartsStatus::fn_805289A8() {
     fn_80528694();
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 5)) {
         ((NewCampTask*)m48)->fn_8052DEEC(0);
         fn_80117228(8);
@@ -686,7 +674,7 @@ void NewCampPartsStatus::fn_805289A8() {
 }
 
 void NewCampPartsStatus::fn_80528A90() {
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     m80 = mSkill;
     m84 = mSets[mPage].mSkills.mSize;
     fn_80510D64(1, 3);

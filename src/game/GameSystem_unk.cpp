@@ -9,6 +9,7 @@
 
 #include "game/HomeButtonMenu.h"
 #include "game/ResetShutdown.h"
+#include "atn/Pad_unk.h"
 
 extern "C" void OSSetResetCallback(void (*callback)());
 extern "C" void OSSetPowerCallback(void (*callback)());
@@ -19,7 +20,6 @@ extern "C" void OSReturnToDataManager();          // inferred: restart to the di
 extern "C" void HBMStartBlackOut();     // inferred: HBM library (stops the HOME button menu sound)
 extern "C" void* VISetPreRetraceCallback(void* callback);
 extern "C" void* VISetPostRetraceCallback(void* callback);
-extern "C" void* GXSetBreakPtCallback(void* callback);
 extern "C" void VISetBlack(int black);
 extern "C" void VIFlush();
 extern "C" void VIWaitForRetrace();
@@ -27,11 +27,6 @@ extern "C" void VIWaitForRetrace();
 namespace atn {
 class NandManager;
 }
-extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A5920(void* pad, int port, int all); // inferred: a button was pressed
-extern "C" int fn_800A59F0(void* pad, int port);          // inferred: a stick was moved
 extern "C" atn::Task* lbl_8087F530; // inferred: root task (parent of the fade)
 
 #include "game/ErrorManager.h"
@@ -40,9 +35,6 @@ extern "C" atn::Task* lbl_8087F530; // inferred: root task (parent of the fade)
 extern "C" {
 ResetShutdown* lbl_8087F9A0;
 }
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 
 // inferred: stops the game while the request is handled (name invented)
 inline void StopGame_unk() {

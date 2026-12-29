@@ -7,11 +7,7 @@
 #include "atn/AABB_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
-
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTX44Concat(const float a[4][4], const float b[4][4], float ab[4][4]); // inferred: PSMTX44Concat
-extern "C" void PSMTX44MultVecArray(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst,
-                            unsigned long n); // inferred: PSMTX44MultVecArray
+#include "sdk/mtx.h"
 
 
 // inferred: profile layer (debug menu "Profile Layer" of game/GameConfig_unk.cpp, its only user). Defined here because its .sbss is between

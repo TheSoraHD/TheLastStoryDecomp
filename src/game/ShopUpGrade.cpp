@@ -23,6 +23,8 @@
 #include "game/BattleTask.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 namespace std {
 // inferred: push_back of the entries (0x805969D4): the fast path goes through the base class, the reallocation through
@@ -42,22 +44,13 @@ inline void vector<ShopUpGradeEntry_unk>::__push_unk(size_type n, const ShopUpGr
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" wchar_t* wcsstr(const wchar_t* s, const wchar_t* sub);
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
-extern "C" GameTask* lbl_8087F430; // inferred: field
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518; // inferred: loader
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
@@ -95,8 +88,6 @@ extern "C" ShopColor_unk lbl_807C78A8;
 extern "C" ShopColor_unk lbl_807C78C8;
 extern "C" const wchar_t* fn_80211770(int id, int slot); // inferred: name of an upgraded item
 extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name of a skill
-extern "C" GameConfig_unk* lbl_8087F0A8;
-
 
 // inferred: message ids of the parameters and the parameters shown for weapons and protectors
 static const int sParamMsg[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
@@ -562,7 +553,7 @@ void ShopUpGrade::fn_8058C74C() {
     fn_805847EC(1);
     mTopCursor = mScroll.mCursor;
     m26078 = sMenus[mMode].mItems[mTopCursor];
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         switch (m26078) {
         case 0:
@@ -631,7 +622,7 @@ void ShopUpGrade::fn_8058CA44() {
     }
     mCursors[mTab] = mScroll.mCursor;
     mTops[mTab] = mScroll.mTop;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         int error = fn_8058D7F8(&mItems[mCursors[mTab]]);
         if (error == 0) {
@@ -978,9 +969,7 @@ template <class T>
 inline bool operator!=(const ShopSortIter_unk<T>& x, const ShopSortIter_unk<T>& y) { return x.mPtr != y.mPtr; }
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
-extern "C" int fn_800DD3FC(wchar_t* out, const wchar_t* format, ...); // inferred: swprintf
 
 // codegen: in an unnamed namespace (local linkage: the L"%s" of the predicates goes to the file pool
 // @wstringBase0 as in the original, not to a weak @STRING@)
@@ -1558,12 +1547,9 @@ void ShopUpGrade::fn_80597268(int show) {
     }
 }
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
     Inventory* party = Inventory::instance_;

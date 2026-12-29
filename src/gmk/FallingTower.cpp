@@ -2,10 +2,10 @@
 #include "gmk/FallingTower.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "sdk/mtx.h"
 
 extern "C" int atoi(const char* s);
 extern "C" double sin(double x);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name

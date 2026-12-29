@@ -15,6 +15,7 @@
 #include "db/ItemParam_unk.h"
 #include "atn/DebugMessages_unk.h"
 #include "gmk/GimmickMath_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -22,8 +23,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound

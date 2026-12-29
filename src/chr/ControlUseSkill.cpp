@@ -5,7 +5,6 @@
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameTask* lbl_8087F430; // inferred: field manager (as in game/CharaTask.cpp)
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: parameters of fn_8003EA3C (defined in game/CharaTask.cpp)
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters

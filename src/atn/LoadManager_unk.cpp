@@ -274,7 +274,7 @@ extern "C" void fn_8046BF88(Reader_unk* reader) {
     while (reader->mList.size() != 0) {
         std::list<ReadRequest_unk*>::const_iterator it = fn_8046BEE4(reader);
         ReadRequest_unk* req = ((std::__list_node_unk<ReadRequest_unk*>*&)it.mNode)->mData;
-        reader->mList.erase(std::list<ReadRequest_unk*>::const_iterator((std::__list_node_base_unk*)(int)PosOf_unk(it)));
+        reader->mList.erase(std::list<ReadRequest_unk*>::const_iterator((std::__list_node_base_unk*)PosOf_unk(it)));
         LoadCore* core = req->mCore;
         if (core->mRefCount == 0 && strstr(core->mPath, ".pk") == 0) {
             core->m05 = 1;

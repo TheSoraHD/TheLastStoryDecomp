@@ -4,19 +4,9 @@
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-
-// inferred: node position (name invented)
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
+#include "game/VecHelpers_unk.h"
 
 Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209SmallGolem(parent, info) {
     m1510 = 0x409;

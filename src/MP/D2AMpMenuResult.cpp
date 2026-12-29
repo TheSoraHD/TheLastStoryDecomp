@@ -4,7 +4,6 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
-#include "MP/D2AMpMenu_unk.h"
 #include "atn/TextTable_unk.h"
 #include "MP/MpLevel_unk.h"
 #include "game/Inventory.h"

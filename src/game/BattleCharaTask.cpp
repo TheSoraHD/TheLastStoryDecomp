@@ -52,14 +52,13 @@
 #include "gmk/Item.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" GameTask* lbl_8087F430;
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
-extern "C" BattleTask* lbl_8087F048;
 // inferred: colour as four floats (as in game/CharaTask.cpp)
 typedef EffectColor_unk Color4f_unk;
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: state checks of CharaTask written with a result flag (the original materializes each bool);
 // names invented
 static inline bool IsGrappledB_unk(CharaTask* c) {
@@ -80,11 +79,6 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 // inferred: target in front of the character within radius/theta
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: target searches of the effect manager (in front / around)
-extern "C" double cos(double x);
-extern "C" double sin(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inferred: kind of attack
 extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int arg);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: experience of a kill (as in gmk/FlyObjManager.cpp)
@@ -93,7 +87,6 @@ extern "C" void fn_80449448(int* a, int* b, int level, int cap);
 // inferred: popup texts (lbl_8087F8A8, as in gmk/FlyObjManager.cpp)
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" bool* fn_802185F4(); // inferred: motions in use
@@ -102,7 +95,6 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
-extern "C" MP::Manager2* lbl_8087F610;
 extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)
@@ -202,7 +194,6 @@ int BattleCharaTask::vf0C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp)
@@ -472,9 +463,6 @@ static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis (as in game/GameTask.cpp)
-struct Pad_unk;
-extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented

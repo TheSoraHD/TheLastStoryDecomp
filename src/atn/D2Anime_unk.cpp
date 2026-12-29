@@ -234,14 +234,6 @@ static inline void ReadMessage_unk(D2A_Reader_unk* reader, D2A_MessageData_unk* 
     reader->Read(&e->mAlign);
     reader->ReadTexts(&e->mTexts);
 }
-static inline void ReadReference_unk(D2A_Reader_unk* reader, D2A_ParamsData_unk* e) {
-    ReadElement_unk(reader, "Common", e);
-    reader->Read(&e->m12C);
-    reader->Read(&e->m130);
-    reader->Read(&e->m134);
-    reader->Read(&e->m138);
-    reader->Read(&e->m13C);
-}
 static inline void ReadWindow_unk(D2A_Reader_unk* reader, D2A_GroupData_unk* e) {
     ReadElement_unk(reader, "Common", e);
     unsigned int children = 0;
@@ -412,7 +404,12 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
             break;
         case 3:
             reference = (D2A_ParamsData_unk*)d2a->fn_801EF36C(type, id);
-            ReadReference_unk(&reader, reference);
+            ReadElement_unk(&reader, "Common", reference);
+            reader.Read(&reference->m12C);
+            reader.Read(&reference->m130);
+            reader.Read(&reference->m134);
+            reader.Read(&reference->m138);
+            reader.Read(&reference->m13C);
             break;
         case 5:
             window = (D2A_GroupData_unk*)d2a->fn_801EF36C(type, id);

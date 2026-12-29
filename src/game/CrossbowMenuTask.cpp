@@ -10,12 +10,10 @@
 #include "game/GameTask.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
+#include "atn/Util_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: sets the value of the pane `name` (name invented)
 static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -27,15 +25,12 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 }
 
 class GameTask;
-extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
 extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
 // inferred: id of the last entry (0x19C, the bolt item of CharaSub_unk; .sdata of this unit)
 extern "C" int lbl_8087DAA0 = 0x19C;
 // inferred: bullet data (db/SkillParam_unk)
-extern "C" HitInfo_unk* fn_80219E6C(int id);
-extern "C" GameUI* lbl_8087F490;
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
@@ -116,7 +111,7 @@ void CrossbowMenuTask::fn_801E9544() {
         m4C.push_back(lbl_8087DAA0);
     } else {
         int found = 0;
-        for (unsigned int i = 0; i < (unsigned int)list->mValues.mSize; i++) {
+        for (unsigned int i = 0; i < list->mValues.mSize; i++) {
             const int& id = list->mValues.mData[i];
             if (m158 == id) {
                 Insert_unk(m4C, 0, id);
@@ -296,7 +291,7 @@ void CrossbowMenuTask::fn_801E9ECC(int dir, int anim) {
             if (m150 < 0) {
                 m150 = m4C.mSize - 1;
             }
-            if ((unsigned int)m150 >= m4C.mSize) {
+            if (m150 >= m4C.mSize) {
                 m150 = 0;
             }
             if (m150 == 0) {

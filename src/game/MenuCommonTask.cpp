@@ -20,16 +20,13 @@
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/D2A_Manager.h"
+#include "atn/Pad_unk.h"
+#include "atn/Util_unk.h"
 
 extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
-extern "C" void* lbl_8087EF70; // inferred: pad
-extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 #include "atn/D2APoint_unk.h"
 // inferred: sets the value `index` of the pane `name` (name invented)
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
@@ -211,7 +208,7 @@ void MenuCommonTask::fn_804A313C() {
 void MenuCommonTask::vf10() {
     m9C = 0;
     m48 = 0;
-    void* pad = lbl_8087EF70;
+    Pad_unk* pad = lbl_8087EF70;
     if (m4C != 0) {
         if (m50->IsEnd_unk()) {
             if (fn_800A555C(pad, 0, 4) != 0 || fn_800A555C(pad, 0, 5) != 0) {
@@ -426,12 +423,9 @@ float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
 }
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
+// inferred: layout of a task (allocated after the text of the same call); name invented
 static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
+    return &task->mData.m10;
 }
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -452,7 +446,7 @@ void MenuCommonTask::fn_804A4300(const wchar_t* text) {
 // inferred: moves a list cursor with up/down (wrapping or clamping) and plays `sound` when it moved
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound) {
     if (count > 0) {
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         int old = *cursor;
         if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
             if (--*cursor < 0) {
@@ -494,7 +488,7 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
             end += page;
             last = old == --end;
         }
-        void* pad = lbl_8087EF70;
+        Pad_unk* pad = lbl_8087EF70;
         if (fn_800A55AC(pad, 0, 0) != 0 || fn_800A55AC(pad, 0, 0x1A) != 0) {
             (*cursor)--;
             if (first) {
@@ -824,7 +818,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     }
     if (id != 0 && (unsigned int)menu->m9C < 4) {
         MenuCommonNewEntry_unk entry;
-        entry.m00 = (int)id;
+        entry.m00 = id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
@@ -892,9 +886,6 @@ static const MenuButtonInfo_unk lbl_80757110[17] = {
     {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 0, 23},
     {570.0f, 407.0f, 560.0f, 395.0f, 0.0f, 0.0f, L"a", 51, 10079},
 };
-
-extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" const wchar_t* fn_80116FC0(int group, int id); // inferred: message text
 
 // inferred: sets the text of a pane of a menu anime (layout taken inside)
 inline void SetMenuText_unk(MenuD2A_unk* task, const char* name, const wchar_t* const& text) {
@@ -1059,7 +1050,7 @@ void MenuCommonTask::fn_804A660C(void* anime, atn::D2A_Common* element, atn::D2A
                     found = 1;
                 }
             } else {
-                hash = (unsigned int)event->m04;
+                hash = event->m04;
                 if (hash == fn_800DC6B4(entry->m08.mText)) {
                     found = 1;
                 }
@@ -1094,7 +1085,7 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
                     found = 1;
                 }
             } else {
-                hash = (unsigned int)event->m04;
+                hash = event->m04;
                 if (hash == fn_800DC6B4(entry->m08.mText)) {
                     found = 1;
                 }
@@ -1109,8 +1100,6 @@ void MenuCommonTask::fn_804A71F0(void* layout, atn::D2A_Common* element, atn::D2
     }
     ApplyColors_unk(color, color, color2);
 }
-
-extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: draws the name of an item at the top right
 void MenuCommonTask::fn_804A7DD4(int id) {

@@ -14,7 +14,6 @@
 #include "atn/ColliBase.h"
 
 extern "C" int rand();
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 extern "C" GameTask* lbl_8087F430;
 

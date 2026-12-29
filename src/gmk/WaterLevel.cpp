@@ -5,13 +5,10 @@
 #include "atn/Memory.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
+#include "sdk/mtx.h"
 
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 
 #include "math/Color4f_unk.h"
 extern "C" GameConfig_unk* lbl_8087F0A8;

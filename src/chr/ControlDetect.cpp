@@ -1,6 +1,5 @@
 #include "chr/ControlDetect.h"
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 namespace chr {
 

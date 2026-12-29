@@ -110,16 +110,6 @@ extern "C" TextAnimation* fn_800D94F8(Task* parent) {
 template <class T> static inline const unsigned int& SizeOf_unk(const std::vector<T>& v) { return v.mSize; }
 template <class T> static inline void Clear_unk(std::vector<T>& v) { unsigned int n = SizeOf_unk(v); v.mSize = SizeOf_unk(v) - n; }
 
-// inferred: removes every text
-static inline void ClearAll_unk(TextAnimation* self) {
-    self->m48.clear();
-    self->m54.clear();
-    self->m60.clear();
-    Clear_unk(self->m6C);
-    Clear_unk(self->m78);
-    Clear_unk(self->m84);
-}
-
 // inferred: last visible character of a text
 static inline int Last_unk(const std::vector<int>& v, int i) {
     const int& last = v[i];
@@ -444,8 +434,13 @@ void TextAnimation::vf14() {
 // inferred: removes every text now (arg 0) or after `arg` frames
 void TextAnimation::fn_800DAA3C(int arg) {
     if (arg == 0) {
-        ClearAll_unk(this);
-        this->mA4 = -1;
+        m48.clear();
+        m54.clear();
+        m60.clear();
+        Clear_unk(m6C);
+        Clear_unk(m78);
+        Clear_unk(m84);
+        mA4 = -1;
     } else {
         this->mA4 = arg;
         this->mA0 = arg;

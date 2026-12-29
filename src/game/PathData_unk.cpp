@@ -7,8 +7,6 @@
 #include "math/Vec.h"
 #include "std/vector.h"
 
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-
 // inferred: cubic of one segment and axis (the class of Event::PathSpline_unk: the weak vector code of the
 // spline is shared with game/Em403WarLion.cpp)
 using Event::PathCubic_unk;
@@ -22,15 +20,12 @@ inline void ClearVec_unk(std::vector<T>& v) {
     size -= n;
 }
 
-// inferred: size of a list through a reference, and clear() with it (as in gmk/CharaPathMove.cpp)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) {
-    return v.mSize;
-}
+// inferred: clear() of a list, with the size read through a reference (as in gmk/CharaPathMove.cpp)
 template <class V>
 static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
+    const unsigned int& size = v.mSize;
+    unsigned int n = size;
+    v.mSize = size - n;
 }
 
 // inferred: std::vector layout (data, size, capacity)

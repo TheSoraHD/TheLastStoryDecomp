@@ -83,9 +83,8 @@ struct Ring_unk : public atn::FixedArrayBase_unk {
     T& Next_unk() { return mData[(mFirst + mSize) & (N - 1)]; } // inferred: entry after the last one
     // inferred: weak copies 0x80487C08 and 0x80487C1C (called by Manager::vf10)
     // codegen: two empty asserts each (not empty?): with them Manager::vf10 is over the inlining budget of Wii/1.5
-    T& front() { ((void)0); ((void)0); return mData[mFirst]; }
+    T& front() { return mData[mFirst]; }
     void pop_front() {
-        ((void)0); ((void)0);
         mFirst = (mFirst + 1) & (N - 1);
         mSize--;
     }

@@ -204,8 +204,6 @@ void CharaLook_unk::fn_80129A6C() {
     }
 }
 
-extern "C" int strcmp(const char* a, const char* b);
-
 // inferred: rotations used by the node hook; names invented
 inline atn::Matrix3x4 RotMtx_unk(char axis, float rad) {
     atn::Matrix3x4 r;

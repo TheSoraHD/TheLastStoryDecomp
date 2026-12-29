@@ -236,8 +236,6 @@ inline void __vec_event_buf_unk<Event::Path>::__push_front_loop_unk(Event::Path*
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" int atoi(const char* s);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 extern "C" PlayerManager* lbl_8087F8A0;         // inferred: the party manager
 extern "C" atn::RenderConfig* lbl_8087EFA8;     // inferred: render settings
@@ -1490,7 +1488,6 @@ void Sequence::fn_8054204C(int id, const EffectLists_unk& lists) {
     entry.m00 = id;
     m184.push_back(entry);
 }
-
 
 
 // inferred: effect lists of the entry `id` of the list at 0x184

@@ -7,7 +7,6 @@
 #include "game/CharaListeners_unk.h"
 
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();

@@ -58,7 +58,7 @@ const T* CsvBase<T, Sep, Eol, Quote>::fn_8005B9CC() {
     int open = 1;
     int len = 0;
     unsigned int pos = m0C;
-    for (; pos < (unsigned int)m08; pos++) {
+    for (; pos < m08; pos++) {
         if (quoted) {
             if (m04[pos] == Quote) {
                 if (m04[pos + 1] == Quote) {
@@ -95,7 +95,7 @@ const T* CsvBase<T, Sep, Eol, Quote>::fn_8005B9CC() {
             }
         }
     }
-    if (open && (unsigned int)(len + m0C) >= (unsigned int)m08) {
+    if (open && len + m0C >= (unsigned int)m08) {
         m0C = m08;
     }
     if (m630 != 0) {
@@ -110,7 +110,7 @@ const T* CsvBase<T, Sep, Eol, Quote>::fn_8005B9CC() {
 template <class T, int Sep, int Eol, int Quote>
 int CsvBase<T, Sep, Eol, Quote>::fn_8005BBF8() {
     int quoted = 0;
-    for (; (unsigned int)m0C < (unsigned int)m08; m0C++) {
+    for (; m0C < (unsigned int)m08; m0C++) {
         if (quoted) {
             if (m04[m0C] == Quote) {
                 if (m04[m0C + 1] == Quote) {
@@ -127,7 +127,7 @@ int CsvBase<T, Sep, Eol, Quote>::fn_8005BBF8() {
                 quoted = 1;
             } else if (c == Eol) {
                 m0C += 2;
-                return (unsigned int)m0C < (unsigned int)m08;
+                return m0C < (unsigned int)m08;
             } else if (__IsLeadByte_unk(m04[m0C])) {
                 m0C++;
             }

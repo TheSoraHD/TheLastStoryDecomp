@@ -1,12 +1,11 @@
 #include "gmk/Ocean.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
+#include "sdk/mtx.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" double sin(double x);
 extern "C" double modf(double x, double* ip);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 

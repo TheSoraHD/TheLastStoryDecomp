@@ -7,6 +7,7 @@
 #include "std/vector.h"
 #include "Event/EventSpVector_unk.h"
 #include "Event/PathCubic.h"
+#include "sdk/mtx.h"
 namespace std {
 // codegen: the long bit read through an inline function returning bool (0x80113158: cntlzw/srwi twice, with the first
 // word in r6). Name invented.
@@ -119,10 +120,6 @@ inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::Pat
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
-extern "C" void PSQUATMultiply(const atn::Quaternion_unk* a, const atn::Quaternion_unk* b, atn::Quaternion_unk* ab);
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: pad (lbl_8087EF70)
 struct Pad_unk;

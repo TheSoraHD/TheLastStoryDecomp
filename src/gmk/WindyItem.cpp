@@ -15,15 +15,11 @@
 #include "game/Inventory.h"
 #include "game/PopupTask.h"
 #include "atn/EffectManager.h"
+#include "sdk/mtx.h"
 
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
-extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" GameTask* lbl_8087F430; // inferred: field task
-extern "C" float PSVECMag(const atn::Vector3* v);
-extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
@@ -51,8 +47,6 @@ extern "C" int fn_80051CD8(const WindySphere_unk* sphere, const atn::Vector3* bo
                                                                                     // box (half size, matrix)
 extern "C" int fn_80051B70(const atn::Vector3* line, const WindySphere_unk* sphere); // inferred: segment hits sphere
 
-extern "C" float PSVECSquareMag(const atn::Vector3* v);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: direction, half size and box matrix of an area (name invented)
 inline void gmk::WindyArea_unk::Setup_unk() {

@@ -1,14 +1,9 @@
 #include "game/Em002Skelton.h"
 #include "atn/EffectManager.h"
+#include "atn/EffectApi_unk.h"
 
-extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_80232B7C(const void* owner, int group);
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-namespace atn {
-class EffectManager;
-}
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
+#include "game/PlayEffect_unk.h"
 // inferred: parameters of fn_8003EA3C (defined in CharaTask.cpp)
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
@@ -40,24 +35,6 @@ int Em002Skelton::vf0C() {
         m14A8 |= 0x01000000;
     }
     return result;
-}
-
-// inferred: plays an effect on the model (name invented)
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void Em002Skelton::vfE8(HitMsg_unk* msg) {

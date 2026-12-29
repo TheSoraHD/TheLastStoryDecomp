@@ -24,46 +24,30 @@
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
+#include "sdk/mtx.h"
+#include "atn/FilePath_unk.h"
+#include "atn/EffectApi_unk.h"
+#include "atn/Util_unk.h"
+#include "game/PlayEffect_unk.h"
+#include "game/VecHelpers_unk.h"
 
-extern "C" unsigned long strlen(const char* s);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: std::string concatenation (weak copy 0x8006AFF8)
-extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 #include "db/WeaponParam_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
-extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
-extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
-extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
-extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
-extern "C" GameUI* lbl_8087F490;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" GameConfig_unk* lbl_8087F0A8;
-struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98;
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
-// inferred: item manager (Inventory::instance_)
-extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
 // automatic names)
@@ -121,22 +105,6 @@ static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shi
                                                "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
 // inferred: names invented
-static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    atn::Vector3 pos;
-    atn::Vector3 rot;
-    Color4f_unk color;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    color.r = 1.0f;
-    color.g = 1.0f;
-    color.b = 1.0f;
-    color.a = 1.0f;
-    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
-}
 static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
@@ -149,40 +117,7 @@ inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, blend, 0, 0, 1, 0.1f);
 }
-// inferred: direction in front of the character (z axis turned by the rotation; name invented)
-static inline atn::Vector3 Front_unk(float roty) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', roty);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-// inferred: same, reading the rotation after the vector is set (name invented)
-inline atn::Vector3 FrontR_unk(const atn::Vector3& rot) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    atn::Matrix3x4 m;
-    m.SetRotationY_unk(rot.y);
-    PSMTXMultVec(m.m, &v, &v);
-    return v;
-}
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-inline gs::WarpPoint* FindRoutePlace3_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        if (table->m78.mData[i].mId == id) {
-            return &table->m78.mData[i];
-        }
-    }
-    return 0;
-}
 inline gs::WarpPoint* FindRoutePlace4_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;
     for (unsigned int i = 0; i < table->m78.size(); i++) {
@@ -192,13 +127,6 @@ inline gs::WarpPoint* FindRoutePlace4_unk(int id) {
         }
     }
     return 0;
-}
-static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
-    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
-}
-inline bool IsMotionEnd_unk(atn::Model* model) {
-    float frame = model->mTracks[0].m08;
-    return frame >= model->fn_80097D7C(0);
 }
 
 Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
@@ -982,12 +910,6 @@ void Em201ZanGurgFinal::vf9C(int arg) {
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
-// inferred: yaw towards a direction on the ground (as the inlined ToRotation_unk; name invented)
-inline float YawTo_unk(const atn::Vector3& d) {
-    atn::Vector3 rot = d.ToRotation_unk();
-    return rot.y;
-}
-
 void Em201ZanGurgFinal::fn_80267F88() {
     if (m55C - 6U > 1 && m14B8 != 0) {
         fn_8016E970(3);
@@ -1031,16 +953,6 @@ void Em201ZanGurgFinal::fn_802682C4() {
     }
 }
 
-// inferred: hit of an attack between two frames (names invented)
-inline void Em201ZanGurgFinal_Hit_unk(Em201ZanGurgFinal* z, int frameEffect, int skill, const char* node) {
-    if (z->m14EC > 0 && z->m14BC == frameEffect) {
-        z->fn_8026F9BC(node);
-    }
-    HitInfo_unk* data = fn_80219E6C(skill);
-    z->fn_80144710();
-    lbl_8087F048->fn_800F8C6C(0, 0, z, data, z->m590, 0.0f, 30, -1);
-}
-
 void Em201ZanGurgFinal::fn_802684C0() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1055,7 +967,6 @@ void Em201ZanGurgFinal::fn_802684C0() {
     }
 }
 
-extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: homing parameters with their defaults (as ZesyaHoming_unk of game/Em101LittleZesya.cpp)
 struct ZanHoming_unk : public HomingParam_unk {
     ZanHoming_unk() {
@@ -1127,21 +1038,6 @@ inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const C
 
 // inferred: __MtxRotate with the angle by reference and the zero first (as ElderRotZYX_unk of
 // game/Em101ElderZesya.cpp); names invented
-inline void ZanMtxRotate_unk(Mtx m, char axis, const float& rad) {
-    if (0.0f != rad) {
-        Mtx r;
-        PSMTXRotRad(r, axis, rad);
-        Mtx t;
-        PSMTXConcat(m, r, t);
-        __MtxCopy(m, t);
-    }
-}
-inline void ZanRotZYX4_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    ZanMtxRotate_unk(m.m, 'z', rot.z);
-    ZanMtxRotate_unk(m.m, 'y', rot.y);
-    ZanMtxRotate_unk(m.m, 'x', rot.x);
-}
 void Em201ZanGurgFinal::fn_80268CB4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1175,7 +1071,7 @@ void Em201ZanGurgFinal::fn_80268CB4() {
     float g = -98.1f / (float)(fps * fps);
     atn::Vector3 move(0.0f, g, 0.29999998f);
     atn::Matrix3x4 m;
-    ZanRotZYX4_unk(m, mRot);
+    SetRotZYX_unk(m, mRot);
     PSMTXMultVec(m.m, &move, &move);
     atn::ColliResult_unk result;
     CharaTask::Sphere_unk sphere = fn_80176548(mPos);
@@ -1231,7 +1127,7 @@ static inline atn::Matrix3x4& BurstRotation_unk(atn::Matrix3x4& m, float rad) {
     return m;
 }
 static inline void SetBurstDir_unk(atn::Vector3& dir, const atn::Matrix3x4& m, const atn::Vector3& rot) {
-    dir = FrontR_unk(rot);
+    dir = FrontDir_unk(rot);
     PSMTXMultVec(m.m, &dir, &dir);
 }
 static inline void FireBurst_unk(BattleTask* mgr, CharaTask* self, HitInfo_unk* data, const atn::Vector3& dir,
@@ -1285,11 +1181,6 @@ void Em201ZanGurgFinal::fn_802692B4() {
     }
 }
 
-// inferred: negated vector (name invented)
-inline atn::Vector3 Neg2_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-
 // inferred: holds `chara` at `pos` facing `dir` (name invented; copies of the vectors)
 inline void Grab_unk(CharaTask* chara, atn::Vector3 pos, atn::Vector3 dir) {
     chara->fn_8015D2A0(pos, dir);
@@ -1306,7 +1197,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
             if (IsTarget_unk(p) && !p->fn_80155D70()) {
                 atn::Vector3 d = p->mPos - mPos;
-                float dot = PSVECDotProduct(&d, &FrontR_unk(mRot));
+                float dot = PSVECDotProduct(&d, &FrontDir_unk(mRot));
                 if (dot >= (float)cos(0.7853982f)) {
                     float dist = PSVECSquareMag(&d);
                     if (dist < 1600.0f) {
@@ -1323,8 +1214,8 @@ void Em201ZanGurgFinal::fn_802696F8() {
             }
         }
         if (m150C != 0) {
-            atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
-            atn::Vector3 back = Neg2_unk(FrontR_unk(mRot));
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 20.0f;
+            atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             Grab_unk(m150C, pos, back);
         } else {
             m1508 = 0;
@@ -1351,15 +1242,6 @@ void Em201ZanGurgFinal::fn_802696F8() {
     }
 }
 
-// inferred: plays `motion` from frame `frame` (name invented)
-inline void PlayMotionAt_unk(atn::Model* model, int motion, float frame) {
-    model->m34C = 1;
-    model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
-    model->mTracks[0].m0C = 1.0f;
-    model->mTracks[0].m08 = frame;
-}
-
 // inferred: holds the leader at `pos` facing `dir` (name invented; copies of the vectors)
 inline void GrabLeader_unk(CharaTask* chara, atn::Vector3 pos, atn::Vector3 dir) {
     chara->fn_8015D5B0(pos, dir);
@@ -1373,7 +1255,11 @@ inline void Release_unk(CharaTask* chara, atn::Vector3 pos) {
 // inferred: grab of the leader (state 14)
 void Em201ZanGurgFinal::fn_80269CBC() {
     if (atn::Abs_unk(mMotion.mTracks[0].m08 - 70.0f) < 1.1920929e-7f) {
-        PlayMotionAt_unk(&mMotion, 0x145, 70.0f);
+        mMotion.m34C = 1;
+        mMotion.mTracks[0].m20 = 1.0f;
+        mMotion.fn_80097C08(0, 0x145, 1.0f, 0, 0, 1, 0.1f);
+        mMotion.mTracks[0].m0C = 1.0f;
+        mMotion.mTracks[0].m08 = 70.0f;
     }
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1381,8 +1267,8 @@ void Em201ZanGurgFinal::fn_80269CBC() {
     } else if (atn::Abs_unk(mMotion.mTracks[0].m08 - 24.0f) < 1.1920929e-7f) {
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->fn_8017A450() < 5) {
-            atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
-            atn::Vector3 back = Neg2_unk(FrontR_unk(mRot));
+            atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 20.0f;
+            atn::Vector3 back = Neg_unk(FrontDir_unk(mRot));
             GrabLeader_unk(leader, pos, back);
         } else {
             Release_unk(leader, mPos);
@@ -1589,7 +1475,7 @@ void Em201ZanGurgFinal::fn_8026AC8C() {
     }
     if (m14C4 == 1 && mMotion.mTracks[0].m08 > 54.0f) {
         m14C4 = 2;
-        atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
+        atn::Vector3 pos = mPos + FrontDir_unk(mRot) * 20.0f;
         fn_80232B7C(0, 0);
         lbl_8087F3C0->fn_8023A8B4(&m160C, 0, 0, pos, lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 3.0f);
         HitInfo_unk* data = fn_80219E6C(0x619);
@@ -1866,7 +1752,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         atn::Vector3 from = prev == 3 ? leader->mPos : mPos;
         from.y += 10.0f;
         atn::Vector3 to = from;
-        atn::Vector3 dir = prev == 3 ? FrontR_unk(leader->mRot) : FrontR_unk(mRot);
+        atn::Vector3 dir = prev == 3 ? FrontDir_unk(leader->mRot) : FrontDir_unk(mRot);
         atn::Vector3 n;
         n = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f)) - dir;
         PSVECNormalize(&n, &n);
@@ -1885,9 +1771,6 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: small helpers of fn_8026DB8C (names invented)
-static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline float LerpF_unk(const float& a, const float& b, float t) {
     return (b - a) * t + a;
 }
@@ -2052,7 +1935,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     atn::Vector3 from2 = chara->mPos;
                     from2.y += 10.0f;
                     atn::Vector3 to2 = from2;
-                    atn::Vector3 front = FrontR_unk(chara->mRot);
+                    atn::Vector3 front = FrontDir_unk(chara->mRot);
                     atn::Vector3 n;
                     n = Cross_unk(front, atn::Vector3(0.0f, 1.0f, 0.0f)) - front;
                     PSVECNormalize(&n, &n);
@@ -2210,7 +2093,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     }
     switch (point) {
     case 0:
-        *pos = TargetPos_unk(m14B8) + Neg2_unk(d) * 25.0f;
+        *pos = TargetPos_unk(m14B8) + Neg_unk(d) * 25.0f;
         pos->y += 10.0f;
         break;
     case 1:
@@ -2222,11 +2105,11 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
         pos->y += 10.0f;
         break;
     case 4:
-        *pos = TargetPos_unk(m14B8) + Neg2_unk(d) * 50.0f;
+        *pos = TargetPos_unk(m14B8) + Neg_unk(d) * 50.0f;
         pos->y += 10.0f;
         break;
     case 5:
-        *pos = TargetPos_unk(m14B8) + Neg2_unk(d) * 20.0f;
+        *pos = TargetPos_unk(m14B8) + Neg_unk(d) * 20.0f;
         pos->y += 10.0f;
         break;
     case 6:

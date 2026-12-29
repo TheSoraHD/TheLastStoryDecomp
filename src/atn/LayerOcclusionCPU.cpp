@@ -13,10 +13,9 @@
 #include "atn/Layer3D.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/QuantS16_unk.h"
+#include "sdk/mtx.h"
 
 extern "C" int memcmp(const void* a, const void* b, unsigned long n);
-extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
-                                           unsigned char mipmap, unsigned char maxLod);
 
 // inferred: aligned array allocation (size, align, heap, name, file, line)
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
@@ -382,8 +381,6 @@ __declspec(noinline) void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, Oc
 
 } // namespace atn
 
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-
 
 // inferred: vertex of an occluder mesh stored as three s16 with `frac` fractional bits, loaded with
 // psq_l through GQR6
@@ -713,7 +710,6 @@ int lbl_8087D8C0 = 0;
 int lbl_8087D8C4 = 31;
 }
 
-extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned long count);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
 

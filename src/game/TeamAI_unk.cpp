@@ -11,16 +11,11 @@
 #include "math/VecAssign_unk.h"
 #include "std/msl_common.h"
 #include "atn/DebugMessages_unk.h"
+#include "sdk/mtx.h"
 
-extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 extern "C" int rand();
-extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
-extern "C" BattleTask* lbl_8087F048; // inferred: battle task
-extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // inferred: std::map<float, int> of MSL (<map> is not available here), laid out by hand as the trees of

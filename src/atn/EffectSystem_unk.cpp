@@ -9,6 +9,7 @@
 #include "atn/Camera_unk.h"
 #include "atn/Scene.h"
 #include "atn/RenderSetting_unk.h"
+#include "sdk/mtx.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "math/VecAssign_unk.h"
 #include "atn/EffectVertex_unk.h"
@@ -335,8 +336,6 @@ void EffectSystem_unk::fn_8022C3F0() {
     }
 }
 
-extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: length of a column of a matrix (name invented)
 static inline float EffectColLen_unk(const atn::Matrix3x4& m, int i) {
@@ -586,7 +585,6 @@ int EffectInst_unk::fn_8022D328(int layer) {
     return 1;
 }
 
-extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: draws the slots of an instance with the camera matrices
 
@@ -809,7 +807,6 @@ EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_un
     return slot;
 }
 
-extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: vertex buffer and draw queue of the effects (atn/EffectDesc_unk.cpp)
 extern "C" EffectVertex_unk* fn_80234C84(int count);
 extern "C" void fn_80236B84(int count, EffectVertex_unk* verts, void* a, void* b, const float* color,
@@ -1690,7 +1687,6 @@ void EffectSlot_unk::fn_80231508() {
     this->m80.y += dir.y;
     this->m80.z += dir.z;
 }
-
 
 
 // codegen: moves the slots of an instance and emits their particles
