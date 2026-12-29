@@ -29,6 +29,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 namespace std {
 
@@ -878,15 +879,6 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
     }
 }
 
-// inferred: camera shake (as in game/Em203GreaterDaemonRed.cpp)
-static inline void ShakeCamera_unk(int frames, float a, float b) {
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frames;
-    field->mCamera.mShake.mWidth = a;
-    field->mCamera.mShake.mHeight = b;
-}
-
 // inferred: starts state 13 (lands on the ground)
 inline void Em203GreaterDaemonRedMp::StartState13_unk() {
     m58C = 13;
@@ -959,7 +951,7 @@ thunder.mFrame = m160C;
             int id = effect->fn_800F8548();
             effect->fn_800FAB80(this, m1500, id, &bolt.mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             if (i % 2 == 0) {
-                ShakeCamera_unk(5, 1.0f, 3.0f);
+                ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 3.0f);
             }
         }
     }
@@ -991,7 +983,7 @@ void Em203GreaterDaemonRedMp::fn_802A057C() {
         }
         // inferred: the original tests m14EC twice (two `beq cr1`)
         if (m14EC != 0 && mMotion.mTracks[0].m08 < 41.0f && m14EC != 0 && mMotion.mTracks[0].m08 >= 40.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         if (m14EC != 0 && mMotion.mTracks[0].m08 < 44.0f) {
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
@@ -1193,7 +1185,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             }
         }
         if (mMotion.mTracks[0].m08 < 36.0f && mMotion.mTracks[0].m08 >= 35.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         mPos.y += m1560.y / mMotion.fn_80097D7C(0);
         if (mPos.y < 0.0f) {
@@ -1432,7 +1424,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
     }
     for (unsigned int i = 0; i < m15EC.size(); i++) {
         if (m15C4 == m15EC[i].mFrame) {
-            ShakeCamera_unk(1, 0.2f, 0.1f);
+            ShakeCamera_unk(lbl_8087F430, 1, 0.2f, 0.1f);
         }
     }
     m15C4++;
@@ -1547,12 +1539,6 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
 
 // inferred: the route point nearest to the daemon among the high hover points (m156C)
 
-
-// codegen: route table of the game task through a getter that takes the task (registers of the original; as
-// in game/Em101ElderZesya.cpp; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
 
 int Em203GreaterDaemonRedMp::fn_802A4194(int arg) {
     if (m15A8.size() == 0) {

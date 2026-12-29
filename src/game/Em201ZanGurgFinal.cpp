@@ -29,6 +29,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -118,17 +119,6 @@ inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, blend, 0, 0, 1, 0.1f);
 }
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindRoutePlace4_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
 
 Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(1.0f), m14CC(0), m14D0(0),
@@ -216,7 +206,7 @@ int Em201ZanGurgFinal::vf0C() {
 
 void Em201ZanGurgFinal::fn_8026580C() {
     if (lbl_8087F430 != 0) {
-        gs::WarpPoint* place = FindRoutePlace4_unk(0x262);
+        gs::WarpPoint* place = FindRoutePlace3_unk(0x262);
         if (place != 0) {
             m14F4 = place->mPos;
         }
@@ -1037,8 +1027,6 @@ inline void SetPos_unk(CharaTask* c, const atn::ColliResult_unk& result, const C
     c->mPos = pos;
 }
 
-// inferred: __MtxRotate with the angle by reference and the zero first (as ElderRotZYX_unk of
-// game/Em101ElderZesya.cpp); names invented
 void Em201ZanGurgFinal::fn_80268CB4() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {

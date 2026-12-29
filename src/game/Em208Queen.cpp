@@ -24,6 +24,7 @@
 #include "atn/Util_unk.h"
 #include "game/SkillEffectManager.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp)
 extern "C" int rand();
@@ -53,28 +54,6 @@ static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
 // inferred: route points of state 15 (lbl_80746DB0)
 static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E, 0x25F, 0x260};
 
-// codegen: GameScene::FindPlace_unk with the array read inside the loop (register order of the
-// original)
-static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-// inferred: as FindRoutePlace2_unk on the field table (name invented)
-static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
 // inferred: shows the battle message `id` with the name of the queen (as in game/Em309Ghoul.cpp)
 inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), queen->m60->mName);

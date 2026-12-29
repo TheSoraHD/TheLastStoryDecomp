@@ -28,6 +28,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 // codegen: empty release assert (some state functions of the original are not auto-inlined)
 
@@ -1277,15 +1278,6 @@ void Em203GreaterDaemon::fn_8028D5C8() {
     }
 }
 
-// inferred: shakes the camera (name invented)
-static inline void ShakeCamera_unk(int frames, float a, float b) {
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frames;
-    field->mCamera.mShake.mWidth = a;
-    field->mCamera.mShake.mHeight = b;
-}
-
 // inferred: starts state 14 (tackle; name invented)
 inline void Em203GreaterDaemon::StartTackle_unk() {
     m58C = 14;
@@ -1308,7 +1300,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
         mPos += m151C * k;
     }
     if (m14DC != 0 && mMotion.mTracks[0].m08 < 41.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 40.0f) {
-        ShakeCamera_unk(10, 1.0f, 2.0f);
+        ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         if (lbl_8087F430->fn_80370A78(0xA0) == 0) {
             lbl_8087F430->fn_80370AE4(0xA0, 1);
         }
@@ -1384,7 +1376,7 @@ void Em203GreaterDaemon::fn_8028E800() {
             m1540 = 0;
         }
         if (m14DC != 0 && mMotion.mTracks[0].m08 < 36.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 35.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         mPos += m151C * (1.0f / mMotion.fn_80097D7C(0));
         float frame = mMotion.mTracks[0].m08;
@@ -1514,7 +1506,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
             }
             m15B4 += 1.8849558f;
         }
-        ShakeCamera_unk(1, 0.1f, 0.1f);
+        ShakeCamera_unk(lbl_8087F430, 1, 0.1f, 0.1f);
     }
 }
 // inferred: back to state 6 (idle in the air)

@@ -30,6 +30,7 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
+#include "game/ListClear_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -104,15 +105,6 @@ inline void Die_unk(Em001Necromancer* necro) {
         necro->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         necro->fn_800EB7A0();
     }
-}
-
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
 }
 
 Em001Necromancer::Em001Necromancer(atn::Task* parent, EnemyInfo_unk* info)

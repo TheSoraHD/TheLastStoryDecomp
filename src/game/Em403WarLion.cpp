@@ -30,6 +30,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/BeastHelpers_unk.h"
 
 // inferred: circuit of the war lion around the arena: place id and two flags (names invented)
 struct WarLionPlace_unk {
@@ -53,22 +54,6 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (length == 0.0f) {
-        length = 1.0f;
-    }
-    return length;
-}
-static inline float Clamp01_unk(float x) {
-    if (x < 0.0f) {
-        x = 0.0f;
-    } else if (x > 1.0f) {
-        x = 1.0f;
-    }
-    return x;
-}
 #include "math/Color4f_unk.h"
 #include "atn/Copy_unk.h"
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
@@ -683,25 +668,6 @@ void Em403WarLion::vf24() {
     mMotion.mTracks[2].m20 = dash;
 }
 
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
-
-// inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
-    return node.m10;
-}
-
-// inferred: rotation around the x axis (name invented)
-static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
-    atn::Quaternion_unk q;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad(&q, &axis, rad);
-    return q;
-}
-
-// inferred: q = rot * q (name invented)
-static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
-    PSQUATMultiply(&rot, &q, &q);
-}
 
 // inferred: turns the neck and the spine with the lean (node pose callback)
 void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
@@ -1525,15 +1491,6 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
         return 1;
     }
     return 0;
-}
-
-// codegen: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
-// dir take the registers of the original)
-static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
-    atn::Vector3 v;
-    atn::VecAssign_unk(v, dir);
-    PSMTXMultVec(m, &v, &v);
-    return v;
 }
 
 // inferred: best place at distance `dist` on the left or the right of `target` (rotation `rot`):

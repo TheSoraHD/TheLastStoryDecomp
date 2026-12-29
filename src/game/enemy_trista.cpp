@@ -14,6 +14,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -481,15 +482,6 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-// inferred: as GameCamera::fn_8026610C, on the target itself (the original keeps its address for every field)
-static inline void LookAt_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, float fovy, int keep) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = fovy;
-    t.m04 = keep != 0 ? t.m08 : 0;
-}
-
 void EnemyTrista::fn_8035D294() {
     GameCamera* camera = &lbl_8087F430->mCamera;
     switch (m55C) {
@@ -511,7 +503,7 @@ void EnemyTrista::fn_8035D294() {
                 mode->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                LookAt_unk(camera->mTarget, look, 0.0f, 0);
+                SetCamTarget_unk(camera->mTarget, look, 0.0f, 0);
                 m14D8 = 1;
             } else {
                 camera->m834 = this;

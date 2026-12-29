@@ -27,6 +27,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 namespace std {
 
@@ -322,9 +323,6 @@ inline void Em203GreaterDaemonRed::StartState13_unk() {
 
 // inferred: route table of the game task, and element of a vector by reference (the original keeps the array and
 // the offset across the call and reads the element after it; names invented)
-static inline GameScene* TableOfH_unk(GameTask* task) {
-    return task->m10D8;
-}
 static inline gs::WarpPoint*& AtR_unk(gs::WarpPoint** a, unsigned int i) {
     return a[i];
 }
@@ -351,7 +349,7 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
     fn_8029C564(1);
     // codegen: local that nobody reads (numbers of the array and the offset, r28/r29)
     gs::WarpPoint*& point = m1564[far];
-    GameScene* table = TableOfH_unk(lbl_8087F430);
+    GameScene* table = TableOf_unk(lbl_8087F430);
     int index = ((GameScene*)table)->fn_803C1560(&AtR_unk(m1564.begin(), far)->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
     m1540 = &table->m98[index];
     if (m153C == 0 || m1540 == 0 || m153C == m1540) {
@@ -915,15 +913,6 @@ void Em203GreaterDaemonRed::fn_80297114() {
     }
 }
 
-// inferred: shakes the camera (name invented)
-static inline void ShakeCamera_unk(int frames, float a, float b) {
-    GameTask* field = lbl_8087F430;
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frames;
-    field->mCamera.mShake.mWidth = a;
-    field->mCamera.mShake.mHeight = b;
-}
-
 // inferred: effect at a skill effect (name invented)
 static inline void HitEffect_unk(atn::EfpFile* efp, SkillEffect* skill) {
     Color4f_unk c;
@@ -1097,7 +1086,7 @@ thunder.mFrame = m15E0;
             int id = effect->fn_800F8548();
             effect->fn_800FAB80(this, m14FC[m14C8], id, &m15D4[i].mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             if (i % 3 == 0) {
-                ShakeCamera_unk(5, 1.0f, 3.0f);
+                ShakeCamera_unk(lbl_8087F430, 5, 1.0f, 3.0f);
                 fn_800C31F4("SE_EM203_004", 0, -1, 1.0f);
             }
         } else if (m15E0 == m169C + m15D4[i].mFrame + 30) {
@@ -1140,7 +1129,7 @@ void Em203GreaterDaemonRed::fn_80298580() {
         }
         if (m14DC[m14C8] != 0) {
             if (mMotion.mTracks[0].m08 < 41.0f && mMotion.mTracks[0].m08 >= 40.0f) {
-                ShakeCamera_unk(10, 1.0f, 2.0f);
+                ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
             } else if (mMotion.mTracks[0].m08 < 44.0f) {
                 atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
                 lbl_8087F048->fn_800FAB80(this, m14DC[m14C8], m590, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1261,7 +1250,7 @@ void Em203GreaterDaemonRed::fn_802992F8() {
             m14B4 = 1;
         }
         if (mMotion.mTracks[0].m08 < 36.0f && mMotion.mTracks[0].m08 >= 35.0f) {
-            ShakeCamera_unk(10, 1.0f, 2.0f);
+            ShakeCamera_unk(lbl_8087F430, 10, 1.0f, 2.0f);
         }
         mPos.y += m1530.y / mMotion.fn_80097D7C(0);
     } else if (m14B4 == 1 && m14B8 > m167C * 30) {
@@ -1630,7 +1619,7 @@ int Em203GreaterDaemonRed::fn_8029B704() {
     }
     for (unsigned int i = 0; i < m15A8.mSize; i++) {
         if (m1580 == m15A8[i].mFrame) {
-            ShakeCamera_unk(1, 0.2f, 0.1f);
+            ShakeCamera_unk(lbl_8087F430, 1, 0.2f, 0.1f);
         }
     }
     m1580++;
@@ -1703,12 +1692,6 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         lbl_8087F048->fn_800F8574(this, m14D4[m14C8], &pos, &dir, &param, 0x504, 0, 0.0f, 1.0f);
         i++;
     }
-}
-
-// codegen: route table of the game task through a getter that takes the task (registers of the original; as
-// in game/Em101ElderZesya.cpp; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 // inferred: the route point nearest to the daemon among the high hover points (m153C)

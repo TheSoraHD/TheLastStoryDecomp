@@ -31,14 +31,8 @@
 #include "atn/FilePath_unk.h"
 #include "atn/EffectApi_unk.h"
 #include "game/VecHelpers_unk.h"
-
-// inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frame;
-    field->mCamera.mShake.mWidth = x;
-    field->mCamera.mShake.mHeight = y;
-}
+#include "game/FieldHelpers_unk.h"
+#include "game/BeastHelpers_unk.h"
 
 // inferred: nodes of the hit spheres (vf50, vf54)
 static const char* const sSphereNodes_unk[3] = {"head", "waist", "spine"};
@@ -61,24 +55,6 @@ static const QuadCapsule_unk sQuadCapsules_unk[5] = {
 static float sAngle_unk = atn::DegToRad_unk(50.0f);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-
-// inferred: as in game/CharaTask.cpp (names invented)
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (length == 0.0f) {
-        length = 1.0f;
-    }
-    return length;
-}
-static inline float Clamp01_unk(float x) {
-    if (x < 0.0f) {
-        x = 0.0f;
-    } else if (x > 1.0f) {
-        x = 1.0f;
-    }
-    return x;
-}
 
 
 struct HitResult_unk;
@@ -120,19 +96,6 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-
-// inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop
-// (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindQuadPlace_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
 
 inline void LastCocoonQuadruped::SetMode_unk(int mode) {
     m14BC = 0;
@@ -420,7 +383,7 @@ void LastCocoonQuadruped::vf40(HitMsg_unk* msg) {
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;
     if (rate < 0.5f) {
         m14C4 = 7;
-        gs::WarpPoint* place = FindQuadPlace_unk(600);
+        gs::WarpPoint* place = FindRoutePlace3_unk(600);
         if (place != 0) {
             m14D4 = place->mPos;
             atn::VecAssign_unk(m14E0, atn::Vector3(0.0f, place->m14, 0.0f));
@@ -927,7 +890,7 @@ void LastCocoonQuadruped::fn_804635B4() {
 void LastCocoonQuadruped::fn_80463610() {
     if (mMotion.mTracks[0].m00 == 0x14A) {
         if ((float)__fabs(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
-            Shake_unk(lbl_8087F430, 60, 0.3f, 0.3f);
+            ShakeCamera_unk(lbl_8087F430, 60, 0.3f, 0.3f);
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
@@ -935,7 +898,7 @@ void LastCocoonQuadruped::fn_80463610() {
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
             mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
-            Shake_unk(lbl_8087F430, 180, 0.1f, 0.1f);
+            ShakeCamera_unk(lbl_8087F430, 180, 0.1f, 0.1f);
             fn_800C344C("SE_EM206_027", &mPos, 0, -1, 1.0f);
         }
     } else {
@@ -1199,7 +1162,7 @@ void LastCocoonQuadruped::fn_804655AC() {
         mPos += step;
         frame = mMotion.mTracks[0].m08;
         if (frame > 20.0f) {
-            gs::WarpPoint* place = FindQuadPlace_unk(600);
+            gs::WarpPoint* place = FindRoutePlace3_unk(600);
             if (place != 0) {
                 atn::Vector3 d = place->mPos - mPos;
                 mRot.y += 0.3f * atn::WrapAngle_unk(d.ToRotationZ_unk().y - mRot.y);
@@ -1384,7 +1347,7 @@ void LastCocoonQuadruped::fn_804666D8() {
 
 void LastCocoonQuadruped::fn_80466868() {
     if ((float)__fabs(mMotion.mTracks[0].m08 - 3.0f) < 1.1920929e-7f) {
-        Shake_unk(lbl_8087F430, 60, 0.3f, 0.3f);
+        ShakeCamera_unk(lbl_8087F430, 60, 0.3f, 0.3f);
     }
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1561,15 +1524,6 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
 }
 
 
-// codegen: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
-// dir take the registers of the original, as in Em403WarLion fn_8032A3D4)
-static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
-    atn::Vector3 v;
-    atn::VecAssign_unk(v, dir);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
-
 void LastCocoonQuadruped::fn_80468534(atn::Vector3* pos, float* angle, const atn::Vector3& at, float base,
                                       float dist) {
     atn::Vector3 dir;
@@ -1620,7 +1574,7 @@ atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int kind8, int kind4) {
     for (int i = 0; i < 10; i++) {
         const QuadPlace_unk& e = sQuadPlaces[i];
         if (e.m08 == kind8 && e.m04 == kind4) {
-            gs::WarpPoint* place = FindQuadPlace_unk(e.mId);
+            gs::WarpPoint* place = FindRoutePlace3_unk(e.mId);
             if (place != 0) {
                 float dist = LengthSq_unk(place->mPos - center);
                 if (dist > maxDist) {
@@ -1649,7 +1603,7 @@ atn::Vector3 LastCocoonQuadruped::fn_80468A08(int id, int* next) {
             }
         }
     }
-    gs::WarpPoint* place = FindQuadPlace_unk(nextId);
+    gs::WarpPoint* place = FindRoutePlace3_unk(nextId);
     if (place != 0) {
         pos = place->mPos;
     }

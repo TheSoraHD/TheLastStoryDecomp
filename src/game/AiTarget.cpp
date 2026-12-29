@@ -31,11 +31,7 @@
 #include "game/TeamAIManager.h"
 #include "math/VecAssign_unk.h"
 #include "game/PlayerManager.h"
-// inferred: route table of the game task through a getter that takes the task (as in game/Em203GreaterDaemonRed.cpp;
-// name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
-}
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)

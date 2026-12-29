@@ -33,6 +33,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/ListClear_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: camera settings block of the field (as CameraParam_unk of chr/ControlBreakOpen.cpp)
@@ -202,15 +203,6 @@ inline void Em301LShade::StartAbsorb_unk(int kind) {
     }
 }
 
-// inferred: size of a list by reference, and clear() of MSL written with it (names invented)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) { return v.mSize; }
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
-
 Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(0), m14DC(0), m14E0(1), m14E4(0), m14E8(0), m14EC(0),
       m14F0(10), m14F4(0), m14F8(900), m14FC(0), m1500(0), m1504(0), m1508(0), m150C(0), m152C(1), m1530(0x451),
@@ -247,7 +239,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     m1614.LoadRequest("ef_bd013.efp");
     m15F0[0].LoadRequest("ef_uc063.efp");
     m15F0[1].LoadRequest("ef_uc064.efp");
-    ClearList_unk(m15AC);
+    m15AC.clear();
     ClearList_unk(m162C);
     ClearList_unk(m1638);
     ClearList_unk(m1644);

@@ -29,6 +29,8 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
+#include "game/ListClear_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -105,17 +107,6 @@ static inline bool IsBindable_unk(CharaTask* c) {
     return CanMove_unk(c) && IsGrappled_unk(c) == 0;
 }
 
-// inferred: size of a list through a reference (the clear() of MSL; as in game/Em301LShade.cpp)
-template <class V>
-static inline const unsigned int& SizeOf_unk(const V& v) {
-    return v.mSize;
-}
-template <class V>
-static inline void ClearList_unk(V& v) {
-    unsigned int n = SizeOf_unk(v);
-    v.mSize = SizeOf_unk(v) - n;
-}
-
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14BC(0), m14D4(0), m14DC(0), m14E0(0), m14E4(0), m14E8(0), m14EC(0), m14F0(0.0f),
       m14F4(0.0f), m14F8(0), m14FC(1), m1500(0), m1504(30.0f), m1508(0x3F2), m150C(0x3F2), m1510(40.0f),
@@ -139,7 +130,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, EnemyInfo_unk* info)
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m1938.vf0C(path.c_str());
-    ClearList_unk(m1908);
+    m1908.clear();
     ClearList_unk(m14B0);
     ClearList_unk(m14C0);
     m1914.LoadRequest("/effect/ef_bd003.efp");
@@ -853,20 +844,8 @@ void Em202ForestSpider::vf124() {
     }
 }
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em202Spider.cpp)
-inline gs::WarpPoint* FindForestPlace_unk(int id) {
-    GameScene* table = lbl_8087F430->m10D8;
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
 void Em202ForestSpider::vf128() {
-    gs::WarpPoint* place = FindForestPlace_unk(m14BC);
+    gs::WarpPoint* place = FindRoutePlace3_unk(m14BC);
     atn::Vector3 d;
     SetFlat_unk(d, mPos.x - place->mPos.x, mPos.z - place->mPos.z);
     if (PSVECSquareMag(&d) < 100.0f) {

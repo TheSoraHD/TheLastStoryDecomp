@@ -26,13 +26,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
-// inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
-    field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
-    field->mCamera.mShake.mLength = frame;
-    field->mCamera.mShake.mWidth = x;
-    field->mCamera.mShake.mHeight = y;
-}
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: sets flags of the parameters (weak copy of other files, as in game/Em201ZanGurgFinal.cpp)
@@ -431,7 +425,7 @@ void LastCocoonEgg::vf40(HitMsg_unk* msg) {
         m14D0 = 4.0f;
         m14D4 = 0.05f;
         m2548.Shake_unk(0x58, 2.0f, 2.0f);
-        Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
+        ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
         atn::Vector3 pos = fn_80148B0C(0)->m04.mCenter;
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
         lbl_8087F8A8->fn_8054D794(0, L"Shield Break!!", &pos, 0, 0, 1, 0, 0, 0, 1, -1, -1);
@@ -495,11 +489,6 @@ inline atn::Vector3 EggShakeOffset_unk(const LastCocoonEggShake_unk& s) {
     }
     v *= (float)s.m00 / (float)s.mFrames;
     return v;
-}
-
-// inferred: route table of the game task (name invented, as in game/ChaserNpc.cpp)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 void LastCocoonEgg::fn_80454F08() {
@@ -933,7 +922,7 @@ void LastCocoonEgg::fn_80456F94() {
     m14D0 = 4.0f;
     m14D4 = 0.05f;
     m2548.Shake_unk(0x58, 2.0f, 2.0f);
-    Shake_unk(lbl_8087F430, 60, 1.5f, 1.5f);
+    ShakeCamera_unk(lbl_8087F430, 60, 1.5f, 1.5f);
 }
 
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);

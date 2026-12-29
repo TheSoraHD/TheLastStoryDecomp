@@ -15,6 +15,7 @@
 #include "game/PlayerManager.h"
 #include "atn/Util_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int rand();
@@ -264,12 +265,6 @@ void ChaserNpc::fn_8018161C(int state) {
     }
     }
     m14B0 = state;
-}
-
-// codegen: route table of the game task through a getter that takes the task (registers of the original; as
-// in game/Em101ElderZesya.cpp; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 // codegen: next move point on the way from `point` to `dest` (0 = none); through an inline, so its result is

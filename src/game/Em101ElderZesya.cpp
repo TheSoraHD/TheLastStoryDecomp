@@ -28,6 +28,7 @@
 #include "atn/Util_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -199,12 +200,6 @@ int Em101ElderZesya::vf0C() {
         return 1;
     }
     return 0;
-}
-
-// codegen: route table of the game task through a getter (one more inline level: r24/r25 of the table and
-// of the barrier pointer; a getter without the task as parameter does not give them; name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 // inferred: the push_back of the points is the inlined SimpleVector one

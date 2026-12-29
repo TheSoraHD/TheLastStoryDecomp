@@ -28,6 +28,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_80051B14(const atn::ColliSphereShape_unk* s, const atn::ColliCapsuleShape_unk* c); // inferred: hit test
@@ -104,18 +105,6 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, EnemyInfo_unk* info)
     mFlagC31 = 1;
 }
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in
-// game/LastCocoonQuadruped.cpp)
-inline gs::WarpPoint* FindImagoPlace_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
-        }
-    }
-    return 0;
-}
-
 int LastCocoonImago::vf0C() {
     if (fn_8013655C() == 0 && m14F0.IsLoading() == 0 && m14B0.fn_80473F50() == 0 && m1964.fn_80473F50() == 0 &&
         m196C.IsLoading() == 0) {
@@ -125,7 +114,7 @@ int LastCocoonImago::vf0C() {
         mStatus.m18 |= 0x3800000;
         (m1980.Load("LastCocoonImago"))->fn_80087994("DebugDisp", &m1984, 0, 0);
         if (m14B0.fn_80470580() != 0 && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
-            m18F4 = FindImagoPlace_unk(lbl_8087F430->m10D8, 2);
+            m18F4 = FindRoutePlace2_unk(lbl_8087F430->m10D8, 2);
         }
         m56C = 0.02f;
         m5B0 = 25.0f;

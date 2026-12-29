@@ -22,6 +22,7 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/PlayerManager.h"
 #include "game/VecHelpers_unk.h"
+#include "game/BeastHelpers_unk.h"
 
 // inferred: event flags counted by fn_8031FE4C (lbl_80749898) and route places of the retreat
 // (lbl_807498A4)
@@ -54,7 +55,6 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_
 Em401_01_WhiteLeoPard::~Em401_01_WhiteLeoPard() {}
 
 
-extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -589,24 +589,6 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     m574.z /= dt;
 }
 
-// inferred: length of a motion, 30 frames when it is missing (as in game/Em403WarLion.cpp); name invented
-static inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LH_Motion* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (length == 0.0f) {
-        length = 1.0f;
-    }
-    return length;
-}
-static inline float Clamp01_unk(float x) {
-    if (x < 0.0f) {
-        x = 0.0f;
-    } else if (x > 1.0f) {
-        x = 1.0f;
-    }
-    return x;
-}
-
 // codegen: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
 // give the comparison registers of the original)
 void Em401_01_WhiteLeoPard::vf24() {
@@ -675,24 +657,6 @@ void Em401_01_WhiteLeoPard::vf24() {
     mMotion.fn_80097C08(2, m484[3], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
     mMotion.mTracks[2].m20 = dash;
-}
-
-// inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
-    return node.m10;
-}
-
-// inferred: rotation around the x axis (name invented)
-static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
-    atn::Quaternion_unk q;
-    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
-    C_QUATRotAxisRad(&q, &axis, rad);
-    return q;
-}
-
-// inferred: q = rot * q (name invented)
-static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
-    PSQUATMultiply(&rot, &q, &q);
 }
 
 // inferred: turns the neck and the spine with the lean (node pose callback; as in Em403WarLion)

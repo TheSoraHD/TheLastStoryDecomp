@@ -27,6 +27,7 @@
 #include "atn/EffectApi_unk.h"
 #include "game/PlayEffect_unk.h"
 #include "game/VecHelpers_unk.h"
+#include "game/FieldHelpers_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -1194,13 +1195,6 @@ int Em206EggMonster::vfF4() {
         return 1;
     }
     return 0;
-}
-
-// inferred: sends the next wave: the three characters of the table go to their route points (80 units up)
-// and the team AI is told to attack
-// inferred: route table of the game task through a getter that takes the task (name invented)
-static inline GameScene* TableOf_unk(GameTask* task) {
-    return task->m10D8;
 }
 
 void Em206EggMonster::fn_802C653C() {
