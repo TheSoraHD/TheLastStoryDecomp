@@ -252,9 +252,6 @@ static inline bool IsSilent_unk(const CharaTask* chara) {
     return chara->mType == 1 || chara->mType == 4;
 }
 
-static inline bool IsTurn_unk(const MotionCommand_unk* self) {
-    return self->m04 == 0x58;
-}
 
 static inline atn::Vector3 Turned_unk(MtxPtr mtx, const atn::Vector3& v) {
     atn::Vector3 r = v;
@@ -276,7 +273,8 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
     float length = model->fn_80097D7C(m08);
     float step = model->GetMotionSpeed(m08) * lbl_8087EFA8->GetFrameSpeed_unk();
     unsigned char loop = model->mTracks[m08].m18;
-    if (IsTurn_unk(this)) {
+    bool isTurn = m04 == 0x58;
+    if (isTurn) {
         if (step < 0.0f) {
             step = atn::Abs_unk(step);
             frame -= step;

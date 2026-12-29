@@ -81,8 +81,6 @@ static inline bool IsGrappledB_unk(CharaTask* c) {
 // inferred: target in front of the character within radius/theta
 // inferred: target searches of the effect manager (in front / around)
 // inferred: experience of a kill (as in gmk/FlyObjManager.cpp)
-extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float rate);
-extern "C" void fn_80449448(int* a, int* b, int level, int cap);
 // inferred: popup texts (lbl_8087F8A8, as in gmk/FlyObjManager.cpp)
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {

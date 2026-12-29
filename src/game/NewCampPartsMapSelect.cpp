@@ -1,4 +1,5 @@
 #include "game/NewCampPartsMapSelect.h"
+#include "math/VecAssign_unk.h"
 #include "atn/D2A_Data.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
@@ -114,14 +115,6 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// codegen: helpers of the constructor (names invented): vector copy through one more inline level and the array of
-// entries read before their number
-static inline void PosAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
-static inline NewCampPartsEntry_unk* EntriesOf_unk(const ArrayPtr_unk<NewCampPartsEntry_unk>& entries) {
-    return entries.mData;
-}
 
 NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     : NewCampPartsBase(parent), mD4(0), mD5(0), mD6(0), mD7(0), mD8(0), mDC(1), m198C(0), m1990(0),
@@ -149,7 +142,8 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     m190C = 6;
     if (m190C > 0) {
         m1910.Reset_unk(new ((MemoryTag)1, "", "", 0) NewCampPartsEntry_unk[m190C]);
-        fn_8050FB38(m190C, EntriesOf_unk(m1910), sFiles, 1, 0);
+        NewCampPartsEntry_unk* entries = m1910.mData;
+        fn_8050FB38(m190C, entries, sFiles, 1, 0);
     }
     (mUiCursor = fn_801F3FF8(this, "/data/d2anime/ui_cursor.d2a", 0))->fn_800D246C(1);
     for (int i = 0; i < 32; i++) {
@@ -178,7 +172,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     m4864 = atn::Vector3(0.0f, 0.0f, -200.0f);
     m46D8.clear();
     m1908 = 0;
-    PosAssign_unk(m4870, atn::Vector3(-10.0f, 0.0f, -280.0f));
+    atn::VecAssign_unk(m4870, atn::Vector3(-10.0f, 0.0f, -280.0f));
 }
 
 NewCampPartsMapSelect::~NewCampPartsMapSelect() {
@@ -230,18 +224,14 @@ inline void NewCampPartsMapSelect::SetCursorPoint_unk(MapSelectPoint_unk* point)
     }
 }
 // inferred: puts the cursor on the point `id` (vf30; the copies of the vectors through an inline); names invented
-// inferred: copy with the destination as a parameter; name invented
-static inline void VecAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 static inline void SetCursor_unk(NewCampPartsMapSelect* self, int id) {
     MapSelectPoint_unk* point = self->FindPoint_unk(id);
     if (point != 0) {
-        VecAssign_unk(self->m480C, point->m18->mMtx.GetTrans_unk());
+        atn::VecAssign_unk(self->m480C, point->m18->mMtx.GetTrans_unk());
         self->m480C -= self->m4800;
         self->m19B0 = self->m19A8 = point->m10;
     } else {
-        VecAssign_unk(self->m480C, lbl_807C7030);
+        atn::VecAssign_unk(self->m480C, lbl_807C7030);
     }}
 
 int NewCampPartsMapSelect::vf4C() {
@@ -1417,10 +1407,6 @@ static inline atn::Vector3 GetFoundPos_unk(MapSelectPoint_unk* point, const atn:
 static inline float LengthSqXY_unk(const atn::Vector3& v) {
     return v.x * v.x + v.y * v.y;
 }
-// codegen: Vector3 copy through one more inline level (as RotAssign_unk below)
-static inline void DirAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
@@ -1458,7 +1444,7 @@ void NewCampPartsMapSelect::fn_805212BC() {
     if (found != 0) {
         atn::Vector3 dir;
         atn::Vector3 pos = GetFoundPos_unk(found, m4800);
-        DirAssign_unk(dir, pos - m480C);
+        atn::VecAssign_unk(dir, pos - m480C);
         float len = dir.x * dir.x + dir.y * dir.y;
         if (len > 0.1f) {
             if (len > 3.0f * m4818) {
@@ -1531,10 +1517,6 @@ void NewCampPartsMapSelect::fn_80521908(int reset) {
     }
 }
 
-// codegen: Vector3 copy through one more inline level (as atn::VecAssign_unk, math/VecAssign_unk.h)
-static inline void RotAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
-    dst = src;
-}
 
 void NewCampPartsMapSelect::fn_80521A00(int dir) {
     lbl_8087F3C0->fn_80239DAC(this, 1, 0);
@@ -1552,7 +1534,7 @@ void NewCampPartsMapSelect::fn_80521A00(int dir) {
                     lbl_8087F3C0->fn_8023A680(&m47F4, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 2.5f);
                 } else {
                     PlayEfp_unk(&m47DC, pos, rot);
-                    RotAssign_unk(rot, atn::Vector3(0.0f, 3.1415927f, 0.0f));
+                    atn::VecAssign_unk(rot, atn::Vector3(0.0f, 3.1415927f, 0.0f));
                     PlayEfp_unk(&m47E8, pos, rot);
                 }
                 lbl_8087F3C0->mSystem.mLayer = 0;

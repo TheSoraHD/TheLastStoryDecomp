@@ -85,8 +85,9 @@
 #include "game/MenuHelpers_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "db/PaletteTable_unk.h"
-struct SpEffect_unk;
-extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect); // inferred: name of an entry
+#include "db/SpText_unk.h"
+#include "chr/ControlHelpers_unk.h"
+struct SpEffect_unk; // inferred: ArmsCond_unk under the name that the symbol of fn_80109864 has
 #include "db/TreasureBoxTable_unk.h"
 #include "game/BattleEfp_unk.h"
 #include "game/TownTask.h"
@@ -281,7 +282,6 @@ BattleTask* BattleTask::fn_800F13BC(atn::Task* parent) {
     return lbl_8087F048;
 }
 
-extern "C" PopupTask* fn_8054A6E8(atn::Task* parent); // inferred: creates the popup task (game/PopupTask.cpp)
 
 BattleTask::BattleTask(atn::Task* parent)
     : atn::Task(parent), mBulletId(0), mCB34(0), mCharaCount(0), m363B4(0), m363B8(0), m363BC(40),
@@ -1885,7 +1885,7 @@ int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vect
         float rate = 1.0f - owner->m12CC;
         float base = owner->mStatus.mParamB.m2C;
         base *= rate;
-        float spread = 0.017453292f * base;
+        float spread = atn::DegToRad_unk(base);
         Mtx ry;
         PSMTXRotRad(ry, 'y', spread * ((float)(rand() % 1001) / 1000.0f));
         PSMTXMultVec(ry, &v, &v);
@@ -3086,9 +3086,6 @@ struct HitDamage_unk : public DamageResult_unk {
 };
 
 // inferred: one-line helpers of BattleTask::fn_800FDF14 (names invented)
-static inline Inventory* Inventory_unk() {
-    return Inventory::instance_;
-}
 static inline bool IsPositive_unk(int value) {
     return value > 0;
 }
@@ -3186,7 +3183,8 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                         int count = 0;
                         int rest = 0;
                         Inventory::instance_->mDB10 = 0;
-                        if (Inventory_unk()->fn_80444020(item, 0, num, 0, 0, &got, &count, &rest)) {
+                        Inventory* inventory = Inventory::instance_;
+                        if (inventory->fn_80444020(item, 0, num, 0, 0, &got, &count, &rest)) {
                             ItemParamEntry_unk* data = fn_80211480(got > 0 ? got : -1);
                             if (IsPositive_unk(got) && IsPositive_unk(count) && data != 0) {
                                 entry->m92E = 1;
@@ -3731,23 +3729,8 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
 }
 
 
-// codegen: the session is a multiplayer battle in mode 0 or 1, without the arena pointer (as in CharaStatus: the
-// registers of the original need the two inline levels; names invented)
-static inline int IsFreeMode_unk(const MP::Manager2* arena) {
-    int result = 1;
-    if (arena->mMode != 0 && arena->mMode != 1) {
-        result = 0;
-    }
-    return result;
-}
-static inline int IsFreeArena_unk() {
-    int result = 0;
-    if (lbl_8087F610 != 0 && IsFreeMode_unk(lbl_8087F610)) {
-        result = 1;
-    }
-    return result;
-}
-static inline int IsFlatAim_unk() { return IsFreeArena_unk(); }
+// codegen: IsArenaSession_unk through one more inline level (registers of the original); name invented
+static inline int IsFlatAim_unk() { return IsArenaSession_unk(); }
 
 // inferred: flag of the character and state of the arena read through inlines (names invented)
 static inline bool IsFlagB9_unk(const CharaTask* chara) { return chara->mFlagB9 != 0; }
@@ -4240,10 +4223,10 @@ void BattleTask::fn_801021B4(atn::ColliBase* obj, int a, int b) {
 
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
-static inline int StateOf_unk(const MP::Manager2* arena) { return arena->mStateVar.mValue; }
 static inline int CountOf_unk(const MP::Manager2* arena) { return arena->m50C; }
 inline bool IsReticleShown_unk(MP::Manager2* arena) {
-    return StateOf_unk(arena) == 0x1E && CountOf_unk(arena) < 5;
+    int state = arena->mStateVar.mValue;
+    return state == 0x1E && CountOf_unk(arena) < 5;
 }
 
 // inferred: assignment of a 2D vector and layout of a task (names invented)
@@ -5235,9 +5218,6 @@ inline bool HasCond_unk(Arms* arms, int kind, int kind2) {
     return arms->fn_80045694(kind, -1, kind2, -1) != 0;
 }
 
-// inferred: speed of the first motion track (name invented)
-static inline float SpeedOf_unk(const atn::Model* model) { return model->mTracks[0].m0C; }
-
 // inferred: effect `id` of the group on the model with the given color (name invented)
 static inline void PlayHit_unk(BattleTask* task, int id, CharaTask* chara, int group, atn::Model* model,
                                const EffectColor_unk& color) {
@@ -5286,7 +5266,7 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     if (model->mTracks[0].m08 > 0.0f) {
         lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
     }
-    lbl_8087F3C0->fn_8023A254(chara, 9, SpeedOf_unk(model));
+    lbl_8087F3C0->fn_8023A254(chara, 9, MotionSpeed_unk(model));
 }
 
 void BattleTask::fn_801070C8(int id, const void* owner, int group, atn::Model* model, const atn::Vector3* pos,
@@ -6033,7 +6013,7 @@ void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
     const wchar_t* format = lbl_8087F1E4->Get_unk(0x8B);
     wchar_t name[0x100];
     memset(name, 0, sizeof(name));
-    if (fn_8021BE98(name, effect)) {
+    if (fn_8021BE98(name, (const ArmsCond_unk*)effect)) {
         fn_800DD3FC(text, format, chara->GetInfo_unk()->mName, name);
     }
     if (text[0] != 0) {
@@ -7069,9 +7049,6 @@ static inline void PlayPushBack_unk(BattleTask* battle, CharaTask* chara) {
     EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     battle->fn_801070C8(0x2331, 0, 0, chara->GetModel_unk(), &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
 }
-static inline const atn::Vector3* PlaceOf_unk(const CharaTask* chara) {
-    return &chara->mPos;
-}
 
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
 // and item notice), 5 knocks `chara` back with an effect, 7/8/0x2E/0x2F only show the message (not for the
@@ -7131,7 +7108,8 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         }
         PushBack_unk(chara);
         PlayPushBack_unk(this, chara);
-        fn_80107208(0x2331, PlaceOf_unk(chara), 1.0f);
+        const atn::Vector3* place = &chara->mPos;
+        fn_80107208(0x2331, place, 1.0f);
         fn_801092C8(0xE, chara, kind, 0);
         break;
     }

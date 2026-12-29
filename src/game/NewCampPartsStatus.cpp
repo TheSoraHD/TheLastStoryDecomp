@@ -26,12 +26,11 @@
 #include "db/ReverbPresetParam_unk.h"
 #include "sdk/msl.h"
 #include "game/WeakAccessors_unk.h"
+#include "atn/ptr_string_base.h"
 
 
 // inferred: pane setters of a page task (names invented)
-inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
 // inferred: functions on the d2anime task of a page (names unknown)
-extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
@@ -40,11 +39,9 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
-extern "C" PlayerManager* fn_8000D9E8();
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 struct NewCampStatusText_unk {
     const wchar_t* Get_unk() { return mText != 0 ? mText : &lbl_808813D0; }
     int m00;
@@ -81,12 +78,6 @@ static const char* const sCursorNames[10] = {
 // inferred: offset of the pages in mode 6 of the camp
 static atn::Vector3 sOffset(500.0f, 0.0f, 0.0f);
 
-// codegen: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
-// expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
-inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
-    unsigned int hash = fn_800DC6B4(name);
-    task->mData.m10.fn_801FECE0(hash, value);
-}
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
     if (parent != 0) {
@@ -515,7 +506,7 @@ void NewCampPartsStatus::fn_80528310(atn::D2A_Task* base, CharaStatus* status, i
     if (status->fn_801346C8(skill)) {
         char name[0x20];
         sprintf(name, "skillOn%02d", *count);
-        SetTaskFloat_unk(base, name, 1.0f);
+        SetPaneFloat_unk(LayoutOf_unk(base), name, 1.0f);
         sprintf(name, "skill%02d", *count);
         NewCampStatusSkillInfo_unk* info = fn_8021AF50(skill);
         SetTaskText_unk(base, name, info->mName.Get_unk());
@@ -532,7 +523,7 @@ void NewCampPartsStatus::fn_80528310(atn::D2A_Task* base, CharaStatus* status, i
 void NewCampPartsStatus::fn_80528454(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *count);
-    SetTaskFloat_unk(base, name, 1.0f);
+    SetPaneFloat_unk(LayoutOf_unk(base), name, 1.0f);
     sprintf(name, "skill%02d", *count);
     SetTaskText_unk(base, name, fn_80116FC0(1, 0x135));
     NewCampStatusSkill_unk entry;
@@ -547,7 +538,7 @@ void NewCampPartsStatus::fn_80528454(atn::D2A_Task* base, int* count, NewCampSta
 void NewCampPartsStatus::fn_80528574(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *count);
-    SetTaskFloat_unk(base, name, 1.0f);
+    SetPaneFloat_unk(LayoutOf_unk(base), name, 1.0f);
     sprintf(name, "skill%02d", *count);
     SetTaskText_unk(base, name, fn_80116FC0(1, 0x136));
     NewCampStatusSkill_unk entry;

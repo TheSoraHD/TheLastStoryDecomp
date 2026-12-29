@@ -346,7 +346,6 @@ extern "C" const char* const lbl_8074EF78[9] = {
 };
 // inferred: names of the kinds of event
 extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"};
-extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
 #include "atn/Copy_unk.h"
@@ -4857,7 +4856,6 @@ void GameEventScript::fn_803A49F4(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd, wait);
 }
 
-extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id` (game/BattleTask.cpp)
 
 // inferred: the member can be hit by a script skill (name invented)
 static inline bool IsTargetable_unk(CharaTask* chara) {
@@ -5156,15 +5154,13 @@ void GameEventScript::fn_803A5A10(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// codegen: radians to degrees (an inline: the literal written in place gives the fmuls operands in the
-// other registers; name invented)
-static inline float RadToDeg_unk(float rad) {
-    return rad * 57.295776f;
-}
-// codegen: value of the chase or of the config `kind`; an out parameter set to 0 by the caller (the
-// original keeps it in r31) (name invented)
-static inline void ChaseValue_unk(int kind, int& value) {
-    switch (kind) {
+
+// inferred: stores a value of the chase or of the config (m08) into the field flag m10 (m0C: 1 with
+// fn_80370320, else fn_80370AE4); counterpart of the setter above
+void GameEventScript::fn_803A5A8C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
+    const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
+    int value = 0;
+    switch (args->m08) {
     case 0:
         if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0) {
             value = 1;
@@ -5201,9 +5197,11 @@ static inline void ChaseValue_unk(int kind, int& value) {
     case 6:
         value = lbl_8087F0A8->m4DC.mVisChaseDistance;
         break;
-    case 7:
-        value = RadToDeg_unk(lbl_8087F0A8->m4DC.mVisAngle);
+    case 7: {
+        float angle = lbl_8087F0A8->m4DC.mVisAngle;
+        value = angle * 57.295776f;
         break;
+    }
     case 9:
         value = lbl_8087F0A8->m53C.mChPlayerHit;
         break;
@@ -5216,14 +5214,6 @@ static inline void ChaseValue_unk(int kind, int& value) {
         }
         break;
     }
-}
-
-// inferred: stores a value of the chase or of the config (m08) into the field flag m10 (m0C: 1 with
-// fn_80370320, else fn_80370AE4); counterpart of the setter above
-void GameEventScript::fn_803A5A8C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
-    const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    int value = 0;
-    ChaseValue_unk(args->m08, value);
     SetFlag_unk(args->m0C, args->m10, value);
     result.mWait = 0;
     result.mNext = NextCmd_unk(cmd);
@@ -5263,7 +5253,7 @@ void GameEventScript::fn_803A5CDC(ScriptResult_unk& result, const ScriptCmd_unk*
         lbl_8087F0A8->m4DC.mVisChaseDistance = value;
         break;
     case 7:
-        lbl_8087F0A8->m4DC.mVisAngle = 0.017453292f * value;
+        lbl_8087F0A8->m4DC.mVisAngle = atn::DegToRad_unk(value);
         break;
     case 8:
         if (ChaserNpc::fn_8018059C() != 0) {
@@ -5700,7 +5690,7 @@ static inline void SetTarget_unk(GameCamera* camera, const atn::Vector3& pos, fl
 
 // inferred: the same with the fovy in degrees (name invented)
 static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, int fovy, int keep) {
-    SetTarget_unk(camera, pos, 0.017453292f * (float)fovy, keep);
+    SetTarget_unk(camera, pos, atn::DegToRad_unk((float)fovy), keep);
 }
 
 // inferred: arguments of the look command (names invented)

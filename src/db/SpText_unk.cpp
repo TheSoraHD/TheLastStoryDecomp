@@ -222,9 +222,9 @@ extern "C" void fn_8021B2F8() {
 }
 
 // inferred: text of the type of an effect
-extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
+extern "C" int fn_8021BE98(wchar_t* buf, const ArmsCond_unk* effect) {
     if (effect != 0) {
-    int type = effect->mType;
+    int type = effect->mId;
     int value = effect->mValue;
     const wchar_t* format = sTypes[type].c_str();
     switch (type) {
@@ -407,9 +407,9 @@ static inline SpText_unk* FindText_unk(int type, int cond, int condValue) {
 }
 
 // inferred: text of the condition of an effect
-static inline bool GetCondText_unk(wchar_t* buf, SpEffect_unk* effect) {
+static inline bool GetCondText_unk(wchar_t* buf, const ArmsCond_unk* effect) {
     if (effect != 0) {
-        return fn_8021BFA0(buf, effect->mCond, effect->mCondValue);
+        return fn_8021BFA0(buf, effect->mSub, effect->m0C);
     }
     return false;
 }
@@ -426,12 +426,12 @@ void FormatEffectText_unk(wchar_t* buf, const wchar_t* cond, const wchar_t* type
 
 // inferred: text of an effect (a whole text of sp_text if there is one, else the texts of its
 // condition and type)
-extern "C" int fn_8021C6A4(wchar_t* buf, SpEffect_unk* effect) {
+extern "C" int fn_8021C6A4(wchar_t* buf, const ArmsCond_unk* effect) {
     if (effect != 0) {
-    SpText_unk* text = FindText_unk(effect->mType, effect->mCond, effect->mCondValue);
+    SpText_unk* text = FindText_unk(effect->mId, effect->mSub, effect->m0C);
     if (text != 0 && text->mText[0] != 0) {
         int kind;
-        switch (effect->mType) {
+        switch (effect->mId) {
         case 3:
         case 67:
             kind = 6;
@@ -488,7 +488,7 @@ extern "C" int fn_8021C6A4(wchar_t* buf, SpEffect_unk* effect) {
             fn_800DD3FC(buf, text->mText, sCondValues1[effect->mValue].mText.c_str());
             break;
         case 2:
-            fn_800DD3FC(buf, text->mText, sTypes[effect->mType].c_str());
+            fn_800DD3FC(buf, text->mText, sTypes[effect->mId].c_str());
             break;
         case 3:
             fn_800DD3FC(buf, text->mText, effect->mValue);

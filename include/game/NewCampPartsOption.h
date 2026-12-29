@@ -5,6 +5,7 @@ namespace atn {
 class MindowsFolder;
 }
 
+#include "game/MenuCommonTask.h"
 #include "game/NewCampPartsBase.h"
 #include "atn/LH_Binary.h"
 #include "atn/FixedArray.h"
@@ -37,18 +38,12 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const wchar_t*
 }
 } // namespace atn
 
-// inferred: text reference {kind, id} of the option tables (as MenuTextRef_unk, fn_80116EB8)
-struct NewCampOptionText_unk {
-    int mKind;
-    int mId;
-};
-
 // inferred: option of the tables (0x18 bytes, 0x8075C428...); names invented
 struct NewCampOptionDef_unk {
-    NewCampOptionText_unk mName;            // 0x00
-    NewCampOptionText_unk mHelp;            // 0x08: inferred: help line (none when mId < 0)
+    MenuTextRef_unk mName;            // 0x00
+    MenuTextRef_unk mHelp;            // 0x08: inferred: help line (none when mId < 0)
     int mCount;                             // 0x10: number of choices
-    const NewCampOptionText_unk* mChoices;  // 0x14
+    const MenuTextRef_unk* mChoices;  // 0x14
 };
 
 // inferred: state of an option (0x20 bytes, constructor 0x80526690); names invented
@@ -66,7 +61,7 @@ struct NewCampOptionItem_unk {
     int mEnabled; // 0x10
     int mShow;   // 0x14
     atn::D3AnimeInstance* mAnime; // 0x18
-    const NewCampOptionText_unk* mChoices; // 0x1C
+    const MenuTextRef_unk* mChoices; // 0x1C
 };
 
 // inferred: page of options (0xC bytes, constructor 0x8052665C, destructor 0x805226A4); names invented

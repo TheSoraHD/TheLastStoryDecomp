@@ -16,6 +16,7 @@
 #include "atn/ColliManagerRef_unk.h"
 #include "sdk/msl.h"
 #include "game/MtxHelpers_unk.h"
+#include "math/VecOps_unk.h"
 
 
 struct ColliManager_unk;
@@ -221,11 +222,6 @@ inline void std::__vec_split_unk<CrowdWalker_unk*>::__append_copies_unk(unsigned
     }
 }
 
-// inferred: squared distance (name invented)
-static inline float DistSq1_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).LengthSq_unk();
-}
-
 // inferred: spawns an NPC on a random free walker between mInner and mKill from the camera (anywhere inside
 // mKill while m78 is set)
 void CrowdManager::fn_801EB188() {
@@ -236,7 +232,7 @@ void CrowdManager::fn_801EB188() {
         if (walker->mChara != 0) {
             continue;
         }
-        float distSq = DistSq1_unk(walker->mPos, mCenter);
+        float distSq = DistSq_unk(walker->mPos, mCenter);
         float kill = mKill * mKill;
         bool ok = distSq <= kill;
         if (m78 == 0 && ok) {

@@ -2,26 +2,9 @@
 #define GAME_SELECTMEMBER_H
 
 #include "atn/Task.h"
-#include "atn/D2A_Data.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_TaskInstanceC.h"
 #include "game/CharaStatus.h"
-
-// inferred: d2anime task of the member selection (fn_801F3FF8/D2A_TaskInstanceBase<32, 8>::Create); names invented
-class SelectMemberAnim_unk : public atn::Task {
-public:
-    unsigned char m48[0x4D - 0x48];
-    unsigned char m4D;
-    unsigned char m4E[0x54 - 0x4E];
-    float m54;
-    atn::D2A_Layout_unk m58;        // 0x58: inferred: layout
-    unsigned char mA0[0xFC - 0xA0];
-    atn::D2A_Layout_unk* GetLayout_unk() { return &m58; } // inferred: name invented
-    // 0xFC: inferred: flags
-    unsigned int mFC_31_29 : 3;
-    unsigned int mVisible_unk : 1; // inferred: bit 28
-    unsigned int mFC_27_0 : 28;
-    float m100;                     // 0x100: inferred: frame
-    float m104;                     // 0x104: inferred: speed
-};
 
 // inferred from __vt__12SelectMember (0x80795850): menu that chooses the party members
 // ("/data/d2anime/member_select_*.d2a")
@@ -61,7 +44,9 @@ public:
         return n;
     }
 
-    SelectMemberAnim_unk* mAnims[9]; // 0x48: base, list x7 (0x4C), info (0x68)
+    atn::D2A_Task* mBaseAnim;             // 0x48
+    D2A_TaskInstance32_unk* mListAnim[7]; // 0x4C
+    atn::D2A_Task* mInfoAnim;             // 0x68
     FixedArray_unk<Member_unk, 7> mMembers; // 0x6C
     int mMax;       // 0xA8: inferred: number of members to choose
     int mCursor;    // 0xAC

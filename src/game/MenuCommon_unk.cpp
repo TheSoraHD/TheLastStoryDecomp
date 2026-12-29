@@ -56,11 +56,6 @@ static wchar_t lbl_807C78F0[0x100];                  // inferred: formatted text
 
 // inferred: text `id` of source `kind` (0: message manager, 1: message table)
 
-struct MenuTextRef_unk {
-    int mKind;
-    int mId;
-};
-
 extern "C" const wchar_t* fn_80116EB8(const MenuTextRef_unk* ref) {
     return fn_80116FC0(ref->mKind, ref->mId);
 }

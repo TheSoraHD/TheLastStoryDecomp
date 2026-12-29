@@ -108,6 +108,9 @@
 #include "db/HairBackControl_unk.h"
 #include "db/LevelEquipTable_unk.h"
 #include "db/ReverbPresetParam_unk.h"
+#include "gmk/ItemSlotAnime.h"
+#include "game/GameLoadTask.h"
+#include "chr/ControlHelpers_unk.h"
 
 // inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
 GameTask* lbl_8087F430;
@@ -170,11 +173,8 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 
-extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 
 #include "db/TutorialTable_unk.h"
-extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
-extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
 extern "C" int VISetTimeToDimming(int type);
 extern "C" int VIEnableDimming(int enable);
 #include "game/TownTask.h"
@@ -183,8 +183,6 @@ extern "C" int VIEnableDimming(int enable);
 extern "C" atn::Task* lbl_8087F440;
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 int lbl_8087F438;
-extern "C" HeapInfo_unk* lbl_8087F534;
-extern "C" int lbl_8087DD64;
 
 // codegen: the field of the option has no party (no battle reset; also tested by the constructor)
 // codegen: noinline: the original calls it with bl
@@ -1278,9 +1276,6 @@ static inline void SetFieldCleared_unk(GameTask* self) {
     self->m5698 = cleared;
 }
 
-static inline float CurrentFrameSpeed_unk() {
-    return lbl_8087EFA8->m3A4;
-}
 static inline PlayerTask* FieldLeader_unk() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     return leader;
@@ -1836,7 +1831,7 @@ void GameTask::vf10() {
                     m56A8 = blur;
                     blur.mEnabled = 1;
                     SetMotionBlur_unk(lbl_8087EFA8, blur);
-                    m56CC = CurrentFrameSpeed_unk();
+                    m56CC = FrameSpeed_unk();
                     lbl_8087EFA8->m3A4 = 0.2f;
                 }
             } else if (--m56A4 <= 0) {
@@ -2155,11 +2150,9 @@ static inline float GetHeapFree_unk(atn::DLAllocator* heap) {
     return (unsigned int)heap->fn_80084F84() / 1048576.0f;
 }
 
-static inline bool IsInfoShown_unk(const GameConfig_unk* c) {
-    return c->mDrawGameInfo != 0;
-}
 void GameTask::vf14() {
-    if (IsInfoShown_unk(lbl_8087F0A8)) {
+    bool isInfoShown = lbl_8087F0A8->mDrawGameInfo != 0;
+    if (isInfoShown) {
         lbl_8087EEB0->mA0 = 0x13;
         float y = 45.0f;
         wchar_t text[0x100];

@@ -1,4 +1,5 @@
 #include "game/MiniMapTask.h"
+#include "macros.h"
 #include "atn/ReleaseAssert_unk.h"
 #include "atn/D2A_Data.h"
 #include "game/CharaTask.h"
@@ -23,6 +24,7 @@
 #include "game/GameConfig_unk.h"
 #include "atn/Util_unk.h"
 #include "game/PlayerManager.h"
+#include "math/Constants_unk.h"
 
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path) {
@@ -99,7 +101,6 @@ inline void atn::Camera::SetTarget(float x, float y, float z) {
     mTarget.y = y;
     mTarget.z = z;
 }
-#define MINIMAP_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 // inferred: column of a matrix (as in gmk/PigeonManager.cpp)
 inline atn::Vector3 MiniMapCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
@@ -116,9 +117,8 @@ inline float MiniMapMaxScale_unk(const atn::Matrix3x4& mtx) {
     s.x = sx;
     s.y = sy;
     s.z = sz;
-    return MINIMAP_MAX_UNK(s.x, MINIMAP_MAX_UNK(s.y, s.z));
+    return MAX(s.x, MAX(s.y, s.z));
 }
-extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: moves the markers of the marked characters to them (shown while the character can act) and updates
 // the matrices of the minimap model at the identity
@@ -174,7 +174,6 @@ void MiniMapSetLayerAlpha_unk(atn::Model* model, const char* name, float alpha) 
     }
 }
 
-#define MINIMAP_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: ToU32 of the colour, packed byte by byte; name invented
 static inline unsigned int Rgba_unk(const atn::Color& c) {
@@ -208,7 +207,7 @@ void MiniMapTask::vf14() {
     if (pos.y <= m1604 && pos.x > m15F4 && pos.x < m15F4 + m15FC && pos.z > m15F8 && pos.z < m15F8 + m1600) {
         lower = 1;
     }
-    m1608 = lower ? MINIMAP_MAX_UNK(0.2f, m1608 - 0.05f) : MINIMAP_MIN_UNK(1.0f, 0.05f + m1608);
+    m1608 = lower ? MAX(0.2f, m1608 - 0.05f) : MIN(1.0f, 0.05f + m1608);
     m208.mFlags &= ~0x10;
     MiniMapSetLayerAlpha_unk(&m208, "m_house_alpha", m1608);
     MiniMapSetLayerAlpha_unk(&m208, "m_line_alpha", m1608);
@@ -277,8 +276,8 @@ void MiniMapTask::vf14() {
             if (m->m24 == 0) {
                 continue;
             }
-            v.x = MINIMAP_MAX_UNK(0.5f * -m5E4 + 3.0f, MINIMAP_MIN_UNK(0.5f * m5E4 - 3.0f, v.x));
-            v.z = MINIMAP_MAX_UNK(0.5f * -m5E8 + 3.0f, MINIMAP_MIN_UNK(0.5f * m5E8 - 3.0f, v.z));
+            v.x = MAX(0.5f * -m5E4 + 3.0f, MIN(0.5f * m5E4 - 3.0f, v.x));
+            v.z = MAX(0.5f * -m5E8 + 3.0f, MIN(0.5f * m5E8 - 3.0f, v.z));
             atn::Vector3 n = d.GetNormalize() * scale;
             PSMTXMultVec(mtx.m, &n, &n);
             atn::Vector3 dir(n.x, 0.0f, -n.z);
@@ -506,14 +505,11 @@ void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
     }
 }
 
-// inferred: second draw pass of the minimap model with the minimap camera
-// codegen: camera of a render view through an accessor (scheduling of the copy; name invented)
-static inline const atn::Camera& CameraOf_unk(atn::RenderManager* view) {
-    return view->mCamera;
-}
 
+// inferred: second draw pass of the minimap model with the minimap camera
 void MiniMapTask::vf18(atn::RenderManager* view) {
-    atn::Camera saved(CameraOf_unk(view));
+    const atn::Camera& camera = view->mCamera;
+    atn::Camera saved(camera);
     view->SetCamera_unk(m640);
     m208.vf18(view);
     view->SetCamera_unk(saved);

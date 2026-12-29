@@ -4,6 +4,7 @@
 // inferred: matrix helpers of the gimmicks (file and names invented)
 #include <stdlib.h>
 #include "macros.h"
+#include "atn/Helpers_unk.h"
 #include "math/Vec.h"
 #include "sdk/mtx.h"
 
@@ -69,14 +70,7 @@ static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) {
 static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).Length_unk();
 }
-static inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
 }
-// inferred: translation matrix by value (name invented)
-static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, v.x, v.y, v.z);
-    return m;
 }
 
 // inferred: random value in [0, 1] (name invented)

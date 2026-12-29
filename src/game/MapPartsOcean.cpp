@@ -29,7 +29,7 @@ MapPartsOcean::MapPartsOcean(atn::Task* parent, int type, atn::CsvTab* csv) : Ma
             if (i <= 1) {
                 mWave[i].mAmplitude = fn_800DC288(csv->fn_8005B9CC());
                 mWave[i].mPeriod = fn_800DC288(csv->fn_8005B9CC());
-                mWave[i].mPhase = 0.017453292f * fn_800DC288(csv->fn_8005B9CC());
+                mWave[i].mPhase = atn::DegToRad_unk(fn_800DC288(csv->fn_8005B9CC()));
             }
         }
         field = csv->fn_8005B9CC();

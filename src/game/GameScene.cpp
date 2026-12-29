@@ -66,7 +66,6 @@ Target lexical_cast(const Source&);
 template <>
 std::string lexical_cast<std::string, int>(const int&); // inferred: specialised in game/GameEventScript.cpp
 } // namespace boost
-extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
 #include "game/GameSaveData.h"
 
 #include "game/ErrorManager.h"
@@ -2072,10 +2071,6 @@ void GameScene::fn_803CA530() {
     }
 }
 
-// codegen: facing of an event box through an inline (registers of the second rotation; name invented)
-static inline float BoxYaw_unk(const gs::EventBox& box) {
-    return box.m14;
-}
 
 // codegen: the counter n is reused for the gimmick index (registers of the original); scale as a
 // temporary and the boxes by reference give the stack slots of the original
@@ -2138,7 +2133,8 @@ void GameScene::fn_803CA604() {
         atn::Vector3 size(4.5f, 6.0f, 8.0f);
         atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
         Mtx m2;
-        PSMTXRotRad(m2, 'y', BoxYaw_unk(box));
+        float yaw = box.m14;
+        PSMTXRotRad(m2, 'y', yaw);
         PSMTXMultVec(m2, &center, &center);
         center += pos;
         box.mPos = center;
@@ -2224,11 +2220,6 @@ inline double MaxD_unk(float a, float b) {
     return a > b ? a : b;
 }
 
-// inferred: step of the character (CharaTask::m570) through an inline: read before the constant 4 (name
-// invented)
-static inline float StepOf_unk(const CharaTask* c) {
-    return c->m570;
-}
 // inferred: cross and dot products by reference (names invented; the vectors can be temporaries)
 static inline void CrossV_unk(const atn::Vector3& a, const atn::Vector3& b, atn::Vector3* out) {
     PSVECCrossProduct(&a, &b, out);
@@ -2250,7 +2241,8 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
     float yaw = chara->mRot.y;
     PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &fwd, &fwd);
-    float reach = 4.0f * StepOf_unk(chara);
+    float step = chara->m570;
+    float reach = 4.0f * step;
     float best = 1e16f;
     gs::HideLink_unk* found = 0;
     point -= 1;

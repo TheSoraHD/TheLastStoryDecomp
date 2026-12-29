@@ -43,6 +43,7 @@
 #include "atn/FileList.h"
 #include "game/MenuHelpers_unk.h"
 #include "game/MtxHelpers_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace atn {
 class Font_unk;
@@ -51,7 +52,6 @@ extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 
-extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 #include "game/ErrorManager.h"
 
@@ -60,8 +60,6 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 // inferred: commands of the NAND manager (atn/NandManager.cpp; lbl_8087EF68 is declared in
 // game/GameSaveLoadBackgroundCommon.h)
-extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
-extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
 
 // inferred: languages of the second menu (0x80793940)
 struct TitleLang_unk {
@@ -652,9 +650,6 @@ static inline const atn::Vector3& KeyPos_unk(const TitleCameraKey_unk* key) {
 static inline const atn::Vector3& KeyTarget_unk(const TitleCameraKey_unk* key) {
     return key->mTgt;
 }
-static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
-    return (b - a) * t + a;
-}
 static inline float LerpF_unk(float a, float b, float t) {
     return (b - a) * t + a;
 }
@@ -675,9 +670,6 @@ static inline void SetButtonUv_unk(NewTitleTask* t) {
 }
 
 // inferred: more accessors of vf10 and the render settings of the title view; names invented
-static inline const atn::Camera& ViewCamera_unk(const NewTitleTask* task) {
-    return task->mCamera;
-}
 static inline void SetShadow_unk(atn::RenderConfig* config, const TitleView_unk& view) {
     config->m104 = view.mShadow;
 }
@@ -1324,8 +1316,8 @@ void NewTitleTask::vf10() {
         atn::Vector3 pos = CameraPos_unk(mCamera);
         atn::Vector3 tgt = CameraTarget_unk(mCamera);
         float fovy = mCamera.mFovy;
-        pos = LerpV_unk(pos, KeyPos_unk(key), key->mRate);
-        tgt = LerpV_unk(tgt, KeyTarget_unk(key), key->mRate);
+        pos = Approach_unk(pos, KeyPos_unk(key), key->mRate);
+        tgt = Approach_unk(tgt, KeyTarget_unk(key), key->mRate);
         fovy = LerpF_unk(fovy, key->mAngle, key->mRate);
         SetCameraPos_unk(mCamera, pos);
         SetCameraTarget_unk(mCamera, tgt);
@@ -1339,7 +1331,8 @@ void NewTitleTask::vf10() {
         lbl_8087EFA8->m240 = blur;
     }
     mCamera.fn_8004B378();
-    atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
+    const atn::Camera& camera = mCamera;
+    atn::RenderManager::instance_->SetCamera_unk(camera);
 }
 
 // inferred: colour packed as ARGB (0..255 each)
@@ -1500,7 +1493,7 @@ void NewTitleTask::fn_80536CA8() {
             mStart.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mStart.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "StartAng") == 0) {
-            mStart.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mStart.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "StartLerpRate") == 0) {
             mStart.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "EndPos") == 0) {
@@ -1512,7 +1505,7 @@ void NewTitleTask::fn_80536CA8() {
             mEnd.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mEnd.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "EndAng") == 0) {
-            mEnd.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mEnd.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "EndLerpRate") == 0) {
             mEnd.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "LoadPos") == 0) {
@@ -1524,7 +1517,7 @@ void NewTitleTask::fn_80536CA8() {
             mLoad.mTgt.y = fn_800DC288(csv.fn_8005B9CC());
             mLoad.mTgt.z = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "LoadAng") == 0) {
-            mLoad.mAngle = 0.017453292f * fn_800DC288(csv.fn_8005B9CC());
+            mLoad.mAngle = atn::DegToRad_unk(fn_800DC288(csv.fn_8005B9CC()));
         } else if (strcmp(key, "OptLerpRate") == 0) {
             mLoad.mRate = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "Map") == 0) {

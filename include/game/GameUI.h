@@ -514,6 +514,7 @@ public:
     atn::D2A_Task* m2564; // inferred: restarted with the first icon (fn_803E6890)
     struct W2568_unk {
         W2568_unk() : m00(0) {}
+        unsigned int Size_unk() const { return m00; } // inferred: name invented
         unsigned int m00; // inferred: count (compared unsigned)
         GameUIElem0C_unk m[8];
     } m2568;                                   // 0x2568
@@ -571,5 +572,8 @@ public:
     GameUIColor_unk m288C;
     GameUIColor_unk m289C;
 };
+
+extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
+extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon
 
 #endif

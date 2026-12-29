@@ -11,6 +11,13 @@
 
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 
+// inferred: reference of a system text (the arguments of fn_80116FC0)
+struct MenuTextRef_unk {
+    int mKind;
+    int mId;
+};
+extern "C" const wchar_t* fn_80116EB8(const MenuTextRef_unk* ref); // inferred: text of a reference
+
 namespace atn {
 class D2A_Common;
 struct Color;

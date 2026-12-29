@@ -288,7 +288,7 @@ __declspec(noinline) float FinishCamera_unk::fn_80379104(XsfCurveSet_unk* curve,
 // camera is moved to the target when it is taken over, m394).
 // inferred: vertical field of view from the horizontal one of a curve, in degrees (name invented)
 inline float FovY_unk(float aspect, float fovx) {
-    return 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fovx)) / aspect);
+    return 2.0f * (float)atan((float)tan(0.5f * (atn::DegToRad_unk(fovx))) / aspect);
 }
 
 // inferred: value of a curve, rotation matrices and vectors turned by them; names invented
@@ -304,20 +304,13 @@ static inline atn::Matrix3x4 RotationZ_unk(float a) {
 }
 static inline atn::Vector3 Turned_unk(const atn::Vector3& v, const atn::Matrix3x4& m) {
     atn::Vector3 w = v;
-    PSMTXMultVec(((atn::Matrix3x4&)m).m, &w, &w);
+    PSMTXMultVec(m.m, &w, &w);
     return w;
 }
-static inline void Turn_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
-    PSMTXMultVec(((atn::Matrix3x4&)m).m, &v, &v);
-}
 
-static inline const atn::Camera& ViewCamera_unk(const FinishCamera_unk* t) { return t->mCamera; }
 static inline const atn::Camera& FieldCamera_unk(const GameCamera* t) { return t->mCamera; }
 static inline float CurveEnd_unk(const XsfCurveSet_unk* c) {
     return c->mEnd;
-}
-static inline float Min_unk(float a, float b) {
-    return a > b ? b : a;
 }
 static inline const atn::Vector3* CenterPos_unk(const FinishCamera_unk* c) {
     return c->mChara != 0 ? &c->mChara->mPos : &c->mPos;
@@ -346,7 +339,7 @@ void FinishCamera_unk::fn_803792F0() {
             m320.x = 0.0f;
             m320.y = 0.0f;
             m320.z = mLength;
-            Turn_unk(m320, RotationY_unk(0.31415927f + (dir.y + 0.62831855f * ((float)(rand() % 1001) / 1000.0f))));
+            TurnVec_unk(m320, RotationY_unk(0.31415927f + (dir.y + 0.62831855f * ((float)(rand() % 1001) / 1000.0f))));
             m320 += m338;
             if (m398 == 0) {
                 dir.x = 0.0f;
@@ -429,7 +422,7 @@ void FinishCamera_unk::fn_803792F0() {
                     rot.x += sy > 0.0f ? v : -v;
                 }
                 d.Set_unk(0.0f, 0.0f, 1.0f);
-                Turn_unk(d, fn_800109E0(rot));
+                TurnVec_unk(d, fn_800109E0(rot));
                 atn::VecAssign_unk(eye, d * -len + target);
             } else if (m394 != 0) {
                 return;
@@ -463,7 +456,7 @@ void FinishCamera_unk::fn_803792F0() {
                     lbl_8087EFA8->m3A4 = 0.5f;
                 }
                 fn_80378D34(&eye, &(mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
-                Turn_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
+                TurnVec_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
                 if ((m360 != 0 && (float)m358 > CurveEnd_unk(curve) - 30.0f) || (m360 == 0 && (float)m358 > CurveEnd_unk(curve))) {
                     if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                         lbl_8087EFA8->m3A4 = 1.0f;
@@ -499,15 +492,15 @@ void FinishCamera_unk::fn_803792F0() {
                     fovy *= 1.2f;
                 }
                 fn_80378D34(&eye, &(mTarget + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
-                Turn_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
-                Turn_unk(up, RotationY_unk(3.1415927f + mRot.y));
+                TurnVec_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
+                TurnVec_unk(up, RotationY_unk(3.1415927f + mRot.y));
                 if (m368->mShake.mFrame < m368->mShake.mLength) {
                     atn::Vector3 shake = m368->mShake.GetOffset_unk();
                     atn::Vector3 view = target - eye;
                     if (!((float)__fabs(view.LengthSq_unk()) < 1.1920929e-7f)) {
                         view.Normalize_unk();
                     }
-                    Turn_unk(shake, RotationY_unk(view.ToRotation_unk().y));
+                    TurnVec_unk(shake, RotationY_unk(view.ToRotation_unk().y));
                     target += shake;
                 }
                 if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
@@ -550,7 +543,7 @@ void FinishCamera_unk::fn_803792F0() {
                     fovy *= k * (lbl_8087DCEC - lbl_8087DCE8) + lbl_8087DCE8;
                 }
                 fn_80378D34(&eye, &(*(mChara != 0 ? &mChara->mPos : &mPos) + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
-                Turn_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
+                TurnVec_unk(up, RotationZ_unk(atn::DegToRad_unk(CurveValue_unk(curve, time, 4, 5, 6).z)));
                 if ((float)m358 > CurveEnd_unk(curve)) {
                     fn_80378CCC();
                 }
@@ -572,7 +565,7 @@ void FinishCamera_unk::fn_803792F0() {
             target += Turned_unk(CurveValue_unk(curve, time, 7, 8, 9), RotationY_unk(rot.y));
             eye = pos;
             eye += Turned_unk(CurveValue_unk(curve, time, 1, 2, 3), RotationY_unk(rot.y));
-            Turn_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
+            TurnVec_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
             atn::Vector3 side(target.x - eye.x, 0.0f, target.z - eye.z);
             side = Cross_unk(side.GetNormalize(), up);
             fn_80378D34(&eye, &pos, &start, m358 > 0);
@@ -657,12 +650,13 @@ void FinishCamera_unk::fn_803792F0() {
             atn::Vector3 pos(entry.m04);
             atn::Vector3 rot(entry.m10);
             XsfCurveSet_unk* curve = m35C->fn_805BDCBC(0);
-            float time = Min_unk(0.6f * (float)m358, curve->mEnd);
+            float time = 0.6f * (float)m358;
+            time = time > curve->mEnd ? curve->mEnd : time;
             target = pos;
             target += Turned_unk(CurveValue_unk(curve, time, 7, 8, 9), RotationY_unk(rot.y));
             eye = pos;
             eye += Turned_unk(CurveValue_unk(curve, time, 1, 2, 3), RotationY_unk(rot.y));
-            Turn_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
+            TurnVec_unk(up, RotationZ_unk(CurveValue_unk(curve, time, 4, 5, 6).z));
             atn::Vector3 side(target.x - eye.x, 0.0f, target.z - eye.z);
             side = Cross_unk(side.GetNormalize(), up);
             if (m358 < 3) {
@@ -720,7 +714,8 @@ void FinishCamera_unk::fn_803792F0() {
         m368->fn_8037F744();
         atn::RenderManager::instance_->SetCamera_unk(FieldCamera_unk(m368));
     } else {
-        atn::RenderManager::instance_->SetCamera_unk(ViewCamera_unk(this));
+        const atn::Camera& camera = mCamera;
+        atn::RenderManager::instance_->SetCamera_unk(camera);
     }
 }
 

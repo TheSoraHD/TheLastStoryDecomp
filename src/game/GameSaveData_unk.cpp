@@ -33,8 +33,8 @@
 #include <stdlib.h>
 #include "game/FieldHelpers_unk.h"
 #include "db/TutorialTable_unk.h"
+#include "game/GameLoadTask.h"
 
-extern "C" int lbl_8087DD64;                   // inferred: format of the loaded save data
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)
@@ -437,16 +437,6 @@ void GameSaveFlags_unk::fn_803BA120(int mode) {
     }
 }
 
-// codegen: route point and hide point of the table (names invented; read through an inline, found with the
-// Val_unk probe: register numbering of the original in fn_803BA408)
-static inline const gs::MovePoint& MovePointAt_unk(const GameScene* table, int i) {
-    return table->m98.mData[i];
-}
-
-static inline const gs::HidePoint& HidePointAt_unk(const GameScene* table, int i) {
-    return table->mAC.mData[i];
-}
-
 void GameSavePlayers_unk::fn_803BA408() {
     for (int i = 0; i < 16; i++) {
         mEntries[i].mFlags = 0;
@@ -478,10 +468,10 @@ void GameSavePlayers_unk::fn_803BA408() {
                 mEntries[n].mRouteFlag = route.m48;
                 switch (route.m44) {
                 case 0:
-                    mEntries[n].mRouteTarget = MovePointAt_unk(table, route.mPointB - 1).mId;
+                    mEntries[n].mRouteTarget = table->m98[route.mPointB - 1].mId;
                     break;
                 case 1:
-                    mEntries[n].mRouteTarget = HidePointAt_unk(table, route.mLink - 1).mId;
+                    mEntries[n].mRouteTarget = table->mAC[route.mLink - 1].mId;
                     break;
                 case 3:
                     mEntries[n].mRouteTarget = route.mPlace;

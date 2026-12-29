@@ -116,4 +116,6 @@ public:
     int m160C;                        // inferred: initialized to 0
 };
 
+extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap
+
 #endif

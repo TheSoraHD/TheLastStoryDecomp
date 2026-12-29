@@ -3,6 +3,7 @@
 #include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
+#include "game/DamageCalc_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
@@ -24,6 +25,8 @@
 #include <stdlib.h>
 #include "db/CharaParam_unk.h"
 #include "db/SkillGrowth_unk.h"
+#include "game/SkillEffectManager.h"
+#include "chr/ControlHelpers_unk.h"
 
 struct RandomPick_unk {
     int mThreshold;
@@ -52,7 +55,6 @@ inline float GetCurve_unk(db::GrowthParse& curve, float x) {
     curve.m08 = x;
     return fn_800A6BDC(curve.m04.m00);
 }
-extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
 
 
 // inferred: name invented
@@ -122,18 +124,9 @@ static inline void AddPercent_unk(int& value, int percent) {
     value += (int)((float)(value * percent) / 100.0f);
 }
 
-// codegen: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
-// the registers of the original need the two inline levels; names invented
-static inline int IsArenaBattle_unk() {
-    int result = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
-        result = 1;
-    }
-    return result;
-}
-
+// codegen: IsArenaSession_unk through one more inline level (registers of the original); name invented
 static inline int NoEquipParam_unk() {
-    return IsArenaBattle_unk();
+    return IsArenaSession_unk();
 }
 
 inline bool CharaStatus::IsWeak_unk() {
@@ -724,7 +717,7 @@ void CharaStatus::fn_8012E244(HitInfo_unk* hit) {
     if ((float)hit->m98[2] < 0.0f) {
         if ((mChara->m5C->mParam.m9C & 0x40000) == 0x40000) {
             mParamB.m8C -= 0.0001f;
-        } else if (fn_80040588(&hit->m74, this, 0) <= 0.0f) {
+        } else if (fn_80040588(hit->m74, this, 0) <= 0.0f) {
             mParamB.m8C += (float)hit->m98[2] / 100.0f;
         }
     } else {
@@ -744,22 +737,14 @@ int CharaStatus::fn_8012E534() {
 }
 
 
-extern "C" atn::Task* lbl_8087F9E8;
 
-// codegen: helpers of fn_8012E540 (names invented): direction the character faces, the opposite one, and the
+// codegen: helpers of fn_8012E540 (names invented): direction opposite to the one the character faces, and the
 // damage display of the regeneration loss (the stack slots of the vectors ask for the inline levels)
-static inline atn::Vector3 Front_unk(CharaTask* chara) {
-    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-    Mtx rot;
-    PSMTXRotRad(rot, 'y', chara->mRot.y);
-    PSMTXMultVec(rot, &dir, &dir);
-    return dir;
-}
 static inline void ShowDamage_unk(BattleTask* battle, CharaTask* chara, DamageResult_unk& damage) {
     battle->fn_80108C10(&damage, chara->vfAC(), 0, chara, 0, 0);
 }
 static inline atn::Vector3 Back_unk(CharaTask* chara) {
-    atn::Vector3 dir = Front_unk(chara);
+    atn::Vector3 dir = GetFrontDir_unk(chara);
     return atn::Vector3(-dir.x, -dir.y, -dir.z);
 }
 // inferred: status update run every frame (regeneration, status timers, refs timers)

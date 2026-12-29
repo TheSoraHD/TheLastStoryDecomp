@@ -42,7 +42,7 @@ struct GameTask;
 
 // inferred: texture rectangle (as in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
-extern "C" int fn_8021C6A4(wchar_t* out, const ArmsCond_unk* skill); // inferred: name of a skill
+#include "db/SpText_unk.h"
 // In an unnamed namespace
 // (local linkage: its L"%s" goes to the file pool @wstringBase0 + 0x12 as in the original). The std::sort
 // code of the list (0x80582598-0x80584174) is game/MslSort_unk.h (both sorts at 100%)

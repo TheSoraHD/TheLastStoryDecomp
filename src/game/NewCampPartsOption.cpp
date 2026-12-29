@@ -38,7 +38,6 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 } // namespace atn
 
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
 namespace atn {
 class Font_unk;
 }
@@ -62,15 +61,15 @@ static const NewCampPartsFile_unk sFiles[7] = {
 static const char* const sBoard = "option_board";
 // inferred: the model moves with the pages (MoveOffset)
 static const int sMoveFlags[7] = {0, 0, 1, 1, 1, 1, 1};
-static const NewCampOptionText_unk sOnOff0[2] = {{0, 0x271D}, {0, 0x271C}};
-static const NewCampOptionText_unk sChoices1[2] = {{0, 0x2720}, {0, 0x2722}};
-static const NewCampOptionText_unk sChoices2[2] = {{0, 0x2723}, {0, 0x2724}};
-static const NewCampOptionText_unk sChoices3[3] = {{0, 0x2725}, {0, 0x2726}, {0, 0x2727}};
-static const NewCampOptionText_unk sChoices4[4] = {{0, 0x2743}, {0, 0x2744}, {0, 0x2745}, {0, 0x2746}};
-static const NewCampOptionText_unk sChoices5[3] = {{0, 0x2743}, {0, 0x2745}, {0, 0x2748}};
-static const NewCampOptionText_unk sChoices6[2] = {{0, 0x2749}, {0, 0x274A}};
-static const NewCampOptionText_unk sChoices7[2] = {{0, 0x274D}, {0, 0x274E}};
-static const NewCampOptionText_unk sNone[1] = {{0, 0x8954D9}};
+static const MenuTextRef_unk sOnOff0[2] = {{0, 0x271D}, {0, 0x271C}};
+static const MenuTextRef_unk sChoices1[2] = {{0, 0x2720}, {0, 0x2722}};
+static const MenuTextRef_unk sChoices2[2] = {{0, 0x2723}, {0, 0x2724}};
+static const MenuTextRef_unk sChoices3[3] = {{0, 0x2725}, {0, 0x2726}, {0, 0x2727}};
+static const MenuTextRef_unk sChoices4[4] = {{0, 0x2743}, {0, 0x2744}, {0, 0x2745}, {0, 0x2746}};
+static const MenuTextRef_unk sChoices5[3] = {{0, 0x2743}, {0, 0x2745}, {0, 0x2748}};
+static const MenuTextRef_unk sChoices6[2] = {{0, 0x2749}, {0, 0x274A}};
+static const MenuTextRef_unk sChoices7[2] = {{0, 0x274D}, {0, 0x274E}};
+static const MenuTextRef_unk sNone[1] = {{0, 0x8954D9}};
 static const NewCampOptionDef_unk sPage0[1] = {
     {{0, 0x2710}, {0, -1}, 1, sChoices1},
 };
@@ -109,7 +108,7 @@ static const NewCampOptionDef_unk sPage3[3] = {
     {{0, 0x274C}, {0, 0xF4249}, 2, sChoices6},
 };
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
-static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
+static const MenuTextRef_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
 // codegen: SetPaneTextRef_unk with one inline level more (registers of SetInfo_unk and vf14)
 inline void SetPaneTextLevel_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* const& text) {

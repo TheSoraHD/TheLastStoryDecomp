@@ -24,6 +24,7 @@
 #include <math.h>
 #include "MP/Manager2.h"
 #include "db/PaletteTable_unk.h"
+#include "db/ItemRare_unk.h"
 
 
 
@@ -332,7 +333,6 @@ struct Manager2; // MP/Manager2.h
 }
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
-extern "C" int fn_80444EFC(CharaTask* chara);
 
 // inferred: leader of the party (name invented)
 static inline CharaTask* LeaderOf_unk() { return lbl_8087F8A0->mHead; }
@@ -687,7 +687,6 @@ extern "C" int fn_80444EFC(CharaTask* chara) {
     return (int)(rate * (level * 3 * RandScale_unk(8.0f)));
 }
 
-extern "C" bool fn_80213B78(int code, int type, int id, int sub); // db/ItemRare_unk: rare item of a place
 
 // inferred: fills `list` with the candidates of the random code `code` (defined below)
 

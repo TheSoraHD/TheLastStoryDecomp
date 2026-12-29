@@ -28,6 +28,8 @@
 #include "db/HairBackControl_unk.h"
 #include "game/PlayerManager.h"
 #include "game/SongManager.h"
+#include "db/MapIdTable_unk.h"
+#include "chr/ControlHelpers_unk.h"
 
 namespace std {
 
@@ -39,7 +41,6 @@ inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMot
 
 } // namespace std
 
-extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point); // inferred: parses a map id
 // inferred: accessor (weak copy 0x80121F00 kept from another file)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -234,10 +235,6 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
 
 static inline unsigned char Loop_unk(const atn::Model* model) {
     return model->mTracks[0].m18;
-}
-
-static inline float FrameSpeed_unk() {
-    return lbl_8087EFA8->m3A4;
 }
 
 // inferred: fires the commands of the current motion of the gimmick model

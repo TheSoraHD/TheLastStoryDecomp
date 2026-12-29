@@ -9,6 +9,7 @@
 #include "std/string_members.h"
 #include <math.h>
 #include "game/MtxHelpers_unk.h"
+#include "atn/ptr_string_base.h"
 
 // inferred: text of the buffer; the copy of an entry goes through it (0x80478978). Defined here so that the @N labels
 // of the other files that include the header do not move
@@ -53,13 +54,6 @@ int LogMessageTask::vf0C() {
     return 1;
 }
 
-// inferred: clamps (names invented)
-static inline float Max_unk(float a, float b) {
-    return a > b ? a : b;
-}
-inline float Min_unk(float a, float b) {
-    return a < b ? a : b;
-}
 
 void LogMessageTask::vf10() {
     LogEntry_unk* entry = mEntries.begin();
@@ -73,13 +67,13 @@ void LogMessageTask::vf10() {
     }
     if (++mTimer > 300) {
         if (mAlpha > 0.0f) {
-            mAlpha = Max_unk(mAlpha - 0.1f, 0.0f);
+            mAlpha = MAX(mAlpha - 0.1f, 0.0f);
             if (mAlpha <= 0.0f) {
                 mEntries.mSize = 0;
             }
         }
     } else if (mAlpha < 1.0f) {
-        mAlpha = Min_unk(0.1f + mAlpha, 1.0f);
+        mAlpha = MIN(0.1f + mAlpha, 1.0f);
     }
 }
 
@@ -172,9 +166,7 @@ void LogMessageTask::vf14() {
     }
 }
 
-extern "C" const wchar_t lbl_808813D0; // inferred: empty text
 extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
 void LogMessageTask::fn_8047961C(const wchar_t* text, int kind, int flags, int level) {
     if (lbl_8087F0A8->m06C > 0 && level >= lbl_8087F0A8->mLogMessageLimitLevel && text != 0) {

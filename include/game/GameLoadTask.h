@@ -55,4 +55,6 @@ public:
     unsigned char m14F64[0x14F80 - 0x14F64];
 };
 
+extern "C" int lbl_8087DD64; // inferred: format of the loaded save data
+
 #endif

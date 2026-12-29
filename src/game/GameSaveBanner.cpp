@@ -12,7 +12,6 @@ extern "C" wchar_t lbl_8087DD98[2] = L" ";
 
 extern "C" void NANDInitBanner(NANDBanner_unk* banner, unsigned int flags, const wchar_t* title,
                                const wchar_t* comment);
-extern "C" void fn_803B84DC(char* name); // inferred: name of the save file
 namespace atn {
 class Font_unk;
 }

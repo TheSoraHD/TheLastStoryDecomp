@@ -31,7 +31,6 @@ struct Motion_unk;
 
 // inferred: methods of SkillEffect in the auto split before this file
 // inferred: starts it
-extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: reflection test
 namespace atn {
 class EffectManager;
 }
@@ -86,11 +85,6 @@ inline Pair_unk<A, B> MakePair_unk(A a, B b) {
     return Pair_unk<A, B>(a, b);
 }
 
-// codegen: kind of the skill, returned as a signed char (lbz and cmpwi without extsb, and the compare
-// scheduled after the copy of the third parameter)
-inline signed char GetKind_unk(HitInfo_unk* hit) {
-    return hit->m02;
-}
 
 static const char sEfp0[] = "effect/ef_sc001a.efp";
 static const char sEfp1[] = "effect/ef_sc021a.efp";
@@ -287,7 +281,8 @@ void SkillEffectManager::vf14() {
 extern "C" SkillEffect* fn_8059B66C(SkillEffectManager* self, HitInfo_unk* skill, CharaTask* user,
                                    CharaTask* target, const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate) {
-    if (GetKind_unk(skill) == 7) {
+    signed char kind = skill->m02;
+    if (kind == 7) {
         self->fn_8059B8A8(skill, user, pos, rot);
     } else {
         SkillEffect* bullet = self->FindFree_unk();

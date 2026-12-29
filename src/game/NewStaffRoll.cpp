@@ -11,6 +11,7 @@
 #include "atn/Font_unk.h"
 #include "db/TutorialTable_unk.h"
 #include "sdk/msl.h"
+#include "chr/ControlHelpers_unk.h"
 
 
 // inferred: field (lbl_8087F430)
@@ -166,21 +167,16 @@ void NewStaffRoll::fn_80531394() {
     }
 }
 
-// inferred: time of a frame (name invented)
-static inline float __GetDt_unk() {
-    return lbl_8087EFA8->m3A4;
-}
-
 void NewStaffRoll::vf10() {
     if (mWait > 0.0f) {
-        mWait -= __GetDt_unk();
+        mWait -= FrameSpeed_unk();
         if (mWait <= 0.0f) {
             mWait = 0.0f;
         }
         return;
     }
     if (mPos >= mStopPos && mStopTime > 0.0f) {
-        mStopTime -= __GetDt_unk();
+        mStopTime -= FrameSpeed_unk();
         if (mStopTime <= 0.0f) {
             mStopTime = 0.0f;
         }
@@ -201,7 +197,7 @@ void NewStaffRoll::vf10() {
         if (lbl_8087F540 != 0 && lbl_8087F540->m70 != 0 && lbl_8087F540->m70->m190 == 5406) {
             return;
         }
-        mEndTime += __GetDt_unk();
+        mEndTime += FrameSpeed_unk();
         if (mEndTime > 420.0f) {
             lbl_8087F540->fn_8048169C(1);
             lbl_8087F540->fn_8047E528();
@@ -212,7 +208,7 @@ void NewStaffRoll::vf10() {
         if (mBrake > 0.0f && mPos >= mBrake) {
             mSpeed *= 0.95f;
         }
-        mPos += mSpeed * __GetDt_unk();
+        mPos += mSpeed * FrameSpeed_unk();
     }
 }
 

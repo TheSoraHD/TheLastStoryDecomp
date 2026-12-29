@@ -207,4 +207,6 @@ public:
 
 extern "C" PopupTask* lbl_8087F8A8;
 
+extern "C" PopupTask* fn_8054A6E8(atn::Task* parent); // inferred: creates the popup task
+
 #endif

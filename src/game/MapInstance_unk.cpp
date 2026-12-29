@@ -9,10 +9,6 @@
 
 static int sCount_unk;
 
-// inferred: degrees to radians (name invented)
-inline float DegToRad_unk(float deg) {
-    return 0.017453292f * deg;
-}
 
 // inferred: *this = *this * rot_z * rot_y * rot_x (name invented)
 inline void RotateEuler_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
@@ -31,7 +27,7 @@ MapInstance_unk::MapInstance_unk(const char* path, const MapLocator_unk* loc) : 
     mId = sCount_unk++;
     mFrame = 0;
     mHidden = 0;
-    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
+    atn::Vector3 rot(atn::DegToRad_unk(loc->mRot.x), atn::DegToRad_unk(loc->mRot.y), atn::DegToRad_unk(loc->mRot.z));
     atn::Matrix3x4 mtx;
     PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
     atn::Matrix3x4 r;
@@ -54,7 +50,7 @@ MapInstance_unk::MapInstance_unk(const char* path, const MapLocatorShear_unk* lo
     mId = sCount_unk++;
     mFrame = 0;
     mHidden = 0;
-    atn::Vector3 rot(DegToRad_unk(loc->mRot.x), DegToRad_unk(loc->mRot.y), DegToRad_unk(loc->mRot.z));
+    atn::Vector3 rot(atn::DegToRad_unk(loc->mRot.x), atn::DegToRad_unk(loc->mRot.y), atn::DegToRad_unk(loc->mRot.z));
     atn::Matrix3x4 mtx;
     PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
     atn::Matrix3x4 shear;

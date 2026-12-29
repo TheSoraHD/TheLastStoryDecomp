@@ -16,12 +16,8 @@
 #include "game/CharaListeners_unk.h"
 #include "game/VecHelpers_unk.h"
 #include "game/PlayerManager.h"
+#include "math/TrigF_unk.h"
 
-
-// inferred: float cosine (name invented)
-static inline float CosF_unk(float x) {
-    return cos(x);
-}
 
 
 
@@ -130,7 +126,7 @@ void HomingBullet::vf10() {
             float speed = dir.Length_unk();
             dir.Normalize_unk();
             float dot = PSVECDotProduct(&dir, &to);
-            if (dot >= CosF_unk(mC4)) {
+            if (dot >= Cos_unk(mC4)) {
                 m20 = to * m80;
                 mC4 = 0.0f;
             } else {

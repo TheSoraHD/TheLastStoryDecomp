@@ -2,13 +2,11 @@
 #define GMK_ITEMPICKUP_UNK_H
 
 // inferred: helpers of the items on the ground (gmk/WindyItem, gmk/RandomItem; file name invented)
+#include "math/VecOps_unk.h"
 #include "math/Vec.h"
 #include "game/Inventory.h"
 
 // codegen: small helpers of vf10 (levels of inline from the stack and the registers of the original; names invented)
-inline float Distance_unk(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).Length_unk();
-}
 static inline void VecPut_unk(atn::Vector3& d, const atn::Vector3& v) {
     d = v;
 }

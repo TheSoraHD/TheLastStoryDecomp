@@ -470,11 +470,9 @@ void RouteWalker_unk::fn_80127D8C(int a, int b, int c) {
 }
 
 
-// inferred: first flag of m48 off (name invented); the negated == inside a bool inline gives the
-// subfic/subi/or of the original
-static inline bool NoFlag_unk(const RouteWalker_unk* w) { return !((w->m48 & 1) == 1); }
 int RouteWalker_unk::fn_80127EF4() {
-    if (NoFlag_unk(this)) {
+    bool noFlag = !((m48 & 1) == 1);
+    if (noFlag) {
         fn_80127D8C(0, 0, 0);
         return 1;
     }

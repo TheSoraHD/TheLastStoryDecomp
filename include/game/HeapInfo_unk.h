@@ -41,4 +41,6 @@ struct HeapInfo_unk {
     int m94;
 };
 
+extern "C" HeapInfo_unk* lbl_8087F534; // inferred: heaps of the game (game/main.cpp)
+
 #endif
